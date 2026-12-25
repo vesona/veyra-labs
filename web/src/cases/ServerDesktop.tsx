@@ -8,6 +8,7 @@ import '../screens/laptop.css'
 import { Inbox, useUnread, type Message } from '../places/Inbox'
 import { typeOf, useDesk, type IconName } from '../screens/os/kit'
 import { program } from '../screens/os/program'
+import { dataVolume, rootFor } from '../site/volumes'
 import { Appearance } from '../screens/os/Appearance'
 import { ACCENTS, usePersonal } from '../screens/os/personal'
 import Shell, { type App, type Found } from '../screens/os/Shell'
@@ -37,6 +38,7 @@ const places: Place[] = [
 
 const Accounts = program(() => import('./desktop/windows/Accounts'))
 const Shares = program(() => import('./desktop/windows/Shares'))
+const DiskManagement = program(() => import('./desktop/windows/DiskManagement'))
 const Scheduler = program(() => import('./desktop/windows/Scheduler'))
 const HostFirewall = program(() => import('./desktop/windows/HostFirewall'))
 const NetworkTest = program(() => import('./desktop/windows/NetworkTest'))
@@ -143,7 +145,7 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
       .map(([host, title]): Found => ({ id: host, label: `${title} · web page`, icon: 'web', run: () => { keep({ ...left, page: host }); open('browser') } }))
     const settings = [...WALLS.map((w) => `Wallpaper: ${w.name}`), ...ACCENTS.map(([, name]) => `Accent color: ${name}`), 'Dark windows']
       .filter((name) => name.toLowerCase().includes(words)).map((name): Found => ({ id: name, label: `${name} · Settings`, icon: 'settings', run: () => open('settings') }))
-    return [...settings, ...pages, ...all(ROOT).filter((path) => nameOf(path).toLowerCase().includes(words)).map((path) => {
+    return [...settings, ...pages, ...[ROOT, ...(second ? [rootFor(second.letter)] : [])].flatMap((top) => all(top)).filter((path) => nameOf(path).toLowerCase().includes(words)).map((path) => {
       const folder = isFolder(entry(site, 'server', path)), text = !folder && !/\.docx$/i.test(path)
       return { id: path, label: `${nameOf(path)} · ${parent(path)}`, icon: typeOf(path, folder)[1], run: () => {
         keep({ ...left, ...(text ? { file: path } : { at: folder ? path : parent(path) }) })
@@ -157,6 +159,7 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
   const unread = useUnread(messages)
   const { personal, change: personalize, look, wallpaper } = usePersonal('veyralabs.desktop.windows', WALLS)
   const fault = addressFault(site, 'server')
+  const second = dataVolume(site)
   const drive = siteDrive(site, change, (path) => path.toLowerCase() === share.path?.toLowerCase() && <Share site={site} change={change} />)
   return (
     // The app's own pieces in these windows, such as the result of a check, take the desktop's colours (laptop.css).
@@ -181,7 +184,7 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
           <div className="os-mail flex min-h-0 grow flex-col gap-3 overflow-y-auto" data-lenis-prevent><Inbox messages={messages} /></div>
         ), { size: [440, 480] }),
         app('files', 'Files', 'files', (
-          <Files drive={drive} places={places} at={left.at} go={(at) => keep({ ...left, at })} open={edit} />
+          <Files drive={drive} places={second ? [...places, [`${second.label || 'Volume'} (${second.letter}:)`, rootFor(second.letter), 'services']] : places} at={left.at} go={(at) => keep({ ...left, at })} open={edit} />
         ), { size: [720, 440] }),
         app('editor', left.file ? nameOf(left.file) : 'Text editor', 'text', <Editor key={left.file} drive={drive} path={left.file} drafts={left.drafts} />, { offDesktop: true, size: [600, 420] }),
         app('browser', 'Browser', 'web', <Browser site={site} at={left.page} go={(page) => keep({ ...left, page })} />, { size: [700, 460] }),
@@ -192,6 +195,7 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
         app('tasks', 'Task Manager', 'tasks', <TaskManager site={site} change={change} />, { size: [520, 340] }),
         app('network', 'Network', 'network', <Network site={site} change={change} />, { size: [460, 420] }),
         app('taskschd', 'Task Scheduler', 'clock', <Scheduler site={site} change={change} />, { size: [640, 420] }),
+        app('diskmgmt', 'Disk Management', 'disk', <DiskManagement site={site} change={change} browse={(at) => keep({ ...left, at })} />, { size: [600, 320] }),
         app('wf', 'Windows Firewall', 'firewall', <HostFirewall site={site} change={change} />, { size: [640, 440] }),
         app('nettest', 'Network tools', 'pulse', <NetworkTest site={site} />, { size: [520, 380] }),
         app('settings', 'Settings', 'settings', <Appearance walls={WALLS} personal={personal} change={personalize} />, { size: [540, 540] }),

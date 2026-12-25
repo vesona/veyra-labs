@@ -18,6 +18,7 @@ The clinic's Windows server
 - The server has its own firewall, with a program and the NetSecurity cmdlets. Closing file sharing in it stops
   people reaching the share.
 - Task Scheduler, with schtasks and the ScheduledTask cmdlets.
+- Disk Management and the Storage cmdlets: bring the second disk online, partition and format it, and use it.
 
 ## 0.5.0 (2026-12-25, pre-release)
 

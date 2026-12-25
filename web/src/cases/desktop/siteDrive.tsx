@@ -14,6 +14,7 @@ export function siteDrive(site: Site, change: (next: Site) => void, permissions:
   }
   return {
     root: rootOf(ROOT),
+    rootOf,
     find: (path) => find(site, 'server', path),
     entry: (path) => {
       const e = entry(site, 'server', path)

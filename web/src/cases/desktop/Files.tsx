@@ -13,6 +13,8 @@ const sizeOf = (length: number) => length < 1024 ? `${length} B` : `${(length / 
  */
 export type Drive = {
   root: string
+  /** The top of the drive a path is on, where there is more than one. */
+  rootOf?: (path: string) => string
   /** The path as the disk spells it, or nothing when there is nothing there. */
   find: (path: string) => string | undefined
   /** `type` is what to call it where its name does not say. */
@@ -54,7 +56,7 @@ export function Files({ drive, at, go, open, places }: {
   const [held, setHeld] = useState<Held>()
   const [ask, setAsk] = useState<Ask>()
   const rows = useRef<HTMLDivElement>(null)
-  const root = drive.root
+  const root = drive.rootOf?.(at) ?? drive.root
   const here = drive.find(at)
   const list = here === undefined ? [] : drive.children(here)
   const chosen = list.find((p) => p === selected)

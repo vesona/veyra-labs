@@ -6,6 +6,7 @@
  */
 
 import type { Premises } from './physical'
+import type { DataDisk } from './volumes'
 import { passes, standard, type HostFirewall } from './hostFirewall'
 
 export type Static = { ip: string; mask: string; gateway: string }
@@ -45,6 +46,8 @@ export type Device = {
   logsSaved?: number
   /** Scheduled tasks. */
   tasks?: string[]
+  /** A second disk, once somebody has done something with it. Without one it is new and offline. */
+  dataDisk?: DataDisk
   /** Tasks in Task Scheduler that run a command, made by hand. */
   scheduled?: ScheduledTask[]
 }

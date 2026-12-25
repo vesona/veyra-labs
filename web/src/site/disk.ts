@@ -11,7 +11,7 @@ export type Change = { site: Site } | { error: string }
 
 export const ROOT = 'C:\\'
 const linux = (path: string) => path.startsWith('/')
-export const rootOf = (path: string) => linux(path) ? '/' : ROOT
+export const rootOf = (path: string) => linux(path) ? '/' : /^[a-z]:/i.test(path) ? `${path[0].toUpperCase()}:\\` : ROOT
 export const separator = (path: string) => linux(path) ? '/' : '\\'
 /** A path or name as it is compared: Windows does not mind the case. */
 const key = (path: string, style = path) => linux(style) ? path : path.toLowerCase()
@@ -45,7 +45,9 @@ export function full(path: string, from = ROOT): string {
 const diskOf = (site: Site, id: string): Disk => site.devices[id].disk ?? {}
 /** The path as the disk spells it, or nothing when there is nothing there. */
 export function find(site: Site, id: string, path: string): string | undefined {
-  if (samePath(path, rootOf(path))) return rootOf(path)
+  // The system's root is always there; another drive's only while a volume has its letter.
+  const root = rootOf(path)
+  if (samePath(path, root) && (root === ROOT || linux(root) || diskOf(site, id)[root])) return root
   return Object.keys(diskOf(site, id)).find((p) => samePath(path, p))
 }
 export const entry = (site: Site, id: string, path: string): Entry | undefined => {
@@ -56,7 +58,7 @@ export const entry = (site: Site, id: string, path: string): Entry | undefined =
 export function children(site: Site, id: string, folder: string): string[] {
   const at = find(site, id, folder) ?? folder
   const disk = diskOf(site, id)
-  return Object.keys(disk).filter((p) => samePath(parent(p), at))
+  return Object.keys(disk).filter((p) => p !== rootOf(p) && samePath(parent(p), at))
     .sort((a, b) => Number(isFolder(disk[b])) - Number(isFolder(disk[a])) || nameOf(a).localeCompare(nameOf(b)))
 }
 const within = (path: string, folder: string) => samePath(path, folder) || key(path).startsWith(key(join(folder, ''), path))

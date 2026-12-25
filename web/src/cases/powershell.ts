@@ -8,6 +8,7 @@ import { builtInAccount, builtInMembers, NAME_SERVER, serviceNames, setServerAdd
 import { passes } from '../site/hostFirewall'
 import { firewallCommand, firewallNames, firewallParams, firewallSteps } from './psfirewall'
 import { schtasks, taskCommand, taskNames, taskParams, taskSteps } from './pstasks'
+import { diskCommand, diskNames, diskParams, diskSteps } from './psdisks'
 import { fileAliases, fileCommand, fileParams, fileTitles } from './psfiles'
 import { full as fullPath, nameOf, children } from '../site/disk'
 import { args, flatten, list, notRecognized, parse, type Args, type Show, type Statement } from '../site/psline'
@@ -38,7 +39,7 @@ const absent = ['shutdown', 'restart-computer', 'tracert', 'test-netconnection',
 const names: Record<string, string> = Object.fromEntries(['Get-SmbShare', 'Get-SmbShareAccess', 'Grant-SmbShareAccess', 'Revoke-SmbShareAccess',
   'Get-LocalUser', 'New-LocalUser', 'Set-LocalUser', 'Enable-LocalUser', 'Disable-LocalUser', 'Remove-LocalUser', 'Get-LocalGroup',
   'Get-LocalGroupMember', 'Add-LocalGroupMember', 'Remove-LocalGroupMember', 'Get-Acl', ...fileTitles, 'Get-WinEvent',
-  'Get-EventLog', 'Get-Service', 'Start-Service', 'Stop-Service', 'Restart-Service', 'Set-Service', 'Get-Process', 'Stop-Process', ...firewallNames, ...taskNames].map((n) => [n.toLowerCase(), n]))
+  'Get-EventLog', 'Get-Service', 'Start-Service', 'Stop-Service', 'Restart-Service', 'Set-Service', 'Get-Process', 'Stop-Process', ...firewallNames, ...taskNames, ...diskNames].map((n) => [n.toLowerCase(), n]))
 
 const bare = (name = '') => name.replace(/^(\.|server|builtin|nt authority|localhost)\\/i, '').trim()
 const principal = (site: Site, name?: string) => [...known, ...Object.keys(site.accounts)].find((p) => p.toLowerCase() === bare(name).toLowerCase())
@@ -200,7 +201,7 @@ function command(site: Site, words: string[], show: Show, vars: Record<string, s
   if (name === 'hostname') return say(['SERVER'])
   if (name === 'help' || name === 'get-help') return say(['Type man to list the commands this server knows, or man and a command.'])
 
-  const spec = fileParams[name] ?? firewallParams[name] ?? taskParams[name] ?? params[name]
+  const spec = fileParams[name] ?? firewallParams[name] ?? taskParams[name] ?? diskParams[name] ?? params[name]
   if (!spec) {
     const acls = /^\(get-acl\s+(.*)\)\.access$/i.exec(name)
     if (acls) return say(listed(entries(site).map(([who, right]) => [['FileSystemRights', ntfs[right]], ['AccessControlType', 'Allow'], ['IdentityReference', who]])))
@@ -211,7 +212,8 @@ function command(site: Site, words: string[], show: Show, vars: Record<string, s
   if (given.unknown) return fail(`A parameter cannot be found that matches parameter name '${given.unknown}'.`)
   const result: Shell = name in fileParams ? { vars, ...fileCommand(site, name, given, cwd, fail) }
     : name in firewallParams ? { vars, ...firewallCommand(site, name, given, fail) }
-    : name in taskParams ? { vars, ...taskCommand(site, name, given, fail, run) } : cmdlet(site, name, given, show, vars, say, fail, cwd)
+    : name in taskParams ? { vars, ...taskCommand(site, name, given, fail, run) }
+    : name in diskParams ? { vars, ...diskCommand(site, name, given, fail) } : cmdlet(site, name, given, show, vars, say, fail, cwd)
   if (given.whatIf && (result.site !== site || result.pending)) return say([`What if: Performing the operation "${title}" on target "${given.named.name ?? given.loose[0] ?? ''}".`])
   return result
 }
@@ -644,6 +646,7 @@ export function done(before: Site, after: Site): Step[] {
   fileSteps(before, after, put)
   firewallSteps(before, after, put)
   taskSteps(before, after, put)
+  diskSteps(before, after, put)
   const was = before.devices.grace, is = after.devices.grace
   if (was && is) {
     if (was.vlan !== is.vlan) put(is.vlan ? `netsh wlan connect name=${is.vlan === 10 ? 'Clinic-Staff' : 'Clinic-Guest'}` : 'netsh wlan disconnect', `Laptop: Network, ${is.vlan ? (is.vlan === 10 ? 'Clinic-Staff' : 'Clinic-Guest') : 'not connected'}`)

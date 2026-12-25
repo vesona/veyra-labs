@@ -43,3 +43,20 @@ test('Disks, the browser and the network tools show what the server says', async
   await tools.getByRole('button', { name: 'Run' }).click()
   await expect(tools.getByLabel('Result')).toContainText('1 received')
 })
+
+test('a file is found from Start, and dragged into a folder', async ({ page }) => {
+  const { window: files, run } = await desktop(page, 'Files')
+  await run('mkdir /home/student/kept && touch /home/student/found-me.txt')
+  await files.getByRole('button', { name: 'found-me.txt' }).dragTo(files.getByRole('button', { name: 'kept' }))
+  await expect.poll(() => run('ls /home/student/kept')).toContain('found-me.txt')
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await page.getByLabel('Search programs and files').fill('found-me')
+  await page.getByRole('dialog', { name: 'Start' }).getByRole('button', { name: /found-me/ }).click()
+  await expect(page.locator('.os-window.os-front', { hasText: 'Text editor' })).toContainText('found-me.txt')
+})
+
+test('a service has a menu of its own', async ({ page }) => {
+  const { window: services } = await desktop(page, 'Services')
+  await services.getByRole('button', { name: 'ssh.service' }).click({ button: 'right' })
+  await expect(page.getByRole('menuitem', { name: 'Restart' })).toBeVisible()
+})

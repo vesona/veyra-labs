@@ -9,6 +9,7 @@ import { setOverlayHost } from '../../../lib/overlayHost'
 // Part of the desktop's own download: a window that arrives late would blank the whole desktop while it loads.
 import Brief from './Brief'
 import { useMachine } from './machine'
+import { useFileSearch } from './search'
 
 type Props = {
   attempt: string; restarts?: number
@@ -53,6 +54,7 @@ function Computer({ attempt, restarts = 0, lasting, brief, problem: job, close }
     window.addEventListener('keydown', press, true)
     return () => window.removeEventListener('keydown', press, true)
   }, [!!job]) // eslint-disable-line react-hooks/exhaustive-deps
+  const search = useFileSearch(attempt, `${attempt}#${restarts}`, lasting || !!job, machine?.fileStamp)
   const down = machine?.units.filter((u) => u.active === 'failed').length
   return (
     <dialog ref={box} aria-label="Desktop" className="m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-0"
@@ -68,7 +70,7 @@ function Computer({ attempt, restarts = 0, lasting, brief, problem: job, close }
       <Shell fromPage desk={`linux:${attempt}`} ask={ask} lasting={lasting || !!job} close={close} {...look}
         name={job ? 'workstation' : machine?.name ?? 'veyra-sim'}
         note={job ? `connected to ${job.server}` : down ? `${down} failed ${down === 1 ? 'service' : 'services'}` : machine?.system ?? ''}
-        apps={job ? problemApps(attempt, restarts, job) : linuxApps(attempt, restarts, lasting, brief && <Brief attempt={brief} />)}
+        search={job?.real || job?.closed ? undefined : search} apps={job ? problemApps(attempt, restarts, job) : linuxApps(attempt, restarts, lasting, brief && <Brief attempt={brief} />)}
         first={job ? ['ticket', 'shell'] : brief ? ['brief', 'shell'] : 'shell'}
         network={job?.real ? undefined : { fault: problem && 'Veyra Labs is not answering', open: 'settings' }} />
     </dialog>

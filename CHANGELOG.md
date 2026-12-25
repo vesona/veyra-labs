@@ -1,5 +1,12 @@
 # What's new
 
+## Next
+
+Simulated Linux desktop
+- New programs: Users and groups, Firewall, Disks, Web browser and Network tools. They work on the same server as
+  the terminal.
+- Start finds files by name. Drag a file onto a folder to move it. Services and processes have right-click menus.
+
 ## 0.5.0 (2026-12-25, pre-release)
 
 3D places

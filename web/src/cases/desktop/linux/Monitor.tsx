@@ -1,5 +1,6 @@
 /** The system monitor: what is running, and how much of the processor, memory and disks is taken. */
 import { useState } from 'react'
+import { useDesk } from '../../../screens/os/kit'
 import { size, type Machine, type Process } from './machine'
 import { Meter, OnMachine, Tabs, useCommands } from './parts'
 
@@ -16,17 +17,18 @@ export function Monitor({ attempt }: { attempt: string }) {
   const [tab, setTab] = useState<'Processes' | 'Resources'>('Processes')
   const [sort, setSort] = useState(3)
   const [chosen, setChosen] = useState(0)
+  const { menu } = useDesk()
 
   const processes = (machine: Machine) => {
     const by = columns[sort][1]
     // Numbers from the largest, names from A.
     const list = [...machine.processes].sort((a, b) => { const x = by(a), y = by(b); return typeof x === 'number' ? (sort === 1 ? x - (y as number) : (y as number) - x) : x.localeCompare(y as string) })
     const one = list.find((p) => p.pid === chosen)
-    const end = (force: boolean) => one && ask({
-      title: force ? `Force ${one.name} to quit?` : `End ${one.name}?`,
+    const end = (force: boolean, it = one) => it && ask({
+      title: force ? `Force ${it.name} to quit?` : `End ${it.name}?`,
       text: force ? 'It stops at once and cannot save anything.' : 'It is asked to close. A service may start it again.',
       button: force ? 'Force quit' : 'End process',
-      command: `sudo kill ${force ? '-9 ' : ''}${one.pid}`,
+      command: `sudo kill ${force ? '-9 ' : ''}${it.pid}`,
     })
     return (
       <>
@@ -37,7 +39,7 @@ export function Monitor({ attempt }: { attempt: string }) {
             </thead>
             <tbody>
               {list.map((p) => (
-                <tr key={p.pid} aria-selected={p.pid === chosen} onClick={() => setChosen(p.pid)}>
+                <tr key={p.pid} aria-selected={p.pid === chosen} onClick={() => setChosen(p.pid)} onContextMenu={(e) => { setChosen(p.pid); menu(e, [{ label: 'End process', run: () => end(false, p), off: busy }, { label: 'Force quit', run: () => end(true, p), off: busy }]) }}>
                   <td><button type="button" aria-pressed={p.pid === chosen} onClick={() => setChosen(p.pid)} title={p.command}>{p.name}</button></td>
                   <td>{p.pid}</td><td>{p.user}</td><td>{p.cpu.toFixed(1)}</td><td>{size(p.kib)}</td>
                 </tr>

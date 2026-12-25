@@ -1,5 +1,5 @@
 /** The file manager of a simulated server. What it shows and does is the server's disk, as its command line sees it too. */
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { full, join, nameOf, parent, samePath, separator } from '../../site/disk'
 import { Dialog, Icon, typeOf, useDesk, type IconName, type MenuItem } from '../../screens/os/kit'
 
@@ -34,6 +34,7 @@ export type Drive = {
 }
 
 type Ask = { kind: 'delete'; path: string } | { kind: 'note'; title: string; text: string } | { kind: 'properties'; path: string }
+const DRAGGED = 'application/x-veyra-file'
 /** What has been cut or copied, waiting to be pasted. */
 type Held = { path: string; cut: boolean }
 
@@ -79,6 +80,18 @@ export function Files({ drive, at, go, open, places }: {
     open(path)
     program('editor')
   }
+  // Dragging onto a folder moves there; with Ctrl held it copies. The keyboard has cut, copy and paste.
+  const over = (e: DragEvent) => { if (e.dataTransfer.types.includes(DRAGGED)) { e.preventDefault(); e.dataTransfer.dropEffect = e.ctrlKey ? 'copy' : 'move' } }
+  const drop = (folder: string) => (e: DragEvent) => {
+    const from = e.dataTransfer.getData(DRAGGED)
+    if (!from) return
+    e.preventDefault()
+    // Onto itself, or where it already is, nothing happens.
+    if (samePath(from, folder) || (!e.ctrlKey && samePath(parent(from), folder))) return
+    const to = join(folder, e.ctrlKey ? drive.freeName(folder, nameOf(from)) : nameOf(from))
+    void act(drive.transfer(from, to, !e.ctrlKey))
+  }
+  const target = (folder: string) => ({ onDragOver: over, onDrop: drop(folder) })
   const startRename = (path: string) => setRenaming({ path, name: nameOf(path) })
   const make = (folder: boolean) => {
     const path = join(at, drive.freeName(at, folder ? 'New folder' : 'New text document.txt', ' '))
@@ -175,7 +188,7 @@ export function Files({ drive, at, go, open, places }: {
       </div>
       <div className="os-split">
         <ul className="os-places" aria-label="Places">
-          {places.map(([label, path, icon]) => <li key={path}><button type="button" aria-current={samePath(at, path)} onClick={() => show(path)}><Icon name={icon} />{label}</button></li>)}
+          {places.map(([label, path, icon]) => <li key={path}><button type="button" aria-current={samePath(at, path)} onClick={() => show(path)} {...target(path)}><Icon name={icon} />{label}</button></li>)}
         </ul>
         <div ref={rows} className="os-rows" tabIndex={list.length ? -1 : 0} aria-label={`Inside ${at}`}
           onContextMenu={(e) => { setSelected(''); menu(e, folderMenu()) }} onPointerDown={(e) => { if (!(e.target as HTMLElement).closest('tr')) setSelected('') }}>
@@ -186,6 +199,7 @@ export function Files({ drive, at, go, open, places }: {
                 const e = drive.entry(path), folder = !!e?.dir, [type, icon] = typeOf(path, folder), name = nameOf(path)
                 return (
                   <tr key={path} aria-selected={path === chosen} className={held?.cut && held.path === path ? 'os-cut' : undefined}
+                    draggable={renaming?.path !== path} onDragStart={(event) => { event.dataTransfer.setData(DRAGGED, path); event.dataTransfer.effectAllowed = 'copyMove' }} {...(folder ? target(path) : {})}
                     onClick={() => setSelected(path)} onDoubleClick={() => enter(path)} onContextMenu={(event) => { setSelected(path); menu(event, itemMenu(path)) }}>
                     <td>
                       {renaming?.path === path ? (

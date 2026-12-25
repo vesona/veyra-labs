@@ -36,6 +36,13 @@ function store(id: string) {
   localStorage.setItem(KEPT + id, JSON.stringify(stored))
 }
 
+/** Changes where Files is, or what the editor has open, from outside their windows too. */
+export function showFiles(id: string, lasting: boolean | undefined, to: Partial<FileState>) {
+  kept.set(id, { ...kept.get(id) ?? fresh(id, lasting), ...to })
+  if (lasting) store(id)
+  readers.forEach((read) => read())
+}
+
 function useFiles(id: string, lasting?: boolean) {
   const state = kept.get(id) ?? fresh(id, lasting)
   kept.set(id, state)
@@ -46,7 +53,7 @@ function useFiles(id: string, lasting?: boolean) {
     return () => { readers.delete(read) }
   }, [])
   const keep = () => { if (lasting) store(id) }
-  const set = (to: Partial<FileState>) => { kept.set(id, { ...kept.get(id)!, ...to }); keep(); readers.forEach((read) => read()) }
+  const set = (to: Partial<FileState>) => showFiles(id, lasting, to)
   return [state, set, keep] as const
 }
 

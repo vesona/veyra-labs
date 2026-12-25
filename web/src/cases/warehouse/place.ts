@@ -56,11 +56,11 @@ export type Spot = { name: string; at: [number, number, number]; box: [number, n
 /** Priya at the dispatch desk: chair, keyboard and hands from the desk's south edge. */
 const dispatch = workstation([-5.05, -3.2], 0.8, Math.PI)
 
-const staff: { who: keyof typeof cast; id: Who; at: [number, number]; turn: number; pose: Pose; seat?: number }[] = [
-  { who: 'priyaNair', id: 'priya', at: dispatch.person, turn: Math.PI, pose: 'type', seat: 0.53 },
+const staff: { who: keyof typeof cast; id: Who; at: [number, number]; turn: number; pose: Pose; seat?: number; rest?: number }[] = [
+  { who: 'priyaNair', id: 'priya', at: dispatch.person, turn: Math.PI, pose: 'type', seat: dispatch.seat, rest: dispatch.rest },
   { who: 'vicDoyle', id: 'vic', at: [2.2, 0.25], turn: -0.5, pose: 'write' },
   { who: 'danaCole', id: 'dana', at: [6.75, 4.45], turn: Math.PI, pose: 'scan' },
-  { who: 'driver', id: 'rui', at: [4.95, -4.4], turn: 0, pose: 'note', seat: 0.53 },
+  { who: 'driver', id: 'rui', at: [4.95, -4.4], turn: 0, pose: 'note', seat: 0.53, rest: 0.195 },
 ]
 
 /** The switch and the patch panel: port n of the switch and socket n of the panel, on the cabinet's face. */
@@ -273,7 +273,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   const seat = (kit: Kit, x: number, z: number, color: number) => { kit.box(x, 0, z, 0.4, 0.035, 0.4, steel, { surface: 'metal' }); kit.box(x, 0.035, z, 0.07, 0.415, 0.07, steel, { surface: 'metal' }); kit.box(x, 0.45, z, 0.46, 0.08, 0.46, color, { surface: 'satin' }); kit.box(x, 0.53, z - 0.22, 0.46, 0.5, 0.05, color, { surface: 'satin' }) }
   const stage = stageOf(scene)
   // Someone is sitting on this one, and on the second seat by reception, so neither is there to be shoved about.
-  stage.thing('dispatch chair', { rel: { fixed: [dispatch.chair[0], 0, dispatch.chair[1]], yaw: Math.PI }, kind: 'static' }, (k) => officeChair(k))
+  stage.thing('dispatch chair', { rel: { fixed: [dispatch.chair[0], 0, dispatch.chair[1]], yaw: Math.PI }, kind: 'static' }, (k) => officeChair(k, dispatch.raised))
   coatStand(kit.at(-2.45, 0, -0.95, Math.PI))
 
   // Comms room: the open wall cabinet, the server and router, the console laptop, shelves.
@@ -593,7 +593,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   }), inHand)
   const bay = createBay(scene, body.camera)
   const people = staff.map((s) => {
-    const person = createPerson(cast[s.who], { pose: s.pose, seat: s.seat })
+    const person = createPerson(cast[s.who], { pose: s.pose, seat: s.seat, rest: s.rest })
     const placed = stand(person, s.at[0], 0, s.at[1], s.turn)
     if (s.who === 'priyaNair') person.typeOn(dispatch.hands)
     return placed

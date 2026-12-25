@@ -7,7 +7,11 @@ import * as THREE from 'three'
 
 /** What makes one face differ from another, each about 1. */
 export type Beard = { color: THREE.Color; full: number; lip: boolean }
-export type Traits = { jaw: number; chin: number; nose: number; cheek: number; lips: number; eyes: number; brow: number; age: number }
+export type Traits = {
+  /** How wide the jaw is at its corners, how wide the chin, and how much lower it hangs, 0 to 1. */
+  jaw: number; chin: number; long: number
+  nose: number; lips: number; eyes: number; brow: number
+}
 
 export const moves = ['jaw', 'smile', 'sad', 'press', 'round', 'worry', 'frown', 'raise', 'half', 'shut'] as const
 export type Move = (typeof moves)[number]
@@ -29,32 +33,53 @@ function curve(points: [number, number][]) {
 }
 
 const TOP = 0.66
-const width = curve([[0, 0.145], [0.05, 0.212], [0.13, 0.272], [0.23, 0.31], [0.35, 0.33], [0.46, 0.335], [0.56, 0.336], [TOP, 0.335]])
-const ahead = curve([[0, 0.29], [0.05, 0.338], [0.13, 0.36], [0.22, 0.37], [0.32, 0.374], [0.45, 0.374], [0.56, 0.378], [TOP, 0.378]])
-const behind = curve([[0, 0.13], [0.1, 0.21], [0.22, 0.29], [0.35, 0.37], [0.5, 0.415], [TOP, 0.425]])
-const noseOut = curve([[0.262, 0], [0.3, 0.02], [0.338, 0.048], [0.365, 0.053], [0.4, 0.036], [0.46, 0.014], [0.53, 0]])
-const noseWide = curve([[0.3, 0.042], [0.35, 0.044], [0.42, 0.034], [0.53, 0.036]])
+/** The front outline above the cheekbones, and the middle of the face and the back of the head from the side. */
+const BONE = 0.345
+const width = curve([[BONE, 0.303], [0.46, 0.314], [0.56, 0.323], [TOP, 0.33]])
+const ahead = curve([[BONE, 0.373], [0.46, 0.374], [0.56, 0.378], [TOP, 0.378]])
+const behind = curve([[0.2, 0.21], [BONE, 0.318], [0.43, 0.374], [0.53, 0.412], [TOP, 0.425]])
+const noseOut = curve([[0.268, 0], [0.297, 0.026], [0.33, 0.058], [0.357, 0.063], [0.4, 0.046], [0.46, 0.024], [0.53, 0.006], [0.58, 0]])
+const noseWide = curve([[0.3, 0.043], [0.345, 0.042], [0.42, 0.03], [0.53, 0.034]])
 
-export const EYE = { x: 0.146, y: 0.46, r: 0.08 }
-export const MOUTH = { y: 0.216, half: 0.074 }
+export const EYE = { x: 0.138, y: 0.46, r: 0.08 }
+export const MOUTH = { y: 0.203, half: 0.074 }
+/** How high the chin is above the foot of the head's own measure: nose to chin is a little less than brow to nose, with the mouth a third of the way down it. */
+export const CHIN = 0.06
 
 export function sculpt(f: Traits) {
   const eyeR = EYE.r * f.eyes
+  /**
+   * The jaw's lower edge, seen from below: across the chin, straight back to the corner under the ear, and round the
+   * nape. From the front and from the side alike it is one straight line from the chin to the corner.
+   */
+  const CORNER = 0.165, NAPE = 0.2, chinY = CHIN - 0.012 * (f.long - 0.4), chinX = 0.112 * f.chin, chinZ = 0.36, cornerX = 0.252 * f.jaw
+  const long = Math.hypot(cornerX - chinX, chinZ - 0.02), nx = (chinZ - 0.02) / long, nz = (cornerX - chinX) / long, slant = nx * cornerX + nz * 0.02
+  // Behind the corner the edge turns in to the neck.
+  const inward = Math.hypot(0.13, cornerX - 0.09), bx = 0.13 / inward, bz = (cornerX - 0.09) / inward, turn = bx * cornerX
+  const edge = (a: number) => {
+    const s = Math.abs(Math.sin(a)), c = Math.cos(a), sides = [c / chinZ, (nx * s + nz * c) / slant, s / cornerX, (bx * s - bz * c) / turn, -c / 0.16]
+    // Corners a little rounded: the sides melt into each other where they meet.
+    const r = sides.reduce((sum, n) => sum + Math.max(0, n) ** 7, 0) ** (-1 / 7), z = r * c
+    return { r, y: z > 0 ? lerp(CORNER, chinY, Math.min(1, z / (chinZ * 0.94))) : lerp(CORNER, NAPE, smoothstep(-z, 0, 0.1)) }
+  }
+  let edgeAt = NaN, edgeIs = edge(0)
+  const below = (a: number) => { if (a !== edgeAt) { edgeAt = a; edgeIs = edge(a) } return edgeIs }
+  /** How much higher than its row a place is, so that the lowest row is the jaw's edge. */
+  const lift = (a: number, t: number) => below(a).y * Math.max(0, 1 - t / lerp(0.2, 0.56, smoothstep(Math.abs(a), 0.4, 1.3))) ** 2
   /** The plain head at an angle round it (0 is ahead) and a height: x, y, z. */
   const base = (a: number, t: number, into: THREE.Vector3) => {
-    const s = Math.sin(a), c = Math.cos(a)
-    const low = 1 - smoothstep(t, 0.02, 0.34), chin = 1 - smoothstep(t, 0, 0.14)
-    let w = width(Math.min(t, TOP)) * lerp(1, f.jaw, low) * lerp(1, f.chin, chin)
-    let d = c >= 0 ? ahead(Math.min(t, TOP)) : behind(Math.min(t, TOP))
+    const s = Math.sin(a), c = Math.cos(a), jaw = below(a), y = t + lift(a, t), at = clamp(y, BONE, TOP)
+    let w = width(at), d = c >= 0 ? ahead(at) : behind(Math.min(y, TOP))
     if (t > TOP) {
       const dome = Math.max(0, 1 - ((t - TOP) / (1 - TOP)) ** 2.25) ** (1 / 2.25)
       w *= dome
       d *= dome
     }
-    const n = 2.25
-    const r = (Math.abs(s / Math.max(w, 1e-5)) ** n + Math.abs(c / Math.max(d, 1e-5)) ** n) ** (-1 / n)
-    // The jaw rises from the chin to the ears, and the nape is higher still.
-    return into.set(r * s, t + 0.21 * ((1 - c) / 2) * Math.max(0, 1 - t) ** 2, r * c)
+    const n = 2.25, full = (Math.abs(s / Math.max(w, 1e-5)) ** n + Math.abs(c / Math.max(d, 1e-5)) ** n) ** (-1 / n)
+    // Below the cheekbones the face runs straight down and in to the jaw's edge.
+    const part = (BONE - y) / (BONE - jaw.y), soft = c < 0 ? lerp(0.12, 0.22, Math.min(1, -c * 1.5)) : 0.12, k = Math.min(1, soft * Math.log1p(Math.exp(part / soft)))
+    const r = lerp(full, jaw.r, k ** 1.2) * (1 - 0.05 * Math.max(0, 1 - t / 0.05) ** 2)
+    return into.set(r * s, y, r * c)
   }
   /** What the face adds to the plain head, forward, at a place on its front. */
   const features = (x: number, y: number) => {
@@ -62,14 +87,13 @@ export function sculpt(f: Traits) {
     const lipTaper = Math.max(0, 1 - (ax / (MOUTH.half * 1.02)) ** 2)
     // Few, soft forms: a small nose, a little fullness in the cheeks, a mouth and a round chin.
     return noseOut(y) * f.nose * Math.exp(-((x / noseWide(y)) ** 2))
-      + 0.008 * f.brow * bump((ax - 0.12) / 0.1, (y - 0.6) / 0.05)
-      + 0.012 * f.cheek * bump((ax - 0.19) / 0.09, (y - 0.31) / 0.08)
-      - 0.008 * f.age * bump((ax - 0.15) / 0.03, (y - 0.26) / 0.05)
-      + 0.01 * bump(ax / 0.1, (y - 0.215) / 0.06)
-      + 0.008 * f.lips * lipTaper * Math.exp(-(((y - 0.228) / 0.011) ** 2))
-      + 0.011 * f.lips * lipTaper * Math.exp(-(((y - 0.2) / 0.013) ** 2))
+      + 0.012 * f.brow * bump((ax - 0.12) / 0.1, (y - 0.585) / 0.045)
+      + 0.01 * bump(ax / 0.1, (y - MOUTH.y) / 0.06)
+      + 0.008 * f.lips * lipTaper * Math.exp(-(((y - MOUTH.y - 0.012) / 0.011) ** 2))
+      + 0.011 * f.lips * lipTaper * Math.exp(-(((y - MOUTH.y + 0.016) / 0.013) ** 2))
       - 0.005 * lipTaper * Math.exp(-(((y - MOUTH.y) / 0.005) ** 2))
-      + 0.014 * bump(ax / (0.075 * f.chin), (y - 0.1) / 0.05)
+      - 0.006 * bump(ax / 0.09, (y - MOUTH.y + 0.052) / 0.022)
+      + 0.013 * bump(ax / (0.08 * f.chin), (y - CHIN - 0.04) / 0.045)
   }
   const spare = new THREE.Vector3()
   const at = (a: number, t: number, into: THREE.Vector3) => {
@@ -82,19 +106,33 @@ export function sculpt(f: Traits) {
     let low = 0, high = 1.5
     const ax = Math.abs(x)
     for (let i = 0; i < 13; i++) {
-      const a = (low + high) / 2, lift = 0.21 * ((1 - Math.cos(a)) / 2)
+      const a = (low + high) / 2
       let t = y
-      for (let k = 0; k < 2; k++) t = y - lift * Math.max(0, 1 - t) ** 2
+      for (let k = 0; k < 2; k++) t = Math.max(0, y - lift(a, t))
       base(a, t, spare)
       if (spare.x < ax) low = a
       else high = a
     }
     return spare.z + features(x, y) * smoothstep(Math.cos(low), 0.1, 0.45)
   }
-  const eyeZ = front(EYE.x, EYE.y) - eyeR * 0.93
-  return { at, front, eyeR, eyeZ }
+  const eyeZ = front(EYE.x, EYE.y) - eyeR * 1.03
+  /** The row that is at a height, at an angle round the head. */
+  const rowAt = (a: number, y: number) => {
+    let t = y
+    for (let k = 0; k < 4; k++) t = Math.max(0, y - lift(a, t))
+    return t
+  }
+  /** How wide the head is beside a height, at an angle round it: where an ear or the arm of a pair of glasses is. */
+  const side = (a: number, y: number) => Math.abs(base(a, rowAt(a, y), spare).x)
+  return { at, front, side, rowAt, eyeR, eyeZ }
 }
 export type Shape = ReturnType<typeof sculpt>
+
+/** How far inside a beard a place is, below 0 outside it: under the lip in front, up past the mouth's corners and before the ears. */
+export function bearded(a: number, y: number) {
+  const side = Math.abs(a), top = lerp(lerp(MOUTH.y - 0.054, 0.34, smoothstep(side, 0.2, 1.05)), 0.5, smoothstep(side, 1.12, 1.42))
+  return Math.min(top + 0.007 * Math.sin(a * 37) + 0.005 * Math.sin(a * 71 + 1) - y, (1.7 - side) * 0.35)
+}
 
 /** What an expression does to a place on the face. `side` is which lip of the mouth's slit it belongs to: -1 the lower. */
 export function moved(move: Move, p: THREE.Vector3, side: number, into: THREE.Vector3) {
@@ -105,10 +143,11 @@ export function moved(move: Move, p: THREE.Vector3, side: number, into: THREE.Ve
   const corner = bump((ax - MOUTH.half) / 0.045, below / 0.05)
   if (move === 'jaw') {
     // The chin takes the lower lip with it; the upper lip stays where it is.
-    const chin = 1 - smoothstep(p.y, 0.12, 0.31)
+    // It turns about its corners, so its edge stays straight.
+    const chin = (1 - smoothstep(p.y, 0.11, 0.29)) * clamp(p.z / 0.34, 0, 1)
     const near = Math.exp(-((below / 0.035) ** 2)) * lip ** 0.6
     const share = side < 0 ? chin + (1 - chin) * near : side > 0 ? chin * (1 - Math.exp(-((below / 0.05) ** 2)) * lip ** 0.6) : chin
-    return into.set(-p.x * 0.1 * corner, -0.085 * share, -0.022 * share).multiplyScalar(ahead)
+    return into.set(-p.x * 0.1 * corner, -0.06 * share, -0.02 * share).multiplyScalar(ahead)
   }
   if (move === 'smile') {
     const cheek = bump((ax - 0.155) / 0.06, (p.y - 0.345) / 0.06)
@@ -128,6 +167,24 @@ export function moved(move: Move, p: THREE.Vector3, side: number, into: THREE.Ve
   if (move === 'frown') return into.set(-s * 0.012 * brow * bump((ax - 0.07) / 0.05, 0), -0.03 * brow * bump((ax - 0.06) / 0.07, 0) + 0.006 * brow * bump((ax - 0.2) / 0.045, 0), 0.008 * brow * bump((ax - 0.05) / 0.05, 0)).multiplyScalar(ahead)
   if (move === 'raise') return into.set(0, 0.026 * brow * smoothstep(0.26 - ax, 0, 0.08), 0).multiplyScalar(ahead)
   return into
+}
+
+/**
+ * Brings the top of the head down towards the brows, with whatever is on it: skull, hair, hats and all, so that they
+ * keep fitting. Below the brows nothing moves.
+ */
+export function lowCrown(g: THREE.BufferGeometry) {
+  const at = g.attributes.position, n = g.attributes.normal, SOFT = 0.03, BY = 0.17, v = new THREE.Vector3()
+  for (let i = 0; i < at.count; i++) {
+    const over = (at.getY(i) - 0.63) / SOFT, dome = 1 - 0.1 * smoothstep(at.getY(i), 0.72, 1.06)
+    // Drawn in a little as well, or it would come out flat on top.
+    at.setX(i, at.getX(i) * dome)
+    at.setZ(i, (at.getZ(i) + 0.02) * dome - 0.02)
+    at.setY(i, at.getY(i) - BY * SOFT * (over > 20 ? over : Math.log1p(Math.exp(over))))
+    v.set(n.getX(i), n.getY(i) / (1 - BY / (1 + Math.exp(-over))), n.getZ(i)).normalize()
+    n.setXYZ(i, v.x, v.y, v.z)
+  }
+  return g
 }
 
 type Tone = (p: THREE.Vector3, into: THREE.Color) => THREE.Color
@@ -155,7 +212,7 @@ export function faceShape(shape: Shape, f: Traits, tone: Tone, colors: { skin: T
   // The skull: rows close together where the face is, columns close together at the front.
   const heights: number[] = []
   const run = (from: number, to: number, step: number) => { for (let y = from; y < to - 1e-6; y += step) heights.push(y) }
-  run(0, 0.15, 0.0165); run(0.15, MOUTH.y, 0.0066); heights.push(MOUTH.y, MOUTH.y)
+  run(0, 0.15, 0.0165); run(0.15, MOUTH.y - 0.003, 0.0066); heights.push(MOUTH.y, MOUTH.y)
   run(MOUTH.y + 0.0066, 0.256, 0.0066); run(0.262, 0.36, 0.0105); run(0.363, 0.65, 0.0118)
   for (let k = 0; k < 13; k++) heights.push(TOP + (1 - TOP) * Math.sin((k / 12) * Math.PI / 2))
   const slit = heights.indexOf(MOUTH.y)
@@ -165,7 +222,7 @@ export function faceShape(shape: Shape, f: Traits, tone: Tone, colors: { skin: T
   /** How deep each point was pushed in behind the eyes. The skin beside it is lit as if it were not. */
   const hollows: number[] = []
   const socket = (x: number, y: number) => {
-    const far = Math.hypot((Math.abs(x) - EYE.x) / 0.091, (y - EYE.y - 0.007) / 0.06)
+    const far = Math.hypot((Math.abs(x) - EYE.x) / (Math.abs(x) > EYE.x ? 0.083 : 0.091), (y - EYE.y - 0.007) / 0.06)
     return 0.075 * (1 - smoothstep(far, 0.55, 0.9))
   }
   for (let j = 0; j < UNDER + heights.length; j++) for (const a of angles) {
@@ -173,8 +230,8 @@ export function faceShape(shape: Shape, f: Traits, tone: Tone, colors: { skin: T
     shape.at(a, heights[row], p)
     if (j < UNDER) {
       // Under the chin the surface runs back to the neck.
-      const k = (UNDER - j) / UNDER
-      p.set(lerp(p.x, p.x * 0.45, k), p.y - 0.012 * Math.sin(k * Math.PI) + 0.03 * k, lerp(p.z, p.z * 0.45 - 0.02, k))
+      const k = ((UNDER - j) / UNDER) ** 2.2
+      p.set(lerp(p.x, p.x * 0.12, k), lerp(p.y, Math.max(p.y + 0.01, 0.13), k), lerp(p.z, p.z * 0.12 - 0.02, k))
     }
     tone(p, c)
     if (j < UNDER) c.multiplyScalar(0.9 - 0.06 * (UNDER - j))
@@ -192,7 +249,7 @@ export function faceShape(shape: Shape, f: Traits, tone: Tone, colors: { skin: T
     const edge = (v: number, shut: number, into: THREE.Vector2) => {
       // v runs from the inner corner to the outer.
       const arch = Math.max(0, 1 - Math.abs(v + (up > 0 ? lerp(0.12, -0.15, shut) : -0.15) * (1 - v * v)) ** 2.3)
-      const open = up > 0 ? 0.034 * f.eyes : -0.032 * f.eyes, closed = -0.029 * f.eyes
+      const open = up > 0 ? 0.037 * f.eyes : -0.032 * f.eyes, closed = -0.029 * f.eyes
       return into.set(v * 0.069 * f.eyes, lerp(open, closed, up > 0 ? shut : shut * 0.12) * arch + v * 0.004)
     }
     const skins = new Map<number, number>()
@@ -237,7 +294,7 @@ export function faceShape(shape: Shape, f: Traits, tone: Tone, colors: { skin: T
   for (const s of [-1, 1]) {
     const first = spots.length, STEPS = 13
     for (const k of [-1, -0.5, 0, 0.5, 1]) for (let i = 0; i < STEPS; i++) {
-      const t = i / (STEPS - 1), x = lerp(0.062, 0.226, t), y = 0.578 + 0.022 * Math.sin(Math.min(1, t * 1.25) * 1.9) - 0.022 * t * t
+      const t = i / (STEPS - 1), x = lerp(0.056, 0.216, t), y = 0.578 + 0.022 * Math.sin(Math.min(1, t * 1.25) * 1.9) - 0.013 * t * t
       const half = 0.0165 * f.brow * (1 - 0.75 * t ** 1.8) * Math.min(1, 0.25 + t * 4), yy = y + k * half
       put(p.set(s * x, yy, shape.front(s * x, yy) + 0.006 * (1 - k * k) - 0.0015), colors.brow)
     }
@@ -245,21 +302,21 @@ export function faceShape(shape: Shape, f: Traits, tone: Tone, colors: { skin: T
   }
 
   if (beard) {
-    const N = 41, deep = beard.color, UP = [0.36, 0.42]
+    const N = 49, deep = beard.color
     if (beard.full > 0) {
       // From in front of one ear round the jaw to the other, under the lip and down over the chin.
-      const first = spots.length, rows = 15, out = new THREE.Vector3()
+      const first = spots.length, rows = 20, out = new THREE.Vector3()
       for (let j = 0; j < rows; j++) for (let i = 0; i < N; i++) {
-        const a = lerp(-1.62, 1.62, i / (N - 1)), side = Math.abs(a), t = lerp(-0.07, 0.42, j / (rows - 1))
+        const a = lerp(-1.62, 1.62, i / (N - 1)), side = Math.abs(a), t = lerp(-0.07, 0.5, j / (rows - 1))
         shape.at(a, Math.max(0, t), p)
         if (t < 0) p.set(p.x * (1 + t * 4), p.y + t * 0.25, p.z * (1 + t * 3.2) - 0.004)
-        // Its upper edge: below the lower lip in front, rising past the mouth's corners to the ears.
-        const top = lerp(0.158, UP[0] + 0.05, smoothstep(side, 0.2, 1.1)), inside = smoothstep(top - p.y, -0.03, 0.045) * smoothstep(1.66 - side, 0, 0.12)
+        // It grows out of skin that is already dark with it, so that it has no edge.
+        const inside = smoothstep(bearded(a, p.y), 0, 0.075)
         out.set(p.x, 0, p.z + 0.05).normalize()
         const fuzz = 1 + 0.1 * Math.sin(i * 2.7 + j * 1.9)
-        p.addScaledVector(out, lerp(-0.02, 0.03 * beard.full * fuzz, inside))
+        p.addScaledVector(out, lerp(-0.012, 0.03 * beard.full * fuzz * lerp(1, 0.4, smoothstep(side, 0.45, 1.05)), inside) - 0.12 * smoothstep(-bearded(a, p.y), 0.02, 0.09))
         p.y -= 0.02 * beard.full * inside * (1 - smoothstep(p.y, -0.02, 0.1))
-        put(p, c.copy(deep).multiplyScalar(0.8 + 0.2 * fuzz * inside), -1)
+        put(p, c.copy(deep).multiplyScalar(0.84 + 0.16 * fuzz), -1)
       }
       sheet(first, rows, N)
     }
@@ -267,7 +324,7 @@ export function faceShape(shape: Shape, f: Traits, tone: Tone, colors: { skin: T
       const first = spots.length, STEPS = 17
       for (const k of [-1, -0.5, 0, 0.5, 1]) for (let i = 0; i < STEPS; i++) {
         const v = (i / (STEPS - 1)) * 2 - 1, x = v * 0.1, half = 0.017 * (1 - 0.5 * v * v) * (1 - 0.35 * Math.exp(-((v / 0.12) ** 2)))
-        const y = 0.263 - 0.03 * v * v + k * half
+        const y = MOUTH.y + 0.041 - 0.013 * v * v + k * half
         put(p.set(x, y, shape.front(x, y) + 0.017 * (1 - k * k) - 0.002), c.copy(deep).multiplyScalar(0.92 + 0.1 * Math.sin(i * 2.3)), 1)
       }
       sheet(first, 5, STEPS)
@@ -279,14 +336,14 @@ export function faceShape(shape: Shape, f: Traits, tone: Tone, colors: { skin: T
   const bag = spots.length
   for (let j = 0; j < 7; j++) for (let i = 0; i < 11; i++) {
     const a = lerp(-1.4, 1.4, i / 10), b = lerp(-1.4, 1.4, j / 6)
-    const id = put(p.set(Math.sin(a) * Math.cos(b) * 0.085, 0.195 + Math.sin(b) * 0.075, lipZ - 0.075 + Math.cos(a) * Math.cos(b) * 0.035), dark)
+    const id = put(p.set(Math.sin(a) * Math.cos(b) * 0.085, MOUTH.y + Math.sin(b) * 0.034, lipZ - 0.07 + Math.cos(a) * Math.cos(b) * 0.035), dark)
     follow.set(id, 0)
   }
   sheet(bag, 7, 11)
   const teeth = spots.length
-  for (const y of [0.213, 0.234]) for (let i = 0; i < 11; i++) {
+  for (const y of [MOUTH.y - 0.003, MOUTH.y + 0.018]) for (let i = 0; i < 11; i++) {
     const x = lerp(-0.05, 0.05, i / 10)
-    follow.set(put(p.set(x, y, lipZ - 0.026 - x * x * 5), tooth), 0)
+    follow.set(put(p.set(x, y, lipZ - 0.032 - x * x * 5), tooth), 0)
   }
   sheet(teeth, 2, 11)
 

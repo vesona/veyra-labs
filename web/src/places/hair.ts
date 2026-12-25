@@ -33,7 +33,7 @@ function sheet(spots: number[], shades: number[], rows: number, cols: number) {
 
 /** Where hair starts, by the angle from straight ahead: forehead, temple, before the ear, behind it, nape. */
 export type Hairline = [forehead: number, temple: number, ear: number, behind: number, nape: number]
-const spotsAt = [0, 0.85, 1.42, 1.85, Math.PI]
+const spotsAt = [0, 0.85, 1.55, 2.2, Math.PI]
 export function lineAt(line: Hairline, a: number) {
   const b = Math.abs(a), i = Math.max(1, spotsAt.findIndex((s) => s >= b))
   return lerp(line[i - 1], line[i], smoothstep(b, spotsAt[i - 1], spotsAt[i]))
@@ -52,6 +52,8 @@ export function cap(shape: Shape, line: Hairline, puff: number, color: THREE.Col
     const lift = lerp(-0.03, puff, smoothstep(above, -0.05, 0.07)) - 0.12 * smoothstep(-above, 0.06, 0.2) + grain * smoothstep(above, 0, 0.08)
     out.set(p.x / SIZE.x ** 2, Math.max(0, p.y - MID.y) / SIZE.y ** 2, (p.z - MID.z) / SIZE.z ** 2).normalize()
     p.addScaledVector(out, lift)
+    // Inside the head it stops well above the jaw.
+    p.y = Math.max(p.y, Math.min(lineAt(line, a) - 0.06, 0.3))
     spots.push(p.x, p.y, p.z)
     c.copy(color).multiplyScalar(0.72 + 0.28 * smoothstep(above, 0.01, 0.14) + grain * 6)
     shades.push(c.r, c.g, c.b)
@@ -71,7 +73,7 @@ export type Lock = {
   wave?: number; tip?: number; shade?: number
 }
 
-export function lock(l: Lock, color: THREE.Color) {
+export function lock(l: Lock, color: THREE.Color, on?: Shape) {
   const STEPS = 15, ACROSS = 7
   const start = new THREE.Vector3(l.from[0], 0, l.from[1])
   start.y = Math.max(0, 1 - Math.abs(start.x) ** N - Math.abs(start.z) ** N) ** (1 / N)
@@ -81,13 +83,22 @@ export function lock(l: Lock, color: THREE.Color) {
   goal.y = high
   goal.normalize()
   const angle = start.angleTo(goal), over = angle * 0.4, whole = over + down, path: THREE.Vector3[] = []
-  const d = new THREE.Vector3(), side = new THREE.Vector3().crossVectors(start, goal).normalize()
+  const d = new THREE.Vector3(), q = new THREE.Vector3(), side = new THREE.Vector3().crossVectors(start, goal).normalize()
   for (let i = 0; i < STEPS; i++) {
     const t = i / (STEPS - 1), gone = t * whole, k = Math.min(1, gone / Math.max(over, 1e-4)), drop = Math.max(0, gone - over)
     d.copy(start).multiplyScalar(Math.sin((1 - k) * angle)).addScaledVector(goal, Math.sin(k * angle)).normalize()
     const r = (Math.abs(d.x) ** N + Math.abs(d.y) ** N + Math.abs(d.z) ** N) ** (-1 / N)
     const lift = l.lift * Math.sin(Math.min(1, t * 1.7) * Math.PI / 2) + (l.end - l.lift) * smoothstep(t, 0.6, 1)
     const p = new THREE.Vector3(d.x * r * (SIZE.x + lift), d.y * r * (SIZE.y + lift) - drop, d.z * r * (SIZE.z + lift)).add(MID)
+    if (on && drop > 0) {
+      // Short hair lies on the head all the way down, in to the nape.
+      const a = Math.atan2(p.x, p.z)
+      let t = p.y
+      for (let n = 0; n < 4; n++) t = Math.max(0, t + p.y - on.at(a, t, q).y)
+      const most = Math.hypot(q.x, q.z) + Math.max(0.012, l.end), far = Math.hypot(p.x, p.z)
+      const by = lerp(1, most / far, smoothstep(drop, 0, 0.14))
+      if (far > most) { p.x *= by; p.z *= by }
+    }
     path.push(p.addScaledVector(side, (l.wave ?? 0) * Math.sin(t * 9 + l.to[0] * 5) * t))
   }
   const spots: number[] = [], shades: number[] = [], along = new THREE.Vector3(), out = new THREE.Vector3(), across = new THREE.Vector3(), c = new THREE.Color()
@@ -113,8 +124,8 @@ export function lock(l: Lock, color: THREE.Color) {
 export type Style = 'short' | 'cropped' | 'receding' | 'sidepart' | 'bun' | 'bob' | 'ponytail' | 'wavy' | 'curls' | 'bald'
 
 const lines: Record<Style, Hairline> = {
-  short: [0.83, 0.7, 0.5, 0.42, 0.2], cropped: [0.84, 0.7, 0.5, 0.44, 0.22], receding: [0.97, 0.78, 0.48, 0.42, 0.2], sidepart: [0.84, 0.7, 0.5, 0.42, 0.2],
-  bun: [0.83, 0.69, 0.46, 0.4, 0.2], ponytail: [0.82, 0.68, 0.46, 0.4, 0.2], bob: [0.82, 0.68, 0.42, 0.3, 0.16], wavy: [0.82, 0.68, 0.42, 0.3, 0.16], curls: [0.82, 0.68, 0.46, 0.34, 0.16], bald: [0.82, 0.68, 0.46, 0.4, 0.2],
+  short: [0.79, 0.69, 0.5, 0.27, 0.18], cropped: [0.8, 0.69, 0.5, 0.28, 0.19], receding: [0.91, 0.75, 0.48, 0.27, 0.18], sidepart: [0.8, 0.69, 0.5, 0.27, 0.18],
+  bun: [0.79, 0.68, 0.46, 0.28, 0.19], ponytail: [0.79, 0.67, 0.46, 0.28, 0.19], bob: [0.79, 0.67, 0.42, 0.3, 0.16], wavy: [0.79, 0.67, 0.42, 0.3, 0.16], curls: [0.79, 0.67, 0.46, 0.34, 0.16], bald: [0.82, 0.68, 0.46, 0.4, 0.2],
 }
 
 export function dressHair(shape: Shape, style: Style, hair: string, seed: number, covered: boolean, put: Put) {
@@ -123,15 +134,16 @@ export function dressHair(shape: Shape, style: Style, hair: string, seed: number
   const line = lines[style]
   put(cap(shape, line, covered ? 0.008 : style === 'cropped' ? 0.016 : 0.02, color, style === 'cropped' ? 0.003 : 0.001))
   if (covered && style !== 'bob' && style !== 'wavy' && style !== 'ponytail') return
-  const comb = (l: Lock) => put(lock({ shade: 1 + jitter(0.09), ...l }, color))
+  const comb = (l: Lock) => put(lock({ shade: 1 + jitter(0.09), ...l }, color, style === 'short' || style === 'sidepart' || style === 'receding' ? shape : undefined))
   if (style === 'bob' || style === 'wavy') {
     const wavy = style === 'wavy', part = 0.24
     // Two layers from the parting down each side and round the back, then the front ones that frame the face.
-    for (const [layer, n] of [[0, 11], [1, 9]] as const) for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
+    for (const [layer, n] of [[0, 11], [1, 10]] as const) for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
       const k = i / (n - 1), a = s * lerp(Math.PI, 1.14, k)
       comb({
-        from: [part + s * 0.02, lerp(-0.72, 0.6, k)], to: [a + jitter(0.05), (wavy ? 0.0 : 0.1) + layer * 0.07 + jitter(0.018) + 0.03 * k],
-        wide: 0.088 + jitter(0.01), thick: 0.034, lift: 0.045 + layer * 0.016 + jitter(0.004), end: wavy ? 0.06 : -0.03, wave: wavy ? 0.03 : 0.003, tip: 0.72,
+        // The ends are not cut along one line, and thin out in to the neck.
+        from: [part + s * 0.02, lerp(-0.72, 0.6, k)], to: [a + jitter(0.07), (wavy ? 0.0 : 0.08) + layer * 0.075 + jitter(0.02) + 0.03 * k],
+        wide: 0.09 + jitter(0.01), thick: 0.026, lift: 0.03 + layer * 0.013 + jitter(0.005), end: wavy ? 0.035 + jitter(0.025) : lerp(-0.1, -0.045, k) + jitter(0.018), wave: wavy ? 0.03 : 0.007, tip: 0.62 + jitter(0.1),
       })
     }
     for (const [a, y, z, lift] of [[-1.02, 0.13, 0.7, 0.056], [-0.98, 0.3, 0.8, 0.066], [1.02, 0.14, 0.66, 0.054], [0.98, 0.32, 0.78, 0.062]])
@@ -159,7 +171,7 @@ export function dressHair(shape: Shape, style: Style, hair: string, seed: number
       put(tinted(new THREE.TorusGeometry(0.045, 0.02, 8, 16).translate(0, 0.72, -0.47), new THREE.Color('#2a2a30'), 1))
       for (let i = 0; i < 9; i++) {
         const a = (i / 9) * Math.PI * 2, x = Math.cos(a) * 0.05, z = Math.sin(a) * 0.04
-        put(strand([[x * 0.4, 0.72, -0.46], [x, 0.7, -0.56 + z], [x * 1.4, 0.52, -0.6 + z], [x * 1.3, 0.3, -0.57 + z], [x * 0.5, 0.12, -0.53 + z * 0.5]], 0.05, color, 1 + jitter(0.12)))
+        put(strand([[x * 0.4, 0.72, -0.42], [x, 0.7, -0.56 + z], [x * 1.4, 0.52, -0.6 + z], [x * 1.3, 0.3, -0.57 + z], [x * 0.5, 0.12, -0.53 + z * 0.5]], 0.05, color, 1 + jitter(0.12)))
       }
     }
     return
@@ -195,8 +207,8 @@ export function dressHair(shape: Shape, style: Style, hair: string, seed: number
   }
   for (let i = 0; i < 10; i++) {
     const k = i / 9
-    if (part) comb({ from: [0.52, lerp(-0.35, 0.8, k)], to: [lerp(-1.9, -0.72, k) + jitter(0.05), lerp(0.74, 0.8, k)], wide: 0.08, thick: 0.034, lift: 0.075, end: 0.026 })
-    else comb({ from: [lerp(-0.55, 0.55, k), -0.15 + jitter(0.12)], to: [lerp(-0.8, 0.8, k), 0.85 + jitter(0.02)], wide: 0.07, thick: 0.034, lift: 0.055 + jitter(0.012), end: 0.045 })
+    if (part) comb({ from: [0.52, lerp(-0.35, 0.8, k)], to: [lerp(-1.9, -0.72, k) + jitter(0.05), lerp(0.72, 0.77, k)], wide: 0.08, thick: 0.034, lift: 0.075, end: 0.026 })
+    else comb({ from: [lerp(-0.55, 0.55, k), -0.15 + jitter(0.12)], to: [lerp(-0.8, 0.8, k), 0.81 + jitter(0.02)], wide: 0.07, thick: 0.034, lift: 0.055 + jitter(0.012), end: 0.045 })
   }
 }
 

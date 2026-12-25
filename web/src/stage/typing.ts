@@ -7,8 +7,13 @@ export type V = [number, number, number]
 export type Workstation = {
   /** Where the person is, and the way they face: 0 is toward +z. */
   person: [number, number]
-  /** Their chair, drawn back a little so that its arms stop short of the desk. */
+  /** Their chair, whose back they sit against. Its arms stop short of the desk. */
   chair: [number, number]
+  /** How much higher than usual the chair is set, so that the forearms come in level with the keys; and its seat then. */
+  raised: number
+  seat: number
+  /** How far behind the person the chair's back is. */
+  rest: number
   yaw: number
   /** The middle of the keyboard, on the surface it lies on. */
   keyboard: V
@@ -17,7 +22,11 @@ export type Workstation = {
 }
 
 /** From the edge of the desk to the middle of the person, and on to the middle of the keyboard. */
-const BACK = 0.2, IN = 0.14
+const BACK = 0.27, IN = 0.14
+/** How far behind the middle of an office chair somebody is who sits back in it. */
+export const SITS = 0.06
+/** From the middle of the office chair to the front of its back. */
+export const CHAIR_BACK = 0.204
 /** The keys' height above the surface. */
 const KEYS = 0.026
 
@@ -27,5 +36,6 @@ export function workstation(edge: [number, number], top: number, yaw: number): W
   const keyboard: V = [edge[0] + ahead[0] * IN, top, edge[1] + ahead[1] * IN]
   const hand = (s: number): V => [keyboard[0] + across[0] * s * 0.09 - ahead[0] * 0.02, top + KEYS, keyboard[2] + across[1] * s * 0.09 - ahead[1] * 0.02]
   const person: [number, number] = [edge[0] - ahead[0] * BACK, edge[1] - ahead[1] * BACK]
-  return { person, chair: [person[0] - ahead[0] * 0.085, person[1] - ahead[1] * 0.085], yaw, keyboard, hands: [hand(-1), hand(1)] }
+  const raised = Math.max(0, top - 0.77)
+  return { person, chair: [person[0] + ahead[0] * SITS, person[1] + ahead[1] * SITS], raised, seat: 0.5 + raised, rest: CHAIR_BACK - SITS, yaw, keyboard, hands: [hand(-1), hand(1)] }
 }

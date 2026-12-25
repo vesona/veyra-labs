@@ -297,8 +297,8 @@ export function receptionDesk(k: Kit, w = 1.5) {
   }
 }
 
-/** A five-legged office chair facing +z. */
-export function officeChair(k: Kit) {
+/** A five-legged office chair facing +z, its seat 0.5 m up, or `raised` higher. */
+export function officeChair(k: Kit, raised = 0) {
   for (let i = 0; i < 5; i++) {
     const leg = k.at(0, 0, 0, (i / 5) * Math.PI * 2)
     leg.box(0, 0.055, 0.14, 0.04, 0.026, 0.27, c.steel, { ...soft, tilt: 0.07 })
@@ -308,10 +308,14 @@ export function officeChair(k: Kit) {
   }
   k.box(0, 0.06, 0, 0.08, 0.05, 0.08, c.steel, round)
   k.box(0, 0.1, 0, 0.062, 0.19, 0.062, c.black, round)
-  k.box(0, 0.29, 0, 0.038, 0.12, 0.038, c.steelLight, round)
+  k.box(0, 0.29, 0, 0.038, 0.12 + raised, 0.038, c.steelLight, round)
+  k = k.at(0, raised, 0)
   k.box(0, 0.4, -0.02, 0.2, 0.035, 0.24, c.black, soft)
   rod(k, [0.08, 0.412, 0.02], [0.24, 0.39, 0.06], 0.014, c.black)
-  k.box(0, 0.43, 0.005, 0.46, 0.07, 0.44, c.fabric, soft)
+  // The front of the seat rounds off, where thighs come down over it.
+  k.box(0, 0.43, -0.035, 0.46, 0.07, 0.36, c.fabric, soft)
+  k.box(0, 0.4305, 0.18, 0.458, 0.06, 0.12, c.fabric, { ...soft, tilt: 0.12 })
+  k.box(0, 0.426, 0.228, 0.455, 0.05, 0.05, c.fabric, { ...soft, tilt: 0.5 })
   // The back: a bent steel stem and a cushion in two panels that leans a little.
   k.box(0, 0.405, -0.19, 0.06, 0.02, 0.14, c.steelDark, metal)
   rod(k, [0, 0.415, -0.255], [0, 0.66, -0.27], 0.04, c.steelDark)

@@ -91,12 +91,12 @@ export function ribbon(rings: Ring[], path: [x: number, y: number, wide: number]
   return surface(spots, spots.length / 3 / ACROSS, ACROSS, path[path.length - 1][1] < path[0][1])
 }
 
-/** A tube down from `at`: rings of [how far down, half width across, half depth, forward shift]. Its top is rounded over. */
-export function tube(at: [number, number, number], rings: [down: number, x: number, z: number, shift?: number, side?: number][], fold?: (down: number, angle: number) => number, around = 19) {
+/** A tube down from `at`: rings of [how far down, half width across, half depth, forward shift, sideways shift, how far the ring is tipped out of the level]. */
+export function tube(at: [number, number, number], rings: [down: number, x: number, z: number, shift?: number, side?: number, tip?: number][], fold?: (down: number, angle: number) => number, around = 19) {
   const spots: number[] = []
-  for (const [down, x, z, shift = 0, side = 0] of rings) for (let i = 0; i < around; i++) {
+  for (const [down, x, z, shift = 0, side = 0, tip = 0] of rings) for (let i = 0; i < around; i++) {
     const a = -(i / (around - 1)) * Math.PI * 2, by = 1 + (fold?.(down, a) ?? 0)
-    spots.push(at[0] + side + Math.sin(a) * x * by, at[1] - down, at[2] + shift + Math.cos(a) * z * by)
+    spots.push(at[0] + side + Math.sin(a) * x * by * Math.cos(tip), at[1] - down + Math.sin(a) * x * by * Math.sin(tip), at[2] + shift + Math.cos(a) * z * by)
   }
   return closed(surface(spots, rings.length, around), rings.length, around)
 }

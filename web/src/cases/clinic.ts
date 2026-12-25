@@ -301,7 +301,7 @@ function deskThings(kit: Kit, scene: THREE.Scene) {
 
 /** Puts someone in the room, with where they go and what they do there. */
 function person(scene: THREE.Scene, id: string, spec: Spec, ...route: Stop[]): Actor {
-  const one = createPerson(spec, { pose: route[0][3] })
+  const one = createPerson(spec, { pose: route[0][3], seat: ana.seat, rest: ana.rest })
   scene.add(one.group)
   return { id, name: spec.name, person: one, route }
 }
@@ -319,7 +319,7 @@ type Walk = [x: number, z: number][]
 function visitors(scene: THREE.Scene) {
   const door: [number, number] = [-0.4, 6.5]
   const make = (spec: Spec, seat: number) => {
-    const person = createPerson(spec, { pose: 'stand', seat })
+    const person = createPerson(spec, { pose: 'stand', seat, rest: 0.27 })
     person.group.visible = false
     person.group.position.set(door[0], 0, door[1])
     scene.add(person.group)
@@ -436,7 +436,7 @@ function build(kit: Kit, scene: THREE.Scene) {
   for (let i = 0; i < 4; i++) stage.thing(`waiting chair ${i + 1}`, { rel: { floor: [-5.3, 3.2 + i * 0.75], yaw: -Math.PI / 2 }, mass: 6, friction: 0.5, name: 'the chair' }, (k) => chair(k, 0, 0, 0, i % 2 ? 0x3f7a72 : 0xc07a4a))
   kit.box(2.6, 0, 3.6, 2.4, 1.05, 0.55, trim, { surface: 'satin' })
   kit.box(2.6, 1.05, 3.6, 2.55, 0.05, 0.7, wood, { surface: 'satin' })
-  officeChair(kit.at(ana.chair[0], 0, ana.chair[1], 0))
+  officeChair(kit.at(ana.chair[0], 0, ana.chair[1], 0), ana.raised)
   coatStand(kit.at(-5.55, 0, 2.2, Math.PI / 2))
   kit.box(-3.4, 0, 4.4, 0.9, 0.42, 0.6, wood, { surface: 'satin' })
   stage.thing('magazines', { rel: { rest: [-3.4, 0.42, 4.4] }, mass: 0.6, name: 'the magazines' }, (k) => {

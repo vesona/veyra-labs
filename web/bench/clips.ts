@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { ringAt, SQUARE, type Ring } from '../src/places/body'
 import { createPerson, type Pose, type Spec } from '../src/places/people'
 
-type Trunk = { rings: Ring[]; waist: number; hips: THREE.Object3D; torso: THREE.Object3D; arms: { arm: THREE.Object3D; elbow: THREE.Object3D; wrist: THREE.Object3D; roll: THREE.Object3D; fingers: THREE.Object3D[] }[] }
+type Trunk = { rings: Ring[]; waist: number; middle: number; hips: THREE.Object3D; torso: THREE.Object3D; chest: THREE.Object3D; arms: { arm: THREE.Object3D; elbow: THREE.Object3D; wrist: THREE.Object3D; roll: THREE.Object3D; fingers: THREE.Object3D[] }[] }
 const DEEP = 0.012
 
 /** How deep, in metres, the worst point of an arm is in each thing; nothing listed is fine. `solids` are boxes, turned as they are. */
@@ -26,12 +26,10 @@ export function clips(person: THREE.Object3D, solids: { name: string; mesh: THRE
     for (let k = 0; k < 4; k++) if (lower.has(who.getComponent(i, k))) held += share.getComponent(i, k)
     if (held < 0.8) continue
     mesh.getVertexPosition(i, world).applyMatrix4(mesh.matrixWorld)
-    // The trunk above the waist goes with the shoulders, below it with the hips.
-    for (const upper of [true, false]) {
-      const bone = upper ? trunk.torso : trunk.hips
+    // The trunk goes with the hips, the lower back and the upper back, from below.
+    for (const [bone, from, low, high] of [[trunk.hips, trunk.waist - trunk.torso.position.y, trunk.rings[0][0] + 0.1, trunk.waist], [trunk.torso, trunk.waist, trunk.waist, trunk.middle], [trunk.chest, trunk.middle, trunk.middle, trunk.rings[8][0]]] as const) {
       bone.worldToLocal(p.copy(world))
-      const y = p.y + (upper ? trunk.waist : trunk.waist - trunk.torso.position.y)
-      const [low, high] = upper ? [trunk.waist, trunk.rings[8][0]] : [trunk.rings[0][0] + 0.1, trunk.waist]
+      const y = p.y + from
       if (y < low || y > high) continue
       const [, w, front, back] = ringAt(trunk.rings, y), d = p.z >= 0 ? front : back
       const out = (Math.abs(p.x / w) ** SQUARE + Math.abs(p.z / d) ** SQUARE) ** (1 / SQUARE)

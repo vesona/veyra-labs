@@ -1,7 +1,7 @@
 import { wire } from '../places/wired'
 import { bundle, lead, run as along } from '../places/lead'
 import { cupboardBody, keyboardBody, monitorBody, printerBody } from '../night/gear'
-import { workstation } from '../stage/typing'
+import { CHAIR_BACK, workstation } from '../stage/typing'
 import * as THREE from 'three'
 import type { Mood } from '../places/finish'
 import { sunThrough } from '../places/look'
@@ -46,8 +46,8 @@ function run(kit: Kit, x1: number, z1: number, x2: number, z2: number) {
 }
 
 /** The shared office chair, turned so that `turn` 0 faces north, toward a desk. */
-function chair(kit: Kit, x: number, z: number, turn: number) {
-  officeChair(kit.at(x, 0, z, turn + Math.PI))
+function chair(kit: Kit, x: number, z: number, turn: number, raised = 0) {
+  officeChair(kit.at(x, 0, z, turn + Math.PI), raised)
 }
 
 function desk(kit: Kit, x: number, z: number, turn: number, w = 1.6, top?: [THREE.Scene, string]) {
@@ -615,7 +615,7 @@ export function makeRoom(bay: boolean) {
 
     // Manager's desk in the south-west, the whiteboard beside it.
     desk(kit, -4.8, 6.0, 0, 1.7, [scene, 'manager desk'])
-    chair(kit, post.chair[0], post.chair[1], 0)
+    chair(kit, post.chair[0], post.chair[1], 0, post.raised)
     ;(scene.userData.keyboards ??= []).push({ at: post.keyboard, yaw: 0 })
     floor.push(monitor(kit, scene, -5.2, 5.75, 0, bay ? deskPicture('Badges and doors', ['> Kestrel Freight', '4 badges, 3 doors', '', 'Press E to manage']).texture : deskPicture('Calendar', ['Mon  09:00  incident review', 'Mon  11:00  IT: suspend?', 'Tue  10:00  auditors'], [{ title: 'Mail', at: [58, 4, 40, 74], mail: [['Partners', ''], ['Auditors', ''], ['Reception', ''], ['Travel', '']] }], 'Elena Vance').texture, post.keyboard[2] - 5.75))
     // Elena's own screen says so when her account is locked.
@@ -631,7 +631,7 @@ export function makeRoom(bay: boolean) {
     // Front desk, and the door with its badge reader.
     kit.box(3.0, 0, 5.0, 1.8, 1.05, 0.55, 0x2c4a57, { surface: 'satin' })
     kit.box(3.0, 1.05, 5.0, 1.95, 0.05, 0.7, wood, { surface: 'satin' })
-    chair(kit, 3.2, 5.75, 0)
+    chair(kit, 3.2, 5.88, 0)
     stage.support('front desk', kit, 3.0, 1.1, 5.0, 1.95, 0.7)
     loose.telephone(stage, { on: 'front desk', at: [0.6, 0.05] })
     loose.mug(stage, 'mug on the front desk', 0xd9a52e, { on: 'front desk', at: [-0.9, 0.1] })
@@ -663,14 +663,14 @@ export function makeRoom(bay: boolean) {
     lived(kit, scene)
     furnish(scene)
     // The night shift: the manager catching up, and somebody on the front desk.
-    const seated = (spec: Spec, x: number, z: number, pose: Pose) => {
-      const one = createPerson(spec, { pose })
+    const seated = (spec: Spec, x: number, z: number, pose: Pose, seat: number, rest: number) => {
+      const one = createPerson(spec, { pose, seat, rest })
       one.group.position.set(x, 0, z)
       one.group.rotation.y = Math.PI
       scene.add(one.group)
       return one
     }
-    const people = [seated(cast.manager, post.person[0], post.person[1], 'type'), seated(cast.morgan, 3.2, 5.75, 'note')]
+    const people = [seated(cast.manager, post.person[0], post.person[1], 'type', post.seat, post.rest), seated(cast.morgan, 3.2, 5.88, 'note', 0.5, CHAIR_BACK)]
     people[0].typeOn(post.hands, [post.keyboard[0] + 0.32, post.keyboard[1] + 0.03, post.keyboard[2]])
     manager = people[0]
     morgan = people[1]

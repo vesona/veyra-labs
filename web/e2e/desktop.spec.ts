@@ -1,0 +1,45 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// The desktop's programs work on the machine the terminal is on, so what is done in a window is read back from it.
+async function desktop(page: Page, program: string) {
+  const attempt = await (await page.request.post('/api/attempts', { data: { exerciseId: 'inventory-firewall-block' } })).json()
+  await page.goto(`/attempts/${attempt.id}`)
+  await page.getByRole('button', { name: 'Desktop', exact: true }).click()
+  const open = async (name: string) => {
+    await page.locator('.os-desktop button', { hasText: name }).dispatchEvent('dblclick')
+    return page.locator('.os-window.os-front', { hasText: name })
+  }
+  const window = await open(program)
+  const run = async (command: string) => (await (await page.request.post(`/api/attempts/${attempt.id}/desk/run`, { data: { command } })).json()).output as string
+  return { window, run, open }
+}
+
+test('an account made in Users and groups is on the machine', async ({ page }) => {
+  const { window, run } = await desktop(page, 'Users and groups')
+  await window.getByLabel('New account').fill('amy')
+  await window.getByRole('button', { name: 'Create' }).click()
+  await expect(window.getByRole('button', { name: 'amy', exact: true })).toBeVisible()
+  expect(await run('getent passwd amy')).toContain('/home/amy')
+})
+
+test('a rule added in Firewall is in force and can be saved', async ({ page }) => {
+  const { window, run } = await desktop(page, 'Firewall')
+  await window.getByLabel('port').fill('9999')
+  await window.getByRole('button', { name: 'Add rule' }).click()
+  await expect(window.getByRole('listitem').filter({ hasText: 'tcp dport 9999 accept' })).toBeVisible()
+  await window.getByRole('button', { name: 'Save for startup' }).click()
+  await page.getByRole('dialog', { name: 'Save the rules?' }).getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => run('cat /etc/nftables.conf')).toContain('tcp dport 9999 accept')
+})
+
+test('Disks, the browser and the network tools show what the server says', async ({ page }) => {
+  const { window: disks, open } = await desktop(page, 'Disks')
+  await disks.getByRole('button', { name: 'Folders' }).click()
+  await expect(disks.getByRole('button', { name: 'etc/' })).toBeVisible()
+  const web = await open('Web browser')
+  await expect(web.getByText('This site can’t be reached')).toBeVisible()
+  const tools = await open('Network tools')
+  await tools.getByLabel('Name or address').fill('localhost')
+  await tools.getByRole('button', { name: 'Run' }).click()
+  await expect(tools.getByLabel('Result')).toContainText('1 received')
+})

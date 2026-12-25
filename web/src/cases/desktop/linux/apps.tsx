@@ -6,9 +6,16 @@ import type { App } from '../../../screens/os/Shell'
 import { EditorProgram, FilesProgram } from './FilePrograms'
 import { Logs } from './Logs'
 import { Monitor } from './Monitor'
+import { program } from './program'
 import { Services } from './Services'
 import { Settings } from './Settings'
 import { Terminals } from './Terminals'
+
+const Users = program(() => import('./Users'))
+const Firewall = program(() => import('./Firewall'))
+const Disks = program(() => import('./Disks'))
+const Web = program(() => import('./Web'))
+const NetTools = program(() => import('./NetTools'))
 
 /** A problem that has its own desktop: its ticket, and which server the windows show. */
 export type Problem = {
@@ -53,6 +60,11 @@ function serverApps(attempt: string, restarts: number, lasting?: boolean, host?:
     { id: 'monitor', title: 'System monitor', icon: 'monitor', size: [680, 480], body: <Monitor attempt={attempt} /> },
     { id: 'services', title: 'Services', icon: 'services', size: [760, 500], body: <Services attempt={attempt} /> },
     { id: 'logs', title: 'Logs', icon: 'log', size: [780, 480], body: <Logs attempt={attempt} /> },
+    { id: 'accounts', title: 'Users and groups', icon: 'users', size: [720, 540], body: <Users attempt={attempt} /> },
+    { id: 'firewall', title: 'Firewall', icon: 'firewall', size: [760, 540], body: <Firewall attempt={attempt} /> },
+    { id: 'disks', title: 'Disks', icon: 'disk', size: [700, 500], body: <Disks attempt={attempt} /> },
+    { id: 'web', title: 'Web browser', icon: 'web', size: [760, 500], body: <Web attempt={attempt} /> },
+    { id: 'nettools', title: 'Network tools', icon: 'network', size: [660, 440], body: <NetTools attempt={attempt} /> },
     { id: 'settings', title: 'Settings', icon: 'settings', size: [620, 480], body: <Settings attempt={attempt} /> },
   ]
 }

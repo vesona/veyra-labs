@@ -1,6 +1,8 @@
 /* The machine's windows. Colours come from the desktop's look, so they follow it light and dark. */
 .os-body > .lx-app { display: flex; flex: 1; min-height: 0; flex-direction: column; margin: -12px; }
-.lx-app > .os-rows { min-height: 6em; }
+/* In a short window the list keeps enough rows to read, and the window scrolls instead. */
+.os-body > .lx-app { overflow: auto; }
+.lx-app > :is(.os-rows, .lx-scroll) { min-height: 9em; }
 .lx-app th button { font-weight: 600; }
 .lx-tabs button { border-radius: var(--small); padding: 3px 12px; }
 .lx-tabs button[aria-pressed='true'] { background: var(--accent-soft); font-weight: 600; }
@@ -21,6 +23,24 @@
 .lx-failed { color: var(--danger, #b3362b); font-weight: 600; }
 .lx-failed::before { background: currentcolor; border-radius: 1px; }
 .lx-grow { flex: 1; min-width: 0; }
+.lx-form { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 6px 8px; border-top: 1px solid var(--face-line); }
+.lx-form label { display: inline-flex; align-items: center; gap: 6px; }
+.os-window .lx-form :is(select, input) { width: auto; min-width: 0; max-width: 100%; }
+.os-window .lx-form input[type='date'] { border: 1px solid var(--face-line); border-radius: var(--small); background: var(--field); padding: 3px 6px; color: var(--ink-face); }
+.os-window .lx-form input.lx-short { width: 5.5em; }
+.os-window .lx-form input.lx-mid { width: 10em; }
+.lx-detail { flex: none; max-height: 45%; overflow: auto; border-top: 1px solid var(--face-line); }
+.lx-detail > p, .lx-hint { margin: 0; padding: 6px 10px; color: var(--dim-face); overflow-wrap: anywhere; }
+.lx-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--face-line); border-radius: var(--small); padding: 1px 4px 1px 8px; }
+.lx-chip button { padding: 0 4px; }
+.lx-chip button:disabled { visibility: hidden; }
+.lx-rules { margin: 0; padding: 0; list-style: none; }
+.lx-rules li { display: flex; align-items: center; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--face-line); }
+.lx-rules code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lx-scroll h3 small { margin-left: .5em; color: var(--dim-face); font-weight: 400; }
+.lx-app > .lx-text.lx-fill { flex: 1; min-height: 0; max-height: none; border-top: 0; }
+.lx-app > .lx-page { flex: 1; min-height: 0; border: 0; background: #fff; }
+.lx-app > .lx-scroll[role='status'] { margin: 0; }
 /* Turned over twice, so that the view starts at the newest line and stays there. */
 .lx-log { display: flex; flex: 1; min-height: 0; flex-direction: column-reverse; overflow: auto; padding: 6px 12px; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: .8em; line-height: 1.6; }
 .lx-log p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }

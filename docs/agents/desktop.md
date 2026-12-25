@@ -20,6 +20,24 @@ An app is one entry: `{ id, title, icon, body, size? }` (the `App` type in `Shel
 - A terminal is `dark: true, wide: true`. `offDesktop: true` leaves out the desktop icon.
 - A game's rules live apart from its drawing, with tests in `web/tests-games/` (`node --test tests-games/*.test.ts` in `web/`).
 
+## A program for the Linux server
+
+One file that exports the window's contents, and two lines in `apps.tsx`:
+
+```tsx
+const Disks = program(() => import('./Disks'))   // fetched when the window first opens
+{ id: 'disks', title: 'Disks', icon: 'disk', size: [700, 500], body: <Disks attempt={attempt} /> },
+```
+
+- Read what the machine says with `useOutput(attempt, command, machine)` (`program.tsx`). It reads again when the
+  machine changes and not at all while the window is minimised. No timers of your own.
+- Change it with `useCommands` (`parts.tsx`), so a button is a command the learner could type, and grading sees the
+  result. Ask first (`ask`) before anything that cannot be undone. Put only checked words in a command (`plain`).
+- Show what a real tool shows. Nothing may point at a problem's fault.
+- To let it be pinned to the dock, add it to `deskPins` in `web/src/lib/settings.json`. Its id must not be one the
+  Windows desktop uses.
+- Add its commands to `tests/VeyraLabs.Tests/SimDesktopTests.cs` and a step to `web/e2e/desktop.spec.ts`.
+
 ## A wallpaper
 
 Wallpapers are drawn in code, so nothing is downloaded.

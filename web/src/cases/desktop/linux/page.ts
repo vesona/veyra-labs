@@ -1,0 +1,14 @@
+/** What was typed as an address, and what `curl -i` answered. */
+export function urlOf(typed: string) {
+  const text = typed.trim()
+  const url = /^https?:\/\//i.test(text) ? text : `http://${text}`
+  return /^https?:\/\/[A-Za-z0-9.\-[\]:]+(\/[A-Za-z0-9._~%/?=&+-]*)?$/.test(url) ? url : undefined
+}
+
+export function pageOf(answer: string) {
+  const text = answer.replace(/\r/g, '')
+  const split = text.indexOf('\n\n')
+  const headers = text.startsWith('HTTP/') && split >= 0 ? text.slice(0, split) : ''
+  const body = headers ? text.slice(split + 2) : text
+  return { status: headers.split('\n')[0] ?? '', headers, body, html: /content-type:\s*text\/html/i.test(headers) || /^\s*<(!doctype|html)/i.test(body) }
+}

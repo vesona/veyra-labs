@@ -1,51 +1,166 @@
 {
   "id": "project-offboard-leaver",
-  "version": 1,
+  "version": 2,
   "project": true,
-  "title": "Close a leaver's access and lock down the team folder",
+  "title": "Take over from someone who has left",
   "category": "Users and groups",
-  "difficulty": 2,
-  "estimatedMinutes": 25,
-  "ticket": "priya has left the company. Make sure that nobody can sign in with the account priya any more, by any method, and take it out of the reports group. There is a second task: somebody opened the team folder /srv/reports to everyone on the server. Close it again, but make sure that maria and sam can still work in it.",
+  "difficulty": 3,
+  "estimatedMinutes": 45,
+  "ticket": "priya left the company on Friday. Nobody may sign in with the account priya any more, by any method, and it must have no rights as root. She also ran things here: find what still depends on her. The team still needs its daily summary in /srv/reports, written by an account that belongs to no person, and needs to read and update her handover notes there. While you are at it, somebody opened /srv/reports to everyone on the server: close it, and keep it working for maria and sam. Do not delete priya's account or her work.",
   "learningObjectives": [
-    "Disable an account without deleting it or its files",
-    "Remove group access from someone who has left",
-    "Close a shared folder to outsiders and keep it working for the team"
+    "Find what runs under a person's account before closing it",
+    "Move a job to an account of its own, with its files",
+    "Remove access without breaking what others rely on"
   ],
-  "skills": ["users-groups", "linux-permissions"],
-  "prerequisites": ["Basic shell navigation", "Using sudo"],
+  "skills": [
+    "users-groups",
+    "linux-permissions"
+  ],
+  "prerequisites": [
+    "Basic shell navigation",
+    "Using sudo"
+  ],
   "deliverables": [
-    "priya's account expired, and priya out of the reports group",
+    "priya's account expired, out of the reports group, and without any sudo rule",
+    "The daily summary job running under its own account",
+    "The handover notes usable by maria and sam",
     "/srv/reports closed to everyone outside the group"
   ],
   "constraints": [
     "Do not delete priya's account: what she owned still has to be traceable",
     "Locking the password alone is not enough: an SSH key would still get in",
+    "The summary job runs every day, as neither root nor a person",
     "maria and sam keep working in the folder, and new files there keep the reports group"
   ],
   "operations": [
-    { "op": "install_shared_folder" },
-    { "op": "set_folder_access", "args": { "group": "reports", "mode": "2777" } }
+    {
+      "op": "install_shared_folder"
+    },
+    {
+      "op": "set_folder_access",
+      "args": {
+        "group": "reports",
+        "mode": "2777"
+      }
+    },
+    {
+      "op": "install_leaver_leftovers"
+    }
   ],
   "checks": [
-    { "id": "expired", "type": "account_expired", "label": "priya's account is expired, so no login method works", "args": { "user": "priya" } },
-    { "id": "removed", "type": "left_share_group", "label": "priya is not in the reports group", "args": { "user": "priya" } },
-    { "id": "private", "type": "folder_private", "label": "Nobody outside the group can get into /srv/reports" },
-    { "id": "setgid", "type": "folder_setgid", "label": "New files in /srv/reports still take the reports group", "collateral": true },
-    { "id": "maria", "type": "account_not_expired", "label": "maria's account still works", "args": { "user": "maria" }, "collateral": true },
-    { "id": "sam", "type": "account_not_expired", "label": "sam's account still works", "args": { "user": "sam" }, "collateral": true },
-    { "id": "maria-write", "type": "user_can_write", "label": "maria can still add files to the folder", "args": { "user": "maria" }, "collateral": true },
-    { "id": "sam-edit", "type": "report_editable", "label": "sam can still edit the summary", "args": { "user": "sam" }, "collateral": true }
+    {
+      "id": "expired",
+      "type": "account_expired",
+      "label": "priya's account is expired, so no login method works",
+      "args": {
+        "user": "priya"
+      }
+    },
+    {
+      "id": "removed",
+      "type": "left_share_group",
+      "label": "priya is not in the reports group",
+      "args": {
+        "user": "priya"
+      }
+    },
+    {
+      "id": "sudo",
+      "type": "leftover_sudo_gone",
+      "label": "priya has no rights as root"
+    },
+    {
+      "id": "job-account",
+      "type": "leftover_job_account",
+      "label": "The daily summary job runs under an account that is no person and not root"
+    },
+    {
+      "id": "job-runs",
+      "type": "leftover_job_runs",
+      "label": "The daily summary is still written (the check overwrites it, then runs the job)",
+      "collateral": true
+    },
+    {
+      "id": "notes",
+      "type": "leftover_notes_editable",
+      "label": "maria and sam can read and update the handover notes"
+    },
+    {
+      "id": "private",
+      "type": "folder_private",
+      "label": "Nobody outside the group can get into /srv/reports"
+    },
+    {
+      "id": "job-timer",
+      "type": "timer_unit_active",
+      "label": "The summary timer is still waiting for its next run",
+      "args": {
+        "unit": "team-report"
+      },
+      "collateral": true
+    },
+    {
+      "id": "job-boot",
+      "type": "timer_unit_enabled",
+      "label": "The summary timer still starts when the server starts",
+      "args": {
+        "unit": "team-report"
+      },
+      "collateral": true
+    },
+    {
+      "id": "setgid",
+      "type": "folder_setgid",
+      "label": "New files in /srv/reports still take the reports group",
+      "collateral": true
+    },
+    {
+      "id": "maria",
+      "type": "account_not_expired",
+      "label": "maria's account still works",
+      "args": {
+        "user": "maria"
+      },
+      "collateral": true
+    },
+    {
+      "id": "sam",
+      "type": "account_not_expired",
+      "label": "sam's account still works",
+      "args": {
+        "user": "sam"
+      },
+      "collateral": true
+    },
+    {
+      "id": "maria-write",
+      "type": "user_can_write",
+      "label": "maria can still add files to the folder",
+      "args": {
+        "user": "maria"
+      },
+      "collateral": true
+    },
+    {
+      "id": "sam-edit",
+      "type": "report_editable",
+      "label": "sam can still edit the summary",
+      "args": {
+        "user": "sam"
+      },
+      "collateral": true
+    }
   ],
   "hints": [
-    "Look before you change: id priya, sudo chage -l priya and ls -ld /srv/reports.",
-    "chage -E sets the date an account stops working. gpasswd -d takes someone out of a group.",
-    "A four digit mode keeps the setgid bit in the first digit and everyone else's rights in the last.",
-    "sudo chage -E 1 priya; sudo gpasswd -d priya reports; sudo chmod 2770 /srv/reports"
+    "Before you change anything, list what belongs to her: find / -user priya, grep -r priya /etc/systemd/system /etc/sudoers.d, and sudo systemctl list-timers.",
+    "Run the job after each change: sudo systemctl start team-report, then journalctl -u team-report if it fails.",
+    "An account needs two things to write a file in a shared folder: the folder must let it in, and an existing file must let it write.",
+    "chage -E sets the date an account stops working. useradd --system makes an account for a job, and usermod -aG adds it to a group."
   ],
-  "rootCause": "One way: expire the account with chage -E 1, remove it from the group with gpasswd -d priya reports, and set the folder back to 2770. A locked password (passwd -l) stops password logins only, which is why the account is expired instead.",
+  "rootCause": "priya was more than a login: the daily summary job ran as her, the file it wrote was hers, her handover notes were readable by her alone, and a sudo rule let her run any systemctl command. One way: expire the account and remove it from the group; delete /etc/sudoers.d/priya; make a system account in the reports group, set it as User= in team-report.service, give it daily.txt and reload; give the notes to the group with mode 660; and set the folder back to 2770.",
   "takeaways": [
-    "Offboarding is two jobs: stop the login, then take away what the login could reach.",
-    "Expire before you delete: the files keep a name, and it can be undone."
+    "Ask what runs as a person before you remove them: units, timers, cron and sudo rules.",
+    "A job belongs to an account made for the job, not to whoever set it up.",
+    "Moving a job means moving its files too."
   ]
 }

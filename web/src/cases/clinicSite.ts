@@ -5,6 +5,7 @@
 import { access, addAccount, addressFault, addressOf, byId, emptySite, expired, reaches, record, setAccount, setAddress, setDevice, setService, setShare, type Addressing, type Device, type Site } from '../site/model'
 import type { Scenario, Task } from '../site/scenario'
 import { entry, isFolder } from '../site/disk'
+import { passes } from '../site/hostFirewall'
 import { strong } from './powershell'
 
 export const STAFF = 10, GUEST = 20
@@ -74,7 +75,7 @@ export function lookUp(site: Site, name: string): { address: string } | { error:
   if (asked === 'localhost' || asked === 'server') return { address: addressOf(site, 'server') }
   const fault = addressFault(site, 'server')
   if (fault) return { error: `The server is off the network: ${fault}.` }
-  if (dnsOf(site) !== NAME_SERVER) return { error: `The DNS server ${dnsOf(site)} did not answer.` }
+  if (dnsOf(site) !== NAME_SERVER || !passes(site.devices.server.hostFirewall, 'Outbound', 'UDP', 53)) return { error: `The DNS server ${dnsOf(site)} did not answer.` }
   const address = site.dns[asked]
   return address ? { address } : { error: `There is no name ${asked} on this network.` }
 }

@@ -15,7 +15,7 @@ export default function Accounts(props: Props) {
   return (
     <>
       <div className="os-toolbar" role="group" aria-label="Views">
-        {(['Users', 'Groups'] as const).map((name) => <button key={name} type="button" className="os-btn" aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>)}
+        {(['Users', 'Groups'] as const).map((name) => <button key={name} type="button" className="os-btn aria-pressed:!bg-[var(--accent-soft)]" aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>)}
       </div>
       {tab === 'Users' ? <Users {...props} /> : <Groups {...props} />}
     </>

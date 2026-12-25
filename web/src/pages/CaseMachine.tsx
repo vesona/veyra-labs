@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { passes } from '../site/hostFirewall'
 import { createStarter, groups, jobs, passwords, principals, stockFault, verdict, GUEST, STAFF, type JobId } from '../cases/clinicSite'
 import { cn } from '../components/ui'
 import Computer from '../places/Computer'
@@ -184,7 +185,7 @@ function NewLaptop({ site, change }: Props) {
     const may = access(site, user.name, 'Projects') === 'change'
     say(may ? `Signed in as ${user.name}. A test file was saved to P:\\.` : `Signed in as ${user.name}. Access to P:\\ is denied.`, may)
   }
-  const print = () => !reaches(site, 'grace', 'server') ? say('The printer is offline.', false)
+  const print = () => !reaches(site, 'grace', 'server') || !passes(site.devices.server.hostFirewall, 'Inbound', 'TCP', 445) ? say('The printer is offline.', false)
     : laptop.printer && reaches(site, laptop.printer, 'server') ? say('A test page comes out at the front desk.', true) : say('The job sits in the queue. Nothing comes out.', false)
   return (
     <>

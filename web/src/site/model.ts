@@ -6,6 +6,7 @@
  */
 
 import type { Premises } from './physical'
+import { passes, standard, type HostFirewall } from './hostFirewall'
 
 export type Static = { ip: string; mask: string; gateway: string }
 /** Addressed by hand, or by DHCP, which always gives the same host number when one is reserved. */
@@ -24,6 +25,8 @@ export type Device = {
   panel?: number
   lead?: 'blue' | 'yellow' | 'red'
   services?: Record<string, Service>
+  /** Its own firewall, once somebody has changed it. Without one it has the standard rules. */
+  hostFirewall?: HostFirewall
   processes?: string[]
   files?: string[]
   sessions?: Session[]
@@ -330,6 +333,10 @@ function difference(before: Account, change: Partial<Account>): Record<string, s
   return fields
 }
 
+/** A change to a computer's own firewall. */
+export const setHostFirewall = (site: Site, id: string, to: HostFirewall): Site =>
+  ({ ...site, devices: { ...site.devices, [id]: { ...site.devices[id], hostFirewall: JSON.stringify(to) === JSON.stringify(standard) ? undefined : to } } })
+
 export const addAccount = (site: Site, account: Account) =>
   record({ ...site, accounts: { ...site.accounts, [account.name]: account } }, { computer: 'directory', kind: 'account-created', user: account.name })
 
@@ -349,7 +356,7 @@ export function access(site: Site, user: string, share: string): 'change' | 'rea
   // A server whose file sharing service is stopped serves no share.
   const host = found && site.devices[found.host]
   // Nor does one whose shared folder is gone.
-  if (!account?.enabled || expired(site, user) || !found || host?.services?.LanmanServer?.state === 'stopped' || (found.path && host?.disk && !host.disk[found.path])) return
+  if (!account?.enabled || expired(site, user) || !found || host?.services?.LanmanServer?.state === 'stopped' || !passes(host?.hostFirewall, 'Inbound', 'TCP', 445) || (found.path && host?.disk && !host.disk[found.path])) return
   const level = (rules: Record<string, Right>) => Math.max(0, ...[account.name, 'Everyone', ...account.groups].map((g) => (rules[g] === undefined ? 0 : rules[g] === 'read' ? 1 : 2)))
   const most = Math.min(level(found.access), level(found.folder ?? found.access))
   return most === 2 ? 'change' : most === 1 ? 'read' : undefined

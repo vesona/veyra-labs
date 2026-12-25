@@ -5,6 +5,8 @@
  */
 import { addAccount, addressFault, addressOf, expired, reaches, removeAccount, setAccount, setService, setShare, type Account, type Right, type Service, type Site, type SiteEvent } from '../site/model'
 import { builtInAccount, builtInMembers, NAME_SERVER, serviceNames, setServerAddress, dnsOf, lookUp, processes, setServerDns } from './clinicSite'
+import { passes } from '../site/hostFirewall'
+import { firewallCommand, firewallNames, firewallParams, firewallSteps } from './psfirewall'
 import { fileAliases, fileCommand, fileParams, fileTitles } from './psfiles'
 import { full as fullPath, nameOf, children } from '../site/disk'
 import { args, flatten, list, notRecognized, parse, type Args, type Show, type Statement } from '../site/psline'
@@ -35,7 +37,7 @@ const absent = ['shutdown', 'restart-computer', 'tracert', 'test-netconnection',
 const names: Record<string, string> = Object.fromEntries(['Get-SmbShare', 'Get-SmbShareAccess', 'Grant-SmbShareAccess', 'Revoke-SmbShareAccess',
   'Get-LocalUser', 'New-LocalUser', 'Set-LocalUser', 'Enable-LocalUser', 'Disable-LocalUser', 'Remove-LocalUser', 'Get-LocalGroup',
   'Get-LocalGroupMember', 'Add-LocalGroupMember', 'Remove-LocalGroupMember', 'Get-Acl', ...fileTitles, 'Get-WinEvent',
-  'Get-EventLog', 'Get-Service', 'Start-Service', 'Stop-Service', 'Restart-Service', 'Set-Service', 'Get-Process', 'Stop-Process'].map((n) => [n.toLowerCase(), n]))
+  'Get-EventLog', 'Get-Service', 'Start-Service', 'Stop-Service', 'Restart-Service', 'Set-Service', 'Get-Process', 'Stop-Process', ...firewallNames].map((n) => [n.toLowerCase(), n]))
 
 const bare = (name = '') => name.replace(/^(\.|server|builtin|nt authority|localhost)\\/i, '').trim()
 const principal = (site: Site, name?: string) => [...known, ...Object.keys(site.accounts)].find((p) => p.toLowerCase() === bare(name).toLowerCase())
@@ -196,7 +198,7 @@ function command(site: Site, words: string[], show: Show, vars: Record<string, s
   if (name === 'hostname') return say(['SERVER'])
   if (name === 'help' || name === 'get-help') return say(['Type man to list the commands this server knows, or man and a command.'])
 
-  const spec = fileParams[name] ?? params[name]
+  const spec = fileParams[name] ?? firewallParams[name] ?? params[name]
   if (!spec) {
     const acls = /^\(get-acl\s+(.*)\)\.access$/i.exec(name)
     if (acls) return say(listed(entries(site).map(([who, right]) => [['FileSystemRights', ntfs[right]], ['AccessControlType', 'Allow'], ['IdentityReference', who]])))
@@ -205,7 +207,8 @@ function command(site: Site, words: string[], show: Show, vars: Record<string, s
   }
   const given = args(rest, spec[0], spec[1])
   if (given.unknown) return fail(`A parameter cannot be found that matches parameter name '${given.unknown}'.`)
-  const result: Shell = name in fileParams ? { vars, ...fileCommand(site, name, given, cwd, fail) } : cmdlet(site, name, given, show, vars, say, fail, cwd)
+  const result: Shell = name in fileParams ? { vars, ...fileCommand(site, name, given, cwd, fail) }
+    : name in firewallParams ? { vars, ...firewallCommand(site, name, given, fail) } : cmdlet(site, name, given, show, vars, say, fail, cwd)
   if (given.whatIf && (result.site !== site || result.pending)) return say([`What if: Performing the operation "${title}" on target "${given.named.name ?? given.loose[0] ?? ''}".`])
   return result
 }
@@ -430,8 +433,9 @@ function ping(site: Site, name?: string): string[] {
   const own = address === addressOf(site, 'server') || address === '127.0.0.1'
   const to = Object.keys(site.devices).find((id) => addressOf(site, id) === address)
   const answered = own || !addressFault(site, 'server') && (address === NAME_SERVER || !!to && !addressFault(site, to) && reaches(site, 'server', to))
-  const reply = answered ? `Reply from ${address}: bytes=32 time<1ms TTL=128` : addressFault(site, 'server') ? 'PING: transmit failed. General failure.' : 'Request timed out.'
-  const got = answered ? 4 : 0
+  const stopped = !own && !passes(site.devices.server.hostFirewall, 'Outbound', 'ICMPv4')
+  const reply = stopped ? 'PING: transmit failed. General failure.' : answered ? `Reply from ${address}: bytes=32 time<1ms TTL=128` : addressFault(site, 'server') ? 'PING: transmit failed. General failure.' : 'Request timed out.'
+  const got = answered && !stopped ? 4 : 0
   return ['', `Pinging ${name === address ? address : `${name} [${address}]`} with 32 bytes of data:`, reply, reply, reply, reply, '',
     `Ping statistics for ${address}:`, `    Packets: Sent = 4, Received = ${got}, Lost = ${4 - got} (${(4 - got) * 25}% loss),`, '']
 }
@@ -635,6 +639,7 @@ export function done(before: Site, after: Site): Step[] {
   const dns = after.devices.server?.dns
   if (dns !== before.devices.server?.dns) put(`netsh interface ip set dns "Ethernet" ${dns ? `static ${dns}` : 'dhcp'}`, `Network: ${dns ? `use the DNS server ${dns}` : 'get the DNS server automatically'}`)
   fileSteps(before, after, put)
+  firewallSteps(before, after, put)
   const was = before.devices.grace, is = after.devices.grace
   if (was && is) {
     if (was.vlan !== is.vlan) put(is.vlan ? `netsh wlan connect name=${is.vlan === 10 ? 'Clinic-Staff' : 'Clinic-Guest'}` : 'netsh wlan disconnect', `Laptop: Network, ${is.vlan ? (is.vlan === 10 ? 'Clinic-Staff' : 'Clinic-Guest') : 'not connected'}`)

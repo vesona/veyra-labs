@@ -37,6 +37,7 @@ const places: Place[] = [
 
 const Accounts = program(() => import('./desktop/windows/Accounts'))
 const Shares = program(() => import('./desktop/windows/Shares'))
+const HostFirewall = program(() => import('./desktop/windows/HostFirewall'))
 const NetworkTest = program(() => import('./desktop/windows/NetworkTest'))
 
 const pick = 'cursor-pointer px-2 py-1 text-left hover:bg-[#d5e9e4] aria-pressed:bg-[#c8ddd9]'
@@ -189,6 +190,7 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
         app('log', 'Event log', 'log', <Events site={site} />, { size: [760, 460] }),
         app('tasks', 'Task Manager', 'tasks', <TaskManager site={site} change={change} />, { size: [520, 340] }),
         app('network', 'Network', 'network', <Network site={site} change={change} />, { size: [460, 420] }),
+        app('wf', 'Windows Firewall', 'firewall', <HostFirewall site={site} change={change} />, { size: [640, 440] }),
         app('nettest', 'Network tools', 'pulse', <NetworkTest site={site} />, { size: [520, 380] }),
         app('settings', 'Settings', 'settings', <Appearance walls={WALLS} personal={personal} change={personalize} />, { size: [540, 540] }),
         app('shell', 'PowerShell', 'shell', <PowerShell site={site} change={typed} terminal={terminal} show={show} />, { dark: true, wide: true, size: [760, 440] }),

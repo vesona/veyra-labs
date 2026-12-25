@@ -13,7 +13,7 @@ export type Attempt = {
   events: { at: string; action: string; result: string; failed: boolean }[]
   countedUnder?: string | null
   skillChanges: { skill: string; before: number; after: number }[]
-  project: { deliverables: string[]; constraints: string[]; requirements: string[]; script?: string | null } | null
+  project: { deliverables: string[]; constraints: string[]; requirements: string[]; script?: string | null; desktop: boolean } | null
 }
 export type Review = { verdict: string; causeScore: number; strengths: string; gaps: string; nextStep: string; model: string }
 export type Exercise = {

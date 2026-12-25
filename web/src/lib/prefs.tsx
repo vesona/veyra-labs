@@ -6,6 +6,7 @@ import { settings } from './settings'
 import { onAsked, setFeel, type Feel } from '../places/feel'
 import { copy } from './copy'
 import { themes, type ThemeId } from './themes'
+import { carried } from './carried'
 
 export type Prefs = {
   /** Saved choices from before the newer themes keep their meaning: 'dark' is Night and 'light' is Paper. */
@@ -22,6 +23,17 @@ export type Prefs = {
   worksheetSide: 'left' | 'right'
   worksheetWidth: 'narrow' | 'standard' | 'wide'
   showTimer: boolean
+  /** The simulated desktops, described in settings.json and resolved in screens/os/choices.ts. */
+  deskStyle: string
+  deskShade: 'style' | 'light' | 'dark'
+  deskAccent: string
+  deskWallpaper: string
+  deskDock: 'style' | 'bottom' | 'left' | 'panel'
+  deskDockSize: 'style' | 'small' | 'medium' | 'large'
+  deskPins: string
+  deskMotion: string
+  deskClock: 'system' | '24' | '12'
+  deskTextSize: number
   terminalColours: 'theme' | 'dark' | 'light' | 'contrast'
   terminalFontSize: number
   terminalCursor: 'block' | 'bar' | 'underline'
@@ -192,6 +204,9 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     setPrefs((p) => (Object.entries(next).every(([k, v]) => p[k as keyof Prefs] === v) ? p : next))
   }, [])
   const saved = useCallback(() => app.saved(), [])
+
+  // What a computer's screen remembered by itself before these were settings.
+  useEffect(() => { const old = carried(); if (old) set(old) }, [set])
 
   // Read what the app has saved, at start and when returning to this window after changing it in another.
   useEffect(() => {

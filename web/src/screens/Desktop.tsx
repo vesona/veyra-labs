@@ -7,7 +7,7 @@ import { MessageCircleQuestion } from 'lucide-react'
 import { cn } from '../components/ui'
 import { openPartner } from '../lib/labContext'
 import type { IconName } from './os/kit'
-import { linuxLook } from './os/linux/look'
+import { useLinuxLook } from './os/linux/look'
 import Shell, { type App } from './os/Shell'
 import { MachineColours } from './scale'
 import './desktop.css'
@@ -33,9 +33,6 @@ export type Program = {
 /** Which system the machine runs. A switch or firewall has no screen: its console is open on a technician's Linux laptop. */
 export type System = 'windows' | 'ubuntu' | 'rocky' | 'switch'
 const systemOf = (text: string): System => /rocky|alma|rhel/i.test(text) ? 'rocky' : /ubuntu|linux/i.test(text) ? 'ubuntu' : /switch|sw-|firewall|fw-/i.test(text) ? 'switch' : 'windows'
-
-/** The machines in the rooms are used at night and in dim rooms, so they start dark. */
-const linux = linuxLook({ dark: true })
 
 const icons: Record<string, IconName> = {
   alerts: 'monitor', tickets: 'ticket', ticket: 'info', about: 'ticket', security: 'users', status: 'services', load: 'monitor', services: 'services',
@@ -64,6 +61,8 @@ export function Desktop({ id, name, note, programs, close, system, ask, covered,
   covered?: (yes: boolean) => void
 }) {
   const [desk] = useState(id ?? name)
+  // The machines in the rooms are used at night and in dim rooms, so they start dark.
+  const linux = useLinuxLook({ dark: true })
   const windows = (system ?? systemOf(`${note} ${name}`)) === 'windows'
   const apps = programs.map((p): App => ({
     id: p.id, title: p.title, icon: p.icon ?? icons[p.id] ?? (p.wide ? 'shell' : 'settings'), dark: p.dark && p.wide, wide: p.wide,

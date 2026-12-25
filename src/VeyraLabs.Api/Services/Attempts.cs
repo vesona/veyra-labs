@@ -24,7 +24,7 @@ public sealed record Debrief(ScoreCard Card, string RootCause, string[] Learning
 
 /// <summary>What a project asks for. Requirements are the checks, so they are known from the start.</summary>
 /// <param name="Script">The learner writes a script, so there is an editor beside the terminal.</param>
-public sealed record ProjectBrief(string[] Deliverables, string[] Constraints, string[] Requirements, string? Script = null);
+public sealed record ProjectBrief(string[] Deliverables, string[] Constraints, string[] Requirements, string? Script, bool Desktop);
 
 public sealed record ProjectSummary(string Id, string Title, string Category, int Difficulty, int EstimatedMinutes, string Brief,
     string[] Prerequisites, int Requirements, string[] Skills, int Attempts, bool Completed, int? BestScore, string? OpenAttemptId, bool Custom, bool WholeVm);

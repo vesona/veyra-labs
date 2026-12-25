@@ -1,0 +1,103 @@
+/*
+ * What each style looks like (styles.ts says how it starts and moves). Where the dock is and how big comes first, as any
+ * style may have either; the styles follow. --dock-size is the chosen size of a program in the dock.
+ */
+.os.os-linux { --dock: var(--dock-size); }
+.os-task-name { display: none; }
+.os-linux .os-space { margin-bottom: calc(var(--dock) + 30px); overflow-clip-margin: calc(var(--dock) + 30px); }
+.os-linux .os-wall { height: calc(100% + var(--dock) + 30px); }
+.os-linux .os-taskbar .os-tasks button { width: var(--dock); height: var(--dock); min-width: var(--dock); }
+.os-linux .os-tasks > button:not([data-task], .os-start, .os-search) .os-icon, .os-linux .os-task .os-icon, .os-linux .os-start .os-icon { width: calc(var(--dock) - 6px); height: calc(var(--dock) - 6px); padding: calc(var(--dock) * .17); }
+
+/* Down the left. */
+.os-linux[data-dock='left'] .os-space { margin: 0 0 0 calc(var(--dock) + 30px); overflow-clip-margin: calc(var(--dock) + 30px); }
+.os-linux[data-dock='left'] .os-wall { left: calc(-30px - var(--dock)); width: calc(100% + var(--dock) + 30px); height: 100%; }
+/* Centred under the bar, and smaller where a short screen would not hold them all. */
+.os-linux[data-dock='left'] .os-tasks { --dock: min(var(--dock-size), calc((100dvh - 170px) / 14)); top: calc(50% + 20px); bottom: auto; left: 8px; translate: 0 -50%; flex-direction: column; gap: 4px; max-width: none; padding: 8px 7px; }
+.os-linux[data-dock='left'] .os-taskbar .os-tasks button:is(:hover, :focus-visible) { translate: 8px 0; }
+.os-linux[data-dock='left'] .os-tasks button:has(+ button:hover), .os-linux[data-dock='left'] .os-tasks button:hover + button { translate: 3px 0; }
+.os-linux[data-dock='left'] .os-task.os-running::after { left: -6px; right: auto; top: 30%; bottom: 30%; width: 4px; height: auto; }
+.os-linux[data-dock='left'] .os-startmenu { inset: 40px 0 0; }
+
+/* A bar along the bottom: the programs in a row with their names while open, and a menu that rises from its corner. */
+.os-linux[data-dock='panel'] .os-space { order: 0; margin: 0; overflow-clip-margin: 0px; }
+.os-linux[data-dock='panel'] .os-wall { height: 100%; }
+.os-linux[data-dock='panel'] .os-taskbar { order: 1; height: calc(var(--dock) + 10px); border: 0; border-top: 1px solid var(--shell-line); background: var(--shell-raised); }
+.os-linux[data-dock='panel'] .os-machine { order: 1; flex: none; max-width: 14rem; }
+.os-linux[data-dock='panel'] .os-machine small { display: none; }
+.os-linux[data-dock='panel'] .os-tasks { position: static; translate: none; flex: 1; justify-content: flex-start; gap: 4px; max-width: none; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.os-linux[data-dock='panel'] .os-tray { order: 2; }
+.os-linux[data-dock='panel'] .os-taskbar .os-tasks button:is(:hover, :focus-visible, :active), .os-linux[data-dock='panel'] .os-tasks button:has(+ button:hover), .os-linux[data-dock='panel'] .os-tasks button:hover + button { scale: none; translate: none; }
+.os-linux[data-dock='panel'] .os-taskbar .os-tasks button { border-radius: var(--small); }
+.os-linux[data-dock='panel'] .os-taskbar .os-tasks button.os-running { width: auto; max-width: 11rem; flex: 0 1 11rem; justify-content: flex-start; padding: 0 8px 0 3px; border: 1px solid var(--shell-line); }
+.os-linux[data-dock='panel'] .os-taskbar .os-tasks button[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); }
+.os-linux[data-dock='panel'] .os-running .os-task-name { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.os-linux[data-dock='panel'] .os-task.os-running::after { display: none; }
+.os-linux[data-dock='panel'] .lx-popup { top: auto; bottom: calc(var(--dock) + 18px); transform-origin: bottom right; }
+.os-linux[data-dock='panel'] .lx-popup.lx-middle { left: auto; right: 10px; translate: none; }
+.os-linux[data-dock='panel'] .os-taskbar .lx-clock { position: static; translate: none; }
+.os-linux[data-dock='panel'] .lx-toast, .os-linux[data-dock='panel'] .os-notices { top: auto; bottom: calc(var(--dock) + 18px); }
+.os-linux[data-dock='panel'] .os-startmenu { inset: auto auto calc(var(--dock) + 14px) 8px; width: 20rem; max-height: calc(100% - var(--dock) - 30px); align-items: stretch; gap: 8px; padding: 12px; border: 1px solid var(--shell-line); border-radius: var(--round); background: var(--shell-raised); box-shadow: 0 14px 40px #0006; }
+.os-linux[data-dock='panel'] .os-startmenu input { width: 100%; border-radius: var(--small); }
+.os-linux[data-dock='panel'] .os-startmenu ul { display: block; width: 100%; }
+.os-linux[data-dock='panel'] .os-startmenu li button { height: auto; flex-direction: row; gap: 10px; border-radius: var(--small); padding: 5px 8px; text-align: left; }
+.os-linux[data-dock='panel'] .os-startmenu li .os-icon { width: 30px; height: 30px; padding: 6px; border-radius: var(--small); }
+
+/* Tiles: square, close and lettered like a terminal. The front window is marked by a line, not a shadow. */
+.os.os-linux[data-style='tiles'] { --round: 2px; --small: 2px; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; }
+.os.os-linux[data-style='tiles'][data-dark] { --shell: #101417f2; --shell-raised: #161b1f; --face: #14191d; --face-alt: #1b2126; --face-line: #2b343b; --bar-front: #1b2126; --field: #0f1316; }
+.os-linux[data-style='tiles'] .os-window { box-shadow: none; }
+.os-linux[data-style='tiles'] .os-front { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.os-linux[data-style='tiles'] .os-bar { height: 28px; }
+.os-linux[data-style='tiles'] .os-bar > span { padding-left: 4px; text-align: left; font-size: 12px; }
+.os-linux[data-style='tiles'] .os-bar button { width: 24px; height: 22px; border-radius: 0; background: none; }
+.os-linux[data-style='tiles'] .os-tasks { border-radius: 2px; box-shadow: none; }
+.os-linux[data-style='tiles'] .os-taskbar .os-tasks button, .os-linux[data-style='tiles'] .os-task .os-icon, .os-linux[data-style='tiles'] .os-start .os-icon { border-radius: 2px; }
+.os-linux[data-style='tiles'] .os-task .os-icon { background: none; color: var(--shell-ink); }
+
+/* Classic: a name on the left, square raised buttons, a little bevel. */
+.os.os-linux[data-style='classic'] { --round: 4px; --small: 3px; }
+.os.os-linux[data-style='classic']:not([data-dark]) { --shell-raised: #e9ebef; --face: #f4f5f7; --face-alt: #e2e5ea; --face-line: #aab2bf; --bar-front: #d5dbe6; --field-line: #97a1b1; }
+.os-linux[data-style='classic'] .os-bar { height: 30px; padding: 0 3px; gap: 3px; }
+.os-linux[data-style='classic'] .os-bar > .os-icon { display: block; width: 16px; height: 16px; margin-left: 5px; }
+.os-linux[data-style='classic'] .os-bar > span { padding-left: 2px; text-align: left; }
+.os-linux[data-style='classic'] .os-front > .os-bar { background: var(--accent); color: var(--accent-ink); }
+.os-linux[data-style='classic'] .os-bar button { width: 24px; height: 22px; border: 1px solid var(--face-line); border-radius: 2px; background: var(--face); color: var(--ink-face); box-shadow: inset 0 1px #ffffff66, inset 0 -1px #0000002e; }
+.os-linux[data-style='classic'] .os-bar button:active { box-shadow: inset 0 2px #0000002e; }
+.os-linux[data-style='classic'] .os-taskbar .os-tasks button, .os-linux[data-style='classic'] .os-task .os-icon, .os-linux[data-style='classic'] .os-start .os-icon { border-radius: 3px; }
+.os-linux[data-style='classic'] .os-window .os-btn { box-shadow: inset 0 1px #ffffff55, inset 0 -1px #00000026; }
+
+/* Dusk: warm, dim and soft, with little to look at but the work. */
+.os.os-linux[data-style='dusk'] { --round: 20px; --small: 12px; }
+.os.os-linux[data-style='dusk'][data-dark] { --shell: #211c1ce0; --shell-raised: #2a2424; --shell-ink: #efe6dc; --shell-dim: #b5a89b; --face: #231f1f; --face-alt: #2b2626; --face-line: #3f3735; --ink-face: #efe6dc; --dim-face: #b5a89b; --field: #1b1818; --field-line: #4a403d; --bar-front: #2b2626; --accent-ink: #1e1612; }
+.os.os-linux[data-style='dusk']:not([data-dark]) { --shell: #f6efe6ee; --shell-raised: #f9f3ea; --shell-ink: #33291f; --shell-dim: #6d5f50; --face: #faf5ee; --face-alt: #efe6da; --face-line: #ddd0bf; --ink-face: #33291f; --dim-face: #6d5f50; --bar-front: #faf5ee; }
+.os-linux[data-style='dusk'] .os-window { border-color: transparent; box-shadow: 0 18px 50px #00000059; }
+.os-linux[data-style='dusk'] .os-bar, .os-linux[data-style='dusk'] .os-front > .os-bar { border: 0; background: var(--face); }
+.os-linux[data-style='dusk'] .os-bar > span { font-family: 'Source Serif 4 Variable', Georgia, serif; font-style: italic; }
+.os-linux[data-style='dusk'] .os-bar button { width: 24px; height: 24px; background: none; }
+.os-linux[data-style='dusk'] .os-bar button:hover { background: var(--press); }
+.os-linux[data-style='dusk'] .os-tasks { border-radius: 999px; padding-inline: 16px; }
+
+/* Pop: round, loud and springy. */
+.os.os-linux[data-style='pop'] { --round: 22px; --small: 999px; }
+.os.os-linux[data-style='pop']:not([data-dark]) { --shell: #fff4f8ec; --shell-raised: #fff8fb; --face: #fffafc; --face-alt: #ffeaf2; --face-line: #f3c4d8; --bar-front: #ffdbe9; }
+.os-linux[data-style='pop'] .os-window { border: 2px solid var(--face-line); }
+.os-linux[data-style='pop'] .os-front { border-color: var(--accent); }
+.os-linux[data-style='pop'] .os-bar { height: 44px; padding-right: 10px; }
+.os-linux[data-style='pop'] .os-bar button { width: 30px; height: 30px; color: #2a1030; }
+.os-linux[data-style='pop'] .os-bar button:nth-of-type(1) { background: #ffd166; }
+.os-linux[data-style='pop'] .os-bar button:nth-of-type(2) { background: #8ce0b0; }
+.os-linux[data-style='pop'] .os-bar button:nth-of-type(3) { background: #ff9db4; }
+.os-linux[data-style='pop'] .os-bar button:hover { scale: 1.15; }
+.os-linux[data-style='pop'] .os-tasks { border-radius: 30px; }
+.os-linux[data-style='pop'] .os-taskbar .os-tasks button, .os-linux[data-style='pop'] .os-task .os-icon, .os-linux[data-style='pop'] .os-start .os-icon { border-radius: 50%; }
+
+/* The choices, in the Settings window and from the panel. */
+.os-choices { display: flex; flex-direction: column; gap: 8px; }
+.os-choices label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.os.os-linux .os-choices select { width: 12rem; min-height: 30px; border: 1px solid var(--field-line); border-radius: var(--small); background: var(--field); padding: 3px 10px; color: var(--ink-face); }
+.os.os-linux .lx-popup .os-choices { flex: none; padding: 0 4px; }
+.os.os-linux .lx-popup .os-choices select { width: 10.5rem; }
+.os.os-linux .lx-popup .os-choices button { border: 1px solid var(--shell-line); border-radius: var(--small); background: var(--field); color: var(--ink-face); }
+
+@media (prefers-reduced-motion: reduce) { .os-linux[data-style='pop'] .os-bar button:hover { scale: none; } }

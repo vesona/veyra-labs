@@ -175,6 +175,14 @@ function Control({ setting: s, value, change }: { setting: Setting; value: Value
     <span className="text-sm text-muted" aria-hidden>{value ? 'On' : 'Off'}</span>
   </>
   if (s.type === 'order') return <Link id={id} aria-describedby={described} className="link text-sm" to="/settings/appearance#tabs">Change the order</Link>
+  if (s.type === 'list') {
+    const chosen = String(value).split(' ').filter(Boolean)
+    // Ticking one puts it at the end; the desktop itself moves them about.
+    return <fieldset id={id} aria-describedby={described} className="m-0 flex flex-col border-0 p-0 text-sm">
+      {s.options!.map((o) => <label key={String(o.value)} className="flex items-center gap-2"><input type="checkbox" checked={chosen.includes(String(o.value))}
+        onChange={(e) => change((e.target.checked ? [...chosen, String(o.value)] : chosen.filter((c) => c !== o.value)).join(' '))} />{o.label}</label>)}
+    </fieldset>
+  }
   if (s.type === 'key') return (
     <input id={id} aria-describedby={described} className="w-12 text-center uppercase" value={String(value)} onFocus={(e) => e.target.select()}
       onKeyDown={(e) => { shiftAlone.current = e.key === 'Shift' }}

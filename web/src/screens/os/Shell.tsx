@@ -7,9 +7,13 @@ import { flushSync } from 'react-dom'
 import { cn } from '../../components/ui'
 import { sizes, START, TextScale } from '../scale'
 import { keepTab } from '../../lib/keepTab'
+import { usePrefs } from '../../lib/prefs'
+import { settings } from '../../lib/settings'
+import { MOTIONS, timeOf } from './styles'
 import { DeskContext, Icon, type IconName, type MenuItem } from './kit'
 import { fade, glide, motionVars, still, timing, WINDOWS_MOTION, type Motion } from './motion'
 import { place } from './place'
+import { leave as keepLeft, left } from './left'
 import { Wallpaper } from './Wallpaper'
 import { spread, tile, type Manage, type Wm } from './manage'
 import '../desktop.css'
@@ -48,16 +52,21 @@ type Snap = 'left' | 'right' | 'full'
 /** `float` marks a window taken out of the tiles by hand. */
 type Win = { x: number; y: number; w: number; h: number; snap?: Snap; min?: boolean; space?: number; float?: boolean }
 type Left = { wins: Record<string, Win>; order: string[]; space: number; tiled: boolean }
-const kept = new Map<string, Left>()
-const SIZE = 'veyralabs.screen.size'
+/** The programs that can be pinned. Any other stays where its desktop put it. */
+const PINNABLE = settings.find((s) => s.id === 'deskPins')!.options!.map((o) => String(o.value))
 
-export default function Shell({ desk, name, note, apps, first, close, search, network, sound, covered, look, wallpaper, tray, motion = WINDOWS_MOTION, over, ask, manage, extra, clock }: {
-  desk: string; name: string; note: string; apps: App[]; close: () => void
+export default function Shell({ desk, lasting, name, note, apps, first, close, search, network, sound, covered, look, wallpaper, tray, motion = WINDOWS_MOTION, dress, over, ask, manage, extra, clock }: {
+  desk: string
+  /** Kept as it was left even after the page is reloaded. */
+  lasting?: boolean
+  name: string; note: string; apps: App[]; close: () => void
   /** Another system's look: a class its style sheet hangs everything on, and its own wallpaper. */
   look?: string
   wallpaper?: ReactNode
-  /** How it moves. */
+  /** How it moves, unless a window animation was chosen. */
   motion?: Motion
+  /** What a style puts on the desktop itself: its name, its dock and its colors. */
+  dress?: { style?: CSSProperties; 'data-style'?: string; 'data-dock'?: string; 'data-dark'?: string }
   /** Gives it workspaces, an overview and tiling. */
   manage?: Manage
   /** One button of the app's own, such as the lab partner, at the end of the row of programs. */
@@ -81,21 +90,30 @@ export default function Shell({ desk, name, note, apps, first, close, search, ne
   /** Told when the desktop hides the room entirely, and when it no longer does, so the room need not be drawn. */
   covered?: (yes: boolean) => void
 }) {
+  const { prefs, set } = usePrefs()
+  const move = MOTIONS[prefs.deskMotion] ?? motion
+  const pins = prefs.deskPins.split(' ').filter(Boolean)
   const root = useRef<HTMLElement>(null)
   const area = useRef<HTMLDivElement>(null)
   const ghost = useRef<HTMLDivElement>(null)
-  const [wins, setWins] = useState<Record<string, Win>>(() => kept.get(desk)?.wins ?? {})
-  const [order, setOrder] = useState<string[]>(() => kept.get(desk)?.order ?? [])
-  const [space, setSpace] = useState(() => kept.get(desk)?.space ?? 0)
-  const [tiled, setTiling] = useState(() => kept.get(desk)?.tiled ?? false)
+  const [wins, setWins] = useState<Record<string, Win>>(() => left<Left>(desk, lasting)?.wins ?? {})
+  const [order, setOrder] = useState<string[]>(() => left<Left>(desk, lasting)?.order ?? [])
+  const [space, setSpace] = useState(() => left<Left>(desk, lasting)?.space ?? 0)
+  const [tiled, setTiling] = useState(() => left<Left>(desk, lasting)?.tiled ?? manage?.tiled ?? false)
   const [spreading, setSpreading] = useState(false)
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] }>()
   const [panel, setPanel] = useState<string>()
   const [selected, setSelected] = useState('')
-  const [size, setSize] = useState(() => sizes.includes(Number(localStorage.getItem(SIZE))) ? Number(localStorage.getItem(SIZE)) : START)
+  const size = sizes.includes(prefs.deskTextSize) ? prefs.deskTextSize : START
+  const setSize = (to: number) => set({ deskTextSize: to })
+  // Another style brings its own way with windows. What was chosen by hand stands until then.
+  const [styleTiled, setStyleTiled] = useState(manage?.tiled)
+  if (styleTiled !== manage?.tiled) {
+    setStyleTiled(manage?.tiled)
+    setTiling(!!manage?.tiled)
+  }
   const [leaving, setLeaving] = useState(false)
-  useEffect(() => { kept.set(desk, { wins, order, space, tiled }) }, [desk, wins, order, space, tiled])
-  useEffect(() => { localStorage.setItem(SIZE, String(size)) }, [size])
+  useEffect(() => keepLeft<Left>(desk, { wins, order, space, tiled }, lasting), [desk, wins, order, space, tiled, lasting])
 
   const spaceOf = (id: string) => wins[id]?.space ?? 0
   const here = Object.keys(wins).filter((id) => spaceOf(id) === space)
@@ -206,10 +224,22 @@ export default function Shell({ desk, name, note, apps, first, close, search, ne
   useEffect(() => {
     if (started.current) return
     started.current = true
-    if (kept.get(desk)?.order.length) return root.current?.focus()
+    if (left<Left>(desk, lasting)?.order.length) {
+      // The screen may be smaller than the day before, so every window is brought back onto it.
+      const { clientWidth: wide, clientHeight: high } = area.current!
+      setWins((now) => Object.fromEntries(Object.entries(now).map(([id, w]) => {
+        const width = Math.min(w.w, wide - 24), height = Math.min(w.h, high - 16)
+        return [id, { ...w, w: width, h: height, x: Math.max(0, Math.min(wide - width, w.x)), y: Math.max(0, Math.min(high - height, w.y)) }]
+      })))
+      const top = order.filter((id) => here.includes(id) && !wins[id].min).at(-1)
+      if (top) focusWindow(top)
+      else root.current?.focus()
+      return
+    }
     const all = [first].flat()
     all.forEach(open)
-    if (all.length < 2) return
+    // Tiled windows have their places already.
+    if (all.length < 2 || tiled) return
     // The Linux look shows a pair as halves, with its own margins. Otherwise they stand side by side in the middle, at
     // the sizes they ask for, or narrower where the screen is, with the wallpaper round them.
     setWins((now) => {
@@ -321,9 +351,24 @@ export default function Shell({ desk, name, note, apps, first, close, search, ne
     { label: 'Snap left', hint: 'Ctrl+←', run: () => snap(id, 'left'), off: !wins[id] },
     { label: 'Snap right', hint: 'Ctrl+→', run: () => snap(id, 'right'), off: !wins[id] },
     'line',
+    ...pinMenu(id),
     ...(manage && wins[id] ? Array.from({ length: manage.spaces }, (_, n) => n).filter((n) => n !== spaceOf(id)).map((n) => ({ label: `Move to workspace ${n + 1}`, run: () => change(id, { space: n, float: false }) })) : []),
     { label: 'Close', run: () => shut(id), off: !wins[id] },
   ]
+  /** Keeping a program in the dock, and moving it along. */
+  const pinMenu = (id: string): MenuItem[] => {
+    if (!PINNABLE.includes(id)) return []
+    const at = pins.indexOf(id)
+    const keep = (to: string[]) => set({ deskPins: to.join(' ') })
+    if (at < 0) return [{ label: 'Pin to the dock', run: () => keep([...pins, id]) }, 'line']
+    const moved = (by: number) => { const to = pins.filter((p) => p !== id); to.splice(at + by, 0, id); keep(to) }
+    return [
+      { label: 'Unpin from the dock', run: () => keep(pins.filter((p) => p !== id)) },
+      { label: 'Move earlier in the dock', run: () => moved(-1), off: at === 0 },
+      { label: 'Move later in the dock', run: () => moved(1), off: at === pins.length - 1 },
+      'line',
+    ]
+  }
   const desktopMenu = (): MenuItem[] => [
     ...apps.filter((a) => a.id === 'files' || a.id === 'shell').map((a) => ({ label: `Open ${a.title}`, run: () => open(a.id) })),
     'line',
@@ -334,12 +379,14 @@ export default function Shell({ desk, name, note, apps, first, close, search, ne
   ]
   const wm: Wm | undefined = manage && { spaces: manage.spaces, space, used: [...new Set(Object.keys(wins).map(spaceOf))], go, over: spreading, overview, tiled, setTiled }
   const step = (by: number) => { const to = sizes[sizes.indexOf(size) + by]; return to === undefined ? undefined : () => setSize(to) }
-  const onTaskbar = apps.filter((a) => !a.offDesktop || wins[a.id])
+  // Pinned programs come first, in their order, and any other program joins them while it is open.
+  const rank = (a: App) => { const at = pins.indexOf(a.id); return at < 0 ? pins.length : at }
+  const onTaskbar = apps.filter((a) => wins[a.id] || (!a.offDesktop && (!PINNABLE.includes(a.id) || pins.includes(a.id)))).sort((a, b) => rank(a) - rank(b))
 
   return (
     <TextScale value={size / START}>
       <DeskContext value={{ open, menu: at }}>
-        <section ref={root} tabIndex={-1} aria-label={name} style={motionVars(motion) as CSSProperties} className={cn('desk os', look, manage && 'os-managed', leaving && 'desk-leaving')} onKeyDown={keys}
+        <section ref={root} tabIndex={-1} aria-label={name} {...dress} style={{ ...dress?.style, ...motionVars(move) } as CSSProperties} className={cn('desk os', look, manage && 'os-managed', leaving && 'desk-leaving')} onKeyDown={keys}
           onContextMenu={(e) => { if (!(e.target as HTMLElement).closest('input, textarea, .term-log')) e.preventDefault() }}
           onPointerDown={(e) => { const on = e.target as HTMLElement; if (!on.closest('.os-menu')) setMenu(undefined); if (!on.closest('.os-panel, [data-panel]')) setPanel(undefined) }}
           onAnimationEnd={(e) => {
@@ -396,7 +443,7 @@ export default function Shell({ desk, name, note, apps, first, close, search, ne
               {onTaskbar.map((a) => (
                 <button key={a.id} type="button" data-task={a.id} aria-label={a.title} title={a.title} aria-pressed={front === a.id}
                   aria-description={!wins[a.id] ? undefined : wins[a.id].min ? 'Minimized' : spaceOf(a.id) === space ? 'Open' : `Open on workspace ${spaceOf(a.id) + 1}`} className={cn('os-task', wins[a.id] && 'os-running')}
-                  onClick={() => front === a.id ? minimise(a.id) : open(a.id)} onContextMenu={(e) => at(e, windowMenu(a.id))}><Icon name={a.icon} /></button>
+                  onClick={() => front === a.id ? minimise(a.id) : open(a.id)} onContextMenu={(e) => at(e, windowMenu(a.id))}><Icon name={a.icon} /><span className="os-task-name" aria-hidden>{a.title}</span></button>
               ))}
               {extra}
             </div>
@@ -404,12 +451,12 @@ export default function Shell({ desk, name, note, apps, first, close, search, ne
               {tray ? tray({ panel, setPanel, open, network, sound, leave, smaller: step(-1), larger: step(1), wm, clock }) : (<>
               {network && <button type="button" aria-label={network.fault ? `Network: ${network.fault}` : 'Network: connected'} title={network.fault ? `Not connected: ${network.fault}` : 'Connected'} onClick={() => open(network.open)}><Icon name={network.fault ? 'offline' : 'network'} /></button>}
               {sound && <button type="button" data-panel aria-label="Sound" aria-expanded={panel === 'sound'} onClick={() => setPanel(panel === 'sound' ? undefined : 'sound')}><Icon name="sound" /></button>}
-              {clock ? <span className="os-clock">{clock}</span> : <Clock />}
+              {clock ? <span className="os-clock">{clock}</span> : <Clock hours={prefs.deskClock} />}
               <button type="button" className="os-leave" onClick={leave}>Step back <kbd>Esc</kbd></button>
               </>)}
             </div>
           </nav>
-          {panel === 'start' && <Start apps={apps} open={open} search={search} leave={leave} close={() => { setPanel(undefined); root.current?.querySelector<HTMLElement>('.os-start')?.focus() }} />}
+          {panel === 'start' && <Start apps={apps} menu={(e, id) => at(e, [{ label: 'Open', run: () => open(id) }, ...pinMenu(id)])} open={open} search={search} leave={leave} close={() => { setPanel(undefined); root.current?.querySelector<HTMLElement>('.os-start')?.focus() }} />}
           {!tray && panel === 'sound' && <SoundPanel close={() => setPanel(undefined)}>{sound}</SoundPanel>}
           {over}
           {menu && <Context key={`${menu.x},${menu.y}`} {...menu} close={() => setMenu(undefined)} />}
@@ -435,7 +482,7 @@ function useFarewell(ref: RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => { const el = ref.current; return () => fade(el) }, [ref])
 }
 
-function Start({ apps, open, search, leave, close }: { apps: App[]; open: (id: string) => void; search?: (words: string, open: (id: string) => void) => Found[]; leave: () => void; close: () => void }) {
+function Start({ apps, menu, open, search, leave, close }: { apps: App[]; menu: (e: MouseEvent, id: string) => void; open: (id: string) => void; search?: (words: string, open: (id: string) => void) => Found[]; leave: () => void; close: () => void }) {
   const [words, setWords] = useState('')
   const box = useRef<HTMLDivElement>(null)
   useFarewell(box)
@@ -455,7 +502,7 @@ function Start({ apps, open, search, leave, close }: { apps: App[]; open: (id: s
       }}>
       <input autoFocus aria-label="Search apps and files" placeholder="Search apps and files" value={words} autoComplete="off" onChange={(e) => setWords(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && found[0]) { e.preventDefault(); run(found[0]) } }} />
-      <ul>{found.slice(0, 12).map((one) => <li key={one.id}><button type="button" data-app={one.id} onClick={() => run(one)}><Icon name={one.icon} />{one.label}</button></li>)}</ul>
+      <ul>{found.slice(0, 12).map((one) => <li key={one.id}><button type="button" data-app={one.id} onClick={() => run(one)} onContextMenu={apps.some((a) => a.id === one.id) ? (e) => menu(e, one.id) : undefined}><Icon name={one.icon} />{one.label}</button></li>)}</ul>
       {!found.length && <p>No apps or files match.</p>}
       <button type="button" className="os-off" onClick={leave}><Icon name="leave" />Step back from the computer</button>
     </div>
@@ -490,12 +537,12 @@ function Context({ x, y, items, close }: { x: number; y: number; items: MenuItem
   )
 }
 
-function Clock() {
+function Clock({ hours }: { hours: string }) {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => { const tick = setInterval(() => setNow(new Date()), 15_000); return () => clearInterval(tick) }, [])
   return (
     <time className="os-clock">
-      <span>{now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+      <span>{timeOf(now, hours)}</span>
       <span>{now.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}</span>
     </time>
   )

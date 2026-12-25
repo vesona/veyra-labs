@@ -2,18 +2,42 @@
 import { useEffect, useState } from 'react'
 import { Editor } from '../Editor'
 import { Files, type Place } from '../Files'
+import { startsOf } from '../starts'
 import { useDrive } from './drive'
 
 /**
  * What the two windows share. It is kept by attempt and by how often it was started over, so closing the desktop loses
- * neither your place nor your typing, and starting over loses both.
+ * neither your place nor your typing, and starting over loses both. A desktop that lasts keeps them in this browser too.
  */
 export type FileState = { at: string; open?: string; admin: boolean; drafts: Map<string, string> }
 const kept = new Map<string, FileState>()
 const readers = new Set<() => void>()
 
-function useFiles(id: string) {
-  const state = kept.get(id) ?? { at: '/home/student', admin: false, drafts: new Map<string, string>() }
+const KEPT = 'veyralabs.desk.files.'
+/** As it is stored: each draft goes with the text it was typed over, so saving can still warn of a newer file. */
+type Stored = Omit<FileState, 'drafts'> & { drafts: [path: string, text: string, over?: string][] }
+
+function fresh(id: string, lasting?: boolean): FileState {
+  const start: FileState = { at: '/home/student', admin: false, drafts: new Map() }
+  if (!lasting) return start
+  try {
+    const { drafts, ...where } = JSON.parse(localStorage.getItem(KEPT + id) ?? '') as Stored
+    for (const [path, text, over] of drafts) {
+      start.drafts.set(path, text)
+      if (over !== undefined) startsOf(start.drafts).set(path, over)
+    }
+    return { ...start, ...where }
+  } catch { return start }
+}
+
+function store(id: string) {
+  const { drafts, ...where } = kept.get(id)!
+  const stored: Stored = { ...where, drafts: [...drafts].map(([path, text]) => [path, text, startsOf(drafts).get(path)]) }
+  localStorage.setItem(KEPT + id, JSON.stringify(stored))
+}
+
+function useFiles(id: string, lasting?: boolean) {
+  const state = kept.get(id) ?? fresh(id, lasting)
   kept.set(id, state)
   const [, redraw] = useState(0)
   useEffect(() => {
@@ -21,8 +45,9 @@ function useFiles(id: string) {
     readers.add(read)
     return () => { readers.delete(read) }
   }, [])
-  const set = (to: Partial<FileState>) => { kept.set(id, { ...kept.get(id)!, ...to }); readers.forEach((read) => read()) }
-  return [state, set] as const
+  const keep = () => { if (lasting) store(id) }
+  const set = (to: Partial<FileState>) => { kept.set(id, { ...kept.get(id)!, ...to }); keep(); readers.forEach((read) => read()) }
+  return [state, set, keep] as const
 }
 
 const places: Place[] = [
@@ -41,8 +66,10 @@ const Admin = ({ on, set }: { on: boolean; set: (on: boolean) => void }) => (
   </label>
 )
 
-export function FilesProgram({ attempt, kept }: { attempt: string; kept: string }) {
-  const [state, set] = useFiles(kept)
+type Props = { attempt: string; kept: string; lasting?: boolean }
+
+export function FilesProgram({ attempt, kept, lasting }: Props) {
+  const [state, set] = useFiles(kept, lasting)
   const drive = useDrive(attempt, state.admin)
   if (!drive) return <p role="status">Reading the files…</p>
   return (
@@ -53,13 +80,13 @@ export function FilesProgram({ attempt, kept }: { attempt: string; kept: string 
   )
 }
 
-export function EditorProgram({ attempt, kept }: { attempt: string; kept: string }) {
-  const [state, set] = useFiles(kept)
+export function EditorProgram({ attempt, kept, lasting }: Props) {
+  const [state, set, keep] = useFiles(kept, lasting)
   const drive = useDrive(attempt, state.admin)
   if (!drive) return <p role="status">Reading the files…</p>
   return (
     <div className="lx-app">
-      <Editor key={state.open} drive={drive} path={state.open} drafts={state.drafts} />
+      <Editor key={state.open} drive={drive} path={state.open} drafts={state.drafts} drafted={keep} />
       {state.open && <Admin on={state.admin} set={(admin) => set({ admin })} />}
     </div>
   )

@@ -8,10 +8,15 @@ export type Motion = {
   ms: number; ease: string
   /** Closing, and menus, which should not bounce. */
   out: { ms: number; ease: string }
+  /** Where a window comes from and goes to, in place of what the look's style sheet says. */
+  appear?: string; leave?: string
 }
 export const WINDOWS_MOTION: Motion = { ms: 220, ease: 'cubic-bezier(.16, 1, .3, 1)', out: { ms: 160, ease: 'cubic-bezier(.4, 0, 1, 1)' } }
 /** The times and easings as the style sheets read them. */
-export const motionVars = ({ ms, ease, out }: Motion) => ({ '--move': `${ms}ms`, '--ease': ease, '--move-out': `${out.ms}ms`, '--ease-out': out.ease })
+export const motionVars = ({ ms, ease, out, appear, leave }: Motion) => ({
+  '--move': `${ms}ms`, '--ease': ease, '--move-out': `${out.ms}ms`, '--ease-out': out.ease,
+  ...appear && { '--appear': appear, '--appear-menu': appear }, ...leave && { '--leave': leave },
+})
 
 /** Asked for by the system, or by the app's own setting (lib/prefs.tsx). */
 export const still = () => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches

@@ -1,16 +1,21 @@
-/**
- * What the player chose for the Linux desktop: wallpaper and dark windows. Kept the way the other desktop keeps its own
- * (../personal.ts), and read by the wallpaper and the panel, which change together.
- */
-import { store, useStored } from '../personal'
+/** What the Linux desktop looks like now: the chosen style, with whatever was chosen on its own on top. */
+import { usePrefs } from '../../../lib/prefs'
+import { ACCENT_PAIRS, STYLES } from '../styles'
+import { wallOf } from './paint'
 
-const KEY = 'veyralabs.desktop.linux'
-export type Choice = { wall?: string; dark?: boolean }
-
-export const choose = (to: Choice) => store<Choice>(KEY, to)
-
-/** `darkFirst` is how a computer starts until the player chooses. */
+/** `darkFirst` is how a computer in a dim room starts, until light or dark is chosen. */
 export function useChoice(darkFirst?: boolean) {
-  const kept = useStored<Choice>(KEY)
-  return { wall: kept.wall ?? 'ridges', dark: kept.dark ?? !!darkFirst }
+  const { prefs, set } = usePrefs()
+  const id = prefs.deskStyle in STYLES ? prefs.deskStyle : 'ridge'
+  const style = STYLES[id]
+  const wall = prefs.deskWallpaper === 'style' ? style.wall : wallOf(prefs.deskWallpaper).id
+  const dark = prefs.deskShade === 'style' ? !!darkFirst || style.dark : prefs.deskShade === 'dark'
+  const accents = ACCENT_PAIRS[prefs.deskAccent] ?? style.accent ?? wallOf(wall).accent
+  return {
+    id, style, wall, dark, set,
+    accent: accents[dark ? 1 : 0],
+    dock: prefs.deskDock === 'style' ? style.dock : prefs.deskDock,
+    size: prefs.deskDockSize === 'style' ? style.size : prefs.deskDockSize,
+    clock: prefs.deskClock,
+  }
 }

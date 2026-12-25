@@ -3,9 +3,7 @@ import { useEffect, useState } from 'react'
 import { nameOf } from '../../site/disk'
 import { Dialog } from '../../screens/os/kit'
 import type { Drive } from './Files'
-
-/** What each file held when the typing on it began, so a change made meanwhile is not written over unasked. */
-const began = new WeakMap<Map<string, string>, Map<string, string>>()
+import { startsOf } from './starts'
 
 /** "1 line", "3 lines". */
 function counted(text: string) {
@@ -13,10 +11,12 @@ function counted(text: string) {
   return n === 1 ? '1 line' : `${n} lines`
 }
 
-export function Editor({ drive, path, drafts }: {
+export function Editor({ drive, path, drafts, drafted }: {
   drive: Drive; path?: string
   /** Typing not yet saved, by file. It is kept outside, so closing the window loses nothing. */
   drafts: Map<string, string>
+  /** Told when that typing changes, to store it somewhere longer lasting. */
+  drafted?: () => void
 }) {
   const [, redraw] = useState(0)
   const [problem, setProblem] = useState('')
@@ -40,8 +40,7 @@ export function Editor({ drive, path, drafts }: {
   const changed = text !== saved
   // A file that could not be read is never written: what is in it is not known. A missing one may be made.
   const locked = !!gone && !gone.missing
-  const starts = began.get(drafts) ?? new Map<string, string>()
-  began.set(drafts, starts)
+  const starts = startsOf(drafts)
   const newer = !gone && drafts.has(path) && starts.has(path) && starts.get(path) !== saved && text !== saved
   const set = (to: string) => {
     if (to === saved) drafts.delete(path)
@@ -49,6 +48,7 @@ export function Editor({ drive, path, drafts }: {
       if (!drafts.has(path)) starts.set(path, saved)
       drafts.set(path, to)
     }
+    drafted?.()
     setProblem('')
     redraw((n) => n + 1)
   }
@@ -62,6 +62,7 @@ export function Editor({ drive, path, drafts }: {
     const error = await drive.write(path, text)
     if (error) return setProblem(error)
     drafts.delete(path)
+    drafted?.()
     setSaved(text)
     setGone(undefined)
   }

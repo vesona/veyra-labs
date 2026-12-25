@@ -1,5 +1,5 @@
 /** Workspaces, an overview and tiling. A look asks for them; without that the desktop has none of them. */
-export type Manage = { spaces: number; /** Room between tiled windows, in pixels. */ gap: number }
+export type Manage = { spaces: number; /** Room between tiled windows, in pixels. */ gap: number; /** How a look starts: tiled or not. */ tiled?: boolean }
 
 /** What a look's tray is given to show and work them. */
 export type Wm = {

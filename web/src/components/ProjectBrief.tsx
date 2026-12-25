@@ -5,7 +5,11 @@ import { openScript } from '../lib/scriptEditor'
 import { Alert, Button } from './ui'
 
 /** What a project asks for. The learner can have the server checked against it as often as they like. */
-export default function ProjectBrief({ attempt, checkable }: { attempt: Attempt; checkable: boolean }) {
+export default function ProjectBrief({ attempt, checkable, readOnly }: {
+  attempt: Attempt; checkable: boolean
+  /** Lists the requirements without the button that checks them. */
+  readOnly?: boolean
+}) {
   const [outcomes, setOutcomes] = useState<Outcome[]>()
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
@@ -31,7 +35,7 @@ export default function ProjectBrief({ attempt, checkable }: { attempt: Attempt;
           <ul className="list-disc pt-1 pl-5">{lines.map((l) => <li key={l}>{l}</li>)}</ul>
         </div>
       ))}
-      {checkable && (
+      {(checkable || readOnly) && (
         <div>
           <p className="label border-b border-line pb-1">Requirements</p>
           <ul>
@@ -49,7 +53,7 @@ export default function ProjectBrief({ attempt, checkable }: { attempt: Attempt;
               )
             })}
           </ul>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          {checkable && <><div className="mt-3 flex flex-wrap items-center gap-3">
             <Button size="sm" variant="secondary" disabled={busy} onClick={check}>
               {busy ? <><Loader2 size={15} className="animate-spin" /> Checking…</> : 'Check progress'}
             </Button>
@@ -57,7 +61,7 @@ export default function ProjectBrief({ attempt, checkable }: { attempt: Attempt;
               {outcomes ? `${met} of ${outcomes.length} met when last checked.` : 'Costs nothing, and does not submit.'}
             </span>
           </div>
-          <Alert>{failure}</Alert>
+          <Alert>{failure}</Alert></>}
         </div>
       )}
     </div>

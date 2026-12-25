@@ -8,6 +8,8 @@
   { "key": "veyralabs.places.read", "part": "places", "export": false },
   { "key": "veyralabs.console.", "part": "places", "export": false },
   { "key": "veyralabs.desk.notes.", "part": "places", "export": true },
+  { "key": "veyralabs.desk.left.", "part": "places", "export": true },
+  { "key": "veyralabs.desk.files.", "part": "places", "export": true },
   { "key": "veyralabs.desk.terminal", "part": "places", "export": false },
   { "key": "veyralabs.games.", "part": "preferences", "export": true },
   { "key": "veyralabs.places.fitted", "part": "preferences", "export": false },

@@ -37,6 +37,7 @@ const paths = {
   leave: 'M14 4h6v16h-6M10 8l-4 4 4 4M6 12h10',
   sectors: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 3v4M18.4 18.4l-4-4',
   cable: 'M4 6h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h7M15 15h5v6h-5zM20 17h2M20 19h2',
+  lasthop: 'M4 4h16v7H4zM4 13h16v7H4zM7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6',
   size: 'M3 18 8 6l5 12M4.8 14h6.4M14 18l3.5-8 3.5 8M15.3 15h4.4',
   apps: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',
   monitor: 'M3 4h18v13H3zM7 13l3-4 3 3 4-5M9 21h6M12 17v4',

@@ -1,12 +1,23 @@
 /** A simulated Linux server's desktop, over its attempt: the same machine as the terminal beside it. */
 import { useLayoutEffect, useRef } from 'react'
 import Shell from '../../../screens/os/Shell'
-import { linuxDesktopLook } from '../../../screens/os/linux/look'
+import { useLinuxLook } from '../../../screens/os/linux/look'
+import type { Attempt } from '../../../lib/api'
 import { linuxApps } from './apps'
+// Part of the desktop's own download: a window that arrives late would blank the whole desktop while it loads.
+import Brief from './Brief'
 import { useMachine } from './machine'
 
-export default function LinuxDesktop({ attempt, restarts = 0, close }: { attempt: string; restarts?: number; close: () => void }) {
+export default function LinuxDesktop({ attempt, restarts = 0, lasting, brief, close }: {
+  attempt: string; restarts?: number
+  /** Windows and unsaved typing are still there another day. */
+  lasting?: boolean
+  /** A project's attempt, whose brief gets a window of its own, open beside the terminal at first. */
+  brief?: Attempt
+  close: () => void
+}) {
   const { machine, problem } = useMachine(attempt)
+  const look = useLinuxLook()
   const box = useRef<HTMLDialogElement>(null)
   // A modal dialog keeps the keyboard on the desktop and the page behind out of reach. It is shown before the desktop
   // measures itself, or the first window has no width to go by.
@@ -22,8 +33,8 @@ export default function LinuxDesktop({ attempt, restarts = 0, close }: { attempt
         if ((e.target as HTMLElement).closest('[data-own-keys]')) box.current!.querySelector<HTMLElement>('.os')!.focus()
         else close()
       }}>
-      <Shell desk={`linux:${attempt}`} name={machine?.name ?? 'veyra-sim'} note={down ? `${down} failed ${down === 1 ? 'service' : 'services'}` : machine?.system ?? ''}
-        apps={linuxApps(attempt, restarts)} first="shell" close={close} {...linuxDesktopLook} network={{ fault: problem && 'Veyra Labs is not answering', open: 'settings' }} />
+      <Shell desk={`linux:${attempt}`} lasting={lasting} name={machine?.name ?? 'veyra-sim'} note={down ? `${down} failed ${down === 1 ? 'service' : 'services'}` : machine?.system ?? ''}
+        apps={linuxApps(attempt, restarts, lasting, brief && <Brief attempt={brief} />)} first={brief ? ['brief', 'shell'] : 'shell'} close={close} {...look} network={{ fault: problem && 'Veyra Labs is not answering', open: 'settings' }} />
     </dialog>
   )
 }

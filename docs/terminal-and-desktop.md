@@ -45,7 +45,8 @@ A picture may show only what the player could already know. In the security room
 ## A whole desktop
 
 Give `Desktop` an `os` key and an `icon` for each program, and it becomes a desktop: icons, windows that overlap and
-can be minimised, a menu and a taskbar. How it was left is kept under the key until the page is reloaded.
+can be minimised, a menu and a taskbar. How it was left is kept under the key until the page is reloaded,
+or with `lasting`, in this browser. A project on the simulator uses that for its windows and unsaved typing.
 
 There are two:
 

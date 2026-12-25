@@ -162,7 +162,9 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
       .then(() => {
         if (disposed) return
         setStatus('connected')
-        term.focus()
+        // In a desktop window it takes the keyboard only if the window already has it, so it never jumps in front.
+        const window = host.current?.closest('[data-window]')
+        if (!window || window.contains(document.activeElement)) term.focus()
       })
       .catch((error: Error) => {
         if (disposed) return

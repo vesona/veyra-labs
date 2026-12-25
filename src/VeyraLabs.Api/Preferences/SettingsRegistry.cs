@@ -33,15 +33,26 @@ public sealed record Setting(string Id, string Group, string Name, string Descri
                 break;
             case "order" when value.ValueKind == JsonValueKind.String && Order(value.GetString()!) is { } order:
                 return order;
+            case "list" when value.ValueKind == JsonValueKind.String && Named(value.GetString()!) is { } named:
+                return Json(named);
         }
         throw new LabException($"{Name}: {Allowed()}.");
     }
 
     // The names given come first and the others follow as they were, so "put SOC first" needs only the one name. Kept
     // as one line of ids in full.
-    private JsonElement? Order(string text)
+    private JsonElement? Order(string text) =>
+        Named(text) is { } named ? Json(named.Union(Options.Select(o => o.Value.GetString()!))) : null;
+
+    private static JsonElement Json(IEnumerable<string> ids)
     {
-        var all = Options.Select(o => o.Value.GetString()!).ToArray();
+        using var line = JsonDocument.Parse($"\"{string.Join(' ', ids)}\"");
+        return line.RootElement.Clone();
+    }
+
+    /// <summary>The ids of the options a line names, each once and in its order, or null.</summary>
+    private List<string>? Named(string text)
+    {
         var named = new List<string>();
         foreach (var word in text.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries))
         {
@@ -50,8 +61,7 @@ public sealed record Setting(string Id, string Group, string Name, string Descri
             if (option is null || named.Contains(option.Value.GetString()!)) return null;
             named.Add(option.Value.GetString()!);
         }
-        using var full = JsonDocument.Parse($"\"{string.Join(' ', named.Union(all))}\"");
-        return full.RootElement.Clone();
+        return named;
     }
 
     public string Allowed() => Type switch
@@ -60,6 +70,7 @@ public sealed record Setting(string Id, string Group, string Name, string Descri
         "key" => Default.GetString() == "shift" ? "give shift or one letter from a to z" : "give one letter from a to z",
         "number" => string.Create(CultureInfo.InvariantCulture, $"choose {Min} to {Max} in steps of {Step}"),
         "order" => $"name each at most once, from {string.Join(", ", Options.Select(o => o.Label))}",
+        "list" => $"name any of these, each at most once: {string.Join(", ", Options.Select(o => o.Label))}",
         _ => $"choose one of {string.Join(", ", Options.Select(o => o.Label))}",
     };
 
@@ -70,6 +81,7 @@ public sealed record Setting(string Id, string Group, string Name, string Descri
         "key" => value.GetString()!.ToUpperInvariant(),
         "choice" => Options.FirstOrDefault(o => SettingsRegistry.Same(o.Value, value))?.Label ?? value.ToString(),
         "order" => string.Join(", ", value.GetString()!.Split(' ').Select(id => Options.First(o => o.Value.GetString() == id).Label)),
+        "list" => value.GetString() is { Length: > 0 } some ? string.Join(", ", some.Split(' ').Select(id => Options.First(o => o.Value.GetString() == id).Label)) : "None",
         _ => Unit.Length == 0 ? value.ToString() : Unit is "%" or "×" ? $"{value}{Unit}" : $"{value} {Unit}",
     };
 }

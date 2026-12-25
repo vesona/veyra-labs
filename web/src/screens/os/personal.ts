@@ -3,6 +3,7 @@
  * brings its own set of wallpapers and keeps its choices under its own key.
  */
 import { createElement, useSyncExternalStore, type ComponentType } from 'react'
+import { usePrefs } from '../../lib/prefs'
 
 /** A wallpaper drawn in code, and the accent color that goes with it. */
 export type Wall = { id: string; name: string; accent: string; Draw: ComponentType }
@@ -26,8 +27,15 @@ export const useStored = <T>(key: string) => parse<T>(useSyncExternalStore(liste
 
 /** The choices kept under a key, the class they make and the chosen wallpaper. The first of the set is the start. */
 export function usePersonal(key: string, walls: Wall[]) {
+  const { prefs, set } = usePrefs()
   const personal: Personal = { wall: walls[0].id, accent: walls[0].accent, dark: false, ...useStored<Personal>(key) }
+  // What was chosen for every simulated desktop comes before this one's own.
+  if (prefs.deskShade !== 'style') personal.dark = prefs.deskShade === 'dark'
+  if (prefs.deskAccent !== 'style') personal.accent = prefs.deskAccent
   const change = (to: Partial<Personal>) => {
+    // Changed here, it changes for every desktop, or the choice would seem to do nothing.
+    if (to.dark !== undefined && prefs.deskShade !== 'style') set({ deskShade: to.dark ? 'dark' : 'light' })
+    if (to.accent && prefs.deskAccent !== 'style') set({ deskAccent: to.accent })
     // A new wallpaper brings its own accent, which can then be changed.
     const picked = to.wall !== personal.wall ? walls.find((w) => w.id === to.wall) : undefined
     store<Personal>(key, { ...personal, ...(picked && { accent: picked.accent }), ...to })

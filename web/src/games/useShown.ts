@@ -28,3 +28,31 @@ export function useShown(ref: RefObject<HTMLElement | null>, onHide?: () => void
   }, [ref])
   return shown
 }
+
+/** Whether the desktop window around something is the one in front. Outside a window it always is. */
+export function useFront(ref: RefObject<HTMLElement | null>) {
+  const [front, setFront] = useState(true)
+  useEffect(() => {
+    const around = ref.current!.closest('.os-window')
+    if (!around) return
+    const look = () => setFront(around.classList.contains('os-front'))
+    const changes = new MutationObserver(look)
+    changes.observe(around, { attributes: true, attributeFilter: ['class'] })
+    look()
+    return () => changes.disconnect()
+  }, [ref])
+  return front
+}
+
+/** When the window around something is given the keyboard, as from the taskbar, it is passed on to that thing. */
+export function useWindowKeys(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const element = ref.current!, around = element.closest<HTMLElement>('.os-window')
+    if (!around) return
+    const take = () => element.focus({ preventScroll: true })
+    // The window may have been given it before the game had loaded.
+    if (document.activeElement === around) take()
+    around.addEventListener('focus', take)
+    return () => around.removeEventListener('focus', take)
+  }, [ref])
+}

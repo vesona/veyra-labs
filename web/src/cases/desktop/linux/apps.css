@@ -29,3 +29,6 @@
 .lx-admin { display: flex; flex: none; align-items: center; gap: 6px; padding: 4px 10px; border-top: 1px solid var(--face-line); font-size: .85em; color: var(--dim-face); }
 .lx-admin-on { color: var(--danger, #b3362b); font-weight: 600; }
 .os-status code { margin-left: .4em; }
+
+/* The project's brief is made of the app's own pieces, which take the window's colours here. */
+.lx-brief { --ink: var(--ink-face); --muted: var(--dim-face); --line: var(--face-line); min-height: 0; flex: 1; overflow: auto; color: var(--ink); }

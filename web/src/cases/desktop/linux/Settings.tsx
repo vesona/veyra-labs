@@ -1,17 +1,18 @@
-/** Settings: the network, the accounts, and what this machine is. */
+/** Settings: the network, the accounts, how the desktop looks, and what this machine is. */
 import { useEffect, useState } from 'react'
 import { request } from '../../../lib/api'
+import { DeskChoices } from '../../../screens/os/DeskChoices'
 import { deskUrl, size, upTime, type Machine } from './machine'
 import { OnMachine, Tabs, useCommands } from './parts'
 
-export function Settings({ attempt, start = 'Network' }: { attempt: string; start?: 'Network' | 'Users' | 'About' }) {
+export function Settings({ attempt, start = 'Network' }: { attempt: string; start?: 'Network' | 'Users' | 'Appearance' | 'About' }) {
   const [tab, setTab] = useState(start)
   return (
     <OnMachine attempt={attempt}>
       {(machine) => (
         <>
-          <Tabs tabs={['Network', 'Users', 'About'] as const} at={tab} go={setTab} />
-          {tab === 'Network' ? <Network attempt={attempt} machine={machine} /> : tab === 'Users' ? <Users attempt={attempt} machine={machine} /> : <About machine={machine} />}
+          <Tabs tabs={['Network', 'Users', 'Appearance', 'About'] as const} at={tab} go={setTab} />
+          {tab === 'Network' ? <Network attempt={attempt} machine={machine} /> : tab === 'Users' ? <Users attempt={attempt} machine={machine} /> : tab === 'Appearance' ? <div className="lx-scroll"><DeskChoices /></div> : <About machine={machine} />}
         </>
       )}
     </OnMachine>

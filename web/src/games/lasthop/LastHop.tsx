@@ -1,10 +1,10 @@
 /**
  * The Last Hop game. It fills whatever room it is given, takes its colours from the desktop's variables and stops
- * completely while it cannot be seen. It knows nothing of windows, rooms or the server.
+ * completely while it cannot be seen or another window is in front. It knows nothing of rooms or the server.
  */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { browserScores, type Scores } from '../scores'
-import { useShown } from '../useShown'
+import { useFront, useShown, useWindowKeys } from '../useShown'
 import { draw, drawFloor, type Colors } from './draw.ts'
 import { createEffects } from './effects.ts'
 import { coach, type Tool } from './guide.ts'
@@ -68,15 +68,17 @@ export default function LastHop({ id = 'desktop', scores = browserScores, from }
   const root = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const screen = useRef<{ tile: number; sharp: number; floor: HTMLCanvasElement; colors: Colors } | undefined>(undefined)
+  const screen = useRef<{ made: string; tile: number; sharp: number; floor: HTMLCanvasElement; colors: Colors } | undefined>(undefined)
   const pointer = useRef<{ over?: number; down?: 'use' | 'remove'; last?: number }>({})
-  const shown = useShown(root)
-  // Put away, it pauses. It goes on when the player says so.
-  const [wasShown, setWasShown] = useState(shown)
-  if (wasShown !== shown) {
-    setWasShown(shown)
-    if (!shown && run.time > 0) setPaused(true)
+  const shown = useShown(root), front = useFront(root)
+  const live = shown && front
+  // Put away or behind another window, it pauses. It goes on when the player says so.
+  const [wasLive, setWasLive] = useState(live)
+  if (wasLive !== live) {
+    setWasLive(live)
+    if (!live && run.time > 0) setPaused(true)
   }
+  useWindowKeys(root)
   // What the loop and the drawing read, without starting them again.
   const now = useRef({ tool, selected, paused, fast })
   useEffect(() => { now.current = { tool, selected, paused, fast } })
@@ -100,21 +102,25 @@ export default function LastHop({ id = 'desktop', scores = browserScores, from }
     const el = canvas.current, box = field.current
     if (!el || !box || !box.clientWidth) return
     const tile = Math.max(12, Math.floor(Math.min(box.clientWidth / WIDTH, box.clientHeight / HEIGHT)))
-    const sharp = devicePixelRatio || 1
+    // A desktop's text size zooms its windows, so the canvas needs that many more pixels.
+    const sharp = (devicePixelRatio || 1) * ((box as { currentCSSZoom?: number }).currentCSSZoom ?? 1)
+    const style = getComputedStyle(el), read = (name: string, otherwise: string) => style.getPropertyValue(name).trim() || otherwise
+    const colors: Colors = { floor: read('--field', '#fff'), face: read('--face', '#f7f9f8'), alt: read('--face-alt', '#eaefee'), line: read('--face-line', '#d3dcda'),
+      ink: read('--ink-face', '#1a2422'), dim: read('--dim-face', '#5b6a68'), accent: read('--accent', '#2f7f73'), danger: read('--danger', '#b3362b') }
+    // Moving a window also lands here, and then nothing has changed.
+    const made = `${tile} ${sharp} ${Object.values(colors).join(' ')}`
+    if (screen.current?.made === made) return
     el.style.width = `${tile * WIDTH}px`
     el.style.height = `${tile * HEIGHT}px`
     el.width = Math.round(tile * WIDTH * sharp)
     el.height = Math.round(tile * HEIGHT * sharp)
-    const style = getComputedStyle(el), read = (name: string, otherwise: string) => style.getPropertyValue(name).trim() || otherwise
-    const colors: Colors = { floor: read('--field', '#fff'), face: read('--face', '#f7f9f8'), alt: read('--face-alt', '#eaefee'), line: read('--face-line', '#d3dcda'),
-      ink: read('--ink-face', '#1a2422'), dim: read('--dim-face', '#5b6a68'), accent: read('--accent', '#2f7f73'), danger: read('--danger', '#b3362b') }
     const floor = document.createElement('canvas')
     floor.width = el.width
     floor.height = el.height
     const pen = floor.getContext('2d')!
     pen.scale(sharp, sharp)
     drawFloor(pen, tile, colors)
-    screen.current = { tile, sharp, floor, colors }
+    screen.current = { made, tile, sharp, floor, colors }
     paint()
   }, [paint])
   useEffect(() => {
@@ -122,13 +128,13 @@ export default function LastHop({ id = 'desktop', scores = browserScores, from }
     size.observe(field.current!)
     // The desktop changes its colours on an element above the game.
     const theme = new MutationObserver(layout)
-    for (let above = root.current!.parentElement; above; above = above.parentElement) theme.observe(above, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] })
+    for (let above = root.current!.parentElement; above; above = above.parentElement) theme.observe(above, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-scheme', 'data-accent', 'data-style', 'data-dark'] })
     return () => { size.disconnect(); theme.disconnect() }
   }, [layout])
 
-  // The loop: whole steps of the rules, then one picture. It runs only while the game can be seen.
+  // The loop: whole steps of the rules, then one picture. It runs only while the game can be seen and is in front.
   useEffect(() => {
-    if (!shown) { sound.rest(); return }
+    if (!live) { sound.rest(); return }
     let frame = 0, before = performance.now(), owed = 0, told = 0
     const loop = (time: number) => {
       frame = requestAnimationFrame(loop)
@@ -156,7 +162,7 @@ export default function LastHop({ id = 'desktop', scores = browserScores, from }
     }
     frame = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(frame)
-  }, [shown, run, paint, effects, sound, scores, refresh])
+  }, [live, run, paint, effects, sound, scores, refresh])
 
   const act = (i: number, t: Tool) => {
     const r = run

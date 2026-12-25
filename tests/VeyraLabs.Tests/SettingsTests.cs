@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using VeyraLabs.Api;
 using VeyraLabs.Api.Preferences;
 
 namespace VeyraLabs.Tests;
@@ -41,6 +42,20 @@ public sealed class SettingsTests : IDisposable
             // Nothing that is graded, secret or an address is a setting.
             Assert.DoesNotMatch("(?i)(score|answer|progress|apikey|endpoint|password|folder)", s.Id);
         }
+    }
+
+    [Fact]
+    public void A_list_takes_only_known_names_each_once_and_keeps_their_order()
+    {
+        var pins = SettingsRegistry.Find("deskPins")!;
+        using var two = JsonDocument.Parse("\"files Terminal\"");
+        using var twice = JsonDocument.Parse("\"files files\"");
+        using var none = JsonDocument.Parse("\"\"");
+
+        Assert.Equal("files shell", pins.Check(two.RootElement).GetString());
+        Assert.Equal("Files, Terminal", pins.Text(pins.Check(two.RootElement)));
+        Assert.Equal("None", pins.Text(pins.Check(none.RootElement)));
+        Assert.Throws<LabException>(() => pins.Check(twice.RootElement));
     }
 
     [Fact]

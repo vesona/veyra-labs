@@ -50,6 +50,8 @@ export default function AttemptPage() {
   // Set when the result on screen was earned just now, so it is brought into view.
   const [graded, setGraded] = useState(false)
   const [desktop, setDesktop] = useState(false)
+  // Set when the learner asks for the terminal of a project that has a desktop of its own.
+  const [plain, setPlain] = useState(false)
   const navigate = useNavigate()
   const { prefs } = usePrefs()
   // Which attempt the learner has taken over from the walkthrough, remembered in this browser.
@@ -106,6 +108,9 @@ export default function AttemptPage() {
   const terminal = project?.script !== 'powershell'
   // A terminal that started over, or was resumed, is a new one.
   const session = `${attempt.savedAt}-${attempt.events.filter((e) => e.action === 'Started over').length}`
+  const desktopHere = attempt.environmentAvailable && !attempt.labId && !walking && !attempt.exerciseId.startsWith('win-')
+  // A project with a desktop of its own starts there; the terminal is one click away.
+  const atDesk = desktopHere && !!project?.desktop && !plain
   const walk = async () => {
     await post(`/api/attempts/${attempt.id}/walk`)
     takeOver(false)
@@ -229,7 +234,7 @@ export default function AttemptPage() {
               </Saved>
             </Step>
 
-            <Step number={2} title={project ? 'Build it' : 'Investigate and repair'} help={project?.script === 'powershell' ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : 'Work in the terminal. A hint is there if you stall.'}>
+            <Step number={2} title={project ? 'Build it' : 'Investigate and repair'} help={project?.script === 'powershell' ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. A hint is there if you stall.`}>
                 {attempt.hints.map((h) => (
                   <p key={h.level} className="unroll note mb-2 reading-face [--note:var(--accent)]">
                     <b className="font-sans text-sm text-accent">Hint {h.level}.</b> {h.text}
@@ -297,15 +302,22 @@ export default function AttemptPage() {
         </section>
       )}
       {terminal && (
-      <section aria-label="Terminal" className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:flex-1', scripting && 'lg:min-h-0 lg:flex-[2] min-[1440px]:flex-1')}>
-        {attempt.environmentAvailable && !attempt.labId && !walking && !attempt.exerciseId.startsWith('win-') && (
+      <section aria-label={atDesk ? 'Desktop' : 'Terminal'} className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:flex-1', scripting && 'lg:min-h-0 lg:flex-[2] min-[1440px]:flex-1')}>
+        {desktopHere && !atDesk && (
           <div className="flex justify-end border-b border-line px-3 py-1">
             <Button size="sm" variant="ghost" onClick={() => setDesktop(true)}>Desktop</Button>
           </div>
         )}
-        {desktop && attempt.environmentAvailable && <Suspense fallback={null}><LinuxDesktop attempt={attempt.id} restarts={attempt.events.filter((e) => e.action === 'Started over').length} close={() => setDesktop(false)} /></Suspense>}
+        {desktop && attempt.environmentAvailable && <Suspense fallback={null}><LinuxDesktop attempt={attempt.id} restarts={attempt.events.filter((e) => e.action === 'Started over').length} lasting={project?.desktop} brief={project?.desktop ? attempt : undefined} close={() => setDesktop(false)} /></Suspense>}
         <div className="min-h-0 flex-1">
-        {attempt.environmentAvailable ? <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}><Terminal key={session} attemptId={attempt.id} host={host} /></Suspense> : (
+        {atDesk ? (
+          <div className="grid h-full place-content-center justify-items-center gap-3 bg-sunk p-6 text-center">
+            <h2 className="font-serif text-xl font-semibold">This project has its own desktop</h2>
+            <p className="max-w-sm text-muted">Your files, open windows and progress stay as you leave them.</p>
+            <Button onClick={() => setDesktop(true)}>Open the desktop</Button>
+            <button type="button" className="link cursor-pointer text-sm" onClick={() => setPlain(true)}>Use the terminal here instead</button>
+          </div>
+        ) : attempt.environmentAvailable ? <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}><Terminal key={session} attemptId={attempt.id} host={host} /></Suspense> : (
           <div className="grid h-full place-items-center bg-sunk p-6 text-center font-serif text-muted italic">{attempt.status === 'paused' ? 'Saved. Resume to get your terminal back.' : 'This environment has ended.'}</div>
         )}
         </div>

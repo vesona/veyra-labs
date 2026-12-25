@@ -15,9 +15,8 @@
  * whole screen. All of it is the shared desktop's markup, placed differently.
  */
 .os-linux .os-desktop { display: none; }
-/* The wallpaper runs on under the dock; windows stop above it. */
-.os-linux .os-space { order: 1; margin-bottom: 76px; overflow-clip-margin: 76px; }
-.os-linux .os-wall { height: calc(100% + 76px); }
+/* The wallpaper runs on under the dock; windows stop above it (styles.css). */
+.os-linux .os-space { order: 1; }
 .os-linux .os-taskbar { position: static; order: 0; height: 40px; gap: 8px; padding: 0 8px 0 14px; border: 0; border-bottom: 1px solid var(--shell-line); background: var(--frost) center top / 100vw 100vh, var(--shell); color: var(--shell-ink); font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: 13.5px; }
 .os-linux .os-machine { flex: 1; flex-direction: row; align-items: baseline; gap: 10px; white-space: nowrap; overflow: hidden; }
 .os-linux .os-machine b { font-size: 13.5px; }

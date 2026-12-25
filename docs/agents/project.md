@@ -4,6 +4,7 @@ A project is a build assignment whose checks are the requirements, shown from th
 
 **Add** `src/VeyraLabs.Api/Exercises/Content/project-<id>.exercise.json`: the format in [problem.md](problem.md) with
 `"project": true`, `deliverables` (required), `constraints`, and `operations` that only prepare the starting server.
+A project the simulator runs opens on a desktop of its own, kept as it was left. Nothing is needed for that.
 
 **Copy** `Exercises/Content/project-team-folder.exercise.json`.
 

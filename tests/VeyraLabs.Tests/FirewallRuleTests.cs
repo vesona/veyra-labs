@@ -24,5 +24,5 @@ public class FirewallRuleTests
     [InlineData("policy accept; # was: policy drop", false)]
     [InlineData("# tcp dport 23 drop", false)]
     public void Protection_that_is_only_in_a_comment_does_not_count(string line, bool guards) =>
-        Assert.Equal(guards, NetworkFaults.StillGuards($"chain input {{\n        {line}\n}}"));
+        Assert.Equal(guards, NetworkFaults.StillGuards($"table inet filter {{\n    chain input {{\n        type filter hook input priority 0;\n        {line}\n    }}\n}}"));
 }

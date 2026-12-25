@@ -40,10 +40,17 @@ public sealed class GuidedProjectTests
 
     // ---- offboarding ----------------------------------------------------------------------------------------------
 
+    /// <summary>The rest of the takeover, so that each test below is about the account and the folder alone.</summary>
+    private static void TakeOverHerWork(SimCommands shell) => Run(shell,
+        "sudo rm /etc/sudoers.d/priya", "sudo useradd --system reporter", "sudo usermod -aG reports reporter",
+        "sudo chown reporter:reports /srv/reports/daily.txt", "sudo sed -i 's/^User=priya$/User=reporter/' /etc/systemd/system/team-report.service",
+        "sudo systemctl daemon-reload", "sudo chgrp reports /srv/reports/handover.txt", "sudo chmod 660 /srv/reports/handover.txt");
+
     [Fact]
     public async Task Expiring_with_usermod_and_closing_the_folder_with_chmod_o_counts_as_much()
     {
         var (lab, project, shell) = Start(Leaver);
+        TakeOverHerWork(shell);
         Run(shell, "sudo usermod -e 1 priya", "sudo gpasswd -d priya reports", "sudo chmod o-rwx /srv/reports");
         Assert.Empty(await Unmet(lab, project));
     }
@@ -52,6 +59,7 @@ public sealed class GuidedProjectTests
     public async Task A_locked_password_or_a_folder_without_setgid_is_not_accepted()
     {
         var (lab, project, shell) = Start(Leaver);
+        TakeOverHerWork(shell);
         Run(shell, "sudo passwd -l priya", "sudo gpasswd -d priya reports", "sudo chmod 00770 /srv/reports");
         Assert.Equal(["expired", "setgid"], await Unmet(lab, project));
     }
@@ -60,6 +68,7 @@ public sealed class GuidedProjectTests
     public async Task A_three_digit_mode_keeps_the_setgid_bit_as_on_ubuntu()
     {
         var (lab, project, shell) = Start(Leaver);
+        TakeOverHerWork(shell);
         Run(shell, "sudo chage -E 0 priya", "sudo gpasswd -d priya reports", "sudo chmod 770 /srv/reports");
         Assert.Empty(await Unmet(lab, project));
     }
@@ -68,6 +77,7 @@ public sealed class GuidedProjectTests
     public async Task Expiring_the_wrong_person_is_noticed()
     {
         var (lab, project, shell) = Start(Leaver);
+        TakeOverHerWork(shell);
         Run(shell, "sudo chage -E 0 sam", "sudo gpasswd -d priya reports", "sudo chmod 2770 /srv/reports");
         Assert.Equal(["expired", "sam"], await Unmet(lab, project));
     }

@@ -14,6 +14,7 @@ import type { Draw } from '../../night/parts'
 import { machines } from './gemini/machines'
 import { flatten } from '../../night/flatten'
 import { blue, green } from './front'
+import { inUse } from '../../places/inUse'
 
 /** How far the hall reaches, for walking. */
 export const BOUNDS = { x: 13.4, east: 14.4, back: -45.6, front: 9.5 }
@@ -32,17 +33,15 @@ export type Parts = {
   pane: (x: number, y: number, z: number, w: number, h: number, d: number) => void
   stops: [number, number, number, number][]
   leds: Led[]
-  camera: THREE.Camera
 }
 
 const steel = 0x8a98a5, dark = 0x29323b, STRIP = 0xf4f9ff
 
-/** How near a cabinet is before its close-up detail is drawn: beyond this the plainer one reads the same. */
-const NEAR = 5, PATCH = 4
+/** The close-up detail is gathered by patches of floor this wide, so that what is out of view is not drawn. */
+const PATCH = 4
 
-export function build(scene: THREE.Scene, main: Kit, { wall, pane, stops, leds, camera }: Parts) {
-  // The close-up detail, a patch of floor at a time. A patch is only made when somebody first comes near it, so it
-  // costs the loading of the hall nothing, and only what is near is ever drawn.
+export function build(scene: THREE.Scene, main: Kit, { wall, pane, stops, leds }: Parts) {
+  // The close-up detail, a patch of floor at a time.
   type Patch = { box: THREE.Box3; cabinets: ((d: Draw) => void)[]; group?: THREE.Group }
   const patches = new Map<string, Patch>()
   /** What a cabinet shows from close by: the night office's own servers in front, and the fittings behind and beside. */
@@ -301,14 +300,9 @@ export function build(scene: THREE.Scene, main: Kit, { wall, pane, stops, leds, 
     d.group.updateMatrixWorld(true)
     return d.group
   }
-  moving.push(() => {
-    // One patch a frame at most, so walking up to a row never stalls.
-    let made = false
-    list.forEach((p, i) => {
-      const close = p.box.distanceToPoint(camera.position) < NEAR
-      if (close && !p.group && !made) { p.group = make(p, 101 + i); made = true }
-      if (p.group) p.group.visible = close
-    })
-  })
+  // Every patch is there before the room is shown, and stays: what appears as somebody walks up is seen to appear.
+  // Low leaves it all out, and only the player chooses Low.
+  list.forEach((p, i) => (p.group = make(p, 101 + i)))
+  moving.push(() => list.forEach((p) => (p.group!.visible = inUse.name !== 'low')))
   return moving
 }

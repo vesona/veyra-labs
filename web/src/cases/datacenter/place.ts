@@ -22,6 +22,7 @@ import { deskPhone } from '../equipment'
 import { papers } from '../../site/night-notes'
 import { flatten } from '../../night/flatten'
 import { badgeReader, securityCamera, slidingDoor } from '../fittings'
+import { bakeLights } from '../../night/bake'
 import { glassWall } from '../../places/glassWall'
 import { inUse } from '../../places/inUse'
 import { shadersOn } from '../../places/shadersOn'
@@ -246,7 +247,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
     }
   })
 
-  moving.push(...floor.build(scene, kit, { wall: run, pane: (x, y, z, w, h, d) => panes.push([x, y, z, w, h, d]), stops, leds, camera: body.camera }))
+  moving.push(...floor.build(scene, kit, { wall: run, pane: (x, y, z, w, h, d) => panes.push([x, y, z, w, h, d]), stops, leds }))
   feedroom.fixtures(kit)
   // Things that are only looked at are drawn together once they have settled into their poses.
   const still: THREE.Object3D[] = []
@@ -308,7 +309,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   const sky = new THREE.HemisphereLight(0x7890c4, 0x3d2c20, 0.2)
   scene.add(sky)
   scene.fog = new THREE.Fog(AIR.clone(), 12, 68)
-  let others: { light: THREE.PointLight; power: number }[] | undefined
+  let unbake: (() => void) | undefined
   // Lit as the night office is: rack lights and lamps glow, the camera opened up.
   const mood: Mood = { bloom: { strength: 0.48, radius: 0.35, threshold: 0.85 }, shade: 1.3, vignette: 0.28, exposure: 1.55 }
   // Warm lamps over the racks, and cool light from the far end and up from the chilled floor.
@@ -327,10 +328,10 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
     beams.push({ light, power })
     return light
   }
-  // Only the lamps of the aisle the walker is nearer cast shadows: a graphics card has only so many to give.
+  // A graphics card has only so many shadows to give, so each aisle has two of its four lamps cast them, one from
+  // each side. Which do never changes: swapping them as somebody walks is seen to happen.
   const over = AISLES.map((a) => [-1, 1].flatMap((side) => [-2.5, 0.3].map((z) => beam(0xffac5c, 19, [a + side * 0.2, 3.0, z], [a + side * 0.95, 1.0, z - 0.15], 0.74, 4.2))))
-  let shaded = 0
-  over[1].forEach((light) => (light.castShadow = false))
+  for (const set of over) set[1].castShadow = set[2].castShadow = false
   beam(0x9ab8ff, 45, [AISLES[0], 3.2, -5.2], [AISLES[0], 0, -0.6], 0.5, 11)
   for (const a of AISLES) for (const z of [-2.2, 0.6]) {
     const light = new THREE.PointLight(0x6fb8ff, 1.6, 2.4, 1.6)
@@ -412,7 +413,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   const real = shadersOn() ? glassWall(door.z,
     { from: [0.2, 1.6, 6], low: [-7, 0, door.z], high: [8, 3.55, 8.93] },
     { from: [0.2, 1.6, 0.6], low: [-7, 0, -12], high: [8, 3.55, door.z] }) : undefined
-  let photographed = false, ticks = 0
+  let photographed = false
   barrier(stops.map(([x, z, w, d]) => [x, 0, z, w, 1, d]), new THREE.MeshBasicMaterial()).visible = false
 
   flat(1.9, 0.3, screenMaterial(sign('SERVER FLOOR · UBUNTU', '#1d5d85', '#f2f9ff', 1216, 192, 82), 0.95), door.x, 2.85, door.z + 0.06)
@@ -635,6 +636,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
 
   return {
     spots,
+    dispose: () => unbake?.(),
     active: (spot: Spot) => spot.kind !== 'hand' || hands.active(spot.id),
     use: hands.use,
     bounds: floor.BOUNDS,
@@ -657,6 +659,17 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
         l.light.shadow.radius = 4
       }
       contactShadows(scene, solid.filter((o) => o.visible), { area: [-13, floor.FAR, 14, 9], y: 0.008, dark: 0.55 }, 32)
+      // The small lamps never change, so they are worked out once. The strips and the alarm lamps stay real.
+      const changing = new Set<THREE.Object3D>([...lamps, ...emergency].map((l) => l.light))
+      scene.traverse((o) => {
+        if (!(o instanceof THREE.PointLight) || changing.has(o)) return
+        // The lamps the floor and the store hang are turned well down, as the strips over the machines are.
+        if (!cold.includes(o)) o.intensity *= 0.25
+        // The big lamps down the far floor stay real: their shine on the cabinets at the end of the aisle is seen.
+        o.userData.bake = o.distance < 10
+      })
+      const { x, east, back, front } = floor.BOUNDS
+      unbake = bakeLights(scene, new THREE.Box3(new THREE.Vector3(-x, -0.2, back), new THREE.Vector3(east, 3.8, front)))
     },
     shut: power.shut,
     shift(next: Shift) {
@@ -692,20 +705,8 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
         haloColors.setXYZ(i, tint.r, tint.g, tint.b)
       }
       haloColors.needsUpdate = true
-      const near = body.camera.position.x < 0.2 ? 0 : 1
-      if (near !== shaded && gl) {
-        shaded = near
-        over.forEach((set, i) => set.forEach((light) => (light.castShadow = i === near)))
-        gl.shadowMap.needsUpdate = true
-      }
       for (const b of beams) b.light.intensity = b.power * (1 - dim * 0.85)
       ;(scene.fog as THREE.Fog).color.copy(AIR)
-      if (!others) {
-        const known = new Set<THREE.Object3D>([...lamps.map((l) => l.light), ...emergency.map((e) => e.light), ...cold])
-        others = []
-        scene.traverse((o) => { if (o instanceof THREE.PointLight && !known.has(o)) others!.push({ light: o, power: o.intensity }) })
-        for (const o of others) o.light.intensity = o.power * 0.25
-      }
       for (const l of lamps) {
         const left = 1 - dim * (l.cut ? 1 : 0.65)
         // People's side stays bright enough to work by; over the machines the strips are turned well down.
@@ -734,9 +735,9 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
       hands.tick(dt)
       phone.tick(dt)
       if (real && gl) {
-        // Off on Low. The pictures are taken after a couple of frames, once the lamps and shadows are settled.
+        // Off on Low. The pictures are taken before the first frame anybody sees: the lamps and shadows are settled by then.
         const on = inUse.name !== 'low' && !thrifty()
-        if (on && !photographed && ticks++ > 2 && !dim) { real.photograph(gl, scene, entryWall); photographed = true }
+        if (on && !photographed && !dim) { real.photograph(gl, scene, entryWall); photographed = true }
         entryWall.material = on && photographed ? real.material : plain
         real.lit.value = 1 - dim * 0.8
       }

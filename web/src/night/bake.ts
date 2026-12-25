@@ -117,11 +117,15 @@ export function bakeLights(scene: THREE.Scene, box: THREE.Box3, more: Lamp[] = [
     bakedOffset: { value: new THREE.Vector3((0.5 - box.min.x / CELL) / cells.x, (0.5 - box.min.y / CELL) / cells.y, (0.5 - box.min.z / CELL) / cells.z) },
   }
 
-  const taught = new Set<THREE.Material>()
+  // A material may already change its own shader, as the people's does: that is kept, and given back afterwards.
+  const taught = new Map<THREE.Material, Pick<THREE.Material, 'onBeforeCompile' | 'customProgramCacheKey'>>()
   const teach = (material: THREE.Material) => {
-    taught.add(material)
+    if (taught.has(material)) return
+    const { onBeforeCompile: before, customProgramCacheKey: key } = material
+    taught.set(material, { onBeforeCompile: before, customProgramCacheKey: key })
     material.needsUpdate = true
-    material.onBeforeCompile = (shader) => {
+    material.onBeforeCompile = (shader, renderer) => {
+      before.call(material, shader, renderer)
       Object.assign(shader.uniforms, uniforms)
       shader.vertexShader = 'varying vec3 vBakedAt;\n' + shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
         {
@@ -141,7 +145,7 @@ export function bakeLights(scene: THREE.Scene, box: THREE.Box3, more: Lamp[] = [
           irradiance += texture(bakedColor, uv).rgb * clamp(dot(facing, toward) + (1.0 - length(toward)) * 0.4, 0.0, 1.0);
         }`)
     }
-    material.customProgramCacheKey = () => 'baked'
+    material.customProgramCacheKey = () => 'baked ' + key.call(material)
   }
   scene.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return
@@ -149,9 +153,8 @@ export function bakeLights(scene: THREE.Scene, box: THREE.Box3, more: Lamp[] = [
   })
   return () => {
     // Materials can be shared with other places, which must not go on reading these grids.
-    for (const material of taught) {
-      material.onBeforeCompile = THREE.Material.prototype.onBeforeCompile
-      material.customProgramCacheKey = THREE.Material.prototype.customProgramCacheKey
+    for (const [material, was] of taught) {
+      Object.assign(material, was)
       material.needsUpdate = true
     }
     color.dispose()

@@ -459,7 +459,7 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
           </div>
           <nav aria-label="Taskbar" className="os-taskbar">
             <span className="os-machine"><b>{name}</b><small>{note}</small></span>
-            <div className="os-tasks">
+            <div className="os-tasks" style={{ '--count': onTaskbar.length + 1 } as CSSProperties}>
               <button type="button" data-panel className="os-start" aria-label="Start" aria-expanded={panel === 'start'} onClick={() => setPanel(panel === 'start' ? undefined : 'start')}><Icon name="start" /></button>
               <button type="button" data-panel className="os-search" onClick={() => setPanel('start')}><Icon name="search" /><span>Search</span></button>
               {onTaskbar.map((a) => (

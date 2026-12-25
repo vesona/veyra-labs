@@ -4,6 +4,10 @@
  */
 .os.os-linux { --dock: var(--dock-size); }
 .os-linux .os-space { margin-bottom: calc(var(--dock) + 30px); overflow-clip-margin: calc(var(--dock) + 30px); }
+/* However many programs there are, they all fit: in a narrow or low window each one is drawn smaller. */
+.os-linux:not([data-dock='left'], [data-dock='panel']) .os-tasks { --dock: min(var(--dock-size), calc((100vw - 56px - (var(--count) - 1) * 8px) / var(--count))); }
+.os-linux[data-dock='panel'] .os-tasks { container-type: inline-size; }
+.os-linux[data-dock='panel'] .os-tasks > button { --dock: min(var(--dock-size), calc((100cqw - (var(--count) - 1) * 4px) / var(--count))); }
 .os-linux .os-wall { height: calc(100% + var(--dock) + 30px); }
 .os-linux .os-taskbar .os-tasks button { width: var(--dock); height: var(--dock); min-width: var(--dock); }
 .os-linux .os-tasks > button:not([data-task], .os-start, .os-search) .os-icon, .os-linux .os-task .os-icon, .os-linux .os-start .os-icon { width: calc(var(--dock) - 6px); height: calc(var(--dock) - 6px); padding: calc(var(--dock) * .17); }
@@ -12,7 +16,7 @@
 .os-linux[data-dock='left'] .os-space { margin: 0 0 0 calc(var(--dock) + 30px); overflow-clip-margin: calc(var(--dock) + 30px); }
 .os-linux[data-dock='left'] .os-wall { left: calc(-30px - var(--dock)); width: calc(100% + var(--dock) + 30px); height: 100%; }
 /* Centred under the bar, and smaller where a short screen would not hold them all. */
-.os-linux[data-dock='left'] .os-tasks { --dock: min(var(--dock-size), calc((100dvh - 170px) / 14)); top: calc(50% + 20px); bottom: auto; left: 8px; translate: 0 -50%; flex-direction: column; gap: 4px; max-width: none; padding: 8px 7px; }
+.os-linux[data-dock='left'] .os-tasks { --dock: min(var(--dock-size), calc((100dvh - 80px - (var(--count) - 1) * 4px) / var(--count))); top: calc(50% + 20px); bottom: auto; left: 8px; translate: 0 -50%; flex-direction: column; gap: 4px; max-width: none; padding: 8px 7px; }
 .os-linux[data-dock='left'] .os-taskbar .os-tasks button:is(:hover, :focus-visible) { translate: 8px 0; }
 .os-linux[data-dock='left'] .os-tasks button:has(+ button:hover), .os-linux[data-dock='left'] .os-tasks button:hover + button { translate: 3px 0; }
 .os-linux[data-dock='left'] .os-task.os-running::after { left: -6px; right: auto; top: 30%; bottom: 30%; width: 4px; height: auto; }
@@ -41,6 +45,12 @@
 .os-linux[data-dock='panel'] .os-startmenu ul { display: block; width: 100%; }
 .os-linux[data-dock='panel'] .os-startmenu li button { height: auto; flex-direction: row; gap: 10px; border-radius: var(--small); padding: 5px 8px; text-align: left; }
 .os-linux[data-dock='panel'] .os-startmenu li .os-icon { width: 30px; height: 30px; padding: 6px; border-radius: var(--small); }
+/* In a narrow window the programs need the bar more than the rest of it does. */
+@media (max-width: 1000px) {
+  .os-linux[data-dock='panel'] .os-taskbar { gap: 4px; padding: 0 4px; }
+  .os-linux[data-dock='panel'] .lx-spaces > button:not(.lx-all), .os-linux[data-dock='panel'] .os-taskbar .os-leave kbd, .os-linux[data-dock='panel'] .os-running .os-task-name { display: none; }
+  .os-linux[data-dock='panel'] .os-taskbar .os-tasks button.os-running { width: var(--dock); flex: 0 1 var(--dock); justify-content: center; padding: 0; }
+}
 
 /* Tiles: square, close and lettered like a terminal. The front window is marked by a line, not a shadow. */
 .os.os-linux[data-style='tiles'] { --round: 2px; --small: 2px; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; }

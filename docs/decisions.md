@@ -12,18 +12,6 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
 
 ## Performance
 
-### Jitter on the test computer
-
-- **Observation (2026-12-25).** The owner reports that jitter is gone: the in-place counter read **0.3 ms** of jitter
-  at night in Wren House, on the test computer. The owner's own reading, not a benchmark. It is not a frame time.
-- **What the number means.** The counter (Settings, "Show the frame rate", or F3) takes each second of play and subtracts
-  the shortest gap between two pictures from the longest (`web/src/places/rate.ts`). 0.3 ms means that second's
-  pictures were almost equally far apart. It does not say how fast they were.
-- **What removed it: not established.** No before and after of this number was recorded in the same place. Likely
-  candidates, all in the unreleased version or 0.5.0: quality no longer changes during play, everything is drawn once
-  behind the loading screen, and each frame has about half the draw calls. The mouse smoothing below changes how
-  turning looks but not this number.
-
 ### Each room is drawn once a frame, not twice (unreleased)
 
 - **Problem.** The soft contact shadows in corners drew every shape in the room a second time, to learn how far away

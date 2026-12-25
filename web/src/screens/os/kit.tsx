@@ -45,6 +45,7 @@ const paths = {
   hops: 'M5 16.5a2.5 2.5 0 1 0 0 .1M12 5a2.5 2.5 0 1 0 0 .1M19 16.5a2.5 2.5 0 1 0 0 .1M6.5 14.5l4-7M13.5 7.5l4 7M7.5 17h9',
   pulse: 'M3 12h4l2.5-7 5 14 2.5-7h4',
   shared: 'M3 4h6l2 2h10v8H3zM12 14v3M5 20h14M12 17v3',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2',
   apps: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',
   firewall: 'M3 5h18v14H3zM3 9.5h18M3 14.5h18M9 5v4.5M15 9.5v5M9 14.5V19',
   disk: 'M4 5h16l1 9v5H3v-5zM3 14h18M7 16.8h.01M11 16.8h6',

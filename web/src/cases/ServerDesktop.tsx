@@ -37,6 +37,7 @@ const places: Place[] = [
 
 const Accounts = program(() => import('./desktop/windows/Accounts'))
 const Shares = program(() => import('./desktop/windows/Shares'))
+const Scheduler = program(() => import('./desktop/windows/Scheduler'))
 const HostFirewall = program(() => import('./desktop/windows/HostFirewall'))
 const NetworkTest = program(() => import('./desktop/windows/NetworkTest'))
 
@@ -190,6 +191,7 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
         app('log', 'Event log', 'log', <Events site={site} />, { size: [760, 460] }),
         app('tasks', 'Task Manager', 'tasks', <TaskManager site={site} change={change} />, { size: [520, 340] }),
         app('network', 'Network', 'network', <Network site={site} change={change} />, { size: [460, 420] }),
+        app('taskschd', 'Task Scheduler', 'clock', <Scheduler site={site} change={change} />, { size: [640, 420] }),
         app('wf', 'Windows Firewall', 'firewall', <HostFirewall site={site} change={change} />, { size: [640, 440] }),
         app('nettest', 'Network tools', 'pulse', <NetworkTest site={site} />, { size: [520, 380] }),
         app('settings', 'Settings', 'settings', <Appearance walls={WALLS} personal={personal} change={personalize} />, { size: [540, 540] }),

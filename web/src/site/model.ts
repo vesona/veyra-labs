@@ -45,6 +45,17 @@ export type Device = {
   logsSaved?: number
   /** Scheduled tasks. */
   tasks?: string[]
+  /** Tasks in Task Scheduler that run a command, made by hand. */
+  scheduled?: ScheduledTask[]
+}
+
+export type ScheduledTask = {
+  name: string; command: string; enabled: boolean
+  /** Daily at this time, as 22:00, or when the computer starts. Left out, only by hand. */
+  when?: string
+  lastRun?: number
+  /** What the last run came to: true when its command worked. */
+  ok?: boolean
 }
 
 export type Port = { vlan: number; mode: 'access' | 'trunk'; up: boolean; secure: boolean; name?: string }

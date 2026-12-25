@@ -17,6 +17,7 @@ The clinic's Windows server
 - Services, tasks and accounts have right-click menus.
 - The server has its own firewall, with a program and the NetSecurity cmdlets. Closing file sharing in it stops
   people reaching the share.
+- Task Scheduler, with schtasks and the ScheduledTask cmdlets.
 
 ## 0.5.0 (2026-12-25, pre-release)
 

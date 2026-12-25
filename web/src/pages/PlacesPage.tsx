@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Button, Page } from '../components/ui'
 import { usePrefs } from '../lib/prefs'
+import { ahead } from '../places/ahead'
 import { suggested, type PlaceEntry } from '../places/list'
 import { progressOf } from '../places/progress'
 
@@ -18,7 +19,7 @@ function Place({ place }: { place: PlaceEntry }) {
   const navigate = useNavigate()
   const [chosen, setChosen] = useState(() => place.jobs.find((j) => stateOf(j.id) === 'started') ?? place.jobs.find((j) => !stateOf(j.id)) ?? place.jobs[0])
   return (
-    <section id={place.id} aria-label={place.name} className="grid scroll-mt-20 gap-x-6 gap-y-2 border-b border-line py-5 md:grid-cols-[18rem_1fr]">
+    <section id={place.id} aria-label={place.name} onPointerEnter={() => ahead(place.id)} onFocus={() => ahead(place.id)} className="grid scroll-mt-20 gap-x-6 gap-y-2 border-b border-line py-5 md:grid-cols-[18rem_1fr]">
       <img src={`/places/${place.id}.jpg`} alt="" width={480} height={270} loading="lazy" className="block h-auto w-full self-start border border-line" />
       <div>
         <h2 className="font-serif text-xl font-semibold">{place.name}{place.system === prefs.system && <span className="ml-3 text-sm font-normal text-muted">suggested for your system</span>}</h2>
@@ -69,6 +70,9 @@ export default function PlacesPage() {
   // A link to one place brings its jobs into view.
   useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView() }, [hash])
   const list = suggested(prefs.system)
+  // The first on the page, which brings the code every place shares with it.
+  const first = list[0].id
+  useEffect(() => ahead(first), [first])
   const open = list.flatMap((place) => place.jobs.filter((j) => stateOf(j.id) === 'started').map((job) => ({ place, job })))
   return (
     <Page title="Places" subtitle="Choose a place and a job, then press Start. Your progress is kept for each job. Times are rough guesses."

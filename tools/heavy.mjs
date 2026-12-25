@@ -20,7 +20,7 @@ const seen = join(os.tmpdir(), 'veyralabs-inapp.txt')
 const answered = join(os.tmpdir(), 'veyralabs-inapp-answer.txt')
 const recent = (path, minutes) => { try { return Date.now() - statSync(path).mtimeMs < minutes * 60_000 } catch { return false } }
 const look = `Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;using System.Text;public static class U{[DllImport("user32.dll")]static extern IntPtr GetForegroundWindow();[DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern int GetWindowText(IntPtr h,StringBuilder s,int n);[DllImport("user32.dll")]static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);public static int Owner(){uint p;GetWindowThreadProcessId(GetForegroundWindow(),out p);return (int)p;}struct L{public uint size;public uint time;}[DllImport("user32.dll")]static extern bool GetLastInputInfo(ref L l);public static string Front(){var s=new StringBuilder(400);GetWindowText(GetForegroundWindow(),s,400);return s.ToString();}public static int Idle(){var l=new L();l.size=8;GetLastInputInfo(ref l);return unchecked(Environment.TickCount-(int)l.time)/1000;}}'
-'vm|' + (Get-Process vmware-vmx -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum).Sum; 'front|' + [U]::Front(); 'owner|' + (Get-Process -Id ([U]::Owner())).ProcessName; 'idle|' + [U]::Idle(); Get-CimInstance Win32_Process -Filter "Name='VeyraLabs.Api.exe'" | ForEach-Object { 'app|' + $_.ExecutablePath }`
+'vm|' + (Get-Process vmware-vmx -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum).Sum; 'front|' + [U]::Front(); 'owner|' + (Get-Process -Id ([U]::Owner())).ProcessName; 'idle|' + [U]::Idle(); Get-CimInstance Win32_Process -Filter "Name='VeyraLabs.Api.exe'" | ForEach-Object { 'app|' + $_.ExecutablePath; if ($_.CommandLine -match '--OpenBrowser=true' -and ((Get-Date) - $_.CreationDate).TotalMinutes -lt 60) { 'opened|' + $_.ExecutablePath } }`
 
 // A browser or the app's own window showing one of its pages. Not the Claude app, whose project has the same name.
 export const inTheApp = (program, title) => /^(msedge|chrome|firefox|brave|opera|vivaldi|VeyraLabs.*)$/i.test(program ?? '') &&
@@ -61,6 +61,9 @@ function lookNow() {
   const apps = all('app')
   if (apps.length && inTheApp(all('owner')[0], all('front')[0]) && Number(all('idle')[0]) < 180) writeFileSync(seen, '')
   if (recent(seen, 5)) return 'the owner was in the app within the last 5 minutes'
+  // Only the start script a person runs asks for a browser. An hour at most, so that one left open holds nothing back.
+  const opened = all('opened')[0]
+  if (opened) return `the owner started ${opened.split(/[\\/]src[\\/]/)[0]} to try it, less than an hour ago`
   for (const app of apps) {
     const copy = app.split(/[\\/]src[\\/]/)[0], data = join(copy, '.play', 'brian')
     let files = []
@@ -71,7 +74,7 @@ function lookNow() {
 }
 
 // Work without a browser: builds, type checks, lint, unit and world tests. It may go on beside the owner, gently.
-const quiet = /^(cd \S+ (&&|;) )?(dotnet (build|publish|restore|test)|npm (--prefix \S+ )?(run (build|lint|test)|ci|install|test)|node --test|(npx )?(--prefix \S+ )?(vite build|tsc|eslint|oxlint|playwright test (-c|--config)[ =]\S*world)|(\.[\\/])?vl(\.cmd)? (rules|sim|lint))\b/
+const quiet = /^(cd \S+ (&&|;) )?((cmd \/c )?(npx )?(--prefix \S+ )?astro build|dotnet (build|publish|restore|test)|npm (--prefix \S+ )?(run (build|lint|test)|ci|install|test)|node --test|(npx )?(--prefix \S+ )?(vite build|tsc|eslint|oxlint|playwright test (-c|--config)[ =]\S*world)|(\.[\\/])?vl(\.cmd)? (rules|sim|lint))\b/
 
 /** Returns once the owner is not using the app. Quiet work does not wait; it gets the lowest priority and a quarter of
  *  the cores. VEYRALABS_URGENT=1 skips all this, for the one thread it has been handed to. */
@@ -274,8 +277,19 @@ function record() {
 const read = (path) => { try { return JSON.parse(readFileSync(path, 'utf8')) } catch { return undefined } }
 const copyOf = (where) => (where?.match(/^.*?VeyraLabs[^\\/]*/i)?.[0] ?? where ?? '').toLowerCase()
 // Frame times mean nothing beside other work.
-// What the release waits for goes first: the performance copy, then the merge branch.
-const rank = (where) => (/VeyraLabs-perf([\\/]|$)/i.test(where) ? 2 : /VeyraLabs-places6([\\/]|$)/i.test(where) ? 1 : 0)
+// What is being waited for goes first: the interactive showcases, then performance timing, people, scripting and the desktop work.
+// The command counts too, as some run from a scratch folder.
+const ranks = [
+  [2.95, /VeyraLabs-060([\\/]|$)/i], // the combined release's full tests
+  [2, /VeyraLabs-perf([\\/]|$)/i],
+  [2.9, /[\\/]showcase[\\/]/i],
+  [1.8, /VeyraLabs-people/i],
+  [1.7, /VeyraLabs-scripting|VeyraLabs-projects|426968674289/i],
+  [1.5, /vylera-motion|034422525729/i],
+  [1, /VeyraLabs-places6([\\/]|$)/i],
+  [0.5, /VeyraLabs-055([\\/]|$)/i], // the 0.5.5 full tests, before studies and trials
+]
+const rank = (where, what) => ranks.find(([, mine]) => mine.test(where) || mine.test(what ?? ''))?.[0] ?? 0
 // Everything the performance copy draws is a timing.
 const alone = (what, where) => process.env.VEYRALABS_ALONE === '1' || /perf\.mjs|night-perf|soak|measure|frame|bench/i.test(what ?? '') || (rank(where ?? '') === 2 && draws(what ?? ''))
 
@@ -362,15 +376,18 @@ async function tryTake(ticket, urgent) {
   // A spike or a full memory is waited out for a quarter of an hour at most, so that work is never stuck for good.
   if (why && Date.now() - ticket.since < (test.patience ?? 900) * 1000) return why
   const playingNow = urgent ? undefined : playing()
-  const blocked = playingNow && draws(ticket.what) ? playingNow : undefined
+  // No limit on the card: the owner's other work is on it, and ours waits however long that takes. Nothing of ours can
+  // be the cause, since only one run that draws goes at a time.
+  const card = !urgent && draws(ticket.what) && !taken().some((h) => draws(h.what)) ? cardBusy(ticket) : undefined
+  const blocked = (draws(ticket.what) && playingNow) || card
   if (blocked !== ticket.blocked) {
     ticket.blocked = blocked
     writeFileSync(ticket.path, JSON.stringify(ticket))
   }
   if (blocked) return blocked
   const running = taken(), mine = copyOf(ticket.where)
-  // Those ahead who cannot start now, for the owner or for their own copy being busy, do not hold the rest up.
-  const ahead = waiting().filter((w) => !(playingNow && w.blocked) && !running.some((h) => copyOf(h.where) === copyOf(w.where)))
+  // Those ahead who cannot start now, for the owner, a busy card or their own copy being busy, do not hold the rest up.
+  const ahead = waiting().filter((w) => !w.blocked && !running.some((h) => copyOf(h.where) === copyOf(w.where)))
   const place = ahead.findIndex((w) => w.pid === process.pid)
   if (place > 0) return `${place} ahead in the queue`
   const same = running.find((h) => copyOf(h.where) === mine)
@@ -378,12 +395,6 @@ async function tryTake(ticket, urgent) {
   // Waited out for half an hour at most, so that work is never stuck for good behind a program that stays busy.
   if (!running.length && !urgent && Date.now() - ticket.since < (test.busyPatience ?? 1800) * 1000) {
     const why = await busy()
-    if (why) return why
-  }
-  // No limit on this one: the owner's other work is on the card, and ours waits however long that takes. Nothing of
-  // ours can be the cause, since only one run that draws goes at a time.
-  if (!urgent && draws(ticket.what) && !running.some((h) => draws(h.what))) {
-    const why = cardBusy(ticket)
     if (why) return why
   }
   if (running.length) {
@@ -427,7 +438,7 @@ export async function heavy(what, { rerun = false } = {}) {
   since ??= Date.now()
   mkdirSync(queue, { recursive: true })
   // A review fix's type check and unit tests are short and the release waits for them: between two recordings.
-  const first = asked ? 3 : /VeyraLabs-fix\d/i.test(process.cwd()) && !draws(what) ? 2.5 : rank(process.cwd())
+  const first = asked ? 3 : /VeyraLabs-fix\d/i.test(process.cwd()) && !draws(what) ? 2.5 : rank(process.cwd(), what)
   const ticket = { pid: process.pid, what, where: process.cwd(), since, first, path: join(queue, `${process.pid}.json`) }
   writeFileSync(ticket.path, JSON.stringify(ticket))
   const leave = () => rmSync(ticket.path, { force: true })

@@ -488,10 +488,10 @@ export function settle(scene: THREE.Scene, host?: HTMLElement) {
     statics: (): Part[] => [...statics, ...fixed, ...[...live.values()].flatMap((t) => t.item.parts.map((p) => move(p, t.pos, t.q)))],
     /** Done when the physics has taken over. */
     ready,
-    /** Every frame. Says whether anything moved, so shadows that are only drawn on demand can be. */
+    /** Every frame. Says how many loose things were drawn again. */
     update(seconds: number, camera: THREE.Camera, renderer: THREE.WebGLRenderer, busy = false) {
       debug?.update()
-      if (!physics) return
+      if (!physics) return 0
       if (physics.holding()) {
         if (busy) physics.release()
         else physics.drag(carry(camera))
@@ -507,12 +507,13 @@ export function settle(scene: THREE.Scene, host?: HTMLElement) {
         stale = false
         renderer.shadowMap.needsUpdate = true
       }
-      if (!label) return
+      if (!label) return moved.length
       aimed = busy || physics.holding() ? undefined : look(camera)
       const name = aimed && (aimed.spec.name ?? aimed.spec.id)
       label.hidden = busy || (!name && !physics.holding())
       const text = physics.holding() ? `${keyName('f')} · put down` : !name ? '' : physics.tipped(aimed!.spec.id) ? `${keyName('e')} · stand up ${name}` : `${keyName('f')} · pick up ${name}`
       if (label.textContent !== text) label.textContent = text
+      return moved.length
     },
     /** A key the place did not use for itself. */
     key(name: string, camera: THREE.Camera) {

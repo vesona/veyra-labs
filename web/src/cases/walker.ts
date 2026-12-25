@@ -160,6 +160,7 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
     // The frame cap: a refresh that draws nothing does nothing else either, and the next one covers its time.
     if (!cap.due(now)) return
     if (!ready) { last = now; return }
+    const began = performance.now()
     // Behind the menu ten pictures a second show a changed setting, and say nothing about speed.
     if (pause.held && now - last < 100) return
     drawing.frame(pause.held ? Infinity : cap.judged(now - last))
@@ -198,7 +199,7 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
     }
     camera.rotation.set(pitch, yaw, 0, 'YXZ')
     camera.getWorldDirection(facing)
-    stage.update(real, camera, renderer, paused)
+    const drawnLoose = stage.update(real, camera, renderer, paused)
     sound?.listen([camera.position.x, camera.position.y, camera.position.z], [facing.x, facing.y, facing.z])
     // The nearest thing under the middle of the view, within an arm and a step.
     ray.setFromCamera(ahead, camera)
@@ -221,8 +222,9 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
     place.tick?.(now)
     // Nothing is painted that a whole screen lies over.
     if (!covered && due()) {
+      const shadows = renderer.shadowMap.needsUpdate
       draw()
-      meter.frame(now)
+      meter.frame(now, { cpu: performance.now() - began, shadows, loose: drawnLoose })
       host.dataset.drawn = 'true'
     }
   })

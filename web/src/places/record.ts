@@ -11,7 +11,10 @@ export const recordAsked = 'veyralabs:record'
 /** A frame longer than this is a hitch. */
 const hitch = 25
 
-type Frame = [at: number, gap: number, moved: number, reports: number, biggest: number]
+/** What the page itself did for a frame: its time on the processor, whether shadows were drawn anew, and loose things drawn. */
+export type Work = { cpu: number; shadows: boolean; loose: number }
+
+type Frame = [at: number, gap: number, moved: number, reports: number, biggest: number, cpu: number, shadows: number, loose: number]
 
 function recorder(renderer: THREE.WebGLRenderer, quality: () => string, say: (text: string) => void) {
   let frames: Frame[] | undefined, from = 0, last = 0, moved = 0, reports = 0, biggest = 0
@@ -20,7 +23,7 @@ function recorder(renderer: THREE.WebGLRenderer, quality: () => string, say: (te
   /** What a long frame may have been waiting for: each is noted when it changes. */
   const state = () => {
     const { programs, memory } = renderer.info, canvas = renderer.domElement
-    return `${pause.held ? 'menu open, drawn ten times a second, ' : ''}quality ${quality()}, drawn ${canvas.width}x${canvas.height}, shaders ${programs?.length ?? 0}, textures ${memory.textures}, shapes ${memory.geometries}, shadows ${renderer.shadowMap.needsUpdate ? 'redrawn' : 'kept'}`
+    return `${pause.held ? 'menu open, drawn ten times a second, ' : ''}quality ${quality()}, drawn ${canvas.width}x${canvas.height}, shaders ${programs?.length ?? 0}, textures ${memory.textures}, shapes ${memory.geometries}`
   }
   const heap = () => (performance as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0
   let used = 0
@@ -47,9 +50,9 @@ function recorder(renderer: THREE.WebGLRenderer, quality: () => string, say: (te
       browser: navigator.userAgent, screen: [screen.width, screen.height, window.devicePixelRatio],
       // Frames follow the screen, so the quickest common gap tells its refresh rate.
       refreshAbout: Math.round(1000 / (part(0.1) || 1000)),
-      median: part(0.5), worstHundredth: part(0.99), worst: gaps.at(-1), hitches: gaps.filter((g) => g > hitch).length,
+      median: part(0.5), worstHundredth: part(0.99), worst: gaps.at(-1), hitches: gaps.filter((g) => g > hitch).length, over10: gaps.filter((g) => g > 10).length, over16: gaps.filter((g) => g > 16).length,
       rawMouse: !raw.refused,
-      events, columns: ['ms from start', 'ms since the frame before', 'mouse movement', 'mouse reports', 'largest report'], frames: all,
+      events, columns: ['ms from start', 'ms since the frame before', 'mouse movement', 'mouse reports', 'largest report', 'page ms', 'shadows redrawn', 'loose things drawn'], frames: all,
     }
     const reply = await fetch('/api/recording', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) }).catch(() => undefined)
     say(reply?.ok ? `Saved ${await reply.text()}` : 'The recording could not be saved')
@@ -71,11 +74,11 @@ function recorder(renderer: THREE.WebGLRenderer, quality: () => string, say: (te
       }
       say(`● Recording, ${seconds} s. Keep playing.`)
     },
-    frame: (now: number) => {
+    frame: (now: number, work?: Work) => {
       if (!frames) return
       const gap = now - last, at = Math.round(now - from), is = state(), memory = heap()
       last = now
-      frames.push([at, Math.round(gap * 10) / 10, Math.round(moved), reports, Math.round(biggest)])
+      frames.push([at, Math.round(gap * 10) / 10, Math.round(moved), reports, Math.round(biggest), Math.round((work?.cpu ?? 0) * 10) / 10, Number(work?.shadows ?? false), work?.loose ?? 0])
       moved = reports = biggest = 0
       if (is !== was) events.push({ at, what: is })
       // A sudden fall in memory in use is the browser clearing up.
@@ -125,8 +128,8 @@ export function recordMark(corner: HTMLElement, host: HTMLElement, renderer: THR
   window.addEventListener(recordAsked, start)
   return {
     start,
-    frame: (now: number) => {
-      tape.frame(now)
+    frame: (now: number, work?: Work) => {
+      tape.frame(now, work)
       const left = tape.left(now), text = left ? `● Recording, ${left} s left. Keep playing.` : now < noteUntil ? note : ''
       if (sign.textContent !== text) sign.textContent = text
       sign.hidden = !text

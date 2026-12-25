@@ -1008,9 +1008,10 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
     renderer.info.autoReset = false
     renderer.info.reset()
     if (due()) {
+      const shadows = renderer.shadowMap.needsUpdate
       if (levels[level].post) composer.render()
       else renderer.render(scene, camera)
-      meter.frame(stamp)
+      meter.frame(stamp, { cpu: performance.now() - frameStarted, shadows, loose: 0 })
     }
     if (!pause.held) speed.frame(cap.judged(real * 1000) / 1000)
     if (spare !== thrifty()) { spare = !spare; speed.choose(wanted, start3d) }

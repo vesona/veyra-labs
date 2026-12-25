@@ -5,7 +5,7 @@
  */
 import type * as THREE from 'three'
 import { choose, feel } from './feel'
-import { recordMark } from './record'
+import { recordMark, type Work } from './record'
 
 export function rateMeter(host: HTMLElement, renderer: THREE.WebGLRenderer, quality: () => string) {
   const canvas = renderer.domElement
@@ -32,8 +32,8 @@ export function rateMeter(host: HTMLElement, renderer: THREE.WebGLRenderer, qual
   const forget = () => { count = slowest = 0; quickest = Infinity }
   return {
     /** Called for every picture drawn, with the time the browser gave the frame. */
-    frame: (now: number) => {
-      record?.frame(now)
+    frame: (now: number, work?: Work) => {
+      record?.frame(now, work)
       box.hidden = !feel.nightFps
       const gap = now - last
       last = now

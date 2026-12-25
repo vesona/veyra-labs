@@ -1,4 +1,6 @@
 import { Server } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { useOverlayHost } from '../lib/overlayHost'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { post, request } from '../lib/api'
@@ -11,6 +13,7 @@ const wantsNotice = () => typeof Notification !== 'undefined' && Notification.pe
 
 /** How many lab VMs are on, on every page, and a way into each one for free experimenting. */
 export default function VmSwitch() {
+  const host = useOverlayHost()
   const [vms, setVms] = useState<Vm[]>([])
   const [open, setOpen] = useState(false)
 
@@ -42,6 +45,17 @@ export default function VmSwitch() {
   const holding = (vm: Vm) => vm.openProblems === 0 ? ''
     : ` ${vm.openProblems} open problem${vm.openProblems === 1 ? ' is' : 's are'} on it: files are kept, but running programs and open terminals end.`
 
+  const warning = closing.length > 0 && (
+    <div role="alert" className="desk-notice appear fixed bottom-4 left-4 z-50 w-[min(24rem,calc(100vw-2rem))] border border-l-4 border-rule border-l-warn bg-surface p-4">
+      {closing.map((vm) => (
+        <div key={vm.id} className="flex items-center justify-between gap-3">
+          <p className="min-w-0 text-sm"><b>{vm.name}</b> is idle and shuts down at {new Date(vm.shutsDownAt!).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.</p>
+          <Button size="sm" variant="secondary" onClick={() => void post(`/api/vms/${vm.id}/keep`).then(reload, () => {})}>Keep on</Button>
+        </div>
+      ))}
+    </div>
+  )
+
   return (
     <>
       <button type="button" onClick={() => { reload(); setOpen(true) }}
@@ -50,16 +64,7 @@ export default function VmSwitch() {
         {label}
       </button>
 
-      {closing.length > 0 && (
-        <div role="alert" className="appear fixed bottom-4 left-4 z-50 w-[min(24rem,calc(100vw-2rem))] border border-l-4 border-rule border-l-warn bg-surface p-4">
-          {closing.map((vm) => (
-            <div key={vm.id} className="flex items-center justify-between gap-3">
-              <p className="min-w-0 text-sm"><b>{vm.name}</b> is idle and shuts down at {new Date(vm.shutsDownAt!).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.</p>
-              <Button size="sm" variant="secondary" onClick={() => void post(`/api/vms/${vm.id}/keep`).then(reload, () => {})}>Keep on</Button>
-            </div>
-          ))}
-        </div>
-      )}
+      {host && warning ? createPortal(warning, host) : warning}
 
       <Modal open={open} onClose={() => setOpen(false)} title="Lab VMs" description="Experiment freely on a VM, outside any problem.">
         <ul className="divide-y divide-line border-y border-line">

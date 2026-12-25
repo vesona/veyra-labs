@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import AddProblem from '../components/AddProblem'
 import { Hint } from '../components/disclosure'
-import { realMachines, suits } from '../night/rackList'
 import ProblemSearch from '../components/ProblemSearch'
 import Networking from '../components/Networking'
 import Questions from '../components/Questions'
@@ -16,9 +15,8 @@ import { usePrefs } from '../lib/prefs'
 import { simulationOf, systemName } from '../lib/systems'
 
 export default function ProblemsPage() {
-  const { prefs, set } = usePrefs()
+  const { prefs } = usePrefs()
   const { system, problemLevel, hideSolved, tabPlaces } = prefs
-  const [where, setWhere] = useState(() => localStorage.getItem('veyralabs.problem.where') ?? 'page')
   const { data, error, reload } = useApi<Exercise[]>('/api/exercises')
   const { data: allLabs } = useApi<Lab[]>('/api/labs')
   const labs = allLabs?.filter((l) => l.os === system)
@@ -38,8 +36,7 @@ export default function ProblemsPage() {
   const navigate = useNavigate()
   useEffect(() => {
     if (localStorage.getItem('veyralabs.problem.where') !== '2d') return
-    localStorage.setItem('veyralabs.problem.where', 'page')
-    setWhere('page')
+    localStorage.removeItem('veyralabs.problem.where')
     // A link that asks for one problem keeps its place.
     if (tabPlaces && !new URLSearchParams(window.location.search).has('start')) navigate('/places', { replace: true })
   }, [navigate]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -85,8 +82,6 @@ export default function ProblemsPage() {
   if (!data) return <Loading error={error} />
 
   const lab = labs?.find((l) => l.id === labId)
-  // The office has a server for the built-in Linux simulation's problems; anything else is worked on its own page.
-  const machine = tabPlaces && !labId && chosen ? realMachines.find((m) => suits(m, chosen.id)) : undefined
   const open = (exercise: Exercise) => {
     setChosen(exercise)
     setApproved(false)
@@ -101,11 +96,7 @@ export default function ProblemsPage() {
         await post(`/api/attempts/${attempt.id}/walk`)
         localStorage.setItem(`veyralabs.took.${attempt.id}`, '')
       }
-      if (!walk && machine && where !== 'page') {
-        localStorage.setItem(`veyralabs.night.${machine.name}`, attempt.id)
-        set({ nightView: 'scene' })
-        navigate('/night')
-      } else navigate(`/attempts/${attempt.id}`)
+      navigate(`/attempts/${attempt.id}`)
     } catch (e) {
       setFailure((e as Error).message)
       setBusy(false)
@@ -240,18 +231,6 @@ export default function ProblemsPage() {
                 Restoring later reverts the whole VM to its baseline snapshot.<Hint about="a baseline snapshot">A saved copy of the VM in its clean state, made from Settings. Restoring returns to it.</Hint>
               </span>
             </label>
-          )}
-          {machine && (
-            <fieldset className="text-sm">
-              <legend className="mb-1.5 font-semibold">Where to work on it</legend>
-              <div className="flex flex-wrap gap-x-5 gap-y-1">
-                {[['page', 'This app’s terminal page'], ['3d', `3D office, at ${machine.name}`]].map(([value, text]) => (
-                  <label key={value} className="flex cursor-pointer items-center gap-2">
-                    <input type="radio" name="where" checked={where === value} onChange={() => { setWhere(value); localStorage.setItem('veyralabs.problem.where', value) }} /> {text}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
           )}
           {tabPlaces && chosen?.id.startsWith('win-') && (lab ? <Link to={`/case/${chosen.id}`} className="link text-sm">Investigate it in the clinic first</Link>
             : <Button asChild variant="secondary" className="w-full"><Link to={`/case/${chosen.id}`}>Investigate it in the clinic instead</Link></Button>)}

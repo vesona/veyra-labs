@@ -63,12 +63,19 @@
 :root:has(.os.desk:not(.desk-away .desk)) :is(.partner, .partner-chip, .partner-tip, .partner-dropzone) { display: none; }
 
 /* The chat fills its window and takes the computer's colours. */
-.os-body > .partner-app {
+.os-body > .partner-app, .os-body > .desk-paper, .os .dialog-panel > div, .os .desk-notice {
   display: flex; flex: 1; min-height: 0; flex-direction: column; margin: -12px; color: var(--ink-face);
   --bg: var(--face); --surface: var(--face); --sunk: var(--face-alt); --line: var(--face-line); --rule: var(--face-line);
   --ink: var(--ink-face); --muted: var(--dim-face); --on-accent: var(--accent-ink, #fff);
   --good: #24683f; --warn: #7d5700; --bad: #a1341d;
 }
-:is(.os.os-dark, .os[data-dark]) .os-body > .partner-app { --good: #8fd1a8; --warn: #e8c589; --bad: #f28b82; }
+:is(.os.os-dark, .os[data-dark]) :is(.os-body > .partner-app, .os-body > .desk-paper, .dialog-panel > div, .desk-notice) { --good: #8fd1a8; --warn: #e8c589; --bad: #f28b82; }
 
 @media print { .partner, .partner-chip, .partner-tip { display: none; } .partner-room { padding-right: 0; } }
+
+/* A page of the app in a desktop window, such as a problem’s ticket. */
+.os-body > .desk-paper { display: block; overflow: auto; padding: 16px 20px; }
+p.desk-paper { margin: 0; }
+.desk-hint { margin: 0 0 10px; font-size: .8rem; color: var(--muted); }
+/* The app\u2019s dialogs and warnings, over a desktop, shaped like its own. */
+.os .dialog-panel > div, .os .desk-notice { border-radius: 14px; border: 1px solid var(--face-line); overflow: auto; background: var(--face); color: var(--ink); }

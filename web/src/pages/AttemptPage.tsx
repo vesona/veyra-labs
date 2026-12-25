@@ -3,10 +3,8 @@ import { preloaded } from '../lib/preload'
 import { Check, Loader2, X } from 'lucide-react'
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { realMachines, suits } from '../night/rackList'
 import { jobs, rockyJobs } from '../cases/datacenter/jobs'
 import { openedFrom, remember } from '../lib/openedFrom'
-import { places } from '../places/list'
 import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
@@ -49,7 +47,9 @@ export default function AttemptPage() {
   const [failure, setFailure] = useState('')
   // Set when the result on screen was earned just now, so it is brought into view.
   const [graded, setGraded] = useState(false)
-  const [desktop, setDesktop] = useState(false)
+  // Unset until the attempt is here: a problem then opens where the learner last worked, on its desktop or its terminal.
+  const [desktop, setDesktop] = useState<boolean>()
+  const show = (onDesktop: boolean) => { setDesktop(onDesktop); localStorage.setItem('veyralabs.problem.view', onDesktop ? 'desktop' : 'terminal') }
   // Set when the learner asks for the terminal of a project that has a desktop of its own.
   const [plain, setPlain] = useState(false)
   const navigate = useNavigate()
@@ -83,9 +83,6 @@ export default function AttemptPage() {
   const active = attempt.status === 'active'
   const from = openedFrom(attempt.id)
   const host = from?.server ?? [...jobs, ...rockyJobs].find((j) => j.id === attempt.exerciseId)?.server
-  // A hall or basement job does not belong to the office, even though an office server could have the same fault.
-  const inOffice = from ? from.path === '/night' : !places.some((p) => p.id !== 'office' && p.jobs.some((j) => j.id === attempt.exerciseId))
-  const rack = inOffice && !attempt.labId ? realMachines.find((m) => suits(m, attempt.exerciseId)) : undefined
   // Simulated servers can be rebuilt at once; a real VM goes through restore and approval first.
   const replay = async (seed: number | null) => {
     setBusy('replay')
@@ -117,17 +114,18 @@ export default function AttemptPage() {
     reload()
   }
 
-  return (
-    <main id="main" className="flex flex-col lg:h-[calc(100vh-var(--masthead)-1px)] lg:min-h-[600px] lg:flex-row">
-      <section aria-label="Worksheet" className={cn('relative min-h-0 bg-surface px-5 py-6 sm:px-7 lg:shrink-0 lg:overflow-y-auto lg:border-line',
-        worksheetWidths[prefs.worksheetWidth], prefs.worksheetSide === 'right' ? 'lg:order-last lg:border-l' : 'lg:border-r')}>
+  // A problem, unlike a project, has a desktop of its own, on a real VM too.
+  const problemDesk = !project && (!!attempt.labId || !attempt.exerciseId.startsWith('win-'))
+  if (desktop === undefined) setDesktop(!project && attempt.status === 'active' && localStorage.getItem('veyralabs.problem.view') === 'desktop')
+  const ticketWindow = !!desktop && problemDesk
+  const worksheet = (
+    <>
         {from && <Link to={from.path} className="link mb-3 inline-block text-sm">Back to {from.name}</Link>}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Difficulty level={attempt.difficulty} />
           <span className="inline-flex items-center">
             <Badge className={attempt.labId ? 'border-good/60 text-good' : 'border-warn/60 text-warn'}>{terminal ? attempt.environment : 'This computer'}</Badge>
             {!attempt.labId && terminal && <Hint about="a simulated server">A practice machine built into Veyra Labs. It supports a limited set of commands; type help in the terminal.</Hint>}
-            {rack && prefs.tabPlaces && <Link to="/night" className="link text-sm" onClick={() => localStorage.setItem(`veyralabs.night.${rack.name}`, attempt.id)}>See it in the office</Link>}
             {attempt.exerciseId.startsWith('win-') && prefs.tabPlaces && <Link to={`/case/${attempt.exerciseId}`} className="link text-sm">Investigate it in the clinic</Link>}
           </span>
           {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto capitalize">{attempt.status === 'completed' ? 'Submitted' : attempt.status}</Badge>}
@@ -293,6 +291,14 @@ export default function AttemptPage() {
             </div>
           )}
         </div>
+    </>
+  )
+
+  return (
+    <main id="main" className="flex flex-col lg:h-[calc(100vh-var(--masthead)-1px)] lg:min-h-[600px] lg:flex-row">
+      <section aria-label="Worksheet" className={cn('relative min-h-0 bg-surface px-5 py-6 sm:px-7 lg:shrink-0 lg:overflow-y-auto lg:border-line',
+        worksheetWidths[prefs.worksheetWidth], prefs.worksheetSide === 'right' ? 'lg:order-last lg:border-l' : 'lg:border-r')}>
+        {!ticketWindow && worksheet}
       </section>
 
       <div className={cn('flex min-w-0 flex-col lg:flex-1', scripting && 'lg:min-h-0 min-[1440px]:flex-row')}>
@@ -303,12 +309,22 @@ export default function AttemptPage() {
       )}
       {terminal && (
       <section aria-label={atDesk ? 'Desktop' : 'Terminal'} className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:flex-1', scripting && 'lg:min-h-0 lg:flex-[2] min-[1440px]:flex-1')}>
-        {desktopHere && !atDesk && (
+        {problemDesk && attempt.environmentAvailable ? (
+          <div role="group" aria-label="Where to work" className="flex justify-end gap-1 border-b border-line px-3 py-1">
+            <Button size="sm" variant="secondary" aria-pressed={!desktop} onClick={() => show(false)}>Terminal</Button>
+            <Button size="sm" variant="ghost" aria-pressed={!!desktop} onClick={() => show(true)}>Desktop</Button>
+          </div>
+        ) : desktopHere && !atDesk && (
           <div className="flex justify-end border-b border-line px-3 py-1">
             <Button size="sm" variant="ghost" onClick={() => setDesktop(true)}>Desktop</Button>
           </div>
         )}
-        {desktop && attempt.environmentAvailable && <Suspense fallback={null}><LinuxDesktop attempt={attempt.id} restarts={attempt.events.filter((e) => e.action === 'Started over').length} lasting={project?.desktop} brief={project?.desktop ? attempt : undefined} close={() => setDesktop(false)} /></Suspense>}
+        {desktop && (problemDesk || attempt.environmentAvailable) && (
+          <Suspense fallback={null}>
+            <LinuxDesktop key={attempt.id} attempt={attempt.id} restarts={attempt.events.filter((e) => e.action === 'Started over').length} lasting={project?.desktop} brief={project?.desktop ? attempt : undefined} close={() => (problemDesk ? show(false) : setDesktop(false))}
+              problem={problemDesk ? { id: attempt.exerciseId, ticket: worksheet, server: attempt.labId ? attempt.environment : host ?? 'veyra-sim', host, real: !!attempt.labId, closed: attempt.environmentAvailable ? undefined : attempt.status === 'paused' ? 'Saved. Resume to get your terminal back.' : 'This environment has ended.' } : undefined} />
+          </Suspense>
+        )}
         <div className="min-h-0 flex-1">
         {atDesk ? (
           <div className="grid h-full place-content-center justify-items-center gap-3 bg-sunk p-6 text-center">

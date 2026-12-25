@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { useEffect, useState } from 'react'
 import { request } from '../lib/api'
+import { useOverlayHost } from '../lib/overlayHost'
 
 type Status = { step: string | null; startedAt: string | null }
 
@@ -13,6 +14,7 @@ export default function LabLock() {
   const [now, setNow] = useState(Date.now)
   const [detail, setDetail] = useState('')
   const locked = !!status?.step
+  const host = useOverlayHost()
   useEffect(() => {
     // What the task involves, such as a download's size and where it goes, comes from the activity log.
     if (locked) request<{ detail: string; step: string; endedAt: string | null }[]>('/api/activity')
@@ -33,9 +35,9 @@ export default function LabLock() {
   const seconds = Math.max(0, Math.floor((now - Date.parse(status.startedAt!)) / 1000))
   return (
     <Dialog.Root open>
-      <Dialog.Portal>
+      <Dialog.Portal container={host}>
         <Dialog.Overlay className="dialog-overlay fixed inset-0 z-[60] bg-black/70" />
-        <Dialog.Content className="dialog-overlay fixed top-1/2 left-1/2 z-[60] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 border border-rule border-t-4 border-t-accent bg-surface p-6"
+        <Dialog.Content className="desk-notice dialog-overlay fixed top-1/2 left-1/2 z-[60] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 border border-rule border-t-4 border-t-accent bg-surface p-6"
           onEscapeKeyDown={(e) => e.preventDefault()} onPointerDownOutside={(e) => e.preventDefault()}>
           <Dialog.Title className="font-serif text-xl font-semibold">Working on your VM</Dialog.Title>
           <Dialog.Description className="mt-1 text-muted">

@@ -51,9 +51,11 @@ function storeOf(attempt: string): Store {
   return made
 }
 
-export function useMachine(attempt: string) {
+/** `watch` is off where there is no simulated machine to read, as on a real VM. */
+export function useMachine(attempt: string, watch = true) {
   const store = storeOf(attempt)
   const subscribe = useCallback((read: () => void) => {
+    if (!watch) return () => {}
     store.readers.add(read)
     if (store.readers.size === 1) {
       void store.refresh()
@@ -63,7 +65,7 @@ export function useMachine(attempt: string) {
       store.readers.delete(read)
       if (!store.readers.size) window.clearInterval(store.timer)
     }
-  }, [store])
+  }, [store, watch])
   return useSyncExternalStore(subscribe, () => store.state)
 }
 

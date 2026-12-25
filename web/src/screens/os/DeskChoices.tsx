@@ -1,11 +1,12 @@
 /** The desktop's settings, on the desktop: the same ones as on the Settings pages, read from the same list. */
-import { usePrefs, type Prefs } from '../../lib/prefs'
+import type { Prefs } from '../../lib/prefs'
 import { settings } from '../../lib/settings'
+import { useDeskPrefs } from './linux/problemLook'
 
 const chosen = settings.filter((s) => s.group === 'Simulated desktop')
 
 export function DeskChoices() {
-  const { prefs, set } = usePrefs()
+  const { prefs, set, reset } = useDeskPrefs()
   const short = (name: string) => name.replace(/^Desktop /, '').replace(/^./, (first) => first.toUpperCase())
   return (
     <div className="os-choices">
@@ -17,7 +18,7 @@ export function DeskChoices() {
           </select>
         </label>
       ))}
-      <button type="button" className="os-btn" onClick={() => set(Object.fromEntries(chosen.map((s) => [s.id, s.default])))}>Reset the desktop</button>
+      <button type="button" className="os-btn" onClick={() => reset(Object.fromEntries(chosen.map((s) => [s.id, s.default])))}>Reset the desktop</button>
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { keepTab } from '../../lib/keepTab'
 /** Line drawings of our own, all on one grid and one weight, so the desktop borrows nobody's. */
 const paths = {
   ticket: 'M6 3h9l3 3v15H6zM14 3v4h4M9 11h6M9 14h6M9 17h3',
+  job: 'M9 4h6v3H9zM9 5.5H5V21h14V5.5h-4M8.5 13.5l2.5 2.5 4.5-5',
   folder: 'M3 6h6l2 2h10v11H3z',
   files: 'M3 6h6l2 2h10v11H3zM3 11h18',
   file: 'M6 3h9l3 3v15H6zM14 3v4h4',

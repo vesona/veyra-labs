@@ -1,11 +1,11 @@
 /** What the Linux desktop looks like now: the chosen style, with whatever was chosen on its own on top. */
-import { usePrefs } from '../../../lib/prefs'
 import { ACCENT_PAIRS, STYLES } from '../styles'
 import { wallOf } from './paint'
+import { useDeskPrefs } from './problemLook'
 
 /** `darkFirst` is how a computer in a dim room starts, until light or dark is chosen. */
 export function useChoice(darkFirst?: boolean) {
-  const { prefs, set } = usePrefs()
+  const { prefs, set } = useDeskPrefs()
   const id = prefs.deskStyle in STYLES ? prefs.deskStyle : 'ridge'
   const style = STYLES[id]
   const wall = prefs.deskWallpaper === 'style' ? style.wall : wallOf(prefs.deskWallpaper).id

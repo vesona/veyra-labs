@@ -34,6 +34,7 @@ export type Prefs = {
   deskMotion: string
   deskClock: 'system' | '24' | '12'
   deskTextSize: number
+  deskProblemLook: 'varied' | 'mine'
   terminalColours: 'theme' | 'dark' | 'light' | 'contrast'
   terminalFontSize: number
   terminalCursor: 'block' | 'bar' | 'underline'

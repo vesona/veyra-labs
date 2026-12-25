@@ -1,4 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog'
+import { overlayHost } from '../lib/overlayHost'
 import { Search } from 'lucide-react'
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
@@ -82,6 +83,8 @@ export default function CommandPalette() {
       if (event.key.toLowerCase() !== findShortcut || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return
       // In the terminal Ctrl+K belongs to the shell, and another open window or a VM task must be finished first.
       if ((event.target as Element | null)?.closest?.('.xterm')) return
+      // A full desktop has its own search, and this one would open behind it.
+      if (overlayHost()) return
       if (!open && document.body.hasAttribute('data-scroll-locked')) return
       event.preventDefault()
       setOpen(!open)

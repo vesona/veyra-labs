@@ -21,10 +21,10 @@ const choices: Record<string, Colours | undefined> = {
 }
 const KEPT = 'veyralabs.desk.terminal'
 
-export function Terminals({ attempt }: { attempt: string }) {
+export function Terminals({ attempt, host }: { attempt: string; host?: string }) {
   const [choice, setChoice] = useState(() => { const kept = localStorage.getItem(KEPT) ?? ''; return kept in choices ? kept : 'Desktop' })
   return (
-    <Tabbed name="Terminal" make={(key) => <div key={key}><Terminal attemptId={attempt} colours={choices[choice]} short /></div>}
+    <Tabbed name="Terminal" make={(key) => <div key={key}><Terminal attemptId={attempt} host={host} colours={choices[choice]} short /></div>}
       tools={(
         <select aria-label="Terminal colors" value={choice} onChange={(e) => { setChoice(e.target.value); localStorage.setItem(KEPT, e.target.value) }}>
           {Object.keys(choices).map((name) => <option key={name}>{name}</option>)}

@@ -1,4 +1,5 @@
 import Without3d from './Without3d'
+import { useOverlayHost } from '../lib/overlayHost'
 // Small shadcn-style building blocks: Radix for behaviour, Tailwind for looks.
 import * as Dialog from '@radix-ui/react-dialog'
 import { Slot } from '@radix-ui/react-slot'
@@ -75,9 +76,10 @@ export function Modal({ open, onClose, title, description, children }:
   const last = useRef({ title, description, children })
   if (open) last.current = { title, description, children }
   const shown = last.current
+  const host = useOverlayHost()
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
-      <Dialog.Portal>
+      <Dialog.Portal container={host}>
         <Dialog.Overlay className="dialog-overlay fixed inset-0 z-40 bg-black/55" />
         <Dialog.Content asChild {...(shown.description ? {} : { 'aria-describedby': undefined })}>
           <div className="dialog-panel fixed inset-0 z-50 grid place-items-center p-4">

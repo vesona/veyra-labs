@@ -56,6 +56,7 @@
 .os-tile .os-icon { width: 25px; height: 25px; }
 .os-tile:is(.os-tile-files, .os-tile-folder) { background: #8a6a2c; }
 .os-tile-ticket { background: #2f7f73; }
+.os-tile-job { background: #8a6a2f; }
 .os-tile-partner { background: #3d7a57; }
 .os-tile-users { background: #46628a; }
 .os-tile-services { background: #5c5577; }

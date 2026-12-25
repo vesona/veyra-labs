@@ -38,6 +38,19 @@ const Disks = program(() => import('./Disks'))   // fetched when the window firs
   Windows desktop uses.
 - Add its commands to `tests/VeyraLabs.Tests/SimDesktopTests.cs` and a step to `web/e2e/desktop.spec.ts`.
 
+## A program for the Windows server
+
+A file in `web/src/cases/desktop/windows/` that takes `site` and `change`, and two lines in `ServerDesktop.tsx`:
+
+```tsx
+const Shares = program(() => import('./desktop/windows/Shares'))   // from screens/os/program
+app('shares', 'Shared folders', 'folder', <Shares site={site} change={change} />),
+```
+
+- Change the server only through `site/model.ts`, so PowerShell, the room and grading see the same thing.
+- Offer only what the model really does. A test tool runs the same command PowerShell would (`NetworkTest.tsx`).
+- Try it with no 3D rooms at `desktop.html?os=windows` (`npm run dev`).
+
 ## A wallpaper
 
 Wallpapers are drawn in code, so nothing is downloaded.

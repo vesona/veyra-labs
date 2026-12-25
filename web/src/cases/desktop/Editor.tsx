@@ -1,9 +1,10 @@
 /** A plain text editor on the server's files. What is saved is what every other program then reads. */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { nameOf } from '../../site/disk'
 import { Dialog } from '../../screens/os/kit'
 import type { Drive } from './Files'
 import { startsOf } from './starts'
+import { FindBar } from './FindBar'
 
 /** "1 line", "3 lines". */
 function counted(text: string) {
@@ -23,6 +24,8 @@ export function Editor({ drive, path, drafts, drafted }: {
   const [saved, setSaved] = useState<string>()
   const [gone, setGone] = useState<{ error: string; missing?: boolean }>()
   const [asking, setAsking] = useState(false)
+  const [finding, setFinding] = useState(false)
+  const box = useRef<HTMLTextAreaElement>(null)
   // Read again whenever the disk may have changed.
   useEffect(() => {
     if (!path) return
@@ -67,16 +70,22 @@ export function Editor({ drive, path, drafts, drafted }: {
     setGone(undefined)
   }
   return (
-    <div className="os-editor" onKeyDown={(event) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); void save() } }}>
+    <div className="os-editor" onKeyDown={(event) => {
+      const key = (event.ctrlKey || event.metaKey) && event.key.toLowerCase()
+      if (key === 's') { event.preventDefault(); void save() }
+      if (key === 'f') { event.preventDefault(); setFinding(true) }
+    }}>
       <div className="os-toolbar">
         <button type="button" className="os-btn" disabled={locked || (!changed && !gone)} onClick={() => void save()}>Save</button>
         <button type="button" className="os-btn" disabled={!changed} onClick={() => set(saved)}>Undo all changes</button>
+        <button type="button" className="os-btn" aria-pressed={finding} onClick={() => setFinding(!finding)}>Find</button>
         <span className="os-file" role="status">{changed ? 'Not saved' : ''}</span>
       </div>
       {gone && <p className="os-warn">{gone.error}</p>}
       {newer && <p className="os-warn">The file has changed since you started typing. “Undo all changes” shows what it holds now.</p>}
       {problem && <p role="alert" className="os-warn">{problem}</p>}
-      <textarea aria-label={`Contents of ${nameOf(path)}`} spellCheck={false} value={text} readOnly={locked} onChange={(event) => set(event.target.value)} />
+      {finding && <FindBar text={text} box={box} change={locked ? undefined : set} close={() => { setFinding(false); box.current?.focus() }} />}
+      <textarea ref={box} aria-label={`Contents of ${nameOf(path)}`} spellCheck={false} value={text} readOnly={locked} onChange={(event) => set(event.target.value)} />
       <p className="os-status">{path} · {counted(text)}</p>
       {asking && (
         <Dialog title="Save over the newer file?" cancel={() => setAsking(false)}>

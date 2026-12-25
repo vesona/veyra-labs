@@ -6,13 +6,14 @@ import { useState, type ReactNode } from 'react'
 import '../night/hud.css'
 import '../screens/laptop.css'
 import { Inbox, useUnread, type Message } from '../places/Inbox'
-import { typeOf, type IconName } from '../screens/os/kit'
+import { typeOf, useDesk, type IconName } from '../screens/os/kit'
+import { program } from '../screens/os/program'
 import { Appearance } from '../screens/os/Appearance'
 import { ACCENTS, usePersonal } from '../screens/os/personal'
 import Shell, { type App, type Found } from '../screens/os/Shell'
-import { Account, field, Graded, PowerShell, push, Share, type Terminal } from '../pages/CaseMachine'
+import { field, Graded, PowerShell, push, Share, type Terminal } from '../pages/CaseMachine'
 import { children, entry, isFolder, nameOf, parent, ROOT } from '../site/disk'
-import { addressFault, addressOf, setAccount, setService, type Service, type Site } from '../site/model'
+import { addressFault, addressOf, setService, type Service, type Site } from '../site/model'
 import { clinicTime, dnsOf, serviceAbout, serviceNames, setServerAddress, setServerDns, stockFault, type JobId } from './clinicSite'
 import { Browser, HOME, PAGES } from './desktop/Browser'
 import { Editor } from './desktop/Editor'
@@ -34,6 +35,10 @@ const places: Place[] = [
   ['Shares', 'C:\\Shares', 'folder'],
 ]
 
+const Accounts = program(() => import('./desktop/windows/Accounts'))
+const Shares = program(() => import('./desktop/windows/Shares'))
+const NetworkTest = program(() => import('./desktop/windows/NetworkTest'))
+
 const pick = 'cursor-pointer px-2 py-1 text-left hover:bg-[#d5e9e4] aria-pressed:bg-[#c8ddd9]'
 
 /** Where Files is, the file in the editor and its unsaved typing. They stay when the player steps back. */
@@ -41,42 +46,11 @@ type Left = { at: string; file?: string; page: string; drafts: Map<string, strin
 const start = (): Left => ({ at: 'C:\\Shares', page: HOME, drafts: new Map() })
 const kept = new Map<string, Left>()
 
-function Users({ site, change }: Props) {
-  const [name, setName] = useState('')
-  const [password, setPassword] = useState('')
-  const [said, setSaid] = useState('')
-  const user = site.accounts[name]
-  return (
-    <>
-      <ul aria-label="Accounts" className="flex flex-col border border-[#8a8a8a] bg-white">
-        {Object.values(site.accounts).map((a) => (
-          <li key={a.name} className="flex">
-            <button type="button" className={`${pick} flex flex-1 justify-between gap-2`} aria-pressed={a.name === name} onClick={() => { setName(a.name); setPassword(''); setSaid('') }}>
-              <span>{a.name}</span><span className="text-sm text-[#555]">{a.enabled ? '' : 'Disabled'}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {!user && <p className="text-sm">Choose an account to see its settings.</p>}
-      {user && (
-        <>
-          <Account site={site} change={change} name={name} />
-          <label className="flex items-center gap-2"><input type="checkbox" checked={!!user.mustChange} onChange={(e) => change(setAccount(site, name, { mustChange: e.target.checked }))} /> User must change password at next logon</label>
-          <form className="flex flex-wrap items-center justify-end gap-2" onSubmit={(e) => { e.preventDefault(); change(setAccount(site, name, { password })); setPassword(''); setSaid('The new password is set.') }}>
-            <label className="flex items-center gap-2">New password <input type="password" autoComplete="off" value={password} onChange={(e) => { setPassword(e.target.value); setSaid('') }} className={field} /></label>
-            <button type="submit" className={push} disabled={!password}>Set</button>
-          </form>
-          <p role="status" className="text-sm">{said}</p>
-        </>
-      )}
-    </>
-  )
-}
-
 function Services({ site, change }: Props) {
   const all = site.devices.server.services ?? {}
   const [chosen, setChosen] = useState(Object.keys(all)[0])
   const service = all[chosen]
+  const { menu } = useDesk()
   const set = (to: Partial<Service>) => change(setService(site, 'server', chosen, to))
   return (
     <>
@@ -84,7 +58,10 @@ function Services({ site, change }: Props) {
         <thead><tr className="border-b border-[#ccc]">{['Name', 'Status', 'Startup type'].map((h) => <th key={h} className="px-2 py-1 font-semibold">{h}</th>)}</tr></thead>
         <tbody>
           {Object.entries(all).map(([key, s]) => (
-            <tr key={key} className={key === chosen ? 'bg-[#c8ddd9]' : undefined}>
+            <tr key={key} className={key === chosen ? 'bg-[#c8ddd9]' : undefined} onContextMenu={(e) => { setChosen(key); menu(e, [
+              { label: 'Start', run: () => change(setService(site, 'server', key, { state: 'running' })), off: s.state === 'running' || s.start === 'disabled' },
+              { label: 'Stop', run: () => change(setService(site, 'server', key, { state: 'stopped' })), off: s.state !== 'running' },
+            ]) }}>
               <td><button type="button" className={pick} aria-pressed={key === chosen} onClick={() => setChosen(key)}>{serviceNames[key]}</button></td>
               <td className="px-2">{s.state === 'running' ? 'Running' : 'Stopped'}</td>
               <td className="px-2">{startNames[s.start]}</td>
@@ -206,11 +183,13 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
         ), { size: [720, 440] }),
         app('editor', left.file ? nameOf(left.file) : 'Text editor', 'text', <Editor key={left.file} drive={drive} path={left.file} drafts={left.drafts} />, { offDesktop: true, size: [600, 420] }),
         app('browser', 'Browser', 'web', <Browser site={site} at={left.page} go={(page) => keep({ ...left, page })} />, { size: [700, 460] }),
-        app('users', 'Users', 'users', <Users site={site} change={change} />),
+        app('users', 'Users and groups', 'users', <Accounts site={site} change={change} />, { size: [540, 660] }),
+        app('shares', 'Shared folders', 'folder', <Shares site={site} change={change} browse={(at) => keep({ ...left, at })} />, { size: [520, 500] }),
         app('services', 'Services', 'services', <Services site={site} change={change} />),
         app('log', 'Event log', 'log', <Events site={site} />, { size: [760, 460] }),
         app('tasks', 'Task Manager', 'tasks', <TaskManager site={site} change={change} />, { size: [520, 340] }),
         app('network', 'Network', 'network', <Network site={site} change={change} />, { size: [460, 420] }),
+        app('nettest', 'Network tools', 'network', <NetworkTest site={site} />, { size: [520, 380] }),
         app('settings', 'Settings', 'settings', <Appearance walls={WALLS} personal={personal} change={personalize} />, { size: [540, 540] }),
         app('shell', 'PowerShell', 'shell', <PowerShell site={site} change={typed} terminal={terminal} show={show} />, { dark: true, wide: true, size: [760, 440] }),
         ...games(desk),

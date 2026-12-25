@@ -20,6 +20,8 @@ public sealed class SimDesktopTests
     [InlineData("sudo ss -tulnp")]
     [InlineData("dig localhost")]
     [InlineData("nc -zv localhost 22")]
+    [InlineData("echo \"192.168.10.9 printer\" | sudo tee -a /etc/hosts")]
+    [InlineData("sudo sed -i 1d /etc/hosts")]
     public void A_programs_command_runs(string command)
     {
         var result = Server().Run(command);

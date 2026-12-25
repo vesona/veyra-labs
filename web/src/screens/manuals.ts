@@ -90,6 +90,7 @@ export const books: Record<string, Command[]> = {
     cmd('Restart-Service <name>', 'Stops a service and starts it again.'),
     cmd('Set-Service <name> -StartupType <Automatic|Manual|Disabled>', 'Sets whether a service starts with the server.', 'Set-Service ClinicStock -StartupType Automatic'),
     cmd('ipconfig', 'Shows the server’s address.'),
+    cmd('ping <name or address>', 'Asks another computer whether it answers.', 'ping router'),
     cmd('netsh interface ip set address "Ethernet" dhcp', 'Gets the address automatically. Use static <address> <mask> <gateway> to set it by hand.'),
     cmd('Get-ChildItem <folder>', 'Lists what a folder holds. dir and ls do the same.', 'Get-ChildItem C:\\\\Shares\\\\Projects'),
     cmd('cd <folder>', 'Goes into a folder. cd .. goes back up.', 'cd C:\\\\Stock'),

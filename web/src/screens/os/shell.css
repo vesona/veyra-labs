@@ -244,7 +244,8 @@
 .os-kind-folder .os-icon { fill: #f0d794; }
 .os-kind-file { display: flex; color: var(--dim-face); }
 .os-status { flex: none; margin: 0; padding: 3px 10px; border-top: 1px solid var(--face-line); color: var(--dim-face); font-size: .85em; }
-.os-window .os-editor textarea { flex: 1; min-height: 0; resize: none; border: 0; border-radius: 0; padding: 10px 12px; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: .9em; line-height: 1.6; }
+.os-body > .os-editor { overflow: auto; }
+.os-window .os-editor textarea { flex: 1; min-height: 4.5em; resize: none; border: 0; border-radius: 0; padding: 10px 12px; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; font-size: .9em; line-height: 1.6; }
 .os-window .os-editor textarea:focus-visible { outline-offset: -3px; }
 .os-file { margin-left: auto; color: var(--dim-face); }
 .os-warn { margin: 0; padding: 6px 12px; background: #fdecea; color: #8a241c; }

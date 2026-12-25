@@ -1,16 +1,7 @@
-/**
- * What a program on the desktop is built from, beside the buttons in parts.tsx. A program's code is fetched when its
- * window first opens, and it reads the machine only while its window can be seen.
- */
-import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
+/** What a program reads the machine with, beside the buttons in parts.tsx: only while its window can be seen. */
+import { useEffect, useState } from 'react'
 import { useShown } from '../../../screens/os/kit'
 import { look, type Machine, type Ran } from './machine'
-
-/** A window's contents, loaded on first use: `const Firewall = program(() => import('./Firewall'))`. */
-export function program<P extends object>(load: () => Promise<{ default: ComponentType<P> }>) {
-  const Body = lazy(load) as unknown as ComponentType<P>
-  return (props: P) => <Suspense fallback={<p role="status">Opening…</p>}><Body {...props} /></Suspense>
-}
 
 /** Changes whenever something on the machine does, as far as a window that shows a command's output can care. */
 const stateOf = (m: Machine) => [m.fileStamp, m.journal.length, m.journal.at(-1), ...m.units.map((u) => u.active + u.enabled), m.processes.length].join()

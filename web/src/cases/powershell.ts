@@ -3,8 +3,8 @@
  * reaches for around them, run against the same site model as the graphical windows. What is printed follows Windows
  * Server. `done` puts any change, typed or clicked, both ways for the report.
  */
-import { addAccount, addressOf, expired, removeAccount, setAccount, setService, setShare, type Account, type Right, type Service, type Site, type SiteEvent } from '../site/model'
-import { serviceNames, setServerAddress, dnsOf, lookUp, processes, setServerDns } from './clinicSite'
+import { addAccount, addressFault, addressOf, expired, reaches, removeAccount, setAccount, setService, setShare, type Account, type Right, type Service, type Site, type SiteEvent } from '../site/model'
+import { NAME_SERVER, serviceNames, setServerAddress, dnsOf, lookUp, processes, setServerDns } from './clinicSite'
 import { fileAliases, fileCommand, fileParams, fileTitles } from './psfiles'
 import { full as fullPath, nameOf, children } from '../site/disk'
 import { args, flatten, list, notRecognized, parse, type Args, type Show, type Statement } from '../site/psline'
@@ -28,7 +28,7 @@ const builtin = ['Administrators', 'Users', 'Remote Desktop Users']
 const known = ['Administrators', 'Project Team', 'Inventory Operators', 'Users', 'Remote Desktop Users', 'Everyone']
 
 /** Commands that Windows has and this server does not play out. */
-const absent = ['shutdown', 'restart-computer', 'ping', 'tracert', 'test-netconnection', 'netstat',
+const absent = ['shutdown', 'restart-computer', 'tracert', 'test-netconnection', 'netstat',
   'new-smbshare', 'set-smbshare', 'remove-smbshare', 'block-smbshareaccess', 'unblock-smbshareaccess',
   'set-acl', 'takeown', 'gpupdate', 'gpresult', 'new-localgroup', 'remove-localgroup', 'rename-localuser', 'get-command', 'notepad', 'lusrmgr.msc', 'compmgmt.msc']
 
@@ -186,6 +186,7 @@ function command(site: Site, words: string[], show: Show, vars: Record<string, s
   if (name === 'net') return net(site, rest, vars)
   if (name === 'ipconfig') return say(ipconfig(site, /^\/all$/i.test(rest[0] ?? '')))
   if (name === 'nslookup') return say(nslookup(site, rest[0]))
+  if (name === 'ping') return say(ping(site, rest.filter((w) => !w.startsWith('-')).at(-1)))
   if (name === 'netsh') return netsh(site, rest, vars)
   // icacls and Get-Acl take a path from the folder the window is in.
   if (name === 'icacls') return icacls(site, rest[0] && !rest[0].startsWith('/') ? [fullPath(rest[0], cwd), ...rest.slice(1)] : rest, vars)
@@ -414,6 +415,20 @@ function netService(site: Site, rest: string[], vars: Record<string, string>): S
   if ((service.state === 'stopped') === stop) return say(helpMsg(stop ? 3521 : 2182, stop ? `The ${title} service is not started.` : 'The requested service has already been started.'))
   if (!stop && service.start === 'disabled') return say(netError(1058, 'The service cannot be started because it is disabled.'))
   return say([`The ${title} service was ${stop ? 'stopped' : 'started'} successfully.`, ''], setService(site, 'server', key, { state: stop ? 'stopped' : 'running' }))
+}
+
+function ping(site: Site, name?: string): string[] {
+  if (!name) return ['Usage: ping <name or address>']
+  const found = lookUp(site, name)
+  if ('error' in found) return [`Ping request could not find host ${name}. Please check the name and try again.`]
+  const { address } = found
+  const own = address === addressOf(site, 'server') || address === '127.0.0.1'
+  const to = Object.keys(site.devices).find((id) => addressOf(site, id) === address)
+  const answered = own || !addressFault(site, 'server') && (address === NAME_SERVER || !!to && !addressFault(site, to) && reaches(site, 'server', to))
+  const reply = answered ? `Reply from ${address}: bytes=32 time<1ms TTL=128` : addressFault(site, 'server') ? 'PING: transmit failed. General failure.' : 'Request timed out.'
+  const got = answered ? 4 : 0
+  return ['', `Pinging ${name === address ? address : `${name} [${address}]`} with 32 bytes of data:`, reply, reply, reply, reply, '',
+    `Ping statistics for ${address}:`, `    Packets: Sent = 4, Received = ${got}, Lost = ${4 - got} (${(4 - got) * 25}% loss),`, '']
 }
 
 function ipconfig(site: Site, all = false): string[] {

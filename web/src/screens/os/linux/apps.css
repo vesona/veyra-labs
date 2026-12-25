@@ -8,7 +8,7 @@
 .os-linux .os-body .os-toolbar { min-height: 46px; gap: 6px; padding: 7px 10px; background: var(--face); }
 .os-linux .os-body .os-status { padding: 6px 12px; background: var(--face-alt); font-size: 12.5px; }
 .os-linux .os-body .lx-actions { gap: 8px; padding: 8px 10px; }
-.os-linux .os-body .lx-admin { padding: 7px 12px; font-size: 12.5px; }
+.os-linux .os-body .lx-admin { position: relative; background: var(--face); padding: 7px 12px; font-size: 12.5px; }
 .os-linux .os-window input:is([type='checkbox'], [type='radio'], [type='range']) { accent-color: var(--accent); }
 
 /* A terminal's window stays dark in the light scheme, so what sits on it takes dark colours too. */

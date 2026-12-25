@@ -6,6 +6,12 @@ Simulated Linux desktop
 - New programs: Users and groups, Firewall, Disks, Web browser and Network tools. They work on the same server as
   the terminal.
 - Start finds files by name. Drag a file onto a folder to move it. Services and processes have right-click menus.
+- The text editor finds and replaces. Settings adds and removes names in /etc/hosts.
+
+The clinic's Windows server
+- Users and groups can add and delete accounts, set passwords and change who is in a group.
+- New programs: Shared folders and Network tools. PowerShell now answers ping.
+- Services, tasks and accounts have right-click menus.
 
 ## 0.5.0 (2026-12-25, pre-release)
 

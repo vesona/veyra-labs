@@ -512,7 +512,8 @@ function Start({ fromPage, apps, menu, open, search, leave, close }: { apps: App
   const asked = words.trim().toLowerCase()
   const found: Found[] = [
     ...apps.filter((a) => a.title.toLowerCase().includes(asked)).map((a) => ({ id: a.id, label: a.title, icon: a.icon, run: () => open(a.id) })),
-    ...(asked ? search?.(asked, open) ?? [] : []),
+    // Every program is listed, and the list scrolls; only what else was found is cut short.
+    ...(asked ? (search?.(asked, open) ?? []).slice(0, 12) : []),
   ]
   const run = (one: Found) => { close(); one.run() }
   return (
@@ -525,7 +526,7 @@ function Start({ fromPage, apps, menu, open, search, leave, close }: { apps: App
       }}>
       <input autoFocus aria-label="Search programs and files" placeholder="Search programs and files" value={words} autoComplete="off" onChange={(e) => setWords(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && found[0]) { e.preventDefault(); run(found[0]) } }} />
-      <ul>{found.slice(0, 12).map((one) => <li key={one.id}><button type="button" data-app={one.id} onClick={() => run(one)} onContextMenu={apps.some((a) => a.id === one.id) ? (e) => menu(e, one.id) : undefined}><Icon name={one.icon} />{one.label}</button></li>)}</ul>
+      <ul>{found.map((one) => <li key={one.id}><button type="button" data-app={one.id} onClick={() => run(one)} onContextMenu={apps.some((a) => a.id === one.id) ? (e) => menu(e, one.id) : undefined}><Icon name={one.icon} />{one.label}</button></li>)}</ul>
       {!found.length && <p>No programs or files match.</p>}
       <button type="button" className="os-off" onClick={leave}><Icon name="leave" />{fromPage ? 'Close desktop' : 'Step back from the computer'}</button>
     </div>

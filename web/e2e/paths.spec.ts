@@ -106,7 +106,6 @@ test('a project: start it and see what is left to build', async ({ page }) => {
   await page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Is the service up?' }) }).getByRole('button', { name: 'Start project' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Start project' }).click()
   await page.waitForURL(/\/attempts\//)
-  await page.getByRole('button', { name: 'Use the terminal here instead' }).click()
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Check progress' }).click()
   await expect(page.getByText(/0 of \d+ met|[0-9]+ of \d+ met when last checked/)).toBeVisible()

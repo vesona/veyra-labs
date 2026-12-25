@@ -3,7 +3,6 @@
  * style may have either; the styles follow. --dock-size is the chosen size of a program in the dock.
  */
 .os.os-linux { --dock: var(--dock-size); }
-.os-task-name { display: none; }
 .os-linux .os-space { margin-bottom: calc(var(--dock) + 30px); overflow-clip-margin: calc(var(--dock) + 30px); }
 .os-linux .os-wall { height: calc(100% + var(--dock) + 30px); }
 .os-linux .os-taskbar .os-tasks button { width: var(--dock); height: var(--dock); min-width: var(--dock); }

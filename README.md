@@ -132,7 +132,7 @@ cd veyra-labs
 .\start.ps1
 ```
 
-It opens <http://localhost:5180> in your browser (`-NoBrowser` turns that off). The simulated server has a limited set
+It opens <http://localhost:5180> in your browser (`-NoBrowser` turns that off, `-Port` picks another port). The simulated server has a limited set
 of commands; type `help` in its terminal.
 
 [Building and developing](docs/running.md) covers the native build and the tests, and

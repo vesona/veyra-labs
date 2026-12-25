@@ -171,6 +171,8 @@
 .os-taskbar button:active { background: #ffffff26; }
 .os-taskbar button[aria-expanded='true'] { background: #ffffff22; }
 .os-taskbar .os-icon { width: 21px; height: 21px; }
+/* A program is named on its button only where a look has room for it. */
+.os-task-name { display: none; }
 .os-start .os-icon { color: #7fd0bf; }
 .os-search { width: 150px; justify-content: flex-start !important; margin-right: 6px; padding-left: 10px; border: 1px solid var(--shell-line); background: var(--shell-raised); color: var(--shell-dim); }
 .os-search .os-icon { width: 15px; height: 15px; }
@@ -181,7 +183,11 @@
 .os-tray { display: flex; align-items: center; gap: 4px; }
 .os-clock { display: flex; flex-direction: column; align-items: flex-end; padding: 0 8px; font-size: 13.5px; font-variant-numeric: tabular-nums; line-height: 1.3; }
 .os-taskbar .os-leave { padding: 0 10px; border: 1px solid var(--shell-line); font-size: 14px; white-space: nowrap; }
-@media (max-width: 1100px) { .os-machine, .os-search { display: none; } }
+/* Named through the taskbar, so that the rule for its buttons does not bring the search box back. */
+@media (max-width: 1100px) { .os-machine, .os-taskbar .os-search { display: none; } }
+/* With many programs on a narrow screen the buttons close up. The Linux looks size their own. */
+.os:not(.os-linux) .os-taskbar .os-tasks button:not(.os-search) { flex: 0 1 38px; min-width: 26px; }
+.os:not(.os-linux) .os-taskbar .os-search { flex: none; }
 
 /* The start menu, the sound panel and the menus: dark, as the taskbar is. */
 .os-panel, .os-menu { position: absolute; z-index: 60; border: 1px solid var(--shell-line); border-radius: var(--round); background: var(--shell-raised); color: var(--shell-ink); box-shadow: 0 14px 40px #000a; animation: os-rise var(--move-out) var(--ease-out); color-scheme: dark; }

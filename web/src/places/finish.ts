@@ -4,6 +4,7 @@
  * piece that any place can use. On High everything is drawn; on Medium the glow and cheaper contact shadows; on Low
  * the room goes straight to the screen.
  */
+import { createNearness } from './nearness'
 import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
@@ -40,29 +41,33 @@ export function nightStudio(renderer: THREE.WebGLRenderer) {
 }
 
 export function createFinish(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, mood: Mood) {
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }))
-  composer.addPass(new RenderPass(scene, camera))
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) }))
+  const room = new RenderPass(scene, camera)
+  const drawRoom = room.render.bind(room)
+  // Only the room itself needs its depth copied out; the glows added on top later would copy it again for nothing.
+  room.render = (...args) => {
+    args[2].resolveDepthBuffer = true
+    drawRoom(...args)
+    args[2].resolveDepthBuffer = false
+  }
+  composer.addPass(room)
   const occlusion = new GTAOPass(scene, camera, 1, 1)
   occlusion.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 8, rings: 2, samples: 16 })
   // Worked out at half size, or a quarter for the cheaper kind: they are soft either way.
   let share = 0.5
   const sizeOcclusion = occlusion.setSize.bind(occlusion)
-  occlusion.setSize = (w, h) => sizeOcclusion(Math.ceil(w * share), Math.ceil(h * share))
-  // Glass, halos and anything see-through would read as solid walls to it.
-  const unseen: THREE.Object3D[] = []
-  const see = () => {
-    unseen.length = 0
-    scene.traverseVisible((o) => {
-      const material = (o as THREE.Mesh).material as THREE.Material | undefined
-      if (o instanceof THREE.Points || o instanceof THREE.Sprite || (material && !Array.isArray(material) && material.transparent)) unseen.push(o)
-    })
+  const nearness = createNearness()
+  occlusion.setSize = (w, h) => {
+    sizeOcclusion(Math.ceil(w * share), Math.ceil(h * share))
+    nearness.setSize(Math.ceil(w * share), Math.ceil(h * share))
   }
+  // They are worked out from how far away the room's own drawing put each pixel, so nothing is drawn a second time.
+  // The pass would otherwise draw every shape of the room again, which a modest computer feels.
+  occlusion.setGBuffer(nearness.distance as THREE.DepthTexture, nearness.facing)
   const occlude = occlusion.render.bind(occlusion)
   occlusion.render = (...args) => {
-    see()
-    unseen.forEach((o) => (o.visible = false))
+    nearness.read(args[0], args[2].depthTexture!, camera)
     occlude(...args)
-    unseen.forEach((o) => (o.visible = true))
   }
   composer.addPass(occlusion)
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), mood.bloom.strength, mood.bloom.radius, mood.bloom.threshold)
@@ -128,6 +133,7 @@ export function createFinish(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     dispose() {
       for (const pass of composer.passes) pass.dispose()
       composer.dispose()
+      nearness.dispose()
     },
   }
 }

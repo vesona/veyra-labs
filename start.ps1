@@ -30,7 +30,7 @@ try {
 finally { Pop-Location }
 Push-Location "$PSScriptRoot/src/VeyraLabs.Api"
 try {
-    if ($test) { Write-Host "`nThis is a test version. Its data is in $env:LOCALAPPDATA\VeyraLabs-test, copied from your real data the first time." -ForegroundColor Yellow }
+    if ($test) { Write-Host "`nThis is a test version. Its data is in $env:LOCALAPPDATA\VeyraLabs-test-055, copied from your real data the first time." -ForegroundColor Yellow }
     if ($chosen -ne $usual -and -not $Port) { Write-Host "`nPort $usual is in use, so this copy runs on port $chosen." -ForegroundColor Yellow }
     Write-Host "`nOpen http://localhost:$chosen  (Ctrl+C stops the server)`n" -ForegroundColor Cyan
     $options = @()

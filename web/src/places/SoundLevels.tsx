@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../components/ui'
 import { usePrefs, type Prefs } from '../lib/prefs'
+import { capped, screen } from './cap'
 import { inUse } from './inUse'
 import { actions, feel } from './feel'
 import { settings } from '../lib/settings'
@@ -48,7 +49,7 @@ export function ViewControls() {
   const tick = (key: 'invertLook' | 'crosshair' | 'aimOutline' | 'placeHints' | 'pauseHidden' | 'placeShadows', name: string) => (
     <label className="flex items-center justify-between gap-3 text-sm">{name}<input type="checkbox" checked={prefs[key]} onChange={(e) => set({ [key]: e.target.checked })} /></label>
   )
-  const choice = <K extends 'nightQuality' | 'incidentPace'>(key: K, name: string, options: [Prefs[K], string][]) => (
+  const choice = <K extends 'nightQuality' | 'frameCap' | 'incidentPace'>(key: K, name: string, options: [Prefs[K], string][]) => (
     <label className="flex items-center justify-between gap-3 text-sm">
       {name}
       <select className="border border-line bg-surface px-1 py-0.5" value={prefs[key]} onChange={(e) => set({ [key]: e.target.value })}>
@@ -60,6 +61,8 @@ export function ViewControls() {
     <div className="flex flex-col gap-2">
       {choice('nightQuality', 'Quality', [['auto', 'For this computer'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']])}
       {prefs.nightQuality === 'auto' && <p className="text-xs text-muted">Drawing: {inUse.name}</p>}
+      {choice('frameCap', 'Frame cap', [['off', 'Unlimited'], ['30', '30'], ['60', '60'], ['120', '120']])}
+      {screen.rate > 0 && prefs.frameCap !== 'off' && capped(screen.rate, Number(prefs.frameCap)) !== Number(prefs.frameCap) && <p className="text-xs text-muted">{capped(screen.rate, Number(prefs.frameCap))} frames a second on this screen</p>}
       {slider('brightness', 'Brightness', 70, 150, 10)}
       {slider('fieldOfView', 'Field of view', 60, 100, 2)}
       {slider('nightLook', 'Mouse speed', 0.25, 3, 0.25)}

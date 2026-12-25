@@ -27,6 +27,7 @@ import { disposeScreens } from './parts'
 import type { OfficeSound } from './sound'
 import { buildOutside, SKY } from './outside'
 import { everySoOften, thrifty } from '../places/thrifty'
+import { frameCap } from '../places/cap'
 import { rateMeter } from '../places/rate'
 import { governor, noCard, startingLevel, levels, type Level, type Quality } from './quality'
 import { rackX, realMachines } from './rackList'
@@ -985,10 +986,12 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
   renderer.domElement.addEventListener('webglcontextlost', fail)
 
   let hidden = false
-  const due = everySoOften()
+  const due = everySoOften(), cap = frameCap(() => Number(feel.frameCap) || 0)
   const meter = rateMeter(host, renderer, () => level)
   let drawn = 0
   const frame = (stamp: number) => {
+    // The frame cap: a refresh that draws nothing does nothing else either, and the next one covers its time.
+    if (!cap.due(stamp)) return
     // Behind the menu ten pictures a second show a changed setting, and say nothing about speed.
     if (pause.held && stamp - drawn < 100) return
     drawn = stamp
@@ -1009,7 +1012,7 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
       else renderer.render(scene, camera)
       meter.frame(stamp)
     }
-    if (!pause.held) speed.frame(real)
+    if (!pause.held) speed.frame(cap.judged(real * 1000) / 1000)
     if (spare !== thrifty()) { spare = !spare; speed.choose(wanted, start3d) }
     cpuMs += performance.now() - frameStarted
     frames++

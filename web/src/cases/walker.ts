@@ -7,6 +7,7 @@ import { keepDrawing } from '../places/quality'
 import { rateMeter } from '../places/rate'
 import { inUse } from '../places/inUse'
 import { everySoOften } from '../places/thrifty'
+import { frameCap } from '../places/cap'
 import { prepareRoom } from '../places/warm'
 import { releaseRoom } from '../places/release'
 import { createFinish, type Mood } from '../places/finish'
@@ -147,7 +148,7 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
   }
   let last = performance.now()
   const drawing = keepDrawing(renderer, scene, host)
-  const due = everySoOften()
+  const due = everySoOften(), cap = frameCap(() => Number(feel.frameCap) || 0)
   const meter = rateMeter(host, renderer, () => inUse.name)
   const draw = () => finish ? finish.render(drawing.finish()) : renderer.render(scene, camera)
   // The lights and shadows of the chosen quality first: they are part of what the shaders are built for.
@@ -156,10 +157,12 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
   let ready = false
   const warmed = prepareRoom(renderer, scene, camera, drawing, draw, !!finish).then(() => { ready = true })
   renderer.setAnimationLoop((now) => {
+    // The frame cap: a refresh that draws nothing does nothing else either, and the next one covers its time.
+    if (!cap.due(now)) return
     if (!ready) { last = now; return }
     // Behind the menu ten pictures a second show a changed setting, and say nothing about speed.
     if (pause.held && now - last < 100) return
-    drawing.frame(pause.held ? Infinity : now - last)
+    drawing.frame(pause.held ? Infinity : cap.judged(now - last))
     if (paused || pause.held) smooth.clear()
     else smooth.frame(now)
     asSet()

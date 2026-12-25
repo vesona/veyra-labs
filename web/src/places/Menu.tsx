@@ -10,6 +10,7 @@ import { keepTab } from '../lib/keepTab'
 import { usePrefs, type Prefs } from '../lib/prefs'
 import { settings } from '../lib/settings'
 import { pause } from './feel'
+import { capped, screen } from './cap'
 import { inUse } from './inUse'
 import { places } from './list'
 import { recordAsked } from './record'
@@ -23,7 +24,7 @@ export type Pane = 'task' | 'notebook' | 'settings' | 'keys' | 'places'
 export type Extra = { group: string; rows: ReactNode }[]
 
 const groups: { name: string; ids: (keyof Prefs)[] }[] = [
-  { name: 'Picture', ids: ['nightQuality', 'brightness', 'fieldOfView', 'placeShadows', 'crosshair', 'aimOutline', 'nightFps'] },
+  { name: 'Picture', ids: ['nightQuality', 'frameCap', 'brightness', 'fieldOfView', 'placeShadows', 'crosshair', 'aimOutline', 'nightFps'] },
   { name: 'Sound', ids: ['nightSound', 'nightVolume', 'roomVolume', 'callVolume', 'nightMusic', 'nightMusicVolume'] },
   { name: 'Controls', ids: ['nightLook', 'invertLook', 'nightWalk', 'pauseHidden'] },
   { name: 'Text', ids: ['textSize', 'highContrast', 'reduceMotion'] },
@@ -139,6 +140,7 @@ function Settings({ extra, start }: { extra?: Extra; start: string }) {
       <div key={group} className="turn">
         {chosen.ids.map((id) => <Row key={id} id={id} />)}
         {group === 'Picture' && prefs.nightQuality === 'auto' && <p className="pt-2 text-sm text-muted">Drawing: {inUse.name}. It stays so until you change it.</p>}
+        {group === 'Picture' && screen.rate > 0 && prefs.frameCap !== 'off' && capped(screen.rate, Number(prefs.frameCap)) !== Number(prefs.frameCap) && <p className="pt-2 text-sm text-muted">On this screen the cap of {prefs.frameCap} comes to {capped(screen.rate, Number(prefs.frameCap))} frames a second.</p>}
         {extra?.filter((e) => e.group === group).map((e, i) => <div key={i}>{e.rows}</div>)}
         {group === 'Controls' && <div className="pt-4"><KeyControls /></div>}
       </div>

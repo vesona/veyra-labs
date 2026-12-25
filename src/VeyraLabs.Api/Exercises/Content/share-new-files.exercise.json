@@ -25,7 +25,7 @@
   ],
   "checks": [
     { "id": "inherit", "type": "folder_setgid", "label": "New files take the folder's group" },
-    { "id": "write", "type": "user_can_write", "label": "{user} can still add files", "args": { "user": "{user}" }, "collateral": true },
+    { "id": "write", "type": "team_can_write", "label": "Everyone in the team can add files to the folder", "collateral": true },
     { "id": "private", "type": "folder_private", "label": "The folder is closed to everyone outside the team", "collateral": true }
   ],
   "hints": [

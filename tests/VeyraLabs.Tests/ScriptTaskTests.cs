@@ -41,6 +41,19 @@ public sealed class ScriptTaskTests
         Assert.Contains(graded, c => c.Id == failing && !c.Passed);
     }
 
+    [Theory]
+    // Messages about what went wrong may go to the error output.
+    [InlineData("script-new-starters", "n=0; bad=0; while IFS=, read -r u g x || [ -n \"$u\" ]; do n=$((n+1)); g=${g%$'\\r'}; [ $n = 1 ] && continue; if ! [[ $u =~ ^[a-z][a-z0-9_-]{0,31}$ && $g =~ ^[a-z][a-z0-9_-]{0,31}$ && -z $x ]]; then echo \"bad row: $n\" >&2; bad=1; continue; fi; getent group \"$g\" >/dev/null || groupadd \"$g\"; id \"$u\" >/dev/null 2>&1 || useradd -m \"$u\"; usermod -aG \"$g\" \"$u\"; done < \"$1\"; exit $bad\n")]
+    [InlineData("script-team-folders", "while read -r n || [ -n \"$n\" ]; do case $n in ''|'#'*) continue;; */*|.*) echo \"skipped $n\" >&2; continue;; esac; [ -d \"$2/$n\" ] || { mkdir -p \"$2/$n\"; echo \"created $n\"; }; [ -e \"$2/$n/README.txt\" ] || echo \"Team: $n\" > \"$2/$n/README.txt\"; done < \"$1\"\n")]
+    // A tab between the two columns.
+    [InlineData("script-top-addresses", "awk '/Failed password/ { for (i = 1; i < NF; i++) if ($i == \"from\") a = $(i + 1); n[a]++ } END { for (a in n) print n[a] \"\\t\" a }' \"$1\" | sort -k1,1nr -k2,2 | head -n 3\n")]
+    public void Another_way_of_reporting_is_as_good(string id, string script)
+    {
+        var graded = Grade(ExerciseLibrary.Instantiate(Library.Find(id)!, 1), script);
+
+        Assert.All(graded, c => Assert.True(c.Passed, $"{c.Id}: {c.Detail}"));
+    }
+
     private static CheckOutcome[] Grade(ExerciseDefinition exercise, string script)
     {
         var machine = ScriptGrading.Prepare(new SimulatedLab().Machine, exercise.Script!);

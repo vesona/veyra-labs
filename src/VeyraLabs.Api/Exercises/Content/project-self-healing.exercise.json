@@ -45,7 +45,7 @@
     "Do it in three parts: the restart, then a check you can run by hand, then the timer. After each change to a unit file run sudo systemctl daemon-reload.",
     "Restart=on-failure goes under [Service] in /etc/systemd/system/status-page.service. Then restart the service.",
     "The script needs one line: curl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:{port}/index.html >> /var/log/health/status-page.log",
-    "Make an account with useradd --system, and give it /var/log/health. The service is Type=oneshot with User= and ExecStart=.",
+    "Make an account with useradd --system, make the folder /var/log/health and give it to that account. The service is Type=oneshot with User= and ExecStart=.",
     "The timer needs [Timer] with OnCalendar=minutely and [Install] with WantedBy=timers.target. Then: sudo systemctl enable --now health-check.timer"
   ],
   "rootCause": "One way: add Restart=on-failure to status-page.service and restart it. Create a system account that owns /var/log/health, write an executable script that appends curl's status code to the log, run it from a oneshot health-check.service under that account, and enable health-check.timer with OnCalendar=minutely.",

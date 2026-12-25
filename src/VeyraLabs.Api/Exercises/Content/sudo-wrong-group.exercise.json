@@ -42,7 +42,7 @@
     {
       "id": "no-other",
       "type": "ops_no_other_service",
-      "label": "labuser cannot stop the scheduler with sudo",
+      "label": "labuser cannot use sudo on services in any other way",
       "collateral": true
     }
   ],

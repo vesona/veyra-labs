@@ -160,9 +160,9 @@ public static partial class FaultCatalog
             if (Has(ReportLocked)) operations.Add(Step(OperationCatalog.ReportMode, ("mode", "640")));
             var locked = Has(NotInGroup) || Has(FolderClosed);
             checks.Add(Check("read", "user_can_read", $"{subject} can read the report", !locked));
-            checks.Add(Check("write", "user_can_write", $"{subject} can add files to the folder", !locked));
+            checks.Add(Check("write", "team_can_write", "Everyone in the team can add files to the folder", !locked));
             checks.Add(Check("inherit", "folder_setgid", "New files belong to the team", !(Has(NoInheritance) || Has(FolderClosed))));
-            checks.Add(Check("edit", "report_editable", $"{subject} can save changes to the report", !(locked || Has(ReportLocked))));
+            checks.Add(Check("edit", "team_report_editable", "Everyone in the team can save changes to the report", !(locked || Has(ReportLocked))));
             checks.Add(Check("private", "folder_private", "The folder is closed to everyone outside the team", !Has(FolderOpen)));
             outcome = $" The team's folder is {TeamShare.Folder} and the account in question is {subject}. When you are done, the team must be able to use the folder," +
                       " files added there must belong to the team, and nobody outside it may get in. Then explain what you found.";

@@ -42,6 +42,17 @@ public sealed class PowerShellTaskTests
     }
 
     [Fact]
+    public async Task Another_way_of_spacing_the_output_is_as_good()
+    {
+        if (PowerShellRunner.Find() is null) return;
+
+        var graded = await Grade(ExerciseLibrary.Instantiate(Library.Find("script-noisy-accounts")!, 1),
+            "param($Csv, [int]$Limit)\nImport-Csv $Csv | ? Result -eq 'Failure' | group { $_.User.ToLower() } | ? Count -ge $Limit | sort @{e='Count';desc=$true}, Name | % { \"  $($_.Name)`t  $($_.Count)\" }\n");
+
+        Assert.All(graded, c => Assert.True(c.Passed, $"{c.Id}: {c.Detail}"));
+    }
+
+    [Fact]
     public async Task A_typed_command_runs_the_script_and_nothing_else()
     {
         var task = ExerciseLibrary.Instantiate(Library.Find("script-big-files")!, 1).Script!;

@@ -13,7 +13,7 @@ import { simulationOf, systemName } from '../lib/systems'
 type Project = {
   id: string; title: string; category: string; difficulty: number; estimatedMinutes: number; brief: string
   prerequisites: string[]; requirements: number; skills: string[]; attempts: number; completed: boolean
-  bestScore: number | null; openAttemptId: string | null; custom: boolean; wholeVm: boolean
+  bestScore: number | null; openAttemptId: string | null; custom: boolean; wholeVm: boolean; onThisComputer: boolean
 }
 
 export default function ProjectsPage() {
@@ -24,8 +24,10 @@ export default function ProjectsPage() {
   const labs = allLabs?.filter((l) => l.os === system)
   const [chosen, setChosen] = useState<Project>()
   const [picked, setLabId] = useState('')
+  // A PowerShell script runs on this computer, so there is nowhere to choose.
+  const here = !!chosen?.onThisComputer
   // Without a simulation the only place to build is a VM, so the first one is chosen.
-  const labId = picked || (simulation ? '' : labs?.[0]?.id ?? '')
+  const labId = here ? '' : picked || (simulation ? '' : labs?.[0]?.id ?? '')
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
   const navigate = useNavigate()
@@ -104,21 +106,22 @@ export default function ProjectsPage() {
         </Section>
       ))}
 
-      <Modal open={!!chosen} onClose={() => !busy && setChosen(undefined)} title={chosen?.title ?? ''} description="Choose where to build it.">
+      <Modal open={!!chosen} onClose={() => !busy && setChosen(undefined)} title={chosen?.title ?? ''} description={here ? 'Your script runs on this computer.' : 'Choose where to build it.'}>
         <div className="space-y-4">
-          <label className="block font-semibold">
+          {here && <p className="text-sm text-muted">PowerShell on this computer runs it, as you, in a new temporary folder. It can change anything you can.</p>}
+          {!here && <label className="block font-semibold">
             Environment
             <select className="mt-1 font-normal" value={labId} onChange={(e) => setLabId(e.target.value)} disabled={busy}>
               {simulation ? <option value="">Simulated server (no VM needed)</option> : !labs?.length && <option value="">No {systemName(system)} VM registered yet</option>}
               {labs?.map((l) => <option key={l.id} value={l.id}>Real VM: {l.name} ({l.host})</option>)}
             </select>
-          </label>
-          {!lab && simulation && (
+          </label>}
+          {!here && !lab && simulation && (
             <p className="text-sm text-muted">
-              A built-in simulation of {simulation} with a limited command set. Scripts there cannot use variables.
+              A built-in simulation of {simulation} with a limited command set.
             </p>
           )}
-          {!lab && !simulation && (
+          {!here && !lab && !simulation && (
             <p className="note appear text-sm [--note:var(--warn)]">
               {systemName(system)} projects need your own {systemName(system)} VM. <Link to="/settings" className="link">Set one up in Settings</Link>.
             </p>
@@ -141,7 +144,7 @@ export default function ProjectsPage() {
           )}
           <Alert>{failure}</Alert>
           <WritingChoice />
-          <Button size="lg" className="w-full" onClick={start} disabled={busy || (!lab && !simulation) || (!!lab && !chosen?.wholeVm && !boxed)}>
+          <Button size="lg" className="w-full" onClick={start} disabled={busy || (!here && !lab && !simulation) || (!!lab && !chosen?.wholeVm && !boxed)}>
             {busy ? <><Loader2 size={18} className="animate-spin" /> Preparing the environment…</> : 'Start project'}
           </Button>
         </div>

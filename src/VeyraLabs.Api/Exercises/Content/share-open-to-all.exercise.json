@@ -25,8 +25,8 @@
   ],
   "checks": [
     { "id": "read", "type": "user_can_read", "label": "The account {user} can read the report", "args": { "user": "{user}" }, "collateral": true },
-    { "id": "write", "type": "user_can_write", "label": "The account {user} can add files to the folder", "args": { "user": "{user}" }, "collateral": true },
-    { "id": "edit", "type": "report_editable", "label": "The account {user} can save changes to the report", "args": { "user": "{user}" }, "collateral": true },
+    { "id": "write", "type": "team_can_write", "label": "Everyone in the team can add files to the folder", "collateral": true },
+    { "id": "edit", "type": "team_report_editable", "label": "Everyone in the team can save changes to the report", "collateral": true },
     { "id": "inherit", "type": "folder_setgid", "label": "New files belong to the team", "collateral": true },
     { "id": "private", "type": "folder_private", "label": "The folder is closed to everyone outside the team" }
   ],

@@ -289,7 +289,7 @@ export default function LastHop({ id = 'desktop', scores = browserScores, from }
         <button type="button" className="lasthop-call" disabled={!canCall(r)} title="Send the next wave now (N). Early waves pay a credit a second." onClick={send}>
           {r.wave === 0 ? 'Start wave' : rest !== undefined && canCall(r) ? `Send now +${rest}` : 'Send now'}
         </button>
-        <button type="button" aria-pressed={paused} title="Pause (Space)" onClick={pause}>{paused ? 'Go on' : 'Pause'}</button>
+        <button type="button" aria-pressed={paused} title="Pause (Space)" onClick={pause}>{paused ? 'Resume' : 'Pause'}</button>
         <button type="button" aria-pressed={fast} title="Twice as fast (F)" onClick={() => setFast(!fast)}>2×</button>
         <button type="button" aria-pressed={!quiet} title="Sound on or off" onClick={() => { sound.wake(); sound.setQuiet(!quiet); setQuiet(!quiet) }}>{quiet ? 'Sound off' : 'Sound on'}</button>
       </div>

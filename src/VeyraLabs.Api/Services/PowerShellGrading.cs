@@ -93,9 +93,9 @@ public static class PowerShellGrading
         return wrong.ToString().Trim();
     }
 
-    // Trailing spaces and blank lines never count.
-    private static string Lines(string text) =>
-        string.Join('\n', text.Replace("\r", "").Split('\n').Select(l => l.TrimEnd()).Where(l => l.Length > 0));
+    // How words are spaced and blank lines never count, so a tab or a padded column is as good as one space.
+    private static string Lines(string text) => string.Join('\n', text.Split('\n')
+        .Select(l => string.Join(' ', l.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))).Where(l => l.Length > 0));
 
     /// <summary>A case's own temporary folder, gone again when it has been looked at.</summary>
     private sealed class Folder : IDisposable

@@ -2,14 +2,14 @@
   "id": "project-page-behind-firewall",
   "version": 1,
   "project": true,
-  "title": "Publish a page on a locked-down server",
+  "title": "Serve a page behind a strict firewall",
   "category": "Networking",
   "difficulty": 3,
   "estimatedMinutes": 40,
-  "ticket": "The {team} team wrote a status page and left it at /srv/incoming/index.html. This server's firewall drops everything that is not on its list. Serve a copy of the page from /srv/www on port {port}, as a service named status-page under its own account, open the firewall for that port only, and make all of it survive a restart.",
+  "ticket": "The {team} team wrote a status page and left it at /srv/incoming/index.html. It is only for people signed in on this server. Serve a copy of it from /srv/www on 127.0.0.1 port {port}, as a service named status-page under its own account. This server's firewall drops everything that is not on its list, so get the page through it, and make all of it survive a restart.",
   "learningObjectives": [
     "Write a systemd service from nothing",
-    "Open one port on a firewall that refuses by default",
+    "Find what a firewall that refuses by default is dropping, and allow only that",
     "Check each layer: service, port, firewall, restart"
   ],
   "skills": [
@@ -24,14 +24,15 @@
   "deliverables": [
     "A copy of the page in /srv/www",
     "The unit file /etc/systemd/system/status-page.service",
-    "A rule in /etc/nftables.conf for port {port}"
+    "A rule in /etc/nftables.conf that lets the page through"
   ],
   "constraints": [
     "The service must not run as root",
     "Listen on 127.0.0.1 only",
     "Leave the original page where it is",
     "Python's built-in web server is enough: python3 -m http.server",
-    "Keep the firewall on, with its default of drop"
+    "Keep the firewall on, with its default of drop",
+    "Open nothing new to other computers"
   ],
   "variables": {
     "team": [
@@ -106,7 +107,7 @@
     {
       "id": "boot-open",
       "type": "port_open_at_boot",
-      "label": "Port {port} is still open after a restart",
+      "label": "The firewall still lets the page through after a restart",
       "args": {
         "port": "{port}"
       }
@@ -121,12 +122,12 @@
   "hints": [
     "Build the service first, then find out why nothing reaches it.",
     "A unit needs [Service] with User= and ExecStart=, and [Install] with WantedBy=multi-user.target. Then daemon-reload and enable --now.",
-    "If curl waits and gives up, the packets are being dropped. sudo nft list ruleset shows what is let in.",
-    "Add 'tcp dport {port} accept' to the input chain in /etc/nftables.conf, then sudo systemctl restart nftables."
+    "If curl waits and gives up, the packets are being dropped. sudo nft list ruleset shows what is let in. A request to 127.0.0.1 arrives on the loopback interface, lo.",
+    "Add iif \"lo\" accept to the input chain in /etc/nftables.conf, then sudo systemctl restart nftables."
   ],
-  "rootCause": "One way: publish the page with a status-page.service under its own account, then add tcp dport {port} accept to /etc/nftables.conf and restart nftables. The service was never enough on its own, because the firewall's default is to drop.",
+  "rootCause": "One way: publish the page with a status-page.service under its own account, then add iif \"lo\" accept to the input chain in /etc/nftables.conf and restart nftables. The firewall had no rule for loopback, so it dropped even the server's own requests.",
   "takeaways": [
     "A service that runs is not yet a service that can be reached.",
-    "On a default-drop firewall, publishing something is two changes: the service and its rule."
+    "A default-drop firewall needs a rule for loopback, or the server cannot reach its own services."
   ]
 }

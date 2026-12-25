@@ -49,19 +49,13 @@
     },
     {
       "id": "write",
-      "type": "user_can_write",
-      "label": "{user} can add files to the folder",
-      "args": {
-        "user": "{user}"
-      }
+      "type": "team_can_write",
+      "label": "Everyone in the team can add files to the folder"
     },
     {
       "id": "edit",
-      "type": "report_editable",
-      "label": "{user} can still save changes to the report",
-      "args": {
-        "user": "{user}"
-      },
+      "type": "team_report_editable",
+      "label": "Everyone in the team can save changes to the report",
       "collateral": true
     },
     {

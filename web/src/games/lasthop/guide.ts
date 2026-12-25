@@ -10,7 +10,7 @@ export const NOTES: Record<Foe, string> = {
   ransom: 'Ransomware is slow and very tough. A scanner hits it hard.',
   rootkit: 'Rootkits are hidden. Only a scanner with packets can show them.',
   sniffer: 'Sniffers cut the cable they walk over. Keep a second route, or use fiber.',
-  zeroday: 'A zero-day: huge, barely slowed, and it breaks into bots.',
+  zeroday: 'A zero-day: huge, barely slowed, and it splits into bots when stopped.',
 }
 
 const TIPS = [

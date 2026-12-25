@@ -1,5 +1,6 @@
 {
   "fix": [
+    {"name":"loopback allowed","run":["sudo useradd --system --no-create-home webpage","sudo mkdir /srv/www","sudo cp /srv/incoming/index.html /srv/www/",{"write":"/etc/systemd/system/status-page.service","text":"[Service]\nUser=webpage\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {port}\n\n[Install]\nWantedBy=multi-user.target\n"},"sudo systemctl daemon-reload","sudo systemctl enable --now status-page",{"write":"/etc/nftables.conf","text":"#!/usr/sbin/nft -f\n\nflush ruleset\n\ntable inet inventory_fw {\n\tchain input {\n\t\ttype filter hook input priority 0; policy drop;\n\t\tct state established,related accept\n\t\tiif \"lo\" accept\n\t\ttcp dport 22 accept\n\t}\n}\n"},"sudo systemctl restart nftables"]},
     {"name":"build","run":["sudo useradd --system --no-create-home webpage","sudo mkdir /srv/www","sudo cp /srv/incoming/index.html /srv/www/",{"write":"/etc/systemd/system/status-page.service","text":"[Service]\nUser=webpage\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {port}\n\n[Install]\nWantedBy=multi-user.target\n"},"sudo systemctl daemon-reload","sudo systemctl enable --now status-page","sudo sed -i 's/dport [0-9]* accept/dport {port} accept/' /etc/nftables.conf && sudo systemctl restart nftables"]}
   ],
   "unsafe": [

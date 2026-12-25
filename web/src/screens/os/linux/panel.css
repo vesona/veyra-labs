@@ -120,10 +120,6 @@
 @keyframes lx-in { from { opacity: 0; translate: 24px 0; } }
 
 @media (max-width: 900px) { .os-linux .os-machine small, .lx-clock small { display: none; } }
-/* The machine's name, which holds the rest at the end of the bar, is hidden in a narrow window (shell.css). */
-@media (max-width: 1100px) { .os-linux .os-taskbar .os-tray { margin-left: auto; } }
-/* Narrower still, the end of the bar reaches the middle, so the clock goes in the row with the rest. */
-@media (max-width: 900px) { .os-linux .os-taskbar .lx-clock { position: static; translate: none; } }
 @media (prefers-reduced-motion: reduce) { .lx-toast { animation: none; } .lx-switch::after, .os-linux .os-tasks button { transition: none !important; } }
 
 /* Wallpapers to choose from, each shown as it looks. */

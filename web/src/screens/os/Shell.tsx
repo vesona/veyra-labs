@@ -13,7 +13,7 @@ import { onDesk } from '../../lib/labContext'
 import { usePrefs } from '../../lib/prefs'
 import { settings } from '../../lib/settings'
 import { MOTIONS, timeOf } from './styles'
-import { DeskContext, Icon, type IconName, type MenuItem } from './kit'
+import { DeskContext, Icon, ShownContext, type IconName, type MenuItem } from './kit'
 import { fade, glide, motionVars, still, timing, WINDOWS_MOTION, type Motion } from './motion'
 import { place } from './place'
 import { leave as keepLeft, left } from './left'
@@ -452,7 +452,7 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
                     <button type="button" aria-label={win.snap ? `Restore ${a.title}` : `Maximize ${a.title}`} onClick={() => snap(a.id, win.snap ? undefined : 'full')}><Icon name={win.snap ? 'restore' : 'maximise'} /></button>
                     <button type="button" aria-label={`Close ${a.title}`} className="os-close" onClick={() => shut(a.id)}><Icon name="close" /></button>
                   </h2>
-                  <div className="os-body" style={a.wide ? undefined : { zoom: size }}>{a.body}</div>
+                  <div className="os-body" style={a.wide ? undefined : { zoom: size }}><ShownContext value={!win.min && !away}>{a.body}</ShownContext></div>
                   {!win.snap && n < 0 && <span className="os-grip" aria-hidden onPointerDown={stretch(a.id)} />}
                   {spreading && !away && <button type="button" className="os-pick" aria-label={`Show ${a.title}`} onClick={() => pick(a.id)} />}
                 </article>

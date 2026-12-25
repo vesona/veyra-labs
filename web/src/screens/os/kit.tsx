@@ -42,6 +42,8 @@ const paths = {
   lasthop: 'M4 4h16v7H4zM4 13h16v7H4zM7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6',
   size: 'M3 18 8 6l5 12M4.8 14h6.4M14 18l3.5-8 3.5 8M15.3 15h4.4',
   apps: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',
+  firewall: 'M3 5h18v14H3zM3 9.5h18M3 14.5h18M9 5v4.5M15 9.5v5M9 14.5V19',
+  disk: 'M4 5h16l1 9v5H3v-5zM3 14h18M7 16.8h.01M11 16.8h6',
   monitor: 'M3 4h18v13H3zM7 13l3-4 3 3 4-5M9 21h6M12 17v4',
   info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5h.01',
   power: 'M12 3v9M7 6.5a8 8 0 1 0 10 0',
@@ -65,6 +67,10 @@ export type Desk = {
   /** A menu where the pointer is, or by the thing that has the keyboard. */
   menu: (e: MouseEvent, items: MenuItem[]) => void
 }
+/** False while the window a program is in is minimised or on another workspace, so it can leave the machine alone. */
+export const ShownContext = createContext(true)
+export const useShown = () => useContext(ShownContext)
+
 export const DeskContext = createContext<Desk>({ open: () => {}, menu: () => {} })
 export const useDesk = () => useContext(DeskContext)
 

@@ -25,9 +25,9 @@ public sealed class PowerShellTaskTests
 
     [Theory]
     // No -Force, so hidden files are missed.
-    [InlineData("script-big-files", "param($Path, [int]$MinKB)\nGet-ChildItem -LiteralPath $Path -File -Recurse | ? Length -ge ($MinKB*1KB) | Sort-Object @{e='Length';desc=$true}, Name | % { \"$($_.Length) $($_.Name)\" }\n", "hidden")]
+    [InlineData("script-big-files", "param($Path, [int]$MinKB)\nGet-ChildItem -LiteralPath $Path -File -Recurse | ? Length -ge ($MinKB*1KB) | sort @{e='Length';desc=$true}, Name | % { \"$($_.Length) $($_.Name)\" }\n", "hidden")]
     // Every row is counted.
-    [InlineData("script-noisy-accounts", "param($Csv, [int]$Limit)\nImport-Csv $Csv | group { $_.User.ToLower() } | ? Count -ge $Limit | Sort-Object @{e='Count';desc=$true}, Name | % { \"$($_.Name) $($_.Count)\" }\n", "success")]
+    [InlineData("script-noisy-accounts", "param($Csv, [int]$Limit)\nImport-Csv $Csv | group { $_.User.ToLower() } | ? Count -ge $Limit | sort @{e='Count';desc=$true}, Name | % { \"$($_.Name) $($_.Count)\" }\n", "success")]
     // Nothing checks for an empty staff list.
     [InlineData("script-leaver-accounts", "param($Staff, $Accounts, $Out)\n$c=@{}; Import-Csv $Staff | % { $c[$_.Email.Trim()]=1 }\nImport-Csv $Accounts | ? { $_.Enabled -eq 'True' -and $_.Username -notlike 'svc-*' -and -not $c.ContainsKey($_.Email.Trim()) } | select Username,Email | Export-Csv $Out -NoTypeInformation\n", "empty")]
     // -Force overwrites what is already archived.
@@ -47,7 +47,7 @@ public sealed class PowerShellTaskTests
         if (PowerShellRunner.Find() is null) return;
 
         var graded = await Grade(ExerciseLibrary.Instantiate(Library.Find("script-noisy-accounts")!, 1),
-            "param($Csv, [int]$Limit)\nImport-Csv $Csv | ? Result -eq 'Failure' | group { $_.User.ToLower() } | ? Count -ge $Limit | Sort-Object @{e='Count';desc=$true}, Name | % { \"  $($_.Name)`t  $($_.Count)\" }\n");
+            "param($Csv, [int]$Limit)\nImport-Csv $Csv | ? Result -eq 'Failure' | group { $_.User.ToLower() } | ? Count -ge $Limit | sort @{e='Count';desc=$true}, Name | % { \"  $($_.Name)`t  $($_.Count)\" }\n");
 
         Assert.All(graded, c => Assert.True(c.Passed, $"{c.Id}: {c.Detail}"));
     }

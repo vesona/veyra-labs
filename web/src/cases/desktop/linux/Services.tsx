@@ -1,20 +1,16 @@
 /** Services and timers: the state of each, the buttons systemctl has for it, and what `systemctl status` says. */
-import { useEffect, useState } from 'react'
-import { look, type Machine, type Unit } from './machine'
+import { useState } from 'react'
+import type { Machine, Unit } from './machine'
 import { OnMachine, useCommands } from './parts'
+import { useOutput } from './program'
 
 /** A unit's state in one word, so it is never told by colour alone. */
 const stateOf = (u: Unit) => u.active === 'active' ? (u.sub === 'waiting' ? 'Waiting' : 'Running') : u.active === 'failed' ? 'Failed' : 'Stopped'
 
 /** Read again after a button here, and whenever the journal or a file changes: the same state can have new reasons. */
 function Status({ attempt, unit, machine, after }: { attempt: string; unit: Unit; machine: Machine; after: unknown }) {
-  const [text, setText] = useState('')
-  useEffect(() => {
-    let gone = false
-    void look(attempt, `systemctl status ${unit.name}`).then((ran) => { if (!gone) setText((ran.output + ran.error).trimEnd()) })
-    return () => { gone = true }
-  }, [attempt, unit.name, unit.active, unit.sub, unit.enabled, machine.journal.length, machine.journal.at(-1), machine.fileStamp, after])
-  return <pre className="lx-text" tabIndex={0} aria-label={`Status of ${unit.name}`}>{text}</pre>
+  const ran = useOutput(attempt, `systemctl status ${unit.name}`, machine, after)
+  return <pre className="lx-text" tabIndex={0} aria-label={`Status of ${unit.name}`}>{ran && (ran.output + ran.error).trimEnd()}</pre>
 }
 
 export function Services({ attempt }: { attempt: string }) {

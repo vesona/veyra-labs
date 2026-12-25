@@ -246,3 +246,10 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
 - **Why.** The owner found too few options to choose from, and the trial looks lower in quality than today's.
 - **Cost seen.** That view drew in about 4 ms today, 2.3 ms in the first two styles and 3.9 ms in the third. Night
   places and laptops were not tried.
+
+### Deeper projects instead of more of them (2026-12-25)
+
+- **Question.** Where should new content go?
+- **Chosen.** Three Linux projects were made harder to pass by accident, and one level 4 networking project was added.
+- **Why.** The owner asked for quality over quantity. Networking had the least content and almost nothing was above level 3.
+- **Not run.** Nothing here has been built or tested yet.

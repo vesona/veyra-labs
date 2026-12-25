@@ -88,7 +88,12 @@ public sealed class ProjectTests
             case "project-team-folder":
                 var team = Value("team");
                 Run(shell, $"sudo groupadd {team}", $"sudo usermod -aG {team} maria", $"sudo usermod -aG {team} sam",
-                    $"sudo mkdir -p /srv/teams/{team}", $"sudo chgrp {team} /srv/teams/{team}", $"sudo chmod 2770 /srv/teams/{team}");
+                    $"sudo mkdir -p /srv/teams/{team}", $"sudo chgrp {team} /srv/teams/{team}", $"sudo chmod 2770 /srv/teams/{team}",
+                    $"sudo mv /srv/incoming/{team}-notes.txt /srv/teams/{team}/notes.txt",
+                    $"sudo chgrp {team} /srv/teams/{team}/notes.txt", $"sudo chmod 660 /srv/teams/{team}/notes.txt",
+                    $"sudo mkdir -p /srv/published/{team}", $"sudo chgrp {team} /srv/published/{team}", $"sudo chmod 2775 /srv/published/{team}",
+                    $"sudo mv /srv/incoming/{team}-summary.txt /srv/published/{team}/summary.txt",
+                    $"sudo chgrp {team} /srv/published/{team}/summary.txt", $"sudo chmod 664 /srv/published/{team}/summary.txt");
                 break;
             case "project-page-behind-firewall":
                 Build(lab, project with { Id = "project-status-page" });
@@ -106,15 +111,26 @@ public sealed class ProjectTests
                 break;
             case "project-nightly-backup":
                 var data = Value("data");
-                Run(shell, "sudo useradd --system archiver", $"sudo mkdir -p /var/backups/{data}", $"sudo chown archiver:archiver /var/backups/{data}");
-                Write($"/usr/local/bin/backup-{data}.sh", $"#!/bin/sh\ncp /srv/data/{data}.csv /var/backups/{data}/{data}.csv\n");
+                Run(shell, "sudo useradd --system archiver", $"sudo mkdir -p /var/backups/{data}", $"sudo chown archiver:archiver /var/backups/{data}",
+                    $"sudo chmod 750 /var/backups/{data}");
+                Write($"/usr/local/bin/backup-{data}.sh", GuardedBackup(data));
                 Run(shell, $"sudo chmod +x /usr/local/bin/backup-{data}.sh");
                 Write("/etc/systemd/system/nightly-backup.service", $"[Service]\nType=oneshot\nUser=archiver\nExecStart=/usr/local/bin/backup-{data}.sh\n");
                 Write("/etc/systemd/system/nightly-backup.timer", "[Timer]\nOnCalendar=daily\n\n[Install]\nWantedBy=timers.target\n");
                 Run(shell, "sudo systemctl daemon-reload", "sudo systemctl enable --now nightly-backup.timer");
                 break;
             case "project-offboard-leaver":
-                Run(shell, "sudo chage -E 0 priya", "sudo gpasswd -d priya reports", "sudo chmod 2770 /srv/reports");
+                Run(shell, "sudo chage -E 0 priya", "sudo gpasswd -d priya reports", "sudo rm /etc/sudoers.d/priya",
+                    "sudo useradd --system reporter", "sudo usermod -aG reports reporter", "sudo chown reporter:reports /srv/reports/daily.txt",
+                    "sudo sed -i 's/^User=priya$/User=reporter/' /etc/systemd/system/team-report.service", "sudo systemctl daemon-reload",
+                    "sudo chgrp reports /srv/reports/handover.txt", "sudo chmod 660 /srv/reports/handover.txt", "sudo chmod 2770 /srv/reports");
+                break;
+            case "project-server-after-move":
+                Run(shell, "sudo systemctl disable --now inventory-legacy", "sudo sed -i 's/^hosts:.*/hosts: files dns/' /etc/nsswitch.conf",
+                    "sudo sed -i 's/--bind ::1 /--bind 127.0.0.1 /' /etc/systemd/system/status-page.service",
+                    "sudo systemctl daemon-reload", "sudo systemctl restart status-page");
+                Write("/etc/nftables.conf", DefaultDrop());
+                Run(shell, "sudo systemctl restart nftables", "sudo systemctl start veyra-inventory");
                 break;
             case "project-harden-inventory":
                 Run(shell, "sudo systemctl disable --now inventory-legacy", "sudo chmod 640 /etc/veyralab/inventory.conf", "sudo systemctl start veyra-inventory");
@@ -152,6 +168,10 @@ public sealed class ProjectTests
 
     // Shared with the tests of what each project refuses.
     internal const string RotatingBackup = "#!/bin/sh\ncp /var/backups/site/index.html /var/backups/site/index.previous.html\ncp /srv/www/index.html /var/backups/site/index.html\n";
+    // Stops on an empty export before it touches either copy.
+    private static string GuardedBackup(string data) =>
+        $"#!/bin/sh\nset -e\n[ -s /srv/data/{data}.csv ]\nif [ -f /var/backups/{data}/{data}.csv ]; then cp /var/backups/{data}/{data}.csv /var/backups/{data}/{data}.previous.csv; fi\n"
+        + $"cp /srv/data/{data}.csv /var/backups/{data}/{data}.csv\n";
     internal static string HealthScript(string port) =>
         $"#!/bin/sh\ncurl -s -o /dev/null -w '%{{http_code}}\\n' http://127.0.0.1:{port}/index.html >> /var/log/health/status-page.log\n";
     internal static string DefaultDrop(string extra = "", string policy = "drop", string loopback = "iif \"lo\" accept") =>
@@ -165,6 +185,7 @@ public sealed class ProjectTests
     [InlineData("project-page-behind-firewall")]
     [InlineData("project-nightly-backup")]
     [InlineData("project-offboard-leaver")]
+    [InlineData("project-server-after-move")]
     [InlineData("project-harden-inventory")]
     [InlineData("project-site-with-backups")]
     [InlineData("project-site-recovery")]

@@ -1,0 +1,207 @@
+{
+  "id": "project-server-after-move",
+  "version": 1,
+  "project": true,
+  "title": "Get a moved server answering again",
+  "category": "Networking",
+  "difficulty": 4,
+  "estimatedMinutes": 60,
+  "ticket": "This server was moved over the weekend and nothing on it answers. The inventory API must return 200 at http://127.0.0.1:{port}/health, and the {team} team's status page must show at http://127.0.0.1:{pageport}/index.html. The API's database runs on this same server, under the name db.veyra.internal. From the network only SSH (port 22) may get in. All of it must still work after a restart. Nobody wrote down what was changed.",
+  "learningObjectives": [
+    "Narrow a fault down layer by layer: name, listener, port and firewall",
+    "Check each service on its own before blaming what they share",
+    "Keep a firewall strict while letting the server reach itself"
+  ],
+  "skills": [
+    "networking",
+    "name-resolution",
+    "systemd",
+    "log-analysis"
+  ],
+  "prerequisites": [
+    "Editing a file with nano",
+    "Using sudo",
+    "Reading a journal"
+  ],
+  "deliverables": [
+    "The inventory API answering on port {port}",
+    "The status page answering on port {pageport}",
+    "A firewall that lets only SSH in from the network"
+  ],
+  "constraints": [
+    "Keep the firewall on, with drop as its default",
+    "Neither service runs as root, and the API still runs as veyrasvc",
+    "Leave the application code unchanged",
+    "The settings file with the token stays private"
+  ],
+  "variables": {
+    "team": [
+      "design",
+      "finance",
+      "support"
+    ],
+    "port": [
+      "8095",
+      "8123",
+      "9100"
+    ],
+    "pageport": [
+      "8088",
+      "8090"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_lab_service",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "op": "install_status_site",
+      "args": {
+        "team": "{team}",
+        "port": "{pageport}",
+        "bind": "::1"
+      }
+    },
+    {
+      "op": "install_rival_service",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "op": "set_name_sources",
+      "args": {
+        "sources": "myhostname"
+      }
+    },
+    {
+      "op": "set_firewall",
+      "args": {
+        "port": "{port}",
+        "mode": "allowlist"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "health",
+      "type": "http_health",
+      "label": "http://127.0.0.1:{port}/health answers",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "name",
+      "type": "name_resolves_locally",
+      "label": "The database name resolves to this server"
+    },
+    {
+      "id": "rival",
+      "type": "rival_stopped",
+      "label": "Nothing else holds the API's port",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "rival-boot",
+      "type": "rival_not_at_boot",
+      "label": "Nothing else takes the port at the next start",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "page",
+      "type": "page_published",
+      "label": "http://127.0.0.1:{pageport}/index.html shows the team's page",
+      "args": {
+        "team": "{team}",
+        "port": "{pageport}"
+      }
+    },
+    {
+      "id": "api-boot",
+      "type": "port_open_at_boot",
+      "label": "The firewall still lets the server reach the API after a restart",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "page-boot",
+      "type": "port_open_at_boot",
+      "label": "The firewall still lets the server reach the page after a restart",
+      "args": {
+        "port": "{pageport}"
+      }
+    },
+    {
+      "id": "firewall",
+      "type": "firewall_default_drop",
+      "label": "The firewall drops by default, lets only SSH in from the network, and does so after a restart",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "api-enabled",
+      "type": "service_enabled",
+      "label": "The inventory API starts when the server starts",
+      "collateral": true
+    },
+    {
+      "id": "page-enabled",
+      "type": "unit_enabled",
+      "label": "The status page starts when the server starts",
+      "args": {
+        "unit": "status-page"
+      },
+      "collateral": true
+    },
+    {
+      "id": "api-user",
+      "type": "service_user",
+      "label": "The API still runs as veyrasvc",
+      "collateral": true
+    },
+    {
+      "id": "page-user",
+      "type": "unit_not_root",
+      "label": "The status page does not run as root",
+      "args": {
+        "unit": "status-page"
+      },
+      "collateral": true
+    },
+    {
+      "id": "private",
+      "type": "config_private",
+      "label": "Other accounts cannot read the settings file",
+      "collateral": true
+    },
+    {
+      "id": "code",
+      "type": "program_unchanged",
+      "label": "Application code left unmodified",
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Take one service at a time and ask in order: is it running, what is it listening on, can this server reach it, and can it reach what it needs?",
+    "sudo ss -ltnp shows who listens where. Read the address as well as the port. The journal says why a service would not start.",
+    "getent hosts db.veyra.internal shows what programs get, which may not be what /etc/hosts says.",
+    "When a service listens and a request still gets nothing, read every rule with sudo nft list ruleset. A request from the server to itself has to get in too, and nothing but SSH from outside."
+  ],
+  "rootCause": "Several things, one behind another. An old service held the API's port and started at boot. /etc/nsswitch.conf no longer read /etc/hosts, so the database name did not resolve. The status page listened on the IPv6 loopback only. And the firewall, strict by design, had no rule for loopback, so even a working service could not be reached from the server itself. It also let in a port that nothing used.",
+  "takeaways": [
+    "Faults hide each other: after each fix, test again and expect a different failure.",
+    "A service can be running, listening and still unreachable.",
+    "A default-drop firewall has to let the server talk to itself.",
+    "Read every accept rule: one that nothing needs is still an open door."
+  ]
+}

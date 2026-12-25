@@ -3,7 +3,7 @@
  * movement that came in for it (how many reports, how far, the largest one), and what else happened around the long ones, saved in the copy's data folder.
  */
 import type * as THREE from 'three'
-import { pause, raw, takeMouse } from './feel'
+import { raw, takeMouse } from './feel'
 
 const seconds = 20
 /** What the Esc menu sends to start a recording. */
@@ -23,7 +23,7 @@ function recorder(renderer: THREE.WebGLRenderer, quality: () => string, say: (te
   /** What a long frame may have been waiting for: each is noted when it changes. */
   const state = () => {
     const { programs, memory } = renderer.info, canvas = renderer.domElement
-    return `${pause.held ? 'menu open, drawn ten times a second, ' : ''}quality ${quality()}, drawn ${canvas.width}x${canvas.height}, shaders ${programs?.length ?? 0}, textures ${memory.textures}, shapes ${memory.geometries}`
+    return `quality ${quality()}, drawn ${canvas.width}x${canvas.height}, shaders ${programs?.length ?? 0}, textures ${memory.textures}, shapes ${memory.geometries}`
   }
   const heap = () => (performance as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0
   let used = 0
@@ -90,6 +90,8 @@ function recorder(renderer: THREE.WebGLRenderer, quality: () => string, say: (te
       end()
       void save(all)
     },
+    /** The place stood still, which is not a long frame. */
+    rest: () => { last = performance.now() },
     /** Whole seconds still to record; nothing when not recording. */
     left: (now: number) => frames ? Math.max(1, Math.ceil(seconds - (now - from) / 1000)) : 0,
     dispose: end,
@@ -128,6 +130,7 @@ export function recordMark(corner: HTMLElement, host: HTMLElement, renderer: THR
   window.addEventListener(recordAsked, start)
   return {
     start,
+    rest: tape.rest,
     frame: (now: number, work?: Work) => {
       tape.frame(now, work)
       const left = tape.left(now), text = left ? `● Recording, ${left} s left. Keep playing.` : now < noteUntil ? note : ''

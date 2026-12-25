@@ -11,6 +11,7 @@ import PageFailure from './components/PageFailure'
 import RestartNotice from './components/RestartNotice'
 import SlowNotice from './components/SlowNotice'
 import GraphicsNotice from './components/GraphicsNotice'
+import { ServerGone } from './places/ServerGone'
 import NeedsCard, { OfficeNeedsCard } from './components/NeedsCard'
 import SystemSwitch from './components/SystemSwitch'
 import UpdateNotice from './components/UpdateNotice'
@@ -109,6 +110,7 @@ export default function App() {
       {!inRoom && <UpdateNotice />}
       <SlowNotice />
       <GraphicsNotice />
+      <ServerGone />
       <div className="partner-room min-w-0 flex-1" key={page}>
         <PageFailure>
         <Suspense fallback={<Loading />}>

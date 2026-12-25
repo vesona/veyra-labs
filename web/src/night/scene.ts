@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { audit } from '../stage/audit'
 import { repaintLaptops } from './laptops'
 import { warmShaders } from '../places/warm'
+import { stillness } from '../places/still'
 import { bakeLights } from './bake'
 import { roomCulling } from './cells'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -988,18 +989,28 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
   let hidden = false
   const due = everySoOften(), cap = frameCap(() => Number(feel.frameCap) || 0)
   const meter = rateMeter(host, renderer, () => level)
-  let drawn = 0
+  const kept = stillness(renderer.domElement, () => `${level} ${camera.position.toArray()} ${camera.quaternion.toArray()} ${camera.fov}`)
   const frame = (stamp: number) => {
     // The frame cap: a refresh that draws nothing does nothing else either, and the next one covers its time.
     if (!cap.due(stamp)) return
-    // Behind the menu ten pictures a second show a changed setting, and say nothing about speed.
-    if (pause.held && stamp - drawn < 100) return
-    drawn = stamp
     const frameStarted = performance.now()
     timer.update(stamp)
     if (!ready) return
     const real = timer.getDelta()
     if (hidden) { smooth.clear(); return }
+    // Behind the menu no time passes and nothing moves. A changed setting or size is drawn once. The clock above is
+    // still read, so that the time spent here is not caught up afterwards.
+    if (pause.held || pause.lost) {
+      smooth.clear()
+      meter.rest()
+      if (kept.outdated()) {
+        culling.update(camera)
+        if (levels[level].post) composer.render()
+        else renderer.render(scene, camera)
+      }
+      return
+    }
+    kept.moved()
     if (walking && !taken) smooth.frame(stamp)
     else smooth.clear()
     update(Math.min(real, 0.05))
@@ -1013,7 +1024,7 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
       else renderer.render(scene, camera)
       meter.frame(stamp, { cpu: performance.now() - frameStarted, shadows, loose: 0 })
     }
-    if (!pause.held) speed.frame(cap.judged(real * 1000) / 1000)
+    speed.frame(cap.judged(real * 1000) / 1000)
     if (spare !== thrifty()) { spare = !spare; speed.choose(wanted, start3d) }
     cpuMs += performance.now() - frameStarted
     frames++

@@ -31,6 +31,8 @@ export function rateMeter(host: HTMLElement, renderer: THREE.WebGLRenderer, qual
   let last = 0, since = 0, count = 0, quickest = Infinity, slowest = 0
   const forget = () => { count = slowest = 0; quickest = Infinity }
   return {
+    /** The place is standing still: the time until the next picture is not a frame's. */
+    rest: () => { record?.rest(); last = -Infinity },
     /** Called for every picture drawn, with the time the browser gave the frame. */
     frame: (now: number, work?: Work) => {
       record?.frame(now, work)

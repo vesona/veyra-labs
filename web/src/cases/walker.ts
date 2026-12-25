@@ -8,6 +8,7 @@ import { rateMeter } from '../places/rate'
 import { inUse } from '../places/inUse'
 import { everySoOften } from '../places/thrifty'
 import { frameCap } from '../places/cap'
+import { stillness } from '../places/still'
 import { prepareRoom } from '../places/warm'
 import { releaseRoom } from '../places/release'
 import { createFinish, type Mood } from '../places/finish'
@@ -156,15 +157,27 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
   camera.rotation.set(pitch, yaw, 0, 'YXZ')
   let ready = false
   const warmed = prepareRoom(renderer, scene, camera, drawing, draw, !!finish).then(() => { ready = true })
+  const still = stillness(renderer.domElement, () => `${camera.position.toArray()} ${camera.quaternion.toArray()} ${camera.zoom}`)
   renderer.setAnimationLoop((now) => {
     // The frame cap: a refresh that draws nothing does nothing else either, and the next one covers its time.
     if (!cap.due(now)) return
     if (!ready) { last = now; return }
     const began = performance.now()
-    // Behind the menu ten pictures a second show a changed setting, and say nothing about speed.
-    if (pause.held && now - last < 100) return
-    drawing.frame(pause.held ? Infinity : cap.judged(now - last))
-    if (paused || pause.held) smooth.clear()
+    // Behind the menu no time passes and nothing moves. A changed setting or size is drawn once.
+    if (pause.held || pause.lost) {
+      last = now
+      smooth.clear()
+      meter.rest()
+      // An endless gap: the chosen quality is applied, and nothing is concluded about speed.
+      drawing.frame(Infinity)
+      asSet()
+      camera.rotation.set(pitch, yaw, 0, 'YXZ')
+      if (!covered && still.outdated()) { draw(); host.dataset.drawn = 'true' }
+      return
+    }
+    still.moved()
+    drawing.frame(cap.judged(now - last))
+    if (paused) smooth.clear()
     else smooth.frame(now)
     asSet()
     const delta = Math.min(0.05, (now - last) / 1000)

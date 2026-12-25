@@ -104,8 +104,11 @@ export function roomKeys(handler: (e: KeyboardEvent) => void, capture = false) {
 export const keyName = (letter: string) => feel[actions.find((a) => a.letter === letter)!.id].toUpperCase()
 export const walkNames = () => ['w', 'a', 's', 'd'].map(keyName).join(' ')
 
-/** Set while the menu holds the place still. The notebook, the phone and the computers leave it running. */
-export const pause = { held: false }
+/**
+ * `held`: the menu holds the place still; the notebook, the phone and the computers leave it running.
+ * `lost`: the app has stopped answering (ServerGone.tsx), and nothing runs until it is back.
+ */
+export const pause = { held: false, lost: false }
 /** Set while the loading screen is up (Arrival.tsx): no time passes in a place nobody has entered. */
 export const arriving = { now: false }
 
@@ -120,7 +123,7 @@ export function everyBeat(run: () => void) {
   let timer = 0
   const next = () => {
     timer = window.setTimeout(() => {
-      if (!pause.held && seen() && !(document.hidden && feel.pauseHidden)) run()
+      if (!pause.held && !pause.lost && seen() && !(document.hidden && feel.pauseHidden)) run()
       next()
     }, { calm: 2000, normal: 1000, fast: 500 }[feel.incidentPace])
   }

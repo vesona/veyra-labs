@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using Veyra.Labs.Simulated;
 using VeyraLabs.Api.Ai;
 using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Exercises;
@@ -33,6 +34,7 @@ public sealed partial class AttemptService
                     throw new LabException($"{OperatingSystems.Get(exercise.Os).Name} problems need a real VM.", 409);
                 var sim = new SimulatedLab();
                 foreach (var step in exercise.Operations) sim.Machine.Apply(step);
+                StartScript(sim.Machine, exercise);
                 await RequireProblemAsync(sim, exercise);
                 attempt = attempt with { Status = "active" };
                 store.SaveAttempt(attempt);
@@ -42,6 +44,7 @@ public sealed partial class AttemptService
                 return View(attempt);
             }
 
+            if (definition.Script is not null) throw new LabException("Scripting tasks run on the simulated server only.", 409);
             var lab = FindLab(labId);
             if (!confirmed) throw new LabException("Changing a real VM needs your explicit approval.");
             if (lab.Os != exercise.Os)
@@ -76,6 +79,13 @@ public sealed partial class AttemptService
             return View(attempt);
         }
         finally { gate.Release(); }
+    }
+
+    // A scripting task starts with its files and the first lines of the script.
+    private static void StartScript(SimMachine machine, ExerciseDefinition exercise)
+    {
+        if (exercise.Script is not { } task) return;
+        ScriptGrading.Prepare(machine, task).Put(task.File, task.Starter, SimMachine.Learner, SimMachine.Learner, "755");
     }
 
     // A box is new for every problem, so nothing needs restoring if this fails.

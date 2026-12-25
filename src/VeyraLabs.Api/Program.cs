@@ -308,6 +308,9 @@ namespace VeyraLabs.Api
     public sealed record SystemChoice(string Current, string[] Ready);
     public sealed record SystemStatus(bool VmrunFound, bool KeyExists, string KeyPath, string PublicKey, string DataDirectory, string SnapshotName);
 
+    [JsonSerializable(typeof(ScriptFile))]
+    [JsonSerializable(typeof(ScriptRequest))]
+    [JsonSerializable(typeof(ScriptRun))]
     [JsonSerializable(typeof(JsonElement))]
     [JsonSerializable(typeof(bool))]
     [JsonSerializable(typeof(CaseFile))]

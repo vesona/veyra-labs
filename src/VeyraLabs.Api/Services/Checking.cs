@@ -1,11 +1,13 @@
 using Veyra.Labs.Environments;
+using Veyra.Labs.Simulated;
 using VeyraLabs.Api.Exercises;
 
 namespace VeyraLabs.Api.Services;
 
 // Checking and scoring a problem, kept apart from the app's storage so that the browser demo (demo/) runs the same code.
 
-public sealed record CheckOutcome(string Id, string Label, bool Passed, bool Collateral);
+/// <param name="Detail">What differed, when the check can say.</param>
+public sealed record CheckOutcome(string Id, string Label, bool Passed, bool Collateral, string Detail = "");
 public sealed record ScoreLine(string Label, int Points);
 public sealed record ScoreCard(bool Resolved, int Score, int Xp, CheckOutcome[] Checks, ScoreLine[] Breakdown);
 
@@ -55,6 +57,9 @@ public static class LabChecks
 {
     public static async Task<CheckOutcome[]> RunAsync(ILab lab, ILabCatalog catalog, ExerciseDefinition exercise)
     {
+        if (exercise.Script is { } task)
+            return lab is SimulatedLab sim ? ScriptGrading.Run(sim.Machine, task, exercise.Checks)
+                : throw new LabException("Scripting tasks run on the simulated server only.", 409);
         var probes = exercise.Checks.Select(c => catalog.Probe(c.Condition)).ToArray();
         var outputs = await lab.RunChecksAsync(probes.Select(p => p.Command).ToArray(), CancellationToken.None);
         return exercise.Checks.Select((check, i) => new CheckOutcome(check.Id, check.Label, probes[i].Passes(outputs[i]), check.Collateral)).ToArray();

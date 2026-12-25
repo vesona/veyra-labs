@@ -1,0 +1,82 @@
+{
+  "id": "script-new-starters",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Set up the new starters",
+  "category": "Scripting",
+  "difficulty": 3,
+  "estimatedMinutes": 35,
+  "ticket": "HR sent a list of new people and their teams. Write starters.sh. It takes the CSV file and sets up each person. Some may already have accounts, so do not break those. Run it with sudo.",
+  "learningObjectives": [
+    "Read a CSV file and reject bad rows",
+    "Create groups and accounts only when they are missing",
+    "Cope with files that came from Windows"
+  ],
+  "skills": [
+    "users-groups"
+  ],
+  "prerequisites": [
+    "Creating users and groups",
+    "Loops"
+  ],
+  "deliverables": [
+    "sudo bash starters.sh FILE makes sure each person has an account with a home folder, in their team's group",
+    "It prints bad row: N, with the line number, for each row it cannot use"
+  ],
+  "constraints": [
+    "The first line is the header username,group, and the file may come from Windows",
+    "A good row has exactly two names, each a lowercase letter then lowercase letters, digits, _ or -, 32 at most",
+    "An existing account keeps its other groups",
+    "Exit 1 if any row was bad, otherwise 0. A second run gives the same result"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "file": "/home/student/starters.sh",
+    "starter": "#!/bin/bash\n",
+    "command": "sudo bash starters.sh starters.csv",
+    "setup": "useradd -m maria\ngroupadd audit\nusermod -aG audit maria\nprintf 'username,group\\namira,sales\\nben,support\\nmaria,support\\n' > /home/student/starters.csv\nchown student:student /home/student/starters.csv\ncat > /root/expect.sh <<'HELP'\n# starters FILE: runs the script with sudo, as the ticket is worked.\nstarters() {\n    cd /home/student\n    out=$(bash starters.sh \"$1\" 2>/dev/null)\n    code=$?\n    out=$(printf '%s\\n' \"$out\" | grep '^bad row' | sed 's/ *$//')\n}\n# member USER GROUP: the account has a home folder and belongs to the group.\nmember() {\n    id \"$1\" > /dev/null 2>&1 || { echo \"There is no account $1.\"; bad=1; return; }\n    [ -d /home/$1 ] || { echo \"$1 has no home folder.\"; bad=1; }\n    id -nG \"$1\" | tr ' ' '\\n' | grep -qx \"$2\" || { echo \"$1 is not in the group $2.\"; bad=1; }\n}\nsame() {\n    [ \"$2\" = \"$3\" ] && return\n    printf '%s:\\n%s\\nExpected:\\n%s\\n' \"$1\" \"$2\" \"$3\"\n    bad=1\n}\nbad=0\nHELP\n",
+    "cases": [
+      {
+        "id": "made",
+        "label": "Each person has an account, a home folder and their group",
+        "test": ". /root/expect.sh\nstarters starters.csv\nmember amira sales\nmember ben support\nmember maria support\nsame 'The exit code was' $code 0\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "keeps",
+        "label": "An existing account keeps its other groups",
+        "test": ". /root/expect.sh\nstarters starters.csv\nmember maria support\nmember maria audit\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "windows",
+        "label": "A file from Windows with no last newline works",
+        "test": ". /root/expect.sh\nprintf 'username,group\\r\\nchen,ops\\r\\ndana,ops' > /tmp/new.csv\nstarters /tmp/new.csv\nmember chen ops\nmember dana ops\nsame 'The exit code was' $code 0\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "rows",
+        "label": "Bad rows are reported by line number, and the rest still work",
+        "test": ". /root/expect.sh\nprintf 'username,group\\nbad name,ops\\neli,\\nfay,ops,extra\\ngus,ops\\n' > /tmp/new.csv\nstarters /tmp/new.csv\nsame 'It reported' \"$out\" $'bad row: 2\\nbad row: 3\\nbad row: 4'\nmember gus ops\nfor name in eli fay; do id $name > /dev/null 2>&1 && { echo \"$name was on a bad row but has an account.\"; bad=1; }; done\nsame 'The exit code was' $code 1\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "rerun",
+        "label": "A second run changes nothing and succeeds",
+        "test": ". /root/expect.sh\nstarters starters.csv\nstarters starters.csv\nmember amira sales\nmember ben support\nmember maria audit\nsame 'The second exit code was' $code 0\n[ $bad -eq 0 ]"
+      }
+    ],
+    "solution": "bad=0\nline=0\nvalid='^[a-z][a-z0-9_-]{0,31}$'\nwhile IFS=, read -r user group extra || [ -n \"$user\" ]; do\n    line=$((line + 1))\n    group=${group%$'\\r'}\n    [ \"$line\" -eq 1 ] && continue\n    if [[ ! $user =~ $valid || ! $group =~ $valid || -n $extra ]]; then\n        echo \"bad row: $line\"\n        bad=1\n        continue\n    fi\n    getent group \"$group\" > /dev/null || groupadd \"$group\"\n    if id \"$user\" > /dev/null 2>&1; then\n        usermod -aG \"$group\" \"$user\"\n    else\n        useradd -m -G \"$group\" \"$user\"\n    fi\ndone < \"$1\"\nexit $bad\n"
+  },
+  "hints": [
+    "while IFS=, read -r user group extra splits each line at the commas.",
+    "id NAME and getent group NAME tell you what already exists.",
+    "usermod -aG adds a group. -G without -a replaces the whole list.",
+    "A Windows line ends in a hidden \\r. ${group%$'\\r'} removes it."
+  ],
+  "rootCause": "One way:\n\nbad=0\nline=0\nvalid='^[a-z][a-z0-9_-]{0,31}$'\nwhile IFS=, read -r user group extra || [ -n \"$user\" ]; do\n    line=$((line + 1))\n    group=${group%$'\\r'}\n    [ \"$line\" -eq 1 ] && continue\n    if [[ ! $user =~ $valid || ! $group =~ $valid || -n $extra ]]; then\n        echo \"bad row: $line\"\n        bad=1\n        continue\n    fi\n    getent group \"$group\" > /dev/null || groupadd \"$group\"\n    if id \"$user\" > /dev/null 2>&1; then\n        usermod -aG \"$group\" \"$user\"\n    else\n        useradd -m -G \"$group\" \"$user\"\n    fi\ndone < \"$1\"\nexit $bad",
+  "takeaways": [
+    "Look before you create, so a second run is harmless.",
+    "A missing -a can take away every other group.",
+    "Report a bad row and carry on with the good ones."
+  ]
+}

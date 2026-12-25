@@ -1,0 +1,11 @@
+<Project>
+  <!-- Veyra is a separate project, expected next to this one (or set the VeyraRoot property). -->
+  <PropertyGroup>
+    <!-- A copy in VeyraLabs-x uses Veyra-x beside it when there is one (see "vl copy"). -->
+    <VeyraSibling>$([System.IO.Path]::GetFileName($([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory).').TrimEnd('/\'))).Replace('VeyraLabs', 'Veyra'))</VeyraSibling>
+    <VeyraRoot Condition="'$(VeyraRoot)' == '' and Exists('$(MSBuildThisFileDirectory)../$(VeyraSibling)/src/Veyra.Labs')">$(MSBuildThisFileDirectory)../$(VeyraSibling)</VeyraRoot>
+    <VeyraRoot Condition="'$(VeyraRoot)' == ''">$(MSBuildThisFileDirectory)../Veyra</VeyraRoot>
+    <!-- Veyra carries a package it built itself (its eng/packages/README.md). Every project that restores needs it. -->
+    <RestoreAdditionalProjectSources>$(VeyraRoot)/eng/packages</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+</Project>

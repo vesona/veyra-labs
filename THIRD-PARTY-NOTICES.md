@@ -473,6 +473,7 @@ SQLite itself is in the public domain.
 
 | Package | Version | License | Copyright |
 |---|---|---|---|
+| Lokad.Bash (built by Veyra with one change) | 0.2.0-veyra.1 | MIT | © Lokad |
 | Microsoft.Data.Sqlite | 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. |
 | Microsoft.Data.Sqlite.Core | 11.0.1 | MIT | © Microsoft Corporation. All rights reserved. |
 | SQLitePCLRaw.bundle_e_sqlite3 | 3.0.5 | Apache-2.0 | Copyright 2014-2026 SourceGear, LLC |

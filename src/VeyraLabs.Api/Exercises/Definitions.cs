@@ -49,7 +49,25 @@ public sealed record ExerciseDefinition
     public string Cause { get; init; } = "";
     /// <summary>The sound ways to fix it, shown after submitting. Only for problems that really have more than one.</summary>
     public Approach[] Approaches { get; init; } = [];
+    /// <summary>A scripting task: the learner writes a script, and its cases are the requirements.</summary>
+    public ScriptTask? Script { get; init; }
 }
+
+/// <summary>
+/// The script a learner is asked to write. Its setup and tests are Bash that only ever runs on the simulated server.
+/// </summary>
+/// <param name="File">Where the script lives on the server.</param>
+/// <param name="Starter">What the editor holds at the start.</param>
+/// <param name="Command">A command that runs it, ready to try.</param>
+/// <param name="Setup">Makes the starting files, as root.</param>
+/// <param name="Cases">Each runs the script on a new server.</param>
+/// <param name="Solution">One script that passes, so a test can prove the task can be done.</param>
+public sealed record ScriptTask(string File, string Starter, string Command, string Setup, ScriptCase[] Cases, string Solution);
+
+/// <summary>
+/// One thing the script must get right. The test runs as root, fails with a non-zero exit, and says what differed.
+/// </summary>
+public sealed record ScriptCase(string Id, string Label, string Test, string Setup = "");
 
 /// <summary>One way to fix a problem and when to prefer it. Its solution, if any, is tested like the main one.</summary>
 public sealed record Approach(string How, string When, string[]? Solution = null);
@@ -97,13 +115,19 @@ public sealed partial class ExerciseLibrary
         }
     }
 
+    /// <summary>The type of the checks a scripting task's cases become. No catalog holds it.</summary>
+    public const string ScriptCheck = "script_case";
+
     private static ExerciseDefinition Read(string json)
     {
         var id = IdLine().Match(json) is { Success: true } found ? found.Groups[1].Value : "?";
         try
         {
-            return JsonSerializer.Deserialize(ExerciseBases.Expand(json), DefinitionJson.Default.ExerciseDefinition)
-                   ?? throw new InvalidDataException("Empty exercise definition.");
+            var def = JsonSerializer.Deserialize(ExerciseBases.Expand(json), DefinitionJson.Default.ExerciseDefinition)
+                      ?? throw new InvalidDataException("Empty exercise definition.");
+            // A scripting task is checked case by case, so its cases are its checks.
+            return def.Script is null ? def
+                : def with { Checks = [.. def.Script.Cases.Select(c => new CheckSpec { Id = c.Id, Type = ScriptCheck, Label = c.Label })] };
         }
         catch (JsonException e)
         {
@@ -214,12 +238,19 @@ public sealed partial class ExerciseLibrary
         }
 
         Require(def.Difficulty is >= 1 and <= 4, "difficulty must be 1 to 4.");
-        Require(def.Operations.Length > 0, "needs at least one operation.");
+        Require(def.Operations.Length > 0 || def.Script is not null, "needs at least one operation.");
         Require(def.Checks.Any(c => !c.Collateral), "needs at least one success condition.");
         Require(def.Hints.Length > 0, "needs a hint ladder.");
         Require(def.Skills.Length > 0, "needs at least one skill.");
         Require(!def.Project || def.Deliverables.Length > 0, "a project needs deliverables.");
         Require(def.Variables.Values.All(v => v.Length > 0), "a variable has no values.");
+
+        if (def.Script is { } script)
+        {
+            Require(def.Project && def.Simulated, "a scripting task is a project that runs on the simulated server.");
+            Require(script.Cases.Select(c => c.Id).Distinct().Count() == script.Cases.Length, "two cases share an id.");
+            Require(def.Checks.All(c => c.Type == ScriptCheck), "a scripting task is checked by its cases.");
+        }
 
         var catalog = OperatingSystems.Find(def.Os)?.Catalog;
         Require(catalog is not null, $"the app does not support the system '{def.Os}'.");
@@ -231,7 +262,7 @@ public sealed partial class ExerciseLibrary
             var pick = def.Variables.ToDictionary(v => v.Key, v => new[] { v.Value[i % v.Value.Length] });
             var concrete = Instantiate(def with { Variables = pick }, 0);
             foreach (var step in concrete.Operations) catalog!.ValidateOperation(step);
-            foreach (var check in concrete.Checks) catalog!.Probe(check.Condition);
+            foreach (var check in concrete.Checks.Where(c => c.Type != ScriptCheck)) catalog!.Probe(check.Condition);
         }
     }
 

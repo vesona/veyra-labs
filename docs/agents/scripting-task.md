@@ -1,0 +1,25 @@
+# Add a scripting task
+
+A project where the learner writes one Bash script. It is graded by what the script does, on the simulated server only.
+
+**Add** `src/VeyraLabs.Api/Exercises/Content/script-<id>.exercise.json`: the format in [project.md](project.md) with
+`"simulated": true`, empty `operations` and `checks`, and a `script` object:
+
+- `file`, `starter` and `command`: the script's path, its first lines, and the example command beside the Run button.
+- `setup`: shell that makes the starting files. It runs with `set -e`.
+- `cases`: each is a requirement with an `id`, a `label` and a `test`. Every case starts from a new server with the
+  setup and the learner's script; it passes when the test exits 0. What a failing test prints is shown to the learner.
+- `solution`: one script that passes.
+
+**Copy** `Exercises/Content/script-service-check.exercise.json`.
+
+**Also change** `tests/VeyraLabs.Tests/ScriptTaskTests.cs`: add a careless script and the case that must catch it.
+
+**Test**: `dotnet test tests/VeyraLabs.Tests --filter "FullyQualifiedName~ScriptTaskTests"`.
+
+**Traps**
+
+- No case may pass with the starter. "Prints nothing" needs a second thing that must be printed.
+- Compare results (output, exit code, files, accounts), never the script's text.
+- A new server has no people on it: the setup makes the accounts it needs.
+- Script files run in Lokad.Bash, and commands go to the simulated server, which knows only some of them.

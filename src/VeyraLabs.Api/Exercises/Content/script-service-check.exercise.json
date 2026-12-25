@@ -1,0 +1,82 @@
+{
+  "id": "script-service-check",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Is the service up?",
+  "category": "Scripting",
+  "difficulty": 1,
+  "estimatedMinutes": 15,
+  "ticket": "The night team keeps asking whether a service is up. Write check.sh. It takes a service name and says whether that service is running.",
+  "learningObjectives": [
+    "Read an argument in a script",
+    "Decide with if, using a command's exit code",
+    "Exit with a code another program can trust"
+  ],
+  "skills": [
+    "systemd"
+  ],
+  "prerequisites": [
+    "Editing a file",
+    "Starting and stopping services"
+  ],
+  "deliverables": [
+    "check.sh prints NAME is running and exits 0 when the service is active",
+    "It prints NAME is stopped and exits 1 for anything else",
+    "It exits 2 when no name is given"
+  ],
+  "constraints": [
+    "Print exactly that one line",
+    "It must work for any service name",
+    "An ordinary user must be able to run it"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "file": "/home/student/check.sh",
+    "starter": "#!/bin/bash\n",
+    "command": "bash check.sh billing",
+    "setup": "for name in billing print-queue mail-relay report-export; do\n    program=/usr/local/bin/$name.sh\n    [ $name = report-export ] || { printf '#!/bin/sh\\n' > $program; chmod 755 $program; }\n    printf '[Unit]\\nDescription=%s\\n\\n[Service]\\nExecStart=%s\\n\\n[Install]\\nWantedBy=multi-user.target\\n' $name \"$program\" > /etc/systemd/system/$name.service\ndone\nsystemctl daemon-reload\nsystemctl start billing mail-relay\nsystemctl start report-export 2>/dev/null || true\ncat > /root/expect.sh <<'END'\n# expect NAME LINE CODE: runs the script as the student and compares what it says.\nexpect() {\n    out=$(sudo -u student bash /home/student/check.sh $1 2>/dev/null)\n    code=$?\n    [ -z \"$2\" ] || [ \"$out\" = \"$2\" ] || echo \"It printed \\\"$out\\\". Expected \\\"$2\\\".\"\n    [ $code -eq $3 ] || echo \"It exited with $code. Expected $3.\"\n    { [ -z \"$2\" ] || [ \"$out\" = \"$2\" ]; } && [ $code -eq $3 ]\n}\nEND\n",
+    "cases": [
+      {
+        "id": "up",
+        "label": "A running service is reported as running, with exit code 0",
+        "test": ". /root/expect.sh\nexpect billing 'billing is running' 0"
+      },
+      {
+        "id": "down",
+        "label": "A stopped service is reported as stopped, with exit code 1",
+        "test": ". /root/expect.sh\nexpect print-queue 'print-queue is stopped' 1"
+      },
+      {
+        "id": "failed",
+        "label": "A failed service is reported as stopped",
+        "test": ". /root/expect.sh\nexpect report-export 'report-export is stopped' 1"
+      },
+      {
+        "id": "other",
+        "label": "It works for a second service name",
+        "test": ". /root/expect.sh\nexpect mail-relay 'mail-relay is running' 0"
+      },
+      {
+        "id": "noname",
+        "label": "With no name it exits with code 2",
+        "test": ". /root/expect.sh\nexpect '' '' 2"
+      }
+    ],
+    "solution": "if [ -z \"$1\" ]; then\n    echo \"usage: check.sh SERVICE\" >&2\n    exit 2\nfi\nif systemctl is-active --quiet \"$1\"; then\n    echo \"$1 is running\"\nelse\n    echo \"$1 is stopped\"\n    exit 1\nfi\n"
+  },
+  "hints": [
+    "Your first argument is $1. [ -z \"$1\" ] is true when it is empty.",
+    "systemctl is-active answers with its exit code, so if can use it directly. --quiet hides the word it prints.",
+    "exit sets the code. Without it, a script exits with the code of its last command.",
+    "if systemctl is-active --quiet \"$1\"; then ... else ... exit 1; fi"
+  ],
+  "rootCause": "One way:\n\nif [ -z \"$1\" ]; then\n    echo \"usage: check.sh SERVICE\" >&2\n    exit 2\nfi\nif systemctl is-active --quiet \"$1\"; then\n    echo \"$1 is running\"\nelse\n    echo \"$1 is stopped\"\n    exit 1\nfi",
+  "takeaways": [
+    "Scripts answer twice: in words for people and in an exit code for programs.",
+    "Ask systemctl for the state. Searching its report for a word breaks when another state contains that word.",
+    "Test the answer that should be no as carefully as the answer that should be yes."
+  ]
+}

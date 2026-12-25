@@ -76,6 +76,7 @@ $env:VEYRALABS_DATA="$env:TEMP\veyralabs-try"; dotnet run --project src/VeyraLab
 | A Linux problem | [problem.md](docs/agents/problem.md) |
 | A Windows Server problem | [windows-problem.md](docs/agents/windows-problem.md) |
 | A project (build something) | [project.md](docs/agents/project.md) |
+| A scripting task | [scripting-task.md](docs/agents/scripting-task.md) |
 | A new kind of fault or check | `../Veyra/docs/agents/linux-fault.md` |
 | A question | [question.md](docs/agents/question.md) |
 | A lesson | [lesson.md](docs/agents/lesson.md) |

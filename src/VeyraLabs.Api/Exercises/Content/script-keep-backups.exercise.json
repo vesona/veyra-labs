@@ -1,0 +1,81 @@
+{
+  "id": "script-keep-backups",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Keep the last three backups",
+  "category": "Scripting",
+  "difficulty": 3,
+  "estimatedMinutes": 30,
+  "ticket": "The site folder needs a dated backup, and the disk keeps filling up. Write backup.sh. It takes the source folder, the backup folder and today's date, makes the copy, and keeps only the newest three.",
+  "learningObjectives": [
+    "Copy a folder completely",
+    "Delete only what you meant to",
+    "Make a second run on the same day safe"
+  ],
+  "skills": [
+    "linux-permissions"
+  ],
+  "prerequisites": [
+    "Copying and removing files",
+    "Loops"
+  ],
+  "deliverables": [
+    "backup.sh SOURCE BACKUPS DATE copies everything in SOURCE to BACKUPS/backup-DATE",
+    "Only the three newest dated backups are kept"
+  ],
+  "constraints": [
+    "A second run on the same day replaces that day's copy",
+    "Newest means the date in the name. Touch nothing else in BACKUPS",
+    "If SOURCE is missing, exit with an error and delete nothing"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "file": "/home/student/backup.sh",
+    "starter": "#!/bin/bash\n",
+    "command": "bash backup.sh site backups 2026-03-10",
+    "setup": "cd /home/student\nmkdir -p site/css backups\necho '<h1>Welcome</h1>' > site/index.html\necho 'body { margin: 0 }' > site/css/site.css\necho 'MODE=live' > site/.env\nfor day in 2026-03-07 2026-03-09 2026-03-08 2026-03-05 2026-03-06; do\n    mkdir backups/backup-$day\n    echo $day > backups/backup-$day/index.html\ndone\necho 'do not delete' > backups/notes.txt\nmkdir backups/backup-final\necho 'kept by hand' > backups/backup-final/index.html\nchown -R student:student site backups\ncat > /root/expect.sh <<'HELP'\n# backup SOURCE BACKUPS DATE: runs the script as the student.\nbackup() {\n    cd /home/student\n    sudo -u student bash backup.sh \"$1\" \"$2\" \"$3\" > /dev/null 2>&1\n    code=$?\n}\n# files FOLDER: every file under it with what it holds.\nfiles() { (cd \"$1\" 2>/dev/null && find . -type f | sort | while IFS= read -r f; do echo \"$f: $(cat \"$f\")\"; done); }\nsame() {\n    [ \"$2\" = \"$3\" ] && return\n    printf '%s:\\n%s\\nExpected:\\n%s\\n' \"$1\" \"$2\" \"$3\"\n    bad=1\n}\nbad=0\nHELP\n",
+    "cases": [
+      {
+        "id": "copy",
+        "label": "Today's copy holds every file, hidden ones too",
+        "test": ". /root/expect.sh\nbackup site backups 2026-03-10\nsame 'The new backup holds' \"$(files backups/backup-2026-03-10)\" \"$(files site)\"\nsame 'The exit code was' $code 0\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "three",
+        "label": "The three newest dated backups are left, and nothing else is touched",
+        "test": ". /root/expect.sh\nbackup site backups 2026-03-10\nsame 'BACKUPS holds' \"$(ls backups | sort)\" $'backup-2026-03-08\\nbackup-2026-03-09\\nbackup-2026-03-10\\nbackup-final\\nnotes.txt'\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "rerun",
+        "label": "A second run on the same day replaces the copy",
+        "test": ". /root/expect.sh\nbackup site backups 2026-03-10\necho '<h1>Changed</h1>' > site/index.html\nrm site/css/site.css\nbackup site backups 2026-03-10\nsame 'Today'\"'\"'s backup holds' \"$(files backups/backup-2026-03-10)\" \"$(files site)\"\nsame 'The exit code was' $code 0\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "missing",
+        "label": "With no source folder it fails and deletes nothing",
+        "test": ". /root/expect.sh\nbefore=$(files backups)\nbackup nowhere backups 2026-03-10\n[ $code -ne 0 ] || { echo 'It exited with 0. Expected an error.'; bad=1; }\nsame 'BACKUPS holds' \"$(files backups)\" \"$before\"\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "spaces",
+        "label": "Paths with spaces work",
+        "test": ". /root/expect.sh\nmv site 'my site'\nmv backups 'old copies'\nbackup 'my site' 'old copies' 2026-03-10\nsame 'The new backup holds' \"$(files 'old copies/backup-2026-03-10')\" \"$(files 'my site')\"\nsame 'It holds' \"$(ls 'old copies' | grep -c '^backup-2')\" 3\n[ $bad -eq 0 ]"
+      }
+    ],
+    "solution": "if [ ! -d \"$1\" ]; then\n    echo \"no such folder: $1\" >&2\n    exit 1\nfi\nmkdir -p \"$2\"\nrm -rf \"$2/backup-$3\"\ncp -r \"$1\" \"$2/backup-$3\"\n# Dates written as YYYY-MM-DD sort oldest first.\nall=(\"$2\"/backup-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])\nfor ((i = 0; i < ${#all[@]} - 3; i++)); do\n    rm -rf \"${all[i]}\"\ndone\n"
+  },
+  "hints": [
+    "Check that the source exists before anything else.",
+    "cp -r into a folder that already exists puts a copy inside it. Remove today's copy first.",
+    "A pattern like \"$2\"/backup-[0-9]* lists the dated backups oldest first, because of how the dates are written.",
+    "Put the matches in an array, all=(...). ${#all[@]} is how many there are, and all of them but the last three can go."
+  ],
+  "rootCause": "One way:\n\nif [ ! -d \"$1\" ]; then\n    echo \"no such folder: $1\" >&2\n    exit 1\nfi\nmkdir -p \"$2\"\nrm -rf \"$2/backup-$3\"\ncp -r \"$1\" \"$2/backup-$3\"\n# Dates written as YYYY-MM-DD sort oldest first.\nall=(\"$2\"/backup-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])\nfor ((i = 0; i < ${#all[@]} - 3; i++)); do\n    rm -rf \"${all[i]}\"\ndone",
+  "takeaways": [
+    "Test what a script deletes before you trust it.",
+    "File times lie. A date in the name does not.",
+    "Check the input before the first change."
+  ]
+}

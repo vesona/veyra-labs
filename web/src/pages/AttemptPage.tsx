@@ -18,6 +18,8 @@ import SessionControls from '../components/SessionControls'
 import { Fold, Hint } from '../components/disclosure'
 import { ExplanationReview, TutorChat } from '../components/Debrief'
 import ProjectBrief from '../components/ProjectBrief'
+import ScriptEditor from '../components/ScriptEditor'
+import { openScript } from '../lib/scriptEditor'
 import NextStepAfter from '../components/NextStep'
 import TicketPeople from '../components/TicketPeople'
 import RelatedLessons from '../components/RelatedLessons'
@@ -64,6 +66,7 @@ export default function AttemptPage() {
     setBusy(name)
     setFailure('')
     try {
+      if (name === 'submit') await openScript.save()
       const next = await post<Attempt>(`/api/attempts/${attempt.id}/${url}`, body)
       setData(next)
       if (name === 'submit') {
@@ -98,6 +101,9 @@ export default function AttemptPage() {
   const project = attempt.project
   const walked = attempt.events.some((e) => e.action === 'Walkthrough started')
   const walking = active && walked && !took
+  const scripting = active && !!project?.script && attempt.environmentAvailable
+  // A terminal that started over, or was resumed, is a new one.
+  const session = `${attempt.savedAt}-${attempt.events.filter((e) => e.action === 'Started over').length}`
   const walk = async () => {
     await post(`/api/attempts/${attempt.id}/walk`)
     takeOver(false)
@@ -157,7 +163,9 @@ export default function AttemptPage() {
               {card.checks.map((c, i) => (
                 <li key={c.id} style={{ animationDelay: `${100 + i * 60}ms` }} className="fade-in flex gap-2.5 border-b border-line py-2">
                   {c.passed ? <Check size={18} strokeWidth={3} aria-hidden className="mt-0.5 shrink-0 text-good" /> : <X size={18} strokeWidth={3} aria-hidden className="mt-0.5 shrink-0 text-bad" />}
-                  <span>{c.label}<span className="sr-only">{c.passed ? ': passed' : ': failed'}</span>{c.collateral && <span className="text-muted"> · must still hold</span>}</span>
+                  <span className="min-w-0">{c.label}<span className="sr-only">{c.passed ? ': passed' : ': failed'}</span>{c.collateral && <span className="text-muted"> · must still hold</span>}
+                    {!c.passed && c.detail && <span className="mt-1 block font-mono text-sm whitespace-pre-wrap break-words text-muted">{c.detail}</span>}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -170,7 +178,7 @@ export default function AttemptPage() {
             )}
 
             <h3 className="mt-7 font-serif text-lg font-semibold">{project ? 'One way to build it' : 'What was wrong'}</h3>
-            <p className="reading mt-1"><KeepOptions text={attempt.debrief.rootCause} /></p>
+            <p className={cn('reading mt-1', project?.script && 'whitespace-pre-wrap')}><KeepOptions text={attempt.debrief.rootCause} /></p>
             <RelatedLessons exerciseId={attempt.exerciseId} />
             {attempt.explanation && (
               <>
@@ -206,7 +214,7 @@ export default function AttemptPage() {
 
         {active && !walking && (
           <ol className="mt-6">
-            <li className="mb-5"><WhatIsChecked what="the state of the machine" /></li>
+            <li className="mb-5"><WhatIsChecked what={project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></li>
             <Step number={1} done={!!attempt.hypothesis} title={project ? 'Plan it' : 'Form a hypothesis'} htmlFor="hypothesis"
               help={(project ? 'What will you make, and in what order?' : 'What do you suspect, and why?') + (free ? ' Optional.' : ' Required before the first hint.')}>
               <Saved id={`attempt.${attempt.id}.hypothesis`} saved={attempt.hypothesis}>
@@ -219,7 +227,7 @@ export default function AttemptPage() {
               </Saved>
             </Step>
 
-            <Step number={2} title={project ? 'Build it' : 'Investigate and repair'} help="Work in the terminal. A hint is there if you stall.">
+            <Step number={2} title={project ? 'Build it' : 'Investigate and repair'} help={project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : 'Work in the terminal. A hint is there if you stall.'}>
                 {attempt.hints.map((h) => (
                   <p key={h.level} className="unroll note mb-2 reading-face [--note:var(--accent)]">
                     <b className="font-sans text-sm text-accent">Hint {h.level}.</b> {h.text}
@@ -280,7 +288,13 @@ export default function AttemptPage() {
         </div>
       </section>
 
-      <section aria-label="Terminal" className="flex h-[30rem] min-w-0 flex-col lg:h-auto lg:flex-1">
+      <div className={cn('flex min-w-0 flex-col lg:flex-1', scripting && 'lg:min-h-0 min-[1440px]:flex-row')}>
+      {scripting && (
+        <section aria-label="Script" className="flex h-[32rem] min-w-0 flex-col border-b border-line lg:h-auto lg:min-h-0 lg:flex-[3] min-[1440px]:flex-1 min-[1440px]:border-r min-[1440px]:border-b-0">
+          <ScriptEditor key={session} attemptId={attempt.id} />
+        </section>
+      )}
+      <section aria-label="Terminal" className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:flex-1', scripting && 'lg:min-h-0 lg:flex-[2] min-[1440px]:flex-1')}>
         {attempt.environmentAvailable && !attempt.labId && !walking && !attempt.exerciseId.startsWith('win-') && (
           <div className="flex justify-end border-b border-line px-3 py-1">
             <Button size="sm" variant="ghost" onClick={() => setDesktop(true)}>Desktop</Button>
@@ -288,11 +302,12 @@ export default function AttemptPage() {
         )}
         {desktop && attempt.environmentAvailable && <Suspense fallback={null}><LinuxDesktop attempt={attempt.id} restarts={attempt.events.filter((e) => e.action === 'Started over').length} close={() => setDesktop(false)} /></Suspense>}
         <div className="min-h-0 flex-1">
-        {attempt.environmentAvailable ? <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}><Terminal key={`${attempt.savedAt}-${attempt.events.filter((e) => e.action === 'Started over').length}`} attemptId={attempt.id} host={host} /></Suspense> : (
+        {attempt.environmentAvailable ? <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}><Terminal key={session} attemptId={attempt.id} host={host} /></Suspense> : (
           <div className="grid h-full place-items-center bg-sunk p-6 text-center font-serif text-muted italic">{attempt.status === 'paused' ? 'Saved. Resume to get your terminal back.' : 'This environment has ended.'}</div>
         )}
         </div>
       </section>
+      </div>
 
     </main>
   )

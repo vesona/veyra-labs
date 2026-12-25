@@ -16,6 +16,8 @@ public static class AttemptApi
         api.MapPost("/attempts/{id}/leave", (string id, AttemptService attempts) => attempts.LeaveAsync(id));
         api.MapGet("/attempts/{id}/look/{view}", (string id, string view, string unit, AttemptService attempts) => attempts.LookAsync(id, view, unit));
         api.MapPost("/attempts/{id}/hypothesis", (string id, TextRequest r, AttemptService attempts) => attempts.SetHypothesis(id, r.Text));
+        api.MapGet("/attempts/{id}/script", (string id, AttemptService attempts) => attempts.ReadScriptAsync(id));
+        api.MapPost("/attempts/{id}/script", (string id, ScriptRequest r, AttemptService attempts) => attempts.RunScriptAsync(id, r));
         api.MapPost("/attempts/{id}/check", (string id, AttemptService attempts) => attempts.CheckProgressAsync(id));
         api.MapPost("/attempts/{id}/hints", (string id, AttemptService attempts) => attempts.RequestHint(id));
         api.MapPost("/attempts/{id}/submit", (string id, TextRequest r, AttemptService attempts) => attempts.SubmitAsync(id, r.Text));

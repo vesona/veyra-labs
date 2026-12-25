@@ -167,6 +167,8 @@ input.confirm-blank { border: 2px solid var(--ink); padding-block: 0.6rem; font-
 input.confirm-blank::placeholder { color: var(--muted); opacity: 1; }
 input.confirm-blank[data-match] { border-color: var(--bad); }
 textarea { font-family: var(--reading-font); line-height: var(--reading-leading); resize: vertical; }
+/* A script is code: the terminal's face, on the same line height as its line numbers, filling its pane. */
+textarea.code { font-family: var(--font-mono); line-height: 1.5rem; resize: none; border: 0; border-radius: 0; background: transparent; }
 
 @layer components {
   /* Small caps label that names a part of a page. */

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-export type Check = { id: string; label: string; passed: boolean; collateral: boolean }
+export type Check = { id: string; label: string; passed: boolean; collateral: boolean; detail?: string }
 export type ScoreCard = { resolved: boolean; score: number; xp: number; checks: Check[]; breakdown: { label: string; points: number }[] }
 export type Debrief = { card: ScoreCard; rootCause: string; learningObjectives: string[]; skills: string[]; questions?: import('./investigation').QuestionResult[] | null; takeaways?: string[]; approaches?: { how: string; when: string }[] }
 export type Attempt = {
@@ -13,7 +13,7 @@ export type Attempt = {
   events: { at: string; action: string; result: string; failed: boolean }[]
   countedUnder?: string | null
   skillChanges: { skill: string; before: number; after: number }[]
-  project: { deliverables: string[]; constraints: string[]; requirements: string[] } | null
+  project: { deliverables: string[]; constraints: string[]; requirements: string[]; script?: boolean } | null
 }
 export type Review = { verdict: string; causeScore: number; strengths: string; gaps: string; nextStep: string; model: string }
 export type Exercise = {

@@ -349,6 +349,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   // A small warm lamp on top of each rack, over its front.
   const lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffb266).multiplyScalar(3.2), fog: false })
   const housing = new THREE.MeshStandardMaterial({ color: 0x23282e, roughness: 0.4, metalness: 0.6 })
+  const fittings: THREE.Object3D[] = []
   for (const row of ROWS) for (let i = 0; i < 8; i += 2) {
     const x = row.x + row.face * 0.5, z = SLOTS[i] + 0.32
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.035, 0.26), lamp)
@@ -359,7 +360,10 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
     const stalk = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.165, 0.02), housing)
     stalk.position.set(row.x + row.face * 0.44, 2.28, z + 0.08)
     scene.add(head, hood, stalk)
+    fittings.push(head, hood, stalk)
   }
+  // Nothing touches them afterwards, so they are drawn together: two calls in place of forty-eight.
+  flatten(scene, fittings)
   let gl: THREE.WebGLRenderer
   // Comes on when the cage loses power: red, slowly pulsing, over the cage and the file servers.
   const emergency = [[floor.CAGE.x, floor.CAGE.z - 1.2], [4.6, -2]].map(([x, z]) => {

@@ -54,20 +54,52 @@ public sealed record ExerciseDefinition
 }
 
 /// <summary>
-/// The script a learner is asked to write. Its setup and tests are Bash that only ever runs on the simulated server.
+/// The script a learner is asked to write. A Bash task runs only on the simulated server. A PowerShell task runs real
+/// PowerShell on this computer, in a temporary folder, and only after the learner has allowed it.
 /// </summary>
-/// <param name="File">Where the script lives on the server.</param>
+/// <param name="File">Where the editor keeps the script, on the simulated server.</param>
 /// <param name="Starter">What the editor holds at the start.</param>
 /// <param name="Command">A command that runs it, ready to try.</param>
-/// <param name="Setup">Makes the starting files, as root.</param>
-/// <param name="Cases">Each runs the script on a new server.</param>
+/// <param name="Setup">Bash that makes the starting files of a Bash task, as root.</param>
+/// <param name="Cases">Each runs the script on a new server, or in a new folder.</param>
 /// <param name="Solution">One script that passes, so a test can prove the task can be done.</param>
-public sealed record ScriptTask(string File, string Starter, string Command, string Setup, ScriptCase[] Cases, string Solution);
+public sealed record ScriptTask(string File, string Starter, string Command, string Setup, ScriptCase[] Cases, string Solution)
+{
+    public const string PowerShell = "powershell";
+
+    /// <summary>"powershell", or nothing for Bash.</summary>
+    public string? Language { get; init; }
+
+    public bool OnThisComputer() => Language == PowerShell;
+}
 
 /// <summary>
-/// One thing the script must get right. The test runs as root, fails with a non-zero exit, and says what differed.
+/// One thing the script must get right. A Bash case is a test that runs as root, fails with a non-zero exit and says
+/// what differed. A PowerShell case is data: what is in the folder, how the script is run and what must come of it.
 /// </summary>
-public sealed record ScriptCase(string Id, string Label, string Test, string Setup = "");
+public sealed record ScriptCase(string Id, string Label, string Test = "", string Setup = "")
+{
+    public ScriptInput[]? Files { get; init; }
+    /// <summary>The arguments of each run, one after another in the same folder.</summary>
+    public string[][]? Runs { get; init; }
+    /// <summary>What the runs print, taken together.</summary>
+    public string? Output { get; init; }
+    /// <summary>The runs end with an error. Otherwise each ends with exit code 0.</summary>
+    public bool Fails { get; init; }
+    public ScriptTable? Table { get; init; }
+    /// <summary>Every file each folder holds afterwards.</summary>
+    public Dictionary<string, ScriptHeld[]>? Holds { get; init; }
+    public string[]? Absent { get; init; }
+}
+
+/// <summary>A file in the folder before a run. Days old is counted back from 10 March 2026.</summary>
+public sealed record ScriptInput(string Path, string Text = "", int Bytes = 0, bool Hidden = false, int DaysOld = 0);
+
+/// <summary>A CSV file the script must write. Rows may come in any order.</summary>
+public sealed record ScriptTable(string File, string[] Columns, string[][] Rows);
+
+/// <summary>A file that must be there. A name of * accepts any name.</summary>
+public sealed record ScriptHeld(string Name, string Text = "");
 
 /// <summary>One way to fix a problem and when to prefer it. Its solution, if any, is tested like the main one.</summary>
 public sealed record Approach(string How, string When, string[]? Solution = null);
@@ -250,6 +282,16 @@ public sealed partial class ExerciseLibrary
             Require(def.Project && def.Simulated, "a scripting task is a project that runs on the simulated server.");
             Require(script.Cases.Select(c => c.Id).Distinct().Count() == script.Cases.Length, "two cases share an id.");
             Require(def.Checks.All(c => c.Type == ScriptCheck), "a scripting task is checked by its cases.");
+            Require(script.Language is null or ScriptTask.PowerShell, "a script is Bash or PowerShell.");
+            if (script.OnThisComputer())
+            {
+                // These are made and read on the real disk, so none may point out of its temporary folder.
+                var paths = script.Cases.SelectMany(c => (c.Files ?? []).Select(f => f.Path).Concat(c.Holds?.Keys.AsEnumerable() ?? [])
+                    .Concat(c.Absent ?? []).Concat(c.Table is { } table ? [table.File] : [])).Append(Path.GetFileName(script.File));
+                Require(paths.All(p => p.Length > 0 && !Path.IsPathRooted(p) && !p.Split('/', '\\').Contains("..") && !p.Contains(':')),
+                    "a PowerShell task names only files inside its folder.");
+                Require(script.Cases.All(c => c.Runs is { Length: > 0 }), "each PowerShell case needs a run.");
+            }
         }
 
         var catalog = OperatingSystems.Find(def.Os)?.Catalog;

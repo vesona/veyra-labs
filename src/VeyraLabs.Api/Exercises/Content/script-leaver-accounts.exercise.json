@@ -1,0 +1,190 @@
+{
+  "id": "script-leaver-accounts",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Accounts for people who have left",
+  "category": "Scripting",
+  "difficulty": 3,
+  "estimatedMinutes": 30,
+  "ticket": "Audit time. Write Find-Leavers.ps1. It takes the staff list and the account list, and writes the enabled accounts whose owner is not on the staff list to a new CSV file. Do not disable anything.",
+  "learningObjectives": [
+    "Compare two lists",
+    "Clean up messy data before matching",
+    "Fail safely when the input is wrong"
+  ],
+  "skills": [
+    "windows-powershell"
+  ],
+  "prerequisites": [
+    "Reading a CSV file"
+  ],
+  "deliverables": [
+    "Find-Leavers.ps1 -Staff staff.csv -Accounts accounts.csv -Out disable.csv writes the Username and Email of each leaver"
+  ],
+  "constraints": [
+    "Match on email. Capitals and spaces around it do not matter",
+    "Leave out disabled accounts and accounts starting svc-",
+    "Write the header even when nobody is listed",
+    "If the staff list is empty, end with an error and write no file"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "language": "powershell",
+    "file": "/home/student/Find-Leavers.ps1",
+    "starter": "",
+    "command": "./Find-Leavers.ps1 -Staff staff.csv -Accounts accounts.csv -Out disable.csv",
+    "setup": "",
+    "cases": [
+      {
+        "id": "leavers",
+        "label": "The leaver is listed, whatever the capitals and spaces",
+        "files": [
+          {
+            "path": "staff.csv",
+            "text": "Email,Name\nmaria@example.com,Maria\nSAM@Example.com,Sam\n lee@example.com ,Lee\n"
+          },
+          {
+            "path": "accounts.csv",
+            "text": "Username,Email,Enabled\nmaria,Maria@example.com,True\nsam,sam@example.com ,True\nlee,lee@example.com,True\npriya,priya@example.com,True\nomar,omar@example.com,False\nsvc-backup,backup@example.com,True\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Staff",
+            "staff.csv",
+            "-Accounts",
+            "accounts.csv",
+            "-Out",
+            "disable.csv"
+          ]
+        ],
+        "table": {
+          "file": "disable.csv",
+          "columns": [
+            "Username",
+            "Email"
+          ],
+          "rows": [
+            [
+              "priya",
+              "priya@example.com"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "skip",
+        "label": "Disabled and service accounts are left out",
+        "files": [
+          {
+            "path": "staff.csv",
+            "text": "Email,Name\na@example.com,A\n"
+          },
+          {
+            "path": "accounts.csv",
+            "text": "Username,Email,Enabled\ngone,gone@example.com,True\noff,off@example.com,False\nsvc-print,print@example.com,True\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Staff",
+            "staff.csv",
+            "-Accounts",
+            "accounts.csv",
+            "-Out",
+            "disable.csv"
+          ]
+        ],
+        "table": {
+          "file": "disable.csv",
+          "columns": [
+            "Username",
+            "Email"
+          ],
+          "rows": [
+            [
+              "gone",
+              "gone@example.com"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "nobody",
+        "label": "When nobody has left, the file holds only the header",
+        "files": [
+          {
+            "path": "staff.csv",
+            "text": "Email,Name\nmaria@example.com,Maria\nSAM@Example.com,Sam\n lee@example.com ,Lee\n"
+          },
+          {
+            "path": "accounts.csv",
+            "text": "Username,Email,Enabled\nmaria,maria@example.com,True\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Staff",
+            "staff.csv",
+            "-Accounts",
+            "accounts.csv",
+            "-Out",
+            "disable.csv"
+          ]
+        ],
+        "table": {
+          "file": "disable.csv",
+          "columns": [
+            "Username",
+            "Email"
+          ],
+          "rows": []
+        }
+      },
+      {
+        "id": "empty",
+        "label": "With an empty staff list it fails and writes nothing",
+        "files": [
+          {
+            "path": "staff.csv",
+            "text": "Email,Name\n"
+          },
+          {
+            "path": "accounts.csv",
+            "text": "Username,Email,Enabled\nmaria,Maria@example.com,True\nsam,sam@example.com ,True\nlee,lee@example.com,True\npriya,priya@example.com,True\nomar,omar@example.com,False\nsvc-backup,backup@example.com,True\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Staff",
+            "staff.csv",
+            "-Accounts",
+            "accounts.csv",
+            "-Out",
+            "disable.csv"
+          ]
+        ],
+        "fails": true,
+        "absent": [
+          "disable.csv"
+        ]
+      }
+    ],
+    "solution": "param(\n    [string] $Staff,\n    [string] $Accounts,\n    [string] $Out\n)\n$ErrorActionPreference = 'Stop'\n\n$people = @(Import-Csv -LiteralPath $Staff)\nif ($people.Count -eq 0) {\n    [Console]::Error.WriteLine('The staff list is empty. Nothing was written.')\n    exit 1\n}\n\n$current = @{}\nforeach ($person in $people) { $current[$person.Email.Trim()] = $true }\n\n$leavers = @(Import-Csv -LiteralPath $Accounts | Where-Object {\n    $_.Enabled -eq 'True' -and\n    $_.Username -notlike 'svc-*' -and\n    -not $current.ContainsKey($_.Email.Trim())\n})\n\nif ($leavers.Count -gt 0) {\n    $leavers | Select-Object Username, Email | Export-Csv -LiteralPath $Out -NoTypeInformation\n} else {\n    Set-Content -LiteralPath $Out -Value '\"Username\",\"Email\"'\n}\n"
+  },
+  "hints": [
+    "Read both files with Import-Csv. Stop early if the staff list has no rows.",
+    "Put the staff emails into a hashtable after .Trim(). Its keys ignore capitals.",
+    "Wrap the result in @( ) so that .Count works for none and for one.",
+    "Export-Csv writes nothing at all for an empty list, so write the header yourself then."
+  ],
+  "rootCause": "One way:\n\nparam(\n    [string] $Staff,\n    [string] $Accounts,\n    [string] $Out\n)\n$ErrorActionPreference = 'Stop'\n\n$people = @(Import-Csv -LiteralPath $Staff)\nif ($people.Count -eq 0) {\n    [Console]::Error.WriteLine('The staff list is empty. Nothing was written.')\n    exit 1\n}\n\n$current = @{}\nforeach ($person in $people) { $current[$person.Email.Trim()] = $true }\n\n$leavers = @(Import-Csv -LiteralPath $Accounts | Where-Object {\n    $_.Enabled -eq 'True' -and\n    $_.Username -notlike 'svc-*' -and\n    -not $current.ContainsKey($_.Email.Trim())\n})\n\nif ($leavers.Count -gt 0) {\n    $leavers | Select-Object Username, Email | Export-Csv -LiteralPath $Out -NoTypeInformation\n} else {\n    Set-Content -LiteralPath $Out -Value '\"Username\",\"Email\"'\n}",
+  "takeaways": [
+    "An empty input usually means something broke, not that everyone left.",
+    "Clean both sides before you compare them.",
+    "Report first, and change accounts only after someone has read the report."
+  ]
+}

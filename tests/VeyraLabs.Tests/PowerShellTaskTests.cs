@@ -1,0 +1,62 @@
+using VeyraLabs.Api;
+using Veyra.Labs.Simulated;
+using VeyraLabs.Api.Exercises;
+using VeyraLabs.Api.Services;
+
+namespace VeyraLabs.Tests;
+
+// These run real PowerShell, on the task's own files in temporary folders. Without PowerShell they are skipped.
+public sealed class PowerShellTaskTests
+{
+    private static readonly ExerciseLibrary Library = new();
+
+    public static TheoryData<string> Tasks => [.. Library.Projects.Where(d => d.Script?.OnThisComputer() == true).Select(d => d.Id)];
+
+    [Theory]
+    [MemberData(nameof(Tasks))]
+    public async Task Each_task_fails_with_no_script_and_passes_with_its_solution(string id)
+    {
+        if (PowerShellRunner.Find() is null) return;
+        var exercise = ExerciseLibrary.Instantiate(Library.Find(id)!, 1);
+
+        Assert.All(await Grade(exercise, exercise.Script!.Starter), c => Assert.False(c.Passed, c.Id));
+        Assert.All(await Grade(exercise, exercise.Script.Solution), c => Assert.True(c.Passed, $"{c.Id}: {c.Detail}"));
+    }
+
+    [Theory]
+    // No -Force, so hidden files are missed.
+    [InlineData("script-big-files", "param($Path, [int]$MinKB)\nGet-ChildItem -LiteralPath $Path -File -Recurse | ? Length -ge ($MinKB*1KB) | sort @{e='Length';desc=$true}, Name | % { \"$($_.Length) $($_.Name)\" }\n", "hidden")]
+    // Every row is counted.
+    [InlineData("script-noisy-accounts", "param($Csv, [int]$Limit)\nImport-Csv $Csv | group { $_.User.ToLower() } | ? Count -ge $Limit | sort @{e='Count';desc=$true}, Name | % { \"$($_.Name) $($_.Count)\" }\n", "success")]
+    // Nothing checks for an empty staff list.
+    [InlineData("script-leaver-accounts", "param($Staff, $Accounts, $Out)\n$c=@{}; Import-Csv $Staff | % { $c[$_.Email.Trim()]=1 }\nImport-Csv $Accounts | ? { $_.Enabled -eq 'True' -and $_.Username -notlike 'svc-*' -and -not $c.ContainsKey($_.Email.Trim()) } | select Username,Email | Export-Csv $Out -NoTypeInformation\n", "empty")]
+    // -Force overwrites what is already archived.
+    [InlineData("script-old-logs", "param($Path, $Archive, [int]$Days, [datetime]$Now=(Get-Date))\nNew-Item -ItemType Directory $Archive -Force | Out-Null\nGet-ChildItem $Path -File -Filter *.log | ? LastWriteTime -lt $Now.AddDays(-$Days) | % { Move-Item -LiteralPath $_.FullName $Archive -Force }\n", "clash")]
+    public async Task A_careless_script_is_caught(string id, string script, string failing)
+    {
+        if (PowerShellRunner.Find() is null) return;
+
+        var graded = await Grade(ExerciseLibrary.Instantiate(Library.Find(id)!, 1), script);
+
+        Assert.Contains(graded, c => c.Id == failing && !c.Passed);
+    }
+
+    [Fact]
+    public async Task A_typed_command_runs_the_script_and_nothing_else()
+    {
+        var task = ExerciseLibrary.Instantiate(Library.Find("script-big-files")!, 1).Script!;
+        await Assert.ThrowsAsync<LabException>(() => PowerShellGrading.TryAsync("", task, "Remove-Item x"));
+        if (PowerShellRunner.Find() is null) return;
+
+        var (output, error, code) = await PowerShellGrading.TryAsync("param($Say)\n\"$Say|$env:USERNAME$env:USER\"\n", task, "./Get-BigFiles.ps1 -Say 'a; b'");
+
+        Assert.Equal(("a; b|\n", "", 0), (output, error, code));
+    }
+
+    private static Task<CheckOutcome[]> Grade(ExerciseDefinition exercise, string script)
+    {
+        var machine = new SimulatedLab().Machine;
+        machine.Put(exercise.Script!.File, script, SimMachine.Learner, SimMachine.Learner, "755");
+        return PowerShellGrading.RunAsync(machine, exercise.Script, exercise.Checks);
+    }
+}

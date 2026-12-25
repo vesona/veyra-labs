@@ -1,24 +1,28 @@
 import { Loader2, Play } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { post, request } from '../lib/api'
+import { keepScriptCode, post, request } from '../lib/api'
 import { openScript } from '../lib/scriptEditor'
 import { Alert, Button } from './ui'
 
 type Ran = { text: string; output: string; error: string; code: number }
+type File = { path: string; text: string; command: string; language: 'bash' | 'powershell'; samples: string[] | null; available: boolean; allowed: boolean; unlocked: boolean; codeFile: string | null }
 
 const INDENT = '    '
 
 /**
  * The script of a scripting task, beside the terminal. It is the file on the server: what is typed here is saved
- * there after a pause, and changes made in the terminal show up when the editor is next used.
+ * there after a pause, and changes made in the terminal show up when the editor is next used. A PowerShell script
+ * runs on this computer, so it waits for a yes first.
  */
 export default function ScriptEditor({ attemptId }: { attemptId: string }) {
   const url = `/api/attempts/${attemptId}/script`
-  const [path, setPath] = useState('')
+  const [file, setFile] = useState<File>()
+  const real = useRef(false)
   const [text, setText] = useState<string>()
   const [command, setCommand] = useState('')
   const [ran, setRan] = useState<Ran & { command: string }>()
   const [running, setRunning] = useState(false)
+  const [code, setCode] = useState('')
   const [failure, setFailure] = useState('')
   const [unsaved, setUnsaved] = useState(false)
   const latest = useRef('')
@@ -29,10 +33,11 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
 
   const load = useCallback(async () => {
     try {
-      const file = await request<{ path: string; text: string; command: string }>(url)
+      const file = await request<File>(url)
+      real.current = file.language === 'powershell'
+      setFile(file)
       if (dirty.current) return
       latest.current = file.text
-      setPath(file.path)
       setText(file.text)
       setCommand((typed) => typed || file.command)
     } catch (e) {
@@ -43,7 +48,8 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
   // One request at a time, in order, so an older copy never lands on a newer one.
   const send = useCallback((line: string) => {
     const next = queue.current.then(async () => {
-      const sent = dirty.current ? latest.current : null
+      // On this computer only what is on screen runs, so it is always sent with the command.
+      const sent = dirty.current || (line && real.current) ? latest.current : null
       if (sent === null && !line) return
       try {
         const result = await post<Ran>(url, { text: sent, command: line })
@@ -86,9 +92,25 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
     setUnsaved(true)
   }
 
+  const powershell = file?.language === 'powershell'
+  const blocked = powershell && !(file.available && file.allowed && file.unlocked)
+  const asking = blocked && file.available
+  const allow = async () => {
+    const pasted = code.trim()
+    if (!file?.unlocked && !pasted) return
+    if (!file?.unlocked) keepScriptCode(pasted)
+    try {
+      setFile(await post<File>(`${url}/allow`))
+      setFailure('')
+    } catch (e) {
+      if (!file?.unlocked) keepScriptCode('')
+      setFailure((e as Error).message)
+    }
+  }
+
   const run = async () => {
     const line = command.trim()
-    if (!line || running) return
+    if (!line || running || blocked) return
     setRunning(true)
     try {
       const result = await send(line)
@@ -122,7 +144,7 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex items-baseline justify-between gap-3 border-b border-line px-3 py-1.5">
-        <label htmlFor="script" className="min-w-0 truncate font-mono text-sm">{path}</label>
+        <label htmlFor="script" className="min-w-0 truncate font-mono text-sm">{powershell ? file.path.slice(file.path.lastIndexOf('/') + 1) : file?.path}</label>
         <span role="status" className="text-sm text-muted">{unsaved ? 'Saving…' : text === undefined ? 'Opening…' : 'Saved'}</span>
       </div>
       <div className="flex min-h-0 flex-1 bg-surface font-mono text-sm leading-6">
@@ -138,10 +160,30 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
       <form className="flex items-center gap-2 border-t border-line px-3 py-2" onSubmit={(e) => { e.preventDefault(); void run() }}>
         <input aria-label="Command that runs the script" value={command} spellCheck={false} autoComplete="off" autoCapitalize="off"
           onChange={(e) => setCommand(e.target.value)} className="min-w-0 flex-1 font-mono text-sm" />
-        <Button type="submit" size="sm" disabled={running || text === undefined}>
+        <Button type="submit" size="sm" disabled={running || blocked || text === undefined}>
           {running ? <Loader2 size={15} aria-hidden className="animate-spin" /> : <Play size={15} aria-hidden />} Run
         </Button>
       </form>
+      {powershell && (!file.available ? (
+        <p className="note m-0 text-sm [--note:var(--warn)]">
+          Running PowerShell is switched off, because this copy of Veyra Labs can be reached from other computers.
+        </p>
+      ) : asking ? (
+        <form className="note text-sm [--note:var(--warn)]" onSubmit={(e) => { e.preventDefault(); void allow() }}>
+          <p><b>PowerShell runs on this computer, as you.</b> A script can read, change or delete anything you can. Run, Check progress and Submit all run it in a new temporary folder, which does not protect your other files.</p>
+          {!file.unlocked && (
+            <>
+              <label htmlFor="script-code" className="mt-2 block">Paste the code from <span className="font-mono break-all select-all">{file.codeFile}</span>. Only your account can read that file, and you paste it once.</label>
+              <input id="script-code" value={code} onChange={(e) => setCode(e.target.value)} spellCheck={false} autoComplete="off" autoCapitalize="off" className="mt-1 max-w-sm font-mono text-sm" />
+            </>
+          )}
+          <Button type="submit" size="sm" variant="secondary" className="mt-2 block" disabled={!file.unlocked && !code.trim()}>Allow for this task</Button>
+          {/* Said here, because on a short screen the output below is out of sight. */}
+          <Alert>{failure}</Alert>
+        </form>
+      ) : (
+        <p className="m-0 border-t border-line px-3 py-1 text-sm text-muted">Runs on this computer. Each run gets a new folder holding {file.samples?.join(', ')}</p>
+      ))}
       <div role="log" aria-label="Output of the last run" className="h-28 shrink-0 overflow-auto border-t border-line bg-sunk px-3 py-2 font-mono text-sm min-[1440px]:h-40">
         {ran ? (
           <>
@@ -151,7 +193,7 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
             <p className="mt-1 text-muted">Exit code {ran.code}</p>
           </>
         ) : <p className="text-muted">Run the script to see what it prints and its exit code.</p>}
-        <Alert>{failure}</Alert>
+        {!asking && <Alert>{failure}</Alert>}
       </div>
     </div>
   )

@@ -52,5 +52,6 @@
   { "key": "veyralabs.places.level", "part": "preferences", "export": false },
   { "key": "veyralabs.thrifty", "part": "preferences", "export": false },
   { "key": "veyralabs.copy.frameRate", "part": "preferences", "export": false },
+  { "key": "veyralabs.scriptCode", "part": "preferences", "export": false },
   { "key": "veyralabs.reloaded", "part": "preferences", "export": false }
 ]

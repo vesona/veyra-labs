@@ -107,6 +107,11 @@ app.Services.GetRequiredService<Studio>().LoadSaved(app.Logger);
 var settings = app.Services.GetRequiredService<Store>();
 app.Services.GetRequiredService<ExerciseLibrary>().Chosen = () => settings.ChosenSystem();
 app.Services.GetRequiredService<AttemptService>().CloseOrphans();
+// Running a script on this computer needs a code from a file in the data folder (ScriptKey), and stays off when the
+// app listens to anything but this computer.
+if ((builder.Configuration["Urls"] ?? "http://localhost:5180").Split(';', StringSplitOptions.RemoveEmptyEntries)
+    .All(url => Uri.TryCreate(url, UriKind.Absolute, out var address) && address.IsLoopback))
+    app.Services.GetRequiredService<AttemptService>().Key = new ScriptKey(Path.Combine(dataDirectory, "script-code.txt"));
 
 // The app drives terminals and VMs, so only this computer's own pages may call it.
 app.Use(async (context, next) =>

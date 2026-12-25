@@ -102,6 +102,8 @@ export default function AttemptPage() {
   const walked = attempt.events.some((e) => e.action === 'Walkthrough started')
   const walking = active && walked && !took
   const scripting = active && !!project?.script && attempt.environmentAvailable
+  // PowerShell tasks run on this computer, so the Linux terminal has no part in them.
+  const terminal = project?.script !== 'powershell'
   // A terminal that started over, or was resumed, is a new one.
   const session = `${attempt.savedAt}-${attempt.events.filter((e) => e.action === 'Started over').length}`
   const walk = async () => {
@@ -118,8 +120,8 @@ export default function AttemptPage() {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Difficulty level={attempt.difficulty} />
           <span className="inline-flex items-center">
-            <Badge className={attempt.labId ? 'border-good/60 text-good' : 'border-warn/60 text-warn'}>{attempt.environment}</Badge>
-            {!attempt.labId && <Hint about="a simulated server">A practice machine built into Veyra Labs. It supports a limited set of commands; type help in the terminal.</Hint>}
+            <Badge className={attempt.labId ? 'border-good/60 text-good' : 'border-warn/60 text-warn'}>{terminal ? attempt.environment : 'This computer'}</Badge>
+            {!attempt.labId && terminal && <Hint about="a simulated server">A practice machine built into Veyra Labs. It supports a limited set of commands; type help in the terminal.</Hint>}
             {rack && prefs.tabPlaces && <Link to="/night" className="link text-sm" onClick={() => localStorage.setItem(`veyralabs.night.${rack.name}`, attempt.id)}>See it in the office</Link>}
             {attempt.exerciseId.startsWith('win-') && prefs.tabPlaces && <Link to={`/case/${attempt.exerciseId}`} className="link text-sm">Investigate it in the clinic</Link>}
           </span>
@@ -214,7 +216,7 @@ export default function AttemptPage() {
 
         {active && !walking && (
           <ol className="mt-6">
-            <li className="mb-5"><WhatIsChecked what={project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></li>
+            <li className="mb-5"><WhatIsChecked what={project?.script === 'powershell' ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></li>
             <Step number={1} done={!!attempt.hypothesis} title={project ? 'Plan it' : 'Form a hypothesis'} htmlFor="hypothesis"
               help={(project ? 'What will you make, and in what order?' : 'What do you suspect, and why?') + (free ? ' Optional.' : ' Required before the first hint.')}>
               <Saved id={`attempt.${attempt.id}.hypothesis`} saved={attempt.hypothesis}>
@@ -227,7 +229,7 @@ export default function AttemptPage() {
               </Saved>
             </Step>
 
-            <Step number={2} title={project ? 'Build it' : 'Investigate and repair'} help={project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : 'Work in the terminal. A hint is there if you stall.'}>
+            <Step number={2} title={project ? 'Build it' : 'Investigate and repair'} help={project?.script === 'powershell' ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : 'Work in the terminal. A hint is there if you stall.'}>
                 {attempt.hints.map((h) => (
                   <p key={h.level} className="unroll note mb-2 reading-face [--note:var(--accent)]">
                     <b className="font-sans text-sm text-accent">Hint {h.level}.</b> {h.text}
@@ -294,6 +296,7 @@ export default function AttemptPage() {
           <ScriptEditor key={session} attemptId={attempt.id} />
         </section>
       )}
+      {terminal && (
       <section aria-label="Terminal" className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:flex-1', scripting && 'lg:min-h-0 lg:flex-[2] min-[1440px]:flex-1')}>
         {attempt.environmentAvailable && !attempt.labId && !walking && !attempt.exerciseId.startsWith('win-') && (
           <div className="flex justify-end border-b border-line px-3 py-1">
@@ -307,6 +310,12 @@ export default function AttemptPage() {
         )}
         </div>
       </section>
+      )}
+      {!terminal && !scripting && (
+        <p className="delayed m-0 grid flex-1 place-items-center bg-sunk p-6 text-center font-serif text-muted italic">
+          {attempt.status === 'paused' ? 'Saved. Resume to get your script back.' : 'This task has ended.'}
+        </p>
+      )}
       </div>
 
     </main>

@@ -1,0 +1,160 @@
+{
+  "id": "script-noisy-accounts",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Which accounts are under attack?",
+  "category": "Scripting",
+  "difficulty": 2,
+  "estimatedMinutes": 20,
+  "ticket": "Here is an export of sign-ins. Write Find-NoisyAccounts.ps1. It takes the CSV file and a limit, and lists the accounts with that many failures or more.",
+  "learningObjectives": [
+    "Read a CSV file as objects",
+    "Group and count",
+    "Treat names without regard to capitals"
+  ],
+  "skills": [
+    "windows-powershell"
+  ],
+  "prerequisites": [
+    "Reading a CSV file"
+  ],
+  "deliverables": [
+    "Find-NoisyAccounts.ps1 -Csv FILE -Limit N prints name count for each account with N or more failures"
+  ],
+  "constraints": [
+    "Capitals in a name do not matter, and the name is printed in lowercase",
+    "Most failures first, then by name",
+    "Print nothing when no one qualifies"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "language": "powershell",
+    "file": "/home/student/Find-NoisyAccounts.ps1",
+    "starter": "",
+    "command": "./Find-NoisyAccounts.ps1 -Csv signins.csv -Limit 2",
+    "setup": "",
+    "cases": [
+      {
+        "id": "list",
+        "label": "Accounts at or over the limit are listed, most failures first",
+        "files": [
+          {
+            "path": "signins.csv",
+            "text": "Time,User,Result\n2026-03-09T22:00:00,priya,Failure\n2026-03-09T22:01:00,maria,Success\n2026-03-09T22:02:00,Priya,Failure\n2026-03-09T22:03:00,sam,Failure\n2026-03-09T22:04:00,PRIYA,Failure\n2026-03-09T22:05:00,sam,Failure\n2026-03-09T22:06:00,maria,Success\n2026-03-09T22:07:00,chen,Failure\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Csv",
+            "signins.csv",
+            "-Limit",
+            "2"
+          ]
+        ],
+        "output": "priya 3\nsam 2"
+      },
+      {
+        "id": "success",
+        "label": "Successful sign-ins are not counted",
+        "files": [
+          {
+            "path": "a.csv",
+            "text": "Time,User,Result\n2026-03-09T22:00:00,maria,Success\n2026-03-09T22:01:00,maria,Success\n2026-03-09T22:02:00,maria,Success\n2026-03-09T22:03:00,lee,Failure\n2026-03-09T22:04:00,lee,Failure\n2026-03-09T22:05:00,maria,Failure\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Csv",
+            "a.csv",
+            "-Limit",
+            "2"
+          ]
+        ],
+        "output": "lee 2"
+      },
+      {
+        "id": "ties",
+        "label": "Equal counts go by name, in lowercase",
+        "files": [
+          {
+            "path": "a.csv",
+            "text": "Time,User,Result\n2026-03-09T22:00:00,Zed,Failure\n2026-03-09T22:01:00,Amy,Failure\n2026-03-09T22:02:00,ZED,Failure\n2026-03-09T22:03:00,amy,Failure\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Csv",
+            "a.csv",
+            "-Limit",
+            "2"
+          ]
+        ],
+        "output": "amy 2\nzed 2"
+      },
+      {
+        "id": "one",
+        "label": "One matching row works",
+        "files": [
+          {
+            "path": "a.csv",
+            "text": "Time,User,Result\n2026-03-09T22:00:00,Kim,Failure\n2026-03-09T22:01:00,kim,Success\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Csv",
+            "a.csv",
+            "-Limit",
+            "1"
+          ]
+        ],
+        "output": "kim 1"
+      },
+      {
+        "id": "none",
+        "label": "When no one qualifies it prints nothing",
+        "files": [
+          {
+            "path": "a.csv",
+            "text": "Time,User,Result\n2026-03-09T22:00:00,kim,Failure\n"
+          },
+          {
+            "path": "b.csv",
+            "text": "Time,User,Result\n2026-03-09T22:00:00,kim,Success\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Csv",
+            "a.csv",
+            "-Limit",
+            "1"
+          ],
+          [
+            "-Csv",
+            "b.csv",
+            "-Limit",
+            "1"
+          ]
+        ],
+        "output": "kim 1"
+      }
+    ],
+    "solution": "param(\n    [string] $Csv,\n    [int] $Limit\n)\n\nImport-Csv -LiteralPath $Csv |\n    Where-Object Result -eq 'Failure' |\n    Group-Object { $_.User.ToLower() } |\n    Where-Object Count -ge $Limit |\n    Sort-Object @{ Expression = 'Count'; Descending = $true }, Name |\n    ForEach-Object { \"$($_.Name) $($_.Count)\" }\n"
+  },
+  "hints": [
+    "Import-Csv turns each row into an object with Time, User and Result.",
+    "Group-Object gives you a Name and a Count for each group.",
+    "Filter the failures, group by the name in lowercase, then filter on Count.",
+    "Sort-Object takes two keys, and each can have its own direction."
+  ],
+  "rootCause": "One way:\n\nparam(\n    [string] $Csv,\n    [int] $Limit\n)\n\nImport-Csv -LiteralPath $Csv |\n    Where-Object Result -eq 'Failure' |\n    Group-Object { $_.User.ToLower() } |\n    Where-Object Count -ge $Limit |\n    Sort-Object @{ Expression = 'Count'; Descending = $true }, Name |\n    ForEach-Object { \"$($_.Name) $($_.Count)\" }",
+  "takeaways": [
+    "One person can be spelled three ways.",
+    "Count only what the question asks about.",
+    "Test with one match and with none."
+  ]
+}

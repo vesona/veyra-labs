@@ -1,5 +1,4 @@
 using Veyra.Labs.Environments;
-using Veyra.Labs.Simulated;
 using VeyraLabs.Api.Exercises;
 
 namespace VeyraLabs.Api.Services;
@@ -57,9 +56,6 @@ public static class LabChecks
 {
     public static async Task<CheckOutcome[]> RunAsync(ILab lab, ILabCatalog catalog, ExerciseDefinition exercise)
     {
-        if (exercise.Script is { } task)
-            return lab is SimulatedLab sim ? ScriptGrading.Run(sim.Machine, task, exercise.Checks)
-                : throw new LabException("Scripting tasks run on the simulated server only.", 409);
         var probes = exercise.Checks.Select(c => catalog.Probe(c.Condition)).ToArray();
         var outputs = await lab.RunChecksAsync(probes.Select(p => p.Command).ToArray(), CancellationToken.None);
         return exercise.Checks.Select((check, i) => new CheckOutcome(check.Id, check.Label, probes[i].Passes(outputs[i]), check.Collateral)).ToArray();

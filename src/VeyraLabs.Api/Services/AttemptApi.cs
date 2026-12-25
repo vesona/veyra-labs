@@ -16,11 +16,12 @@ public static class AttemptApi
         api.MapPost("/attempts/{id}/leave", (string id, AttemptService attempts) => attempts.LeaveAsync(id));
         api.MapGet("/attempts/{id}/look/{view}", (string id, string view, string unit, AttemptService attempts) => attempts.LookAsync(id, view, unit));
         api.MapPost("/attempts/{id}/hypothesis", (string id, TextRequest r, AttemptService attempts) => attempts.SetHypothesis(id, r.Text));
-        api.MapGet("/attempts/{id}/script", (string id, AttemptService attempts) => attempts.ReadScriptAsync(id));
-        api.MapPost("/attempts/{id}/script", (string id, ScriptRequest r, AttemptService attempts) => attempts.RunScriptAsync(id, r));
-        api.MapPost("/attempts/{id}/check", (string id, AttemptService attempts) => attempts.CheckProgressAsync(id));
+        api.MapGet("/attempts/{id}/script", (string id, HttpRequest http, AttemptService attempts) => attempts.ReadScriptAsync(id, Code(http)));
+        api.MapPost("/attempts/{id}/script", (string id, ScriptRequest r, HttpRequest http, AttemptService attempts) => attempts.RunScriptAsync(id, r, Code(http)));
+        api.MapPost("/attempts/{id}/script/allow", (string id, HttpRequest http, AttemptService attempts) => attempts.AllowScriptsAsync(id, Code(http)));
+        api.MapPost("/attempts/{id}/check", (string id, HttpRequest http, AttemptService attempts) => attempts.CheckProgressAsync(id, Code(http)));
         api.MapPost("/attempts/{id}/hints", (string id, AttemptService attempts) => attempts.RequestHint(id));
-        api.MapPost("/attempts/{id}/submit", (string id, TextRequest r, AttemptService attempts) => attempts.SubmitAsync(id, r.Text));
+        api.MapPost("/attempts/{id}/submit", (string id, TextRequest r, HttpRequest http, AttemptService attempts) => attempts.SubmitAsync(id, r.Text, Code(http)));
         api.MapPost("/attempts/{id}/abandon", (string id, AttemptService attempts) => attempts.AbandonAsync(id));
         api.MapPost("/attempts/{id}/reset", (string id, ConfirmRequest r, AttemptService attempts) => attempts.ResetAsync(id, r.Confirmed));
         api.MapPost("/attempts/{id}/restore", (string id, ConfirmRequest r, AttemptService attempts) => attempts.RestoreAsync(id, r.Confirmed));
@@ -46,4 +47,7 @@ public static class AttemptApi
         api.MapPost("/attempts/{id}/chat", (string id, TextRequest r, Tutor tutor, HttpContext context) =>
             StreamText(context, tutor.ChatAsync(id, r.Text, context.RequestAborted)));
     }
+
+    // The code that PowerShell tasks ask for, as the page holds it.
+    private static string? Code(HttpRequest request) => request.Headers["X-Script-Code"];
 }

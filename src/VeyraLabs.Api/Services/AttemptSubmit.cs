@@ -12,7 +12,7 @@ namespace VeyraLabs.Api.Services;
 // Ending an attempt: check, score and abandon.
 public sealed partial class AttemptService
 {
-    public async Task<AttemptView> SubmitAsync(string id, string explanation)
+    public async Task<AttemptView> SubmitAsync(string id, string explanation, string? code = null)
     {
         var text = (explanation ?? "").Trim();
         if (text.Length > 8000 || (text.Length < MinimumExplanation && !Walked(id) && !Find(id).WritingOptional))
@@ -24,6 +24,7 @@ public sealed partial class AttemptService
             var attempt = Active(id);
             var exercise = ExerciseLibrary.Instantiate(Exercise(attempt), attempt.Seed);
             RequirePower(attempt);
+            RequireAllowed(id, exercise, code);
             // Another server being down is never graded.
             if (attempt.LabId is null && Environment(attempt) is SimulatedLab own) own.Machine.CutOffFrom = null;
             var outcomes = await Recording(id, "Checking the work failed", () => RunChecksAsync(Environment(attempt), exercise));

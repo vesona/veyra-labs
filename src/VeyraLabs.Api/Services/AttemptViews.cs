@@ -47,7 +47,7 @@ public sealed partial class AttemptService
         {
             WritingOptional = a.WritingOptional,
             Project = exercise is { Project: true }
-                ? new(exercise.Deliverables, exercise.Constraints, exercise.Checks.Select(c => c.Label).ToArray(), exercise.Script is not null) : null,
+                ? new(exercise.Deliverables, exercise.Constraints, exercise.Checks.Select(c => c.Label).ToArray(), exercise.Script is { } script ? script.Language ?? "bash" : null) : null,
         };
     }
 }

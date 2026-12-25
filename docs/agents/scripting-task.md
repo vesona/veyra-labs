@@ -1,6 +1,6 @@
 # Add a scripting task
 
-A project where the learner writes one Bash script. It is graded by what the script does, on the simulated server only.
+A project where the learner writes one script, in Bash or PowerShell. It is graded by what the script does.
 
 **Add** `src/VeyraLabs.Api/Exercises/Content/script-<id>.exercise.json`: the format in [project.md](project.md) with
 `"simulated": true`, empty `operations` and `checks`, and a `script` object:
@@ -14,6 +14,12 @@ A project where the learner writes one Bash script. It is graded by what the scr
 **Copy** `Exercises/Content/script-service-check.exercise.json`.
 
 **Also change** `tests/VeyraLabs.Tests/ScriptTaskTests.cs`: add a careless script and the case that must catch it.
+
+**PowerShell** (copy `script-big-files.exercise.json`): add `"language": "powershell"` and leave `setup` empty. It runs
+real PowerShell on the computer, so it asks for the code in `script-code.txt` in the data folder, and then asks the learner to
+allow it. It is off when the app listens to anything but this computer. A case is data: `files` to put in a new folder, `runs` (the arguments of each run), and what must come of them:
+`output`, `table` (a CSV file), `holds` (every file in a folder), `absent` or `fails`. Its tests are in
+`PowerShellTaskTests.cs`, and are skipped where PowerShell is not installed.
 
 **Test**: `dotnet test tests/VeyraLabs.Tests --filter "FullyQualifiedName~ScriptTaskTests"`.
 

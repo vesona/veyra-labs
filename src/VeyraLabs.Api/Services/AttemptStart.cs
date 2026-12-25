@@ -35,7 +35,8 @@ public sealed partial class AttemptService
                 var sim = new SimulatedLab();
                 foreach (var step in exercise.Operations) sim.Machine.Apply(step);
                 StartScript(sim.Machine, exercise);
-                await RequireProblemAsync(sim, exercise);
+                // A script on this computer is never run unasked, and a task with no script yet is not met.
+                if (exercise.Script?.OnThisComputer() != true) await RequireProblemAsync(sim, exercise);
                 attempt = attempt with { Status = "active" };
                 store.SaveAttempt(attempt);
                 Track(attempt.Id, sim);
@@ -127,6 +128,12 @@ public sealed partial class AttemptService
             throw new LabException("The fault did not take effect, so there is nothing to solve.");
     }
 
-    private static Task<CheckOutcome[]> RunChecksAsync(ILab lab, ExerciseDefinition exercise) =>
-        LabChecks.RunAsync(lab, OperatingSystems.Get(exercise.Os).Catalog, exercise);
+    private static Task<CheckOutcome[]> RunChecksAsync(ILab lab, ExerciseDefinition exercise)
+    {
+        if (exercise.Script is not { } task) return LabChecks.RunAsync(lab, OperatingSystems.Get(exercise.Os).Catalog, exercise);
+        if (lab is not SimulatedLab sim) throw new LabException("Scripting tasks run on the simulated server only.", 409);
+        return task.OnThisComputer()
+            ? PowerShellGrading.RunAsync(sim.Machine, task, exercise.Checks)
+            : Task.FromResult(ScriptGrading.Run(sim.Machine, task, exercise.Checks));
+    }
 }

@@ -47,7 +47,7 @@ public static class LearningPath
         if (quick is null && library.All.Where(e => Free(e) && e.EstimatedMinutes <= ShortMinutes).OrderBy(e => e.Difficulty).FirstOrDefault() is { } small)
             quick = new("problem", small.Id, small.Title, "A problem small enough to finish in one go.", small.EstimatedMinutes);
 
-        var project = library.Projects.Where(Free).OrderBy(e => e.EstimatedMinutes < LongMinutes).ThenBy(e => e.Difficulty).FirstOrDefault();
+        var project = library.Projects.Where(Free).Where(e => e.Script?.OnThisComputer() != true).OrderBy(e => e.EstimatedMinutes < LongMinutes).ThenBy(e => e.Difficulty).FirstOrDefault();
         var large = project ?? library.All.Where(Free).OrderByDescending(e => e.EstimatedMinutes).ThenBy(e => e.Difficulty).FirstOrDefault();
         return new(quick, large is null ? null : new("problem", large.Id, large.Title,
             project is null ? "The longest problem you have not solved." : "A project: build something from a blank server.", large.EstimatedMinutes));

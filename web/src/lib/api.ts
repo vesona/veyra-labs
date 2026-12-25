@@ -13,7 +13,7 @@ export type Attempt = {
   events: { at: string; action: string; result: string; failed: boolean }[]
   countedUnder?: string | null
   skillChanges: { skill: string; before: number; after: number }[]
-  project: { deliverables: string[]; constraints: string[]; requirements: string[]; script?: boolean } | null
+  project: { deliverables: string[]; constraints: string[]; requirements: string[]; script?: string | null } | null
 }
 export type Review = { verdict: string; causeScore: number; strengths: string; gaps: string; nextStep: string; model: string }
 export type Exercise = {
@@ -66,11 +66,21 @@ export async function* words(response: Response) {
   }
 }
 
+const codeName = 'veyralabs.scriptCode'
+/** The code that lets PowerShell tasks run, pasted once and kept in this browser. */
+export const keepScriptCode = (code: string) => code ? localStorage.setItem(codeName, code) : localStorage.removeItem(codeName)
+
+// Sent only with what concerns one attempt, which is where a script can run.
+function scriptCodeHeader(url: string): Record<string, string> {
+  const code = url.startsWith('/api/attempts/') ? localStorage.getItem(codeName) : null
+  return code ? { 'X-Script-Code': code } : {}
+}
+
 export async function request<T>(url: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
   const response = await reach(url, {
     method,
     signal,
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...scriptCodeHeader(url) },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
   if (response.status === 204) return undefined as T

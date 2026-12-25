@@ -1,0 +1,190 @@
+{
+  "id": "script-big-files",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "What is filling the disk?",
+  "category": "Scripting",
+  "difficulty": 1,
+  "estimatedMinutes": 20,
+  "ticket": "The share is nearly full. Write Get-BigFiles.ps1. It takes a folder and a size in KB, and lists the files of at least that size, biggest first.",
+  "learningObjectives": [
+    "Read named parameters",
+    "Filter and sort objects in a pipeline",
+    "Include hidden files and subfolders"
+  ],
+  "skills": [
+    "windows-powershell"
+  ],
+  "prerequisites": [
+    "Listing files"
+  ],
+  "deliverables": [
+    "Get-BigFiles.ps1 -Path FOLDER -MinKB N prints BYTES NAME for each file of at least N KB, biggest first"
+  ],
+  "constraints": [
+    "Look in all subfolders and include hidden files",
+    "A file of exactly N KB counts. 1 KB is 1024 bytes",
+    "Files of the same size go in name order. Print nothing if none match"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "language": "powershell",
+    "file": "/home/student/Get-BigFiles.ps1",
+    "starter": "",
+    "command": "./Get-BigFiles.ps1 -Path share -MinKB 4",
+    "setup": "",
+    "cases": [
+      {
+        "id": "list",
+        "label": "Files of at least the size are listed, biggest first",
+        "files": [
+          {
+            "path": "share/plan.docx",
+            "bytes": 6000
+          },
+          {
+            "path": "share/old/video.mp4",
+            "bytes": 20000
+          },
+          {
+            "path": "share/old/notes.txt",
+            "bytes": 900
+          },
+          {
+            "path": "share/reports/q1.xlsx",
+            "bytes": 4096
+          },
+          {
+            "path": "share/.cache.bin",
+            "bytes": 8000,
+            "hidden": true
+          }
+        ],
+        "runs": [
+          [
+            "-Path",
+            "share",
+            "-MinKB",
+            "5"
+          ]
+        ],
+        "output": "20000 video.mp4\n8000 .cache.bin\n6000 plan.docx"
+      },
+      {
+        "id": "hidden",
+        "label": "Hidden files are included",
+        "files": [
+          {
+            "path": "share/seen.log",
+            "bytes": 2048
+          },
+          {
+            "path": "share/deep/.hidden.log",
+            "bytes": 3000,
+            "hidden": true
+          }
+        ],
+        "runs": [
+          [
+            "-Path",
+            "share",
+            "-MinKB",
+            "1"
+          ]
+        ],
+        "output": "3000 .hidden.log\n2048 seen.log"
+      },
+      {
+        "id": "exact",
+        "label": "A file of exactly the size counts",
+        "files": [
+          {
+            "path": "share/edge.bin",
+            "bytes": 4096
+          },
+          {
+            "path": "share/under.bin",
+            "bytes": 4095
+          }
+        ],
+        "runs": [
+          [
+            "-Path",
+            "share",
+            "-MinKB",
+            "4"
+          ]
+        ],
+        "output": "4096 edge.bin"
+      },
+      {
+        "id": "brackets",
+        "label": "A folder called logs [old] works, and equal sizes go by name",
+        "files": [
+          {
+            "path": "logs [old]/b.log",
+            "bytes": 2000
+          },
+          {
+            "path": "logs [old]/a.log",
+            "bytes": 2000
+          }
+        ],
+        "runs": [
+          [
+            "-Path",
+            "logs [old]",
+            "-MinKB",
+            "1"
+          ]
+        ],
+        "output": "2000 a.log\n2000 b.log"
+      },
+      {
+        "id": "none",
+        "label": "When nothing is big enough it prints nothing",
+        "files": [
+          {
+            "path": "share/small.txt",
+            "bytes": 100
+          },
+          {
+            "path": "other/big.bin",
+            "bytes": 9000
+          }
+        ],
+        "runs": [
+          [
+            "-Path",
+            "other",
+            "-MinKB",
+            "1"
+          ],
+          [
+            "-Path",
+            "share",
+            "-MinKB",
+            "1"
+          ]
+        ],
+        "output": "9000 big.bin"
+      }
+    ],
+    "solution": "param(\n    [string] $Path,\n    [int] $MinKB\n)\n\nGet-ChildItem -LiteralPath $Path -File -Recurse -Force |\n    Where-Object Length -ge ($MinKB * 1KB) |\n    Sort-Object @{ Expression = 'Length'; Descending = $true }, Name |\n    ForEach-Object { \"$($_.Length) $($_.Name)\" }\n"
+  },
+  "hints": [
+    "Get-ChildItem has switches for files only, for subfolders and for hidden items.",
+    "Each file has a Length in bytes. 4KB is a number in PowerShell.",
+    "Where-Object, then Sort-Object with two keys, then ForEach-Object to write each line.",
+    "Use -LiteralPath for the folder, so that [ ] in a name is not read as a pattern."
+  ],
+  "rootCause": "One way:\n\nparam(\n    [string] $Path,\n    [int] $MinKB\n)\n\nGet-ChildItem -LiteralPath $Path -File -Recurse -Force |\n    Where-Object Length -ge ($MinKB * 1KB) |\n    Sort-Object @{ Expression = 'Length'; Descending = $true }, Name |\n    ForEach-Object { \"$($_.Length) $($_.Name)\" }",
+  "takeaways": [
+    "Objects have properties, so there is no text to cut apart.",
+    "Hidden files fill disks too.",
+    "A path is not a pattern: use -LiteralPath."
+  ]
+}

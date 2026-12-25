@@ -8,7 +8,7 @@ public sealed class ScriptTaskTests
 {
     private static readonly ExerciseLibrary Library = new();
 
-    public static TheoryData<string> Tasks => [.. Library.Projects.Where(d => d.Script is not null).Select(d => d.Id)];
+    public static TheoryData<string> Tasks => [.. Library.Projects.Where(d => d.Script is { } script && !script.OnThisComputer()).Select(d => d.Id)];
 
     [Theory]
     [MemberData(nameof(Tasks))]

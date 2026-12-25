@@ -1,0 +1,372 @@
+{
+  "id": "script-old-logs",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Move old logs out of the way",
+  "category": "Scripting",
+  "difficulty": 4,
+  "estimatedMinutes": 35,
+  "ticket": "The log folder is huge. Write Move-OldLogs.ps1. It moves old logs to an archive folder. Delete nothing. I want to be able to try it with -WhatIf first.",
+  "learningObjectives": [
+    "Offer a dry run with -WhatIf",
+    "Work with dates",
+    "Move files without ever losing one"
+  ],
+  "skills": [
+    "windows-powershell"
+  ],
+  "prerequisites": [
+    "Moving files",
+    "Loops"
+  ],
+  "deliverables": [
+    "Move-OldLogs.ps1 -Path LOGS -Archive DIR -Days N moves .log files more than N days old from the top folder to the archive"
+  ],
+  "constraints": [
+    "Never overwrite. A name that is taken gets a new one",
+    "With -WhatIf, change nothing at all",
+    "Take -Now DATE, today unless given, and count the days back from it"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "language": "powershell",
+    "file": "/home/student/Move-OldLogs.ps1",
+    "starter": "",
+    "command": "./Move-OldLogs.ps1 -Path logs -Archive archive -Days 30 -Now 2026-03-10",
+    "setup": "",
+    "cases": [
+      {
+        "id": "move",
+        "label": "Old logs move, and everything else stays",
+        "files": [
+          {
+            "path": "logs/app.log",
+            "text": "old app",
+            "daysOld": 40
+          },
+          {
+            "path": "logs/web[1].log",
+            "text": "old web",
+            "daysOld": 31
+          },
+          {
+            "path": "logs/edge.log",
+            "text": "edge",
+            "daysOld": 30
+          },
+          {
+            "path": "logs/new.log",
+            "text": "new",
+            "daysOld": 2
+          },
+          {
+            "path": "logs/notes.txt",
+            "text": "notes",
+            "daysOld": 90
+          },
+          {
+            "path": "logs/sub/deep.log",
+            "text": "deep",
+            "daysOld": 90
+          }
+        ],
+        "runs": [
+          [
+            "-Path",
+            "logs",
+            "-Archive",
+            "archive",
+            "-Days",
+            "30",
+            "-Now",
+            "2026-03-10T12:00:00"
+          ]
+        ],
+        "holds": {
+          "logs": [
+            {
+              "name": "edge.log",
+              "text": "edge"
+            },
+            {
+              "name": "new.log",
+              "text": "new"
+            },
+            {
+              "name": "notes.txt",
+              "text": "notes"
+            },
+            {
+              "name": "sub/deep.log",
+              "text": "deep"
+            }
+          ],
+          "archive": [
+            {
+              "name": "app.log",
+              "text": "old app"
+            },
+            {
+              "name": "web[1].log",
+              "text": "old web"
+            }
+          ]
+        }
+      },
+      {
+        "id": "whatif",
+        "label": "With -WhatIf nothing changes, and without it the logs move",
+        "files": [
+          {
+            "path": "logs/app.log",
+            "text": "old app",
+            "daysOld": 40
+          },
+          {
+            "path": "logs/web[1].log",
+            "text": "old web",
+            "daysOld": 31
+          },
+          {
+            "path": "logs/edge.log",
+            "text": "edge",
+            "daysOld": 30
+          },
+          {
+            "path": "logs/new.log",
+            "text": "new",
+            "daysOld": 2
+          },
+          {
+            "path": "logs/notes.txt",
+            "text": "notes",
+            "daysOld": 90
+          },
+          {
+            "path": "logs/sub/deep.log",
+            "text": "deep",
+            "daysOld": 90
+          },
+          {
+            "path": "other/old.log",
+            "text": "spare",
+            "daysOld": 40
+          }
+        ],
+        "runs": [
+          [
+            "-Path",
+            "logs",
+            "-Archive",
+            "archive",
+            "-Days",
+            "30",
+            "-Now",
+            "2026-03-10T12:00:00",
+            "-WhatIf"
+          ],
+          [
+            "-Path",
+            "other",
+            "-Archive",
+            "second",
+            "-Days",
+            "30",
+            "-Now",
+            "2026-03-10T12:00:00"
+          ]
+        ],
+        "holds": {
+          "logs": [
+            {
+              "name": "app.log",
+              "text": "old app"
+            },
+            {
+              "name": "web[1].log",
+              "text": "old web"
+            },
+            {
+              "name": "edge.log",
+              "text": "edge"
+            },
+            {
+              "name": "new.log",
+              "text": "new"
+            },
+            {
+              "name": "notes.txt",
+              "text": "notes"
+            },
+            {
+              "name": "sub/deep.log",
+              "text": "deep"
+            }
+          ],
+          "archive": [],
+          "other": [],
+          "second": [
+            {
+              "name": "old.log",
+              "text": "spare"
+            }
+          ]
+        }
+      },
+      {
+        "id": "clash",
+        "label": "A file already in the archive is not overwritten",
+        "files": [
+          {
+            "path": "logs/app.log",
+            "text": "newer",
+            "daysOld": 40
+          },
+          {
+            "path": "archive/app.log",
+            "text": "older",
+            "daysOld": 80
+          },
+          {
+            "path": "archive/app-1.log",
+            "text": "middle",
+            "daysOld": 60
+          }
+        ],
+        "runs": [
+          [
+            "-Path",
+            "logs",
+            "-Archive",
+            "archive",
+            "-Days",
+            "30",
+            "-Now",
+            "2026-03-10T12:00:00"
+          ]
+        ],
+        "holds": {
+          "logs": [],
+          "archive": [
+            {
+              "name": "app.log",
+              "text": "older"
+            },
+            {
+              "name": "app-1.log",
+              "text": "middle"
+            },
+            {
+              "name": "*",
+              "text": "newer"
+            }
+          ]
+        }
+      },
+      {
+        "id": "again",
+        "label": "A second run finds nothing to do and succeeds",
+        "files": [
+          {
+            "path": "logs/app.log",
+            "text": "old app",
+            "daysOld": 40
+          },
+          {
+            "path": "logs/web[1].log",
+            "text": "old web",
+            "daysOld": 31
+          },
+          {
+            "path": "logs/edge.log",
+            "text": "edge",
+            "daysOld": 30
+          },
+          {
+            "path": "logs/new.log",
+            "text": "new",
+            "daysOld": 2
+          },
+          {
+            "path": "logs/notes.txt",
+            "text": "notes",
+            "daysOld": 90
+          },
+          {
+            "path": "logs/sub/deep.log",
+            "text": "deep",
+            "daysOld": 90
+          }
+        ],
+        "runs": [
+          [
+            "-Path",
+            "logs",
+            "-Archive",
+            "archive",
+            "-Days",
+            "30",
+            "-Now",
+            "2026-03-10T12:00:00"
+          ],
+          [
+            "-Path",
+            "logs",
+            "-Archive",
+            "archive",
+            "-Days",
+            "30",
+            "-Now",
+            "2026-03-10T12:00:00"
+          ]
+        ],
+        "holds": {
+          "logs": [
+            {
+              "name": "edge.log",
+              "text": "edge"
+            },
+            {
+              "name": "new.log",
+              "text": "new"
+            },
+            {
+              "name": "notes.txt",
+              "text": "notes"
+            },
+            {
+              "name": "sub/deep.log",
+              "text": "deep"
+            }
+          ],
+          "archive": [
+            {
+              "name": "app.log",
+              "text": "old app"
+            },
+            {
+              "name": "web[1].log",
+              "text": "old web"
+            }
+          ]
+        }
+      }
+    ],
+    "solution": "[CmdletBinding(SupportsShouldProcess)]\nparam(\n    [string] $Path,\n    [string] $Archive,\n    [int] $Days,\n    [datetime] $Now = (Get-Date)\n)\n$ErrorActionPreference = 'Stop'\n$limit = $Now.AddDays(-$Days)\n\n$old = Get-ChildItem -LiteralPath $Path -File -Force |\n    Where-Object { $_.Extension -eq '.log' -and $_.LastWriteTime -lt $limit }\n\nforeach ($file in $old) {\n    if (-not (Test-Path -LiteralPath $Archive)) {\n        New-Item -ItemType Directory -Path $Archive | Out-Null\n    }\n\n    $target = Join-Path $Archive $file.Name\n    $number = 1\n    while (Test-Path -LiteralPath $target) {\n        $target = Join-Path $Archive \"$($file.BaseName)-$number.log\"\n        $number++\n    }\n\n    Move-Item -LiteralPath $file.FullName -Destination $target\n}\n"
+  },
+  "hints": [
+    "[CmdletBinding(SupportsShouldProcess)] above param gives your script -WhatIf, and the built-in commands follow it.",
+    "Compare each file's LastWriteTime with $Now.AddDays(-$Days).",
+    "Before moving, use Test-Path -LiteralPath in a loop to find a name that is free.",
+    "A file name can hold [ ], so pass it with -LiteralPath."
+  ],
+  "rootCause": "One way:\n\n[CmdletBinding(SupportsShouldProcess)]\nparam(\n    [string] $Path,\n    [string] $Archive,\n    [int] $Days,\n    [datetime] $Now = (Get-Date)\n)\n$ErrorActionPreference = 'Stop'\n$limit = $Now.AddDays(-$Days)\n\n$old = Get-ChildItem -LiteralPath $Path -File -Force |\n    Where-Object { $_.Extension -eq '.log' -and $_.LastWriteTime -lt $limit }\n\nforeach ($file in $old) {\n    if (-not (Test-Path -LiteralPath $Archive)) {\n        New-Item -ItemType Directory -Path $Archive | Out-Null\n    }\n\n    $target = Join-Path $Archive $file.Name\n    $number = 1\n    while (Test-Path -LiteralPath $target) {\n        $target = Join-Path $Archive \"$($file.BaseName)-$number.log\"\n        $number++\n    }\n\n    Move-Item -LiteralPath $file.FullName -Destination $target\n}",
+  "takeaways": [
+    "A dry run costs little and saves a bad night.",
+    "-Force on a move can destroy the file that was there.",
+    "Pass the date in, so that a test can fix it."
+  ]
+}

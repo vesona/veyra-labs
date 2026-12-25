@@ -24,7 +24,7 @@ public sealed record Debrief(ScoreCard Card, string RootCause, string[] Learning
 
 /// <summary>What a project asks for. Requirements are the checks, so they are known from the start.</summary>
 /// <param name="Script">The learner writes a script, so there is an editor beside the terminal.</param>
-public sealed record ProjectBrief(string[] Deliverables, string[] Constraints, string[] Requirements, bool Script = false);
+public sealed record ProjectBrief(string[] Deliverables, string[] Constraints, string[] Requirements, string? Script = null);
 
 public sealed record ProjectSummary(string Id, string Title, string Category, int Difficulty, int EstimatedMinutes, string Brief,
     string[] Prerequisites, int Requirements, string[] Skills, int Attempts, bool Completed, int? BestScore, string? OpenAttemptId, bool Custom, bool WholeVm);
@@ -103,7 +103,8 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     public ProjectSummary[] Projects()
     {
         var attempts = store.Attempts().ToLookup(a => a.ExerciseId);
-        return library.Projects.Select(d => ExerciseLibrary.Instantiate(d, 0)).Select(d =>
+        // A task that runs on this computer is not offered while that is switched off.
+        return library.Projects.Where(d => Key is not null || d.Script?.OnThisComputer() != true).Select(d => ExerciseLibrary.Instantiate(d, 0)).Select(d =>
         {
             var done = attempts[d.Id].Where(a => a.Status == "completed").ToArray();
             return new ProjectSummary(d.Id, d.Title, d.Category, d.Difficulty, d.EstimatedMinutes, d.Ticket, d.Prerequisites,
@@ -113,7 +114,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     }
 
     /// <summary>Runs a project's checks without submitting, so the learner can see what is left to build.</summary>
-    public async Task<CheckOutcome[]> CheckProgressAsync(string id)
+    public async Task<CheckOutcome[]> CheckProgressAsync(string id, string? code = null)
     {
         var gate = GateOf(id);
         await gate.WaitAsync();
@@ -123,6 +124,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
             var exercise = ExerciseLibrary.Instantiate(Exercise(attempt), attempt.Seed);
             if (!exercise.Project) throw new LabException("A problem is checked when you submit it.", 409);
             RequirePower(attempt);
+            RequireAllowed(id, exercise, code);
             var outcomes = await Recording(id, "Checking the work failed", () => RunChecksAsync(Environment(attempt), exercise));
             store.AddEvent(id, "Checked progress", $"{outcomes.Count(c => c.Passed)} of {outcomes.Length} requirements met.");
             return outcomes;

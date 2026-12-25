@@ -530,6 +530,7 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
   let taken = false
   const keys = ['w', 'a', 's', 'd', 'q', 'e', '+', '-', '=', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'pageup', 'pagedown', 'shift']
   const down = (e: KeyboardEvent) => {
+    if (pause.lost) return
     if (taken || e.ctrlKey || e.metaKey || e.altKey) return
     const key = keyOf(e)
     if (walking && (key === 'e' || key === 'enter' || key === ' ')) {
@@ -1003,11 +1004,14 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
     if (pause.held || pause.lost) {
       smooth.clear()
       meter.rest()
+      // A walking key let go over the menu is never heard of here, so none stays down.
+      held.clear()
       if (kept.outdated()) {
         culling.update(camera)
         if (levels[level].post) composer.render()
         else renderer.render(scene, camera)
       }
+      host.dataset.ready = 'true'
       return
     }
     kept.moved()

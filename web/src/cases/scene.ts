@@ -189,7 +189,7 @@ export function createCaseScene(host: HTMLElement, place: Place, items: Evidence
   }
   const up = () => { dragging = false }
   const key = (e: KeyboardEvent) => {
-    if (paused || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return
+    if (paused || pause.lost || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return
     const name = keyOf(e)
     if ((name === 'e' || name === 'enter') && !e.repeat && aimed && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); take(aimed) }
     else if (['w', 's', 'a', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(name)) { e.preventDefault(); held.add(name) }

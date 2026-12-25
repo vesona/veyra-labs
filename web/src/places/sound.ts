@@ -4,7 +4,7 @@
  * office makes its own; footsteps and keys are the Kenney CC0 recordings it already carries (public/night/sfx).
  * Nothing starts until the first click or key press.
  */
-import { keyOf, choose as remember, feel, onFeel, elsewhere } from './feel'
+import { keyOf, choose as remember, feel, onFeel, elsewhere, pause, onPause } from './feel'
 import MadeSounds, { type MadeSound } from './madeSounds'
 import { createMusic } from '../night/playlist'
 import { rainBed, strike, thunder, untilStrike } from './rain'
@@ -54,6 +54,7 @@ export type PlaceSound = ReturnType<typeof createPlaceSound>
 
 export function createPlaceSound(scape: Scape) {
   let choice = levels()
+  let unpause: (() => void) | undefined
   let ctx: AudioContext | undefined, actions: GainNode, ambience: GainNode, phones: GainNode, noise: AudioBuffer
   let walked: Point | undefined, stride = 0, ear: Point = [0, 1.6, 0]
   const decoded = new Map<string, AudioBuffer>()
@@ -220,7 +221,10 @@ export function createPlaceSound(scape: Scape) {
     for (let c = 0; c < 2; c++) tail.getChannelData(c).forEach((_, i, all) => { all[i] = (Math.random() * 2 - 1) * (1 - i / all.length) ** 3 })
     room = new ConvolverNode(context, { buffer: tail })
     room.connect(new GainNode(context, { gain: 0.25 })).connect(actions)
-    ambience.connect(limit)
+    // The room's own noise fades away while the place stands still; clicks and music do not.
+    const hush = new GainNode(context, { gain: pause.held || pause.lost ? 0 : 1 })
+    ambience.connect(hush).connect(limit)
+    unpause = onPause((still) => hush.gain.setTargetAtTime(still ? 0 : 1, context.currentTime, 0.15))
     noise = new AudioBuffer({ length: context.sampleRate * 3, sampleRate: context.sampleRate })
     const samples = noise.getChannelData(0)
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
@@ -361,6 +365,7 @@ export function createPlaceSound(scape: Scape) {
     },
     dispose() {
       unhear()
+      unpause?.()
       for (const t of timers) window.clearTimeout(t)
       for (const l of on.values()) l.made?.stop(0.05)
       on.clear()

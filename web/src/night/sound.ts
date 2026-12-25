@@ -9,6 +9,7 @@ import { rackX } from './rackList'
 import { createMusic } from './playlist'
 import { rainBed, thunder } from '../places/rain'
 import { things } from './things'
+import { pause, onPause } from '../places/feel'
 
 type Point = readonly [number, number, number]
 export type Floor = 'wood' | 'metal' | 'tile'
@@ -85,6 +86,8 @@ export type OfficeSound = ReturnType<typeof createOfficeSound>
 export function createOfficeSound(onTrack: (index: number) => void = () => {}) {
   let choice = soundChoice()
   let ctx: AudioContext | undefined, master: GainNode, noise: AudioBuffer
+  // The office's own noise goes through this, and fades away while it stands still; clicks and music do not.
+  let hush: GainNode, unpause: (() => void) | undefined
   let rain: ReturnType<typeof rainBed> | undefined
   let sky: Sky = { rain: 0 }
   let ear: Point = [0, 1.6, 0], walked: Point | undefined, stride = 0
@@ -99,12 +102,12 @@ export function createOfficeSound(onTrack: (index: number) => void = () => {}) {
   const loudness = () => (choice.muted ? 0 : choice.volume * choice.volume * 2)
 
   /** A place in the room that sounds come from. */
-  const from = (at: Point) => {
+  const from = (at: Point, out: AudioNode = master) => {
     const panner = new PannerNode(ctx!, {
       panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 2.5, rolloffFactor: 1,
       positionX: at[0], positionY: at[1], positionZ: at[2],
     })
-    panner.connect(master)
+    panner.connect(out)
     return panner
   }
 
@@ -181,10 +184,13 @@ export function createOfficeSound(onTrack: (index: number) => void = () => {}) {
     noise = new AudioBuffer({ length: ctx.sampleRate * 3, sampleRate: ctx.sampleRate })
     const samples = noise.getChannelData(0)
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
-    rain = rainBed(ctx, noise, master)
+    const quiet = hush = new GainNode(ctx, { gain: pause.held || pause.lost ? 0 : 1 })
+    quiet.connect(master)
+    unpause = onPause((still) => quiet.gain.setTargetAtTime(still ? 0 : 1, context.currentTime, 0.15))
+    rain = rainBed(ctx, noise, quiet)
     rainAt()
     // The server room: moving air and the note of the fans.
-    const room = from([4.6, 1.2, -1.8])
+    const room = from([4.6, 1.2, -1.8], hush)
     bed('lowpass', 340, 0.3, room)
     for (const [frequency, level] of [[100, 0.022], [151, 0.012]] as const) {
       const tone = new OscillatorNode(ctx, { frequency })
@@ -251,7 +257,7 @@ export function createOfficeSound(onTrack: (index: number) => void = () => {}) {
       once([sample('door', 0.6), hiss(500, 0.08, 0.5, 0.05), sample('switch', 0.2, 0.55)], at)
     },
     thunder() {
-      if (ctx && ctx.state === 'running' && !choice.muted) thunder(ctx, noise, master)
+      if (ctx && ctx.state === 'running' && !choice.muted) thunder(ctx, noise, hush)
     },
     /** Sounds once when a rack starts failing or is fixed. Not for what was already so when the office opened. */
     health(name: string, ok: boolean) {
@@ -277,6 +283,7 @@ export function createOfficeSound(onTrack: (index: number) => void = () => {}) {
       if (ctx) master.gain.setTargetAtTime(loudness(), ctx.currentTime, 0.05)
     },
     dispose() {
+      unpause?.()
       window.removeEventListener('pointerdown', start)
       window.removeEventListener('keydown', start)
       window.removeEventListener('keydown', typed, true)

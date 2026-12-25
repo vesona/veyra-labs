@@ -108,7 +108,20 @@ export const walkNames = () => ['w', 'a', 's', 'd'].map(keyName).join(' ')
  * `held`: the menu holds the place still; the notebook, the phone and the computers leave it running.
  * `lost`: the app has stopped answering (ServerGone.tsx), and nothing runs until it is back.
  */
-export const pause = { held: false, lost: false }
+let menu = false, lost = false
+const waiting = new Set<(still: boolean) => void>()
+const tell = () => { for (const listener of waiting) listener(menu || lost) }
+export const pause = {
+  get held() { return menu },
+  set held(yes: boolean) { menu = yes; tell() },
+  get lost() { return lost },
+  set lost(yes: boolean) { lost = yes; tell() },
+}
+/** Told whenever the place stops or starts again. Returns how to stop being told. */
+export function onPause(listener: (still: boolean) => void) {
+  waiting.add(listener)
+  return () => { waiting.delete(listener) }
+}
 /** Set while the loading screen is up (Arrival.tsx): no time passes in a place nobody has entered. */
 export const arriving = { now: false }
 

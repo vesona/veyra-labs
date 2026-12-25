@@ -110,7 +110,7 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
   }
   const up = () => { dragging = false }
   const key = (e: KeyboardEvent) => {
-    if (paused || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return
+    if (paused || pause.lost || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return
     const name = keyOf(e)
     if ((name === 'e' || name === 'enter') && !e.repeat && aimed && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); act(aimed) }
     else if (['w', 's', 'a', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(name)) { e.preventDefault(); held.add(name) }

@@ -1,45 +1,141 @@
 {
   "id": "project-team-folder",
-  "version": 1,
+  "version": 2,
   "project": true,
-  "title": "Set up a shared folder for a new team",
+  "title": "Give a new team its folders",
   "category": "Users and groups",
-  "difficulty": 2,
-  "estimatedMinutes": 20,
-  "ticket": "The {team} team is new on this server. maria and sam have joined it; priya works elsewhere. Give the team a folder at /srv/teams/{team} where its members can work on each other's files and nobody else can get in.",
+  "difficulty": 3,
+  "estimatedMinutes": 35,
+  "ticket": "The {team} team is new on this server. maria and sam have joined it; priya works elsewhere. Give the team a folder at /srv/teams/{team} where its members can work on each other's files and nobody else can get in. Their notes are waiting in /srv/incoming/{team}-notes.txt: put them there as notes.txt, so that both can change them, and leave no copy that others can read. They also publish a summary, waiting in /srv/incoming/{team}-summary.txt: put it at /srv/published/{team}/summary.txt, where everyone on the server can read it but only the team can change it or add files.",
   "learningObjectives": [
     "Create a group and manage who belongs to it",
-    "Set up a folder that a team shares"
+    "Choose different access for a private and a published folder",
+    "Notice that a moved file keeps its owner and mode"
   ],
-  "skills": ["users-groups", "linux-permissions"],
-  "prerequisites": ["Basic shell navigation", "Using sudo"],
+  "skills": [
+    "users-groups",
+    "linux-permissions"
+  ],
+  "prerequisites": [
+    "Basic shell navigation",
+    "Using sudo"
+  ],
   "deliverables": [
     "A group named {team}",
-    "The folder /srv/teams/{team}"
+    "The folder /srv/teams/{team} with the notes in it",
+    "The folder /srv/published/{team} with the summary in it"
   ],
   "constraints": [
-    "Do not use mode 777 or any mode that lets outsiders in",
-    "Give access through the group, not by changing who owns the folder for each person"
+    "Do not use mode 777 or any mode that lets outsiders change anything",
+    "Give access through the group, not by changing who owns things for each person",
+    "The private notes are readable by the team only, wherever a copy of them is"
   ],
-  "variables": { "team": ["design", "finance", "support"] },
-  "operations": [{ "op": "install_team" }],
+  "variables": {
+    "team": [
+      "design",
+      "finance",
+      "support"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_team"
+    },
+    {
+      "op": "install_team_files",
+      "args": {
+        "team": "{team}"
+      }
+    }
+  ],
   "checks": [
-    { "id": "maria", "type": "user_in_group", "label": "maria belongs to the {team} group", "args": { "user": "maria", "team": "{team}" } },
-    { "id": "sam", "type": "user_in_group", "label": "sam belongs to the {team} group", "args": { "user": "sam", "team": "{team}" } },
-    { "id": "priya", "type": "user_not_in_group", "label": "priya is not in the {team} group", "args": { "user": "priya", "team": "{team}" } },
-    { "id": "folder", "type": "team_folder", "label": "/srv/teams/{team} belongs to the group, its members have full access and others have none", "args": { "team": "{team}" } },
-    { "id": "inherit", "type": "team_folder_setgid", "label": "Files made in the folder belong to the {team} group", "args": { "team": "{team}" } },
-    { "id": "add", "type": "user_can_add", "label": "maria can add files to the folder", "args": { "user": "maria", "team": "{team}" } }
+    {
+      "id": "maria",
+      "type": "user_in_group",
+      "label": "maria belongs to the {team} group",
+      "args": {
+        "user": "maria",
+        "team": "{team}"
+      }
+    },
+    {
+      "id": "sam",
+      "type": "user_in_group",
+      "label": "sam belongs to the {team} group",
+      "args": {
+        "user": "sam",
+        "team": "{team}"
+      }
+    },
+    {
+      "id": "priya",
+      "type": "user_not_in_group",
+      "label": "priya is not in the {team} group",
+      "args": {
+        "user": "priya",
+        "team": "{team}"
+      }
+    },
+    {
+      "id": "folder",
+      "type": "team_folder",
+      "label": "/srv/teams/{team} belongs to the group, its members have full access and others have none",
+      "args": {
+        "team": "{team}"
+      }
+    },
+    {
+      "id": "inherit",
+      "type": "team_folder_setgid",
+      "label": "Files made in the folder belong to the {team} group",
+      "args": {
+        "team": "{team}"
+      }
+    },
+    {
+      "id": "add",
+      "type": "user_can_add",
+      "label": "maria can add files to the folder",
+      "args": {
+        "user": "maria",
+        "team": "{team}"
+      }
+    },
+    {
+      "id": "notes",
+      "type": "team_notes",
+      "label": "The notes are in the folder and both members can change them",
+      "args": {
+        "team": "{team}"
+      }
+    },
+    {
+      "id": "notes-private",
+      "type": "team_notes_private",
+      "label": "Nobody outside the team can read the notes, in either place",
+      "args": {
+        "team": "{team}"
+      }
+    },
+    {
+      "id": "published",
+      "type": "team_published",
+      "label": "Others can read the published summary, and only the team can change it or add files",
+      "args": {
+        "team": "{team}"
+      }
+    }
   ],
   "hints": [
-    "Work in this order: the group, its members, then the folder.",
-    "groupadd makes a group and usermod -aG adds someone to it. mkdir -p makes the folder and its parents.",
-    "chgrp gives the folder to the group. In a four digit mode, the first digit is where the setgid bit lives.",
-    "sudo groupadd {team}; sudo usermod -aG {team} maria; sudo usermod -aG {team} sam; sudo mkdir -p /srv/teams/{team}; sudo chgrp {team} /srv/teams/{team}; sudo chmod 2770 /srv/teams/{team}"
+    "Work in this order: the group, its members, the folders, then the files. Check as someone else: sudo -u priya cat on a file says whether they can read it.",
+    "groupadd makes a group and usermod -aG adds someone to it. In a four digit mode, the first digit is where the setgid bit lives.",
+    "mv keeps a file's owner, group and mode, wherever it lands. Look with ls -l after you move something.",
+    "The two folders differ in one digit of their mode: what everyone else may do."
   ],
-  "rootCause": "One way: create the group {team}, add maria and sam with usermod -aG, create /srv/teams/{team}, give it to the group and set mode 2770. The 2 is the setgid bit, which makes new files take the folder's group, and the final 0 keeps everyone else out.",
+  "rootCause": "One way: create the group, add maria and sam, and make /srv/teams/{team} with the group and mode 2770, and /srv/published/{team} with the group and mode 2775. Move both files in, then give each to the group: mode 660 for the notes and 664 for the summary.",
   "takeaways": [
     "Access for a team is managed by membership, so a joiner or leaver is one command.",
-    "The setgid bit on a folder makes new files take the folder's group."
+    "The setgid bit on a folder makes new files take its group. It does nothing to files moved in.",
+    "Private and published are the same work with a different last digit, so say which one a folder is before you make it."
   ]
 }

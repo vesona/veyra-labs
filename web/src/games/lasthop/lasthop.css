@@ -1,0 +1,40 @@
+/* Colours come from the desktop's variables, so each system, accent and dark windows carry over. */
+.lasthop { display: flex; flex: 1; width: 100%; height: 100%; min-width: 0; min-height: 0; flex-direction: column; gap: 8px; color: var(--ink-face, #1a2422); font-size: 13px; user-select: none; outline: none; }
+.lasthop button { display: flex; align-items: center; gap: 5px; border: 1px solid var(--face-line, #d3dcda); border-radius: 6px; background: var(--field, #fff); padding: 3px 10px; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.lasthop button:hover:not(:disabled) { border-color: var(--accent, #2f7f73); background: var(--accent-soft, #d5e9e4); }
+.lasthop button[aria-pressed='true'] { border-color: var(--accent, #2f7f73); background: var(--accent-soft, #d5e9e4); box-shadow: inset 0 -2px var(--accent, #2f7f73); }
+.lasthop button:disabled { opacity: .5; cursor: default; }
+.lasthop button:focus-visible { outline: 2px solid var(--accent, #2f7f73); outline-offset: 1px; }
+
+.lasthop-top { display: flex; align-items: center; gap: 6px 14px; }
+.lasthop-top > span { color: var(--dim-face, #5b6a68); white-space: nowrap; }
+.lasthop-top b { display: inline-block; min-width: 2ch; color: var(--ink-face, #1a2422); font-variant-numeric: tabular-nums; font-size: 15px; }
+.lasthop-top .lasthop-low b { color: var(--danger, #b3362b); }
+.lasthop-top > .lasthop-next { display: flex; flex: 1; flex-wrap: wrap; min-width: 0; max-height: 2.8em; gap: 0 12px; overflow: hidden; white-space: normal; line-height: 1.4; }
+.lasthop-next span { color: var(--ink-face, #1a2422); }
+.lasthop .lasthop-call { min-width: 106px; justify-content: center; font-variant-numeric: tabular-nums; }
+.lasthop .lasthop-call:not(:disabled) { border-color: var(--accent, #2f7f73); }
+
+.lasthop-field { position: relative; display: flex; flex: 1; min-height: 0; align-items: center; justify-content: center; overflow: hidden; }
+.lasthop canvas { position: absolute; border: 1px solid var(--face-line, #d3dcda); border-radius: 6px; cursor: crosshair; touch-action: none; }
+.lasthop-end { position: relative; z-index: 1; display: flex; min-width: 300px; flex-direction: column; align-items: center; gap: 6px; border: 1px solid var(--face-line, #d3dcda); border-radius: 10px; background: var(--face, #f7f9f8); padding: 20px 28px; text-align: center; animation: lasthop-in .35s ease-out .5s backwards; }
+.lasthop-end h3 { margin: 0; font-size: 19px; }
+.lasthop-end p { margin: 0; color: var(--dim-face, #5b6a68); }
+.lasthop-end .lasthop-score b { color: var(--ink-face, #1a2422); font-size: 22px; }
+.lasthop-paused { position: absolute; bottom: 8px; z-index: 1; margin: 0; border: 1px solid var(--face-line, #d3dcda); border-radius: 6px; background: var(--face, #f7f9f8); padding: 3px 12px; pointer-events: none; }
+
+.lasthop-banner { position: absolute; top: 8px; z-index: 1; max-width: 90%; margin: 0; border: 1px solid var(--face-line, #d3dcda); border-radius: 6px; background: var(--face, #f7f9f8); padding: 4px 14px; pointer-events: none; text-align: center; animation: lasthop-banner 3.6s ease forwards; }
+
+.lasthop-bottom { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.lasthop-tools, .lasthop-chosen { display: flex; min-height: 28px; align-items: center; justify-content: center; gap: 6px; }
+.lasthop kbd { color: var(--dim-face, #5b6a68); font: 11px ui-monospace, monospace; }
+.lasthop i { color: var(--dim-face, #5b6a68); font-style: normal; font-variant-numeric: tabular-nums; }
+.lasthop .lasthop-dear { color: var(--dim-face, #5b6a68); }
+.lasthop .lasthop-dear i { color: var(--danger, #b3362b); }
+.lasthop-coach { margin: 0; min-height: 1.4em; overflow: hidden; color: var(--dim-face, #5b6a68); text-align: center; }
+
+@keyframes lasthop-banner { 0% { opacity: 0; translate: 0 -8px; } 8%, 80% { opacity: 1; translate: none; } 100% { opacity: 0; visibility: hidden; } }
+/* Nothing moves while the window is put away. */
+[inert] .lasthop * { animation-play-state: paused; }
+@keyframes lasthop-in { from { opacity: 0; translate: 0 10px; } }
+@media (prefers-reduced-motion: reduce) { .lasthop-end { animation: none !important; } .lasthop-banner { translate: none; } }

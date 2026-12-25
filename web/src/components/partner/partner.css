@@ -59,4 +59,16 @@
 }
 .partner-chip:hover { background: var(--accent); color: var(--on-accent); }
 
+/* A computer's desktop has the lab partner as one of its programs, so the app's own stays away while one is in sight. */
+:root:has(.os.desk:not(.desk-away .desk)) :is(.partner, .partner-chip, .partner-tip, .partner-dropzone) { display: none; }
+
+/* The chat fills its window and takes the computer's colours. */
+.os-body > .partner-app {
+  display: flex; flex: 1; min-height: 0; flex-direction: column; margin: -12px; color: var(--ink-face);
+  --bg: var(--face); --surface: var(--face); --sunk: var(--face-alt); --line: var(--face-line); --rule: var(--face-line);
+  --ink: var(--ink-face); --muted: var(--dim-face); --on-accent: var(--accent-ink, #fff);
+  --good: #24683f; --warn: #7d5700; --bad: #a1341d;
+}
+:is(.os.os-dark, .os[data-dark]) .os-body > .partner-app { --good: #8fd1a8; --warn: #e8c589; --bad: #f28b82; }
+
 @media print { .partner, .partner-chip, .partner-tip { display: none; } .partner-room { padding-right: 0; } }

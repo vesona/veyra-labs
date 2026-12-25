@@ -24,14 +24,27 @@ export function onTerminalSelection(listener: () => void) {
 }
 
 const ASK = 'veyralabs:ask'
-const OPEN = 'veyralabs:open-partner'
+/** The lab partner as a program on an open desktop, which everything that would open the app's own panel goes to. */
+export type DeskPartner = {
+  /** False while its desktop is kept but out of sight. */
+  here: () => boolean
+  show: (words?: string) => void
+  /** What the keyboard shortcut does: opens it, or closes it from inside. */
+  toggle: () => void
+}
+
+const desks = new Set<DeskPartner>()
+export const deskPartner = () => [...desks].find((desk) => desk.here())
+export function onDesk(desk: DeskPartner) {
+  desks.add(desk)
+  return () => void desks.delete(desk)
+}
+
 /** Puts words in the lab partner's message box and opens it. Nothing is sent until the learner sends it. */
-export const askPartner = (text: string) => window.dispatchEvent(new CustomEvent<string>(ASK, { detail: text }))
-/** Opens the lab partner from somewhere that has its own button for it, such as a computer in a room. */
-export const openPartner = () => window.dispatchEvent(new Event(OPEN))
-export function onOpenPartner(listener: () => void) {
-  window.addEventListener(OPEN, listener)
-  return () => window.removeEventListener(OPEN, listener)
+export function askPartner(text: string) {
+  const desk = deskPartner()
+  if (desk) desk.show(text)
+  else window.dispatchEvent(new CustomEvent<string>(ASK, { detail: text }))
 }
 export function onAskPartner(listener: (text: string) => void) {
   const heard = (event: Event) => listener((event as CustomEvent<string>).detail)

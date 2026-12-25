@@ -26,11 +26,7 @@
 .laptop .os-body :is(.reading, .text-lg, .text-base) { font-size: .9375rem; line-height: 1.5; }
 .laptop .os-body h3 { font-size: 1rem; }
 
-/* The lab partner's button, in the desktop's style. The app's own steps aside while a computer is open. */
 .laptop { --partner-lift: 0px; }
-.lap-partner svg { width: 21px; height: 21px; }
-.os-linux .lap-partner svg { width: 40px; height: 40px; border-radius: 12px; background: #2f7f73; padding: 9px; color: #fff; }
-:root:has(.laptop):not(:has(.desk-away .laptop)) .partner[data-mode='closed'] { visibility: hidden; }
 
 /* A list of things that need somebody, each on its own card with its state down the edge. */
 .lap-cards { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }

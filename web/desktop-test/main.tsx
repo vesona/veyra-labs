@@ -12,6 +12,7 @@ import '@fontsource-variable/jetbrains-mono'
 import '../src/index.css'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router'
 import LinuxDesktop from '../src/cases/desktop/linux/LinuxDesktop'
 import { useDeskPeople } from '../src/cases/desktop/people'
 import { accountAsks, jobs, verdict } from '../src/cases/clinicSite'
@@ -89,5 +90,5 @@ function Windows() {
 }
 
 createRoot(document.getElementById('root')!).render(
-  <PrefsProvider>{system === 'Windows' ? <Windows /> : <Linux />}</PrefsProvider>,
+  <BrowserRouter><PrefsProvider>{system === 'Windows' ? <Windows /> : <Linux />}</PrefsProvider></BrowserRouter>,
 )

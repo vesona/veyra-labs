@@ -14,28 +14,13 @@ import { Fold, Hint } from '../disclosure'
 import Working from '../Working'
 import { Alert, Button } from '../ui'
 import { usePrefs } from '../../lib/prefs'
-import { askSettings, mayBeSetting, type Proposal } from '../../lib/settings'
+import { askSettings, mayBeSetting } from '../../lib/settings'
 import { useSettingChanges } from '../../lib/useSettingChanges'
 import SettingChanges from '../SettingChanges'
 import type { Explain } from './LabPartner'
+import { put, turn, update, useConversations, type Include, type Msg, type Sent } from './conversation'
 
-type Msg = { id: string; role: 'user' | 'assistant'; text: string; running?: boolean; mode?: string; used?: string[]; settings?: Proposal; wish?: string; sent?: Sent }
-/** What went with a question about the screen: shown under it, and never stored. */
-type Sent = { text: string; picture: string; note: string }
 type Context = { server: string; local: boolean; phase: 'none' | 'open' | 'finished'; title: string; ticket: string; hypothesis: string; hints: string[] }
-type Include = { ticket: boolean; hypothesis: boolean; terminal: boolean; records?: boolean; succinct?: boolean }
-
-const THREADS = 'veyralabs.partner.threads'
-const INCLUDE = 'veyralabs.partner.include'
-const ALLOWED = 'veyralabs.partner.allowed-records'
-
-function stored<T>(storage: Storage, key: string, fallback: T): T {
-  try {
-    return JSON.parse(storage.getItem(key) ?? 'null') ?? fallback
-  } catch {
-    return fallback
-  }
-}
 
 const convert = (m: Msg): ThreadMessageLike => ({
   id: m.id,
@@ -51,15 +36,12 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
 }) {
   // One conversation per problem and per lesson, and one for everywhere else.
   const key = attemptId ?? (lessonId ? `lesson:${lessonId}` : 'general')
-  const [threads, setThreads] = useState<Record<string, Msg[]>>(() => stored(sessionStorage, THREADS, {}))
-  const [include, setInclude] = useState<Include>(() => stored(localStorage, INCLUDE, { ticket: true, hypothesis: true, terminal: true }))
-  // The AI server the learner has agreed may receive text from the screen, when it is not this computer.
-  const [allowed, setAllowed] = useState(() => stored(localStorage, ALLOWED, ''))
+  const { threads, include, allowed, running } = useConversations()
+  const setInclude = (include: Include) => put({ include })
+  const setAllowed = (allowed: string) => put({ allowed })
   const [context, setContext] = useState<Context>()
   const [terminal, setTerminal] = useState('')
   const [failure, setFailure] = useState('')
-  const [running, setRunning] = useState('')
-  const controller = useRef<AbortController>(null)
   const messages = threads[key] ?? []
   const records = include.records ?? true
   const { prefs, set } = usePrefs()
@@ -71,13 +53,8 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   useEffect(() => {
     if (include.succinct === undefined) return
     if (include.succinct) set({ aiSuccinct: true })
-    setInclude((kept) => ({ ticket: kept.ticket, hypothesis: kept.hypothesis, terminal: kept.terminal, records: kept.records }))
+    setInclude({ ticket: include.ticket, hypothesis: include.hypothesis, terminal: include.terminal, records: include.records })
   }, [include.succinct]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Kept for this browser tab only. A reply still being written is saved once it ends.
-  useEffect(() => { if (!running) sessionStorage.setItem(THREADS, JSON.stringify(threads, (name, value) => (name === 'sent' ? undefined : value))) }, [threads, running])
-  useEffect(() => localStorage.setItem(INCLUDE, JSON.stringify(include)), [include])
-  useEffect(() => localStorage.setItem(ALLOWED, JSON.stringify(allowed)), [allowed])
 
   const refresh = () => {
     setTerminal(readTerminal())
@@ -90,18 +67,16 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   const remote = !!context && !context.local
   const screenAllowed = !remote || allowed === context!.server
 
-  const update = (thread: string, change: (list: Msg[]) => Msg[]) => setThreads((all) => ({ ...all, [thread]: change(all[thread] ?? []).slice(-40) }))
-
   const send = async (question: string, mode: 'ask' | 'stuck' | 'screen' = 'ask', earlier = messages) => {
     if (mode === 'ask' && asksAboutScreen(question)) mode = 'screen'
-    if (controller.current) return
+    if (turn.stop) return
     if (!ai.ready) { setFailure(ai.reason); return }
-    const abort = (controller.current = new AbortController())
+    const abort = (turn.stop = new AbortController())
     const thread = key
     const reply = crypto.randomUUID()
     const asked = crypto.randomUUID()
     setFailure('')
-    setRunning(thread)
+    put({ running: thread })
     update(thread, () => [...earlier, { id: asked, role: 'user', text: question, mode },
       { id: reply, role: 'assistant', text: '', running: true }])
     let answer = ''
@@ -166,8 +141,8 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       // the earlier answer. A new question goes back to the box.
       update(thread, (list) => answer ? list.map((m) => (m.id === reply ? { ...m, running: false } : m)) : messages)
       if (!answer && !abort.signal.aborted && mode === 'ask' && earlier === messages) runtime.thread.composer.setText(question)
-      controller.current = null
-      setRunning('')
+      turn.stop = undefined
+      put({ running: '' })
       refresh()
     }
   }
@@ -181,7 +156,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       const text = message.content.map((part) => (part.type === 'text' ? part.text : '')).join('').trim()
       if (text) await send(text)
     },
-    onCancel: async () => controller.current?.abort(),
+    onCancel: async () => turn.stop?.abort(),
     onReload: async () => {
       const last = messages.findLastIndex((m) => m.role === 'user')
       const asked = messages[last]
@@ -206,8 +181,6 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       box.scrollTop = box.scrollHeight
     }, 320)
   }, [explain]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => () => controller.current?.abort(), [])
 
   // Put the keyboard in the box once the panel has arrived.
   useEffect(() => {

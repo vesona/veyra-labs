@@ -7,6 +7,9 @@ import { flushSync } from 'react-dom'
 import { cn } from '../../components/ui'
 import { sizes, START, TextScale } from '../scale'
 import { keepTab } from '../../lib/keepTab'
+import DeskPartner from '../../components/partner/DeskPartner'
+import type { Explain } from '../../components/partner/LabPartner'
+import { onDesk } from '../../lib/labContext'
 import { usePrefs } from '../../lib/prefs'
 import { settings } from '../../lib/settings'
 import { MOTIONS, timeOf } from './styles'
@@ -55,7 +58,7 @@ type Left = { wins: Record<string, Win>; order: string[]; space: number; tiled: 
 /** The programs that can be pinned. Any other stays where its desktop put it. */
 const PINNABLE = settings.find((s) => s.id === 'deskPins')!.options!.map((o) => String(o.value))
 
-export default function Shell({ desk, lasting, name, note, apps, first, close, search, network, sound, covered, look, wallpaper, tray, motion = WINDOWS_MOTION, dress, over, ask, manage, extra, clock }: {
+export default function Shell({ desk, lasting, name, note, apps: programs, first, close, search, network, sound, covered, look, wallpaper, tray, motion = WINDOWS_MOTION, dress, over, ask, manage, clock }: {
   desk: string
   /** Kept as it was left even after the page is reloaded. */
   lasting?: boolean
@@ -69,8 +72,6 @@ export default function Shell({ desk, lasting, name, note, apps, first, close, s
   dress?: { style?: CSSProperties; 'data-style'?: string; 'data-dock'?: string; 'data-dark'?: string }
   /** Gives it workspaces, an overview and tiling. */
   manage?: Manage
-  /** One button of the app's own, such as the lab partner, at the end of the row of programs. */
-  extra?: ReactNode
   /** What the bar says in place of the real time and date, for a computer whose story has its own hour. */
   clock?: string
   /** Lies over the windows, such as notifications. It may open windows with useDesk(). */
@@ -113,6 +114,10 @@ export default function Shell({ desk, lasting, name, note, apps, first, close, s
     setTiling(!!manage?.tiled)
   }
   const [leaving, setLeaving] = useState(false)
+  // Every computer has the lab partner. With its button switched off it has no icon, and opens only when asked for.
+  const [asked, setAsked] = useState<Explain | null>(null)
+  const apps: App[] = [...programs, { id: 'partner', title: 'Lab partner', icon: 'partner', size: [420, 560], offDesktop: !prefs.partnerButton,
+    body: <DeskPartner explain={asked} explained={() => setAsked(null)} /> }]
   useEffect(() => keepLeft<Left>(desk, { wins, order, space, tiled }, lasting), [desk, wins, order, space, tiled, lasting])
 
   const spaceOf = (id: string) => wins[id]?.space ?? 0
@@ -383,6 +388,23 @@ export default function Shell({ desk, lasting, name, note, apps, first, close, s
   const rank = (a: App) => { const at = pins.indexOf(a.id); return at < 0 ? pins.length : at }
   const onTaskbar = apps.filter((a) => wins[a.id] || (!a.offDesktop && (!PINNABLE.includes(a.id) || pins.includes(a.id)))).sort((a, b) => rank(a) - rank(b))
 
+  // The app's shortcut and its "ask" links come here while this desktop is in sight.
+  const partner = useRef({ show: (_words?: string) => {}, toggle: () => {} })
+  useEffect(() => {
+    const box = () => element('partner')
+    const show = (words?: string) => {
+      if (words) setAsked({ id: Date.now(), text: words })
+      open('partner')
+      requestAnimationFrame(() => box()?.querySelector('textarea')?.focus())
+    }
+    partner.current = { show, toggle: () => front === 'partner' && box()?.contains(document.activeElement) ? shut('partner') : show() }
+  })
+  useEffect(() => onDesk({
+    here: () => !!root.current && !root.current.closest('.desk-away'),
+    show: (words) => partner.current.show(words),
+    toggle: () => partner.current.toggle(),
+  }), [])
+
   return (
     <TextScale value={size / START}>
       <DeskContext value={{ open, menu: at }}>
@@ -445,7 +467,6 @@ export default function Shell({ desk, lasting, name, note, apps, first, close, s
                   aria-description={!wins[a.id] ? undefined : wins[a.id].min ? 'Minimized' : spaceOf(a.id) === space ? 'Open' : `Open on workspace ${spaceOf(a.id) + 1}`} className={cn('os-task', wins[a.id] && 'os-running')}
                   onClick={() => front === a.id ? minimise(a.id) : open(a.id)} onContextMenu={(e) => at(e, windowMenu(a.id))}><Icon name={a.icon} /><span className="os-task-name" aria-hidden>{a.title}</span></button>
               ))}
-              {extra}
             </div>
             <div className="os-tray">
               {tray ? tray({ panel, setPanel, open, network, sound, leave, smaller: step(-1), larger: step(1), wm, clock }) : (<>

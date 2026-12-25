@@ -1,6 +1,6 @@
 /* A computer's screen: how it arrives and leaves. Its desktop is os/shell.css. */
-/* It takes the whole window, over the app's own bar, and leaves room for the lab partner when that is docked. */
-.desk { position: fixed; inset: 0 var(--partner-space, 0px) 0 0; z-index: 20; outline: none; animation: desk-in 260ms cubic-bezier(.2, .8, .2, 1) both; }
+/* It takes the whole window, over the app's own bar. The lab partner is one of its programs. */
+.desk { position: fixed; inset: 0; z-index: 20; outline: none; animation: desk-in 260ms cubic-bezier(.2, .8, .2, 1) both; }
 .desk-leaving { animation: desk-out 180ms ease-in both; }
 /* A screen that is put away but kept running starts its arrival again when it comes back. */
 .desk-away .desk { animation-name: none; }

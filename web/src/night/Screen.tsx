@@ -85,7 +85,7 @@ export default function Screen({ open, servers, onShow, onClose, covered }: {
         const shell = e.key === 'Escape' && (e.target as Element).closest('.xterm') && !(e.target as Element).closest('[data-full=true]')
         if (shell || (e.ctrlKey && e.key === '.')) { e.preventDefault(); e.stopPropagation(); onClose() }
       }}>
-      <Desktop partner key={open.device} id={`night.${open.device}`} covered={covered} name={device.name} system={open.device === 'switch' ? 'switch' : 'ubuntu'}
+      <Desktop key={open.device} id={`night.${open.device}`} covered={covered} name={device.name} system={open.device === 'switch' ? 'switch' : 'ubuntu'}
         note={`${server.name} · ${server.healthy ? 'Healthy' : 'Needs work'} · Ctrl+. steps back`} programs={programs} ask={ask} close={onClose} />
     </div>
   )

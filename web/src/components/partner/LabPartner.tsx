@@ -4,7 +4,9 @@ import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import { useLocation } from 'react-router'
 import { Hint } from '../disclosure'
 import { Button } from '../ui'
-import { onAskPartner, onOpenPartner, onTerminalSelection, pickedText, type Picked } from '../../lib/labContext'
+import { deskPartner, onAskPartner } from '../../lib/labContext'
+import { usePicked } from './usePicked'
+import { whereAmI } from './where'
 import { usePrefs } from '../../lib/prefs'
 import { morph, rectFor, saveLayout, loadLayout, pageSpace, clampFloat, DOCK_LIMITS, type Mode, type Layout, cornerLift, viewport } from './geometry'
 import './partner.css'
@@ -17,8 +19,6 @@ export type Explain = { id: number; text: string }
 const TIP = 'veyralabs.partner.tip'
 const HIGHLIGHTING = 'Highlight text on a page or in the terminal and choose Ask about this. It goes into your message, and nothing is sent until you press send.'
 
-const pages: Record<string, string> = { '': 'today', learn: 'learn', problems: 'problems', create: 'create', skills: 'skills', history: 'history', settings: 'settings' }
-
 /**
  * The lab partner: one surface in three shapes. A tab in the right margin, a panel docked beside the work,
  * and a window that can be put anywhere. It changes shape in place, so it is always clear where it went.
@@ -27,14 +27,11 @@ export default function LabPartner() {
   const [mode, setMode] = useState<Mode>('closed')
   const [opened, setOpened] = useState(false)
   const [layout, setLayout] = useState(loadLayout)
-  const [picked, setPicked] = useState<Picked | null>(null)
   const [explain, setExplain] = useState<Explain | null>(null)
   const [dropping, setDropping] = useState(false)
   const { prefs } = usePrefs()
   const { pathname } = useLocation()
-  const [, first = '', second] = pathname.split('/')
-  const attemptId = first === 'attempts' ? second ?? null : null
-  const lessonId = first === 'learn' ? second ?? null : null
+  const { first, attemptId, lessonId, page } = whereAmI(pathname)
 
   const surface = useRef<HTMLElement>(null)
   const shown = useRef<Mode>('closed')
@@ -42,11 +39,10 @@ export default function LabPartner() {
   const returnFocus = useRef<HTMLElement>(null)
   // A drag moves the surface itself, so the change of shape must not also animate.
   const instant = useRef(false)
-  // A selection already asked about is not offered again while it stays selected.
-  const asked = useRef('')
   // The window width the surface was last placed for.
   const placedFor = useRef(0)
   const [tip, setTip] = useState(() => localStorage.getItem(TIP) !== 'seen')
+  const { picked, take, forget } = usePicked(surface)
 
   const still = () => prefs.reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -144,7 +140,10 @@ export default function LabPartner() {
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== prefs.partnerShortcut) return
       event.preventDefault()
       event.stopPropagation()
-      if (shown.current === 'closed') open()
+      // On a computer's desktop the partner is one of its programs.
+      const desk = deskPartner()
+      if (desk) desk.toggle()
+      else if (shown.current === 'closed') open()
       else if (surface.current?.contains(document.activeElement)) close()
       else focusInside()
     }
@@ -160,33 +159,7 @@ export default function LabPartner() {
     if (shown.current === 'closed') open()
   }), [open])
 
-  useEffect(() => onOpenPartner(() => shown.current === 'closed' ? open() : focusInside()), [open])
-
-  // Offers to explain whatever is selected, once the selection has settled.
-  useEffect(() => {
-    let timer = 0
-    const look = () => {
-      clearTimeout(timer)
-      timer = window.setTimeout(() => {
-        // Clicking into the partner collapses the page's selection; keep what was picked.
-        if (surface.current?.contains(document.activeElement)) return
-        const next = pickedText()
-        if (!next) asked.current = ''
-        setPicked(next && next.text !== asked.current && next.text.length > 2 && next.text.length <= 2000 ? next : null)
-      }, 250)
-    }
-    document.addEventListener('selectionchange', look)
-    const stop = onTerminalSelection(look)
-    const hide = () => setPicked((p) => p && { ...p, x: -1 })
-    window.addEventListener('scroll', hide, { passive: true, capture: true })
-    return () => {
-      clearTimeout(timer)
-      document.removeEventListener('selectionchange', look)
-      window.removeEventListener('scroll', hide, { capture: true })
-      stop()
-    }
-  }, [])
-  useEffect(() => setPicked(null), [pathname])
+  useEffect(forget, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const dismissTip = () => {
     localStorage.setItem(TIP, 'seen')
@@ -194,11 +167,10 @@ export default function LabPartner() {
   }
 
   const explainPicked = () => {
-    if (!picked) return
+    const text = take()
+    if (!text) return
     dismissTip()
-    asked.current = picked.text
-    setExplain({ id: Date.now(), text: picked.text })
-    setPicked(null)
+    setExplain({ id: Date.now(), text })
     if (mode === 'closed') open()
   }
 
@@ -312,7 +284,7 @@ export default function LabPartner() {
           </header>
           {opened && (
             <Suspense fallback={<p className="delayed px-4 py-3 font-serif text-muted italic">Loading…</p>}>
-              <PartnerChat attemptId={attemptId} lessonId={lessonId} page={pages[first] ?? 'main'} open={isOpen} explain={explain} picked={picked?.text ?? ''}
+              <PartnerChat attemptId={attemptId} lessonId={lessonId} page={page} open={isOpen} explain={explain} picked={picked?.text ?? ''}
                 onExplained={() => setExplain(null)} onExplainPicked={explainPicked} />
             </Suspense>
           )}

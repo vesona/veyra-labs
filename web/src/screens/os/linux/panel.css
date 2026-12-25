@@ -43,6 +43,7 @@
 .os-linux :is([data-task='files'], [data-task='editor'], [data-app='files'], [data-app='editor']) { --tile: #2f6fc4; }
 .os-linux :is([data-task='shell'], [data-task='terminal'], [data-app='shell'], [data-app='terminal']) { --tile: #252b3a; }
 .os-linux :is([data-task='monitor'], [data-app='monitor']) { --tile: #23806f; }
+.os-linux :is([data-task='partner'], [data-app='partner']) { --tile: #3d7a57; }
 .os-linux :is([data-task='services'], [data-task='log'], [data-app='services'], [data-app='log']) { --tile: #7a5a9e; }
 .os-linux :is([data-task='network'], [data-task='settings'], [data-app='network'], [data-app='settings']) { --tile: #5a6478; }
 .os-linux :is([data-task='users'], [data-app='users']) { --tile: #9a6a2f; }

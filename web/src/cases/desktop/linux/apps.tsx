@@ -36,7 +36,7 @@ export function linuxApps(attempt: string, restarts: number, lasting?: boolean, 
 export function problemApps(attempt: string, restarts: number, { ticket, server, host, real, closed }: Problem): App[] {
   const windows = serverApps(attempt, restarts, true, host).filter((app) => !real || app.id === 'shell')
   return [
-    { id: 'ticket', title: 'Ticket', icon: 'job', size: [500, 580], body: <div className="desk-paper" data-lenis-prevent><p className="desk-hint">F2 goes between the ticket and the terminal.</p>{ticket}</div> },
+    { id: 'ticket', title: 'Ticket', icon: 'job', size: [500, 580], body: <div className="desk-paper" data-lenis-prevent><p className="desk-hint">Press F2 to switch between the ticket and the terminal.</p>{ticket}</div> },
     ...windows.map((app) => ({ ...app, title: `${app.title} · ${server}`, body: closed ? <p className="desk-paper">{closed}</p> : app.body })),
     ...ownApps(attempt),
   ]

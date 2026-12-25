@@ -283,7 +283,7 @@ if (parts.includes('terminal')) {
   const page = await pageIn(browser)
   await page.goto(url + '/problems?start=backup-not-running')
   const from = performance.now()
-  await page.getByRole('button', { name: 'Start exercise' }).click()
+  await page.getByRole('button', { name: 'Start problem' }).click()
   await page.getByText('Connected', { exact: true }).waitFor({ timeout: 30000 })
   const connected = performance.now() - from
   await sleep(1500)

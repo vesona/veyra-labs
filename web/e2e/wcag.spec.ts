@@ -22,7 +22,7 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
   },
   'a problem being worked on': async (page) => {
     await page.goto('/problems?start=backup-not-running')
-    await page.getByRole('button', { name: 'Start exercise' }).click()
+    await page.getByRole('button', { name: 'Start problem' }).click()
     await expect(page.getByText('Connected', { exact: true })).toBeVisible()
   },
   'a SOC shift': async (page) => {

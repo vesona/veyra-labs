@@ -26,7 +26,7 @@ test('first start: Today offers a first problem', async ({ page }) => {
 
 test('a problem: hypothesis, hint, fix in the terminal, check, and it counts', async ({ page }) => {
   await page.goto('/problems?start=backup-not-running')
-  await page.getByRole('button', { name: 'Start exercise' }).click()
+  await page.getByRole('button', { name: 'Start problem' }).click()
   await page.waitForURL(/\/attempts\//)
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()
 
@@ -122,7 +122,7 @@ test('settings: a chosen theme survives a reload', async ({ page }) => {
 
 test('the people behind a ticket can be asked, by button and in words', async ({ page }) => {
   await page.goto('/problems?start=backup-not-running')
-  await page.getByRole('button', { name: 'Start exercise' }).click()
+  await page.getByRole('button', { name: 'Start problem' }).click()
   await page.waitForURL(/\/attempts\//)
   await page.getByText('Ask the people behind the ticket').click()
   await page.getByRole('button', { name: 'How urgent is it?' }).click()

@@ -68,7 +68,7 @@ test('a missed question is due, on the question page and on Today', async ({ pag
 
 test('a simulated problem: find text in the terminal', async ({ page }) => {
   await page.goto('/problems?start=backup-not-running')
-  await page.getByRole('button', { name: 'Start exercise' }).click()
+  await page.getByRole('button', { name: 'Start problem' }).click()
   await page.waitForURL(/\/attempts\//)
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()
 
@@ -169,7 +169,7 @@ test('Today has an accessible office picture that opens places', async ({ page }
 
 test('an open problem lights its Today rack and opens from there', async ({ page }) => {
   await page.goto('/problems?start=backup-not-running')
-  await page.getByRole('button', { name: 'Start exercise' }).click()
+  await page.getByRole('button', { name: 'Start problem' }).click()
   await page.waitForURL(/\/attempts\//)
   const attempt = page.url().split('/').pop()!
   await page.goto('/')

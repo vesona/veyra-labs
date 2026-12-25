@@ -8,12 +8,10 @@ import { StepDetails, stepAction, stepLink } from '../components/NextStep'
 import SessionControls from '../components/SessionControls'
 import { Button, Loading, Mastery, Meter, Page, cn } from '../components/ui'
 import { usePrefs } from '../lib/prefs'
-import { post, skillName, useApi, when, type Attempt, type Dashboard, type Exercise, type LabState } from '../lib/api'
+import { post, skillName, statusName, useApi, when, type Attempt, type Dashboard, type Exercise, type LabState } from '../lib/api'
 
 const outcome = (a: Attempt) =>
-  a.status === 'walked' ? 'Walked through'
-    : a.debrief ? `${a.debrief.card.resolved ? 'Resolved' : 'Unresolved'} · ${a.debrief.card.score}`
-    : { preparing: 'Setting up', active: 'In progress', paused: 'Saved', completed: 'Checked', abandoned: 'Given up', failed: 'Setup failed' }[a.status]
+  a.debrief && a.status !== 'walked' ? `${a.debrief.card.resolved ? 'Resolved' : 'Unresolved'} · ${a.debrief.card.score}` : statusName[a.status]
 
 const TodayPicture = lazy(() => import('../office2d/TodayPicture'))
 
@@ -78,7 +76,7 @@ export default function DashboardPage() {
         <div className="min-w-0 space-y-10">
           <article aria-labelledby="next-title">
             <p className="label text-accent">{active ? 'Where you left off' : 'Your next step'}</p>
-            <h2 id="next-title" className="mt-2 font-serif text-2xl leading-tight font-semibold">{active?.title ?? step?.title ?? (data.completed ? 'You have solved everything here' : 'No exercises available')}</h2>
+            <h2 id="next-title" className="mt-2 font-serif text-2xl leading-tight font-semibold">{active?.title ?? step?.title ?? (data.completed ? 'You have solved everything here' : 'No problems available')}</h2>
             {exercise && <StepDetails exercise={exercise} />}
             {(active?.ticket ?? exercise?.ticket) && <p className="reading mt-4 border-l-3 border-accent pl-4">{active?.ticket ?? exercise?.ticket}</p>}
             {active?.hypothesis && <p className="reading mt-3"><span className="font-semibold">You suspected:</span> {active.hypothesis}</p>}
@@ -200,7 +198,7 @@ export default function DashboardPage() {
               <h2 id="skills-title" className="font-serif text-lg font-semibold">Skills in progress</h2>
               {data.skills.length > 0 && <Link to="/skills" className="link text-sm">All skills</Link>}
             </div>
-            {data.skills.length === 0 && <p className="mt-3 text-muted">Skills appear after your first submitted problem.</p>}
+            {data.skills.length === 0 && <p className="mt-3 text-muted">Skills appear after you check your first problem.</p>}
             <ul>
               {data.skills.slice(0, 5).map((s) => (
                 <li key={s.skill} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_2rem] items-center gap-4 border-b border-line py-2.5">

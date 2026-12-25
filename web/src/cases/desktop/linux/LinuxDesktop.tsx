@@ -42,6 +42,8 @@ function Computer({ attempt, restarts = 0, lasting, brief, problem: job, close }
     if (!job) return
     const press = (e: KeyboardEvent) => {
       if (e.key !== 'F2' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return
+      // A question waiting for an answer keeps the keyboard.
+      if (document.activeElement?.closest('[role="dialog"], [role="alertdialog"]')) return
       e.preventDefault()
       e.stopPropagation()
       const back = !!document.activeElement?.closest('[data-window=ticket]')
@@ -63,7 +65,7 @@ function Computer({ attempt, restarts = 0, lasting, brief, problem: job, close }
         if ((e.target as HTMLElement).closest('[data-own-keys]')) box.current!.querySelector<HTMLElement>('.os')!.focus()
         else close()
       }}>
-      <Shell desk={`linux:${attempt}`} ask={ask} lasting={lasting || !!job} close={close} {...look}
+      <Shell fromPage desk={`linux:${attempt}`} ask={ask} lasting={lasting || !!job} close={close} {...look}
         name={job ? 'workstation' : machine?.name ?? 'veyra-sim'}
         note={job ? `connected to ${job.server}` : down ? `${down} failed ${down === 1 ? 'service' : 'services'}` : machine?.system ?? ''}
         apps={job ? problemApps(attempt, restarts, job) : linuxApps(attempt, restarts, lasting, brief && <Brief attempt={brief} />)}

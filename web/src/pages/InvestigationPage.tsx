@@ -8,7 +8,7 @@ import LogExplorer from '../components/LogExplorer'
 import SessionControls from '../components/SessionControls'
 import { Celebration } from '../components/visuals'
 import { Alert, Badge, Button, Difficulty, Loading, Meter, cn } from '../components/ui'
-import { post, useApi, type Attempt } from '../lib/api'
+import { statusName, post, useApi, type Attempt } from '../lib/api'
 import { stamp, type Case, type Question } from '../lib/investigation'
 import { usePrefs } from '../lib/prefs'
 import { Saved, Step, Timer, worksheetWidths } from './AttemptPage'
@@ -90,7 +90,7 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Difficulty level={attempt.difficulty} />
           <Badge>Investigation</Badge>
-          {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto capitalize">{attempt.status === 'completed' ? 'Submitted' : attempt.status}</Badge>}
+          {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
         </div>
         <h1 className="mt-3 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
         <div className="mt-4 border-y border-ink py-4">

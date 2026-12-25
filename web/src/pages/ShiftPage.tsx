@@ -7,7 +7,7 @@ import LogExplorer from '../components/LogExplorer'
 import SessionControls from '../components/SessionControls'
 import { Alert, Badge, Button, Difficulty, Loading, cn } from '../components/ui'
 import { Celebration } from '../components/visuals'
-import { post, request, useApi, type Attempt } from '../lib/api'
+import { statusName, post, request, useApi, type Attempt } from '../lib/api'
 import { stamp, type LogEvent } from '../lib/investigation'
 import { usePrefs } from '../lib/prefs'
 import { optionsOf, saved, workOf, type CaseSheet, type Alert as QueueAlert, type Sheet, type Shift, type Verdict, type Work } from '../lib/soc'
@@ -131,7 +131,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Difficulty level={attempt.difficulty} />
           <Badge>SOC shift</Badge>
-          {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto capitalize">{attempt.status === 'completed' ? 'Submitted' : attempt.status}</Badge>}
+          {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
         </div>
         <h1 className="mt-3 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
         {active && (

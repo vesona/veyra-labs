@@ -46,6 +46,7 @@ function Network({ attempt, machine }: { attempt: string; machine: Machine }) {
         <thead><tr><th scope="col">Port</th><th scope="col">Address</th><th scope="col">Program</th></tr></thead>
         <tbody>{network.listening.map((l) => <tr key={`${l.address}:${l.port}`}><td>{l.port}</td><td>{l.address}</td><td>{l.program}</td></tr>)}</tbody>
       </table>
+      {!network.listening.length && <p>None.</p>}
       <h3>Names in /etc/hosts</h3>
       <pre className="lx-text">{hosts.trimEnd() || 'None.'}</pre>
     </div>

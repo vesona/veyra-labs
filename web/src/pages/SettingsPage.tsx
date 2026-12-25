@@ -79,7 +79,7 @@ export default function SettingsPage() {
             <li>Host-only is not total isolation: the VM can still reach services on this computer that listen on that network.</li>
             <li>The lab SSH key has no passphrase. Use it for lab VMs only.</li>
           </ul>
-          {!status.vmrunFound && <div className="mt-3"><Alert>VMware's vmrun.exe was not found on this computer.</Alert></div>}
+          {!status.vmrunFound && <div className="mt-3"><Alert>VMware's vmrun.exe was not found on this computer. Install VMware Workstation, then reload this page.</Alert></div>}
 
           {!!labs.data?.length && (
             <ul className="mt-4 divide-y divide-line border-y border-line" aria-label="Registered labs">

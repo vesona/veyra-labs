@@ -185,7 +185,11 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   // Put the keyboard in the box once the panel has arrived.
   useEffect(() => {
     if (!open) return
-    const timer = setTimeout(() => input.current?.focus({ preventScroll: true }), 300)
+    const timer = setTimeout(() => {
+      // In a desktop window it takes the keyboard only if the window already has it, as the terminal does.
+      const frame = input.current?.closest('[data-window]')
+      if (!frame || frame.contains(document.activeElement)) input.current?.focus({ preventScroll: true })
+    }, 300)
     return () => clearTimeout(timer)
   }, [open])
 
@@ -275,9 +279,9 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
           <div className="mb-2 flex items-center text-sm">
             <label className="flex items-center gap-2 font-semibold">
               <input type="checkbox" checked={prefs.aiSuccinct} onChange={(e) => set({ aiSuccinct: e.target.checked })} />
-              Succinct answers
+              Short answers
             </label>
-            <Hint about="succinct answers">Saves tokens and gives shorter, to-the-point answers.</Hint>
+            <Hint about="short answers">Brief, to-the-point answers that use fewer tokens.</Hint>
           </div>
           <div className="mb-2 empty:hidden"><ModelNeeded placement="above" /></div>
           <ComposerPrimitive.Root className="flex items-end gap-2">

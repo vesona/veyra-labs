@@ -14,10 +14,10 @@ function why(a: Attempt) {
     return card.resolved ? 'Resolved: every required condition passed when the machine was checked.'
       : `Not resolved, because these did not pass: ${missed.join('; ')}.`
   }
-  if (a.status === 'failed') return 'Veyra Labs could not set up the exercise. This is not counted against you.'
+  if (a.status === 'failed') return 'Veyra Labs could not set this up. It is not counted against you.'
   if (a.status === 'abandoned') return a.events.at(-1)?.result ?? 'This attempt ended without being checked. Why was not recorded.'
-  if (a.status === 'paused') return 'Saved and waiting to be resumed. Nothing is scored until you submit it.'
-  return 'Still open. Nothing is scored until you submit it.'
+  if (a.status === 'paused') return 'Saved and waiting to be resumed. Nothing is scored until it is checked.'
+  return 'Still open. Nothing is scored until it is checked.'
 }
 
 function Part({ title, children }: { title: string; children: ReactNode }) {

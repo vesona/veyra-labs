@@ -42,7 +42,7 @@ export type Found = { id: string; label: string; icon: IconName; run: () => void
 /** What another look needs to draw its own tray. */
 export type Tray = {
   panel?: string; setPanel: (p?: string) => void; open: (id: string) => void
-  network?: { fault?: string; open: string }; sound?: ReactNode; leave: () => void
+  network?: { fault?: string; open: string }; sound?: ReactNode; leave: () => void; fromPage?: boolean
   /** The text size steps, missing at the ends. */
   smaller?: () => void; larger?: () => void
   /** Shown in place of the real time and date. */
@@ -58,7 +58,7 @@ type Left = { wins: Record<string, Win>; order: string[]; space: number; tiled: 
 /** The programs that can be pinned. Any other stays where its desktop put it. */
 const PINNABLE = settings.find((s) => s.id === 'deskPins')!.options!.map((o) => String(o.value))
 
-export default function Shell({ desk, lasting, name, note, apps: programs, first, close, search, network, sound, covered, look, wallpaper, tray, motion = WINDOWS_MOTION, dress, over, ask, manage, clock }: {
+export default function Shell({ desk, lasting, name, note, apps: programs, first, close, search, network, sound, covered, fromPage, look, wallpaper, tray, motion = WINDOWS_MOTION, dress, over, ask, manage, clock }: {
   desk: string
   /** Kept as it was left even after the page is reloaded. */
   lasting?: boolean
@@ -90,6 +90,8 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
   sound?: ReactNode
   /** Told when the desktop hides the room entirely, and when it no longer does, so the room need not be drawn. */
   covered?: (yes: boolean) => void
+  /** Opened over a page of the app, not on a computer in a room, so leaving it closes it. */
+  fromPage?: boolean
 }) {
   const { prefs, set } = usePrefs()
   const move = MOTIONS[prefs.deskMotion] ?? motion
@@ -469,15 +471,15 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
               ))}
             </div>
             <div className="os-tray">
-              {tray ? tray({ panel, setPanel, open, network, sound, leave, smaller: step(-1), larger: step(1), wm, clock }) : (<>
+              {tray ? tray({ panel, setPanel, open, network, sound, leave, fromPage, smaller: step(-1), larger: step(1), wm, clock }) : (<>
               {network && <button type="button" aria-label={network.fault ? `Network: ${network.fault}` : 'Network: connected'} title={network.fault ? `Not connected: ${network.fault}` : 'Connected'} onClick={() => open(network.open)}><Icon name={network.fault ? 'offline' : 'network'} /></button>}
               {sound && <button type="button" data-panel aria-label="Sound" aria-expanded={panel === 'sound'} onClick={() => setPanel(panel === 'sound' ? undefined : 'sound')}><Icon name="sound" /></button>}
               {clock ? <span className="os-clock">{clock}</span> : <Clock hours={prefs.deskClock} />}
-              <button type="button" className="os-leave" onClick={leave}>Step back <kbd>Esc</kbd></button>
+              <button type="button" className="os-leave" onClick={leave}>{fromPage ? 'Close desktop' : 'Step back'} <kbd>Esc</kbd></button>
               </>)}
             </div>
           </nav>
-          {panel === 'start' && <Start apps={apps} menu={(e, id) => at(e, [{ label: 'Open', run: () => open(id) }, ...pinMenu(id)])} open={open} search={search} leave={leave} close={() => { setPanel(undefined); root.current?.querySelector<HTMLElement>('.os-start')?.focus() }} />}
+          {panel === 'start' && <Start fromPage={fromPage} apps={apps} menu={(e, id) => at(e, [{ label: 'Open', run: () => open(id) }, ...pinMenu(id)])} open={open} search={search} leave={leave} close={() => { setPanel(undefined); root.current?.querySelector<HTMLElement>('.os-start')?.focus() }} />}
           {!tray && panel === 'sound' && <SoundPanel close={() => setPanel(undefined)}>{sound}</SoundPanel>}
           {over}
           {menu && <Context key={`${menu.x},${menu.y}`} {...menu} close={() => setMenu(undefined)} />}
@@ -503,7 +505,7 @@ function useFarewell(ref: RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => { const el = ref.current; return () => fade(el) }, [ref])
 }
 
-function Start({ apps, menu, open, search, leave, close }: { apps: App[]; menu: (e: MouseEvent, id: string) => void; open: (id: string) => void; search?: (words: string, open: (id: string) => void) => Found[]; leave: () => void; close: () => void }) {
+function Start({ fromPage, apps, menu, open, search, leave, close }: { apps: App[]; menu: (e: MouseEvent, id: string) => void; open: (id: string) => void; search?: (words: string, open: (id: string) => void) => Found[]; leave: () => void; close: () => void; fromPage?: boolean }) {
   const [words, setWords] = useState('')
   const box = useRef<HTMLDivElement>(null)
   useFarewell(box)
@@ -521,11 +523,11 @@ function Start({ apps, menu, open, search, leave, close }: { apps: App[]; menu: 
         const all = [...e.currentTarget.querySelectorAll<HTMLElement>('input, li button')], at = all.indexOf(e.target as HTMLElement)
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); all[(at + (e.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length]?.focus() }
       }}>
-      <input autoFocus aria-label="Search apps and files" placeholder="Search apps and files" value={words} autoComplete="off" onChange={(e) => setWords(e.target.value)}
+      <input autoFocus aria-label="Search programs and files" placeholder="Search programs and files" value={words} autoComplete="off" onChange={(e) => setWords(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && found[0]) { e.preventDefault(); run(found[0]) } }} />
       <ul>{found.slice(0, 12).map((one) => <li key={one.id}><button type="button" data-app={one.id} onClick={() => run(one)} onContextMenu={apps.some((a) => a.id === one.id) ? (e) => menu(e, one.id) : undefined}><Icon name={one.icon} />{one.label}</button></li>)}</ul>
-      {!found.length && <p>No apps or files match.</p>}
-      <button type="button" className="os-off" onClick={leave}><Icon name="leave" />Step back from the computer</button>
+      {!found.length && <p>No programs or files match.</p>}
+      <button type="button" className="os-off" onClick={leave}><Icon name="leave" />{fromPage ? 'Close desktop' : 'Step back from the computer'}</button>
     </div>
   )
 }

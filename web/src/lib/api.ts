@@ -3,6 +3,11 @@ import { useCallback, useEffect, useState } from 'react'
 export type Check = { id: string; label: string; passed: boolean; collateral: boolean; detail?: string }
 export type ScoreCard = { resolved: boolean; score: number; xp: number; checks: Check[]; breakdown: { label: string; points: number }[] }
 export type Debrief = { card: ScoreCard; rootCause: string; learningObjectives: string[]; skills: string[]; questions?: import('./investigation').QuestionResult[] | null; takeaways?: string[]; approaches?: { how: string; when: string }[] }
+/** One word for where an attempt stands, the same on every page. */
+export const statusName: Record<Attempt['status'], string> = { preparing: 'Setting up', active: 'In progress', paused: 'Saved', completed: 'Checked', abandoned: 'Stopped', failed: 'Setup failed', walked: 'Walked through' }
+/** What a button or question calls this attempt. */
+export const kindName = (a: Attempt) => a.investigation ? 'investigation' : a.project ? 'project' : 'problem'
+
 export type Attempt = {
   id: string; exerciseId: string; title: string; difficulty: number; ticket: string; seed: number
   environment: string; labId: string | null; status: 'preparing' | 'active' | 'paused' | 'completed' | 'abandoned' | 'failed' | 'walked'

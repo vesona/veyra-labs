@@ -125,7 +125,7 @@ function Permissions({ file, users, groups, command }: { file: FileInfo; users: 
         <dd><select id="lx-group" value={group} onChange={(e) => setEdit({ ...edit, group: e.target.value })}>{[...new Set([...groups, file.group])].map((n) => <option key={n}>{n}</option>)}</select></dd>
       </dl>
       <table className="lx-table">
-        <thead><tr><th /><th scope="col">Read</th><th scope="col">Write</th><th scope="col">{file.folder ? 'Enter' : 'Run'}</th></tr></thead>
+        <thead><tr><th><span className="sr-only">Who</span></th><th scope="col">Read</th><th scope="col">Write</th><th scope="col">{file.folder ? 'Enter' : 'Run'}</th></tr></thead>
         <tbody>
           {([['Owner', 6], ['Group', 3], ['Everyone else', 0]] as const).map(([who, shift]) => (
             <tr key={who}>

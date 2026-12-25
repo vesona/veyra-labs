@@ -9,7 +9,7 @@ export default function SkillsPage() {
   const { data, error } = useApi<Dashboard>('/api/dashboard')
   if (!data) return <Loading error={error} />
   return (
-    <Page title="Skills" subtitle="How much of everything in the program you have done.">
+    <Page title="Skills" subtitle="How much of everything in Veyra Labs you have done.">
       <SectionTabs set="Progress" />
       <Section title="Your skills" aside={data.skills.length > 0 && <>{data.skills.length} practiced so far<Hint about="the four stages">Early is 0 to 24, Developing 25 to 49, Capable 50 to 74, and Strong 75 and up.</Hint></>}>
         {data.skills.length === 0 && <p className="text-muted">Nothing yet. <Link to="/learn" className="link">Pass a lesson check</Link> or <Link to="/problems" className="link">solve a problem</Link> to start your profile.</p>}
@@ -49,7 +49,7 @@ export default function SkillsPage() {
           and {data.totals.questions} questions, worth {data.totals.points} points. All of them together make 100, so it fills slowly.
         </p>
         <p className="reading">
-          Every score is out of all the points in the program, so a skill can only reach its own share of them. A problem, project or investigation is worth
+          Every score is out of all the points in Veyra Labs, so a skill can only reach its own share of them. A problem, project or investigation is worth
           five points per difficulty level, scaled by your best score. A lesson is two points for passing its check first time, or one on a
           later go. A question is one point, or half with a hint. Getting a
           question wrong takes its point back, and failing something you had solved halves its points until you solve it again.

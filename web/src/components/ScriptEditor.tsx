@@ -145,7 +145,9 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex items-baseline justify-between gap-3 border-b border-line px-3 py-1.5">
         <label htmlFor="script" className="min-w-0 truncate font-mono text-sm">{powershell ? file.path.slice(file.path.lastIndexOf('/') + 1) : file?.path}</label>
-        <span role="status" className="text-sm text-muted">{unsaved ? 'Saving…' : text === undefined ? 'Opening…' : 'Saved'}</span>
+        <span role="status" className="ml-auto text-sm text-muted">{unsaved ? failure ? 'Not saved' : 'Saving…' : text === undefined ? failure ? 'Could not open' : 'Opening…' : 'Saved'}</span>
+        {/* The box is off until the file is here, so trying again needs a button of its own. */}
+        {text === undefined && failure && <button type="button" className="link cursor-pointer text-sm" onClick={() => { setFailure(''); void load() }}>Try again</button>}
       </div>
       <div className="flex min-h-0 flex-1 bg-surface font-mono text-sm leading-6">
         <pre ref={numbers} aria-hidden className="m-0 shrink-0 overflow-hidden border-r border-line py-2 pr-2 pl-3 text-right font-mono text-muted select-none">

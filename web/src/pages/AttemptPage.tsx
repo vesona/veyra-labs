@@ -9,7 +9,7 @@ import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
 import { Alert, Badge, Button, Difficulty, Loading, cn, KeepOptions } from '../components/ui'
-import { post, useApi, when, type Attempt } from '../lib/api'
+import { kindName, statusName, post, useApi, when, type Attempt } from '../lib/api'
 import RestoreButton from '../components/RestoreButton'
 import SaveControls from '../components/SaveControls'
 import SessionControls from '../components/SessionControls'
@@ -128,7 +128,7 @@ export default function AttemptPage() {
             {!attempt.labId && terminal && <Hint about="a simulated server">A practice machine built into Veyra Labs. It supports a limited set of commands; type help in the terminal.</Hint>}
             {attempt.exerciseId.startsWith('win-') && prefs.tabPlaces && <Link to={`/case/${attempt.exerciseId}`} className="link text-sm">Investigate it in the clinic</Link>}
           </span>
-          {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto capitalize">{attempt.status === 'completed' ? 'Submitted' : attempt.status}</Badge>}
+          {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
         </div>
         <h1 className="mt-3 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
         <div className="mt-4 border-y border-ink py-4">
@@ -262,7 +262,8 @@ export default function AttemptPage() {
         <div className="mt-6 space-y-3 empty:hidden">
           <Alert>{failure}</Alert>
           {attempt.status === 'failed' && (
-            <Alert>Veyra Labs could not set up this exercise. {attempt.failure || 'The reason was not recorded.'} This does not count against your skills or XP.</Alert>
+            <Alert>Veyra Labs could not set up this {kindName(attempt)}. {attempt.failure || 'The reason was not recorded.'} This does not count against your skills or XP.{' '}
+              {attempt.labId ? <>Check the VM in <Link to="/settings" className="link">Settings</Link>, then start it again.</> : 'Try New variation below.'}</Alert>
           )}
           {attempt.status === 'paused' && (
             <p className="note [--note:var(--accent)]">Saved and waiting. Resume it to load it back onto the VM.</p>
@@ -322,7 +323,7 @@ export default function AttemptPage() {
         {desktop && (problemDesk || attempt.environmentAvailable) && (
           <Suspense fallback={null}>
             <LinuxDesktop key={attempt.id} attempt={attempt.id} restarts={attempt.events.filter((e) => e.action === 'Started over').length} lasting={project?.desktop} brief={project?.desktop ? attempt : undefined} close={() => (problemDesk ? show(false) : setDesktop(false))}
-              problem={problemDesk ? { id: attempt.exerciseId, ticket: worksheet, server: attempt.labId ? attempt.environment : host ?? 'veyra-sim', host, real: !!attempt.labId, closed: attempt.environmentAvailable ? undefined : attempt.status === 'paused' ? 'Saved. Resume to get your terminal back.' : 'This environment has ended.' } : undefined} />
+              problem={problemDesk ? { id: attempt.exerciseId, ticket: worksheet, server: attempt.labId ? attempt.environment : host ?? 'veyra-sim', host, real: !!attempt.labId, closed: attempt.environmentAvailable ? undefined : attempt.status === 'paused' ? 'Saved. Resume it in the Ticket window.' : 'This server has ended.' } : undefined} />
           </Suspense>
         )}
         <div className="min-h-0 flex-1">

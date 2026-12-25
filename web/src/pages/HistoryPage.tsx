@@ -7,10 +7,9 @@ import SaveControls from '../components/SaveControls'
 import SectionTabs from '../components/SectionTabs'
 import SessionControls from '../components/SessionControls'
 import { Button, Difficulty, Loading, Page, Section, cn, ShowMore } from '../components/ui'
-import { useApi, type Attempt } from '../lib/api'
+import { statusName, useApi, type Attempt } from '../lib/api'
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-const statusLabel = { preparing: 'Setting up', active: 'In progress', paused: 'Saved', completed: 'Checked', abandoned: 'Given up', failed: 'Setup failed', walked: 'Walked through' }
 const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { timeStyle: 'short' })
 
 /** Midnight at the start of the day this many days before today, so "7 days" means whole days. */
@@ -65,15 +64,15 @@ export default function HistoryPage() {
                     <span className={cn('font-semibold whitespace-nowrap', a.debrief.card.resolved ? 'text-good' : 'text-warn')}>
                       {a.debrief.card.resolved ? 'Resolved' : 'Unresolved'} · <span className="tabular-nums">{a.debrief.card.score}</span>
                     </span>
-                  ) : <span className={cn('whitespace-nowrap', a.status === 'failed' ? 'font-semibold text-bad' : 'text-muted')}>{statusLabel[a.status]}</span>}
+                  ) : <span className={cn('whitespace-nowrap', a.status === 'failed' ? 'font-semibold text-bad' : 'text-muted')}>{statusName[a.status]}</span>}
                   {a.needsRestore && <RestoreButton attempt={a} onRestored={reload} />}
                   <SaveControls attempt={a} onChanged={reload} size="sm" />
                   <SessionControls attempt={a} onChanged={reload} size="sm" />
                 </div>
                 {a.status === 'failed' && (
                   <p className="text-sm sm:col-span-2 sm:col-start-2">
-                    <b>Veyra Labs could not set up this exercise.</b> {a.failure || 'The reason was not recorded.'}{' '}
-                    <span className="text-muted">This does not count against your skills or XP. If it names a VM, check that VM in <Link to="/settings" className="link">Settings</Link>, then start the exercise again.</span>
+                    <b>Veyra Labs could not set this up.</b> {a.failure || 'The reason was not recorded.'}{' '}
+                    <span className="text-muted">This does not count against your skills or XP. If it names a VM, check that VM in <Link to="/settings" className="link">Settings</Link>, then start it again.</span>
                   </p>
                 )}
                 <AttemptDetails attempt={a} />

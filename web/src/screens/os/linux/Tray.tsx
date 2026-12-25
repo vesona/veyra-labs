@@ -10,7 +10,7 @@ import { Preview } from './Wallpaper'
 
 type Notice = { id: string; title: string; text: string; open: string }
 
-export function LinuxTray({ panel, setPanel, open, network, sound, leave, smaller, larger, wm, clock, darkFirst }: Tray & {
+export function LinuxTray({ panel, setPanel, open, network, sound, leave, fromPage, smaller, larger, wm, clock, darkFirst }: Tray & {
   /** Dark until the player chooses. */
   darkFirst?: boolean
 }) {
@@ -78,7 +78,7 @@ export function LinuxTray({ panel, setPanel, open, network, sound, leave, smalle
             <span className="lx-badge"><Icon name="settings" /></span><span><b>Style and dock</b></span><Icon name="forward" />
           </button>
           <button type="button" className="lx-row" onClick={leave}>
-            <span className="lx-badge"><Icon name="leave" /></span><span><b>Step back from the computer</b></span>
+            <span className="lx-badge"><Icon name="leave" /></span><span><b>{fromPage ? 'Close desktop' : 'Step back from the computer'}</b></span>
           </button>
         </Popup>
       )}
@@ -115,7 +115,7 @@ export function LinuxTray({ panel, setPanel, open, network, sound, leave, smalle
           <button type="button" className="lx-step" aria-label="Dismiss" onClick={() => setSeen((all) => [...all, fresh.id])}><Icon name="close" /></button>
         </div>
       )}
-      <button type="button" className="lx-leave" onClick={leave}>Step back <kbd>Esc</kbd></button>
+      <button type="button" className="lx-leave" onClick={leave}>{fromPage ? 'Close desktop' : 'Step back'} <kbd>Esc</kbd></button>
     </div>
   )
 }

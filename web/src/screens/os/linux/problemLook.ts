@@ -1,7 +1,7 @@
 /**
  * Each problem's desktop has a look of its own, so they do not all feel the same. It is picked from the problem's id
  * alone, so it is the same every time that problem is opened and says nothing about what is wrong. What is changed on
- * that desktop is remembered for that problem. The setting "Problem desktops" switches back to one look everywhere.
+ * that desktop is remembered for that problem. The setting "Problem desktop looks" switches back to one look everywhere.
  */
 import { createContext, useContext } from 'react'
 import { usePrefs, type Prefs } from '../../../lib/prefs'

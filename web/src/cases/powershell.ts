@@ -4,7 +4,7 @@
  * Server. `done` puts any change, typed or clicked, both ways for the report.
  */
 import { addAccount, addressFault, addressOf, expired, reaches, removeAccount, setAccount, setService, setShare, type Account, type Right, type Service, type Site, type SiteEvent } from '../site/model'
-import { NAME_SERVER, serviceNames, setServerAddress, dnsOf, lookUp, processes, setServerDns } from './clinicSite'
+import { builtInAccount, builtInMembers, NAME_SERVER, serviceNames, setServerAddress, dnsOf, lookUp, processes, setServerDns } from './clinicSite'
 import { fileAliases, fileCommand, fileParams, fileTitles } from './psfiles'
 import { full as fullPath, nameOf, children } from '../site/disk'
 import { args, flatten, list, notRecognized, parse, type Args, type Show, type Statement } from '../site/psline'
@@ -40,6 +40,8 @@ const names: Record<string, string> = Object.fromEntries(['Get-SmbShare', 'Get-S
 const bare = (name = '') => name.replace(/^(\.|server|builtin|nt authority|localhost)\\/i, '').trim()
 const principal = (site: Site, name?: string) => [...known, ...Object.keys(site.accounts)].find((p) => p.toLowerCase() === bare(name).toLowerCase())
 const account = (site: Site, name?: string): Account | undefined => site.accounts[bare(name).toLowerCase()]
+const isBuiltIn = (name?: string) => bare(name).toLowerCase() === 'administrator'
+const keptAsIs = 'The built-in Administrator account is left as it is in this simulation.'
 /** A name as Windows writes it in a permission list. */
 const full = (who: string) => (who === 'Everyone' ? who : builtin.includes(who) ? `BUILTIN\\${who}` : `SERVER\\${who}`)
 const table = (head: string[], rows: string[][]) => {
@@ -293,13 +295,14 @@ function cmdlet(site: Site, name: string, { named, loose }: Args, show: Show, va
   }
 
   if (name === 'get-localuser') {
-    if (!first) return say(users(site, Object.values(site.accounts), show))
-    const one = account(site, first)
+    if (!first) return say(users(site, [builtInAccount, ...Object.values(site.accounts)], show))
+    const one = isBuiltIn(first) ? builtInAccount : account(site, first)
     return one ? say(users(site, [one], show)) : noUser(first)
   }
   if (name === 'get-localgroup') return say(table(['Name'], known.filter((g) => g !== 'Everyone').map((g) => [g])))
 
   if (name === 'enable-localuser' || name === 'disable-localuser' || name === 'remove-localuser' || name === 'set-localuser') {
+    if (isBuiltIn(first)) return fail(keptAsIs)
     const one = account(site, first)
     if (!one) return noUser(first)
     if (name === 'enable-localuser') return say([], setAccount(site, one.name, { enabled: true }))
@@ -320,7 +323,7 @@ function cmdlet(site: Site, name: string, { named, loose }: Args, show: Show, va
   if (name === 'new-localuser') {
     const who = bare(first).toLowerCase()
     if (!who) return fail('Give the user name: New-LocalUser <name> -Password (Read-Host -AsSecureString)')
-    if (site.accounts[who]) return fail(`User ${who} already exists.`)
+    if (site.accounts[who] || isBuiltIn(who)) return fail(`User ${who} already exists.`)
     if (badName(who)) return fail('The name is not valid. A local user name has at most 20 characters and none of " / \\ [ ] : ; | = , + * ? < > @')
     const expires = 'accountexpires' in named ? date(site, named.accountexpires) : undefined
     if ('accountexpires' in named && expires === undefined) return fail(`Cannot convert value "${named.accountexpires}" to type "System.DateTime". Give a date such as "2027-12-31".`)
@@ -339,13 +342,15 @@ function cmdlet(site: Site, name: string, { named, loose }: Args, show: Show, va
   if (!group) return fail(`Group ${asked || '(none given)'} was not found.`)
   if (name === 'get-localgroupmember') {
     const members = Object.values(site.accounts).filter((a) => a.groups.includes(group))
-    return say(table(['ObjectClass', 'Name', 'PrincipalSource'], members.map((m) => ['User', `SERVER\\${m.name}`, 'Local'])))
+    const given = (builtInMembers[group] ?? []).map((m) => (m.includes('\\') ? ['Group', m, 'Unknown'] : ['User', `SERVER\\${m}`, 'Local']))
+    return say(table(['ObjectClass', 'Name', 'PrincipalSource'], [...given, ...members.map((m) => ['User', `SERVER\\${m.name}`, 'Local'])]))
   }
   const who = list(named.member ?? loose[named.group ?? named.name ? 0 : 1])
   if (!who.length) return fail('Name the account with -Member.')
   const add = name === 'add-localgroupmember'
   let next = site
   for (const each of who) {
+    if (isBuiltIn(each)) return fail(keptAsIs)
     const one = account(next, each)
     if (!one) return fail(`Principal ${each} was not found.`)
     if (add === one.groups.includes(group)) return fail(add ? `SERVER\\${one.name} is already a member of group ${group}.` : `Member SERVER\\${one.name} was not found in group ${group}.`)
@@ -487,7 +492,8 @@ function net(site: Site, rest: string[], vars: Record<string, string>): Shell {
   const syntax = () => say(['The syntax of this command is incorrect or not simulated here. Type man net to see what is.'])
 
   if (what.toLowerCase() === 'user') {
-    if (!who) return say(['', 'User accounts for \\\\SERVER', '', ...Object.keys(site.accounts), ...completed])
+    if (!who) return say(['', 'User accounts for \\\\SERVER', '', builtInAccount.name, ...Object.keys(site.accounts), ...completed])
+    if (isBuiltIn(who)) return say([keptAsIs])
     let one = account(site, who), next = site
     const others = options.filter((o) => o !== '/add' && o !== '/delete' && o !== '/del')
     if (removing) return one ? say(completed, removeAccount(site, one.name)) : say(helpMsg(2221, 'The user name could not be found.'))
@@ -524,7 +530,8 @@ function net(site: Site, rest: string[], vars: Record<string, string>): Shell {
     const group = known.find((g) => g !== 'Everyone' && g.toLowerCase() === bare(who).toLowerCase())
     if (!group) return say(netError(1376, 'The specified local group does not exist.'))
     const members = Object.values(site.accounts).filter((a) => a.groups.includes(group)).map((a) => a.name)
-    if (!adding && !removing) return say([`Alias name     ${group}`, '', 'Members', '', '-'.repeat(60), ...members, ...completed])
+    if (!adding && !removing) return say([`Alias name     ${group}`, '', 'Members', '', '-'.repeat(60), ...(builtInMembers[group] ?? []), ...members, ...completed])
+    if (isBuiltIn(value)) return say([keptAsIs])
     const one = account(site, value)
     if (!one) return say(helpMsg(3783, `There is no such global user or group: ${value ?? ''}.`))
     if (adding && members.includes(one.name)) return say(netError(1378, 'The specified account name is already a member of the group.'))

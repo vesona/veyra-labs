@@ -64,7 +64,7 @@ function serverApps(attempt: string, restarts: number, lasting?: boolean, host?:
     { id: 'firewall', title: 'Firewall', icon: 'firewall', size: [760, 540], body: <Firewall attempt={attempt} /> },
     { id: 'disks', title: 'Disks', icon: 'disk', size: [700, 500], body: <Disks attempt={attempt} /> },
     { id: 'web', title: 'Web browser', icon: 'web', size: [760, 500], body: <Web attempt={attempt} /> },
-    { id: 'nettools', title: 'Network tools', icon: 'network', size: [660, 440], body: <NetTools attempt={attempt} /> },
+    { id: 'nettools', title: 'Network tools', icon: 'pulse', size: [660, 440], body: <NetTools attempt={attempt} /> },
     { id: 'settings', title: 'Settings', icon: 'settings', size: [620, 480], body: <Settings attempt={attempt} /> },
   ]
 }

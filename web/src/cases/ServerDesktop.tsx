@@ -164,7 +164,7 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
         { id: 'network', title: 'Network', icon: 'network', app: 'network', wrong: fault && `The server is off the network: ${fault}.`, right: 'The server is back on the network.' },
         { id: 'stock', title: 'Clinic Stock', icon: 'services', app: 'services', wrong: fault ? undefined : stockFault(site), right: 'The stock list is answering.' },
       ]} />} apps={[
-        app('ticket', 'Work ticket', 'ticket', (
+        app('ticket', 'Work ticket', 'job', (
           <>
             <p>{brief}</p>
             <ul className="list-disc pl-5">{asks.map((a) => <li key={a}>{a}</li>)}</ul>
@@ -184,12 +184,12 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
         app('editor', left.file ? nameOf(left.file) : 'Text editor', 'text', <Editor key={left.file} drive={drive} path={left.file} drafts={left.drafts} />, { offDesktop: true, size: [600, 420] }),
         app('browser', 'Browser', 'web', <Browser site={site} at={left.page} go={(page) => keep({ ...left, page })} />, { size: [700, 460] }),
         app('users', 'Users and groups', 'users', <Accounts site={site} change={change} />, { size: [540, 660] }),
-        app('shares', 'Shared folders', 'folder', <Shares site={site} change={change} browse={(at) => keep({ ...left, at })} />, { size: [520, 500] }),
+        app('shares', 'Shared folders', 'shared', <Shares site={site} change={change} browse={(at) => keep({ ...left, at })} />, { size: [520, 500] }),
         app('services', 'Services', 'services', <Services site={site} change={change} />),
         app('log', 'Event log', 'log', <Events site={site} />, { size: [760, 460] }),
         app('tasks', 'Task Manager', 'tasks', <TaskManager site={site} change={change} />, { size: [520, 340] }),
         app('network', 'Network', 'network', <Network site={site} change={change} />, { size: [460, 420] }),
-        app('nettest', 'Network tools', 'network', <NetworkTest site={site} />, { size: [520, 380] }),
+        app('nettest', 'Network tools', 'pulse', <NetworkTest site={site} />, { size: [520, 380] }),
         app('settings', 'Settings', 'settings', <Appearance walls={WALLS} personal={personal} change={personalize} />, { size: [540, 540] }),
         app('shell', 'PowerShell', 'shell', <PowerShell site={site} change={typed} terminal={terminal} show={show} />, { dark: true, wide: true, size: [760, 440] }),
         ...games(desk),

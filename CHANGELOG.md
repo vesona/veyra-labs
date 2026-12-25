@@ -2,6 +2,9 @@
 
 ## Next
 
+Simulated desktops
+- The dock and taskbar start with a few programs; the rest are in Start. Every program has its own icon.
+
 Simulated Linux desktop
 - New programs: Users and groups, Firewall, Disks, Web browser and Network tools. They work on the same server as
   the terminal.

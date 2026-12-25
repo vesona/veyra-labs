@@ -67,7 +67,10 @@
 .os-tile-mail { background: #8a4f7d; }
 .os-tile-sectors { background: #3f6b52; }
 .os-tile-cable { background: #35606e; }
-.os-tile-lasthop { background: #5a4a6e; }
+.os-tile-hops { background: #5a4a6e; }
+.os-tile-note { background: #7a7152; }
+.os-tile-pulse { background: #2f6f68; }
+.os-tile-shared { background: #7d5f35; }
 .os-tile-firewall { background: #84533c; }
 .os-tile-disk { background: #4d6256; }
 .os-tile-network { background: #35607a; }

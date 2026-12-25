@@ -10,6 +10,12 @@ import { strong } from './powershell'
 export const STAFF = 10, GUEST = 20
 export const passwords = ['Welcome1', 'grace2026', 'Tulip-Harbour-42']
 export const groups = ['Users', 'Project Team', 'Inventory Operators', 'Administrators', 'Remote Desktop Users']
+/**
+ * What Windows puts in its groups before anybody adds a thing. They are listed with the members, but they are not
+ * among the site's accounts: the jobs are about people, and nothing here changes these.
+ */
+export const builtInMembers: Record<string, string[]> = { Administrators: ['Administrator'], Users: ['NT AUTHORITY\\Authenticated Users', 'NT AUTHORITY\\INTERACTIVE'] }
+export const builtInAccount = { name: 'Administrator', enabled: true, passwordReset: false, groups: ['Administrators'] }
 export const principals = ['Administrators', 'Project Team', 'Everyone', 'Users', 'ana', 'sam']
 
 const device = (id: string, name: string, kind: Device['kind'], n: number, vlan?: number): Device =>

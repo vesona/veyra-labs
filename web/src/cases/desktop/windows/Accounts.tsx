@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Account, field, push } from '../../../pages/CaseMachine'
 import { Dialog, useDesk } from '../../../screens/os/kit'
 import { addAccount, removeAccount, setAccount, type Site } from '../../../site/model'
-import { groups } from '../../clinicSite'
+import { builtInAccount, builtInMembers, groups } from '../../clinicSite'
 
 type Props = { site: Site; change: (next: Site) => void }
 /** The people the clinic's jobs are about. Their accounts are not deleted from here. */
@@ -41,6 +41,7 @@ function Users({ site, change }: Props) {
         <table aria-label="Accounts">
           <thead><tr><th scope="col">Name</th><th scope="col">Groups</th><th scope="col">Status</th></tr></thead>
           <tbody>
+            <tr><td>{builtInAccount.name}</td><td>{builtInAccount.groups.join(', ')}</td><td>Built in</td></tr>
             {Object.values(site.accounts).map((a) => (
               <tr key={a.name} aria-selected={a.name === name} onClick={() => choose(a.name)} onContextMenu={(e) => { choose(a.name); menu(e, [
                 { label: a.enabled ? 'Disable' : 'Enable', run: () => enable(a.name) },
@@ -82,7 +83,7 @@ function NewUser({ site, change, close, made }: Props & { close: () => void; mad
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const wanted = name.trim().toLowerCase()
-  const taken = !!site.accounts[wanted]
+  const taken = !!site.accounts[wanted] || wanted === builtInAccount.name.toLowerCase()
   const good = /^[a-z0-9._-]{1,20}$/.test(wanted) && !taken && !!password
   return (
     <Dialog title="New user" cancel={close}>
@@ -112,13 +113,14 @@ function Groups({ site, change }: Props) {
       <div className="flex min-w-0 flex-1 flex-col gap-2 overflow-auto p-2">
         <p><b>{group}</b> members</p>
         <ul aria-label="Members" className="flex flex-col gap-1">
+          {(builtInMembers[group] ?? []).map((name) => <li key={name} className="flex items-center justify-between gap-2">{name}<span className="text-sm">Built in</span></li>)}
           {members.map((a) => (
             <li key={a.name} className="flex items-center justify-between gap-2">{a.name}
               <button type="button" className={push} aria-label={`Remove ${a.name}`} onClick={() => set(a.name, a.groups.filter((g) => g !== group))}>Remove</button>
             </li>
           ))}
         </ul>
-        {!members.length && <p>Nobody.</p>}
+        {!members.length && !builtInMembers[group] && <p>Nobody.</p>}
         {!!others.length && (
           <p className="flex flex-wrap justify-end gap-2">
             <select aria-label="Account to add" className={field} value={add} onChange={(e) => setAdd(e.target.value)}>

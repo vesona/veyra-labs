@@ -504,8 +504,8 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
         {!walking && <Button size="sm" onClick={resume}>Walk</Button>}
         <span className="night-hud">{room.button}</span>
       </div>}
-      {/* Its keys work whether or not it is seen; what is playing is said for a moment. */}
-      <div className="night-hud absolute bottom-4 left-4 [&_button]:sr-only [&_span[title]]:sr-only">
+      {/* Its keys work whether or not it is seen; what is playing is said for a moment, above the phone's own corner. */}
+      <div className="night-hud absolute bottom-16 left-6 [&_button]:sr-only [&_span[title]]:sr-only">
         <HudMusic choice={volume} choose={choose} track={track} skip={() => sound.current?.skip()} small />
       </div>
       {room.menu}

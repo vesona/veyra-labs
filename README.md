@@ -123,6 +123,9 @@ through it piece by piece, and [PROGRESS.md](PROGRESS.md) records what is verifi
 - A PowerShell script runs as you and can change anything you can. Read it before you run it.
 - Do not type real passwords or secrets into it, above all with an AI server on another machine.
 
+Veyra Labs has no account and no tracking, and we don't collect your data. Your progress stays on your computer. It
+goes online only for update checks you turn on, for downloads you start, or if you connect an online AI server.
+
 [Security](docs/security.md) has the rest.
 
 ## Run from source

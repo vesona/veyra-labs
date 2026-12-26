@@ -53,7 +53,8 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
       if (sent === null && !line) return
       try {
         const result = await post<Ran>(url, { text: sent, command: line })
-        if (latest.current === sent || sent === null) {
+        // Anything typed while this ran stays, and is saved next. With nothing sent, that is when the editor is dirty.
+        if (sent === null ? !dirty.current : latest.current === sent) {
           dirty.current = false
           setUnsaved(false)
           latest.current = result.text

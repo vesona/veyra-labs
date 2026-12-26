@@ -13,14 +13,14 @@
     {
       "title": "An address for each computer",
       "text": [
-        "Computers talk over a **network**. So that a message reaches the right one, each has an **IP address**. The common kind is four numbers from 0 to 255 with dots between, such as `192.168.1.20`.",
+        "Computers talk over a **network**. So that a message reaches the right one, each has an **IP address**. The common kind, IPv4, is four numbers from 0 to 255 with dots between, such as `192.168.1.20`. A newer, longer kind is called IPv6.",
         "Addresses starting `10.`, `192.168.` or `172.16.` to `172.31.` are **private**: they are used inside a home or office. `127.0.0.1` is **loopback**, and always means this same computer."
       ],
       "walk": [
         {
           "command": "ip -br address",
-          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nens33            UP             192.168.69.129/24",
-          "note": "`lo` is loopback. `ens33` is the network card, with a private address. The number after `/` says how much of the address names the network."
+          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp0s3           UP             10.0.2.15/24 fe80::a00:27ff:fe4e:66a1/64",
+          "note": "`lo` is loopback. `enp0s3` is the network card, with a private address. The number after `/` says how much of the address names the network. The parts with `:` are IPv6 addresses."
         }
       ]
     },

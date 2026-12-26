@@ -11,8 +11,8 @@
     {
       "title": "Servers and terminals",
       "text": [
-        "A **server** is a computer that does a job for other computers, such as sharing files or showing a website. Most have no screen of their own. You work on them by typing.",
-        "A **terminal** is where you type. You write a **command**, press Enter, and the computer answers in text. The `$` at the start of a line means it is ready. You do not type the `$`."
+        "A **server** is a computer that does a job for other computers, such as sharing files or showing a website. Many have no screen or keyboard of their own, so people often work on them from another computer, by typing.",
+        "A **terminal** is where you type. You write a **command**, press Enter, and the computer answers in text. A line such as `student@veyra-sim:~$` means it is ready, and you type after the `$`. It shows your account, the computer's name and the folder you are in, where `~` is your own folder. In lessons, a `$` in front of a command is not typed."
       ],
       "walk": [
         {
@@ -35,17 +35,17 @@
       "walk": [
         {
           "command": "ls",
-          "output": "notes.txt  reports",
+          "output": "Documents  todo.txt",
           "note": "What is in this folder."
         },
         {
-          "command": "cat notes.txt",
-          "output": "Server room key is at reception.\nBackups run at 02:00.",
+          "command": "cat todo.txt",
+          "output": "- Label the spare patch cables\n- Book a time for the next updates\n- Tidy the shared drive",
           "note": "Show what a file says."
         },
         {
-          "command": "cd reports\npwd",
-          "output": "/home/student/reports",
+          "command": "cd Documents\npwd",
+          "output": "/home/student/Documents",
           "note": "Move into a folder, then check where you are. `cd ..` goes back up."
         }
       ]
@@ -54,12 +54,12 @@
       "title": "When something is wrong",
       "text": [
         "A command that fails says why. Read the message before trying again.",
-        "`sudo` in front of a command runs it as the administrator. Use it only when a task needs it, because the administrator can break anything."
+        "`sudo` in front of a command runs it as the administrator, an account called **root**. Your account needs permission to use it. Use it only when a task needs it, because root can break anything."
       ],
       "walk": [
         {
           "command": "cd /nothing",
-          "output": "-bash: cd: /nothing: No such file or directory",
+          "output": "bash: cd: /nothing: No such file or directory",
           "note": "There is no folder with that name. Check the spelling."
         }
       ]
@@ -90,12 +90,12 @@
     },
     {
       "id": "read",
-      "prompt": "You want to read the file `notes.txt`. What do you type?",
-      "answer": "`cat notes.txt`",
+      "prompt": "You want to read the file `todo.txt`. What do you type?",
+      "answer": "`cat todo.txt`",
       "wrong": [
-        "`cd notes.txt`",
+        "`cd todo.txt`",
         "`ls pwd`",
-        "`whoami notes.txt`"
+        "`whoami todo.txt`"
       ],
       "why": "`cat` shows what a file says."
     },

@@ -9,7 +9,7 @@ import { Kit, type Surface } from '../night/kit'
 import { pieces } from '../places/loose'
 import { own } from '../night/kit'
 import { adoptable, keepClear, named, shift } from './adopt'
-import { boundsOf, depth, move, union, yawQ, type Part, type Q, type V3 } from './geom'
+import { boundsOf, depth, move, union, yawQ, type Bounds, type Part, type Q, type V3 } from './geom'
 import { layout, within, type Item, type Kind, type Layout, type Relation, type Support } from './layout'
 import { createPhysics, holdsUp, type Physics, type Pose } from './physics'
 import { debugView } from './debug'
@@ -97,7 +97,7 @@ function solidMesh(o: THREE.Object3D): o is THREE.Mesh {
   // Boxes that only keep the walker out, or catch the pointer, are not there to be seen or stood on.
   const material = (o as THREE.Mesh).material
   if (!o.visible || (!Array.isArray(material) && !material.visible)) return false
-  for (let up: THREE.Object3D | null = o; up; up = up.parent) if (up.userData.person || up.userData.held || up.userData.loose || up.userData.door || up.userData.cable || up.userData.adopted === true) return false
+  for (let up: THREE.Object3D | null = o; up; up = up.parent) if (up.userData.person || up.userData.held || up.userData.loose || up.userData.door || up.userData.cable || up.userData.dressing || up.userData.adopted === true) return false
   return true
 }
 
@@ -403,6 +403,8 @@ export function settle(scene: THREE.Scene, host?: HTMLElement) {
       })
     })
   }
+  // Asked for every thing at every step and every frame, so they are worked out again only when a thing has moved.
+  const around = new WeakMap<Live, Bounds>()
   for (const thing of live.values()) {
     if (union(result.placed.get(thing.spec.id)!.parts).min[1] > 0.05) continue
     thing.shade = patch()
@@ -412,7 +414,9 @@ export function settle(scene: THREE.Scene, host?: HTMLElement) {
   }
 
   function bounds(thing: Live) {
-    return union(thing.item.parts.map((p) => move(p, thing.pos, thing.q)))
+    let b = around.get(thing)
+    if (!b) around.set(thing, (b = union(thing.item.parts.map((p) => move(p, thing.pos, thing.q)))))
+    return b
   }
   function shade(thing: Live) {
     if (!thing.shade) return
@@ -425,6 +429,7 @@ export function settle(scene: THREE.Scene, host?: HTMLElement) {
   function show(thing: Live, pose: Pose) {
     thing.pos = pose.pos
     thing.q = pose.q
+    around.delete(thing)
     matrix.compose(new THREE.Vector3(...pose.pos), new THREE.Quaternion(...pose.q), one)
     for (const { mesh, index, local } of thing.instances) {
       mesh.setMatrixAt(index, new THREE.Matrix4().multiplyMatrices(matrix, local))

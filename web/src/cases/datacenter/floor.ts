@@ -296,6 +296,8 @@ export function build(scene: THREE.Scene, main: Kit, { wall, pane, stops, leds }
     d.kit.build(d.group, false)
     // Nothing of it stops the walker or hides a spot: the cabinet behind does that.
     d.group.traverse((o) => { o.userData.seeThrough = true })
+    // Nor is it anything to the physics or the outlines: its hundreds of thousands of small boxes made the hall stutter.
+    d.group.userData.dressing = true
     scene.add(d.group)
     d.group.updateMatrixWorld(true)
     return d.group

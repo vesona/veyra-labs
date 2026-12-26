@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useApi, type Lab } from '../lib/api'
 import { usePrefs } from '../lib/prefs'
-import { cn } from './ui'
+import { Block, cn } from './ui'
 
 export const WELCOME_KEY = 'veyralabs.welcome-dismissed'
 
@@ -29,18 +29,13 @@ export default function GettingStarted({ solved }: { solved: boolean }) {
   if (dismissed || !labs.data || steps.every((s) => s.done)) return null
 
   return (
-    <section aria-labelledby="start-title">
-      <div className="flex items-center justify-between border-b border-ink pb-1">
-        <h2 id="start-title" className="font-serif text-lg font-semibold">
-          Getting started <span className="ml-1 font-sans text-sm font-normal text-muted">{steps.filter((s) => s.done).length} of {steps.length}</span>
-        </h2>
-        <button aria-label="Hide getting started" className="cursor-pointer p-1 text-muted hover:text-ink"
-          onClick={() => { localStorage.setItem(WELCOME_KEY, 'yes'); setDismissed(true) }}><X size={16} /></button>
-      </div>
+    <Block label="Getting started" title={<>Getting started <span className="ml-1 font-sans text-sm font-normal text-muted">{steps.filter((s) => s.done).length} of {steps.length}</span></>}
+      aside={<button aria-label="Hide getting started" className="cursor-pointer p-1 text-muted hover:text-ink"
+        onClick={() => { localStorage.setItem(WELCOME_KEY, 'yes'); setDismissed(true) }}><X size={16} /></button>}>
       <ol>
         {steps.map((step, i) => (
-          <li key={step.title} className="border-b border-line">
-            <Link to={step.to} className="group grid grid-cols-[1.75rem_minmax(0,1fr)] items-baseline gap-2 py-2.5 hover:bg-sunk">
+          <li key={step.title}>
+            <Link to={step.to} className="group grid grid-cols-[1.75rem_minmax(0,1fr)] items-baseline gap-2 py-2 hover:bg-sunk">
               <span className={cn('font-serif text-lg', step.done ? 'text-good' : 'text-muted')}>
                 {step.done ? <><Check size={17} strokeWidth={3} aria-hidden className="inline" /><span className="sr-only">Done: </span></> : `${i + 1}.`}
               </span>
@@ -52,6 +47,6 @@ export default function GettingStarted({ solved }: { solved: boolean }) {
           </li>
         ))}
       </ol>
-    </section>
+    </Block>
   )
 }

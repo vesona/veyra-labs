@@ -102,17 +102,31 @@ export function Modal({ open, onClose, title, description, wide, children }:
 export function Page({ title, subtitle, actions, back, children }:
   { title: string; subtitle?: string; actions?: ReactNode; back?: ReactNode; children: ReactNode }) {
   return (
-    <main id="main" className="appear mx-auto w-full max-w-5xl px-5 pt-8 pb-16 sm:px-8">
+    <main id="main" className="appear mx-auto w-full max-w-5xl px-5 pt-10 pb-20 sm:px-8 2xl:max-w-6xl">
       {back}
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b-2 border-ink pb-3">
+      {/* Air sets the title apart; a row of tabs under it sits closer, as part of the same heading. */}
+      <header className="mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 has-[+div>nav:first-child]:mb-6">
         <div>
-          <h1 className="font-serif text-[1.75rem] leading-tight font-semibold">{title}</h1>
-          {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
+          <h1 className="font-serif text-[2rem] leading-tight font-semibold">{title}</h1>
+          {subtitle && <p className="mt-1.5 text-muted">{subtitle}</p>}
         </div>
         {actions}
       </header>
       <div>{children}</div>
     </main>
+  )
+}
+
+/** A named group of rows. The name and the space around it hold it together, with no rules or box. */
+export function Block({ title, label = title, aside, children }: { title: ReactNode; label?: ReactNode; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <section aria-label={typeof label === 'string' ? label : undefined}>
+      <div className="mb-1.5 flex items-baseline justify-between gap-3">
+        <h2 className="font-serif text-lg font-semibold">{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
   )
 }
 

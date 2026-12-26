@@ -3,6 +3,7 @@ import { Loader2, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Hint } from '../components/disclosure'
+import Filters from '../components/Filters'
 import ProblemSearch from '../components/ProblemSearch'
 import Questions from '../components/Questions'
 import SectionTabs from '../components/SectionTabs'
@@ -143,9 +144,10 @@ export default function ProblemsPage() {
       }>
       <SectionTabs set="Problems" />
       {drilling || asking ? <Questions /> : <>
-      <div className="mb-7 space-y-3">
-        <ProblemSearch found={setFound} />
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-muted">
+      <div className="mb-8">
+        <Filters search={(toggle) => <ProblemSearch found={setFound}>{toggle}</ProblemSearch>}
+          chosen={[level ? difficultyName(level) : '', minutes ? `${minutes} min or less` : '', tool]}
+          clear={() => { setLevel(0); setMinutes(0); setTool('') }}>
           <label className="flex items-center gap-2">
             Difficulty
             <select className="w-36" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
@@ -167,8 +169,7 @@ export default function ProblemsPage() {
               {tools.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </label>
-          {!!(level || minutes || tool) && <Button variant="ghost" size="sm" onClick={() => { setLevel(0); setMinutes(0); setTool('') }}>Clear filters</Button>}
-        </div>
+        </Filters>
       </div>
       <div key={`${level} ${minutes} ${tool} ${found?.join()}`} className="appear">
       {hideSolved && !found && data.some((e) => e.solved) && <p className="pb-5 text-sm text-muted">Solved problems are hidden. <Link to="/settings/all?q=hideSolved" className="link">Change</Link></p>}

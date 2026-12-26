@@ -16,7 +16,7 @@ export default function SectionTabs({ set }: { set: keyof typeof tabs }) {
     if (tab) row.current!.scrollLeft += Math.max(0, tab.getBoundingClientRect().right - row.current!.getBoundingClientRect().right)
   }, [here])
   return (
-    <nav ref={row} aria-label={set} className="tabs mb-7 flex h-9 gap-3 overflow-x-auto border-b border-line text-sm whitespace-nowrap sm:gap-6 sm:text-base">
+    <nav ref={row} aria-label={set} className="tabs mb-8 flex h-9 gap-3 overflow-x-auto border-b border-line text-sm whitespace-nowrap sm:gap-6 sm:text-base">
       {tabs[set].map(([label, to]) => (
         <Link key={to} to={to} aria-current={to === here ? 'page' : undefined}
           className={cn('flex items-center font-semibold', to === here ? 'text-ink' : 'text-muted hover:text-ink')}>

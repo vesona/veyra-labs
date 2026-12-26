@@ -23,6 +23,7 @@
     "Find-NoisyAccounts.ps1 -Csv FILE -Limit N prints name count for each account with N or more failures"
   ],
   "constraints": [
+    "The file has the columns Time, User and Result. A failed sign-in says Failure",
     "Capitals in a name do not matter, and the name is printed in lowercase",
     "Most failures first, then by name",
     "Print nothing when no one qualifies"
@@ -152,6 +153,22 @@
     "Sort-Object takes two keys, and each can have its own direction."
   ],
   "rootCause": "One way:\n\nparam(\n    [string] $Csv,\n    [int] $Limit\n)\n\nImport-Csv -LiteralPath $Csv |\n    Where-Object Result -eq 'Failure' |\n    Group-Object { $_.User.ToLower() } |\n    Where-Object Count -ge $Limit |\n    Sort-Object @{ Expression = 'Count'; Descending = $true }, Name |\n    ForEach-Object { \"$($_.Name) $($_.Count)\" }",
+  "approaches": [
+    {
+      "how": "Count in a hashtable as you read the rows.",
+      "when": "When the file is large and you only need the counts.",
+      "solution": [
+        "param([string] $Csv, [int] $Limit)",
+        "$count = @{}",
+        "foreach ($row in Import-Csv -LiteralPath $Csv) {",
+        "    if ($row.Result -eq 'Failure') { $count[$row.User.ToLower()]++ }",
+        "}",
+        "$count.GetEnumerator() | Where-Object Value -ge $Limit |",
+        "    Sort-Object @{ Expression = 'Value'; Descending = $true }, Key |",
+        "    ForEach-Object { \"$($_.Key) $($_.Value)\" }"
+      ]
+    }
+  ],
   "takeaways": [
     "One person can be spelled three ways.",
     "Count only what the question asks about.",

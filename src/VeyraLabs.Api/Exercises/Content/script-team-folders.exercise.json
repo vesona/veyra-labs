@@ -35,7 +35,7 @@
     "file": "/home/student/teams.sh",
     "starter": "#!/bin/bash\n",
     "command": "bash teams.sh teams.txt shared",
-    "setup": "cat > /home/student/teams.txt <<'END'\n# one team on each line\nsales\n\nfront desk\n  ops  \nEND\nchown student:student /home/student/teams.txt\ncat > /root/expect.sh <<'HELP'\n# teams LIST FOLDER: runs the script as the student and keeps what it printed, sorted.\nteams() {\n    cd /home/student\n    out=$(sudo -u student bash teams.sh \"$1\" \"$2\" 2>/tmp/teams.err)\n    code=$?\n    # A skipped name may be reported as an error message.\n    skips=$(grep '^skipped ' /tmp/teams.err)\n    out=$(printf '%s\\n%s\\n' \"$out\" \"$skips\" | sed 's/ *$//' | grep . | sort)\n}\n# same WHAT GOT EXPECTED\nsame() {\n    [ \"$2\" = \"$3\" ] && return\n    printf '%s:\\n%s\\nExpected:\\n%s\\n' \"$1\" \"$2\" \"$3\"\n    bad=1\n}\nbad=0\nHELP\n",
+    "setup": "cat > /home/student/teams.txt <<'END'\n# one team on each line\nsales\n\nfront desk\n  ops  \nEND\nchown student:student /home/student/teams.txt\ncat > /root/expect.sh <<'HELP'\n# teams LIST FOLDER: runs the script as the student and keeps what it printed, sorted.\nteams() {\n    cd /home/student\n    out=$(sudo -u student bash teams.sh \"$1\" \"$2\" 2>/tmp/script.err)\n    code=$?\n    # A skipped name may be reported as an error message.\n    skips=$(grep '^skipped ' /tmp/script.err)\n    out=$(printf '%s\\n%s\\n' \"$out\" \"$skips\" | sed 's/ *$//' | grep . | sort)\n}\n# same WHAT GOT EXPECTED\nsame() {\n    [ \"$2\" = \"$3\" ] && return\n    printf '%s:\\n%s\\nExpected:\\n%s\\n' \"$1\" \"$2\" \"$3\"\n    bad=1\n}\nbad=0\nHELP\n",
     "cases": [
       {
         "id": "made",
@@ -67,6 +67,35 @@
     "[ -e FILE ] || echo ... > FILE writes only when the file is missing."
   ],
   "rootCause": "One way:\n\nwhile read -r name || [ -n \"$name\" ]; do\n    case $name in\n        '' | '#'*) continue ;;\n        */* | .*) echo \"skipped $name\"; continue ;;\n    esac\n    if [ ! -d \"$2/$name\" ]; then\n        mkdir -p \"$2/$name\"\n        echo \"created $name\"\n    fi\n    [ -e \"$2/$name/README.txt\" ] || echo \"Team: $name\" > \"$2/$name/README.txt\"\ndone < \"$1\"",
+  "approaches": [
+    {
+      "how": "Clean the list first with sed and grep, then loop over what is left.",
+      "when": "When the cleaning rules are easier to read apart from the work.",
+      "solution": [
+        "sed 's/^[[:space:]]*//; s/[[:space:]]*$//' \"$1\" | grep -v -e '^$' -e '^#' | while read -r name; do",
+        "    case $name in */* | .*) echo \"skipped $name\"; continue ;; esac",
+        "    [ -d \"$2/$name\" ] || { mkdir -p \"$2/$name\"; echo \"created $name\"; }",
+        "    [ -e \"$2/$name/README.txt\" ] || echo \"Team: $name\" > \"$2/$name/README.txt\"",
+        "done"
+      ]
+    },
+    {
+      "how": "Read the whole list into an array with mapfile.",
+      "when": "When the script needs the list more than once.",
+      "solution": [
+        "mapfile -t names < \"$1\"",
+        "for line in \"${names[@]}\"; do",
+        "    name=$(echo \"$line\" | xargs)",
+        "    case $name in",
+        "        '' | '#'*) continue ;;",
+        "        */* | .*) echo \"skipped $name\"; continue ;;",
+        "    esac",
+        "    [ -d \"$2/$name\" ] || { mkdir -p \"$2/$name\"; echo \"created $name\"; }",
+        "    [ -e \"$2/$name/README.txt\" ] || echo \"Team: $name\" > \"$2/$name/README.txt\"",
+        "done"
+      ]
+    }
+  ],
   "takeaways": [
     "Looping over $(cat list) splits names at spaces.",
     "A rerun should change only what is missing.",

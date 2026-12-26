@@ -182,6 +182,19 @@
     "Use -LiteralPath for the folder, so that [ ] in a name is not read as a pattern."
   ],
   "rootCause": "One way:\n\nparam(\n    [string] $Path,\n    [int] $MinKB\n)\n\nGet-ChildItem -LiteralPath $Path -File -Recurse -Force |\n    Where-Object Length -ge ($MinKB * 1KB) |\n    Sort-Object @{ Expression = 'Length'; Descending = $true }, Name |\n    ForEach-Object { \"$($_.Length) $($_.Name)\" }",
+  "approaches": [
+    {
+      "how": "Turn KB into bytes with [long], and sort with a script block.",
+      "when": "When the sort key has to be worked out.",
+      "solution": [
+        "param([string] $Path, [long] $MinKB)",
+        "Get-ChildItem -LiteralPath $Path -File -Recurse -Force |",
+        "    Where-Object { $_.Length -ge $MinKB * 1024 } |",
+        "    Sort-Object @{ Expression = { $_.Length }; Descending = $true }, Name |",
+        "    ForEach-Object { '{0} {1}' -f $_.Length, $_.Name }"
+      ]
+    }
+  ],
   "takeaways": [
     "Objects have properties, so there is no text to cut apart.",
     "Hidden files fill disks too.",

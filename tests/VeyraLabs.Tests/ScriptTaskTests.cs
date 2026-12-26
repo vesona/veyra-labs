@@ -45,6 +45,11 @@ public sealed class ScriptTaskTests
     // Messages about what went wrong may go to the error output.
     [InlineData("script-new-starters", "n=0; bad=0; while IFS=, read -r u g x || [ -n \"$u\" ]; do n=$((n+1)); g=${g%$'\\r'}; [ $n = 1 ] && continue; if ! [[ $u =~ ^[a-z][a-z0-9_-]{0,31}$ && $g =~ ^[a-z][a-z0-9_-]{0,31}$ && -z $x ]]; then echo \"bad row: $n\" >&2; bad=1; continue; fi; getent group \"$g\" >/dev/null || groupadd \"$g\"; id \"$u\" >/dev/null 2>&1 || useradd -m \"$u\"; usermod -aG \"$g\" \"$u\"; done < \"$1\"; exit $bad\n")]
     [InlineData("script-team-folders", "while read -r n || [ -n \"$n\" ]; do case $n in ''|'#'*) continue;; */*|.*) echo \"skipped $n\" >&2; continue;; esac; [ -d \"$2/$n\" ] || { mkdir -p \"$2/$n\"; echo \"created $n\"; }; [ -e \"$2/$n/README.txt\" ] || echo \"Team: $n\" > \"$2/$n/README.txt\"; done < \"$1\"\n")]
+    // Common ways of writing it that the simulated server once could not run.
+    [InlineData("script-service-check", "[ $# -eq 0 ] && exit 2\nif [ \"$(systemctl show -p ActiveState --value \"$1\")\" = active ]; then echo \"$1 is running\"; else echo \"$1 is stopped\"; exit 1; fi\n")]
+    [InlineData("script-service-check", "[[ $# -ge 1 ]] || exit 2\nsystemctl is-active --quiet -- \"$1\" && { echo \"$1 is running\"; exit 0; }\necho \"$1 is stopped\"; exit 1\n")]
+    [InlineData("script-team-folders", "while read -r n; do case $n in */*|.*) echo \"skipped $n\"; continue;; esac; [ -d \"$2/$n\" ] || { mkdir -p \"$2/$n\"; echo \"created $n\"; }; [ -e \"$2/$n/README.txt\" ] || echo \"Team: $n\" > \"$2/$n/README.txt\"; done < <(sed 's/^[[:space:]]*//; s/[[:space:]]*$//' \"$1\" | awk '{ sub(/\\r$/, \"\") } $0 != \"\" && !/^#/')\n")]
+    [InlineData("script-top-addresses", "grep 'Failed password' \"$1\" | rev | cut -d' ' -f4 | rev | sort -s | uniq -c | sort -k1,1nr -k2,2 | head -n 3\n")]
     // A tab between the two columns.
     [InlineData("script-top-addresses", "awk '/Failed password/ { for (i = 1; i < NF; i++) if ($i == \"from\") a = $(i + 1); n[a]++ } END { for (a in n) print n[a] \"\\t\" a }' \"$1\" | sort -k1,1nr -k2,2 | head -n 3\n")]
     public void Another_way_of_reporting_is_as_good(string id, string script)
@@ -52,6 +57,18 @@ public sealed class ScriptTaskTests
         var graded = Grade(ExerciseLibrary.Instantiate(Library.Find(id)!, 1), script);
 
         Assert.All(graded, c => Assert.True(c.Passed, $"{c.Id}: {c.Detail}"));
+    }
+
+    // What the review shows as other ways has to work as well as the first one.
+    [Theory]
+    [MemberData(nameof(Tasks))]
+    public void Every_other_way_shown_afterwards_passes(string id)
+    {
+        var exercise = ExerciseLibrary.Instantiate(Library.Find(id)!, 1);
+
+        Assert.NotEmpty(exercise.Approaches);
+        foreach (var approach in exercise.Approaches)
+            Assert.All(Grade(exercise, string.Join('\n', approach.Solution!) + "\n"), c => Assert.True(c.Passed, $"{approach.How} {c.Id}: {c.Detail}"));
     }
 
     private static CheckOutcome[] Grade(ExerciseDefinition exercise, string script)

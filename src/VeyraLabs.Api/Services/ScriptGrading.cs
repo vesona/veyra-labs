@@ -9,6 +9,8 @@ namespace VeyraLabs.Api.Services;
 /// </summary>
 public static class ScriptGrading
 {
+    private const string Errors = "/tmp/script.err";
+
     public static CheckOutcome[] Run(SimMachine learners, ScriptTask task, CheckSpec[] checks)
     {
         SimFile? script;
@@ -23,6 +25,9 @@ public static class ScriptGrading
             machine.Put(task.File, script.Content, SimMachine.Learner, SimMachine.Learner, "755");
             var result = shell.RunSource(one.Test);
             var said = (result.Output + result.Error).Trim();
+            // A test keeps the script's error messages here. Without them, a command that is not there looks like a wrong answer.
+            if (result.Code != 0 && machine.Files.GetValueOrDefault(Errors)?.Content.Trim() is { Length: > 0 } own)
+                said = $"{(said.Length > 300 ? said[..300] + " …" : said)}\nYour script said:\n{string.Join('\n', own.Split('\n').Take(3))}";
             return new CheckOutcome(check.Id, check.Label, result.Code == 0, false,
                 result.Code == 0 ? "" : said.Length > 600 ? said[..600] + " …" : said);
         })];

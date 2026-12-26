@@ -37,7 +37,7 @@
     "file": "/home/student/check.sh",
     "starter": "#!/bin/bash\n",
     "command": "bash check.sh billing",
-    "setup": "for name in billing print-queue mail-relay report-export; do\n    program=/usr/local/bin/$name.sh\n    [ $name = report-export ] || { printf '#!/bin/sh\\n' > $program; chmod 755 $program; }\n    printf '[Unit]\\nDescription=%s\\n\\n[Service]\\nExecStart=%s\\n\\n[Install]\\nWantedBy=multi-user.target\\n' $name \"$program\" > /etc/systemd/system/$name.service\ndone\nsystemctl daemon-reload\nsystemctl start billing mail-relay\nsystemctl start report-export 2>/dev/null || true\ncat > /root/expect.sh <<'END'\n# expect NAME LINE CODE: runs the script as the student and compares what it says.\nexpect() {\n    out=$(sudo -u student bash /home/student/check.sh $1 2>/dev/null)\n    code=$?\n    [ -z \"$2\" ] || [ \"$out\" = \"$2\" ] || echo \"It printed \\\"$out\\\". Expected \\\"$2\\\".\"\n    [ $code -eq $3 ] || echo \"It exited with $code. Expected $3.\"\n    { [ -z \"$2\" ] || [ \"$out\" = \"$2\" ]; } && [ $code -eq $3 ]\n}\nEND\n",
+    "setup": "for name in billing print-queue mail-relay report-export; do\n    program=/usr/local/bin/$name.sh\n    [ $name = report-export ] || { printf '#!/bin/sh\\n' > $program; chmod 755 $program; }\n    printf '[Unit]\\nDescription=%s\\n\\n[Service]\\nExecStart=%s\\n\\n[Install]\\nWantedBy=multi-user.target\\n' $name \"$program\" > /etc/systemd/system/$name.service\ndone\nsystemctl daemon-reload\nsystemctl start billing mail-relay\nsystemctl start report-export 2>/dev/null || true\ncat > /root/expect.sh <<'END'\n# expect NAME LINE CODE: runs the script as the student and compares what it says.\nexpect() {\n    out=$(sudo -u student bash /home/student/check.sh $1 2>/tmp/script.err)\n    code=$?\n    [ -z \"$2\" ] || [ \"$out\" = \"$2\" ] || echo \"It printed \\\"$out\\\". Expected \\\"$2\\\".\"\n    [ $code -eq $3 ] || echo \"It exited with $code. Expected $3.\"\n    { [ -z \"$2\" ] || [ \"$out\" = \"$2\" ]; } && [ $code -eq $3 ]\n}\nEND\n",
     "cases": [
       {
         "id": "up",
@@ -56,8 +56,8 @@
       },
       {
         "id": "other",
-        "label": "It works for a second service name",
-        "test": ". /root/expect.sh\nexpect mail-relay 'mail-relay is running' 0"
+        "label": "It works for other service names",
+        "test": ". /root/expect.sh\nprintf '[Unit]\\nDescription=search\\n\\n[Service]\\nExecStart=/usr/local/bin/billing.sh\\n' > /etc/systemd/system/search-index.service\nsystemctl daemon-reload\nsystemctl start search-index\nexpect mail-relay 'mail-relay is running' 0 && expect search-index 'search-index is running' 0"
       },
       {
         "id": "noname",
@@ -74,6 +74,29 @@
     "if systemctl is-active --quiet \"$1\"; then ... else ... exit 1; fi"
   ],
   "rootCause": "One way:\n\nif [ -z \"$1\" ]; then\n    echo \"usage: check.sh SERVICE\" >&2\n    exit 2\nfi\nif systemctl is-active --quiet \"$1\"; then\n    echo \"$1 is running\"\nelse\n    echo \"$1 is stopped\"\n    exit 1\nfi",
+  "approaches": [
+    {
+      "how": "Use case on the word that systemctl is-active prints.",
+      "when": "When more than two states need their own answer.",
+      "solution": [
+        "[ $# -eq 0 ] && { echo \"usage\" >&2; exit 2; }",
+        "case $(systemctl is-active \"$1\") in",
+        "  active) printf '%s is running\\n' \"$1\" ;;",
+        "  *) printf '%s is stopped\\n' \"$1\"; exit 1 ;;",
+        "esac"
+      ]
+    },
+    {
+      "how": "Read ActiveState with systemctl show.",
+      "when": "When a script needs exact values and not a report made for people.",
+      "solution": [
+        "name=${1:-}",
+        "if [[ -z $name ]]; then exit 2; fi",
+        "state=$(systemctl show -p ActiveState --value \"$name\")",
+        "if [[ $state == \"active\" ]]; then echo \"$name is running\"; else echo \"$name is stopped\"; exit 1; fi"
+      ]
+    }
+  ],
   "takeaways": [
     "Scripts answer twice: in words for people and in an exit code for programs.",
     "Ask systemctl for the state. Searching its report for a word breaks when another state contains that word.",

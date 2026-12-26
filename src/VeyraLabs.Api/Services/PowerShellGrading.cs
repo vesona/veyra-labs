@@ -89,9 +89,14 @@ public static class PowerShellGrading
         foreach (var (held, files) in one.Holds ?? []) wrong.Append(folder.Compare(held, files));
         foreach (var path in one.Absent ?? [])
             if (File.Exists(folder.At(path))) wrong.AppendLine($"{path} was written. It should not be there.");
-        if (wrong.Length > 0 && !one.Fails && errors.Trim().Length > 0) wrong.AppendLine(errors.Trim());
-        return wrong.ToString().Trim();
+        if (wrong.Length == 0) return "";
+        if (!one.Fails && errors.Trim().Length > 0) wrong.AppendLine(errors.Trim());
+        // First, what the script was asked, since the files of a case are not shown.
+        var asked = string.Concat(one.Runs!.Select(run => $"Ran: ./{name} {string.Join(' ', run.Select(Quoted))}\n"));
+        return asked + wrong.ToString().Trim();
     }
+
+    private static string Quoted(string word) => word.Contains(' ', StringComparison.Ordinal) ? $"'{word}'" : word;
 
     // How words are spaced and blank lines never count, so a tab or a padded column is as good as one space.
     private static string Lines(string text) => string.Join('\n', text.Split('\n')

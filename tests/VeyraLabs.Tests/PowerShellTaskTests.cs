@@ -41,6 +41,19 @@ public sealed class PowerShellTaskTests
         Assert.Contains(graded, c => c.Id == failing && !c.Passed);
     }
 
+    // What the review shows as other ways has to work as well as the first one.
+    [Theory]
+    [MemberData(nameof(Tasks))]
+    public async Task Every_other_way_shown_afterwards_passes(string id)
+    {
+        var exercise = ExerciseLibrary.Instantiate(Library.Find(id)!, 1);
+        Assert.NotEmpty(exercise.Approaches);
+        if (PowerShellRunner.Find() is null) return;
+
+        foreach (var approach in exercise.Approaches)
+            Assert.All(await Grade(exercise, string.Join('\n', approach.Solution!) + "\n"), c => Assert.True(c.Passed, $"{approach.How} {c.Id}: {c.Detail}"));
+    }
+
     [Fact]
     public async Task Another_way_of_spacing_the_output_is_as_good()
     {

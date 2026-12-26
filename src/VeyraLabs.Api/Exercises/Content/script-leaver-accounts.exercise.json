@@ -23,6 +23,7 @@
     "Find-Leavers.ps1 -Staff staff.csv -Accounts accounts.csv -Out disable.csv writes the Username and Email of each leaver"
   ],
   "constraints": [
+    "The staff list has Email and Name. The account list has Username, Email and Enabled (True or False)",
     "Match on email. Capitals and spaces around it do not matter",
     "Leave out disabled accounts and accounts starting svc-",
     "Write the header even when nobody is listed",
@@ -182,6 +183,22 @@
     "Export-Csv writes nothing at all for an empty list, so write the header yourself then."
   ],
   "rootCause": "One way:\n\nparam(\n    [string] $Staff,\n    [string] $Accounts,\n    [string] $Out\n)\n$ErrorActionPreference = 'Stop'\n\n$people = @(Import-Csv -LiteralPath $Staff)\nif ($people.Count -eq 0) {\n    [Console]::Error.WriteLine('The staff list is empty. Nothing was written.')\n    exit 1\n}\n\n$current = @{}\nforeach ($person in $people) { $current[$person.Email.Trim()] = $true }\n\n$leavers = @(Import-Csv -LiteralPath $Accounts | Where-Object {\n    $_.Enabled -eq 'True' -and\n    $_.Username -notlike 'svc-*' -and\n    -not $current.ContainsKey($_.Email.Trim())\n})\n\nif ($leavers.Count -gt 0) {\n    $leavers | Select-Object Username, Email | Export-Csv -LiteralPath $Out -NoTypeInformation\n} else {\n    Set-Content -LiteralPath $Out -Value '\"Username\",\"Email\"'\n}",
+  "approaches": [
+    {
+      "how": "Compare with -notin instead of a hashtable.",
+      "when": "When the lists are small and the script should read like the rule.",
+      "solution": [
+        "param([string] $Staff, [string] $Accounts, [string] $Out)",
+        "$emails = @(Import-Csv -LiteralPath $Staff | ForEach-Object { $_.Email.Trim() })",
+        "if ($emails.Count -eq 0) { throw 'The staff list is empty. Nothing was written.' }",
+        "$leavers = @(Import-Csv -LiteralPath $Accounts | Where-Object {",
+        "    $_.Enabled -eq 'True' -and $_.Username -notlike 'svc-*' -and $_.Email.Trim() -notin $emails",
+        "})",
+        "$lines = @('Username,Email') + @($leavers | ForEach-Object { \"$($_.Username),$($_.Email)\" })",
+        "Set-Content -LiteralPath $Out -Value $lines"
+      ]
+    }
+  ],
   "takeaways": [
     "An empty input usually means something broke, not that everyone left.",
     "Clean both sides before you compare them.",

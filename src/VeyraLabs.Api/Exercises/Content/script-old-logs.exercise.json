@@ -21,9 +21,10 @@
     "Loops"
   ],
   "deliverables": [
-    "Move-OldLogs.ps1 -Path LOGS -Archive DIR -Days N moves .log files more than N days old from the top folder to the archive"
+    "Move-OldLogs.ps1 -Path LOGS -Archive DIR -Days N moves .log files last written more than N days ago from the top folder to the archive"
   ],
   "constraints": [
+    "Make the archive folder if it is not there",
     "Never overwrite. A name that is taken gets a new one",
     "With -WhatIf, change nothing at all",
     "Take -Now DATE, today unless given, and count the days back from it"
@@ -364,6 +365,24 @@
     "A file name can hold [ ], so pass it with -LiteralPath."
   ],
   "rootCause": "One way:\n\n[CmdletBinding(SupportsShouldProcess)]\nparam(\n    [string] $Path,\n    [string] $Archive,\n    [int] $Days,\n    [datetime] $Now = (Get-Date)\n)\n$ErrorActionPreference = 'Stop'\n$limit = $Now.AddDays(-$Days)\n\n$old = Get-ChildItem -LiteralPath $Path -File -Force |\n    Where-Object { $_.Extension -eq '.log' -and $_.LastWriteTime -lt $limit }\n\nforeach ($file in $old) {\n    if (-not (Test-Path -LiteralPath $Archive)) {\n        New-Item -ItemType Directory -Path $Archive | Out-Null\n    }\n\n    $target = Join-Path $Archive $file.Name\n    $number = 1\n    while (Test-Path -LiteralPath $target) {\n        $target = Join-Path $Archive \"$($file.BaseName)-$number.log\"\n        $number++\n    }\n\n    Move-Item -LiteralPath $file.FullName -Destination $target\n}",
+  "approaches": [
+    {
+      "how": "Give the script its own -WhatIf switch and check it yourself.",
+      "when": "When you want to print your own dry run.",
+      "solution": [
+        "param([string] $Path, [string] $Archive, [int] $Days, [datetime] $Now = (Get-Date), [switch] $WhatIf)",
+        "$ErrorActionPreference = 'Stop'",
+        "$limit = $Now.AddDays(-$Days)",
+        "foreach ($file in @(Get-ChildItem -LiteralPath $Path -File | Where-Object { $_.Extension -eq '.log' -and $_.LastWriteTime -lt $limit })) {",
+        "    if ($WhatIf) { \"would move $($file.Name)\"; continue }",
+        "    if (-not (Test-Path -LiteralPath $Archive)) { $null = New-Item -ItemType Directory -Path $Archive }",
+        "    $target = Join-Path $Archive $file.Name",
+        "    if (Test-Path -LiteralPath $target) { $target = Join-Path $Archive \"$($file.BaseName)-$([guid]::NewGuid().ToString('N')).log\" }",
+        "    Move-Item -LiteralPath $file.FullName -Destination $target",
+        "}"
+      ]
+    }
+  ],
   "takeaways": [
     "A dry run costs little and saves a bad night.",
     "-Force on a move can destroy the file that was there.",

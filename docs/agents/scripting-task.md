@@ -11,6 +11,9 @@ A project where the learner writes one script, in Bash or PowerShell. It is grad
   setup and the learner's script; it passes when the test exits 0. What a failing test prints is shown to the learner.
 - `solution`: one script that passes.
 
+A test sends the script's error messages to `/tmp/script.err`, so that a failure can show what the script said. Add
+`approaches` (other ways, each with its `solution` as lines): the review shows them, and a test runs each one.
+
 **Copy** `Exercises/Content/script-service-check.exercise.json`.
 
 **Also change** `tests/VeyraLabs.Tests/ScriptTaskTests.cs`: add a careless script and the case that must catch it.
@@ -25,6 +28,7 @@ allow it. It is off when the app listens to anything but this computer. A case i
 
 **Traps**
 
+- Try several different correct scripts. A command the simulated server lacks belongs in Veyra, not in the task.
 - No case may pass with the starter. "Prints nothing" needs a second thing that must be printed.
 - Compare results (output, exit code, files, accounts), never the script's text.
 - A new server has no people on it: the setup makes the accounts it needs.

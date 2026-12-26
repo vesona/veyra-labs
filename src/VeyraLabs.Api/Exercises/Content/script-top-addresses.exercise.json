@@ -34,7 +34,7 @@
     "file": "/home/student/top.sh",
     "starter": "#!/bin/bash\n",
     "command": "bash top.sh auth.log",
-    "setup": "cat > /home/student/auth.log <<'END'\nMar 10 02:11:04 web sshd[811]: Failed password for root from 203.0.113.9 port 50122 ssh2\nMar 10 02:11:04 web sshd[811]: Failed password for invalid user admin from 198.51.100.4 port 50122 ssh2\nMar 10 02:14:40 web sshd[902]: Accepted password for maria from 192.168.1.20 port 50418 ssh2\nMar 10 02:11:04 web sshd[811]: Failed password for invalid user test from 203.0.113.9 port 50122 ssh2\nMar 10 02:11:04 web sshd[811]: Failed password for root from 198.51.100.4 port 50122 ssh2\nMar 10 02:11:04 web sshd[811]: Failed password for invalid user oracle from 203.0.113.9 port 50122 ssh2\nMar 10 02:11:04 web sshd[811]: Failed password for root from 192.0.2.33 port 50122 ssh2\nMar 10 02:14:40 web sshd[902]: Accepted password for maria from 192.168.1.20 port 50418 ssh2\nMar 10 02:14:40 web sshd[902]: Accepted password for maria from 192.168.1.20 port 50418 ssh2\nMar 10 02:14:40 web sshd[902]: Accepted password for maria from 192.168.1.20 port 50418 ssh2\nMar 10 02:14:40 web sshd[902]: Accepted password for maria from 192.168.1.20 port 50418 ssh2\nEND\nchown student:student /home/student/auth.log\ncat > /root/expect.sh <<'HELP'\n# expect FILE LINES: runs the script as the student and compares what it prints.\nexpect() {\n    cd /home/student\n    out=$(sudo -u student bash top.sh \"$1\" 2>/dev/null)\n    code=$?\n    out=$(printf '%s\\n' \"$out\" | tr '\\t' ' ' | sed 's/  */ /g; s/^ //; s/ $//')\n    [ \"$out\" = \"$2\" ] || printf 'It printed:\\n%s\\nExpected:\\n%s\\n' \"$out\" \"$2\"\n    [ $code -eq 0 ] || echo \"It exited with $code. Expected 0.\"\n    [ \"$out\" = \"$2\" ] && [ $code -eq 0 ]\n}\nHELP\n",
+    "setup": "cat > /home/student/auth.log <<'END'\nMar 10 02:11:04 web sshd[811]: Failed password for root from 203.0.113.9 port 50122 ssh2\nMar 10 02:11:04 web sshd[811]: Failed password for invalid user admin from 198.51.100.4 port 50122 ssh2\nMar 10 02:14:40 web sshd[902]: Accepted password for maria from 192.168.1.20 port 50418 ssh2\nMar 10 02:11:04 web sshd[811]: Failed password for invalid user test from 203.0.113.9 port 50122 ssh2\nMar 10 02:11:04 web sshd[811]: Failed password for root from 198.51.100.4 port 50122 ssh2\nMar 10 02:11:04 web sshd[811]: Failed password for invalid user oracle from 203.0.113.9 port 50122 ssh2\nMar 10 02:11:04 web sshd[811]: Failed password for root from 192.0.2.33 port 50122 ssh2\nMar 10 02:14:40 web sshd[902]: Accepted password for maria from 192.168.1.20 port 50418 ssh2\nMar 10 02:14:40 web sshd[902]: Accepted password for maria from 192.168.1.20 port 50418 ssh2\nMar 10 02:14:40 web sshd[902]: Accepted password for maria from 192.168.1.20 port 50418 ssh2\nMar 10 02:14:40 web sshd[902]: Accepted password for maria from 192.168.1.20 port 50418 ssh2\nEND\nchown student:student /home/student/auth.log\ncat > /root/expect.sh <<'HELP'\n# expect FILE LINES: runs the script as the student and compares what it prints.\nexpect() {\n    cd /home/student\n    out=$(sudo -u student bash top.sh \"$1\" 2>/tmp/script.err)\n    code=$?\n    out=$(printf '%s\\n' \"$out\" | tr '\\t' ' ' | sed 's/  */ /g; s/^ //; s/ $//')\n    [ \"$out\" = \"$2\" ] || printf 'It printed:\\n%s\\nExpected:\\n%s\\n' \"$out\" \"$2\"\n    [ $code -eq 0 ] || echo \"It exited with $code. Expected 0.\"\n    [ \"$out\" = \"$2\" ] && [ $code -eq 0 ]\n}\nHELP\n",
     "cases": [
       {
         "id": "top",
@@ -76,6 +76,27 @@
     "awk can do the finding and counting: loop over the words, and when one is from, add one to the count of the next."
   ],
   "rootCause": "One way:\n\nawk '/Failed password/ {\n         for (i = 1; i < NF; i++) if ($i == \"from\") address = $(i + 1)\n         count[address]++\n     }\n     END { for (a in count) print count[a], a }' \"$1\" |\n    sort -k1,1nr -k2,2 |\n    head -n 3",
+  "approaches": [
+    {
+      "how": "Pull out the addresses with grep -oP, then count them with uniq.",
+      "when": "When the text before the address is always the same.",
+      "solution": [
+        "grep 'Failed password' \"$1\" | grep -oP 'from \\K\\S+' | sort | uniq -c | sort -k1,1nr -k2,2 | head -n 3"
+      ]
+    },
+    {
+      "how": "Count in a Bash array, without awk or uniq.",
+      "when": "When the script has to do more with each count.",
+      "solution": [
+        "declare -A count",
+        "while read -r line; do",
+        "    [[ $line == *\"Failed password\"* && $line =~ from\\ ([0-9.]+) ]] || continue",
+        "    ((count[${BASH_REMATCH[1]}]++))",
+        "done < \"$1\"",
+        "for address in \"${!count[@]}\"; do echo \"${count[$address]} $address\"; done | sort -k1,1nr -k2,2 | head -n 3"
+      ]
+    }
+  ],
   "takeaways": [
     "Fixed columns break as soon as a log line has an extra word.",
     "Sort before uniq, or count in an array.",

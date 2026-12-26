@@ -51,6 +51,8 @@ export default function AttemptPage() {
   // Unset until the attempt is here: a problem then opens where the learner last worked, on its desktop or its terminal.
   const [desktop, setDesktop] = useState<boolean>()
   const show = (onDesktop: boolean) => { setDesktop(onDesktop); localStorage.setItem('veyralabs.problem.view', onDesktop ? 'desktop' : 'terminal') }
+  // The terminal on the page starts when it is first shown, not behind the desktop, and is then kept.
+  const [shownFor, setShownFor] = useState<string>()
   // Set when the learner asks for the terminal of a project that has a desktop of its own.
   const [plain, setPlain] = useState(false)
   const navigate = useNavigate()
@@ -119,6 +121,7 @@ export default function AttemptPage() {
   const problemDesk = !project && (!!attempt.labId || !attempt.exerciseId.startsWith('win-'))
   if (desktop === undefined) setDesktop(!project && attempt.status === 'active' && localStorage.getItem('veyralabs.problem.view') === 'desktop')
   const ticketWindow = !!desktop && problemDesk
+  if (desktop === false && shownFor !== attempt.id) setShownFor(attempt.id)
   const worksheet = (
     <>
         {from && <Link to={from.path} className="link mb-3 inline-block text-sm">Back to {from.name}</Link>}
@@ -337,7 +340,7 @@ export default function AttemptPage() {
             <Button onClick={() => setDesktop(true)}>Open the desktop</Button>
             <button type="button" className="link cursor-pointer text-sm" onClick={() => setPlain(true)}>Use the terminal here instead</button>
           </div>
-        ) : attempt.environmentAvailable ? <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}><Terminal key={session} attemptId={attempt.id} host={host} /></Suspense> : (
+        ) : attempt.environmentAvailable ? (!desktop || shownFor === attempt.id) && <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}><Terminal key={session} attemptId={attempt.id} host={host} /></Suspense> : (
           <div className="grid h-full place-items-center bg-sunk p-6 text-center font-serif text-muted italic">{attempt.status === 'paused' ? 'Saved. Resume to get your terminal back.' : 'This environment has ended.'}</div>
         )}
         </div>

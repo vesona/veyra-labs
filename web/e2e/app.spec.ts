@@ -122,6 +122,19 @@ test('a SOC shift: work an alert, build a timeline and hand over', async ({ page
   await expect(queue.getByRole('heading', { name: 'Your answers' })).toBeVisible()
 })
 
+test('Create a problem is on Today, on Problems and in the search', async ({ page }) => {
+  for (const from of ['/', '/problems']) {
+    await page.goto(from)
+    await page.getByRole('main').getByRole('link', { name: 'Create a problem' }).click()
+    await expect(heading(page, 'Create a problem')).toBeVisible()
+  }
+  await page.goto('/')
+  await page.getByRole('button', { name: /Find anything/ }).click()
+  await page.getByRole('combobox', { name: /Find a page/ }).fill('create')
+  await expect(page.getByRole('option').first()).toContainText('Create')
+  await expect(page.getByRole('option', { name: /Create a problem/ })).toBeVisible()
+})
+
 test('a room lists its tasks and leads to the next one', async ({ page }) => {
   await page.goto('/learn')
   await page.getByRole('link', { name: 'Open the room' }).first().click()

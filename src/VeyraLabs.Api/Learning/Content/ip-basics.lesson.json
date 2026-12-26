@@ -1,0 +1,96 @@
+{
+  "id": "ip-basics",
+  "order": 0,
+  "title": "What is an IP address?",
+  "skill": "networking",
+  "difficulty": 1,
+  "minutes": 8,
+  "summary": "How one computer finds another. If you know this already, go straight to the check.",
+  "after": [
+    "first-commands"
+  ],
+  "parts": [
+    {
+      "title": "An address for each computer",
+      "text": [
+        "Computers talk over a **network**. So that a message reaches the right one, each has an **IP address**. The common kind, IPv4, is four numbers from 0 to 255 with dots between, such as `192.168.1.20`. A newer, longer kind is called IPv6.",
+        "Addresses starting `10.`, `192.168.` or `172.16.` to `172.31.` are **private**: they are used inside a home or office. `127.0.0.1` is **loopback**, and always means this same computer."
+      ],
+      "walk": [
+        {
+          "command": "ip -br address",
+          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp0s3           UP             10.0.2.15/24 fe80::a00:27ff:fe4e:66a1/64",
+          "note": "`lo` is loopback. `enp0s3` is the network card, with a private address. The number after `/` says how much of the address names the network. The parts with `:` are IPv6 addresses."
+        }
+      ]
+    },
+    {
+      "title": "Names instead of numbers",
+      "text": [
+        "People remember names better than numbers. **DNS** is the service that turns a name such as `example.com` into an address.",
+        "A computer usually gets its address by itself when it joins a network, from a service called **DHCP**."
+      ],
+      "walk": [
+        {
+          "command": "getent hosts localhost",
+          "output": "127.0.0.1       localhost",
+          "note": "The name `localhost` stands for loopback."
+        }
+      ]
+    },
+    {
+      "title": "Leaving the network, and ports",
+      "text": [
+        "To reach something outside its own network, a computer sends the message to the **gateway**, usually the router.",
+        "One computer can run many services. A **port** is the number that says which one you want: a website usually uses 80 or 443."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "which",
+      "prompt": "Which of these is an IP address?",
+      "answer": "`192.168.1.20`",
+      "wrong": [
+        "`www.example.com`",
+        "`/home/student`",
+        "`443`"
+      ],
+      "why": "Four numbers from 0 to 255 with dots between."
+    },
+    {
+      "id": "dns",
+      "prompt": "What does DNS do?",
+      "answer": "Turns a name into an address",
+      "wrong": [
+        "Gives a computer its address",
+        "Blocks unwanted connections",
+        "Stores files for a team"
+      ],
+      "why": "DHCP hands out addresses. DNS looks names up."
+    },
+    {
+      "id": "loop",
+      "prompt": "What does `127.0.0.1` mean?",
+      "answer": "This same computer",
+      "wrong": [
+        "The router",
+        "Every computer on the network",
+        "The internet"
+      ],
+      "why": "It is the loopback address."
+    },
+    {
+      "id": "port",
+      "prompt": "What is a port for?",
+      "answer": "Saying which service on a computer you want",
+      "wrong": [
+        "Naming the computer",
+        "Choosing which cable to use",
+        "Keeping the password safe"
+      ],
+      "why": "The address finds the computer; the port finds the service."
+    }
+  ],
+  "practice": []
+}

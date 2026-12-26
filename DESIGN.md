@@ -36,9 +36,10 @@ settings for text size, reading typeface and line spacing.
 ## Navigation
 
 The switcher beside the name picks the operating system; the tabs after it (Today, Learn, Problems, Progress) are about that
-system. Only Linux works so far (`web/src/lib/systems.ts`). Settings belongs to the whole app and sits apart. Pages that
-share a tab show each other in a row under the heading, and the arrow beside a tab lists its sections. Tabs and their
-menus are in `web/src/lib/menus.ts`: a new area is added there.
+system. Only Linux works so far (`web/src/lib/systems.ts`). Settings belongs to the whole app: it is the gear at the top
+right, not a tab. Pages that share a tab show each other in a row under the heading. A page earns a place in that row
+only when it is its own kind of work: a way of making something is a button, a kind of question is a topic, and the
+settings of one activity sit behind a gear link on it. Tabs and their pages are in `web/src/lib/menus.ts`.
 
 The SOC and NOC tab is the exception: it works on Windows and network logs whatever system is picked, so it is not filtered
 by the switcher. Everything about security work (the alert queue, shift settings, investigations) lives under it.

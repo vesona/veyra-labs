@@ -1,0 +1,31 @@
+/** SOC and NOC: the three kinds of work, each with its own pages. */
+import { Link } from 'react-router'
+import { Button, Page } from '../components/ui'
+import { tabs } from '../lib/menus'
+
+const AREAS = [
+  { title: 'Security operations', note: 'Work a queue of alerts, investigate one case, or tune the rules that raise them.', to: '/soc', open: 'Open the alert queue', more: tabs.SOC.slice(1) },
+  { title: 'Network operations', note: 'Keep a company’s network working for a shift, or make one planned change at night.', to: '/noc', open: 'Open network operations', more: [] },
+  { title: 'Network builder', note: 'Cable and set up a new office yourself, then test that everyone can work.', to: '/builder', open: 'Open the builder', more: [] },
+]
+
+export default function OperationsPage() {
+  return (
+    <Page title="SOC and NOC" subtitle="Watch for attacks, keep a network working, or build one.">
+      <div className="grid gap-x-10 gap-y-10 md:grid-cols-3">
+        {AREAS.map((a) => (
+          <section key={a.to} aria-label={a.title} className="flex flex-col items-start border-t-2 border-ink pt-3">
+            <h2 className="font-serif text-xl font-semibold">{a.title}</h2>
+            <p className="mt-1 mb-4 text-muted">{a.note}</p>
+            <Button asChild><Link to={a.to}>{a.open}</Link></Button>
+            {a.more.length > 0 && (
+              <ul className="mt-4 w-full divide-y divide-line border-y border-line text-sm">
+                {a.more.map(([label, to]) => <li key={to}><Link to={to} className="block py-2 font-semibold hover:text-accent">{label}</Link></li>)}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+    </Page>
+  )
+}

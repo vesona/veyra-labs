@@ -71,7 +71,7 @@ export default function DashboardPage() {
   ]
 
   return (
-    <Page title="Today" subtitle={data.completed === 0 ? 'Welcome. Fix something real to start your profile.' : 'Where you are, and what to work on next.'}>
+    <Page title="Today" subtitle={data.completed === 0 ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}>
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="min-w-0 space-y-10">
           <article aria-labelledby="next-title">
@@ -88,6 +88,7 @@ export default function DashboardPage() {
               </Button>
               {active && <SessionControls attempt={active} onChanged={() => { reload(); reloadLabs() }} />}
             </div>
+            {data.completed === 0 && <p className="mt-3"><Link to="/learn" className="link">See everything you will learn</Link></p>}
             {!active && instead && (
               <p className="mt-3 text-sm text-muted">{instead.why} <Link to={stepLink(instead)} className="link">{instead.title}</Link></p>
             )}

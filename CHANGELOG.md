@@ -2,6 +2,12 @@
 
 ## 0.6.0 (2026-12-26, pre-release)
 
+Menus
+- Settings is a gear at the top right. Shift settings is a gear link on the alert queue.
+- One Create a problem page: describe it, chat with the AI, or build it yourself.
+- Two lessons for complete beginners: your first commands, and what an IP address is.
+- Networking drills are a topic of Questions. Rooms open from their topic in Learn.
+
 Scripting
 - Nine scripting tasks in Bash and PowerShell, with an editor beside the terminal. A failed check says what ran and
   what the script said.
@@ -33,6 +39,9 @@ The clinic's Windows server
 
 Network operations
 - A shift that keeps a company's two sites working, and change nights.
+
+SOC and NOC
+- A front page offers security operations, network operations and the builder, each with a way back.
 
 Network builder
 - Build a small office's network by dragging and cabling, then test it. One job in three steps, with hints and

@@ -2,7 +2,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import NetworkMap from '../components/NetworkMap'
-import SectionTabs from '../components/SectionTabs'
+import BackToOperations from '../components/BackToOperations'
 import { Button, Loading, Modal, Page, Section, cn } from '../components/ui'
 import { dev } from '../lib/dev'
 import { CHECKS, type Check } from '../noc/checks'
@@ -44,8 +44,7 @@ export default function NocPage() {
   const again = () => { localStorage.removeItem(KEY); setShift(undefined) }
   if (!shift) {
     return (
-      <Page title="Network operations" subtitle="Keep Kestrel Freight’s head office and warehouse working.">
-        <SectionTabs set="SOC" />
+      <Page title="Network operations" subtitle="Keep Kestrel Freight’s head office and warehouse working." back={<BackToOperations />}>
         <Section title="Day shift" aside="No VM needed.">
           <p className="reading">The board shows what people need at each site. When something stops or turns slow, find out where the trouble really is, then fix it or pass it on, and tell the people it affects.</p>
           <p className="mt-2 mb-4 text-sm text-muted">Reading costs no time. The clock moves when you change something, ask somebody to, or press Wait.</p>
@@ -116,6 +115,7 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
 
   return (
     <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl outline-none px-5 pt-4 pb-16 sm:px-8">
+      <BackToOperations />
       <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b-2 border-ink pb-3">
         <h1 className="font-serif text-2xl font-semibold">Network operations</h1>
         <span className="text-muted">Kestrel Freight</span>

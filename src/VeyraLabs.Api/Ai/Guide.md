@@ -4,8 +4,8 @@
 ## The pages
 Words: page pages where find navigate section menu app veyralabs today skills history
 The top bar has Today (what is in progress and what to try next), Places (rooms to walk into), Learn, Problems,
-Projects, SOC, Progress (skill estimates and every attempt) and Settings. Activity, at the top right, shows background
-work.
+Projects, SOC and NOC, and Progress (skill estimates and every attempt). Settings is the gear at the top right, beside
+Activity, which shows background work.
 
 ## Places
 Words: places place building room walk 3d clinic warehouse security hosting hall basement datacenter wren tidewater colocation lower ground operations job jobs phone
@@ -26,7 +26,8 @@ same servers can be shown as a list.
 
 ## Lessons
 Words: learn learning lesson lessons teach tutor study read explain topic check course
-The Learn tab has short lessons written by hand, so they need no model. Each has a few ideas, some with a model to
+The Learn tab has short lessons written by hand, so they need no model. A complete beginner starts with Your first
+commands, then What is an IP address?. Each has a few ideas, some with a model to
 try or commands to step through, then a knowledge check and the problems and projects that practise it. Passing the
 check first time is worth two points, on a later go one. The lab partner can see the lesson you are on; its
 buttons only put a request in the message box, and you send it. For a topic with no lesson, ask the partner to teach it.
@@ -50,7 +51,7 @@ To find text in a problem's terminal, press Find above it or Ctrl+Shift+F.
 
 ## Questions
 Words: question questions quiz test review practice revise topic multiple choice recall
-Problems has a Questions tab: short multiple-choice questions, chosen from your past problems, mistakes, hints and
+Problems has a Questions tab (networking drills with typed answers are one of its topics): short multiple-choice questions, chosen from your past problems, mistakes, hints and
 weaker skills; each has a hint, which halves what a right answer adds. A switch there lets a loaded model add questions now and then, at most as often as you choose beside it (every 5 minutes to once a day). Questions you get right come back after longer and longer gaps, missed ones right away, and Today shows how many are due. Without any history, general questions take turns. Pick a topic or From your history. Scores are out of everything there is to do in the app, so 100 overall means all of it is done, and each skill can
 reach only its own share; a question is one
 point, and a problem, project or investigation five per difficulty level. Every
@@ -87,8 +88,9 @@ in a scratch terminal. Settings, Advanced can shut idle VMs down after a time yo
 
 ## Creating and managing problems
 Words: create make own custom draft session add delete remove restore rename problem exercise
-Create: describe what to practice; your local model drafts it from faults the lab can make and undo, and you add it
-to Problems. Sessions there can be renamed or deleted. On Problems you can also write your own, delete a problem
+Problems, then Create a problem: say what you want and a lab is built at once. The same page leads to Create by chat
+(a conversation, saved in sessions that can be renamed or deleted; you add the draft to Problems) and to Build it
+yourself, which needs no model. On Problems you can also delete a problem
 (past results and skills are kept) and restore it from the Deleted section.
 
 ## Investigations
@@ -102,7 +104,7 @@ The SOC and NOC tab has the alert queue, and Network operations: a shift keeping
 company's logs, then Escalate or Close as false alarm, with a reason. Open a record and choose Add to the timeline.
 An escalated alert opens a short incident report. Submit the shift once every alert is decided; closing a real threat
 means it is not solved.
-Shift settings, on the SOC page, choose the number of companies and alerts, how many are under attack, the hardest
+Shift settings, the gear link on the alert queue, choose the number of companies and alerts, how many are under attack, the hardest
 case, which cases, hints, guidance and AI help. With AI help on, a loaded model can explain a record or an alert,
 review the handover, or set up a shift from a description; it is not told the answers. Fewer than four companies
 earns less. Verdicts, reports and timeline are compared with what really happened, not judged by a model.

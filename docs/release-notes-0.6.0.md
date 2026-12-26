@@ -3,6 +3,13 @@
 **Write scripts, work on a desktop, run a network for a shift and respond to an attack.** All of it is practice on your
 own computer.
 
+## Simpler menus
+
+- Fewer tabs. Settings is a gear at the top right.
+- One Create a problem page for every way of making a problem.
+- Start from zero: two new lessons on your first commands and on IP addresses.
+- Networking drills are in Questions, and each topic's room opens from Learn.
+
 ## Scripting
 
 - Nine scripting tasks, in Bash and PowerShell, with an editor beside the terminal.
@@ -58,6 +65,7 @@ own computer.
 
 ## Finding your way
 
+- SOC and NOC opens on one page with its three kinds of work, and each has a way back to it.
 - Ctrl+K also finds things on a simulated computer, and can ask your model.
 - Back returns to where you were. Long lists can be filtered.
 - Clearer words, reports and error messages.

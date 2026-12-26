@@ -1,8 +1,9 @@
-import { Loader2 } from 'lucide-react'
+import { Loader2, Settings as Gear } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import Investigations from '../components/Investigations'
 import { ModelNeeded } from '../components/ModelPicker'
+import BackToOperations from '../components/BackToOperations'
 import SectionTabs from '../components/SectionTabs'
 import { WritingChoice } from '../components/Written'
 import Tuning from '../components/Tuning'
@@ -44,10 +45,13 @@ export default function SocPage() {
   }
 
   return (
-    <Page title="SOC" subtitle="The daily work of a security analyst, on Windows and network logs.">
+    <Page title="SOC" subtitle="The daily work of a security analyst, on Windows and network logs." back={<BackToOperations />}>
       <SectionTabs set="SOC" />
 
-      {view === 'queue' && <Section title="Alert queue" aside="No VM needed.">
+      {view === 'queue' && <Section title="Alert queue" aside={<>
+        <p>No VM needed.</p>
+        <Link to="/soc?view=settings" className="mt-2 inline-flex items-center gap-1.5 font-semibold hover:text-ink"><Gear size={15} aria-hidden />Shift settings</Link>
+      </>}>
         <p className="reading">
           A shift puts alerts from several companies in one queue. Some are attacks and some only look like one. Search each
           company's logs, close the false alarms, escalate the rest, then build a timeline and write up what you found.

@@ -1,8 +1,9 @@
 import { Check, Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import AddProblem from '../components/AddProblem'
+import BackToProblems from '../components/BackToProblems'
 import ModelPicker from '../components/ModelPicker'
-import SectionTabs from '../components/SectionTabs'
 import { Alert, Button, Difficulty, Page, Section } from '../components/ui'
 import Working from '../components/Working'
 import { difficultyName, post, request, skillName, type Attempt } from '../lib/api'
@@ -106,15 +107,15 @@ export default function AskPage() {
   const event = result?.event
   const lab = event?.lab
   return (
-    <Page title="Ask for a lab" subtitle="Say what you want to practice. A broken server is set up to match.">
-      <SectionTabs set="Problems" />
+    <Page title="Create a problem" subtitle="A problem is a practice computer with something broken on it. You find out why and fix it." back={<BackToProblems />}>
       <form onSubmit={submit} className="pb-7">
         <label htmlFor="wish" className="block font-semibold">What do you want to practice?</label>
+        <p className="text-sm text-muted">The quickest way. Use your own words, or pick an example below.</p>
         <textarea id="wish" rows={2} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={enter}
           placeholder="A hard one where users cannot reach the server after a restart" className="mt-2 w-full resize-none font-serif text-xl leading-snug" />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted">
-            {models && !models.ready ? 'No AI model is loaded.' : 'Your own AI model reads this and writes the ticket. The faults and checks are tested ones.'}
+            {models && !models.ready ? 'This works without AI too: the app matches your words to a tested problem.' : 'The AI on your computer reads this and writes the request. What breaks, and how it is checked, is tested.'}
           </p>
           <div className="flex items-center gap-4">
             <ModelPicker />
@@ -125,17 +126,27 @@ export default function AskPage() {
         </div>
       </form>
 
-      {!busy && !result && (
+      {!busy && !result && <>
         <Section title="For example">
-          <ul className="divide-y divide-line">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {examples.map((example) => (
-              <li key={example}>
-                <button type="button" onClick={() => void ask(example)} className="w-full cursor-pointer py-2.5 text-left font-serif text-lg hover:text-accent">{example}</button>
-              </li>
+              <li key={example}><button type="button" onClick={() => void ask(example)} className="link cursor-pointer text-left">{example}</button></li>
             ))}
           </ul>
         </Section>
-      )}
+        <Section title="Other ways">
+          <ul className="divide-y divide-line">
+            <li className="flex flex-wrap items-center justify-between gap-3 pb-4">
+              <p className="min-w-0 flex-1 basis-72"><b>Talk it through.</b> Chat with the AI until the problem is how you want it. Needs AI set up in <Link to="/settings" className="link">Settings</Link>.</p>
+              <Button asChild variant="secondary" size="sm"><Link to="/create">Create by chat</Link></Button>
+            </li>
+            <li className="flex flex-wrap items-center justify-between gap-3 pt-4">
+              <p className="min-w-0 flex-1 basis-72"><b>Build it yourself.</b> Tick what should go wrong and write what the user reports. No AI needed.</p>
+              <AddProblem added={() => navigate('/problems')} />
+            </li>
+          </ul>
+        </Section>
+      </>}
 
       {busy && <Progress steps={steps} />}
       <Alert>{failure}</Alert>

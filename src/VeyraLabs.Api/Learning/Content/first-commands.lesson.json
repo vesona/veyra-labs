@@ -1,0 +1,115 @@
+{
+  "id": "first-commands",
+  "order": -1,
+  "title": "Your first commands",
+  "skill": "shell",
+  "difficulty": 1,
+  "minutes": 8,
+  "summary": "Start here if you have never typed a command. If you have, go straight to the check.",
+  "after": [],
+  "parts": [
+    {
+      "title": "Servers and terminals",
+      "text": [
+        "A **server** is a computer that does a job for other computers, such as sharing files or showing a website. Many have no screen or keyboard of their own, so people often work on them from another computer, by typing.",
+        "A **terminal** is where you type. You write a **command**, press Enter, and the computer answers in text. A line such as `student@veyra-sim:~$` means it is ready, and you type after the `$`. It shows your account, the computer's name and the folder you are in, where `~` is your own folder. In lessons, a `$` in front of a command is not typed."
+      ],
+      "walk": [
+        {
+          "command": "whoami",
+          "output": "student",
+          "note": "The account you are signed in as."
+        },
+        {
+          "command": "pwd",
+          "output": "/home/student",
+          "note": "The folder you are in now. A folder is also called a directory."
+        }
+      ]
+    },
+    {
+      "title": "Looking around",
+      "text": [
+        "Folders hold files and more folders. A **path** such as `/home/student` is the way to one: start at `/`, then go into each folder in turn."
+      ],
+      "walk": [
+        {
+          "command": "ls",
+          "output": "Documents  todo.txt",
+          "note": "What is in this folder."
+        },
+        {
+          "command": "cat todo.txt",
+          "output": "- Label the spare patch cables\n- Book a time for the next updates\n- Tidy the shared drive",
+          "note": "Show what a file says."
+        },
+        {
+          "command": "cd Documents\npwd",
+          "output": "/home/student/Documents",
+          "note": "Move into a folder, then check where you are. `cd ..` goes back up."
+        }
+      ]
+    },
+    {
+      "title": "When something is wrong",
+      "text": [
+        "A command that fails says why. Read the message before trying again.",
+        "`sudo` in front of a command runs it as the administrator, an account called **root**. Your account needs permission to use it. Use it only when a task needs it, because root can break anything."
+      ],
+      "walk": [
+        {
+          "command": "cd /nothing",
+          "output": "bash: cd: /nothing: No such file or directory",
+          "note": "There is no folder with that name. Check the spelling."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "where",
+      "prompt": "Which command shows the folder you are in?",
+      "answer": "`pwd`",
+      "wrong": [
+        "`ls`",
+        "`cat`",
+        "`whoami`"
+      ],
+      "why": "`pwd` prints the current folder."
+    },
+    {
+      "id": "list",
+      "prompt": "Which command lists what is in a folder?",
+      "answer": "`ls`",
+      "wrong": [
+        "`cd`",
+        "`pwd`",
+        "`sudo`"
+      ],
+      "why": "`ls` lists files and folders."
+    },
+    {
+      "id": "read",
+      "prompt": "You want to read the file `todo.txt`. What do you type?",
+      "answer": "`cat todo.txt`",
+      "wrong": [
+        "`cd todo.txt`",
+        "`ls pwd`",
+        "`whoami todo.txt`"
+      ],
+      "why": "`cat` shows what a file says."
+    },
+    {
+      "id": "sudo",
+      "prompt": "What does `sudo` do?",
+      "answer": "Runs one command as the administrator",
+      "wrong": [
+        "Undoes the last command",
+        "Shows help for a command",
+        "Restarts the computer"
+      ],
+      "why": "It gives that command full rights."
+    }
+  ],
+  "practice": []
+}

@@ -1,7 +1,8 @@
 import { copy } from './lib/copy'
-import { Fragment, lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { tellDone } from './places/progress'
-import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
+import { Settings } from 'lucide-react'
 import ActivityCenter from './components/ActivityCenter'
 import BackToTop from './components/BackToTop'
 import CommandPalette from './components/CommandPalette'
@@ -93,13 +94,10 @@ export default function App() {
           {shownSections(prefs).map((section) => {
             const here = within(section, location.pathname)
             return (
-              <Fragment key={section.label}>
-                {section.label === 'Settings' && <span aria-hidden className="mr-3 h-5 w-px shrink-0 self-center bg-line sm:mr-5" />}
-                <Link to={section.to} aria-current={here ? 'page' : undefined}
-                  className={cn('mr-3 flex h-10 shrink-0 items-center font-semibold lg:h-auto whitespace-nowrap sm:mr-5', here ? 'text-ink' : 'text-muted hover:text-ink')}>
-                  {section.label}
-                </Link>
-              </Fragment>
+              <Link key={section.label} to={section.to} aria-current={here ? 'page' : undefined}
+                className={cn('mr-3 flex h-10 shrink-0 items-center font-semibold lg:h-auto whitespace-nowrap sm:mr-5', here ? 'text-ink' : 'text-muted hover:text-ink')}>
+                {section.label}
+              </Link>
             )
           })}
         </nav>
@@ -108,6 +106,10 @@ export default function App() {
           <ModelPicker header />
           <VmSwitch />
           <ActivityCenter />
+          <Link to="/settings" aria-label="Settings" title="Settings" aria-current={location.pathname.startsWith('/settings') ? 'page' : undefined}
+            className={cn('-m-1 flex items-center self-center p-1', location.pathname.startsWith('/settings') ? 'text-accent' : 'text-muted hover:text-ink')}>
+            <Settings size={18} aria-hidden />
+          </Link>
         </div>
       </header>
       {!inRoom && <RestartNotice />}
@@ -122,7 +124,8 @@ export default function App() {
           <Route path="/" element={<DashboardPage />} />
           <Route path="/learn" element={<LearnPage />} />
           <Route path="/learn/:id" element={<LessonPage />} />
-          <Route path="/rooms/:id?" element={<RoomsPage />} />
+          <Route path="/rooms" element={<Navigate to="/learn" replace />} />
+          <Route path="/rooms/:id" element={<RoomsPage />} />
           <Route path="/problems" element={<ProblemsPage />} />
           <Route path="/ask" element={<AskPage />} />
           <Route path="/projects" element={<ProjectsPage />} />

@@ -58,14 +58,14 @@ test('a 3D place has its settings at hand, and they act at once and are kept', a
 test('tabs are hidden, moved and restored, and a hidden page still opens', async ({ page }) => {
   await page.goto('/settings/appearance')
   const tabs = page.getByRole('navigation', { name: 'Main' }).getByRole('link')
-  const usual = ['Today', 'Places', 'Learn', 'Problems', 'Projects', 'SOC and NOC', 'Progress', 'Settings']
+  const usual = ['Today', 'Places', 'Learn', 'Problems', 'Projects', 'SOC and NOC', 'Progress']
   await expect(tabs).toHaveText(usual)
   await page.getByRole('checkbox', { name: 'Places' }).uncheck()
   const up = page.getByRole('button', { name: 'Move SOC and NOC up' })
   await up.focus()
   await page.keyboard.press('Enter')
   await expect(up).toBeFocused()
-  await expect(tabs).toHaveText(['Today', 'Learn', 'Problems', 'SOC and NOC', 'Projects', 'Progress', 'Settings'])
+  await expect(tabs).toHaveText(['Today', 'Learn', 'Problems', 'SOC and NOC', 'Projects', 'Progress'])
   await page.locator('#tabs').screenshot({ path: '../.play/tabs-setting.png' })
   await page.screenshot({ path: '../.play/tabs-page.png' })
   await page.goto('/places')
@@ -86,6 +86,17 @@ test('the networking drills open on every system, and Windows gets the address w
   } finally {
     await page.request.patch('/api/preferences', { data: { system: 'linux' } })
   }
+})
+
+test('Settings is a gear, and the drills are a topic of Questions', async ({ page }) => {
+  await page.goto('/problems?view=questions')
+  await page.getByRole('combobox', { name: 'Topic' }).selectOption({ label: 'Networking drills (typed answers)' })
+  await expect(page).toHaveURL(/view=networking/)
+  await expect(page.getByRole('combobox', { name: 'Drill' })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Topic' }).selectOption('')
+  await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible()
+  await page.getByRole('link', { name: 'Settings', exact: true }).click()
+  await expect(page).toHaveURL(/\/settings$/)
 })
 
 test('the tabs setting fits a phone', async ({ page }) => {

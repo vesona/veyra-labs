@@ -2,6 +2,11 @@
 
 ## 0.6.0 (2026-12-26, pre-release)
 
+Menus
+- Settings is a gear at the top right. Shift settings is a gear link on the alert queue.
+- One New problem button asks for a lab, designs one with your model or lets you pick the faults.
+- Networking drills are a topic of Questions. Rooms open from their topic in Learn.
+
 Scripting
 - Nine scripting tasks in Bash and PowerShell, with an editor beside the terminal. A failed check says what ran and
   what the script said.

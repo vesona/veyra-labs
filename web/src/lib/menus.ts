@@ -3,10 +3,9 @@ import type { Prefs } from './prefs'
 
 /** The tabs inside a page, as [text, link]. A page shows them with <SectionTabs set="..." />. */
 export const tabs = {
-  Problems: [['Tickets', '/problems'], ['Ask for a lab', '/ask'], ['Questions', '/problems?view=questions'], ['Networking', '/problems?view=networking'], ['Create', '/create']],
+  Problems: [['Tickets', '/problems'], ['Questions', '/problems?view=questions']],
   Progress: [['Skills', '/skills'], ['History', '/history']],
-  Learn: [['Lessons', '/learn'], ['Rooms', '/rooms']],
-  SOC: [['Alert queue', '/soc'], ['Investigations', '/soc?view=investigations'], ['Rule tuning', '/soc?view=tuning'], ['Shift settings', '/soc?view=settings']],
+  SOC: [['Alert queue', '/soc'], ['Investigations', '/soc?view=investigations'], ['Rule tuning', '/soc?view=tuning']],
 }
 
 /** The handmade place that suits a system, where one has been built. */
@@ -32,18 +31,17 @@ export const sections = [
   {
     tab: 'learn', label: 'Learn', to: '/learn', paths: ['/learn', '/rooms'],
     items: [
-      { to: '/learn', label: 'Lessons', note: 'Read, try, check, then fix one' },
-      { to: '/rooms', label: 'Rooms', note: 'One topic, worked through' },
+      { to: '/learn', label: 'Lessons', note: 'Read, try, check, then fix one. Each topic has a room.' },
     ],
   },
   {
     tab: 'problems', label: 'Problems', to: '/problems', paths: ['/problems', '/ask', '/create'],
     items: [
       { to: '/problems', label: 'Tickets', note: 'Fix a broken server' },
-      { to: '/ask', label: 'Ask for a lab', note: 'Say what you want to practice' },
       { to: '/problems?view=questions', label: 'Questions', note: 'Short checks on what you practiced' },
-      { to: '/problems?view=networking', label: 'Networking', note: 'IPv4 and network drills' },
-      { to: '/create', label: 'Create a problem', note: 'Draft one with your AI model' },
+      { to: '/problems?view=networking', label: 'Networking drills', note: 'IPv4 and network output, in Questions' },
+      { to: '/ask', label: 'New problem', note: 'Ask for a lab, design one, or pick the faults' },
+      { to: '/create', label: 'Design a problem', note: 'In a conversation with your AI model' },
     ],
   },
   {
@@ -101,10 +99,10 @@ export function tabOrder(saved: string): TabId[] {
   return [...named, ...choosable.filter((id) => !named.includes(id))]
 }
 
-/** The tabs to show: the chosen ones in the chosen order, then any of your own pages and Settings. */
+/** The tabs to show: the chosen ones in the chosen order, then any of your own pages. Settings has its own icon. */
 export const shownSections = (prefs: Prefs): NavSection[] => [
   ...tabOrder(prefs.tabOrder).filter((id) => prefs[tabSetting(id)]).map((id) => sections.find((s) => 'tab' in s && s.tab === id)!),
-  ...sections.filter((s) => !('tab' in s)),
+  ...sections.filter((s) => !('tab' in s) && s.to !== '/settings'),
 ]
 
 /** Whether a page belongs under this tab. */

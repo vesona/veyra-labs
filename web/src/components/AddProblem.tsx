@@ -11,7 +11,7 @@ export default function AddProblem({ added }: { added: () => void }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}><Plus size={15} aria-hidden /> Add a problem</Button>
+      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}><Plus size={15} aria-hidden /> Pick the faults</Button>
       <Modal open={open} onClose={() => setOpen(false)} title="Add a problem"
         description="Pick what breaks and write the ticket. It needs no AI model.">
         <Form done={() => { setOpen(false); added() }} />

@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import ConfirmButton from '../components/ConfirmButton'
 import { Hint } from '../components/disclosure'
 import DraftSheet from '../components/DraftSheet'
-import SectionTabs from '../components/SectionTabs'
+import BackToProblems from '../components/BackToProblems'
 import { Alert, Button, Loading, Page, cn } from '../components/ui'
 import { post, request, useApi, when } from '../lib/api'
 import ModelPicker from '../components/ModelPicker'
@@ -51,8 +51,7 @@ export default function CreatePage() {
   if (!sessions.data) return <Loading error={sessions.error} />
 
   return (
-    <Page title="Create" subtitle="Describe the problem you want to practice. Your local model drafts it from faults the lab knows how to make and undo.">
-      <SectionTabs set="Problems" />
+    <Page title="Design a problem" subtitle="Describe the problem you want to practice. Your local model drafts it from faults the lab knows how to make and undo." back={<BackToProblems to="/ask" name="New problem" />}>
       <div className="grid gap-x-8 gap-y-6 md:grid-cols-[13rem_minmax(0,1fr)]">
         <aside aria-label="Sessions">
           <Button variant="secondary" size="sm" className="w-full" onClick={create}><Plus size={15} aria-hidden /> New session</Button>

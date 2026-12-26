@@ -1,8 +1,9 @@
 import { Check, Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import AddProblem from '../components/AddProblem'
+import BackToProblems from '../components/BackToProblems'
 import ModelPicker from '../components/ModelPicker'
-import SectionTabs from '../components/SectionTabs'
 import { Alert, Button, Difficulty, Page, Section } from '../components/ui'
 import Working from '../components/Working'
 import { difficultyName, post, request, skillName, type Attempt } from '../lib/api'
@@ -106,8 +107,7 @@ export default function AskPage() {
   const event = result?.event
   const lab = event?.lab
   return (
-    <Page title="Ask for a lab" subtitle="Say what you want to practice. A broken server is set up to match.">
-      <SectionTabs set="Problems" />
+    <Page title="New problem" subtitle="Say what you want to practice. A broken server is set up to match." back={<BackToProblems />}>
       <form onSubmit={submit} className="pb-7">
         <label htmlFor="wish" className="block font-semibold">What do you want to practice?</label>
         <textarea id="wish" rows={2} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={enter}
@@ -125,17 +125,27 @@ export default function AskPage() {
         </div>
       </form>
 
-      {!busy && !result && (
+      {!busy && !result && <>
         <Section title="For example">
-          <ul className="divide-y divide-line">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {examples.map((example) => (
-              <li key={example}>
-                <button type="button" onClick={() => void ask(example)} className="w-full cursor-pointer py-2.5 text-left font-serif text-lg hover:text-accent">{example}</button>
-              </li>
+              <li key={example}><button type="button" onClick={() => void ask(example)} className="link cursor-pointer text-left">{example}</button></li>
             ))}
           </ul>
         </Section>
-      )}
+        <Section title="Other ways">
+          <ul className="divide-y divide-line">
+            <li className="flex flex-wrap items-center justify-between gap-3 pb-4">
+              <p className="min-w-0 flex-1 basis-72"><b>Design it in a conversation.</b> Go back and forth with your model, or attach a picture.</p>
+              <Button asChild variant="secondary" size="sm"><Link to="/create">Design with your model</Link></Button>
+            </li>
+            <li className="flex flex-wrap items-center justify-between gap-3 pt-4">
+              <p className="min-w-0 flex-1 basis-72"><b>Choose it yourself.</b> Pick what breaks and write the ticket. No AI model needed.</p>
+              <AddProblem added={() => navigate('/problems')} />
+            </li>
+          </ul>
+        </Section>
+      </>}
 
       {busy && <Progress steps={steps} />}
       <Alert>{failure}</Alert>

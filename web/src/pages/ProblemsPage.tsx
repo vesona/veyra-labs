@@ -1,11 +1,9 @@
 import { WritingChoice } from '../components/Written'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
-import AddProblem from '../components/AddProblem'
 import { Hint } from '../components/disclosure'
 import ProblemSearch from '../components/ProblemSearch'
-import Networking from '../components/Networking'
 import Questions from '../components/Questions'
 import SectionTabs from '../components/SectionTabs'
 import TicketList from '../components/TicketList'
@@ -141,10 +139,10 @@ export default function ProblemsPage() {
   return (
     <Page title="Problems" subtitle={drilling ? (system === 'linux' ? 'Read Linux network output and work with IPv4.' : 'Work with IPv4 addresses and subnets.') : asking ? 'Short questions on what you have practiced.' : 'Realistic tickets. Find the cause, fix it, explain it.'}
       actions={
-        !asking && !drilling && <AddProblem added={refresh} />
+        !asking && !drilling && <Button asChild variant="secondary" size="sm"><Link to="/ask"><Plus size={15} aria-hidden /> New problem</Link></Button>
       }>
       <SectionTabs set="Problems" />
-      {drilling ? <Networking /> : asking ? <Questions /> : <>
+      {drilling || asking ? <Questions /> : <>
       <div className="mb-7 space-y-3">
         <ProblemSearch found={setFound} />
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-muted">
@@ -174,7 +172,7 @@ export default function ProblemsPage() {
       </div>
       <div key={`${level} ${minutes} ${tool} ${found?.join()}`} className="appear">
       {hideSolved && !found && data.some((e) => e.solved) && <p className="pb-5 text-sm text-muted">Solved problems are hidden. <Link to="/settings/all?q=hideSolved" className="link">Change</Link></p>}
-      {data.length === 0 && <p className="reading pb-7">No problems left. Add one, draft one in <Link to="/create" className="link">Create</Link>, or restore a deleted one below.</p>}
+      {data.length === 0 && <p className="reading pb-7">No problems left. <Link to="/ask" className="link">Make a new one</Link>, or restore a deleted one below.</p>}
       {filtering && data.length > 0 && matching.length === 0 && <p className="pb-7 text-muted" role="status">No problem matches. Try other words in the search, or set the filters to Any. Investigations are under <Link to="/soc?view=investigations" className="link">SOC and NOC</Link>.</p>}
       <TicketList all={data} groups={groups} number={(e) => ordered.indexOf(e) + 1} suggest={!filtering} take={open} remove={remove} />
       {!filtering && !!deleted.length && <div className="mt-8" />}

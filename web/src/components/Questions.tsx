@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router'
 import { post, request, skillName } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { ModelNeeded } from './ModelPicker'
+import Networking from './Networking'
 import SourceLink from './SourceLink'
 import { Alert, Button, Difficulty, Section, cn } from './ui'
 
@@ -31,6 +32,8 @@ export default function Questions() {
   // The finder (Ctrl+K) links to one question, which is then asked first.
   const [search, setSearch] = useSearchParams()
   const wanted = search.get('id') ?? ''
+  // The typed networking drills are one of the topics. The address says so, so a review link never lands in them.
+  const drilling = search.get('view') === 'networking'
   // A topic changed while loading must not be overwritten by the older reply.
   const turn = useRef(0)
 
@@ -47,13 +50,14 @@ export default function Questions() {
       setRight(0)
     }, (e: Error) => mine === turn.current && setFailure(e.message))
   }, [])
-  useEffect(() => load(topic, wanted), [load, topic, wanted])
+  useEffect(() => { if (!drilling) load(topic, wanted) }, [load, topic, wanted, drilling])
 
   const change = (next: string) => {
+    if (next === 'drills') return setSearch({ view: 'networking' }, { replace: true })
     localStorage.setItem(TOPIC, next)
     setNote('')
     setTopic(next)
-    if (wanted) setSearch({ view: 'questions' }, { replace: true })
+    if (wanted || drilling) setSearch({ view: 'questions' }, { replace: true })
   }
   const check = async (event: FormEvent) => {
     event.preventDefault()
@@ -99,20 +103,31 @@ export default function Questions() {
     setResult(undefined)
   }
 
+  const picker = (
+    <label className="flex items-center gap-2">
+      Topic
+      <select className="w-64" value={drilling ? 'drills' : topic} onChange={(e) => change(e.target.value)} disabled={writing}>
+        <option value="">A mix, chosen for you</option>
+        <option value="history">From your history{set && !drilling ? ` (${set.fromHistory})` : ''}</option>
+        {set?.categories.map((c) => <option key={c.id} value={c.id}>{skillName(c.id)} ({c.count})</option>)}
+        <option value="drills">Networking drills (typed answers)</option>
+      </select>
+    </label>
+  )
+  if (drilling) return (
+    <div className="appear">
+      <div className="mb-3 text-sm font-semibold text-muted">{picker}</div>
+      <Networking />
+    </div>
+  )
+
   if (!set) return failure ? <Alert>{failure}</Alert> : <p className="delayed font-serif text-muted italic">Loading…</p>
   const question = set.questions[at]
   const done = set.questions.length > 0 && at >= set.questions.length
   return (
     <div className="appear">
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-muted">
-        <label className="flex items-center gap-2">
-          Topic
-          <select className="w-64" value={topic} onChange={(e) => change(e.target.value)} disabled={writing}>
-            <option value="">A mix, chosen for you</option>
-            <option value="history">From your history ({set.fromHistory})</option>
-            {set.categories.map((c) => <option key={c.id} value={c.id}>{skillName(c.id)} ({c.count})</option>)}
-          </select>
-        </label>
+        {picker}
         {set.answered > 0 && <span className="tabular-nums">{set.correct} of {set.answered} answered right so far{set.due > 0 && ` · ${set.due} due for review`}</span>}
       </div>
 

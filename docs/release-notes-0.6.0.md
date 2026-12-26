@@ -3,6 +3,12 @@
 **Write scripts, work on a desktop, run a network for a shift and respond to an attack.** All of it is practice on your
 own computer.
 
+## Simpler menus
+
+- Fewer tabs. Settings is a gear at the top right.
+- One New problem button for every way of making a problem.
+- Networking drills are in Questions, and each topic's room opens from Learn.
+
 ## Scripting
 
 - Nine scripting tasks, in Bash and PowerShell, with an editor beside the terminal.

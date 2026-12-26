@@ -27,7 +27,7 @@ import { usePrefs } from './lib/prefs'
 import { startPages } from './lib/startPages'
 import { preloadAll, preloaded } from './lib/preload'
 import { myPages } from './mine/pages'
-import { jumpToTop, useLinkedSection, useSmoothScrolling } from './lib/scroll'
+import { jumpToTop, useKeptPlace, useLinkedSection, useSmoothScrolling } from './lib/scroll'
 
 // The larger pages are fetched after the everyday ones, so those start sooner.
 const AdvancedSettingsPage = preloaded(() => import('./pages/AdvancedSettingsPage'))
@@ -75,6 +75,7 @@ export default function App() {
     document.title = [section, copy, 'Veyra Labs'].filter(Boolean).join(' · ')
   }, [page])
   useLinkedSection()
+  useKeptPlace()
   return (
     <div className="flex min-h-screen flex-col [--masthead:3.5rem]">
       <a href="#main" className="sr-only z-50 bg-accent px-3 py-2 font-semibold text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>

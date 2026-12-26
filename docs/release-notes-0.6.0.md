@@ -92,7 +92,7 @@ own computer.
 
 Veyra and Veyra Labs were built with AI agents under Brian's direction.
 
-Built with Veyra 006b0a7.
+Built with Veyra 9b5f0c0.
 
 **Windows:** download the zip, unzip it and double-click `Start Veyra Labs.cmd`.
 **Linux (x64, preview):** download the tar.gz. The interface has been tried on Ubuntu-based systems. The 3D places are

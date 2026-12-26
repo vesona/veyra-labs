@@ -413,7 +413,7 @@ export function build(scene: THREE.Scene) {
   for (const x of [-3.6, -0.6]) lamp(x, 0.7, 0.2, 0x4fd185, 0.35, 2)
   // What spills down the aisles onto the fronts of the cabinets.
   for (const [x, z] of [[-4.6, -0.7], [-2.6, -0.7], [-0.8, -0.7], [-3.6, 1], [-1.4, 1], [0.6, 1], [5.6, -2.5], [7, -2.5], [-5.7, -1.2], [-5.7, 1.2]]) lamp(x, 1.9, z, 0xffc080, 1.3, 2.4)
-  scene.add(new THREE.HemisphereLight(0x7890c4, 0x3d2c20, 0.5))
+  scene.add(new THREE.HemisphereLight(0x8a9cc8, 0x4a3526, 0.72))
 
   kit.build(scene, false)
   const lit = new THREE.Group()

@@ -41,7 +41,7 @@ export function chair(into: THREE.Object3D, x: number, z: number, turn: number) 
   add(g, tube(0.028, 0.038, 0.36), metal, 0, 0.27, 0)
   add(g, tube(0.25, 0.22, 0.08, 8), seat, 0, 0.49, 0, 0, Math.PI / 8)
   add(g, tube(0.022, 0.022, 0.32, 6), dark, 0, 0.66, -0.23, -0.14)
-  add(g, tube(0.23, 0.2, 0.06, 8), seat, 0, 0.93, -0.27, Math.PI / 2 - 0.14)
+  add(g, new THREE.BoxGeometry(0.4, 0.4, 0.05), seat, 0, 0.95, -0.273, -0.14)
 }
 
 /** A bar handle, upright, standing off a door that faces +z. */

@@ -67,7 +67,7 @@ export function Wire({ world, holding }: { world: World; holding: string }) {
   const said = [...world.record].reverse().find((e) => e.from || e.harm || e.sign)
   return (
     <section aria-label="Happening now" className="border-t border-line px-3 pt-2" style={{ fontSize: `${0.875 * scale}rem` }}>
-      <p className="flex justify-between gap-3 font-semibold"><span>Job: {holding} hold{world.holds.inside ? ' · SOMEONE IS INSIDE' : ''}</span>
+      <p className="flex justify-between gap-3 font-semibold"><span>Job: {holding} goals met{world.holds.inside ? ' · SOMEONE IS INSIDE' : ''}</span>
         <button type="button" aria-pressed={asLogged} onClick={() => setAsLogged(!asLogged)} className="link cursor-pointer">{asLogged ? 'Show in plain words' : 'Show raw lines'}</button></p>
       <ol className={asLogged ? 'font-mono opacity-80' : 'opacity-90'}>{world.site.events.slice(-4).map((e, i) => <li key={i}><span className="font-mono">{clock(e.time)}</span> {asLogged ? raw(e) : plain(e)}</li>)}</ol>
       {!world.site.events.length && <p className="opacity-80">Nothing on the wire yet.</p>}

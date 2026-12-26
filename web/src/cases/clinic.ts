@@ -160,7 +160,14 @@ function furnish(kit: Kit, scene: THREE.Scene) {
   printerBody(kit.at(4.9, 0.62, 0.95, Math.PI), 0.56, 0.26, 0.42, { shell: 0xb9bcb6 })
   cabling(kit, scene)
   extinguisher(kit, scene, { x: 5.93, z: 1.0, turn: -Math.PI / 2 })
-  for (let i = 0; i < 4; i++) stage.thing(`box of forms ${i + 1}`, { rel: { rest: [5.6, 1.053, -3.9 + i * 0.85] }, mass: 3, friction: 0.8, name: 'the box of forms' }, (k) => k.box(0, 0, 0, 0.5, 0.24, 0.42, 0x8a6a45, { jitter: 0.2 }))
+  // No two alike, each with its lid, and one cabinet left clear.
+  for (const [i, [cabinet, w, h, d, turn, color]] of ([[0, 0.44, 0.22, 0.36, 0.06, 0x8a6a45], [1, 0.34, 0.3, 0.32, -0.12, 0xa4845a], [3, 0.46, 0.17, 0.38, 0.03, 0x76675a]] as const).entries()) {
+    stage.thing(`box of forms ${i + 1}`, { rel: { rest: [5.6, 1.053, -3.9 + cabinet * 0.85], yaw: turn }, mass: 3, friction: 0.8, name: 'the box of forms' }, (k) => {
+      k.box(0, 0, 0, w, h - 0.04, d, color, { jitter: 0.08 })
+      k.box(0, h - 0.04, 0, w + 0.02, 0.04, d + 0.02, color, { jitter: 0.14 })
+      k.box(-w / 2 - 0.002, h * 0.3, 0, 0.004, 0.07, 0.16, 0xeceae0)
+    })
+  }
 }
 
 /** The records room's switch on its brackets, and the cables from it to the server, its screen's computer and the wall. */
@@ -210,7 +217,7 @@ function planks(scene: THREE.Scene) {
       g.stroke()
     }
   }).texture
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: grain, roughness: 0.38 }), boards.length)
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: grain, roughness: 0.52 }), boards.length)
   const at = new THREE.Matrix4(), shade = new THREE.Color()
   boards.forEach((b, i) => {
     mesh.setMatrixAt(i, at.makeScale(b.long - 0.008, 0.05, 0.192).setPosition(b.x, -0.025, b.z))
@@ -225,7 +232,7 @@ function deskLamp(kit: Kit, x: number, y: number, z: number, turn: number) {
     l.box(0, 0, 0, 0.13, 0.018, 0.1, dark, { surface: 'metal' })
     l.box(0, 0.018, -0.02, 0.016, 0.27, 0.016, steel, { surface: 'metal' })
     l.box(0, 0.285, 0.03, 0.16, 0.055, 0.12, trim, { surface: 'satin' })
-    l.box(0, 0.278, 0.035, 0.12, 0.008, 0.085, 0xffe2b0, { surface: 'glow', power: 2.2 })
+    l.box(0, 0.278, 0.035, 0.12, 0.008, 0.085, 0xffd79a, { surface: 'glow', power: 1.15 })
   })
 }
 
@@ -496,6 +503,8 @@ function build(kit: Kit, scene: THREE.Scene) {
   poster(scene, -5, 1.6, 1.58, 0, 0.6, 0.8, 'Be seen', ['Book online', 'or by phone'], '#3a7ac0')
   poster(scene, 4.6, 1.6, 1.58, 0, 0.6, 0.8, 'Quiet please', ['Patients resting'], '#4f8a52')
   wallClock(kit.at(1.4, 2.18, 1.6, 0), MORNING.hour, MORNING.minute)
+  // The change log hangs on a board.
+  kit.box(3, 1.37, -4.437, 0.77, 0.97, 0.014, wood, { surface: 'satin' })
   furnish(kit, scene)
   deskThings(kit, scene)
 
@@ -510,11 +519,11 @@ function build(kit: Kit, scene: THREE.Scene) {
   })
   // Low sun from the south-east, through the three windows it can reach.
   // Each patch of light has the stripes of that window's own blind.
-  sunThrough(scene, [2.6, 1.72, 6.93], [0.55, 0.5, 0.67], { facing: 'z', blind: 0.22 })
-  sunThrough(scene, [-3.4, 1.72, 6.93], [0.55, 0.5, 0.67], { facing: 'z', blind: 0.22 })
-  sunThrough(scene, [5.93, 1.72, 4.2], [0.55, 0.5, 0.67], { facing: 'x', blind: 0.15 })
+  sunThrough(scene, [2.6, 1.72, 6.93], [0.55, 0.5, 0.67], { facing: 'z', blind: 0.22, power: 6 })
+  sunThrough(scene, [-3.4, 1.72, 6.93], [0.55, 0.5, 0.67], { facing: 'z', blind: 0.22, power: 6 })
+  sunThrough(scene, [5.93, 1.72, 4.2], [0.55, 0.5, 0.67], { facing: 'x', blind: 0.15, power: 6 })
   // The consulting room's window gets its share too, whatever a compass would say.
-  sunThrough(scene, [-2.6, 1.72, -4.43], [0.55, 0.5, -0.67], { facing: 'z', blind: 0.4 })
+  sunThrough(scene, [-2.6, 1.72, -4.43], [0.55, 0.5, -0.67], { facing: 'z', blind: 0.4, power: 6 })
   // The records room has no window: its desk lamp and one over the shelves give it pools of warm light.
   for (const [x, y, z, power] of [[3.55, 1.12, -0.42, 2.4], [2.2, 2.3, -2.8, 4]]) {
     const pool = new THREE.PointLight(0xffb060, power, 3.4, 1.6)

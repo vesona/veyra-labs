@@ -281,7 +281,7 @@ export default function AccessJob() {
           )}
           </section>
         ) }} sound={(next) => scene.current?.sound(next)}
-        sub={<>{clock(s.clock).slice(0, 5)} UTC · job: {holding} of {now.length} hold{world.holds.inside ? <b className="text-warn"> · someone is inside</b> : ''}</>}
+        sub={<>{clock(s.clock).slice(0, 5)} UTC · {holding} of {now.length} goals met{world.holds.inside ? <b className="text-warn"> · someone is inside</b> : ''}</>}
         actions={<>
           <Button size="sm" onClick={() => { setEnded(overnight(world)); setOpen('end') }}>End the shift</Button>
         </>} />

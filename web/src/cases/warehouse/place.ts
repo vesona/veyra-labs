@@ -34,7 +34,7 @@ import type { Who } from '../../site/morning'
 
 const PORTS = Array.from({ length: 12 }, (_, i) => i + 1)
 const MONO = '"JetBrains Mono Variable", ui-monospace, monospace'
-const green = 0x3f7a72, concrete = 0x8b8c86, wall = 0xc9c6bb, blue = 0x2f5f8a, orange = 0xc9691f, steel = 0x8b9197, dark = 0x4a5259, wood = 0xa07c52, card = 0xa47c50
+const green = 0x3f7a72, concrete = 0x7e807a, wall = 0xc9c6bb, blue = 0x2f5f8a, orange = 0xc9691f, steel = 0x8b9197, dark = 0x4a5259, wood = 0xa07c52, card = 0xa47c50
 const leadColor = { blue: 0x2a6fd6, yellow: 0xd9b21f, red: 0xc23b32 }
 
 export const start = { x: 0.8, z: 8.2, yaw: 0.12 }
@@ -118,10 +118,10 @@ function racking(kit: Kit, x1: number, x2: number, z: number) {
       const h = 0.45 + ((i * 7 + Math.round(y * 3) + Math.round(z)) % 4) * 0.12
       kit.box(x, y + 0.11, z, 0.56, h, 0.66, card, { jitter: 0.22 })
       kit.box(x, y + 0.11 + h, z, 0.1, 0.004, 0.665, 0xc2a878)
-      kit.box(x + 0.1, y + 0.2, z + 0.334, 0.2, 0.12, 0.004, 0xe6e2d4)
+      kit.box(x + 0.1, y + 0.2, z + 0.334, 0.2, 0.12, 0.004, 0xbdb8a8)
     }
     // A location plate on the beam under each bay.
-    for (const u of [0.25, 0.75]) for (const v of [-0.433, 0.433]) kit.box(x1 + (x2 - x1) * u, y + 0.015, z + v, 0.3, 0.07, 0.005, 0xf1f0ea, { surface: 'satin' })
+    for (const u of [0.25, 0.75]) for (const v of [-0.433, 0.433]) kit.box(x1 + (x2 - x1) * u, y + 0.015, z + v, 0.3, 0.07, 0.005, 0xc2c1b8)
   }
   // Yellow guards round the feet, and the braces that tie each end frame together.
   for (let x = x1; x <= x2 + 0.01; x += (x2 - x1) / 2) for (const v of [-0.4, 0.4]) {
@@ -149,7 +149,7 @@ function dress(kit: Kit, wraps: THREE.Matrix4[]) {
 
   // Comms room: a cable tray from the cabinet to the walls, conduit down to the sockets, a battery backup.
   kit.box(0.75, 2.55, -4.87, 5.3, 0.07, 0.16, steel, { surface: 'metal' })
-  kit.box(0.75, 2.14, -4.9, 0.14, 0.41, 0.07, steel, { surface: 'metal' })
+  kit.box(0.75, 2.14, -4.9, 0.14, 0.41, 0.07, dark, { surface: 'satin' })
   for (let i = 0; i < 4; i++) kit.box(0.75, 2.62 + i * 0.012, -4.84 - i * 0.025, 5.2, 0.018, 0.018, [0x2a6fd6, 0x30353a, 0x2a6fd6, 0xd9b21f][i])
   for (const y of [0.75, 1.45]) kit.box(-1.945, y + 0.06, -4.2, 0.02, 2.6 - y - 0.06, 0.04, 0xd8d6cc, { surface: 'satin' })
   // A plinth for the battery backup.
@@ -199,6 +199,8 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   const kit = new Kit()
   const hidden = search ? createHidden(scene, kit) : undefined
   // Concrete floor in big slabs, with painted walkway lines and a hatched bay.
+  // Under the slabs, so the joints between them are grey and not holes.
+  kit.box(1, -0.07, 2, 16.1, 0.04, 14.1, 0x55574f)
   for (let x = -6; x < 9; x += 2) for (let z = -4; z < 9; z += 2) kit.box(x, -0.05, z, 1.985, 0.05, 1.985, concrete, { jitter: 0.07 })
   for (const x of [-0.9, 3.6]) kit.box(x, 0.001, 4.3, 0.09, 0.004, 9, 0xd9b21f, { surface: 'satin' })
   for (let i = 0; i < 9; i++) kit.box(-6.2, 0.002, 0.9 + i * 0.8, 1.1, 0.004, 0.14, 0xd9b21f, { turn: 0.6 })
@@ -308,6 +310,8 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   receptionDesk(kit.at(6.1, 0, -2.4), 2)
   for (let i = 0; i < 3; i++) stage.thing(`reception seat ${i + 1}`, i === 1 ? { rel: { fixed: [4.95, 0, -4.4] }, kind: 'static' } : { rel: { floor: [4.2 + i * 0.75, -4.4] }, mass: 6, friction: 0.5, name: 'the seat' }, (k) => seat(k, 0, 0, 0x3f7a72))
   accessPoint(kit.at(8.9, 1.8, -2.5, -Math.PI / 2))
+  // A board behind the driver's note, which would otherwise stand on the counter by itself.
+  kit.box(6.6, 1.059, -2.208, 0.39, 0.3, 0.008, 0x6b4a2e, { surface: 'satin', tilt: -0.5 })
   floorLamp(kit.at(8.55, 0, -1.15))
   own('cable tester', () => {
     cableTester(kit.at(3.0, 0.95, -4.35, -0.35))
@@ -320,6 +324,8 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
     out.position.set(x, 1.85, -4.905)
     scene.add(out)
     for (const u of [-0.77, 0, 0.77]) kit.box(x + u, 1.27, -4.9, 0.05, 1.16, 0.04, 0xf4f1e8, { surface: 'satin' })
+    kit.box(x, 2.4, -4.9, 1.59, 0.05, 0.045, 0xf4f1e8, { surface: 'satin' })
+    kit.box(x, 1.24, -4.88, 1.7, 0.05, 0.1, 0xf4f1e8, { surface: 'satin' })
   }
 
   const wraps: THREE.Matrix4[] = []
@@ -339,7 +345,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
     for (const y of [2.42, 3.25]) kit.box(x, y, 8.9, 2.45, 0.05, 0.04, 0xf4f1e8, { surface: 'satin' })
   }
   for (const z of [2.9, 6.1]) for (const x of [-3.6, 0.4, 4.4]) {
-    kit.box(x, 3.592, z, 2.6, 0.012, 0.9, 0xe8f3ff, { surface: 'glow', power: 1.1 })
+    kit.box(x, 3.592, z, 2.6, 0.012, 0.9, 0xe8f3ff, { surface: 'glow', power: 0.9 })
     for (const u of [-0.45, 0.45]) kit.box(x + u, 3.58, z, 0.05, 0.02, 0.92, 0x8d918f, { surface: 'metal' })
   }
   // Where the forklift's tyres have polished the floor black on its way to the belt.
@@ -375,7 +381,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   }
   scene.add(new THREE.HemisphereLight(0x9ab4e0, 0x4a3a2c, 0.24))
   // Lamps where people work: the dispatch desk, the reception counter, and cold light on the network cabinet.
-  for (const [x, y, z, color, power, reach] of [[-4.6, 1.35, -3.2, 0xffa850, 3.5, 3], [6.1, 1.7, -2.2, 0xffb060, 4, 3.2], [0.75, 2.5, -4.1, 0x8fc0ff, 5, 3], [3.0, 1.6, -4.1, 0xffa850, 3, 2.6], [-6.2, 2.4, 6.2, 0xffa040, 2.5, 4]]) {
+  for (const [x, y, z, color, power, reach] of [[-4.6, 1.35, -3.2, 0xffa850, 3.5, 3], [6.1, 1.7, -2.2, 0xffb060, 4, 3.2], [0.75, 2.5, -3.8, 0x8fc0ff, 3.4, 3], [3.0, 1.6, -4.1, 0xffa850, 3, 2.6], [-6.2, 2.4, 6.2, 0xffa040, 2.5, 4]]) {
     const light = new THREE.PointLight(color, power, reach, 1.6)
     light.position.set(x, y, z)
     scene.add(light)
@@ -413,13 +419,13 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   place(1.6, 0.3, screenMaterial(sign('PLEASE SIGN THE VISITOR BOOK', '#e9e6da', '#26363f', 768, 144, 46), 0.85), [6.2, 2.7, -4.926])
   place(1.7, 0.2, screenMaterial(sign('DISPATCH: WEEK 52', '#26363f', '#f4f1e8', 640, 76, 46), 0.9), [-4.6, 2.45, -4.926])
   place(1.6, 0.24, screenMaterial(sign('NOTHING ON THE FLOOR', '#d9b21f', '#1b1f23', 768, 116, 56), 0.85), [8.926, 2.2, 0.8], -Math.PI / 2)
-  place(1.2, 0.3, screenMaterial(sign('PACKING', '#c9691f', '#fff7ea', 512, 128, 74), 0.9), [8.926, 2.2, 3.6], -Math.PI / 2)
+  place(1.3, 0.26, screenMaterial(sign('PACKING BENCH 1', '#c9691f', '#fff7ea', 640, 128, 62), 0.9), [8.926, 2.2, 3.6], -Math.PI / 2)
 
   for (const [i, text] of ['EARLY SHIFT 06:00', 'FIRE POINT: DOOR 2', 'TEA FUND: PAY UP'].entries()) {
     place(notices[i].w * 0.95, notices[i].h * 0.4, screenMaterial(sign(text, i === 1 ? '#e6d29a' : '#dfdacd', '#1b2430', 384, 162, 44), 0.8), notices[i].at.toArray())
   }
 
-  place(1.3, 0.26, screenMaterial(sign('PACKING BENCH 2', '#2f5f8a', '#f4f1e8', 640, 128, 62), 0.9), [8.926, 1.75, 1.2], -Math.PI / 2)
+  place(1.3, 0.26, screenMaterial(sign('PACKING BENCH 2', '#2f5f8a', '#f4f1e8', 640, 128, 62), 0.9), [8.926, 1.8, 1.2], -Math.PI / 2)
 
   // Sheets and screens that say something, repainted when the network changes.
   let net: Site | undefined
@@ -648,7 +654,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
     return probing || !!d
   }
 
-  const mood: Mood = { bloom: { strength: 0.3, radius: 0.4, threshold: 1.0 }, shade: 1.3, vignette: 0.25, exposure: 1.3 }
+  const mood: Mood = { bloom: { strength: 0.26, radius: 0.35, threshold: 1.3 }, shade: 1.3, vignette: 0.28, exposure: 1.12 }
 
   return {
     spots,

@@ -368,7 +368,7 @@ export default function Incident() {
           )}
           </section>
         ) }} sound={(next) => scene.current?.sound(next)}
-        sub={<>{clock(s.clock).slice(0, 5)} UTC · job: {holding} of {now.length} hold{world.holds.inside ? <b className="text-warn"> · someone is inside</b> : ''}{rds.isolated ? ' · server cut off' : ''}{s.gear!.imager === 'server' ? ' · copying the disk' : ''}</>}
+        sub={<>{clock(s.clock).slice(0, 5)} UTC · {holding} of {now.length} goals met{world.holds.inside ? <b className="text-warn"> · someone is inside</b> : ''}{rds.isolated ? ' · server cut off' : ''}{s.gear!.imager === 'server' ? ' · copying the disk' : ''}</>}
         />
       {!open && !over && <PhoneButton raise={answerPhone} />}
       {refused && <p role="alert" className="absolute bottom-24 left-1/2 -translate-x-1/2 border border-warn bg-surface/95 px-3 py-1.5 text-sm">{refused}</p>}
@@ -457,7 +457,7 @@ export default function Incident() {
       {tool === 'report' && !over && (
         <Sheet label="Report to the partners" size="wide">
           <h2 className="font-serif text-xl font-semibold">What will you tell the partners?</h2>
-          <p className="text-sm">Choose three things to say. Each has to be true, and you need proof for it: a paper you have read and a log record you have pinned. Records pinned: {pins.length}. Papers read: {papers.filter((x) => found.includes(x.id)).length}. Goals that hold now: {holding} of {now.length}.</p>
+          <p className="text-sm">Choose three things to say. Each has to be true, and you need proof for it: a paper you have read and a log record you have pinned. Records pinned: {pins.length}. Papers read: {papers.filter((x) => found.includes(x.id)).length}. Goals met now: {holding} of {now.length}.</p>
           <div role="group" aria-label="Questions" className="flex flex-wrap gap-2">
             {questions.map((q, i) => {
               const chosen = q.ids.filter((id) => said.includes(id)).length

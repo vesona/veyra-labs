@@ -268,6 +268,23 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
   useEffect(() => { bring.current = open })
   useEffect(() => { if (ask) bring.current(ask.id) }, [ask])
 
+  // The app's finder key finds on this computer too. It is heard on the window, because a button that was pressed and
+  // then greyed out leaves the keyboard nowhere. In a terminal the key stays the shell's.
+  useEffect(() => {
+    const find = (e: globalThis.KeyboardEvent) => {
+      if (e.key.toLowerCase() !== prefs.findShortcut || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return
+      const on = e.target as Element, desk = root.current!
+      if (desk.closest('.desk-away') || (on !== document.body && !desk.contains(on))) return
+      const asking = on.closest('[role="dialog"], [role="alertdialog"]')
+      if (on.closest('.xterm, .term-log') || (asking && desk.contains(asking))) return
+      e.preventDefault()
+      setMenu(undefined)
+      setPanel('start')
+    }
+    window.addEventListener('keydown', find)
+    return () => window.removeEventListener('keydown', find)
+  }, [prefs.findShortcut])
+
   /** Where a menu goes: at the pointer, or by the thing when the keyboard asked. */
   const at = (e: MouseEvent, items: MenuItem[]) => {
     e.preventDefault()

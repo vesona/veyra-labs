@@ -91,7 +91,7 @@ export default function CommandPalette() {
       // In the terminal Ctrl+K belongs to the shell, and another open window or a VM task must be finished first.
       if ((event.target as Element | null)?.closest?.('.xterm')) return
       // A full desktop has its own search, and this one would open behind it.
-      if (overlayHost()) return
+      if (overlayHost() || [...document.querySelectorAll('.desk.os')].some((desk) => !desk.closest('.desk-away'))) return
       if (!open && document.body.hasAttribute('data-scroll-locked')) return
       event.preventDefault()
       setOpen(!open)

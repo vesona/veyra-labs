@@ -253,3 +253,11 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
 - **Chosen.** Three Linux projects were made harder to pass by accident, and one level 4 networking project was added.
 - **Why.** The owner asked for quality over quantity. Networking had the least content and almost nothing was above level 3.
 - **Not run.** Nothing here has been built or tested yet.
+
+### The network desk runs on the site model (2026-12-26)
+
+- **Question.** What should a network operations shift be built on?
+- **Chosen.** The browser site model, with its own checks worded as what people notice.
+- **Why.** Veyra simulates one server, not a network. The site model already has switches, addresses and services.
+  The checks are separate from `reaches`, which the warehouse and clinic jobs are judged on.
+- **Cost seen.** The clinic's server windows had its router address built in, and now read it from the site.

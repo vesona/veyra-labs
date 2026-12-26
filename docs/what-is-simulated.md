@@ -57,6 +57,7 @@ Which place uses what:
 | Security room: box in the loading bay | **Both:** Veyra's logs (`the-whole-break-in`, fixed seed) plus browser doors, cameras and consoles |
 | Tidewater Colocation | Ticket jobs use Veyra's simulated Ubuntu. The drive and night shift jobs are browser only |
 | Wren House Lower Ground | Ticket jobs on a real Rocky VM. The firewall one can also use Veyra's simulator |
+| Network operations (a page, not a 3D place) | The browser site model for two sites, with a provider line each that is only up or down |
 
 ## The two desktops
 

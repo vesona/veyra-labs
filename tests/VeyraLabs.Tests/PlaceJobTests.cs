@@ -41,6 +41,26 @@ public sealed class PlaceJobTests : IDisposable
     }
 
     [Fact]
+    public void A_scored_job_counts_its_best_score_and_a_failed_go_halves_it()
+    {
+        var store = new Store(Path.Combine(_directory, "db.sqlite"));
+        var library = new ExerciseLibrary { Chosen = () => "linux" };
+        double Networking(int score)
+        {
+            PlaceJobs.Solved(store, "noc-shift", score);
+            return Scoring.Skills([], library, lessons: store.LessonRuns()).Single(s => s.Skill == "networking").Proficiency;
+        }
+
+        Assert.Equal(0, Networking(40));
+        var good = Networking(80);
+        Assert.True(good > 0);
+        var best = Networking(100);
+        Assert.True(best > good);
+        Assert.Equal(best, Networking(75));
+        Assert.True(Networking(10) < best);
+    }
+
+    [Fact]
     public void A_job_marked_as_a_problem_is_not_counted_here()
     {
         var store = new Store(Path.Combine(_directory, "db.sqlite"));

@@ -6,12 +6,17 @@ namespace VeyraLabs.Api.Learning;
 /// A job in a 3D place that is done by hand, so it has no attempt of its own. It counts toward skills like a problem of
 /// the same difficulty. Its id is the one in the web's places list. A null system counts under every system.
 /// </summary>
-public sealed record PlaceJob(string Id, int Difficulty, string[] Skills, string? Os = null);
+public sealed record PlaceJob(string Id, int Difficulty, string[] Skills, string? Os = null)
+{
+    /// <summary>Played again and again and scored out of 100, like a SOC shift, not just solved once.</summary>
+    public bool Scored { get; init; }
+}
 
 public static class PlaceJobs
 {
     public static readonly PlaceJob[] All =
     [
+        new("noc-shift", 3, ["networking"]) { Scored = true },
         new("warehouse-outage", 2, ["networking"]),
         new("warehouse-bench", 2, ["networking"]),
         new("warehouse-ups", 2, ["networking"]),
@@ -34,19 +39,29 @@ public static class PlaceJobs
     /// <summary>A solved job is kept with the lesson results, under this prefix.</summary>
     public const string Prefix = "job.";
 
+    /// <summary>The score from which a scored job counts as done.</summary>
+    public const int PassMark = 70;
+
     /// <summary>What a solved job earns points under, or null for one that is scored some other way.</summary>
     public static string? Counts(string job) => SameWork.GetValueOrDefault(job) ?? (All.Any(j => j.Id == job) ? Prefix + job : null);
 
-    public static void MapPlaceJobs(this IEndpointRouteBuilder api) => api.MapPost("/places/jobs/{job}", (string job, Store store) =>
+    public static bool IsScored(string id) => All.Any(j => j.Scored && Prefix + j.Id == id);
+
+    public static void MapPlaceJobs(this IEndpointRouteBuilder api) => api.MapPost("/places/jobs/{job}", (string job, int? score, Store store) =>
     {
-        Solved(store, job);
+        Solved(store, job, score);
         return Results.NoContent();
     });
 
-    /// <summary>Records a solved job once. Other ids are ignored.</summary>
-    public static void Solved(Store store, string job)
+    /// <summary>Records a solved job once, or each go at a scored one with its score. Other ids are ignored.</summary>
+    public static void Solved(Store store, string job, int? score = null)
     {
-        if (Counts(job) is not null && !store.LessonRuns().Any(r => r.LessonId == Prefix + job))
+        if (Counts(job) is null) return;
+        if (IsScored(Prefix + job))
+        {
+            if (score is >= 0 and <= 100) store.AddLessonRun(new(Prefix + job, score.Value, 100, DateTimeOffset.UtcNow));
+        }
+        else if (!store.LessonRuns().Any(r => r.LessonId == Prefix + job))
             store.AddLessonRun(new(Prefix + job, 1, 1, DateTimeOffset.UtcNow));
     }
 }

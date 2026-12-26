@@ -139,12 +139,21 @@ public static partial class Scoring
                 if (id is null || !content.TryGetValue(id, out var lesson)) continue;
                 // Only the first go can earn everything, as the check shows its answers afterwards.
                 var first = tried.Add(id);
-                if (run.Passed) Earn(id, Math.Max(earned.GetValueOrDefault(id), first ? lesson.Points : lesson.Points / 2.0));
+                var passed = run.Passed;
+                if (PlaceJobs.IsScored(id))
+                {
+                    // As for a SOC shift: the best score stands, and a failed go halves it until it is passed again.
+                    passed = run.Right >= PlaceJobs.PassMark;
+                    var had = earned.GetValueOrDefault(id);
+                    if (passed) Earn(id, Math.Max(had, lesson.Points * run.Right / 100.0));
+                    else if (had > 0) Earn(id, had / 2);
+                }
+                else if (passed) Earn(id, Math.Max(earned.GetValueOrDefault(id), first ? lesson.Points : lesson.Points / 2.0));
                 foreach (var skill in lesson.Skills)
                 {
                     var v = values.GetValueOrDefault(skill);
                     v.Last = v.Last > run.At ? v.Last : run.At;
-                    if (job) (v.Attempts, v.Resolved) = (v.Attempts + 1, v.Resolved + 1);
+                    if (job) (v.Attempts, v.Resolved) = (v.Attempts + 1, v.Resolved + (passed ? 1 : 0));
                     values[skill] = v;
                 }
             }

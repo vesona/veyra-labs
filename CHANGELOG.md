@@ -34,6 +34,10 @@ The clinic's Windows server
 Network operations
 - A shift that keeps a company's two sites working, and change nights.
 
+Network builder
+- Build a small office's network by dragging and cabling, then test it. One job in three steps, with hints and
+  "Show me how".
+
 SOC
 - Respond during a shift and see what it changes. Two new investigations. See what a computer logged around a record.
 

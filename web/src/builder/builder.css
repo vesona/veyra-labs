@@ -1,0 +1,45 @@
+/* The network builder's plan. Drawn in SVG, in the theme's own colours. */
+.plan { display: block; width: 100%; height: clamp(400px, calc(100vh - 290px), 700px); touch-action: none; user-select: none; }
+.plan-room { fill: none; stroke: var(--line); stroke-width: 2; }
+.plan-room-name { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+.plan-device, .plan-box { cursor: pointer; }
+.plan-box { fill: var(--surface); }
+.plan-hit { fill: transparent; stroke: var(--rule); }
+.plan-device:hover > .plan-hit { stroke: var(--ink); stroke-width: 2; }
+.plan-device[data-open] > .plan-hit, .plan-device[data-moving] > .plan-hit { stroke: var(--accent); stroke-width: 2; }
+.plan-device[data-moving] > .plan-hit { stroke-dasharray: 6 4; }
+.plan-device[data-bad] > .plan-hit { stroke: var(--bad); stroke-width: 2; }
+/* A cable passing over a box leaves what is written on it readable. */
+.plan-device text:not(.plan-button text) { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.plan-name { fill: var(--ink); font-size: 14px; font-weight: 600; text-anchor: middle; }
+.plan-status { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+.plan-side { fill: var(--ink); font-size: 13px; font-weight: 700; text-anchor: middle; }
+.plan-num { fill: var(--muted); font-size: 11px; text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.plan-button rect { fill: var(--bg); stroke: var(--accent); }
+.plan-button text { fill: var(--ink); font-size: 12px; font-weight: 700; text-anchor: middle; }
+.plan-device:hover .plan-button rect { fill: var(--accent); }
+.plan-device:hover .plan-button text { fill: var(--on-accent); }
+.plan-left { text-anchor: start; }
+.plan-port { cursor: crosshair; }
+.plan-port > circle { fill: transparent; }
+.plan-port > rect { fill: var(--sunk); stroke: var(--rule); stroke-width: 1.5; }
+.plan-port[data-used] > rect { fill: var(--ink); }
+.plan-port:hover > rect { stroke: var(--accent); stroke-width: 2.5; }
+.plan-port[data-take] > rect { stroke: var(--accent); stroke-width: 2.5; fill: color-mix(in srgb, var(--accent) 35%, var(--surface)); }
+.plan-port[data-from] > rect { fill: var(--accent); stroke: var(--accent); }
+.plan-cable { cursor: pointer; }
+.plan-cable path { fill: none; }
+.plan-cable .hit { stroke: transparent; stroke-width: 14; }
+.plan-cable .wire { stroke: var(--ink); stroke-width: 2.2; }
+.plan-cable:hover .wire, .plan-cable[data-picked] .wire { stroke: var(--accent); stroke-width: 3; }
+.plan-cable .flow { stroke: var(--good); stroke-width: 4; stroke-dasharray: 9 9; animation: plan-flow 0.8s linear infinite; }
+@keyframes plan-flow { to { stroke-dashoffset: -18; } }
+.plan-tag { fill: var(--bg); stroke: var(--line); }
+.plan-tag-text { fill: var(--ink); font-size: 11px; font-weight: 700; text-anchor: middle; }
+.plan-rubber { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-dasharray: 6 5; pointer-events: none; }
+.plan-mark { pointer-events: none; }
+.plan-mark rect { fill: var(--bg); stroke: var(--bad); }
+.plan-mark text { fill: var(--ink); font-size: 12px; font-weight: 600; text-anchor: middle; }
+.plan g:focus { outline: none; }
+.plan g:focus-visible > rect, .plan g:focus-visible > .wire { stroke: var(--accent); stroke-width: 3; }
+.plan-port:focus-visible > circle { stroke: var(--accent); stroke-width: 2; }

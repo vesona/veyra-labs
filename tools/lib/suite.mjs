@@ -92,7 +92,7 @@ export function wordsChanged(files, since) {
 }
 
 // What each file takes, in seconds, to share them out evenly. One not named here counts as 20.
-const takes = { wcag: 60, people: 62, focus: 48, walk: 22, night: 2, app: 40, paths: 15, partner: 10, preload: 10, settings: 20 }
+const takes = { wcag: 60, people: 62, focus: 48, walk: 22, night: 2, app: 40, paths: 15, partner: 10, preload: 10, settings: 20, builder: 8 }
 
 /**
  * Runs these spec files (all when null), side by side where there is memory for it: each share has its own app, port,

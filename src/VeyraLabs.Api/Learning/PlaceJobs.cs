@@ -17,6 +17,7 @@ public static class PlaceJobs
     public static readonly PlaceJob[] All =
     [
         new("noc-shift", 3, ["networking"]) { Scored = true },
+        new("network-first", 1, ["networking"]),
         new("warehouse-outage", 2, ["networking"]),
         new("warehouse-bench", 2, ["networking"]),
         new("warehouse-ups", 2, ["networking"]),

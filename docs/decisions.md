@@ -10,6 +10,17 @@ written down at the time, the entry says **not recorded**. Do not fill such a ga
 screen, in Edge, unless an entry says otherwise. Its graphics card was often shared with other programs, so single runs
 differ by up to a third, sometimes double. Nothing was measured on a laptop or on built-in graphics.
 
+## The network builder
+
+### Its own file beside the shared site model (unreleased)
+
+- **Problem.** The site model holds one switch. A network somebody builds needs several, with cables between any two
+  ports and a router with its own networks.
+- **Chosen.** `web/src/site/wired.ts`, which reuses the site model's switch settings, so the switch console works on it.
+- **Considered.** Changing `site/model.ts` to hold many switches. That touches the warehouse, the network shift and
+  change night for no gain to them.
+- **Trade-off.** Two ways of asking what reaches what. Join them if a place ever needs several switches.
+
 ## Performance
 
 ### Each room is drawn once a frame, not twice (unreleased)

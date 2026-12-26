@@ -18,6 +18,10 @@ const WORDS: [term: string, found: RegExp, means: string][] = [
   ['VLAN', /VLAN/i, 'A separate network inside one switch. Machines on different VLANs cannot talk without a router.'],
   ['Port security', /port security|port-security/i, 'A switch port that accepts only the first device it sees.'],
   ['Gateway', /gateway/i, 'The address a machine sends traffic to when it is meant for another network.'],
+  ['Router', /router/i, 'The door between your network and others, such as the internet. It can also hand out addresses.'],
+  ['DHCP', /DHCP/, 'The router giving each device an address by itself.'],
+  ['LAN', /\bLAN\b/, 'Your own network, the inside, as opposed to the internet.'],
+  ['Ping', /\bping\b/i, 'A small "are you there?" sent to an address, to see whether anything answers.'],
   ['UPS', /\bUPS\b/, 'A battery box that keeps equipment running through a power cut.'],
   ['Share', /\bshare/i, 'A folder that other computers can open over the network.'],
   ['NTFS permissions', /NTFS|folder permissions/i, 'Who may read or change a folder, set on the disk itself.'],
@@ -27,6 +31,9 @@ const WORDS: [term: string, found: RegExp, means: string][] = [
   ['Mirror', /mirror/i, 'Two drives holding the same files, so one can die without losing them.'],
   ['SMART readings', /smart/i, 'A drive’s own report of its health.'],
 ]
+
+/** The line for one term, for a "?" beside it. */
+export const meaning = (term: string) => WORDS.find(([name]) => name === term)?.[2] ?? ''
 
 /** The terms that appear in what a job says. */
 export const wordsIn = (text: string) => WORDS.filter(([, found]) => found.test(text)).map(([term, , means]) => ({ term, means }))

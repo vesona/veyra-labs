@@ -53,6 +53,7 @@ const WarehousePage = lazy(() => import('./pages/WarehousePage'))
 const SecOpsPage = lazy(() => import('./pages/SecOpsPage'))
 const DataCenterPage = lazy(() => import('./pages/DataCenterPage'))
 const NocPage = lazy(() => import('./pages/NocPage'))
+const BuilderPage = lazy(() => import('./pages/BuilderPage'))
 
 export default function App() {
   const location = useLocation()
@@ -135,6 +136,7 @@ export default function App() {
           <Route path="/basement" element={<NeedsCard><DataCenterPage key="basement" place="basement" /></NeedsCard>} />
           <Route path="/soc" element={<SocPage />} />
           <Route path="/noc" element={<NocPage />} />
+          <Route path="/builder" element={<BuilderPage />} />
           <Route path="/create/:id" element={<CreatePage />} />
           <Route path="/attempts/:id" element={<AttemptPage />} />
           <Route path="/sandbox/:id" element={<SandboxPage />} />

@@ -75,6 +75,11 @@ session, and see what it changes.
 **Network operations** is a shift on a company's network. Keep its two sites working, or make one planned change after
 hours.
 
+In the **network builder** you set up a small office yourself: drag a switch and a router onto the plan, cable them,
+give the office its addresses and test it. One job so far, with hints and a "Show me how".
+
+![An office plan with a switch in the cupboard and one computer cabled to it](docs/media/network-builder.jpg)
+
 **Scripting** tasks give you an editor beside the terminal, in Bash or PowerShell. A script is checked by what it does.
 PowerShell runs on your own computer, so it is off until you allow it.
 

@@ -32,7 +32,6 @@ export function SoundControls({ change }: { change: (next: Levels) => void }) {
       {tick('music', 'Music (M)')}
       {now.music && slider('musicVolume', 'Music volume')}
       {tick('muted', 'Mute all but music')}
-      {now.music && <p className="text-xs text-muted">Music: Stable Audio</p>}
     </div>
   )
 }

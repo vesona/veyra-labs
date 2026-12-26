@@ -64,6 +64,7 @@ export default function AdvancedSettingsPage() {
           Veyra Labs {__VERSION__} is part of the{' '}
           <a className="font-semibold underline" href="https://github.com/vylera" target="_blank" rel="noreferrer">V Suite by Vylera</a>.
         </p>
+        <p className="mt-2 text-muted">The music was made with Stable Audio.</p>
       </Section>
     </Page>
   )

@@ -24,8 +24,9 @@ It is deliberately not a software-as-a-service dashboard or a chat window. That 
 | Controls and labels | Source Sans 3 |
 | Terminal, logs and code | JetBrains Mono |
 
-Hierarchy comes from type, spacing and alignment before colour. Parts of a page are separated by thin rules, not
-boxes, and corners are nearly square. A note that needs setting apart gets a rule in its left margin.
+Hierarchy comes from type, spacing and alignment before colour. Parts of a page are set apart by space, not rules
+or boxes; a line is kept where it carries meaning, such as under a row of tabs or across a table. Filters stay behind
+one button until asked for, and corners are nearly square. A note that needs setting apart gets a rule in its left margin.
 
 There is one accent, pine by default, and it marks what to do next. Green, amber and red mean passed, warning and
 failed, and are never the only signal: a tick, a cross or words say the same thing.

@@ -12,6 +12,18 @@ const since = (from: string, at: string) => {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 }
 
+/** What was wrong, or one way to build it. A script task's answer is a line and then the script, shown as code. */
+export function RootCause({ text, className }: { text: string; className?: string }) {
+  const script = /^(.+:)\n\n([\s\S]*)$/.exec(text)
+  if (!script) return <p className={className}><KeepOptions text={text} /></p>
+  return (
+    <>
+      <p className={className}>{script[1]}</p>
+      <pre className="mt-2 overflow-x-auto rounded border border-line p-3 font-mono text-sm">{script[2]}</pre>
+    </>
+  )
+}
+
 export function Part({ title, small, children }: { title: string; small?: boolean; children: ReactNode }) {
   return (
     <div>

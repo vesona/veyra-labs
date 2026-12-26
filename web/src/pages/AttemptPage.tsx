@@ -8,8 +8,8 @@ import { openedFrom, remember } from '../lib/openedFrom'
 import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
-import { OtherWays, WhatYouDid } from '../components/AfterJob'
-import { Alert, Badge, Button, Difficulty, Loading, cn, KeepOptions } from '../components/ui'
+import { OtherWays, RootCause, WhatYouDid } from '../components/AfterJob'
+import { Alert, Badge, Button, Difficulty, Loading, cn } from '../components/ui'
 import { kindName, statusName, post, useApi, when, type Attempt } from '../lib/api'
 import RestoreButton from '../components/RestoreButton'
 import SaveControls from '../components/SaveControls'
@@ -185,7 +185,7 @@ export default function AttemptPage() {
 
             <WhatYouDid attempt={attempt} />
             <h3 className="mt-7 font-serif text-lg font-semibold">{project ? 'One way to build it' : 'What was wrong'}</h3>
-            <p className={cn('reading mt-1', project?.script && 'whitespace-pre-wrap')}><KeepOptions text={attempt.debrief.rootCause} /></p>
+            <RootCause className="reading mt-1" text={attempt.debrief.rootCause} />
             <OtherWays attempt={attempt} />
             <RelatedLessons exerciseId={attempt.exerciseId} />
             {attempt.explanation && (

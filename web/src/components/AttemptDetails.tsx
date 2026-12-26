@@ -1,6 +1,5 @@
-import { KeepOptions } from './ui'
 import { Check, X } from 'lucide-react'
-import { OtherWays, Part, WhatYouDid } from './AfterJob'
+import { OtherWays, Part, RootCause, WhatYouDid } from './AfterJob'
 import { Fold } from './disclosure'
 import { skillName, when, type Attempt } from '../lib/api'
 
@@ -59,7 +58,7 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
                 </ul>
               </Part>
             )}
-            <Part small title={a.investigation ? 'What happened' : 'What was wrong'}><p><KeepOptions text={a.debrief!.rootCause} /></p></Part>
+            <Part small title={a.investigation ? 'What happened' : 'What was wrong'}><RootCause text={a.debrief!.rootCause} /></Part>
             <WhatYouDid attempt={a} small />
             <OtherWays attempt={a} small />
             {a.explanation && <Part small title="Your explanation"><p className="whitespace-pre-wrap">{a.explanation}</p></Part>}

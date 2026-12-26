@@ -70,8 +70,8 @@ export function Mastery({ value, label, names }: { value: number; label: string;
   )
 }
 
-export function Modal({ open, onClose, title, description, children }:
-  { open: boolean; onClose: () => void; title: string; description?: string; children: ReactNode }) {
+export function Modal({ open, onClose, title, description, wide, children }:
+  { open: boolean; onClose: () => void; title: string; description?: string; wide?: boolean; children: ReactNode }) {
   // What the dialog said stays as it was while it closes, even after the caller has cleared it.
   const last = useRef({ title, description, children })
   if (open) last.current = { title, description, children }
@@ -83,7 +83,7 @@ export function Modal({ open, onClose, title, description, children }:
         <Dialog.Overlay className="dialog-overlay fixed inset-0 z-40 bg-black/55" />
         <Dialog.Content asChild {...(shown.description ? {} : { 'aria-describedby': undefined })}>
           <div className="dialog-panel fixed inset-0 z-50 grid place-items-center p-4">
-            <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto border border-rule border-t-4 border-t-accent bg-surface p-6">
+            <div className={cn('max-h-[90vh] w-full overflow-y-auto border border-rule border-t-4 border-t-accent bg-surface p-6', wide ? 'max-w-3xl' : 'max-w-lg')}>
               <div className="flex items-start justify-between gap-4">
                 <Dialog.Title className="font-serif text-xl font-semibold">{shown.title}</Dialog.Title>
                 <Dialog.Close aria-label="Close" className="cursor-pointer p-1 text-muted hover:text-ink"><X size={18} /></Dialog.Close>

@@ -15,7 +15,7 @@ import Shell, { type App, type Found } from '../screens/os/Shell'
 import { field, Graded, PowerShell, push, Share, type Terminal } from '../pages/CaseMachine'
 import { children, entry, isFolder, nameOf, parent, ROOT } from '../site/disk'
 import { addressFault, addressOf, setService, type Service, type Site } from '../site/model'
-import { clinicTime, dnsOf, serviceAbout, serviceNames, setServerAddress, setServerDns, stockFault, type JobId } from './clinicSite'
+import { clinicTime, dnsOf, routerOf, serviceAbout, serviceNames, setServerAddress, setServerDns, stockFault, type JobId } from './clinicSite'
 import { Browser, HOME, PAGES } from './desktop/Browser'
 import { Editor } from './desktop/Editor'
 import { Events } from './desktop/Events'
@@ -50,7 +50,7 @@ type Left = { at: string; file?: string; page: string; drafts: Map<string, strin
 const start = (): Left => ({ at: 'C:\\Shares', page: HOME, drafts: new Map() })
 const kept = new Map<string, Left>()
 
-function Services({ site, change }: Props) {
+export function Services({ site, change }: Props) {
   const all = site.devices.server.services ?? {}
   const [chosen, setChosen] = useState(Object.keys(all)[0])
   const service = all[chosen]
@@ -88,9 +88,9 @@ function Services({ site, change }: Props) {
   )
 }
 
-function Network({ site, change }: Props) {
+export function Network({ site, change }: Props) {
   const now = site.devices.server.address
-  const saved = 'dhcp' in now ? { auto: true, ip: addressOf(site, 'server'), mask: '255.255.255.0', gateway: '192.168.10.1' } : { auto: false, ...now }
+  const saved = 'dhcp' in now ? { auto: true, ip: addressOf(site, 'server'), mask: '255.255.255.0', gateway: routerOf(site) } : { auto: false, ...now }
   const [draft, setDraft] = useState(saved)
   // A change typed in the terminal shows here too.
   const [seen, setSeen] = useState(now)

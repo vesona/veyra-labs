@@ -4,7 +4,7 @@
  * Server. `done` puts any change, typed or clicked, both ways for the report.
  */
 import { addAccount, addressFault, addressOf, expired, reaches, removeAccount, setAccount, setService, setShare, type Account, type Right, type Service, type Site, type SiteEvent } from '../site/model'
-import { builtInAccount, builtInMembers, NAME_SERVER, serviceNames, setServerAddress, dnsOf, lookUp, processes, setServerDns } from './clinicSite'
+import { builtInAccount, builtInMembers, routerOf, serviceNames, setServerAddress, dnsOf, lookUp, processes, setServerDns } from './clinicSite'
 import { passes } from '../site/hostFirewall'
 import { firewallCommand, firewallNames, firewallParams, firewallSteps } from './psfirewall'
 import { schtasks, taskCommand, taskNames, taskParams, taskSteps } from './pstasks'
@@ -378,7 +378,7 @@ function services(site: Site, name: string, named: Args['named'], first: string 
     return [['Status', capital(s.state)], ['Name', k], ['DisplayName', serviceNames[k]], ['StartType', startNames[s.start]]]
   }), ['Status', 'Name', 'DisplayName'])
   if (name === 'get-service' && !asked) return say(rows(Object.keys(all), site))
-  if (!key) return fail(asked ? `Cannot find any service with service name '${asked}'.` : 'Name the service, for example: Get-Service ClinicStock')
+  if (!key) return fail(asked ? `Cannot find any service with service name '${asked}'.` : `Name the service, for example: Get-Service ${Object.keys(all)[0]}`)
   if (name === 'get-service') return say(rows([key], site))
   let next = site
   if (name === 'set-service') {
@@ -437,7 +437,7 @@ function ping(site: Site, name?: string): string[] {
   const { address } = found
   const own = address === addressOf(site, 'server') || address === '127.0.0.1'
   const to = Object.keys(site.devices).find((id) => addressOf(site, id) === address)
-  const answered = own || !addressFault(site, 'server') && (address === NAME_SERVER || !!to && !addressFault(site, to) && reaches(site, 'server', to))
+  const answered = own || !addressFault(site, 'server') && (address === routerOf(site) || !!to && !addressFault(site, to) && reaches(site, 'server', to))
   const stopped = !own && !passes(site.devices.server.hostFirewall, 'Outbound', 'ICMPv4')
   const reply = stopped ? 'PING: transmit failed. General failure.' : answered ? `Reply from ${address}: bytes=32 time<1ms TTL=128` : addressFault(site, 'server') ? 'PING: transmit failed. General failure.' : 'Request timed out.'
   const got = answered && !stopped ? 4 : 0
@@ -449,7 +449,7 @@ function ipconfig(site: Site, all = false): string[] {
   const address = site.devices.server.address, ip = addressOf(site, 'server')
   const row = (name: string, value: string) => `   ${name.padEnd(34, ' .')}: ${value}`
   return ['', 'Windows IP Configuration', '', 'Ethernet adapter Ethernet:', '', row('IPv4 Address', ip),
-    row('Subnet Mask', 'dhcp' in address ? '255.255.255.0' : address.mask), row('Default Gateway', 'dhcp' in address ? '192.168.10.1' : address.gateway), ...(all ? [row('DNS Servers', dnsOf(site))] : []), '']
+    row('Subnet Mask', 'dhcp' in address ? '255.255.255.0' : address.mask), row('Default Gateway', 'dhcp' in address ? routerOf(site) : address.gateway), ...(all ? [row('DNS Servers', dnsOf(site))] : []), '']
 }
 
 /** netsh interface ip set address "Ethernet" dhcp, or static <address> <mask> <gateway>. */

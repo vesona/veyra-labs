@@ -2,7 +2,7 @@
  * The clinic's equipment and accounts on the shared site model (../site). Every job starts from this one clinic with a
  * few things changed, and is graded on the state it is left in, so any way of getting there passes.
  */
-import { access, addAccount, addressFault, addressOf, byId, emptySite, expired, reaches, record, setAccount, setAddress, setDevice, setService, setShare, type Addressing, type Device, type Site } from '../site/model'
+import { access, addAccount, addressFault, addressOf, byId, emptySite, expired, reaches, record, setAccount, setAddress, setDevice, vlanOf, setService, setShare, type Addressing, type Device, type Site } from '../site/model'
 import type { Scenario, Task } from '../site/scenario'
 import { entry, isFolder } from '../site/disk'
 import { passes } from '../site/hostFirewall'
@@ -24,8 +24,8 @@ const device = (id: string, name: string, kind: Device['kind'], n: number, vlan?
 const account = (name: string, groups: string[]) => ({ name, enabled: true, passwordReset: false, groups })
 
 /** The server's services that do something in the clinic, by service name, as Windows shows them. */
-export const serviceNames: Record<string, string> = { ClinicStock: 'Clinic Stock', LanmanServer: 'Server' }
-export const serviceAbout: Record<string, string> = { ClinicStock: 'Runs the stock list.', LanmanServer: 'Serves the shared folders to the other computers.' }
+export const serviceNames: Record<string, string> = { ClinicStock: 'Clinic Stock', KestrelStock: 'Kestrel Stock', LanmanServer: 'Server' }
+export const serviceAbout: Record<string, string> = { ClinicStock: 'Runs the stock list.', KestrelStock: 'Runs the warehouse’s stock system.', LanmanServer: 'Serves the shared folders to the other computers.' }
 const running = { state: 'running', start: 'auto' } as const
 
 export const STOCK = 'C:\\Stock\\stock.csv'
@@ -66,7 +66,12 @@ export const setServerAddress = (site: Site, address: Addressing) =>
 
 /** The router answers names on the clinic's network. */
 export const NAME_SERVER = '192.168.10.1'
-export const dnsOf = (site: Site) => site.devices.server.dns ?? NAME_SERVER
+/** The router of whatever network the server is on. Another site's server has another one. */
+export function routerOf(site: Site) {
+  const vlan = vlanOf(site, 'server'), subnet = typeof vlan === 'number' ? site.subnets[vlan] : undefined
+  return subnet ? `${subnet.base}.${subnet.gateway}` : NAME_SERVER
+}
+export const dnsOf = (site: Site) => site.devices.server.dns ?? routerOf(site)
 
 /** The address a name stands for, as the server would find it, or why it does not. */
 export function lookUp(site: Site, name: string): { address: string } | { error: string } {
@@ -75,18 +80,19 @@ export function lookUp(site: Site, name: string): { address: string } | { error:
   if (asked === 'localhost' || asked === 'server') return { address: addressOf(site, 'server') }
   const fault = addressFault(site, 'server')
   if (fault) return { error: `The server is off the network: ${fault}.` }
-  if (dnsOf(site) !== NAME_SERVER || !passes(site.devices.server.hostFirewall, 'Outbound', 'UDP', 53)) return { error: `The DNS server ${dnsOf(site)} did not answer.` }
+  if (dnsOf(site) !== routerOf(site) || !passes(site.devices.server.hostFirewall, 'Outbound', 'UDP', 53)) return { error: `The DNS server ${dnsOf(site)} did not answer.` }
   const address = site.dns[asked]
   return address ? { address } : { error: `There is no name ${asked} on this network.` }
 }
 
 /** The server's DNS setting, changed by hand or by typing. An empty one goes back to what the network gives out. */
 export const setServerDns = (site: Site, dns: string) =>
-  record(setDevice(site, 'server', { dns: dns && dns !== NAME_SERVER ? dns : undefined }), { computer: 'server', kind: 'network', fields: { dns: dns || NAME_SERVER } })
+  record(setDevice(site, 'server', { dns: dns && dns !== routerOf(site) ? dns : undefined }), { computer: 'server', kind: 'network', fields: { dns: dns || routerOf(site) } })
 
 /** The processes of the services that are running. */
 export const processes = (site: Site) => [
   { id: 2140, name: 'ClinicStock', service: 'ClinicStock' },
+  { id: 2316, name: 'KestrelStock', service: 'KestrelStock' },
   { id: 892, name: 'svchost', service: 'LanmanServer' },
 ].filter((p) => site.devices.server.services?.[p.service]?.state === 'running')
 

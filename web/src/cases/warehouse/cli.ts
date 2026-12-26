@@ -3,7 +3,7 @@ import { configure, inPort, looped, portUp, storm, reload, save, unsaved, type C
 
 export type Mode = { at: 'exec' } | { at: 'config' } | { at: 'if'; ports: number[] } | { at: 'vlan'; vlan: number }
 
-export const prompt = (mode: Mode) => `sw-bay${{ exec: '', config: '(config)', if: '(config-if)', vlan: '(config-vlan)' }[mode.at]}#`
+export const prompt = (mode: Mode, name = 'sw-bay') => `${name}${{ exec: '', config: '(config)', if: '(config-if)', vlan: '(config-vlan)' }[mode.at]}#`
 
 /** Words may be cut short, as on a real switch: "sh int status", "sw acc vlan 10". Returns what follows the pattern. */
 function match(words: string[], pattern: string): string[] | undefined {

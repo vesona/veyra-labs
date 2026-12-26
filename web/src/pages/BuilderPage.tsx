@@ -5,7 +5,7 @@ import DeviceWindow, { type Console } from '../builder/DeviceWindow'
 import { BOXES, firstOffice as job, newBox, nextMove, PLAN, unmet, type Box, type Move } from '../builder/jobs'
 import Plan, { type Asked, type View } from '../builder/Plan'
 import { cableEffect, sizeOf } from '../builder/ports'
-import SectionTabs from '../components/SectionTabs'
+import BackToOperations from '../components/BackToOperations'
 import { Button, cn } from '../components/ui'
 import { dev } from '../lib/dev'
 import { Words } from '../places/Help'
@@ -182,8 +182,8 @@ export default function BuilderPage() {
   const flows = tested || saved.done ? job.steps.slice(0, step + 1).flatMap((s) => s.flows(w)) : []
   return (
     <main id="main" tabIndex={-1} onKeyDown={key} className="appear mx-auto w-full max-w-7xl px-5 pt-5 pb-12 outline-none sm:px-8">
-      <SectionTabs set="SOC" />
-      <header className="-mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-ink pb-2">
+      <BackToOperations />
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-ink pb-2">
         <h1 className="font-serif text-2xl font-semibold">Network builder</h1>
         <span className="text-muted">{job.title}</span>
         <span className="ml-auto flex flex-wrap items-center gap-2">
@@ -259,7 +259,7 @@ export default function BuilderPage() {
               </div>
             </section>
           )}
-          <Words text={`${current.idea} ${current.hints.slice(0, saved.hints).join(' ')}`} />
+          {!open && <Words text={`${current.idea} ${current.hints.slice(0, saved.hints).join(' ')}`} />}
         </aside>
       </div>
       {ghost && <div aria-hidden style={{ left: ghost.x, top: ghost.y }} className="pointer-events-none fixed z-30 -translate-x-1/2 -translate-y-1/2 border border-accent bg-surface px-4 py-2 text-sm font-semibold">{ghost.name}</div>}

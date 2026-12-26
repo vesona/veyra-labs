@@ -34,6 +34,9 @@ The clinic's Windows server
 Network operations
 - A shift that keeps a company's two sites working, and change nights.
 
+SOC and NOC
+- A front page offers security operations, network operations and the builder, each with a way back.
+
 Network builder
 - Build a small office's network by dragging and cabling, then test it. One job in three steps, with hints and
   "Show me how".

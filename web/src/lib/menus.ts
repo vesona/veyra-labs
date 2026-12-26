@@ -6,7 +6,7 @@ export const tabs = {
   Problems: [['Tickets', '/problems'], ['Ask for a lab', '/ask'], ['Questions', '/problems?view=questions'], ['Networking', '/problems?view=networking'], ['Create', '/create']],
   Progress: [['Skills', '/skills'], ['History', '/history']],
   Learn: [['Lessons', '/learn'], ['Rooms', '/rooms']],
-  SOC: [['Alert queue', '/soc'], ['Investigations', '/soc?view=investigations'], ['Rule tuning', '/soc?view=tuning'], ['Shift settings', '/soc?view=settings'], ['Network operations', '/noc'], ['Network builder', '/builder']],
+  SOC: [['Alert queue', '/soc'], ['Investigations', '/soc?view=investigations'], ['Rule tuning', '/soc?view=tuning'], ['Shift settings', '/soc?view=settings']],
 }
 
 /** The handmade place that suits a system, where one has been built. */
@@ -51,7 +51,7 @@ export const sections = [
     items: [{ to: '/projects', label: 'Projects', note: 'Build something and have it checked' }],
   },
   {
-    tab: 'soc', label: 'SOC and NOC', to: '/soc', paths: ['/soc', '/noc', '/builder'],
+    tab: 'soc', label: 'SOC and NOC', to: '/operations', paths: ['/operations', '/soc', '/noc', '/builder'],
     items: [
       { to: '/soc', label: 'Alert queue', note: 'Real threat or false alarm' },
       { to: '/soc?view=investigations', label: 'Investigations', note: 'One case, worked from its logs' },

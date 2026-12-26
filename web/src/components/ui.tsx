@@ -99,10 +99,11 @@ export function Modal({ open, onClose, title, description, wide, children }:
   )
 }
 
-export function Page({ title, subtitle, actions, children }:
-  { title: string; subtitle?: string; actions?: ReactNode; children: ReactNode }) {
+export function Page({ title, subtitle, actions, back, children }:
+  { title: string; subtitle?: string; actions?: ReactNode; back?: ReactNode; children: ReactNode }) {
   return (
     <main id="main" className="appear mx-auto w-full max-w-5xl px-5 pt-8 pb-16 sm:px-8">
+      {back}
       <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b-2 border-ink pb-3">
         <div>
           <h1 className="font-serif text-[1.75rem] leading-tight font-semibold">{title}</h1>

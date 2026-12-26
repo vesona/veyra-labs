@@ -2,7 +2,8 @@
 import { expect, test } from '@playwright/test'
 
 test('the first network job can be watched, tested and finished, and a right click takes a cable out', async ({ page }) => {
-  await page.goto('/builder')
+  await page.goto('/operations')
+  await page.getByRole('link', { name: 'Open the builder' }).click()
   const cables = page.locator('svg.plan [data-link]')
   for (const step of [1, 2, 3]) {
     await expect(page.getByRole('heading', { name: `Step ${step} of 3` })).toBeVisible()
@@ -19,4 +20,6 @@ test('the first network job can be watched, tested and finished, and a right cli
   await expect(cables).toHaveCount(before - 1)
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(cables).toHaveCount(before)
+  await page.getByRole('navigation', { name: 'Back' }).getByRole('link', { name: 'SOC and NOC' }).click()
+  await expect(page.getByRole('heading', { name: 'SOC and NOC', level: 1 })).toBeVisible()
 })

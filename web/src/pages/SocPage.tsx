@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import Investigations from '../components/Investigations'
 import { ModelNeeded } from '../components/ModelPicker'
+import BackToOperations from '../components/BackToOperations'
 import SectionTabs from '../components/SectionTabs'
 import { WritingChoice } from '../components/Written'
 import Tuning from '../components/Tuning'
@@ -44,7 +45,7 @@ export default function SocPage() {
   }
 
   return (
-    <Page title="SOC" subtitle="The daily work of a security analyst, on Windows and network logs.">
+    <Page title="SOC" subtitle="The daily work of a security analyst, on Windows and network logs." back={<BackToOperations />}>
       <SectionTabs set="SOC" />
 
       {view === 'queue' && <Section title="Alert queue" aside="No VM needed.">

@@ -58,6 +58,7 @@ own computer.
 
 ## Finding your way
 
+- SOC and NOC opens on one page with its three kinds of work, and each has a way back to it.
 - Ctrl+K also finds things on a simulated computer, and can ask your model.
 - Back returns to where you were. Long lists can be filtered.
 - Clearer words, reports and error messages.

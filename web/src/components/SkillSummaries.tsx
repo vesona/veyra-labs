@@ -18,8 +18,9 @@ export function QuestionCounts() {
     <Section id="questions" title="Questions" aside={answered > 0 && `${right} of ${answered} answers right`}>
       <Alert>{error}</Alert>
       {data && answered === 0 && <p className="mb-3 text-muted">None answered yet. <Link to="/problems?view=questions" className="link">Try a few</Link>.</p>}
+      {/* A narrow window scrolls the table, which the keyboard has to be able to do too. */}
       {data && (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Questions by topic">
           <table className="w-full text-sm tabular-nums">
             <thead className="text-muted">
               <tr className="border-b border-ink text-right">

@@ -7,7 +7,7 @@ export default function Shares({ site, change, browse }: { site: Site; change: (
   const { open } = useDesk()
   return (
     <>
-      <table aria-label="Shared folders" className="w-full text-left">
+      <table aria-label="Shared folders" className="pc-table w-full text-left">
         <thead><tr>{['Share', 'Folder', ''].map((h) => <th key={h} scope="col" className="pr-3 font-semibold">{h}</th>)}</tr></thead>
         <tbody>
           {Object.values(site.shares).map((s) => (

@@ -41,7 +41,7 @@ test('Disks, the browser and the network tools show what the server says', async
   const tools = await open('Network tools')
   await tools.getByLabel('Name or address').fill('localhost')
   await tools.getByRole('button', { name: 'Run' }).click()
-  await expect(tools.getByLabel('Result')).toContainText('1 received')
+  await expect(tools.getByLabel('Result')).toContainText('4 received')
 })
 
 test('a file is found from Start, and dragged into a folder', async ({ page }) => {

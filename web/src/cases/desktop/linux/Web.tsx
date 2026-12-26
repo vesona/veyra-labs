@@ -4,7 +4,7 @@ import { Icon } from '../../../screens/os/kit'
 import type { Machine } from './machine'
 import { OnMachine } from './parts'
 import { useOutput } from './program'
-import { pageOf, urlOf } from './page'
+import { pageOf, unreached, urlOf } from './page'
 
 export default function Web({ attempt }: { attempt: string }) {
   const [trail, setTrail] = useState<{ pages: string[]; at: number }>({ pages: ['http://localhost/'], at: 0 })
@@ -39,7 +39,10 @@ export default function Web({ attempt }: { attempt: string }) {
 function Page({ attempt, machine, url, again, source }: { attempt: string; machine: Machine; url: string; again: number; source: boolean }) {
   const ran = useOutput(attempt, `curl -sS -i --max-time 5 '${url}'`, machine, again)
   if (!ran) return <p className="lx-scroll" role="status">Loading…</p>
-  if (ran.code) return <div className="lx-scroll"><h3>This site can’t be reached</h3><p>{ran.error.trim() || `curl ended with code ${ran.code}.`}</p></div>
+  if (ran.code) {
+    const { why, code } = unreached(url, ran.code, ran.error)
+    return <div className="lx-scroll"><h3>This site can’t be reached</h3><p>{why}</p><p><code>{code}</code></p></div>
+  }
   const { status, headers, body, html } = pageOf(ran.output)
   return (
     <>

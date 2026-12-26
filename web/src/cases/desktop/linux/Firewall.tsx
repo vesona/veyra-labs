@@ -52,13 +52,12 @@ function Nftables({ attempt, machine }: { attempt: string; machine: Machine }) {
             ))}
           </div>
           {!!chains.length && <NewRule chains={chains} busy={busy} add={act} />}
-          <p className="os-status">Changes here are lost at restart unless they are saved.</p>
         </>
       ) : (
         <pre className="lx-text lx-fill" tabIndex={0} aria-label={SAVED}>{saved && (saved.output + saved.error).trimEnd()}</pre>
       )}
       <div className="lx-actions">
-        <span>{unit ? `Loaded at startup: ${unit.enabled === 'enabled' ? 'yes' : 'no'}` : ''}</span>
+        <span title="Changes are lost at restart unless they are saved.">Unsaved changes are lost at restart.</span>
         <button type="button" className="os-btn" disabled={busy} onClick={() => void act(`sudo systemctl ${unit?.enabled === 'enabled' ? 'disable' : 'enable'} nftables`)}>{unit?.enabled === 'enabled' ? 'Don’t load at startup' : 'Load at startup'}</button>
         <button type="button" className="os-btn" disabled={busy} onClick={() => ask({ title: 'Load the saved rules?', text: 'The rules in force now are replaced by the saved file.', button: 'Load', command: `sudo nft -f ${SAVED}` })}>Load saved rules</button>
         <button type="button" className="os-btn" disabled={busy || !chains.length} onClick={() => ask({ title: 'Save the rules?', text: `${SAVED} is replaced by the rules in force now.`, button: 'Save', command: save })}>Save for startup</button>

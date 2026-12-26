@@ -26,6 +26,8 @@ import './manage.css'
 export type App = {
   id: string
   title: string
+  /** The server its windows show, when that is not the computer itself. Said on the window, not in the launcher. */
+  on?: string
   icon: IconName
   body: ReactNode
   /** The room it asks for when it opens, in pixels. */
@@ -37,6 +39,10 @@ export type App = {
   /** Has no icon on the desktop. */
   offDesktop?: boolean
 }
+/** How far the desktop's icons reach, where the look shows them. */
+const iconsEdge = (room: HTMLElement) => Math.max(0, ...[...room.querySelectorAll<HTMLElement>('.os-desktop > li')].filter((li) => li.offsetWidth).map((li) => (li.offsetParent as HTMLElement).offsetLeft + li.offsetLeft + li.offsetWidth))
+/** A window's name, with the server it shows. */
+const full = (a: App) => a.on ? `${a.title} · ${a.on}` : a.title
 export type Found = { id: string; label: string; icon: IconName; run: () => void }
 
 /** What another look needs to draw its own tray. */
@@ -159,9 +165,11 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
     setWins((all) => {
       if (all[id]) return { ...all, [id]: { ...all[id], min: false } }
       const room = area.current!, [wide, high] = app.size ?? [620, 440]
-      const w = Math.min(wide, room.clientWidth - 24), h = Math.min(high, room.clientHeight - 16)
+      // A window keeps clear of the desktop's icons, a little narrower if that is what it takes.
+      const icons = iconsEdge(room), beside = room.clientWidth - icons - 16
+      const w = Math.min(wide, room.clientWidth - 24, beside >= Math.min(wide, 440) ? beside : wide), h = Math.min(high, room.clientHeight - 16)
       // Only the windows on this workspace are in the way.
-      return { ...all, [id]: { space, w, h, ...place(room.clientWidth, room.clientHeight, w, h, Object.values(all).filter((o) => !o.min && !o.snap && (o.space ?? 0) === space)) } }
+      return { ...all, [id]: { space, w, h, ...place(room.clientWidth, room.clientHeight, w, h, Object.values(all).filter((o) => !o.min && !o.snap && (o.space ?? 0) === space), icons || undefined) } }
     })
     raise(id)
     focusWindow(id)
@@ -264,6 +272,12 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
       return placed
     })
   })
+  // A button that goes away when it has done its work leaves the keyboard in its window, not nowhere.
+  const last = useRef<[HTMLElement, HTMLElement]>(undefined)
+  useEffect(() => {
+    const [was, win] = last.current ?? []
+    if (win?.isConnected && document.activeElement === document.body && !was!.isConnected) win.focus()
+  })
   const bring = useRef(open)
   useEffect(() => { bring.current = open })
   useEffect(() => { if (ask) bring.current(ask.id) }, [ask])
@@ -272,11 +286,13 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
   // then greyed out leaves the keyboard nowhere. In a terminal the key stays the shell's.
   useEffect(() => {
     const find = (e: globalThis.KeyboardEvent) => {
-      if (e.key.toLowerCase() !== prefs.findShortcut || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return
+      // Alt+F1 is Linux's own key for this, and it is heard from a terminal too.
+      const launcher = e.altKey && e.key === 'F1'
+      if (!launcher && (e.key.toLowerCase() !== prefs.findShortcut || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey)) return
       const on = e.target as Element, desk = root.current!
       if (desk.closest('.desk-away') || (on !== document.body && !desk.contains(on))) return
       const asking = on.closest('[role="dialog"], [role="alertdialog"]')
-      if (on.closest('.xterm, .term-log') || (asking && desk.contains(asking))) return
+      if ((!launcher && on.closest('.xterm, .term-log')) || (asking && desk.contains(asking))) return
       e.preventDefault()
       setMenu(undefined)
       setPanel('start')
@@ -355,6 +371,8 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
   const keys = (e: KeyboardEvent) => {
     if (spreading && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setSpreading(false); root.current?.focus(); return }
     if (!e.altKey) return
+    // Alt+W closes the window in front. Alt+F4 belongs to the real computer.
+    if (e.code === 'KeyW' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (front) shut(front); return }
     const digit = manage ? Number(/^Digit([1-9])$/.exec(e.code)?.[1] ?? 0) : 0
     if (digit && digit <= manage!.spaces) { e.preventDefault(); return go(digit - 1) }
     // Alt and the arrows left and right are the browser's own, back and forward.
@@ -458,20 +476,20 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
             {apps.filter((a) => wins[a.id]).map((a) => {
               const win = wins[a.id], mine = tilesOf(spaceOf(a.id)), n = mine.indexOf(a.id), away = spaceOf(a.id) - space
               return (
-                <article key={a.id} data-window={a.id} aria-label={a.title} tabIndex={-1} inert={!!away || (win.min && !spreading)}
+                <article key={a.id} data-window={a.id} aria-label={full(a)} tabIndex={-1} onKeyDown={within} inert={!!away || (win.min && !spreading)}
                   className={cn('os-window', a.dark && 'os-window-dark', front === a.id && 'os-front', win.min && !spreading && 'os-min', win.snap && `os-snap-${win.snap}`, n >= 0 && 'os-tiled', away && 'os-away', spreading && !away && 'os-picking')}
                   style={{ zIndex: order.indexOf(a.id) + 1, ...({ '--away': away } as CSSProperties), ...(win.snap ? {} : n >= 0 ? tile(n, mine.length, manage!.gap) : { left: win.x, top: win.y, width: win.w, height: win.h }) } as CSSProperties}
-                  onPointerDown={() => raise(a.id)} onFocus={() => raise(a.id)}>
+                  onPointerDown={() => raise(a.id)} onFocus={(e) => { last.current = [e.target as HTMLElement, e.currentTarget]; raise(a.id) }}>
                   <h2 className="os-bar" tabIndex={0} aria-description="Arrows move, Shift and arrows resize, Control and arrows snap, Enter maximizes"
                     onKeyDown={barKeys(a.id)} onPointerDown={drag(a.id)} onDoubleClick={() => snap(a.id, win.snap ? undefined : 'full')} onContextMenu={(e) => at(e, windowMenu(a.id))}>
-                    <Icon name={a.icon} /><span>{a.title}</span>
-                    <button type="button" aria-label={`Minimize ${a.title}`} onClick={() => minimise(a.id)}><Icon name="minimise" /></button>
-                    <button type="button" aria-label={win.snap ? `Restore ${a.title}` : `Maximize ${a.title}`} onClick={() => snap(a.id, win.snap ? undefined : 'full')}><Icon name={win.snap ? 'restore' : 'maximise'} /></button>
-                    <button type="button" aria-label={`Close ${a.title}`} className="os-close" onClick={() => shut(a.id)}><Icon name="close" /></button>
+                    <Icon name={a.icon} /><span>{full(a)}</span>
+                    <button type="button" aria-label={`Minimize ${full(a)}`} onClick={() => minimise(a.id)}><Icon name="minimise" /></button>
+                    <button type="button" aria-label={win.snap ? `Restore ${full(a)}` : `Maximize ${full(a)}`} onClick={() => snap(a.id, win.snap ? undefined : 'full')}><Icon name={win.snap ? 'restore' : 'maximise'} /></button>
+                    <button type="button" aria-label={`Close ${full(a)}`} className="os-close" onClick={() => shut(a.id)}><Icon name="close" /></button>
                   </h2>
                   <div className="os-body" style={a.wide ? undefined : { zoom: size }}><ShownContext value={!win.min && !away}>{a.body}</ShownContext></div>
                   {!win.snap && n < 0 && <span className="os-grip" aria-hidden onPointerDown={stretch(a.id)} />}
-                  {spreading && !away && <button type="button" className="os-pick" aria-label={`Show ${a.title}`} onClick={() => pick(a.id)} />}
+                  {spreading && !away && <button type="button" className="os-pick" aria-label={`Show ${full(a)}`} onClick={() => pick(a.id)} />}
                 </article>
               )
             })}
@@ -482,7 +500,7 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
               <button type="button" data-panel className="os-start" aria-label="Start" aria-expanded={panel === 'start'} onClick={() => setPanel(panel === 'start' ? undefined : 'start')}><Icon name="start" /></button>
               <button type="button" data-panel className="os-search" onClick={() => setPanel('start')}><Icon name="search" /><span>Search</span></button>
               {onTaskbar.map((a) => (
-                <button key={a.id} type="button" data-task={a.id} aria-label={a.title} title={a.title} aria-pressed={front === a.id}
+                <button key={a.id} type="button" data-task={a.id} aria-label={full(a)} title={full(a)} aria-pressed={front === a.id}
                   aria-description={!wins[a.id] ? undefined : wins[a.id].min ? 'Minimized' : spaceOf(a.id) === space ? 'Open' : `Open on workspace ${spaceOf(a.id) + 1}`} className={cn('os-task', wins[a.id] && 'os-running')}
                   onClick={() => front === a.id ? minimise(a.id) : open(a.id)} onContextMenu={(e) => at(e, windowMenu(a.id))}><Icon name={a.icon} /><span className="os-task-name" aria-hidden>{a.title}</span></button>
               ))}
@@ -538,16 +556,49 @@ function Start({ fromPage, apps, menu, open, search, leave, close }: { apps: App
       onKeyDown={(e) => {
         keepTab(e)
         if (e.key === 'Escape') { e.stopPropagation(); close() }
-        const all = [...e.currentTarget.querySelectorAll<HTMLElement>('input, li button')], at = all.indexOf(e.target as HTMLElement)
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); all[(at + (e.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length]?.focus() }
+        step(e)
       }}>
       <input autoFocus aria-label="Search programs and files" placeholder="Search programs and files" value={words} autoComplete="off" onChange={(e) => setWords(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && found[0]) { e.preventDefault(); run(found[0]) } }} />
       <ul>{found.map((one) => <li key={one.id}><button type="button" data-app={one.id} onClick={() => run(one)} onContextMenu={apps.some((a) => a.id === one.id) ? (e) => menu(e, one.id) : undefined}><Icon name={one.icon} />{one.label}</button></li>)}</ul>
       {!found.length && <p>No programs or files match.</p>}
+      <p className="os-keys">Alt+F1 opens this list. Alt+` switches windows. Alt+W closes one.</p>
       <button type="button" className="os-off" onClick={leave}><Icon name="leave" />{fromPage ? 'Close desktop' : 'Step back from the computer'}</button>
     </div>
   )
+}
+
+/** Keys inside a window, as a desktop has them: Tab goes into what it shows, and arrows go through a list. */
+function within(e: KeyboardEvent<HTMLElement>) {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+  const on = e.target as HTMLElement
+  // From a window just opened, past its title bar. Shift and Tab still go back to it.
+  if (on === e.currentTarget && e.key === 'Tab') {
+    const all = [...e.currentTarget.querySelectorAll<HTMLElement>('.os-body :is(button, input, select, textarea, a[href], [tabindex="0"]):not(:disabled)')].filter((el) => el.offsetParent)
+    // Where there is a text to type in, that is what was opened.
+    const first = all.find((el) => el.tagName === 'TEXTAREA') ?? all[0]
+    if (first) { e.preventDefault(); first.focus() }
+    return
+  }
+  const row = on.tagName === 'BUTTON' ? on.closest('tbody tr') : null
+  if (!row) return
+  const rows = [...row.parentElement!.children].filter((r) => r.querySelector('button')), at = rows.indexOf(row)
+  const to = { ArrowUp: at - 1, ArrowDown: at + 1, Home: 0, End: rows.length - 1 }[e.key]
+  if (to === undefined) return
+  e.preventDefault()
+  rows[Math.max(0, Math.min(rows.length - 1, to))].querySelector('button')!.focus()
+}
+
+/** Arrows move through the launcher as it is laid out, in one column or in a grid. */
+function step(e: KeyboardEvent<HTMLElement>) {
+  const box = e.currentTarget.querySelector('input')!, all = [...e.currentTarget.querySelectorAll<HTMLElement>('li button')]
+  const at = all.indexOf(e.target as HTMLElement), across = all.filter((b) => b.offsetTop === all[0].offsetTop).length || 1
+  const to = e.key === 'ArrowDown' ? (at < 0 ? 0 : Math.min(at + across, all.length - 1)) : e.key === 'ArrowUp' ? (at < 0 ? all.length - 1 : at - across)
+    // In the search box, left and right belong to the words.
+    : at >= 0 && e.key === 'ArrowRight' ? Math.min(at + 1, all.length - 1) : at >= 0 && e.key === 'ArrowLeft' ? Math.max(at - 1, 0) : undefined
+  if (to === undefined) return
+  e.preventDefault()
+  ;(to < 0 ? box : all[to])?.focus()
 }
 
 /** A menu opened with the right button or the menu key. Arrows go through it and Escape puts the keyboard back. */

@@ -117,6 +117,21 @@
 /* The dialogs shared with the other computers take this desktop's buttons here. */
 .os-window .pc-push { border-color: #b9c6c3; border-radius: var(--small); background: var(--field); }
 .os-window .pc-push:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.os-window .pc-field:is(input, select) { border-color: var(--face-line); border-radius: var(--small); background-color: var(--field); color: var(--ink-face); }
+/* The server's own pieces, drawn like every other list, tab and group in a window. */
+.os-window .pc-table { border: 0; border-collapse: collapse; background: transparent; }
+.os-window .pc-table thead tr, .os-window .pc-table th { border-color: var(--face-line); color: var(--dim-face); font-size: .85em; }
+.os-window .pc-table thead th { border-bottom: 1px solid var(--face-line); padding: 4px 10px; }
+.os-window .pc-table td { padding: 3px 10px; }
+.os-window .pc-table tbody tr:hover { background: #2f7f7314; }
+.os-window .pc-table tbody tr[aria-selected='true'] { background: var(--accent-soft); }
+.os-window .pc-tabs { gap: 4px; border-color: var(--face-line); }
+.os-window .pc-tabs [role='tab'] { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--dim-face); }
+.os-window .pc-tabs [role='tab'][aria-selected='true'] { border-bottom-color: var(--accent); color: var(--ink-face); }
+.os-window .pc-box { border-color: var(--face-line); border-radius: var(--small); }
+.os-window .pc-list { border-color: var(--face-line); background: var(--field); }
+/* The window is already called Messages. */
+.os-mail > .hud-title { display: none; }
 
 /* Small answers to the pointer: what is pointed at lifts, what is pressed gives. */
 .os-tile, .os-taskbar button .os-icon { transition: transform var(--move) var(--ease); }
@@ -259,3 +274,12 @@
 .os-dialog:has(table) { width: min(30rem, 94%); max-height: 94%; overflow: auto; }
 .os-dialog p { margin: 0; }
 @media (max-width: 900px) { .os-places { display: none; } }
+
+/* A window with nothing open yet says so in the middle, with the way to start. */
+.os-empty { display: grid; flex: 1; place-content: center; justify-items: center; gap: 10px; height: 100%; margin: 0; color: var(--dim-face); text-align: center; }
+.os-empty p { margin: 0; }
+.os-window .pc-table td button { padding-inline: 0; background: none; }
+.os-startmenu p.os-keys { flex: none; margin: 0; font-size: .8em; text-align: center; color: var(--shell-dim); }
+.os-dialog label > :is(input, select):not([type='checkbox'], [type='radio']) { width: 15rem; flex: none; max-width: 70%; }
+/* A notice never lies over the buttons of a question that is being answered. */
+.os:has(.os-dialog) .os-notices { visibility: hidden; }

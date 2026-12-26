@@ -54,7 +54,7 @@ function Accounts({ attempt, machine }: { attempt: string; machine: Machine }) {
         </table>
       </div>
       {one ? <Account key={one.name} attempt={attempt} machine={machine} user={one} act={act} ask={ask} busy={busy} after={last} /> : <p className="lx-hint">Choose an account.</p>}
-      <Add label="New account" busy={busy} make={(name) => void act(`sudo useradd -m -s /bin/bash ${name}`)} />
+      <Add label="New account" busy={busy} make={(name) => void act(`sudo useradd -m -s /bin/bash ${name}`).then(() => setChosen(name))} />
       {footer}
     </>
   )

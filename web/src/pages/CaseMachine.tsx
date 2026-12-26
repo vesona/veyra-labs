@@ -9,7 +9,7 @@ import { access, expired, reaches, removeAccount, setAccount, setDevice, setShar
 type Props = { site: Site; change: (next: Site) => void }
 
 // What goes inside the windows of the two computers, drawn in the grey of a Windows dialog.
-export const field = '!w-auto !border-[#8a8a8a] !bg-white !px-2 !py-1 !text-sm !text-[#111]'
+export const field = 'pc-field !w-auto !px-2 !py-1 !text-sm'
 export const push = 'pc-push cursor-pointer border border-[#8a8a8a] bg-[#e1e1e1] px-3 py-1 text-[#111] hover:border-[#0067c0] hover:bg-[#e5f1fb] disabled:cursor-default disabled:opacity-50'
 
 const rights: [Right, string][] = [['read', 'Read'], ['change', 'Change'], ['full', 'Full control']]
@@ -21,7 +21,7 @@ function Entries({ label, acl, change, ntfs }: { label: string; acl: Record<stri
   const chosen = others.includes(add) ? add : others[0]
   return (
     <>
-      <table aria-label={label} className="w-full border border-[#8a8a8a] bg-white text-left">
+      <table aria-label={label} className="pc-table w-full border border-[#8a8a8a] bg-white text-left">
         <thead><tr className="border-b border-[#ccc]"><th className="px-2 py-1 font-semibold">Group or user</th><th className="px-2 py-1 font-semibold">Allow</th><th><span className="sr-only">Remove</span></th></tr></thead>
         <tbody>
           {Object.entries(acl).map(([who, right]) => (
@@ -48,7 +48,7 @@ export function Share({ site, change }: Props) {
   const share = site.shares.Projects
   return (
     <>
-      <div role="tablist" className="flex border-b border-[#8a8a8a]">
+      <div role="tablist" className="pc-tabs flex border-b border-[#8a8a8a]">
         {([['share', 'Share Permissions'], ['folder', 'Security (NTFS)']] as const).map(([id, name]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={cn('cursor-pointer border border-b-0 border-[#8a8a8a] px-3 py-1', tab === id ? 'bg-white font-semibold' : 'bg-[#e1e1e1]')}>{name}</button>
         ))}
@@ -66,9 +66,9 @@ export function Groups({ site, change, user }: Props & { user: string }) {
   const [add, setAdd] = useState('')
   const chosen = others.includes(add) ? add : others[0]
   return (
-    <fieldset className="flex flex-col gap-2 border border-[#bbb] px-3 pb-3">
+    <fieldset className="pc-box flex flex-col gap-2 border border-[#bbb] px-3 pb-3">
       <legend className="px-1 font-semibold">Member Of</legend>
-      <ul className="border border-[#8a8a8a] bg-white">
+      <ul className="pc-list border border-[#8a8a8a] bg-white">
         {mine.map((g) => (
           <li key={g} className="flex items-center justify-between px-2 py-0.5">{g}
             <button type="button" className={push} aria-label={`Remove from ${g}`} onClick={() => change(setAccount(site, user, { groups: mine.filter((x) => x !== g) }))}>Remove</button>
@@ -90,7 +90,7 @@ export function Account({ site, change, name = 'jmorgan' }: Props & { name?: str
   const expiry = user.expires === undefined ? 'never' : expired(site, name) ? 'passed' : 'future'
   return (
     <>
-      <fieldset className="flex flex-col gap-2 border border-[#bbb] px-3 pb-3">
+      <fieldset className="pc-box flex flex-col gap-2 border border-[#bbb] px-3 pb-3">
         <legend className="px-1 font-semibold">General</legend>
         <label className="flex items-center gap-2"><input type="checkbox" checked={!user.enabled} onChange={(e) => change(setAccount(site, name, { enabled: !e.target.checked }))} /> Account is disabled</label>
         <label className="flex items-center gap-2">Account expires
@@ -136,6 +136,9 @@ function NewUser({ site, change }: Props) {
 export function ServerScreen({ job, ...props }: Props & { job: JobId }) {
   return job === 'starter' ? <NewUser {...props} /> : job === 'share' ? <Share {...props} /> : <Account {...props} />
 }
+
+/** A PowerShell window as it opens. */
+export const newConsole = (): Terminal => ({ lines: ['Windows PowerShell', 'Copyright (C) Microsoft Corporation. All rights reserved.', ''] })
 
 /** What the server's PowerShell window has printed. */
 export type Terminal = { lines: string[]; pending?: Shell['pending']; vars?: Shell['vars']; cwd?: string }

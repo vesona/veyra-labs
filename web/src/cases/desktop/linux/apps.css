@@ -49,3 +49,9 @@
 .lx-admin { display: flex; flex: none; align-items: center; gap: 6px; padding: 4px 10px; border-top: 1px solid var(--face-line); font-size: .85em; color: var(--dim-face); }
 .lx-admin-on { color: var(--danger, #b3362b); font-weight: 600; }
 .os-status code { margin-left: .4em; }
+
+/* A form above its result is divided from it below, not from the tabs above. */
+.os-window .lx-form { gap: 8px; padding: 8px 12px; }
+.os-window .lx-tabs + .lx-form { border-top: 0; border-bottom: 1px solid var(--face-line); }
+.lx-disk { margin-bottom: 20px; }
+.lx-disk .os-btn { margin-top: 6px; }

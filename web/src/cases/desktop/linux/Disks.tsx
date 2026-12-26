@@ -37,7 +37,7 @@ function Filesystems({ attempt, machine, open }: Props & { open: (folder: string
   return (
     <div className="lx-scroll">
       {machine.disks.map((d) => (
-        <div key={d.folder}>
+        <div key={d.folder} className="lx-disk">
           <Meter label={d.folder} part={d.usedKib / d.kib} text={`${size(d.usedKib)} of ${size(d.kib)} · ${d.device}`} />
           <button type="button" className="os-btn" onClick={() => open(d.folder)}>See what is in {d.folder}</button>
         </div>

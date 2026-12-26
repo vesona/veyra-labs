@@ -34,7 +34,8 @@ export function parse(line: string): Statement[] {
     endWord()
     if (words.length) {
       const name = words[0].toLowerCase()
-      stages.push([aliases[name] ?? name, ...words.slice(1)])
+      // The command keeps the case it was typed in, for the message that names it back.
+      stages.push([aliases[name] ?? (stages.length ? name : words[0]), ...words.slice(1)])
     }
     words = []
   }

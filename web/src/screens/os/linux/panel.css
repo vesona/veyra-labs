@@ -57,9 +57,9 @@
 .os.os-linux :is(button, input, select, textarea, [tabindex]):focus-visible { outline-color: var(--accent); }
 
 /* The launcher: the whole screen, frosted, with a search box over a wide grid. */
-.os-linux .os-startmenu { inset: 40px 0 0; translate: none; width: auto; max-height: none; align-items: center; gap: 28px; padding: 36px 16px 96px; border: 0; border-radius: 0; background: var(--frost) center / 100vw 100vh, var(--shell-raised); box-shadow: none; }
+.os-linux .os-startmenu { inset: 40px 0 0; translate: none; width: auto; max-height: none; align-items: center; gap: 20px; padding: 24px 16px 84px; border: 0; border-radius: 0; background: var(--frost) center / 100vw 100vh, var(--shell-raised); box-shadow: none; }
 .os-linux .os-startmenu input { width: min(26rem, 100%); flex: none; border-radius: 999px; background: var(--field); padding: 11px 20px; font-size: 15px; }
-.os-linux .os-startmenu ul { display: grid; width: min(52rem, 100%); grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); align-content: start; gap: 10px; }
+.os-linux .os-startmenu ul { display: grid; width: min(68rem, 100%); grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); align-content: start; gap: 8px; }
 .os-linux .os-startmenu li button { height: 100%; flex-direction: column; gap: 10px; border-radius: 18px; padding: 16px 6px; text-align: center; font-size: 13.5px; overflow-wrap: anywhere; }
 .os-linux .os-startmenu li .os-icon { width: 64px; height: 64px; padding: 14px; border-radius: 20px; background: var(--tile, #4a5872); color: #fff; }
 .os-linux .os-startmenu li button:hover, .os-linux .os-startmenu li button:focus-visible { background: var(--hover); }
@@ -131,3 +131,10 @@
 .os.os-linux .os-taskbar .lx-popup .lx-walls button { display: flex; flex-direction: column; gap: 4px; border: 2px solid transparent; border-radius: 12px; padding: 4px; font-size: 13px; }
 .os.os-linux .os-taskbar .lx-popup .lx-walls button[aria-pressed='true'] { border-color: var(--accent); }
 .lx-walls canvas { display: block; width: 100%; height: auto; border-radius: 8px; }
+
+/* A short screen still shows every program. */
+@media (max-height: 660px) {
+  .os-linux .os-startmenu { gap: 12px; padding-top: 12px; }
+  .os-linux .os-startmenu li button { gap: 6px; padding: 8px 4px; font-size: 12.5px; }
+  .os-linux .os-startmenu li .os-icon { width: 44px; height: 44px; padding: 10px; border-radius: 14px; }
+}

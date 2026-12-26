@@ -31,7 +31,7 @@ import { useFill } from '../lib/useFill'
 import { reached } from '../places/progress'
 import { Sheet, Corner, TaskCard, useRoomMenu } from '../places/ui'
 import { Desktop, type Program } from '../screens/Desktop'
-import { Graded, PowerShell, ServerScreen, TryIt, type Terminal } from './CaseMachine'
+import { Graded, PowerShell, ServerScreen, TryIt, newConsole } from './CaseMachine'
 import Arrival from '../places/Arrival'
 import { places } from '../places/list'
 
@@ -73,7 +73,7 @@ function Room({ story }: { story: Case }) {
   const job = story.machine
   const [site, setSite] = useState<Site | undefined>(() => job && load(job, localStorage.getItem(`${key}.site`)))
   const [tried, setTried] = useState(false)
-  const [terminal, setTerminal] = useState<Terminal>({ lines: [] })
+  const [terminal, setTerminal] = useState(newConsole)
   // An untouched job is not saved, so an import can still bring a saved one in.
   useEffect(() => {
     if (site && (localStorage.getItem(`${key}.site`) !== null || JSON.stringify(site) !== JSON.stringify(load(job!, null)))) localStorage.setItem(`${key}.site`, JSON.stringify(saved(job!, site)))
@@ -353,7 +353,7 @@ function Room({ story }: { story: Case }) {
         const restart = () => {
           const fresh = jobs[job].site()
           forgetHints()
-          setSite(fresh); setTested(fresh); setLog(newLog(job, fresh)); setTerminal({ lines: [] }); setEnding(undefined); setLeft(false)
+          setSite(fresh); setTested(fresh); setLog(newLog(job, fresh)); setTerminal(newConsole()); setEnding(undefined); setLeft(false)
           // What was said belongs to the last try.
           setMessages([]); setSeen(0); setPeople({}); setSaid(''); setSeeing(undefined); setClock({ all: 0, open: 0, wrong: undefined })
           reported.current = ''; noticed.current.clear(); finished.current = false; setTries((n) => n + 1)

@@ -166,7 +166,8 @@ function each(site: Site, statements: Statement[], vars: Record<string, string>,
 
 /** One command, after any pipe has been worked into it. */
 function command(site: Site, words: string[], show: Show, vars: Record<string, string>, cwd: string): Shell {
-  const [typed, ...rest] = words
+  const [raw, ...rest] = words
+  const typed = raw.toLowerCase()
   // cd.. and cd\ are typed without the space.
   const stuck = /^cd(\.\.|\\)$/.exec(typed)
   if (stuck) rest.unshift(stuck[1])
@@ -180,8 +181,8 @@ function command(site: Site, words: string[], show: Show, vars: Record<string, s
   if (kept && (kept[2] !== undefined || rest[0]?.startsWith('='))) {
     const value = [kept[2] ?? '', ...rest].join(' ').replace(/^\s*=?\s*/, '').replace(/^\((.*)\)$/, '$1')
     const [source = []] = parse(value)[0] ?? []
-    if (source[0] === 'read-host') return { site, out: [], vars, pending: { variable: kept[1] } }
-    if (source[0] === 'convertto-securestring') {
+    if (source[0]?.toLowerCase() === 'read-host') return { site, out: [], vars, pending: { variable: kept[1] } }
+    if (source[0]?.toLowerCase() === 'convertto-securestring') {
       const made = converted(source)
       return 'error' in made ? say([made.error]) : { site, out: [], vars: { ...vars, [kept[1]]: made.text } }
     }
@@ -206,7 +207,7 @@ function command(site: Site, words: string[], show: Show, vars: Record<string, s
     const acls = /^\(get-acl\s+(.*)\)\.access$/i.exec(name)
     if (acls) return say(listed(entries(site).map(([who, right]) => [['FileSystemRights', ntfs[right]], ['AccessControlType', 'Allow'], ['IdentityReference', who]])))
     if (absent.includes(name)) return say([`${name} is not simulated on this server.`])
-    return say([notRecognized(name), 'Type man for the commands this server knows.'])
+    return say([notRecognized(raw), 'Type man for the commands this server knows.'])
   }
   const given = args(rest, spec[0], spec[1])
   if (given.unknown) return fail(`A parameter cannot be found that matches parameter name '${given.unknown}'.`)
@@ -442,7 +443,8 @@ function ping(site: Site, name?: string): string[] {
   const reply = stopped ? 'PING: transmit failed. General failure.' : answered ? `Reply from ${address}: bytes=32 time<1ms TTL=128` : addressFault(site, 'server') ? 'PING: transmit failed. General failure.' : 'Request timed out.'
   const got = answered && !stopped ? 4 : 0
   return ['', `Pinging ${name === address ? address : `${name} [${address}]`} with 32 bytes of data:`, reply, reply, reply, reply, '',
-    `Ping statistics for ${address}:`, `    Packets: Sent = 4, Received = ${got}, Lost = ${4 - got} (${(4 - got) * 25}% loss),`, '']
+    `Ping statistics for ${address}:`, `    Packets: Sent = 4, Received = ${got}, Lost = ${4 - got} (${(4 - got) * 25}% loss),`,
+    ...got ? ['Approximate round trip times in milli-seconds:', '    Minimum = 0ms, Maximum = 0ms, Average = 0ms'] : [], '']
 }
 
 function ipconfig(site: Site, all = false): string[] {
@@ -480,7 +482,7 @@ function secret(site: Site, value: string, pending: Pending, vars: Record<string
   }
   const [inner = []] = parse(value.replace(/^\((.*)\)$/, '$1'))[0] ?? []
   if (value.startsWith('(') && inner[0] === 'read-host' && inner.some((w) => /^-as/i.test(w))) return { site, out: [], pending, vars }
-  if (value.startsWith('(') && inner[0] === 'convertto-securestring') {
+  if (value.startsWith('(') && inner[0]?.toLowerCase() === 'convertto-securestring') {
     const made = converted(inner)
     return 'error' in made ? fail(made.error) : password(site, pending, made.text, vars)
   }

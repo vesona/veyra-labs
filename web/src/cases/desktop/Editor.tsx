@@ -1,7 +1,7 @@
 /** A plain text editor on the server's files. What is saved is what every other program then reads. */
 import { useEffect, useRef, useState } from 'react'
 import { nameOf } from '../../site/disk'
-import { Dialog } from '../../screens/os/kit'
+import { Dialog, useDesk } from '../../screens/os/kit'
 import type { Drive } from './Files'
 import { startsOf } from './starts'
 import { FindBar } from './FindBar'
@@ -19,6 +19,7 @@ export function Editor({ drive, path, drafts, drafted }: {
   /** Told when that typing changes, to store it somewhere longer lasting. */
   drafted?: () => void
 }) {
+  const desk = useDesk()
   const [, redraw] = useState(0)
   const [problem, setProblem] = useState('')
   const [saved, setSaved] = useState<string>()
@@ -37,7 +38,7 @@ export function Editor({ drive, path, drafts, drafted }: {
     })
     return () => { late = true }
   }, [drive, path])
-  if (!path) return <p>Open a text file from Files.</p>
+  if (!path) return <div className="os-empty"><p>No file is open.</p><button type="button" className="os-btn" onClick={() => desk.open('files')}>Choose one in Files</button></div>
   if (saved === undefined) return <p role="status">Opening…</p>
   const text = drafts.get(path) ?? saved
   const changed = text !== saved

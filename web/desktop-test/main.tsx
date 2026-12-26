@@ -21,7 +21,7 @@ import { ServerDesktop } from '../src/cases/ServerDesktop'
 import { reports } from '../src/cases/talk/others'
 import { post, request, type Attempt } from '../src/lib/api'
 import { PrefsProvider } from '../src/lib/prefs'
-import type { Terminal } from '../src/pages/CaseMachine'
+import { newConsole } from '../src/pages/CaseMachine'
 import type { Message } from '../src/places/Inbox'
 import type { PeopleState } from '../src/places/talk'
 import type { SpotName } from '../src/cases/types'
@@ -65,7 +65,7 @@ const story = Object.values(cases).find((c) => c.machine === 'account')!
 /** The clinic's job with the same ticket and messages as in its room. */
 function Windows() {
   const [site, setSite] = useState(() => jobs.account.site())
-  const [terminal, setTerminal] = useState<Terminal>({ lines: [] })
+  const [terminal, setTerminal] = useState(newConsole)
   const [messages, setMessages] = useState<Message[]>([])
   const [people, setPeople] = useState<PeopleState>({})
   const [visit, setVisit] = useState(0)
@@ -83,7 +83,7 @@ function Windows() {
     <div style={{ position: 'fixed', inset: 0 }}>
       <ServerDesktop key={visit} job="account" brief={story.brief} asks={accountAsks} tried={false} messages={messages} covered={() => {}}
         site={site} change={setSite} typed={setSite} terminal={terminal} show={setTerminal}
-        restart={() => { setSite(jobs.account.site()); setTerminal({ lines: [] }); setMessages([]); setPeople({}); reported.current = '' }}
+        restart={() => { setSite(jobs.account.site()); setTerminal(newConsole()); setMessages([]); setPeople({}); reported.current = '' }}
         close={() => setVisit((n) => n + 1)} />
     </div>
   )

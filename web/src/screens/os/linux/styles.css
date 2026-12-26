@@ -40,9 +40,9 @@
 .os-linux[data-dock='panel'] .lx-popup.lx-middle { left: auto; right: 10px; translate: none; }
 .os-linux[data-dock='panel'] .os-taskbar .lx-clock { position: static; translate: none; }
 .os-linux[data-dock='panel'] .lx-toast, .os-linux[data-dock='panel'] .os-notices { top: auto; bottom: calc(var(--dock) + 18px); }
-.os-linux[data-dock='panel'] .os-startmenu { inset: auto auto calc(var(--dock) + 14px) 8px; width: 20rem; max-height: calc(100% - var(--dock) - 30px); align-items: stretch; gap: 8px; padding: 12px; border: 1px solid var(--shell-line); border-radius: var(--round); background: var(--shell-raised); box-shadow: 0 14px 40px #0006; }
+.os-linux[data-dock='panel'] .os-startmenu { inset: auto auto calc(var(--dock) + 14px) 8px; width: min(32rem, calc(100% - 16px)); max-height: calc(100% - var(--dock) - 30px); align-items: stretch; gap: 8px; padding: 12px; border: 1px solid var(--shell-line); border-radius: var(--round); background: var(--shell-raised); box-shadow: 0 14px 40px #0006; }
 .os-linux[data-dock='panel'] .os-startmenu input { width: 100%; border-radius: var(--small); }
-.os-linux[data-dock='panel'] .os-startmenu ul { display: block; width: 100%; }
+.os-linux[data-dock='panel'] .os-startmenu ul { display: grid; width: 100%; grid-template-columns: 1fr 1fr; gap: 0 6px; }
 .os-linux[data-dock='panel'] .os-startmenu li button { height: auto; flex-direction: row; gap: 10px; border-radius: var(--small); padding: 5px 8px; text-align: left; }
 .os-linux[data-dock='panel'] .os-startmenu li .os-icon { width: 30px; height: 30px; padding: 6px; border-radius: var(--small); }
 /* In a narrow window the programs need the bar more than the rest of it does. */

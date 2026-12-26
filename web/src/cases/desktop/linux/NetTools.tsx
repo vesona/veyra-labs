@@ -50,7 +50,7 @@ function Probe({ attempt, tool }: { attempt: string; tool: keyof typeof tools })
         <button type="submit" className="os-btn os-primary" disabled={!good}>Run</button>
       </form>
       <pre className="lx-text lx-fill" tabIndex={0} aria-label="Result" aria-live="polite">{said?.ran ? (said.ran.output + said.ran.error).trimEnd() || (said.ran.code ? 'No answer.' : 'No result.') : said ? 'Working…' : ''}</pre>
-      <p className="os-status">{said ? <>Ran: <code>{said.command}</code></> : 'Each button runs the same command as the terminal.'}</p>
+      <p className="os-status">{said ? <>Ran: <code>{said.command}</code></> : 'Buttons here run the same commands as the terminal.'}</p>
     </>
   )
 }

@@ -99,6 +99,8 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
 
     // Ctrl+C copies when text is selected (otherwise it interrupts); Ctrl+V pastes.
     term.attachCustomKeyEventHandler((event) => {
+      // On a desktop, its own keys pass through, so the keyboard can always get out of a terminal.
+      if (event.altKey && ['F1', 'Backquote', 'KeyW'].includes(event.code) && (event.target as Element).closest('.desk')) return false
       if (event.type !== 'keydown' || !(event.ctrlKey || event.metaKey)) return true
       const key = event.key.toLowerCase()
       if (key === 'f' && event.shiftKey) {

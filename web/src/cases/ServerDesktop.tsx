@@ -58,11 +58,11 @@ export function Services({ site, change }: Props) {
   const set = (to: Partial<Service>) => change(setService(site, 'server', chosen, to))
   return (
     <>
-      <table aria-label="Services" className="w-full border border-[#8a8a8a] bg-white text-left">
+      <table aria-label="Services" className="pc-table w-full border border-[#8a8a8a] bg-white text-left">
         <thead><tr className="border-b border-[#ccc]">{['Name', 'Status', 'Startup type'].map((h) => <th key={h} className="px-2 py-1 font-semibold">{h}</th>)}</tr></thead>
         <tbody>
           {Object.entries(all).map(([key, s]) => (
-            <tr key={key} className={key === chosen ? 'bg-[#c8ddd9]' : undefined} onContextMenu={(e) => { setChosen(key); menu(e, [
+            <tr key={key} aria-selected={key === chosen} onContextMenu={(e) => { setChosen(key); menu(e, [
               { label: 'Start', run: () => change(setService(site, 'server', key, { state: 'running' })), off: s.state === 'running' || s.start === 'disabled' },
               { label: 'Stop', run: () => change(setService(site, 'server', key, { state: 'stopped' })), off: s.state !== 'running' },
             ]) }}>
@@ -73,7 +73,7 @@ export function Services({ site, change }: Props) {
           ))}
         </tbody>
       </table>
-      <p className="text-sm">{serviceAbout[chosen]} <span className="text-[#555]">Service name: {chosen}</span></p>
+      <p className="text-sm">{serviceAbout[chosen]} <span className="text-muted">Service name: {chosen}</span></p>
       <p className="flex flex-wrap items-center gap-2">
         <button type="button" className={push} disabled={service.state === 'running' || service.start === 'disabled'} onClick={() => set({ state: 'running' })}>Start</button>
         <button type="button" className={push} disabled={service.state !== 'running'} onClick={() => set({ state: 'stopped' })}>Stop</button>
@@ -188,15 +188,15 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
         ), { size: [720, 440] }),
         app('editor', left.file ? nameOf(left.file) : 'Text editor', 'text', <Editor key={left.file} drive={drive} path={left.file} drafts={left.drafts} />, { offDesktop: true, size: [600, 420] }),
         app('browser', 'Browser', 'web', <Browser site={site} at={left.page} go={(page) => keep({ ...left, page })} />, { size: [700, 460] }),
-        app('users', 'Users and groups', 'users', <Accounts site={site} change={change} />, { size: [540, 660] }),
-        app('shares', 'Shared folders', 'shared', <Shares site={site} change={change} browse={(at) => keep({ ...left, at })} />, { size: [520, 500] }),
+        app('users', 'Users and groups', 'users', <Accounts site={site} change={change} />, { size: [540, 500] }),
+        app('shares', 'Shared folders', 'shared', <Shares site={site} change={change} browse={(at) => keep({ ...left, at })} />, { size: [520, 440] }),
         app('services', 'Services', 'services', <Services site={site} change={change} />),
         app('log', 'Event log', 'log', <Events site={site} />, { size: [760, 460] }),
         app('tasks', 'Task Manager', 'tasks', <TaskManager site={site} change={change} />, { size: [520, 340] }),
         app('network', 'Network', 'network', <Network site={site} change={change} />, { size: [460, 420] }),
-        app('taskschd', 'Task Scheduler', 'clock', <Scheduler site={site} change={change} />, { size: [640, 420] }),
-        app('diskmgmt', 'Disk Management', 'disk', <DiskManagement site={site} change={change} browse={(at) => keep({ ...left, at })} />, { size: [600, 320] }),
-        app('wf', 'Windows Firewall', 'firewall', <HostFirewall site={site} change={change} />, { size: [640, 440] }),
+        app('taskschd', 'Task Scheduler', 'clock', <Scheduler site={site} change={change} />, { size: [640, 360] }),
+        app('diskmgmt', 'Disk Management', 'disk', <DiskManagement site={site} change={change} browse={(at) => keep({ ...left, at })} />, { size: [600, 260] }),
+        app('wf', 'Windows Firewall', 'firewall', <HostFirewall site={site} change={change} />, { size: [640, 380] }),
         app('nettest', 'Network tools', 'pulse', <NetworkTest site={site} />, { size: [520, 380] }),
         app('settings', 'Settings', 'settings', <Appearance walls={WALLS} personal={personal} change={personalize} />, { size: [540, 540] }),
         app('shell', 'PowerShell', 'shell', <PowerShell site={site} change={typed} terminal={terminal} show={show} />, { dark: true, wide: true, size: [760, 440] }),

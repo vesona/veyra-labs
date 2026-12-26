@@ -131,7 +131,7 @@ function Lesson({ id }: { id: string }) {
         <ul className="divide-y divide-line">
           {lesson.practice.map((p) => (
             <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0">
-              <Link to={p.investigation ? '/soc?view=investigations' : p.project ? '/projects' : `/problems?start=${p.id}`} className="link">{p.title}</Link>
+              <Link to={p.investigation ? `/soc?view=investigations#${p.id}` : p.project ? `/projects#${p.id}` : `/problems?start=${p.id}`} className="link">{p.title}</Link>
               <span className="text-sm text-muted">{p.investigation ? 'Investigation' : p.project ? 'Project' : 'Problem'}{p.solved && ' · solved'}</span>
             </li>
           ))}

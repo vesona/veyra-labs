@@ -34,7 +34,7 @@ function unsolved(attempts: Attempt[]) {
 /** How many past problems are listed at once: a long list after a break reads as a debt. */
 const REVIEWS = 3
 
-const again = (id: string) => id === 'soc.shift' ? '/soc' : id.startsWith('veyra.') ? '/soc?view=investigations' : `/problems?start=${id}`
+const again = (id: string) => id === 'soc.shift' ? '/soc' : id.startsWith('veyra.') ? `/soc?view=investigations#${id}` : `/problems?start=${id}`
 
 function Block({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (

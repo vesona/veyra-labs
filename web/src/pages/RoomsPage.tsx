@@ -10,8 +10,8 @@ const verbs = { lesson: 'Read', problem: 'Fix', project: 'Build', investigation:
 const taskLink = (task: RoomTask) =>
   task.kind === 'lesson' ? `/learn/${task.id}`
     : task.kind === 'problem' ? `/problems?start=${task.id}`
-      : task.kind === 'project' ? '/projects'
-        : task.kind === 'investigation' ? '/soc?view=investigations'
+      : task.kind === 'project' ? `/projects#${task.id}`
+        : task.kind === 'investigation' ? `/soc?view=investigations#${task.id}`
           : `/problems?view=questions&topic=${task.id}`
 
 const taskName = (task: RoomTask) =>

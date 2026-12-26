@@ -107,6 +107,12 @@ public sealed class InvestigationTests : IDisposable
         var remote = (await _http.GetFromJsonAsync<LogPage>($"/api/investigations/{attempt.Id}/logs?text=LogonType%3D10"))!;
         Assert.NotEmpty(remote.Events);
         Assert.All(remote.Events, e => Assert.Contains(e.Fields, f => f.Name == "LogonType"));
+        // Asking what was logged around a record gives the page that holds it, a little way down.
+        var far = remote.Events[^1];
+        var near = (await _http.GetFromJsonAsync<LogPage>($"/api/investigations/{attempt.Id}/logs?host={far.Host}&around={far.Id}"))!;
+        var at = Array.FindIndex(near.Events, e => e.Id == far.Id);
+        Assert.InRange(at, 0, InvestigationService.PageSize / 4);
+        Assert.True(near.Offset == 0 || at == InvestigationService.PageSize / 4);
 
         // A hint needs a hypothesis first, as on server problems.
         var question = file.Questions.First(q => q.Hints.Length > 0).Id;

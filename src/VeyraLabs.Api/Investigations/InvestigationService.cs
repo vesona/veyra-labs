@@ -17,9 +17,10 @@ public sealed record CaseView(string Briefing, string Organization, string Domai
 /// <summary>Where the logs open: the alert the request is about, and how far down its computer's records it is.</summary>
 public sealed record AlertStart(string Title, string Host, string Time, string[] Records, int Offset);
 
-public sealed record LogQuery(string? Source, string? Host, int? EventId, string? Text, string? GroupBy, int Offset);
+/// <summary><c>Around</c> names a record: the page then starts a little before it, wherever the offset says.</summary>
+public sealed record LogQuery(string? Source, string? Host, int? EventId, string? Text, string? GroupBy, int Offset, string? Around = null);
 public sealed record LogGroup(string Value, int Count);
-public sealed record LogPage(int Total, LogEvent[] Events, string[] Fields, LogGroup[] Groups, int Distinct);
+public sealed record LogPage(int Total, LogEvent[] Events, string[] Fields, LogGroup[] Groups, int Distinct, int Offset = 0);
 
 /// <summary>What the learner answered, beside the truth. Shown only after submission.</summary>
 public sealed record QuestionResult(string Id, string Prompt, bool Correct, string Given, string Answer, string Explanation, LogEvent[] Evidence);
@@ -121,9 +122,10 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
             groups = [.. counted.Take(Groups)];
         }
 
-        var offset = Math.Clamp(query.Offset, 0, Math.Max(0, matches.Count - 1));
+        var at = string.IsNullOrEmpty(query.Around) ? -1 : matches.FindIndex(e => e.Id == query.Around);
+        var offset = Math.Clamp(at < 0 ? query.Offset : at - PageSize / 4, 0, Math.Max(0, matches.Count - 1));
         return new LogPage(matches.Count, matches.Skip(offset).Take(PageSize).ToArray(),
-            matches.SelectMany(e => e.Fields.Select(f => f.Name)).Distinct().Order(StringComparer.OrdinalIgnoreCase).ToArray(), groups, distinct);
+            matches.SelectMany(e => e.Fields.Select(f => f.Name)).Distinct().Order(StringComparer.OrdinalIgnoreCase).ToArray(), groups, distinct, offset);
     }
 
     [GeneratedRegex("""(?:[^\s"]+|"[^"]*"?)+""")]

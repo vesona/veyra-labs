@@ -1,8 +1,9 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { Fragment, useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { request } from '../lib/api'
 import { stamp, type LogEvent, type LogPage } from '../lib/investigation'
 import { usePrefs } from '../lib/prefs'
+import { useRemembered } from '../lib/remember'
 import AskModel from './AskModel'
 import CopyButton from './CopyButton'
 import { Alert, Button, cn } from './ui'
@@ -25,15 +26,23 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
   explain?: { attemptId: string; caseId?: string }
 }) {
   const { prefs } = usePrefs()
-  const around = { source: '', host: alert?.host ?? '', eventId: '', text: '', groupBy: '', offset: alert?.offset ?? 0 }
-  const everything = { source: '', host: '', eventId: '', text: '', groupBy: '', offset: 0 }
-  const [filter, setFilter] = useState(alert ? around : { ...everything, eventId: initial?.eventId ?? '', text: initial?.text ?? '' })
+  const everything = { source: '', host: '', eventId: '', text: '', groupBy: '', around: '', offset: 0 }
+  const atAlert = { ...everything, host: alert?.host ?? '', offset: alert?.offset ?? 0 }
+  // What you searched and had open is still there when you come back to these logs.
+  const view = `logs.${url}.${alert?.title ?? ''}.${initial?.eventId ?? ''}.${initial?.text ?? ''}`
+  const [filter, setFilter] = useRemembered(view, alert ? atAlert : { ...everything, eventId: initial?.eventId ?? '', text: initial?.text ?? '' })
   const [page, setPage] = useState<LogPage>()
   const [error, setError] = useState('')
-  const [open, setOpen] = useState('')
+  const [open, setOpen] = useRemembered(`${view}.open`, '')
   // The rows on screen belong to the previous filter until the search returns.
   const [stale, setStale] = useState(false)
-  const change = (next: Partial<typeof filter>) => setFilter((f) => ({ ...f, offset: 0, ...next }))
+  const change = (next: Partial<typeof filter>) => setFilter((f) => ({ ...f, around: '', offset: 0, ...next }))
+  // Paging counts from where the page on screen starts, which "around" leaves to the server.
+  const turn = (by: number) => change({ offset: Math.max(0, (page?.offset ?? 0) + by) })
+  const showAround = (event: LogEvent) => {
+    setOpen(event.id)
+    setFilter({ ...everything, host: event.host, around: event.id })
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -45,6 +54,14 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
       .then((p) => { setPage(p); setError(''); setStale(false) }, (e: Error) => { if (!controller.signal.aborted) { setError(e.message); setStale(false) } }), 200)
     return () => { clearTimeout(timer); controller.abort() }
   }, [url, filter])
+
+  // The record that was asked about is brought into view inside the list; the page itself stays where it is.
+  const list = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = list.current
+    const row = box?.querySelector('[data-jump]')
+    if (box && row) box.scrollTop += row.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 3
+  }, [page])
 
   const addTerm = (name: string, value: string) => change({ text: [filter.text.trim(), term(name, value)].filter(Boolean).join(' ') })
 
@@ -76,7 +93,7 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
       {alert && (
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line bg-sunk px-3 py-2 text-sm">
           <p className="min-w-0 flex-1"><b>The alert:</b> {alert.title}, on {alert.host} at {stamp(alert.time)}. Its records are marked.</p>
-          <button type="button" className="link cursor-pointer" onClick={() => setFilter(around)}>Go to the alert</button>
+          <button type="button" className="link cursor-pointer" onClick={() => setFilter(atAlert)}>Go to the alert</button>
           <button type="button" className="link cursor-pointer" onClick={() => setFilter(everything)}>All records</button>
         </div>
       )}
@@ -96,7 +113,7 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
       )}
 
       {/* Dimming waits a moment, so a quick search does not flicker. */}
-      <div aria-busy={stale} className={cn('min-h-0 flex-1 overflow-auto transition-opacity', stale && 'opacity-50 delay-300')}>
+      <div ref={list} aria-busy={stale} className={cn('min-h-0 flex-1 overflow-auto transition-opacity', stale && 'opacity-50 delay-300')}>
         <table className="w-full table-fixed border-collapse text-left text-sm">
           <thead className="sticky top-0 bg-surface">
             <tr className="border-b border-ink">
@@ -109,7 +126,7 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
           <tbody>
             {page?.events.map((event) => (
               <Row key={event.id} event={event} marked={alert?.records.includes(event.id)} open={open === event.id} toggle={() => setOpen(open === event.id ? '' : event.id)}
-                addTerm={addTerm} actions={actions} explain={prefs.socAi ? explain : undefined} />
+                addTerm={addTerm} around={showAround} jump={filter.around === event.id} actions={actions} explain={prefs.socAi ? explain : undefined} />
             ))}
           </tbody>
         </table>
@@ -118,26 +135,28 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
 
       <div className="flex flex-wrap items-center gap-3 border-t border-line px-3 py-2 text-sm text-muted">
         <span aria-live="polite" className="tabular-nums">
-          {page ? page.total === 0 ? '0 records' : `${filter.offset + 1}–${filter.offset + page.events.length} of ${page.total.toLocaleString()} records` : 'Loading…'}
+          {page ? page.total === 0 ? '0 records' : `${page.offset + 1}–${page.offset + page.events.length} of ${page.total.toLocaleString()} records` : 'Loading…'}
         </span>
         <div className="flex gap-2">
-          <Button size="sm" variant="secondary" disabled={filter.offset === 0} onClick={() => setFilter((f) => ({ ...f, offset: Math.max(0, f.offset - pageSize) }))}>Earlier</Button>
-          <Button size="sm" variant="secondary" disabled={!page || filter.offset + pageSize >= page.total} onClick={() => setFilter((f) => ({ ...f, offset: f.offset + pageSize }))}>Later</Button>
+          <Button size="sm" variant="secondary" disabled={!page || page.offset === 0} onClick={() => turn(-pageSize)}>Earlier</Button>
+          <Button size="sm" variant="secondary" disabled={!page || page.offset + pageSize >= page.total} onClick={() => turn(pageSize)}>Later</Button>
         </div>
       </div>
     </div>
   )
 }
 
-function Row({ event, marked, open, toggle, addTerm, actions, explain }: {
+function Row({ event, marked, open, toggle, addTerm, around, jump, actions, explain }: {
   event: LogEvent; marked?: boolean; open: boolean; toggle: () => void; addTerm: (name: string, value: string) => void
+  /** Shows what else its computer logged then; `jump` marks the record that was asked about. */
+  around: (event: LogEvent) => void; jump: boolean
   actions?: (event: LogEvent) => ReactNode
   explain?: { attemptId: string; caseId?: string }
 }) {
   const Icon = open ? ChevronDown : ChevronRight
   return (
     <Fragment>
-      <tr className={cn('border-b border-line align-top', marked && 'bg-sunk')}>
+      <tr data-jump={jump || undefined} className={cn('border-b border-line align-top', (marked || jump) && 'bg-sunk')}>
         <td className={cn('border-l-3 py-1 pr-3 pl-2 font-mono text-xs leading-5 whitespace-nowrap text-muted', marked ? 'border-l-warn' : 'border-l-transparent')}>{stamp(event.time)}{marked && <span className="sr-only">, part of the alert</span>}</td>
         <td className="hidden truncate py-1 pr-2 sm:table-cell">{event.host}</td>
         <td className="hidden truncate py-1 pr-2 text-muted xl:table-cell">{event.source}{event.eventId > 0 && ` · ${event.eventId}`}</td>
@@ -153,6 +172,7 @@ function Row({ event, marked, open, toggle, addTerm, actions, explain }: {
           <td colSpan={4} className="px-3 py-2">
             <p className="text-muted">{event.source}{event.eventId > 0 && ` · event ${event.eventId}`} · {event.host} · record <span className="font-mono text-xs">{event.id}</span>
               <CopyButton what="record" text={[`${stamp(event.time)} UTC ${event.host} ${event.source} ${event.id}`, event.summary, ...event.fields.map((f) => `${f.name}=${f.value}`)].join('\n')} />
+              <button type="button" className="link ml-3 cursor-pointer" onClick={() => around(event)}>Show what else {event.host} logged then</button>
             </p>
             <dl className="mt-1 grid grid-cols-[minmax(7rem,12rem)_minmax(0,1fr)] gap-x-3 font-mono text-xs leading-5">
               {event.fields.map((f) => (

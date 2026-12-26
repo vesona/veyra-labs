@@ -277,7 +277,7 @@ public static class SocApi
         api.MapPost("/soc/shifts/{id}/hints", (string id, AlertHint r, SocService s) => s.HintAsync(id, r.AlertId));
         api.MapGet("/soc/shifts/{id}", (string id, SocService s) => s.View(id));
         api.MapGet("/soc/shifts/{id}/cases/{caseId}/logs", (string id, string caseId, string? source, string? host, int? eventId, string? text,
-            string? groupBy, int? offset, SocService s) => s.Query(id, caseId, new(source, host, eventId, text, groupBy, offset ?? 0)));
+            string? groupBy, int? offset, string? around, SocService s) => s.Query(id, caseId, new(source, host, eventId, text, groupBy, offset ?? 0, around)));
         api.MapPut("/soc/shifts/{id}", (string id, ShiftWork w, SocService s) => s.SaveAsync(id, w));
         api.MapPost("/soc/shifts/{id}/submit", (string id, SubmitShift r, SocService s) => s.SubmitAsync(id, r));
     }

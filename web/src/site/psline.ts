@@ -19,6 +19,10 @@ const aliases: Record<string, string> = {
   gsv: 'get-service', spsv: 'stop-service', gps: 'get-process', ps: 'get-process', spps: 'stop-process', kill: 'stop-process',
 }
 
+const spelled = new WeakMap<string[], string>()
+/** A command's name in the case it was typed in, for a message that names it back. */
+export const typedName = (words: string[]) => spelled.get(words) ?? words[0]
+
 export function parse(line: string): Statement[] {
   const statements: Statement[] = []
   let stages: string[][] = [], words: string[] = [], word = '', quote = '', depth = 0, has = false
@@ -34,8 +38,9 @@ export function parse(line: string): Statement[] {
     endWord()
     if (words.length) {
       const name = words[0].toLowerCase()
-      // The command keeps the case it was typed in, for the message that names it back.
-      stages.push([aliases[name] ?? (stages.length ? name : words[0]), ...words.slice(1)])
+      const stage = [aliases[name] ?? name, ...words.slice(1)]
+      if (!aliases[name]) spelled.set(stage, words[0])
+      stages.push(stage)
     }
     words = []
   }

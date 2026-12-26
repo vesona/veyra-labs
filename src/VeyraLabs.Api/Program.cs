@@ -351,6 +351,7 @@ namespace VeyraLabs.Api
     [JsonSerializable(typeof(WrittenProject))]
     [JsonSerializable(typeof(CheckOutcome[]))]
     [JsonSerializable(typeof(Debrief))]
+    [JsonSerializable(typeof(JobStep))]
     [JsonSerializable(typeof(LabCheck))]
     [JsonSerializable(typeof(LabStatus))]
     [JsonSerializable(typeof(LabState[]))]

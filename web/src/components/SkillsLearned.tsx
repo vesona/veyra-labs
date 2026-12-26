@@ -33,18 +33,6 @@ export default function SkillsLearned({ attempt }: { attempt: Attempt }) {
       {attempt.countedUnder && <p className="mt-1 text-sm text-muted">These count under {attempt.countedUnder}. Choose it at the top of the page to see them in Progress.</p>}
       <p className="label mt-4">You practiced how to</p>
       <ul className="mt-1 list-disc pl-5">{debrief.learningObjectives.map((o) => <li key={o}>{o}</li>)}</ul>
-      {!!debrief.approaches?.length && (
-        <>
-          <p className="label mt-4">Ways to fix it</p>
-          <ul className="reading mt-1 list-disc pl-5">{debrief.approaches.map((w) => <li key={w.how}>{w.how} <span className="text-muted">{w.when}</span></li>)}</ul>
-        </>
-      )}
-      {!!debrief.takeaways?.length && (
-        <>
-          <p className="label mt-4">Worth remembering</p>
-          <ul className="reading mt-1 list-disc pl-5">{debrief.takeaways.map((t) => <li key={t}>{t}</li>)}</ul>
-        </>
-      )}
     </section>
   )
 }

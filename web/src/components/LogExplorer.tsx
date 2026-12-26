@@ -52,6 +52,8 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
     const controller = new AbortController()
     const query = new URLSearchParams()
     for (const [key, value] of Object.entries(filter)) if (value) query.set(key, String(value))
+    // Tells the app that the learner searched, for the review after the job.
+    if (query.size) query.set('mine', 'true')
     setStale(true)
     // Waits for typing to pause, so each keystroke does not search every record.
     const timer = setTimeout(() => request<LogPage>(`${url}?${query}`, 'GET', undefined, controller.signal)

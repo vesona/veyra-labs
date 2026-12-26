@@ -71,7 +71,7 @@ export function useMachine(attempt: string, watch = true) {
 
 /** Runs a command that only reads, for a window that shows what it prints. The machine is not fetched again. */
 export const look = (attempt: string, command: string) =>
-  post<Ran>(`${deskUrl(attempt)}/run`, { command }).catch((e: Error): Ran => ({ output: '', error: e.message, code: 1 }))
+  post<Ran>(`${deskUrl(attempt)}/run`, { command, look: true }).catch((e: Error): Ran => ({ output: '', error: e.message, code: 1 }))
 
 /** Runs a command as the learner would, then reads the machine again. */
 export async function run(attempt: string, command: string): Promise<Ran> {

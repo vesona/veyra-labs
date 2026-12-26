@@ -6,7 +6,7 @@ import '../night/hud.css'
 /** The same green as the rest of the app, over the rooms' own lamp colour. */
 const green = { '--accent': '#86c5a0', '--on-accent': '#0f1b14' } as CSSProperties
 
-export type Fact = { at: number; to?: number; stamp?: string; text: string; tone?: 'you' | 'sign' | 'harm' }
+export type Fact = { at: number; to?: number; stamp?: string; text: string; tone?: 'you' | 'sign' | 'good' | 'harm' }
 export type Result = { ok: boolean; name: string; detail: string }
 
 const when = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
@@ -39,8 +39,8 @@ export function Ending({ wait, bad, stamp, title, sentence, points, actions }: {
 }
 
 /** The report, as a window on the player's computer. */
-export function ShiftReport({ title, job, results, summary, timeline, stopped, commands, commandsTitle = 'What you typed', said = [], techniques = [], ai, actions, close, desk }: {
-  title: string; job: string; results: Result[]; summary: string[]; timeline: Fact[]; stopped: string[]; commands: string[]; commandsTitle?: string; said?: string[]; techniques?: string[]; ai?: ReactNode; actions: ReactNode; close: () => void
+export function ShiftReport({ title, job, results, summary, timeline, stopped, ways = [], commands, commandsTitle = 'What you typed', said = [], techniques = [], ai, actions, close, desk }: {
+  title: string; job: string; results: Result[]; summary: string[]; timeline: Fact[]; stopped: string[]; ways?: string[]; commands: string[]; commandsTitle?: string; said?: string[]; techniques?: string[]; ai?: ReactNode; actions: ReactNode; close: () => void
   /** Work at a desk in the app itself: the app's own colours, and what held comes first and open. */
   desk?: boolean
 }) {
@@ -51,7 +51,12 @@ export function ShiftReport({ title, job, results, summary, timeline, stopped, c
     </details>
   )
   const times = timeline.length > 0 && part('Timeline', <ol aria-label="Timeline" className="flex flex-col gap-1.5 border-l-2 border-line pl-4">{timeline.map((f, i) => (
-    <li key={i} className={f.tone === 'harm' ? 'text-bad' : f.tone === 'sign' ? 'text-warn' : ''}><span className="mr-2 font-mono text-muted">{f.stamp ?? when(f.at)}{f.to !== undefined && ` to ${when(f.to)}`}</span>{f.tone === 'you' ? <b>{f.text.startsWith('You ') ? f.text : `You: ${f.text}`}</b> : f.text}</li>
+            <li key={i} className={f.tone === 'harm' ? 'text-bad' : f.tone === 'good' ? 'text-good' : f.tone === 'sign' ? 'text-warn' : ''}>
+              <span className="mr-2 font-mono text-muted">{f.stamp ?? when(f.at)}{f.to !== undefined && ` to ${when(f.to)}`}</span>
+              {/* The same marks as the review of a problem. */}
+              {(f.tone === 'good' || f.tone === 'harm') && <span aria-hidden>{f.tone === 'good' ? '✓ ' : '✕ '}</span>}
+              {f.tone === 'you' ? <b>{f.text.startsWith('You ') ? f.text : `You: ${f.text}`}</b> : f.text}
+            </li>
   ))}</ol>, !desk)
   const held = part('What held and what did not', <ul className="flex flex-col gap-1">{results.map((r) => <li key={r.name}><span aria-hidden className={r.ok ? 'text-good' : 'text-bad'}>{r.ok ? '✓' : '✕'} </span><span className="sr-only">{r.ok ? 'Held: ' : 'Lost: '}</span><b>{r.name}.</b> <span className="text-muted">{r.detail}</span></li>)}</ul>, desk || !timeline.length)
   return (
@@ -69,6 +74,7 @@ export function ShiftReport({ title, job, results, summary, timeline, stopped, c
           {desk ? times : held}
           {said.length > 0 && part('What people said', <ul className="flex flex-col gap-1">{said.map((s) => <li key={s}>{s}</li>)}</ul>)}
           {stopped.length > 0 && part('What would have stopped it', <ul className="list-disc pl-5">{stopped.map((s) => <li key={s}>{s}</li>)}</ul>)}
+          {ways.length > 0 && part('Good ways to do it', <ul className="list-disc pl-5">{ways.map((w) => <li key={w}>{w}</li>)}</ul>, true)}
           {techniques.length > 0 && part('The attack in MITRE ATT&CK', <p><Techniques ids={techniques} /></p>)}
           {commands.length > 0 && part(commandsTitle, <ul className="font-mono text-sm">{commands.map((c, i) => <li key={i}>{c}</li>)}</ul>)}
           <div className="flex flex-wrap gap-2 pt-3">{actions}</div>

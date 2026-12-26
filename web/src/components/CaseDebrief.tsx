@@ -6,6 +6,7 @@ import { stamp, type Option } from '../lib/investigation'
 import { ExplanationReview, TutorChat } from './Debrief'
 import { Fold } from './disclosure'
 import SkillsLearned from './SkillsLearned'
+import { WhatYouDid } from './AfterJob'
 import { Alert, cn } from './ui'
 import { Score, reveal } from './visuals'
 
@@ -43,12 +44,15 @@ export default function CaseDebrief({ attempt, fresh, onChanged, reload, board }
                 <Fold id={`investigation.${attempt.id}.${r.id}`} title="Why, and the evidence" titleClassName="text-sm">
                   {r.explanation && <p className="text-sm">{r.explanation}</p>}
                   {r.evidence.map((e) => <p key={e.id} className="font-mono text-xs text-muted">{stamp(e.time)} {e.host}: {e.summary}</p>)}
+                  {r.find && <p className="mt-1 text-sm"><b>One way to find it.</b> {r.find}</p>}
                 </Fold>
               )}
             </div>
           </li>
         ))}
       </ol>
+
+      <WhatYouDid attempt={attempt} />
 
       {error && <Alert>{error}</Alert>}
       {board && check && <BoardResult check={check} {...board} />}

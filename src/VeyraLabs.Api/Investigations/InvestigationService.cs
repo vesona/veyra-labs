@@ -23,7 +23,11 @@ public sealed record LogGroup(string Value, int Count);
 public sealed record LogPage(int Total, LogEvent[] Events, string[] Fields, LogGroup[] Groups, int Distinct, int Offset = 0);
 
 /// <summary>What the learner answered, beside the truth. Shown only after submission.</summary>
-public sealed record QuestionResult(string Id, string Prompt, bool Correct, string Given, string Answer, string Explanation, LogEvent[] Evidence);
+public sealed record QuestionResult(string Id, string Prompt, bool Correct, string Given, string Answer, string Explanation, LogEvent[] Evidence)
+{
+    /// <summary>One search that shows the evidence.</summary>
+    public string? Find { get; init; }
+}
 
 public sealed record SubmitInvestigation(Dictionary<string, string> Answers, string Explanation);
 public sealed record StartInvestigation(string Id, int? Seed = null);
@@ -95,10 +99,13 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
     /// Filtered records in time order. Every word of the search must appear in the record, and "Name=value" matches a field,
     /// so "LogonType=10" works. Grouping counts the matches by one field, the way an analyst pivots.
     /// </summary>
-    public LogPage Query(string attemptId, LogQuery query)
+    /// <param name="mine">The learner typed or picked this search, so the review after the job can tell it.</param>
+    public LogPage Query(string attemptId, LogQuery query, bool mine = false)
     {
-        Find(attemptId);
-        return Search(cases.Events(attemptId), query);
+        var (attempt, file) = Find(attemptId);
+        var page = Search(cases.Events(attemptId), query);
+        if (mine && attempt.Status == "active") SearchSteps.Keep(store, attemptId, file, query, page);
+        return page;
     }
 
     internal static LogPage Search(LogEvent[] events, LogQuery query)
@@ -180,26 +187,29 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
         try
         {
             var (attempt, file) = Active(attemptId);
-            var events = cases.Events(attemptId).ToDictionary(e => e.Id);
+            var all = cases.Events(attemptId);
+            var events = all.ToDictionary(e => e.Id);
             var results = file.Questions.Select(q =>
             {
                 var given = (request.Answers?.GetValueOrDefault(q.Id) ?? "").Trim();
                 if (given.Length > 500) given = given[..500];
                 string Display(string value) => q.Options.FirstOrDefault(o => o.Id == value)?.Text
                     ?? (events.TryGetValue(value, out var e) ? $"{e.Time[..19].Replace('T', ' ')} {e.Host}: {e.Summary}" : value);
-                return new QuestionResult(q.Id, q.Prompt, Grading.Correct(q, given), Display(given), Display(q.Answer), q.Explanation,
-                    q.Evidence.Take(5).Select(events.GetValueOrDefault).OfType<LogEvent>().ToArray());
+                var evidence = q.Evidence.Take(5).Select(events.GetValueOrDefault).OfType<LogEvent>().ToArray();
+                return new QuestionResult(q.Id, q.Prompt, Grading.Correct(q, given), Display(given), Display(q.Answer), q.Explanation, evidence)
+                { Find = evidence.Length > 0 ? SearchSteps.WayTo(all, evidence[0]) : null };
             }).ToArray();
 
             var kind = InvestigationKind.Find(attempt.ExerciseId)!;
             var solvedBefore = store.Attempts().Any(a => a.ExerciseId == attempt.ExerciseId && a.Resolved);
             var card = Grading.Score(kind.Difficulty, results, attempt.Hints, solvedBefore);
-            var debrief = new Debrief(card, file.WhatHappened, file.Objectives, kind.Skills, results);
+            var debrief = new Debrief(card, file.WhatHappened, file.Objectives, kind.Skills, results) { Steps = store.Steps(attemptId) };
             store.SaveAttempt(attempt with
             {
                 Status = "completed", EndedAt = DateTimeOffset.UtcNow, Explanation = text, Score = card.Score, Resolved = card.Resolved,
                 Xp = card.Xp, ResultJson = JsonSerializer.Serialize(debrief, AppJson.Default.Debrief),
             });
+            store.DeleteSteps(attemptId);
             store.AddEvent(attemptId, "Submitted for grading",
                 $"{results.Count(r => r.Correct)} of {results.Length} answers matched the record. Score {card.Score}, {card.Xp} XP.");
             return attempts.Get(attemptId);

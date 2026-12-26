@@ -2,7 +2,8 @@ using Veyra.Labs.Simulated;
 
 namespace VeyraLabs.Api.Services;
 
-public sealed record DeskRun(string Command);
+/// <param name="Look">The window only reads, to show something, so it is not one of the learner's steps.</param>
+public sealed record DeskRun(string Command, bool Look = false);
 public sealed record DeskRan(string Output, string Error, int Code);
 public sealed record DeskSave(string Path, string Text, bool Admin);
 /// <summary>Why a file was not saved, or null when it was.</summary>
@@ -24,7 +25,8 @@ public static class DeskApi
         api.MapPost("/attempts/{id}/desk/file", (string id, DeskSave r, AttemptService attempts) =>
         {
             var (lab, commands) = Shell(attempts, id);
-            var error = commands.Write(commands.Full(r.Path), r.Text, User(r.Admin));
+            string? error = null;
+            Watch(lab, $"Saved {r.Path}", () => error = commands.Write(commands.Full(r.Path), r.Text, User(r.Admin)));
             if (error is null) lab.Changed?.Invoke();
             return new DeskSaved(error);
         });
@@ -32,10 +34,18 @@ public static class DeskApi
         {
             var (lab, commands) = Shell(attempts, id);
             if (r.Command is not { Length: > 0 and <= 4000 }) throw new LabException("That command cannot be run.");
-            var result = commands.Run(r.Command);
+            SimCommands.Result result = new("");
+            if (r.Look) result = commands.Run(r.Command);
+            else Watch(lab, r.Command, () => result = commands.Run(r.Command));
             lab.Changed?.Invoke();
             return new DeskRan(result.Output, result.Error, result.Code);
         });
+    }
+
+    private static void Watch(SimulatedLab lab, string did, Action work)
+    {
+        if (lab.Observe is null) work();
+        else lab.Observe(did, work);
     }
 
     private static string User(bool admin) => admin ? "root" : SimMachine.Learner;

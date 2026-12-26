@@ -42,13 +42,16 @@ public sealed partial class AttemptService
             var walked = Walked(id);
             if (walked) card = card with { Xp = 0 };
             var debrief = new Debrief(card, exercise.RootCause, exercise.LearningObjectives, exercise.Skills) 
-            { Takeaways = exercise.Takeaways, Approaches = exercise.Approaches };
+            { Takeaways = exercise.Takeaways, Approaches = exercise.Approaches, Solution = exercise.Script is null ? exercise.Solution : [] };
+            var steps = store.Steps(id);
+            debrief = debrief with { Steps = [.. steps.Where(s => s.Changes.Length > 0)], Looked = steps.Count(s => s.Changes.Length == 0) };
             store.SaveAttempt(attempt = attempt with
             {
                 Status = walked ? "walked" : "completed", EndedAt = DateTimeOffset.UtcNow, Explanation = text,
                 Score = walked ? null : card.Score, Resolved = !walked && card.Resolved, Xp = card.Xp, NeedsRestore = attempt.LabId is not null && attempt.Box.Length == 0,
                 ResultJson = JsonSerializer.Serialize(debrief, AppJson.Default.Debrief),
             });
+            store.DeleteSteps(id);
             var required = card.Checks.Where(c => !c.Collateral).ToArray();
             store.AddEvent(id, "Submitted for checking", $"{required.Count(c => c.Passed)} of {required.Length} conditions met. " +
                 (walked ? "Walked through, so it counts as practice." : $"Score {card.Score}, {card.Xp} XP."));
@@ -75,6 +78,7 @@ public sealed partial class AttemptService
             _simulated.TryRemove(id, out _);
             cases?.Delete(id);
             store.DeleteSim(id);
+            store.DeleteSteps(id);
             if (Consequences.ServerOf(attempt.ExerciseId) is { } left && store.FindRack(left)?.Attempt == id) store.DeleteRack(left);
             // A paused problem is not on the VM, so there is nothing to restore for it.
             store.SaveAttempt(attempt = attempt with { Status = "abandoned", EndedAt = DateTimeOffset.UtcNow, NeedsRestore = attempt.LabId is not null && attempt.Box.Length == 0 && attempt.Status == "active" });

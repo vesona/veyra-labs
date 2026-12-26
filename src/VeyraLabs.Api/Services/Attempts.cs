@@ -20,6 +20,12 @@ public sealed record Debrief(ScoreCard Card, string RootCause, string[] Learning
 {
     public string[] Takeaways { get; init; } = [];
     public Approach[] Approaches { get; init; } = [];
+    /// <summary>The commands that changed a simulated server, with what each caused.</summary>
+    public JobStep[] Steps { get; init; } = [];
+    /// <summary>How many other commands were run, which changed nothing.</summary>
+    public int Looked { get; init; }
+    /// <summary>The commands the problem is tested with: one way that works.</summary>
+    public string[] Solution { get; init; } = [];
 }
 
 /// <summary>What a project asks for. Requirements are the checks, so they are known from the start.</summary>
@@ -154,6 +160,8 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
             RequireAllowed(id, exercise, code);
             var outcomes = await Recording(id, "Checking the work failed", () => RunChecksAsync(Environment(attempt), exercise));
             store.AddEvent(id, "Checked progress", $"{outcomes.Count(c => c.Passed)} of {outcomes.Length} requirements met.");
+            // A script is written, not typed at the server, so its runs are its steps.
+            if (exercise.Script is not null) store.AddStep(id, JobSteps.Run(store.Steps(id), outcomes));
             return outcomes;
         }
         finally { gate.Release(); }
@@ -246,7 +254,38 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     {
         var tracked = _simulated.GetOrAdd(id, sim);
         tracked.Changed = () => store.SaveSim(id, tracked.Machine.Export());
+        tracked.Observe = (did, work) => Record(id, tracked, did, work);
         return tracked;
+    }
+
+    /// <summary>Runs one command of the learner's and keeps what it caused, for the review after the job.</summary>
+    private void Record(string id, SimulatedLab lab, string did, Action work)
+    {
+        var attempt = store.FindAttempt(id);
+        var definition = attempt is { Status: "active" } ? library.Find(attempt.ExerciseId) : null;
+        // A scripting task is checked by running the script, not by reading the server.
+        if (definition is null || definition.Script is not null) { work(); return; }
+        // The account files are only written when a command starts, so an empty one runs before and after. Otherwise the
+        // first command would seem to make them, and a new user would be listed one command late.
+        var shell = new SimCommands(lab.Machine) { Interactive = false };
+        shell.Run("true");
+        var before = lab.Machine.Export();
+        work();
+        shell.Run("true");
+        var changes = JobSteps.Changes(before, lab.Machine.Export());
+        string[] repaired = [], broke = [];
+        if (changes.Length > 0)
+        {
+            var exercise = ExerciseLibrary.Instantiate(definition, attempt!.Seed);
+            var earlier = new SimulatedLab(lab.Machine.Clock);
+            earlier.Machine.Import(before);
+            earlier.Machine.Rename(lab.Machine.Name);
+            earlier.Machine.CutOffFrom = lab.Machine.CutOffFrom;
+            // A simulated server answers its checks at once.
+            (repaired, broke) = JobSteps.Moved(RunChecksAsync(earlier, exercise).GetAwaiter().GetResult(),
+                RunChecksAsync(lab, exercise).GetAwaiter().GetResult());
+        }
+        store.AddStep(id, new(DateTimeOffset.UtcNow, JobSteps.Shorten(did), changes, repaired, broke));
     }
 
     public ILab Terminal(string attemptId)

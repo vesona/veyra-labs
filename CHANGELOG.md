@@ -2,6 +2,11 @@
 
 ## Next
 
+After a job
+- A checked problem or project shows what you did: each command that changed the server, what it changed, and which
+  checks it made pass or fail. Commands on a real VM are not recorded.
+- Good ways to do it are part of the review, with the commands to try.
+
 Simulated desktops
 - The dock and taskbar start with a few programs; the rest are in Start. Every program has its own icon.
 

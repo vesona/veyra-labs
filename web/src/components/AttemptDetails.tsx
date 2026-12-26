@@ -1,6 +1,6 @@
 import { KeepOptions } from './ui'
 import { Check, X } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { OtherWays, Part, WhatYouDid } from './AfterJob'
 import { Fold } from './disclosure'
 import { skillName, when, type Attempt } from '../lib/api'
 
@@ -20,15 +20,6 @@ function why(a: Attempt) {
   return 'Still open. Nothing is scored until it is checked.'
 }
 
-function Part({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div>
-      <h3 className="label mb-1 border-b border-line pb-1">{title}</h3>
-      {children}
-    </div>
-  )
-}
-
 export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
   const card = a.debrief?.card
   return (
@@ -39,7 +30,7 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
 
         {card && (
           <>
-            <Part title={a.investigation ? 'Your answers' : 'Checked on the machine'}>
+            <Part small title={a.investigation ? 'Your answers' : 'Checked on the machine'}>
               <ul>
                 {card.checks.map((c) => (
                   <li key={c.id} className="flex gap-2 py-0.5">
@@ -49,7 +40,7 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
                 ))}
               </ul>
             </Part>
-            {a.status !== 'walked' && <Part title={`Score ${card.score} and ${card.xp} XP`}>
+            {a.status !== 'walked' && <Part small title={`Score ${card.score} and ${card.xp} XP`}>
               <dl>
                 {card.breakdown.map((b) => (
                   <div key={b.label} className="flex justify-between gap-3"><dt>{b.label}</dt><dd className="tabular-nums">{b.points > 0 ? '+' : ''}{b.points}</dd></div>
@@ -57,7 +48,7 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
               </dl>
             </Part>}
             {a.skillChanges.length > 0 && (
-              <Part title="Effect on your skills">
+              <Part small title="Effect on your skills">
                 <ul>
                   {a.skillChanges.map((s) => (
                     <li key={s.skill} className="flex justify-between gap-3">
@@ -68,20 +59,16 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
                 </ul>
               </Part>
             )}
-            <Part title={a.investigation ? 'What happened' : 'What was wrong'}><p><KeepOptions text={a.debrief!.rootCause} /></p></Part>
-            {!!a.debrief!.approaches?.length && (
-              <Part title="Ways to fix it"><ul className="list-disc pl-5">{a.debrief!.approaches.map((w) => <li key={w.how}>{w.how} <span className="text-muted">{w.when}</span></li>)}</ul></Part>
-            )}
-            {!!a.debrief!.takeaways?.length && (
-              <Part title="Worth remembering"><ul className="list-disc pl-5">{a.debrief!.takeaways.map((t) => <li key={t}>{t}</li>)}</ul></Part>
-            )}
-            {a.explanation && <Part title="Your explanation"><p className="whitespace-pre-wrap">{a.explanation}</p></Part>}
+            <Part small title={a.investigation ? 'What happened' : 'What was wrong'}><p><KeepOptions text={a.debrief!.rootCause} /></p></Part>
+            <WhatYouDid attempt={a} small />
+            <OtherWays attempt={a} small />
+            {a.explanation && <Part small title="Your explanation"><p className="whitespace-pre-wrap">{a.explanation}</p></Part>}
           </>
         )}
 
-        {a.hypothesis && <Part title="Your hypothesis"><p className="whitespace-pre-wrap">{a.hypothesis}</p></Part>}
+        {a.hypothesis && <Part small title="Your hypothesis"><p className="whitespace-pre-wrap">{a.hypothesis}</p></Part>}
         {a.hints.length > 0 && (
-          <Part title="Hints you took">
+          <Part small title="Hints you took">
             <ol className="space-y-1">{a.hints.map((h) => <li key={h.level}><b>{h.level}.</b> {h.text}</li>)}</ol>
           </Part>
         )}
@@ -101,7 +88,7 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
               </li>
             ))}
           </ol>
-          {!a.investigation && <p className="mt-1 text-muted">Commands typed in the terminal are not recorded.</p>}
+          {!a.investigation && <p className="mt-1 text-muted">This list leaves out terminal commands.</p>}
         </Fold>
       </div>
     </details>

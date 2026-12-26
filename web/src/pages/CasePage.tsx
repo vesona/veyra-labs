@@ -14,7 +14,7 @@ import { Talk } from '../places/TalkPanel'
 import { Ending, ShiftReport } from '../places/Ending'
 import { useKept } from '../places/reports'
 import { Told } from '../places/Told'
-import { bothWays, changed, newLog, note, results, summary, worthSaving, type Log } from '../cases/told'
+import { bothWays, changed, did, newLog, note, otherWays, results, summary, worthSaving, type Log } from '../cases/told'
 import { done as stepsBetween } from '../cases/powershell'
 import { beats, canSignIn, LAST, leftOpen, screenNow, slow, waiting } from '../cases/later'
 import { forgetHints } from '../places/hintsAsked'
@@ -246,7 +246,7 @@ function Room({ story }: { story: Case }) {
     if (!solved) return 'Say what you think is wrong, in the notebook (Tab).'
     return 'Fix it at the server in the records room, then try it from the laptop in the consulting room.'
   }
-  const report = ending ? { title: story.title, job: place.name, results: outcome, summary: summary(log, found.length, clues, job), timeline: log.facts, stopped: [], commands: bothWays(log), commandsTitle: 'What you changed, both ways' } : undefined
+  const report = ending ? { title: story.title, job: place.name, results: outcome, summary: summary(log, found.length, clues), timeline: log.facts, stopped: [], ways: job && otherWays[job], commands: bothWays(log), commandsTitle: 'What you changed, both ways' } : undefined
   const kept = useKept(report)
   /** The notebook's page of the menu. */
   function notebook() {
@@ -347,7 +347,7 @@ function Room({ story }: { story: Case }) {
         const serving = open.id === 'console'
         // Each change is noted with how it was made, for the report.
         const change = (typed: boolean) => (to: Site) => {
-          setLog((had) => ({ ...had, steps: [...(had.steps ?? []), ...stepsBetween(site, to).map((s) => ({ ...s, typed }))] }))
+          setLog((had) => did(had, stepsBetween(site, to).map((s) => ({ ...s, typed }))))
           setSite(to)
         }
         const restart = () => {

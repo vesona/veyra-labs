@@ -10,11 +10,18 @@ export type Log = { since: number; facts: Fact[]; held: string[]; ended?: boolea
 /** Every change made, the way it was made first and the other way after it. */
 export const bothWays = (log: Log) => (log.steps ?? []).map((s) => s.typed ? `${s.command}   (by hand: ${s.click})` : `${s.click}   (typed: ${s.command})`)
 
-const otherWays: Record<JobId, string> = {
-  share: 'Other good ways: take Project Team off the share and add it again with Change. Full control for Project Team also saves, but lets the team change permissions, which they do not need.',
-  account: 'Other good ways: the three repairs work in any order, in the windows or in PowerShell.',
-  starter: 'Other good ways: any strong temporary password, typed or picked, and the account can be made before or after the laptop is set up.',
+/** Other good ways through each job, for its report. */
+export const otherWays: Record<JobId, string[]> = {
+  share: ['Take Project Team off the share and add it again with Change.', 'Full control for Project Team also saves, but lets the team change permissions, which they do not need.'],
+  account: ['The three repairs work in any order, in the windows or in PowerShell.'],
+  starter: ['Any strong temporary password works, typed or picked.', 'The account can be made before or after the laptop is set up.'],
 }
+
+/** Notes what was just done, every time it was done, so that the timeline shows it before what it caused. */
+export const did = (log: Log, steps: (Step & { typed: boolean })[]): Log => ({
+  ...log, steps: [...(log.steps ?? []), ...steps],
+  facts: [...log.facts, ...steps.map((s) => ({ at: Math.round((Date.now() - log.since) / 1000), text: s.typed ? s.command : s.click, tone: 'you' as const }))],
+})
 
 export const newLog = (job: JobId | undefined, site: Site | undefined): Log =>
   ({ since: Date.now(), facts: [], held: job && site ? jobs[job].tasks.filter((t) => t.check(site).ok).map((t) => t.name) : [] })
@@ -35,8 +42,8 @@ export function note(log: Log, text: string, tone: Fact['tone'] = 'sign'): Log {
 export function changed(log: Log, job: JobId, site: Site): Log {
   const held = jobs[job].tasks.filter((t) => t.check(site).ok).map((t) => t.name)
   let next = log
-  for (const name of held) if (!log.held.includes(name)) next = note(next, `Check passed: ${name}`, 'sign')
-  for (const task of jobs[job].tasks) if (log.held.includes(task.name) && !held.includes(task.name)) next = note(next, `No longer true: ${task.name}`, 'harm')
+  for (const name of held) if (!log.held.includes(name)) next = note(next, `Now passes: ${name}`, 'good')
+  for (const task of jobs[job].tasks) if (log.held.includes(task.name) && !held.includes(task.name)) next = note(next, `No longer passes: ${task.name}`, 'harm')
   return held.join() === log.held.join() ? log : { ...next, held }
 }
 
@@ -44,14 +51,13 @@ export const results = (job: JobId | undefined, site: Site | undefined, theory: 
   ? jobs[job].tasks.map((t) => ({ name: t.name, ...t.check(site) }))
   : theory.map((name) => ({ ok: true, name, detail: '' }))
 
-export function summary(log: Log, clues: number, of: number, job?: JobId): string[] {
+export function summary(log: Log, clues: number, of: number): string[] {
   const broke = log.facts.find((f) => f.tone === 'harm')
   const took = Math.max(1, Math.round((log.facts[log.facts.length - 1]?.at ?? 0) / 60))
   return [
     clues ? `You read ${clues} of the ${of} clues.` : 'You went straight to the computers without reading anything in the room.',
     `You worked on it for about ${took} minute${took > 1 ? 's' : ''}.`,
-    broke ? `Along the way, your changes broke something that had been right: “${broke.text.replace('No longer true: ', '')}”.` : 'Your changes broke nothing that already worked.',
+    broke ? `Along the way, your changes broke something that had been right: “${broke.text.replace(/^No longer [^:]+: /, '')}”.` : 'Your changes broke nothing that already worked.',
     broke ? 'Next time, change one thing at a time, and check it before you change the next.' : clues < 2 ? 'Next time, read the notes and ask people first. They often know what changed.' : '',
-    job ? otherWays[job] : '',
   ].filter(Boolean)
 }

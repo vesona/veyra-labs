@@ -104,6 +104,7 @@ public sealed class Store
         // Apart from the labs table, so an earlier version of the app can still save and read its labs.
         Execute("CREATE TABLE IF NOT EXISTS lab_systems(lab_id TEXT PRIMARY KEY, os TEXT NOT NULL)");
         Execute("CREATE TABLE IF NOT EXISTS sim_states(attempt_id TEXT PRIMARY KEY, json TEXT NOT NULL)");
+        Execute("CREATE TABLE IF NOT EXISTS steps(seq INTEGER PRIMARY KEY AUTOINCREMENT, attempt_id TEXT NOT NULL, json TEXT NOT NULL)");
         Execute("CREATE TABLE IF NOT EXISTS night_racks(server TEXT PRIMARY KEY, json TEXT NOT NULL)");
         Execute("""
             CREATE TABLE IF NOT EXISTS chat_sessions(id TEXT PRIMARY KEY, title TEXT NOT NULL, updated_at TEXT NOT NULL);
@@ -293,6 +294,20 @@ public sealed class Store
 
     public SimState? FindSim(string attemptId) => Query("SELECT json FROM sim_states WHERE attempt_id=$a",
         r => JsonSerializer.Deserialize(r.GetString(0), AppJson.Default.SimState), ("$a", attemptId)).FirstOrDefault();
+
+    /// <summary>The commands of an open attempt on a simulated server, oldest first. Submitting moves them into its result.</summary>
+    public void AddStep(string attemptId, JobStep step) => Execute(
+        "INSERT INTO steps(attempt_id, json) SELECT $a, $j WHERE (SELECT COUNT(*) FROM steps WHERE attempt_id=$a) < $most",
+        ("$a", attemptId), ("$j", JsonSerializer.Serialize(step, AppJson.Default.JobStep)), ("$most", JobSteps.Most));
+
+    public JobStep[] Steps(string attemptId) => [.. Query("SELECT json FROM steps WHERE attempt_id=$a ORDER BY seq",
+        r => JsonSerializer.Deserialize(r.GetString(0), AppJson.Default.JobStep)!, ("$a", attemptId))];
+
+    public void ReplaceLastStep(string attemptId, JobStep step) => Execute(
+        "UPDATE steps SET json=$j WHERE seq=(SELECT MAX(seq) FROM steps WHERE attempt_id=$a)",
+        ("$a", attemptId), ("$j", JsonSerializer.Serialize(step, AppJson.Default.JobStep)));
+
+    public void DeleteSteps(string attemptId) => Execute("DELETE FROM steps WHERE attempt_id=$a", ("$a", attemptId));
 
     /// <summary>The night office's consequences. On unless turned off.</summary>
     public bool Consequences() => Preference("consequences") != "off";

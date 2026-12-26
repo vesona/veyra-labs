@@ -22,7 +22,7 @@ public static class InvestigationApi
         api.MapPost("/investigations", (StartInvestigation r, InvestigationService s) => s.StartAsync(r.Id, r.Seed));
         api.MapGet("/investigations/{id}", (string id, InvestigationService s) => s.Case(id));
         api.MapGet("/investigations/{id}/logs", (string id, string? source, string? host, int? eventId, string? text, string? groupBy, int? offset,
-            string? around, InvestigationService s) => s.Query(id, new(source, host, eventId, text, groupBy, offset ?? 0, around)));
+            string? around, bool? mine, InvestigationService s) => s.Query(id, new(source, host, eventId, text, groupBy, offset ?? 0, around), mine == true));
         api.MapPost("/investigations/{id}/hints", (string id, QuestionRequest r, InvestigationService s) => s.RequestHint(id, r.QuestionId));
         api.MapPost("/investigations/{id}/submit", (string id, SubmitInvestigation r, InvestigationService s) => s.SubmitAsync(id, r));
     }

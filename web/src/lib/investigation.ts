@@ -10,7 +10,7 @@ export type Case = {
 }
 export type LogEvent = { id: string; time: string; source: string; host: string; eventId: number; summary: string; fields: { name: string; value: string }[] }
 export type LogPage = { total: number; events: LogEvent[]; fields: string[]; groups: { value: string; count: number }[]; distinct: number; offset: number }
-export type QuestionResult = { id: string; prompt: string; correct: boolean; given: string; answer: string; explanation: string; evidence: LogEvent[] }
+export type QuestionResult = { id: string; prompt: string; correct: boolean; given: string; answer: string; explanation: string; evidence: LogEvent[]; find?: string | null }
 export type InvestigationSummary = {
   id: string; title: string; teaser: string; difficulty: number; estimatedMinutes: number
   attempts: number; solved: boolean; bestScore: number | null; openAttemptId: string | null; skills: string[]

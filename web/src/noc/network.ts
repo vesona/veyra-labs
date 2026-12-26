@@ -46,7 +46,9 @@ export const carried = (company: Company, id: SiteId) => Math.min(asked(company,
 export const strained = (company: Company, id: SiteId) =>
   company.wan[id][company.wan[id].use].loss > 2 || asked(company, id) >= LINES_OUT[company.wan[id].use].mbit * 0.9
 
-export const damaged = (company: Company, id: SiteId, device: string) => company.damaged.includes(`${id}/${device}`)
+/** Its lead is damaged, or the port the lead is in. */
+export const damaged = (company: Company, id: SiteId, device: string) =>
+  company.damaged.includes(`${id}/${device}`) || company.damaged.includes(`${id}/port${company.sites[id].cables[device]}`)
 
 /** What the switch counts on each port that has a lead in it. */
 export function counters(company: Company, id: SiteId) {

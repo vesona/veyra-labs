@@ -5,6 +5,7 @@
 import type { Site } from '../site/model'
 import { company, SITES, START, siteIds, type Company, type SiteId } from './company'
 import { CHECKS, state, TEAMS, type How, type Team } from './checks'
+import type { Night } from './night'
 import { faultById, LINES, OURS, SLOW } from './faults'
 import { LINES_OUT, type Which } from './network'
 
@@ -31,6 +32,8 @@ export type Shift = {
   handover?: string
   /** Whether the server has been told the score. */
   counted?: boolean
+  /** Set on a change night. See night.ts. */
+  night?: Night
 }
 
 /** The shift can be handed over from this minute, by which time everything has arrived. */
@@ -86,7 +89,8 @@ function settle(shift: Shift): Shift {
   for (const c of CHECKS) {
     const is = state(c, now), was = shift.how[c.id]
     if (is) { how[c.id] = is; since[c.id] = shift.since[c.id] ?? shift.minute }
-    if (is !== was) next = note(next, `${c.title}: ${is === 'down' ? 'stopped working' : is === 'slow' ? 'turned slow' : 'working again'}.`)
+    // At night nobody is there to notice: it is the checks that say.
+    if (is !== was && !shift.night) next = note(next, `${c.title}: ${is === 'down' ? 'stopped working' : is === 'slow' ? 'turned slow' : 'working again'}.`)
   }
   return { ...next, company: now, provider, since, how }
 }
@@ -118,7 +122,11 @@ export function wait(shift: Shift): Shift {
 /** A change made on a site, from a console or by someone there. It takes a minute. */
 export function change(shift: Shift, id: SiteId, site: Site, what?: string, minutes = 1): Shift {
   const changed = { ...shift, company: { ...shift.company, sites: { ...shift.company.sites, [id]: site } } }
-  return pass(settle(what ? note(changed, what) : changed), minutes)
+  const next = pass(settle(what ? note(changed, what) : changed), minutes)
+  // A night keeps track of when something last moved: a look round changes nothing.
+  const was = shift.company.sites[id], moved = (s: Site) => JSON.stringify([s.cables, s.spare, s.switch?.running, s.switch?.startup, s.events.filter((e) => e.kind === 'reload').length])
+  if (!next.night || moved(was) === moved(site)) return next
+  return { ...next, night: { ...next.night, changedAt: next.minute, touched: true } }
 }
 
 /** Moves a site's traffic to its other line, or back. */

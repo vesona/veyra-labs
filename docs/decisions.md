@@ -270,3 +270,10 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
   and the lines' figures, never a VLAN, address or setting.
 - **Why.** Only the people whose traffic crosses the trouble should feel it, and the drawing must not give the
   cause away.
+
+### A change night is judged on how the switch was left (2026-12-26)
+
+- **Question.** What makes a planned change go well?
+- **Chosen.** Everything working, and the change either complete or wholly put back, both for full marks. What
+  people need is shown only when the checks are run.
+- **Why.** Rolling back in time is a real good result, and checking is the habit a change night is there to teach.

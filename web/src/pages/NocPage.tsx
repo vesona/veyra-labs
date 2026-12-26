@@ -8,6 +8,8 @@ import { dev } from '../lib/dev'
 import { CHECKS, type Check } from '../noc/checks'
 import { SITES, type SiteId } from '../noc/company'
 import { grade } from '../noc/grade'
+import { finish, gradeNight, NIGHT, startNight, changeOf, WINDOW } from '../noc/night'
+import NightPanel, { FinishNight } from '../noc/NightPanel'
 import { carried, LINES_OUT, type Which } from '../noc/network'
 import SiteNotes from '../noc/SiteNotes'
 import { affected, change, clockOf, EARLIEST, report, start, tell, switchLine, wait, type Shift } from '../noc/shift'
@@ -37,25 +39,36 @@ export default function NocPage() {
   useEffect(() => { if (shift) localStorage.setItem(KEY, JSON.stringify(shift)) }, [shift])
   // For the headless playthrough only; left out of a release build.
   useEffect(() => dev('noc', { get: () => shift, set: setShift }))
-  const begin = () => setShift(start(Math.floor(Math.random() * 2 ** 31)))
+  const seed = () => Math.floor(Math.random() * 2 ** 31)
+  const begin = () => setShift(start(seed()))
+  const again = () => { localStorage.removeItem(KEY); setShift(undefined) }
   if (!shift) {
     return (
-      <Page title="Network operations" subtitle="Keep Kestrel Freight’s head office and warehouse working." actions={<Button onClick={begin}>Start the shift</Button>}>
+      <Page title="Network operations" subtitle="Keep Kestrel Freight’s head office and warehouse working." actions={<div className="flex flex-wrap gap-2">
+        <Button onClick={begin}>Start the shift</Button>
+        <Button variant="secondary" onClick={() => setShift(startNight(seed()))}>Start a change night</Button>
+      </div>}>
         <SectionTabs set="SOC" />
         <div className="flex max-w-2xl flex-col gap-3">
           <p>The board shows what people need at each site. When something stops or turns slow, find out where the trouble really is, then fix it or pass it on, and tell the people it affects.</p>
-          <p className="text-muted">Reading costs no time. The clock moves when you change something, ask somebody to, or press Wait.</p>
+          <p>On a change night you make one planned change after hours. Nobody is there to complain, so run the checks yourself, and put it back if it will not come right.</p>
+          <p className="text-muted">Reading costs no time. The clock moves when you change something, ask somebody to, run the checks or press Wait.</p>
         </div>
       </Page>
     )
   }
-  return <Desk shift={shift} setShift={setShift} again={begin} />
+  return <Desk key={shift.seed} shift={shift} setShift={setShift} again={again} />
 }
 
 function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift) => void; again: () => void }) {
-  const red = CHECKS.filter((c) => shift.since[c.id] !== undefined).sort((a, b) => shift.since[a.id] - shift.since[b.id])
+  const night = shift.night
+  // By day the board is live. At night it shows what the last run of the checks found.
+  const how = night ? night.checked.how : shift.how
+  const seen = night ? { ...shift, how, since: Object.fromEntries(Object.keys(how).map((id) => [id, night.checked.at])) } : shift
+  const clock = (minute: number) => clockOf(minute + (night ? NIGHT : 0))
+  const red = CHECKS.filter((c) => seen.since[c.id] !== undefined).sort((a, b) => seen.since[a.id] - seen.since[b.id])
   const [picked, setPicked] = useState<string>()
-  const [site, setSite] = useState<SiteId>(red[0]?.site ?? 'office')
+  const [site, setSite] = useState<SiteId>(night ? changeOf(night).site : red[0]?.site ?? 'office')
   const [tool, setShown] = useState<Tool | undefined>(shift.handover === undefined ? undefined : 'report')
   // Whatever opened a window gets the keyboard back when it closes. A dialog with no trigger of its own would lose it.
   const opener = useRef<HTMLElement>(null)
@@ -91,7 +104,10 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
   useEffect(() => {
     if (!over || shift.counted || sending.has(shift.seed)) return
     sending.add(shift.seed)
-    void fetch(`/api/places/jobs/noc-shift?score=${grade(shift).score}`, { method: 'POST' })
+    const score = shift.night ? gradeNight(shift).score : grade(shift).score
+    // A night on which nothing was touched is not a go at anything.
+    if (shift.night && !shift.night.touched) return
+    void fetch(`/api/places/jobs/noc-shift?score=${score}`, { method: 'POST' })
       .then((answer) => { if (answer.ok) setShift({ ...shift, counted: true }) }, () => {})
       .finally(() => sending.delete(shift.seed))
   }, [over, shift, setShift])
@@ -101,34 +117,38 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
       <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b-2 border-ink pb-3">
         <h1 className="font-serif text-2xl font-semibold">Network operations</h1>
         <span className="text-muted">Kestrel Freight</span>
-        <span className="ml-auto font-mono" aria-label="Time">{clockOf(shift.minute)}</span>
+        <span className="ml-auto font-mono" aria-label="Time">{clock(shift.minute)}</span>
         {over ? <>
           <Button variant="secondary" size="sm" onClick={() => setTool('report')}>Report</Button>
-          <Button size="sm" onClick={() => { again(); setTool(undefined); setTerminals({}); setPicked(undefined) }}>New shift</Button>
+          <Button size="sm" onClick={again}>New shift</Button>
+        </> : night ? <>
+          <Button variant="secondary" size="sm" onClick={() => setTool('handover')}>Finish the night</Button>
+          {shift.minute > WINDOW && <p className="w-full text-right text-sm text-warn">The window closed at {clock(WINDOW)}. Leave things working, one way or the other.</p>}
         </> : <>
           <Button variant="secondary" size="sm" onClick={() => setShift(wait(shift))}>Wait</Button>
           <Button variant="secondary" size="sm" disabled={early} aria-describedby={early ? 'locked' : undefined} onClick={() => setTool('handover')}>Hand over the shift</Button>
-          {early && <p id="locked" className="w-full text-right text-sm text-muted">More can go wrong until {clockOf(EARLIEST)}, so you cannot hand over yet. Fix what is down, or press Wait.</p>}
+          {early && <p id="locked" className="w-full text-right text-sm text-muted">More can go wrong until {clock(EARLIEST)}, so you cannot hand over yet. Fix what is down, or press Wait.</p>}
         </>}
       </header>
 
       <div className="grid grid-cols-1 items-start gap-x-8 gap-y-6 pt-4 md:grid-cols-2 lg:grid-cols-[17rem_minmax(0,1fr)_21rem]">
         <section aria-label="Needs attention">
           <h2 className={heading}>Needs attention</h2>
-          {!red.length && <p className="text-muted">Everything is working.</p>}
+          {night && <p className="mb-2 text-sm text-muted">{night.checked.at ? `From the checks at ${clock(night.checked.at)}.` : 'The checks have not been run tonight. All was well at the end of the day.'}{night.checked.at > 0 && night.changedAt > night.checked.at && ' Something has changed since.'}</p>}
+          {!red.length && (!night || night.checked.at > 0) && <p className="text-muted">Everything is working.</p>}
           <ul>
             {red.map((c) => (
               <li key={c.id}>
                 <button type="button" aria-pressed={chosen?.id === c.id} onClick={() => pick(c)} className="block w-full cursor-pointer border-b border-l-3 border-b-line border-l-transparent py-2 pl-3 text-left hover:bg-sunk aria-pressed:border-l-accent aria-pressed:bg-surface">
-                  <span className="font-semibold"><span aria-hidden className={cn('mr-1.5', shift.how[c.id] === 'slow' ? 'text-warn' : 'text-bad')}>{shift.how[c.id] === 'slow' ? '◐' : '✕'}</span>{c.title}<span className="sr-only"> is {shift.how[c.id]}</span></span>
-                  <span className="block text-sm text-muted">{shift.how[c.id] === 'slow' && 'Slow · '}{SITES[c.site].name} · since {clockOf(shift.since[c.id])} · {c.people} {c.people === 1 ? 'person' : 'people'}</span>
+                  <span className="font-semibold"><span aria-hidden className={cn('mr-1.5', how[c.id] === 'slow' ? 'text-warn' : 'text-bad')}>{how[c.id] === 'slow' ? '◐' : '✕'}</span>{c.title}<span className="sr-only"> is {how[c.id]}</span></span>
+                  <span className="block text-sm text-muted">{how[c.id] === 'slow' && 'Slow · '}{SITES[c.site].name} · since {clock(seen.since[c.id])} · {c.people} {c.people === 1 ? 'person' : 'people'}</span>
                 </button>
               </li>
             ))}
           </ul>
           <h2 className={cn(heading, 'mt-6')}>Shift log</h2>
           <ol tabIndex={0} aria-label="Shift log" className="flex max-h-72 flex-col-reverse overflow-y-auto text-sm" data-lenis-prevent>
-            {[...shift.log].reverse().map((e, i) => <li key={shift.log.length - i} className="border-b border-line py-1"><span className="mr-2 font-mono text-muted">{clockOf(e.at)}</span><span className="whitespace-pre-line">{e.text}</span></li>)}
+            {[...shift.log].reverse().map((e, i) => <li key={shift.log.length - i} className="border-b border-line py-1"><span className="mr-2 font-mono text-muted">{clock(e.at)}</span><span className="whitespace-pre-line">{e.text}</span></li>)}
           </ol>
         </section>
 
@@ -136,8 +156,8 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
         <section aria-label="Sites" className="max-lg:order-last max-lg:md:col-span-2">
           <h2 className={heading}>Sites</h2>
           <div className="mb-5 flex gap-3">
-            <SiteBox id="office" shift={shift} on={site === 'office'} pick={setSite} />
-            <SiteBox id="warehouse" shift={shift} on={site === 'warehouse'} pick={setSite} />
+            <SiteBox id="office" shift={seen} on={site === 'office'} pick={setSite} />
+            <SiteBox id="warehouse" shift={seen} on={site === 'warehouse'} pick={setSite} />
           </div>
           <h2 className={heading}>{SITES[site].name}</h2>
           <div className="mb-4">
@@ -148,7 +168,7 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
             {CHECKS.filter((c) => c.site === site).map((c) => (
               <li key={c.id} className="flex justify-between gap-3 border-b border-line py-1.5">
                 <span>{c.title}{c.team !== SITES[site].name && <span className="text-sm text-muted"> · {c.team}</span>}</span>
-                {!shift.how[c.id] ? <span className="text-good">✓ Working</span> : <button type="button" className={cn('cursor-pointer font-semibold underline-offset-4 hover:underline', shift.how[c.id] === 'slow' ? 'text-warn' : 'text-bad')} onClick={() => pick(c)}>{shift.how[c.id] === 'slow' ? '◐ Slow' : '✕ Down'}</button>}
+                {!how[c.id] ? <span className={night && !night.checked.at ? 'text-muted' : 'text-good'}>{night && !night.checked.at ? 'Not checked' : '✓ Working'}</span> : <button type="button" className={cn('cursor-pointer font-semibold underline-offset-4 hover:underline', how[c.id] === 'slow' ? 'text-warn' : 'text-bad')} onClick={() => pick(c)}>{how[c.id] === 'slow' ? '◐ Slow' : '✕ Down'}</button>}
               </li>
             ))}
           </ul>
@@ -159,15 +179,18 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
         </section>
 
         <section aria-label="Work">
+          {night ? <NightPanel shift={shift} clock={clock} set={setShift} /> : <>
           <h2 className={heading}>{chosen ? chosen.title : SITES[site].name}</h2>
-          <p className="mb-4">{chosen ? shift.how[chosen.id] === 'slow' ? chosen.slow : chosen.down : 'Nothing here needs you right now.'}</p>
+          <p className="mb-4">{chosen ? how[chosen.id] === 'slow' ? chosen.slow : chosen.down : 'Nothing here needs you right now.'}</p>
+          </>}
           <h2 className={heading}>Work on the {SITES[site].name.toLowerCase()}</h2>
           <div className="mb-6 flex flex-wrap gap-2">
             <Button size="sm" disabled={over} onClick={() => setTool('switch')}>Switch console</Button>
             <Button variant="secondary" size="sm" disabled={over} onClick={() => setTool('server')}>Server</Button>
             <Button variant="secondary" size="sm" disabled={over} onClick={() => { setDevice(undefined); setTool('onsite') }}>Ask {SITES[site].contact} on site</Button>
-            <Button variant="secondary" size="sm" disabled={over} onClick={() => setShift(report(shift, site).shift)}>Call the provider</Button>
+            {!night && <Button variant="secondary" size="sm" disabled={over} onClick={() => setShift(report(shift, site).shift)}>Call the provider</Button>}
           </div>
+          {!night && <>
           <h2 className={heading}>Way out of the {SITES[site].name.toLowerCase()}</h2>
           <ul className="mb-2 text-sm">
             {lines.map((l) => <li key={l.which} className="flex justify-between gap-3 py-0.5"><span>{l.name}{l.inUse && ', in use'}</span><span className="text-muted">{l.note}</span></li>)}
@@ -181,10 +204,11 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
           <ul className="mb-2 text-sm">
             {affected(shift).map((team) => {
               const last = shift.updates.findLast((u) => u.teams.includes(team))
-              return <li key={team} className="flex justify-between gap-3 py-0.5"><span>{team}</span><span className="text-muted">{last ? `told at ${clockOf(last.at)}` : 'not told yet'}</span></li>
+              return <li key={team} className="flex justify-between gap-3 py-0.5"><span>{team}</span><span className="text-muted">{last ? `told at ${clock(last.at)}` : 'not told yet'}</span></li>
             })}
           </ul>
           <Button variant="secondary" size="sm" disabled={over} onClick={() => setTool('update')}>Write an update</Button>
+          </>}
         </section>
       </div>
 
@@ -197,12 +221,13 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
       <Modal open={tool === 'update'} onClose={close} title="Write an update">
         <UpdateForm shift={shift} send={(teams, state, note) => { setShift(tell(shift, teams, state, note)); close() }} />
       </Modal>
-      <Modal open={tool === 'handover'} onClose={close} title="Hand over the shift">
-        <Handover shift={shift} done={(note) => { setShift({ ...shift, handover: note }); setTool('report') }} />
+      <Modal open={tool === 'handover'} onClose={close} title={night ? 'Finish the night' : 'Hand over the shift'}>
+        {night ? <FinishNight shift={shift} finish={(claim, note) => { setShift(finish(shift, claim, note)); setTool('report') }} />
+          : <Handover shift={shift} done={(note) => { setShift({ ...shift, handover: note }); setTool('report') }} />}
       </Modal>
       {tool === 'server' && (
         <Overlay title={`${SITES[site].name} server`} close={close}>
-          <Suspense fallback={<Loading />}><ServerDesk key={site} id={site} site={net} clock={clockOf(shift.minute)} change={changed} close={close} /></Suspense>
+          <Suspense fallback={<Loading />}><ServerDesk key={site} id={site} site={net} clock={clock(shift.minute)} change={changed} close={close} /></Suspense>
         </Overlay>
       )}
       {tool === 'report' && over && <Report shift={shift} close={close} />}
@@ -211,23 +236,26 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
 }
 
 function SiteBox({ id, shift, on, pick }: { id: SiteId; shift: Shift; on: boolean; pick: (id: SiteId) => void }) {
+  const unknown = !!shift.night && !shift.night.checked.at
   const count = (how: 'down' | 'slow') => CHECKS.filter((c) => c.site === id && shift.how[c.id] === how).length
   const down = count('down'), slow = count('slow')
   return (
     <button type="button" aria-pressed={on} onClick={() => pick(id)} className={cn('w-44 min-w-0 cursor-pointer border px-3 py-2 text-left aria-pressed:bg-surface', down ? 'border-bad' : slow ? 'border-warn' : 'border-rule')}>
       <span className="block font-semibold">{SITES[id].name}</span>
-      <span className={cn('text-sm', down ? 'text-bad' : slow ? 'text-warn' : 'text-good')}>{down || slow ? [down && `✕ ${down} down`, slow && `◐ ${slow} slow`].filter(Boolean).join(' · ') : '✓ all working'}</span>
+      <span className={cn('text-sm', down ? 'text-bad' : slow ? 'text-warn' : unknown ? 'text-muted' : 'text-good')}>{down || slow ? [down && `✕ ${down} down`, slow && `◐ ${slow} slow`].filter(Boolean).join(' · ') : unknown ? 'not checked tonight' : '✓ all working'}</span>
     </button>
   )
 }
 
 function Report({ shift, close }: { shift: Shift; close: () => void }) {
-  const { results, score, causes } = grade(shift)
+  const night = !!shift.night
+  const { results, score, causes } = night ? gradeNight(shift) : grade(shift)
+  const clock = (minute: number) => clockOf(minute + (night ? NIGHT : 0))
   return (
     <Overlay title="Shift report" close={close}>
-      <ShiftReport title={`Score ${score} of 100`} job="Network operations" results={results} close={close}
+      <ShiftReport title={`Score ${score} of 100`} job={night ? 'Change night' : 'Network operations'} results={results} close={close}
         summary={[...causes, ...(shift.handover ? [`Your note: “${shift.handover}”`] : [])]}
-        timeline={shift.log.map((e) => ({ at: e.at, stamp: clockOf(e.at), text: e.text }))} stopped={[]} commands={[]}
+        timeline={shift.log.map((e) => ({ at: e.at, stamp: clock(e.at), text: e.text }))} stopped={[]} commands={[]}
         actions={<Button onClick={close}>Back to the board</Button>} />
     </Overlay>
   )

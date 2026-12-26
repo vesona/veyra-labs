@@ -98,7 +98,7 @@ questions and submit. Answers are compared with what really happened, not judged
 
 ## The SOC alert queue
 Words: soc alert alerts queue shift triage analyst escalate close false positive alarm timeline incident report
-The SOC and NOC tab has the alert queue, and Network operations: a shift keeping a company's network working. A shift puts alerts from several simulated companies in one queue. Search each
+The SOC and NOC tab has the alert queue, and Network operations: a shift keeping a company's network working, or a change night making one planned switch change that can be rolled back. A shift puts alerts from several simulated companies in one queue. Search each
 company's logs, then Escalate or Close as false alarm, with a reason. Open a record and choose Add to the timeline.
 An escalated alert opens a short incident report. Submit the shift once every alert is decided; closing a real threat
 means it is not solved.

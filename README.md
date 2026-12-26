@@ -16,7 +16,8 @@ finding the cause and proving the fix, on problems you can try again. It is prac
 ## Small and quick
 
 The Windows download is **about 27 MB**. It is one program, and there is nothing else to install. The six 3D
-places, the music and the simulated servers are all in it. It opens in your web browser. Every room, object and person in
+places, the music and the simulated servers are all in it. It opens in your web browser. The app itself uses
+about 35 MB of memory at start and 50 to 80 MB in use, not counting your browser. Every room, object and person in
 3D is built in code, so there are no model files.
 
 ## One job, from the first sign to the fix

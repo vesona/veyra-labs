@@ -141,6 +141,9 @@ public sealed class Store
         ("$failure", a.Failure),
         ("$save", a.SaveName), ("$savedAt", a.SavedAt is { } saved ? Text(saved) : null), ("$running", a.SavedRunning), ("$box", a.Box), ("$optional", a.WritingOptional));
 
+    public void SetExerciseVersion(string id, int version) =>
+        Execute("UPDATE attempts SET exercise_version=$ver WHERE id=$id", ("$id", id), ("$ver", version));
+
     // One column each, and only while the attempt is open: writing the whole row from an earlier read could reopen one that
     // has just been finished.
     public bool SaveHypothesis(string id, string hypothesis) =>

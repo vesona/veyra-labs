@@ -69,7 +69,11 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
             // A simulated problem with a saved machine carries on; finished machines are dropped.
             // Investigations are files on disk, so they survive a restart.
             if (InvestigationKind.Find(attempt.ExerciseId) is not null) continue;
-            if (attempt.LabId is null && attempt.Status == "active" && store.FindSim(attempt.Id) is not null) continue;
+            if (attempt.LabId is null && attempt.Status == "active" && store.FindSim(attempt.Id) is not null)
+            {
+                BringUpToDate(attempt);
+                continue;
+            }
             if (attempt.LabId is null && saved.Contains(attempt.Id)) store.DeleteSim(attempt.Id);
 
             if (attempt.LabId is null && attempt.Status is "active" or "preparing")
@@ -82,6 +86,28 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
                     NeedsRestore = attempt.Box.Length == 0,
                     Failure = attempt.Box.Length == 0 ? "Veyra Labs closed while it was setting up the exercise. Restore the VM before using it."
                         : "Veyra Labs closed while it was setting up the exercise. The VM itself was not changed." });
+        }
+    }
+
+    // Projects that grew in a later version and ask for files that an attempt started before it does not have. Their
+    // new setup steps only add files, so they can be run on the learner's server without undoing any of the work.
+    private static readonly (string Exercise, int Version, string Operation)[] Grown =
+    [
+        ("project-team-folder", 2, "install_team_files"),
+        ("project-offboard-leaver", 2, "install_leaver_leftovers"),
+    ];
+
+    private void BringUpToDate(AttemptRecord attempt)
+    {
+        foreach (var grown in Grown)
+        {
+            if (grown.Exercise != attempt.ExerciseId || attempt.ExerciseVersion >= grown.Version) continue;
+            if (library.Find(grown.Exercise) is not { } definition || Simulated(attempt.Id) is not { } sim) continue;
+            foreach (var step in ExerciseLibrary.Instantiate(definition, attempt.Seed).Operations)
+                if (step.Op == grown.Operation) sim.Machine.Apply(step);
+            store.SaveSim(attempt.Id, sim.Machine.Export());
+            store.SetExerciseVersion(attempt.Id, definition.Version);
+            store.AddEvent(attempt.Id, "Updated", "This project grew in the new version. What it now asks for is on the server.");
         }
     }
 

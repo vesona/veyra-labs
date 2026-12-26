@@ -1,4 +1,6 @@
 import { Aimed, useAim } from '../places/aim'
+import { wiring } from '../site/map'
+import { warehouse } from '../site/warehouse'
 import { Help } from '../places/Help'
 import { forgetHints } from '../places/hintsAsked'
 import { Phone } from '../places/Phone'
@@ -19,6 +21,7 @@ import { CallSheet, MorningBar, PersonSheet, MorningEnd, JobEnd } from '../cases
 import { keepBehind, moved, PEOPLE, RATE, report_in, restart, signOff, site as morningSite, start, tick, unlabelled, waitForLorry, departs, clock, type Morning, type Variation, type Who, call, callBack } from '../site/morning'
 import { createWarehouse } from '../cases/warehouse/scene'
 import { read, type ReadId } from '../cases/warehouse/story'
+import NetworkMap from '../components/NetworkMap'
 import { Button, NoRoom } from '../components/ui'
 import { useFill } from '../lib/useFill'
 import { addressFault, addressOf, cable, inPort, linked, reaches, setAddress, storm, vlanName, vlanOf, type Site, type Static } from '../site/model'
@@ -58,6 +61,9 @@ type Terminal = { mode: Mode; lines: string[] }
 const newTerminal: Terminal = { mode: { at: 'exec' }, lines: ['sw-bay, a simulated switch. Type ? for the commands.'] }
 
 const items = upsItems(new THREE.Scene(), { ups: [0, 0, 0], rocker: [0, 0, 0], server: [0, 0, 0], shelf: [0, 0, 0], tray: [0, 0, 0], setFlap: () => {} })
+
+// From the site as it should be, never the job's own, so the drawing cannot tell anything about the fault.
+const installed = wiring(warehouse())
 
 export default function WarehousePage() {
   const host = useRef<HTMLDivElement>(null)
@@ -365,6 +371,11 @@ export default function WarehousePage() {
           {!checked && test}
           {checked && !morning && <Button onClick={() => setOpen({ sheet: 'end' })}>{passed ? 'Finish the job' : 'Give up and see why'}</Button>}
           {checked && passed && morning && !morning.gone && <Button onClick={() => { setMorning(waitForLorry(morning, net)); setOpen(undefined) }}>Wait for the lorry</Button>}
+        </div>
+        <div className="border-t border-line pt-3">
+          <h3 className="mb-1 font-semibold">What is on the network</h3>
+          <p className="mb-2 text-sm text-muted">What is installed. It does not show ports, or what is working.</p>
+          <NetworkMap label="What is on the network" map={installed} uplinks={[{ name: 'Provider line', note: '', inUse: true, up: true }]} />
         </div>
         <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 border-t border-line pt-3 text-sm">
           <button type="button" className="link cursor-pointer" onClick={() => setOpen({ sheet: 'brief' })}>Other job</button>

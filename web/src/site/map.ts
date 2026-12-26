@@ -16,3 +16,6 @@ export function siteMap(site: Site): SiteMap {
   }))
   return { switch: site.switch?.name, devices: devices.sort((a, b) => (a.port ?? 99) - (b.port ?? 99)) }
 }
+
+/** Only what is connected to what, for where ports and link lights are for the player to find out. */
+export const wiring = (site: Site): SiteMap => ({ ...siteMap(site), devices: siteMap(site).devices.map(({ port: _, ...d }) => ({ ...d, up: true })) })

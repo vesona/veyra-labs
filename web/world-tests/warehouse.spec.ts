@@ -1,5 +1,6 @@
 /** The warehouse's network rules that no picture is needed for: the spare lead's loop and what stops it. */
 import { expect, test } from '@playwright/test'
+import { wiring } from '../src/site/map'
 import { interfaceTable, run, type Mode } from '../src/cases/warehouse/cli'
 import { looped, reaches, storm, type Site } from '../src/site/model'
 import * as morning from '../src/site/morning'
@@ -42,4 +43,10 @@ test('the best ending speaks of pulled cables only when some were', () => {
   expect(told(0)).toMatchObject({ title: 'Textbook Morning' })
   expect(told(0).text).not.toContain('pulled')
   expect(told(1).text).toContain('before you pulled it')
+})
+
+test('the notebook drawing gives no port and no state, only what is installed', () => {
+  const drawn = wiring(warehouse())
+  expect(drawn.devices.length).toBeGreaterThan(5)
+  for (const d of drawn.devices) expect([d.port, d.up]).toEqual([undefined, true])
 })

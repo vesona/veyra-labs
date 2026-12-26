@@ -4,7 +4,8 @@
 
 Menus
 - Settings is a gear at the top right. Shift settings is a gear link on the alert queue.
-- One New problem button asks for a lab, designs one with your model or lets you pick the faults.
+- One Create a problem page: describe it, chat with the AI, or build it yourself.
+- Two lessons for complete beginners: your first commands, and what an IP address is.
 - Networking drills are a topic of Questions. Rooms open from their topic in Learn.
 
 Scripting

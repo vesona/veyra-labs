@@ -6,7 +6,8 @@ own computer.
 ## Simpler menus
 
 - Fewer tabs. Settings is a gear at the top right.
-- One New problem button for every way of making a problem.
+- One Create a problem page for every way of making a problem.
+- Start from zero: two new lessons on your first commands and on IP addresses.
 - Networking drills are in Questions, and each topic's room opens from Learn.
 
 ## Scripting

@@ -18,13 +18,13 @@ export default function GettingStarted({ solved }: { solved: boolean }) {
     // The office and the simulated server are Ubuntu machines, so only Linux is offered them.
     ...system === 'linux' ? [
       ...tabPlaces ? [{ done: Object.keys(localStorage).some((k) => k.startsWith('veyralabs.night.')), title: 'Look round Wren House at night', detail: 'A small company where the broken servers are yours to fix.', to: '/night' }] : [],
-      { done: solved, title: 'Solve your first problem', detail: 'Start on the simulated server. No VM needed.', to: '/problems' },
+      { done: solved, title: 'Solve your first problem', detail: 'On a pretend server inside the app. Nothing real can break.', to: '/problems' },
     ] : [],
     {
       done: ai.data?.connected ?? false, title: 'Connect your local AI (optional)',
-      detail: ai.data ? (ai.data.connected ? ai.data.message : 'Start the server in LM Studio, then check Settings.') : 'Checking…', to: '/settings',
+      detail: ai.data ? (ai.data.connected ? ai.data.message : 'An AI that runs on this computer, using the free app LM Studio. Everything important works without it.') : 'Checking…', to: '/settings',
     },
-    { done: !!labs.data?.length, title: 'Add a real lab VM (optional)', detail: 'Your own server in VMware, guided step by step.', to: '/settings' },
+    { done: !!labs.data?.length, title: 'Add a real lab VM (optional)', detail: 'A virtual machine (VM) is a computer running inside your computer. For later, when you want a real one.', to: '/settings' },
   ]
   if (dismissed || !labs.data || steps.every((s) => s.done)) return null
 

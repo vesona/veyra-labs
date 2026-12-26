@@ -26,7 +26,8 @@ same servers can be shown as a list.
 
 ## Lessons
 Words: learn learning lesson lessons teach tutor study read explain topic check course
-The Learn tab has short lessons written by hand, so they need no model. Each has a few ideas, some with a model to
+The Learn tab has short lessons written by hand, so they need no model. A complete beginner starts with Your first
+commands, then What is an IP address?. Each has a few ideas, some with a model to
 try or commands to step through, then a knowledge check and the problems and projects that practise it. Passing the
 check first time is worth two points, on a later go one. The lab partner can see the lesson you are on; its
 buttons only put a request in the message box, and you send it. For a topic with no lesson, ask the partner to teach it.
@@ -87,9 +88,9 @@ in a scratch terminal. Settings, Advanced can shut idle VMs down after a time yo
 
 ## Creating and managing problems
 Words: create make own custom draft session add delete remove restore rename problem exercise
-Problems, then New problem: say what you want and a lab is built at once. The same page leads to Design with your
-model (a conversation, saved in sessions that can be renamed or deleted; you add the draft to Problems) and to Pick the
-faults, which needs no model. On Problems you can also delete a problem
+Problems, then Create a problem: say what you want and a lab is built at once. The same page leads to Create by chat
+(a conversation, saved in sessions that can be renamed or deleted; you add the draft to Problems) and to Build it
+yourself, which needs no model. On Problems you can also delete a problem
 (past results and skills are kept) and restore it from the Deleted section.
 
 ## Investigations

@@ -1,4 +1,5 @@
 import { WhatIsChecked } from '../components/Written'
+import NewHere from '../components/NewHere'
 import { preloaded } from '../lib/preload'
 import { Check, Loader2, X } from 'lucide-react'
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
@@ -223,8 +224,9 @@ export default function AttemptPage() {
         {active && !walking && (
           <ol className="mt-6">
             <li className="mb-5"><WhatIsChecked what={project?.script === 'powershell' ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></li>
+            {!project && !attempt.labId && <NewHere />}
             <Step number={1} done={!!attempt.hypothesis} title={project ? 'Plan it' : 'Form a hypothesis'} htmlFor="hypothesis"
-              help={(project ? 'What will you make, and in what order?' : 'What do you suspect, and why?') + (free ? ' Optional.' : ' Required before the first hint.')}>
+              help={(project ? 'What will you make, and in what order?' : 'What do you think is wrong, and why? A first guess is fine.') + (free ? ' Optional.' : ' Required before the first hint.')}>
               <Saved id={`attempt.${attempt.id}.hypothesis`} saved={attempt.hypothesis}>
                 <textarea id="hypothesis" rows={3} value={hypothesis} onChange={(e) => setHypothesis(e.target.value)} placeholder={project ? 'First I will … then … and check it by …' : 'I think the problem is … because …'} />
                 <p className="text-sm text-muted">{free ? 'At least 20 characters if you save one.' : toGo(hypothesis)}</p>

@@ -51,7 +51,7 @@ export default function CreatePage() {
   if (!sessions.data) return <Loading error={sessions.error} />
 
   return (
-    <Page title="Design a problem" subtitle="Describe the problem you want to practice. Your local model drafts it from faults the lab knows how to make and undo." back={<BackToProblems to="/ask" name="New problem" />}>
+    <Page title="Create by chat" subtitle="Describe what you want to practice. The AI on your computer drafts a problem, and you change it until you like it." back={<BackToProblems to="/ask" name="Create a problem" />}>
       <div className="grid gap-x-8 gap-y-6 md:grid-cols-[13rem_minmax(0,1fr)]">
         <aside aria-label="Sessions">
           <Button variant="secondary" size="sm" className="w-full" onClick={create}><Plus size={15} aria-hidden /> New session</Button>

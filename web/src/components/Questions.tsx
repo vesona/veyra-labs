@@ -1,6 +1,6 @@
 import { Check, Loader2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { post, request, skillName } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { ModelNeeded } from './ModelPicker'
@@ -131,6 +131,9 @@ export default function Questions() {
         {set.answered > 0 && <span className="tabular-nums">{set.correct} of {set.answered} answered right so far{set.due > 0 && ` · ${set.due} due for review`}</span>}
       </div>
 
+      {set.answered === 0 && (
+        <p className="mb-5 text-sm text-muted">New to this? Guessing is fine, or <Link to="/learn" className="link">read a lesson first</Link>.</p>
+      )}
       {set.questions.length === 0 && (
         <p className="reading pb-7" role="status">
           No questions in this topic just now.

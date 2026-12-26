@@ -11,9 +11,9 @@ export default function AddProblem({ added }: { added: () => void }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}><Plus size={15} aria-hidden /> Pick the faults</Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Add a problem"
-        description="Pick what breaks and write the ticket. It needs no AI model.">
+      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}><Plus size={15} aria-hidden /> Build it</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Build a problem"
+        description="Tick what should go wrong and write what the user reports. No AI needed.">
         <Form done={() => { setOpen(false); added() }} />
       </Modal>
     </>
@@ -54,7 +54,7 @@ function Form({ done }: { done: () => void }) {
           placeholder="What a user reports. Describe symptoms, not causes." />
       </label>
       <fieldset>
-        <legend className="font-semibold">What breaks <span className="font-normal text-muted">(one to {maximum})</span></legend>
+        <legend className="font-semibold">What goes wrong <span className="font-normal text-muted">(one to {maximum})</span></legend>
         <Alert>{faults.error}</Alert>
         {groups.map((group) => {
           const entries = faults.data!.filter((f) => f.family === group)
@@ -78,7 +78,7 @@ function Form({ done }: { done: () => void }) {
         })}
       </fieldset>
       <p className="text-sm text-muted">
-        Choosing faults yourself means you know the answer. To be surprised, <Link to="/create" className="link">describe it to your model</Link> instead.
+        Ticking it yourself means you know the answer. To be surprised, <Link to="/create" className="link">chat with the AI</Link> instead.
       </p>
       <Alert>{failure}</Alert>
       <Button type="submit" className="w-full" disabled={busy || !title.trim() || picked.length === 0}>

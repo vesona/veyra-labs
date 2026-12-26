@@ -89,7 +89,10 @@ public static class LearningPath
                 : passed.Count == 0 && solved.Count == 0 ? $"Start here. It takes about {lesson.Minutes} minutes and explains what the first problems ask of you."
                 : practice is null ? "The next lesson on the path."
                 : "The next lesson on the path. Its problems follow.";
-            return new(Read(lesson, why), practice is null ? null : Solve(practice, "Or try a problem that uses it first."));
+            // A lesson on the very basics has no problem of its own, so someone who knows it is offered the way past.
+            var past = practice is null ? open.FirstOrDefault(l => l != lesson && l.Practice.Length > 0 && l.After.All(passed.Contains)) : null;
+            return new(Read(lesson, why), practice is not null ? Solve(practice, "Or try a problem that uses it first.")
+                : past is null ? null : Read(past, "Know this already?"));
         }
 
         return problems.FirstOrDefault(e => !solved.Contains(e.Id)) is { } left

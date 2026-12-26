@@ -18,8 +18,8 @@ test.afterEach(() => expect(errors).toEqual([]))
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
 
-for (const [path, title] of [['/', 'Today'], ['/learn', 'Learn'], ['/rooms', 'Learn'], ['/ask', 'New problem'], ['/problems', 'Problems'], ['/problems?view=questions', 'Problems'], ['/projects', 'Projects'],
-  ['/skills', 'Skills'], ['/history', 'History'], ['/create', 'Design a problem'], ['/sandbox', ''], ['/soc', 'SOC'], ['/settings', 'Settings'],
+for (const [path, title] of [['/', 'Today'], ['/learn', 'Learn'], ['/rooms', 'Learn'], ['/ask', 'Create a problem'], ['/problems', 'Problems'], ['/problems?view=questions', 'Problems'], ['/projects', 'Projects'],
+  ['/skills', 'Skills'], ['/history', 'History'], ['/create', 'Create by chat'], ['/sandbox', ''], ['/soc', 'SOC'], ['/settings', 'Settings'],
   ['/settings/appearance', ''], ['/settings/advanced', '']]) {
   test(`${path} opens`, async ({ page }) => {
     await page.goto(path)
@@ -28,8 +28,7 @@ for (const [path, title] of [['/', 'Today'], ['/learn', 'Learn'], ['/rooms', 'Le
 }
 
 test('a lesson: step through it, try the model, pass the check', async ({ page }) => {
-  await page.goto('/learn')
-  await page.getByRole('link', { name: 'Read the lesson' }).click()
+  await page.goto('/learn/file-permissions')
   await expect(heading(page, 'Reading file permissions')).toBeVisible()
 
   await page.getByRole('button', { name: 'Show what it prints' }).click()

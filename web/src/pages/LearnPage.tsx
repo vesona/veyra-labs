@@ -23,12 +23,21 @@ export default function LearnPage() {
   }
 
   return (
-    <Page title="Learn" subtitle="Short lessons, each ending in a check. A topic’s room adds things to fix and questions.">
+    <Page title="Learn" subtitle="From your first command to fixing real faults. No experience needed.">
       {data.next && (
         <Section title="Start here">
           <p className="font-serif text-xl font-semibold"><Link to={`/learn/${data.next.id}`} className="hover:text-accent">{data.next.title}</Link></p>
           <p className="mt-1 text-muted">{data.next.reason}</p>
           <Button asChild className="mt-3"><Link to={`/learn/${data.next.id}`}>Read the lesson</Link></Button>
+        </Section>
+      )}
+
+      {!wanted.trim() && (
+        <Section title="What you will learn" aside={`${data.lessons.length} short lessons`}>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            {skills.map((skill) => <li key={skill}><a href={`#${skill}`} className="link">{skillName(skill)}</a></li>)}
+          </ul>
+          <p className="mt-3 text-sm text-muted">Read a lesson, pass its short check, then fix something broken that uses it.</p>
         </Section>
       )}
 
@@ -48,7 +57,7 @@ export default function LearnPage() {
       {skills.map((skill) => {
         const lessons = shown.filter((l) => l.skill === skill)
         return (
-          <Section key={skill} title={skillName(skill)} aside={<>
+          <Section key={skill} id={skill} title={skillName(skill)} aside={<>
             <p>{lessons.filter((l) => l.completed).length} of {lessons.length} completed</p>
             {rooms?.filter((r) => r.skill === skill).sort((a, b) => a.part - b.part).map((r) => (
               <p key={r.id} className="mt-1"><Link to={`/rooms/${r.id}`} className="link">{r.parts > 1 ? `Room, part ${r.part}` : 'Open the room'}</Link>

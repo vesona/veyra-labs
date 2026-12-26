@@ -40,8 +40,8 @@ export const sections = [
       { to: '/problems', label: 'Tickets', note: 'Fix a broken server' },
       { to: '/problems?view=questions', label: 'Questions', note: 'Short checks on what you practiced' },
       { to: '/problems?view=networking', label: 'Networking drills', note: 'IPv4 and network output, in Questions' },
-      { to: '/ask', label: 'New problem', note: 'Ask for a lab, design one, or pick the faults' },
-      { to: '/create', label: 'Design a problem', note: 'In a conversation with your AI model' },
+      { to: '/ask', label: 'Create a problem', note: 'Describe it, chat with AI, or build it yourself' },
+      { to: '/create', label: 'Create by chat', note: 'In a conversation with your AI model' },
     ],
   },
   {

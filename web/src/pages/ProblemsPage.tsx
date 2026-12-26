@@ -139,7 +139,7 @@ export default function ProblemsPage() {
   return (
     <Page title="Problems" subtitle={drilling ? (system === 'linux' ? 'Read Linux network output and work with IPv4.' : 'Work with IPv4 addresses and subnets.') : asking ? 'Short questions on what you have practiced.' : 'Realistic tickets. Find the cause, fix it, explain it.'}
       actions={
-        !asking && !drilling && <Button asChild variant="secondary" size="sm"><Link to="/ask"><Plus size={15} aria-hidden /> New problem</Link></Button>
+        !asking && !drilling && <Button asChild variant="secondary" size="sm"><Link to="/ask"><Plus size={15} aria-hidden /> Create a problem</Link></Button>
       }>
       <SectionTabs set="Problems" />
       {drilling || asking ? <Questions /> : <>

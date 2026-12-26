@@ -185,7 +185,7 @@ function Places({ here }: { here?: ReactNode }) {
       <ul>
         {places.map((p) => (
           <li key={p.id} className="border-b border-line">
-            <Link to={p.jobs.length === 1 ? p.jobs[0].to : '/places'} className="block py-2 hover:bg-sunk">
+            <Link to={p.jobs.length === 1 ? p.jobs[0].to : `/places#${p.id}`} className="block py-2 hover:bg-sunk">
               <span className="block text-base font-semibold">{p.name}</span>
               <span className="block text-sm text-muted">{p.note}</span>
             </Link>

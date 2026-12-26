@@ -191,7 +191,7 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
         app('users', 'Users and groups', 'users', <Accounts site={site} change={change} />, { size: [540, 500] }),
         app('shares', 'Shared folders', 'shared', <Shares site={site} change={change} browse={(at) => keep({ ...left, at })} />, { size: [520, 440] }),
         app('services', 'Services', 'services', <Services site={site} change={change} />),
-        app('log', 'Event log', 'log', <Events site={site} />, { size: [760, 460] }),
+        app('log', 'Event log', 'log', <Events site={site} />, { size: [760, 460], large: true }),
         app('tasks', 'Task Manager', 'tasks', <TaskManager site={site} change={change} />, { size: [520, 340] }),
         app('network', 'Network', 'network', <Network site={site} change={change} />, { size: [460, 420] }),
         app('taskschd', 'Task Scheduler', 'clock', <Scheduler site={site} change={change} />, { size: [640, 360] }),
@@ -199,7 +199,7 @@ export function ServerDesktop({ job, brief, asks, tried, restart, terminal, show
         app('wf', 'Windows Firewall', 'firewall', <HostFirewall site={site} change={change} />, { size: [640, 380] }),
         app('nettest', 'Network tools', 'pulse', <NetworkTest site={site} />, { size: [520, 380] }),
         app('settings', 'Settings', 'settings', <Appearance walls={WALLS} personal={personal} change={personalize} />, { size: [540, 540] }),
-        app('shell', 'PowerShell', 'shell', <PowerShell site={site} change={typed} terminal={terminal} show={show} />, { dark: true, wide: true, size: [760, 440] }),
+        app('shell', 'PowerShell', 'shell', <PowerShell site={site} change={typed} terminal={terminal} show={show} />, { dark: true, wide: true, large: true, size: [760, 440] }),
         ...games(desk),
       ]} /></div>
   )

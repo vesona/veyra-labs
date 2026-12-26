@@ -28,6 +28,7 @@ Simulated desktops
 - The text editor finds and replaces. Settings adds and removes names in /etc/hosts.
 - The lab partner is also a program on the desktop. Last Hop is a new game.
 - Typing is heard in the desktop's terminals, if Sound is on. A terminal there does less work at each key press.
+- Desktop programs open in windows sized for what they do, not filling the screen. Each comes back where you left it.
 
 The clinic's Windows server
 - Users and groups can add and delete accounts, set passwords and change who is in a group.

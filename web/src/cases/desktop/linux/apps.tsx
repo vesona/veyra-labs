@@ -54,12 +54,12 @@ const ownApps = (attempt: string): App[] => [...sharedApps(`linux:${attempt}`), 
 function serverApps(attempt: string, restarts: number, lasting?: boolean, host?: string): App[] {
   const kept = `${attempt}#${restarts}`
   return [
-    { id: 'shell', title: 'Terminal', icon: 'shell', size: [720, 460], dark: true, wide: true, body: <Terminals attempt={attempt} host={host} /> },
+    { id: 'shell', title: 'Terminal', icon: 'shell', size: [720, 460], large: true, dark: true, wide: true, body: <Terminals attempt={attempt} host={host} /> },
     { id: 'files', title: 'Files', icon: 'files', size: [880, 500], body: <FilesProgram attempt={attempt} kept={kept} lasting={lasting} /> },
     { id: 'editor', title: 'Text editor', icon: 'text', size: [640, 460], body: <EditorProgram attempt={attempt} kept={kept} lasting={lasting} /> },
     { id: 'monitor', title: 'System monitor', icon: 'monitor', size: [680, 480], body: <Monitor attempt={attempt} /> },
     { id: 'services', title: 'Services', icon: 'services', size: [760, 500], body: <Services attempt={attempt} /> },
-    { id: 'logs', title: 'Logs', icon: 'log', size: [780, 480], body: <Logs attempt={attempt} /> },
+    { id: 'logs', title: 'Logs', icon: 'log', size: [780, 480], large: true, body: <Logs attempt={attempt} /> },
     { id: 'accounts', title: 'Users and groups', icon: 'users', size: [720, 540], body: <Users attempt={attempt} /> },
     { id: 'firewall', title: 'Firewall', icon: 'firewall', size: [760, 540], body: <Firewall attempt={attempt} /> },
     { id: 'disks', title: 'Disks', icon: 'disk', size: [700, 500], body: <Disks attempt={attempt} /> },

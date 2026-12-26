@@ -12,6 +12,16 @@ export function left<T>(desk: string, lasting?: boolean): T | undefined {
   return open.get(desk) as T | undefined
 }
 
+/** Where each program's window was last put by hand, on whichever desktop. */
+export type Placed = { x: number; y: number; w: number; h: number; snap?: 'left' | 'right' | 'full' }
+const PLACED = 'veyralabs.desk.window.'
+
+export function placed(app: string): Placed | undefined {
+  try { return JSON.parse(localStorage.getItem(PLACED + app) ?? '') as Placed } catch { return undefined }
+}
+
+export const keepPlaced = (app: string, { x, y, w, h, snap }: Placed) => localStorage.setItem(PLACED + app, JSON.stringify({ x, y, w, h, snap }))
+
 export function leave<T>(desk: string, how: T, lasting?: boolean) {
   open.set(desk, how)
   if (lasting) localStorage.setItem(KEPT + desk, JSON.stringify(how))

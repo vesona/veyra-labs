@@ -1,5 +1,6 @@
 {
   "id": "locked-out-at-nine",
+  "responds": true,
   "title": "Locked out at nine",
   "teaser": "A sign-in from the internet on a morning the help desk was busy. Does anything here need an incident response?",
   "difficulty": 2,

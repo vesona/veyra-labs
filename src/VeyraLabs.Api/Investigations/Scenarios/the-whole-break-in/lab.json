@@ -1,6 +1,7 @@
 {
   "opens": "regular-lookups",
   "id": "the-whole-break-in",
+  "responds": true,
   "title": "The whole break-in",
   "teaser": "One strange name in the DNS records. Trace it all the way back to how someone got in.",
   "difficulty": 4,

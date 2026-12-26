@@ -32,9 +32,10 @@ public sealed class SocAssistant(AiClient ai, Store store, CaseStore cases, SocS
     public IAsyncEnumerable<string> ExplainRecordAsync(ExplainRecord request, CancellationToken cancel)
     {
         var caseId = string.IsNullOrEmpty(request.CaseId) ? request.AttemptId : request.CaseId;
-        if (caseId == request.AttemptId) investigations.Case(caseId); // refuses anything that is not an investigation
+        var investigation = caseId == request.AttemptId;
+        if (investigation) investigations.Case(caseId); // refuses anything that is not an investigation
         else shifts.RequireCase(request.AttemptId, caseId);
-        var record = cases.Events(caseId).FirstOrDefault(e => e.Id == request.Record) ?? throw new LabException("That record is not in these logs.", 404);
+        var record = (investigation ? cases.Events(caseId) : shifts.Records(request.AttemptId, caseId)).FirstOrDefault(e => e.Id == request.Record) ?? throw new LabException("That record is not in these logs.", 404);
         var fields = string.Join('\n', record.Fields.Where(f => f.Value.Length > 0).Take(40).Select(f => $"{f.Name}={Cut(f.Value, 300)}"));
         return Answer($"You explain one log record to someone learning security analysis: what kind of event it is, what its most useful fields mean here, and what to look up next.\n{Rules}",
             $"<data>\nSource: {record.Source}, event {record.EventId}, host {record.Host}, {record.Time}\n{fields}\n</data>", cancel);

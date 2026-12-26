@@ -13,7 +13,7 @@ const pageSize = 100
 const term = (name: string, value: string) => /\s/.test(value) ? `${name}="${value.replaceAll('"', '')}"` : `${name}=${value}`
 
 /** Every record of the incident on one timeline, with filtering, counting by field and the raw fields of each record. */
-export default function LogExplorer({ url, sources, hosts, initial, alert, actions, explain }: {
+export default function LogExplorer({ url, sources, hosts, initial, alert, actions, lead, explain, version }: {
   /** The search address of one case's records. */
   url: string; sources: string[]; hosts: string[]
   /** What the search starts with, such as what an alert is about. */
@@ -22,8 +22,12 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
   alert?: { title: string; host: string; time: string; records: string[]; offset: number } | null
   /** What can be done with a record, shown under its fields. */
   actions?: (event: LogEvent) => ReactNode
+  /** What has to be in reach without scrolling past the fields, shown above them. */
+  lead?: (event: LogEvent) => ReactNode
   /** Whose logs these are, so a record can be explained by the model. */
   explain?: { attemptId: string; caseId?: string }
+  /** Changes when the records behind the address do, so they are asked for again. */
+  version?: string
 }) {
   const { prefs } = usePrefs()
   const everything = { source: '', host: '', eventId: '', text: '', groupBy: '', around: '', offset: 0 }
@@ -53,7 +57,7 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
     const timer = setTimeout(() => request<LogPage>(`${url}?${query}`, 'GET', undefined, controller.signal)
       .then((p) => { setPage(p); setError(''); setStale(false) }, (e: Error) => { if (!controller.signal.aborted) { setError(e.message); setStale(false) } }), 200)
     return () => { clearTimeout(timer); controller.abort() }
-  }, [url, filter])
+  }, [url, filter, version])
 
   // The record that was asked about is brought into view inside the list; the page itself stays where it is.
   const list = useRef<HTMLDivElement>(null)
@@ -126,7 +130,7 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
           <tbody>
             {page?.events.map((event) => (
               <Row key={event.id} event={event} marked={alert?.records.includes(event.id)} open={open === event.id} toggle={() => setOpen(open === event.id ? '' : event.id)}
-                addTerm={addTerm} around={showAround} jump={filter.around === event.id} actions={actions} explain={prefs.socAi ? explain : undefined} />
+                addTerm={addTerm} around={showAround} jump={filter.around === event.id} actions={actions} lead={lead} explain={prefs.socAi ? explain : undefined} />
             ))}
           </tbody>
         </table>
@@ -146,11 +150,12 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
   )
 }
 
-function Row({ event, marked, open, toggle, addTerm, around, jump, actions, explain }: {
+function Row({ event, marked, open, toggle, addTerm, around, jump, actions, lead, explain }: {
   event: LogEvent; marked?: boolean; open: boolean; toggle: () => void; addTerm: (name: string, value: string) => void
   /** Shows what else its computer logged then; `jump` marks the record that was asked about. */
   around: (event: LogEvent) => void; jump: boolean
   actions?: (event: LogEvent) => ReactNode
+  lead?: (event: LogEvent) => ReactNode
   explain?: { attemptId: string; caseId?: string }
 }) {
   const Icon = open ? ChevronDown : ChevronRight
@@ -174,6 +179,7 @@ function Row({ event, marked, open, toggle, addTerm, around, jump, actions, expl
               <CopyButton what="record" text={[`${stamp(event.time)} UTC ${event.host} ${event.source} ${event.id}`, event.summary, ...event.fields.map((f) => `${f.name}=${f.value}`)].join('\n')} />
               <button type="button" className="link ml-3 cursor-pointer" onClick={() => around(event)}>Show what else {event.host} logged then</button>
             </p>
+            {lead?.(event)}
             <dl className="mt-1 grid grid-cols-[minmax(7rem,12rem)_minmax(0,1fr)] gap-x-3 font-mono text-xs leading-5">
               {event.fields.map((f) => (
                 <Fragment key={f.name}>

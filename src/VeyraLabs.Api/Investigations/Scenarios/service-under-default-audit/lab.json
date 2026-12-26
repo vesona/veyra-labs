@@ -1,6 +1,7 @@
 {
   "opens": "new-service",
   "id": "service-under-default-audit",
+  "responds": true,
   "title": "Only the default records",
   "teaser": "An unfamiliar service on a server that kept Windows' default audit settings. How much can still be shown?",
   "difficulty": 3,

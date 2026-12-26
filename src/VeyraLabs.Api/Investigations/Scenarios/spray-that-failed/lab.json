@@ -1,5 +1,6 @@
 {
   "id": "spray-that-failed",
+  "responds": true,
   "title": "Knocking on the remote desktop port",
   "teaser": "Monitoring saw repeated connections to the remote desktop port over two evenings. Did anyone get in?",
   "difficulty": 2,

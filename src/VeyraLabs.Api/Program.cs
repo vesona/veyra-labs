@@ -397,6 +397,7 @@ namespace VeyraLabs.Api
 [JsonSerializable(typeof(SubmitShift))]
 [JsonSerializable(typeof(StartShift))]
 [JsonSerializable(typeof(AlertHint))]
+[JsonSerializable(typeof(Respond))]
 [JsonSerializable(typeof(ExplainRecord))]
 [JsonSerializable(typeof(PlaceStory))]
 [JsonSerializable(typeof(ReportCheck))]

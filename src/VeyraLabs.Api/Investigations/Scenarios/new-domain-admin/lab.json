@@ -1,6 +1,7 @@
 {
   "opens": "domain-admin-added",
   "id": "new-domain-admin",
+  "responds": true,
   "title": "A new name among the administrators",
   "teaser": "There is a domain administrator nobody remembers appointing. How did it happen?",
   "difficulty": 3,

@@ -13,9 +13,18 @@ export type CaseSheet = {
   id: string; organization: string; domain: string; timeZone: string; windowStart: string; days: number; records: number
   sources: string[]; hosts: string[]; timeline: PinView[]; address: string; account: string; host: string
 }
-export type Shift = { alerts: Alert[]; cases: CaseSheet[]; guidance: boolean; story: string }
+export type ActionKind = 'isolate' | 'block' | 'reset' | 'end'
+export type ActionTaken = { id: number; kind: ActionKind; target: string; time: string; undone: boolean }
+/** What one company has that can be acted on, and what has been done there. */
+export type ResponseCase = {
+  caseId: string; now: string; computers: string[]; addresses: string[]; accounts: string[]
+  sessions: { id: string; label: string }[]; done: ActionTaken[]
+}
+export type ResponseView = { clock: boolean; minutes: number; moreComing: boolean; cases: ResponseCase[] }
+/** `response` is set for a shift where the learner also acts on what they find. */
+export type Shift = { alerts: Alert[]; cases: CaseSheet[]; guidance: boolean; story: string; response?: ResponseView | null }
 export type ShiftOptions = {
-  companies: number; mix: Prefs['socMix']; hardest: Prefs['socHardest']; maxAlerts: number; hints: boolean; guidance: boolean; skip: string[]
+  companies: number; mix: Prefs['socMix']; hardest: Prefs['socHardest']; maxAlerts: number; hints: boolean; guidance: boolean; skip: string[]; respond?: boolean; clock?: boolean
 }
 export const optionsOf = (p: Prefs): ShiftOptions => ({
   companies: p.socCompanies, mix: p.socMix, hardest: p.socHardest, maxAlerts: p.socAlerts, hints: p.socHints, guidance: p.socGuidance,

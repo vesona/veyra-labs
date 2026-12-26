@@ -4,13 +4,15 @@ import { Link, useNavigate } from 'react-router'
 import AskModel from '../components/AskModel'
 import CaseDebrief from '../components/CaseDebrief'
 import LogExplorer from '../components/LogExplorer'
+import ResponsePanel, { Clock, RecordActions } from '../components/ResponsePanel'
 import SessionControls from '../components/SessionControls'
 import { Alert, Badge, Button, Difficulty, Loading, cn } from '../components/ui'
 import { Celebration } from '../components/visuals'
 import { statusName, post, request, useApi, type Attempt } from '../lib/api'
 import { stamp, type LogEvent } from '../lib/investigation'
+import { useAiReady } from '../lib/models'
 import { usePrefs } from '../lib/prefs'
-import { optionsOf, saved, workOf, type CaseSheet, type Alert as QueueAlert, type Sheet, type Shift, type Verdict, type Work } from '../lib/soc'
+import { optionsOf, saved, workOf, type ActionKind, type CaseSheet, type Alert as QueueAlert, type Sheet, type Shift, type Verdict, type Work } from '../lib/soc'
 import { Timer, worksheetWidths } from './AttemptPage'
 
 const said: Record<Verdict, string> = { '': 'Open', escalate: 'Escalated', close: 'Closed' }
@@ -56,6 +58,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
   const [graded, setGraded] = useState(false)
   const navigate = useNavigate()
   const { prefs } = usePrefs()
+  const ai = useAiReady()
   const free = !!attempt.writingOptional
 
   // Work is saved shortly after each change, and at once when the page is left.
@@ -67,8 +70,9 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
     const next = pending.current
     pending.current = null
     // One save at a time, so an older one cannot land after a newer one.
-    if (next) saving.current = saving.current.then(() => request(url, 'PUT', saved(next))).then(
-      () => setFailure(''), (e: Error) => { pending.current ??= next; setFailure(`Not saved. ${e.message}`) })
+    if (next) saving.current = saving.current.then(() => request<Shift>(url, 'PUT', saved(next))).then(
+      // Deciding moves the clock, so what comes back can hold new alerts.
+      (view) => { setFailure(''); if (view.response) setShift(view) }, (e: Error) => { pending.current ??= next; setFailure(`Not saved. ${e.message}`) })
     return saving.current
   }
   const leave = useRef(flush)
@@ -84,13 +88,20 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
 
   const alert = shift.alerts.find((a) => a.id === selected)!
   const company = shift.cases.find((c) => c.id === alert.caseId)!
-  const decision = work.decisions[alert.id]
+  // An alert that arrived after the page opened has no decision yet.
+  const decided = (id: string) => work.decisions[id] ?? { verdict: '' as Verdict, note: '' }
+  const decision = decided(alert.id)
+  const response = shift.response
+  const panel = response?.cases.find((c) => c.caseId === company.id)
   const sheet = work.sheets[company.id]
-  const escalated = shift.alerts.some((a) => a.caseId === company.id && work.decisions[a.id].verdict === 'escalate')
-  const open = shift.alerts.filter((a) => !work.decisions[a.id].verdict).length
+  const escalated = shift.alerts.some((a) => a.caseId === company.id && decided(a.id).verdict === 'escalate')
+  const open = shift.alerts.filter((a) => !decided(a.id).verdict).length
 
-  const decide = (next: Partial<Work['decisions'][string]>) =>
-    change((w) => ({ ...w, decisions: { ...w.decisions, [alert.id]: { ...w.decisions[alert.id], ...next } } }))
+  const decide = (next: Partial<Work['decisions'][string]>) => {
+    change((w) => ({ ...w, decisions: { ...w.decisions, [alert.id]: { ...(w.decisions[alert.id] ?? { verdict: '', note: '' }), ...next } } }))
+    // With a clock running, a verdict is sent at once. The timeout lets the change above land first.
+    if (response && next.verdict) window.setTimeout(() => void leave.current(), 0)
+  }
   const fill = (next: (sheet: Sheet) => Partial<Sheet>) =>
     change((w) => ({ ...w, sheets: { ...w.sheets, [company.id]: { ...w.sheets[company.id], ...next(w.sheets[company.id]) } } }))
   const pin = (event: LogEvent) => fill((s) => ({
@@ -110,6 +121,12 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
     setShift(await post<Shift>(`${url}/hints`, { alertId: alert.id }))
     reload()
   })
+  // Each of these changes the logs, after any work still waiting to be saved.
+  const move = (path: string, body: object) => run('move', async () => {
+    await flush()
+    setShift(await post<Shift>(`${url}/${path}`, body))
+  })
+  const act = (kind: ActionKind, target: string) => move('actions', { caseId: company.id, kind, target, alertId: alert.id })
   const submit = () => run('submit', async () => {
     await flush()
     if (pending.current) throw new Error('Your work could not be saved, so nothing was submitted.')
@@ -137,11 +154,13 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
         {active && (
           <p className="reading mt-3 border-y border-ink py-3">
             You look after {shift.cases.length} companies. For each alert, read the logs and either close it as a false alarm or
-            escalate it. Report on whatever you escalate. All of it is made up.
+            escalate it. Report on whatever you escalate. {response && 'You can also act, to stop an attack before it goes further. '}All of it is made up.
           </p>
         )}
 
         {shift.story && <p className="reading mt-3 text-muted italic">{shift.story}</p>}
+
+        {response && active && <Clock response={response} open={open} busy={!!busy} wait={() => move('wait', {})} />}
 
         <CaseDebrief attempt={attempt} fresh={graded} onChanged={onChanged} reload={reload} />
 
@@ -151,9 +170,14 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
         <ul>
           {shift.alerts.map((a) => (
             <QueueRow key={a.id} alert={a} organization={shift.cases.find((c) => c.id === a.caseId)!.organization}
-              verdict={work.decisions[a.id].verdict} selected={a.id === selected} choose={() => { setSelected(a.id); setShown((n) => n + 1) }} />
+              verdict={decided(a.id).verdict} selected={a.id === selected} choose={() => { setSelected(a.id); setShown((n) => n + 1) }} />
           ))}
         </ul>
+        {response && (
+          <p role="status" className="mt-1 text-sm font-semibold empty:hidden">
+            {shift.alerts.length > loaded.alerts.length && `${shift.alerts.length - loaded.alerts.length} new since you opened this page.`}
+          </p>
+        )}
 
         <section aria-label={`Alert ${alert.id}`} className="mt-5">
           <h2 className="font-serif text-lg leading-snug font-semibold">{alert.id}. {alert.title}</h2>
@@ -167,7 +191,8 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
               <Button size="sm" variant="ghost" className="px-0" disabled={!!busy} onClick={hint}>{alert.hints.length ? 'Another hint' : 'Hint'} (10 points)</Button>
             </div>
           )}
-          {active && prefs.socAi && <AskModel key={alert.id} url={`${url}/alerts/${alert.id}/explain`} label="Explain this kind of alert" />}
+          {active && prefs.socAi && <AskModel key={alert.id} quiet url={`${url}/alerts/${alert.id}/explain`} label="Explain this kind of alert" />}
+          {active && prefs.socAi && !ai.ready && <p className="text-sm text-muted">No model is ready. <Link to="/settings" className="link">Set one up in Settings</Link>.</p>}
           {active && (
             <>
               <div role="group" aria-label="Verdict" className="mt-2 flex flex-wrap gap-2">
@@ -184,6 +209,11 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
           {!active && decision.note && <p className="mt-1 text-sm text-muted">Your reason: {decision.note}</p>}
         </section>
 
+        {panel && (
+          <ResponsePanel key={company.id} organization={company.organization} panel={panel} editable={active} busy={!!busy}
+            act={act} undo={(id) => move(`actions/${id}/undo`, {})} />
+        )}
+
         <Timeline company={company} sheet={sheet} editable={active} fill={fill} unpin={unpin} />
 
         {escalated && (
@@ -197,10 +227,10 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
             <textarea id="explanation" rows={5} className="mt-2" value={explanation} placeholder="At which company, what happened, and what to do now"
               onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} />
             <p className="text-sm text-muted">
-              {open ? `Decide the ${open} open ${open === 1 ? 'alert' : 'alerts'} first.` : free ? 'Optional, and still good practice: a clear handover is part of the job.' : 'At least 20 characters.'}
+              {open ? `Decide the ${open} open ${open === 1 ? 'alert' : 'alerts'} first.` : response?.moreComing ? 'The shift is not over. Wait for the next alert.' : free ? 'Optional, and still good practice: a clear handover is part of the job.' : 'At least 20 characters.'}
             </p>
-            {prefs.socAi && (!free || !!explanation.trim()) && <AskModel url={`${url}/report-check`} body={() => { void flush(); return { explanation } }} label="Ask my model to review the handover" />}
-            <Button className="mt-2" disabled={!!busy || open > 0 || (!free && explanation.trim().length < 20)} onClick={submit}>
+            {prefs.socAi && (!free || !!explanation.trim()) && <AskModel quiet url={`${url}/report-check`} body={() => { void flush(); return { explanation } }} label="Ask my model to review the handover" />}
+            <Button className="mt-2" disabled={!!busy || open > 0 || !!response?.moreComing || (!free && explanation.trim().length < 20)} onClick={submit}>
               {busy === 'submit' ? <><Loader2 size={16} className="animate-spin" /> Grading…</> : 'Submit the shift'}
             </Button>
           </section>
@@ -223,19 +253,25 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
 
       <section aria-label="Logs" className="flex h-[36rem] min-w-0 flex-col bg-surface lg:h-auto lg:flex-1">
         <p className="border-b border-line px-3 py-1.5 text-sm text-muted">
-          Logs of <b className="text-ink">{company.organization}</b>: {company.records.toLocaleString()} records over {company.days} days
+          Logs of <b className="text-ink">{company.organization}</b>: {company.records.toLocaleString()} records {response?.clock ? 'so far,' : `over ${company.days} days`}{' '}
           from {stamp(company.windowStart)} UTC. Business hours are {company.timeZone}.
+          {panel?.now && <> Logs run up to <b className="text-ink">{stamp(panel.now)}</b>.</>}
         </p>
         <div className="min-h-0 flex-1">
           <LogExplorer key={`${alert.id}.${shown}`} url={`${url}/cases/${company.id}/logs`} sources={company.sources} hosts={company.hosts}
             explain={{ attemptId: attempt.id, caseId: company.id }}
+            version={response && panel ? `${response.minutes}.${panel.done.length}.${panel.done.filter((d) => d.undone).length}` : undefined}
             initial={alert.search ? { eventId: alert.search.eventId ? String(alert.search.eventId) : '', text: alert.search.text } : undefined}
-            actions={active ? (event) => sheet.timeline.some((p) => p.pin.record === event.id)
-              ? <Button size="sm" variant="secondary" className="mt-2" onClick={() => unpin(event.id)}>Remove from the timeline</Button>
-              : sheet.timeline.length >= MOST_PINS
-                ? <p className="mt-2 text-sm text-muted">This timeline is full at {MOST_PINS} records. Remove one to add another.</p>
-                : <Button size="sm" variant="secondary" className="mt-2" onClick={() => pin(event)}>Add to the timeline</Button>
-              : undefined} />
+            lead={active && panel ? (event) => <RecordActions event={event} panel={panel} busy={!!busy} act={act} /> : undefined}
+            actions={active ? (event) => (
+              <>
+                {sheet.timeline.some((p) => p.pin.record === event.id)
+                  ? <Button size="sm" variant="secondary" className="mt-2" onClick={() => unpin(event.id)}>Remove from the timeline</Button>
+                  : sheet.timeline.length >= MOST_PINS
+                    ? <p className="mt-2 text-sm text-muted">This timeline is full at {MOST_PINS} records. Remove one to add another.</p>
+                    : <Button size="sm" variant="secondary" className="mt-2" onClick={() => pin(event)}>Add to the timeline</Button>}
+              </>
+            ) : undefined} />
         </div>
       </section>
     </main>

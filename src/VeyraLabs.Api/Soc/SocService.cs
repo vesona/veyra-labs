@@ -10,7 +10,7 @@ namespace VeyraLabs.Api.Soc;
 /// A shift on the alert queue: several companies' logs, the alerts the rules raised on them, and the learner's verdicts,
 /// timelines and reports. It is one attempt, so history, skills and the debrief work as they do elsewhere.
 /// </summary>
-public sealed class SocService(Store store, CaseStore cases, IInvestigationSource source, AttemptService attempts)
+public sealed partial class SocService(Store store, CaseStore cases, IInvestigationSource source, AttemptService attempts)
 {
     private const int MostPins = 40;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -61,7 +61,8 @@ public sealed class SocService(Store store, CaseStore cases, IInvestigationSourc
     private (Shift, int Records) Build(int seed, ShiftOptions options)
     {
         var random = new Random(seed);
-        var allowed = InvestigationKind.All.Where(k => !k.Linux && !options.Skip!.Contains(k.ExerciseId)).ToArray();
+        // A shift where the learner responds draws only from cases played through that way.
+        var allowed = InvestigationKind.All.Where(k => !k.Linux && (!options.Respond || k.Responds) && !options.Skip!.Contains(k.ExerciseId)).ToArray();
         if (allowed.Length == 0) throw new LabException("Leave at least one case ticked.");
         var easy = allowed.Where(k => k.Difficulty <= options.Hardest).ToArray();
 
@@ -75,6 +76,8 @@ public sealed class SocService(Store store, CaseStore cases, IInvestigationSourc
         }
         var attacks = Pool(true);
         var harmless = Pool(false);
+        // While responding is new it stays small: two or three companies.
+        if (options.Respond) options = options with { Companies = Math.Clamp(options.Companies, 2, 3) };
         var attacked = attacks.Length == 0 ? 0 : harmless.Length == 0 ? options.Companies : options.Attacked(options.Companies);
         var chosen = Enumerable.Range(0, attacked).Select(i => attacks[i % attacks.Length])
             .Concat(Enumerable.Range(0, options.Companies - attacked).Select(i => harmless[i % harmless.Length])).ToArray();
@@ -90,18 +93,25 @@ public sealed class SocService(Store store, CaseStore cases, IInvestigationSourc
             var id = Guid.NewGuid().ToString("n");
             var raised = DetectionRules.Run(id, generated.Events);
             if (raised.Count == 0) continue;
+            DateTimeOffset? start = null;
+            if (options.Timed)
+            {
+                start = StartOf(id, generated, random);
+                raised = DetectionRules.Run(id, [.. generated.Events.TakeWhile(e => CaseReplay.At(e) <= start)]);
+            }
             cases.Save(id, generated);
             records += generated.Events.Length;
-            list.Add(new ShiftCase(id, kind.ExerciseId));
+            list.Add(new ShiftCase(id, kind.ExerciseId, start));
             alerts.AddRange(raised);
             // A shortened queue still has something from every company, and a real alert from every attacked one.
             var real = new CaseFacts(kind, generated.File, generated.Events, [.. raised]).Real;
             var from = real.Length > 0 ? real : [.. raised];
+            // Later alerts are not all there yet, so a responding shift is never shortened.
             needed.Add(from[random.Next(from.Length)]);
         }
         if (alerts.Count == 0) throw new LabException("No alerts came out of these logs.", 500);
 
-        if (options.MaxAlerts > 0 && alerts.Count > options.MaxAlerts)
+        if (!options.Respond && options.MaxAlerts > 0 && alerts.Count > options.MaxAlerts)
         {
             var rest = alerts.Except(needed).ToArray();
             random.Shuffle(rest);
@@ -132,7 +142,7 @@ public sealed class SocService(Store store, CaseStore cases, IInvestigationSourc
         var sheets = shift.Cases.Select(c =>
         {
             var file = File(c.Id);
-            var events = cases.Events(c.Id);
+            var events = Seen(shift, c);
             var work = shift.Work.GetValueOrDefault(c.Id);
             var pins = work?.Timeline ?? [];
             var byId = pins.Length == 0 ? [] : events.ToDictionary(e => e.Id);
@@ -142,7 +152,8 @@ public sealed class SocService(Store store, CaseStore cases, IInvestigationSourc
                 [.. pins.Where(p => byId.ContainsKey(p.Record)).Select(p => new PinView(p, byId[p.Record])).OrderBy(p => p.Event.Time, StringComparer.Ordinal)],
                 work?.Address ?? "", work?.Account ?? "", work?.Host ?? "");
         }).ToArray();
-        return new ShiftView(alerts, sheets, shift.Options.Guidance, shift.Story);
+        return new ShiftView(alerts, sheets, shift.Options.Guidance, shift.Story,
+            shift.Options.Respond ? ResponseViewOf(shift) : null);
     }
 
     /// <summary>The next hint on an alert. It costs points, as hints do everywhere.</summary>
@@ -174,16 +185,20 @@ public sealed class SocService(Store store, CaseStore cases, IInvestigationSourc
 
     public (SocAlert Alert, LogEvent[] Records) Alert(string attemptId, string alertId)
     {
-        var alert = Find(attemptId).Shift.Alerts.FirstOrDefault(a => a.Id == alertId) ?? throw new LabException("Unknown alert.", 404);
+        var shift = Find(attemptId).Shift;
+        var alert = shift.Alerts.FirstOrDefault(a => a.Id == alertId) ?? throw new LabException("Unknown alert.", 404);
         var wanted = alert.Records.ToHashSet();
-        return (alert, [.. cases.Events(alert.CaseId).Where(e => wanted.Contains(e.Id))]);
+        return (alert, [.. Seen(shift, alert.CaseId).Where(e => wanted.Contains(e.Id))]);
     }
 
     public LogPage Query(string attemptId, string caseId, LogQuery query)
     {
         RequireCase(attemptId, caseId);
-        return InvestigationService.Search(cases.Events(caseId), query);
+        return InvestigationService.Search(Records(attemptId, caseId), query);
     }
+
+    /// <summary>A company's records as far as the learner has got: all of them, unless the shift is one they respond in.</summary>
+    public LogEvent[] Records(string attemptId, string caseId) => Seen(Find(attemptId).Shift, caseId);
 
     /// <summary>Saves verdicts, timelines and reports as they are made.</summary>
     public async Task<ShiftView> SaveAsync(string attemptId, ShiftWork work)
@@ -201,7 +216,9 @@ public sealed class SocService(Store store, CaseStore cases, IInvestigationSourc
                 .ToDictionary(w => w.Key, w => new CaseWork(
                     [.. (w.Value.Timeline ?? []).Where(p => p is not null).DistinctBy(p => p.Record).Take(MostPins).Select(p => new Pin(Trim(p.Record, 100), Trim(p.Note, 300)))],
                     Trim(w.Value.Address, 100), Trim(w.Value.Account, 100), Trim(w.Value.Host, 100)));
-            cases.SaveShift(attempt.Id, shift with { Decisions = decisions, Work = sheets });
+            var next = shift with { Decisions = decisions, Work = sheets };
+            if (next.Options.Timed) next = Decided(next);
+            cases.SaveShift(attempt.Id, next);
             return View(attemptId);
         }
         finally { _gate.Release(); }
@@ -218,10 +235,13 @@ public sealed class SocService(Store store, CaseStore cases, IInvestigationSourc
             var (attempt, shift) = Active(attemptId);
             var open = shift.Alerts.Count(a => shift.Decisions.GetValueOrDefault(a.Id)?.Verdict is not (ShiftGrading.Escalate or ShiftGrading.Close));
             if (open > 0) throw new LabException($"Close or escalate every alert first. {open} still open.", 409);
+            if (shift.Options.Timed && NextAlert(shift) is not null) throw new LabException("The shift is not over. Wait for the next alert.", 409);
 
             var results = new List<QuestionResult>();
             var happened = new List<string>();
             var missed = false;
+            var running = false;
+            var stopped = 0;
             foreach (var one in shift.Cases)
             {
                 var kind = InvestigationKind.Find(one.ExerciseId) ?? throw new LabException("This shift used a case that is no longer installed.", 410);
@@ -231,10 +251,17 @@ public sealed class SocService(Store store, CaseStore cases, IInvestigationSourc
                 results.AddRange(ShiftGrading.Case(shift, one, file, events, facts, out var lost));
                 missed |= lost;
                 happened.Add($"{file.Organization}: {file.WhatHappened}");
+                if (!shift.Options.Respond) continue;
+                var outcome = ResponseOf(shift, one, file, events, facts);
+                results.AddRange(outcome.Results);
+                stopped += outcome.PeopleStopped;
+                running |= outcome.Running;
+                if (outcome.Story.Length > 0) happened.Add(outcome.Story);
             }
 
             var solvedBefore = store.Attempts().Any(a => a.ExerciseId == Kind.ExerciseId && a.Resolved);
             var card = ShiftGrading.Score(Kind.Difficulty, [.. results], attempt.Hints, missed, solvedBefore);
+            card = ResponseGrading.WorkLost(ResponseGrading.Running(card, running), stopped);
             // A short shift pays less.
             card = card with { Xp = (int)(card.Xp * Scoring.ShiftShare(attempt.ExerciseVersion)) };
             var debrief = new Debrief(card, string.Join("\n\n", happened),
@@ -279,6 +306,9 @@ public static class SocApi
         api.MapGet("/soc/shifts/{id}/cases/{caseId}/logs", (string id, string caseId, string? source, string? host, int? eventId, string? text,
             string? groupBy, int? offset, string? around, SocService s) => s.Query(id, caseId, new(source, host, eventId, text, groupBy, offset ?? 0, around)));
         api.MapPut("/soc/shifts/{id}", (string id, ShiftWork w, SocService s) => s.SaveAsync(id, w));
+        api.MapPost("/soc/shifts/{id}/actions", (string id, Respond r, SocService s) => s.RespondAsync(id, r));
+        api.MapPost("/soc/shifts/{id}/actions/{action:int}/undo", (string id, int action, SocService s) => s.UndoAsync(id, action));
+        api.MapPost("/soc/shifts/{id}/wait", (string id, SocService s) => s.WaitAsync(id));
         api.MapPost("/soc/shifts/{id}/submit", (string id, SubmitShift r, SocService s) => s.SubmitAsync(id, r));
     }
 }

@@ -1,5 +1,6 @@
 {
   "id": "account-left-behind",
+  "responds": true,
   "title": "An administrator nobody created",
   "teaser": "A review found an unfamiliar administrator account on the remote desktop server. When did it appear, and who made it?",
   "difficulty": 3,

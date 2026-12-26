@@ -30,7 +30,11 @@ public sealed class VeyraAdapter : IInvestigationSource
             [.. q.Options.Select(o => new CaseOption(o.Id, o.Text))], [.. q.Hints], q.Answer, q.Explanation, [.. q.EvidenceRecordIds])).ToArray();
         var file = new CaseFile(made.Briefing, made.Organization, made.DnsDomain, made.TimeZone, made.WindowStart, made.Days,
             $"{made.Summary}\n\n{made.Background}", [.. made.Objectives], questions,
-            made.MaliciousRecordIds.IsDefaultOrEmpty ? null : [.. made.MaliciousRecordIds]);
+            made.MaliciousRecordIds.IsDefaultOrEmpty ? null : [.. made.MaliciousRecordIds])
+        {
+            Steps = made.Steps.IsDefaultOrEmpty ? null : [.. made.Steps.Select(s => new CaseStep(s.Id, s.After, s.Within))],
+            RecordSteps = made.Records.Where(r => r.Step is not null).ToDictionary(r => r.Id, r => r.Step!),
+        };
         // Records arrive already in one timeline across all sources.
         return new GeneratedCase(file, [.. made.Records.Select(Event)]);
     }

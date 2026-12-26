@@ -1,5 +1,6 @@
 {
   "id": "agent-on-the-server",
+  "responds": true,
   "title": "An agent on the server",
   "teaser": "Something new runs on a server that people outside the office can reach. Who put it there, and does it matter?",
   "difficulty": 2,

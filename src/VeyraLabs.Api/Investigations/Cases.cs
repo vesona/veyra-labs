@@ -20,6 +20,9 @@ public sealed record InvestigationKind(string Id, string Title, string Teaser, i
     /// </summary>
     public string? Opens { get; init; }
 
+    /// <summary>Ready for a shift where the learner responds: the case has been played through that way.</summary>
+    public bool Responds { get; init; }
+
     /// <summary>A Linux server's logs. Alert shifts and their rules read Windows records only.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Linux => Id.StartsWith("linux-", StringComparison.Ordinal);
@@ -42,13 +45,13 @@ public sealed record InvestigationKind(string Id, string Title, string Teaser, i
         new("rdp-password-spray", "The slow remote desktop server",
             "The office manager says the remote desktop server felt slow one morning. Did anything unusual happen?",
             2, 30, ["log-analysis", "authentication", "incident-response"], 12, 7,
-            ["q-attacker-address", "q-operator-address", "q-compromised-account"]),
+            ["q-attacker-address", "q-operator-address", "q-compromised-account"]) { Responds = true },
         new("stale-mobile-lockouts", "The account that keeps locking",
             "An employee's account keeps getting locked out. The help desk has unlocked it more than once.",
-            2, 20, ["log-analysis", "authentication"], 10, 5) { Opens = "repeated-lockouts" },
+            2, 20, ["log-analysis", "authentication"], 10, 5) { Opens = "repeated-lockouts", Responds = true },
         new("admin-discovery-troubleshooting", "An alert on the server",
             "A detection rule fired on commands run on the remote desktop server. Does this need an incident response?",
-            1, 15, ["log-analysis", "incident-response"], 8, 3) { Opens = "discovery-commands" },
+            1, 15, ["log-analysis", "incident-response"], 8, 3) { Opens = "discovery-commands", Responds = true },
         new("linux-web-server-morning", "A name nobody recognizes",
             "A Linux web server has an account nobody remembers asking for. Did anything happen to it?",
             2, 25, ["log-analysis", "authentication", "incident-response"], 0, 3,
@@ -92,7 +95,18 @@ public sealed record LogEvent(string Id, string Time, string Source, string Host
 
 /// <summary>Everything about one generated incident except its logs.</summary>
 public sealed record CaseFile(string Briefing, string Organization, string Domain, string TimeZone, string WindowStart, int Days,
-    string WhatHappened, string[] Objectives, CaseQuestion[] Questions, string[]? MaliciousRecords = null);
+    string WhatHappened, string[] Objectives, CaseQuestion[] Questions, string[]? MaliciousRecords = null)
+{
+    /// <summary>
+    /// The story's steps and which record each one made. Ground truth, like the answers: a step's name says what
+    /// happened, so neither leaves the server.
+    /// </summary>
+    public CaseStep[]? Steps { get; init; }
+    public Dictionary<string, string>? RecordSteps { get; init; }
+}
+
+/// <summary>One step of what happened, what it starts after and whose session it happens inside.</summary>
+public sealed record CaseStep(string Id, string? After, string? Within);
 
 public sealed record GeneratedCase(CaseFile File, LogEvent[] Events);
 

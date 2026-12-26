@@ -1,6 +1,7 @@
 {
   "opens": "discovery-commands",
   "id": "intrusion-among-admin-work",
+  "responds": true,
   "title": "Two people running commands",
   "teaser": "Command alerts fired on the remote desktop server over a couple of days. Which of them matter?",
   "difficulty": 3,

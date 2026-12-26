@@ -1,5 +1,6 @@
 {
   "id": "intruder-stays",
+  "responds": true,
   "title": "Processes at night",
   "teaser": "Monitoring flagged unusual programs running on the remote desktop server overnight. What was done, and by whom?",
   "difficulty": 3,

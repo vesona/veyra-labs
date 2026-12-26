@@ -1,6 +1,7 @@
 {
   "opens": "regular-lookups",
   "id": "calls-for-updates",
+  "responds": true,
   "title": "A new name in the DNS records",
   "teaser": "The server started asking for a name nobody recognizes. Is something calling out, or is this ordinary software?",
   "difficulty": 3,

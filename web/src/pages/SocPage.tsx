@@ -20,6 +20,9 @@ export default function SocPage() {
   const { prefs, set } = usePrefs()
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
+  // A trial: kept on this computer, apart from the other shift settings.
+  const [respond, setRespond] = useState(() => localStorage.getItem('veyralabs.soc.respond') === 'true')
+  const [clock, setClock] = useState(() => localStorage.getItem('veyralabs.soc.clock') !== 'false')
   // An opening the model wrote for the next shift.
   const [story, setStory] = useState('')
   const navigate = useNavigate()
@@ -32,7 +35,7 @@ export default function SocPage() {
     setBusy(true)
     setFailure('')
     try {
-      const attempt = await post<Attempt>('/api/soc/shifts', { options: optionsOf(prefs), story })
+      const attempt = await post<Attempt>('/api/soc/shifts', { options: { ...optionsOf(prefs), respond, clock }, story })
       navigate(`/attempts/${attempt.id}`)
     } catch (e) {
       setFailure((e as Error).message)
@@ -51,7 +54,7 @@ export default function SocPage() {
         </p>
         <p className="mt-3 flex flex-wrap items-center gap-x-4 text-sm text-muted">
           <Difficulty level={data.difficulty} />
-          <span>About {prefs.socCompanies * 10} minutes with {prefs.socCompanies} {prefs.socCompanies === 1 ? 'company' : 'companies'}</span>
+          <span>{respond ? 'About 20 minutes' : `About ${prefs.socCompanies * 10} minutes with ${prefs.socCompanies} ${prefs.socCompanies === 1 ? 'company' : 'companies'}`}</span>
           {data.completed > 0 && <span>{data.completed} finished · best {data.bestScore}</span>}
         </p>
         <p className="mt-2 text-sm text-muted"><span className="font-semibold">Skills:</span> {data.skills.map(skillName).join(', ')}</p>
@@ -59,6 +62,22 @@ export default function SocPage() {
         <Alert>{failure}</Alert>
         {!data.available && <p className="note mt-3 text-sm [--note:var(--warn)]">The alert queue needs Veyra, which this copy of Veyra Labs was built without. To add it, clone Veyra beside Veyra Labs and build again, as the README describes. Lessons and problems work without it.</p>}
         {data.available && !data.openAttemptId && <div className="mt-4"><WritingChoice label="Require a written handover note" /></div>}
+        {data.available && !data.openAttemptId && (
+          <label className="mt-3 flex items-start gap-2.5">
+            <input type="checkbox" className="mt-1" checked={respond}
+              onChange={(e) => { setRespond(e.target.checked); localStorage.setItem('veyralabs.soc.respond', String(e.target.checked)) }} />
+            <span><span className="font-semibold">Respond to what you find (trial)</span>
+              <span className="block text-sm text-muted">Isolate computers, block addresses and more, and see what it changes. Two or three companies.</span></span>
+          </label>
+        )}
+        {data.available && !data.openAttemptId && respond && (
+          <label className="mt-2 ml-6 flex items-start gap-2.5">
+            <input type="checkbox" className="mt-1" checked={clock}
+              onChange={(e) => { setClock(e.target.checked); localStorage.setItem('veyralabs.soc.clock', String(e.target.checked)) }} />
+            <span><span className="font-semibold">Run a clock</span>
+              <span className="block text-sm text-muted">Time passes and the attack can get further. Off, all the logs are there from the start and you only choose what to do.</span></span>
+          </label>
+        )}
         <div className="mt-4">
           {data.openAttemptId ? (
             <Button asChild><Link to={`/attempts/${data.openAttemptId}`}>Continue your shift</Link></Button>

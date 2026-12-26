@@ -3,7 +3,8 @@ using VeyraLabs.Api.Investigations;
 namespace VeyraLabs.Api.Soc;
 
 /// <summary>One company's logs in a shift.</summary>
-public sealed record ShiftCase(string Id, string ExerciseId);
+/// <param name="Start">In a shift with a clock, the moment this company's logs have reached when it begins.</param>
+public sealed record ShiftCase(string Id, string ExerciseId, DateTimeOffset? Start = null);
 
 public sealed record Pin(string Record, string Note);
 public sealed record AlertDecision(string Verdict, string Note);
@@ -15,10 +16,14 @@ public sealed record CaseWork(Pin[] Timeline, string Address, string Account, st
 /// what each rule looks for and starts the log search on the alert's records.
 /// </summary>
 public sealed record ShiftOptions(int Companies = 4, string Mix = "some", int Hardest = 3, int MaxAlerts = 0,
-    bool Hints = true, bool Guidance = true, string[]? Skip = null)
+    bool Hints = true, bool Guidance = true, string[]? Skip = null, bool Respond = false, bool Clock = true)
 {
     public const int MostCompanies = 8;
     public const int MostAlerts = 40;
+
+    /// <summary>A responding shift where time passes and later records have not happened yet.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Timed => Respond && Clock;
 
     public ShiftOptions Checked() => this with
     {
@@ -43,6 +48,12 @@ public sealed record Shift(ShiftCase[] Cases, SocAlert[] Alerts, Dictionary<stri
     public string Story { get; init; } = "";
     /// <summary>Hints taken, by alert.</summary>
     public Dictionary<string, int> Hints { get; init; } = [];
+    // These three are for a shift where the learner responds. Shifts saved before it have none of them.
+    /// <summary>How far every company's clock has moved since its first alert.</summary>
+    public double Minutes { get; init; }
+    public ResponseAction[]? Actions { get; init; }
+    /// <summary>The alerts that have had a first decision, each of which moved the clock once.</summary>
+    public string[]? Decided { get; init; }
 }
 
 public sealed record PinView(Pin Pin, LogEvent Event);
@@ -50,7 +61,7 @@ public sealed record CaseSheet(string Id, string Organization, string Domain, st
     string[] Sources, string[] Hosts, PinView[] Timeline, string Address, string Account, string Host);
 public sealed record AlertView(string Id, string CaseId, string Title, string Looks, string Severity, string Host, string Time, string Summary,
     AlertSearch? Search, int Records, string Verdict, string Note, string[] Hints, int HintCount);
-public sealed record ShiftView(AlertView[] Alerts, CaseSheet[] Cases, bool Guidance, string Story);
+public sealed record ShiftView(AlertView[] Alerts, CaseSheet[] Cases, bool Guidance, string Story, ResponseView? Response = null);
 public sealed record AlertHint(string AlertId);
 
 public sealed record ShiftWork(Dictionary<string, AlertDecision> Decisions, Dictionary<string, CaseWork> Work);

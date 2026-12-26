@@ -162,7 +162,7 @@ export function gradeNight(shift: Shift): { results: Result[]; score: number; ca
   const back = asBefore(site, night.before) && saved(site)
   const ended = night.claim === 'done' ? done(shift) : back
   const row = (name: string, of: number, ok: boolean, yes: string, no: string): Result =>
-    ({ name, of, ok: night.touched && ok, points: night.touched && ok ? of : 0, detail: !night.touched ? 'Nothing was changed, so there is nothing to score.' : ok ? yes : no })
+    ({ name, of, ok: night.touched && ok, points: night.touched && ok ? of : 0, detail: !night.touched ? '' : ok ? yes : no })
   const results = [
     row('Left working', 40, !red.length && !exposed.length, 'Everything people need works.', [...red.map((r) => `${r.title} is ${state(r, shift.company)}.`), ...exposed].join(' ')),
     row(night.claim === 'done' ? 'Change finished' : 'Put back as it was', 25, ended,
@@ -172,5 +172,7 @@ export function gradeNight(shift: Shift): { results: Result[]; score: number; ca
     row('Checked at the end', 15, night.checked.at > 0 && night.checked.at >= night.changedAt, 'You ran the checks after your last change.', 'Something changed after you last ran the checks.'),
     row('A copy first', 10, !!night.copy?.clean, 'You had a copy from before the first change.', 'There was no copy from before the first change.'),
   ]
-  return { results, score: results.reduce((a, r) => a + r.points, 0), causes: [CAUSE[night.snag](c)] }
+  const causes = [CAUSE[night.snag](c)]
+  if (!night.touched) causes.unshift('Nothing was changed, so there is nothing to score.')
+  return { results, score: results.reduce((a, r) => a + r.points, 0), causes }
 }

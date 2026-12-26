@@ -39,8 +39,10 @@ export function Ending({ wait, bad, stamp, title, sentence, points, actions }: {
 }
 
 /** The report, as a window on the player's computer. */
-export function ShiftReport({ title, job, results, summary, timeline, stopped, commands, commandsTitle = 'What you typed', said = [], techniques = [], ai, actions, close }: {
+export function ShiftReport({ title, job, results, summary, timeline, stopped, commands, commandsTitle = 'What you typed', said = [], techniques = [], ai, actions, close, desk }: {
   title: string; job: string; results: Result[]; summary: string[]; timeline: Fact[]; stopped: string[]; commands: string[]; commandsTitle?: string; said?: string[]; techniques?: string[]; ai?: ReactNode; actions: ReactNode; close: () => void
+  /** Work at a desk in the app itself: the app's own colours, and what held comes first and open. */
+  desk?: boolean
 }) {
   const part = (name: string, body: ReactNode, open = false) => (
     <details open={open} className="border-t border-line py-2">
@@ -48,8 +50,12 @@ export function ShiftReport({ title, job, results, summary, timeline, stopped, c
       <div className="pt-2">{body}</div>
     </details>
   )
+  const times = timeline.length > 0 && part('Timeline', <ol aria-label="Timeline" className="flex flex-col gap-1.5 border-l-2 border-line pl-4">{timeline.map((f, i) => (
+    <li key={i} className={f.tone === 'harm' ? 'text-bad' : f.tone === 'sign' ? 'text-warn' : ''}><span className="mr-2 font-mono text-muted">{f.stamp ?? when(f.at)}{f.to !== undefined && ` to ${when(f.to)}`}</span>{f.tone === 'you' ? <b>{f.text.startsWith('You ') ? f.text : `You: ${f.text}`}</b> : f.text}</li>
+  ))}</ol>, !desk)
+  const held = part('What held and what did not', <ul className="flex flex-col gap-1">{results.map((r) => <li key={r.name}><span aria-hidden className={r.ok ? 'text-good' : 'text-bad'}>{r.ok ? '✓' : '✕'} </span><span className="sr-only">{r.ok ? 'Held: ' : 'Lost: '}</span><b>{r.name}.</b> <span className="text-muted">{r.detail}</span></li>)}</ul>, desk || !timeline.length)
   return (
-    <div style={green} className="night-hud absolute inset-0 z-40 flex justify-center overflow-y-auto bg-[#101722]/95 p-4 sm:p-8" data-lenis-prevent>
+    <div style={desk ? undefined : green} className={`${desk ? 'bg-black/60' : 'night-hud bg-[#101722]/95'} absolute inset-0 z-40 flex justify-center overflow-y-auto p-4 sm:p-8`} data-lenis-prevent>
       <section aria-label="Shift report" className="h-max w-full max-w-4xl rounded-lg border border-line bg-surface shadow-2xl">
         <header className="flex items-center justify-between rounded-t-lg bg-sunk px-4 py-2 text-sm font-semibold">
           <span>Shift report</span><button type="button" onClick={close} aria-label="Close the report" className="cursor-pointer px-2">✕</button>
@@ -59,10 +65,8 @@ export function ShiftReport({ title, job, results, summary, timeline, stopped, c
           <p className="text-muted">{job} · {results.filter((r) => r.ok).length} of {results.length} goals held</p>
           <div className="flex max-w-2xl flex-col gap-1.5">{summary.map((s) => <p key={s}>{s}</p>)}</div>
           {ai}
-          {timeline.length > 0 && part('Timeline', <ol aria-label="Timeline" className="flex flex-col gap-1.5 border-l-2 border-line pl-4">{timeline.map((f, i) => (
-            <li key={i} className={f.tone === 'harm' ? 'text-bad' : f.tone === 'sign' ? 'text-warn' : ''}><span className="mr-2 font-mono text-muted">{f.stamp ?? when(f.at)}{f.to !== undefined && ` to ${when(f.to)}`}</span>{f.tone === 'you' ? <b>{f.text.startsWith('You ') ? f.text : `You: ${f.text}`}</b> : f.text}</li>
-          ))}</ol>, true)}
-          {part('What held and what did not', <ul className="flex flex-col gap-1">{results.map((r) => <li key={r.name}><span aria-hidden className={r.ok ? 'text-good' : 'text-bad'}>{r.ok ? '✓' : '✕'} </span><span className="sr-only">{r.ok ? 'Held: ' : 'Lost: '}</span><b>{r.name}.</b> <span className="text-muted">{r.detail}</span></li>)}</ul>, !timeline.length)}
+          {desk ? held : times}
+          {desk ? times : held}
           {said.length > 0 && part('What people said', <ul className="flex flex-col gap-1">{said.map((s) => <li key={s}>{s}</li>)}</ul>)}
           {stopped.length > 0 && part('What would have stopped it', <ul className="list-disc pl-5">{stopped.map((s) => <li key={s}>{s}</li>)}</ul>)}
           {techniques.length > 0 && part('The attack in MITRE ATT&CK', <p><Techniques ids={techniques} /></p>)}

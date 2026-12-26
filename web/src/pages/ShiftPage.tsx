@@ -96,6 +96,20 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
   const sheet = work.sheets[company.id]
   const escalated = shift.alerts.some((a) => a.caseId === company.id && decided(a.id).verdict === 'escalate')
   const open = shift.alerts.filter((a) => !decided(a.id).verdict).length
+  const next = shift.alerts.find((a) => a.id !== alert.id && !decided(a.id).verdict)
+  const detail = useRef<HTMLElement>(null)
+  const logs = useRef<HTMLElement>(null)
+  // In a narrow window the logs are under everything else, so asking for records goes there.
+  const show = () => {
+    setShown((n) => n + 1)
+    if (!window.matchMedia('(min-width: 1024px)').matches) requestAnimationFrame(() => logs.current?.scrollIntoView({ behavior: 'smooth' }))
+  }
+  const choose = (id: string) => {
+    setSelected(id)
+    setShown((n) => n + 1)
+    // The queue can fill the column, so the chosen alert is brought up to be read and decided.
+    requestAnimationFrame(() => detail.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+  }
 
   const decide = (next: Partial<Work['decisions'][string]>) => {
     change((w) => ({ ...w, decisions: { ...w.decisions, [alert.id]: { ...(w.decisions[alert.id] ?? { verdict: '', note: '' }), ...next } } }))
@@ -151,10 +165,11 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
           {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
         </div>
         <h1 className="mt-3 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
-        {active && (
-          <p className="reading mt-3 border-y border-ink py-3">
-            You look after {shift.cases.length} companies. For each alert, read the logs and either close it as a false alarm or
-            escalate it. Report on whatever you escalate. {response && 'You can also act, to stop an attack before it goes further. '}All of it is made up.
+        {active && open === shift.alerts.length && (
+          <p className="mt-3 border-y border-ink py-2 text-sm">
+            You look after {shift.cases.length} companies. Start with any alert: read the logs, then escalate it or close it as a
+            false alarm. For a company you escalate, fill in its report and add the records that show the attack to its
+            timeline. {response && 'You can also act, to stop an attack before it goes further. '}All of it is made up.
           </p>
         )}
 
@@ -170,7 +185,8 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
         <ul>
           {shift.alerts.map((a) => (
             <QueueRow key={a.id} alert={a} organization={shift.cases.find((c) => c.id === a.caseId)!.organization}
-              verdict={decided(a.id).verdict} selected={a.id === selected} choose={() => { setSelected(a.id); setShown((n) => n + 1) }} />
+              verdict={decided(a.id).verdict} selected={a.id === selected} choose={() => choose(a.id)}
+              added={!loaded.alerts.some((b) => b.id === a.id)} />
           ))}
         </ul>
         {response && (
@@ -179,20 +195,21 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
           </p>
         )}
 
-        <section aria-label={`Alert ${alert.id}`} className="mt-5">
+        <section ref={detail} aria-label={`Alert ${alert.id}`} className="mt-5 scroll-my-4">
           <h2 className="font-serif text-lg leading-snug font-semibold">{alert.id}. {alert.title}</h2>
           <p className="mt-1 text-sm text-muted">{alert.severity} severity · {company.organization} ({company.domain}) · {alert.host} · {stamp(alert.time)} UTC</p>
           <p className="reading mt-2">{alert.summary}</p>
           {alert.looks && <p className="mt-1 text-sm text-muted">The rule looks for: {alert.looks}</p>}
-          {alert.search && <Button size="sm" variant="ghost" className="px-0" onClick={() => setShown((n) => n + 1)}>Show these records in the logs</Button>}
-          {alert.hints.map((h) => <p key={h} className="note appear mt-1.5 text-sm [--note:var(--accent)]">{h}</p>)}
-          {active && alert.hints.length < alert.hintCount && (
-            <div>
+          <div className="flex flex-wrap gap-x-5">
+            {alert.search && <Button size="sm" variant="ghost" className="px-0" onClick={show}>Show these records in the logs</Button>}
+            {active && alert.hints.length < alert.hintCount && (
               <Button size="sm" variant="ghost" className="px-0" disabled={!!busy} onClick={hint}>{alert.hints.length ? 'Another hint' : 'Hint'} (10 points)</Button>
-            </div>
-          )}
-          {active && prefs.socAi && <AskModel key={alert.id} quiet url={`${url}/alerts/${alert.id}/explain`} label="Explain this kind of alert" />}
-          {active && prefs.socAi && !ai.ready && <p className="text-sm text-muted">No model is ready. <Link to="/settings" className="link">Set one up in Settings</Link>.</p>}
+            )}
+          </div>
+          {alert.hints.map((h) => <p key={h} className="note appear mt-1.5 text-sm [--note:var(--accent)]">{h}</p>)}
+          {active && prefs.socAi && (ai.ready
+            ? <AskModel key={alert.id} quiet url={`${url}/alerts/${alert.id}/explain`} label="Explain this kind of alert" />
+            : <p className="mt-1 text-sm text-muted"><Link to="/settings" className="link">Set up a model</Link> to have alerts explained.</p>)}
           {active && (
             <>
               <div role="group" aria-label="Verdict" className="mt-2 flex flex-wrap gap-2">
@@ -201,9 +218,12 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
                 <Button size="sm" aria-pressed={decision.verdict === 'close'} variant={decision.verdict === 'close' ? 'primary' : 'secondary'}
                   onClick={() => decide({ verdict: 'close' })}>Close as false alarm</Button>
               </div>
-              <label className="mt-3 block text-sm font-semibold" htmlFor="reason">Why</label>
+              <label className="mt-3 block text-sm font-semibold" htmlFor="reason">Your reason (optional)</label>
               <input id="reason" maxLength={500} value={decision.note} placeholder="What in the logs decided it"
                 onChange={(e) => decide({ note: e.target.value })} />
+              {decision.verdict && next && (
+                <Button size="sm" variant="secondary" className="mt-2" onClick={() => choose(next.id)}>Next open alert</Button>
+              )}
             </>
           )}
           {!active && decision.note && <p className="mt-1 text-sm text-muted">Your reason: {decision.note}</p>}
@@ -214,7 +234,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
             act={act} undo={(id) => move(`actions/${id}/undo`, {})} />
         )}
 
-        <Timeline company={company} sheet={sheet} editable={active} fill={fill} unpin={unpin} />
+        <Timeline company={company} sheet={sheet} editable={active} wanted={escalated} fill={fill} unpin={unpin} />
 
         {escalated && (
           <Report company={company} sheet={sheet} editable={active} fill={fill} />
@@ -229,7 +249,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
             <p className="text-sm text-muted">
               {open ? `Decide the ${open} open ${open === 1 ? 'alert' : 'alerts'} first.` : response?.moreComing ? 'The shift is not over. Wait for the next alert.' : free ? 'Optional, and still good practice: a clear handover is part of the job.' : 'At least 20 characters.'}
             </p>
-            {prefs.socAi && (!free || !!explanation.trim()) && <AskModel quiet url={`${url}/report-check`} body={() => { void flush(); return { explanation } }} label="Ask my model to review the handover" />}
+            {prefs.socAi && ai.ready && (!free || !!explanation.trim()) && <AskModel quiet url={`${url}/report-check`} body={() => { void flush(); return { explanation } }} label="Ask my model to review the handover" />}
             <Button className="mt-2" disabled={!!busy || open > 0 || !!response?.moreComing || (!free && explanation.trim().length < 20)} onClick={submit}>
               {busy === 'submit' ? <><Loader2 size={16} className="animate-spin" /> Grading…</> : 'Submit the shift'}
             </Button>
@@ -251,7 +271,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
         </div>
       </section>
 
-      <section aria-label="Logs" className="flex h-[36rem] min-w-0 flex-col bg-surface lg:h-auto lg:flex-1">
+      <section ref={logs} aria-label="Logs" className="flex h-[36rem] min-w-0 flex-col bg-surface lg:h-auto lg:flex-1">
         <p className="border-b border-line px-3 py-1.5 text-sm text-muted">
           Logs of <b className="text-ink">{company.organization}</b>: {company.records.toLocaleString()} records {response?.clock ? 'so far,' : `over ${company.days} days`}{' '}
           from {stamp(company.windowStart)} UTC. Business hours are {company.timeZone}.
@@ -278,32 +298,34 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
   )
 }
 
-function QueueRow({ alert, organization, verdict, selected, choose }:
-  { alert: QueueAlert; organization: string; verdict: Verdict; selected: boolean; choose: () => void }) {
+function QueueRow({ alert, organization, verdict, selected, choose, added }:
+  { alert: QueueAlert; organization: string; verdict: Verdict; selected: boolean; choose: () => void; added: boolean }) {
   return (
     <li className="border-b border-line">
       <button type="button" aria-current={selected || undefined} onClick={choose}
-        className={cn('grid w-full cursor-pointer grid-cols-[1.5rem_minmax(0,1fr)_auto] gap-2 border-l-3 py-2 pl-2 text-left hover:bg-sunk',
+        className={cn('grid w-full cursor-pointer grid-cols-[1.5rem_minmax(0,1fr)_auto] gap-2 border-l-3 py-1.5 pl-2 text-left hover:bg-sunk',
           selected ? 'border-accent bg-sunk' : 'border-transparent')}>
         <span className="tabular-nums text-muted">{alert.id}</span>
         <span className="min-w-0">
           <span className="block leading-snug font-semibold">{alert.title}</span>
           <span className="block truncate text-sm text-muted">{alert.severity} · {organization}</span>
         </span>
-        <span className={cn('pr-2 text-sm', verdict ? 'font-semibold' : 'text-muted')}>{said[verdict]}</span>
+        <span className={cn('pr-2 text-sm', verdict ? 'font-semibold' : 'text-muted')}>{!verdict && added ? 'New' : said[verdict]}</span>
       </button>
     </li>
   )
 }
 
-function Timeline({ company, sheet, editable, fill, unpin }: {
-  company: CaseSheet; sheet: Sheet; editable: boolean; fill: (next: (s: Sheet) => Partial<Sheet>) => void; unpin: (record: string) => void
+function Timeline({ company, sheet, editable, wanted, fill, unpin }: {
+  company: CaseSheet; sheet: Sheet; editable: boolean; wanted: boolean; fill: (next: (s: Sheet) => Partial<Sheet>) => void; unpin: (record: string) => void
 }) {
   return (
     <section aria-label="Timeline" className="mt-6">
       <h3 className="label border-b border-line pb-1">Timeline for {company.organization}</h3>
       {sheet.timeline.length === 0 && (
-        <p className="mt-2 text-sm text-muted">{editable ? 'Open a record in the logs and add it here. Records stay in time order.' : 'You added no records.'}</p>
+        <p className="mt-2 text-sm text-muted">{!editable ? 'You added no records.' : wanted
+          ? 'This counts toward your score. Open a record that shows the attack and choose Add to the timeline.'
+          : 'Open a record in the logs and add it here. Records stay in time order.'}</p>
       )}
       <ol>
         {sheet.timeline.map((p) => (

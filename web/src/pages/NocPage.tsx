@@ -3,7 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import NetworkMap from '../components/NetworkMap'
 import SectionTabs from '../components/SectionTabs'
-import { Button, Loading, Modal, Page, cn } from '../components/ui'
+import { Button, Loading, Modal, Page, Section, cn } from '../components/ui'
 import { dev } from '../lib/dev'
 import { CHECKS, type Check } from '../noc/checks'
 import { SITES, type SiteId } from '../noc/company'
@@ -44,16 +44,18 @@ export default function NocPage() {
   const again = () => { localStorage.removeItem(KEY); setShift(undefined) }
   if (!shift) {
     return (
-      <Page title="Network operations" subtitle="Keep Kestrel Freight’s head office and warehouse working." actions={<div className="flex flex-wrap gap-2">
-        <Button onClick={begin}>Start the shift</Button>
-        <Button variant="secondary" onClick={() => setShift(startNight(seed()))}>Start a change night</Button>
-      </div>}>
+      <Page title="Network operations" subtitle="Keep Kestrel Freight’s head office and warehouse working.">
         <SectionTabs set="SOC" />
-        <div className="flex max-w-2xl flex-col gap-3">
-          <p>The board shows what people need at each site. When something stops or turns slow, find out where the trouble really is, then fix it or pass it on, and tell the people it affects.</p>
-          <p>On a change night you make one planned change after hours. Nobody is there to complain, so run the checks yourself, and put it back if it will not come right.</p>
-          <p className="text-muted">Reading costs no time. The clock moves when you change something, ask somebody to, run the checks or press Wait.</p>
-        </div>
+        <Section title="Day shift" aside="No VM needed.">
+          <p className="reading">The board shows what people need at each site. When something stops or turns slow, find out where the trouble really is, then fix it or pass it on, and tell the people it affects.</p>
+          <p className="mt-2 mb-4 text-sm text-muted">Reading costs no time. The clock moves when you change something, ask somebody to, or press Wait.</p>
+          <Button onClick={begin}>Start the shift</Button>
+        </Section>
+        <Section title="Change night" aside="One planned change, after hours.">
+          <p className="reading">Nobody is there to complain, so run the checks yourself. Make the change, or put it back if it will not come right.</p>
+          <p className="mt-2 mb-4 text-sm text-muted">Running the checks takes time on the clock too.</p>
+          <Button variant="secondary" onClick={() => setShift(startNight(seed()))}>Start a change night</Button>
+        </Section>
       </Page>
     )
   }
@@ -253,7 +255,7 @@ function Report({ shift, close }: { shift: Shift; close: () => void }) {
   const clock = (minute: number) => clockOf(minute + (night ? NIGHT : 0))
   return (
     <Overlay title="Shift report" close={close}>
-      <ShiftReport title={`Score ${score} of 100`} job={night ? 'Change night' : 'Network operations'} results={results} close={close}
+      <ShiftReport desk title={`Score ${score} of 100`} job={night ? 'Change night' : 'Network operations'} results={results} close={close}
         summary={[...causes, ...(shift.handover ? [`Your note: “${shift.handover}”`] : [])]}
         timeline={shift.log.map((e) => ({ at: e.at, stamp: clock(e.at), text: e.text }))} stopped={[]} commands={[]}
         actions={<Button onClick={close}>Back to the board</Button>} />

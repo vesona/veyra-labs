@@ -22,9 +22,9 @@ spec:
       Monitoring flagged unusual process activity on the remote desktop server during the night. Review the logs and
       determine who connected, from where, and what actions they took.
     background: >-
-      An IT contractor forwarded the remote desktop port to the office server months ago. An external actor with a
-      stolen password connects between 01:00 and 04:00 local time, runs discovery commands, registers a harmless
-      placeholder scheduled task, and clears an event log before disconnecting.
+      An IT contractor had opened the office server's remote desktop port to the internet months earlier. Someone
+      outside with a stolen password connected between 01:00 and 04:00 local time. They looked around, added a
+      scheduled task so they would have a way back, cleared an event log and disconnected.
   attack:
     version: "18"
   compatibility:

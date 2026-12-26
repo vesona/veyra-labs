@@ -22,8 +22,9 @@ spec:
       Network monitoring flagged repeated inbound connections to the remote desktop port over two evenings. Review
       the logs and determine what happened and whether any account was compromised.
     background: >-
-      An IT contractor forwarded the remote desktop port to the office server months ago. An external actor sprays
-      common passwords across likely usernames, but none of the attempts succeed and no interactive logon occurs.
+      An IT contractor had opened the office server's remote desktop port to the internet months earlier. Someone
+      outside tried common passwords against likely user names over two evenings. None of them worked, and nobody
+      got in.
   attack:
     version: "18"
   compatibility:

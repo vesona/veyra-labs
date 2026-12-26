@@ -31,14 +31,14 @@ public static class ResponseGrading
         foreach (var stage in ahead)
         {
             var kept = stage.All(e => never.Contains(e.Id));
-            results.Add(new($"{of.Id}-kept-{stage.Key}", $"{file.Organization}: kept the intruder from this step: {Stages.Name(stage.Key).ToLowerInvariant()}", kept,
-                kept ? "It never happened" : "It happened", "It could have been stopped", "", kept ? [] : [.. stage.Take(3)]));
+            results.Add(new($"{of.Id}-kept-{stage.Key}", $"{file.Organization}: was this step prevented: {Stages.Name(stage.Key).ToLowerInvariant()}?", kept,
+                kept ? "Yes" : "No, it happened", "Stop the intruder before this step", "", kept ? [] : [.. stage.Take(3)]));
         }
         // Stopped means an action cut something off, and nothing of the attack is left after the last one.
         var last = actions.Length == 0 ? DateTimeOffset.MaxValue : actions.Max(a => a.At);
         var stopped = after.Length == 0 || after.Any(e => never.Contains(e.Id)) && after.All(e => never.Contains(e.Id) || CaseReplay.At(e) <= last);
-        results.Add(new($"{of.Id}-stopped", $"{file.Organization}: the attack is stopped", stopped, stopped ? "Stopped" : "Not stopped",
-            "It could have been stopped", "", []));
+        results.Add(new($"{of.Id}-stopped", $"{file.Organization}: was the attack stopped?", stopped, stopped ? "Yes" : "No",
+            "Cut off the intruder before the shift ends", "", []));
         var story = ahead.Length == 0 ? "" : $"Had nobody acted at {file.Organization} after the first real alert, the intruder would also have done this: "
             + string.Join(", ", ahead.Select(s => Stages.Name(s.Key).ToLowerInvariant())) + ".";
         return new([.. results], people, story, !stopped);

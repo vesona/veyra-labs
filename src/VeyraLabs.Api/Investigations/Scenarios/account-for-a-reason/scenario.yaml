@@ -22,8 +22,8 @@ spec:
       A monthly review found a local administrator account on the remote desktop server that was not on the list. Work
       out when it appeared, who created it and whether it needs an incident response.
     background: >-
-      The IT administrator signed in from their own workstation in the morning, checked the server and created an
-      account for a supplier who was due to visit, then signed out.
+      Nothing here was an attack. In the morning the IT administrator signed in from their own computer, checked
+      the server, made an account for a supplier who was due to visit, and signed out.
   attack:
     version: "18"
   compatibility:

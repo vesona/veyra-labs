@@ -106,7 +106,7 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
 
         {active && (
           <ol className="mt-6">
-            <li className="mb-5"><WhatIsChecked what="your answers, against the record" /></li>
+            <li className="mb-5"><WhatIsChecked what="your answers" /></li>
             <Step number={1} done={!!attempt.hypothesis} title="Form a hypothesis" htmlFor="hypothesis"
               help={'After a first look, what do you suspect?' + (free ? ' Optional.' : ' Required before the first hint.')}>
               <Saved id={`attempt.${attempt.id}.hypothesis`} saved={attempt.hypothesis}>

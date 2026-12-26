@@ -85,8 +85,8 @@ public static class ShiftGrading
         foreach (var alert in facts.Real)
         {
             var covered = alert.Records.Any(pinned.Contains);
-            results.Add(new($"{of.Id}-timeline-{alert.Id}", $"Timeline of {file.Organization} shows: {alert.Title.ToLowerInvariant()}", covered,
-                covered ? "Shown" : "Missing", "A record from this part of the incident", "", covered ? [] : Shown(alert.Records)));
+            results.Add(new($"{of.Id}-timeline-{alert.Id}", $"Timeline for {file.Organization}: {alert.Title.ToLowerInvariant()}", covered,
+                covered ? "In your timeline" : "Not in your timeline", "Add one of its records to the timeline", "", covered ? [] : Shown(alert.Records)));
         }
         return results;
     }

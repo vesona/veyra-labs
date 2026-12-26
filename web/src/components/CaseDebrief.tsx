@@ -30,7 +30,7 @@ export default function CaseDebrief({ attempt, fresh, onChanged, reload, board }
         ))}
       </dl>
 
-      <h3 className="label mt-6 border-b border-line pb-1">Against the record</h3>
+      <h3 className="label mt-6 border-b border-line pb-1">Your answers</h3>
       <ol>
         {attempt.debrief.questions?.map((r, i) => (
           <li key={r.id} className="flex gap-2.5 border-b border-line py-2">
@@ -38,7 +38,7 @@ export default function CaseDebrief({ attempt, fresh, onChanged, reload, board }
             <div className="min-w-0 break-words">
               <p>{i + 1}. {r.prompt}</p>
               <p className="text-sm text-muted">You: {r.given || 'no answer'}</p>
-              {!r.correct && <p className="text-sm">The record: <b>{r.answer}</b></p>}
+              {!r.correct && <p className="text-sm">Right answer: <b>{r.answer}</b></p>}
               {(r.explanation || r.evidence.length > 0) && (
                 <Fold id={`investigation.${attempt.id}.${r.id}`} title="Why, and the evidence" titleClassName="text-sm">
                   {r.explanation && <p className="text-sm">{r.explanation}</p>}

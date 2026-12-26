@@ -20,7 +20,9 @@ spec:
     briefing: >-
       The domain controller recorded an unusual number of ticket requests one night. Review the logs and determine whether this is ordinary work, and if not, who is behind it and what they were after.
     background: >-
-      An outside actor holding a valid password signs in over remote desktop at night and requests service tickets for every service account, encrypted with RC4, to crack their passwords offline.
+      Someone outside who had a valid password signed in over remote desktop at night. They asked for a service
+      ticket for every service account, using the weak RC4 encryption, so they could crack the passwords on their
+      own computer.
   attack:
     version: "18"
   compatibility:

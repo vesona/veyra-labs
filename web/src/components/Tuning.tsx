@@ -1,5 +1,5 @@
 import { Check, Loader2, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { post, useApi } from '../lib/api'
 import { stamp, type LogEvent } from '../lib/investigation'
@@ -74,6 +74,9 @@ function Bench({ rule, solved, available, record }: { rule: Rule; solved: string
       setBusy(false)
     }
   }
+  // The result is below the settings, so each run brings it into view.
+  const shown = useRef<HTMLDivElement>(null)
+  useEffect(() => { shown.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [result])
   const stale = result && ran !== JSON.stringify(values)
   const flagged = result?.episodes.filter((e) => !e.attack && e.flagged) ?? []
   const quiet = result?.episodes.filter((e) => !e.attack && !e.flagged) ?? []
@@ -114,7 +117,7 @@ function Bench({ rule, solved, available, record }: { rule: Rule; solved: string
       </Section>
 
       {result && (
-        <div className={cn(stale && 'opacity-60')}>
+        <div ref={shown} className={cn('scroll-mt-4', stale && 'opacity-60')}>
           <Section title="Result" aside={`${result.organization} · ${result.days} days · ${result.events.toLocaleString()} records`}>
             <p className="text-lg font-semibold" role="status">
               Caught {result.caught} of {result.attacks} attacks, with {result.falseAlarms} false {result.falseAlarms === 1 ? 'alarm' : 'alarms'}

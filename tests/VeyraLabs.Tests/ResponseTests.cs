@@ -168,7 +168,7 @@ public sealed class ResponseTests : IDisposable
 
         (id, view) = await Start(seed);
         var nothing = await Work(id, view, v => Task.FromResult(v));
-        Assert.Contains(nothing.Questions!, q => q.Prompt.EndsWith("the attack is stopped", StringComparison.Ordinal) && !q.Correct);
+        Assert.Contains(nothing.Questions!, q => q.Prompt.EndsWith("was the attack stopped?", StringComparison.Ordinal) && !q.Correct);
         Assert.False(nothing.Card.Resolved);
     }
 

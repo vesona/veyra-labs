@@ -22,8 +22,8 @@ spec:
       The alert queue shows activity on the remote desktop server, which can be reached from the internet. Work out who
       used it, what was added and whether any of it needs an incident response.
     background: >-
-      An employee works from home over remote desktop on some days. The IT administrator signed in from their own
-      workstation and installed a monitoring agent as a service.
+      Nothing here was an attack. One employee works from home over remote desktop on some days. The IT
+      administrator signed in from their own computer and installed a monitoring agent as a service.
   attack:
     version: "18"
   compatibility:

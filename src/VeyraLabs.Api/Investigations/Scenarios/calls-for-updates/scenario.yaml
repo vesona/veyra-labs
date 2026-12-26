@@ -22,8 +22,9 @@ spec:
       A review of the DNS records shows the remote desktop server asking for a name it never asked for before, over
       and over. Find out what is asking and whether it needs an incident response.
     background: >-
-      The IT administrator signed in from their own workstation in the morning, checked the server and installed a
-      backup agent as a service, then signed out.
+      Nothing here was an attack. In the morning the IT administrator signed in from their own computer, checked
+      the server, installed a backup agent as a service and signed out. The new name in the DNS records came from
+      that software.
   attack:
     version: "18"
   compatibility:

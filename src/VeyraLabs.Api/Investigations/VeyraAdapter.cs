@@ -29,7 +29,8 @@ public sealed class VeyraAdapter : IInvestigationSource
         var questions = made.Questions.Select(q => new CaseQuestion(q.Id, q.Prompt, q.AnswerType,
             [.. q.Options.Select(o => new CaseOption(o.Id, o.Text))], [.. q.Hints], q.Answer, q.Explanation, [.. q.EvidenceRecordIds])).ToArray();
         var file = new CaseFile(made.Briefing, made.Organization, made.DnsDomain, made.TimeZone, made.WindowStart, made.Days,
-            $"{made.Summary}\n\n{made.Background}", [.. made.Objectives], questions,
+            // A Linux case's summary says what happened and its background what to learn. A Windows case's background is the story.
+            kind.Linux ? $"{made.Summary}\n\n{made.Background}" : made.Background, [.. made.Objectives], questions,
             made.MaliciousRecordIds.IsDefaultOrEmpty ? null : [.. made.MaliciousRecordIds])
         {
             Steps = made.Steps.IsDefaultOrEmpty ? null : [.. made.Steps.Select(s => new CaseStep(s.Id, s.After, s.Within))],
@@ -62,6 +63,8 @@ public sealed class VeyraAdapter : IInvestigationSource
 
         string? Value(string name) => Field(name) is { Length: > 0 } v && v != "-" ? v : null;
         var name = EventName(record.Source, record.EventId);
+        if (record.Source == SourceIds.WindowsSystem && record.EventId == 7045)
+            return $"{name}: {Field("ServiceName")}, {Field("ImagePath")}";
         string?[] parts =
         [
             Value("TargetUserName") ?? Value("User"),
@@ -94,6 +97,12 @@ public sealed class VeyraAdapter : IInvestigationSource
         (SourceIds.WindowsSecurity, 4776) => "Credential validation",
         (SourceIds.WindowsSecurity, 4778) => "Session reconnected",
         (SourceIds.WindowsSecurity, 4779) => "Session disconnected",
+        (SourceIds.WindowsSystem, 1) => "System time changed",
+        (SourceIds.WindowsSystem, 12) => "Windows started",
+        (SourceIds.WindowsSystem, 13) => "Windows shut down",
+        (SourceIds.WindowsSystem, 6005) => "Event log service started",
+        (SourceIds.WindowsSystem, 6006) => "Event log service stopped",
+        (SourceIds.WindowsSystem, 7045) => "Service installed",
         (SourceIds.WindowsSysmon, 1) => "Process created",
         (SourceIds.WindowsSysmon, 3) => "Network connection",
         (SourceIds.WindowsSysmon, 5) => "Process ended",

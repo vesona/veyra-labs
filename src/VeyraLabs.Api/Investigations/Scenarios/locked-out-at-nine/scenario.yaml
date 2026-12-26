@@ -22,8 +22,8 @@ spec:
       The alert queue shows a remote desktop sign-in from the internet, on a day the help desk was busy. Work out who
       signed in and whether it needs an incident response.
     background: >-
-      An employee works from home over remote desktop on some days. Another mistyped a password until the account
-      locked, and the help desk unlocked it.
+      Nothing here was an attack. One employee works from home over remote desktop on some days. Another mistyped
+      their password until the account locked, and the help desk unlocked it.
   attack:
     version: "18"
   compatibility:

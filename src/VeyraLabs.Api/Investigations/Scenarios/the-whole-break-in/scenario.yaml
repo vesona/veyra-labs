@@ -22,9 +22,9 @@ spec:
       A review of the DNS records shows the remote desktop server asking for a name nobody recognizes, again and
       again. Trace it back to the very beginning: how someone got in, what they did and what they left.
     background: >-
-      The remote desktop port is forwarded to the office server. An outside actor sprays common passwords, gets
-      one user account, returns from a second address, looks around, installs a service that calls home. In the
-      same week the administrator does ordinary troubleshooting.
+      The office server's remote desktop port could be reached from the internet. Someone outside tried common
+      passwords, got into one user account, came back from a second address, looked around and installed a service
+      that calls home. In the same week the administrator did ordinary troubleshooting.
   attack:
     version: "18"
   compatibility:

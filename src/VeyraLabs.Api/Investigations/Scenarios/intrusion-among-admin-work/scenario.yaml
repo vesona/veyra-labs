@@ -23,10 +23,10 @@ spec:
       Several discovery command alerts fired on the remote desktop server over a couple of days, alongside
       authentication activity from multiple addresses. Review the telemetry and determine what happened.
     background: >-
-      An IT contractor forwarded the remote desktop port to the office server months ago. Over the same days,
-      an external actor sprays common passwords, compromises a weak user account, returns from a second address,
-      and runs discovery commands. Meanwhile, an IT administrator connects from their own workstation during
-      business hours and runs similar discovery utilities while troubleshooting.
+      An IT contractor had opened the office server's remote desktop port to the internet months earlier. Over the
+      same few days, two things happened. Someone outside tried common passwords, got into one weak account, came
+      back from a second address and looked around. The IT administrator, working from their own computer in
+      business hours, ran similar lookups while troubleshooting.
   attack:
     version: "18"
   compatibility:

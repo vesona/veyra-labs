@@ -23,9 +23,9 @@ spec:
       Windows' default audit settings and nothing added to them. Say what the logs prove, and where they cannot tell,
       say that.
     background: >-
-      The remote desktop port is forwarded to the office server. An external actor who has the IT administrator's
-      password signs in between 01:00 and 04:00 local time, runs a few discovery commands, installs a service that
-      starts with Windows, and disconnects.
+      The office server's remote desktop port could be reached from the internet. Between 01:00 and 04:00 local
+      time, someone outside who had the IT administrator's password signed in. They looked around, installed a
+      service that starts with Windows and disconnected.
   attack:
     version: "18"
   compatibility:

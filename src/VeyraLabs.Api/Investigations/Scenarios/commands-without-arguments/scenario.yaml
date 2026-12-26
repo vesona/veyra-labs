@@ -23,8 +23,8 @@ spec:
       ran from one session. The server audits process creation but does not include the command line. Say what the logs
       prove, and where they cannot tell, say that.
     background: >-
-      The IT administrator signed in from their assigned workstation between 20:00 and 22:00 local time to perform
-      scheduled evening checks. They ran standard discovery utilities and disconnected when finished.
+      Nothing here was an attack. Between 20:00 and 22:00 local time the IT administrator signed in from their own
+      computer for planned evening checks. They ran the usual lookups and disconnected.
   attack:
     version: "18"
   compatibility:

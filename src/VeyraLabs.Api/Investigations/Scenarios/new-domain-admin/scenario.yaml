@@ -20,7 +20,9 @@ spec:
     briefing: >-
       Someone noticed an unfamiliar name among the domain administrators. Review the logs and determine who put it there, when, and how they got in.
     background: >-
-      An outside actor holding the administrator password signs in over remote desktop at night, looks around, and adds an ordinary user account to Domain Admins to keep control of the domain.
+      The office server's remote desktop port could be reached from the internet. Between 01:00 and 04:00 local
+      time, someone outside who had the IT administrator's password signed in. They looked around and added an
+      ordinary user to Domain Admins, to keep control of the domain.
   attack:
     version: "18"
   compatibility:

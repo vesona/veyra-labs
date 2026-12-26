@@ -120,7 +120,7 @@ test('a SOC shift: work an alert, build a timeline and hand over', async ({ page
 
   await queue.getByRole('textbox', { name: 'Hand over the shift' }).fill('One alert escalated, the others closed as harmless.')
   await queue.getByRole('button', { name: 'Submit the shift' }).click()
-  await expect(queue.getByRole('heading', { name: 'Against the record' })).toBeVisible()
+  await expect(queue.getByRole('heading', { name: 'Your answers' })).toBeVisible()
 })
 
 test('a room lists its tasks and leads to the next one', async ({ page }) => {

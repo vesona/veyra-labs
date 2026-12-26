@@ -22,9 +22,9 @@ spec:
       An overnight alert fired on the remote desktop server when discovery utilities were executed. Review the logs
       and determine who connected, from where, and what happened.
     background: >-
-      An IT contractor forwarded the remote desktop port to the office server months ago. An external actor already
-      possessing a user's valid password connects between 01:00 and 04:00 local time, runs discovery commands, and
-      disconnects without generating any password-spray failures.
+      An IT contractor had opened the office server's remote desktop port to the internet months earlier. Someone
+      outside who already had a user's password connected between 01:00 and 04:00 local time, looked around and
+      disconnected. They had no wrong guesses to make.
   attack:
     version: "18"
   compatibility:

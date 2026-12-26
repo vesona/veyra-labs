@@ -39,7 +39,7 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
 
         {card && (
           <>
-            <Part title={a.investigation ? 'Against the record' : 'Checked on the machine'}>
+            <Part title={a.investigation ? 'Your answers' : 'Checked on the machine'}>
               <ul>
                 {card.checks.map((c) => (
                   <li key={c.id} className="flex gap-2 py-0.5">

@@ -22,8 +22,8 @@ spec:
       A monitoring rule reports that the Security log on the remote desktop server was cleared. The log collector still
       has the earlier entries. Work out who cleared it and whether it needs an incident response.
     background: >-
-      The IT administrator signed in from their own workstation in the morning, checked the server, emptied a Security
-      log that had grown too large, then signed out.
+      Nothing here was an attack. In the morning the IT administrator signed in from their own computer, checked
+      the server, emptied a Security log that had grown too large and signed out.
   attack:
     version: "18"
   compatibility:

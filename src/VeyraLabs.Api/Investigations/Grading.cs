@@ -32,7 +32,7 @@ public static partial class Grading
     {
         var right = results.Count(r => r.Correct);
         var resolved = right * 4 >= results.Length * 3;
-        var breakdown = new List<ScoreLine> { new($"Answers matching the record: {right} of {results.Length}", (int)Math.Round(100.0 * right / results.Length)) };
+        var breakdown = new List<ScoreLine> { new($"Right answers: {right} of {results.Length}", (int)Math.Round(100.0 * right / results.Length)) };
         if (hints > 0) breakdown.Add(new($"Hints used: {hints}", -Scoring.HintPenalty * hints));
         var score = Math.Clamp(breakdown.Sum(b => b.Points), 0, 100);
         if (!resolved && score > Scoring.UnresolvedCap)

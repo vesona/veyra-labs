@@ -12,7 +12,7 @@ export default function SkillsPage() {
     <Page title="Skills" subtitle="How much of everything in Veyra Labs you have done.">
       <SectionTabs set="Progress" />
       <Section title="Your skills" aside={data.skills.length > 0 && <>{data.skills.length} practiced so far<Hint about="the four stages">Early is 0 to 24, Developing 25 to 49, Capable 50 to 74, and Strong 75 and up.</Hint></>}>
-        {data.skills.length === 0 && <p className="text-muted">Nothing yet. <Link to="/learn" className="link">Pass a lesson check</Link> or <Link to="/problems" className="link">solve a problem</Link> to start your profile.</p>}
+        {data.skills.length === 0 && <p className="mb-6 text-muted">Nothing yet. <Link to="/learn" className="link">Pass a lesson check</Link> or <Link to="/problems" className="link">solve a problem</Link> to start your profile.</p>}
         <div className="mb-6 border-b border-ink pb-5">
           <div className="mb-2 flex items-baseline justify-between gap-x-4">
             <h3 className="font-serif text-lg font-semibold">Everything</h3>

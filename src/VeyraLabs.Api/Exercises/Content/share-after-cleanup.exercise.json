@@ -35,7 +35,7 @@
     "The folder's group and its mode both changed, including the bit that hands the group on to new files.",
     "sudo chgrp reports /srv/reports && sudo chmod 2770 /srv/reports"
   ],
-  "rootCause": "The folder had been given to the group root with mode 750, so the reports team had no access to it, and even its own group could not write. Group reports with mode 2770 restores it.",
+  "rootCause": "The folder had been given to the group root with mode 750, so the reports team had no access to it, and the mode gave no group the right to write. Group reports with mode 2770 restores it.",
   "takeaways": [
     "ls -ld shows a folder's own owner, group and mode.",
     "The leading 2 in mode 2770 is setgid: new files take the folder's group."

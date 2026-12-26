@@ -1,14 +1,17 @@
 /* The page under the top bar makes room for a docked panel. */
+:root { --partner-gutter: 30px; }
+@media (width < 640px) { :root { --partner-gutter: 22px; } }
 .partner-room { padding-right: var(--partner-space, 0px); }
-/* The closed button floats. Pages can scroll their last actions above it; terminals keep their last line above it. */
-.partner-room:not(:has(.xterm, main[data-fill])) { padding-bottom: var(--partner-lift, 0px); }
+/* The strip the closed tab stands in. A page that fills the window keeps all of it. */
+body:has(.partner:not([data-hidden])) .partner-room:not(:has(main[data-fill])) { padding-right: max(var(--partner-space, 0px), var(--partner-gutter)); }
 
+.partner[data-hidden] { visibility: hidden; }
 .partner {
   position: fixed; z-index: 35; overflow: hidden; contain: layout paint;
   background: var(--surface); color: var(--ink); border-left: 3px solid var(--accent);
 }
 .partner[data-mode='float'] { border: 1px solid var(--rule); border-top: 4px solid var(--accent); }
-.partner[data-mode='closed'] { border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+.partner[data-mode='closed'] { border: 1px solid var(--accent); border-right: 0; background: var(--accent); color: var(--on-accent); }
 .partner[data-mode='closed']:not([data-moving]):hover { background: color-mix(in srgb, var(--accent) 85%, var(--ink)); }
 
 /* The tab's face and the open body share the surface and trade places. */
@@ -17,6 +20,7 @@
   border: 0; background: none; color: inherit; font-size: 0.9375rem; font-weight: 700; white-space: nowrap; cursor: pointer;
   transition: opacity 140ms ease 260ms;
 }
+@media (width >= 640px) { .partner-tab { writing-mode: vertical-rl; font-size: 0.875rem; } .partner-tab svg { flex: none; } }
 @media (width < 640px) { .partner-tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .partner:not([data-mode='closed']) .partner-tab { opacity: 0; transition-delay: 0s; pointer-events: none; }
 
@@ -48,10 +52,9 @@
 .partner-dropzone { position: fixed; z-index: 34; inset: 0 0 0 auto; border: 2px dashed var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); animation: fade-in 140ms ease-out; pointer-events: none; }
 
 .partner-tip {
-  position: fixed; z-index: 34; right: 1rem; bottom: 4.5rem; width: min(17rem, calc(100vw - 2rem)); padding: 0.75rem;
+  position: fixed; z-index: 34; right: calc(var(--partner-gutter) + 1rem); bottom: 1rem; width: min(17rem, calc(100vw - 2rem)); padding: 0.75rem;
   border: 1px solid var(--rule); border-top: 4px solid var(--accent); background: var(--surface); font-size: 0.875rem;
 }
-@media (width < 640px) { .partner-tip { bottom: 8.5rem; } }
 
 .partner-chip {
   position: fixed; z-index: 36; display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid var(--accent); background: var(--surface);

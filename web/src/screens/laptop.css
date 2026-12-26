@@ -26,7 +26,6 @@
 .laptop .os-body :is(.reading, .text-lg, .text-base) { font-size: .9375rem; line-height: 1.5; }
 .laptop .os-body h3 { font-size: 1rem; }
 
-.laptop { --partner-lift: 0px; }
 
 /* A list of things that need somebody, each on its own card with its state down the edge. */
 .lap-cards { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }

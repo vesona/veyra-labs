@@ -220,7 +220,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
           <Button type="button" size="sm" variant="ghost" className="ml-auto text-inherit hover:text-inherit" aria-label="Close find" onClick={closeFind}><X size={14} /></Button>
         </form>
       )}
-      <div className="min-h-0 flex-1 p-2 pb-[calc(0.5rem+var(--partner-lift,0px))]">
+      <div className="min-h-0 flex-1 p-2">
         <div ref={host} className="h-full w-full" />
       </div>
     </div>

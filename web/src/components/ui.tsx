@@ -1,4 +1,5 @@
 import Without3d from './Without3d'
+import { Link } from 'react-router'
 import { useOverlayHost } from '../lib/overlayHost'
 // Small shadcn-style building blocks: Radix for behaviour, Tailwind for looks.
 import * as Dialog from '@radix-ui/react-dialog'
@@ -195,7 +196,7 @@ export function NoRoom({ what = '3D room' }: { what?: string }) {
 }
 
 export function Loading({ error }: { error?: string }) {
-  return <main id="main" className="mx-auto max-w-5xl p-8">{error ? <Alert>{error}</Alert> : <p className="delayed font-serif text-muted italic">Loading…</p>}</main>
+  return <main id="main" className="mx-auto max-w-5xl p-8">{error ? <><Alert>{error}</Alert><p className="mt-3"><Link to="/" className="link">Go to Today</Link></p></> : <p className="delayed font-serif text-muted italic">Loading…</p>}</main>
 }
 
 export function Difficulty({ level }: { level: number }) {

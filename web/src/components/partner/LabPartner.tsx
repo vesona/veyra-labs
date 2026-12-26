@@ -8,7 +8,7 @@ import { deskPartner, onAskPartner } from '../../lib/labContext'
 import { usePicked } from './usePicked'
 import { whereAmI } from './where'
 import { usePrefs } from '../../lib/prefs'
-import { morph, rectFor, saveLayout, loadLayout, pageSpace, clampFloat, DOCK_LIMITS, type Mode, type Layout, cornerLift, viewport } from './geometry'
+import { morph, rectFor, saveLayout, loadLayout, pageSpace, clampFloat, DOCK_LIMITS, type Mode, type Layout, viewport } from './geometry'
 import './partner.css'
 
 // The chat and its library are downloaded the first time the partner is opened.
@@ -20,7 +20,7 @@ const TIP = 'veyralabs.partner.tip'
 const HIGHLIGHTING = 'Highlight text on a page or in the terminal and choose Ask about this. It goes into your message, and nothing is sent until you press send.'
 
 /**
- * The lab partner: one surface in three shapes. A tab in the right margin, a panel docked beside the work,
+ * The lab partner: one surface in three shapes. A tab on the right edge, a panel docked beside the work,
  * and a window that can be put anywhere. It changes shape in place, so it is always clear where it went.
  */
 export default function LabPartner() {
@@ -60,7 +60,6 @@ export default function LabPartner() {
 
   const reserve = (next: Mode, at: Layout) => {
     document.documentElement.style.setProperty('--partner-space', `${pageSpace(next, at)}px`)
-    document.documentElement.style.setProperty('--partner-lift', `${cornerLift(next)}px`)
   }
 
   useLayoutEffect(() => {
@@ -109,7 +108,7 @@ export default function LabPartner() {
     }
   }, [layout, place])
 
-  useEffect(() => () => ['--partner-space', '--partner-lift'].forEach((name) => document.documentElement.style.removeProperty(name)), [])
+  useEffect(() => () => { document.documentElement.style.removeProperty('--partner-space') }, [])
 
   const focusInside = () => surface.current?.querySelector<HTMLElement>('textarea')?.focus({ preventScroll: true })
 
@@ -252,6 +251,8 @@ export default function LabPartner() {
   const shortcut = prefs.partnerShortcut === 'off' ? '' : `Ctrl+${prefs.partnerShortcut.toUpperCase()}`
   // Never hidden with no other way in.
   const hidden = !isOpen && !prefs.partnerButton && !!shortcut
+  // A 3D place keeps the edge for itself.
+  const away = hidden || mode === 'closed' && /^\/(secops|case|datacenter|basement)\b/.test(pathname)
   return (
     <>
       {dropping && <div className="partner-dropzone" style={{ width: layout.dockWidth }} aria-hidden />}
@@ -261,14 +262,14 @@ export default function LabPartner() {
           <MessageCircleQuestion size={15} aria-hidden /> Ask about this
         </button>
       )}
-      {/* Shown until dismissed, and only beside reading: elsewhere it covered buttons on a first visit. */}
-      {!isOpen && tip && first === 'learn' && window.innerWidth >= 640 && (
+      {/* Shown until dismissed, only beside reading and where the margin has room for it. */}
+      {!isOpen && tip && first === 'learn' && window.innerWidth >= 1600 && (
         <div className="partner-tip appear" role="note">
           <p><b>Tip:</b> {HIGHLIGHTING}</p>
           <Button size="sm" variant="secondary" className="mt-2" onClick={dismissTip}>Got it</Button>
         </div>
       )}
-      <aside ref={surface} className="partner" data-mode={mode} style={hidden || mode === 'closed' && /^\/(secops|case|datacenter|basement)\b/.test(pathname) ? { visibility: 'hidden' } : undefined} aria-label="Lab partner" data-lenis-prevent
+      <aside ref={surface} className="partner" data-mode={mode} data-hidden={away || undefined} aria-label="Lab partner" data-lenis-prevent
         onKeyDown={(e) => { if (e.key === 'Escape' && isOpen) close() }}>
         <button type="button" className="partner-tab" onClick={() => open()} aria-expanded={isOpen} title={shortcut ? `Lab partner (${shortcut})` : 'Lab partner'} tabIndex={isOpen ? -1 : 0} inert={isOpen}>
           <MessageCircleQuestion size={15} aria-hidden />

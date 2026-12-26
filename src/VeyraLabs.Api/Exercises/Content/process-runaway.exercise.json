@@ -39,7 +39,7 @@
     {
       "id": "boot",
       "type": "runaway_calm_at_boot",
-      "label": "It will not come back after a restart and the service is still installed (a temporary limit does not count)"
+      "label": "The fix lasts after a restart, and the service is still installed (a temporary limit does not count)"
     }
   ],
   "hints": [

@@ -115,7 +115,7 @@ export default function Networking() {
           <form onSubmit={check}>
             <p className="reading font-semibold whitespace-pre-line">{drill.prompt}</p>
             {drill.output && (
-              <pre tabIndex={0} aria-label="Command output" className="mt-3 overflow-x-auto border border-line bg-sunk p-3 font-mono text-sm leading-relaxed">{drill.output}</pre>
+              <pre tabIndex={0} aria-label="Command output" className="mt-3 overflow-x-auto border border-line bg-sunk p-3 font-mono text-sm leading-relaxed break-words whitespace-pre-wrap">{drill.output}</pre>
             )}
             <div className="mt-4 space-y-4">
               {drill.fields.map((field, i) => {

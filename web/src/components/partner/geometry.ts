@@ -8,7 +8,9 @@ type Rect = { left: number; top: number; width: number; height: number }
 export const DOCK_LIMITS = { min: 320, max: 640 }
 /** The spine that runs up the margin while the panel opens and closes. */
 export const SPINE_WIDTH = 26
-const TAB = { width: 144, height: 40, up: 16 }
+// The closed tab stands on end in a strip the page leaves free, so it never lies over anything.
+const TAB = { width: 30, height: 148 }
+const SMALL_TAB = { width: 22, height: 44 }
 const KEY = 'veyralabs.partner'
 
 // Without the scroll bar, so nothing here sits underneath it.
@@ -36,9 +38,9 @@ export const saveLayout = (layout: Layout) => localStorage.setItem(KEY, JSON.str
 export function rectFor(mode: Mode, layout: Layout): Rect {
   const view = viewport()
   if (mode === 'closed') {
-    // On a phone a full tab would lie over the text, so it is a small square near the thumb.
-    if (view.width < 640) return { left: view.width - 40, top: view.height - 128, width: 40, height: 44 }
-    return { left: view.width - TAB.width - TAB.up, top: view.height - TAB.height - TAB.up, width: TAB.width, height: TAB.height }
+    // A narrow window shows only the mark.
+    const tab = view.width < 640 ? SMALL_TAB : TAB
+    return { left: view.width - tab.width, top: Math.round((view.height - tab.height) / 2), ...tab }
   }
   if (mode === 'dock') {
     // A narrow screen has no room beside the work, so the panel covers it.
@@ -61,9 +63,6 @@ export function pageSpace(mode: Mode, layout: Layout) {
 const px = (r: Rect) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` })
 const gather = 'cubic-bezier(0.55, 0, 0.3, 1)'
 const settle = 'cubic-bezier(0.16, 1, 0.3, 1)'
-
-/** How far corner buttons and notices move up to stay clear of the closed tab. A phone's tab already sits above them. */
-export const cornerLift = (mode: Mode) => mode === 'closed' && viewport().width >= 640 ? TAB.height + 8 : 0
 
 /**
  * From the tab, a spine first runs the height of the margin and then opens like a page. Between panel and window

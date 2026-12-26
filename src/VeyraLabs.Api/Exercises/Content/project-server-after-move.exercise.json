@@ -195,7 +195,7 @@
     "Take one service at a time and ask in order: is it running, what is it listening on, can this server reach it, and can it reach what it needs?",
     "sudo ss -ltnp shows who listens where. Read the address as well as the port. The journal says why a service would not start.",
     "getent hosts db.veyra.internal shows what programs get, which may not be what /etc/hosts says.",
-    "When a service listens and a request still gets nothing, read every rule with sudo nft list ruleset. A request from the server to itself has to get in too, and nothing but SSH from outside."
+    "When a service listens and a request still gets nothing, read every rule with sudo nft list ruleset. A request from the server to itself has to get in too, while from outside only SSH may."
   ],
   "rootCause": "Several things, one behind another. An old service held the API's port and started at boot. /etc/nsswitch.conf no longer read /etc/hosts, so the database name did not resolve. The status page listened on the IPv6 loopback only. And the firewall, strict by design, had no rule for loopback, so even a working service could not be reached from the server itself. It also let in a port that nothing used.",
   "takeaways": [

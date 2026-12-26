@@ -34,9 +34,9 @@ export default function UpdateNotice() {
 
   if (updates.automatic === null) {
     return (
-      <section aria-label="Update checks" className={banner}>
-        <p><b>Check for new versions automatically?</b> At most once a day, Veyra Labs would ask GitHub whether a newer release exists. It sends nothing about you, and never downloads or installs anything by itself.</p>
-        <div className="mt-2 flex flex-wrap gap-2">
+      <section aria-label="Update checks" className={cn(banner, 'flex flex-wrap items-center gap-x-6 gap-y-2')}>
+        <p className="min-w-0 flex-[1_1_28rem]"><b>Check for new versions automatically?</b> At most once a day, Veyra Labs would ask GitHub whether a newer release exists. It sends nothing about you, and never downloads or installs anything by itself.</p>
+        <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={() => void choose(true)}>Check automatically</Button>
           <Button size="sm" variant="ghost" onClick={() => void choose(false)}>No, I will check myself</Button>
         </div>

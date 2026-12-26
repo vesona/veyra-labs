@@ -36,6 +36,8 @@ own computer.
 - Find files from Start, drag files into folders, and find and replace in the editor.
 - New on the clinic's Windows server: shared folders, network tools, a firewall, Task Scheduler and Disk Management.
 - The lab partner is also a program on the desktop.
+- You can hear your typing in the desktop's terminals. It follows the Sound setting.
+- A desktop terminal does less work at each key press.
 - Last Hop, a small cable defense game.
 
 ## Network operations

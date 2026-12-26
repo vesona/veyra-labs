@@ -9,7 +9,7 @@ namespace VeyraLabs.Api;
 /// </summary>
 public static class TestBuild
 {
-    public const string Folder = "VeyraLabs-test-055c";
+    public const string Folder = "VeyraLabs-test";
     public const string Url = "http://localhost:5190";
 
     public static readonly bool Active = IsUnreleased(typeof(TestBuild).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);

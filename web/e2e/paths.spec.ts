@@ -144,3 +144,22 @@ test('a project with a desktop: the brief is on it, and it is kept over a reload
   await expect(page.locator('[data-window="shell"]')).toBeVisible()
   await expect(brief).toHaveCount(0)
 })
+
+test('a place keeps the hints you asked for when the phone is put away, and its menu leads to its jobs', async ({ page }) => {
+  await page.goto('/case/win-account-blocked')
+  await page.getByRole('button', { name: 'Go in' }).click()
+  const phone = page.getByRole('region', { name: 'Work phone' })
+  await page.getByRole('button', { name: /Raise the phone/ }).click()
+  await phone.getByRole('button', { name: /Hint 1 of/ }).click()
+  await phone.getByRole('button', { name: /Put away/ }).click()
+  await page.getByRole('button', { name: /Raise the phone/ }).click()
+  await expect(phone.getByRole('list', { name: 'Hints' }).getByRole('listitem')).toHaveCount(1)
+  await phone.getByRole('button', { name: /Put away/ }).click()
+
+  await page.getByRole('button', { name: 'Menu Esc' }).click()
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  await menu.getByRole('button', { name: 'Places' }).click()
+  await menu.getByRole('link', { name: /The clinic/ }).click()
+  await expect(page).toHaveURL(/\/places#clinic$/)
+  await expect(page.getByRole('region', { name: 'The clinic' })).toBeInViewport()
+})

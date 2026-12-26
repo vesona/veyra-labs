@@ -1,3 +1,4 @@
+import { asked } from './hintsAsked'
 import PhoneShell, { type PhoneTab } from './PhoneShell'
 import { Words } from './Help'
 import { keyName, keyOf, walkNames, roomKeys } from './feel'
@@ -24,7 +25,9 @@ export function Phone({ title, task, hints: offered, messages, check, sound, clo
   const hints = prefs.placeHints === false ? [] : offered
   const [app, setApp] = useState<PhoneTab>(from ? 'messages' : first)
   const unread = useUnread(messages)
-  const [given, setGiven] = useState(0)
+  const kept = offered.join('\n')
+  const [given, setGiven] = useState(() => asked.get(kept) ?? 0)
+  useEffect(() => { if (hints.length) asked.set(kept, given) }, [kept, given, hints.length])
   const [checked, setChecked] = useState(false)
   useEffect(() => {
     const press = (e: KeyboardEvent) => {

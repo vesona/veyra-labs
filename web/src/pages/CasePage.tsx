@@ -17,9 +17,9 @@ import { Told } from '../places/Told'
 import { bothWays, changed, newLog, note, results, summary, worthSaving, type Log } from '../cases/told'
 import { done as stepsBetween } from '../cases/powershell'
 import { beats, canSignIn, LAST, leftOpen, screenNow, slow, waiting } from '../cases/later'
-import { Notice, type Message } from '../places/Phone'
+import { forgetHints } from '../places/hintsAsked'
+import { Notice, Phone, type Message } from '../places/Phone'
 import type { PeopleState } from '../places/talk'
-import { Phone } from '../places/Phone'
 import { PhoneButton } from '../places/PhoneShell'
 import { SoundControls } from '../places/SoundLevels'
 import type { Case, Evidence } from '../cases/types'
@@ -352,6 +352,7 @@ function Room({ story }: { story: Case }) {
         }
         const restart = () => {
           const fresh = jobs[job].site()
+          forgetHints()
           setSite(fresh); setTested(fresh); setLog(newLog(job, fresh)); setTerminal({ lines: [] }); setEnding(undefined); setLeft(false)
           // What was said belongs to the last try.
           setMessages([]); setSeen(0); setPeople({}); setSaid(''); setSeeing(undefined); setClock({ all: 0, open: 0, wrong: undefined })

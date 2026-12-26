@@ -13,6 +13,7 @@ import type { Evidence, Place } from '../cases/types'
 import { Button, NoRoom } from '../components/ui'
 import { useFill } from '../lib/useFill'
 import Computer from '../places/Computer'
+import { forgetHints } from '../places/hintsAsked'
 import { Notice, Phone } from '../places/Phone'
 import { PhoneButton } from '../places/PhoneShell'
 import { PhoneCall } from '../places/PhoneCall'
@@ -337,7 +338,7 @@ export default function AccessJob() {
           actions={<>
             {!worked && <Button size="sm" onClick={() => restart({ world: kept, calm: kept, logs })}>Go back to the last calm moment</Button>}
             <Button size="sm" variant={worked ? 'primary' : 'secondary'} onClick={() => setReading(true)}>Read the report</Button>
-            <Button size="sm" variant="secondary" onClick={() => restart(fresh())}>Start over</Button>
+            <Button size="sm" variant="secondary" onClick={() => { forgetHints(); restart(fresh()) }}>Start over</Button>
             <Button size="sm" variant="secondary" onClick={() => navigate('/places')}>All places</Button>
           </>} />
       )}
@@ -345,7 +346,7 @@ export default function AccessJob() {
         <ShiftReport {...shift!} ai={<Told id={keptId} />} close={() => setReading(false)}
           actions={<>
             {!worked && <Button size="sm" onClick={() => restart({ world: kept, calm: kept, logs })}>Go back to the last calm moment</Button>}
-            <Button size="sm" variant="secondary" onClick={() => restart(fresh())}>Start over</Button>
+            <Button size="sm" variant="secondary" onClick={() => { forgetHints(); restart(fresh()) }}>Start over</Button>
             <Button size="sm" variant="secondary" onClick={() => navigate('/places')}>All places</Button>
           </>} />
       )}

@@ -17,6 +17,7 @@ import type { Evidence, Place } from '../cases/types'
 import { Button, NoRoom } from '../components/ui'
 import { useFill } from '../lib/useFill'
 import Computer from '../places/Computer'
+import { forgetHints } from '../places/hintsAsked'
 import { Notice, Phone } from '../places/Phone'
 import { PhoneButton } from '../places/PhoneShell'
 import { PhoneCall } from '../places/PhoneCall'
@@ -316,7 +317,7 @@ export default function Incident() {
   const how = over ? ending(after, judged) : undefined
   const again = last ? <>
     {!worked && <Button size="sm" variant="secondary" onClick={() => restart({ world: calm, calm, logs, pins, found })}>Go back to before they noticed</Button>}
-    <Button size="sm" variant="secondary" onClick={() => restart(fresh())}>Start over</Button>
+    <Button size="sm" variant="secondary" onClick={() => { forgetHints(); restart(fresh()) }}>Start over</Button>
     <Button size="sm" variant="secondary" onClick={() => navigate('/places')}>All places</Button>
   </> : undefined
   // What the report says, put together as the ending begins.

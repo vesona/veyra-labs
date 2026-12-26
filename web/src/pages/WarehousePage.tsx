@@ -1,5 +1,6 @@
 import { Aimed, useAim } from '../places/aim'
 import { Help } from '../places/Help'
+import { forgetHints } from '../places/hintsAsked'
 import { Phone } from '../places/Phone'
 import { PhoneButton } from '../places/PhoneShell'
 import { dev } from '../lib/dev'
@@ -305,6 +306,7 @@ export default function WarehousePage() {
 
   const choose = (next: Job, again = false, variation: Variation = 'original') => {
     const kept = stored(next)
+    if (again) forgetHints()
     setJob(next)
     before.current = undefined
     setState(again || (kept.morning && kept.morning.variation !== variation) ? fresh(next, variation) : kept)

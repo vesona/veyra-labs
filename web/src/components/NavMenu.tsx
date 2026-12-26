@@ -7,15 +7,16 @@ export function Menu({ name, label, className, children, arrow = true }:
   { name: string; label?: ReactNode; className: string; arrow?: boolean; children: (close: () => void) => ReactNode }) {
   const id = useId()
   const panel = useRef<HTMLDivElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
   const anchor = `--menu-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`
   return (
     <>
-      <button type="button" popoverTarget={id} aria-label={label && arrow ? undefined : `${name} menu`} style={{ anchorName: anchor } as CSSProperties}
+      <button ref={button} type="button" popoverTarget={id} aria-label={label && arrow ? undefined : `${name} menu`} style={{ anchorName: anchor } as CSSProperties}
         className={cn('nav-menu-button cursor-pointer', className)}>
         {label}
         {arrow && <ChevronDown size={14} aria-hidden />}
       </button>
-      <div ref={panel} id={id} popover="auto" className="nav-menu" style={{ positionAnchor: anchor } as CSSProperties}>
+      <div ref={panel} id={id} popover="auto" className="nav-menu" onToggle={(e) => button.current?.toggleAttribute('data-open', (e.nativeEvent as ToggleEvent).newState === 'open')} style={{ positionAnchor: anchor } as CSSProperties}>
         {children(() => panel.current?.hidePopover())}
       </div>
     </>

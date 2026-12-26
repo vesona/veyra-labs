@@ -243,7 +243,8 @@ code { font-family: var(--font-mono); font-size: 0.85em; }
 .nav-menu:popover-open { animation: appear 140ms ease-out; }
 @supports not (position-area: block-end) { .nav-menu { top: var(--masthead); left: 1rem; } }
 .nav-menu-button svg { transition: rotate 150ms ease; }
-.nav-menu-button:has(+ .nav-menu:popover-open) svg { rotate: 180deg; }
+/* Set by the button's own menu. A sibling :has() here restyled the whole page at every letter typed in a terminal. */
+.nav-menu-button[data-open] svg { rotate: 180deg; }
 
 /* The line under the current tab slides to the next one. It is anchored to that tab, so no script measures anything. */
 .tabs { position: relative; anchor-scope: --tab; }

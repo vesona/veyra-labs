@@ -1,17 +1,18 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { overlayHost } from '../lib/overlayHost'
 import { Search } from 'lucide-react'
-import { useEffect, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { request, skillName, type Exercise } from '../lib/api'
+import { post, request, skillName, type Exercise } from '../lib/api'
 import type { InvestigationList } from '../lib/investigation'
 import type { LessonList } from '../lib/lessons'
 import { sections } from '../lib/menus'
+import { useAiReady } from '../lib/models'
 import { usePrefs } from '../lib/prefs'
 import { settings } from '../lib/settings'
 import { cn } from './ui'
 
-type Entry = { kind: string; title: string; note: string; to: string; words?: string }
+type Entry = { kind: string; title: string; note: string; to: string; words?: string; wraps?: boolean }
 type Project = { id: string; title: string; category: string; openAttemptId: string | null }
 type QuestionEntry = { id: string; category: string; prompt: string }
 
@@ -74,6 +75,12 @@ export default function CommandPalette() {
   const [query, setQuery] = useState('')
   const [entries, setEntries] = useState<Entry[]>([...pages, ...settingEntries])
   const [at, setAt] = useState(0)
+  // Whether every list is in, so the model is asked about all of them.
+  const [loaded, setLoaded] = useState(false)
+  const ai = useAiReady()
+  const [asked, setAsked] = useState<{ query: string; busy?: boolean; picks?: Entry[]; failure?: string }>()
+  // The request the model is working on, so that it can be stopped.
+  const asking = useRef<AbortController>(null)
   const navigate = useNavigate()
   const { findShortcut } = usePrefs().prefs
   const label = findShortcut === 'off' ? '' : findShortcut.toUpperCase()
@@ -94,22 +101,59 @@ export default function CommandPalette() {
   }, [open, findShortcut])
 
   useEffect(() => {
+    // Closing or typing something else leaves the model free at once.
+    return () => asking.current?.abort()
+  }, [open, query])
+
+  useEffect(() => {
     if (!open) return
     setQuery('')
     setAt(0)
+    setAsked(undefined)
+    setLoaded(false)
     let current = true
     // One list failing (no Veyra, say) leaves the others.
-    void Promise.all(sources.map((load) => load().catch(() => [] as Entry[]))).then((lists) => current && setEntries([...pages, ...lists.flat(), ...settingEntries]))
+    void Promise.all(sources.map((load) => load().catch(() => [] as Entry[]))).then((lists) => {
+      if (!current) return
+      setEntries([...pages, ...lists.flat(), ...settingEntries])
+      setLoaded(true)
+    })
     return () => { current = false }
   }, [open])
 
-  const found = matching(entries, query)
+  // What the words did not find can be asked of the loaded model, which picks from the same list.
+  const current = asked?.query === query ? asked : undefined
+  const words = matching(entries, query)
+  const answer = current?.failure ?? (current?.picks?.length === 0 ? 'Your model found nothing for that.' : '')
+  const ask: Entry = {
+    kind: 'AI', to: 'ask', wraps: true, title: current?.busy ? 'Looking…' : 'Ask your model to find this',
+    note: current?.busy ? 'This can take a while. Esc stops it.' : answer || 'For when you do not know the name',
+  }
+  const found = current?.picks?.length ? current.picks : ai.ready && query.trim().length > 3 && loaded ? [...words, ask] : words
+  const askModel = async () => {
+    if (current?.busy) return
+    const wanted = query
+    setAsked({ query: wanted, busy: true })
+    const stop = asking.current = new AbortController()
+    // Questions are left out: there are hundreds, and people look for them by their words.
+    const list = entries.filter((e) => e.kind !== 'Question')
+    try {
+      const { picks } = await post<{ picks: number[] }>('/api/find', { query: wanted, entries: list.map((e) => `${e.kind}: ${e.title}. ${e.note}`) }, stop.signal)
+      if (stop.signal.aborted) return
+      setAsked({ query: wanted, picks: picks.map((i) => list[i]) })
+      setAt(0)
+    } catch (e) {
+      // A stopped request leaves the offer as it was, ready to be asked again.
+      setAsked(stop.signal.aborted ? undefined : { query: wanted, failure: (e as Error).message })
+    }
+  }
   const chosen = Math.min(at, Math.max(0, found.length - 1))
   useEffect(() => {
     if (open) document.getElementById(`palette-${chosen}`)?.scrollIntoView({ block: 'nearest' })
   }, [open, chosen])
 
   const go = (entry: Entry) => {
+    if (entry.to === 'ask') return void askModel()
     setOpen(false)
     navigate(entry.to)
   }
@@ -147,13 +191,13 @@ export default function CommandPalette() {
                   i === chosen ? 'border-l-accent bg-sunk' : 'border-l-transparent')}>
                 <span className="truncate font-serif font-semibold">{entry.title}</span>
                 <span className="text-xs text-muted">{entry.kind}</span>
-                {entry.note && <span className="col-span-2 truncate text-sm text-muted">{entry.note}</span>}
+                {entry.note && <span className={cn('col-span-2 text-sm text-muted', !entry.wraps && 'truncate')}>{entry.note}</span>}
               </li>
             ))}
           </ul>
-          {found.length === 0 && <p className="px-3 py-3 text-muted" aria-hidden>Nothing matches.</p>}
+          {words.length === 0 && !current?.picks?.length && <p className="px-3 py-3 text-muted" aria-hidden>Nothing matches.</p>}
           {/* Always in the dialog, so that a screen reader hears it change. */}
-          <p className="sr-only" role="status">{found.length === 0 ? 'Nothing matches.' : query.trim() ? `${found.length} result${found.length === 1 ? '' : 's'}` : ''}</p>
+          <p className="sr-only" role="status">{found.length === 0 ? 'Nothing matches.' : current?.busy ? 'Looking…' : answer || (current?.picks?.length ? `${current.picks.length} found by your model` : !query.trim() ? '' : words.length ? `${words.length} result${words.length === 1 ? '' : 's'}` : 'Nothing matches. You can ask your model.')}</p>
           <p className="border-t border-line px-3 py-1.5 text-xs text-muted">
             {query.trim() ? 'Arrows to move, Enter to open, Esc to close.' : 'Type to search everything. Arrows to move, Enter to open.'}
           </p>

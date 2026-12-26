@@ -43,6 +43,16 @@ public sealed class SearchTests : IDisposable
     }
 
     [Fact]
+    public async Task The_finder_needs_something_to_choose_from_and_a_model()
+    {
+        var empty = await _http.PostAsJsonAsync("/api/find", new { query = "bigger text", entries = Array.Empty<string>() });
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, empty.StatusCode);
+        await _http.PutAsJsonAsync("/api/ai/settings", new { endpoint = "http://localhost:9/v1", model = "", temperature = 0.2, maxTokens = 500, timeoutSeconds = 10 });
+        var none = await _http.PostAsJsonAsync("/api/find", new { query = "bigger text", entries = new[] { "Setting: Text size" } });
+        Assert.False(none.IsSuccessStatusCode);
+    }
+
+    [Fact]
     public async Task Without_a_model_server_an_ai_search_matches_words_and_says_so()
     {
         await _http.PutAsJsonAsync("/api/ai/settings", new { endpoint = "http://localhost:9/v1", model = "", temperature = 0.2, maxTokens = 500, timeoutSeconds = 10 });

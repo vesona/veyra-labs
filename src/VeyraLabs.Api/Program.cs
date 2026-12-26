@@ -62,6 +62,7 @@ builder.Services.AddSingleton<ProjectWriter>();
 builder.Services.AddSingleton<LabDesk>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, AskJson.Default));
 builder.Services.AddSingleton<ProblemSearch>();
+builder.Services.AddSingleton<VeyraLabs.Api.Ai.Finder>();
 builder.Services.AddSingleton<QuestionService>();
 builder.Services.AddSingleton<LessonService>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, LessonJson.Default));
@@ -199,6 +200,7 @@ api.MapPost("/ask", async (AskRequest r, LabDesk desk, HttpContext context) =>
 api.MapPost("/ask/{id}/keep", (string id, LabDesk desk) => desk.Keep(id));
 api.MapGet("/problems", (ProblemSearch search) => search.All());
 api.MapPost("/problems/search", (ProblemSearchRequest r, ProblemSearch search, CancellationToken cancel) => search.SearchAsync(r, cancel));
+api.MapPost("/find", (VeyraLabs.Api.Ai.FindRequest r, VeyraLabs.Api.Ai.Finder finder, CancellationToken cancel) => finder.FindAsync(r, cancel));
 api.MapQuestions();
 api.MapLessons();
 api.MapRooms();
@@ -378,6 +380,8 @@ namespace VeyraLabs.Api
     [JsonSerializable(typeof(ProblemEntry[]))]
     [JsonSerializable(typeof(ProblemSearchRequest))]
     [JsonSerializable(typeof(ProblemSearchResult))]
+    [JsonSerializable(typeof(VeyraLabs.Api.Ai.FindRequest))]
+    [JsonSerializable(typeof(VeyraLabs.Api.Ai.FindResult))]
     [JsonSerializable(typeof(RemovedProblem[]))]
     [JsonSerializable(typeof(NewProblem))]
     [JsonSerializable(typeof(RenameRequest))]

@@ -30,7 +30,7 @@ export function FindBar({ text, box, change, close }: {
     area.setSelectionRange(found[next], found[next] + word.length)
     // A selection made by code does not scroll the box, so the line is brought to the middle by hand.
     const line = text.slice(0, found[next]).split('\n').length - 1
-    area.scrollTop = line * parseFloat(getComputedStyle(area).lineHeight) - area.clientHeight / 2
+    area.scrollTo({ top: line * parseFloat(getComputedStyle(area).lineHeight) - area.clientHeight / 2 })
     area.focus({ preventScroll: true })
   }
   const replace = () => {

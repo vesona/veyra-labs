@@ -15,11 +15,8 @@ finding the cause and proving the fix, on problems you can try again. It is prac
 
 ## Small and quick
 
-The Windows download is **about 24 MB**. It is one program, and there is nothing else to install. The six 3D places, the
-music and the simulated servers are all in it. It opens in your web browser.
-
-The first page answers in under a second. On our test PC, with an RTX 4070 Ti SUPER graphics card at 1920x1080, most
-places are ready in about 3 seconds and Tidewater Colocation, the largest, in about 4. Every room, object and person in
+The Windows download is **about 27 MB**. It is one program, and there is nothing else to install. The six 3D
+places, the music and the simulated servers are all in it. It opens in your web browser. Every room, object and person in
 3D is built in code, so there are no model files.
 
 ## One job, from the first sign to the fix
@@ -69,31 +66,40 @@ the machine afterward.
 ![A ticket beside a terminal on a simulated server](docs/media/ticket.jpg)
 
 In **SOC**, alerts from made-up companies land in one queue. Search their logs, close or escalate each alert, and
-report what was real.
+report what was real. In a shift you can also respond: isolate a computer, block an address, reset a password or end a
+session, and see what it changes.
 
 ![An alert queue beside the log records of one company](docs/media/soc.jpg)
+
+**Network operations** is a shift on a company's network. Keep its two sites working, or make one planned change after
+hours.
+
+**Scripting** tasks give you an editor beside the terminal, in Bash or PowerShell. A script is checked by what it does.
+PowerShell runs on your own computer, so it is off until you allow it.
+
+After a problem or project, the review shows what each command changed, and good ways to do the job.
 
 **Learn** has lessons with commands to step through, things to try and a short check at the end.
 
 <img src="docs/media/lesson.jpg" alt="A file permissions model with switches for who may read, write and run" width="640">
 
-A Linux problem that runs on the simulator can also be worked on a desktop, with files, services, logs and terminals
-on the same machine. In Settings you choose which tabs show, and their order.
+A Linux problem or project that runs on the simulator can also be worked on a desktop, with files, services, logs,
+users, a firewall, disks and terminals on the same machine. You can change how the desktop looks. In Settings you choose which tabs show, and their order.
 
 ![A Linux desktop with a terminal and a file manager open](docs/media/desktop.jpg)
 
-In all there are 73 tickets, 12 build projects, 73 lessons, over 500 review questions and 21 investigations, for Linux,
+In all there are 73 tickets, 13 build projects, 9 scripting tasks, 73 lessons, over 500 review questions and 27 investigations, for Linux,
 Windows Server, Rocky Linux and security. A model on your own computer can help you think, if you want one.
 The [guide](docs/guide.md) covers each part.
 
 ## Start in a few minutes
 
-Veyra Labs 0.5.0 is an early pre-release. You need no account, virtual machine or cloud service to start.
+Veyra Labs 0.6.0 is an early pre-release. You need no account, virtual machine or cloud service to start.
 
-1. **Windows:** download `VeyraLabs-0.5.0-win-x64.zip` from the
-   [latest release](https://github.com/vylera/veyra-labs/releases/tag/v0.5.0), unzip it and double-click
+1. **Windows:** download `VeyraLabs-0.6.0-win-x64.zip` from the
+   [latest release](https://github.com/vylera/veyra-labs/releases/tag/v0.6.0), unzip it and double-click
    `Start Veyra Labs.cmd`.
-   **Linux (x64, preview):** download `VeyraLabs-0.5.0-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
+   **Linux (x64, preview):** download `VeyraLabs-0.6.0-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
    <http://localhost:5180>. The interface has been tried on Ubuntu-based systems. The 3D places are untested on a real
    Linux PC.
 2. Open **Places** and pick the warehouse, or open **Problems** and take a ticket.
@@ -113,6 +119,7 @@ through it piece by piece, and [PROGRESS.md](PROGRESS.md) records what is verifi
 
 - It is a single-user tool. It listens on your own computer only and has no sign-in, so do not expose it to a network.
 - Use only disposable VMs. Exercises break things, and the lab key gives full control of the VM.
+- A PowerShell script runs as you and can change anything you can. Read it before you run it.
 - Do not type real passwords or secrets into it, above all with an AI server on another machine.
 
 [Security](docs/security.md) has the rest.
@@ -126,7 +133,7 @@ version of Veyra that this version of Veyra Labs was built and tested with:
 
 ```powershell
 git clone https://github.com/vylera/Veyra
-git -C Veyra checkout 4287350
+git -C Veyra checkout 006b0a7
 git clone https://github.com/vylera/veyra-labs
 cd veyra-labs
 .\start.ps1

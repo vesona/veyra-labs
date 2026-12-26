@@ -10,4 +10,6 @@ Veyra Labs is a single-user tool for your own computer.
 - History, explanations and any AI API key are stored unencrypted in the data folder. Settings, Advanced, Delete data can remove them.
 - The 3D places keep their progress and reports in your browser. Delete data and progress export include them.
 - A remote AI endpoint receives your explanations and questions. Do not type real passwords or secrets into them.
+- A PowerShell script task runs your script on your computer, as you. It can change anything you can, so read it first.
+  It is off until you allow it, and needs a code from a file that only your account can read.
 - The setup script gives whoever holds the lab key root access to that VM. Read it before you run it.

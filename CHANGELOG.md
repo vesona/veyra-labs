@@ -1,20 +1,26 @@
 # What's new
 
-## Next
+## 0.6.0 (2026-12-26, pre-release)
+
+Scripting
+- Nine scripting tasks in Bash and PowerShell, with an editor beside the terminal. A failed check says what ran and
+  what the script said.
+- PowerShell scripts run on your own computer. This is off until you allow it, with a code from a file of yours.
+- The simulated server handles more commands, rsync, tar through a pipe and systemctl mask among them.
 
 After a job
 - A checked problem or project shows what you did: each command that changed the server, what it changed, and which
   checks it made pass or fail. Commands on a real VM are not recorded.
-- Good ways to do it are part of the review, with the commands to try.
+- Good ways to do it are part of the review. Investigations show your searches.
 
 Simulated desktops
+- Simulated Linux projects and problems can be worked on a desktop, in five styles you can change.
 - The dock and taskbar start with a few programs; the rest are in Start. Every program has its own icon.
-
-Simulated Linux desktop
-- New programs: Users and groups, Firewall, Disks, Web browser and Network tools. They work on the same server as
-  the terminal.
+- New Linux programs: Users and groups, Firewall, Disks, Web browser and Network tools. They work on the same server
+  as the terminal.
 - Start finds files by name. Drag a file onto a folder to move it. Services and processes have right-click menus.
 - The text editor finds and replaces. Settings adds and removes names in /etc/hosts.
+- The lab partner is also a program on the desktop. Last Hop is a new game.
 
 The clinic's Windows server
 - Users and groups can add and delete accounts, set passwords and change who is in a group.
@@ -24,6 +30,23 @@ The clinic's Windows server
   people reaching the share.
 - Task Scheduler, with schtasks and the ScheduledTask cmdlets.
 - Disk Management and the Storage cmdlets: bring the second disk online, partition and format it, and use it.
+
+Network operations
+- A shift that keeps a company's two sites working, and change nights.
+
+SOC
+- Respond during a shift and see what it changes. Two new investigations. See what a computer logged around a record.
+
+Projects
+- Three projects ask for more. A new networking project. Fairer checks.
+
+Elsewhere
+- Ctrl+K also searches simulated computers. Back keeps your place. Long lists can be filtered.
+- A frame cap setting for the 3D places. People there look and sit better, and the places are tidier.
+- Clearer words, reports and error messages. The desktop works with the keyboard alone.
+
+Fixes
+- Projects left open in 0.5.0 get the files they now ask for.
 
 ## 0.5.0 (2026-12-25, pre-release)
 

@@ -123,6 +123,23 @@ not beside this one, set the `VeyraRoot` MSBuild property.
 
 More investigations are folders under `src/VeyraLabs.Api/Investigations/Scenarios`; see the README there.
 
+## Network operations
+
+Under **SOC and NOC**. A **shift** keeps a company's head office and warehouse working: find where the trouble is, fix
+it or pass it on, and tell the people it affects. A **change night** is one planned change after hours, with checks and
+a way back. It is all simulated and needs no VM.
+
+## Scripting
+
+A scripting task has an editor beside the terminal. The script is checked by what it does. Bash runs on the simulated
+server. PowerShell runs on your own computer, so it is off until you allow it: [Security](security.md) says what that
+means.
+
+## Desktops
+
+A problem or project on the simulated Linux server can also be worked on a desktop, on the same machine as the
+terminal. Settings changes its style, colors, wallpaper, dock and pinned programs.
+
 ## Make your own exercises
 
 Open **Create** and describe what you want to practice. The local model picks from the faults the lab knows how to

@@ -1,7 +1,7 @@
 # What is simulated, and by whom
 
 **Veyra** is the engine in `../Veyra` (C#). **Veyra Labs** is this app (C# server in `src/`, React in `web/`).
-This describes version 0.5.0.
+This describes version 0.6.0.
 
 ## In short
 
@@ -25,6 +25,8 @@ Paths starting `Veyra.` are in `../Veyra/src`. Other paths are in this repositor
 | Extra investigation scenarios | Veyra Labs writes them, Veyra runs them | `src/VeyraLabs.Api/Investigations/Scenarios` | As above |
 | Break-in across Linux and Windows | **Veyra Labs** | `Investigations/TwoServers.cs` | Its own record generator, not Veyra's |
 | Days of activity for rule tuning | Veyra | `Veyra.Application/Detections` | Simulated records |
+| Scripting tasks | Veyra Labs, on Veyra's simulator or your computer | `Services/ScriptTasks.cs` | Bash runs on the simulated server. **PowerShell is real** and runs on your computer |
+| Responding during a SOC shift | Veyra Labs | `src/VeyraLabs.Api/Soc/Response.cs` | **Simulated.** Actions change the shift's records, not a machine |
 | SOC alerts and detection rules | Veyra Labs | `src/VeyraLabs.Api/Soc` | Real rules over simulated records. Veyra knows what really happened |
 | Office racks: power button, restart, second ticket, a server cut off from its database | Veyra Labs, acting on Veyra's simulator | `Services/Consequences.cs`, `Services/Attempts.cs` | **Simplified.** The cut-off is a flag, not a network |
 | Wren House Operations Room: rooms, weather, other equipment, and the picture on Today | Nobody | `web/src/night`, `web/src/office2d` | **Only shown.** The five real racks show their simulated server's state |

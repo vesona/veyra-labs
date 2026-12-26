@@ -1,0 +1,18 @@
+apiVersion: veyra/v1
+kind: AnswerKey
+metadata:
+  id: veyra.core/locked-out-at-nine/answer-key
+  scenario: veyra.core/locked-out-at-nine
+spec:
+  answers:
+    caller: { account: "binding:caller" }
+    reachable: { misconfiguration: net.rdp-exposed-to-internet }
+    verdict:
+      choice: n
+      evidence: { expectation: e-unlock, select: first }
+      explanation: "The sign-in from the internet succeeded at once, in working hours, and nothing was guessed before it. The unlock is a separate, ordinary call."
+  timeline:
+    include: [unlock]
+    granularity: step
+  instructorNotes: >-
+    A sign-in from the internet on an exposed server is not an intrusion by itself.

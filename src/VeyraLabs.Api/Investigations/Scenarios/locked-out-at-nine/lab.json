@@ -1,0 +1,13 @@
+{
+  "id": "locked-out-at-nine",
+  "title": "Locked out at nine",
+  "teaser": "A sign-in from the internet on a morning the help desk was busy. Does anything here need an incident response?",
+  "difficulty": 2,
+  "minutes": 15,
+  "skills": [
+    "log-analysis",
+    "authentication"
+  ],
+  "employees": 8,
+  "days": 3
+}

@@ -1,0 +1,13 @@
+{
+  "id": "agent-on-the-server",
+  "title": "An agent on the server",
+  "teaser": "Something new runs on a server that people outside the office can reach. Who put it there, and does it matter?",
+  "difficulty": 2,
+  "minutes": 15,
+  "skills": [
+    "log-analysis",
+    "incident-response"
+  ],
+  "employees": 8,
+  "days": 3
+}

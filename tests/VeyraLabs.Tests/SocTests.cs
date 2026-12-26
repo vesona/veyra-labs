@@ -155,6 +155,20 @@ public sealed class SocTests : IDisposable
             }
     }
 
+    [Fact]
+    public void Some_harmless_companies_also_have_a_sign_in_from_outside()
+    {
+        // Or an outside address in an alert would say on its own that a company is under attack.
+        var source = _app.Services.GetRequiredService<IInvestigationSource>();
+        foreach (var id in new[] { "agent-on-the-server", "locked-out-at-nine" })
+            foreach (var seed in new[] { 1, 7, 42, 1234, 9001 })
+            {
+                var made = source.Generate(InvestigationKind.Find("veyra." + id)!, seed, CancellationToken.None);
+                Assert.Contains(DetectionRules.Run("x", made.Events), a => a.Rule == "external-remote-logon");
+                Assert.Null(made.File.MaliciousRecords);
+            }
+    }
+
     [Theory]
     [InlineData(1, "some", 1)]
     [InlineData(4, "fewer", 1)]

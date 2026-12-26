@@ -1,0 +1,78 @@
+apiVersion: veyra/v1
+kind: Scenario
+metadata:
+  id: veyra.core/locked-out-at-nine
+  version: 1.0.0
+  title: An unlock, and a sign-in from home
+  summary: >-
+    The help desk unlocks an employee's account, at a company where an employee works from home over remote desktop.
+    Benign look-alike of an intrusion through an exposed port.
+  tags: [authentication, benign, false-positive, windows, active-directory]
+spec:
+  family: benign-false-positives
+  benignTwin: "exempt:benign-false-positive-family"
+  difficulty:
+    base: 2
+    factors: [noise]
+  objectives:
+    - Decide whether a remote desktop sign-in from the internet belongs to a member of staff.
+    - Tell an ordinary account unlock from the result of password guessing.
+  narrative:
+    briefing: >-
+      The alert queue shows a remote desktop sign-in from the internet, on a day the help desk was busy. Work out who
+      signed in and whether it needs an incident response.
+    background: >-
+      An employee works from home over remote desktop on some days. Another mistyped a password until the account
+      locked, and the help desk unlocked it.
+  attack:
+    version: "18"
+  compatibility:
+    blueprints: [veyra.core/small-business]
+    sensorPostures:
+      supported: [windows-default, baseline-recommended, verbose-lab]
+      recommended: baseline-recommended
+  bindings:
+    helpdesk:
+      select: account
+      where: { administrator: true }
+      pick: { count: 1 }
+    caller:
+      select: account
+      where: { kind: User, enabled: true, administrator: false }
+      pick: { count: 1 }
+    target:
+      select: host
+      where: { roles: { contains: RemoteDesktopHost } }
+      pick: { count: 1 }
+  worldModifications:
+    - id: m-expose-rdp
+      when: { before: warmUp, effectiveFrom: { anchor: window.start, offset: "-P240D" } }
+      change:
+        natPortForward:
+          device: { edgeOf: "binding:target" }
+          externalPort: 3389
+          internal: { host: "binding:target", port: 3389 }
+          createdBy: { externalParty: it-contractor }
+      misconfiguration: net.rdp-exposed-to-internet
+  timeline:
+    - id: unlock
+      activity: benign.helpdesk.account-unlock
+      actor: "binding:helpdesk"
+      at: { day: 2, local: { between: ["09:00", "09:30"] } }
+      with:
+        account: "binding:caller"
+        days: 1
+        callsPerDay: 1
+  expectations:
+    - id: e-unlock
+      step: unlock
+      source: windows.security
+      host: { role: DomainController }
+      match: { eventId: 4767 }
+      count: { gte: 1 }
+  detections:
+  tests:
+    - blueprint: veyra.core/small-business
+      seeds: [101, 202]
+      window: P5D
+      postures: [windows-default, baseline-recommended]

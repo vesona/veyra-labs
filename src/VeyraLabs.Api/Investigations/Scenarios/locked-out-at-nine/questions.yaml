@@ -1,0 +1,24 @@
+apiVersion: veyra/v1
+kind: QuestionSet
+metadata:
+  id: veyra.core/locked-out-at-nine/questions
+  scenario: veyra.core/locked-out-at-nine
+spec:
+  scoring: { pointsDefault: 10, hintCostDefault: 2 }
+  questions:
+    - id: q-unlocked
+      prompt: Whose account did the help desk unlock?
+      answer: { type: account, ref: caller }
+      hints:
+        - { level: 1, text: An unlock is event ID 4767 on the domain controller. }
+    - id: q-reachable
+      prompt: What lets somebody at home reach the remote desktop server?
+      answer: { type: misconfiguration, ref: reachable, choicesFrom: catalog }
+    - id: q-verdict
+      prompt: Should this be escalated as an intrusion?
+      answer:
+        type: singleChoice
+        ref: verdict
+        options:
+          - { id: y, text: "Yes, somebody guessed their way in from outside" }
+          - { id: n, text: "No, staff working from home, and an ordinary unlock" }

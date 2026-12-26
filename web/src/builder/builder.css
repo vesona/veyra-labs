@@ -1,5 +1,5 @@
 /* The network builder's plan. Drawn in SVG, in the theme's own colours. */
-.plan { display: block; width: 100%; height: clamp(400px, calc(100vh - 290px), 700px); touch-action: none; user-select: none; }
+.plan { display: block; width: 100%; touch-action: none; user-select: none; }
 .plan-room { fill: none; stroke: var(--line); stroke-width: 2; }
 .plan-room-name { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
 .plan-device, .plan-box { cursor: pointer; }

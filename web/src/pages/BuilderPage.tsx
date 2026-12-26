@@ -13,7 +13,7 @@ import { add, connect, linkAt, move, node, remove, unplug, type End, type Wired 
 
 /** `shown` is set once "Show me how" has been used, and `done` when every step passed a test. */
 type Saved = { layout: number; w: Wired; step: number; hints: number; shown: boolean; done: boolean }
-const KEY = 'veyralabs.builder.v1'
+const KEY = 'veyralabs.builder.v2'
 const fresh = (layout = 0): Saved => ({ layout, w: job.start(layout), step: 0, hints: 0, shown: false, done: false })
 function stored(): Saved {
   try {
@@ -133,7 +133,7 @@ export default function BuilderPage() {
   const test = () => {
     setOpen(undefined)
     setTested(true)
-    if (faults.length) return setSaid('Not working yet. Here is what is wrong.')
+    if (faults.length) return setSaid('Not working yet.')
     const next = job.steps.findIndex((s, i) => i > step && s.fault(w))
     if (step < job.steps.length - 1 && next >= 0) {
       setSaved((s) => ({ ...s, step: next, hints: 0 }))
@@ -186,7 +186,21 @@ export default function BuilderPage() {
       <header className="-mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-ink pb-2">
         <h1 className="font-serif text-2xl font-semibold">Network builder</h1>
         <span className="text-muted">{job.title}</span>
-        <span className="ml-auto flex flex-wrap gap-2">
+        <span className="ml-auto flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted">Tray:</span>
+          {tray.map((box) => (
+            <Button key={box.kind} variant="secondary" size="sm" className="cursor-grab touch-none border-dashed select-none" disabled={!left(box)}
+              onPointerDown={lift(box.kind, box.name)}
+              // From the keyboard, or a plain click, it goes into the cupboard.
+              onClick={() => put(box.kind, box.kind === 'switch' ? 560 : 340, box.kind === 'switch' ? 270 : 415)}>
+              {box.name}<span className="font-normal text-muted">{left(box) ? 'drag me' : 'placed'}</span>
+            </Button>
+          ))}
+          <span className="flex gap-2">
+            <Button variant="secondary" size="sm" aria-label="Zoom out" onClick={() => setView({ ...view, z: Math.max(0.6, view.z / 1.25) })}>−</Button>
+            <Button variant="secondary" size="sm" aria-label="Zoom in" onClick={() => setView({ ...view, z: Math.min(2.5, view.z * 1.25) })}>+</Button>
+            <Button variant="secondary" size="sm" onClick={() => setView(home)}>Fit</Button>
+          </span>
           <Button variant="secondary" size="sm" disabled={!past.length} onClick={undo}>Undo</Button>
           <Button variant="secondary" size="sm" onClick={() => restart(layout)}>Start over</Button>
           <Button size="sm" onClick={test}>Test the network</Button>
@@ -194,22 +208,6 @@ export default function BuilderPage() {
       </header>
       <div className="grid grid-cols-1 items-start gap-x-6 gap-y-4 pt-3 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <section aria-label="Plan" className="min-w-0">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className="text-sm text-muted">Tray:</span>
-            {tray.map((box) => (
-              <Button key={box.kind} variant="secondary" size="sm" className="cursor-grab touch-none border-dashed select-none" disabled={!left(box)}
-                onPointerDown={lift(box.kind, box.name)}
-                // From the keyboard, or a plain click, it goes into the cupboard.
-                onClick={() => put(box.kind, box.kind === 'switch' ? 560 : 320, box.kind === 'switch' ? 360 : 500)}>
-                {box.name}<span className="font-normal text-muted">{left(box) ? 'drag me' : 'placed'}</span>
-              </Button>
-            ))}
-            <span className="ml-auto flex gap-2">
-              <Button variant="secondary" size="sm" aria-label="Zoom out" onClick={() => setView({ ...view, z: Math.max(0.6, view.z / 1.25) })}>−</Button>
-              <Button variant="secondary" size="sm" aria-label="Zoom in" onClick={() => setView({ ...view, z: Math.min(2.5, view.z * 1.25) })}>+</Button>
-              <Button variant="secondary" size="sm" onClick={() => setView(home)}>Fit</Button>
-            </span>
-          </div>
           <Plan w={w} rooms={job.rooms} view={view} setView={setView} open={open} marks={marks} flows={flows} asked={asked} />
           <p className="text-sm text-muted">Drag from one small square to another to run a cable. Right click a cable to take it out. The Set up and Open buttons show what is inside a device.</p>
         </section>
@@ -218,7 +216,7 @@ export default function BuilderPage() {
             <DeviceWindow w={w} id={open} console={consoles[open]} keep={(next) => setConsoles({ ...consoles, [open]: next })} change={change}
               close={() => { setOpen(undefined); document.querySelector<SVGElement>(`[data-device="${open}"]`)?.focus() }}
               connect={join} unplug={asked.unplug} remove={() => asked.remove(open)} say={setSaid} />
-          ) : <p className="reading-face">{job.brief}</p>}
+          ) : !tested && <p className="reading-face">{job.brief}</p>}
           <section aria-label="Steps">
             <h2 className={heading}>{saved.done ? 'Done' : `Step ${step + 1} of ${job.steps.length}`}</h2>
             <ol className="mb-2">
@@ -232,15 +230,15 @@ export default function BuilderPage() {
                 )
               })}
             </ol>
-            {!saved.done && <p>{current.idea}</p>}
-            {!saved.done && !current.begun(w) && <p className="mt-1"><strong>Start here:</strong> {current.first}</p>}
+            {!saved.done && !current.begun(w) && <p className="mb-2"><strong>Start here:</strong> {current.first}</p>}
+            <p role="status" className={cn('font-semibold', !said && 'sr-only')}>{said}</p>
+            {tested && faults.length > 0 && (
+              <ul aria-label="What is not working" role="status" className="note [--note:var(--bad)]">
+                {faults.map((f) => <li key={f.step}>{f.says}</li>)}
+              </ul>
+            )}
+            {!saved.done && <p className="mt-2">{current.idea}</p>}
           </section>
-          <p role="status" className={cn('font-semibold', !said && 'sr-only')}>{said}</p>
-          {tested && faults.length > 0 && (
-            <ul aria-label="What is not working" role="status" className="note [--note:var(--bad)]">
-              {faults.map((f) => <li key={f.step}>{f.says}</li>)}
-            </ul>
-          )}
           {walk ? (
             <section aria-label="Show me how" className="note">
               {walk.at < walk.moves.length

@@ -37,6 +37,12 @@ own computer.
 - Find where the trouble is, fix it or pass it on, and tell the people it affects.
 - Or take a change night: one planned change after hours, with checks and a way back.
 
+## Network builder
+
+- Set up a small office yourself: drag a switch and a router onto the plan, cable them, give the office its addresses
+  and test it.
+- One job so far, with hints and a "Show me how".
+
 ## SOC
 
 - You can now respond during a shift: isolate a computer, block an address, reset a password or end a session.

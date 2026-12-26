@@ -74,6 +74,18 @@ export default function Plan({ w, rooms, view, setView, open, marks, flows, aske
     const z = Math.min(2.5, Math.max(0.6, view.z * by))
     setView({ x: at.x - (at.x - view.x) * view.z / z, y: at.y - (at.y - view.y) * view.z / z, z })
   }
+  // As tall as is left below where it starts, so that the whole plan is in sight without scrolling, banners or not.
+  const [height, setHeight] = useState<number>()
+  useEffect(() => {
+    const fit = () => {
+      const box = svg.current!.getBoundingClientRect()
+      setHeight(Math.round(Math.max(260, Math.min(innerHeight - box.top - scrollY - 8, box.width * PLAN.h / PLAN.w))))
+    }
+    const watch = new ResizeObserver(fit)
+    watch.observe(document.body)
+    addEventListener('resize', fit)
+    return () => { watch.disconnect(); removeEventListener('resize', fit) }
+  }, [])
   // The wheel zooms the plan rather than scrolling the page, which React's own listener cannot ask for.
   const wheel = useRef<(e: WheelEvent) => void>(() => {})
   useEffect(() => { wheel.current = (e) => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.1 : 1 / 1.1, toPlan(e)) } })
@@ -247,7 +259,7 @@ export default function Plan({ w, rooms, view, setView, open, marks, flows, aske
   const through = new Set(flows.flatMap((f) => f.path ?? []))
   return (
     <div className="relative border border-line" onKeyDown={key}>
-      <svg ref={svg} className="plan" viewBox={`${view.x} ${view.y} ${PLAN.w / view.z} ${PLAN.h / view.z}`} aria-label="Plan of the place"
+      <svg ref={svg} className="plan" style={{ height }} viewBox={`${view.x} ${view.y} ${PLAN.w / view.z} ${PLAN.h / view.z}`} aria-label="Plan of the place"
         onPointerDown={press} onClick={click} onContextMenu={rightClick}>
         {rooms.map((r) => <g key={r.name}><rect className="plan-room" x={r.x} y={r.y} width={r.w} height={r.h} /><text className="plan-room-name" x={r.x + 12} y={r.y + r.h - 12}>{r.name}</text></g>)}
         {/* Boxes, then cables over them so none disappears, then what is written and pressed on the boxes. */}

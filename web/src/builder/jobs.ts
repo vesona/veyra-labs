@@ -41,7 +41,7 @@ export type Job = {
   demo: (layout: number) => { step: number; moves: Move[] }[]
 }
 
-export const PLAN = { w: 1040, h: 600 }
+export const PLAN = { w: 1040, h: 500 }
 
 export const BOXES: Record<Box['kind'], Box & { most: number }> = {
   switch: { kind: 'switch', name: 'Switch', most: 1 },
@@ -60,9 +60,9 @@ const bare = (w: Wired) => hosts(w).find((h) => !linkAt(w, h.id, 1))
 // The first office: a switch, then a router that gives out addresses, then the way to the internet.
 
 const LAYOUTS = [
-  [thing('pc1', 'pc', 'Rosa’s computer', 190, 100), thing('pc2', 'pc', 'Ben’s computer', 420, 100), thing('printer', 'printer', 'Printer', 800, 100), thing('socket', 'socket', 'Provider socket', 110, 510)],
-  [thing('printer', 'printer', 'Printer', 150, 100), thing('pc1', 'pc', 'Rosa’s computer', 420, 100), thing('pc2', 'pc', 'Ben’s computer', 640, 100), thing('pc3', 'pc', 'Ali’s computer', 880, 100), thing('socket', 'socket', 'Provider socket', 560, 510)],
-  [thing('pc1', 'pc', 'Rosa’s computer', 150, 100), thing('printer', 'printer', 'Printer', 520, 100), thing('pc2', 'pc', 'Ben’s computer', 890, 100), thing('socket', 'socket', 'Provider socket', 930, 510)],
+  [thing('pc1', 'pc', 'Rosa’s computer', 190, 90), thing('pc2', 'pc', 'Ben’s computer', 420, 90), thing('printer', 'printer', 'Printer', 800, 90), thing('socket', 'socket', 'Provider socket', 110, 440)],
+  [thing('printer', 'printer', 'Printer', 150, 90), thing('pc1', 'pc', 'Rosa’s computer', 420, 90), thing('pc2', 'pc', 'Ben’s computer', 640, 90), thing('pc3', 'pc', 'Ali’s computer', 880, 90), thing('socket', 'socket', 'Provider socket', 560, 440)],
+  [thing('pc1', 'pc', 'Rosa’s computer', 150, 90), thing('printer', 'printer', 'Printer', 520, 90), thing('pc2', 'pc', 'Ben’s computer', 890, 90), thing('socket', 'socket', 'Provider socket', 930, 440)],
 ]
 
 const flows = (to: string) => (w: Wired): Flow[] => computers(w).map((c) => ({ from: c.id, to, path: reach(w, c.id, to) }))
@@ -160,7 +160,7 @@ const online: Step = {
 /** One way of doing the first office, a move at a time. */
 function firstDemo(layout: number) {
   const made = LAYOUTS[layout]
-  const sw = { x: 520, y: 360 }, rt = { x: 320, y: 500 }
+  const sw = { x: 560, y: 270 }, rt = { x: 340, y: 415 }
   const lead = (id: string, port: number, says: string): Move => ({ says, change: (w) => connect(w, { node: id, port: 1 }, { node: 'switch', port }) })
   const plugged = made.filter((n) => n.kind !== 'socket')
   return [
@@ -183,7 +183,7 @@ export const firstOffice: Job = {
   id: 'network-first',
   title: 'A new small office',
   brief: '“We open on Monday. We all need to print and get on the internet. The provider left a socket in the cupboard, and nothing is plugged in yet.”',
-  rooms: [{ name: 'OFFICE', x: 0, y: 0, w: 1040, h: 220 }, { name: 'CUPBOARD', x: 0, y: 220, w: 1040, h: 380 }],
+  rooms: [{ name: 'OFFICE', x: 0, y: 0, w: 1040, h: 180 }, { name: 'CUPBOARD', x: 0, y: 180, w: 1040, h: 320 }],
   layouts: LAYOUTS.length,
   start: (layout) => wired(LAYOUTS[layout]),
   steps: [joined, addressed, online],

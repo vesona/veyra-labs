@@ -13,7 +13,7 @@
     {
       "title": "Three checks",
       "text": [
-        "A sign-in needs a **password** that is not locked, an **account** that has not expired, and a **shell** that lets the person stay. Each is stored separately and each is refused separately."
+        "A password sign-in needs a **password** that is not locked, an **account** that has not expired, and a **shell** that lets the person stay. Each is stored separately and each is refused separately. A locked password does not stop a sign-in with an SSH key."
       ],
       "walk": [
         {

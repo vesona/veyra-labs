@@ -1,7 +1,7 @@
 ; Rocky Linux and Red Hat family questions. Same format as bank.txt.
 # selinux
 = rocky-mode 1
-? What does SELinux do in permissive mode?
+? In permissive mode, what does SELinux do with an action its policy forbids?
 + Allows it, but logs that it would refuse
 - Refuses it and writes a line to the log
 - Allows it and stops writing to the log

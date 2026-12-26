@@ -21,7 +21,7 @@
       "title": "Accepted, failed, and spraying",
       "text": [
         "Look for `Accepted password` or `Accepted publickey` for successful sign-ins, and `Failed password` or `Invalid user` for failed ones. Each line names the account, the source address, and the port.",
-        "A key sign-in (`Accepted publickey`) is harder to guess than a password, so check which key was used if the login is unexpected. Many failed attempts from one address across many account names is **password spraying**: few tries per account avoids lockouts or per-user alerts."
+        "A key is far harder to guess than a password. If a key sign-in (`Accepted publickey`) is unexpected, check which key was used: someone holds its private half, or added their own. Many failed attempts from one address across many account names is **password spraying**: few tries per account avoids lockouts or per-user alerts."
       ]
     },
     {

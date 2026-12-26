@@ -153,7 +153,7 @@ function Folding({ id, shell, columns, heading, fold, children }: {
         <summary className={cn(columns, 'cursor-pointer list-none py-1 hover:text-accent [&::-webkit-details-marker]:hidden')}>
           {heading}
           <div className="flex min-w-0 items-start gap-3">
-            <span className="min-w-0 flex-1 text-muted group-open/fold:invisible">{fold.summary}</span>
+            <span className="min-w-0 flex-1 text-muted group-open/fold:invisible max-md:group-open/fold:h-0 max-md:group-open/fold:overflow-hidden">{fold.summary}</span>
             <span className="text-sm font-semibold text-muted group-open/fold:hidden">Show</span>
             <span className="hidden text-sm font-semibold text-muted group-open/fold:inline">Hide</span>
             <span className="mt-1"><Chevron /></span>

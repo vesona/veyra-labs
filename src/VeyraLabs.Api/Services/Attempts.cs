@@ -260,7 +260,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         ? a.Status is "active" or "completed" or "walked" && (_simulated.ContainsKey(a.Id) || (rows?.HasSim(a.Id) ?? store.FindSim(a.Id) is not null))
         : a.Status == "active" || (a.Status == "completed" && a.NeedsRestore);
 
-    public AttemptRecord Find(string id) => store.FindAttempt(id) ?? throw new LabException("Unknown attempt.", 404);
+    public AttemptRecord Find(string id) => store.FindAttempt(id) ?? throw new LabException("That attempt is not on this computer.", 404);
 
     private AttemptRecord Active(string id)
     {

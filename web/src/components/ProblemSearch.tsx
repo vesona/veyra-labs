@@ -46,7 +46,7 @@ export default function ProblemSearch({ found }: { found: (ids?: string[]) => vo
       <div className="flex flex-wrap gap-2">
         <input type="search" aria-label="Search problems" maxLength={300} className="min-w-0 flex-1" value={query}
           onChange={(e) => (e.target.value ? setQuery(e.target.value) : clear())}
-          placeholder="Describe what you want, e.g. a short one about services I have not solved" />
+          placeholder="Describe what you want" />
         <Button type="submit" variant="secondary" disabled={busy || !query.trim()}>
           {busy ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} aria-hidden />} Search
         </Button>

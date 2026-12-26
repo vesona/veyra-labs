@@ -80,6 +80,8 @@ own computer.
 - A frame cap setting for the 3D places.
 - People in the 3D places look and sit better.
 - The 3D places are tidier and their wording is clearer.
+- In the night office a rack and the server console open one server each. Walk to another rack to see it, or use the
+  on-call laptop.
 
 ## Good to know
 

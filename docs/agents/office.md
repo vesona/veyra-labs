@@ -11,6 +11,8 @@ first: it stays muted, and only what needs attention is bright.
 - **A real server:** add `real` with `suits` (a pattern over problem ids: any simulated problem it matches can appear
   there, chosen by what is unsolved and how hard), `unit`, `thing`, `trouble` and `well`. Its lights, label, camera view, panel and plain view follow from that.
 
+The data hall's jobs are left out of `suits`, so a name used in both places is never one machine.
+
 Choose faults whose checks can fail and then pass on the simulated server, and whose ticket suits the rack's job.
 `NightOfficeTests` reads the list, so `.\vl check` proves each fault without editing the test. The monitoring screen
 shows five or six lines; the whiteboard drawing is painted by hand in `textures.ts`.

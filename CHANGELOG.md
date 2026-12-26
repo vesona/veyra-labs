@@ -58,6 +58,7 @@ Projects
 Elsewhere
 - Ctrl+K also searches simulated computers. Back keeps your place. Long lists can be filtered.
 - A frame cap setting for the 3D places. People there look and sit better, and the places are tidier.
+- In the night office a rack and the server console open one server each.
 - Clearer words, reports and error messages. The desktop works with the keyboard alone.
 
 Fixes

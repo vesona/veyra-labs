@@ -57,7 +57,7 @@ function load(file) {
   ].map(c => ({ ...c, kind: 'fix', run: steps(c.run) }))
   const unsafe = (plan.unsafe ?? []).map(c => ({ ...c, kind: 'unsafe', run: steps(c.run) }))
   return {
-    id, os: own.os ?? 'linux', project: !!own.project, wholeVm: !!own.wholeVm, reboot: plan.reboot,
+    id, os: own.os ?? 'linux', project: !!own.project, wholeVm: !!own.wholeVm, script: !!own.script, reboot: plan.reboot,
     cases: [...unsafe, ...fixes].filter(c => !options.only || c.kind === options.only),
     hash: c => createHash('sha1').update(JSON.stringify([own, base, c, seed])).digest('hex').slice(0, 12),
   }
@@ -85,7 +85,8 @@ if (options.vm && !vm) throw new Error(`No VM "${options.vm}" in ${join(work, 'l
 const os = vm ? vm.os ?? 'linux' : options.os ?? null
 
 const all = readdirSync(content).filter(f => f.endsWith('.exercise.json')).sort().map(load)
-const chosen = all.filter(p => (!os || p.os === os)
+// A scripting task is answered in the app's editor, not typed in a terminal. ScriptTaskTests check those.
+const chosen = all.filter(p => !p.script && (!os || p.os === os)
   && (!wanted || wanted.some(w => p.id.includes(w)))
   && (!only || only.has(p.id))
   && (vm || p.os === 'linux'))

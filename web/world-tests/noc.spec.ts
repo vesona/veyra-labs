@@ -1,13 +1,16 @@
-/** The network desk's first shift: every fault shows as what people notice, and every reasonable repair clears it. */
+/** The network desk's shifts: every fault shows as what people notice, and every reasonable repair clears it. */
 import { expect, test } from '@playwright/test'
 import { run as type, type Mode } from '../src/cases/warehouse/cli'
 import { run as ps } from '../src/cases/powershell'
 import { setServerAddress } from '../src/cases/clinicSite'
-import { failing, CHECKS } from '../src/noc/checks'
+import { failing, state, CHECKS } from '../src/noc/checks'
 import { company, siteIds, type Company, type SiteId } from '../src/noc/company'
-import { LINES, OURS, faultById } from '../src/noc/faults'
+import { LINES, OURS, SLOW, faultById, type Fault } from '../src/noc/faults'
+import { counters } from '../src/noc/network'
+import { askVisitors, newLead } from '../src/noc/onsite'
+import { siteMap } from '../src/site/map'
 import { grade, safety } from '../src/noc/grade'
-import { change, pass, plan, report, start, tell, wait, affected, EARLIEST } from '../src/noc/shift'
+import { change, pass, plan, report, start, switchLine, tell, wait, affected, EARLIEST } from '../src/noc/shift'
 import { cable, setDevice, setHostFirewall, setService, type Site } from '../src/site/model'
 import { standard } from '../src/site/hostFirewall'
 
@@ -59,6 +62,23 @@ const FIXES: Record<string, Fix[]> = {
   ],
 }
 
+type Repair = (company: Company) => Company
+const atSite = (site: SiteId, fix: Fix): Repair => (c) => ({ ...c, sites: { ...c.sites, [site]: fix(c.sites[site]) } })
+
+/** Every reasonable way of putting one fault of ours right. */
+function repairs(fault: Fault): Repair[] {
+  const [site, kind, device] = [fault.site, ...fault.id.slice(fault.site.length + 1).split('-')]
+  if (kind === 'copy') {
+    return [shell('Stop-Service KestrelBackup'), shell('net stop "Kestrel Offsite Copy"'), shell('Stop-Process -Name KestrelBackup'),
+      (s: Site) => setService(s, 'server', 'KestrelBackup', { state: 'stopped' }), port(1, 'shutdown')].slice(0, 4).map((fix) => atSite(site, fix))
+  }
+  if (kind === 'download') return [(c) => askVisitors(c, site).company, ...[port(7, 'shutdown'), (s: Site) => cable(s, 'guest', 0)].map((fix) => atSite(site, fix))]
+  if (kind === 'worn') return [(c) => newLead(c, site, device).company]
+  return (FIXES[fault.id] ?? []).map((fix) => atSite(site, fix))
+}
+const slowFaults = [...SLOW.office, ...SLOW.warehouse]
+const ourFaults = [...OURS.office, ...OURS.warehouse, ...slowFaults]
+
 const titles = (c: Company) => failing(c).map((check) => check.title)
 
 test('a shift starts from a company where everything works and is safe', () => {
@@ -66,13 +86,13 @@ test('a shift starts from a company where everything works and is safe', () => {
   expect(safety(company())).toEqual([])
 })
 
-for (const fault of [...OURS.office, ...OURS.warehouse]) {
+for (const fault of ourFaults) {
   test(`${fault.id}: it is noticed, and every reasonable repair clears all of it`, () => {
     const broken = fault.apply(company())
     expect(titles(broken).length).toBeGreaterThan(0)
-    expect(FIXES[fault.id]?.length).toBeGreaterThan(0)
-    for (const [i, fix] of FIXES[fault.id].entries()) {
-      const fixed = { ...broken, sites: { ...broken.sites, [fault.site]: fix(broken.sites[fault.site]) } }
+    expect(repairs(fault).length).toBeGreaterThan(0)
+    for (const [i, repair] of repairs(fault).entries()) {
+      const fixed = repair(broken)
       expect(titles(fixed), `repair ${i + 1}`).toEqual([])
       expect(safety(fixed).filter((w) => !w.includes('restart')), `repair ${i + 1}`).toEqual([])
     }
@@ -80,15 +100,45 @@ for (const fault of [...OURS.office, ...OURS.warehouse]) {
 }
 
 test('every pair of faults the desk can get is cleared by repairing each', () => {
-  for (const a of OURS.office) for (const b of OURS.warehouse) {
+  for (const a of [...OURS.office, ...SLOW.office]) for (const b of [...OURS.warehouse, ...SLOW.warehouse]) {
     let c = b.apply(a.apply(company()))
-    for (const f of [a, b]) c = { ...c, sites: { ...c.sites, [f.site]: FIXES[f.id][0](c.sites[f.site]) } }
+    for (const f of [a, b]) c = repairs(f)[0](c)
     expect(titles(c), `${a.id} + ${b.id}`).toEqual([])
   }
 })
 
-test('a provider fault is noticed and nothing on our side mends it', () => {
-  for (const line of LINES) expect(titles(line.apply(company())).length).toBeGreaterThan(0)
+test('a slow fault leaves things working, only slowly', () => {
+  for (const fault of slowFaults) {
+    const hit = fault.apply(company())
+    for (const check of failing(hit)) expect(state(check, hit), `${fault.id}: ${check.id}`).toBe('slow')
+  }
+})
+
+test('a provider fault is noticed, the backup line carries the site, and nothing else on our side mends it', () => {
+  for (const line of LINES) {
+    const hit = line.apply(company())
+    expect(titles(hit).length).toBeGreaterThan(0)
+    expect(titles({ ...hit, wan: { ...hit.wan, [line.site]: { ...hit.wan[line.site], use: 'backup' } } })).toEqual([])
+  }
+})
+
+test('the backup line is smaller: what fills the main one fills it too', () => {
+  for (const id of siteIds) {
+    const hit = faultById(`${id}-download`).apply(faultById(`${id}-line`).apply(company()))
+    const moved = { ...hit, wan: { ...hit.wan, [id]: { ...hit.wan[id], use: 'backup' as const } } }
+    expect(failing(moved).length).toBeGreaterThan(0)
+    expect(failing(moved).map((c) => state(c, moved))).not.toContain('down')
+  }
+})
+
+test('the switch counts what fills a line and what a damaged lead loses, and the map shows neither', () => {
+  const server = (c: Company) => counters(c, 'warehouse').find((p) => p.port === 1)!
+  expect(server(company()).mbit).toBeLessThan(10)
+  expect(server(faultById('warehouse-copy').apply(company())).mbit).toBeGreaterThan(100)
+  expect(server(faultById('warehouse-worn-server').apply(company())).errors).toBeGreaterThan(0)
+  for (const fault of [...slowFaults, faultById('warehouse-vlan-server'), faultById('office-isolated'), faultById('office-service-LanmanServer')]) {
+    expect(siteMap(fault.apply(company()).sites[fault.site]), fault.id).toEqual(siteMap(company().sites[fault.site]))
+  }
 })
 
 test('one fault can turn several checks red, and two different faults can look the same', () => {
@@ -97,14 +147,14 @@ test('one fault can turn several checks red, and two different faults can look t
 })
 
 test('what the board says never names a part to fix', () => {
-  for (const c of CHECKS) expect(`${c.title} ${c.down}`).not.toMatch(/port|switch|VLAN|lead|cable|service|firewall|router|server|provider|line\b|trunk/i)
+  for (const c of CHECKS) expect(`${c.title} ${c.down} ${c.slow}`).not.toMatch(/port|switch|VLAN|lead|cable|service|firewall|router|server|provider|line\b|trunk/i)
 })
 
 test('shifts differ by seed, and the same seed gives the same shift', () => {
   const plans = Array.from({ length: 200 }, (_, seed) => plan(seed))
   expect(plan(7)).toEqual(plans[7])
   expect(new Set(plans.map((p) => p.map((f) => f.fault).sort().join())).size).toBeGreaterThan(80)
-  expect(new Set(plans.flatMap((p) => p.map((f) => f.fault))).size).toBe(OURS.office.length + OURS.warehouse.length + LINES.length)
+  expect(new Set(plans.flatMap((p) => p.map((f) => f.fault))).size).toBe(ourFaults.length + LINES.length)
   for (const p of plans) {
     expect(p.filter((f) => faultById(f.fault).owner === 'provider')).toHaveLength(1)
     expect(p[0].at).toBe(0)
@@ -116,11 +166,19 @@ test('shifts differ by seed, and the same seed gives the same shift', () => {
 function play(seed: number) {
   let shift = start(seed)
   const done = new Set<string>()
-  while (shift.minute < EARLIEST || shift.coming.length) {
+  while (shift.minute < EARLIEST || shift.coming.length || Object.keys(shift.provider).length || shift.happened.some((f) => !done.has(f))) {
     for (const id of shift.happened.filter((f) => !done.has(f))) {
       const f = faultById(id)
       done.add(id)
-      shift = f.owner === 'provider' ? report(shift, f.site).shift : change(shift, f.site, FIXES[id][0](shift.company.sites[f.site]))
+      if (f.owner === 'provider') shift = switchLine(report(shift, f.site).shift, f.site, 'backup')
+      else {
+        const fixed = repairs(f)[0](shift.company)
+        shift = change({ ...shift, company: fixed }, f.site, fixed.sites[f.site])
+      }
+    }
+    for (const id of siteIds) {
+      const { use, main } = shift.company.wan[id]
+      if (use === 'backup' && main.up && !main.loss) shift = switchLine(shift, id, 'main')
     }
     if (affected(shift).length) shift = tell(shift, affected(shift), 'looking', '')
     shift = wait(shift)
@@ -149,8 +207,13 @@ test('ringing about a good line finds nothing, and about a bad one gets it mende
   const clean = report(shift, other)
   expect(clean.said).toContain('clean')
   shift = report(clean.shift, line.site).shift
-  expect(shift.company.lines[line.site]).toBe(false)
-  expect(pass(shift, 10).company.lines[line.site]).toBe(true)
+  expect(shift.company.wan[line.site].main).not.toEqual({ up: true, loss: 0 })
+  expect(pass(shift, 10).company.wan[line.site].main).toEqual({ up: true, loss: 0 })
+})
+
+test('a shift where nothing was felt costs no marks for telling', () => {
+  const quiet = grade({ ...start(1), happened: [], since: {}, how: {}, lost: {}, company: company(), coming: [] })
+  expect(quiet.results.find((r) => r.name === 'People told')!.points).toBe(20)
 })
 
 test('the server consoles answer on both sites', () => {

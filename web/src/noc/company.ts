@@ -5,6 +5,7 @@
 import { byId, emptySite, type Account, type Config, type Device, type Site } from '../site/model'
 import { standard, type HostFirewall } from '../site/hostFirewall'
 import { port, warehouse } from '../site/warehouse'
+import { wan, type Wan } from './network'
 
 export type SiteId = 'office' | 'warehouse'
 export const SITES: Record<SiteId, { name: string; contact: string; switch: string }> = {
@@ -13,14 +14,19 @@ export const SITES: Record<SiteId, { name: string; contact: string; switch: stri
 }
 export const siteIds = Object.keys(SITES) as SiteId[]
 
-/** `lines` says whether each site's provider line works. It is the provider's to mend, not ours. */
-export type Company = { sites: Record<SiteId, Site>; lines: Record<SiteId, boolean> }
+/**
+ * `wan` is each site's two provider lines and which one it uses; the lines are the provider's to mend, not ours.
+ * `damaged` names leads that lose what they carry, and `downloading` the sites where a visitor is filling the line.
+ */
+export type Company = { sites: Record<SiteId, Site>; wan: Record<SiteId, Wan>; damaged: string[]; downloading: SiteId[] }
 
 /** A shift starts at 09:00. */
 export const START = Date.UTC(2026, 2, 10, 9, 0)
 
 export const STOCK_PORT = 443
 const running = { state: 'running', start: 'auto' } as const
+/** Copies the server's files away at night, so it is stopped in the day. */
+const copy = { state: 'stopped', start: 'manual' } as const
 const stockFirewall: HostFirewall = { off: [], rules: [...standard.rules, { name: 'Kestrel Stock (HTTPS-In)', direction: 'Inbound', action: 'Allow', protocol: 'TCP', port: STOCK_PORT, enabled: true }] }
 
 const account = (name: string, groups: string[]): Account => ({ name, enabled: true, passwordReset: false, groups })
@@ -37,7 +43,7 @@ const named = (site: SiteId, config: Config): Config => ({ ...config, ports: con
 function warehouseSite(): Site {
   const site = warehouse()
   const config = named('warehouse', site.switch!.running)
-  const server: Device = { ...site.devices.server, services: { KestrelStock: running, LanmanServer: running }, hostFirewall: stockFirewall }
+  const server: Device = { ...site.devices.server, services: { KestrelStock: running, LanmanServer: running, KestrelBackup: copy }, hostFirewall: stockFirewall }
   return {
     ...site,
     clock: START,
@@ -60,7 +66,7 @@ function officeSite(): Site {
     ...emptySite(),
     clock: START,
     devices: byId([
-      { ...fixed('server', 'File server', 'server', 1), services: { LanmanServer: running } },
+      { ...fixed('server', 'File server', 'server', 1), services: { LanmanServer: running, KestrelBackup: copy } },
       fixed('reception', 'Reception PC', 'pc', 2),
       fixed('finance', 'Accounts PC', 'pc', 3),
       fixed('printer', 'Office printer', 'printer', 4),
@@ -76,4 +82,4 @@ function officeSite(): Site {
   }
 }
 
-export const company = (): Company => ({ sites: { office: officeSite(), warehouse: warehouseSite() }, lines: { office: true, warehouse: true } })
+export const company = (): Company => ({ sites: { office: officeSite(), warehouse: warehouseSite() }, wan: { office: wan(), warehouse: wan() }, damaged: [], downloading: [] })

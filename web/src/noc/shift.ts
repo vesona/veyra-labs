@@ -4,22 +4,24 @@
  */
 import type { Site } from '../site/model'
 import { company, SITES, START, siteIds, type Company, type SiteId } from './company'
-import { CHECKS, failing, TEAMS, type Team } from './checks'
-import { faultById, LINES, OURS } from './faults'
+import { CHECKS, state, TEAMS, type How, type Team } from './checks'
+import { faultById, LINES, OURS, SLOW } from './faults'
+import { LINES_OUT, type Which } from './network'
 
 export type Update = { at: number; teams: Team[]; state: 'looking' | 'fixed'; note: string; wrong: Team[] }
 export type Entry = { at: number; text: string }
 export type Shift = {
-  version: 1
+  version: 2
   seed: number
   company: Company
   minute: number
   /** The faults still to come, in order. */
   coming: { at: number; fault: string }[]
   happened: string[]
-  /** When each check last turned red. A check that is green is not listed. */
+  /** When each check last stopped being right, and whether it is down or slow. A check that is well is not listed. */
   since: Record<string, number>
-  /** People times minutes without, by check. */
+  how: Record<string, How>
+  /** People times minutes down or slow, by check. */
   lost: Record<string, number>
   updates: Update[]
   /** When the provider will have mended each line it has been told about. */
@@ -27,6 +29,8 @@ export type Shift = {
   reported: SiteId[]
   log: Entry[]
   handover?: string
+  /** Whether the server has been told the score. */
+  counted?: boolean
 }
 
 /** The shift can be handed over from this minute, by which time everything has arrived. */
@@ -44,11 +48,15 @@ function random(seed: number) {
   }
 }
 
-/** One fault of ours on each site and one of the provider's, in any order: the first at once, the rest soon after. */
+/**
+ * Three faults: something stops on one site, something turns slow on the other, and one of the provider's. In any
+ * order: the first at once, the rest soon after.
+ */
 export function plan(seed: number): Shift['coming'] {
   const next = random(seed)
   const pick = <T,>(list: T[]) => list[next(list.length)]
-  const chosen = [pick(OURS.office), pick(OURS.warehouse), pick(LINES)]
+  const [stops, slows] = next(2) ? siteIds : [...siteIds].reverse()
+  const chosen = [pick(OURS[stops]), pick(SLOW[slows]), pick(LINES)]
   for (let i = chosen.length - 1; i > 0; i--) { const j = next(i + 1); [chosen[i], chosen[j]] = [chosen[j], chosen[i]] }
   const times = [0, 3 + next(3), 8 + next(4)]
   return chosen.map((f, i) => ({ at: times[i], fault: f.id }))
@@ -58,7 +66,7 @@ export const clockOf = (minute: number) => new Date(START + minute * 60_000).toI
 
 const note = (shift: Shift, text: string): Shift => ({ ...shift, log: [...shift.log, { at: shift.minute, text }] })
 
-/** Faults that are due arrive, mended lines come back, and the board notes what turned red or green. */
+/** Faults that are due arrive, mended lines come back, and the board notes what changed. */
 function settle(shift: Shift): Shift {
   let { company: now, coming, happened } = shift
   for (const due of coming.filter((c) => c.at <= shift.minute)) {
@@ -71,21 +79,23 @@ function settle(shift: Shift): Shift {
   for (const id of siteIds) {
     if (provider[id] === undefined || provider[id]! > shift.minute) continue
     delete provider[id]
-    now = { ...now, lines: { ...now.lines, [id]: true } }
+    now = { ...now, wan: { ...now.wan, [id]: { ...now.wan[id], main: { up: true, loss: 0 } } } }
     next = note(next, 'The provider says their work is finished.')
   }
-  const red = failing(now)
-  const since = Object.fromEntries(red.map((c) => [c.id, shift.since[c.id] ?? shift.minute]))
-  for (const c of red) if (shift.since[c.id] === undefined) next = note(next, `${c.title}: stopped working.`)
-  for (const c of CHECKS) if (shift.since[c.id] !== undefined && since[c.id] === undefined) next = note(next, `${c.title}: working again.`)
-  return { ...next, company: now, provider, since }
+  const since: Shift['since'] = {}, how: Shift['how'] = {}
+  for (const c of CHECKS) {
+    const is = state(c, now), was = shift.how[c.id]
+    if (is) { how[c.id] = is; since[c.id] = shift.since[c.id] ?? shift.minute }
+    if (is !== was) next = note(next, `${c.title}: ${is === 'down' ? 'stopped working' : is === 'slow' ? 'turned slow' : 'working again'}.`)
+  }
+  return { ...next, company: now, provider, since, how }
 }
 
 export function start(seed: number): Shift {
-  return settle({ version: 1, seed, company: company(), minute: 0, coming: plan(seed), happened: [], since: {}, lost: {}, updates: [], provider: {}, reported: [], log: [] })
+  return settle({ version: 2, seed, company: company(), minute: 0, coming: plan(seed), happened: [], since: {}, how: {}, lost: {}, updates: [], provider: {}, reported: [], log: [] })
 }
 
-/** Time goes by: what is red now costs its people each minute. */
+/** Time goes by: what is down or slow now costs its people each minute. */
 export function pass(shift: Shift, minutes: number): Shift {
   let next = shift
   for (let i = 0; i < minutes; i++) {
@@ -111,13 +121,20 @@ export function change(shift: Shift, id: SiteId, site: Site, what?: string, minu
   return pass(settle(what ? note(changed, what) : changed), minutes)
 }
 
+/** Moves a site's traffic to its other line, or back. */
+export function switchLine(shift: Shift, id: SiteId, use: Which): Shift {
+  const changed = { ...shift, company: { ...shift.company, wan: { ...shift.company.wan, [id]: { ...shift.company.wan[id], use } } } }
+  return pass(settle(note(changed, `You moved the ${SITES[id].name.toLowerCase()} to the ${LINES_OUT[use].name.toLowerCase()}.`)), 1)
+}
+
 /** Ringing the provider about a site. A good line is tested and found good. */
 export function report(shift: Shift, id: SiteId): { shift: Shift; said: string } {
-  const broken = !shift.company.lines[id]
+  const main = shift.company.wan[id].main
+  const broken = !main.up || main.loss > 0
   const booked = shift.provider[id]
   const reported = shift.reported.includes(id) ? shift.reported : [...shift.reported, id]
   const said = booked !== undefined ? `We have it already. Our engineer expects to finish by ${clockOf(booked)}.`
-    : broken ? `We can see a fault on that line. We expect to have it back by ${clockOf(shift.minute + 1 + REPAIR)}.`
+    : broken ? `We can see ${main.up ? 'errors' : 'a fault'} on your main line. We expect to have it right by ${clockOf(shift.minute + 1 + REPAIR)}.`
       : 'We have tested the line to that site. It is clean as far as your router.'
   const next: Shift = { ...shift, reported, provider: broken && booked === undefined ? { ...shift.provider, [id]: shift.minute + 1 + REPAIR } : shift.provider }
   return { shift: pass(note(next, `You rang the provider about the ${SITES[id].name.toLowerCase()}. “${said}”`), 1), said }

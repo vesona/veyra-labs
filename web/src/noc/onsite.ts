@@ -1,5 +1,6 @@
 /** What the person on site can do for the desk, with their own eyes and hands: look at the cabinet and move leads. */
 import { cable, inPort, portUp, type Site } from '../site/model'
+import type { Company, SiteId } from './company'
 
 export function lookAtSwitch(site: Site): string {
   const ports = Array.from({ length: 12 }, (_, i) => {
@@ -21,4 +22,15 @@ export function plugIn(site: Site, device: string, port: number): { site: Site; 
 
 export function pullSpare(site: Site): { site: Site; said: string } {
   return site.spare?.length ? { site: { ...site, spare: undefined }, said: 'I have taken the spare lead out.' } : { site, said: 'There is no spare lead plugged in.' }
+}
+
+export function newLead(company: Company, id: SiteId, device: string): { company: Company; said: string } {
+  const name = company.sites[id].devices[device].name
+  return { company: { ...company, damaged: company.damaged.filter((d) => d !== `${id}/${device}`) }, said: `Done. The ${name} has a new lead, in the same place as the old one.` }
+}
+
+export function askVisitors(company: Company, id: SiteId): { company: Company; said: string } {
+  const busy = company.downloading.includes(id)
+  return { company: { ...company, downloading: company.downloading.filter((s) => s !== id) },
+    said: busy ? 'One visitor had a very large download running on the guest Wi-Fi. I asked them to stop it, and they have.' : 'I had a look. Nobody on the guest Wi-Fi is doing anything unusual.' }
 }

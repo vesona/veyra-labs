@@ -58,14 +58,14 @@ test('a 3D place has its settings at hand, and they act at once and are kept', a
 test('tabs are hidden, moved and restored, and a hidden page still opens', async ({ page }) => {
   await page.goto('/settings/appearance')
   const tabs = page.getByRole('navigation', { name: 'Main' }).getByRole('link')
-  const usual = ['Today', 'Places', 'Learn', 'Problems', 'Projects', 'SOC', 'Progress', 'Settings']
+  const usual = ['Today', 'Places', 'Learn', 'Problems', 'Projects', 'SOC and NOC', 'Progress', 'Settings']
   await expect(tabs).toHaveText(usual)
   await page.getByRole('checkbox', { name: 'Places' }).uncheck()
-  const up = page.getByRole('button', { name: 'Move SOC up' })
+  const up = page.getByRole('button', { name: 'Move SOC and NOC up' })
   await up.focus()
   await page.keyboard.press('Enter')
   await expect(up).toBeFocused()
-  await expect(tabs).toHaveText(['Today', 'Learn', 'Problems', 'SOC', 'Projects', 'Progress', 'Settings'])
+  await expect(tabs).toHaveText(['Today', 'Learn', 'Problems', 'SOC and NOC', 'Projects', 'Progress', 'Settings'])
   await page.locator('#tabs').screenshot({ path: '../.play/tabs-setting.png' })
   await page.screenshot({ path: '../.play/tabs-page.png' })
   await page.goto('/places')
@@ -91,7 +91,7 @@ test('the networking drills open on every system, and Windows gets the address w
 test('the tabs setting fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/settings/appearance#tabs')
-  await expect(page.getByRole('button', { name: 'Move SOC up' })).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Move SOC and NOC up' })).toBeInViewport()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   await page.screenshot({ path: '../.play/tabs-phone.png' })
 })

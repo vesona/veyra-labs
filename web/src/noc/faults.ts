@@ -4,7 +4,8 @@
  */
 import { cable, setDevice, setHostFirewall, setService, type Config, type Port, type Site } from '../site/model'
 import { standard } from '../site/hostFirewall'
-import { SITES, type Company, type SiteId } from './company'
+import { SITES, siteIds, type Company, type SiteId } from './company'
+import type { Line } from './network'
 
 /** `ours` can be fixed from the desk or by somebody on site. A provider's fault can only be reported. */
 export type Fault = { id: string; site: SiteId; owner: 'ours' | 'provider'; cause: string; apply: (company: Company) => Company }
@@ -64,9 +65,27 @@ export const OURS: Record<SiteId, Fault[]> = {
   ],
 }
 
-export const LINES: Fault[] = (Object.keys(SITES) as SiteId[]).map((site) => ({
-  id: `${site}-line`, site, owner: 'provider', cause: `${SITES[site].name}: the provider’s line was down.`,
-  apply: (c) => ({ ...c, lines: { ...c.lines, [site]: false } }),
-}))
+/** Faults that leave things working, but slowly. */
+const filled = (site: SiteId): Fault[] => [
+  fault('copy', site, 'the server’s offsite copy had been started in working hours and filled the line out.', (s) => setService(s, 'server', 'KestrelBackup', { state: 'running' })),
+  { id: `${site}-download`, site, owner: 'ours', cause: `${SITES[site].name}: somebody on the guest Wi-Fi was pulling down something huge and filled the line out.`,
+    apply: (c) => ({ ...c, downloading: [...c.downloading, site] }) },
+]
+const worn = (site: SiteId, device: string, what: string): Fault => ({ id: `${site}-worn-${device}`, site, owner: 'ours',
+  cause: `${SITES[site].name}: the ${what}’s lead was damaged, so much of what it carried had to be sent again.`, apply: (c) => ({ ...c, damaged: [...c.damaged, `${site}/${device}`] }) })
 
-export const faultById = (id: string) => [...LINES, ...OURS.office, ...OURS.warehouse].find((f) => f.id === id)!
+export const SLOW: Record<SiteId, Fault[]> = {
+  warehouse: [...filled('warehouse'), worn('warehouse', 'server', 'stock server'), worn('warehouse', 'scanners', 'scanner access point'), worn('warehouse', 'printer', 'label printer')],
+  office: [...filled('office'), worn('office', 'server', 'file server'), worn('office', 'printer', 'office printer'), worn('office', 'finance', 'accounts PC')],
+}
+
+const mainLine = (id: string, site: SiteId, cause: string, to: Line): Fault =>
+  ({ id: `${site}-${id}`, site, owner: 'provider', cause: `${SITES[site].name}: ${cause}`, apply: (c) => ({ ...c, wan: { ...c.wan, [site]: { ...c.wan[site], main: to } } }) })
+
+/** The provider's to mend. Until they have, the site can go over to its backup line. */
+export const LINES: Fault[] = siteIds.flatMap((site) => [
+  mainLine('line', site, 'the provider’s main line was down.', { up: false, loss: 0 }),
+  mainLine('loss', site, 'the provider’s main line was losing much of what was sent.', { up: true, loss: 8 }),
+])
+
+export const faultById = (id: string) => [...LINES, ...siteIds.flatMap((site) => [...OURS[site], ...SLOW[site]])].find((f) => f.id === id)!

@@ -40,7 +40,7 @@ system. Only Linux works so far (`web/src/lib/systems.ts`). Settings belongs to 
 share a tab show each other in a row under the heading, and the arrow beside a tab lists its sections. Tabs and their
 menus are in `web/src/lib/menus.ts`: a new area is added there.
 
-The SOC tab is the exception: it works on Windows and network logs whatever system is picked, so it is not filtered
+The SOC and NOC tab is the exception: it works on Windows and network logs whatever system is picked, so it is not filtered
 by the switcher. Everything about security work (the alert queue, shift settings, investigations) lives under it.
 
 ## Themes

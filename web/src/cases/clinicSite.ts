@@ -24,8 +24,8 @@ const device = (id: string, name: string, kind: Device['kind'], n: number, vlan?
 const account = (name: string, groups: string[]) => ({ name, enabled: true, passwordReset: false, groups })
 
 /** The server's services that do something in the clinic, by service name, as Windows shows them. */
-export const serviceNames: Record<string, string> = { ClinicStock: 'Clinic Stock', KestrelStock: 'Kestrel Stock', LanmanServer: 'Server' }
-export const serviceAbout: Record<string, string> = { ClinicStock: 'Runs the stock list.', KestrelStock: 'Runs the warehouse’s stock system.', LanmanServer: 'Serves the shared folders to the other computers.' }
+export const serviceNames: Record<string, string> = { ClinicStock: 'Clinic Stock', KestrelStock: 'Kestrel Stock', KestrelBackup: 'Kestrel Offsite Copy', LanmanServer: 'Server' }
+export const serviceAbout: Record<string, string> = { ClinicStock: 'Runs the stock list.', KestrelStock: 'Runs the warehouse’s stock system.', KestrelBackup: 'Copies the server’s files to storage away from the building, overnight.', LanmanServer: 'Serves the shared folders to the other computers.' }
 const running = { state: 'running', start: 'auto' } as const
 
 export const STOCK = 'C:\\Stock\\stock.csv'
@@ -94,6 +94,7 @@ export const processes = (site: Site) => [
   { id: 2140, name: 'ClinicStock', service: 'ClinicStock' },
   { id: 2316, name: 'KestrelStock', service: 'KestrelStock' },
   { id: 892, name: 'svchost', service: 'LanmanServer' },
+  { id: 3012, name: 'KestrelBackup', service: 'KestrelBackup' },
 ].filter((p) => site.devices.server.services?.[p.service]?.state === 'running')
 
 /** The clinic in working order. */

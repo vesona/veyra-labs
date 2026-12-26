@@ -261,3 +261,12 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
 - **Why.** Veyra simulates one server, not a network. The site model already has switches, addresses and services.
   The checks are separate from `reaches`, which the warehouse and clinic jobs are judged on.
 - **Cost seen.** The clinic's server windows had its router address built in, and now read it from the site.
+
+### Slow is worked out from a few plain figures, and the map shows only links (2026-12-26)
+
+- **Question.** How should a shift make things slow, and what may a drawing of the network show?
+- **Chosen.** Each site has two provider lines, and each device sends a figure in Mbit. A line that loses traffic
+  or is nearly full, or a damaged lead, makes what crosses it slow. The map shows ports and links that are down,
+  and the lines' figures, never a VLAN, address or setting.
+- **Why.** Only the people whose traffic crosses the trouble should feel it, and the drawing must not give the
+  cause away.

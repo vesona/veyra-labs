@@ -19,6 +19,7 @@ we cannot run for real, and the pages say that it is simulated.
 | `model.ts` | The `Site` type and every change and question: cables, switch, addresses, DHCP, DNS, reachability, firewall, computers, accounts, shares, detection rules, events |
 | `scenario.ts` | `Scenario` and `grade` |
 | `warehouse.ts` | The warehouse as it should be, and checks its jobs share |
+| `map.ts` | Any site as a drawing of ports and links, for `components/NetworkMap.tsx` |
 | `scenarios/*.ts` | One job each |
 
 ## A scenario

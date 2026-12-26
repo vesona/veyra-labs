@@ -41,6 +41,7 @@
   { "key": "veyralabs.board.", "part": "attempt", "export": true },
   { "key": "veyralabs.partner.threads", "part": "problems", "export": false },
 
+  { "key": "veyralabs.soc.", "part": "preferences", "export": false },
   { "key": "veyralabs.prefs", "part": "preferences", "export": false },
   { "key": "veyralabs.prefs.unsaved", "part": "preferences", "export": false },
   { "key": "veyralabs.problem.view", "part": "preferences", "export": false },

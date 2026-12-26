@@ -25,9 +25,9 @@ export default function ServerDesk({ id, site, clock, change, close }: { id: Sit
         app('network', 'Network', 'network', <Network site={site} change={change} />, { size: [460, 420] }),
         app('nettest', 'Network tools', 'pulse', <NetworkTest site={site} />, { size: [520, 380] }),
         app('wf', 'Windows Firewall', 'firewall', <HostFirewall site={site} change={change} />, { size: [640, 440] }),
-        app('log', 'Event log', 'log', <Events site={site} />, { size: [760, 460] }),
+        app('log', 'Event log', 'log', <Events site={site} />, { size: [760, 460], large: true }),
         app('tasks', 'Task Manager', 'tasks', <TaskManager site={site} change={change} />, { size: [520, 340] }),
-        app('shell', 'PowerShell', 'shell', <PowerShell site={site} change={change} terminal={terminal} show={show} />, { dark: true, wide: true, size: [760, 440] }),
+        app('shell', 'PowerShell', 'shell', <PowerShell site={site} change={change} terminal={terminal} show={show} />, { dark: true, wide: true, large: true, size: [760, 440] }),
       ]} />
     </div>
   )

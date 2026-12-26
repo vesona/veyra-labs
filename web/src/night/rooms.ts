@@ -4,7 +4,6 @@ import { behind } from '../places/wired'
 import * as P from './parts'
 import { battery, cableTray, cooling, rackRow, rackType } from './racktypes'
 import type { Kit } from './kit'
-import { realMachines } from './rackList'
 
 /**
  * Handmade rooms. A template draws into a floor of `w` by `depth` metres centred on the origin: the back wall is at
@@ -30,9 +29,13 @@ export type RoomTemplate = {
 
 const tau = Math.PI * 2
 
-/** A tag on a rack that is one of the real servers: its terminal opens from here. */
-function service(d: P.Draw, at: Kit, x: number, y: number, z: number) {
-  const { name } = P.pick(d.rng, realMachines)
+/**
+ * A tag on a rack that is one of the real servers: its terminal opens from here. Each tag is one named server, and no
+ * name is used twice.
+ */
+function service(d: P.Draw, at: Kit, x: number, y: number, z: number, name: string) {
+  // Drawn as when the name was picked at random, so everything after it stays as its seed made it.
+  d.rng()
   at.box(x, y - 0.07, z - 0.012, 0.34, 0.14, 0.014, 0x23262a, { surface: 'metal' })
   at.box(x - 0.14, y - 0.012, z, 0.022, 0.022, 0.006, 0x6ab8ff, { surface: 'glow', power: 2 })
   P.plaque(d, at, name, x + 0.02, y, z + 0.014, 0.24, 0.085, '#d8d5c6', '#14170f')
@@ -79,11 +82,11 @@ export const roomTemplates: RoomTemplate[] = [
     build: (d, at) => {
       // Two rows facing each other across a blue-lit aisle.
       const kinds = P.pick(d.rng, [['cabinet', 'meshed'], ['meshed', 'blade'], ['cabinet', 'array'], ['pale', 'cabinet']])
-      for (const [z, turn] of [[-1.35, 0], [1.35, Math.PI]]) {
+      for (const [z, turn, name] of [[-1.35, 0, 'web-01'], [1.35, Math.PI, 'db-01']] as const) {
         const row = at.at(-0.35, 0, z, turn)
         const width = rackRow(d, row, turn ? 4 : 5, kinds)
         cableTray(d, row, width + 0.3)
-        service(d, row, 0, 1.45, 0.62)
+        service(d, row, 0, 1.45, 0.62, name)
       }
       for (let x = -2.2; x < 1.6; x += 0.66) {
         for (let i = 0; i < 36; i++) at.box(x - 0.2 + (i % 6) * 0.08, 0.001, -0.2 + Math.floor(i / 6) * 0.08, 0.04, 0.005, 0.04, 0x14171a)
@@ -102,11 +105,11 @@ export const roomTemplates: RoomTemplate[] = [
   {
     id: 'machine-hall', name: 'Machine hall', kind: 'servers', w: 6, depth: 5, floor: 'tile', aisle: 0.95,
     build: (d, at) => {
-      for (const z of [-1.9, -0.1]) {
+      for (const [z, name] of [[-1.9, 'files-01'], [-0.1, 'backup-01']] as const) {
         const row = at.at(-0.7, 0, z)
         const width = rackRow(d, row, 4 + Math.floor(d.rng() * 2), ['cabinet', 'blade', 'array', 'frame', 'meshed'])
         cableTray(d, row, width + 0.2)
-        service(d, row, 0, 1.45, 0.62)
+        service(d, row, 0, 1.45, 0.62, name)
         for (let x = -width / 2; x < width / 2; x += 0.3) row.box(x, 0.002, 0.68, 0.18, 0.004, 0.05, 0xa88a2c)
       }
       cooling(d, at.at(2.6, 0, -1.6, -Math.PI / 2))
@@ -146,7 +149,7 @@ export const roomTemplates: RoomTemplate[] = [
     id: 'basement', name: 'The old server corner', kind: 'servers', w: 4.6, depth: 3.8, floor: 'concrete',
     build: (d, at) => {
       rackType('towers').draw(d, at.at(-1.35, 0, -1.5))
-      service(d, at, 0.1, 1.45, -0.92)
+      service(d, at, 0.1, 1.45, -0.92, 'dns-01')
       rackType('pale').draw(d, at.at(0.1, 0, -1.35))
       rackType(P.pick(d.rng, ['pale', 'frame', 'tape'])).draw(d, at.at(0.95, 0, -1.35))
       P.shelving(d, at.at(-1.95, 0, 0.3, Math.PI / 2), 1.5, 2.1)

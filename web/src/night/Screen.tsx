@@ -28,7 +28,8 @@ export function State({ server }: { server: Server }) {
   )
 }
 
-type AppProps = { servers: Server[]; server: Server; show: (app: AppId, server?: string) => void }
+/** `remote` is set on a screen with a terminal of its own, so it can go on to a server from a list. */
+type AppProps = { servers: Server[]; server: Server; show: (app: AppId, server?: string) => void; remote: boolean }
 
 /**
  * A device's screen: the same full-size computer as in the other places, with the device's apps as its windows.
@@ -45,9 +46,11 @@ export default function Screen({ open, servers, onShow, onClose, covered }: {
   const starts: string[] = open.device === 'monitor' ? ['alerts', 'logs'] : open.device === 'switch' ? device.apps : open.device === 'laptop' && open.app !== 'terminal' ? [...new Set<string>(['alerts', 'tickets', open.app])] : open.app === 'terminal' ? ['terminal', 'ticket'] : [open.app]
   const ask = useMemo(() => ({ id: open.app }), [open])
 
+  // A rack's screen and the server console are one machine's own: to see another server you walk to it.
+  const fixed = open.device === 'console'
   const picker = (app: AppId) => (
     <div className="flex shrink-0 flex-wrap items-center gap-2 text-sm">
-      {servers.map((s) => (
+      {fixed ? <strong className="font-mono">{server.name}</strong> : servers.map((s) => (
         <button key={s.name} type="button" aria-pressed={s.name === server.name} onClick={() => show(app, s.name)}
           className={cn('cursor-pointer border px-2 py-0.5 font-mono', s.name === server.name ? 'border-accent text-ink' : 'border-line text-muted hover:text-ink')}>
           {s.name}
@@ -65,7 +68,7 @@ export default function Screen({ open, servers, onShow, onClose, covered }: {
           {perServer(app) && picker(app)}
           <Alert>{server.failure}</Alert>
           <div className="fill">
-            <App key={`${app}.${server.name}`} servers={servers} server={server} show={show} />
+            <App key={`${app}.${server.name}`} servers={servers} server={server} show={show} remote={device.apps.includes('terminal')} />
           </div>
         </div>
       ),
@@ -126,7 +129,7 @@ function Job({ server, opened }: { server: Server; opened: () => void }) {
   )
 }
 
-function Alerts({ servers, show }: AppProps) {
+function Alerts({ servers, show, remote }: AppProps) {
   const down = servers.filter((s) => !s.healthy).length
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-1">
@@ -139,7 +142,7 @@ function Alerts({ servers, show }: AppProps) {
               <span className="block text-sm text-muted">{s.job}</span>
             </span>
             <span className="text-sm text-muted">{stateWord(s)}</span>
-            <Button size="sm" variant="secondary" onClick={() => show('terminal', s.name)}>Look at it</Button>
+            {remote && <Button size="sm" variant="secondary" onClick={() => show('terminal', s.name)}>Look at it</Button>}
           </li>
         ))}
       </ul>

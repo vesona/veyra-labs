@@ -22,7 +22,9 @@ export function lookFor(problem: string): Look {
   let n = 2166136261
   for (const letter of problem) n = Math.imul(n ^ letter.charCodeAt(0), 16777619) >>> 0
   const pick = <T>(list: T[]) => { const chosen = list[n % list.length]; n = Math.floor(n / list.length); return chosen }
-  return { deskStyle: pick(Object.keys(STYLES)), deskWallpaper: pick(WALLS), deskAccent: pick(Object.keys(ACCENT_PAIRS)) }
+  // A look that starts with its windows tiled, each filling what it can, is only for someone who chooses it.
+  const style = pick(Object.keys(STYLES) as (keyof typeof STYLES)[])
+  return { deskStyle: STYLES[style].tiled ? 'ridge' : style, deskWallpaper: pick(WALLS), deskAccent: pick(Object.keys(ACCENT_PAIRS)) }
 }
 
 /** The preferences as this desktop should read and change them. */

@@ -38,6 +38,7 @@ own computer.
 - The lab partner is also a program on the desktop.
 - You can hear your typing in the desktop's terminals. It follows the Sound setting.
 - A desktop terminal does less work at each key press.
+- Programs open in windows sized for what they do, not filling the screen. Each comes back where you left it.
 - Last Hop, a small cable defense game.
 
 ## Network operations
@@ -79,6 +80,8 @@ own computer.
 - A frame cap setting for the 3D places.
 - People in the 3D places look and sit better.
 - The 3D places are tidier and their wording is clearer.
+- In the night office a rack and the server console open one server each. Walk to another rack to see it, or use the
+  on-call laptop.
 
 ## Good to know
 

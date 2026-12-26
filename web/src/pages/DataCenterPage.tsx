@@ -50,11 +50,11 @@ const words: Record<Look, string> = { broken: 'Needs work', healthy: 'Healthy' }
 const about = {
   hall: {
     jobs, real: false, title: 'Tidewater Colocation', line: 'Ubuntu · three servers with a ticket',
-    note: 'Each job is a server with something wrong. Walk to its rack, or open it here. The building is scenery, and the servers are the app’s simulated Ubuntu ones.',
+    note: 'Each job is a server with something wrong. Pick one here for directions, then walk to its rack. The building is scenery, and the servers are the app’s simulated Ubuntu ones.',
   },
   basement: {
     jobs: rockyJobs, real: true, title: 'Wren House Lower Ground', line: 'Rocky Linux · one job needs no VM',
-    note: 'Each job is a server with something wrong. Walk to its cabinet, or open it here. These jobs run on your own Rocky Linux virtual machine. The firewall job on edge-01 also runs on a simulated server, so you can do that one without a VM.',
+    note: 'Each job is a server with something wrong. Pick one here for directions, then walk to its cabinet. These jobs run on your own Rocky Linux virtual machine. The firewall job on edge-01 also runs on a simulated server, so you can do that one without a VM.',
   },
 }
 

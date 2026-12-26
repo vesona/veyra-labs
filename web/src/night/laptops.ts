@@ -66,14 +66,14 @@ export function laptopScreen() {
   return screen.texture
 }
 
-/** The console on the crash cart opens on the first server that needs somebody: its terminal, with the ticket beside it. */
+/** The console on the crash cart is plugged into backup-01: its terminal, with the ticket beside it. */
 export function consoleScreen() {
   const screen = screenPicture(() => {
-    const server = realMachines.find((m) => !healthy(m.name)), name = (server ?? realMachines[0]).name
+    const name = 'backup-01', server = realMachines.find((m) => m.name === name && !healthy(m.name))
     return {
       system: 'linux', name: 'Server console', tiles,
       panes: [
-        { title: 'Terminal', at: [0, 0, 63, 100], terminal: true, tabs: [name, ...realMachines.map((m) => m.name).filter((n) => n !== name)], lines: [[`student@${name}:~$ _`, 'said']] },
+        { title: 'Terminal', at: [0, 0, 63, 100], terminal: true, tabs: [name], lines: [[`student@${name}:~$ _`, 'said']] },
         { title: 'Ticket and help', at: [64.5, 0, 35.5, 100], lines: server ? [[server.real.trouble, 'warn'], [server.job, 'dim']] : [['Nothing is open', 'dim']] },
       ],
     }

@@ -78,8 +78,8 @@ export default function NightPage() {
   const firstDown = () => (servers.find((s) => !s.healthy) ?? servers[0]).name
   const openRack = (name: string) => setOpen({ device: 'console', app: 'terminal', server: name })
   const openThing = (id: string) => {
-    const device = things.find((t) => t.id === id)?.opens
-    if (device) setOpen({ device, app: device === 'console' ? 'terminal' : device === 'switch' ? 'ports' : 'alerts', server: firstDown() })
+    const thing = things.find((t) => t.id === id), device = thing?.opens
+    if (device) setOpen({ device, app: device === 'console' ? 'terminal' : device === 'switch' ? 'ports' : 'alerts', server: thing.server ?? firstDown() })
   }
   // The open screen is drawn once, into an element each view takes in, so switching view keeps its terminal session.
   const [panel] = useState(() => Object.assign(document.createElement('div'), { className: 'flex h-full min-h-0 flex-col' }))

@@ -19,7 +19,17 @@ export function place(wide: number, high: number, w: number, h: number, open: Bo
       if (over < least) { best = { x, y }; least = over }
     }
   }
-  // Nowhere is clear of an exact stack, so step down from it.
-  while (open.some((o) => Math.abs(o.x - best.x) < 24 && Math.abs(o.y - best.y) < 24) && best.x + 30 <= right && best.y + 28 <= bottom) best = { x: best.x + 30, y: best.y + 28 }
-  return best
+  // Nowhere is clear of an exact stack, so step off it.
+  return stepOff(best, open, right, bottom)
+}
+
+/** Steps a window off one that starts in the very same spot: down and to the right, or back where that leaves the screen. */
+export function stepOff(at: { x: number; y: number }, open: Box[], right: number, bottom: number) {
+  for (const way of [1, -1]) {
+    for (let n = 0; n <= open.length; n++) {
+      const x = at.x + way * 30 * n, y = Math.max(0, Math.min(bottom, at.y + way * 28 * n))
+      if (x >= 0 && x <= right && !open.some((o) => Math.abs(o.x - x) < 24 && Math.abs(o.y - y) < 24)) return { x, y }
+    }
+  }
+  return at
 }

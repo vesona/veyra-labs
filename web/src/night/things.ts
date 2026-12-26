@@ -12,12 +12,14 @@ export type Thing = {
   at: [number, number, number]
   size: [number, number, number]
   opens?: DeviceId
+  /** The one server this screen is plugged into. */
+  server?: string
 }
 
 export const things: Thing[] = [
   { id: 'laptop', name: 'On-call laptop', tip: 'Read the tickets and alerts', at: [-1.65, 0.93, 2.6], size: [0.55, 0.35, 0.45], opens: 'laptop' },
   { id: 'monitor', name: 'Monitoring screens', tip: 'See what is down', at: [-4.7, 1.15, -3.93], size: [1.75, 0.62, 0.3], opens: 'monitor' },
-  { id: 'console', name: 'Server console', tip: 'Status, services, logs and a terminal', at: [6.35, 1.05, 1.1], size: [0.8, 0.6, 0.65], opens: 'console' },
+  { id: 'console', name: 'Server console', tip: 'Plugged into backup-01: status, logs and a terminal', at: [6.35, 1.05, 1.1], size: [0.8, 0.6, 0.65], opens: 'console', server: 'backup-01' },
   { id: 'switch', name: 'Network switch', tip: 'Which ports are answering', at: [1.72, 1.45, 7.7], size: [0.55, 1.1, 1.35], opens: 'switch' },
   { id: 'desk-lamp', name: 'Desk lamp', tip: 'Switch it', at: [-5.57, 1.0, -3.85], size: [0.35, 0.45, 0.4] },
   { id: 'floor-lamp', name: 'Floor lamp', tip: 'Switch it', at: [-7.45, 1.62, 5.0], size: [0.45, 0.45, 0.45] },

@@ -32,7 +32,13 @@ export const machines: Machine[] = [
 export type Real = Machine & { real: NonNullable<Machine['real']> }
 export const realMachines = machines.filter((m): m is Real => !!m.real)
 
-export const suits = (machine: Pick<Real, 'real'>, exercise: string) => new RegExp(machine.real.suits).test(exercise)
+/**
+ * The data hall's jobs are servers there, some with names used here too. The office leaves them alone, so a server in one
+ * place is never the same machine as one in the other.
+ */
+const inTheHall = ['disk-deleted-log', 'web-wrong-address', 'process-runaway']
+
+export const suits = (machine: Pick<Real, 'real'>, exercise: string) => !inTheHall.includes(exercise) && new RegExp(machine.real.suits).test(exercise)
 
 /** Where the front face of the row puts each rack. The row has room for six. */
 export const rackX = (name: string) => 3.02 + machines.findIndex((m) => m.name === name) * 0.74

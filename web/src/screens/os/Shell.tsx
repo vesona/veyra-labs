@@ -15,8 +15,8 @@ import { settings } from '../../lib/settings'
 import { MOTIONS, timeOf } from './styles'
 import { DeskContext, Icon, ShownContext, type IconName, type MenuItem } from './kit'
 import { fade, glide, motionVars, still, timing, WINDOWS_MOTION, type Motion } from './motion'
-import { place } from './place'
-import { leave as keepLeft, left } from './left'
+import { place, stepOff } from './place'
+import { leave as keepLeft, left, keepPlaced, placed } from './left'
 import { Wallpaper } from './Wallpaper'
 import { spread, tile, type Manage, type Wm } from './manage'
 import '../desktop.css'
@@ -36,6 +36,8 @@ export type App = {
   dark?: boolean
   /** A terminal measures itself and must not be zoomed. */
   wide?: boolean
+  /** A program that needs room, such as a terminal or a log: its window grows with the screen. */
+  large?: boolean
   /** Has no icon on the desktop. */
   offDesktop?: boolean
 }
@@ -164,12 +166,27 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
     if (wins[id]) setSpace(spaceOf(id))
     setWins((all) => {
       if (all[id]) return { ...all, [id]: { ...all[id], min: false } }
-      const room = area.current!, [wide, high] = app.size ?? [620, 440]
+      const room = area.current!, kept = placed(id)
+      const elsewhere = Object.values(all).filter((o) => !o.min && !o.snap && (o.space ?? 0) === space)
+      let [wide, high] = app.size ?? [620, 440]
+      if (app.large) {
+        wide = Math.max(wide, Math.min(1280, Math.round(room.clientWidth * .56)))
+        high = Math.max(high, Math.min(860, Math.round(room.clientHeight * .78)))
+      }
+      // It comes back as it was last left, brought onto this screen and stepped off a window that is in the very spot.
+      if (kept) {
+        const w = Math.min(kept.w, room.clientWidth - 24), h = Math.min(kept.h, room.clientHeight - 16)
+        const right = room.clientWidth - w, bottom = room.clientHeight - h
+        const at = stepOff({ x: Math.max(0, Math.min(right, kept.x)), y: Math.max(0, Math.min(bottom, kept.y)) }, elsewhere, right, bottom)
+        return { ...all, [id]: { space, ...at, w, h, snap: kept.snap, float: true } }
+      }
       // A window keeps clear of the desktop's icons, a little narrower if that is what it takes.
       const icons = iconsEdge(room), beside = room.clientWidth - icons - 16
       const w = Math.min(wide, room.clientWidth - 24, beside >= Math.min(wide, 440) ? beside : wide), h = Math.min(high, room.clientHeight - 16)
       // Only the windows on this workspace are in the way.
-      return { ...all, [id]: { space, w, h, ...place(room.clientWidth, room.clientHeight, w, h, Object.values(all).filter((o) => !o.min && !o.snap && (o.space ?? 0) === space), icons || undefined) } }
+      // Where there is no room for useful windows, each takes the whole screen.
+      const cramped = room.clientWidth < 720 || room.clientHeight < 440
+      return { ...all, [id]: { space, w, h, snap: cramped ? 'full' : undefined, ...place(room.clientWidth, room.clientHeight, w, h, elsewhere, icons || undefined) } }
     })
     raise(id)
     focusWindow(id)
@@ -193,9 +210,14 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
     win.style.setProperty('--to-y', `${b.y + b.height / 2 - a.y - a.height / 2}px`)
   }
   const minimise = (id: string) => { aim(id); change(id, { min: true }); task(id)?.focus() }
+  /** A change made by hand, which the program also opens with next time. */
+  const put = (id: string, to: Partial<Win>) => {
+    change(id, to)
+    if (wins[id]) keepPlaced(id, { ...wins[id], ...to })
+  }
   const snap = (id: string, to?: Snap) => {
     const win = element(id), from = win?.getBoundingClientRect()
-    flushSync(() => change(id, { snap: to }))
+    flushSync(() => put(id, { snap: to }))
     if (win && from) glide(win, from)
   }
 
@@ -255,21 +277,23 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
     all.forEach(open)
     // Tiled windows have their places already.
     if (all.length < 2 || tiled) return
-    // The Linux look shows a pair as halves, with its own margins. Otherwise they stand side by side in the middle, at
-    // the sizes they ask for, or narrower where the screen is, with the wallpaper round them.
+    // Side by side in the middle, at their own sizes, or narrower where the screen is, with the wallpaper round them.
+    // Windows that were placed by hand before, or fill the screen for lack of room, are left as they are.
+    if (all.some((id) => placed(id))) return
     setWins((now) => {
       const room = area.current!, gap = 16
-      const asked = all.map((id) => apps.find((a) => a.id === id)?.size?.[0] ?? 620)
+      if (all.some((id) => now[id]?.snap)) return now
+      const asked = all.map((id) => now[id]?.w ?? 620)
       const fit = Math.min(1, (room.clientWidth - gap * (all.length + 1)) / asked.reduce((sum, w) => sum + w, 0))
       let x = (room.clientWidth - asked.reduce((sum, w) => sum + w * fit, 0) - gap * (all.length - 1)) / 2
-      const placed = { ...now }
+      const next = { ...now }
       all.forEach((id, n) => {
-        if (!placed[id]) return
+        if (!next[id]) return
         const w = asked[n] * fit
-        placed[id] = look?.includes('os-linux') && all.length === 2 ? { ...placed[id], snap: n ? 'right' : 'left' } : { ...placed[id], x, y: Math.max(8, (room.clientHeight - placed[id].h) / 2), w }
+        next[id] = { ...next[id], x, y: Math.max(8, (room.clientHeight - next[id].h) / 2), w }
         x += w + gap
       })
-      return placed
+      return next
     })
   })
   // A button that goes away when it has done its work leaves the keyboard in its window, not nowhere.
@@ -337,7 +361,7 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
       const dropped = win.getBoundingClientRect()
       win.style.transform = ''
       if (!moved) return
-      flushSync(() => change(id, { x: x + dx, y: y + dy, w: was.w, h: was.h, snap: to, float: true }))
+      flushSync(() => put(id, { x: x + dx, y: y + dy, w: was.w, h: was.h, snap: to, float: true }))
       if (to) glide(win, dropped)
     }, { once: true })
   }
@@ -352,7 +376,7 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
       Object.assign(win.style, { width: `${w}px`, height: `${h}px` })
     }
     grip.addEventListener('pointermove', move)
-    grip.addEventListener('lostpointercapture', () => { grip.removeEventListener('pointermove', move); change(id, { w, h }) }, { once: true })
+    grip.addEventListener('lostpointercapture', () => { grip.removeEventListener('pointermove', move); put(id, { w, h }) }, { once: true })
   }
 
   const barKeys = (id: string) => (e: KeyboardEvent<HTMLElement>) => {
@@ -364,8 +388,8 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
     e.stopPropagation()
     const now = laid(id)
     if (e.ctrlKey) snap(id, ({ ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'full', ArrowDown: undefined } as const)[e.key as 'ArrowLeft'])
-    else if (e.shiftKey) change(id, { x: now.x, y: now.y, w: Math.max(300, now.w + by[0]), h: Math.max(200, now.h + by[1]), snap: undefined, float: true })
-    else change(id, { x: now.x + by[0], y: Math.max(0, now.y + by[1]), w: now.w, h: now.h, snap: undefined, float: true })
+    else if (e.shiftKey) put(id, { x: now.x, y: now.y, w: Math.max(300, now.w + by[0]), h: Math.max(200, now.h + by[1]), snap: undefined, float: true })
+    else put(id, { x: now.x + by[0], y: Math.max(0, now.y + by[1]), w: now.w, h: now.h, snap: undefined, float: true })
   }
   /** Alt and the key above Tab goes round the open windows; Alt and Tab belongs to the real computer. */
   const keys = (e: KeyboardEvent) => {

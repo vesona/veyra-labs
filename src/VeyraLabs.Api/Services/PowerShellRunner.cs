@@ -12,7 +12,15 @@ namespace VeyraLabs.Api.Services;
 public static partial class PowerShellRunner
 {
     private const int OutputLimit = 100_000;
-    private static readonly TimeSpan TimeLimit = TimeSpan.FromSeconds(30);
+    // Clock time says little on a busy computer, so a script is stopped for the processor time it used itself. The long
+    // clock limit is for one that only waits.
+    private static readonly TimeSpan MostWork = TimeSpan.FromSeconds(20), Longest = TimeSpan.FromMinutes(2);
+
+    public enum Limit { None, Work, Waiting }
+
+    /// <summary>Which limit a script has reached that has run this long and had this much of the processor.</summary>
+    public static Limit Reached(TimeSpan running, TimeSpan processor) =>
+        processor >= MostWork ? Limit.Work : running >= Longest ? Limit.Waiting : Limit.None;
 
     /// <summary>PowerShell 7 if it is installed, else the one Windows has. Null when there is neither.</summary>
     public static string? Find()
@@ -43,7 +51,21 @@ public static partial class PowerShellRunner
 
         using var process = Process.Start(start) ?? throw new LabException("PowerShell could not be started.", 500);
         using var limits = OperatingSystem.IsWindows() ? JobLimits.Hold(process) : null;
-        using var time = new CancellationTokenSource(TimeLimit);
+        using var time = new CancellationTokenSource();
+        var reached = Limit.None;
+        var since = Stopwatch.GetTimestamp();
+        using var watch = new Timer(_ =>
+        {
+            try
+            {
+                var now = Reached(Stopwatch.GetElapsedTime(since), process.HasExited ? TimeSpan.Zero : process.TotalProcessorTime);
+                if (now == Limit.None) return;
+                reached = now;
+                time.Cancel();
+            }
+            // The script ended while it was being looked at.
+            catch (Exception fault) when (fault is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+        }, null, 250, 250);
         process.StandardInput.Close();
         var tooMuch = false;
         async Task<string> Read(StreamReader from)
@@ -70,7 +92,10 @@ public static partial class PowerShellRunner
         }
         catch (OperationCanceledException)
         {
-            return ("", tooMuch ? "Stopped: the script printed too much." : $"Stopped: the script ran for more than {TimeLimit.TotalSeconds:0} seconds.", 124);
+            // Said instead of an answer, so a check is never failed for it.
+            if (!tooMuch && reached == Limit.Waiting)
+                throw new LabException($"The script took more than {Longest.TotalMinutes:0} minutes, so it was stopped. Try again. If it happens again, look for a wait that never ends.", 409);
+            return ("", tooMuch ? "Stopped: the script printed too much." : "Stopped: the script did too much work. Look for a loop that never ends.", 124);
         }
         finally
         {

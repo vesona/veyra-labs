@@ -1,5 +1,6 @@
 import { useLocation } from 'react-router'
 import { useRemembered } from '../lib/remember'
+import { SearchField } from './ui'
 
 /** Below this many entries a list is quicker to read than to filter. */
 const worthIt = 8
@@ -21,7 +22,7 @@ export function useListFilter<T extends { id: string }>(name: string, all: T[], 
   const shown = typed.trim() ? all.filter((e) => e.id === linked || hasWords(text(e), typed.trim())) : all
   const box = offered && (
     <div className="mb-5">
-      <input type="search" className="w-full max-w-md" aria-label={`Filter ${name}`} placeholder={`Filter ${name}`} value={typed}
+      <SearchField className="max-w-md" aria-label={`Filter ${name}`} placeholder={`Filter ${name}`} value={typed}
         onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setTyped('') }} />
       <p className="sr-only" role="status">{typed.trim() ? `${shown.length} of ${all.length} shown` : ''}</p>
       {typed.trim() && shown.length === 0 && (

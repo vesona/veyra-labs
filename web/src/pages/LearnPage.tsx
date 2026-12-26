@@ -64,7 +64,7 @@ export default function LearnPage() {
                 <span className="block">{r.done} of {r.tasks.length} tasks done</span></p>
             ))}
           </>}>
-            <ul className="divide-y divide-line">
+            <ul>
               {lessons.map((l) => (
                 <li key={l.id} className="py-4 first:pt-0 last:pb-0">
                   <h3 className="font-serif text-lg leading-snug font-semibold"><Link to={`/learn/${l.id}`} className="link">{l.title}</Link></h3>

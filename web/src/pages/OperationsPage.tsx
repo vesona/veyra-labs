@@ -14,13 +14,13 @@ export default function OperationsPage() {
     <Page title="SOC and NOC" subtitle="Watch for attacks, keep a network working, or build one.">
       <div className="grid gap-x-10 gap-y-10 md:grid-cols-3">
         {AREAS.map((a) => (
-          <section key={a.to} aria-label={a.title} className="flex flex-col items-start border-t-2 border-ink pt-3">
+          <section key={a.to} aria-label={a.title} className="flex flex-col items-start">
             <h2 className="font-serif text-xl font-semibold">{a.title}</h2>
             <p className="mt-1 mb-4 text-muted">{a.note}</p>
             <Button asChild><Link to={a.to}>{a.open}</Link></Button>
             {a.more.length > 0 && (
-              <ul className="mt-4 w-full divide-y divide-line border-y border-line text-sm">
-                {a.more.map(([label, to]) => <li key={to}><Link to={to} className="block py-2 font-semibold hover:text-accent">{label}</Link></li>)}
+              <ul className="mt-4 w-full text-sm">
+                {a.more.map(([label, to]) => <li key={to}><Link to={to} className="block py-1.5 font-semibold hover:text-accent">{label}</Link></li>)}
               </ul>
             )}
           </section>

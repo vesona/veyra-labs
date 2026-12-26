@@ -23,7 +23,7 @@ export function QuestionCounts() {
         <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Questions by topic">
           <table className="w-full text-sm tabular-nums">
             <thead className="text-muted">
-              <tr className="border-b border-ink text-right">
+              <tr className="border-b border-rule text-right">
                 <th scope="col" className="py-1 pr-3 text-left font-semibold">Topic</th>
                 <th scope="col" className="px-2 py-1 font-semibold">Seen</th>
                 <th scope="col" className="px-2 py-1 font-semibold">Answers</th>

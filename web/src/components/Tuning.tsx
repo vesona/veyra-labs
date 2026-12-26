@@ -31,12 +31,12 @@ export default function Tuning() {
         </p>
         <p className="mt-2 text-sm text-muted">New to this? <Link to="/learn/tuning-rules" className="link">Read the short lesson.</Link></p>
         {!data.available && <p className="note mt-3 text-sm [--note:var(--warn)]">This needs Veyra, which this copy of Veyra Labs was built without.</p>}
-        <ul className="mt-4 divide-y divide-line border-y border-line">
+        <ul className="mt-4">
           {data.rules.map(({ rule, solved }) => (
             <li key={rule.id}>
               <button type="button" aria-pressed={rule.id === open.rule.id} onClick={() => setChosen(rule.id)}
-                className={cn('flex w-full items-baseline justify-between gap-4 border-l-3 py-2.5 pl-3 text-left',
-                  rule.id === open.rule.id ? 'border-accent font-semibold' : 'border-transparent text-muted hover:text-ink')}>
+                className={cn('flex w-full items-baseline justify-between gap-4 rounded-[3px] border-l-3 px-3 py-2.5 text-left',
+                  rule.id === open.rule.id ? 'border-accent bg-surface font-semibold' : 'border-transparent text-muted hover:bg-sunk hover:text-ink')}>
                 <span className="font-serif">{rule.title}</span>
                 <span className="text-sm tabular-nums">{solved.length} of {rule.goals.length} goals met</span>
               </button>
@@ -147,7 +147,7 @@ function Bench({ rule, solved, available, record }: { rule: Rule; solved: string
 
 function Episodes({ list }: { list: Outcome[] }) {
   return (
-    <ul className="mt-1 divide-y divide-line">
+    <ul className="mt-1">
       {list.map((e) => {
         const good = e.attack === e.flagged
         const Mark = good ? Check : X

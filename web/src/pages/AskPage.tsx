@@ -135,7 +135,7 @@ export default function AskPage() {
           </ul>
         </Section>
         <Section title="Other ways">
-          <ul className="divide-y divide-line">
+          <ul>
             <li className="flex flex-wrap items-center justify-between gap-3 pb-4">
               <p className="min-w-0 flex-1 basis-72"><b>Talk it through.</b> Chat with the AI until the problem is how you want it. Needs AI set up in <Link to="/settings" className="link">Settings</Link>.</p>
               <Button asChild variant="secondary" size="sm"><Link to="/create">Create by chat</Link></Button>

@@ -28,7 +28,7 @@ export default function TabsSetting() {
   return (
     <div className="max-w-sm space-y-3">
       <p className="text-sm text-muted">Untick a tab to hide it. Its pages still open from links and the search, and nothing you have done is lost. Settings is the gear at the top right.</p>
-      <ol ref={list} className="divide-y divide-line border-y border-line">
+      <ol ref={list} className="space-y-1">
         {order.map((id, at) => {
           const name = sections.find((s) => 'tab' in s && s.tab === id)!.label
           return (

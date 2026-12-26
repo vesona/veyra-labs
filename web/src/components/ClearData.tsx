@@ -113,7 +113,7 @@ export default function ClearData() {
               <span className="label">{group}</span>
               {ids.length > 1 && <button type="button" className="link cursor-pointer text-sm" onClick={() => toggle(ids, !all)}>{all ? 'Untick these' : 'Tick all these'}</button>}
             </legend>
-            <ul className="divide-y divide-line border-b border-line">
+            <ul className="space-y-1">
               {data.parts.filter((p) => p.group === group).map((p) => {
                 const none = emptyPart(p)
                 const on = !none && chosen.has(p.id)
@@ -148,7 +148,7 @@ export default function ClearData() {
 
       <Modal open={open} onClose={() => !busy && setOpen(false)} title="Delete this data?" description="This is permanent. It cannot be undone.">
         <form onSubmit={clear} className="space-y-4">
-          <ul className="divide-y divide-line border-y border-line text-sm">
+          <ul className="text-sm">
             {selected.map((p) => (
               <li key={p.id} className="py-1.5">
                 <span className="flex justify-between gap-3"><span className="font-semibold">{p.label}</span><span className="shrink-0 tabular-nums">{size(sizeOf(p))}</span></span>

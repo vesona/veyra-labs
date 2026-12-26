@@ -6,8 +6,8 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { clsx, type ClassValue } from 'clsx'
-import { X } from 'lucide-react'
-import { useRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
+import { Search, X } from 'lucide-react'
+import { useRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { difficultyName } from '../lib/api'
 import { Chevron, useRemembered } from './disclosure'
@@ -117,6 +117,16 @@ export function Page({ title, subtitle, actions, back, children }:
   )
 }
 
+/** The one search box of the app. `className` sizes the box; everything else goes to the input. */
+export function SearchField({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div className={cn('relative', className)}>
+      <Search size={16} aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+      <input type="search" {...props} className="w-full !pl-9" />
+    </div>
+  )
+}
+
 /** A named group of rows. The name and the space around it hold it together, with no rules or box. */
 export function Block({ title, label = title, aside, children }: { title: ReactNode; label?: ReactNode; aside?: ReactNode; children: ReactNode }) {
   return (
@@ -138,7 +148,8 @@ export function Section({ id, title, aside, children, className, fold }: {
   id?: string; title: string; aside?: ReactNode; children: ReactNode; className?: string
   fold?: { id: string; defaultOpen?: boolean; summary?: ReactNode; keep?: ReactNode }
 }) {
-  const shell = cn('border-t border-line first:border-t-0', className)
+  // Space, not rules, keeps one part from the next.
+  const shell = cn(className)
   const columns = 'grid gap-x-8 gap-y-3 md:grid-cols-[11rem_minmax(0,1fr)]'
   const heading = (
     <div>
@@ -148,7 +159,7 @@ export function Section({ id, title, aside, children, className, fold }: {
   )
   if (!fold) {
     return (
-      <section id={id} className={cn(shell, columns, 'py-7 first:pt-0')}>
+      <section id={id} className={cn(shell, columns, 'py-8 first:pt-0')}>
         {heading}
         <div className="min-w-0">{children}</div>
       </section>
@@ -163,7 +174,7 @@ function Folding({ id, shell, columns, heading, fold, children }: {
 }) {
   const [open, setOpen] = useRemembered(fold.id, fold.defaultOpen ?? false)
   return (
-    <section id={id} className={cn(shell, 'py-5 first:pt-0')}>
+    <section id={id} className={cn(shell, 'py-4 first:pt-0')}>
       <details className="group/fold" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary className={cn(columns, 'cursor-pointer list-none py-1 hover:text-accent [&::-webkit-details-marker]:hidden')}>
           {heading}

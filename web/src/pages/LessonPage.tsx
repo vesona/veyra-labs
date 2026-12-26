@@ -66,7 +66,7 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
               const right = answer && option === answer.answer
               const missed = answer && !answer.correct && option === choices[i]
               return (
-                <label key={option} className={cn('flex cursor-pointer items-start gap-3 border-t border-line py-2', result && 'cursor-default', right && 'text-good', missed && 'text-bad')}>
+                <label key={option} className={cn('-mx-3 flex cursor-pointer items-start gap-3 rounded-[3px] px-3 py-2 hover:bg-sunk', result && 'cursor-default', right && 'text-good', missed && 'text-bad')}>
                   <input type="radio" name={check.id} className="mt-1" checked={choices[i] === option}
                     onChange={() => setChoices(choices.map((c, n) => (n === i ? option : c)))} />
                   <span className="min-w-0 flex-1 font-serif break-words">{formatted(option)}</span>
@@ -128,7 +128,7 @@ function Lesson({ id }: { id: string }) {
       </Section>
 
       <Section title="Now do it" aside="Where this shows up for real">
-        <ul className="divide-y divide-line">
+        <ul>
           {lesson.practice.map((p) => (
             <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0">
               <Link to={p.investigation ? `/soc?view=investigations#${p.id}` : p.project ? `/projects#${p.id}` : `/problems?start=${p.id}`} className="link">{p.title}</Link>

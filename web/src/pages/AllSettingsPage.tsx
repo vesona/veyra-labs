@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { ModelNeeded } from '../components/ModelPicker'
 import SettingChanges from '../components/SettingChanges'
 import { SettingsTabs } from '../components/settings'
-import { Alert, Button, Loading, Page, Section } from '../components/ui'
+import { Alert, Button, Loading, Page, Section, SearchField } from '../components/ui'
 import { useApi } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { usePrefs } from '../lib/prefs'
@@ -117,10 +117,8 @@ export default function AllSettingsPage() {
           <Button type="submit" disabled={!wish.trim() || asking || !ai.ready}>{asking && <Loader2 size={16} className="animate-spin" />} Ask</Button>
         </form>
         <div className="empty:hidden"><ModelNeeded /></div>
-        <label className="block">Search settings
-          <input type="search" className="mt-1" placeholder="timer, terminal, hypothesis…" value={query}
-            onChange={(e) => setSearch(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
-        </label>
+        <SearchField aria-label="Search settings" placeholder="Search settings: timer, terminal, hypothesis…" value={query}
+          onChange={(e) => setSearch(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="secondary" onClick={save}>Export</Button>
           <Button size="sm" variant="secondary" onClick={() => file.current?.click()}>Import…</Button>
@@ -142,7 +140,7 @@ export default function AllSettingsPage() {
       {groups.length === 0 && <p className="text-muted" role="status">No setting matches “{query}”.</p>}
       {groups.map((group) => (
         <Section key={group} id={anchor(group)} title={group}>
-          <ul className="divide-y divide-line">
+          <ul>
             {found.filter((s) => s.group === group).map((s) => (
               <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 first:pt-0">
                 <div className="min-w-48 flex-1">

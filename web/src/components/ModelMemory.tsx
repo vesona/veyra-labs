@@ -157,7 +157,7 @@ export default function ModelMemory() {
       {list.data && !list.data.managed && <p className="mt-4 text-muted">{list.data.problem}</p>}
       {list.data?.managed && (
         <Fold id="settings.models" title="LLM models" note={`${models.length} downloaded, ${loadedCount} loaded`} className="mt-4">
-          <ul className="mt-2 divide-y divide-line border-y border-line">
+          <ul className="mt-2 space-y-1">
             {list.data.models.map((m) => {
               const loaded = m.instances.length > 0
               const check = !loaded && list.data!.local && reading ? fit(m, reading) : null

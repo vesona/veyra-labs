@@ -82,7 +82,7 @@ export default function SettingsPage() {
           {!status.vmrunFound && <div className="mt-3"><Alert>VMware's vmrun.exe was not found on this computer. Install VMware Workstation, then reload this page.</Alert></div>}
 
           {!!labs.data?.length && (
-            <ul className="mt-4 divide-y divide-line border-y border-line" aria-label="Registered labs">
+            <ul className="mt-4 space-y-1" aria-label="Registered labs">
               {labs.data.map((lab) => (
                 <li key={lab.id} className="flex flex-wrap items-center gap-2 py-3">
                   <div className="min-w-0 flex-1">
@@ -119,7 +119,7 @@ export default function SettingsPage() {
 
           {labs.data && (
           <Fold id="settings.newlab" title="Set up a lab VM by hand" note="3 steps" defaultOpen={!labs.data.length} className="mt-4">
-          <ol className="divide-y divide-line border-t border-line *:py-5">
+          <ol className="*:py-5">
             <li>
               <h3 className="font-serif text-lg font-semibold">1. Create the lab SSH key</h3>
               {status.keyExists ? <p className="flex flex-wrap items-center gap-x-2 text-muted">Ready: <code className="min-w-0 break-all">{status.keyPath}</code><CopyButton text={status.keyPath} what="key path" /></p> : (

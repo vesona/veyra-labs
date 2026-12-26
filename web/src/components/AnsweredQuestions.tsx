@@ -13,7 +13,7 @@ export default function AnsweredQuestions({ after }: { after: number }) {
   const right = shown.filter((a) => a.correct).length
   return (
     <Section id="answered" title="Questions" fold={{ id: 'history.questions', summary: `${right} of ${shown.length} answered right` }}>
-      <ul className="divide-y divide-line">
+      <ul>
         {shown.slice(0, 50).map((a) => (
           <li key={`${a.questionId} ${a.at}`} className="py-3 first:pt-0">
             <p className="font-serif">{a.prompt}</p>

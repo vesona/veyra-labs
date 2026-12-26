@@ -43,7 +43,7 @@ export default function Investigations({ deleted, remove, shown }:
       {data.available && <div className="mb-4"><WritingChoice /></div>}
       <Alert>{failure}</Alert>
       {filter.box}
-      <ul className="divide-y divide-line">
+      <ul>
         {filter.shown.map((i) => (
           <li key={i.id} id={i.id} className={data.available ? 'py-5 first:pt-0 last:pb-0' : 'py-5 opacity-55 first:pt-0 last:pb-0'}>
             <h3 className="font-serif text-xl leading-snug font-semibold">{i.title}</h3>

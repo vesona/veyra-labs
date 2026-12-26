@@ -47,7 +47,7 @@ export default function StoragePage() {
           <Section key={group.id} title={group.title}>
             <p className="max-w-[68ch] text-muted">{about[group.id]}</p>
             {items.length === 0 && <p className="mt-3">Nothing here.</p>}
-            <ul className="mt-3 divide-y divide-line border-y border-line empty:hidden" aria-label={group.title}>
+            <ul className="mt-3 space-y-1 empty:hidden" aria-label={group.title}>
               {items.map((item) => (
                 <li key={item.id} className="py-3">
                   <div className="flex flex-wrap items-baseline gap-x-2">

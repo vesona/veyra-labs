@@ -74,7 +74,7 @@ export default function ProjectsPage() {
       {filter.box}
       {[...new Set(filter.shown.map((p) => p.difficulty))].sort().map((level) => (
         <Section key={level} title={difficultyName(level)} aside={`${data.filter((p) => p.difficulty === level && p.completed).length} of ${data.filter((p) => p.difficulty === level).length} completed`}>
-          <ul className="divide-y divide-line">
+          <ul>
             {filter.shown.filter((p) => p.difficulty === level).map((project) => (
               <li key={project.id} id={project.id} className="py-6 first:pt-0 last:pb-0">
                 <article>

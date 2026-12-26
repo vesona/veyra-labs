@@ -53,7 +53,7 @@ export default function HistoryPage() {
           id: `history.${date}`, defaultOpen: date === days[0],
           summary: `${byDay.get(date)!.length} attempts: ${[...new Set(byDay.get(date)!.map((a) => a.title))].slice(0, 8).join(', ')}`,
         }}>
-          <ul className="divide-y divide-line">
+          <ul>
             {byDay.get(date)!.filter((a) => drawn.has(a)).map((a) => (
               <li key={a.id} style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 64px' }} className="grid gap-x-4 gap-y-1 py-3 first:pt-0 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto]">
                 <time dateTime={a.startedAt} className="font-mono text-sm leading-6 text-muted">{time(a.startedAt)}</time>

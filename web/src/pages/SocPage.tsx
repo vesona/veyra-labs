@@ -103,7 +103,7 @@ export default function SocPage() {
 
       {view === 'queue' && past.length > 0 && (
         <Section title="Past shifts">
-          <ul className="divide-y divide-line">
+          <ul>
             {past.slice(0, 10).map((a) => (
               <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0">
                 <Link to={`/attempts/${a.id}`} className="link">{when(a.startedAt)}</Link>
@@ -255,7 +255,7 @@ function SingleCases() {
         remove={(id) => act(() => request(`/api/exercises/${id}`, 'DELETE'))} />
       {!!deleted.length && (
         <Section title="Deleted" aside="Past results and skills are kept." fold={{ id: 'deleted-investigations', summary: `${deleted.length} deleted` }}>
-          <ul className="divide-y divide-line">
+          <ul>
             {deleted.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span className="font-serif">{r.title}</span>

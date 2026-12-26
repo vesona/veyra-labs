@@ -154,7 +154,7 @@ export default function Questions() {
                 const is = result && option === result.answer
                 const missed = result && !result.correct && option === choice
                 return (
-                  <label key={option} className={cn('flex cursor-pointer items-start gap-3 border-t border-line py-2.5', result && 'cursor-default', is && 'text-good', missed && 'text-bad')}>
+                  <label key={option} className={cn('-mx-3 flex cursor-pointer items-start gap-3 rounded-[3px] px-3 py-2 hover:bg-sunk', result && 'cursor-default', is && 'text-good', missed && 'text-bad')}>
                     <input type="radio" name="answer" className="mt-1.5" checked={choice === option} onChange={() => setChoice(option)} />
                     <span className="min-w-0 flex-1 font-serif break-words">{option}</span>
                     {is && <span className="inline-flex items-center gap-1 text-sm font-semibold"><Check size={16} strokeWidth={3} aria-hidden /> Answer</span>}
@@ -198,7 +198,7 @@ export default function Questions() {
       <Alert>{failure}</Alert>
       {set.held > 0 && <p className="mt-4 text-sm text-muted">Some questions are held back while a problem is open, so they cannot give it away.</p>}
 
-      <Section title="New questions" aside="Optional" className="mt-7 border-t">
+      <Section title="New questions" aside="Optional" className="mt-4">
         <p className="reading">Your loaded model can put this topic’s questions into new situations. It writes only the situation; the answers stay the ones checked by hand.</p>
         <ModelNeeded placement="above" />
         <Button className="mt-3" variant="secondary" onClick={() => void write()} disabled={!ready || writing}>

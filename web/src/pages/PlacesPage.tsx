@@ -19,12 +19,12 @@ function Place({ place }: { place: PlaceEntry }) {
   const navigate = useNavigate()
   const [chosen, setChosen] = useState(() => place.jobs.find((j) => stateOf(j.id) === 'started') ?? place.jobs.find((j) => !stateOf(j.id)) ?? place.jobs[0])
   return (
-    <section id={place.id} aria-label={place.name} onPointerEnter={() => ahead(place.id)} onFocus={() => ahead(place.id)} className="grid scroll-mt-20 gap-x-6 gap-y-2 border-b border-line py-5 md:grid-cols-[18rem_1fr]">
+    <section id={place.id} aria-label={place.name} onPointerEnter={() => ahead(place.id)} onFocus={() => ahead(place.id)} className="grid scroll-mt-20 gap-x-6 gap-y-2 py-7 md:grid-cols-[18rem_1fr]">
       <img src={`/places/${place.id}.jpg`} alt="" width={480} height={270} loading="lazy" className="block h-auto w-full self-start border border-line" />
       <div>
         <h2 className="font-serif text-xl font-semibold">{place.name}{place.system === prefs.system && <span className="ml-3 text-sm font-normal text-muted">suggested for your system</span>}</h2>
         <p className="text-sm text-muted">{place.size} place. {place.note}</p>
-        <fieldset className="mt-2 divide-y divide-line">
+        <fieldset className="mt-2">
           <legend className="sr-only">Jobs in {place.name.toLowerCase()}</legend>
           {place.jobs.map((job) => {
             const progress = stateOf(job.id)
@@ -51,7 +51,7 @@ function Past() {
   const report = reports.find((r) => r.id === open)
   if (!reports.length) return null
   return (
-    <section aria-label="Your reports" className="border-t border-line pt-4">
+    <section aria-label="Your reports" className="pt-4">
       <h2 className="font-serif text-xl font-semibold">Your reports</h2>
       <ul className="mt-2 flex flex-col gap-1">
         {reports.map((r) => <li key={r.id}><button type="button" className="link cursor-pointer" onClick={() => setOpen(r.id)}>{r.title}</button> <span className="text-sm text-muted">{r.job} · {when(r.when)}</span></li>)}
@@ -78,7 +78,7 @@ export default function PlacesPage() {
     <Page title="Places" subtitle="Choose a place and a job, then press Start. Your progress is kept for each job. Times are rough guesses."
       actions={<Link to="/building" className="link text-sm">The building, floor by floor</Link>}>
       {open.length > 0 && (
-        <nav aria-label="Continue" className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line pb-4 text-sm">
+        <nav aria-label="Continue" className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pb-4 text-sm">
           <b>Continue:</b>
           {open.map(({ place, job }) => <Link key={job.id} to={job.to} className="link">{job.title} <span className="text-muted">({place.name.toLowerCase()})</span></Link>)}
         </nav>

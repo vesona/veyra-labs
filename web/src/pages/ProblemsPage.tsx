@@ -179,7 +179,7 @@ export default function ProblemsPage() {
       {!filtering && !!deleted.length && <div className="mt-8" />}
       {!filtering && !!deleted.length && (
         <Section title="Deleted" aside="Past results and skills are kept." fold={{ id: 'deleted-problems', summary: `${deleted.length} deleted` }}>
-          <ul className="divide-y divide-line">
+          <ul>
             {deleted.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span className="font-serif">{r.title}</span>

@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react'
-import { useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
+import { useRemembered } from '../lib/remember'
 import { difficultyName, skillName, useApi, type Dashboard, type Exercise } from '../lib/api'
 import MoreDelete from './MoreDelete'
 import { Button, Difficulty, cn } from './ui'
@@ -43,7 +44,7 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
 }) {
   const beside = useWide()
   const { data: dashboard } = useApi<Dashboard>('/api/dashboard')
-  const [picked, setPicked] = useState<string>()
+  const [picked, setPicked] = useRemembered<string | undefined>('problems.ticket', undefined)
   const next = suggest ? suggestions(all, dashboard) : []
   const shown = groups.flatMap((g) => g.entries)
   // Beside the list something is always open; under a row only what was asked for.

@@ -12,6 +12,7 @@ import TicketList from '../components/TicketList'
 import { Alert, Button, Loading, Modal, Page, Section } from '../components/ui'
 import { difficultyName, post, request, skillName, useApi, type Attempt, type Exercise, type Lab } from '../lib/api'
 import { usePrefs } from '../lib/prefs'
+import { useRemembered } from '../lib/remember'
 import { simulationOf, systemName } from '../lib/systems'
 
 export default function ProblemsPage() {
@@ -21,11 +22,11 @@ export default function ProblemsPage() {
   const { data: allLabs } = useApi<Lab[]>('/api/labs')
   const labs = allLabs?.filter((l) => l.os === system)
   const removed = useApi<{ id: string; title: string }[]>('/api/exercises/removed')
-  const [wantedLevel, setLevel] = useState(problemLevel)
-  const [minutes, setMinutes] = useState(0)
-  const [tool, setTool] = useState('')
+  const [wantedLevel, setLevel] = useRemembered('problems.level', problemLevel)
+  const [minutes, setMinutes] = useRemembered('problems.minutes', 0)
+  const [tool, setTool] = useRemembered('problems.tool', '')
   // Ids from a search, best first. Undefined while nothing has been searched for.
-  const [found, setFound] = useState<string[]>()
+  const [found, setFound] = useRemembered<string[] | undefined>('problems.found', undefined)
   const [chosen, setChosen] = useState<Exercise>()
   // A few problems of the other systems have a simulation of their own.
   const simulation = simulationOf(system) ?? (chosen?.simulated ? systemName(system) : undefined)

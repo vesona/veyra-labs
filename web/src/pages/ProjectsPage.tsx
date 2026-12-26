@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Alert, Button, Difficulty, Loading, Modal, Page, Section } from '../components/ui'
 import { Hint } from '../components/disclosure'
+import { useListFilter } from '../components/ListFilter'
 import MoreDelete from '../components/MoreDelete'
 import NewProject from '../components/NewProject'
 import { difficultyName, post, request, skillName, useApi, type Attempt, type Lab } from '../lib/api'
@@ -50,6 +51,7 @@ export default function ProjectsPage() {
     setFailure('')
     setSearch({}, { replace: true })
   }, [data, wanted, setSearch])
+  const filter = useListFilter('projects', data ?? [], (p) => `${p.title} ${p.brief} ${p.category} ${p.skills.map(skillName).join(' ')} ${difficultyName(p.difficulty)}`)
   if (!data) return <Loading error={error} />
 
   const lab = labs?.find((l) => l.id === labId)
@@ -69,11 +71,12 @@ export default function ProjectsPage() {
   return (
     <Page title="Projects" subtitle="Build something that works. The server is checked against each requirement.">
       <NewProject written={reload} />
-      {[...new Set(data.map((p) => p.difficulty))].sort().map((level) => (
+      {filter.box}
+      {[...new Set(filter.shown.map((p) => p.difficulty))].sort().map((level) => (
         <Section key={level} title={difficultyName(level)} aside={`${data.filter((p) => p.difficulty === level && p.completed).length} of ${data.filter((p) => p.difficulty === level).length} completed`}>
           <ul className="divide-y divide-line">
-            {data.filter((p) => p.difficulty === level).map((project) => (
-              <li key={project.id} className="py-6 first:pt-0 last:pb-0">
+            {filter.shown.filter((p) => p.difficulty === level).map((project) => (
+              <li key={project.id} id={project.id} className="py-6 first:pt-0 last:pb-0">
                 <article>
                   <h3 className="font-serif text-xl leading-snug font-semibold">{project.title}</h3>
                   <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">

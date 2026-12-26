@@ -1,13 +1,14 @@
 import { Loader2, Search } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { post } from '../lib/api'
+import { useRemembered } from '../lib/remember'
 import { Alert, Button } from './ui'
 
 /** Plain-words search. The local model reads the request; without one the server matches words and says so. */
 export default function ProblemSearch({ found }: { found: (ids?: string[]) => void }) {
-  const [query, setQuery] = useState('')
-  const [asked, setAsked] = useState('')
-  const [note, setNote] = useState('')
+  const [query, setQuery] = useRemembered('problems.search', '')
+  const [asked, setAsked] = useRemembered('problems.asked', '')
+  const [note, setNote] = useRemembered('problems.note', '')
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
   // A model can take a while, so an answer to an abandoned search is ignored.

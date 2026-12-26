@@ -2,8 +2,9 @@ import { WritingChoice } from './Written'
 import { Check, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { post, skillName, useApi, type Attempt } from '../lib/api'
+import { difficultyName, post, skillName, useApi, type Attempt } from '../lib/api'
 import type { InvestigationList } from '../lib/investigation'
+import { useListFilter } from './ListFilter'
 import MoreDelete from './MoreDelete'
 import { Alert, Button, Difficulty, Section } from './ui'
 
@@ -14,9 +15,10 @@ export default function Investigations({ deleted, remove, shown }:
   const [busy, setBusy] = useState('')
   const [failure, setFailure] = useState('')
   const navigate = useNavigate()
+  const listed = data?.investigations.filter((i) => !deleted.includes(i.id) && shown(i)) ?? []
+  const filter = useListFilter('investigations', listed, (i) => `${i.title} ${i.teaser} ${i.skills.map(skillName).join(' ')} ${difficultyName(i.difficulty)}`)
   if (!data) return <Alert>{error}</Alert>
-  const offered = data.investigations.filter((i) => !deleted.includes(i.id) && shown(i))
-  if (offered.length === 0) return null
+  if (listed.length === 0) return null
 
   const start = async (id: string) => {
     setBusy(id)
@@ -40,8 +42,9 @@ export default function Investigations({ deleted, remove, shown }:
       )}
       {data.available && <div className="mb-4"><WritingChoice /></div>}
       <Alert>{failure}</Alert>
+      {filter.box}
       <ul className="divide-y divide-line">
-        {offered.map((i) => (
+        {filter.shown.map((i) => (
           <li key={i.id} id={i.id} className={data.available ? 'py-5 first:pt-0 last:pb-0' : 'py-5 opacity-55 first:pt-0 last:pb-0'}>
             <h3 className="font-serif text-xl leading-snug font-semibold">{i.title}</h3>
             <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">

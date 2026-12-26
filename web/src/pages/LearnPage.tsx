@@ -1,22 +1,20 @@
 import { Check } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { type FormEvent } from 'react'
 import { Link } from 'react-router'
+import { hasWords } from '../components/ListFilter'
 import SectionTabs from '../components/SectionTabs'
 import { Button, Difficulty, Loading, Page, Section } from '../components/ui'
 import { skillName, useApi } from '../lib/api'
 import { askPartner } from '../lib/labContext'
 import type { LessonList } from '../lib/lessons'
+import { useRemembered } from '../lib/remember'
 
 export default function LearnPage() {
   const { data, error } = useApi<LessonList>('/api/lessons')
-  const [wanted, setWanted] = useState('')
+  const [wanted, setWanted] = useRemembered('learn.find', '')
   if (!data) return <Loading error={error} />
 
-  const words = wanted.toLowerCase().split(/\s+/).filter(Boolean)
-  const shown = data.lessons.filter((l) => {
-    const text = `${l.title} ${l.summary} ${skillName(l.skill)}`.toLowerCase()
-    return words.every((w) => text.includes(w))
-  })
+  const shown = data.lessons.filter((l) => hasWords(`${l.title} ${l.summary} ${skillName(l.skill)}`, wanted.trim()))
   const skills = [...new Set(shown.map((l) => l.skill))]
   const teach = (event: FormEvent) => {
     event.preventDefault()

@@ -1,4 +1,5 @@
 [
+  { "key": "veyralabs.view.", "part": "preferences", "export": false },
   { "key": "veyralabs.case.", "part": "places", "export": true },
   { "key": "veyralabs.secops.", "part": "places", "export": true },
   { "key": "veyralabs.secops.attempt", "part": "places", "export": false },

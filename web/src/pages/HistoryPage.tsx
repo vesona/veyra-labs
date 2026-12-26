@@ -1,13 +1,14 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
 import AnsweredQuestions from '../components/AnsweredQuestions'
 import AttemptDetails from '../components/AttemptDetails'
+import { useListFilter } from '../components/ListFilter'
 import RestoreButton from '../components/RestoreButton'
 import SaveControls from '../components/SaveControls'
 import SectionTabs from '../components/SectionTabs'
 import SessionControls from '../components/SessionControls'
 import { Button, Difficulty, Loading, Page, Section, cn, ShowMore } from '../components/ui'
 import { statusName, useApi, type Attempt } from '../lib/api'
+import { useRemembered } from '../lib/remember'
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
 const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { timeStyle: 'short' })
@@ -18,11 +19,13 @@ const ranges = [{ value: '', label: 'Any time' }, { value: '0', label: 'Today' }
 
 export default function HistoryPage() {
   const { data: all, error, reload } = useApi<Attempt[]>('/api/attempts')
-  const [range, setRange] = useState('')
+  const [range, setRange] = useRemembered('history.range', '')
   // A long history is drawn a page at a time: thousands of entries at once took the browser over a minute.
-  const [limit, setLimit] = useState(100)
+  const [limit, setLimit] = useRemembered('history.limit', 100)
+  const inRange = range ? (all ?? []).filter((a) => new Date(a.startedAt).getTime() >= since(Number(range))) : all ?? []
+  const filter = useListFilter('history', inRange, (a) => `${a.title} ${a.environment} ${statusName[a.status]}`)
   if (!all) return <Loading error={error} />
-  const data = range ? all.filter((a) => new Date(a.startedAt).getTime() >= since(Number(range))) : all
+  const data = filter.shown
   // A logbook: entries stay in the order the server sends them, gathered under their day.
   const byDay = new Map<string, Attempt[]>()
   for (const a of data) { const d = day(a.startedAt); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d)!.push(a) }
@@ -40,7 +43,8 @@ export default function HistoryPage() {
       )}>
       <SectionTabs set="Progress" />
       {all.length === 0 && <p className="text-muted">No attempts yet. <Link to="/problems" className="link">Take your first ticket</Link>.</p>}
-      {all.length > 0 && data.length === 0 && (
+      {filter.box}
+      {all.length > 0 && inRange.length === 0 && (
         <p className="text-muted" role="status">Nothing in that time. <Button variant="ghost" size="sm" onClick={() => setRange('')}>Show everything</Button></p>
       )}
       <div>

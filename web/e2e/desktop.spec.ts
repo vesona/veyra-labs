@@ -82,3 +82,14 @@ test('a name added in Settings is found and replaced in the text editor', async 
   await editor.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => run('cat /home/student/words.txt')).toContain('six two six')
 })
+
+test('a project is checked without leaving its desktop, and Ctrl+K finds there', async ({ page }) => {
+  const attempt = await (await page.request.post('/api/attempts', { data: { exerciseId: 'project-status-page' } })).json()
+  await page.goto(`/attempts/${attempt.id}`)
+  await page.getByRole('button', { name: 'Open the desktop' }).click()
+  const brief = page.locator('[data-window=brief]')
+  await brief.getByRole('button', { name: 'Check progress' }).click()
+  await expect(brief.getByRole('status')).toContainText('met when last checked')
+  await page.keyboard.press('Control+k')
+  await expect(page.getByRole('dialog', { name: 'Start' })).toBeVisible()
+})

@@ -55,6 +55,7 @@ own computer.
 - Ctrl+K also finds things on a simulated computer, and can ask your model.
 - Back returns to where you were. Long lists can be filtered.
 - Clearer words, reports and error messages.
+- The one-file program now starts on a computer with IPv6 turned off.
 - The desktop works with the keyboard alone.
 
 ## Also new

@@ -33,9 +33,10 @@ public static class SecondCopy
     {
         foreach (var address in new[] { IPAddress.Loopback, IPAddress.IPv6Loopback })
         {
-            using var listener = new TcpListener(address, port);
             try
             {
+                // Without IPv6 even making the listener fails.
+                using var listener = new TcpListener(address, port);
                 listener.Start();
             }
             catch (SocketException e) when (e.SocketErrorCode is SocketError.AddressAlreadyInUse or SocketError.AccessDenied)

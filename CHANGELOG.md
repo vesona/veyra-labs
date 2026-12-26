@@ -47,6 +47,7 @@ Elsewhere
 
 Fixes
 - Projects left open in 0.5.0 get the files they now ask for.
+- The one-file program starts on a computer with IPv6 turned off.
 
 ## 0.5.0 (2026-12-25, pre-release)
 

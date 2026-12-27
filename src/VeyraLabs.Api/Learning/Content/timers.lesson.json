@@ -15,7 +15,7 @@
       "title": "A timer and its service",
       "text": [
         "`backup.timer` says when, and `backup.service` says what. Enable and start the **timer**. The service runs briefly and is inactive the rest of the time, which is normal.",
-        "`OnCalendar=daily` is midnight. `OnCalendar=*-*-* 02:00:00` is every night at two. `Persistent=true` runs a job after boot if the machine was off when it was due."
+        "`OnCalendar=daily` is midnight. `OnCalendar=*-*-* 02:00:00` is every night at two. `Persistent=true` runs a job after boot if the machine was off when it was due. An **exit status** is the number a command leaves behind to say whether it worked, where `0` means yes."
       ],
       "walk": [
         {
@@ -121,12 +121,12 @@
   ],
   "practice": [
     "backup-monthly",
-    "backup-open",
     "project-nightly-backup",
     "backup-audit",
     "backup-two-faults",
     "project-self-healing",
     "project-site-with-backups",
-    "project-site-recovery"
+    "project-site-recovery",
+    "backup-not-running"
   ]
 }

@@ -15,7 +15,7 @@
       "title": "The route table",
       "text": [
         "Every machine keeps a list of **routes**: for these addresses, send through this interface.",
-        "A route like `192.168.69.0/24 dev ens33` means: any address starting `192.168.69.` is on the same network as the card `ens33`, so send it directly. `/24` says the first 24 bits, the first three numbers, name the network."
+        "A route like `192.168.69.0/24 dev ens33` means: any address starting `192.168.69.` is on the same network as the card `ens33`, so send it directly. `/24` says the first 24 bits, the first three numbers, name the network. An **interface** is one of the machine's network connections, such as a card. `ping` asks another machine to answer."
       ],
       "walk": [
         {

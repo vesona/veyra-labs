@@ -14,7 +14,7 @@
       "title": "Address and port together",
       "text": [
         "An **IP address** picks the machine's network card, and a **port** picks the program on it. A program that listens claims a pair of the two, and a request is answered only if it arrives at a claimed pair.",
-        "So the same port can be open to one caller and closed to another. A request to a card's address does not reach a program that claimed only `127.0.0.1`, and the caller is simply refused."
+        "So the same port can be open to one caller and closed to another. A request to a card's address does not reach a program that claimed only `127.0.0.1`, and the caller is simply refused. `::1` is the loopback address of IPv6, the newer kind of IP address, so a request to `127.0.0.1` does not reach a program listening only on `::1`."
       ]
     },
     {

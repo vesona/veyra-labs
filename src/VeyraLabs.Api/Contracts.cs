@@ -22,7 +22,8 @@ public sealed record ApiError(string Error);
 public sealed record StartRequest(string ExerciseId, string? LabId = null, int? Seed = null, bool Confirmed = false);
 public sealed record TextRequest(string Text);
 /// <param name="Cause">The cause picked from the list, empty for "not sure", or nothing when it was not asked.</param>
-public sealed record SubmitRequest(string Text, string? Cause = null);
+public sealed record SubmitRequest(string Text, bool AskCause = false);
+public sealed record CauseRequest(string? Cause);
 public sealed record ConfirmRequest(bool Confirmed);
 public sealed record InspectRequest(string VmxPath);
 public sealed record InspectResponse(string DisplayName, bool Safe, VmFinding[] Findings, string[] Snapshots);
@@ -58,6 +59,7 @@ public sealed record SystemStatus(bool VmrunFound, bool KeyExists, string KeyPat
 [JsonSerializable(typeof(StartRequest))]
 [JsonSerializable(typeof(TextRequest))]
 [JsonSerializable(typeof(SubmitRequest))]
+[JsonSerializable(typeof(CauseRequest))]
 [JsonSerializable(typeof(Services.CauseQuestion))]
 [JsonSerializable(typeof(ConfirmRequest))]
 [JsonSerializable(typeof(InspectRequest))]

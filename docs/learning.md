@@ -18,15 +18,33 @@ not there yet. This is the order of stages, and where it stands today.
 
 Work on one stage until it is good before spreading to the next. Stage 1 comes first.
 
-## Topics on the path
+## What is covered
 
-Checked by searching the lessons for each topic (12-27). The overview lessons (orders 70 to 78) are general
-knowledge, mostly not checked against a source.
+Counted on 12-27 from the lesson files, and measured against public exam outlines. An outline is a yardstick for
+breadth only: passing one of these exams was not tested, and nobody but the owner has tried learning from the app.
 
-| Area | State |
-| --- | --- |
-| Windows | Updates, startup and recovery, and Microsoft 365 with Entra ID have short lessons (orders 123 and 124). Nothing hands-on for them |
-| Everything else | Has at least an overview. Hardware, virtual machines, cloud, network services, running systems, security, Macs and phones, data and automation have nothing hands-on |
+- **A+**: CompTIA [220-1201 and 220-1202](https://www.comptia.org/en-us/certifications/a/core-1-and-2-v15/)
+- **Network+**: CompTIA [N10-009](https://www.comptia.org/en-us/certifications/network/)
+- **Linux+**: CompTIA [XK0-006](https://www.comptia.org/certifications/linux)
+- **Security+**: CompTIA [SY0-701](https://www.comptia.org/en-au/certifications/security/v7/)
+- **Windows Server**: Microsoft [AZ-802](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802)
+
+| Able to | Yardstick | With practice | Reading only | Missing |
+| --- | --- | --- | --- | --- |
+| Run a Linux server: files, accounts, permissions, services, logs, storage, packages, jobs | Linux+ system, services, troubleshooting | The strongest part | Missing evidence, cleared logs | Boot process and boot repair, kernel modules, archives, priorities, performance analysis in depth |
+| Automate: shell, git, containers | Linux+ automation (17%) | Scripting, git and container tasks | Ansible | A terminal job for git or containers (the practice is scripts), Compose and image building, Python, CI/CD |
+| Secure a Linux server | Linux+ security (18%) | sudo, permissions, SSH keys, password locks, certificates, SELinux (Rocky) | Password storage in depth | MFA, LDAP and Kerberos, file encryption, integrity checks and scanning |
+| Plan and troubleshoot networks | Network+ | Addresses, subnets (drills, one build), names, ports, firewalls, one routed path | DHCP, VLANs, NAT, IPv6 | Routing protocols, switching practice, wireless design, cabling, monitoring tools |
+| Run Windows Server | AZ-802 | Services, accounts, permissions, shares, firewall, DNS, IIS, tasks, disks, remoting (needs your own VM) | Updates and recovery, event logs | AD sites, replication and trusts, DHCP server, Hyper-V, Storage Spaces, DFS, performance monitoring, the Azure and hybrid topics |
+| Support users and their devices | A+ Core 1 and 2 | Troubleshooting, tickets, sign-in, mail, VPN | Wi-Fi, printers, hardware, phones and Macs | Hands-on for hardware and mobile devices, installing an operating system, removing malware, safety procedures |
+| Notice and handle attacks | Security+ operations, threats | Investigations and alert shifts | Security basics | Phishing and malware analysis, vulnerability management, risk, compliance, security architecture |
+| Use cloud and virtual machines | A+ (11%), Network+ | None | Virtual machines, cloud, Microsoft 365 and Entra ID | Anything hands-on |
+| Work like a professional | A+ operational procedures (21%) | Ticket notes, projects, unscored judgment questions | Keeping systems running, backups | Change requests, documentation, asset handling |
+
+**Weakest existing areas, in the order to deepen them:** cloud and virtual machines (nothing to do), hardware and
+devices (nothing to do), Wi-Fi and printers (no practice of their own), the overview lessons (orders 70 to 78, mostly
+not checked against a source). **Real gaps that would need a new topic:** the boot process and boot repair, and
+change management with documentation.
 
 ## How a lesson becomes progress
 

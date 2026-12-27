@@ -45,7 +45,7 @@
     {
       "title": "How long logs are kept",
       "text": [
-        "Logs take disk space, so old ones are thrown away. The journal limits its own size. `journalctl --disk-usage` shows what it takes now. It is kept across restarts when the folder `/var/log/journal` exists, and otherwise it lives in memory and is lost.",
+        "Logs take disk space, so old ones are thrown away. The journal limits its own size. `journalctl --disk-usage` shows what it takes now. On Ubuntu it is normally kept on disk in `/var/log/journal`, across restarts. If its settings say `Storage=volatile`, it lives in memory and is lost at restart.",
         "Text files under `/var/log` are handled by **logrotate**, which renames a log, starts a new one, compresses old ones and deletes the oldest. Its rules are in `/etc/logrotate.d/`. How long you keep logs decides how far back you can investigate."
       ],
       "walk": [
@@ -122,7 +122,7 @@
         "The journal lists the newest boot first and hides it",
         "Logrotate compresses the journal each time it restarts"
       ],
-      "why": "Without `/var/log/journal` the journal is written under `/run`, which is emptied at boot."
+      "why": "A journal kept only in memory, under `/run`, is gone after a restart."
     }
   ],
   "practice": [

@@ -21,8 +21,9 @@ public static class AttemptApi
         api.MapPost("/attempts/{id}/script/allow", (string id, HttpRequest http, AttemptService attempts) => attempts.AllowScriptsAsync(id, Code(http)));
         api.MapPost("/attempts/{id}/check", (string id, HttpRequest http, AttemptService attempts) => attempts.CheckProgressAsync(id, Code(http)));
         api.MapPost("/attempts/{id}/hints", (string id, AttemptService attempts) => attempts.RequestHint(id));
-        api.MapPost("/attempts/{id}/submit", (string id, SubmitRequest r, HttpRequest http, AttemptService attempts) => attempts.SubmitAsync(id, r.Text, Code(http), r.Cause));
+        api.MapPost("/attempts/{id}/submit", (string id, SubmitRequest r, HttpRequest http, AttemptService attempts) => attempts.SubmitAsync(id, r.Text, Code(http), r.AskCause));
         api.MapGet("/attempts/{id}/cause", (string id, AttemptService attempts) => attempts.CauseQuestionFor(id));
+        api.MapPost("/attempts/{id}/cause", (string id, CauseRequest r, AttemptService attempts) => attempts.NameCauseAsync(id, r.Cause));
         api.MapPost("/attempts/{id}/abandon", (string id, AttemptService attempts) => attempts.AbandonAsync(id));
         api.MapPost("/attempts/{id}/reset", (string id, ConfirmRequest r, AttemptService attempts) => attempts.ResetAsync(id, r.Confirmed));
         api.MapPost("/attempts/{id}/restore", (string id, ConfirmRequest r, AttemptService attempts) => attempts.RestoreAsync(id, r.Confirmed));

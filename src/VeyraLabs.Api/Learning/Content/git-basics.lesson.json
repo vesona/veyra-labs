@@ -58,7 +58,7 @@
       "title": "Undoing",
       "text": [
         "`git restore file` throws away changes you have not staged, and they cannot be brought back. `git restore --staged file` only takes a file off the staging area.",
-        "`git revert` makes a new commit that undoes an older one, so the history stays true and others can follow it. `git reset --hard` removes commits and uncommitted work, so leave it alone on anything shared."
+        "`git revert` makes a new commit that undoes an older one, so the history stays true and others can follow it. `git reset --hard` throws away uncommitted work for good. Given an older commit, it also takes the later commits off the branch, so never do that to shared history."
       ],
       "walk": [
         {
@@ -77,7 +77,7 @@
       "title": "Branches and conflicts",
       "text": [
         "A **branch** is a separate line of commits. Try a change on one, and `git merge` brings it into the branch you are on when it is ready.",
-        "If both branches changed the same lines, git cannot choose and reports a **conflict**. It marks both versions in the file. Edit it to what it should be, remove the markers, then `git add` and `git commit`. `git merge --abort` goes back to how things were."
+        "If both branches changed the same lines, git cannot choose and reports a **conflict**. It marks both versions in the file. Edit it to what it should be, remove the markers, then `git add` and `git commit`. Commit your work before you merge: then `git merge --abort` takes you back, while uncommitted changes might not come back."
       ],
       "walk": [
         {

@@ -13,7 +13,7 @@
       "title": "Why names exist",
       "text": [
         "Computers connect to **IP addresses**. People remember names. **DNS**, the Domain Name System, is how a name becomes an address. It works like a directory shared among many servers.",
-        "A full name such as `app.example.com` reads from the right: `com`, then `example` within it, then `app`."
+        "A full name such as `app.example.com` reads from the right: `com`, then `example` within it, then `app`. `Add-DnsServerResourceRecordA` adds an address record and `Remove-DnsServerResourceRecord` takes one away. A change is a removal and an addition."
       ]
     },
     {

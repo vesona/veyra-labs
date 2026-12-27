@@ -13,7 +13,7 @@
       "title": "Access lists",
       "text": [
         "Files and folders on an **NTFS** volume, the usual Windows file system, carry a list of **access control entries**. Each entry names an account or group and says what it is allowed or denied. The list is called an **ACL**.",
-        "Every object also has an **owner**. The owner can change the list even without an entry, so ownership is worth checking when permissions look strange."
+        "Every object also has an **owner**. The owner can change the list even without an entry, so ownership is worth checking when permissions look strange. Each service can also be given rights under its own name, written `NT SERVICE\\name`."
       ]
     },
     {

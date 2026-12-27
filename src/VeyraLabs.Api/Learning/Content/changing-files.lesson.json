@@ -14,7 +14,7 @@
       "title": "Find the line",
       "text": [
         "Settings on Linux are mostly plain text files. `cat` shows a whole file. For a long one, `less` shows a screen at a time, and `q` leaves it.",
-        "`grep` shows only the lines that hold a word. Capital letters count, unless you add `-i`."
+        "`grep` shows only the lines that hold a word. Capital letters count, unless you add `-i`. `/etc` is the folder that holds the system's settings, and a **log** is a file where a program writes down what happened."
       ],
       "walk": [
         {
@@ -82,7 +82,7 @@
         },
         {
           "command": "diff -u settings.bak settings.conf",
-          "output": "--- settings.bak\n+++ settings.conf\n@@ -1,2 +1,2 @@\n-port=80\n+port=8080\n name=demo",
+          "output": "--- settings.bak\t2026-12-27 20:14:27.739175086 +0000\n+++ settings.conf\t2026-12-27 20:14:27.739175086 +0000\n@@ -1,2 +1,2 @@\n-port=80\n+port=8080\n name=demo",
           "note": "The port changed. `name=demo` is there for context."
         }
       ]

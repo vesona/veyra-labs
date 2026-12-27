@@ -4,7 +4,7 @@
   "title": "Did it actually work?",
   "skill": "shell",
   "difficulty": 2,
-  "minutes": 13,
+  "minutes": 15,
   "summary": "Every command leaves an exit status. Scripts that ignore it carry on after a failure and report success.",
   "after": [
     "redirection",
@@ -54,7 +54,7 @@
       "title": "Finding the mistake in a script",
       "text": [
         "`bash -n script.sh` reads a script and reports syntax errors without running it. `bash -x script.sh` runs it and prints each line, with variables filled in, before doing it.",
-        "`set -u` stops a script that uses a variable that was never set, which catches a mistyped name before it turns a path into something else. `trap \"...\" EXIT` runs a command however the script ends, which is the place to remove temporary files."
+        "`set -u` stops a script that uses a variable that was never set, which catches a mistyped name before it turns a path into something else. `trap \"...\" EXIT` runs a command when the script ends, whether it worked or failed (not if it is killed with `SIGKILL`), which is the place to remove temporary files."
       ],
       "walk": [
         {
@@ -66,6 +66,31 @@
           "command": "bash t.sh; echo $?",
           "output": "working\ncleaning up\n1",
           "note": "A script with `set -e` and an `EXIT` trap: a command failed, the script stopped, and the trap still ran."
+        }
+      ]
+    },
+    {
+      "title": "Arguments, choices and loops",
+      "text": [
+        "The words after a script's name arrive as `$1`, `$2` and so on, and `$#` is how many there are. `exit 2` ends the script with that status.",
+        "`if command; then ... else ... fi` runs one of two blocks by whether the command succeeded. `[ -f \"$1\" ]` is such a command: true if the file exists. `-d` asks for a folder, `-z` for empty text, and `[ $# -ne 2 ]` compares numbers.",
+        "`for x in one two; do ... done` repeats for each word, and `while read -r line; do ... done < file` for each line. `case $x in a) ...;; *) ...;; esac` picks by pattern."
+      ],
+      "walk": [
+        {
+          "command": "cat greet.sh",
+          "output": "#!/bin/bash\nif [ $# -ne 1 ]; then echo \"give one name\"; exit 2; fi\nfor i in 1 2; do echo \"hello $1\"; done",
+          "note": "A script that checks what it was given before using it."
+        },
+        {
+          "command": "bash greet.sh Sam",
+          "output": "hello Sam\nhello Sam",
+          "note": ""
+        },
+        {
+          "command": "bash greet.sh; echo $?",
+          "output": "give one name\n2",
+          "note": "With no name it says why and ends with 2."
         }
       ]
     }
@@ -125,6 +150,17 @@
         "`echo $?` before and after it"
       ],
       "why": "`-n` only checks the syntax. `-x` shows each command after the variables are filled in."
+    },
+    {
+      "id": "args",
+      "prompt": "A script needs a folder name from whoever runs it. What should it do first?",
+      "answer": "Check `$#` and that the folder exists",
+      "wrong": [
+        "Assume `$1` is right and carry on",
+        "Ask for `sudo` before anything else",
+        "Add `set -e` and check nothing"
+      ],
+      "why": "A wrong or missing argument is cheapest to catch before anything has changed."
     }
   ],
   "practice": [

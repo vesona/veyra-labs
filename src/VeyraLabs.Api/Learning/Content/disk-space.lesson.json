@@ -13,7 +13,7 @@
     {
       "title": "Read the message",
       "text": [
-        "When a program cannot write because its filesystem has no room, it usually says exactly that."
+        "When a program cannot write because its filesystem has no room, it usually says exactly that. A **filesystem** is the way a disk, or part of one, is organised to hold files, with its own size."
       ],
       "walk": [
         {

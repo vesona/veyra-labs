@@ -13,7 +13,7 @@
       "title": "What a firewall decides",
       "text": [
         "A packet that arrives is aimed at a port. The firewall decides whether it is handed on to the program listening there. **firewalld** is the service that manages those rules on Red Hat style systems, and you talk to it with `firewall-cmd`.",
-        "A **service** in firewalld is just a name for a set of ports, such as `http` for 80. Opening a port in the firewall starts nothing: a program still has to be listening."
+        "A **service** in firewalld is just a name for a set of ports, such as `http` for 80. Opening a port in the firewall starts nothing: a program still has to be listening. If you have not typed commands before, read the first lessons of the Linux course. `sudo` runs a command as the administrator, and a **port** is the number that picks which program on a machine a connection is for."
       ]
     },
     {
@@ -117,7 +117,6 @@
     }
   ],
   "practice": [
-    "rocky-zone",
-    "rocky-web-port"
+    "rocky-zone"
   ]
 }

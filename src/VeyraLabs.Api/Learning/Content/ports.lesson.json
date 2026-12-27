@@ -14,7 +14,7 @@
       "title": "TCP, UDP and one owner per port",
       "text": [
         "**TCP** sets up a connection first and resends what gets lost, so it suits pages, files and sign-ins. **UDP** just sends packets, with no connection and no resending of its own, which suits quick questions such as DNS. The same number can be in use for both, as they are counted separately.",
-        "Normally only one program can listen on a given address and port. A second one fails to start with \"address already in use\", and `ss -ltnp` shows who holds it."
+        "Normally only one program can listen on a given address and port. A second one fails to start with \"address already in use\", and `ss -ltnp` shows who holds it. A **health check** is an address a service offers only to say whether it is working."
       ]
     },
     {

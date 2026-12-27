@@ -115,5 +115,7 @@
       "why": "`diff` prints only differences. A missing file would give an error message."
     }
   ],
-  "practice": []
+  "practice": [
+    "files-change-setting"
+  ]
 }

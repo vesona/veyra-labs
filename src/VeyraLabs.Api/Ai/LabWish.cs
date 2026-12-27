@@ -20,6 +20,8 @@ public static class LabWishes
 
     public static readonly LabTopic[] Topics =
     [
+        new("files", "Files and editing", "the basics: making, copying and editing files",
+            @"basics|\bcopy(ing)?\b|renam|edit(ing)? a file|settings file"),
         new("services", "Services", "a service or app that is down, failing or will not start",
             @"services?\b|daemon|systemd|\bapi\b|\bapp\b|outage|is down|won'?t start|will not start|crash"),
         new("boot", "After a restart", "something that breaks or does not come back after a reboot",

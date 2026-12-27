@@ -1,0 +1,89 @@
+{
+  "id": "files-change-setting",
+  "version": 1,
+  "title": "Point printing at the new server",
+  "category": "Files",
+  "writingOptional": true,
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "ticket": "The print server was replaced. The new one is called {server}. In your home folder, change the server line in ~/printing/queue.conf to match. Before you edit, keep a copy of the old file beside it, called queue.conf.bak. Change nothing else.",
+  "learningObjectives": [
+    "Keep a copy before editing",
+    "Change one line of a settings file",
+    "Check what changed"
+  ],
+  "skills": [
+    "shell"
+  ],
+  "variables": {
+    "server": [
+      "print2.veyra.internal",
+      "print3.veyra.internal",
+      "print4.veyra.internal"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "printing/queue.conf",
+        "text": "# Where this computer sends print jobs\nserver=print1.veyra.internal\nqueue=floor2\ncopies=1\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "server",
+      "type": "home_file_has_line",
+      "label": "Printing goes to the new server",
+      "args": {
+        "path": "printing/queue.conf",
+        "line": "server={server}"
+      }
+    },
+    {
+      "id": "copy",
+      "type": "home_file_has_line",
+      "label": "The old settings are kept in queue.conf.bak",
+      "args": {
+        "path": "printing/queue.conf.bak",
+        "line": "server=print1.veyra.internal"
+      }
+    },
+    {
+      "id": "queue",
+      "type": "home_file_has_line",
+      "label": "The queue setting is unchanged",
+      "args": {
+        "path": "printing/queue.conf",
+        "line": "queue=floor2"
+      },
+      "collateral": true
+    },
+    {
+      "id": "copies",
+      "type": "home_file_has_line",
+      "label": "The number of copies is unchanged",
+      "args": {
+        "path": "printing/queue.conf",
+        "line": "copies=1"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Read the file first: cat ~/printing/queue.conf",
+    "cp makes the copy. nano edits a file: Ctrl+O then Enter saves, Ctrl+X leaves.",
+    "Copy queue.conf to queue.conf.bak, then change only the line that starts server=.",
+    "cp ~/printing/queue.conf ~/printing/queue.conf.bak, then nano ~/printing/queue.conf and set server={server}."
+  ],
+  "rootCause": "The settings file still named the old server.",
+  "takeaways": [
+    "A copy made before the edit is your way back.",
+    "diff old new shows exactly what you changed."
+  ],
+  "cause": "A settings file still named the old server",
+  "solution": [
+    "cp ~/printing/queue.conf ~/printing/queue.conf.bak && sed -i 's/^server=.*/server={server}/' ~/printing/queue.conf"
+  ]
+}

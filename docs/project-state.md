@@ -27,10 +27,16 @@ Also decided, with no version yet: support calls from people who explain things 
 
 ## Learning quality (from 12-27)
 
-The goal and the stages are in [learning.md](learning.md). Done: two lessons on files and editing before anything
-asks for them, checks that ask about situations in the first two lessons, and lesson checks that keep a missed answer
-hidden until asked for. Next: hands-on practice for the first lessons, then the other early lessons' checks, then
-Windows lessons, which are short. Not yet read by a real beginner.
+The goal and the stages are in [learning.md](learning.md). Done, not pushed:
+
+- Lessons on files, editing and subnets, and two first hands-on file problems (no written guess asked for).
+- The first two lessons' checks ask about situations. A failed check keeps the answers hidden until asked for.
+- Needs Veyra's `install_home_file` and `home_*` checks (Veyra b363afa). Push Veyra first and update the commit that
+  [README.md](../README.md#run-from-source) names.
+
+Next: check questions of the other early lessons, then the Windows lessons, which are short. Not checked: the new
+problems on a real VM, and reading by a real beginner. The subnet lesson's RFC references were not reopened.
+`UpdatesTests` (4 cases) failed in the cloud before these changes too, cause not looked at.
 
 ## Unfinished work
 

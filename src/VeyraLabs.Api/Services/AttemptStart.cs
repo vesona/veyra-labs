@@ -21,7 +21,7 @@ public sealed partial class AttemptService
         var attempt = new AttemptRecord
         {
             Id = Guid.NewGuid().ToString("n"), ExerciseId = definition.Id, ExerciseVersion = definition.Version, Seed = chosen,
-            LabId = labId, Status = "preparing", StartedAt = DateTimeOffset.UtcNow, WritingOptional = store.WritingOptional(),
+            LabId = labId, Status = "preparing", StartedAt = DateTimeOffset.UtcNow, WritingOptional = definition.WritingOptional || store.WritingOptional(),
         };
 
         var gate = Gate(labId);

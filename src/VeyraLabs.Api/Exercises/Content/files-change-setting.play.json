@@ -1,0 +1,23 @@
+{
+  "unsafe": [
+    {
+      "name": "the whole file replaced by one line",
+      "fails": [
+        "queue",
+        "copies"
+      ],
+      "run": [
+        "cp ~/printing/queue.conf ~/printing/queue.conf.bak && echo server={server} > ~/printing/queue.conf"
+      ]
+    },
+    {
+      "name": "copy taken after the edit",
+      "fails": [
+        "copy"
+      ],
+      "run": [
+        "sed -i 's/^server=.*/server={server}/' ~/printing/queue.conf && cp ~/printing/queue.conf ~/printing/queue.conf.bak"
+      ]
+    }
+  ]
+}

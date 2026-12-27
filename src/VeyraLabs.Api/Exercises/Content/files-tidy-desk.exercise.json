@@ -1,0 +1,125 @@
+{
+  "id": "files-tidy-desk",
+  "version": 1,
+  "title": "Tidy the desk folder",
+  "category": "Files",
+  "writingOptional": true,
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "ticket": "The folder desk in your home folder (~/desk) needs tidying before {reader} takes over. Put rota-november.txt in a new folder called archive, inside desk. Rename monday.txt to handover.txt. Delete scratch.txt. Leave the phone list as it is.",
+  "learningObjectives": [
+    "Make a folder",
+    "Move and rename a file without losing what is in it",
+    "Delete only what was asked"
+  ],
+  "skills": [
+    "shell"
+  ],
+  "variables": {
+    "reader": [
+      "Priya",
+      "Sam",
+      "Maria"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "desk/rota-november.txt",
+        "text": "Night cover: Priya\nWeekend cover: Sam\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "desk/monday.txt",
+        "text": "Printer on floor 2 is waiting for toner.\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "desk/scratch.txt",
+        "text": "test test\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "desk/phones.txt",
+        "text": "Reception 100\nIT desk 200\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "archived",
+      "type": "home_file_has_line",
+      "label": "The November rota is in desk/archive, with its contents",
+      "args": {
+        "path": "desk/archive/rota-november.txt",
+        "line": "Weekend cover: Sam"
+      }
+    },
+    {
+      "id": "moved",
+      "type": "home_path_gone",
+      "label": "It is no longer loose in desk",
+      "args": {
+        "path": "desk/rota-november.txt"
+      }
+    },
+    {
+      "id": "renamed",
+      "type": "home_file_has_line",
+      "label": "The Monday note is now handover.txt, with its contents",
+      "args": {
+        "path": "desk/handover.txt",
+        "line": "Printer on floor 2 is waiting for toner."
+      }
+    },
+    {
+      "id": "old-name",
+      "type": "home_path_gone",
+      "label": "Nothing is left called monday.txt",
+      "args": {
+        "path": "desk/monday.txt"
+      }
+    },
+    {
+      "id": "scratch",
+      "type": "home_path_gone",
+      "label": "The scratch file is deleted",
+      "args": {
+        "path": "desk/scratch.txt"
+      }
+    },
+    {
+      "id": "phones",
+      "type": "home_file_has_line",
+      "label": "The phone list is still there",
+      "args": {
+        "path": "desk/phones.txt",
+        "line": "IT desk 200"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Look first: ls ~/desk shows what is there.",
+    "mkdir makes a folder. mv moves a file, and also renames one. rm deletes a file.",
+    "Go into the folder with cd ~/desk. Then make archive, and use mv twice and rm once.",
+    "cd ~/desk, then mkdir archive, mv rota-november.txt archive/, mv monday.txt handover.txt and rm scratch.txt."
+  ],
+  "rootCause": "Nothing was broken. This is everyday file work: a new folder, one move, one rename and one delete.",
+  "takeaways": [
+    "List a folder before you change it, and again after.",
+    "mv both moves and renames, and it replaces a file of the same name without asking.",
+    "rm has no bin. Check the name before you press Enter."
+  ],
+  "cause": "Files in a folder were not where they were wanted",
+  "solution": [
+    "mkdir ~/desk/archive && mv ~/desk/rota-november.txt ~/desk/archive/ && mv ~/desk/monday.txt ~/desk/handover.txt && rm ~/desk/scratch.txt"
+  ]
+}

@@ -49,6 +49,8 @@ public sealed record ExerciseDefinition
     public string Cause { get; init; } = "";
     /// <summary>The sound ways to fix it, shown after submitting. Only for problems that really have more than one.</summary>
     public Approach[] Approaches { get; init; } = [];
+    /// <summary>A first task with nothing to diagnose: no written guess or explanation is asked for.</summary>
+    public bool WritingOptional { get; init; }
     /// <summary>A scripting task: the learner writes a script, and its cases are the requirements.</summary>
     public ScriptTask? Script { get; init; }
 }

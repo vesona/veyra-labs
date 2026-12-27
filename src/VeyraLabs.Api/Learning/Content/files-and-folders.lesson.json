@@ -133,5 +133,7 @@
       "why": "Many commands speak only when something is wrong."
     }
   ],
-  "practice": []
+  "practice": [
+    "files-tidy-desk"
+  ]
 }

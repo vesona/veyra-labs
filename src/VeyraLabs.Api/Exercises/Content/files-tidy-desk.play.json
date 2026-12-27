@@ -1,0 +1,33 @@
+{
+  "unsafe": [
+    {
+      "name": "delete the whole folder",
+      "fails": [
+        "archived",
+        "renamed",
+        "phones"
+      ],
+      "run": [
+        "rm -r ~/desk"
+      ]
+    },
+    {
+      "name": "empty files with the right names",
+      "fails": [
+        "archived",
+        "renamed"
+      ],
+      "run": [
+        "mkdir ~/desk/archive && touch ~/desk/archive/rota-november.txt ~/desk/handover.txt && rm ~/desk/rota-november.txt ~/desk/monday.txt ~/desk/scratch.txt"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "copy, then delete the originals",
+      "run": [
+        "cd ~/desk && mkdir archive && cp rota-november.txt archive/ && cp monday.txt handover.txt && rm rota-november.txt monday.txt scratch.txt"
+      ]
+    }
+  ]
+}

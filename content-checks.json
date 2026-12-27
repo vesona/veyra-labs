@@ -51,7 +51,7 @@
     "lesson/sign-in-gates": {"version":"Ubuntu 26.04","on":"2026-12-24","source":"https://manpages.ubuntu.com/manpages/resolute/man1/passwd.1.html","hash":"97d71c4234"},
     "lesson/signals": {"version":"Ubuntu 26.04","on":"2026-12-23","source":"examples run on an Ubuntu 26.04.1 VM; https://man7.org/linux/man-pages/man7/signal.7.html","hash":"b6fb1ad2c0"},
     "lesson/ssh-keys": {"version":"Ubuntu 26.04","on":"2026-12-23","source":"examples run on an Ubuntu 26.04.1 VM; https://man7.org/linux/man-pages/man1/ssh-keygen.1.html","hash":"4698fb1a29"},
-    "lesson/subnets": {"version":"Ubuntu 26.04","on":"2026-12-27","source":"https://manpages.ubuntu.com/manpages/resolute/man8/ip-route.8.html (also RFC 1918 and 4632 from memory, not reopened; block sizes worked by hand; commands run in the app's simulator)","hash":"cdac8c3936"},
+    "lesson/subnets": {"version":"Ubuntu 26.04","on":"2026-12-27","source":"https://manpages.ubuntu.com/manpages/resolute/man8/ip-route.8.html (also RFC 1918 and 4632 from memory, not reopened; block sizes worked by hand; commands run in the app's simulator)","hash":"78021d11c3"},
     "lesson/sudo-rules": {"version":"Ubuntu 26.04","on":"2026-12-23","source":"examples run on an Ubuntu 26.04.1 VM; https://www.sudo.ws/docs/man/sudoers.man/","hash":"49be205690"},
     "lesson/text-pipelines": {"version":"Ubuntu 26.04","on":"2026-12-23","source":"examples run on an Ubuntu 26.04.1 VM; https://man7.org/linux/man-pages/man1/uniq.1.html","hash":"a804c32e93"},
     "lesson/timers": {"version":"Ubuntu 26.04","on":"2026-12-24","hash":"fc3daa28f0","source":"https://manpages.ubuntu.com/manpages/resolute/man5/systemd.timer.5.html"},

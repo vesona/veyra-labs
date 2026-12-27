@@ -128,5 +128,8 @@
       "why": "Attackers scan the whole internet for open management ports all the time."
     }
   ],
-  "practice": []
+  "practice": [
+    "support-cloud-open-door",
+    "script-unused-cloud"
+  ]
 }

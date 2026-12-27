@@ -137,5 +137,7 @@
       "why": "Parts can be damaged by power and by static from your hands."
     }
   ],
-  "practice": []
+  "practice": [
+    "script-drive-health"
+  ]
 }

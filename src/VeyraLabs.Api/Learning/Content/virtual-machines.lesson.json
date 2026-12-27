@@ -128,5 +128,7 @@
       "why": "NAT still lets the guest reach out."
     }
   ],
-  "practice": []
+  "practice": [
+    "script-old-snapshots"
+  ]
 }

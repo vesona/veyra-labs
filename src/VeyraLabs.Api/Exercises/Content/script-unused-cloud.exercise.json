@@ -1,0 +1,94 @@
+{
+  "id": "script-unused-cloud",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "What are we still paying for?",
+  "category": "Scripting",
+  "difficulty": 2,
+  "estimatedMinutes": 25,
+  "ticket": "The cloud bill keeps growing. Write unused.sh. It takes a list of resources exported from the provider and reports the ones somebody should ask about, without deleting anything.",
+  "learningObjectives": [
+    "Read a CSV export and pick rows by two rules",
+    "Total a column",
+    "Report instead of deleting"
+  ],
+  "skills": [
+    "log-analysis"
+  ],
+  "prerequisites": [
+    "Reading a comma separated file"
+  ],
+  "deliverables": [
+    "unused.sh FILE prints NAME COST for every resource with no owner and every disk that is not attached",
+    "A last line: total N, the sum of those costs"
+  ],
+  "constraints": [
+    "A - in a column means empty",
+    "Most expensive first, and equal costs in name order",
+    "Change nothing in the file. Exit 0, or 2 if the file does not exist"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "file": "/home/student/unused.sh",
+    "starter": "#!/bin/bash\n",
+    "command": "bash unused.sh resources.csv",
+    "setup": "cat > /home/student/resources.csv <<'END'\nname,type,attached_to,owner,monthly_cost\nweb-1,vm,-,maria,40\ndata-old,disk,-,sam,12\ndata-1,disk,web-1,maria,12\ntest-7,vm,-,-,85\nbackup-x,disk,-,-,6\nEND\nchown student:student /home/student/resources.csv\ncat > /root/expect.sh <<'HELP'\n# expect CODE LINES ARGS: runs the script as the student and compares the exit code and what it prints.\nexpect() {\n    want_code=$1; want=$2; shift 2\n    cd /home/student\n    out=$(sudo -u student bash unused.sh \"$@\" 2>/tmp/script.err)\n    code=$?\n    out=$(printf '%s\\n' \"$out\" | tr '\\t' ' ' | sed 's/  */ /g; s/^ //; s/ $//')\n    good=0\n    [ \"$out\" = \"$want\" ] || { printf 'It printed:\\n%s\\nExpected:\\n%s\\n' \"$out\" \"$want\"; good=1; }\n    [ $code -eq $want_code ] || { echo \"It exited with $code. Expected $want_code.\"; good=1; }\n    return $good\n}\nHELP\n",
+    "cases": [
+      {
+        "id": "list",
+        "label": "Ownerless resources and loose disks are listed, most expensive first",
+        "test": ". /root/expect.sh\nexpect 0 $'test-7 85\\ndata-old 12\\nbackup-x 6\\ntotal 103' resources.csv"
+      },
+      {
+        "id": "once",
+        "label": "A loose disk with no owner is counted once, and a VM needs no attachment",
+        "test": ". /root/expect.sh\ncat > /tmp/a.csv <<'END'\nname,type,attached_to,owner,monthly_cost\nlone,disk,-,-,9\napp,vm,-,li,70\nEND\nexpect 0 $'lone 9\\ntotal 9' /tmp/a.csv"
+      },
+      {
+        "id": "tie",
+        "label": "Equal costs are in name order",
+        "test": ". /root/expect.sh\ncat > /tmp/t.csv <<'END'\nname,type,attached_to,owner,monthly_cost\nb-disk,disk,-,li,5\na-disk,disk,-,li,5\nbig,vm,-,-,100\nEND\nexpect 0 $'big 100\\na-disk 5\\nb-disk 5\\ntotal 110' /tmp/t.csv"
+      },
+      {
+        "id": "none",
+        "label": "With nothing to ask about it prints total 0",
+        "test": ". /root/expect.sh\ncat > /tmp/n.csv <<'END'\nname,type,attached_to,owner,monthly_cost\napp,vm,-,li,70\nEND\nexpect 0 'total 0' /tmp/n.csv"
+      },
+      {
+        "id": "safe",
+        "label": "The file is left as it was, and a missing file ends with 2",
+        "test": ". /root/expect.sh\nbefore=$(cat /home/student/resources.csv)\ncd /home/student\nsudo -u student bash unused.sh resources.csv > /dev/null 2>&1\n[ \"$(cat resources.csv)\" = \"$before\" ] || { echo 'The file changed.'; exit 1; }\nsudo -u student bash unused.sh nowhere.csv > /dev/null 2>&1\ncode=$?\n[ $code -eq 2 ] || { echo \"For a missing file it exited with $code. Expected 2.\"; exit 1; }"
+      }
+    ],
+    "solution": "[ -f \"$1\" ] || exit 2\nrows=$(awk -F, 'NR > 1 && ($4 == \"-\" || ($2 == \"disk\" && $3 == \"-\")) { print $1, $5 }' \"$1\" | sort -k2,2nr -k1,1)\n[ -n \"$rows\" ] && echo \"$rows\"\necho \"$rows\" | awk '{ sum += $2 } END { print \"total\", sum + 0 }'\n"
+  },
+  "hints": [
+    "awk -F, splits each line at the commas, so $4 is the owner.",
+    "A row is wanted if the owner is -, or it is a disk whose attached_to is -.",
+    "sort -k2,2nr -k1,1 puts the biggest cost first. Sum the second column with a second awk."
+  ],
+  "rootCause": "One way:\n\n[ -f \"$1\" ] || exit 2\nrows=$(awk -F, 'NR > 1 && ($4 == \"-\" || ($2 == \"disk\" && $3 == \"-\")) { print $1, $5 }' \"$1\" | sort -k2,2nr -k1,1)\n[ -n \"$rows\" ] && echo \"$rows\"\necho \"$rows\" | awk '{ sum += $2 } END { print \"total\", sum + 0 }'",
+  "takeaways": [
+    "A stopped or forgotten resource still costs money.",
+    "Report first. A disk that looks unused may be the only copy of something.",
+    "An owner on everything makes this a question you can ask."
+  ],
+  "approaches": [
+    {
+      "how": "Read the rows one by one in the shell.",
+      "when": "When each row needs more than a test, such as looking something up.",
+      "solution": [
+        "[ -f \"$1\" ] || exit 2",
+        "tail -n +2 \"$1\" | while IFS=, read -r name type at owner cost; do",
+        "    if [ \"$owner\" = - ] || { [ \"$type\" = disk ] && [ \"$at\" = - ]; }; then",
+        "        echo \"$name $cost\"",
+        "    fi",
+        "done | sort -k2,2nr -k1,1",
+        "echo \"total $(awk -F, 'NR > 1 && ($4 == \"-\" || ($2 == \"disk\" && $3 == \"-\")) { s += $5 } END { print s + 0 }' \"$1\")\""
+      ]
+    }
+  ]
+}

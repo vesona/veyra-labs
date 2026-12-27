@@ -36,6 +36,8 @@ public sealed class ScriptTaskTests
     // Adding the line again instead of changing it, and matching inside a longer name.
     [InlineData("script-set-option", "echo \"$2=$3\" >> \"$1\"\necho \"added $2\"\n", "change")]
     [InlineData("script-set-option", "sed -i \"s|$2=.*|$2=$3|\" \"$1\"\necho \"changed $2\"\n", "change")]
+    // Starting a new one every time fails as soon as the name is taken.
+    [InlineData("script-serve-folder", "docker run -d --name \"$1\" -p \"$3:80\" -v \"$PWD/$2:/usr/share/nginx/html\" nginx > /dev/null && echo started\n", "rerun")]
     // "commit -a" leaves new files out.
     [InlineData("script-record-changes", "cd \"$1\" || exit 1\n[ -d .git ] || { git init -b main; git add -A; }\ngit commit -am \"$2\" > /dev/null && echo recorded\n", "change")]
     [InlineData("script-top-addresses", "grep 'Failed password' \"$1\" | sed 's/.* from //; s/ .*//' | uniq -c | sort -k1,1nr -k2,2 | head -n 3\n", "apart")]

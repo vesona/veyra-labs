@@ -19,6 +19,8 @@ public sealed class FakeStudioServer : HttpMessageHandler
     /// <summary>The context the model was loaded with. Zero for a server that does not say what is loaded.</summary>
     public int Loaded;
     public string Reply = "";
+    /// <summary>Uses the whole reply on thinking unless thinking is switched off.</summary>
+    public bool RunsAway;
     /// <summary>Runs while the model is "thinking".</summary>
     public Func<Task>? Meanwhile;
 
@@ -47,6 +49,8 @@ public sealed class FakeStudioServer : HttpMessageHandler
         if (path.StartsWith("/api/")) return new(HttpStatusCode.NotFound);
         if (path.EndsWith("/models")) return Json("""{"data":[{"id":"tiny-model"}]}""");
         if (Meanwhile is { } happens) await happens();
+        if (RunsAway && !Requests[^1].Body.Contains("\"reasoning_effort\":\"none\""))
+            return Json("""{"choices":[{"finish_reason":"length","message":{"content":"","reasoning_content":"round and round"}}]}""");
         return Json(JsonSerializer.Serialize(new { choices = new[] { new { message = new { content = Reply } } } }));
     }
 
@@ -87,8 +91,8 @@ public sealed class StudioTests : IDisposable
     }
 
     [Theory]
-    [InlineData(64_000, true, 12_000, 12_000)]  // plenty of room
-    [InlineData(8_000, true, 4_001, 7_500)]     // what fits beside the conversation
+    [InlineData(64_000, true, 6_000, 6_000)]  // plenty of room
+    [InlineData(6_000, true, 4_001, 5_500)]     // what fits beside the conversation
     [InlineData(2_000, true, 4_000, 4_000)]     // too small to give more
     [InlineData(64_000, false, 4_000, 4_000)]   // not thinking
     public async Task A_thinking_model_gets_as_much_reply_as_its_context_allows(int context, bool think, int least, int most)
@@ -101,6 +105,19 @@ public sealed class StudioTests : IDisposable
 
         var chat = _model.Requests.Last(r => r.Path.EndsWith("/chat/completions")).Body;
         Assert.InRange(JsonDocument.Parse(chat).RootElement.GetProperty("max_tokens").GetInt32(), least, most);
+    }
+
+    [Fact]
+    public async Task Thinking_that_never_ends_is_tried_again_without_it_and_said()
+    {
+        _model.RunsAway = true;
+        _model.Answer("No idea yet.", "", "");
+        var session = await Session();
+
+        var sent = await Send(session.Id, "something about printers");
+
+        sent.EnsureSuccessStatusCode();
+        Assert.Contains("written without", await sent.Content.ReadAsStringAsync());
     }
 
     [Fact]

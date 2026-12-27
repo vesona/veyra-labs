@@ -156,15 +156,19 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
         var think = request.Think || !capabilities.Thinking;
         if (think && capabilities.Thinking) roomy = await ForThinkingAsync(roomy, model, messages, cancel);
         JsonDocument answered;
+        var gaveUpThinking = false;
         try { answered = await ai.CompleteJsonAsync(roomy, model, messages, "exercise_turn", Schema, cancel, think); }
-        // Here thinking can be switched off beside the message box, so say that before anything harder.
+        // A small model can go round in circles until the limit, and more room does not help it. Without thinking it
+        // answers in seconds, so ask again that way.
         catch (LabException e) when (think && capabilities.Thinking && e.Message == AiClient.ThoughtTooLong)
         {
-            throw new LabException("The model used its whole reply limit on thinking. Clear “Think first” under the message box and send it again.", 502);
+            (think, gaveUpThinking) = (false, true);
+            answered = await ai.CompleteJsonAsync(roomy, model, messages, "exercise_turn", Schema, cancel, think);
         }
         using var json = answered;
 
         var (reply, faults) = Interpret(json.RootElement);
+        if (gaveUpThinking) reply = "The model did not finish thinking, so this was written without “Think first”. " + reply;
         var draft = faults.Length == 0 ? null : await WriteTicketAsync(roomy, model, faults, text, think, cancel);
         if (draft is not null)
         {
@@ -265,7 +269,7 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
 
     // A model that thinks first can spend thousands of tokens before the draft begins, so it gets more when the context
     // it was loaded with has the room, and the time to write them. Otherwise the limit stays as it was.
-    private const int ThinkingTokens = 12_000, ThinkingSeconds = 600;
+    private const int ThinkingTokens = 6_000, ThinkingSeconds = 600;
 
     private async Task<AiSettings> ForThinkingAsync(AiSettings settings, string model, ChatMessage[] messages, CancellationToken cancel)
     {

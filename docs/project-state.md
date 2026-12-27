@@ -37,6 +37,11 @@ The goal and the stages are in [learning.md](learning.md). Done, not pushed:
 - A start on IT support: three lessons, six questions and a problem from a vague report. **Not checked against a
   source** (learn.microsoft.com was not reachable), so they are not in `content-checks.json`; `vl due` lists them.
 - Fixed: inventory problems never used their own person, as `People.json` had the wrong key.
+- Lessons now lead to every Linux problem and project that uses them. Four PowerShell script tasks stay unlinked.
+- Every lesson asks at least three questions. The new Windows and Rocky ones come from the lessons' own text and were
+  not rechecked.
+- One hard problem and one hard project ask unscored questions about order, risk and what to say (`judgment`).
+- `vl new lesson` writes a blank lesson, so `vl check` refuses an unfinished one.
 
 Walked as a beginner (12-27): first file tasks are presented as jobs, not faults; walkthroughs say what `cp`, `mv`,
 `mkdir` and `sed` did; terms in the first stage 2 lessons are defined. Seen and left for the AI thread: a finished
@@ -45,7 +50,7 @@ problem shows "Could not reach the AI server" to someone who never set one up.
 Sites to ask to have allowed in the cloud, all at once: `learn.microsoft.com` (check the Windows support lessons),
 `www.rfc-editor.org` and `datatracker.ietf.org` (networking standards). Until then those facts are unverified.
 
-Next: check questions of the other early lessons, then the Windows lessons, which are short. Not checked: the new
+Next: Windows lessons are short, and stage 4 lacks mail, Wi-Fi, VPN, printers and accounts. Not checked: the new
 problems on a real VM, and reading by a real beginner. The subnet lesson's RFC references were not reopened.
 `UpdatesTests` (4 cases) failed in the cloud before these changes too, cause not looked at.
 

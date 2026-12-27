@@ -113,3 +113,6 @@ Anything not listed has not been checked, and so has anything whose file changed
   then record it. Never record one that was not checked.
 - When a new system version comes out, change `newest` at the top of `content-checks.json`: everything checked on an
   older one is listed again.
+
+After writing or changing what a Linux or Rocky lesson or question states, add a line to `tools/claims.sh` and
+run it; its header says how.

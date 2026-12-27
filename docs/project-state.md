@@ -77,10 +77,20 @@ The step review reads command names only.
 
 ## Accuracy pass over the lessons and questions (12-27)
 
-Read every lesson (47 Linux, 11 Rocky, 23 Windows) and every question in the question files. One explanation was
-misleading and is fixed (`tldr-tar-list`). Linux answers that could be run in an Ubuntu 26.04 container were run;
-`content-checks.json` records the ones run question by question. No lesson was newly recorded, since none was
-proven claim by claim.
+Two passes. The first only read the text (47 Linux, 11 Rocky and 23 Windows lessons, and the question files), ran
+about 30 Linux claims and opened no sources. One explanation was misleading and is fixed (`tldr-tar-list`).
+
+The second runs claims with `tools/claims.sh`, one line per check, each pass, fail or cannot test:
+
+| Where | Pass | Fail | Cannot test |
+|---|---|---|---|
+| Ubuntu 26.04 (real systemd, sshd, firewalld) | 206 | 0 | 10 |
+| Rocky Linux 10.3, base image | 102 | 0 | 10 |
+
+On Rocky only 14 passes are about Rocky itself; the rest repeat the shared shell and file checks. firewalld, XFS
+and LVM commands were run on Ubuntu, not on Rocky. The checks cover the commands, options, paths, exit codes and
+defaults picked out by hand, not every sentence. Reasoning, advice and concepts were only read, so they are not
+verified. Failures on the first runs were mistakes in the checks, not in the content.
 
 Doubtful or not proven, left as written:
 
@@ -88,8 +98,10 @@ Doubtful or not proven, left as written:
   numbers and defaults.
 - `windows-group-policy` says policies refresh about every 90 minutes. That is for member computers; domain
   controllers refresh far more often.
-- Rocky: package behavior such as SELinux (`semanage`), `httpd` and `/var/log/secure` (needs rsyslog) could not be
-  run, because packages cannot be installed in the Rocky container.
+- Rocky: SELinux (labels, booleans, ports), `httpd` and `/var/log/secure` could not be run. The host has no SELinux
+  and packages cannot be installed in the Rocky container.
+- Also not run: growing a logical volume (no device-mapper), `auditd` rules, that a CPU quota really limits, cron's
+  day-of-month or day-of-week rule, `errors=remount-ro`, DHCP, out-of-memory kills, Zeek, `ufw`, editor keys.
 - `password-storage`: the NIST guidance was not read again.
 - `bind-all` and `listen-all` ask nearly the same thing.
 

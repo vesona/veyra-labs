@@ -101,6 +101,15 @@ function solidMesh(o: THREE.Object3D): o is THREE.Mesh {
   return true
 }
 
+/** A shape's pieces, kept: the room is read more than once while things are placed in it. */
+const cut = new WeakMap<THREE.BufferGeometry, { version: number; boxes: THREE.Box3[] }>()
+function piecesOf(geometry: THREE.BufferGeometry) {
+  const version = (geometry.attributes.position as THREE.BufferAttribute).version
+  let kept = cut.get(geometry)
+  if (kept?.version !== version) cut.set(geometry, (kept = { version, boxes: pieces(geometry) }))
+  return kept.boxes
+}
+
 /** The boxes of everything solid under an object, in the space its world matrices are in. */
 function partsOf(root: THREE.Object3D): Part[] {
   const out: Part[] = [], matrix = new THREE.Matrix4()
@@ -123,7 +132,7 @@ function partsOf(root: THREE.Object3D): Part[] {
         const c = sheet.getCenter(new THREE.Vector3())
         out.push({ c: [c.x, c.y, c.z], h: [size.x / 2, 0.001, size.z / 2], q: [0, 0, 0, 1] })
       }
-    } else for (const box of pieces(o.geometry)) out.push(asPart(o.matrixWorld, box))
+    } else for (const box of piecesOf(o.geometry)) out.push(asPart(o.matrixWorld, box))
   })
   // A box squashed to nothing has no turn to speak of, and would break the physics.
   return out.filter((p) => [...p.c, ...p.h, ...p.q].every(Number.isFinite) && Math.max(...p.h) > 0)
@@ -318,10 +327,13 @@ function hang(scene: THREE.Scene, statics: Part[]) {
     const { width, height } = (o.geometry as THREE.PlaneGeometry).parameters
     behind.set(0, 0, -1).applyQuaternion(o.getWorldQuaternion(q))
     if (Math.abs(behind.y) > 0.1 || width > 2 || height > 1.5) continue
+    // Only what is near enough to be touched by any of the tries below.
+    const reach = Math.hypot(width / 4, height / 4) + 0.07
+    const near = statics.filter((p) => Math.hypot(p.c[0] - o.position.x, p.c[1] - o.position.y, p.c[2] - o.position.z) <= reach + Math.hypot(p.h[0], p.h[1], p.h[2]))
     const gap = (d: number) => {
       at.copy(o.position).addScaledVector(behind, d)
       const probe: Part = { c: [at.x, at.y, at.z], h: [width / 4, height / 4, 0.001], q: [q.x, q.y, q.z, q.w] }
-      return statics.some((p) => depth(probe, p) > 0)
+      return near.some((p) => depth(probe, p) > 0)
     }
     let d = 0
     while (d <= 0.06 && !gap(d)) d += 0.002

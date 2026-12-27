@@ -14,9 +14,11 @@ export function warmShaders(renderer: THREE.WebGLRenderer, scene: THREE.Scene, c
   const target = finished ? new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }) : null
   renderer.setRenderTarget(target)
   // All the asking happens before this returns; only the waiting is left for later.
-  const built = renderer.compileAsync(scene, camera)
+  // `userData.later` holds what joins the room at its first frame. It is built with the rest, under the room's lamps.
+  const later: THREE.Object3D[] = scene.userData.later ?? []
+  const built = Promise.all([scene, ...later].map((o) => renderer.compileAsync(o, camera, scene)))
   renderer.setRenderTarget(null)
-  return built.catch((e) => console.error(e)).then(() => target?.dispose())
+  return built.catch((e) => console.error(e)).then(() => { target?.dispose() })
 }
 
 /**

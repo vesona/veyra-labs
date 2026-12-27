@@ -412,6 +412,7 @@ export function makeRoom(bay: boolean) {
     locker.group.position.set(6.68, 0, 4.6)
     keys.group.position.set(6.93, 1.45, 5.6)
     for (const thing of [locker.group, keys.group]) thing.rotation.y = -Math.PI / 2
+    ;(scene.userData.later ??= []).push(locker.group, keys.group)
     const before = scene.onBeforeRender
     let last = 0
     scene.onBeforeRender = function (...args) {

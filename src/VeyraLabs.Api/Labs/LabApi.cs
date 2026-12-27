@@ -30,14 +30,14 @@ public static class LabApi
         api.MapGet("/labs/progress", (VmwareLabs labs) => labs.Activity.Status);
         api.MapPost("/labs/inspect", async (InspectRequest r, VmwareLabs labs, IVmrun vmrun, ExerciseLibrary library, CancellationToken cancel) =>
         {
-            var inspection = VmxInspector.Inspect((r.VmxPath ?? "").Trim().Trim('"'), library.Os);
+            var inspection = VmxInspector.Inspect(LocalPaths.Require((r.VmxPath ?? "").Trim().Trim('"')), library.Os);
             var snapshots = vmrun.Available && inspection.Findings.All(f => f.Id != "file") ? await labs.ListSnapshotsAsync(inspection.VmxPath, cancel) : [];
             return new InspectResponse(inspection.DisplayName, inspection.Safe, inspection.Findings, snapshots);
         });
         api.MapGet("/labs/discovered", (IConfiguration config) => VmInventory.Read(config["VmInventoryPath"] ?? VmInventory.DefaultPath));
         api.MapPost("/labs/detect-ip", async (InspectRequest r, IVmrun vmrun, CancellationToken cancel) =>
         {
-            var inspection = VmxInspector.Inspect((r.VmxPath ?? "").Trim().Trim('"'));
+            var inspection = VmxInspector.Inspect(LocalPaths.Require((r.VmxPath ?? "").Trim().Trim('"')));
             if (inspection.Findings.Any(f => f.Id == "file")) throw new LabException("Give the full path to an existing .vmx file.");
             var output = (await vmrun.RunAsync(cancel, "getGuestIPAddress", inspection.VmxPath)).Trim();
             return System.Net.IPAddress.TryParse(output, out var address)
@@ -45,8 +45,8 @@ public static class LabApi
                 : throw new LabException("VMware could not tell the address. Check the VM is on, or read it inside the VM.");
         });
         api.MapPost("/labs", (RegisterRequest r, VmwareLabs labs, ExerciseLibrary library, CancellationToken cancel) =>
-            labs.RegisterAsync(r.Name ?? "", (r.VmxPath ?? "").Trim().Trim('"'), (r.Host ?? "").Trim(), r.Port, (r.User ?? "").Trim(),
-                string.IsNullOrWhiteSpace(r.KeyPath) ? keyPath : r.KeyPath.Trim(), cancel, library.Os));
+            labs.RegisterAsync(r.Name ?? "", LocalPaths.Require((r.VmxPath ?? "").Trim().Trim('"')), (r.Host ?? "").Trim(), r.Port, (r.User ?? "").Trim(),
+                string.IsNullOrWhiteSpace(r.KeyPath) ? keyPath : LocalPaths.Require(r.KeyPath.Trim()), cancel, library.Os));
         // Read-only: proves isolation and identity again and looks for the snapshot.
         api.MapPost("/labs/{id}/check", async (string id, Store store, VmwareLabs labs, CancellationToken cancel) =>
         {

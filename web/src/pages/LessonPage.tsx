@@ -40,6 +40,8 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
   const [result, setResult] = useState<LessonResult>()
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
+  // A missed answer is not shown unless asked for: seeing it turns the next go into copying.
+  const [showAnswers, setShowAnswers] = useState(false)
   const passed = !!result && result.right === result.total
 
   const send = async (event: FormEvent) => {
@@ -59,11 +61,12 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
     <form onSubmit={send}>
       {lesson.checks.map((check, i) => {
         const answer = result?.answers[i]
+        const open = !!answer && (answer.correct || showAnswers)
         return (
           <fieldset key={check.id} disabled={busy || !!result} className="mb-6">
             <legend className="reading mb-2 font-semibold">{formatted(check.prompt)}</legend>
             {check.options.map((option) => {
-              const right = answer && option === answer.answer
+              const right = open && option === answer.answer
               const missed = answer && !answer.correct && option === choices[i]
               return (
                 <label key={option} className={cn('-mx-3 flex cursor-pointer items-start gap-3 rounded-[3px] px-3 py-2 hover:bg-sunk', result && 'cursor-default', right && 'text-good', missed && 'text-bad')}>
@@ -75,7 +78,7 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
                 </label>
               )
             })}
-            {answer && <p className={cn('note appear reading mt-2', answer.correct ? '[--note:var(--good)]' : '[--note:var(--warn)]')}>{formatted(answer.why)}</p>}
+            {open && <p className={cn('note appear reading mt-2', answer.correct ? '[--note:var(--good)]' : '[--note:var(--warn)]')}>{formatted(answer.why)}</p>}
           </fieldset>
         )
       })}
@@ -84,7 +87,13 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
         <div role="status">
           <p className="font-semibold">{passed ? 'Passed. This lesson is complete.' : `${result.right} of ${result.total} right. Get them all to complete the lesson.`}</p>
           {result.before !== result.after && <p className="text-sm text-muted">{skillName(result.skill)}: {result.before} to {result.after}</p>}
-          {!passed && <Button type="button" className="mt-3" onClick={again}>Try the check again</Button>}
+          {!passed && !showAnswers && <p className="reading">Look back at the lesson for the ones marked as yours, then try again.</p>}
+          {!passed && (
+            <p className="mt-3 flex flex-wrap items-center gap-3">
+              <Button type="button" onClick={again}>Try the check again</Button>
+              {!showAnswers && <Button type="button" variant="ghost" onClick={() => setShowAnswers(true)}>Show the answers</Button>}
+            </p>
+          )}
         </div>
       ) : (
         <>

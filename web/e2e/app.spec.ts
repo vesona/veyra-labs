@@ -48,6 +48,19 @@ test('a lesson: step through it, try the model, pass the check', async ({ page }
   await expect(page.getByText('Completed', { exact: true })).toBeVisible()
 })
 
+test('a failed lesson check keeps its answers until they are asked for', async ({ page }) => {
+  await page.goto('/learn/file-permissions')
+  // Three right answers and one wrong one.
+  for (const answer of ['Read it', 'No, only the owner set applies to Sam', '640', 'Read the file while signed in as root']) {
+    await page.getByRole('radio', { name: answer, exact: true }).check()
+  }
+  await page.getByRole('button', { name: 'Check my answers' }).click()
+  await expect(page.getByText('3 of 4 right.', { exact: false })).toBeVisible()
+  await expect(page.getByText('Answer', { exact: true })).toHaveCount(3)
+  await page.getByRole('button', { name: 'Show the answers' }).click()
+  await expect(page.getByText('Answer', { exact: true })).toHaveCount(4)
+})
+
 test('a missed question is due, on the question page and on Today', async ({ page }) => {
   await page.goto('/problems?view=questions')
   await page.getByRole('radio').first().waitFor()

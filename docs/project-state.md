@@ -186,3 +186,10 @@ Still missing in the simulator: among others `paste`, `umask`, `date -d`, `find 
 - After changing the simulated PowerShell or merging, also run
   `npx playwright test -c playwright.world.config.ts` in `web`.
 - New things kept in the browser must be listed in `web/src/lib/kept.json`.
+
+## Played as a learner (12-27)
+
+- In lesson checks added before 12-27, the right choice is the longest in 128 of 244, so length gives some answers away.
+  The newer ones were evened out; the older ones were not changed.
+- `ScriptTaskTests` `Every_other_way_shown_afterwards_passes(script-top-addresses)` failed once in a full run and has
+  not failed since. Cause not found. A guess, not shown: the simulated shell's 100 ms limit on one pattern match.

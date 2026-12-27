@@ -43,7 +43,7 @@
       "title": "Standing in front of servers",
       "text": [
         "A **proxy** makes requests for someone else. A **forward proxy** stands before the users, often to filter the web. A **reverse proxy** stands before servers: it receives the request and passes it on, and often handles the certificate.",
-        "A **load balancer** shares requests among several servers and stops using one that fails its **health check**. An error from the front, such as 502 (a bad answer from behind), 503 (nothing able to take the request) or 504 (no answer in time), usually points to the servers behind it."
+        "A **load balancer** shares requests among several servers and stops using one that fails its **health check**. An error from the front such as 502 (a bad answer from behind) or 504 (no answer in time) usually points to the servers behind it. A 503 means the request cannot be handled right now, because of overload or maintenance, either at the front or behind it."
       ]
     },
     {

@@ -50,7 +50,7 @@
     {
       "title": "Reading the failure",
       "text": [
-        "Refused at once usually means nothing is listening there. A long wait and a timeout usually means a firewall is dropping the packets or the machine cannot be reached. An HTTP error such as 503 means you reached the service, and the trouble is behind it."
+        "Refused at once usually means nothing is listening there. A long wait and a timeout usually means a firewall is dropping the packets or the machine cannot be reached. An HTTP error such as 503 means a web server answered, so the trouble is in it or behind it."
       ]
     }
   ],

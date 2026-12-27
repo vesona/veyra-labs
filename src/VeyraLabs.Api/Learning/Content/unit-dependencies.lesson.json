@@ -13,7 +13,7 @@
     {
       "title": "Need and order are separate",
       "text": [
-        "`Wants=other.service` asks for the other unit to be started too, and carries on if it fails. `Requires=` is stricter: stopping the other unit stops this one.",
+        "`Wants=other.service` asks for the other unit to be started too, and carries on if it fails. `Requires=` is stricter: stopping or restarting the other unit with `systemctl` stops or restarts this one too. If the other unit only exits or crashes by itself, this one can keep running.",
         "Neither says which goes first. `After=other.service` does, and only that: it does not cause the other unit to start. A service that needs a database usually has both `Requires=` (or `Wants=`) and `After=`. With `Requires=` and `After=` together, a database that fails to start keeps the service from starting. A **database**, used in the example, is a program that stores records and answers questions about them."
       ],
       "walk": [

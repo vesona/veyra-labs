@@ -38,7 +38,7 @@
     {
       "title": "Now and after a restart",
       "text": [
-        "On Ubuntu the usual tool is **ufw** (`sudo ufw status`, `sudo ufw allow 8081/tcp`). `nft` works underneath it with the rules themselves, as here. Do not mix hand-written rules with ufw on one machine. `nft` changes only the rules in force now. At boot the nftables service, if enabled, loads them again from `/etc/nftables.conf`.",
+        "On Ubuntu the usual tool is **ufw** (`sudo ufw status`, `sudo ufw allow 8081/tcp`). On current Ubuntu its rules end up in the same place as the `nft` rules used here, so `sudo nft list ruleset` shows them too. Do not mix hand-written rules with ufw on one machine. `nft` changes only the rules in force now. At boot the nftables service, if enabled, loads them again from `/etc/nftables.conf`.",
         "Where you manage the rules that way, put the change in that file and load it with `sudo systemctl restart nftables`. The service is off until you enable it, and loading the usual file first clears every rule in force. Turning the firewall off would also make the request work, and would remove every other protection with it."
       ]
     }

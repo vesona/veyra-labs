@@ -1,0 +1,154 @@
+{
+  "id": "support-wifi-sign-in",
+  "version": 1,
+  "title": "The laptop will not join the office Wi-Fi",
+  "category": "Support",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "ticket": "{who}'s laptop no longer joins Veyra-Staff, the office Wi-Fi, since Monday. Phones next to it work. The saved network, the laptop's Wi-Fi log, IT's notice and a colleague's working settings are in the folder wifi in your home folder. Get the saved network right without making it less safe, and write the ticket note.",
+  "learningObjectives": [
+    "Find the step where joining a network stops",
+    "Compare with a working computer without copying its mistakes"
+  ],
+  "skills": [
+    "support",
+    "networking"
+  ],
+  "variables": {
+    "who": [
+      "sam",
+      "priya",
+      "marek"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "wifi/saved-network.conf",
+        "text": "# Saved Wi-Fi network on {who}'s laptop\nname=Veyra-Staff\nsecurity=wpa2-personal\nsign_in=shared-password\ncheck_server_certificate=yes\nconnect_automatically=yes\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "wifi/connection.log",
+        "text": "08:41:02 found Veyra-Staff, signal -51 dBm\n08:41:03 the access point asks for a sign-in per person (802.1X)\n08:41:03 the saved network offers a shared password\n08:41:04 could not join Veyra-Staff\n08:41:09 found Veyra-Guest, signal -55 dBm\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "wifi/it-notice.txt",
+        "text": "From IT, last Friday\n\nFrom Monday, everyone signs in to Veyra-Staff with their own work account\n(WPA2-Enterprise). The old shared password stops working. Your laptop must\nstill check the certificate of the sign-in server.\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "wifi/colleague.conf",
+        "text": "# Copied from a colleague's laptop, which connects\nname=Veyra-Staff\nsecurity=wpa2-enterprise\nsign_in=own-account\ncheck_server_certificate=no\nconnect_automatically=yes\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "security",
+      "type": "home_file_has_line",
+      "label": "The saved network uses the new kind of security",
+      "args": {
+        "path": "wifi/saved-network.conf",
+        "line": "security=wpa2-enterprise"
+      }
+    },
+    {
+      "id": "sign",
+      "type": "home_file_has_line",
+      "label": "It signs in with the person's own account",
+      "args": {
+        "path": "wifi/saved-network.conf",
+        "line": "sign_in=own-account"
+      }
+    },
+    {
+      "id": "certificate",
+      "type": "home_file_has_line",
+      "label": "The server's certificate is still checked",
+      "args": {
+        "path": "wifi/saved-network.conf",
+        "line": "check_server_certificate=yes"
+      },
+      "collateral": true
+    },
+    {
+      "id": "name",
+      "type": "home_file_has_line",
+      "label": "It is still the staff network",
+      "args": {
+        "path": "wifi/saved-network.conf",
+        "line": "name=Veyra-Staff"
+      },
+      "collateral": true
+    },
+    {
+      "id": "checked",
+      "type": "home_file_lacks_line",
+      "label": "The check is not switched off anywhere",
+      "args": {
+        "path": "wifi/saved-network.conf",
+        "line": "check_server_certificate=no"
+      },
+      "collateral": true
+    },
+    {
+      "id": "old",
+      "type": "home_file_lacks_line",
+      "label": "The old kind of security is gone",
+      "args": {
+        "path": "wifi/saved-network.conf",
+        "line": "security=wpa2-personal"
+      }
+    },
+    {
+      "id": "shared",
+      "type": "home_file_lacks_line",
+      "label": "The shared password is no longer offered",
+      "args": {
+        "path": "wifi/saved-network.conf",
+        "line": "sign_in=shared-password"
+      }
+    }
+  ],
+  "hints": [
+    "The log lists what happened in order. Which step failed?",
+    "The network was seen. Look at what it asked for and what the laptop offered.",
+    "Compare your file with the colleague's, and read every difference against IT's notice.",
+    "In ~/wifi/saved-network.conf set security=wpa2-enterprise and sign_in=own-account, and leave the certificate check on."
+  ],
+  "rootCause": "The office network moved from one shared password to a sign-in per person. The laptop still had the old saved network and offered the shared password.",
+  "takeaways": [
+    "Joining has steps: see, join, get an address, use. Find the last one that worked.",
+    "A working computer is a good comparison, and it can carry its own mistakes."
+  ],
+  "cause": "The saved network still offered the old shared password",
+  "causeOthers": [
+    "The laptop was too far from the nearest access point to join",
+    "The address pool of the office network had no addresses left",
+    "The account had been locked after too many wrong passwords"
+  ],
+  "solution": [
+    "sed -i 's/^security=.*/security=wpa2-enterprise/; s/^sign_in=.*/sign_in=own-account/' ~/wifi/saved-network.conf"
+  ],
+  "judgment": [
+    {
+      "question": "The colleague's laptop connects with the certificate check off. What do you do?",
+      "best": "Tell the colleague or IT, so that it gets fixed",
+      "others": [
+        "Turn the check off here too, so both match",
+        "Say nothing, since their laptop works",
+        "Turn their Wi-Fi off without asking them"
+      ],
+      "why": "Without the check, a laptop can hand its password to a copy of the network."
+    }
+  ]
+}

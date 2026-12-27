@@ -1,0 +1,95 @@
+{
+  "id": "script-drive-health",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Which drive do we change first?",
+  "category": "Scripting",
+  "difficulty": 2,
+  "estimatedMinutes": 25,
+  "ticket": "A file server has had slow and failed reads. Write drives.sh. It takes the health readings copied from its drives and says which ones to replace and which to watch.",
+  "learningObjectives": [
+    "Read drive health readings",
+    "Turn several readings into one decision",
+    "Report failure through the exit code"
+  ],
+  "skills": [
+    "log-analysis",
+    "filesystems"
+  ],
+  "prerequisites": [
+    "Reading lines of fields"
+  ],
+  "deliverables": [
+    "drives.sh FILE prints one line per drive, DRIVE VERDICT, in drive order",
+    "The verdict is replace, watch or ok"
+  ],
+  "constraints": [
+    "replace: any sector pending or uncorrectable. watch: otherwise, any sector reallocated. ok: none of these",
+    "Temperature does not change the verdict",
+    "Lines come in any order, and a drive may lack some readings, which count as 0",
+    "Exit 1 if any drive is to be replaced, 0 if none. For a missing file, exit 2 and print nothing but error messages (to standard error)"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "file": "/home/student/drives.sh",
+    "starter": "#!/bin/bash\n",
+    "command": "bash drives.sh health.txt",
+    "setup": "cat > /home/student/health.txt <<'END'\nsda Reallocated_Sector_Ct 0\nsda Current_Pending_Sector 0\nsda Offline_Uncorrectable 0\nsda Temperature_Celsius 34\nsdb Reallocated_Sector_Ct 12\nsdb Current_Pending_Sector 0\nsdb Offline_Uncorrectable 0\nsdb Temperature_Celsius 36\nsdc Reallocated_Sector_Ct 4\nsdc Current_Pending_Sector 8\nsdc Offline_Uncorrectable 0\nsdc Temperature_Celsius 35\nEND\nchown student:student /home/student/health.txt\ncat > /root/expect.sh <<'HELP'\n# expect CODE LINES ARGS: runs the script as the student and compares the exit code and what it prints.\nexpect() {\n    want_code=$1; want=$2; shift 2\n    cd /home/student\n    out=$(sudo -u student bash drives.sh \"$@\" 2>/tmp/script.err)\n    code=$?\n    out=$(printf '%s\\n' \"$out\" | tr '\\t' ' ' | sed 's/  */ /g; s/^ //; s/ $//')\n    good=0\n    [ \"$out\" = \"$want\" ] || { printf 'It printed:\\n%s\\nExpected:\\n%s\\n' \"$out\" \"$want\"; good=1; }\n    [ $code -eq $want_code ] || { echo \"It exited with $code. Expected $want_code.\"; good=1; }\n    return $good\n}\nHELP\n",
+    "cases": [
+      {
+        "id": "verdicts",
+        "label": "Each drive gets the right verdict",
+        "test": ". /root/expect.sh\nexpect 1 $'sda ok\\nsdb watch\\nsdc replace' health.txt"
+      },
+      {
+        "id": "uncorrectable",
+        "label": "An uncorrectable sector alone means replace",
+        "test": ". /root/expect.sh\ncat > /tmp/u.txt <<'END'\nsda Reallocated_Sector_Ct 0\nsda Current_Pending_Sector 0\nsda Offline_Uncorrectable 1\nsda Temperature_Celsius 30\nEND\nexpect 1 'sda replace' /tmp/u.txt"
+      },
+      {
+        "id": "healthy",
+        "label": "No replacement means exit 0",
+        "test": ". /root/expect.sh\ncat > /tmp/h.txt <<'END'\nsda Reallocated_Sector_Ct 0\nsda Current_Pending_Sector 0\nsda Offline_Uncorrectable 0\nsda Temperature_Celsius 61\nsdb Reallocated_Sector_Ct 2\nsdb Current_Pending_Sector 0\nsdb Offline_Uncorrectable 0\nsdb Temperature_Celsius 30\nEND\nexpect 0 $'sda ok\\nsdb watch' /tmp/h.txt"
+      },
+      {
+        "id": "order",
+        "label": "Lines in any order still give one line per drive",
+        "test": ". /root/expect.sh\ncat > /tmp/o.txt <<'END'\nsdb Current_Pending_Sector 2\nsda Temperature_Celsius 30\nsdb Temperature_Celsius 31\nsda Reallocated_Sector_Ct 0\nsdb Reallocated_Sector_Ct 0\nEND\nexpect 1 $'sda ok\\nsdb replace' /tmp/o.txt"
+      },
+      {
+        "id": "missing",
+        "label": "A missing file ends with 2",
+        "test": ". /root/expect.sh\nexpect 2 '' nowhere.txt"
+      }
+    ],
+    "solution": "[ -f \"$1\" ] || exit 2\nstatus=0\nfor drive in $(awk '{ print $1 }' \"$1\" | sort -u); do\n    if grep -qE \"^$drive (Current_Pending_Sector|Offline_Uncorrectable) [1-9]\" \"$1\"; then\n        echo \"$drive replace\"\n        status=1\n    elif grep -qE \"^$drive Reallocated_Sector_Ct [1-9]\" \"$1\"; then\n        echo \"$drive watch\"\n    else\n        echo \"$drive ok\"\n    fi\ndone\nexit $status\n"
+  },
+  "hints": [
+    "A drive has several lines. Decide one verdict per drive, and let the worst reading win.",
+    "for drive in $(awk '{ print $1 }' FILE | sort -u) visits each drive once.",
+    "grep -qE \"^$drive (Current_Pending_Sector|Offline_Uncorrectable) [1-9]\" FILE asks whether one drive has a bad reading."
+  ],
+  "rootCause": "One way:\n\n[ -f \"$1\" ] || exit 2\nstatus=0\nfor drive in $(awk '{ print $1 }' \"$1\" | sort -u); do\n    if grep -qE \"^$drive (Current_Pending_Sector|Offline_Uncorrectable) [1-9]\" \"$1\"; then\n        echo \"$drive replace\"\n        status=1\n    elif grep -qE \"^$drive Reallocated_Sector_Ct [1-9]\" \"$1\"; then\n        echo \"$drive watch\"\n    else\n        echo \"$drive ok\"\n    fi\ndone\nexit $status",
+  "takeaways": [
+    "A sector waiting or uncorrectable means data is already at risk.",
+    "These readings give early warning. A drive can also fail without any, so keep backups."
+  ],
+  "approaches": [
+    {
+      "how": "Give every line a level, then keep each drive's highest.",
+      "when": "When you like a pipeline that does one step at a time.",
+      "solution": [
+        "[ -f \"$1\" ] || exit 2",
+        "report=$(awk '{ level = 0 }",
+        "     $2 == \"Reallocated_Sector_Ct\" && $3 > 0 { level = 1 }",
+        "     ($2 == \"Current_Pending_Sector\" || $2 == \"Offline_Uncorrectable\") && $3 > 0 { level = 2 }",
+        "     { print $1, level }' \"$1\" | sort -k1,1 -k2,2nr | awk '$1 != last { print; last = $1 }' | sed 's/ 0$/ ok/; s/ 1$/ watch/; s/ 2$/ replace/')",
+        "echo \"$report\"",
+        "! echo \"$report\" | grep -q ' replace$'"
+      ]
+    }
+  ]
+}

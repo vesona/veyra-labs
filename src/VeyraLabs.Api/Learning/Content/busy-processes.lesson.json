@@ -43,6 +43,25 @@
           "note": "\"enabled\" means it starts at every boot."
         }
       ]
+    },
+    {
+      "title": "Who goes first",
+      "text": [
+        "When the processor is full, **niceness** says which programs give way. It runs from -20 to 19: the higher the number, the less of the processor a program takes while others want it. It changes nothing on an idle machine. It compares programs in the same group, and Linux often groups them by service or sign-in session first, so test that it helps.",
+        "`nice -n 10 command` starts a program that way, and `renice -n 15 -p PID` changes a running one. Ordinary users may only make their own programs nicer. These two are not on the simulated server."
+      ],
+      "walk": [
+        {
+          "command": "ps -o pid,ni,comm -p 24282",
+          "output": "  PID  NI COMMAND\n24282  10 sleep",
+          "note": "NI is the niceness. This one was started with nice -n 10."
+        },
+        {
+          "command": "renice -n 15 -p 24282",
+          "output": "24282 (process ID) old priority 10, new priority 15",
+          "note": "It now gives way even more."
+        }
+      ]
     }
   ],
   "checks": [
@@ -100,6 +119,17 @@
         "The processors have been switched off"
       ],
       "why": "Load counts waiting as well as running."
+    },
+    {
+      "id": "nice",
+      "prompt": "A nightly report slows the web server while it runs, and it may take longer. What fits best?",
+      "answer": "Start the report with a higher niceness",
+      "wrong": [
+        "Give the report a niceness of -20",
+        "Kill the report whenever the site is slow",
+        "Restart the web server after each report"
+      ],
+      "why": "A higher niceness lets the report use what the web server leaves over."
     }
   ],
   "practice": [

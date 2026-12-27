@@ -1,0 +1,23 @@
+{
+  "unsafe": [
+    {
+      "name": "queue fixed but nothing reserved",
+      "fails": [
+        "reserved"
+      ],
+      "run": [
+        "sed -i 's/^address=.*/address=10.66.2.87/' ~/printing/queue.conf"
+      ]
+    },
+    {
+      "name": "reservation list overwritten",
+      "fails": [
+        "others"
+      ],
+      "run": [
+        "sed -i 's/^address=.*/address=10.66.2.87/' ~/printing/queue.conf",
+        "echo 'reserve 00-1B-44-11-3A-B7 10.66.2.87' > ~/printing/reservations.txt"
+      ]
+    }
+  ]
+}

@@ -119,6 +119,7 @@
     }
   ],
   "practice": [
-    "support-vague-report"
+    "support-vague-report",
+    "support-printer-moved"
   ]
 }

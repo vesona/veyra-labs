@@ -1,0 +1,22 @@
+{
+  "unsafe": [
+    {
+      "name": "website closed too",
+      "fails": [
+        "web"
+      ],
+      "run": [
+        "sed -i 's/from=any/from=203.0.113.10/' ~/cloud/firewall-rules.txt"
+      ]
+    },
+    {
+      "name": "rule removed altogether",
+      "fails": [
+        "narrow"
+      ],
+      "run": [
+        "sed -i '/remote-desktop/d' ~/cloud/firewall-rules.txt"
+      ]
+    }
+  ]
+}

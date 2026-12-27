@@ -48,6 +48,30 @@
         "Programs write more than you expect: logs, temporary files, databases, lock files. When the **filesystem** is full, each of those writes fails, and the programs report it in their own words, or not at all.",
         "A filesystem can also run out of **inodes**, the records it keeps one of per file, while plenty of bytes are free: `df -i` shows that. And a deleted file that a program still holds open keeps its room until the program closes it, so `df` and `du` can disagree."
       ]
+    },
+    {
+      "title": "Archives: many files in one",
+      "text": [
+        "`tar` packs folders into a single file, an **archive**, keeping their names and recording their owners and permissions. Only root gets the owners back when extracting. With `-z` it is also compressed. `-c` creates, `-t` lists, `-x` extracts, and `-f` names the file.",
+        "Making one needs free space, so on a full disk write it to another disk. An archive on the same disk frees no space until the originals go. Before removing them, list the archive and try a restore."
+      ],
+      "walk": [
+        {
+          "command": "tar -czf reports.tar.gz reports",
+          "output": "",
+          "note": "Pack the folder. No output means it worked."
+        },
+        {
+          "command": "tar -tzf reports.tar.gz",
+          "output": "reports/\nreports/q1.txt\nreports/q2.txt",
+          "note": "List what is inside, without extracting."
+        },
+        {
+          "command": "mkdir restore; tar -xzf reports.tar.gz -C restore; ls restore/reports",
+          "output": "q1.txt\nq2.txt",
+          "note": "-C extracts into another folder, so nothing is overwritten."
+        }
+      ]
     }
   ],
   "checks": [
@@ -116,6 +140,17 @@
         "The file was too large to be deleted"
       ],
       "why": "The room is freed when the last holder lets go."
+    },
+    {
+      "id": "archive",
+      "prompt": "You packed an old log folder into an archive to save space. What do you do before deleting the folder?",
+      "answer": "List the archive and restore a file from it",
+      "wrong": [
+        "Check that the archive file has today's date",
+        "Rename the folder and delete the archive",
+        "Restart the service that writes those logs"
+      ],
+      "why": "An archive you have never read may be incomplete or damaged."
     }
   ],
   "practice": [

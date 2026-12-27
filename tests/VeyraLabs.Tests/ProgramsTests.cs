@@ -4,7 +4,8 @@ namespace VeyraLabs.Tests;
 
 public sealed class ProgramsTests : IDisposable
 {
-    private readonly string _folder = Directory.CreateTempSubdirectory().FullName;
+    // Under the current folder, so that there is a relative way to name it on any computer.
+    private readonly string _folder = Directory.CreateDirectory(Path.Combine(Environment.CurrentDirectory, "programs-" + Guid.NewGuid().ToString("n"))).FullName;
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 

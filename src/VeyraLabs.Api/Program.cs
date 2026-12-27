@@ -135,7 +135,11 @@ var app = builder.Build();
 var signIn = app.Configuration.GetValue("SignIn", true) ? app.Services.GetRequiredService<SignIn>() : null;
 signIn?.Ready();
 // Kept database connections are closed on the way out, which folds the write log back into the database file.
-app.Lifetime.ApplicationStopped.Register(Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools);
+app.Lifetime.ApplicationStopped.Register(() =>
+{
+    Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+    running?.Dispose();
+});
 app.Services.GetRequiredService<Studio>().LoadSaved(app.Logger);
 var settings = app.Services.GetRequiredService<Store>();
 app.Services.GetRequiredService<ExerciseLibrary>().Chosen = () => settings.ChosenSystem();

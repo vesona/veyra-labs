@@ -120,5 +120,10 @@
     "sudo chown backupsvc:backupsvc /var/backups/veyra",
     "sudo systemctl start veyra-backup.service"
   ],
-  "cause": "The backup script was not executable and its destination belonged to root"
+  "cause": "The backup script was not executable and its destination belonged to root",
+  "causeOthers": [
+    "The job's script named the old folder and its timer was not enabled",
+    "The script was not executable and the job's account could not read the export",
+    "The restore left the script unreadable and the destination folder missing"
+  ]
 }

@@ -4,7 +4,7 @@
   "title": "Finding the cause in the logs",
   "skill": "log-analysis",
   "difficulty": 1,
-  "minutes": 12,
+  "minutes": 14,
   "summary": "Narrow the journal to one service and one stretch of time, then read for the first thing that went wrong.",
   "after": [
     "services"
@@ -24,8 +24,8 @@
         },
         {
           "command": "journalctl -u web.service -p err -b --no-pager",
-          "output": "Mar 03 09:12:01 demo systemd[1]: Failed to start web.service - Demo web server.",
-          "note": "A priority filter is quick, but programs often print their reason as ordinary output, which it would hide."
+          "output": "-- No entries --",
+          "note": "Nothing: no line was marked as an error, although the service failed. Programs often print their reason as ordinary output."
         }
       ]
     },
@@ -40,6 +40,20 @@
       "text": [
         "On a systemd server, the **journal** collects what services print, what the kernel reports and messages sent to the system log, each stamped with a time, the sender and a **priority** from emergency to debug. Some programs still keep their own files under `/var/log`.",
         "Priority is whatever the sender chose. A program may call a fatal problem \"info\", so filtering by errors can hide the line you need."
+      ]
+    },
+    {
+      "title": "How long logs are kept",
+      "text": [
+        "Logs take disk space, so old ones are thrown away. The journal limits its own size. `journalctl --disk-usage` shows what it takes now. It is kept across restarts when the folder `/var/log/journal` exists, and otherwise it lives in memory and is lost.",
+        "Text files under `/var/log` are handled by **logrotate**, which renames a log, starts a new one, compresses old ones and deletes the oldest. Its rules are in `/etc/logrotate.d/`. How long you keep logs decides how far back you can investigate."
+      ],
+      "walk": [
+        {
+          "command": "journalctl --disk-usage",
+          "output": "Archived and active journals take up 8M in the file system.",
+          "note": "A new system, with little written yet."
+        }
       ]
     }
   ],
@@ -98,6 +112,17 @@
         "In the file `/etc/hosts`"
       ],
       "why": "Not every program sends everything to the journal."
+    },
+    {
+      "id": "kept",
+      "prompt": "You need to know what happened before the last restart, and the journal starts at that restart. What is the likely reason?",
+      "answer": "The journal is kept only in memory on this machine",
+      "wrong": [
+        "A restart always erases every log on a Linux machine",
+        "The journal lists the newest boot first and hides it",
+        "Logrotate compresses the journal each time it restarts"
+      ],
+      "why": "Without `/var/log/journal` the journal is written under `/run`, which is emptied at boot."
     }
   ],
   "practice": [

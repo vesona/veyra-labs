@@ -74,6 +74,11 @@
     "A hosts entry fixes one machine and hides the real fault."
   ],
   "cause": "The DNS record still pointed at the old server",
+  "causeOthers": [
+    "The computers were still asking the old DNS server",
+    "The clients had kept the old answer in their cache",
+    "The new server did not answer on the intranet's port"
+  ],
   "solution": [
     "Remove-DnsServerResourceRecord -ZoneName veyra.internal -Name intranet -RRType A -Force",
     "Add-DnsServerResourceRecordA -ZoneName veyra.internal -Name intranet -IPv4Address 10.66.1.25",

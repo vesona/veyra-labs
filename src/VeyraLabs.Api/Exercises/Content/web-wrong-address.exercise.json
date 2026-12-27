@@ -38,6 +38,11 @@
     "sudo sed -i 's/--bind ::1/--bind 127.0.0.1/' /etc/systemd/system/status-page.service && sudo systemctl daemon-reload && sudo systemctl restart status-page"
   ],
   "cause": "The service listened only on the IPv6 loopback, so requests to 127.0.0.1 were refused",
+  "causeOthers": [
+    "The status service listened on a different port from the one in use",
+    "A firewall rule dropped connections to that port, even from the server",
+    "The service's account could not read the page that it was meant to serve"
+  ],
   "approaches": [
     { "how": "Bind to 127.0.0.1.", "when": "Best when only this server should reach the page." },
     { "how": "Take --bind out, so it listens on every IPv4 address.", "when": "Only when other computers should reach it too, and a firewall decides who.", "solution": ["sudo sed -i 's/--bind ::1 //' /etc/systemd/system/status-page.service && sudo systemctl daemon-reload && sudo systemctl restart status-page"] }

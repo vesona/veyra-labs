@@ -68,7 +68,7 @@
       "answer": "Nothing about it, since it was not recorded then",
       "wrong": [
         "Only the failures that administrator accounts have caused",
-        "Only the failures of administrator accounts",
+        "Every attempt since the server was installed",
         "Only the number of attempts, without names"
       ],
       "why": "A setting applies from the moment it is made."
@@ -90,7 +90,7 @@
       "answer": "Its maximum size, or send events elsewhere",
       "wrong": [
         "The time zone of the server",
-        "The names of the event sources",
+        "The time zone that the server is set to",
         "The names that the event sources write under in the log"
       ],
       "why": "Retention is set by size and by how busy the server is."

@@ -27,7 +27,7 @@
       "title": "What Windows can tell you",
       "text": [
         "`netsh wlan show interfaces` shows which network the PC is on and the signal strength. `netsh wlan show networks mode=bssid` lists the networks it can see, with channel and signal for each access point.",
-        "`netsh wlan show wlanreport` writes a report of recent connections and disconnections. Use it when the fault comes and goes."
+        "`netsh wlan show wlanreport` writes a report of recent connections and disconnections; run it as administrator. Newer Windows may ask you to turn on Location before it will show Wi-Fi details. Use it when the fault comes and goes."
       ]
     },
     {

@@ -24,7 +24,7 @@
         {
           "command": "getent hosts db.example.internal",
           "output": "192.0.2.50      db.example.internal",
-          "note": "The answer a program would get, following the same order."
+          "note": "An answer that follows the same order a program would, following the same order."
         },
         {
           "command": "grep db.example.internal /etc/hosts",
@@ -71,7 +71,7 @@
     },
     {
       "id": "getent",
-      "prompt": "Which command answers the way an ordinary program on the server would be answered?",
+      "prompt": "Which command follows the same lookup order as an ordinary program on the server?",
       "answer": "`getent hosts name`",
       "wrong": [
         "`dig name @server`",

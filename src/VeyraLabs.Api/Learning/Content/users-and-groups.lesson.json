@@ -4,7 +4,7 @@
   "title": "Users and groups",
   "skill": "users-groups",
   "difficulty": 1,
-  "minutes": 11,
+  "minutes": 13,
   "summary": "How a group gives several people the same access, and why a new membership seems not to work.",
   "after": [
     "file-permissions"
@@ -49,7 +49,21 @@
     {
       "title": "Sessions remember the old list",
       "text": [
-        "A program receives its groups when it starts. A shell that was already open keeps the old list, so nadia has to sign in again. A service has to be restarted for the same reason."
+        "A program inherits its groups from whatever started it, ultimately your sign-in session. A shell that was already open keeps the old list, so nadia has to sign in again. A service has to be restarted for the same reason."
+      ]
+    },
+    {
+      "title": "Where accounts are recorded",
+      "text": [
+        "`getent passwd` prints one line for an account: name, a placeholder for the password, UID, primary GID, a comment, home folder and login shell. Password hashes are kept in `/etc/shadow`, which only root and the `shadow` group can read.",
+        "Services run under **system accounts** with low numbers and no way to sign in: their shell is `/usr/sbin/nologin`. When a person leaves, **lock** the account first. That keeps their files and history. `passwd -l` locks the password only, and SSH keys still work, so also expire the account with `usermod --expiredate 1`."
+      ],
+      "walk": [
+        {
+          "command": "getent passwd www-data",
+          "output": "www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin",
+          "note": "The web server's account. It cannot open a shell."
+        }
       ]
     }
   ],
@@ -108,6 +122,17 @@
         "Only after the server has been restarted"
       ],
       "why": "The first match decides. The others are not added."
+    },
+    {
+      "id": "leaver",
+      "prompt": "A colleague left, and they signed in with an SSH key. What stops that account from signing in while keeping its files?",
+      "answer": "Expiring the account, as well as locking its password",
+      "wrong": [
+        "Locking only its password with `passwd -l`",
+        "Changing the shell prompt that the account sees",
+        "Removing its primary group from the group file"
+      ],
+      "why": "A locked password does not affect key sign-in. An expired account is refused however it proves itself."
     }
   ],
   "practice": [

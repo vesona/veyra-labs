@@ -34,6 +34,11 @@
     "nologin belongs on service accounts."
   ],
   "cause": "The login shell was set to nologin",
+  "causeOthers": [
+    "The account had passed its expiry date",
+    "The password was locked against sign-in",
+    "The home folder could not be opened"
+  ],
   "solution": [
     "sudo usermod -s /bin/bash labuser"
   ]

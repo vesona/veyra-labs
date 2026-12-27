@@ -107,6 +107,11 @@
     "A certificate check that refuses a wrong name is doing its job."
   ],
   "cause": "The VPN profile used a name the certificate does not carry",
+  "causeOthers": [
+    "The VPN profile had an old password saved for the account",
+    "The server's certificate had expired and was not yet renewed",
+    "The home network used the same addresses as the office one"
+  ],
   "solution": [
     "sed -i 's/^server=.*/server=vpn.veyra.internal/' ~/vpn/client.conf"
   ],

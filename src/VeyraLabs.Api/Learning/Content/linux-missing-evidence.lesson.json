@@ -39,7 +39,7 @@
       "answer": "Nothing: file reads were not being recorded",
       "wrong": [
         "That nobody has read the file at all",
-        "That only root has ever read the file",
+        "That only the root user has ever opened or read the file",
         "That someone has since wiped those lines from the logs"
       ],
       "why": "Absence of a record means nothing when that action was not being logged."
@@ -73,7 +73,7 @@
       "wrong": [
         "Past program runs filled in automatically",
         "The previous day's `execve` calls",
-        "Nothing until the logs are rotated"
+        "Nothing at all until the logs have been rotated once"
       ],
       "why": "Audit rules only record events that happen after the rule is loaded."
     }

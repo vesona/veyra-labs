@@ -19,7 +19,7 @@
     {
       "title": "Local accounts",
       "text": [
-        "A **local account** is kept on one computer, in its **SAM** database, and means nothing on any other. `Get-LocalUser` lists them, and `Get-LocalUser name | Format-List *` shows every setting of one.",
+        "A **local account** is kept on one computer, in its **SAM** database, and means nothing on any other. `Get-LocalUser` lists them, and `Get-LocalUser name | Format-List *` shows most settings of one, but not whether it is locked out: `net user name` shows that, and event 4740 records it.",
         "Behind each name is a **SID**, a long number that is never reused. Permissions store the SID, not the name. Rename an account and its access stays. Delete it and make a new one with the same name, and the new one has none of the old access."
       ],
       "walk": [
@@ -69,7 +69,7 @@
       "wrong": [
         "It works, because the account is still enabled",
         "It works once, then asks for a new end date",
-        "It works, but with ordinary user rights only"
+        "It works, but it is given only the rights of an ordinary user"
       ],
       "why": "Each setting is checked on its own, and any one can refuse."
     },
@@ -113,7 +113,7 @@
       "wrong": [
         "Authentication: who this account is",
         "Neither, so the computer needs a restart",
-        "Both, so the password should be reset"
+        "Both of them, so the password should be reset first"
       ],
       "why": "They are already known to the computer. The program refused what they tried to do."
     },

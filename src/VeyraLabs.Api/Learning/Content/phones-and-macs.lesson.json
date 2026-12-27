@@ -33,7 +33,7 @@
     {
       "title": "Company control",
       "text": [
-        "**Mobile device management** (MDM) lets a company set up devices, require a screen lock and encryption, install apps and erase a lost one. On a personal phone, a **work profile** or app rules keep company data apart from private things."
+        "**Mobile device management** (MDM) lets a company set up devices, require a screen lock and encryption, install apps and erase a lost one. On a personal phone, a separate work area keeps company data apart from private things: a **work profile** on Android, managed apps on an iPhone."
       ]
     },
     {
@@ -80,7 +80,7 @@
     {
       "id": "byod",
       "prompt": "Staff read mail on their own phones. How is company data removed without erasing their photos?",
-      "answer": "A work profile that can be removed alone",
+      "answer": "A separate work area that is removed alone",
       "wrong": [
         "A full erase of the whole phone",
         "Asking each of them to delete their mail app",

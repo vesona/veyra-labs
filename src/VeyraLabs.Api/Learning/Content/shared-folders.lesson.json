@@ -14,7 +14,7 @@
       "title": "A directory is a list of names",
       "text": [
         "On a directory, `r` lets you list the names in it, `w` lets you add, remove and rename entries (together with `x`), and `x` lets you pass through to reach what is inside.",
-        "So reaching a file needs `x` on every directory above it. Deleting a file needs write access to its directory, not to the file."
+        "So reaching a file needs `x` on every directory above it. Deleting a file needs write and execute on its directory, not write on the file. The exception is a folder with the **sticky bit** (a leading 1, as on `/tmp`): there you can delete only your own files, unless you own the folder or are root."
       ],
       "walk": [
         {
@@ -55,7 +55,7 @@
         },
         {
           "command": "ls -l /srv/team",
-          "output": "-rw-rw-r-- 1 sam  sam 120 Mar  3 09:40 old.txt",
+          "output": "total 8\n-rw-rw-r-- 1 sam sam     4 Dec 27 19:17 old.txt\n-rw-rw---- 1 sam editors 5 Dec 27 19:17 plan.txt",
           "note": "Files that were there before keep their group. Change those with `chgrp`."
         }
       ]
@@ -75,11 +75,11 @@
     },
     {
       "id": "delete",
-      "prompt": "What decides whether you may delete a file?",
+      "prompt": "In an ordinary team folder without the sticky bit, what decides whether you may delete a file?",
       "answer": "Write and execute on the directory holding it",
       "wrong": [
         "Write permission on the file that is being deleted",
-        "Being the owner of the file itself",
+        "Being the owner of the file, and having write permission on it",
         "Read permission on the directory"
       ],
       "why": "Deleting changes the directory’s list of names."

@@ -4,7 +4,7 @@
   "title": "Make, copy, move and delete",
   "skill": "shell",
   "difficulty": 1,
-  "minutes": 10,
+  "minutes": 12,
   "summary": "The everyday work with files. A server has no bin to take things back from, so look before you change.",
   "after": [
     "first-commands"
@@ -66,7 +66,7 @@
       "title": "Delete",
       "text": [
         "`rm` deletes a file. There is no bin and no undo, so read the command again before you press Enter.",
-        "`rm -r` deletes a folder and everything inside it. `sudo rm -r` with a wrong path can destroy a server. Run `ls` on the same path first, to see what would go."
+        "`rm -r` deletes a folder and everything inside it. `sudo rm -r` with a wrong path can destroy a server. Run `ls -A` on the same path first, to see what would go. `-A` includes hidden names, which start with a dot and which plain `ls` leaves out."
       ],
       "walk": [
         {
@@ -77,12 +77,32 @@
         {
           "command": "ls notes",
           "output": "monday.txt",
-          "note": "This is what `rm -r notes` would take with it."
+          "note": "This is what `rm -r notes` would take with it. Use `ls -A` to include hidden files."
         },
         {
           "command": "rm -r notes\nls -F",
           "output": "Documents/  todo.txt",
           "note": "The folder and the file in it are gone."
+        }
+      ]
+    },
+    {
+      "title": "Names, paths and finding things",
+      "text": [
+        "A path that starts with `/` is **absolute** and means the same from anywhere. One that does not is **relative** and starts from the folder you are in. `.` is this folder and `..` is the one above it.",
+        "`*` in a name stands for any run of characters. The shell replaces the pattern with the matching names before the command starts, so run `ls` with a pattern before you give it to `rm`.",
+        "`ls` looks in one folder. `find` also looks in every folder under the one you name. Put the pattern in quotes so that `find` receives it unchanged."
+      ],
+      "walk": [
+        {
+          "command": "ls notes/*.txt",
+          "output": "notes/a.txt\nnotes/b.txt",
+          "note": "The shell picked the names that end in `.txt`."
+        },
+        {
+          "command": "find . -name \"*.log\"",
+          "output": "./notes/old.log",
+          "note": "Found one folder down."
         }
       ]
     }
@@ -113,7 +133,7 @@
     {
       "id": "before",
       "prompt": "You are about to run `rm -r old-site`. What is the best thing to do first?",
-      "answer": "Run `ls old-site` and read what would be deleted",
+      "answer": "Run `ls -A old-site` and read what would be deleted",
       "wrong": [
         "Run it with `sudo`, so that nothing is left half done",
         "Nothing, because deleted files can be restored from the bin",
@@ -131,6 +151,17 @@
         "The file was empty, so there was nothing to copy"
       ],
       "why": "Many commands speak only when something is wrong."
+    },
+    {
+      "id": "pattern",
+      "prompt": "You mean to delete the `.log` files in one folder. What is the safe first step?",
+      "answer": "Run `ls` with the same pattern and read the list",
+      "wrong": [
+        "Run `rm` with the pattern and see what has gone",
+        "Run `rm -r` on the folder that holds them",
+        "Add `sudo` so that no file is left behind by mistake"
+      ],
+      "why": "The shell expands the pattern the same way for both commands, so `ls` shows what `rm` would get."
     }
   ],
   "practice": [

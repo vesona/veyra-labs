@@ -21,14 +21,14 @@
     {
       "title": "The order",
       "text": [
-        "Policies apply in this order: **local**, then **site**, **domain** and **OU**, parent before child. When two set the same thing differently, the later one wins, so the OU nearest the object usually does. Settings that do not conflict all apply.",
+        "Policies apply in this order: **local**, then **site**, **domain** and **OU**, parent before child. When two set the same thing differently, the later one wins, so the OU nearest the object usually does. The exception: password and lockout rules for domain accounts come from the domain level. Linked to an OU, they affect only local accounts on the computers there. Settings that do not conflict all apply.",
         "Where several are linked to one place, **link order 1** has the highest precedence."
       ]
     },
     {
       "title": "Which objects it reaches",
       "text": [
-        "A linked policy reaches what is in that OU and below. A user policy follows where the user account is, and a computer policy where the computer account is. A group does not count as an OU.",
+        "A linked policy reaches what is in that OU and below. A user policy follows where the user account is, and a computer policy where the computer account is. The exception is **loopback processing**, which applies user settings chosen by the computer's location. A group does not count as an OU.",
         "**Security filtering** can limit a policy to certain groups, and a **WMI filter** to computers that match a test, such as a version of Windows."
       ]
     },
@@ -110,7 +110,7 @@
       "answer": "Both of them",
       "wrong": [
         "Only the nearest",
-        "Only the first",
+        "The one with the shortest name",
         "Neither of them"
       ],
       "why": "Precedence only matters where settings conflict."

@@ -87,6 +87,11 @@
     "--permanent changes the saved rules; reload makes them the running ones."
   ],
   "cause": "The port was opened in a firewall zone that no network card was in",
+  "causeOthers": [
+    "The port was added only to the running rules and lost at the restart",
+    "SELinux did not allow the web server to use the port that was chosen",
+    "The web server listened on the loopback address and on no other"
+  ],
   "solution": [
     "sudo firewall-cmd --permanent --zone=public --add-port={port}/tcp",
     "sudo firewall-cmd --reload"

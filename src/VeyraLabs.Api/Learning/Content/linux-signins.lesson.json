@@ -47,7 +47,7 @@
     },
     {
       "id": "lastb",
-      "prompt": "Which command lists failed login attempts from `/var/log/btmp`?",
+      "prompt": "On Rocky Linux, which command lists failed sign-ins from `/var/log/btmp`?",
       "answer": "`lastb`",
       "wrong": [
         "`last`",

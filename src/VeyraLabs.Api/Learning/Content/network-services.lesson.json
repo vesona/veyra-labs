@@ -43,7 +43,7 @@
       "title": "Standing in front of servers",
       "text": [
         "A **proxy** makes requests for someone else. A **forward proxy** stands before the users, often to filter the web. A **reverse proxy** stands before servers: it receives the request and passes it on, and often handles the certificate.",
-        "A **load balancer** shares requests among several servers and stops using one that fails its **health check**. An error from the front, such as 502 or 503, often means the server behind it did not answer."
+        "A **load balancer** shares requests among several servers and stops using one that fails its **health check**. An error from the front, such as 502 (a bad answer from behind), 503 (nothing able to take the request) or 504 (no answer in time), usually points to the servers behind it."
       ]
     },
     {
@@ -60,7 +60,7 @@
       "prompt": "A new VLAN for visitors has no DHCP server of its own, and its devices get `169.254.` addresses. What is likely missing?",
       "answer": "A relay to the DHCP server",
       "wrong": [
-        "A second public address",
+        "A second public address from the provider",
         "A longer lease on the server",
         "A record for it in DNS"
       ],
@@ -71,8 +71,8 @@
       "prompt": "A camera at home can be reached from inside the house but not from a phone on mobile data. It is behind NAT. Why?",
       "answer": "Nothing tells the router where to send it",
       "wrong": [
-        "The router has not been told where to send it",
-        "Mobile networks cannot open web pages",
+        "The camera is blocked from all of the internet",
+        "Mobile networks are not able to open pages from home cameras",
         "The lease on the camera has run out"
       ],
       "why": "An incoming request needs a port forward, and think twice before exposing a camera."

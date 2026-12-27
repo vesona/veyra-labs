@@ -4,7 +4,7 @@
   "title": "Where output goes",
   "skill": "shell",
   "difficulty": 1,
-  "minutes": 10,
+  "minutes": 12,
   "summary": "A command has one input and two outputs. The shell can point each of them somewhere else.",
   "after": [
     "file-permissions"
@@ -47,6 +47,25 @@
       "title": "Redirection and sudo",
       "text": [
         "Your shell opens the file **before** the command starts, as you. So `sudo echo x > /etc/file` runs `echo` as root but writes as you, and is refused. `echo x | sudo tee /etc/file` lets `tee` open it as root."
+      ]
+    },
+    {
+      "title": "Variables and quotes",
+      "text": [
+        "`name=value` sets a variable, with no spaces around `=`, and `$name` reads it. `$(command)` is replaced by what the command prints.",
+        "After filling in a variable that is not quoted, the shell splits it at spaces and expands any `*`. Write `\"$name\"` unless you want that. Inside single quotes nothing is replaced at all."
+      ],
+      "walk": [
+        {
+          "command": "f=\"my notes.txt\"; ls $f",
+          "output": "ls: cannot access 'my': No such file or directory\nls: cannot access 'notes.txt': No such file or directory",
+          "note": "Without quotes, one name became two."
+        },
+        {
+          "command": "ls \"$f\"",
+          "output": "my notes.txt",
+          "note": "With quotes it stays one."
+        }
       ]
     }
   ],
@@ -94,6 +113,17 @@
         "sudo only has its effect after a pipe"
       ],
       "why": "Whoever opens the file needs the permission."
+    },
+    {
+      "id": "quote",
+      "prompt": "A script runs `rm $file` and the value of `file` holds a space. What happens?",
+      "answer": "`rm` is given two names instead of one",
+      "wrong": [
+        "`rm` is given the one name, space and all",
+        "The shell stops the script with a syntax error",
+        "`rm` asks which of the two names you meant"
+      ],
+      "why": "An unquoted variable is split at spaces. `rm \"$file\"` keeps the name whole."
     }
   ],
   "practice": [

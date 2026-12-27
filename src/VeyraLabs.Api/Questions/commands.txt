@@ -60,7 +60,7 @@ e --type service keeps services and --state running keeps those running now. lis
 + systemctl is-enabled nginx
 - systemctl is-active nginx
 - systemctl is-failed nginx
-- systemctl enable nginx
+- systemctl enable --now nginx.service
 h Running now and starting at boot are two separate questions.
 e is-enabled reports the boot setting. is-active reports whether it runs now, and enable changes the setting.
 = tldr-unit-cat 1 value,timer
@@ -83,7 +83,7 @@ e blame orders units by start-up time. critical-chain shows the chain the boot w
 ? Which command scores how exposed each running service is?
 + systemd-analyze security
 - systemctl status --security
-- systemd-analyze verify
+- systemd-analyze verify *.service
 - journalctl --verify
 h The tool that examines boot time examines other things about units too.
 e systemd-analyze security rates how well each service is locked down. verify checks unit files for mistakes.
@@ -142,9 +142,9 @@ e Each line is one boot the journal still holds. -b -1 then shows the messages o
 = tldr-getent-hosts 1 hosts
 ? Which command looks a name up the way programs on this machine do, including /etc/hosts?
 + getent hosts db.internal
-- dig +short db.internal
+- dig +short +search db.internal
 - getent services db.internal
-- hostname db.internal
+- hostname --fqdn db.internal
 h A DNS tool asks a server and skips the local file.
 e getent follows the system's lookup order. dig sends a DNS query and does not read /etc/hosts itself.
 = tldr-dig-reverse 2
@@ -159,7 +159,7 @@ e -x looks up the PTR record, which holds the name for an address. @ only choose
 ? Which command requests http://shop.test from 127.0.0.1 without editing /etc/hosts?
 + curl --resolve shop.test:80:127.0.0.1 http://shop.test
 - curl --proxy shop.test:80:127.0.0.1 http://shop.test
-- curl --interface 127.0.0.1 http://shop.test
+- curl --connect-timeout shop.test:80:127.0.0.1 http://shop.test
 - curl --header shop.test:127.0.0.1 http://shop.test
 h You are supplying the answer to the name lookup for this one request.
 e --resolve gives curl an address for a name and port. --interface only chooses where to send from.
@@ -196,7 +196,7 @@ e -L opens a local port and forwards it. -R opens one on the far host, -D is a S
 + sudo usermod -aG devs sam
 - sudo usermod -G devs sam
 - sudo usermod -g devs sam
-- sudo useradd -G devs sam
+- sudo useradd --groups devs --system sam
 h Setting a list of groups and adding to it are different things.
 e -aG appends. -G alone replaces the supplementary groups, -g sets the primary group and useradd makes a new account.
 = tldr-getent-group 1 member
@@ -264,7 +264,7 @@ e SIGHUP is signal 1. INT is what Ctrl+C sends, STOP pauses and TERM asks it to 
 + ps -o ppid= -p 812
 - ps -o pid= -p 812
 - ps -L -p 812
-- pgrep -P 812
+- pgrep --list-full -P 812
 h Ask for one column, for one process. Parent and child point in opposite directions.
 e -o ppid= prints the parent's id. pgrep -P lists the children of 812, and -L lists its threads.
 = tldr-lsof-file 2
@@ -289,7 +289,7 @@ e df -i reports inodes. -h is sizes in readable units and -T adds the filesystem
 ? Which command shows the size of /var and of the directories one level below it?
 + du -h -d 1 /var
 - du -sh /var
-- du -ah /var
+- du -ah /var --block-size=1
 - df -h /var
 h One option limits how deep the listing goes.
 e -d 1 stops one level down. -s gives only the total, -a lists every file and df reports the filesystem.
@@ -314,7 +314,7 @@ e -I sets the placeholder. -n limits arguments per run, -p asks first and -a rea
 = tldr-tee-append 2
 ? Which command shows a line on screen and also adds it to the end of app.log?
 + echo done | tee -a app.log
-- echo done | tee app.log
+- echo done | tee --ignore-interrupts app.log
 - echo done >> app.log
 - echo done | cat > app.log
 h It has to go two ways at once, without replacing what the file holds.

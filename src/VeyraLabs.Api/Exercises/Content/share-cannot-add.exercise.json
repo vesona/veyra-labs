@@ -84,5 +84,10 @@
   "solution": [
     "sudo chmod 2770 /srv/reports"
   ],
-  "cause": "The team folder had lost group write permission and its setgid bit"
+  "cause": "The team folder had lost group write permission and its setgid bit",
+  "causeOthers": [
+    "The user had been removed from the team group some days earlier",
+    "The report file had lost write permission for the team group",
+    "The filesystem holding the folder had no inodes left for new files"
+  ]
 }

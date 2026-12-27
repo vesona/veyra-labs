@@ -4,7 +4,7 @@
   "title": "Databases, version control and automation",
   "skill": "shell",
   "difficulty": 2,
-  "minutes": 14,
+  "minutes": 16,
   "summary": "You need not be a programmer to look after data, keep track of changes and stop doing the same job by hand.",
   "after": [
     "text-pipelines",
@@ -35,7 +35,26 @@
       "title": "Automation",
       "text": [
         "Automate a job once you can do it by hand and check it. A script should stop on errors, say what it did and be safe to run twice.",
-        "Tools such as **Ansible** describe the state a machine should be in, and most of their tasks change only what differs. Run a dry run first, then one machine, then all: a mistake is automated too."
+        "Tools such as **Ansible** describe the state a machine should be in, and most of their tasks change only what differs. Run a dry run first (it cannot show what every task would do), then one machine, then all: a mistake is automated too."
+      ]
+    },
+    {
+      "title": "Changing a settings file from a script",
+      "text": [
+        "Adding a line is easy and wrong the second time, because the line is then there twice. A script looks first and changes only what differs.",
+        "Match the whole name. `^` stands for the start of a line, so `^timeout=` finds that setting and not `read_timeout=` or a comment. `sed -i` edits the file in place, so try the pattern with `grep -n` before you change anything with it."
+      ],
+      "walk": [
+        {
+          "command": "grep -n '^timeout=' svc.conf",
+          "output": "2:timeout=10",
+          "note": "One line matches, the one meant."
+        },
+        {
+          "command": "sed -i 's|^timeout=.*|timeout=30|' svc.conf",
+          "output": "",
+          "note": "It prints nothing. Read the file to see the result."
+        }
       ]
     }
   ],
@@ -69,7 +88,7 @@
       "wrong": [
         "Yes, because the newest files do not have it",
         "Yes, once everyone has pulled the change",
-        "Only if the commit message is edited"
+        "Only if the message of the commit is changed too"
       ],
       "why": "Old commits can still be read."
     },
@@ -79,7 +98,7 @@
       "answer": "Add the line only if it is missing",
       "wrong": [
         "Add two lines to be certain",
-        "Delete the file before each run",
+        "Delete the file, and write it again, before each run",
         "Run only when somebody is watching it"
       ],
       "why": "Safe to run twice means the second run changes nothing."
@@ -94,7 +113,20 @@
         "Without reading what it will change"
       ],
       "why": "Find the mistake where it costs least."
+    },
+    {
+      "id": "anchor",
+      "prompt": "A script must change the setting `port=` and leave `report_port=` alone. What makes the difference?",
+      "answer": "Starting the pattern with `^`",
+      "wrong": [
+        "Running the script with `sudo`",
+        "Putting the file name in quotes",
+        "Running the change two times"
+      ],
+      "why": "`^` ties the match to the start of the line."
     }
   ],
-  "practice": []
+  "practice": [
+    "script-set-option"
+  ]
 }

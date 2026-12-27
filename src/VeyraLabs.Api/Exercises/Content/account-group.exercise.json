@@ -35,6 +35,11 @@
     "A new group counts from the next sign-in."
   ],
   "cause": "The user had been removed from the team group",
+  "causeOthers": [
+    "The team folder had lost its group write bit",
+    "The account's primary group had been changed",
+    "The shared folder now belonged to another group"
+  ],
   "solution": [
     "sudo usermod -aG labops labuser"
   ],

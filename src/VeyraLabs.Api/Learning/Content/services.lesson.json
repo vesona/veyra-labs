@@ -17,7 +17,7 @@
       "walk": [
         {
           "command": "systemctl status web.service",
-          "output": "○ web.service - Demo web server\n     Loaded: loaded (/etc/systemd/system/web.service; disabled)\n     Active: inactive (dead)",
+          "output": "○ web.service - Demo web server\n     Loaded: loaded (/etc/systemd/system/web.service; disabled; preset: enabled)\n     Active: inactive (dead)",
           "note": "Both answers in one place. `disabled` on the Loaded line, `inactive` on the Active line."
         },
         {
@@ -32,7 +32,7 @@
         },
         {
           "command": "sudo systemctl enable web.service",
-          "output": "Created symlink /etc/systemd/system/multi-user.target.wants/web.service → /etc/systemd/system/web.service.",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/web.service' → '/etc/systemd/system/web.service'.",
           "note": "Enabling adds a link that boot follows. `enable --now` does both at once."
         }
       ]
@@ -54,7 +54,7 @@
       "title": "What systemd actually runs",
       "text": [
         "A unit can be changed by **drop-in** files in a folder named after it, such as `web.service.d/`. The unit file alone may not be the whole story; `systemctl cat` prints it together with every drop-in.",
-        "Later settings win. `ExecStart=` is special: a drop-in must first set it to nothing and then give the new command. After changing any of these files, run `sudo systemctl daemon-reload` before restarting."
+        "For a setting with one value, the later one wins. Settings that hold a list add up. To replace `ExecStart=`, first set it to nothing and then give the new command. Dependencies such as `After=` can only be added to. After changing any of these files, run `sudo systemctl daemon-reload` before restarting."
       ]
     }
   ],
@@ -66,7 +66,7 @@
       "wrong": [
         "It is running now",
         "It has started without any errors",
-        "Any user may start it"
+        "Any user is allowed to start it"
       ],
       "why": "Running now is `active`."
     },

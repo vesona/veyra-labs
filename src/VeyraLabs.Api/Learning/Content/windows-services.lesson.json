@@ -74,7 +74,7 @@
       "wrong": [
         "It starts once, and stays Disabled after the next restart",
         "It starts and becomes Automatic",
-        "It starts after the next restart"
+        "It starts, but it runs without any of its rights"
       ],
       "why": "Disabled means it may not be started at all."
     },
@@ -95,7 +95,7 @@
       "answer": "Which services and people depend on it",
       "wrong": [
         "How long the server has been running since its last restart",
-        "How long the server has been on",
+        "Which user was last signed in to it",
         "Whether your window is wide enough"
       ],
       "why": "Stopping it can stop others, and interrupts whoever is using it."

@@ -64,6 +64,11 @@
     "A wide share is safe only while the folder keeps people out. Microsoft’s guide “Configuring Share and NTFS Permissions” still takes Everyone off the share and names who needs access."
   ],
   "cause": "The share permission was read only, although the folder permissions allowed changes",
+  "causeOthers": [
+    "The folder permissions only let the team read, not the share",
+    "The files were marked read only, so saves were refused",
+    "The team's group had been removed from the share, so its members could only list the files"
+  ],
   "solution": [
     "Grant-SmbShareAccess -Name Projects -AccountName 'Project Team' -AccessRight Change -Force | Out-Null"
   ]

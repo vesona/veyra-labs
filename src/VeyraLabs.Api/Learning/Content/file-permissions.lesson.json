@@ -4,7 +4,7 @@
   "title": "Reading file permissions",
   "skill": "linux-permissions",
   "difficulty": 1,
-  "minutes": 10,
+  "minutes": 12,
   "summary": "Who may read, change or run a file, and how to tell from one line of `ls -l`.",
   "after": [],
   "parts": [
@@ -44,6 +44,20 @@
       "text": [
         "`chmod 640 file` sets all nine bits at once. `chmod g+w file` changes one and leaves the rest. `chown user:group file` changes who the sets apply to.",
         "Give the narrowest access that does the job. `777` makes a problem disappear by letting every account change the file, which is a new problem."
+      ]
+    },
+    {
+      "title": "Folders, and what new files get",
+      "text": [
+        "On a folder the letters mean something else. `r` lists the names in it. `w` adds, removes and renames entries. `x` lets you pass through to what is inside. To open a file you need `x` on every folder on the way to it.",
+        "New files get their permissions from the program that makes them, less whatever the **umask** takes away. With a umask of `022` a new file is usually `644`. With `027`, others get nothing."
+      ],
+      "walk": [
+        {
+          "command": "umask 027; touch k.txt; ls -l k.txt",
+          "output": "-rw-r----- 1 student student 0 Dec 27 19:25 k.txt",
+          "note": "No permissions for others. The umask applies to what is created from now on in this shell."
+        }
       ]
     }
   ],
@@ -91,6 +105,17 @@
         "Restart the server and then try again"
       ],
       "why": "Root passes permission checks, so reading as root proves nothing about anyone else."
+    },
+    {
+      "id": "umask",
+      "prompt": "A script must create files that other accounts cannot read at all. What do you set before it creates them?",
+      "answer": "A umask that removes the permissions for others",
+      "wrong": [
+        "The `x` permission on the folder that will hold them",
+        "The sticky bit on the folder that will hold them",
+        "A second group for the account that runs it"
+      ],
+      "why": "Setting it first means the file is never readable by others, not even for a moment."
     }
   ],
   "practice": [

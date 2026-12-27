@@ -1,0 +1,113 @@
+{
+  "id": "script-set-option",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Set one setting, safely",
+  "category": "Scripting",
+  "difficulty": 2,
+  "estimatedMinutes": 25,
+  "ticket": "We keep changing settings files by hand on each server and making mistakes. Write setopt.sh. It sets one name to one value in a file of name=value lines, and it must be safe to run again and again.",
+  "learningObjectives": [
+    "Check before changing",
+    "Match a whole setting and not a part of another",
+    "Make a script that is safe to run twice"
+  ],
+  "skills": [
+    "linux-permissions"
+  ],
+  "prerequisites": [
+    "Searching a file with grep"
+  ],
+  "deliverables": [
+    "setopt.sh FILE NAME VALUE leaves the line NAME=VALUE in FILE",
+    "It prints added NAME, changed NAME or unchanged NAME"
+  ],
+  "constraints": [
+    "Leave every other line as it is, comments included",
+    "Exit 1 if the file does not exist, and 2 unless there are three arguments"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "file": "/home/student/setopt.sh",
+    "starter": "#!/bin/bash\n",
+    "command": "bash setopt.sh app.conf port 8080",
+    "setup": "cat > /home/student/app.conf <<'END'\n# Settings for the demo app\n# port=80\nreport_port=9100\nport=3000\nname=demo\nEND\nchown student:student /home/student/app.conf\ncat > /root/expect.sh <<'HELP'\n# setopt FILE KEY VALUE: runs the script as the student and keeps what it printed.\nsetopt() {\n    cd /home/student\n    out=$(sudo -u student bash setopt.sh \"$@\" 2>/tmp/script.err)\n    code=$?\n}\n# same WHAT GOT EXPECTED\nsame() {\n    [ \"$2\" = \"$3\" ] && return\n    printf '%s:\\n%s\\nExpected:\\n%s\\n' \"$1\" \"$2\" \"$3\"\n    bad=1\n}\nbad=0\nHELP\n",
+    "cases": [
+      {
+        "id": "change",
+        "label": "A setting with another value is changed, and only that one",
+        "test": ". /root/expect.sh\nsetopt app.conf port 8080\nsame 'It printed' \"$out\" 'changed port'\nsame 'The file holds' \"$(cat app.conf)\" $'# Settings for the demo app\\n# port=80\\nreport_port=9100\\nport=8080\\nname=demo'\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "add",
+        "label": "A missing setting is added on its own line",
+        "test": ". /root/expect.sh\nprintf 'name=demo\\nmode=fast' > /tmp/s.conf\nchmod 666 /tmp/s.conf\nsetopt /tmp/s.conf logs /var/log/demo\nsame 'It printed' \"$out\" 'added logs'\nsame 'The file holds' \"$(cat /tmp/s.conf)\" $'name=demo\\nmode=fast\\nlogs=/var/log/demo'\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "path",
+        "label": "A value with slashes replaces the old one",
+        "test": ". /root/expect.sh\nprintf 'logs=/tmp\\n' > /tmp/s.conf\nchmod 666 /tmp/s.conf\nsetopt /tmp/s.conf logs /var/log/demo\nsame 'It printed' \"$out\" 'changed logs'\nsame 'The file holds' \"$(cat /tmp/s.conf)\" 'logs=/var/log/demo'\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "rerun",
+        "label": "A second run changes nothing",
+        "test": ". /root/expect.sh\nsetopt app.conf port 8080\nbefore=$(cat app.conf)\nsetopt app.conf port 8080\nsame 'The second run printed' \"$out\" 'unchanged port'\nsame 'The file holds' \"$(cat app.conf)\" \"$before\"\nsame 'The exit code was' $code 0\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "wrong",
+        "label": "A missing file or argument is an error, and nothing is made",
+        "test": ". /root/expect.sh\nsetopt nowhere.conf port 1\nsame 'For a missing file the exit code was' $code 1\nsame 'Files made' \"$(ls nowhere.conf 2>/dev/null)\" ''\nsetopt app.conf port\nsame 'With an argument missing the exit code was' $code 2\n[ $bad -eq 0 ]"
+      }
+    ],
+    "solution": "[ $# -eq 3 ] || exit 2\nfile=$1 key=$2 value=$3\n[ -f \"$file\" ] || exit 1\nif grep -qxF \"$key=$value\" \"$file\"; then\n    echo \"unchanged $key\"\nelif grep -q \"^$key=\" \"$file\"; then\n    sed -i \"s|^$key=.*|$key=$value|\" \"$file\"\n    echo \"changed $key\"\nelse\n    [ -z \"$(tail -c 1 \"$file\")\" ] || echo >> \"$file\"\n    echo \"$key=$value\" >> \"$file\"\n    echo \"added $key\"\nfi\n"
+  },
+  "hints": [
+    "There are three situations: the line is already right, the name has another value, or the name is not there.",
+    "^ means the start of a line, so ^port= does not match report_port=.",
+    "sed can use another mark than / between its parts, such as s|old|new|, which helps when a value holds /.",
+    "A file may not end with a newline. Look at what tail -c 1 prints before you add a line."
+  ],
+  "rootCause": "One way:\n\n[ $# -eq 3 ] || exit 2\nfile=$1 key=$2 value=$3\n[ -f \"$file\" ] || exit 1\nif grep -qxF \"$key=$value\" \"$file\"; then\n    echo \"unchanged $key\"\nelif grep -q \"^$key=\" \"$file\"; then\n    sed -i \"s|^$key=.*|$key=$value|\" \"$file\"\n    echo \"changed $key\"\nelse\n    [ -z \"$(tail -c 1 \"$file\")\" ] || echo >> \"$file\"\n    echo \"$key=$value\" >> \"$file\"\n    echo \"added $key\"\nfi",
+  "approaches": [
+    {
+      "how": "Write a new copy with awk, then put its text back into the file.",
+      "when": "When each line needs a decision that is awkward in sed.",
+      "solution": [
+        "[ $# -eq 3 ] || exit 2",
+        "[ -f \"$1\" ] || exit 1",
+        "if grep -qxF \"$2=$3\" \"$1\"; then echo \"unchanged $2\"; exit 0; fi",
+        "if grep -q \"^$2=\" \"$1\"; then word=changed; else word=added; fi",
+        "new=$(awk -v k=\"$2\" -v v=\"$3\" 'index($0, k \"=\") == 1 { print k \"=\" v; seen = 1; next } { print } END { if (!seen) print k \"=\" v }' \"$1\")",
+        "echo \"$new\" > \"$1\"",
+        "echo \"$word $2\""
+      ]
+    },
+    {
+      "how": "Read the file line by line and build the new text in the shell.",
+      "when": "When you would rather not depend on sed or awk.",
+      "solution": [
+        "[ $# -eq 3 ] || exit 2",
+        "[ -f \"$1\" ] || exit 1",
+        "word=added new=",
+        "while IFS= read -r line || [ -n \"$line\" ]; do",
+        "    case $line in",
+        "        \"$2=$3\") word=unchanged ;;",
+        "        \"$2=\"*) line=\"$2=$3\"; word=changed ;;",
+        "    esac",
+        "    new+=$line$'\\n'",
+        "done < \"$1\"",
+        "[ $word = added ] && new+=\"$2=$3\"$'\\n'",
+        "printf '%s' \"$new\" > \"$1\"",
+        "echo \"$word $2\""
+      ]
+    }
+  ],
+  "takeaways": [
+    "Look first, then change only what differs.",
+    "Anchor a pattern so that it cannot match part of another name.",
+    "Say what you did, so that the next person can tell."
+  ]
+}

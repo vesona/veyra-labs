@@ -14,9 +14,12 @@ public static partial class Scoring
 {
     public const int HintPenalty = 10;
     public const int CollateralPenalty = 15;
+    public const int CausePenalty = 10;
+    /// <summary>Less than a wrong pick, so that saying so beats guessing one of four.</summary>
+    public const int UnsurePenalty = 5;
     public const int UnresolvedCap = 40;
 
-    public static ScoreCard Score(int difficulty, CheckOutcome[] checks, int hints, bool solvedBefore, bool project = false)
+    public static ScoreCard Score(int difficulty, CheckOutcome[] checks, int hints, bool solvedBefore, bool project = false, int causeCost = 0)
     {
         var required = checks.Where(c => !c.Collateral).ToArray();
         var passed = required.Count(c => c.Passed);
@@ -26,6 +29,7 @@ public static partial class Scoring
         var breakdown = new List<ScoreLine> { new($"Success conditions met: {passed} of {required.Length}", (int)Math.Round(100.0 * passed / required.Length)) };
         if (broken > 0) breakdown.Add(new($"New problems introduced: {broken}", -CollateralPenalty * broken));
         if (hints > 0) breakdown.Add(new($"Hints used: {hints}", -HintPenalty * hints));
+        if (causeCost > 0) breakdown.Add(new("Cause not named", -causeCost));
         var score = Math.Clamp(breakdown.Sum(b => b.Points), 0, 100);
         if (!resolved && score > UnresolvedCap)
         {
@@ -37,7 +41,7 @@ public static partial class Scoring
         if (resolved)
         {
             xp = difficulty * score / 2;
-            if (hints == 0 && broken == 0) xp += difficulty * 25;
+            if (hints == 0 && broken == 0 && causeCost == 0) xp += difficulty * 25;
             if (solvedBefore) xp /= 4; // replays teach less, so they pay less
         }
         return new ScoreCard(resolved, score, xp, checks, [.. breakdown]);

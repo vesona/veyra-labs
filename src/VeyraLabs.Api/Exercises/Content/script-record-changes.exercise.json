@@ -1,0 +1,86 @@
+{
+  "id": "script-record-changes",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Keep a history of a folder",
+  "category": "Scripting",
+  "difficulty": 2,
+  "estimatedMinutes": 25,
+  "ticket": "Settings in our site folder keep changing and nobody can say what they were yesterday. Write record.sh. It saves the state of a folder in git, with a message, whenever something has changed.",
+  "learningObjectives": [
+    "Start a repository",
+    "Commit changes and new files",
+    "Do nothing when nothing changed"
+  ],
+  "skills": [
+    "linux-permissions"
+  ],
+  "prerequisites": [
+    "Git: status, add and commit"
+  ],
+  "deliverables": [
+    "record.sh FOLDER MESSAGE commits everything in FOLDER with that message and prints recorded",
+    "With nothing changed it prints nothing to record"
+  ],
+  "constraints": [
+    "Start a repository in the folder if it has none",
+    "Exit 1 if the folder does not exist, and 2 unless there are two arguments"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "file": "/home/student/record.sh",
+    "starter": "#!/bin/bash\n",
+    "command": "bash record.sh site \"first copy\"",
+    "setup": "mkdir -p /home/student/site\nprintf 'port=80\\n' > /home/student/site/web.conf\nprintf 'welcome\\n' > /home/student/site/index.txt\nchown -R student:student /home/student/site\ncd /home/student\nsudo -u student git config --global user.name 'Sam Lee'\nsudo -u student git config --global user.email sam@example.test\ncat > /root/expect.sh <<'HELP'\n# record ARGS: runs the script as the student and keeps what it printed.\nrecord() {\n    cd /home/student\n    out=$(sudo -u student bash record.sh \"$@\" 2>/tmp/script.err)\n    code=$?\n}\n# history FOLDER: the messages of its commits, newest first. status FOLDER: what is not committed.\nhistory() { (cd \"$1\" 2>/dev/null && sudo -u student git log --oneline | sed 's/^[0-9a-f]* (HEAD -> [a-z]*) //; s/^[0-9a-f]* //'); }\npending() { (cd \"$1\" 2>/dev/null && sudo -u student git status -s); }\n# same WHAT GOT EXPECTED\nsame() {\n    [ \"$2\" = \"$3\" ] && return\n    printf '%s:\\n%s\\nExpected:\\n%s\\n' \"$1\" \"$2\" \"$3\"\n    bad=1\n}\nbad=0\nHELP\n",
+    "cases": [
+      {
+        "id": "first",
+        "label": "A folder with no history gets one",
+        "test": ". /root/expect.sh\nrecord site 'first copy'\nsame 'It printed' \"$out\" recorded\nsame 'The history is' \"$(history site)\" 'first copy'\nsame 'Left out of it' \"$(pending site)\" ''\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "change",
+        "label": "Changes and new files are both recorded",
+        "test": ". /root/expect.sh\nrecord site one\necho port=8080 > site/web.conf\nsudo -u student sh -c 'echo hello > site/new.txt'\nrecord site 'move the port'\nsame 'It printed' \"$out\" recorded\nsame 'The history is' \"$(history site)\" $'move the port\\none'\nsame 'Left out of it' \"$(pending site)\" ''\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "quiet",
+        "label": "With nothing changed, nothing is added",
+        "test": ". /root/expect.sh\nrecord site one\nrecord site two\nsame 'It printed' \"$out\" 'nothing to record'\nsame 'The history is' \"$(history site)\" one\nsame 'The exit code was' $code 0\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "wrong",
+        "label": "A missing folder or message is an error",
+        "test": ". /root/expect.sh\nrecord nowhere x\nsame 'For a missing folder the exit code was' $code 1\nsame 'Made' \"$(ls -d nowhere 2>/dev/null)\" ''\nrecord site\nsame 'With no message the exit code was' $code 2\n[ $bad -eq 0 ]"
+      }
+    ],
+    "solution": "[ $# -eq 2 ] || exit 2\ncd \"$1\" 2>/dev/null || exit 1\n[ -d .git ] || git init -b main > /dev/null\ngit add -A\nif [ -z \"$(git status -s)\" ]; then\n    echo \"nothing to record\"\nelse\n    git commit -m \"$2\" > /dev/null\n    echo recorded\nfi\n"
+  },
+  "hints": [
+    "A folder that is a repository holds a folder named .git.",
+    "git add -A includes new and deleted files, not only changed ones.",
+    "git status -s prints nothing when there is nothing to commit."
+  ],
+  "rootCause": "One way:\n\n[ $# -eq 2 ] || exit 2\ncd \"$1\" 2>/dev/null || exit 1\n[ -d .git ] || git init -b main > /dev/null\ngit add -A\nif [ -z \"$(git status -s)\" ]; then\n    echo \"nothing to record\"\nelse\n    git commit -m \"$2\" > /dev/null\n    echo recorded\nfi",
+  "approaches": [
+    {
+      "how": "Ask git whether anything is staged, instead of reading its status.",
+      "when": "When the script only needs a yes or no.",
+      "solution": [
+        "[ $# -eq 2 ] || exit 2",
+        "cd \"$1\" 2>/dev/null || exit 1",
+        "[ -d .git ] || git init -b main > /dev/null",
+        "git add .",
+        "if git commit -m \"$2\" > /dev/null; then echo recorded; else echo \"nothing to record\"; fi"
+      ]
+    }
+  ],
+  "takeaways": [
+    "A history answers what changed, when and why.",
+    "Commit whole, working states, with a message that says why.",
+    "A job that runs on a timer must be quiet when there is nothing to do."
+  ]
+}

@@ -75,6 +75,11 @@
     "Run the task after fixing it, instead of waiting for tonight."
   ],
   "cause": "The scheduled task was disabled and pointed at a script that had moved",
+  "causeOthers": [
+    "The task ran under an account whose password had since expired",
+    "The reports folder no longer let the task's account write to it",
+    "PowerShell's execution policy now blocked every script on the server"
+  ],
   "solution": [
     "Set-ScheduledTask -TaskName 'Veyra Daily Report' -Action (New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -File C:\\VeyraLab\\scripts\\report.ps1')",
     "Enable-ScheduledTask -TaskName 'Veyra Daily Report'",

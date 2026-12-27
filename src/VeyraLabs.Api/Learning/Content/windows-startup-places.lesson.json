@@ -95,7 +95,7 @@
       "answer": "In that user's own startup places",
       "wrong": [
         "In the list of services that are set to start by themselves",
-        "In the list of services",
+        "In the Recycle Bin of that user",
         "In the firewall rules"
       ],
       "why": "HKCU and that user's Startup folder apply to them alone."

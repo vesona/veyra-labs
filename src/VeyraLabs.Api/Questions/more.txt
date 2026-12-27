@@ -4,7 +4,7 @@
 = more-stderr-pipe 1
 ? A command's error message still appears on screen although you piped it into grep. Why?
 + The pipe carries standard output only
-- grep cannot read errors
+- grep is unable to search error messages
 - Errors are printed by the kernel
 - The pipe was closed early
 h Think about how many outputs a command has.
@@ -12,9 +12,9 @@ e Add 2>&1 before the pipe to include errors.
 = more-glob-none 2
 ? In bash with default settings, nothing matches *.bak. What does ls *.bak receive?
 + The text *.bak unchanged
-- An empty argument list
+- An empty list of arguments, so it lists nothing
 - Every file in the directory
-- A list of hidden files
+- A list of the hidden files
 h The shell only replaces a pattern when it has something to put there.
 e An unmatched pattern is passed on as it is, so ls reports that no such file exists.
 = more-unquoted-var 2
@@ -28,7 +28,7 @@ e Unquoted values are split into words. Write "$name".
 = more-path-order 2
 ? Two programs named backup are in different PATH directories. Which one runs when you type backup?
 + The one in the directory listed first
-- The newest one
+- The one that was modified most recently
 - The larger one
 - Both, one after another
 h The search has an order.
@@ -105,9 +105,9 @@ e Lists that are old or empty do not name newer packages.
 = more-autoremove 2
 ? What does apt autoremove offer to remove?
 + Dependencies that nothing needs any more
-- Every package not used this week
-- All configuration files
-- Packages you installed by name
+- Every package that has not been used in the last month
+- All configuration files, including the ones you have edited
+- Packages that you installed by name, and have not used
 h It looks at why each package was installed.
 e It removes packages brought in only for others that are now gone.
 = more-hold 2
@@ -122,14 +122,14 @@ e A held package is not upgraded until unheld. Plan to lift the hold, since it a
 ? A library with a security flaw has been upgraded. Why may a running service still be exposed?
 + It still has the old library in memory
 - apt only upgrades a library's documents
-- The fix only starts to work next month
+- The fix only starts to work after the next monthly update
 - Running services never load libraries
 h Consider what a process loaded when it started.
 e Restart the services that use it, or reboot.
 = more-config-keep 3
 ? During an upgrade apt asks about a configuration file you edited. What is the careful choice if unsure?
 + Keep yours and compare the new one afterwards
-- Always take the new file straight away
+- Take the new file at once, since it is always the correct one
 - Delete both files and write a new one
 - Cancel by turning the machine off
 h Your edits are why the service behaves as it does.
@@ -148,7 +148,7 @@ e Download it, read it, and prefer signed packages.
 ? You run du as a normal user and the total seems too small. What is one likely reason?
 + It could not read some directories
 - du rounds everything down to zero
-- du ignores large files
+- du skips files above a certain size
 - The disk is compressed
 h Look for messages among the output.
 e Unreadable directories are skipped with an error. Use sudo to count them.
@@ -179,15 +179,15 @@ e Reserved blocks let system services keep working on a full disk.
 = more-mount-hide 2
 ? Files written to /mnt/backup yesterday are missing, and findmnt shows nothing mounted there now. Where should you look first?
 + Whether the backup disk failed to mount
-- The shell history file
-- The DNS settings
-- The user's umask
+- The shell history, and the commands that were run last
+- Whether the DNS settings were changed overnight
+- The umask of the user, and which shell they use
 h Think about what that directory is when no disk is attached.
 e Without the mount, the path is an ordinary directory on another filesystem.
 = more-raid-backup 2
 ? Why is a mirrored disk not a backup?
 + A deletion is copied to both disks at once
-- A mirror cannot hold ordinary files
+- A mirror can hold system files but not personal ones
 - Both disks in a mirror are read only
 - A mirror makes writing half as fast
 h Ask what a mirror does when you make a mistake.
@@ -195,15 +195,15 @@ e Mirroring covers a failed disk, not a mistake or an attack.
 = more-df-du 1
 ? Which question does df answer that du does not?
 + How much room each filesystem has left
-- Which files a user owns
-- How fast the disk is
-- Who deleted a file
+- Which user owns the files that take the space
+- How fast each disk can read and write, and how busy it is
+- Which user deleted a file, and at what time they did it
 h One looks at filesystems, the other adds up files.
 e df asks the filesystem; du walks directories.
 = more-truncate 3
 ? A running service's huge log must be emptied safely. Why truncate it instead of deleting it?
 + The service keeps its file and the space is freed
-- Deleting a log needs the server to restart first
+- A log cannot be deleted until the server has been restarted
 - Truncating keeps a copy of everything that was there
 - The system does not allow any log file to be deleted
 h The process holds the file open.
@@ -221,16 +221,16 @@ e Use a lock, such as flock, when runs must not overlap.
 = more-cron-silent 2
 ? A cron job fails every night and nobody notices. What helps most?
 + Log its output and check the result is new
-- Run the job every minute until it succeeds
+- Run the job once a minute, over and over, until it succeeds
 - Give the script mode 777 so anything can run it
-- Remove the comment lines from the crontab
+- Remove the comment lines, and blank lines, from the crontab
 h A schedule firing is not the same as a job working.
 e Watch the result, such as the age of the newest backup.
 = more-cron-user 2
 ? A line works in root's crontab but not in an ordinary user's. What differs?
 + What that user may read, write and run
 - The meaning of the time fields
-- The clock
+- The way the five time fields are read
 - The shell's colors
 h The command is the same; who runs it is not.
 e Each user's jobs run with that user's permissions.
@@ -299,7 +299,7 @@ e list-timers shows the next and last run of each timer.
 ? Which command shows processes as a tree, so you can see what started what?
 + ps -ef --forest
 - ps -p 1
-- jobs
+- jobs -l --running
 - uptime
 h You want to see parents and children, not only a list.
 e --forest draws each process under its parent. pstree does the same job.
@@ -307,7 +307,7 @@ e --forest draws each process under its parent. pstree does the same job.
 = pid-one-b 1
 ? On a current Ubuntu server, which process has PID 1?
 + systemd
-- bash
+- systemctl
 - sshd
 - cron
 h It starts the services and is the first thing the kernel runs.
@@ -412,7 +412,7 @@ e A restore test shows that the files can actually be recovered and are the ones
 = sc-isactive-b 2
 ? In a script, which command succeeds only if the nginx service is running?
 + systemctl is-active --quiet nginx
-- systemctl status-all nginx
+- systemctl is-enabled --quiet nginx
 - systemctl list-units nginx
 - systemctl cat nginx
 h You want an answer in the exit status, with no output to read.
@@ -422,7 +422,7 @@ e is-active returns 0 when the unit is active, and --quiet suppresses the printe
 ? Which command tells you whether a service will start at boot?
 + systemctl is-enabled
 - systemctl is-active
-- systemctl reload
+- systemctl daemon-reload
 - journalctl -b
 h Running now and starting at boot are two different questions.
 e is-enabled reports the boot setting. A service can be running now and still be disabled.
@@ -434,7 +434,7 @@ e is-enabled reports the boot setting. A service can be running now and still be
 + journalctl -b -1
 - journalctl -b 0
 - journalctl -k
-- journalctl -n 1
+- journalctl --since=boot
 h Boots are counted backwards from the current one.
 e -b -1 selects the previous boot. It needs the journal to be kept on disk. -b 0 is the current boot.
 
@@ -470,9 +470,9 @@ e zgrep searches compressed files. cat would feed the compressed bytes to grep, 
 = ssh-copyid-b 1
 ? Which command installs your public key on a server so you can sign in with it?
 + ssh-copy-id user@server
-- ssh-keygen user@server
+- ssh-keygen -t ed25519 -C user@server
 - scp ~/.ssh/id_ed25519 user@server:
-- ssh-add user@server
+- ssh-add -L user@server
 h It copies the public half only.
 e ssh-copy-id appends the public key to the account's authorized_keys. Never copy the private key to a server.
 
@@ -499,7 +499,7 @@ e chage -l lists the password and account expiry dates. passwd -l locks the pass
 = support-scope 1
 ? One person in an office of ten cannot reach a website. The others can. What is the likeliest place for the fault?
 + That person's own computer
-- The website itself
+- The website itself, or its server
 - The internet line the whole office shares
 - The building's power supply
 h Think about what the nine others share with this person, and what they do not.
@@ -508,7 +508,7 @@ e The others prove the site and the shared line work.
 ? Why note what you saw before restarting a faulty server?
 + A restart can remove the evidence
 - A restart is never allowed
-- Notes make the restart faster
+- Writing notes first means that the restart takes less time to run
 - A server refuses to restart without notes
 h Think about what is only held while the machine runs.
 e Running processes, memory and some logs are lost, and the fault may return with no clue left.
@@ -517,22 +517,22 @@ e Running processes, memory and some logs are lost, and the fault may return wit
 + The sign-ins, because many people are stopped
 - The screen, because that person asked politely and first
 - Whichever arrived a minute earlier
-- The screen, because it is the quicker job
+- The screen, because it is the quicker of the two jobs to finish
 h Count who is stopped from working.
 e Order work by how many are affected and how badly.
 = support-verify 1
 ? You have fixed a mail setting. What do you do before closing the ticket?
 + Have them send and receive a test
-- Delete the ticket history
+- Delete the old history of the ticket
 - Restart every computer in the office
-- Nothing, the setting was saved
+- Nothing more, because the setting was saved without any error
 h The person wanted something, not a setting.
 e Testing the task is the only proof it works for them.
 = support-identity 3
 ? A caller says they are the manager and wants their password reset now. What do you do?
 + Confirm who they are by the agreed method
-- Reset it, since a manager outranks you
-- Read them their old password
+- Reset it at once, since a manager is senior to you and is waiting
+- Read them their old password, and ask whether they recognise it
 - Email the new password to whatever address the caller asks you to use
 h Ask yourself how you would know if it were someone else.
 e Pretending to be someone important and in a hurry is a common way to steal an account.
@@ -548,7 +548,7 @@ e A clear handover is part of the job, not a failure.
 ? A user's account locks again shortly after each unlock. What do you look for?
 + A device still using the old password
 - A fault in the unlock command you typed
-- A clock that is a few seconds slow
+- A clock on their computer that is a few seconds behind the server
 - A keyboard set to the wrong language
 h Think about what signs in without the person doing anything.
 e Phones, saved connections and services retry by themselves until they are given the new password.

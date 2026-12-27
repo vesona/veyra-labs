@@ -4,7 +4,7 @@
   "title": "Where packets go: routes",
   "skill": "networking",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 14,
   "summary": "Before a packet leaves, the machine decides where to send it. The route table is that decision.",
   "after": [
     "addresses",
@@ -49,6 +49,30 @@
       "text": [
         "`Network is unreachable` means no route was found, usually by your own machine. A timeout means a packet left and nothing came back. `Connection refused` means the other machine was reached and nothing listens on that port, or a firewall rejects it.",
         "More specific routes win: an address is matched against the longest prefix that covers it."
+      ]
+    },
+    {
+      "title": "Changing a route, and keeping it",
+      "text": [
+        "`ip route add` adds a route at once: for these addresses, use this next machine, which must itself be on a network you are attached to. `ip route get` then shows the path an address would take, without sending anything.",
+        "A route added this way is gone after a restart. Permanent settings live in the network configuration, which on Ubuntu Server is usually a netplan file under `/etc/netplan/`. `sudo netplan try` applies a change and undoes it unless you confirm in time, which can save you from cutting your own connection."
+      ],
+      "walk": [
+        {
+          "command": "ip route get 10.0.0.5",
+          "output": "RTNETLINK answers: Network is unreachable",
+          "note": "No route covers the address."
+        },
+        {
+          "command": "sudo ip route add 10.0.0.0/24 via 192.168.50.1",
+          "output": "",
+          "note": "It prints nothing when it works."
+        },
+        {
+          "command": "ip route get 10.0.0.5",
+          "output": "10.0.0.5 via 192.168.50.1 dev lan0 src 192.168.50.10 uid 1001\n    cache",
+          "note": "Now it would go to the router `192.168.50.1`."
+        }
       ]
     }
   ],
@@ -96,6 +120,17 @@
         "`ip -br address`"
       ],
       "why": "It asks the kernel for its decision."
+    },
+    {
+      "id": "persist",
+      "prompt": "A route you added by hand worked, and a week later it has gone. What is the likely reason?",
+      "answer": "The machine restarted and the route was not saved",
+      "wrong": [
+        "Routes added by hand expire after about a day",
+        "The router removed it from this machine's table",
+        "`ip route get` deletes a route after it is used"
+      ],
+      "why": "`ip route add` changes only the running system."
     }
   ],
   "practice": [

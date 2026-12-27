@@ -25,7 +25,7 @@
       ],
       "walk": [
         {
-          "command": "su jobs -c /opt/demo/export.sh; echo \"status $?\"",
+          "command": "sudo -u jobs /opt/demo/export.sh; echo \"status $?\"",
           "output": "status 1",
           "note": "It failed and printed nothing."
         },

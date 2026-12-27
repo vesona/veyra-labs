@@ -26,7 +26,7 @@
     {
       "title": "Why it failed",
       "text": [
-        "A 4625 event carries a **status** code that tells a wrong password from an unknown name, a disabled account or a locked one. The message on the user's screen says less than the log does."
+        "A 4625 event carries **Status** and **Sub Status** codes. Read both: together they tell a wrong password from an unknown name, a disabled account or a locked one. The message on the user's screen says less than the log does."
       ]
     },
     {
@@ -90,7 +90,7 @@
       "prompt": "A new service you do not recognize appears. What helps most to judge it?",
       "answer": "Who was signed in when it was installed, and from where",
       "wrong": [
-        "Whether its display name sounds like Windows",
+        "Whether it has a long description filled in",
         "Whether it uses much processor time today",
         "Whether its display name sounds like something that Windows itself would use"
       ],

@@ -1,0 +1,86 @@
+{
+  "id": "script-serve-folder",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Serve a folder from a container",
+  "category": "Scripting",
+  "difficulty": 3,
+  "estimatedMinutes": 30,
+  "ticket": "The team wants its page served from a container, and whoever is on duty must be able to bring it up with one command. Write serve.sh. It takes a container name, a folder and a port.",
+  "learningObjectives": [
+    "Publish a port and share a folder with a container",
+    "Check a container's state before acting",
+    "Make a script that is safe to run twice"
+  ],
+  "skills": [
+    "systemd"
+  ],
+  "prerequisites": [
+    "Containers: run, ps, stop and start"
+  ],
+  "deliverables": [
+    "serve.sh NAME FOLDER PORT serves FOLDER with the nginx image on PORT and prints started",
+    "If it is already running it prints already running"
+  ],
+  "constraints": [
+    "Start a stopped container instead of making another",
+    "Exit 1 if the folder does not exist, and 2 unless there are three arguments"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "file": "/home/student/serve.sh",
+    "starter": "#!/bin/bash\n",
+    "command": "bash serve.sh team pages 8080",
+    "setup": "mkdir -p /home/student/pages\nprintf 'team page\\n' > /home/student/pages/index.html\nchown -R student:student /home/student/pages\ngetent group docker > /dev/null || groupadd docker\nusermod -aG docker student\ncat > /root/expect.sh <<'HELP'\n# serve ARGS: runs the script as the student and keeps what it printed.\nserve() {\n    cd /home/student\n    out=$(sudo -u student bash serve.sh \"$@\" 2>/tmp/script.err)\n    code=$?\n}\n# same WHAT GOT EXPECTED\nsame() {\n    [ \"$2\" = \"$3\" ] && return\n    printf '%s:\\n%s\\nExpected:\\n%s\\n' \"$1\" \"$2\" \"$3\"\n    bad=1\n}\nstate() { docker inspect -f '{{.State.Status}}' \"$1\" 2>/dev/null; }\nbad=0\nHELP\n",
+    "cases": [
+      {
+        "id": "serves",
+        "label": "The folder is served on the port asked for",
+        "test": ". /root/expect.sh\nserve team pages 8080\nsame 'It printed' \"$out\" started\nsame 'The container is' \"$(state team)\" running\nsame 'The page is' \"$(curl -s http://localhost:8080/)\" 'team page'\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "rerun",
+        "label": "A second run leaves it alone",
+        "test": ". /root/expect.sh\nserve team pages 8080\nserve team pages 8080\nsame 'It printed' \"$out\" 'already running'\nsame 'The exit code was' $code 0\nsame 'The page is' \"$(curl -s http://localhost:8080/)\" 'team page'\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "stopped",
+        "label": "A stopped container is started again",
+        "test": ". /root/expect.sh\nserve team pages 8080\ndocker stop team > /dev/null\nserve team pages 8080\nsame 'It printed' \"$out\" started\nsame 'The container is' \"$(state team)\" running\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "wrong",
+        "label": "A missing folder or argument starts nothing",
+        "test": ". /root/expect.sh\nserve team nowhere 8080\nsame 'For a missing folder the exit code was' $code 1\nsame 'The container is' \"$(state team)\" ''\nserve team pages\nsame 'With no port the exit code was' $code 2\n[ $bad -eq 0 ]"
+      }
+    ],
+    "solution": "[ $# -eq 3 ] || exit 2\nname=$1 folder=$2 port=$3\n[ -d \"$folder\" ] || exit 1\ncase $folder in /*) ;; *) folder=$PWD/$folder ;; esac\nstate=$(docker inspect -f '{{.State.Status}}' \"$name\" 2>/dev/null)\ncase $state in\n    running) echo \"already running\" ;;\n    '') docker run -d --name \"$name\" -p \"$port:80\" -v \"$folder:/usr/share/nginx/html:ro\" nginx > /dev/null && echo started ;;\n    *) docker start \"$name\" > /dev/null && echo started ;;\nesac\n"
+  },
+  "hints": [
+    "The nginx image listens on port 80 inside the container and serves /usr/share/nginx/html.",
+    "-p takes HOST:CONTAINER, and -v takes a full path on the host, then the path inside.",
+    "docker inspect -f '{{.State.Status}}' NAME prints running or exited, and fails if there is no such container."
+  ],
+  "rootCause": "One way:\n\n[ $# -eq 3 ] || exit 2\nname=$1 folder=$2 port=$3\n[ -d \"$folder\" ] || exit 1\ncase $folder in /*) ;; *) folder=$PWD/$folder ;; esac\nstate=$(docker inspect -f '{{.State.Status}}' \"$name\" 2>/dev/null)\ncase $state in\n    running) echo \"already running\" ;;\n    '') docker run -d --name \"$name\" -p \"$port:80\" -v \"$folder:/usr/share/nginx/html:ro\" nginx > /dev/null && echo started ;;\n    *) docker start \"$name\" > /dev/null && echo started ;;\nesac",
+  "approaches": [
+    {
+      "how": "Ask which containers are running by name, then decide.",
+      "when": "When you prefer reading docker ps to inspecting one container.",
+      "solution": [
+        "[ $# -eq 3 ] || exit 2",
+        "[ -d \"$2\" ] || exit 1",
+        "if docker ps | grep -q \" $1$\"; then echo \"already running\"; exit 0; fi",
+        "if docker start \"$1\" > /dev/null 2>&1; then echo started; exit 0; fi",
+        "docker run -d --name \"$1\" -p \"$3:80\" -v \"$(cd \"$2\" && pwd):/usr/share/nginx/html:ro\" nginx > /dev/null && echo started"
+      ]
+    }
+  ],
+  "takeaways": [
+    "A container's files are lost with it, so keep what matters outside.",
+    "A published port is how others reach it.",
+    "Look at the state before you change it."
+  ]
+}

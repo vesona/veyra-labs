@@ -4,7 +4,7 @@
   "title": "Installed software and updates",
   "skill": "packages",
   "difficulty": 1,
-  "minutes": 10,
+  "minutes": 12,
   "summary": "The package manager knows what was installed, from where and which files belong to it.",
   "after": [
     "file-permissions"
@@ -20,7 +20,7 @@
     {
       "title": "Asking what is there",
       "text": [
-        "`dpkg -S` names the package that owns a file. `dpkg -L` lists the files of a package. A file no package owns was put there some other way, which is worth knowing."
+        "`dpkg -S` names the package that owns a file. `dpkg -L` lists the files of a package. A file no package owns needs explaining: it may have been copied there by hand, or be a link that a package set up, as `/usr/bin/awk` is, which is worth knowing."
       ],
       "walk": [
         {
@@ -39,6 +39,20 @@
       "title": "Updating a server with care",
       "text": [
         "Security fixes matter, and an upgrade can also restart services or replace defaults. Read what apt proposes before agreeing, have a way back, and check the service afterwards."
+      ]
+    },
+    {
+      "title": "Versions, holds and where packages come from",
+      "text": [
+        "`apt-cache policy name` shows the installed version, the **candidate** that an upgrade would install and the repositories that offer it. A repository is trusted to install software as root, so add one only from a source you trust, with its signing key.",
+        "`apt-mark hold name` keeps a package at its version, and `apt-mark showhold` lists holds. A hold also holds back security fixes, so note why it is there and remove it when the reason is gone."
+      ],
+      "walk": [
+        {
+          "command": "apt-cache policy sudo",
+          "output": "sudo:\n  Installed: 1.9.17p2-1ubuntu3.3\n  Candidate: 1.9.17p2-1ubuntu3.3\n  Version table:\n *** 1.9.17p2-1ubuntu3.3 500\n        500 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages\n        500 http://security.ubuntu.com/ubuntu resolute-security/main amd64 Packages",
+          "note": "The installed version is already the candidate. It is offered by the updates and security repositories."
+        }
       ]
     }
   ],
@@ -68,13 +82,13 @@
     {
       "id": "owner",
       "prompt": "`dpkg -S` finds no package for a program in `/usr/bin`. What does that tell you?",
-      "answer": "The package manager did not install it",
+      "answer": "No package lists that path, so find out where it came from",
       "wrong": [
         "It is certainly a piece of malware",
         "It is a part of the Linux kernel",
         "The package lists are out of date"
       ],
-      "why": "It needs explaining, but is not proof of anything bad."
+      "why": "It may have been copied in, or be a link a package made. `readlink -f` shows where a link leads."
     },
     {
       "id": "full",
@@ -86,6 +100,17 @@
         "`apt-cache policy`"
       ],
       "why": "upgrade never removes."
+    },
+    {
+      "id": "held",
+      "prompt": "A server never receives a fix for one package, while others update. What do you check?",
+      "answer": "Whether a hold has been put on that package",
+      "wrong": [
+        "Whether the journal is kept after a restart",
+        "Whether the package was removed and purged",
+        "Whether the umask of root is set to `027`"
+      ],
+      "why": "A held package stays at its version during upgrades."
     }
   ],
   "practice": [

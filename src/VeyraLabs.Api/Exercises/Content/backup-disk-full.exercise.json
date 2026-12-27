@@ -86,6 +86,11 @@
     "sudo systemctl start veyra-backup"
   ],
   "cause": "A leftover file had filled the filesystem the backups are written to",
+  "causeOthers": [
+    "The job's account had lost write access to the destination folder",
+    "The timer that starts the job had been left disabled after a restart",
+    "The export had grown past the largest size the backup script would copy"
+  ],
   "approaches": [
     {
       "how": "Delete the leftover dump.",

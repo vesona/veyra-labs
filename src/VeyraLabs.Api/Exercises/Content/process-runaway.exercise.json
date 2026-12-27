@@ -55,6 +55,11 @@
     "A limit set with --runtime is temporary. Without it, set-property lasts across restarts."
   ],
   "cause": "A service stuck in an endless loop was holding a processor",
+  "causeOthers": [
+    "A timer started a large job every minute and kept the disk busy all morning",
+    "A backup left running was reading the whole disk",
+    "A memory leak had pushed the server into heavy swapping"
+  ],
   "solution": [
     "sudo systemctl disable --now search-indexer"
   ],

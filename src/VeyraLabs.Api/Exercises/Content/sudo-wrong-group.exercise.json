@@ -59,6 +59,11 @@
     "Adding the person to the sudo group would work, and would also hand them all of root."
   ],
   "cause": "A sudo rule named the wrong group",
+  "causeOthers": [
+    "The account's password had expired",
+    "The rule gave the wrong path to systemctl",
+    "The rules file had a syntax error in it"
+  ],
   "solution": [
     "sudo sed -i 's/^%labop /%labops /' /etc/sudoers.d/labops"
   ]

@@ -47,6 +47,8 @@ public sealed record ExerciseDefinition
     public string[] Solution { get; init; } = [];
     /// <summary>One sentence naming what was wrong, asked back later. Needed only for a fault the question bank does not know.</summary>
     public string Cause { get; init; } = "";
+    /// <summary>Three believable causes that are not the one, for asking about <see cref="Cause"/>.</summary>
+    public string[] CauseOthers { get; init; } = [];
     /// <summary>The sound ways to fix it, shown after submitting. Only for problems that really have more than one.</summary>
     public Approach[] Approaches { get; init; } = [];
     /// <summary>Decisions a good technician makes around the fix, asked after submitting and never scored.</summary>

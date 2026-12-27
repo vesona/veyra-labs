@@ -4,7 +4,7 @@
   "title": "Your first commands",
   "skill": "shell",
   "difficulty": 1,
-  "minutes": 8,
+  "minutes": 10,
   "summary": "Start here if you have never typed a command. If you have, go straight to the check.",
   "after": [],
   "parts": [
@@ -63,6 +63,21 @@
           "note": "There is no folder with that name. Check the spelling."
         }
       ]
+    },
+    {
+      "title": "Getting help and typing less",
+      "text": [
+        "Most commands have the same shape: the name, then **options** that change how it works, usually starting with `-`, then what to work on, such as a file or folder.",
+        "Nobody remembers every option. `--help` after a command prints a short summary, and `man` followed by the name opens the full manual, where `/word` searches and `q` leaves.",
+        "Press Tab to finish a name you have started typing, and the up arrow to bring back an earlier command. `Ctrl+C` stops a command that is still running."
+      ],
+      "walk": [
+        {
+          "command": "mkdir --help",
+          "output": "Create the given DIRECTORY(ies) if they do not exist\n\nUsage: mkdir [OPTION]... DIRECTORY...",
+          "note": "The first lines. Square brackets mean optional, and `...` means more than one is allowed."
+        }
+      ]
     }
   ],
   "checks": [
@@ -109,6 +124,17 @@
         "Sign in as `root` and stay signed in for the rest of the work"
       ],
       "why": "A refusal is often correct. `sudo` is for tasks that need it, because root can break anything."
+    },
+    {
+      "id": "help",
+      "prompt": "You know a command's name but not which option does what you need. What do you do first?",
+      "answer": "Read its `--help` or manual page",
+      "wrong": [
+        "Try options one at a time until one works",
+        "Run it with `sudo` so that it has more options",
+        "Restart the terminal and type the name again"
+      ],
+      "why": "The command describes itself, and reading costs nothing, while a guessed option can change files."
     }
   ],
   "practice": []

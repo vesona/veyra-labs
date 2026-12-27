@@ -99,6 +99,11 @@
     "Disabled blocks a manual start too."
   ],
   "cause": "The service was stopped and disabled",
+  "causeOthers": [
+    "The service's account had a wrong password",
+    "A firewall rule was blocking the API's port",
+    "The service's program file had been removed"
+  ],
   "solution": [
     "Set-Service VeyraInventory -StartupType Automatic",
     "Start-Service VeyraInventory"

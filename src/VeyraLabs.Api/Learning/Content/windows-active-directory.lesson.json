@@ -29,7 +29,7 @@
       "title": "Kerberos and tickets",
       "text": [
         "Domain sign-in mostly uses **Kerberos**. A domain controller checks you once and gives you **tickets**, which you present to services, so your password is not sent to each one.",
-        "Tickets carry your group memberships, so a new group counts after the next sign-in. Tickets also carry times, so a computer whose clock is more than a few minutes off (five by default) is refused."
+        "Tickets carry your group memberships, so a new group counts after the next sign-in. Tickets also carry times, so a computer whose clock is more than a few minutes off (five by default) is refused. Windows clients can often correct for this as they sign in, but other systems and copying between domain controllers may fail, so keep time synchronised."
       ]
     },
     {
@@ -42,7 +42,7 @@
     {
       "title": "Group scopes",
       "text": [
-        "A **global** group gathers accounts from its own domain, such as everyone in Finance. A **domain local** group is what you give permission on a resource, and it can take members from any domain in the **forest**, a set of domains that trust each other. A **universal** group gathers across domains.",
+        "A **global** group gathers accounts from its own domain, such as everyone in Finance. A **domain local** group is what you give permission on a resource, and it can take members from any domain in the **forest**, the domains that share one schema and global catalog and trust each other automatically. A **universal** group gathers across domains.",
         "The usual pattern: accounts into a global group by job, that group into a domain local group by resource, and the permission on the domain local group."
       ]
     },
@@ -79,7 +79,7 @@
     },
     {
       "id": "local",
-      "prompt": "A local account of one server tries to sign in to a second server. What happens?",
+      "prompt": "A local account of one server tries to sign in to a second server that has no account of that name. What happens?",
       "answer": "The second server does not know that account",
       "wrong": [
         "It works, because every server in the domain trusts it",
@@ -101,14 +101,14 @@
     },
     {
       "id": "clock",
-      "prompt": "One domain computer's clock is an hour wrong. What would you expect?",
-      "answer": "Domain sign-ins that use Kerberos fail",
+      "prompt": "Why must the computers in a domain keep their clocks in step?",
+      "answer": "Kerberos rejects times that differ too much",
       "wrong": [
         "The DNS server stops answering for every computer",
         "Its files become read only",
         "Its group memberships are deleted"
       ],
-      "why": "Kerberos refuses times that differ too much."
+      "why": "Each request carries a time, to stop an old one being used again."
     },
     {
       "id": "reset",

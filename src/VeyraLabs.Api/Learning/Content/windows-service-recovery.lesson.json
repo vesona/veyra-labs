@@ -25,7 +25,7 @@
         {
           "command": "sc.exe qfailure BeaconSync",
           "output": "[SC] QueryServiceConfig2 SUCCESS\n\nSERVICE_NAME: BeaconSync\n        RESET_PERIOD (in seconds)    : 86400\n        REBOOT_MESSAGE               :\n        COMMAND_LINE                 :\n        FAILURE_ACTIONS              : RESTART -- Delay = 60000 milliseconds.\n                                       RESTART -- Delay = 60000 milliseconds.",
-          "note": "Two restarts, each after a minute. The count goes back to zero after a day."
+          "note": "A restart after a minute on the first and second failure. Later failures repeat the last action listed. The count goes back to zero after a day without failures."
         }
       ]
     },
@@ -79,7 +79,7 @@
       "answer": "How often it has stopped, in the System log",
       "wrong": [
         "Only its current state and startup type",
-        "The size of the program file on disk",
+        "The order of the services in the list",
         "The size of the program file and when it was last changed"
       ],
       "why": "A service that restarts itself looks up most of the time."
@@ -102,7 +102,7 @@
       "wrong": [
         "Restart the server every evening",
         "Restart the server each evening, before the time it dies",
-        "Change the service's display name"
+        "Change the display name of the service so that it stands out"
       ],
       "why": "A regular time points at something scheduled."
     }

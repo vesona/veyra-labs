@@ -48,7 +48,7 @@ e Port 21 is "ftp", the control connection. 20 is ftp-data, 23 telnet and 69 TFT
 ? A scan shows port 23 open. Which service is registered there?
 + Telnet, which sends passwords unencrypted
 - FTP, which transfers files
-- SSH, which encrypts the session
+- SSH, which encrypts the whole of the session
 - SMTP, which carries mail
 h It is the old way of signing in remotely.
 e Port 23 is "telnet". It should be replaced by SSH.

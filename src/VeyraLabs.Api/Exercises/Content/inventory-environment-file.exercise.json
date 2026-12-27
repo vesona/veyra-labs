@@ -48,6 +48,11 @@
     }
   ],
   "cause": "The unit named an environment file that did not exist, so systemd would not start it",
+  "causeOthers": [
+    "The unit ran the service as a user that did not exist on the machine, so it could not start",
+    "The folder that the unit starts in had been removed during the cleanup, so it failed",
+    "The unit had been masked during the cleanup, so systemd refused to start it at all"
+  ],
   "operations": [
     {
       "op": "add_unit_setting",

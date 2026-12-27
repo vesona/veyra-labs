@@ -113,7 +113,7 @@
       "answer": "It depends on the same storage as the machine",
       "wrong": [
         "It can only be taken while the machine is off",
-        "It copies the user's files but not Windows",
+        "It copies the user's files but leaves Windows itself out",
         "It is removed at every restart"
       ],
       "why": "If that storage is lost, both are lost."

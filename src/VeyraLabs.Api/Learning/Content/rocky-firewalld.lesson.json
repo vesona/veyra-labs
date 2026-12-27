@@ -19,7 +19,7 @@
     {
       "title": "Zones",
       "text": [
-        "firewalld sorts traffic into **zones**, each with its own rules. A network card belongs to one zone, and only that zone's rules apply to what arrives on it. Cards nobody assigned are in the **default zone**, normally `public`."
+        "firewalld sorts traffic into **zones**, each with its own rules. Traffic is sorted into a zone by its source address if a zone lists that address, otherwise by the network card it arrives on, otherwise into the default zone. That zone's rules apply. Cards nobody assigned are in the **default zone**, normally `public`."
       ],
       "walk": [
         {
@@ -69,7 +69,7 @@
         "Only until a reload",
         "Only over IPv6"
       ],
-      "why": "Only the zone of the card applies."
+      "why": "Without a source rule, the zone of the card applies."
     },
     {
       "id": "perm",
@@ -77,7 +77,7 @@
       "answer": "It is lost at the next reload or reboot",
       "wrong": [
         "It is saved automatically",
-        "It applies only after a reload",
+        "It does not apply until the firewall is reloaded",
         "It applies to every zone until it is removed"
       ],
       "why": "It only changes the running firewall."
@@ -87,8 +87,8 @@
       "prompt": "You run `firewall-cmd --permanent --add-port=7080/tcp` and it says `success`, but other machines still cannot connect. What is missing?",
       "answer": "A `firewall-cmd --reload` to apply it",
       "wrong": [
-        "A restart of the whole server, to open the port",
-        "The same command again with `sudo`",
+        "A restart of the web server, to open the port",
+        "The same command once more, with `sudo` in front",
         "Removing `--permanent` from the rule already saved"
       ],
       "why": "`--permanent` only saves. The running firewall changes at the reload."
@@ -96,7 +96,7 @@
     {
       "id": "where2",
       "prompt": "Before you add a rule, why find out which zone the network card is in?",
-      "answer": "Only that zone's rules apply to the card",
+      "answer": "Only the zone the traffic is sorted into applies",
       "wrong": [
         "A rule can only ever be added to the default zone",
         "Each zone needs its own reload command",

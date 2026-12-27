@@ -21,6 +21,7 @@ public sealed record Debrief(ScoreCard Card, string RootCause, string[] Learning
     public string[] Takeaways { get; init; } = [];
     public Approach[] Approaches { get; init; } = [];
     public Judgment[] Judgment { get; init; } = [];
+    public CauseResult? Cause { get; init; }
     public TicketFeedback? Note { get; init; }
     public LayerReview? Layers { get; init; }
     /// <summary>The commands that changed a simulated server, with what each caused.</summary>

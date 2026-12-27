@@ -79,6 +79,9 @@ t "users-and-groups: the owner's rights are used before the group's" 'useradd -m
 t "disk-space: out of inodes with bytes free" 'mkdir -p in1; mount -t tmpfs -o size=4m,nr_inodes=8 none in1 || exit; for i in 1 2 3 4 5 6 7 8 9 10; do : > in1/$i; done; df --output=avail in1 | tail -1; umount in1' 'No space left.*[1-9][0-9]*'
 t "rocky-mounts: a mount hides files and unmounting shows them" 'mkdir -p mh; echo keep > mh/f; mount -t tmpfs none mh || exit; ls mh | wc -l; umount mh; cat mh/f' '^0.keep'
 t "data-and-automation: a removed secret stays in git history" 'git init -q g1; cd g1; git config user.email a@example.com; git config user.name a; echo KEY=abc123 > s; git add s; git commit -qm one; echo > s; git commit -qam two; git log -p' 'KEY=abc123' git
+t "ports: a second listener is refused" 'python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 & p=$!; sleep 1; timeout 5 python3 -m http.server 8765 --bind 127.0.0.1; kill $p' 'Address already in use' python3
+t "environment: a child cannot change its parent" 'unset REGION; bash -c "export REGION=north"; echo "[$REGION]"' '^\[\]'
+t "text-pipelines: redirecting onto the input empties it" 'printf "b\na\n" > nm; sort nm > nm; wc -c < nm' '^0'
 t "inodes: hard and symbolic link" 'mkdir l; cd l; echo a > o; ln o hard; ln -s o soft; stat -c %h o; rm o; cat hard; cat soft' '^2.a.*No such file'
 t "inodes: no hard link to a folder" 'mkdir hd; ln hd hd2' 'hard link not allowed'
 t "memory: free shows available" 'free -h' 'available' free

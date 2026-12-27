@@ -5,7 +5,7 @@
 ? A process using 2 GB forks. Why does this not need another 2 GB at once?
 + Parent and child share pages until one writes to them
 - The child starts with no memory
-- The parent is moved to swap
+- The parent is written out to swap, so only the child occupies memory
 - The child's copy is kept compressed
 h Think about what really has to differ right after the fork.
 e Linux uses copy-on-write, so a page is copied only when it is changed.
@@ -22,22 +22,22 @@ e Each process has its own working directory, so a child changing its own leaves
 + The script ran in a child, and its environment does not flow back
 - export only lasts one second
 - Environment variables must be in capitals
-- The shell deletes variables after each command
+- The shell clears any variable a script made as soon as the script's last line has run
 h Consider which process the script ran in.
 e A child gets a copy of its parent's environment. Changes to the copy are never returned.
 = int-source 2
 ? What is different about running . ./vars.sh instead of ./vars.sh?
 + It runs in this shell, so variables can change
-- It runs the lines with the rights of root
-- It runs the file in the background
-- It carries on past any error in the file
+- It runs the lines as root, and then returns to your own user
+- It runs the file in the background and returns to the prompt at once
+- It carries on past any error in the file, and ignores them
 h The leading dot is the same as the source command.
 e Sourcing reads the file in the current shell without starting another process for it.
 = int-exec-wrapper 2
 ? A service's start script ends with exec /usr/bin/app. What does exec achieve?
 + The app replaces the shell and keeps its process ID
-- The app starts twice for safety
-- The app runs with more privilege
+- The app is started twice, so that one copy can replace the other
+- The app is given more privilege than the script that started it had
 - The script waits and then restarts the app
 h Think about which process the service manager is watching.
 e No shell is left in between, so signals sent to that process ID reach the app.
@@ -53,7 +53,7 @@ e By convention 0 is success and any other value is a kind of failure.
 ? A script fails with status 127 on one line. What should you check first?
 + That the command named there is on the PATH
 - That the disk has some free space left
-- That the script has a comment at the top
+- That the script begins with a comment naming its author
 - That the network connection is working
 h This status comes from the shell before anything is run.
 e The shell uses 127 for a command it could not find.
@@ -78,7 +78,7 @@ e The kernel keeps a small entry until a wait call reads the exit status.
 + It keeps running and another process adopts it
 - It is killed at once
 - It becomes a zombie immediately
-- It takes over the parent's process ID
+- It takes over the process ID of the parent that has just exited
 h Every process needs someone to collect its status later.
 e Process 1, or a process set to do this job, becomes the new parent and collects the status when the child ends.
 = int-nohup 2
@@ -134,7 +134,7 @@ e Linux fills spare memory with cached file data and gives it back when programs
 + Memory ran out and the kernel killed it
 - The disk ran out of inodes and it stopped
 - The service finished its work and exited
-- A user asked it to stop with SIGTERM
+- A user asked it to stop, and it left without saving
 h Read the letters as out of something.
 e When memory cannot be freed any other way the kernel picks a process and kills it with SIGKILL.
 
@@ -152,7 +152,7 @@ e Output is pointed at the file first, and then errors are pointed at the same p
 + Throws away error messages
 - Saves errors to a file for later
 - Stops the command from failing
-- Hides normal output
+- Hides the normal output only
 h Look at which descriptor number is redirected.
 e Descriptor 2 is standard error, and anything written to /dev/null is discarded. The exit status is unchanged.
 = int-pipe-status 2
@@ -166,17 +166,17 @@ e Without set -o pipefail, only the last command's status is reported.
 = int-sigpipe 3
 ? yes | head -1 finishes at once although yes writes forever. Why?
 + yes gets SIGPIPE once head has exited
-- head stops yes with SIGKILL
+- head stops yes by sending it SIGKILL when it is done
 - The pipe fills and yes exits cleanly
-- The shell runs yes only once
+- The shell sees the pipe, and runs yes only once instead of forever
 h Consider what happens to a writer when nobody is left to read.
 e Writing to a pipe with no reader raises SIGPIPE, which ends the writer by default.
 = int-redirect-truncate 3
 ? Why can sort data.txt > data.txt leave an empty file?
 + The shell empties the file before sort reads it
-- sort deletes its input when done
-- Sorting removes duplicate lines
-- The pipe buffer is too small
+- sort deletes its input file as soon as it has finished reading it
+- Sorting throws away duplicate lines, and here every line was one
+- The pipe buffer is too small, so the rest of the data is thrown away
 h The shell prepares redirections before the program starts.
 e > truncates the target first. sort -o data.txt data.txt is safe.
 
@@ -194,7 +194,7 @@ e A directory maps names to inode numbers, and the inode itself holds no name.
 + Hard links to the same file
 - Two copies with equal contents
 - A symbolic link and its target
-- A file and its backup
+- A file, and its backup copy
 h The number identifies the file itself.
 e Names sharing an inode are one file, so a change through either is seen through both.
 = int-cross-fs 2
@@ -208,7 +208,7 @@ e Inode numbers only mean something inside one file system, while a path can lea
 = int-mv-same 2
 ? Why is moving a 50 GB file within one file system almost instant?
 + Only directory entries change, not the data
-- The data is moved in the background
+- The data is moved later, quietly, in the background
 - The file is compressed first
 - mv copies it into the page cache
 h Consider what actually has to differ afterwards.
@@ -237,15 +237,15 @@ e The old inode lasts while something is using it. A restart is needed to run th
 ? A service was stopped, yet its port stays in use by a helper it had started. What is a likely reason?
 + The child inherited the listening socket and still has it open
 - Ports stay reserved until a restart
-- The kernel gives stopped services a day's grace
+- The kernel keeps a stopped service's port reserved for it until the next restart
 - The helper copied the port number into a variable
 h Consider what a child receives from its parent.
 e Open descriptors, sockets included, are inherited by children and close only when every holder closes them.
 = int-handler-exec 3
 ? A program with its own SIGTERM handler calls exec. What happens to that handler?
 + It is reset to the default, since the old code is gone
-- It stays and runs inside the new program
-- The new program starts with SIGTERM blocked forever
+- It stays in place and runs inside the new program when the signal arrives
+- The new program starts with the signal blocked, and cannot unblock it
 - exec fails until the handler is removed
 h A handler is a function, so ask where that function lives.
 e exec replaces the program's memory, so caught signals go back to their default action. Ignored ones stay ignored.

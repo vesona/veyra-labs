@@ -31,12 +31,12 @@ test('a lesson: step through it, try the model, pass the check', async ({ page }
   await page.goto('/learn/file-permissions')
   await expect(heading(page, 'Reading file permissions')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Show what it prints' }).click()
+  await page.getByRole('button', { name: 'Show what it prints' }).first().click()
   await expect(page.getByText('-rw-r----- 1 maria editors')).toBeVisible()
   await page.getByRole('combobox', { name: 'The person asking' }).selectOption('2')
   await expect(page.getByText(/Only the\s+everyone else\s+set counts/)).toBeVisible()
 
-  for (const answer of ['Read it', 'No, only the owner set applies to Sam', '640', 'Read the file as that account with sudo -u']) {
+  for (const answer of ['Read it', 'No, only the owner set applies to Sam', '640', 'Read the file as that account with sudo -u', 'A umask that removes the permissions for others']) {
     await page.getByRole('radio', { name: answer, exact: true }).check()
   }
   await page.getByRole('button', { name: 'Check my answers' }).click()
@@ -50,15 +50,15 @@ test('a lesson: step through it, try the model, pass the check', async ({ page }
 
 test('a failed lesson check keeps its answers until they are asked for', async ({ page }) => {
   await page.goto('/learn/file-permissions')
-  // Three right answers and one wrong one.
-  for (const answer of ['Read it', 'No, only the owner set applies to Sam', '640', 'Read the file while signed in as root']) {
+  // Four right answers and one wrong one.
+  for (const answer of ['Read it', 'No, only the owner set applies to Sam', '640', 'Read the file while signed in as root', 'A umask that removes the permissions for others']) {
     await page.getByRole('radio', { name: answer, exact: true }).check()
   }
   await page.getByRole('button', { name: 'Check my answers' }).click()
-  await expect(page.getByText('3 of 4 right.', { exact: false })).toBeVisible()
-  await expect(page.getByText('Answer', { exact: true })).toHaveCount(3)
-  await page.getByRole('button', { name: 'Show the answers' }).click()
+  await expect(page.getByText('4 of 5 right.', { exact: false })).toBeVisible()
   await expect(page.getByText('Answer', { exact: true })).toHaveCount(4)
+  await page.getByRole('button', { name: 'Show the answers' }).click()
+  await expect(page.getByText('Answer', { exact: true })).toHaveCount(5)
 })
 
 test('a missed question is due, on the question page and on Today', async ({ page }) => {

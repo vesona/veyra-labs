@@ -4,12 +4,19 @@
   "title": "Environment variables and PATH",
   "skill": "shell",
   "difficulty": 1,
-  "minutes": 9,
+  "minutes": 11,
   "summary": "Why a command works in your terminal and fails in a service or a scheduled job.",
   "after": [
     "services"
   ],
   "parts": [
+    {
+      "title": "What a program inherits",
+      "text": [
+        "Every running program has an **environment**: a list of names and values. A new program gets a **copy** of the list from the one that started it. It cannot change its parent's copy.",
+        "That explains both surprises: a variable you never exported is not in the copy, and a script that sets one leaves your shell unchanged when it ends."
+      ]
+    },
     {
       "title": "PATH",
       "text": [
@@ -23,8 +30,8 @@
         },
         {
           "command": "type cd ls grep",
-          "output": "cd is a shell builtin\nls is /usr/bin/ls\ngrep is /usr/bin/grep",
-          "note": "What each name really is."
+          "output": "cd is a shell builtin\nls is aliased to `ls --color=auto'\ngrep is aliased to `grep --color=auto'",
+          "note": "`ls` and `grep` are aliases here, shortcuts the shell expands first. `cd` is part of the shell itself."
         }
       ]
     },
@@ -49,7 +56,7 @@
     {
       "title": "Services and scheduled jobs",
       "text": [
-        "A service or a timer does not read your shell's start-up files, so what you exported there is not set for it. A unit gets its variables from `Environment=` and `EnvironmentFile=`.",
+        "A service or a timer does not read your shell's start-up files, so what you exported there is not set for it. systemd gives a unit a small set of its own, including a `PATH`. You add variables with `Environment=` and `EnvironmentFile=`.",
         "In a script that runs unattended, write the full path of a program if it is not in one of the standard folders."
       ],
       "walk": [
@@ -105,6 +112,17 @@
         "You must `export` the script once before the shell can see it"
       ],
       "why": "A name without a `/` is looked for in PATH only. `./` says: the one right here."
+    },
+    {
+      "id": "how4",
+      "prompt": "A script sets `REGION=north` and ends. Your shell still has no `REGION`. Why?",
+      "answer": "A program cannot change its parent's copy",
+      "wrong": [
+        "The script must be run by the root account",
+        "Variables are erased when a file is closed",
+        "The name of a variable must be in lowercase"
+      ],
+      "why": "The script changed only its own copy."
     }
   ],
   "practice": [

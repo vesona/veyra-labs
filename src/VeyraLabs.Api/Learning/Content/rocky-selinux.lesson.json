@@ -13,7 +13,7 @@
       "title": "A second check",
       "text": [
         "File permissions say which **users** may open a file. SELinux also says which **programs** may, using a **label** on every file, process and port. Both must agree.",
-        "Red Hat systems run it in **enforcing** mode: what the policy does not allow is refused and logged. **Permissive** mode only logs. Leave it enforcing and fix the label or setting instead."
+        "Red Hat systems run it in **enforcing** mode: what the policy does not allow is refused, and usually logged. **Permissive** mode only logs. Leave it enforcing and fix the label or setting instead."
       ],
       "walk": [
         {
@@ -40,7 +40,7 @@
       "title": "Booleans and ports",
       "text": [
         "**Booleans** are switches for common needs, such as letting the web server open network connections. `setsebool -P` keeps the change after a reboot.",
-        "Ports have labels too. A service may listen only on ports labeled for it, so moving one to a new port means `semanage port -a`."
+        "Ports have labels too. A service that SELinux confines may listen only on ports its policy allows, so moving one to a new port means `semanage port -a`."
       ],
       "walk": [
         {
@@ -53,7 +53,7 @@
     {
       "title": "Finding the refusal",
       "text": [
-        "A refusal is written to the audit log. `sudo ausearch -m avc -ts recent` shows the latest ones: the program, what it tried, and the labels involved."
+        "A refusal is usually written to the audit log. `sudo ausearch -m avc -ts recent` shows the latest ones: the program, what it tried, and the labels involved."
       ]
     }
   ],
@@ -63,7 +63,7 @@
       "prompt": "A file moved from your home folder into the web folder gives 403. What is the fix?",
       "answer": "Run restorecon on it",
       "wrong": [
-        "chmod 777 on it",
+        "Run `chmod 777` on the file",
         "Set SELinux to permissive",
         "Restart the web server"
       ],

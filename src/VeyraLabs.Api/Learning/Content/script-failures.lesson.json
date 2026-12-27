@@ -4,7 +4,7 @@
   "title": "Did it actually work?",
   "skill": "shell",
   "difficulty": 2,
-  "minutes": 11,
+  "minutes": 13,
   "summary": "Every command leaves an exit status. Scripts that ignore it carry on after a failure and report success.",
   "after": [
     "redirection",
@@ -47,7 +47,26 @@
       "title": "Stopping on failure",
       "text": [
         "`set -e` ends a script when a command fails, with exceptions: commands tested by `if`, `while` or `until`, negated with `!`, on the left side of `&&` or `||`, or earlier in a pipeline (without `pipefail`) do not end it.",
-        "A script's own status is that of the last command it ran. A final `echo done` can hide everything before it. systemd and cron only see that final number."
+        "A script's own status is that of the last command it ran. A final `echo done` can hide everything before it. systemd sees only that final number, and marks the service failed if it is not 0. Cron does not report it by default, so the script has to say when something fails."
+      ]
+    },
+    {
+      "title": "Finding the mistake in a script",
+      "text": [
+        "`bash -n script.sh` reads a script and reports syntax errors without running it. `bash -x script.sh` runs it and prints each line, with variables filled in, before doing it.",
+        "`set -u` stops a script that uses a variable that was never set, which catches a mistyped name before it turns a path into something else. `trap \"...\" EXIT` runs a command however the script ends, which is the place to remove temporary files."
+      ],
+      "walk": [
+        {
+          "command": "bash -x ok.sh",
+          "output": "+ name=web\n+ echo 'check web'\ncheck web",
+          "note": "Lines starting with `+` show what is about to run."
+        },
+        {
+          "command": "bash t.sh; echo $?",
+          "output": "working\ncleaning up\n1",
+          "note": "A script with `set -e` and an `EXIT` trap: a command failed, the script stopped, and the trap still ran."
+        }
       ]
     }
   ],
@@ -95,6 +114,17 @@
         "An error"
       ],
       "why": "Single quotes stop the shell expanding anything."
+    },
+    {
+      "id": "dry",
+      "prompt": "You want to see the values a script really uses at each step. Which do you run?",
+      "answer": "`bash -x` followed by the script",
+      "wrong": [
+        "`bash -n` followed by the script",
+        "`cat` followed by the script",
+        "`echo $?` before and after it"
+      ],
+      "why": "`-n` only checks the syntax. `-x` shows each command after the variables are filled in."
     }
   ],
   "practice": [

@@ -107,5 +107,10 @@
     "sudo sed -i 's/-old//' /opt/veyralab/backup/backup.sh && sudo systemctl start veyra-backup.service",
     "sudo chmod 750 /var/backups/veyra"
   ],
-  "cause": "The backup job copied an old export into a folder that anyone could change"
+  "cause": "The backup job copied an old export into a folder that anyone could change",
+  "causeOthers": [
+    "The timer had stopped running, so the saved copy was several months old",
+    "The job saved only part of the export, into a folder owned by the wrong account",
+    "The job ran as root and left the copy readable and writable by every account"
+  ]
 }

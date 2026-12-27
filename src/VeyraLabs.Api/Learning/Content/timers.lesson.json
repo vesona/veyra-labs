@@ -4,7 +4,7 @@
   "title": "Jobs that run on a schedule",
   "skill": "scheduling",
   "difficulty": 2,
-  "minutes": 11,
+  "minutes": 13,
   "summary": "A systemd timer starts a service at set times. Check the schedule, the job and what it produced.",
   "after": [
     "services",
@@ -35,7 +35,7 @@
         },
         {
           "command": "ls -l /var/backups/demo",
-          "output": "-rw-r----- 1 backup backup 2048 Mar  8 02:00 data-2027-03-08.tar.gz",
+          "output": "total 4\n-rw-r----- 1 backup backup 2048 Mar  8 14:12 data-2027-03-08.tar.gz",
           "note": "The real test is the result: a new file, of a sensible size, with the right contents."
         }
       ]
@@ -45,6 +45,20 @@
       "text": [
         "The job runs as the account in the service’s `User=`, or root if there is none. That account must be able to run the script, read the source and write the destination. A job that works when you run it yourself can still fail for its own account.",
         "A job can also succeed and be useless, for instance by copying the wrong file. Exit status says it ran, not that it did what you wanted."
+      ]
+    },
+    {
+      "title": "Writing schedules and checking them",
+      "text": [
+        "`OnCalendar=` takes a day of the week, a date and a time, such as `Mon..Fri 09:00`. `systemd-analyze calendar` reads an expression and shows when it next matches, so you can test a schedule before trusting it.",
+        "`OnBootSec=` counts from startup and `OnUnitActiveSec=` from the last run, for jobs that repeat at an interval. `RandomizedDelaySec=` spreads many machines out so that they do not all call one server in the same second."
+      ],
+      "walk": [
+        {
+          "command": "systemd-analyze calendar \"Mon..Fri 09:00\"",
+          "output": "  Original form: Mon..Fri 09:00\nNormalized form: Mon..Fri *-*-* 09:00:00\n    Next elapse: Mon 2026-12-28 09:00:00 UTC\n       From now: 13h left",
+          "note": "Check the normalized form and the next time against what you meant."
+        }
       ]
     }
   ],
@@ -92,6 +106,17 @@
         "That the script can be changed by every account on the server"
       ],
       "why": "A job can exit cleanly after copying the wrong thing."
+    },
+    {
+      "id": "test",
+      "prompt": "You wrote a new `OnCalendar=` line for a monthly job. How do you check it without waiting a month?",
+      "answer": "Pass it to `systemd-analyze calendar`",
+      "wrong": [
+        "Set the line to `daily` and keep it that way",
+        "Start the service by hand and read its status",
+        "Restart the machine and see whether it runs"
+      ],
+      "why": "Starting the service tests the job itself. Only the calendar tool tests when the timer will fire."
     }
   ],
   "practice": [

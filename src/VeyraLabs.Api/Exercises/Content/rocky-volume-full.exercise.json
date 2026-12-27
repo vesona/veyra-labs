@@ -85,6 +85,11 @@
     "xfs_growfs grows XFS; XFS cannot be shrunk."
   ],
   "cause": "The logical volume was too small although its volume group had free space",
+  "causeOthers": [
+    "The volume group was full, so a new disk was needed before anything could grow",
+    "The volume was large enough, but the filesystem on it had run out of inodes",
+    "Deleted reports were still held open, so their space had not been freed"
+  ],
   "solution": [
     "sudo lvextend -r -L 900M /dev/veyradata/reports"
   ],

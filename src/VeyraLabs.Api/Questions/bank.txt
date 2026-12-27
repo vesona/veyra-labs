@@ -8,24 +8,24 @@
 = mode-640 1 access,program
 ? A file has mode 640. Who can read it?
 + Its owner and members of its group
-- Only its owner
-- Every user on the machine
-- Members of its group only
+- Only its owner, and nobody else but root
+- Every user who has an account on the machine
+- Members of its group only, not the owner
 h Read the three digits as owner, group and everyone else.
 e 6 gives the owner read and write, 4 gives the group read, 0 gives everyone else nothing.
 = mode-execute 1 script
 ? A script has mode 644. What happens when a user runs it as ./job.sh?
 + It is refused, because no one has execute permission
-- It runs, because the owner can write it
-- It runs only for its owner
-- It runs, but cannot change any files
+- It runs, because the owner is allowed to read and write the file
+- It runs, but only when the person who owns the file is the one asking
+- It runs, but it cannot read or change any of the files
 h Work out which of read, write and execute 6 and 4 include.
 e Running a file directly needs the execute bit. 644 grants read and write only.
 = dir-execute 2 folder,access
 ? On a directory, what does the execute (x) permission allow?
 + Entering it and reaching the files inside
 - Running the programs stored in it
-- Listing the names of its files
+- Listing the names of the files that are in it
 - Deleting the directory itself
 h A directory is not a program, so x must mean something else for it.
 e x on a directory means passing through it. Listing names needs r.
@@ -39,9 +39,9 @@ h The service should read but not change it, and nobody else should see it.
 e The service reads through its group, cannot change the file, and other users get nothing.
 = sudo-test 2 access,program
 ? How can you check whether the user svc can read /etc/app.conf without signing in as svc?
-+ sudo -u svc test -r /etc/app.conf && echo yes
++ sudo -u svc bash -c '[ -r /etc/app.conf ]' && echo yes
 - sudo cat /etc/app.conf
-- ls /etc/app.conf
+- ls -l /etc/app.conf && getent passwd svc | cut -d: -f1
 - chmod --check svc /etc/app.conf
 h The check has to run as the user in question.
 e Testing as that user takes ownership, groups and directory permissions into account. Reading as root proves nothing about svc.
@@ -49,16 +49,16 @@ e Testing as that user takes ownership, groups and directory permissions into ac
 ? Which permissions does mode 600 give?
 + The owner can read and write; no one else can do anything
 - Everyone can read, only the owner can write
-- The owner and group can read and write
+- The owner and the group can both read and write it; others can do nothing
 - The owner can do anything, others can read
 h Each digit is a sum of 4, 2 and 1.
 e 6 is read plus write for the owner. The two zeros give the group and others nothing.
 = chmod-755 1 script,program
 ? What does mode 755 on a program allow?
 + The owner can change it; everyone can read and run it
-- Only the owner can run it
-- Everyone can change and run it
-- The group can change it but not run it
+- Only the owner can read it, change it and run it, and nobody else
+- The group can change it and read it, while everyone else cannot run it
+- The group can change it and read it, but nobody at all can run it
 h 7 is all three permissions, 5 is two of them.
 e 7 is read, write and execute for the owner; 5 is read and execute for group and others.
 = chmod-symbolic 1 access
@@ -80,7 +80,7 @@ e chown takes owner:group. chmod changes permissions, not ownership.
 = delete-needs 3
 ? A user can write to a file but not to its directory. Can they delete the file?
 + No, deleting a name needs write permission on the directory
-- Yes, write permission on the file is enough
+- Yes, write permission on the file itself is all that deleting it needs
 - Only if the file is empty
 - Only if they can also read it
 h Ask where a file's name is stored.
@@ -88,7 +88,7 @@ e A directory holds the names, so adding and removing them needs write on the di
 = sticky 2 folder
 ? Why does /tmp have the sticky bit set?
 + So users can only delete or rename their own files there
-- So files are kept after a reboot
+- So that files put there are kept safe when the server is restarted
 - So new files take the directory's group
 - So only root can create files there
 h /tmp is writable by everyone; think about what that would otherwise allow.
@@ -106,13 +106,13 @@ e 666 with the 027 bits removed is 640. Directories start from 777 and would get
 + Nothing with the file
 - Read it
 - Run it
-- Read and run it
+- Read it and also run it
 h The nine letters come in three groups of three.
 e The last group, ---, applies to everyone else.
 = setuid 3
 ? What does the setuid bit on an executable do?
 + Runs it with the file owner's identity
-- Lets only its owner run it
+- Lets nobody but its owner run it, whatever the other bits say
 - Keeps it loaded in memory
 - Makes new files take its group
 h It is how an ordinary user can change their own password.
@@ -120,16 +120,16 @@ e A setuid program runs as its owner, which is why such files deserve a close lo
 = parent-path 3 access,program
 ? A file is mode 644, yet a service still gets Permission denied opening it. What should you check next?
 + Execute permission on every directory in its path
-- Whether the file is larger than memory
-- The file's last modification time
-- Whether another user is signed in
+- Whether the file has grown larger than the memory the service may use
+- When the file was last changed, and by which user
+- Whether another user is signed in, and has the file open
 h Opening a file means walking to it first.
 e Each directory on the way needs x for that user. namei -l shows them all.
 = namei 3 access,program
 ? Which command shows the permissions of every step in a path?
 + namei -l /path/to/file
 - ls -l /path/to/file
-- stat /path/to/file
+- stat --dereference /path/to/file
 - file /path/to/file
 h It breaks a path name into its parts.
 e namei follows the path and lists each component with its owner and mode.
@@ -162,8 +162,8 @@ e systemctl cat prints the unit file and then each drop-in, in the order they ap
 = unit-dropin 2 dropin
 ? A unit file sets User=web, and a drop-in for it sets User=batch. Who does the service run as?
 + batch, because the drop-in is read after the unit file
-- web, because the unit file is the original
-- root, because the two disagree
+- web, because the unit file is the original, and drop-ins only add to it
+- root, because systemd cannot choose when two files disagree about it
 - Neither: the service refuses to load
 h Think about which of the two files systemd reads last.
 e For a setting that takes one value, the last one read wins, and drop-ins are read after the unit.
@@ -178,8 +178,8 @@ e daemon-reload makes systemd read unit files again. Then restart the service.
 = port-busy 2 rival
 ? A service fails with "Address already in use". What is the best first step?
 + Find which process is listening on the port
-- Give the service another port
-- Reboot the server
+- Edit the service so that it uses another, higher port number
+- Reboot the server, so that every port is released and can be used
 - Run the service as root
 h The error says something about the port, not about your service.
 e sudo ss -tlnp shows who holds it. Then decide which of the two should have it.
@@ -219,7 +219,7 @@ e Without User= a system service runs as root.
 ? A Type=oneshot service shows as inactive after running. What does that mean?
 + Nothing by itself: it did its job and exited
 - It failed and needs a restart
-- It is disabled and will not start
+- It is disabled, so systemd refused to start it this time
 - It was never started on this boot
 h Consider what this type of service is for.
 e A oneshot unit runs to completion. A failure shows as failed, with the reason in the journal.
@@ -234,7 +234,7 @@ e is-active reports the current state; is-enabled reports the boot setting.
 = restart-reload 2
 ? How does systemctl reload differ from restart?
 + Reload asks the running service to reread its settings without stopping
-- Reload rereads the unit file; restart rereads nothing
+- Reload rereads the unit file from disk, while restart keeps the copy it already has in memory
 - Reload restarts the whole machine's services
 - They are two names for the same action
 h One of them keeps the process alive.
@@ -274,8 +274,8 @@ e ExecStart is the program and its arguments, given with a full path.
 = after-requires 3
 ? What does After=network.target do on its own?
 + Orders this unit after that one, without requiring it
-- Makes this unit fail if the network is down
-- Starts the network when this unit starts
+- Makes this unit fail straight away whenever the network is down
+- Starts the network, and waits for it, whenever this unit is started
 - Restarts this unit when the network changes
 h Ordering and depending are separate things in systemd.
 e After= only orders. Wants= or Requires= expresses a dependency.
@@ -283,14 +283,14 @@ e After= only orders. Wants= or Requires= expresses a dependency.
 ? What is the [Install] section's WantedBy= used for?
 + It says which target pulls the unit in when it is enabled
 - It names the person responsible for the service
-- It lists the programs to install
+- It lists the packages that must be installed before it can run
 - It limits which users may start it
 h It only matters when you enable or disable the unit.
 e enable creates a link in the target's wants directory.
 = masked 3 service
 ? What does a masked unit mean?
 + It cannot be started at all until it is unmasked
-- It runs without writing to the journal
+- It runs as normal but writes nothing at all to the journal
 - It starts only by hand
 - Its file is hidden from ls
 h It is stronger than disabled.
@@ -306,7 +306,7 @@ e Look for a wrong path, a missing execute bit or a bad first line in a script.
 = show-property 2
 ? Which command prints a single setting of a unit, such as its user?
 + systemctl show -p User --value <name>
-- systemctl get User <name>
+- systemctl get-property --unit=<name> User
 - journalctl -p User <name>
 - id <name>
 h One subcommand shows a unit's properties.
@@ -325,7 +325,7 @@ e -u limits the journal to one unit.
 ? A service logs hundreds of errors after failing. Which line usually says most about the cause?
 + The first error after it last worked
 - The very last line
-- The line repeated most often
+- The line that is repeated more often than any other
 - Any line with the word warning
 h Later errors may only be consequences.
 e Find where things changed, then read forward.
@@ -389,8 +389,8 @@ e tail prints the end of a file.
 ? Which pipeline counts how often each line occurs, most frequent first?
 + sort file | uniq -c | sort -rn
 - uniq file | count
-- wc -l file | sort
-- cat file | sort -u
+- cat file | sort -u | wc -l | sort -rn
+- cat file | sort -u | wc -l | tail -n 1
 h uniq only compares neighboring lines.
 e Sorting first brings duplicates together, uniq -c counts them and sort -rn orders the counts.
 = var-log 1
@@ -412,8 +412,8 @@ e auth.log holds authentication messages. The journal has them too.
 = timeline 2 !
 ? Why put events from different machines on one timeline in the same time zone?
 + So you can see what happened first and what followed
-- So the combined logs take up less space on disk
-- So events that appear twice are removed for you
+- So that the combined logs take up a good deal less space on the disk
+- So that events which appear twice are found and removed for you
 - So each machine's own clock is corrected for you
 h Think about what you want to learn from two events together.
 e Mixed time zones can make an effect appear to come before its cause.
@@ -422,14 +422,14 @@ e Mixed time zones can make an effect appear to come before its cause.
 + Whether the success came from the same source and account as the failures
 - That the server should be rebuilt
 - That the user forgot their password
-- That the failures can be ignored because one succeeded
+- That the failures can be ignored, since one attempt got in with the right password in the end
 h Decide what would tie those events together.
 e Source and account tie the events together. Only then can you say what the success means.
 = absence 3 !
 ? A log has no entry for an event you expected. What can you conclude?
 + Little on its own, until you know it would have been recorded
 - The event you expected never happened
-- An attacker removed that entry from the log
+- An attacker must have removed that one entry from the log to hide it
 - The clock was wrong when the event happened
 h Ask what has to be true for silence to mean something.
 e Check that auditing or logging for that event was on before reading anything into its absence.
@@ -438,8 +438,8 @@ e Check that auditing or logging for that event was on before reading anything i
 = hosts-ignored 3 sources
 ? /etc/hosts lists a name correctly, but getent cannot find it. Where do you look next?
 + The hosts line of the name service switch
-- /etc/services
-- /etc/fstab
+- The list of well-known ports in /etc/services
+- The list of file systems, and their options, in /etc/fstab
 - The service log rotation settings
 h Something decides whether the hosts file is read at all.
 e The hosts line of /etc/nsswitch.conf lists the sources to ask. Without files, /etc/hosts is skipped.
@@ -463,7 +463,7 @@ e getent follows nsswitch.conf, as programs do. nslookup sends a DNS query inste
 ? A program reports that a host name could not be resolved. What does that tell you?
 + No address was found, so no connection was tried
 - The other host was reached and refused the connection
-- The host was found but the port on it is closed
+- The host was found, but the port on it was closed to you
 - A firewall on the way dropped the other host's reply
 h Think about which step comes first.
 e Resolution comes before connecting.
@@ -480,7 +480,7 @@ e A difference on one machine points to something local to it.
 + /etc/resolv.conf
 - /etc/hosts
 - /etc/hostname
-- /etc/dns.allow
+- /etc/network/dns-servers
 h Its name is short for resolver.
 e It lists the DNS servers to ask. It may only point to a local service that passes queries on.
 = dig 2
@@ -496,15 +496,15 @@ e dig sends a DNS query and shows records and their lifetimes. It does not read 
 + An IPv4 address for a name
 - Another name that this name stands for
 - The mail server for a domain
-- The name for an address
+- The host name that belongs to an address
 h The A stands for address.
 e A is IPv4, AAAA is IPv6.
 = cname 2
 ? What is a CNAME record?
 + An alias pointing one name at another
-- An IPv6 address
-- A record of who owns the domain
-- A list of name servers
+- An IPv6 address, and the name that it belongs to
+- A record of who owns the domain and how to reach them
+- A list of name servers, and the order to ask them in
 h C is for canonical.
 e Looking up the alias leads to the canonical name's records.
 = ttl 2
@@ -534,9 +534,9 @@ e The hosts: line lists the sources in order.
 = ptr 3
 ? What does a reverse DNS lookup find?
 + The name registered for an address
-- The address registered for a name
-- The routers between two hosts
-- The owner of a network card
+- The address that is registered for a name, and how long it lasts
+- The list of routers that lie between the two hosts
+- The maker of the network card behind it
 h It runs the usual lookup backwards.
 e A PTR record gives the name for an address.
 
@@ -576,31 +576,31 @@ e -l listening, -t TCP, -n numbers, -p the process.
 = loopback 2
 ? A service listens on 127.0.0.1 only. Who can connect to it?
 + Programs on the same machine
-- Any machine on the network
+- Any machine on the same network, or behind it
 - Only machines on the same subnet
-- Only root
+- Only root, and services that run as root
 h That address has a special meaning.
 e The loopback address is not reachable from outside.
 = refused 2 value,service
 ? curl reports connection refused. What is the most likely meaning?
 + Nothing is listening on that address and port
 - The name did not resolve
-- The server returned an error page
+- The server answered, but it sent back an error page to the client
 - The request timed out on the way
 h Something did answer, and said no.
 e A refusal is the machine answering that the port is closed.
 = health-503 2 hosts,value
 ? A health check answers with HTTP 503. What do you know?
 + The service answers but says it cannot do its job
-- Nothing is listening on that port on the server
-- Your machine could not look up the server's name
+- Nothing at all is listening on that port, so the connection was turned away
+- Your machine could not look up the server's name, so it never connected
 - The service is stopped and nothing answered you
 h You got an HTTP reply at all.
 e Any HTTP status means something accepted the connection and replied.
 = timeout 2
 ? A connection times out rather than being refused. What does that suggest?
 + Packets are being dropped or the host is unreachable
-- The port is closed and the host said so
+- The port is closed, and the host at the other end has told you so
 - The password was wrong
 - The service answered too quickly
 h A refusal is a reply; this is silence.
@@ -616,7 +616,7 @@ e ip addr lists interfaces and their addresses.
 = default-route 2
 ? A server reaches its own subnet but nothing beyond. What do you check first?
 + The default route
-- The hosts file
+- The hosts file on the server
 - The SSH keys
 - The disk space
 h Traffic for elsewhere has to be sent somewhere.
@@ -641,7 +641,7 @@ e HTTPS uses 443 by default.
 ? What does TCP provide that UDP does not?
 + Ordered delivery with retransmission
 - Addresses and port numbers
-- Encryption
+- Encryption of everything that is sent
 - Lower overhead
 h One of them sets up a connection first.
 e TCP keeps order and resends lost data. Neither encrypts by itself.
@@ -678,11 +678,11 @@ e Those ranges are not routed on the public internet.
 h 32 bits in all, 24 of them fixed.
 e 8 bits remain, giving 256 addresses, of which 254 can usually be given to hosts.
 = bind-all 3
-? What does a service listening on 0.0.0.0 accept?
+? `ss` shows a program listening on `0.0.0.0:8080`. Which connections can reach it?
 + Connections on every IPv4 address of the machine
 - Connections from the machine itself, and no others
-- No connections until a real address is set
-- Only connections made to its IPv6 addresses
+- No connections until a real address is set, either by hand or by DHCP
+- Only connections made to its IPv6 addresses, never to IPv4 ones
 h Compare it with the loopback address.
 e 0.0.0.0 means all local IPv4 addresses, so a firewall decides who gets through.
 = ufw 2
@@ -698,7 +698,7 @@ e ufw status lists whether it is on and what it allows.
 ? A command fails at once with "Network is unreachable". Where is the problem?
 + This machine has no route to that address
 - The remote service is stopped
-- A remote firewall is dropping packets
+- A firewall on the far side is quietly dropping the packets
 - The DNS server gave a wrong answer
 h Did anything leave the machine?
 e The kernel found no route, so nothing was sent.
@@ -715,8 +715,8 @@ e The longest matching prefix wins.
 = listen-all 1
 ? What does a service listening on 0.0.0.0 accept?
 + Connections to any of the machine's IPv4 addresses
-- Only connections from the machine itself
-- Only connections from the local network
+- Only connections that come from programs on the machine itself
+- Only connections that come from machines on the same local network
 - No connections until a firewall rule exists
 h 0.0.0.0 is not one particular card.
 e It binds every IPv4 address the machine has.
@@ -724,9 +724,9 @@ e It binds every IPv4 address the machine has.
 = listen-loopback 2
 ? curl to 127.0.0.1:8080 works on a server, but another computer is refused. What is the likely cause?
 + The service listens only on the loopback address
-- The service stopped after you tested it
-- The server's disk is too full to answer
-- The other computer cannot use DNS at all
+- The service stopped in the moment between your test and theirs
+- The server's disk is too full for it to answer a remote request
+- The other computer cannot use DNS, so it cannot send any request
 h Check the Local Address column of ss.
 e A loopback listener cannot be reached from outside.
 
@@ -742,7 +742,7 @@ e Only requests to the IPv6 loopback arrive there.
 = curl-refused 1
 ? curl reports "Connection refused" at once. What is the most direct thing to check?
 + Whether something listens on that address and port
-- Whether the DNS server answers lookups
+- Whether the DNS server is answering lookups from this machine at all
 - Whether the disk on the server is full
 - Whether your user is allowed to use sudo
 h The machine answered, and said no.
@@ -754,7 +754,7 @@ e A refusal usually means nothing is listening there, or a rule rejects it.
 + sudo usermod -aG reports sam
 - sudo usermod -G reports sam
 - sudo groupadd reports sam
-- sudo chown sam reports
+- sudo chown -R sam:reports /home/sam
 h One letter means append.
 e Without -a, -G replaces the whole list of supplementary groups.
 = id 1 member
@@ -768,23 +768,23 @@ e id prints the user, primary group and every supplementary group.
 = new-file-group 2 folder
 ? A user creates a file in an ordinary shared directory. Which group does the file get?
 + The user's primary group
-- The directory's group
-- The root group
+- The directory's group, and its mode as well
+- The group of root, whoever made it
 - Every group the user is in
 h Nothing special is set on the directory.
 e A new file takes its creator's primary group unless the directory says otherwise.
 = setgid 3 folder
 ? What does the setgid bit on a directory do?
 + New files in it take the directory's group
-- Only the owner can delete files in it
+- Only the person who owns a file may delete it from that directory
 - Files in it run as root
-- New members join its group automatically
+- Users who are added to its group later get the files as well
 h It is about which group new things belong to.
 e It keeps files in a shared folder belonging to the team.
 = new-session 2 member
 ? A user was just added to a group but is still refused. What is a likely reason?
 + Their current session started before the change
-- Group changes need a reboot of the server
+- Group changes take effect only after the whole server is restarted
 - Groups do not apply to directories
 - The group needs a password
 h Think about when a session learns its groups.
@@ -793,7 +793,7 @@ e Group membership is read when a session starts. Sign out and in again.
 ? Which file lists local user accounts?
 + /etc/passwd
 - /etc/users
-- /etc/group
+- /etc/security/users.conf
 - /var/users
 h Its name suggests passwords, which are now kept elsewhere.
 e /etc/passwd lists accounts; password hashes are in /etc/shadow.
@@ -809,16 +809,16 @@ e Keeping hashes in a root-only file protects them from being cracked.
 ? Which command lists the members of the group reports?
 + getent group reports
 - cat /etc/reports
-- id reports
+- id -nG reports --zero
 - members --all
 h The same tool looks up hosts and users.
 e The last field of the line lists supplementary members.
 = useradd-system 2
 ? Why give a service its own account with no login shell?
 + So a break-in gains little and nobody signs in as it
-- So the service starts faster and uses less memory
-- So the service can read every file that it needs
-- So the service needs no permissions on any file
+- So the service starts faster, and uses less memory while it runs
+- So the service can read every file that it might ever need
+- So the service can do its work without permissions on any of the files
 h Think about what an attacker would get.
 e A narrow account limits the damage a faulty or attacked service can do.
 = sudo-l 2
@@ -864,24 +864,24 @@ e Owner and group have full access, others none; the 2 keeps new files in the gr
 = primary 3 folder
 ? How do newgrp or sg differ from being added to a group with usermod?
 + They change one session, not the account
-- They create a new group for one session
-- They remove the account from a group
-- They change which group owns a file
+- They create a new group that lasts until the session ends
+- They remove the account from one group, and add it to another
+- They change which group owns a file, and nothing else
 h One change is temporary.
 e newgrp starts a shell with a different current group; usermod changes membership itself.
 
 = usermod-without-a 2
 ? What happens with `usermod -G labops sam`, without `-a`?
 + sam is removed from other supplementary groups
-- sam is added to labops as well
-- The command is refused
+- sam is added to labops and stays in all the other groups as well
+- The command is refused, and sam stays in the same groups as before
 - labops is created
 h -a means append.
 e -G alone sets the whole list.
 
 # scheduling
 = timer-unit 1 timer
-? Which command lists systemd timers and when each runs next?
+? A nightly job is run by a systemd timer, not by cron. How do you see when it runs next?
 + systemctl list-timers
 - crontab -l
 - systemctl status cron.d
@@ -891,15 +891,15 @@ e crontab shows cron jobs only.
 = persistent 3 timer
 ? What does Persistent=true do in a timer?
 + Runs a missed job after the machine starts again
-- Keeps the service running all the time
-- Retries the job until it succeeds
-- Stops the timer being disabled
+- Keeps the service running all the time between two scheduled runs
+- Keeps running the job again and again until it succeeds
+- Stops anyone from disabling the timer or changing its schedule
 h Think about a machine that was off at the scheduled time.
 e It covers runs missed while the machine was off.
 = test-job 2 timer,script,owner
 ? You repaired a nightly job run by a timer. How do you prove it now works?
 + Start its service by hand and read the result
-- Wait until tomorrow
+- Wait until the timer fires tonight and look in the morning
 - Check that the timer is enabled
 - Run the script as root
 h Run it the way the timer will.
@@ -955,25 +955,25 @@ e crontab -e edits the current user's table and installs it.
 = cron-env 3 script
 ? A script runs in your terminal but fails from cron with command not found. Why?
 + Cron has a shorter PATH and very few variables
-- Cron can only run programs, not shell scripts
+- Cron can only run compiled programs, and will not run shell scripts
 - Cron runs on an older kernel than your terminal
-- Cron uses a clock that is set to another time
+- Cron uses a different time zone, so the script starts too early
 h Think about what your shell sets up that cron does not.
 e Use full paths or set PATH in the job.
 = oncalendar 2 timer
 ? What does OnCalendar=daily mean in a timer?
 + Run once a day, at midnight
 - Run every 24 minutes
-- Run at boot every day
-- Run at noon each day
+- Run every time the machine boots, once each day
+- Run at noon, and again at midnight, each day
 h daily is a shorthand for a fixed time.
 e It expands to *-*-* 00:00:00.
 = calendar-check 3 timer
 ? Which command checks when an OnCalendar expression will next fire?
 + systemd-analyze calendar "<expression>"
-- systemctl test-time "<expression>"
-- journalctl --next "<expression>"
-- date --timer "<expression>"
+- systemctl list-timers --calendar "<expression>"
+- journalctl --unit=backup.timer --since=tomorrow
+- date --date="<expression>" --iso-8601=seconds
 h One systemd tool analyses things.
 e It prints the normalized form and the next elapse.
 = exit-code 1 script
@@ -987,7 +987,7 @@ e Zero means success, and systemd treats anything else as a failure.
 = backup-verify 2
 ? What is the only sure sign that a backup is good?
 + Restoring from it and checking the data
-- The job reporting success
+- The job reporting success every night for a month
 - The file existing
 - The disk not being full
 h Ask what a backup is for.
@@ -995,9 +995,9 @@ e A backup that has never been restored is only hoped to work.
 = backup-separate 2
 ? Why keep a copy of backups on another machine or storage?
 + So one failure or attack cannot take both
-- So each backup finishes much faster
-- So file permissions stop mattering
-- So the files compress to a smaller size
+- So each backup, and each restore, finishes a good deal faster
+- So file permissions no longer matter for the data that was copied
+- So the files can be compressed to a smaller size, and be checked
 h Think about what a single disk failure would take.
 e A copy on the same disk shares its fate.
 
@@ -1029,15 +1029,15 @@ e A second kind of proof is needed. It reduces the risk, though not to zero.
 = hashing 2
 ? Why do systems store password hashes rather than passwords?
 + A stolen store does not directly reveal the passwords
-- Hashes are shorter to type
-- Hashes can be turned back when needed
+- Hashes are shorter than passwords, so they are quicker to type
+- Hashes can be turned back into passwords by the server when needed
 - It makes sign-in faster
 h Consider which direction the calculation can be run.
 e A hash is checked by hashing the attempt; salting and slow hashes resist guessing.
 = authn-authz 2
 ? What is the difference between authentication and authorization?
 + Proving who you are, versus deciding what you may do
-- Encrypting data, versus signing it
+- Encrypting the data on its way, versus signing it so it cannot be changed
 - Signing in, versus signing out
 - A password, versus a key
 h One question comes before the other.
@@ -1054,7 +1054,7 @@ e The public key goes in authorized_keys; the private key stays with you.
 ? Where does OpenSSH look for a user's accepted public keys by default?
 + ~/.ssh/authorized_keys
 - /etc/ssh/passwords
-- ~/.ssh/known_hosts
+- ~/.ssh/known_hosts_accepted
 - /var/ssh/keys
 h The file name says what the keys are allowed to do.
 e known_hosts is the other direction: servers your client has seen.
@@ -1069,7 +1069,7 @@ e A rebuilt server is one cause; someone in the middle is another. Check by anot
 = key-perms 3
 ? Why might SSH ignore a private key file with mode 644?
 + Others can read it, so it is not secret
-- A key file must also be executable
+- A key file must be executable before it can be used
 - Only root is allowed to own a key file
 - The key is too short to use that mode
 h Who should be able to read a private key?
@@ -1077,7 +1077,7 @@ e OpenSSH refuses private keys that other users can read.
 = kerberos-time 3 !
 ? Why do Kerberos sign-ins fail when a machine's clock is far out?
 + Tickets are only valid within a small time window
-- Passwords are derived from the date
+- Passwords are worked out from the current date and time
 - DNS stops answering
 - The disk becomes read only
 h Tickets carry times.
@@ -1087,7 +1087,7 @@ e A few minutes of skew is enough for tickets to be rejected.
 + A mistake or malware then has far more power
 - Administrator accounts cannot use email
 - It uses more memory
-- Logs are not kept for administrators
+- The system does not keep any logs of what administrators do
 h Think about what runs with your rights.
 e Whatever you run inherits your privileges.
 
@@ -1103,23 +1103,23 @@ e Containment limits damage while evidence is preserved.
 = benign 2 !
 ? A detection rule fires on an administrator's commands. What decides whether it is an incident?
 + Whether the person, time and purpose are accounted for
-- The rule firing at all
-- The command being run from a terminal
-- How many characters the command has
+- Whether the command was typed at a terminal or run by a scheduled script
+- Whether the command was run from a terminal, and typed by a person
+- How many characters the command has, and which switches it was given
 h An alert is a question, not a verdict.
 e Context and confirmation answer it.
 = preserve 2 !
 ? Why copy logs off a suspect machine early?
 + They may be overwritten or tampered with later
 - It makes the machine faster
-- It ends the attack
+- Copying them off ends the attack that is in progress
 - Logs cannot be read on the machine
 h Think about what can happen to them while you work.
 e Rotation or an attacker can remove evidence.
 = order-volatile 3 !
 ? Which evidence is usually lost first if a machine is switched off?
 + What is held in memory
-- Files on the disk
+- The files saved on the disk
 - Backups
 - Printed reports
 h Consider what needs power to exist.
@@ -1127,8 +1127,8 @@ e Running processes, connections and memory contents disappear at power off.
 = scope 2 !
 ? After confirming one compromised account, what should you find out next?
 + What else that account or source touched
-- Who wrote the software
-- How much the server cost
+- Who wrote the software that the attacker signed in to
+- How much the server cost, and when it is due to be replaced
 - Whether the logs are tidy
 h One finding is rarely the whole story.
 e Scoping finds the other accounts and machines involved.
@@ -1145,7 +1145,7 @@ e A missed attack is a false negative.
 + Close the way in and change the exposed passwords and keys
 - Delete all the logs so the system starts with a clean record
 - Keep the incident from users until the next planned update
-- Switch monitoring off so the system is not flagged again
+- Switch off monitoring, so that the system is not flagged a second time
 h Ask what would let it happen again.
 e Restoring without fixing the cause invites a repeat.
 = facts 2 !
@@ -1179,8 +1179,8 @@ e Updaters and monitoring tools call home on a timer too. The name’s length an
 ? You are sure an attacker is using one person’s password on a server you look after right now. What is the best first containment step?
 + Disable that account and end its sessions
 - Delete the account and its files
-- Clear the security log
-- Email the person and wait for a reply
+- Clear the security log, so that only new events are left
+- Email the person first and wait until they confirm it was not them
 h Stop the access while keeping the record.
 e Deleting the account removes evidence and the person’s work. Clearing the log destroys the trail. Waiting leaves the intruder inside. Disabling and ending sessions stops them and can be undone.
 
@@ -1198,7 +1198,7 @@ e ps aux shows every process, its user, CPU and memory use.
 + SIGTERM, asking the process to stop
 - SIGKILL, ending it at once
 - SIGHUP, restarting it
-- SIGSTOP, pausing it
+- SIGSTOP, pausing it until something resumes it
 h The default gives a program the chance to tidy up.
 e SIGTERM can be handled; SIGKILL (-9) cannot.
 = kill-9 2
@@ -1236,15 +1236,15 @@ e Load above the number of cores means processes are waiting, for the processor 
 = zombie 3
 ? What is a zombie process?
 + A finished process its parent has not yet collected
-- A process that has taken all of the free memory
-- A process that an attacker started and then hid
-- A running process that ps is not able to show
+- A process that has taken all of the free memory, and cannot be stopped
+- A process that an attacker started, and then hid from the list
+- A process that is still running but that ps has no way to show
 h It is already dead.
 e It holds only a table entry until the parent waits for it.
 = oom 2
 ? A process vanished and the kernel log mentions Out of memory. What happened?
 + The kernel killed it to free memory
-- The disk filled up
+- The disk filled up, so it could not carry on
 - It exited normally
 - A user signed out
 h The kernel protects itself when memory runs out.
@@ -1261,8 +1261,8 @@ e free reports RAM and swap; df is for disk space.
 ? What does raising a process's nice value do?
 + Lowers its scheduling priority
 - Raises its priority
-- Gives it more memory
-- Protects it from being killed
+- Gives it a larger share of memory
+- Protects it from being stopped when memory runs low
 h A nicer process gives way to others.
 e Nice runs from -20 to 19; higher means less urgent.
 = background 1
@@ -1285,7 +1285,7 @@ e lsof -i filters to network connections; ss -ltnp also works.
 = sc-kill-returns 2
 ? You kill a busy process and a new one with a different id appears within seconds. What explains it?
 + A service manager restarts it, so act on the service
-- The process id was reused by the same process
+- The kernel reused the old process, so it never really ended at all
 - kill only pauses a process
 - The server is out of memory
 h Who started it the first time?
@@ -1328,8 +1328,8 @@ e Many tiny files can use every inode.
 = deleted-open 3
 ? A large log was deleted but the space did not come back. Why?
 + A running process still holds the file open
-- Deleted files are kept for a week
-- df is always a day old
+- Deleted files are kept for a week in case someone wants them back
+- df only updates once a day, so it still shows yesterday's figure
 - Only a reboot frees any file
 h Removing a name is not the same as removing the data.
 e The space is freed when the last process closes it. lsof +L1 finds such files.
@@ -1352,15 +1352,15 @@ e lsblk shows devices, sizes and mount points.
 = logrotate 2
 ? What is logrotate for?
 + Keeping logs from growing without limit
-- Encrypting logs
-- Sending logs to users
+- Encrypting old logs, so that only administrators can read them
+- Sending each day's logs to the people who need them
 - Sorting logs by priority
 h Think about what happens to a log over months.
 e It renames, compresses and removes old logs on a schedule.
 = readonly 3
 ? A filesystem suddenly became read only. What is a likely reason?
 + The kernel found errors and protected the data
-- A user ran chmod on one of the files on it
+- A user ran chmod on one of the files that are stored on it
 - The network connection to the machine dropped
 - The system clock was moved to an earlier time
 h Check what the kernel logged.
@@ -1377,7 +1377,7 @@ e A dangling link names a path that no longer exists. A hard link would keep the
 ? Which command finds files over 100 MB under /var?
 + sudo find /var -type f -size +100M
 - sudo grep -size 100M /var
-- ls -S /var 100M
+- find /var -type f -newer 100M -exec ls {} \;
 - du --over 100M
 h One command searches by what a file is like.
 e find tests type and size; the plus means larger than.
@@ -1385,7 +1385,7 @@ e find tests type and size; the plus means larger than.
 = sc-full-no-files 3
 ? `df` shows a filesystem 100% full, but `du` on it adds up to far less. A large log was deleted an hour ago. What is the likely reason?
 + A running program still holds the deleted file open
-- du only counts hidden files
+- du leaves out hidden files, so it cannot count a deleted log
 - The filesystem shrank
 - df reports memory, not disk
 h Deleting removes a name. When is the space freed?
@@ -1394,7 +1394,7 @@ e The space comes back only when the program closes the file. Find it with lsof 
 = sc-inodes 3
 ? Creating a file fails with "No space left on device", yet `df -h` shows 40% free. What should you check next?
 + Whether the filesystem has run out of inodes, with df -i
-- Whether the file name is longer than allowed
+- Whether the file name is longer than the filesystem allows a name to be
 - Whether the system clock is set correctly
 - Whether swap space is switched on or off
 h Each file needs something besides space for its contents.
@@ -1404,8 +1404,8 @@ e Very many small files can use every inode while blocks remain. A long name giv
 = pipe 1
 ? What does the | symbol do between two commands?
 + Sends the output of the first into the second
-- Runs the second only if the first fails
-- Saves output to a file
+- Runs the second one only if the first one fails or is stopped
+- Saves the output of the first into a file named after the second
 - Runs both as root
 h Think of plumbing.
 e A pipe connects one program's output to the next one's input.
@@ -1420,9 +1420,9 @@ e Be careful with >: it empties the file first.
 = stderr 2
 ? What does 2>&1 do?
 + Sends errors to the same place as normal output
-- Runs the command twice
-- Hides all output
-- Sends output to a file named 1
+- Runs the command twice, and keeps only the second result
+- Hides all of the output, both the normal lines and the errors
+- Sends the normal output to a new file that is named 1
 h The numbers are stream numbers.
 e 1 is standard output and 2 is standard error.
 = and 2
@@ -1453,22 +1453,22 @@ e man pages describe options and files.
 ? Which command shows the path of the program that will run?
 + command -v <name>
 - find <name>
-- whereami <name>
+- find / -name <name> -executable
 - ls <name>
 h Ask the shell how it would resolve the name.
 e command -v follows PATH and also reports built-ins and aliases.
 = glob 2
 ? What does the shell do with *.log before running a command?
 + Replaces it with the matching file names
-- Passes the star to every program
-- Deletes matching files
-- Searches inside the files
+- Passes the star on unchanged, and each program expands it itself
+- Deletes the files that match, and then runs the command
+- Searches inside each file, and passes on the lines that match
 h The expansion happens before the program starts.
 e The program receives the file names. Quote the pattern to pass it through.
 = quotes 3
 ? How do single quotes differ from double quotes?
 + Only double quotes expand variables
-- Only single quotes expand variables
+- Only single quotes expand variables, and commands too
 - Only single quotes can run a command
 - Neither one ever expands a variable
 h Try echoing a variable with each.
@@ -1484,7 +1484,7 @@ e Type part of the command after Ctrl+R.
 = set-e 3 script
 ? What does set -e do in a shell script?
 + Stops the script when a command fails
-- Prints every line before running it
+- Prints every line of the script before running it
 - Exports all variables
 - Runs the script as root
 h e stands for something that went wrong.
@@ -1492,9 +1492,9 @@ e It stops errors being passed over; set -x prints commands.
 = shebang 2 script
 ? What does the line #!/bin/sh at the top of a script do?
 + Names the program that runs the script
-- Comments out the whole file
-- Makes the file executable
-- Imports the system settings
+- Comments out the whole file, so that nothing in it is run
+- Makes the file executable without chmod
+- Loads the system settings before the script
 h The kernel reads it when you run the file directly.
 e Without execute permission it still cannot be run as ./script.
 
@@ -1502,16 +1502,16 @@ e Without execute permission it still cannot be run as ./script.
 = apt-update 1
 ? What does sudo apt update do?
 + Refreshes the list of available packages
-- Upgrades every installed package
-- Installs a package
-- Removes unused packages
+- Upgrades every installed package to its newest version
+- Installs any package that is missing, and repairs broken ones
+- Removes packages that are unused, and clears the download cache
 h It updates what apt knows, not what is installed.
 e apt upgrade installs the newer versions.
 = apt-upgrade 1
 ? Which command installs newer versions of installed packages?
 + sudo apt upgrade
 - sudo apt update
-- sudo apt list
+- sudo apt list --upgradable
 - sudo apt show
 h Refreshing the list comes first; this comes second.
 e upgrade applies what update found.
@@ -1528,7 +1528,7 @@ e dpkg -S searches the installed packages' file lists.
 + Purge also deletes the system settings
 - Purge keeps the settings for next time
 - Remove also deletes the users' own files
-- They do exactly the same thing
+- They do the same thing, and purge is the older name
 h One is more thorough.
 e remove leaves configuration files behind.
 = unattended 2
@@ -1542,7 +1542,7 @@ e Delay leaves a known way in.
 = signed 3
 ? Why does apt check repository signatures?
 + To know packages are genuine and unaltered
-- To make the downloads finish more quickly
+- To make downloads finish sooner, and use less space
 - To record which user installed each package
 - To pick whichever mirror has the newest copy
 h Downloads pass through places you do not control.
@@ -1550,8 +1550,8 @@ e A bad or missing signature is a warning not to install.
 = snapshot-before 2
 ? What is sensible before a large upgrade on an important server?
 + Take a tested backup or snapshot
-- Delete the logs
-- Disable the firewall
+- Delete the old logs, to free as much space as you can
+- Turn the firewall off until it is done
 - Remove all users
 h Plan the way back first.
 e If the upgrade fails you can return to a known state.

@@ -8,6 +8,7 @@ public static class FormerAnswers
 {
     public static readonly (string Id, string Answer)[] All =
     [
+        ("bank.sudo-test", "sudo -u svc test -r /etc/app.conf && echo yes"),
         ("bank.chmod-symbolic", "Adds read permission for the file's group, leaving the rest as it was"),
         ("bank.timeline", "So their order, and therefore cause and effect, can be seen"),
         ("bank.nxdomain", "No address was found for the name, so no connection was tried"),

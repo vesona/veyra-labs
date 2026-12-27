@@ -67,6 +67,11 @@
     "To empty a log that is in use, truncate it instead of deleting it."
   ],
   "cause": "A deleted log file was still held open by a running process",
+  "causeOthers": [
+    "The collector had at once written a new debug log of the same size",
+    "Thousands of small files had used up every inode on the filesystem",
+    "The export had reached a disk quota that was set for its own account"
+  ],
   "solution": [
     "sudo systemctl restart metrics-collector"
   ],

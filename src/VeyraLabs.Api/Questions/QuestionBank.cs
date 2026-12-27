@@ -172,7 +172,7 @@ public static class QuestionBank
 
     /// <summary>
     /// "What was behind it?" for a problem the learner has submitted, built from the steps that broke it. The wrong
-    /// answers are general statements, never another problem's solution.
+    /// answers are never another problem's solution.
     /// </summary>
     public static Question? Recall(string attemptId, ExerciseDefinition exercise, Random random)
     {
@@ -180,8 +180,10 @@ public static class QuestionBank
         if (broken.Length == 0 && exercise.Cause.Length == 0) return null;
         // A problem that states its own cause needs nothing in the table above.
         var answer = exercise.Cause.Length > 0 ? new Cause("", "service", exercise.Cause) : Causes.First(c => c.Key == broken[0]);
-        var wrong = Causes.Where(c => !broken.Contains(c.Key)).OrderBy(c => c.Family == answer.Family ? 0 : 1)
-            .ThenBy(_ => random.Next()).Take(3).Select(c => c.Text).ToArray();
+        // A problem with its own cause brings the wrong ones that belong beside it.
+        var wrong = exercise.CauseOthers.Length > 0 ? exercise.CauseOthers
+            : [.. Causes.Where(c => !broken.Contains(c.Key)).OrderBy(c => c.Family == answer.Family ? 0 : 1)
+                .ThenBy(_ => random.Next()).Take(3).Select(c => c.Text)];
         return new Question("recall." + attemptId, exercise.Skills[0], exercise.Difficulty,
             $"Think back to \"{exercise.Title}\". Which of these was {(broken.Length > 1 ? "one of the causes" : "the cause")}?",
             answer.Text, wrong, exercise.RootCause, FaultOps(exercise), Hint: exercise.Hints[0]) { Os = exercise.Os };

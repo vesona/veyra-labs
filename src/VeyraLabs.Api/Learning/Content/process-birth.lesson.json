@@ -75,7 +75,7 @@
       "wrong": [
         "It was not found",
         "It was killed by signal number 126 while it was starting",
-        "It ran and succeeded"
+        "It ran to the end and reported that it succeeded"
       ],
       "why": "126 is the shell's status for a command it cannot run."
     },

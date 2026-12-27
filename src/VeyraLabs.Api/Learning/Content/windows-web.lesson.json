@@ -21,14 +21,14 @@
     {
       "title": "Sites, bindings and pools",
       "text": [
-        "A **site** is a folder of content with one or more **bindings**: protocol, port, address and host name that it answers on. Two sites can share port 443 when their host names differ.",
+        "A **site** is a folder of content with one or more **bindings**: protocol, port, address and host name that it answers on. Two sites can share port 443 when their host names differ. With a certificate each, turn on **Server Name Indication** on the bindings.",
         "Requests are handled by an **application pool**, one or more worker processes named `w3wp.exe`. Separate pools keep one crashing site from taking the others down."
       ]
     },
     {
       "title": "The pool's identity",
       "text": [
-        "By default a pool runs as **ApplicationPoolIdentity**, a virtual account called `IIS AppPool\\` followed by the pool name. That account needs read access to the site's files.",
+        "By default a pool runs as **ApplicationPoolIdentity**, a virtual account called `IIS AppPool\\` followed by the pool name. That account needs to read the site's files and settings. Anonymous visitors are by default the built-in **IUSR** account, which needs read access to the content too.",
         "A pool that cannot start, or has stopped after repeated failures, makes its sites answer **503 Service Unavailable**. The System log usually says why. A **500** means a request was handled and something went wrong in it. **401** and **403** are about who may see it."
       ]
     },
@@ -42,7 +42,7 @@
     {
       "title": "Renewing",
       "text": [
-        "A certificate has an end date. Renewing gives a new certificate, and putting it in the store changes nothing until the binding uses it. `Get-ChildItem Cert:\\LocalMachine\\My` lists certificates with their names and end dates.",
+        "A certificate has an end date. Renewing gives a new certificate, and putting it in the store changes nothing until the binding uses it, unless automatic certificate rebind is turned on. `Get-ChildItem Cert:\\LocalMachine\\My` lists certificates with their names and end dates.",
         "Keep a list of end dates and renew early. Remember that the private key has to be there too."
       ],
       "walk": [
@@ -67,8 +67,8 @@
       "prompt": "Every page of one site returns 503. What do you check first?",
       "answer": "Whether its application pool is running",
       "wrong": [
-        "Whether the DNS zone has an MX record",
-        "Whether the browser has an old history",
+        "Whether the DNS zone for the site has an MX record",
+        "Whether the visitor has a newer browser",
         "Whether the page files are very large"
       ],
       "why": "A stopped pool has nothing to hand requests to."
@@ -102,7 +102,7 @@
       "wrong": [
         "That its file is larger than the old one",
         "That the pool has the certificate's name",
-        "That the server was restarted today"
+        "That the server has been restarted since today"
       ],
       "why": "The name in the certificate must match the name in the address."
     },

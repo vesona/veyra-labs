@@ -20,13 +20,13 @@
     {
       "title": "Find the busy one",
       "text": [
-        "`ps aux --sort=-%cpu` lists processes with the busiest first. `%CPU` near 100 means one whole processor."
+        "`ps aux --sort=-%cpu` lists processes by processor use, averaged since each one started, so an old process that has only now become busy can rank low. `top` shows what is busy this moment. `%CPU` near 100 means one whole processor."
       ],
       "walk": [
         {
           "command": "ps aux --sort=-%cpu | head -3",
-          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nnobody       307 96.2  0.0   2888  1928 ?        Rs   06:55   0:00 /bin/sh -c while :; do :; done",
-          "note": "An endless loop that does nothing."
+          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nnobody       210 99.8  0.0   2888  1880 ?        Rs   19:17   0:24 /bin/sh -c while :; do :; done\nroot           1  1.2  0.0  23684 15256 ?        Ss   19:16   0:00 /sbin/init",
+          "note": "The first is an endless loop that does nothing. The process number differs on every machine."
         }
       ]
     },
@@ -38,7 +38,7 @@
       ],
       "walk": [
         {
-          "command": "systemctl status 307",
+          "command": "systemctl status 210",
           "output": "● search-indexer.service - Search indexer\n     Loaded: loaded (/etc/systemd/system/search-indexer.service; enabled; preset: enabled)\n     Active: active (running)",
           "note": "\"enabled\" means it starts at every boot."
         }

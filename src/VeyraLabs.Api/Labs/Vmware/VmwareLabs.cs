@@ -95,12 +95,13 @@ public sealed partial class VmwareLabs(IVmrun vmrun, ISshConnector ssh, Store st
         return running;
     }
 
-    public async Task ResumeProblemAsync(LabRecord lab, string name, bool serviceRunning, bool confirmed, CancellationToken cancel)
+    public async Task ResumeProblemAsync(LabRecord lab, string name, bool serviceRunning, bool confirmed, CancellationToken cancel,
+        Action? reverted = null)
     {
         RequireConfirmation(confirmed);
         RequireSaveName(name);
         using var task = Activity.Begin("Loading the saved problem.");
-        await RevertAsync(lab, name, cancel);
+        await RevertAsync(lab, name, cancel, reverted);
         using var connection = await ConnectVerifiedAsync(lab, cancel);
         await Guest(lab.Os).SetServiceAsync(connection, serviceRunning, cancel);
     }
@@ -157,12 +158,14 @@ public sealed partial class VmwareLabs(IVmrun vmrun, ISshConnector ssh, Store st
         return running;
     }
 
-    private async Task RevertAsync(LabRecord lab, string name, CancellationToken cancel)
+    /// <param name="reverted">Called once the disk is back, even if starting the VM then fails.</param>
+    private async Task RevertAsync(LabRecord lab, string name, CancellationToken cancel, Action? reverted = null)
     {
         if (!(await ListSnapshotsAsync(lab.VmxPath, cancel)).Contains(name))
             throw new LabException($"No '{name}' snapshot to restore. Restore the VM manually in VMware.");
         Activity.Step("Reverting the VM to its snapshot.");
         await vmrun.RunAsync(cancel, "revertToSnapshot", lab.VmxPath, name);
+        reverted?.Invoke();
         // The snapshot carries its own VM settings; check them before powering on.
         RequireSafe(lab.VmxPath, lab.Os);
         Activity.Step("Starting the VM.");
@@ -217,12 +220,12 @@ public sealed partial class VmwareLabs(IVmrun vmrun, ISshConnector ssh, Store st
     }
 
     /// <summary>Reverts to the baseline snapshot using VMware only, so it works even if the guest is broken.</summary>
-    public async Task RestoreAsync(LabRecord lab, bool confirmed, CancellationToken cancel)
+    public async Task RestoreAsync(LabRecord lab, bool confirmed, CancellationToken cancel, Action? reverted = null)
     {
         RequireConfirmation(confirmed);
         using var task = Activity.Begin("Reverting the VM to its snapshot.");
         var newer = (await ListSnapshotsAsync(lab.VmxPath, cancel)).Contains(ContainerSnapshot);
-        await RevertAsync(lab, newer ? ContainerSnapshot : Snapshot, cancel);
+        await RevertAsync(lab, newer ? ContainerSnapshot : Snapshot, cancel, reverted);
     }
 
     private static VmInspection RequireSafe(string vmxPath, string os)

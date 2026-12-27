@@ -18,6 +18,36 @@ public sealed class AttemptGateTests : IDisposable
         public Task<string> RunAsync(CancellationToken cancel, params string[] args) => answer;
     }
 
+    /// <summary>The disk goes back, and then the VM does not start.</summary>
+    private sealed class WillNotStart : IVmrun
+    {
+        public bool Available => true;
+        public Task<string> RunAsync(CancellationToken cancel, params string[] args) => args[0] == "start"
+            ? throw new LabException("The VM did not start.")
+            : Task.FromResult($"Total snapshots: 1\n{VmwareLabs.Snapshot}\n");
+    }
+
+    [Fact]
+    public async Task A_restore_that_fails_after_the_revert_still_ends_the_problem()
+    {
+        var vmx = Path.Combine(_directory, "lab.vmx");
+        File.WriteAllLines(vmx, ["guestOS = \"ubuntu-64\"", "ethernet0.present = \"TRUE\"",
+            "ethernet0.connectionType = \"hostonly\"", "ethernet0.generatedAddress = \"00:0c:29:aa:bb:cc\""]);
+        var store = new Store(Path.Combine(_directory, "restore.sqlite"));
+        store.SaveLab(new LabRecord("lab1", "Lab", vmx, "192.168.69.2", 22, "veyralab", "k", "f", "machine-1", "", DateTimeOffset.UtcNow));
+        store.SaveAttempt(new AttemptRecord
+        {
+            Id = "open", ExerciseId = "inventory-offline", ExerciseVersion = 1, Seed = 1, LabId = "lab1", Status = "active",
+            StartedAt = DateTimeOffset.UtcNow,
+        });
+        var attempts = new AttemptService(store, new ExerciseLibrary(), new VmwareLabs(new WillNotStart(), null!, store, _ => true));
+
+        await Assert.ThrowsAsync<LabException>(() => attempts.RestoreAsync("open", confirmed: true));
+
+        // The fault is gone from the VM, so the problem must not be left to pass.
+        Assert.Equal("abandoned", store.FindAttempt("open")!.Status);
+    }
+
     [Fact]
     public async Task A_long_job_on_a_vm_does_not_hold_up_a_simulated_server()
     {

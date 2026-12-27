@@ -40,6 +40,11 @@ plays it through the app. Add wrong fixes that must be refused to `<id>.play.jso
 - `approaches`, only for more than one sound fix: `[{ "how": "", "when": "", "solution": [""] }]`. Each is tested.
 - `judgment`, for difficulty 4: `[{ "question": "", "best": "", "others": [""], "why": "" }]`. Asked after submitting,
   unscored: order of work, risk, what to tell the user. See `inventory-port-and-firewall.exercise.json`.
+- `interview` and `ticketNote`, for a problem that is about asking: `support-vague-report.exercise.json` is the example.
+  `interview` writes what the two people say: each question has `id`, `text`, `answer`, `words` (to match it when typed)
+  and may have `after` (a follow-up), `learned` (kept under "What you know") and `key` (named afterwards if not asked).
+  Include questions that lead nowhere. `ticketNote` lists what a note holds (`label`, `words`, `tip`) and an `example`.
+  The feedback only looks for those words, so keep them specific.
 - `cause`, only for a new kind of fault: one sentence naming it, asked back later as a question.
 
 ## Operations (`args`)

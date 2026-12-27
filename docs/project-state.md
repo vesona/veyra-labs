@@ -42,6 +42,17 @@ The goal and the stages are in [learning.md](learning.md). Done, not pushed:
   not rechecked.
 - One hard problem and one hard project ask unscored questions about order, risk and what to say (`judgment`).
 - `vl new lesson` writes a blank lesson, so `vl check` refuses an unfinished one.
+- **One finished example of a badly explained problem** (`support-vague-report`), for the owner to judge the style before
+  more are made: written questions, some useless, follow-ups, "What you know", the usual machine checks, and after the
+  job a ticket note check by words only, with the questions that were worth asking. No model grades it. Not yet tried by
+  a real beginner, and the word check can be wrong either way.
+
+To check against a source, exactly:
+
+- `windows-pc-network`: what a `169.254.` address means, `ipconfig /renew` and `/flushdns`, `nslookup`,
+  `Test-NetConnection -ComputerName -Port`.
+- The two added questions in each of eight Windows and nine Rocky lessons, written from the lessons' own text.
+- `subnets`: the RFC references recorded for it.
 
 Walked as a beginner (12-27): first file tasks are presented as jobs, not faults; walkthroughs say what `cp`, `mv`,
 `mkdir` and `sed` did; terms in the first stage 2 lessons are defined. Seen and left for the AI thread: a finished

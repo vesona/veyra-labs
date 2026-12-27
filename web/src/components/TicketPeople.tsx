@@ -3,17 +3,24 @@ import { post, useApi } from '../lib/api'
 import { Fold } from './disclosure'
 import { Alert, Button } from './ui'
 
-type Person = { id: 'user' | 'manager'; name: string; role: string; questions: { id: string; text: string }[]; asked: { question: string; answer: string }[] }
+type Person = { id: 'user' | 'manager'; name: string; role: string; questions: { id: string; text: string }[]; asked: { question: string; answer: string; learned?: string }[] }
 
 /** The people behind the ticket. Their answers are written with the problem; a model only matches typed questions to them. */
-export default function TicketPeople({ attempt }: { attempt: string }) {
+export default function TicketPeople({ attempt, open }: { attempt: string; open?: boolean }) {
   const { data } = useApi<Person[]>(`/api/attempts/${attempt}/people`)
   const [latest, setLatest] = useState<Person[]>()
   const people = latest ?? data
   if (!people?.length) return null
+  const known = people.flatMap((p) => p.asked.map((a) => a.learned).filter(Boolean))
   return (
-    <Fold id="ticket-people" title="Ask the people behind the ticket">
+    <Fold id={open ? 'ticket-people-note' : 'ticket-people'} defaultOpen={open} title="Ask the people behind the ticket">
       {people.map((p) => <One key={p.id} person={p} attempt={attempt} answered={setLatest} />)}
+      {known.length > 0 && (
+        <div className="mt-5 border-t border-line pt-3">
+          <h3 className="font-serif font-semibold">What you know</h3>
+          <ul className="mt-1 list-disc pl-5">{known.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+        </div>
+      )}
     </Fold>
   )
 }

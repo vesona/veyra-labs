@@ -21,6 +21,7 @@ public sealed record Debrief(ScoreCard Card, string RootCause, string[] Learning
     public string[] Takeaways { get; init; } = [];
     public Approach[] Approaches { get; init; } = [];
     public Judgment[] Judgment { get; init; } = [];
+    public TicketFeedback? Note { get; init; }
     /// <summary>The commands that changed a simulated server, with what each caused.</summary>
     public JobStep[] Steps { get; init; } = [];
     /// <summary>How many other commands were run, which changed nothing.</summary>
@@ -42,6 +43,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
     AttemptEvent[] Events, SkillChange[] SkillChanges, bool Boxed, bool Investigation = false)
 {
     public ProjectBrief? Project { get; init; }
+    /// <summary>The write-up is a note on the ticket.</summary>
+    public bool TicketNote { get; init; }
     public bool WritingOptional { get; init; }
     /// <summary>A job to do with nothing to diagnose, so the page does not ask what was wrong.</summary>
     public bool Job { get; init; }

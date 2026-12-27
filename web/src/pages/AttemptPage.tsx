@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { jobs, rockyJobs } from '../cases/datacenter/jobs'
 import { openedFrom, remember } from '../lib/openedFrom'
 import Judgment from '../components/Judgment'
+import NoteFeedback from '../components/NoteFeedback'
 import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
@@ -142,7 +143,7 @@ export default function AttemptPage() {
           <p className="reading">{attempt.ticket}</p>
         </div>
         {project && <ProjectBrief key={attempt.id} attempt={attempt} checkable={active} />}
-        {active && !project && <TicketPeople key={attempt.id} attempt={attempt.id} />}
+        {active && !project && <TicketPeople key={attempt.id} attempt={attempt.id} open={attempt.ticketNote} />}
 
         {attempt.debrief && card && (
           <div ref={graded ? reveal : undefined} className="fade-in">
@@ -196,7 +197,7 @@ export default function AttemptPage() {
             <RelatedLessons exerciseId={attempt.exerciseId} />
             {attempt.explanation && (
               <>
-                <h3 className="mt-6 font-serif text-lg font-semibold">Your explanation</h3>
+                <h3 className="mt-6 font-serif text-lg font-semibold">{attempt.ticketNote ? 'Your note' : 'Your explanation'}</h3>
                 <blockquote className="reading mt-1 border-l-3 border-line pl-4 whitespace-pre-wrap text-muted">{attempt.explanation}</blockquote>
               </>
             )}
@@ -206,6 +207,7 @@ export default function AttemptPage() {
 
         {attempt.debrief && (
           <>
+            {attempt.debrief.note && <NoteFeedback note={attempt.debrief.note} />}
             {attempt.explanation && <ExplanationReview attempt={attempt} onReviewed={(review) => setData({ ...attempt, review })} />}
             <TutorChat attempt={attempt} onAnswered={reload} />
           </>
@@ -257,8 +259,8 @@ export default function AttemptPage() {
               </div>
             </Step>
 
-            <Step number={3} title={project ? 'Explain and submit' : attempt.job ? 'Check your work' : 'Explain and check'} htmlFor="explanation" help={project ? 'Say what you built and why it is set up that way.' : attempt.job ? 'Look once more, then press the button. A note is optional.' : 'Explain the cause and what you changed.'} last>
-              <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : 'The cause was … I fixed it by … I checked it with …'} />
+            <Step number={3} title={project ? 'Explain and submit' : attempt.job ? 'Check your work' : attempt.ticketNote ? 'Write the ticket note and check' : 'Explain and check'} htmlFor="explanation" help={project ? 'Say what you built and why it is set up that way.' : attempt.job ? 'Look once more, then press the button. A note is optional.' : attempt.ticketNote ? 'For the next person: who it stopped, what they saw, what you found, what you changed and how you know it works.' : 'Explain the cause and what you changed.'} last>
+              <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : attempt.ticketNote ? '… could not … I found … I changed … I checked it by …' : 'The cause was … I fixed it by … I checked it with …'} />
               <p className="text-sm text-muted">{walked ? 'Optional after a walkthrough.' : free ? 'Optional.' : toGo(explanation)}</p>
               <div className="mt-2">
                 <Button disabled={!!busy || (!walked && !free && explanation.trim().length < 20)} onClick={() => act('submit', 'submit', { text: explanation })}>

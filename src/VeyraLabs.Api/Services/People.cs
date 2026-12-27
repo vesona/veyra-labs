@@ -11,8 +11,12 @@ public sealed record PersonName(string? Name = null, string? Role = null);
 public sealed record PersonSheet(string? Extends = null, PersonName? User = null, PersonName? Manager = null, Dictionary<string, string>? Answers = null);
 public sealed record PeopleFile(PersonSheet Default, Dictionary<string, PersonSheet> Families);
 
-public sealed record PersonQuestion(string Id, string Text);
-public sealed record PersonAsked(string Question, string Answer);
+public sealed record PersonQuestion(string Id, string Text)
+{
+    /// <summary>Words that point at it when typed. Only a problem's own questions carry them.</summary>
+    [JsonIgnore] public string[] Words { get; init; } = [];
+}
+public sealed record PersonAsked(string Question, string Answer, string Learned = "");
 /// <summary><c>Id</c> is "user" or "manager".</summary>
 public sealed record Person(string Id, string Name, string Role, PersonQuestion[] Questions, PersonAsked[] Asked);
 public sealed record AskPerson(string Person, string? Topic = null, string? Text = null);
@@ -25,7 +29,7 @@ public sealed partial class PeopleJson : JsonSerializerContext;
 
 /// <summary>
 /// The people behind a ticket: whoever uses the server and their manager, who can be asked about it. Every answer is
-/// written in People.json. A model only works out which question was meant, so it can never add or change a fact.
+/// written in People.json or with the problem. A model only works out which question was meant, so it can never add or change a fact.
 /// </summary>
 public sealed class People(AttemptService attempts, Store store, AiClient ai)
 {
@@ -84,12 +88,31 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
     public static (Person User, Person Manager, Dictionary<string, string> Answers) Of(ExerciseDefinition written, int seed)
     {
         var (user, manager, answers) = Sheet(written.Operations.FirstOrDefault()?.Op ?? "");
-        var named = ExerciseLibrary.Instantiate(written with { Ticket = "{who}|{person}|{manager}" }, seed).Ticket.Split('|');
+        var filled = ExerciseLibrary.Instantiate(written with { Ticket = "{who}|{person}|{manager}" }, seed);
+        if (filled.Interview is { } talk)
+            return (Scripted("user", talk.User), Scripted("manager", talk.Manager),
+                talk.User.Questions.Concat(talk.Manager.Questions).ToDictionary(q => q.Id, q => q.Answer));
+        var named = filled.Ticket.Split('|');
         string Or(string value, string fallback) => value.StartsWith('{') ? fallback : value;
         var userName = Or(named[0], Or(named[1], user.Name!));
         var managerName = Or(named[2], manager.Name!);
         return (new("user", userName, user.Role!, ForUser, []),
             new("manager", managerName == userName ? manager.Name! : managerName, manager.Role!, ForManager, []), answers);
+    }
+
+    private static Person Scripted(string id, ScriptedPerson person) => new(id, person.Name, person.Role,
+        person.Questions.Select(q => new PersonQuestion(q.Id, q.Text) { Words = q.Words }).ToArray(), []);
+
+    /// <summary>The answers heard so far in an attempt.</summary>
+    public static string[] Heard(IEnumerable<string> results) =>
+        results.Where(r => r.Contains('\n')).Select(r => r.Split('\n', 2)[1]).ToArray();
+
+    /// <summary>A follow-up is offered only once the question before it has been asked.</summary>
+    private static Person Open(Person person, ExerciseDefinition exercise, string[] heard)
+    {
+        if (exercise.Interview is not { } talk) return person;
+        var all = talk.User.Questions.Concat(talk.Manager.Questions).ToDictionary(q => q.Id);
+        return person with { Questions = person.Questions.Where(q => all[q.Id].After is not { } before || heard.Contains(all[before].Answer)).ToArray() };
     }
 
     public Person[] List(string id)
@@ -99,10 +122,14 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
         if (exercise.Project) return []; // a project's requirements are its brief
         var (user, manager, _) = Of(exercise, attempt.Seed);
         var events = store.Events(id);
-        Person With(Person person) => person with
+        var heard = Heard(events.Where(e => e.Action.StartsWith(Said)).Select(e => e.Result));
+        var filled = ExerciseLibrary.Instantiate(exercise, attempt.Seed).Interview;
+        var written = filled is null ? [] : filled.User.Questions.Concat(filled.Manager.Questions).ToArray();
+        Person With(Person person) => Open(person, exercise, heard) with
         {
             Asked = events.Where(e => e.Action == Said + person.Name && e.Result.Contains('\n'))
-                .Select(e => e.Result.Split('\n', 2)).Select(p => new PersonAsked(p[0], p[1])).ToArray(),
+                .Select(e => e.Result.Split('\n', 2))
+                .Select(p => new PersonAsked(p[0], p[1], written.FirstOrDefault(q => q.Answer == p[1])?.Learned ?? "")).ToArray(),
         };
         return [With(user), With(manager)];
     }
@@ -116,12 +143,15 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
         var (user, manager, answers) = Of(exercise, attempt.Seed);
         var person = request.Person == "user" ? user : request.Person == "manager" ? manager
             : throw new LabException("There is nobody of that name.", 404);
+        person = Open(person, exercise, Heard(store.Events(id).Where(e => e.Action.StartsWith(Said)).Select(e => e.Result)));
+        var talk = exercise.Interview;
+        var unknown = talk is null ? Unknown : request.Person == "user" ? talk.User.Unknown : talk.Manager.Unknown;
 
         var question = person.Questions.FirstOrDefault(q => q.Id == request.Topic);
         var text = question?.Text ?? (request.Text ?? "").ReplaceLineEndings(" ").Trim();
         if (text.Length is 0 or > MaximumQuestion) throw new LabException($"Ask in up to {MaximumQuestion} characters.");
         question ??= await MeantAsync(person, text, cancel);
-        store.AddEvent(id, Said + person.Name, $"{text}\n{(question is null ? Unknown : answers[question.Id])}");
+        store.AddEvent(id, Said + person.Name, $"{text}\n{(question is null ? unknown : answers[question.Id])}");
         return List(id);
     }
 
@@ -147,7 +177,7 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
             };
             using var json = await ai.CompleteJsonAsync(settings with { Temperature = 0, MaxTokens = 100, TimeoutSeconds = Math.Min(settings.TimeoutSeconds, 15) }, model,
                 [new("system", "Match what was asked to the one listed question that means the same, or \"none\". Answer as JSON with one field, topic.\n"
-                    + string.Join('\n', person.Questions.Select(q => $"{q.Id}: {q.Text} (often worded with: {string.Join(", ", Words.First(w => w.Topic == q.Id).Words)})"))), new("user", text)],
+                    + string.Join('\n', person.Questions.Select(q => $"{q.Id}: {q.Text} (often worded with: {string.Join(", ", WordsFor(q))})"))), new("user", text)],
                 "person_topic", schema, cancel, think: false);
             var topic = json.RootElement.TryGetProperty("topic", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() : null;
             return person.Questions.FirstOrDefault(q => q.Id == topic);
@@ -155,7 +185,16 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
         catch (LabException) { return ByWords(person, text); }
     }
 
-    public static PersonQuestion? ByWords(Person person, string text) =>
-        Words.Where(w => w.Words.Any(word => text.Contains(word, StringComparison.OrdinalIgnoreCase)))
+    private static string[] WordsFor(PersonQuestion question) =>
+        question.Words.Length > 0 ? question.Words : Words.FirstOrDefault(w => w.Topic == question.Id).Words ?? [];
+
+    public static PersonQuestion? ByWords(Person person, string text)
+    {
+        bool Has(string word) => text.Contains(word, StringComparison.OrdinalIgnoreCase);
+        // A problem's own questions: the one with the most of its words in what was typed.
+        if (person.Questions.Any(q => q.Words.Length > 0))
+            return person.Questions.Where(q => q.Words.Any(Has)).OrderByDescending(q => q.Words.Count(Has)).FirstOrDefault();
+        return Words.Where(w => w.Words.Any(Has))
             .Select(w => person.Questions.FirstOrDefault(q => q.Id == w.Topic)).FirstOrDefault(q => q is not null);
+    }
 }

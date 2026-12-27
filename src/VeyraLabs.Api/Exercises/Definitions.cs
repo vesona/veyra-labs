@@ -51,6 +51,10 @@ public sealed record ExerciseDefinition
     public Approach[] Approaches { get; init; } = [];
     /// <summary>Decisions a good technician makes around the fix, asked after submitting and never scored.</summary>
     public Judgment[] Judgment { get; init; } = [];
+    /// <summary>Its own questions and answers for the people behind the ticket, when general ones would not do.</summary>
+    public Interview? Interview { get; init; }
+    /// <summary>Set when the write-up is a ticket note, to say afterwards what it may be missing.</summary>
+    public TicketNote? TicketNote { get; init; }
     /// <summary>A first task with nothing to diagnose: no written guess or explanation is asked for.</summary>
     public bool WritingOptional { get; init; }
     /// <summary>A scripting task: the learner writes a script, and its cases are the requirements.</summary>
@@ -252,11 +256,17 @@ public sealed partial class ExerciseLibrary
         }
 
         string Fill(string text) => Placeholder().Replace(text, m => values.GetValueOrDefault(m.Groups[1].Value, m.Value));
+        ScriptedPerson FillPerson(ScriptedPerson person) => person with
+        {
+            Questions = person.Questions.Select(q => q with { Answer = Fill(q.Answer), Learned = Fill(q.Learned) }).ToArray(),
+        };
         Dictionary<string, string> FillArgs(Dictionary<string, string> args) => args.ToDictionary(a => a.Key, a => Fill(a.Value));
 
         return def with
         {
             Ticket = Fill(def.Ticket),
+            Interview = def.Interview is not { } talk ? null : new(FillPerson(talk.User), FillPerson(talk.Manager)),
+            TicketNote = def.TicketNote is not { } note ? null : note with { Example = Fill(note.Example) },
             RootCause = Fill(def.RootCause),
             Hints = def.Hints.Select(Fill).ToArray(),
             Solution = def.Solution.Select(Fill).ToArray(),

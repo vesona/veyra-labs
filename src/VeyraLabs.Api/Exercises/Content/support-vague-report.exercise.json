@@ -6,7 +6,14 @@
   "category": "Support",
   "difficulty": 2,
   "estimatedMinutes": 20,
-  "ticket": "A message from the warehouse reads: \"The computer is broken. Nothing comes up since this morning.\" That is all it says. Their screen asks this server at http://127.0.0.1:{port}/health. Find out what they mean, fix it, and write your explanation as the note on the ticket.",
+  "ticket": "A message from the warehouse, sent at {time}, reads: \"The computer is broken.\" That is all it says. Find out what they mean, fix it, and write the note on the ticket.",
+  "variables": {
+    "time": [
+      "07:05",
+      "07:20",
+      "07:40"
+    ]
+  },
   "learningObjectives": [
     "Turn a vague report into one thing you can test",
     "Prove the fix by doing what the person was doing",
@@ -18,7 +25,7 @@
     "networking"
   ],
   "hints": [
-    "Ask the people behind the ticket what they were doing. Then make it fail yourself with curl.",
+    "Ask Lena what they were doing and what they saw. Then make it fail yourself.",
     "A running service can still answer with an error. Its journal says what it could not reach.",
     "The service looks for its database by name. Check where that name leads with getent hosts.",
     "Correct the line for db.veyra.internal in /etc/hosts so that it reads 127.0.0.1 db.veyra.internal."
@@ -53,5 +60,257 @@
       "type": "name_resolves_locally",
       "label": "The database name leads to this server"
     }
-  ]
+  ],
+  "interview": {
+    "user": {
+      "name": "Lena Ortiz",
+      "role": "warehouse shift lead",
+      "unknown": "Sorry, I don't follow. I just need the stock page back.",
+      "questions": [
+        {
+          "id": "doing",
+          "text": "What were you trying to do?",
+          "answer": "Look up stock on the screen by the loading door. I need the counts for the ten o'clock lorry.",
+          "words": [
+            "trying",
+            "doing",
+            "task",
+            "use it for",
+            "what for"
+          ],
+          "learned": "Lena needs stock counts from the screen by the loading door.",
+          "key": true
+        },
+        {
+          "id": "kind",
+          "text": "What kind of computer is it?",
+          "answer": "The grey one on the shelf by the door. It has a giraffe sticker on it.",
+          "words": [
+            "computer",
+            "model",
+            "machine",
+            "kind",
+            "make"
+          ]
+        },
+        {
+          "id": "screen",
+          "text": "Can you read me exactly what the screen says?",
+          "answer": "It says \"database unreachable\". There is an address along the top: http://127.0.0.1:{port}/health",
+          "words": [
+            "screen",
+            "say",
+            "message",
+            "error",
+            "read",
+            "see",
+            "exact",
+            "address"
+          ],
+          "after": "doing",
+          "learned": "The screen says \"database unreachable\" and asks http://127.0.0.1:{port}/health.",
+          "key": true
+        },
+        {
+          "id": "restart",
+          "text": "Have you tried turning it off and on again?",
+          "answer": "Twice. The second time I pulled the plug. Same words.",
+          "words": [
+            "restart",
+            "reboot",
+            "turn",
+            "off and on",
+            "tried",
+            "plug"
+          ],
+          "learned": "Restarting the screen changes nothing."
+        },
+        {
+          "id": "when",
+          "text": "When did it last work?",
+          "answer": "Yesterday, when the late shift finished at six. It was like this when I came in.",
+          "words": [
+            "when",
+            "last",
+            "since",
+            "worked",
+            "start"
+          ],
+          "learned": "It worked yesterday at six and failed before this morning.",
+          "key": true
+        },
+        {
+          "id": "internet",
+          "text": "Is the internet working?",
+          "answer": "My phone is fine. I couldn't tell you about that computer, I only use the stock page.",
+          "words": [
+            "internet",
+            "wifi",
+            "wi-fi",
+            "network",
+            "online"
+          ]
+        },
+        {
+          "id": "others",
+          "text": "Is it only your screen?",
+          "answer": "No. Marek's handheld shows the same thing. We are both counting on paper.",
+          "words": [
+            "only",
+            "others",
+            "anyone",
+            "else",
+            "colleague",
+            "everyone",
+            "affected"
+          ],
+          "learned": "A second device fails the same way, so the fault is probably not in one screen.",
+          "key": true
+        },
+        {
+          "id": "did",
+          "text": "Did you click or change anything?",
+          "answer": "No. I opened the stock page, same as every morning.",
+          "words": [
+            "click",
+            "change",
+            "touch",
+            "press",
+            "install",
+            "did you"
+          ]
+        }
+      ]
+    },
+    "manager": {
+      "name": "Dana Whitfield",
+      "role": "team manager",
+      "unknown": "I'm not the one to ask about that. Tell me what it means for the warehouse.",
+      "questions": [
+        {
+          "id": "changed",
+          "text": "Has anything changed since yesterday?",
+          "answer": "Not on this server that I know of. IT moved the database onto it last week, and the old database machine was switched off yesterday evening. I don't have the details.",
+          "words": [
+            "change",
+            "moved",
+            "different",
+            "update",
+            "since",
+            "new"
+          ],
+          "learned": "The database now lives on this server. The old database machine was switched off yesterday evening.",
+          "key": true
+        },
+        {
+          "id": "urgency",
+          "text": "How urgent is it?",
+          "answer": "The lorry leaves at ten. Paper works until then, but a wrong count goes out on it.",
+          "words": [
+            "urgent",
+            "deadline",
+            "soon",
+            "priority",
+            "when"
+          ],
+          "learned": "It is needed before the lorry at ten."
+        },
+        {
+          "id": "limits",
+          "text": "Is there anything I must not do?",
+          "answer": "Don't switch protections off or open anything wider than the job needs. If you must change something else, tell me.",
+          "words": [
+            "must not",
+            "avoid",
+            "allowed",
+            "careful",
+            "restrict"
+          ],
+          "learned": "Change only what the job needs."
+        },
+        {
+          "id": "done",
+          "text": "How will you know it is fixed?",
+          "answer": "Lena opens the stock page and sees counts, and it is still working tomorrow.",
+          "words": [
+            "know",
+            "fixed",
+            "done",
+            "success",
+            "finished"
+          ],
+          "learned": "Done means the stock page answers, and still does after a restart.",
+          "key": true
+        },
+        {
+          "id": "who",
+          "text": "Do you know who broke it?",
+          "answer": "I'd rather we found out what happened than who.",
+          "words": [
+            "who",
+            "fault",
+            "blame",
+            "broke"
+          ]
+        }
+      ]
+    }
+  },
+  "ticketNote": {
+    "points": [
+      {
+        "label": "Who it stopped",
+        "words": [
+          "warehouse",
+          "lena",
+          "marek",
+          "shift",
+          "picking"
+        ],
+        "tip": "Name the people or team, so the next person knows who to call and how much it matters."
+      },
+      {
+        "label": "What they saw",
+        "words": [
+          "unreachable",
+          "503"
+        ],
+        "tip": "Copy the message exactly. It is what someone will search for when it happens again."
+      },
+      {
+        "label": "What you found",
+        "words": [
+          "hosts",
+          "db.veyra.internal"
+        ],
+        "tip": "Say which file, name or setting was wrong, so nobody has to work it out twice."
+      },
+      {
+        "label": "What you changed",
+        "words": [
+          "changed",
+          "corrected",
+          "pointed",
+          "edited",
+          "updated",
+          "replaced",
+          "127.0.0.1 db"
+        ],
+        "tip": "Say what you changed and to what, so it can be undone."
+      },
+      {
+        "label": "How you know it works",
+        "words": [
+          "200",
+          "curl",
+          "confirmed",
+          "tested",
+          "checked",
+          "verified"
+        ],
+        "tip": "Say how you proved it from the user's side, not only that your command ran."
+      }
+    ],
+    "example": "Warehouse stock screen and handheld (Lena, Marek): \"database unreachable\" since before this morning. The inventory service was running, but /etc/hosts still sent db.veyra.internal to the old database machine, switched off last evening. Corrected that line to 127.0.0.1. Confirmed: /health on port {port} returns 200. Lena to check the stock page before the lorry."
+  }
 }

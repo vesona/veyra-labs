@@ -64,6 +64,8 @@ Take `Exercises/Content/inventory-wrong-port.exercise.json`.
    commands you typed.
 6. **Score.** `Scoring.Score` in [Checking.cs](../src/VeyraLabs.Api/Services/Checking.cs) turns the results into a score.
 
+How the pretend server runs a line, and how work is checked: [code/simulated-server.md](code/simulated-server.md).
+
 ## Three good places to start reading
 
 1. [Mine/MyContent.cs](../src/VeyraLabs.Api/Mine/MyContent.cs): a whole problem, question and lesson, short enough to

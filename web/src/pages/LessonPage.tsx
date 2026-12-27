@@ -18,7 +18,7 @@ function Walk({ steps }: { steps: WalkStep[] }) {
       {steps.slice(0, run + 1).map((step, i) => (
         <li key={i} className="appear">
           <div className="flex items-start gap-1 bg-sunk px-3 py-2">
-            <code className="block min-w-0 flex-1 overflow-x-auto py-1 font-mono text-sm whitespace-pre">$ {step.command}</code>
+            <code tabIndex={0} className="block min-w-0 flex-1 overflow-x-auto py-1 font-mono text-sm whitespace-pre">$ {step.command}</code>
             <CopyButton text={step.command} />
           </div>
           {i < run ? (

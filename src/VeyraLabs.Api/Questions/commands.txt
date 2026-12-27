@@ -362,4 +362,4 @@ e -mtime -1 means modified less than a day ago. +1 means longer ago than that.
 - tar cvf unknown.tar
 - tar xf unknown.tar
 h Each of the first letters is a different operation, and one only looks.
-e t lists, x extracts and c creates, which would overwrite the file you were sent.
+e t lists and only reads. x unpacks the files. c creates: it does not read this archive, and given file names it writes over it.

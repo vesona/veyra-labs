@@ -48,7 +48,8 @@ export function parse(line: string): Statement[] {
   for (const c of line.trim()) {
     if (quote) {
       if (c === quote) { quote = ''; if (depth) word += c } else word += c
-    } else if (c === '"' || c === "'") {
+    } else if (c === '#' && !has && !depth) break // the rest of the line is a comment
+    else if (c === '"' || c === "'") {
       quote = c; has = true
       if (depth) word += c
     } else if (c === '(' || c === '{') { depth++; word += c; has = true }
@@ -64,7 +65,9 @@ export function parse(line: string): Statement[] {
 }
 
 /** What the end of a pipe asks to see. */
-export type Show = { as?: 'list'; only?: string[] }
+export type Show = { as?: 'list' | 'table'; only?: string[]; sort?: { by: string[]; down: boolean }; first?: number; last?: number; expand?: string }
+/** Whether a pipe asked for anything other than the usual view. */
+export const reshapes = (show: Show) => Object.values(show).some((v) => v !== undefined)
 
 /** The commands each Get- command can hand its object to. */
 const takes: Record<string, string[]> = {
@@ -83,8 +86,23 @@ export function flatten(stages: Statement): { words: string[]; show: Show } | { 
   for (const [name, ...rest] of stages.slice(1)) {
     const values = rest.filter((w) => !w.startsWith('-')).flatMap(list)
     if (name === 'format-list') { show.as = 'list'; if (values.some((v) => v !== '*')) show.only = values }
-    else if (name === 'select-object') { if (values.includes('*')) show.as = 'list'; else show.only = values }
-    else if (name === 'format-table' || name === 'out-host' || name === 'out-string' || name === 'sort-object' || name === 'more') continue
+    else if (name === 'format-table') { show.as = 'table'; if (values.length) show.only = values }
+    else if (name === 'select-object') {
+      const { named, loose, unknown } = args(rest, ['property', 'first', 'last', 'expandproperty'])
+      if (unknown) return { error: `This server does not simulate Select-Object -${unknown}.` }
+      const wanted = list(named.property).concat(loose.flatMap(list))
+      if (wanted.includes('*')) show.as = 'list'
+      else if (wanted.length) show.only = wanted
+      if (named.first) show.first = Number(named.first)
+      if (named.last) show.last = Number(named.last)
+      if (named.expandproperty) show.expand = named.expandproperty
+    } else if (name === 'sort-object') {
+      const { named, loose, unknown } = args(rest, ['property'], ['descending'])
+      if (unknown) return { error: `This server does not simulate Sort-Object -${unknown}.` }
+      // Sorting what was already cut down would give another answer than the one worked out here.
+      if (show.first !== undefined || show.last !== undefined) return { error: 'This server simulates Sort-Object only before Select-Object -First or -Last.' }
+      show.sort = { by: list(named.property).concat(loose.flatMap(list)), down: 'descending' in named }
+    } else if (name === 'out-host' || name === 'out-string' || name === 'more') continue
     else if (takes[words[0]]?.includes(name)) {
       const given = words.slice(1), at = given.findIndex((w) => /^-(name|identity|taskname)$/i.test(w))
       const target = at >= 0 ? given[at + 1] : given.find((w) => !w.startsWith('-'))

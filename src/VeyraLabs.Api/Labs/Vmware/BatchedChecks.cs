@@ -10,7 +10,7 @@ public static class BatchedChecks
     public static string[] Split(string output, string mark, int count)
     {
         var parts = output.Split(mark);
-        if (parts.Length <= count) throw new LabException("The checks did not all run.");
+        if (parts.Length <= count) throw new LabException("The checks did not all run on the VM, so nothing was graded. Check that the VM is on, then try again.", 502);
         return parts[..count];
     }
 

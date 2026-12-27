@@ -11,7 +11,7 @@ import { schtasks, taskCommand, taskNames, taskParams, taskSteps } from './pstas
 import { diskCommand, diskNames, diskParams, diskSteps } from './psdisks'
 import { fileAliases, fileCommand, fileParams, fileTitles } from './psfiles'
 import { full as fullPath, nameOf, children } from '../site/disk'
-import { args, flatten, list, notRecognized, parse, typedName, type Args, type Show, type Statement } from '../site/psline'
+import { args, flatten, list, notRecognized, parse, reshapes, typedName, type Args, type Show, type Statement } from '../site/psline'
 
 export const PROMPT = 'PS C:\\>'
 export const prompt = (cwd = 'C:\\') => `PS ${cwd}>`
@@ -58,12 +58,37 @@ const listed = (rows: [string, string][][]) => {
   const width = Math.max(...rows.flat().map(([name]) => name.length))
   return ['', ...rows.flatMap((row) => [...row.map(([name, value]) => `${name.padEnd(width)} : ${value}`.trimEnd()), ''])]
 }
+/** Windows sorts these by the number behind the word: stopped before running, automatic before manual. */
+const rank: Record<string, number> = { stopped: 1, running: 4, automatic: 2, manual: 3, disabled: 4 }
+const valueOf = (row: [string, string][], name: string) => row.find(([n]) => n.toLowerCase() === name.toLowerCase())?.[1] ?? ''
+const compare = (a: string, b: string) => rank[a.toLowerCase()] && rank[b.toLowerCase()]
+  ? rank[a.toLowerCase()] - rank[b.toLowerCase()]
+  : a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' })
+
+/** The rows as Sort-Object and Select-Object -First or -Last leave them. */
+function arranged(show: Show, rows: [string, string][][]) {
+  let out = rows
+  if (show.sort) {
+    const usual = rows[0]?.find(([n]) => n === 'Name' || n === 'ProcessName')?.[0] ?? 'Name'
+    const by = show.sort.by.length ? show.sort.by : [usual]
+    out = [...rows].sort((a, b) => by.reduce((found, name) => found || compare(valueOf(a, name), valueOf(b, name)), 0) * (show.sort!.down ? -1 : 1))
+  }
+  if (show.first === undefined && show.last === undefined) return out
+  const head = out.slice(0, show.first ?? 0)
+  return [...head, ...out.slice(Math.max(head.length, out.length - (show.last ?? 0)))]
+}
+
 /** A table, or a list when the pipe asks for one or for only some of the values. */
-const shown = (show: Show, rows: [string, string][][], columns: string[]) => {
-  const wanted = show.only?.map((n) => n.toLowerCase()) ?? (show.as ? undefined : columns.map((c) => c.toLowerCase()))
+const shown = (show: Show, all: [string, string][][], columns: string[]) => {
+  used.add(show)
+  const rows = arranged(show, all)
+  // -ExpandProperty prints the values alone.
+  if (show.expand) return ['', ...rows.map((row) => valueOf(row, show.expand!)), '']
+  const named = show.only?.includes('*') ? undefined : show.only
+  const wanted = named?.map((n) => n.toLowerCase()) ?? (show.as === 'list' || show.only ? undefined : columns.map((c) => c.toLowerCase()))
   const picked = rows.map((row) => (wanted ? wanted.flatMap((n) => row.filter(([name]) => name.toLowerCase() === n)) : row))
   if (!picked.length || !picked[0].length) return ['']
-  return show.as === 'list' || picked[0].length > 4 ? listed(picked) : table(picked[0].map(([name]) => name), picked.map((row) => row.map(([, value]) => value)))
+  return show.as === 'list' || (show.as !== 'table' && picked[0].length > 4) ? listed(picked) : table(picked[0].map(([name]) => name), picked.map((row) => row.map(([, value]) => value)))
 }
 
 const expiry = (site: Site, a: Account) => (a.expires === undefined ? '' : expired(site, a.name) ? '(a date that has passed)' : new Date(a.expires).toISOString().slice(0, 10))
@@ -152,12 +177,18 @@ export function run(site: Site, line: string, pending?: Pending, vars: Record<st
   return { ...rest, out: [...first.out, ...rest.out] }
 }
 
+/** The pipes that the printing has followed. */
+const used = new WeakSet<Show>()
+
 /** Runs the commands of a line in turn, stopping where one has to ask for something. */
 function each(site: Site, statements: Statement[], vars: Record<string, string>, cwd: string): Shell {
   let shell: Shell = { site, out: [], vars, cwd }
   for (let i = 0; i < statements.length; i++) {
     const flat = flatten(statements[i])
     const next: Shell = 'error' in flat ? { site: shell.site, out: [flat.error] } : command(shell.site, flat.words, flat.show, shell.vars!, shell.cwd!)
+    // A pipe the command's printing cannot follow is said, never quietly dropped.
+    if (!('error' in flat) && reshapes(flat.show) && !used.has(flat.show) && !/^[\w-]+ : /.test(next.out[0] ?? ''))
+      next.out = [...next.out, '(This server prints only its usual view here, so the pipe after the command changed nothing.)']
     shell = { site: next.site, out: [...shell.out, ...next.out], vars: next.vars ?? shell.vars, cwd: next.cwd ?? shell.cwd }
     if (next.pending) return { ...shell, pending: { ...next.pending, then: statements.slice(i + 1) } }
   }

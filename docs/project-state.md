@@ -75,6 +75,24 @@ looked at before the first change (`NetworkLayers.cs`, simulated server only, no
 Not checked: the new lesson text against a source, the worked example on a real VM, and reading by a real beginner.
 The step review reads command names only.
 
+## Accuracy pass over the lessons and questions (12-27)
+
+Read every lesson (47 Linux, 11 Rocky, 23 Windows) and every question in the question files. One explanation was
+misleading and is fixed (`tldr-tar-list`). Linux answers that could be run in an Ubuntu 26.04 container were run;
+`content-checks.json` records the ones run question by question. No lesson was newly recorded, since none was
+proven claim by claim.
+
+Doubtful or not proven, left as written:
+
+- Windows: nothing was run, and learn.microsoft.com could not be reached. This covers cmdlet behavior, event
+  numbers and defaults.
+- `windows-group-policy` says policies refresh about every 90 minutes. That is for member computers; domain
+  controllers refresh far more often.
+- Rocky: package behavior such as SELinux (`semanage`), `httpd` and `/var/log/secure` (needs rsyslog) could not be
+  run, because packages cannot be installed in the Rocky container.
+- `password-storage`: the NIST guidance was not read again.
+- `bind-all` and `listen-all` ask nearly the same thing.
+
 ## Unfinished work
 
 - **Practice racks**: built and committed on branch `practice-racks` in both repositories, **only on the owner's

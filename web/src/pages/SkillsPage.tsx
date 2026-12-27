@@ -15,10 +15,10 @@ export default function SkillsPage() {
         {data.skills.length === 0 && <p className="mb-6 text-muted">Nothing yet. <Link to="/learn" className="link">Pass a lesson check</Link> or <Link to="/problems" className="link">solve a problem</Link> to start your profile.</p>}
         <div className="mb-8">
           <div className="mb-2 flex items-baseline justify-between gap-x-4">
-            <h3 className="font-serif text-lg font-semibold">Everything</h3>
+            <h3 className="font-serif text-lg font-semibold">Overall</h3>
             <span className="text-muted"><span className="sr-only">{band(data.overall)}, </span><b className="text-ink tabular-nums">{data.overall}</b> / 100</span>
           </div>
-          <Mastery value={data.overall} label="Everything" names />
+          <Mastery value={data.overall} label="Overall" names />
         </div>
         <ul>
           {data.skills.map((s) => (

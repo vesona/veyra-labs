@@ -32,7 +32,7 @@ export default function NewProject({ written }: { written: () => void }) {
           placeholder="Something with scheduling, a bit harder than last time. Or leave this empty." />
         <p className="text-sm text-muted">It can combine shared folders, a web page service and scheduled backups.</p>
         <Button type="submit" variant="secondary" disabled={busy}>
-          {busy ? <><Loader2 size={16} className="animate-spin" /> Writing…</> : 'Write a project'}
+          {busy ? <><Loader2 size={16} className="animate-spin" /> Writing…</> : 'Make me a project'}
         </Button>
         <p role="status" className="text-sm font-semibold text-good empty:hidden">{done ? 'Added to the list below.' : ''}</p>
         <Alert>{failure}</Alert>

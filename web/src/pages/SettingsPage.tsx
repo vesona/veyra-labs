@@ -174,7 +174,7 @@ export default function SettingsPage() {
                         const result = await post<Inspection>('/api/labs/inspect', { vmxPath: form.vmxPath })
                         setInspection(result)
                         setForm((f) => ({ ...f, name: f.name || result.displayName }))
-                      })}>Check safety</Button>
+                      })}>Check that it is safe</Button>
                   </div>
                 </label>
                 {inspection && (
@@ -203,7 +203,7 @@ export default function SettingsPage() {
                 <label>User<input required placeholder="veyralab" className="mt-1" value={form.user} onChange={(e) => setForm({ ...form, user: e.target.value })} /></label>
                 <label>SSH port<input required type="number" min={1} max={65535} className="mt-1" value={form.port} onChange={(e) => setForm({ ...form, port: Number(e.target.value) })} /></label>
                 <Button type="submit" className="justify-self-start" disabled={!!busy || !inspection?.safe || !status.keyExists}>
-                  {busy === 'register' && <Loader2 size={16} className="animate-spin" />} Register lab
+                  {busy === 'register' && <Loader2 size={16} className="animate-spin" />} Register VM
                 </Button>
               </form>
             </li>

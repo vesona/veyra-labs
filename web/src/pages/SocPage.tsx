@@ -45,7 +45,7 @@ export default function SocPage() {
   }
 
   return (
-    <Page title="SOC" subtitle="The daily work of a security analyst, on Windows and network logs." back={<BackToOperations />}>
+    <Page title="SOC" subtitle="SOC means security operations center. This is the daily work of its analysts, on Windows and network logs." back={<BackToOperations />}>
       <SectionTabs set="SOC" />
 
       {view === 'queue' && <Section title="Alert queue" aside={<>

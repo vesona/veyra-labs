@@ -1,5 +1,6 @@
 import { ChevronDown, Cpu } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { Link } from 'react-router'
 import { request } from '../lib/api'
 import { chooseModel, loadModel, refreshModels, unloadModel, useAiReady, useModels, type Model } from '../lib/models'
 import ConfirmButton from './ConfirmButton'
@@ -98,7 +99,13 @@ export default function ModelPicker({ placement = 'below', header }: { placement
       {open && (
         <div role="dialog" aria-label="AI models" style={box} className={cn('appear absolute right-0 z-40 border border-rule border-t-4 border-t-accent bg-surface p-3 text-left',
           placement === 'above' ? 'bottom-full mb-1' : 'top-full')}>
-          {!data.ready && <p className="mb-2 text-sm text-warn">{data.reason}</p>}
+          {!data.ready && (
+            <>
+              <p className="mb-2 text-sm text-warn">{data.reason}</p>
+              <p className="mb-2 text-sm">A model is the AI itself, run on your computer by a free app such as LM Studio. Lessons, problems, checks and scores work without one. With one you also get the lab partner, new ticket wording and comments on your writing.</p>
+              <p className="text-sm"><Link to="/settings" className="link" onClick={() => setOpen(false)}>Set up AI in Settings</Link></p>
+            </>
+          )}
           {!data.managed && data.ready && <p className="text-sm text-muted">This AI server does not report which models are loaded. Choose the model in Settings.</p>}
           <ul className="max-h-72 divide-y divide-line overflow-y-auto">
             {chat.map((m) => {

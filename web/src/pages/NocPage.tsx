@@ -44,7 +44,7 @@ export default function NocPage() {
   const again = () => { localStorage.removeItem(KEY); setShift(undefined) }
   if (!shift) {
     return (
-      <Page title="Network operations" subtitle="Keep Kestrel Freight’s head office and warehouse working." back={<BackToOperations />}>
+      <Page title="Network operations" subtitle="The work of a NOC (network operations center): keep Kestrel Freight’s head office and warehouse working." back={<BackToOperations />}>
         <Section title="Day shift" aside="No VM needed.">
           <p className="reading">The board shows what people need at each site. When something stops or turns slow, find out where the trouble really is, then fix it or pass it on, and tell the people it affects.</p>
           <p className="mt-2 mb-4 text-sm text-muted">Reading costs no time. The clock moves when you change something, ask somebody to, or press Wait.</p>

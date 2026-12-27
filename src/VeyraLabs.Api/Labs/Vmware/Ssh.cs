@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using Renci.SshNet;
@@ -7,7 +8,11 @@ namespace VeyraLabs.Api.Labs.Vmware;
 
 public sealed record SshTarget(string Host, int Port, string User, string KeyPath, string? Fingerprint);
 
-public sealed record SshResult(int ExitCode, string Output, string Error);
+public sealed record SshResult(int ExitCode, string Output, string Error)
+{
+    /// <summary>The exit code of a command that was cut off before it could give one.</summary>
+    public const int NoExit = -1;
+}
 
 public interface ISshConnection : IDisposable
 {
@@ -66,7 +71,7 @@ public sealed class SshConnector : ISshConnector
 
         public async Task<SshResult> RunAsync(string command, CancellationToken cancel, string? input = null)
         {
-            using var run = client.CreateCommand(command);
+            using var run = Kept(() => client.CreateCommand(command));
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
             limit.CancelAfter(TimeSpan.FromMinutes(2));
             try
@@ -83,7 +88,23 @@ public sealed class SshConnector : ISshConnector
             {
                 throw new LabException("The VM did not finish the command within two minutes.", 504);
             }
-            return new SshResult(run.ExitStatus ?? -1, run.Result, run.Error);
+            catch (Exception e) when (Broke(e))
+            {
+                throw Lost(e);
+            }
+            return new SshResult(run.ExitStatus ?? SshResult.NoExit, run.Result, run.Error);
+        }
+
+        // A VM that is switched off or loses its network shows up as one of these, at any point.
+        private static bool Broke(Exception e) => e is SshException or IOException or SocketException or ObjectDisposedException;
+
+        private static LabException Lost(Exception e) =>
+            new($"The connection to the VM was lost, so that did not finish.{LabException.Said("SSH", e.Message)} Check that the VM is on, then try again.", 502);
+
+        private static T Kept<T>(Func<T> action)
+        {
+            try { return action(); }
+            catch (Exception e) when (Broke(e)) { throw Lost(e); }
         }
 
         public ITerminalSession OpenShell(int columns, int rows, Action<string> output, Action closed)

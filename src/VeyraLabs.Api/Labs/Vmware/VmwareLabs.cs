@@ -258,7 +258,13 @@ public sealed class VmwareLab(VmwareLabs labs, LabRecord record) : ILab
         using var connection = await labs.ConnectVerifiedAsync(record, cancel);
         var outputs = new string[commands.Count];
         for (var i = 0; i < commands.Count; i++)
-            outputs[i] = (await VmwareLabs.Guest(record.Os).CheckAsync(connection, commands[i], cancel)).Output;
+        {
+            var result = await VmwareLabs.Guest(record.Os).CheckAsync(connection, commands[i], cancel);
+            // An answer that never came must not be graded as a wrong one.
+            if (result.ExitCode == SshResult.NoExit)
+                throw new LabException("The connection to the VM broke off during a check, so nothing was graded. Check that the VM is on, then try again.", 502);
+            outputs[i] = result.Output;
+        }
         return outputs;
     }
 

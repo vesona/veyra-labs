@@ -131,13 +131,17 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
   document.addEventListener('pointerlockchange', changed)
 
   const finish = place.mood && createFinish(renderer, scene, camera, place.mood)
-  const resize = new ResizeObserver(() => {
+  let sized = ''
+  const fit = () => {
     const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight)
+    // Set again only when it changes: resizing waits for the graphics card to finish what it was asked for.
+    if (sized === (sized = `${w} ${h} ${renderer.getPixelRatio()}`)) return
     renderer.setSize(w, h, false)
     finish?.setSize(w, h)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-  })
+  }
+  const resize = new ResizeObserver(fit)
   resize.observe(host)
 
   /** What can change while the place is open. */
@@ -155,6 +159,8 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
   // The lights and shadows of the chosen quality first: they are part of what the shaders are built for.
   drawing.frame(0)
   camera.rotation.set(pitch, yaw, 0, 'YXZ')
+  // Sized before the shaders are asked for, while the card has nothing to do.
+  fit()
   let ready = false
   const warmed = prepareRoom(renderer, scene, camera, drawing, draw, !!finish).then(() => { ready = true })
   const still = stillness(renderer.domElement, () => `${camera.position.toArray()} ${camera.quaternion.toArray()} ${camera.zoom}`)

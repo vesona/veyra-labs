@@ -45,7 +45,8 @@ export default function GraphicsNotice() {
   const lost = now.lost && pathname !== '/night'
   if (!lost && !shown) return null
   return (
-    <div role={lost ? 'alert' : 'status'} className="fixed bottom-20 left-4 z-40 flex max-w-xs flex-col items-start gap-2 border border-line bg-surface p-3 text-sm shadow-lg">
+    // On a phone it sits at the top, where it does not cover the buttons of the panel a place opens with.
+    <div data-graphics-notice role={lost ? 'alert' : 'status'} className="fixed bottom-20 left-4 z-40 flex max-w-xs flex-col max-sm:inset-x-2 max-sm:top-2 max-sm:bottom-auto max-sm:max-w-none items-start gap-2 border border-line bg-surface p-3 text-sm shadow-lg">
       <p>{lost
         ? 'The 3D view stopped because the graphics were lost, often when memory runs short. Your saved work is safe.'
         : shown === 'software'

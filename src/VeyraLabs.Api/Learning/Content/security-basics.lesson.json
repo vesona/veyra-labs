@@ -33,7 +33,7 @@
       "title": "Defences in layers",
       "text": [
         "No single defence holds. Use unique passwords in a **password manager**, a **second factor** (an app or security key is stronger than a text message), prompt updates, the **least** rights each job needs, a firewall, protection software and backups an attacker cannot change.",
-        "Current US guidance (NIST) favours **long** passwords, checked against lists of leaked ones, over forced symbols and regular changes: change one when there is a sign it has leaked. A code by text message is better than nothing, but a fake site can ask you for it too. A security key or passkey resists that."
+        "Current US guidance (NIST) favours **long** passwords, checked against lists of leaked ones, over forced symbols and regular changes: change one when there is a sign it has leaked. A code by text message or from an app is better than nothing, but a fake site can ask you for it too. A security key or passkey resists that."
       ]
     },
     {

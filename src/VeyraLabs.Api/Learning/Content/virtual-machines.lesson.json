@@ -21,7 +21,7 @@
       "title": "Containers share a kernel",
       "text": [
         "A **container** is not a second computer. It is a program, or a few, that the host's kernel keeps apart from the rest, with its own view of files, processes and network. Because no second operating system boots, it starts in seconds and is small.",
-        "It also means less separation: a container uses the host's **kernel**, so a Linux container needs a Linux kernel. A VM brings its own."
+        "It also means less separation: a container uses the host's **kernel**, so a Linux container needs a Linux kernel. A VM brings its own. On Windows, Docker usually runs Linux containers inside a small Linux VM, and they share that VM's kernel."
       ]
     },
     {
@@ -36,6 +36,14 @@
       "text": [
         "A VM can be **bridged** (it appears on your network as its own machine), behind **NAT** (it reaches out through the host, and others cannot reach in on their own), or **host-only** (it talks to the host and to other VMs on that network, not to the outside). For anything risky, use an isolated network that cannot reach the host either, or no network at all.",
         "A container usually sits behind NAT too, and a port must be **published** to be reached: the host's port is passed to the container's. Docker publishes on **every** network the host is on unless you name an address such as `127.0.0.1`, so publish a database with care."
+      ]
+    },
+    {
+      "title": "A case: nobody else can open it",
+      "text": [
+        "A colleague built a small web page inside a VM. It opens in the VM, and nobody else can reach it. Work outward, one step at a time, and stop at the first step that fails.",
+        "First, inside the VM, is the page listening on the network address, or only on `127.0.0.1`, which means this computer alone? Second, can the host open it? Third, which network mode is the VM in? Behind NAT, others need a forwarded port on the host, and with bridged networking the VM has an address of its own to use. Last, does a firewall on the guest or on the host let the port in?",
+        "Change one thing, then test from the colleague's computer, not from your own."
       ]
     },
     {
@@ -73,7 +81,7 @@
         "The host's kernel cleared its memory",
         "The published port pointed somewhere else"
       ],
-      "why": "What is written inside a container goes with it, unless it is in a volume."
+      "why": "What is written inside a container goes with it, unless it is in a volume. Data lasts when it is in a named volume or a host folder that the new container mounts."
     },
     {
       "id": "nat",

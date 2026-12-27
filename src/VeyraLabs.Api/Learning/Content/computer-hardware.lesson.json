@@ -32,6 +32,29 @@
       ]
     },
     {
+      "title": "A case: is it the processor or the memory?",
+      "text": [
+        "Someone says a Linux server is slow. Three commands give a first answer before anyone buys anything. These readings are from a healthy machine, so you know what normal looks like."
+      ],
+      "walk": [
+        {
+          "command": "nproc",
+          "output": "4",
+          "note": "Four processors can each run one thing at a time."
+        },
+        {
+          "command": "uptime",
+          "output": " 20:52:50 up  3:23,  0 user,  load average: 0.08, 0.64, 1.08",
+          "note": "The load is how many tasks were running or waiting, over the last 1, 5 and 15 minutes. Staying well above the processor count means work is queuing. On Linux it also counts tasks waiting for a drive."
+        },
+        {
+          "command": "free -h",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:            15Gi       504Mi        15Gi        17Mi       462Mi        15Gi\nSwap:             0B          0B          0B",
+          "note": "Look at available, not free: Linux uses spare memory as a cache and gives it back. This machine has no swap."
+        }
+      ]
+    },
+    {
       "title": "More than one drive",
       "text": [
         "**RAID** joins drives so they act as one. RAID 1 keeps two copies. RAID 5 spreads data and repair information over three or more drives and survives one failure. RAID 0 only spreads data: faster, and one failed drive loses all of it.",
@@ -41,7 +64,7 @@
     {
       "title": "Changing things safely",
       "text": [
-        "Ask what changed, and check the cables and power before opening anything. Shut down, unplug, and touch bare metal or wear a wrist strap so that static does not damage parts. Change one thing at a time, and back up before touching a drive that still reads.",
+        "Ask what changed, and check the cables and power before opening anything. Shut down and unplug. A laptop still has its battery, so disconnect that too, as the maker's manual shows. Then touch bare metal or wear a wrist strap so that static does not damage parts. Change one thing at a time, and back up before touching a drive that still reads.",
         "Clicking or grinding from a hard disk is urgent: copy what matters now and stop using it."
       ]
     }

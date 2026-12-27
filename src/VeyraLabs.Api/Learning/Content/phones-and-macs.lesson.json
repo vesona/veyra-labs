@@ -26,7 +26,7 @@
     {
       "title": "On phones",
       "text": [
-        "Android and iOS keep each app in its own box and ask before it uses the camera, location or files. When an app misbehaves: update it, restart the phone, then clear or reinstall it, after checking its data is kept elsewhere.",
+        "Android and iOS keep each app in its own box. An app must ask before it uses the camera or your location, and reaches your files only as you allow. When an app misbehaves: update it, restart the phone, then clear or reinstall it, after checking its data is kept elsewhere.",
         "For network trouble, try mobile data against Wi-Fi: it splits the phone from the network."
       ]
     },

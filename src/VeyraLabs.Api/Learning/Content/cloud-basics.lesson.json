@@ -46,6 +46,14 @@
       ]
     },
     {
+      "title": "A case: the bill doubled",
+      "text": [
+        "The monthly bill is twice the usual and nobody knows why. Do not delete anything yet. Open the provider's cost report and group it by service, then by resource, to see what grew and on which day.",
+        "Then find who owns it, from its label or from the activity log that records who created it. Ask before removing: a disk that looks forgotten may hold the only copy of something.",
+        "Stop or remove what nobody needs, check the next day that the cost fell, and add what would have caught it sooner: a budget alert and an owner label on everything new."
+      ]
+    },
+    {
       "title": "Describe it, then build it",
       "text": [
         "**Infrastructure as code** writes the setup in files, with a tool such as Terraform or Bicep. The same files build the same result again, changes can be reviewed, and nothing depends on someone remembering which box they ticked."

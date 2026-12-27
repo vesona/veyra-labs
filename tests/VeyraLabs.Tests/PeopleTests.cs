@@ -19,6 +19,16 @@ public class PeopleTests
                 }
     }
 
+    // People.json is keyed by a problem's first operation. A key that matches nothing is silently never used.
+    [Theory]
+    [InlineData("inventory-offline", "Lena Ortiz")]
+    [InlineData("share-cannot-add", "Noor Haddad")]
+    public void A_kind_of_problem_has_its_own_person(string id, string name)
+    {
+        var problem = new ExerciseLibrary { Chosen = () => "linux" }.All.First(e => e.Id == id);
+        Assert.Equal(name, People.Of(problem, 1).User.Name);
+    }
+
     [Fact]
     public void The_name_in_the_ticket_is_the_one_who_answers()
     {

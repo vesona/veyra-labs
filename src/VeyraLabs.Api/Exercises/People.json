@@ -15,7 +15,7 @@
     }
   },
   "families": {
-    "install_service": {
+    "install_lab_service": {
       "user": { "name": "Lena Ortiz", "role": "warehouse shift lead" },
       "answers": {
         "use": "The warehouse asks the inventory service what is in stock. Picking depends on it.",

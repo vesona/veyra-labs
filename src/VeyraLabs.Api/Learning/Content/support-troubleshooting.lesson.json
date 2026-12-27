@@ -1,0 +1,92 @@
+{
+  "id": "support-troubleshooting",
+  "order": 60,
+  "title": "Someone says it is broken",
+  "skill": "support",
+  "difficulty": 2,
+  "minutes": 12,
+  "summary": "How to get from a vague complaint to a proven fix, without guessing.",
+  "after": [
+    "logs"
+  ],
+  "parts": [
+    {
+      "title": "Find out what they mean",
+      "text": [
+        "\"The computer is broken\" is a feeling, not a fault. Before you touch anything, find out what the person was doing, what they expected, and what happened instead. Ask for the exact words of any message.",
+        "Useful questions: **What were you trying to do?** **When did it last work?** **What changed since then?** **Is anyone else affected?**",
+        "One person or everyone is the fastest clue you have. One person points to their computer or account. Everyone points to something they share, such as a server or the network."
+      ]
+    },
+    {
+      "title": "See it yourself",
+      "text": [
+        "Try to make the same thing fail while you watch. A fault you can reproduce (make happen again) is one you can test a fix against.",
+        "If you cannot, write down when it happened and look for that time in the logs."
+      ]
+    },
+    {
+      "title": "Guess, then test the guess",
+      "text": [
+        "Say what you think is wrong in one sentence. Then pick a check that would show you are wrong if you are. A check that could only agree with you tells you nothing.",
+        "Change one thing at a time. If it did not help, put it back before you try the next, or you will not know what your changes did."
+      ]
+    },
+    {
+      "title": "Prove it, then close it",
+      "text": [
+        "A fix is proven when the thing the person wanted to do works, not when your command ran without an error. Try their task yourself and ask them to try it.",
+        "Look for what else your change touched. Then write down what was wrong and what you did. If you cannot fix it, pass it on with what you have already checked, so that nobody starts again from nothing."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first",
+      "prompt": "A message says only: \"Nothing works since this morning.\" What do you do first?",
+      "answer": "Ask what they were trying to do and what happened instead",
+      "wrong": [
+        "Restart the server, since that clears most faults",
+        "Reinstall the program they use most often",
+        "Read every log on the server from the beginning"
+      ],
+      "why": "Until you know what fails, you cannot test anything or know when it is fixed."
+    },
+    {
+      "id": "scope",
+      "prompt": "One person cannot open the shared report. Four colleagues open it normally. Where do you look first?",
+      "answer": "At that person's account, computer and permissions",
+      "wrong": [
+        "At whether the file server is switched on",
+        "At the router that the whole office uses",
+        "At whether the report file has been deleted"
+      ],
+      "why": "The others prove the server, the network and the file are there. Look at what differs for this one person."
+    },
+    {
+      "id": "one",
+      "prompt": "You changed two settings and now it works. What is the trouble with that?",
+      "answer": "You do not know which change fixed it, or whether the other broke something",
+      "wrong": [
+        "Nothing, because the person can work again",
+        "The server only saves one change at a time",
+        "Settings changes are not allowed during work hours"
+      ],
+      "why": "Change one, test, then decide. A needless change left behind is the next fault."
+    },
+    {
+      "id": "done",
+      "prompt": "When is a support problem solved?",
+      "answer": "When the person can do what they were trying to do",
+      "wrong": [
+        "When the command you ran printed no error",
+        "When the service shows as running",
+        "When the ticket has been open for a day"
+      ],
+      "why": "A running service can still give wrong answers. Test the task, not the parts."
+    }
+  ],
+  "practice": [
+    "support-vague-report"
+  ]
+}

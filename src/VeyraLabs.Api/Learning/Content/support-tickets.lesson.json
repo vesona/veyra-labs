@@ -1,0 +1,84 @@
+{
+  "id": "support-tickets",
+  "order": 61,
+  "title": "Write a note someone else can use",
+  "skill": "support",
+  "difficulty": 2,
+  "minutes": 8,
+  "summary": "A ticket is the memory of a fault. Write it so that the next person does not have to ask you.",
+  "after": [
+    "support-troubleshooting"
+  ],
+  "parts": [
+    {
+      "title": "What a note holds",
+      "text": [
+        "A **ticket** is the record of one request or fault. A good note answers five things: **who** is affected, **what** they saw, **what you found**, **what you changed**, and **how you know it works**.",
+        "Write facts apart from guesses. \"The log shows the connection was refused at 09:12\" is a fact. \"I think someone edited the file\" is a guess, so say \"I think\"."
+      ]
+    },
+    {
+      "title": "Words that help",
+      "text": [
+        "Copy messages, names and addresses exactly. \"It gave an error\" cannot be searched for.",
+        "If you stop before it is fixed, say what you ruled out and what you would try next.",
+        "Never put a password or a key in a ticket. Many people can read it, and it is kept for years."
+      ]
+    },
+    {
+      "title": "Telling the person",
+      "text": [
+        "The person who asked wants to know whether they can work, what to do if it happens again, and nothing they cannot follow. Say it in their words, without blame."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "best",
+      "prompt": "Which note is most useful to the next person?",
+      "answer": "\"Sam cannot print since 08:40. Queue shows jobs stuck. Restarted the print service; a test page printed at 09:05.\"",
+      "wrong": [
+        "\"Printer broken again. Fixed it. Closing the ticket.\"",
+        "\"Spent a while on the printer and tried several things until it was happy.\"",
+        "\"Sam says printing is slow or something. Should be fine now.\""
+      ],
+      "why": "It gives who, what was seen, what was done and how it was checked."
+    },
+    {
+      "id": "secret",
+      "prompt": "A user sends you their password so you can test. What goes in the ticket?",
+      "answer": "That you tested with their account, and never the password",
+      "wrong": [
+        "The password, so that the next person can test too",
+        "The password with a few letters replaced",
+        "A photo of the message they sent you"
+      ],
+      "why": "Tickets are widely read and kept. Ask them to change the password afterwards."
+    },
+    {
+      "id": "guess",
+      "prompt": "You believe an update caused the fault, but have not confirmed it. How do you write it?",
+      "answer": "\"Possible cause: the update last night. Not confirmed.\"",
+      "wrong": [
+        "\"Cause: the update last night.\"",
+        "Leave it out, since guesses never help",
+        "\"The update team broke the server.\""
+      ],
+      "why": "The next person needs the lead, and needs to know it is only a lead."
+    },
+    {
+      "id": "hand",
+      "prompt": "You must hand an unsolved fault to a colleague. What matters most to include?",
+      "answer": "What you checked, what each check showed, and what you would try next",
+      "wrong": [
+        "How long you have spent on it",
+        "That it is difficult and urgent",
+        "Your opinion of the person who reported it"
+      ],
+      "why": "It saves them repeating your work."
+    }
+  ],
+  "practice": [
+    "support-vague-report"
+  ]
+}

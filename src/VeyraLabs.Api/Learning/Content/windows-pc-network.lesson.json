@@ -1,0 +1,90 @@
+{
+  "id": "windows-pc-network",
+  "order": 100,
+  "title": "A PC that cannot connect",
+  "skill": "networking",
+  "difficulty": 1,
+  "minutes": 12,
+  "summary": "Work outward from the person's computer until you find the step that fails.",
+  "after": [],
+  "parts": [
+    {
+      "title": "Start at the computer itself",
+      "text": [
+        "Check the simple things first: is the cable in, or is Wi-Fi on and joined to the right network? Is flight mode off?",
+        "Then run `ipconfig /all` in a terminal. It shows each network adapter with its address, subnet mask, **gateway** (the router that leads out) and **DNS servers** (which turn names into addresses).",
+        "An address starting `169.254.` means the PC asked for an address and got no answer, so it made one up. Look at the cable, the Wi-Fi, or the service that hands out addresses (**DHCP**). `ipconfig /renew` asks again."
+      ]
+    },
+    {
+      "title": "Then go outward, one step at a time",
+      "text": [
+        "`ping` followed by an address asks that machine to answer. Ping the gateway first. If it does not answer, the trouble is probably between the PC and the router.",
+        "Then try an address beyond the router, and then a name. Some machines are set not to answer `ping`, so no answer is a clue rather than proof.",
+        "To test one service, `Test-NetConnection` with `-ComputerName` and `-Port` in PowerShell tries to connect to that port."
+      ]
+    },
+    {
+      "title": "Names",
+      "text": [
+        "If addresses work and names do not, look at DNS. `nslookup` followed by a name asks the DNS server for its address.",
+        "Windows remembers earlier answers. After a record has changed, `ipconfig /flushdns` makes it forget them."
+      ]
+    },
+    {
+      "title": "One PC or all of them",
+      "text": [
+        "Ask a neighbour before you change anything. If their PC fails too, the fault is shared, and changing settings on one PC will not fix it."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "apipa",
+      "prompt": "A PC shows the address `169.254.17.5`. What does that tell you?",
+      "answer": "It did not get an address from the network",
+      "wrong": [
+        "Its DNS server is wrong",
+        "It is connected and working normally",
+        "The website it wants is down"
+      ],
+      "why": "Windows gives itself a `169.254.` address when no DHCP server answers."
+    },
+    {
+      "id": "names",
+      "prompt": "A PC can ping `10.0.0.20` but not `files.office.lan`, which is that machine. What do you check?",
+      "answer": "DNS: what `nslookup` says for the name",
+      "wrong": [
+        "The network cable",
+        "The gateway",
+        "Whether the file server is switched on"
+      ],
+      "why": "The address answers, so the cable, the path and the server are fine."
+    },
+    {
+      "id": "order",
+      "prompt": "A PC has no internet. Which order of checks finds the fault soonest?",
+      "answer": "Its own address, then the gateway, then an outside address, then a name",
+      "wrong": [
+        "A name, then reinstall the browser, then its own address",
+        "Restart the router, then the server, then the PC",
+        "Change the DNS server, then the address, then the cable"
+      ],
+      "why": "Each step depends on the one before, so the first failure shows where to look."
+    },
+    {
+      "id": "all",
+      "prompt": "Three PCs in the same room lose the network at once. What is the likeliest place to look?",
+      "answer": "Something they share, such as the switch, the router or DHCP",
+      "wrong": [
+        "The browser settings on each PC",
+        "One user's password",
+        "The DNS cache on the first PC"
+      ],
+      "why": "Three computers rarely fail alone at the same moment."
+    }
+  ],
+  "practice": [],
+  "os": "windows",
+  "drills": true
+}

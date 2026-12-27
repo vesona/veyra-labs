@@ -1,0 +1,57 @@
+{
+  "id": "support-vague-report",
+  "extends": "inventory",
+  "version": 1,
+  "title": "\"The computer is broken\"",
+  "category": "Support",
+  "difficulty": 2,
+  "estimatedMinutes": 20,
+  "ticket": "A message from the warehouse reads: \"The computer is broken. Nothing comes up since this morning.\" That is all it says. Their screen asks this server at http://127.0.0.1:{port}/health. Find out what they mean, fix it, and write your explanation as the note on the ticket.",
+  "learningObjectives": [
+    "Turn a vague report into one thing you can test",
+    "Prove the fix by doing what the person was doing",
+    "Write a note another person can use"
+  ],
+  "skills": [
+    "support",
+    "log-analysis",
+    "networking"
+  ],
+  "hints": [
+    "Ask the people behind the ticket what they were doing. Then make it fail yourself with curl.",
+    "A running service can still answer with an error. Its journal says what it could not reach.",
+    "The service looks for its database by name. Check where that name leads with getent hosts.",
+    "Correct the line for db.veyra.internal in /etc/hosts so that it reads 127.0.0.1 db.veyra.internal."
+  ],
+  "rootCause": "The hosts file sent db.veyra.internal to an old address, so the service ran but could not reach its database and every health check failed.",
+  "takeaways": [
+    "Start from what the person was trying to do, and finish by trying it again.",
+    "A running service is not the same as a working one.",
+    "Your note should let the next person see what was wrong without asking you."
+  ],
+  "solution": [
+    "sudo sed -i 's/^.*db.veyra.internal.*/127.0.0.1 db.veyra.internal/' /etc/hosts"
+  ],
+  "operations": [
+    {
+      "op": "set_hosts_entry",
+      "args": {
+        "name": "db.veyra.internal",
+        "address": "10.66.4.17"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "running",
+      "type": "service_active",
+      "label": "The service is still running",
+      "collateral": true
+    },
+    {
+      "id": "name",
+      "type": "name_resolves_locally",
+      "label": "The database name leads to this server"
+    }
+  ]
+}

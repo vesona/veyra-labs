@@ -34,6 +34,10 @@ The goal and the stages are in [learning.md](learning.md). Done, not pushed:
 - Needs Veyra's `install_home_file` and `home_*` checks (Veyra b363afa). Push Veyra first and update the commit that
   [README.md](../README.md#run-from-source) names.
 
+- A start on IT support: three lessons, six questions and a problem from a vague report. **Not checked against a
+  source** (learn.microsoft.com was not reachable), so they are not in `content-checks.json`; `vl due` lists them.
+- Fixed: inventory problems never used their own person, as `People.json` had the wrong key.
+
 Next: check questions of the other early lessons, then the Windows lessons, which are short. Not checked: the new
 problems on a real VM, and reading by a real beginner. The subnet lesson's RFC references were not reopened.
 `UpdatesTests` (4 cases) failed in the cloud before these changes too, cause not looked at.

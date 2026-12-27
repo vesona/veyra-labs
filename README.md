@@ -94,7 +94,7 @@ users, a firewall, disks and terminals on the same machine. You can change how t
 
 ![A Linux desktop with a terminal and a file manager open](docs/media/desktop.jpg)
 
-In all there are 75 tickets, 13 build projects, 9 scripting tasks, 78 lessons, over 500 review questions and 27 investigations, for Linux,
+In all there are 76 tickets, 13 build projects, 9 scripting tasks, 81 lessons, over 500 review questions and 27 investigations, for Linux,
 Windows Server, Rocky Linux and security. A model on your own computer can help you think, if you want one.
 The [guide](docs/guide.md) covers each part.
 

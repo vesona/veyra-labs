@@ -72,6 +72,28 @@
         "Runs a and b one after the other with no link"
       ],
       "why": "The output of one is the input of the next."
+    },
+    {
+      "id": "count",
+      "prompt": "A log has one visitor address at the start of every line. Which shows how often each address appears?",
+      "answer": "`cut -d' ' -f1 access.log | sort | uniq -c`",
+      "wrong": [
+        "`uniq -c access.log`",
+        "`cut -d' ' -f1 access.log | uniq -c`",
+        "`sort -c access.log | cut -d' ' -f1`"
+      ],
+      "why": "Take the column, bring equal values together, then count them."
+    },
+    {
+      "id": "top",
+      "prompt": "After `uniq -c`, you want the most frequent value first. What do you add?",
+      "answer": "`| sort -rn`",
+      "wrong": [
+        "`| sort -u`",
+        "`| uniq -d`",
+        "`| cut -f1`"
+      ],
+      "why": "`-n` sorts by number and `-r` puts the largest first."
     }
   ],
   "practice": [

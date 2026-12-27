@@ -54,6 +54,28 @@
         "A shared root password"
       ],
       "why": "Grant the smallest thing that does the job."
+    },
+    {
+      "id": "list",
+      "prompt": "You want to know what your account is allowed to run with sudo. What do you type?",
+      "answer": "`sudo -l`",
+      "wrong": [
+        "`sudo su`",
+        "`visudo`",
+        "`id -u`"
+      ],
+      "why": "`sudo -l` lists your rules and changes nothing."
+    },
+    {
+      "id": "editor",
+      "prompt": "A team is allowed to run `sudo vim /etc/app.conf`. Why is that risky?",
+      "answer": "`vim` can start a shell, which would then run as root",
+      "wrong": [
+        "`vim` cannot save files under `/etc`",
+        "The rule stops working after a reboot",
+        "Only one of them can use `vim` at a time"
+      ],
+      "why": "A program that can run other programs passes its rights on to them."
     }
   ],
   "practice": [

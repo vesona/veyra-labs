@@ -83,6 +83,28 @@
         "The program needs a terminal to exist"
       ],
       "why": "Your start-up files are not read for a service."
+    },
+    {
+      "id": "order",
+      "prompt": "PATH is `/usr/local/bin:/usr/bin`, and both folders hold a program called `backup`. You type `backup`. Which runs?",
+      "answer": "The one in `/usr/local/bin`, because that folder comes first",
+      "wrong": [
+        "The one in `/usr/bin`, because system folders always win",
+        "Both, one after the other",
+        "Neither, until you type a full path"
+      ],
+      "why": "The shell searches the folders in order and runs the first match."
+    },
+    {
+      "id": "here",
+      "prompt": "A script `report.sh` is in the folder you are in. Typing `report.sh` says `command not found`. Why?",
+      "answer": "The current folder is not in PATH, so type `./report.sh`",
+      "wrong": [
+        "The script has to be renamed without `.sh`",
+        "Scripts only run from `/usr/bin`",
+        "You must `export` the script first"
+      ],
+      "why": "A name without a `/` is looked for in PATH only. `./` says: the one right here."
     }
   ],
   "practice": [

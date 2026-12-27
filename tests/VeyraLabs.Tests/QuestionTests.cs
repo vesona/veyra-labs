@@ -255,6 +255,16 @@ public sealed class QuestionTests : IDisposable
     }
 
     [Fact]
+    public async Task A_fault_no_question_is_marked_with_keeps_its_whole_skill_quiet()
+    {
+        var started = await _http.PostAsJsonAsync("/api/attempts", new { exerciseId = "disk-no-inodes", seed = 7 });
+        started.EnsureSuccessStatusCode();
+
+        var during = await Set("systemd");
+        Assert.Equal(0, during.Categories.FirstOrDefault(c => c.Id == "systemd")?.Count ?? 0);
+    }
+
+    [Fact]
     public async Task A_submitted_problem_brings_questions_about_it()
     {
         var started = await _http.PostAsJsonAsync("/api/attempts", new { exerciseId = "share-new-files", seed = 7 });

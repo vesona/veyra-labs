@@ -85,8 +85,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
         ExerciseDefinition? Definition(AttemptRecord a) =>
             library.Find(a.ExerciseId) is { } found ? ExerciseLibrary.Instantiate(found, a.Seed) : null;
 
-        var heldOps = open.Select(Definition).OfType<ExerciseDefinition>().SelectMany(QuestionBank.FaultOps).ToHashSet();
-        var investigating = open.Any(a => InvestigationKind.Find(a.ExerciseId) is not null);
+        var heldBack = HeldBack();
         var openIds = open.Select(a => a.ExerciseId).ToHashSet();
 
         var weak = Scoring.Skills(attempts, library, answers, store.LessonRuns()).Where(s => s.QuestionsRight * 2 < s.Questions || s.Resolved * 2 < s.Attempts).Select(s => s.Skill).ToHashSet();
@@ -163,7 +162,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
             Add(q, FromModel, weight + 2, reason, found);
         }
 
-        var offered = all.Where(c => !c.Question.Ops.Any(heldOps.Contains) && !(investigating && c.Question.Investigation)).ToList();
+        var offered = all.Where(c => !heldBack(c.Question)).ToList();
         return (offered, all.Count - offered.Count);
     }
 
@@ -201,10 +200,12 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     public Func<Question, bool> HeldBack()
     {
         var open = store.Attempts().Where(a => a.Status is "active" or "paused" or "preparing").ToArray();
-        var ops = open.Select(a => library.Find(a.ExerciseId) is { } found ? ExerciseLibrary.Instantiate(found, a.Seed) : null)
-            .OfType<ExerciseDefinition>().SelectMany(QuestionBank.FaultOps).ToHashSet();
+        var problems = open.Select(a => library.Find(a.ExerciseId) is { } found ? ExerciseLibrary.Instantiate(found, a.Seed) : null)
+            .OfType<ExerciseDefinition>().ToArray();
+        var ops = problems.SelectMany(QuestionBank.FaultOps).ToHashSet();
+        var skills = problems.SelectMany(QuestionBank.UnmarkedSkills).ToHashSet();
         var investigating = open.Any(a => InvestigationKind.Find(a.ExerciseId) is not null);
-        return q => q.Ops.Any(ops.Contains) || investigating && q.Investigation;
+        return q => q.Ops.Any(ops.Contains) || skills.Contains(q.Skill) || investigating && q.Investigation;
     }
 
     /// <summary>Every question that can be asked now, so one held back for an open problem is not listed either.</summary>

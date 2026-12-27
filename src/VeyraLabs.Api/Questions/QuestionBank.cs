@@ -160,6 +160,16 @@ public static class QuestionBank
         exercise.Operations.Where(o => Broken(o).Any() || exercise.Cause.Length > 0 && o.Op is not (OperationCatalog.InstallService or Service or OperationCatalog.InstallLabUser))
             .Select(o => o.Op).Distinct().ToArray();
 
+    /// <summary>The faults at least one written question is marked with.</summary>
+    private static readonly Lazy<HashSet<string>> Marked = new(() => All.SelectMany(q => q.Ops).ToHashSet());
+
+    /// <summary>
+    /// The skills to keep quiet about while this problem is open: a fault no question is marked with could be answered
+    /// by any question of the problem's skills.
+    /// </summary>
+    public static string[] UnmarkedSkills(ExerciseDefinition exercise) =>
+        FaultOps(exercise).All(Marked.Value.Contains) ? [] : Families.Skills(exercise);
+
     /// <summary>
     /// "What was behind it?" for a problem the learner has submitted, built from the steps that broke it. The wrong
     /// answers are general statements, never another problem's solution.

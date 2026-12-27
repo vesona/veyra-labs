@@ -52,23 +52,24 @@ export function securityCamera(scene: THREE.Scene, x: number, y: number, z: numb
  * `allowed` says yes. `asked` hears each time the walker arrives, so the read can be logged. It never blocks walking.
  */
 export function slidingDoor(scene: THREE.Scene, x: number, z: number, width: number, allowed: () => boolean, asked?: (open: boolean) => void) {
-  let door: THREE.Group | undefined, near = false, slid = 0, last = 0
+  let near = false, slid = 0, last = 0
   ;(scene.userData.doorways ??= []).push({ x, z, width, along: 'z' })
+  const door = new THREE.Group()
+  door.userData.door = true
+  door.position.set(x, 0, z)
+  part(door, new THREE.BoxGeometry(0.03, 2.2, width - 0.04), new THREE.MeshStandardMaterial({ color: 0x5f93b4, transparent: true, opacity: 0.38, roughness: 0.15, metalness: 0.2, depthWrite: false }), 0, 1.12, 0)
+  // A frame and a stripe, so that shut glass does not look like an open doorway.
+  part(door, new THREE.BoxGeometry(0.05, 0.08, width - 0.04), metal, 0, 0.05, 0)
+  for (const s of [-1, 1]) part(door, new THREE.BoxGeometry(0.05, 2.2, 0.06), metal, 0, 1.12, s * (width / 2 - 0.05))
+  part(door, new THREE.BoxGeometry(0.036, 0.09, width - 0.14), new THREE.MeshStandardMaterial({ color: 0xdfe9f2, roughness: 0.7 }), 0, 1.25, 0)
+  part(door, new THREE.BoxGeometry(0.05, 0.05, width), metal, 0, 2.24, 0)
+  part(door, new THREE.CylinderGeometry(0.014, 0.014, 0.3, 8), metal, -0.028, 1.05, width / 2 - 0.12)
+  ;(scene.userData.later ??= []).push(door)
   const before = scene.onBeforeRender
   // Added at the first frame, after the floor plan has been read, so the plan does not take it for a wall.
   scene.onBeforeRender = function (...args) {
     before.apply(this, args)
-    if (!door) {
-      door = new THREE.Group()
-      door.userData.door = true
-      door.position.set(x, 0, z)
-      part(door, new THREE.BoxGeometry(0.03, 2.2, width - 0.04), new THREE.MeshStandardMaterial({ color: 0x5f93b4, transparent: true, opacity: 0.38, roughness: 0.15, metalness: 0.2, depthWrite: false }), 0, 1.12, 0)
-      // A frame and a stripe, so that shut glass does not look like an open doorway.
-      part(door, new THREE.BoxGeometry(0.05, 0.08, width - 0.04), metal, 0, 0.05, 0)
-      for (const s of [-1, 1]) part(door, new THREE.BoxGeometry(0.05, 2.2, 0.06), metal, 0, 1.12, s * (width / 2 - 0.05))
-      part(door, new THREE.BoxGeometry(0.036, 0.09, width - 0.14), new THREE.MeshStandardMaterial({ color: 0xdfe9f2, roughness: 0.7 }), 0, 1.25, 0)
-      part(door, new THREE.BoxGeometry(0.05, 0.05, width), metal, 0, 2.24, 0)
-      part(door, new THREE.CylinderGeometry(0.014, 0.014, 0.3, 8), metal, -0.028, 1.05, width / 2 - 0.12)
+    if (!door.parent) {
       scene.add(door)
       door.updateMatrixWorld()
     }

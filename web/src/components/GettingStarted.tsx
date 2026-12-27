@@ -17,8 +17,8 @@ export default function GettingStarted({ solved }: { solved: boolean }) {
   const steps = [
     // The office and the simulated server are Ubuntu machines, so only Linux is offered them.
     ...system === 'linux' ? [
-      ...tabPlaces ? [{ done: Object.keys(localStorage).some((k) => k.startsWith('veyralabs.night.')), title: 'Look round Wren House at night', detail: 'A small company where the broken servers are yours to fix.', to: '/night' }] : [],
       { done: solved, title: 'Solve your first problem', detail: 'On a pretend server inside the app. Nothing real can break.', to: '/problems' },
+      ...tabPlaces ? [{ done: Object.keys(localStorage).some((k) => k.startsWith('veyralabs.night.')), title: 'Look round Wren House at night', detail: 'A small company where the broken servers are yours to fix.', to: '/night' }] : [],
     ] : [],
     {
       done: ai.data?.connected ?? false, title: 'Connect your local AI (optional)',

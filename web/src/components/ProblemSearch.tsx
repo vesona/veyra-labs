@@ -45,7 +45,7 @@ export default function ProblemSearch({ found, children }: { found: (ids?: strin
     <form role="search" onSubmit={search}>
       <div className="flex flex-wrap items-center gap-2">
         <SearchField className="min-w-48 flex-1" aria-label="Search problems" maxLength={300} value={query}
-          onChange={(e) => (e.target.value ? setQuery(e.target.value) : clear())} placeholder="Describe what you want" />
+          onChange={(e) => (e.target.value ? setQuery(e.target.value) : clear())} placeholder="Search problems, such as: backups" />
         {/* The buttons come when there is something for them to do. Enter searches too. */}
         {(query.trim() || busy) && (
           <Button type="submit" variant="secondary" disabled={busy}>

@@ -25,7 +25,7 @@ function Place({ place }: { place: PlaceEntry }) {
         <h2 className="font-serif text-xl font-semibold">{place.name}{place.system === prefs.system && <span className="ml-3 text-sm font-normal text-muted">suggested for your system</span>}</h2>
         <p className="text-sm text-muted">{place.size} place. {place.note}</p>
         <fieldset className="mt-2">
-          <legend className="sr-only">Jobs in {place.name.toLowerCase()}</legend>
+          <legend className="sr-only">Jobs in {place.name}</legend>
           {place.jobs.map((job) => {
             const progress = stateOf(job.id)
             return (
@@ -80,7 +80,7 @@ export default function PlacesPage() {
       {open.length > 0 && (
         <nav aria-label="Continue" className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pb-4 text-sm">
           <b>Continue:</b>
-          {open.map(({ place, job }) => <Link key={job.id} to={job.to} className="link">{job.title} <span className="text-muted">({place.name.toLowerCase()})</span></Link>)}
+          {open.map(({ place, job }) => <Link key={job.id} to={job.to} className="link">{job.title} <span className="text-muted">({place.name})</span></Link>)}
         </nav>
       )}
       {list.map((place) => <Place key={place.id} place={place} />)}

@@ -20,14 +20,14 @@ const examples = [
 ]
 
 const stages = [
-  { id: 'read', label: 'Read the request' },
+  { id: 'read', label: 'Read what you asked for' },
   { id: 'write', label: 'Write the ticket' },
-  { id: 'prove', label: 'Prove it can be solved' },
+  { id: 'prove', label: 'Test that it can be solved' },
 ] as const
 
 type Result = { text: string; event: AskEvent }
 
-// Kept while the app is open, so that looking at another page does not throw the lab away.
+// Kept while the app is open, so that looking at another page does not throw the problem away.
 let kept: { text: string; result?: Result; seen: string[] } = { text: '', seen: [] }
 
 export default function AskPage() {
@@ -47,7 +47,8 @@ export default function AskPage() {
   useEffect(() => { kept = { ...kept, text, result } }, [text, result])
 
   const busy = !!steps
-  const ask = async (words: string, useModel = true) => {
+  // With no model ready there is nothing to ask, so the problem is matched from the words at once.
+  const ask = async (words: string, useModel = models?.ready !== false) => {
     const asked = words.trim()
     if (!asked || busy) return
     setText(asked)
@@ -107,20 +108,22 @@ export default function AskPage() {
   const event = result?.event
   const lab = event?.lab
   return (
-    <Page title="Create a problem" subtitle="A problem is a practice computer with something broken on it. You find out why and fix it." back={<BackToProblems />}>
+    <Page title="Make me a problem" subtitle="Say what you want to practice. You get a ticket (a report of something broken) and a practice computer with that fault on it. You find the cause and fix it." back={<BackToProblems />}>
       <form onSubmit={submit} className="pb-7">
         <label htmlFor="wish" className="block font-semibold">What do you want to practice?</label>
-        <p className="text-sm text-muted">The quickest way. Use your own words, or pick an example below.</p>
+        <p className="text-sm text-muted">Use your own words, or pick an example below.</p>
         <textarea id="wish" rows={2} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={enter}
           placeholder="A hard one where users cannot reach the server after a restart" className="mt-2 w-full resize-none font-serif text-xl leading-snug" />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted">
-            {models && !models.ready ? 'This works without AI too: the app matches your words to a tested problem.' : 'The AI on your computer reads this and writes the request. What breaks, and how it is checked, is tested.'}
+            {models && !models.ready
+              ? 'Without AI, the app matches your words to tested faults and words the ticket itself.'
+              : 'Your local AI reads your words and writes a new ticket. The AI does not choose what breaks or how it is checked: those parts are tested.'}
           </p>
           <div className="flex items-center gap-4">
             <ModelPicker />
             <Button type="submit" size="lg" disabled={busy || !text.trim()}>
-              {busy ? <><Loader2 size={18} className="animate-spin" /> Building…</> : 'Build my lab'}
+              {busy ? <><Loader2 size={18} className="animate-spin" /> Making it…</> : 'Make my problem'}
             </Button>
           </div>
         </div>
@@ -137,11 +140,11 @@ export default function AskPage() {
         <Section title="Other ways">
           <ul>
             <li className="flex flex-wrap items-center justify-between gap-3 pb-4">
-              <p className="min-w-0 flex-1 basis-72"><b>Talk it through.</b> Chat with the AI until the problem is how you want it. Needs AI set up in <Link to="/settings" className="link">Settings</Link>.</p>
-              <Button asChild variant="secondary" size="sm"><Link to="/create">Create by chat</Link></Button>
+              <p className="min-w-0 flex-1 basis-72"><b>Chat about it.</b> Ask your local AI for changes until the problem is how you want it. Needs AI set up in <Link to="/settings" className="link">Settings</Link>.</p>
+              <Button asChild variant="secondary" size="sm"><Link to="/create">Make one by chat</Link></Button>
             </li>
             <li className="flex flex-wrap items-center justify-between gap-3 pt-4">
-              <p className="min-w-0 flex-1 basis-72"><b>Build it yourself.</b> Tick what should go wrong and write what the user reports. No AI needed.</p>
+              <p className="min-w-0 flex-1 basis-72"><b>Choose the faults yourself.</b> Tick what should go wrong and write what the user reports. No AI needed.</p>
               <AddProblem added={() => navigate('/problems')} />
             </li>
           </ul>
@@ -152,16 +155,16 @@ export default function AskPage() {
       <Alert>{failure}</Alert>
 
       {event?.step === 'no-model' && (
-        <Section title="No model" aside="Nothing was built.">
+        <Section title="No model ready" aside="Nothing was made yet.">
           <p ref={heading} tabIndex={-1} className="note [--note:var(--warn)]">
-            {event.message} You can still have a lab: the app matches your words itself and writes a plain ticket.
+            {event.message} You can still have a problem: the app matches your words to tested faults and words the ticket itself.
           </p>
-          <Button className="mt-4" variant="secondary" onClick={() => void ask(result!.text, false)}>Pick without AI</Button>
+          <Button className="mt-4" variant="secondary" onClick={() => void ask(result!.text, false)}>Make it without AI</Button>
         </Section>
       )}
 
       {event?.step === 'refused' && (
-        <Section title="Not as asked">
+        <Section title="It cannot be made as asked">
           <p ref={heading} tabIndex={-1} className="reading">{event.message}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {event.choices?.map((c) => <Button key={c.label} variant="secondary" onClick={() => void ask(c.text)}>{c.label}</Button>)}
@@ -171,7 +174,7 @@ export default function AskPage() {
 
       {lab && (
         <div className="appear">
-          <Section title="Your lab" aside={event!.reading && <Understood reading={event!.reading} />}>
+          <Section title="Your problem" aside={event!.reading && <Understood reading={event!.reading} />}>
             {event!.note && <p className="note mb-4 text-sm [--note:var(--warn)]">{event!.note}</p>}
             <h3 ref={heading} tabIndex={-1} className="font-serif text-2xl leading-snug font-semibold">{lab.title}</h3>
             <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
@@ -190,7 +193,7 @@ export default function AskPage() {
               <Button size="lg" onClick={() => void start(lab)} disabled={starting}>
                 {starting ? <><Loader2 size={18} className="animate-spin" /> Setting it up…</> : lab.simulated ? 'Start on the simulated server' : 'Choose a VM and start'}
               </Button>
-              <Button size="lg" variant="secondary" onClick={() => void ask(result!.text)} disabled={starting}>Another one</Button>
+              <Button size="lg" variant="secondary" onClick={() => void ask(result!.text)} disabled={starting}>Make a different one</Button>
             </div>
           </Section>
         </div>
@@ -216,9 +219,9 @@ function Understood({ reading }: { reading: AskReading }) {
 
 /** What is being done now, and what is done. A step the app skips is never ticked. */
 function Progress({ steps }: { steps: AskEvent[] }) {
-  const current = steps.at(-1) ?? { step: 'read', message: 'Reading your request' }
+  const current = steps.at(-1) ?? { step: 'read', message: 'Reading what you asked for' }
   return (
-    <Section title="Building" aside="Usually under a minute.">
+    <Section title="Making your problem" aside="Usually under a minute.">
       <ol className="space-y-2" aria-live="polite">
         {stages.map((stage) => {
           const seen = steps.find((s) => s.step === stage.id)

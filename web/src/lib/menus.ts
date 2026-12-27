@@ -31,17 +31,17 @@ export const sections = [
   {
     tab: 'learn', label: 'Learn', to: '/learn', paths: ['/learn', '/rooms'],
     items: [
-      { to: '/learn', label: 'Lessons', note: 'Read, try, check, then fix one. Each topic has a room.' },
+      { to: '/learn', label: 'Lessons', note: 'Read, try, check, then fix one. Each topic has a practice set.' },
     ],
   },
   {
     tab: 'problems', label: 'Problems', to: '/problems', paths: ['/problems', '/ask', '/create'],
     items: [
-      { to: '/problems', label: 'Tickets', note: 'Fix a broken server' },
+      { to: '/problems', label: 'Tickets', note: 'Reports of something broken, to fix' },
       { to: '/problems?view=questions', label: 'Questions', note: 'Short checks on what you practiced' },
       { to: '/problems?view=networking', label: 'Networking drills', note: 'IPv4 and network output, in Questions' },
-      { to: '/ask', label: 'Create a problem', note: 'Describe it, chat with AI, or build it yourself' },
-      { to: '/create', label: 'Create by chat', note: 'In a conversation with your AI model' },
+      { to: '/ask', label: 'Make me a problem', note: 'Create one from your words, or by choosing faults' },
+      { to: '/create', label: 'Make a problem by chat', note: 'In a conversation with your local AI' },
     ],
   },
   {
@@ -51,11 +51,11 @@ export const sections = [
   {
     tab: 'soc', label: 'SOC and NOC', to: '/operations', paths: ['/operations', '/soc', '/noc', '/builder'],
     items: [
-      { to: '/soc', label: 'Alert queue', note: 'Real threat or false alarm' },
+      { to: '/soc', label: 'Alert queue', note: 'Security (SOC): real attack or false alarm' },
       { to: '/soc?view=investigations', label: 'Investigations', note: 'One case, worked from its logs' },
       { to: '/soc?view=tuning', label: 'Rule tuning', note: 'Catch attacks without drowning in alarms' },
       { to: '/soc?view=settings', label: 'Shift settings', note: 'Length, difficulty, cases and AI help' },
-      { to: '/noc', label: 'Network operations', note: 'Keep a company’s network working' },
+      { to: '/noc', label: 'Network operations', note: 'NOC: keep a company’s network working' },
       { to: '/builder', label: 'Network builder', note: 'Cable and set up a new office' },
     ],
   },

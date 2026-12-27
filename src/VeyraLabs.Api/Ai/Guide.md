@@ -44,7 +44,7 @@ The Projects tab has assignments where you build something on the server: a shar
 service, and a nightly backup. The brief lists what to deliver, limits to keep to and the requirements. Check
 progress tests the server against each requirement as often as you like, without submitting. Submit project scores
 it like a problem, after you explain what you built. Saving a plan is required before the first hint. They run on the
-simulated server, or in a container on a lab VM, so the VM itself is never changed. With a model loaded, Write a
+simulated server, or in a container on a lab VM, so the VM itself is never changed. With a model loaded, Make me a
 project on that tab makes a new one from the same kinds of part; say what you want or leave it empty.
 
 To find text in a problem's terminal, press Find above it or Ctrl+Shift+F.
@@ -88,8 +88,8 @@ in a scratch terminal. Settings, Advanced can shut idle VMs down after a time yo
 
 ## Creating and managing problems
 Words: create make own custom draft session add delete remove restore rename problem exercise
-Problems, then Create a problem: say what you want and a lab is built at once. The same page leads to Create by chat
-(a conversation, saved in sessions that can be renamed or deleted; you add the draft to Problems) and to Build it
+Problems, then Make me a problem: say what you want and a problem is made at once. The same page leads to Make a problem
+by chat (saved as chats that can be renamed or deleted; you add the draft to Problems) and to Choose the faults
 yourself, which needs no model. On Problems you can also delete a problem
 (past results and skills are kept) and restore it from the Deleted section.
 

@@ -11,7 +11,7 @@ const AREAS = [
 
 export default function OperationsPage() {
   return (
-    <Page title="SOC and NOC" subtitle="Watch for attacks, keep a network working, or build one.">
+    <Page title="SOC and NOC" subtitle="A SOC (security operations center) watches for attacks. A NOC (network operations center) keeps a network working.">
       <div className="grid gap-x-10 gap-y-10 md:grid-cols-3">
         {AREAS.map((a) => (
           <section key={a.to} aria-label={a.title} className="flex flex-col items-start">

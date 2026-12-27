@@ -18,8 +18,8 @@ test.afterEach(() => expect(errors).toEqual([]))
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
 
-for (const [path, title] of [['/', 'Today'], ['/learn', 'Learn'], ['/rooms', 'Learn'], ['/ask', 'Create a problem'], ['/problems', 'Problems'], ['/problems?view=questions', 'Problems'], ['/projects', 'Projects'],
-  ['/skills', 'Skills'], ['/history', 'History'], ['/create', 'Create by chat'], ['/sandbox', ''], ['/soc', 'SOC'], ['/settings', 'Settings'],
+for (const [path, title] of [['/', 'Today'], ['/learn', 'Learn'], ['/rooms', 'Learn'], ['/ask', 'Make me a problem'], ['/problems', 'Problems'], ['/problems?view=questions', 'Problems'], ['/projects', 'Projects'],
+  ['/skills', 'Skills'], ['/history', 'History'], ['/create', 'Make a problem by chat'], ['/sandbox', ''], ['/soc', 'SOC'], ['/settings', 'Settings'],
   ['/settings/appearance', ''], ['/settings/advanced', '']]) {
   test(`${path} opens`, async ({ page }) => {
     await page.goto(path)
@@ -135,22 +135,20 @@ test('a SOC shift: work an alert, build a timeline and hand over', async ({ page
   await expect(queue.getByRole('heading', { name: 'Your answers' })).toBeVisible()
 })
 
-test('Create a problem is on Today, on Problems and in the search', async ({ page }) => {
-  for (const from of ['/', '/problems']) {
-    await page.goto(from)
-    await page.getByRole('main').getByRole('link', { name: 'Create a problem' }).click()
-    await expect(heading(page, 'Create a problem')).toBeVisible()
-  }
+test('Make me a problem is on Problems and in the search', async ({ page }) => {
+  await page.goto('/problems')
+  await page.getByRole('main').getByRole('link', { name: 'Make me a problem' }).click()
+  await expect(heading(page, 'Make me a problem')).toBeVisible()
   await page.goto('/')
   await page.getByRole('button', { name: /Find anything/ }).click()
   await page.getByRole('combobox', { name: /Find a page/ }).fill('create')
-  await expect(page.getByRole('option').first()).toContainText('Create')
-  await expect(page.getByRole('option', { name: /Create a problem/ })).toBeVisible()
+  await expect(page.getByRole('option').first()).toContainText(/create/i)
+  await expect(page.getByRole('option', { name: /Make me a problem/ })).toBeVisible()
 })
 
 test('a room lists its tasks and leads to the next one', async ({ page }) => {
   await page.goto('/learn')
-  await page.getByRole('link', { name: 'Open the room' }).first().click()
+  await page.getByRole('link', { name: /^Practice set/ }).first().click()
   await page.getByRole('link', { name: 'Do this next' }).click()
   await expect(page).not.toHaveURL(/\/rooms/)
 })

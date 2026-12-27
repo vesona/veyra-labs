@@ -110,6 +110,15 @@ So a person can take over the code. Nothing the app does was meant to change.
 - **Still hard to read:** `night/scene.ts` (about 850 lines, one function for walking, input and the frame),
   `secops/room.ts`, `places/motion.ts`, and long lines, mostly in `SimRocky.cs` and `SimCommandsSystemTools.cs`.
 
+## Clearer interface (12-27)
+
+- Rule for wording: simpler must not cost clarity. Keep the real term (ticket, SOC, NOC, model, VM) and say what it
+  means where a beginner first meets it. Replace words that are vague.
+- One word for the thing you fix: a problem. Its report is the ticket. "Lab" now only means a lab VM or the lab partner.
+- "Make me a problem" says what you get, with and without a model. Without one it no longer stops to ask first.
+- A beginner sees one next step on Today; "Make me a problem" joins it after the first solved problem.
+- Not done: text inside the 3D places, text inside lessons, questions and problems, and a real beginner trying it.
+
 ## Unfinished work
 
 - **Practice racks**: built and committed on branch `practice-racks` in both repositories, **only on the owner's

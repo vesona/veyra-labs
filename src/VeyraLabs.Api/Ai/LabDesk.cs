@@ -145,7 +145,7 @@ public sealed class LabDesk(AiClient ai, Store store, ExerciseLibrary library, S
         var reading = new AskReading(reader, wish.System.Length > 0 ? OperatingSystems.Get(wish.System).Name : "", wish.Difficulty, subjects, wish.Several);
         if (wish.Unsupported)
         {
-            await say(new("refused", "No lab here covers that. Labs are one Linux, Rocky Linux or Windows server with something wrong on it. Pick a subject instead:",
+            await say(new("refused", "No problem here covers that. A problem is one Linux, Rocky Linux or Windows server with something wrong on it. Pick a subject instead:",
                 reading, Choices: Offer(wish.Topics.Length > 0 ? wish.Topics : ["services", "permissions", "network", "jobs"], wish)));
             return;
         }
@@ -158,7 +158,7 @@ public sealed class LabDesk(AiClient ai, Store store, ExerciseLibrary library, S
         if (choice.Lab is not { } pick)
         {
             await say(new("refused",
-                $"{string.Join(" and ", choice.Apart.Select(a => LabWishes.Topic(a)!.Name))} do not go in one lab. A lab is one server, " +
+                $"{string.Join(" and ", choice.Apart.Select(a => LabWishes.Topic(a)!.Name))} do not go in one problem. A problem is one server, " +
                 "and only faults that have been tested together are combined. Pick one:",
                 reading, Choices: Offer(choice.Apart, wish)));
             return;
@@ -194,7 +194,7 @@ public sealed class LabDesk(AiClient ai, Store store, ExerciseLibrary library, S
         }
 
         var simulated = OperatingSystems.Get(definition.Os).Simulated;
-        await say(new("prove", simulated ? "Breaking a simulated server and proving it can be repaired" : "Checking the lab against the catalog", reading));
+        await say(new("prove", simulated ? "Breaking a simulated server and proving it can be repaired" : "Checking it against the list of tested faults", reading));
         string proof;
         try
         {
@@ -215,7 +215,7 @@ public sealed class LabDesk(AiClient ai, Store store, ExerciseLibrary library, S
                         "and the app confirms the fault took hold when it sets yours up.";
             }
         }
-        catch (InvalidDataException e) { throw new LabException($"That lab could not be proved solvable, so it is not offered. {e.Message}", 500); }
+        catch (InvalidDataException e) { throw new LabException($"That problem could not be proved solvable, so it is not offered. {e.Message}", 500); }
 
         if (pick.Problem is null) Hold(definition);
         var shown = ExerciseLibrary.Instantiate(definition, seed);
@@ -228,7 +228,7 @@ public sealed class LabDesk(AiClient ai, Store store, ExerciseLibrary library, S
     {
         if (library.Find(exerciseId) is null)
         {
-            if (!_made.TryRemove(exerciseId, out var definition)) throw new LabException("That lab is no longer held. Ask for it again.", 404);
+            if (!_made.TryRemove(exerciseId, out var definition)) throw new LabException("That problem is no longer held. Ask for it again.", 404);
             library.AddCustom(definition);
             store.SaveCustomExercise(exerciseId, JsonSerializer.Serialize(definition, DefinitionJson.Default.ExerciseDefinition));
         }
@@ -247,7 +247,7 @@ public sealed class LabDesk(AiClient ai, Store store, ExerciseLibrary library, S
         var name = LabWishes.Topic(id)!.Name;
         var level = wish.Difficulty switch { 1 => "An easy", 2 => "A medium", 3 => "A hard", 4 => "A very hard", _ => "A" };
         var system = wish.System.Length > 0 ? $" on {OperatingSystems.Get(wish.System).Name}" : "";
-        return new AskChoice(name, $"{level} lab about {name.ToLowerInvariant()}{system}");
+        return new AskChoice(name, $"{level} problem about {name.ToLowerInvariant()}{system}");
     }).ToArray();
 
     /// <summary>The written solution is typed into a freshly broken simulated server, and every check must then pass.</summary>

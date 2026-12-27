@@ -60,7 +60,7 @@ export default function LearnPage() {
           <Section key={skill} id={skill} title={skillName(skill)} aside={<>
             <p>{lessons.filter((l) => l.completed).length} of {lessons.length} completed</p>
             {rooms?.filter((r) => r.skill === skill).sort((a, b) => a.part - b.part).map((r) => (
-              <p key={r.id} className="mt-1"><Link to={`/rooms/${r.id}`} className="link">{r.parts > 1 ? `Room, part ${r.part}` : 'Open the room'}</Link>
+              <p key={r.id} className="mt-1"><Link to={`/rooms/${r.id}`} className="link">{r.parts > 1 ? `Practice set ${r.part}` : 'Practice set'}</Link>
                 <span className="block">{r.done} of {r.tasks.length} tasks done</span></p>
             ))}
           </>}>

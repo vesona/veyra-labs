@@ -167,7 +167,7 @@ public sealed partial class SocService
 
     private async Task<ShiftView> ChangeAsync(string attemptId, Func<AttemptRecord, Shift, Shift> change)
     {
-        await _gate.WaitAsync();
+        await attempts.Records.WaitAsync();
         try
         {
             var (attempt, shift) = Active(attemptId);
@@ -175,7 +175,7 @@ public sealed partial class SocService
             cases.SaveShift(attempt.Id, change(attempt, shift));
             return View(attemptId);
         }
-        finally { _gate.Release(); }
+        finally { attempts.Records.Release(); }
     }
 
     private ResponseCase PanelOf(Shift shift, ShiftCase of)

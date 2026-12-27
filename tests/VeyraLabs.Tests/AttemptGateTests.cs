@@ -1,3 +1,4 @@
+using VeyraLabs.Api;
 using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Labs.Vmware;

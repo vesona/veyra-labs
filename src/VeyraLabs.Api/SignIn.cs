@@ -68,7 +68,7 @@ public sealed class SignIn(string dataDirectory)
         });
         app.MapPost("/api/signin", (HttpContext context, SignInRequest request) =>
         {
-            if (!_code.Matches(request.Code)) return Results.Json(new ApiError($"That is not the code. It is in {_code.Path}"), Program.AppJson.Default.ApiError, statusCode: 403);
+            if (!_code.Matches(request.Code)) return Results.Json(new ApiError($"That is not the code. It is in {_code.Path}"), AppJson.Default.ApiError, statusCode: 403);
             Remember(context);
             return Results.NoContent();
         });

@@ -113,8 +113,13 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResol
 
 // One copy per data folder: a second one would close the first one's work as if it had crashed.
 Directory.CreateDirectory(dataDirectory);
-FileStream running;
-try { running = new FileStream(Path.Combine(dataDirectory, "running.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+// Switched off only by tests, which start the app more than once on the same data to act as a restart.
+FileStream? running = null;
+try
+{
+    if (builder.Configuration.GetValue("OneCopy", true))
+        running = new FileStream(Path.Combine(dataDirectory, "running.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+}
 catch (IOException)
 {
     Console.WriteLine($"Veyra Labs is already running with the data in {dataDirectory}. Close it first.");

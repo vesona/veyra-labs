@@ -11,8 +11,26 @@ namespace VeyraLabs.Tests;
 internal static class NoSignInByDefault
 {
     // The other tests call the app as its own page would after signing in. SignInTests turns it back on.
+    // Some of them also start the app again on the same data, as a restart would, while the first is still up.
     [ModuleInitializer]
-    internal static void Set() => Environment.SetEnvironmentVariable("SignIn", "false");
+    internal static void Set()
+    {
+        Environment.SetEnvironmentVariable("SignIn", "false");
+        Environment.SetEnvironmentVariable("OneCopy", "false");
+    }
+}
+
+public sealed class OneCopyTests
+{
+    [Fact]
+    public void A_second_copy_on_the_same_data_does_not_start()
+    {
+        using var app = new AppFactory();
+        var first = app.WithWebHostBuilder(b => b.UseSetting("OneCopy", "true"));
+        first.CreateClient().Dispose();
+        using var second = app.WithWebHostBuilder(b => b.UseSetting("OneCopy", "true"));
+        Assert.ThrowsAny<InvalidOperationException>(() => second.CreateClient());
+    }
 }
 
 public sealed class SignInTests : IDisposable

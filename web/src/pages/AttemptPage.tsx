@@ -320,14 +320,14 @@ export default function AttemptPage() {
         {!ticketWindow && worksheet}
       </section>
 
-      <div className={cn('flex min-w-0 flex-col lg:flex-1', scripting && 'lg:min-h-0 min-[1440px]:flex-row')}>
+      <div className={cn('flex min-w-0 flex-col lg:min-h-0 lg:flex-1', scripting && 'min-[1440px]:flex-row')}>
       {scripting && (
         <section aria-label="Script" className="flex h-[32rem] min-w-0 flex-col border-b border-line lg:h-auto lg:min-h-0 lg:flex-[3] min-[1440px]:flex-1 min-[1440px]:border-r min-[1440px]:border-b-0">
           <ScriptEditor key={session} attemptId={attempt.id} />
         </section>
       )}
       {terminal && (
-      <section aria-label={atDesk ? 'Desktop' : 'Terminal'} className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:flex-1', scripting && 'lg:min-h-0 lg:flex-[2] min-[1440px]:flex-1')}>
+      <section aria-label={atDesk ? 'Desktop' : 'Terminal'} className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:min-h-0 lg:flex-1', scripting && 'lg:flex-[2] min-[1440px]:flex-1')}>
         {problemDesk && attempt.environmentAvailable ? (
           <div role="group" aria-label="Where to work" className="flex justify-end gap-1 border-b border-line px-3 py-1">
             <Button size="sm" variant="secondary" aria-pressed={!desktop} onClick={() => show(false)}>Terminal</Button>

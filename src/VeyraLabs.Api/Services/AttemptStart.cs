@@ -15,7 +15,7 @@ public sealed partial class AttemptService
 {
     public async Task<AttemptView> StartAsync(string exerciseId, string? labId, int? seed, bool confirmed)
     {
-        var definition = library.Find(exerciseId) ?? throw new LabException("Unknown exercise.", 404);
+        var definition = library.Find(exerciseId) ?? throw new LabException("Unknown problem.", 404);
         var chosen = seed ?? Random.Shared.Next(1, 1_000_000);
         var exercise = ExerciseLibrary.Instantiate(definition, chosen);
         var attempt = new AttemptRecord
@@ -57,7 +57,7 @@ public sealed partial class AttemptService
             if (definition.Project && !definition.WholeVm)
                 throw new LabException("Projects on a VM need containers. Add the systemd-container package inside the VM, or use the simulated server.", 409);
             if (store.Attempts().Any(a => a.LabId == labId && a.Box.Length == 0 && (a.Status == "active" || a.NeedsRestore)))
-                throw new LabException("This VM still holds an earlier exercise. Restore it first (see History).", 409);
+                throw new LabException("This VM still holds an earlier problem. Restore it first (see History).", 409);
 
             store.SaveAttempt(attempt);
             var changed = false;

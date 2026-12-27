@@ -51,7 +51,7 @@ public sealed partial class ProjectWriter(AiClient ai, Store store, ExerciseLibr
     public async Task<WrittenProject> WriteAsync(ProjectRequest request, CancellationToken cancel)
     {
         if (!OperatingSystems.Get(library.Os).Authoring)
-            throw new LabException($"Writing a project is not available for {OperatingSystems.Get(library.Os).Name} yet.", 409);
+            throw new LabException($"Making a new project is not available for {OperatingSystems.Get(library.Os).Name} yet.", 409);
         var asked = (request.Text ?? "").Trim();
         if (asked.Length > MaximumRequest) throw new LabException($"Describe the project in up to {MaximumRequest} characters.");
 
@@ -87,7 +87,7 @@ public sealed partial class ProjectWriter(AiClient ai, Store store, ExerciseLibr
                 .Where(Parts.ContainsKey).Distinct().ToArray()
             : [];
         if (parts.Length == 0)
-            throw new LabException(Text(root, "reply", 600) is { Length: > 0 } reply ? reply : "The model did not choose anything this lab can check. Ask again.", 422);
+            throw new LabException(Text(root, "reply", 600) is { Length: > 0 } reply ? reply : "The model did not choose anything the app can check. Ask again.", 422);
 
         string Pick(string name, string[] allowed) =>
             Text(root, name, 40) is var value && allowed.Contains(value) ? value : allowed[Random.Shared.Next(allowed.Length)];

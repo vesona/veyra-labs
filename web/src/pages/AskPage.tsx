@@ -22,7 +22,7 @@ const examples = [
 const stages = [
   { id: 'read', label: 'Read what you asked for' },
   { id: 'write', label: 'Write the ticket' },
-  { id: 'prove', label: 'Test that it can be solved' },
+  { id: 'prove', label: 'Check the problem' },
 ] as const
 
 type Result = { text: string; event: AskEvent }
@@ -108,7 +108,7 @@ export default function AskPage() {
   const event = result?.event
   const lab = event?.lab
   return (
-    <Page title="Make me a problem" subtitle="Say what you want to practice. You get a ticket (a report of something broken) and a practice computer with that fault on it. You find the cause and fix it." back={<BackToProblems />}>
+    <Page title="Make me a problem" subtitle="Say what you want to practice. You get a ticket (a report of something broken) and a computer with that fault: a simulated one where possible, your own lab VM otherwise. You find the cause and fix it." back={<BackToProblems />}>
       <form onSubmit={submit} className="pb-7">
         <label htmlFor="wish" className="block font-semibold">What do you want to practice?</label>
         <p className="text-sm text-muted">Use your own words, or pick an example below.</p>
@@ -118,7 +118,7 @@ export default function AskPage() {
           <p className="text-sm text-muted">
             {models && !models.ready
               ? 'Without AI, the app matches your words to tested faults and words the ticket itself.'
-              : 'Your local AI reads your words and writes a new ticket. The AI does not choose what breaks or how it is checked: those parts are tested.'}
+              : 'Your AI model reads your words. The app picks a tested problem, or builds one from tested faults and has the model word the ticket. The model never chooses how it is checked.'}
           </p>
           <div className="flex items-center gap-4">
             <ModelPicker />
@@ -127,6 +127,7 @@ export default function AskPage() {
             </Button>
           </div>
         </div>
+        {models && !models.ready && models.reason && <p className="mt-2 text-sm text-warn">{models.reason}</p>}
       </form>
 
       {!busy && !result && <>
@@ -140,8 +141,8 @@ export default function AskPage() {
         <Section title="Other ways">
           <ul>
             <li className="flex flex-wrap items-center justify-between gap-3 pb-4">
-              <p className="min-w-0 flex-1 basis-72"><b>Chat about it.</b> Ask your local AI for changes until the problem is how you want it. Needs AI set up in <Link to="/settings" className="link">Settings</Link>.</p>
-              <Button asChild variant="secondary" size="sm"><Link to="/create">Make one by chat</Link></Button>
+              <p className="min-w-0 flex-1 basis-72"><b>Chat about it.</b> Ask your AI model for changes until the problem is how you want it. Linux only, and needs AI set up in <Link to="/settings" className="link">Settings</Link>.</p>
+              <Button asChild variant="secondary" size="sm"><Link to="/create">Make a problem by chat</Link></Button>
             </li>
             <li className="flex flex-wrap items-center justify-between gap-3 pt-4">
               <p className="min-w-0 flex-1 basis-72"><b>Choose the faults yourself.</b> Tick what should go wrong and write what the user reports. No AI needed.</p>

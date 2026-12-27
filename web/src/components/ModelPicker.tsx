@@ -102,7 +102,7 @@ export default function ModelPicker({ placement = 'below', header }: { placement
           {!data.ready && (
             <>
               <p className="mb-2 text-sm text-warn">{data.reason}</p>
-              <p className="mb-2 text-sm">A model is the AI itself, run on your computer by a free app such as LM Studio. Lessons, problems, checks and scores work without one. With one you also get the lab partner, new ticket wording and comments on your writing.</p>
+              <p className="mb-2 text-sm">A model is the AI itself. A free app such as LM Studio runs it, usually on this computer. Lessons, problems, checks and scores work without one. With one you also get the lab partner, new ticket wording and comments on your writing.</p>
               <p className="text-sm"><Link to="/settings" className="link" onClick={() => setOpen(false)}>Set up AI in Settings</Link></p>
             </>
           )}

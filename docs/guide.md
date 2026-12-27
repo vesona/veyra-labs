@@ -16,7 +16,7 @@ Rocky Linux have been run on real VMs. The simulated server imitates Ubuntu, and
    From Windows, `ssh` into it, then run the download command and the `sudo bash` command that Settings shows.
    The script (`deploy/lab-vm-setup.sh`) creates a `veyralab` user with passwordless sudo, so use a disposable VM only.
 3. Power off, set the VM's network adapter to **Host-only**, turn shared folders off, and power on.
-4. In Settings, pick the VM from the list (or give its `.vmx` path), check safety, **Detect** or type its IP address, and register.
+4. In Settings, pick the VM from the list (or give its `.vmx` path), **Check that it is safe**, **Detect** or type its IP address, and register.
 5. Create the baseline snapshot. Veyra Labs shuts the VM down for it and starts it again, because saving a running VM's memory can take many minutes.
 
 **Containers.** With `systemd-nspawn` in the VM (the `systemd-container` package on most distributions), each problem runs in its own

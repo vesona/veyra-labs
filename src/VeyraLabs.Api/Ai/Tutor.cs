@@ -137,7 +137,7 @@ public sealed class Tutor(AiClient ai, Store store, AttemptService attempts, Exe
     private AttemptView Finished(string attemptId)
     {
         var attempt = attempts.Get(attemptId);
-        return attempt.Debrief is null ? throw new LabException("The tutor opens after you submit this exercise.", 409) : attempt;
+        return attempt.Debrief is null ? throw new LabException("The tutor opens after you submit this problem.", 409) : attempt;
     }
 
     private string Subject(AttemptView a) => a.Investigation ? "a security log investigation"

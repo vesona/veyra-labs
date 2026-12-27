@@ -88,7 +88,7 @@ in a scratch terminal. Settings, Advanced can shut idle VMs down after a time yo
 
 ## Creating and managing problems
 Words: create make own custom draft session add delete remove restore rename problem exercise
-Problems, then Make me a problem: say what you want and a problem is made at once. The same page leads to Make a problem
+Problems, then Make me a problem: say what you want and you get a problem at once. The same page leads to Make a problem
 by chat (saved as chats that can be renamed or deleted; you add the draft to Problems) and to Choose the faults
 yourself, which needs no model. On Problems you can also delete a problem
 (past results and skills are kept) and restore it from the Deleted section.

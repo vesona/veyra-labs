@@ -9,7 +9,7 @@
   {"id":"celebrations","group":"Look","name":"Celebrate solved problems","description":"A short flourish when a fix passes.","type":"toggle","default":true,"keywords":"celebration confetti"},
   {"id":"tabToday","group":"Tabs","name":"Show the Today tab","description":"What to work on next.","type":"toggle","default":true,"keywords":"tabs menu navigation hide show today"},
   {"id":"tabPlaces","group":"Tabs","name":"Show the Places tab","description":"The 3D places. They are demanding, so hide this on a slower computer.","type":"toggle","default":true,"keywords":"tabs menu navigation hide show places 3d performance slow computer lite"},
-  {"id":"tabLearn","group":"Tabs","name":"Show the Learn tab","description":"Lessons and rooms.","type":"toggle","default":true,"keywords":"tabs menu navigation hide show learn"},
+  {"id":"tabLearn","group":"Tabs","name":"Show the Learn tab","description":"Lessons and practice sets.","type":"toggle","default":true,"keywords":"tabs menu navigation hide show learn"},
   {"id":"tabProblems","group":"Tabs","name":"Show the Problems tab","description":"Tickets, questions and drills.","type":"toggle","default":true,"keywords":"tabs menu navigation hide show problems"},
   {"id":"tabProjects","group":"Tabs","name":"Show the Projects tab","description":"Things to build.","type":"toggle","default":true,"keywords":"tabs menu navigation hide show projects"},
   {"id":"tabSoc","group":"Tabs","name":"Show the SOC and NOC tab","description":"Alert shifts, investigations and network operations.","type":"toggle","default":true,"keywords":"tabs menu navigation hide show soc"},

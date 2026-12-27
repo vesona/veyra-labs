@@ -60,9 +60,27 @@ Take `Exercises/Content/inventory-wrong-port.exercise.json`.
    the problem's `operations` to break it, and confirms that it really is broken.
 4. **Work.** [AttemptPage.tsx](../web/src/pages/AttemptPage.tsx) shows a terminal. What you type goes through
    [TerminalHub.cs](../src/VeyraLabs.Api/TerminalHub.cs) to the server from step 3.
-5. **Check.** `SubmitAsync` in [AttemptSubmit.cs](../src/VeyraLabs.Api/Services/AttemptSubmit.cs) runs the problem's `checks`. A check looks at the machine, never at the
-   commands you typed.
-6. **Score.** `Scoring.Score` in [Checking.cs](../src/VeyraLabs.Api/Services/Checking.cs) turns the results into a score.
+5. **Press the button.** `act('submit', …)` in [AttemptPage.tsx](../web/src/pages/AttemptPage.tsx) posts what you
+   wrote to `/api/attempts/{id}/submit`. The line that receives it is in [AttemptApi.cs](../src/VeyraLabs.Api/Services/AttemptApi.cs).
+6. **Check.** `SubmitAsync` in [AttemptSubmit.cs](../src/VeyraLabs.Api/Services/AttemptSubmit.cs) runs the problem's
+   `checks`. A check looks at the machine, never at the commands you typed. To stop here in a debugger, put the
+   breakpoint on the line with `RunChecksAsync`.
+7. **Score.** `Scoring.Score` in [Checking.cs](../src/VeyraLabs.Api/Services/Checking.cs) turns the results into a score.
+8. **Debrief.** `DebriefFor`, below `SubmitAsync`, gathers what was hidden until now: the cause, the solution and, for a
+   ticket note, what the note may be missing. It is saved with the attempt, and the page shows it.
+
+## Lessons, questions and people
+
+| To follow | Data | Server | Page |
+|---|---|---|---|
+| A lesson and its check | `Learning/Content/<id>.lesson.json` | `LessonService.View` and `Check` in `Learning/Lessons.cs` | `pages/LessonPage.tsx` |
+| A question | `Questions/*.txt` | `Questions/QuestionBank.cs` reads them, `QuestionService.cs` picks them | `components/Questions.tsx` |
+| Asking about a ticket | `Exercises/People.json`, or `interview` in a problem's file | `Services/People.cs` | `components/TicketPeople.tsx` |
+| Feedback on a ticket note | `ticketNote` in a problem's file | `Services/TicketFeedback.cs` | `components/NoteFeedback.tsx` |
+
+Paths under Server are in `src/VeyraLabs.Api`, and under Page in `web/src`. How to add one of each is in
+[agents](agents), written for AI agents and just as usable by you. Changes to try are in
+[practice-ideas.md](practice-ideas.md).
 
 ## Three good places to start reading
 

@@ -4,6 +4,17 @@
 
 See [the README](../README.md#run-from-source).
 
+Without Windows, `start.ps1` does not work (it asks Windows which ports are taken). With Veyra beside this folder:
+
+```bash
+npm --prefix web ci
+npm --prefix web run build
+dotnet run --project src/VeyraLabs.Api --no-launch-profile -- --urls=http://localhost:5180
+```
+
+`node tools/vl.mjs check --since origin/main` then tests what your commits can break, and `dotnet test` runs all the
+.NET tests.
+
 ## Native build
 
 Veyra Labs compiles with .NET Native AOT into a native program that needs no .NET runtime to run. Building it needs

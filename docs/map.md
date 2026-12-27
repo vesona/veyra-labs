@@ -82,6 +82,8 @@ Paths under Server are in `src/VeyraLabs.Api`, and under Page in `web/src`. How 
 [agents](agents), written for AI agents and just as usable by you. Changes to try are in
 [practice-ideas.md](practice-ideas.md).
 
+How the pretend server runs a line, and how work is checked: [code/simulated-server.md](code/simulated-server.md).
+
 ## Three good places to start reading
 
 1. [Mine/MyContent.cs](../src/VeyraLabs.Api/Mine/MyContent.cs): a whole problem, question and lesson, short enough to

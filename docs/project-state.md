@@ -23,7 +23,7 @@ At 0.6.1, 746 .NET tests and 84 browser tests passed.
 and Windows problems only.
 
 Also decided, with no version yet: support calls from people who explain things badly, and a skills map
-([roadmap.md](roadmap.md)).
+([roadmap.md](roadmap.md)). One sample call is built and waits for the owner's judgment (see below).
 
 ## Learning quality (from 12-27)
 
@@ -31,9 +31,7 @@ The goal and the stages are in [learning.md](learning.md). Done, not pushed:
 
 - Lessons on files, editing and subnets, and two first hands-on file problems (no written guess asked for).
 - The first two lessons' checks ask about situations. A failed check keeps the answers hidden until asked for.
-- Needs Veyra's `install_home_file` and `home_*` checks (Veyra b363afa). Push Veyra first and update the commit that
-  [README.md](../README.md#run-from-source) names.
-
+- Needs Veyra a66c110, which [README.md](../README.md#run-from-source) names: push Veyra first.
 - A start on IT support: three lessons, six questions and a problem from a vague report. **Not checked against a
   source** (learn.microsoft.com was not reachable), so they are not in `content-checks.json`; `vl due` lists them.
 - Fixed: inventory problems never used their own person, as `People.json` had the wrong key.
@@ -68,7 +66,6 @@ Sites to ask to have allowed in the cloud, all at once: `learn.microsoft.com` (c
 
 Next: Windows lessons are short, and stage 4 lacks mail, Wi-Fi, VPN, printers and accounts. Not checked: the new
 problems on a real VM, and reading by a real beginner. The subnet lesson's RFC references were not reopened.
-`UpdatesTests` (4 cases) failed in the cloud before these changes too, cause not looked at.
 
 ## Unfinished work
 
@@ -99,6 +96,18 @@ problems on a real VM, and reading by a real beginner. The subnet lesson's RFC r
 - The projects changed for 0.6.0 have not been run on a real VM. [vm-runs-due.md](vm-runs-due.md) lists more.
 - The lab partner with a real model, running the Linux download, and the 3D places on a real Linux PC.
 - The website in Safari, Firefox and on a real phone.
+
+## Simulator and lab realism (2026-12-27, not released, not pushed)
+
+Done in the cloud, in both repositories:
+
+- Practice files: operations and checks for files in the learner's home folder.
+- The simulated shell was compared with bash 5.2 and coreutils 9.4: braces, word splitting, `stat`, `printf`,
+  `cmp`, `tee`, permission bits and `chmod` now match. A missing command says the simulator lacks it.
+- The tutor is told where the work was done and that it has not seen what was typed.
+- How the simulated server works: [code/simulated-server.md](code/simulated-server.md).
+
+Still missing in the simulator: among others `paste`, `umask`, `date -d`, `find -newer` and `-mtime`.
 
 ## Working in a Linux cloud container
 

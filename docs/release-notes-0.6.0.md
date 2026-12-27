@@ -9,6 +9,7 @@ own computer.
 - One Create a problem page for every way of making a problem.
 - Start from zero: two new lessons on your first commands and on IP addresses.
 - Networking drills are in Questions, and each topic's room opens from Learn.
+- Calmer pages. Parts are set apart by space, and the filters on lists stay behind one **Filters** button.
 
 ## Scripting
 
@@ -16,6 +17,8 @@ own computer.
 - A script is checked by what it does, not by how it is written.
 - A failed check says what ran and what your script said.
 - The simulated server knows more commands, among them rsync and systemctl mask.
+- It also knows `seq`. Brian wrote it by hand, with later fixes by an AI agent.
+- A busy computer no longer fails a correct script for taking too long.
 - Bash runs on the simulated server.
 - PowerShell runs on your own computer. It is off until you allow it, and it asks for a code from a file of yours.
 
@@ -95,7 +98,7 @@ own computer.
 
 Veyra and Veyra Labs were built with AI agents under Brian's direction.
 
-Built with Veyra 9b5f0c0.
+Built with Veyra 890a62c.
 
 **Windows:** download the zip, unzip it and double-click `Start Veyra Labs.cmd`.
 **Linux (x64, preview):** download the tar.gz. The interface has been tried on Ubuntu-based systems. The 3D places are

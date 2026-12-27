@@ -7,12 +7,15 @@ Menus
 - One Create a problem page: describe it, chat with the AI, or build it yourself.
 - Two lessons for complete beginners: your first commands, and what an IP address is.
 - Networking drills are a topic of Questions. Rooms open from their topic in Learn.
+- Calmer pages: parts are set apart by space, and the filters on lists stay behind one Filters button.
 
 Scripting
 - Nine scripting tasks in Bash and PowerShell, with an editor beside the terminal. A failed check says what ran and
   what the script said.
 - PowerShell scripts run on your own computer. This is off until you allow it, with a code from a file of yours.
 - The simulated server handles more commands, rsync, tar through a pipe and systemctl mask among them.
+- `seq` is one of them. Brian wrote it by hand, with later fixes by an AI agent.
+- A busy computer no longer fails a correct script for taking too long.
 
 After a job
 - A checked problem or project shows what you did: each command that changed the server, what it changed, and which

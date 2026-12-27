@@ -29,7 +29,7 @@
       "title": "One switch, several networks",
       "text": [
         "A **switch** learns which hardware (MAC) address is on which port and sends frames only there. A **VLAN** splits one switch into separate networks, so that guests, phones and servers do not hear each other.",
-        "A **trunk** link carries several VLANs between switches, each frame tagged with its number. Traffic from one VLAN to another has to go through a router."
+        "A **trunk** link carries several VLANs between switches, the frames of each marked with its number (one VLAN, the native one, may be left unmarked). Traffic from one VLAN to another has to go through a router."
       ]
     },
     {

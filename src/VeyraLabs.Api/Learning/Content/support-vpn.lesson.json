@@ -33,7 +33,7 @@
     {
       "title": "The same numbers at both ends",
       "text": [
-        "Many home routers hand out addresses such as `192.168.1.x`. If the office uses the same range, the PC cannot tell the two apart and keeps that traffic at home. The VPN connects, and one office server is unreachable from one person's house only.",
+        "Many home routers hand out addresses such as `192.168.1.x`. If the office uses the same range, the PC may not be able to tell the two apart, and can send the office traffic into the house instead. The VPN connects, and one office server is unreachable from one person's house only.",
         "Compare the PC's home address with the server's. The lasting cure is for the office to use a range homes rarely do."
       ]
     },

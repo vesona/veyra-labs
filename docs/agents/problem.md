@@ -38,6 +38,8 @@ plays it through the app. Add wrong fixes that must be refused to `<id>.play.jso
 - `ticket` needs a `{name}` filled from `variables` (the base may supply it), so another try reads differently.
 - `difficulty` is 1 to 4. Four `hints`, from vague to exact.
 - `approaches`, only for more than one sound fix: `[{ "how": "", "when": "", "solution": [""] }]`. Each is tested.
+- `judgment`, for difficulty 4: `[{ "question": "", "best": "", "others": [""], "why": "" }]`. Asked after submitting,
+  unscored: order of work, risk, what to tell the user. See `inventory-port-and-firewall.exercise.json`.
 - `cause`, only for a new kind of fault: one sentence naming it, asked back later as a question.
 
 ## Operations (`args`)

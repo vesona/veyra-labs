@@ -104,9 +104,17 @@ function create(kind, id, skill) {
   } else if (kind === 'lesson') {
     const path = join(lessons, id + '.lesson.json')
     free(path)
-    const lesson = JSON.parse(readFileSync(join(lessons, 'addresses.lesson.json'), 'utf8'))
     const order = Math.max(...readdirSync(lessons).map(f => JSON.parse(readFileSync(join(lessons, f), 'utf8')).order))
-    Object.assign(lesson, { id, title: 'TODO: title', order: order + 1, after: [] })
+    // Every word to be written is a TODO, so `vl check` fails until the lesson is the writer's own.
+    const lesson = {
+      id, order: order + 1, title: 'TODO: title', skill: 'networking', difficulty: 1, minutes: 10,
+      summary: 'TODO: what the learner will understand, in one sentence', after: [],
+      parts: [{ title: 'TODO: first part', text: ['TODO: explain one idea. Explain every new word.'],
+        walk: [{ command: 'TODO: a command', output: 'TODO: its real output', note: 'TODO: what to notice in it' }] }],
+      checks: [{ id: 'first', prompt: 'TODO: a situation to decide, not a fact to repeat', answer: 'TODO: the right answer',
+        wrong: ['TODO: a believable mistake', 'TODO: another', 'TODO: a third'], why: 'TODO: why, not only which' }],
+      practice: ['TODO: the id of a problem or project that uses this'],
+    }
     writeFileSync(path, JSON.stringify(lesson, null, 2) + '\n')
     made(path)
   } else if (kind === 'investigation') {

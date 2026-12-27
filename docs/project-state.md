@@ -31,7 +31,7 @@ The goal and the stages are in [learning.md](learning.md). Done, not pushed:
 
 - Lessons on files, editing and subnets, and two first hands-on file problems (no written guess asked for).
 - The first two lessons' checks ask about situations. A failed check keeps the answers hidden until asked for.
-- Needs Veyra a66c110, which [README.md](../README.md#run-from-source) names: push Veyra first.
+- Needs Veyra 340fb3b, which [README.md](../README.md#run-from-source) names: push Veyra first.
 - A start on IT support: three lessons, six questions and a problem from a vague report. **Not checked against a
   source** (learn.microsoft.com was not reachable), so they are not in `content-checks.json`; `vl due` lists them.
 - Fixed: inventory problems never used their own person, as `People.json` had the wrong key.
@@ -104,6 +104,18 @@ Doubtful or not proven, left as written:
   day-of-month or day-of-week rule, `errors=remount-ro`, DHCP, out-of-memory kills, Zeek, `ufw`, editor keys.
 - `password-storage`: the NIST guidance was not read again.
 - `bind-all` and `listen-all` ask nearly the same thing.
+
+## Security path (12-27)
+
+- Questions on whether to escalate were answered by their wording: asked on a harmless case the answer was always no.
+  They now have two ways to say yes and two to say no, are asked on the attacks they resemble too, and a case's
+  choices come in an order of its own.
+- After a shift, each alert says what settles it and what its rule alone does not show, and report answers show a
+  record.
+- Actions that stopped someone now name the person and the action. A block that no attack used is pointed out, even
+  when no person lost anything (it costs no points).
+- Not done: escalating every alert still costs only the points for the harmless ones, and the written explanation is
+  not graded without a model. No one has played the new questions; they were checked by tests.
 
 ## Unfinished work
 

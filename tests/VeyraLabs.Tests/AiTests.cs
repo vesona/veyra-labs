@@ -127,6 +127,10 @@ public sealed class AiTests : IDisposable
         Assert.Equal("Use stat to read the mode. a <", await response.Content.ReadAsStringAsync());
         var saved = (await _http.GetFromJsonAsync<AttemptView>($"/api/attempts/{attempt.Id}"))!.Tutor;
         Assert.Equal(["user", "assistant"], saved.Select(m => m.Role));
+        // The tutor is told where the work was done, and not to claim what it has not seen.
+        var sent = _model.Requests.Last(r => r.Path.EndsWith("/completions")).Body;
+        Assert.Contains("Where they worked: the app", sent);
+        Assert.Contains("you have not seen what they typed", sent);
     }
 
     [Fact]

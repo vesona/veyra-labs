@@ -56,7 +56,8 @@ public sealed class Tutor(AiClient ai, Store store, AttemptService attempts, Exe
                 strengths, gaps and nextStep: one or two short sentences each, addressed to the learner as "you". Plain text.
                 Reply with one JSON object with exactly those four fields.
                 """),
-            new("user", $"{Context(attempt)}\n\n<learner_explanation>\n{attempt.Explanation}\n</learner_explanation>"),
+            // A closing tag typed into the explanation must not end its block early.
+            new("user", $"{Context(attempt)}\n\n<learner_explanation>\n{attempt.Explanation.Replace("</learner_explanation>", "", StringComparison.OrdinalIgnoreCase)}\n</learner_explanation>"),
         ];
         using var json = await ai.CompleteJsonAsync(settings, model, messages, "explanation_review", ReviewSchema, cancel);
 
@@ -91,7 +92,8 @@ public sealed class Tutor(AiClient ai, Store store, AttemptService attempts, Exe
                 You are a patient technical tutor debriefing a learner after {Subject(attempt)}.
                 Answer the question they ask, concisely and in plain text. Teach one idea at a time.
                 Rely on the verified facts below. If you are unsure about a command or a version-specific behaviour, say so
-                instead of guessing. You cannot run anything on their machine.
+                instead of guessing. You cannot run anything on their machine, and you have not seen what they typed or what
+                it printed: do not say that they did something, or that something is now so, unless the facts below say it.
 
                 {Context(attempt)}
 
@@ -140,7 +142,13 @@ public sealed class Tutor(AiClient ai, Store store, AttemptService attempts, Exe
     private string Subject(AttemptView a) => a.Investigation ? "a security log investigation"
         : $"a {OperatingSystems.Get(library.Find(a.ExerciseId)?.Os ?? OperatingSystems.Linux).Name} troubleshooting exercise";
 
+    // So that the tutor does not send them to a command the simulated server lacks, or call a real machine pretend.
+    private static string Place(AttemptView a) => a.Investigation ? "a set of recorded logs, with no machine to work on"
+        : a.LabId is null ? "the app's simulated server, which has only a limited set of commands"
+        : "a real lab virtual machine";
+
     private static string Context(AttemptView a) => $"""
+        Where they worked: {Place(a)}
         Exercise ticket: {a.Ticket}
         Verified root cause: {a.Debrief!.RootCause}
         Machine checks after the learner's work: {string.Join("; ", a.Debrief.Card.Checks.Select(c => $"{c.Label}: {(c.Passed ? "passed" : "FAILED")}"))}

@@ -293,17 +293,19 @@ public sealed class Store
         "INSERT INTO tutor_messages(attempt_id, role, content, at) VALUES($a,$r,$c,$t)",
         ("$a", attemptId), ("$r", message.Role), ("$c", message.Content), ("$t", Text(message.At)));
 
-    public void SaveSim(string attemptId, SimState state) => Execute(
+    public void SaveSim(string attemptId, SimState state, bool wait = true) => Execute(wait,
         "INSERT INTO sim_states VALUES($a,$j) ON CONFLICT(attempt_id) DO UPDATE SET json=$j",
-        ("$a", attemptId), ("$j", JsonSerializer.Serialize(state, AppJson.Default.SimState)));
+        [("$a", attemptId), ("$j", JsonSerializer.Serialize(state, AppJson.Default.SimState))]);
 
     public SimState? FindSim(string attemptId) => Query("SELECT json FROM sim_states WHERE attempt_id=$a",
         r => JsonSerializer.Deserialize(r.GetString(0), AppJson.Default.SimState), ("$a", attemptId)).FirstOrDefault();
 
+    // With wait false, for what a practice server's terminal saves on every command, nothing waits for the disk. Closing
+    // or killing the app loses nothing. A power cut or a Windows crash can lose what Windows had not written yet.
     /// <summary>The commands of an open attempt on a simulated server, oldest first. Submitting moves them into its result.</summary>
-    public void AddStep(string attemptId, JobStep step) => Execute(
+    public void AddStep(string attemptId, JobStep step, bool wait = true) => Execute(wait,
         "INSERT INTO steps(attempt_id, json) SELECT $a, $j WHERE (SELECT COUNT(*) FROM steps WHERE attempt_id=$a) < $most",
-        ("$a", attemptId), ("$j", JsonSerializer.Serialize(step, AppJson.Default.JobStep)), ("$most", JobSteps.Most));
+        [("$a", attemptId), ("$j", JsonSerializer.Serialize(step, AppJson.Default.JobStep)), ("$most", JobSteps.Most)]);
 
     public JobStep[] Steps(string attemptId) => [.. Query("SELECT json FROM steps WHERE attempt_id=$a ORDER BY seq",
         r => JsonSerializer.Deserialize(r.GetString(0), AppJson.Default.JobStep)!, ("$a", attemptId))];
@@ -486,13 +488,13 @@ public sealed class Store
         return command;
     }
 
-    private SqliteConnection Open(string? connection = null)
+    private SqliteConnection Open(string? connection = null, bool wait = true)
     {
         var db = new SqliteConnection(connection ?? _connection);
         db.Open();
-        if (FlushEveryWrite) return db;
         using var pragma = db.CreateCommand();
-        pragma.CommandText = "PRAGMA synchronous=OFF";
+        // Said every time, as a kept connection still has what it was last told.
+        pragma.CommandText = !FlushEveryWrite ? "PRAGMA synchronous=OFF" : wait ? "PRAGMA synchronous=FULL" : "PRAGMA synchronous=NORMAL";
         pragma.ExecuteNonQuery();
         return db;
     }
@@ -523,9 +525,11 @@ public sealed class Store
         command.ExecuteNonQuery();
     }
 
-    private int Execute(string sql, params (string, object?)[] args)
+    private int Execute(string sql, params (string, object?)[] args) => Execute(true, sql, args);
+
+    private int Execute(bool wait, string sql, (string, object?)[] args)
     {
-        using var own = _shared.Value is null ? Open() : null;
+        using var own = _shared.Value is null ? Open(wait: wait) : null;
         var db = own ?? _shared.Value!;
         using var command = Command(db, sql, args);
         return command.ExecuteNonQuery();

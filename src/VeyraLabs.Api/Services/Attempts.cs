@@ -260,7 +260,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     private SimulatedLab Track(string id, SimulatedLab sim)
     {
         var tracked = _simulated.GetOrAdd(id, sim);
-        tracked.Changed = () => store.SaveSim(id, tracked.Machine.Export());
+        tracked.Changed = () => store.SaveSim(id, tracked.Machine.Export(), wait: false);
         tracked.Observe = (did, work) => Record(id, tracked, did, work);
         return tracked;
     }
@@ -292,7 +292,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
             (repaired, broke) = JobSteps.Moved(RunChecksAsync(earlier, exercise).GetAwaiter().GetResult(),
                 RunChecksAsync(lab, exercise).GetAwaiter().GetResult());
         }
-        store.AddStep(id, new(DateTimeOffset.UtcNow, JobSteps.Shorten(did), changes, repaired, broke));
+        store.AddStep(id, new(DateTimeOffset.UtcNow, JobSteps.Shorten(did), changes, repaired, broke), wait: false);
     }
 
     public ILab Terminal(string attemptId)

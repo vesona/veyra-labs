@@ -95,7 +95,7 @@
       "wrong": [
         "Lets only members of the Administrators group open the folder",
         "Encrypts the files inside it",
-        "Makes it read only for everyone"
+        "Makes it read only for everyone who connects to it"
       ],
       "why": "Anyone who knows the name and has permission can still open it."
     },

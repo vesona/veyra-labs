@@ -82,7 +82,7 @@
       "answer": "Which profile the network is in",
       "wrong": [
         "Whether the rule name is spelled well",
-        "How much memory the server has",
+        "How much free memory the server has at the moment",
         "Whether the program has a window"
       ],
       "why": "A rule only applies in the profiles it names."
@@ -93,7 +93,7 @@
       "answer": "That other computers are let in",
       "wrong": [
         "That no rule anywhere blocks the port",
-        "That the page has content",
+        "That the page has some content on it",
         "That the program behind the page is running"
       ],
       "why": "The request never had to come in from outside."
@@ -114,7 +114,7 @@
       "prompt": "A server can browse to other sites although it has no inbound rule for the answers. Why?",
       "answer": "Replies to its own connections are let back in",
       "wrong": [
-        "Web traffic is never checked by the firewall",
+        "Web traffic is never checked by the firewall on a server",
         "Outbound connections open every inbound port",
         "The firewall turns off while a browser is open"
       ],

@@ -27,7 +27,7 @@ e SELinux denials are AVC records in the audit log, and ausearch reads it.
 = rocky-relabel 2
 ? Why is a label set with chcon not a lasting fix?
 + A relabel puts back what the policy says
-- It is lost when the file is read
+- It is lost the first time that the file is read
 - It only works for root
 - It turns enforcing off
 h Think about restorecon.
@@ -67,7 +67,7 @@ e The SELINUX= line in /etc/selinux/config sets the mode read at boot.
 = rocky-se-restorecon 1
 ? Which command resets the files under a directory to the labels the policy expects?
 + restorecon -R
-- chmod -R
+- chmod -R --reference
 - chown -R
 - setenforce 1
 h You want to restore a context.
@@ -182,7 +182,7 @@ e --get-services lists predefined services. --list-services shows those enabled 
 = rocky-fw-panic 3
 ? What does firewall-cmd --panic-on do?
 + Drops all incoming and outgoing packets
-- Stops firewalld and allows everything
+- Stops firewalld and lets everything through
 - Restarts the kernel after a crash
 - Logs every packet and allows it
 h It is meant for an active attack.
@@ -217,7 +217,7 @@ e rpm -qf followed by a path names the installed package that owns it.
 = rocky-dnf-undo 2
 ? Which command reverses an earlier package transaction?
 + dnf history undo ID
-- dnf history list
+- dnf history list --reverse
 - dnf clean ID
 - dnf remove history
 h Past transactions are recorded with numbers.
@@ -227,7 +227,7 @@ e dnf history list shows the ids, and undo reverses one.
 + dnf check-update
 - dnf upgrade -y
 - dnf autoremove
-- dnf makecache
+- dnf makecache --refresh
 h You only want to check.
 e check-update exits with code 100 when updates are available.
 = rocky-dnf-autoremove 1
@@ -258,7 +258,7 @@ e Each .repo file there describes one or more repositories.
 ? Which command installs a named set of related packages?
 + dnf group install
 - dnf reinstall
-- dnf repoquery
+- dnf install --setopt=group
 - dnf mark install
 h The packages are grouped.
 e dnf group list shows the groups and group install installs one.
@@ -292,9 +292,9 @@ e dnf history lists transactions, and dnf history undo reverses one.
 = rocky-lv-order 1
 ? In LVM, what are logical volumes made from?
 + Space in a volume group
-- Files in /etc
-- A repository
-- Firewall zones
+- Files kept under /etc/lvm
+- Packages taken from a repository, one for each volume
+- Zones defined in the firewall
 h Physical volumes are pooled first.
 e Physical volumes form a volume group, and logical volumes are allocated from it.
 = rocky-xfs-grow 2
@@ -411,8 +411,8 @@ e Files of type httpd_sys_content_t can be read by the web server. Files moved f
 = rocky-mv-label 2
 ? A page is moved with mv from a home directory into /var/www/html and the web server refuses it. Why?
 + A moved file keeps its old SELinux label
-- mv removes all read permissions
-- Moved files belong to nobody
+- mv removes the read permission from a file, and from its directory
+- A moved file belongs to nobody until it is claimed
 - The web server caches the old path for a day
 h Copying and moving differ in one thing.
 e mv keeps the file's label. A file created or copied there gets the directory's usual label. restorecon puts it right.
@@ -542,7 +542,7 @@ e enabled=0 makes dnf ignore the repository. gpgcheck=0 would instead stop verif
 ? Why is gpgcheck=0 in a repository file a risk?
 + Packages are installed without checking their signatures
 - Updates are slower
-- dnf stops finding dependencies
+- dnf can no longer work out which other packages are needed
 - Packages install to the wrong directory
 h Think about what proves where a package came from.
 e Signature checking is what shows a package comes from the publisher and was not altered.
@@ -588,9 +588,9 @@ e XFS is the default filesystem. fsck checks an existing one and mkswap prepares
 = rocky-fstab-uuid 2
 ? Why do many /etc/fstab entries use UUID= instead of a name like /dev/sdb1?
 + Disk names can change between boots
-- UUIDs make the disk faster
+- A UUID makes the disk faster to mount and to read
 - Device names are not allowed in fstab
-- UUIDs encrypt the volume
+- A UUID encrypts the volume until the machine boots
 h Think about what happens when another disk is added.
 e The kernel names disks in the order it finds them. A UUID belongs to the filesystem.
 

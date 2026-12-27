@@ -69,7 +69,7 @@
       "wrong": [
         "Yes, because the newest files do not have it",
         "Yes, once everyone has pulled the change",
-        "Only if the commit message is edited"
+        "Only if the message of the commit is changed too"
       ],
       "why": "Old commits can still be read."
     },
@@ -79,7 +79,7 @@
       "answer": "Add the line only if it is missing",
       "wrong": [
         "Add two lines to be certain",
-        "Delete the file before each run",
+        "Delete the file, and write it again, before each run",
         "Run only when somebody is watching it"
       ],
       "why": "Safe to run twice means the second run changes nothing."

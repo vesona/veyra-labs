@@ -87,7 +87,7 @@
       "answer": "Tells `enable` to have that target start this unit",
       "wrong": [
         "Starts the unit immediately",
-        "Makes this unit require every other service",
+        "Makes this unit require every other service before it starts",
         "Limits who may log in while the unit is running on that server"
       ],
       "why": "It takes effect when the unit is enabled."

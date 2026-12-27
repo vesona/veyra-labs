@@ -67,7 +67,7 @@
       "prompt": "Every page of one site returns 503. What do you check first?",
       "answer": "Whether its application pool is running",
       "wrong": [
-        "Whether the DNS zone has an MX record",
+        "Whether the DNS zone for the site has an MX record",
         "Whether the visitor has a newer browser",
         "Whether the page files are very large"
       ],
@@ -102,7 +102,7 @@
       "wrong": [
         "That its file is larger than the old one",
         "That the pool has the certificate's name",
-        "That the server was restarted today"
+        "That the server has been restarted since today"
       ],
       "why": "The name in the certificate must match the name in the address."
     },

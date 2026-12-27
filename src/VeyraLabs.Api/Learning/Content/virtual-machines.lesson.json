@@ -82,7 +82,7 @@
       "wrong": [
         "The hypervisor blocks all web traffic on principle",
         "A VM cannot run a web server for other people",
-        "The VM needs more virtual processors first"
+        "The VM needs more virtual processors before others can reach it"
       ],
       "why": "Behind NAT the guest can reach out. Coming in needs a forwarded port or a bridged network."
     },

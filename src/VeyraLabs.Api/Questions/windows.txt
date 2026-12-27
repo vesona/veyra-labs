@@ -48,7 +48,7 @@ e An expired account cannot sign in, whether or not it is enabled.
 ? Which command shows when a scheduled task last ran and with what result?
 + Get-ScheduledTaskInfo
 - Get-Service
-- Get-Process
+- Get-Process -IncludeUserName
 - Get-LocalUser
 h It is about information on a scheduled task.
 e Get-ScheduledTaskInfo reports LastRunTime, LastTaskResult and NextRunTime.
@@ -58,8 +58,8 @@ e Get-ScheduledTaskInfo reports LastRunTime, LastTaskResult and NextRunTime.
 ? What best links a process start to the sign-in session that caused it on Windows?
 + The logon ID recorded in both events
 - The two events having the same length
-- The computer's model
-- The order of fields in the event
+- The model of the computer, and its serial number
+- The order in which the fields of the event appear
 h Look for an identifier shared by both.
 e The logon ID follows a session through its events.
 
@@ -84,7 +84,7 @@ e 4624 is success, 4720 a new account, 1102 the audit log cleared.
 ? What does logon type 10 in a Windows sign-in event indicate?
 + A remote desktop sign-in
 - A sign-in at the keyboard
-- A scheduled task
+- A scheduled task, run without anyone present
 - A service starting
 h Think of a screen used from elsewhere.
 e Type 2 is at the console, 3 over the network, 4 batch, 5 service and 10 remote desktop.
@@ -134,7 +134,7 @@ e The events are identical either way. An intruder can pick an ordinary name and
 ? A Security log was cleared at 02:10. Where can you still learn what happened before that?
 + In forwarded copies and other logs, such as Sysmon
 - In the cleared log, once the server is restarted
-- In event 1102, which lists every removed record
+- In event 1102, which lists every record it removed
 - Nowhere, because clearing removes every record
 h Think about what clearing one log does not touch.
 e 1102 says who cleared the log but not what was in it. Other logs on the machine and records already sent elsewhere are not removed with it.
@@ -150,8 +150,8 @@ e Clearing the log is rarely part of normal work.
 ? Why is an unexpected new service (event 7045) suspicious?
 + Services are a common way to run code and stay
 - A service can never be removed once it is added
-- Windows never adds a service of its own
-- It is written only when the disk is full
+- Windows never adds a service by itself, so a person must have
+- It is written only when the system disk is nearly full
 h Consider what a service gets to do.
 e A service often runs with high privilege and survives reboots.
 
@@ -160,9 +160,9 @@ e A service often runs with high privilege and survives reboots.
 = win-recovery 1
 ? Where do you tell Windows to restart a service by itself after it crashes?
 + The service's Recovery settings
-- The service's startup type
-- The Run key in the registry
-- The firewall's inbound rules
+- The startup type of the service, set to Automatic
+- The entry for it under the Run key in the registry
+- The inbound rules of the firewall
 h Starting at boot and coming back after a failure are set in different places.
 e The Recovery tab of a service, or sc.exe failure, says what to do after each failure. The startup type only decides what happens at boot.
 
@@ -189,7 +189,7 @@ e Set-Service changes how the service is configured. Start-Service starts it now
 + Its startup type is changed to Manual or Automatic
 - The server is restarted
 - The service is uninstalled and installed again
-- The firewall is turned off
+- The Windows firewall is turned off for the service
 h The setting itself is what refuses the start.
 e A disabled service cannot be started by anyone until its startup type allows it.
 
@@ -254,8 +254,8 @@ e takeown gives ownership to you or to the Administrators group. An owner may th
 = win-profiles 1
 ? Which three profiles does Windows Defender Firewall have?
 + Domain, Private and Public
-- Home, Work and Office
-- Local, Site and Forest
+- Home, Work and Public
+- Local, Site, Domain and Forest
 - Inbound, Outbound and Forwarded
 h They describe the kind of network the computer is on.
 e Each network connection is assigned one of these profiles, and a rule can apply to any of them.
@@ -292,7 +292,7 @@ e Get-NetTCPConnection lists sockets. A firewall rule for a port says nothing ab
 + Test-NetConnection web01 -Port 443
 - ping web01
 - Get-NetTCPConnection -RemotePort 443
-- Resolve-DnsName web01
+- Resolve-DnsName web01 -Type A -Server 443
 h A plain echo request never touches a TCP port.
 e Test-NetConnection with -Port makes a TCP connection and reports TcpTestSucceeded. ping only tests ICMP.
 
@@ -311,7 +311,7 @@ e New-LocalUser creates an account on this computer. New-ADUser creates one in A
 ? Which command adds the local user kim to the Backup Operators group?
 + Add-LocalGroupMember -Group "Backup Operators" -Member kim
 - New-LocalGroup -Name "Backup Operators" -Description kim
-- Set-LocalUser -Name kim -Description "Backup Operators"
+- Set-LocalUser -Name kim -FullName "Kim" -Description "Member of the Backup Operators group"
 - Enable-LocalUser -Name kim
 h The group already exists. Only its membership changes.
 e Add-LocalGroupMember adds a member to an existing group. New-LocalGroup would try to create another group.
@@ -368,7 +368,7 @@ e The task setting is called StartWhenAvailable in PowerShell. Without it a miss
 + Run whether user is logged on or not, without storing the password
 - Run with a stored password of an account that can reach the share
 - Run as a group managed service account that can reach the share
-- Run as SYSTEM with the computer account allowed on the share
+- Run as SYSTEM, with the computer account allowed to use the share
 h Without one of the proofs of identity, the network will not know who is asking.
 e A task registered with "do not store password" can only use local resources, because it has no credentials to show another machine.
 

@@ -98,7 +98,7 @@
       "answer": "To have a working version to put back",
       "wrong": [
         "Because `nano` can only open a copy of a settings file",
-        "So that the service reads both files",
+        "So that the service can read both of the files",
         "Because saving a file always deletes the old one first"
       ],
       "why": "A copy turns a mistake into a small one."

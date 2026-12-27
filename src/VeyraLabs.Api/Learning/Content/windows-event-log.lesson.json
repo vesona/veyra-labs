@@ -71,7 +71,7 @@
       "prompt": "Two different sources both write an event with ID 1000. What can you conclude?",
       "answer": "Nothing from the number alone: read the source and log",
       "wrong": [
-        "The newer one replaces the older one",
+        "The one that was written later replaces the one that was there",
         "They report the same kind of fault, from two different parts of Windows",
         "The second one replaces the first"
       ],

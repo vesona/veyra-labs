@@ -95,7 +95,7 @@
       "answer": "Proof of who is at the other end",
       "wrong": [
         "All encryption of what is sent and received",
-        "The ability to send data",
+        "The ability to send any data",
         "The server's private key"
       ],
       "why": "Traffic is still encrypted, to whoever answered."

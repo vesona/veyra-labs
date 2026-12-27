@@ -36,7 +36,7 @@ e Independent controls cover for each other. Copies of one control fail together
 = sec-obscurity 2
 ? A service is moved to an unusual port and nothing else changes. What has that achieved?
 + Less noise from simple scans, but no real access control
-- Only authorised users can now connect
+- Only people who are authorised can now connect to it
 - The traffic is now encrypted
 - The service can no longer be found
 h Ask what a full port scan would see.
@@ -44,7 +44,7 @@ e Anyone who finds the port gets the same service. Access control still has to c
 = sec-world-secret 2
 ? A token file was readable by every user for a week. You have fixed its mode. What else is needed?
 + Replace the token, since it may have been copied
-- Nothing, the mode is correct now
+- Nothing more, because the mode has been corrected
 - Rename the file
 - Restart the whole network
 h A mode change does not take back a copy.
@@ -80,13 +80,13 @@ e Password schemes such as Argon2id are deliberately expensive.
 + Argon2id
 - Base64
 - CRC32
-- AES
+- AES-256-GCM
 h One is an encoding, one a checksum, one a cipher.
 e Argon2id is a password hashing scheme with adjustable time and memory cost. Base64 is only an encoding.
 = sec-base64 1
 ? A settings file holds a password written in Base64. How protected is it?
 + Not at all, anyone can decode it
-- As well as if it were hashed
+- As well as if the password had been hashed
 - Only root can decode it
 - Only with the matching salt
 h Does decoding need a key?
@@ -104,13 +104,13 @@ e Without the pepper, the stolen hashes cannot be tested.
 + Long passwords, checked against leaked ones
 - At least one symbol in every password
 - A new password at the start of each month
-- A limit of 12 characters at the most
+- Passwords of no more than twelve characters
 h Composition rules lead to predictable patterns.
 e SP 800-63B asks for length and a blocklist, and rules out composition rules.
 = sec-reuse 1
 ? A password leaks from one website. Why are the person's other accounts at risk?
 + Attackers try the same password elsewhere
-- Websites share one password database
+- Websites all keep passwords in one shared database
 - The leak changes their other passwords
 - Hashes are the same on every site
 h People remember only so much.
@@ -118,7 +118,7 @@ e Trying leaked pairs on other services is called credential stuffing. Unique pa
 = sec-rate-limit 2
 ? What do limits on failed sign-ins protect against that slow hashing does not?
 + Guessing through the sign-in page itself
-- Guessing against a stolen database
+- Guessing against a database that was stolen
 - A password written on paper
 - A stolen session cookie
 h One attack goes through the front door.
@@ -142,7 +142,7 @@ e The server checks the signature with the public key.
 = sec-ssh-passphrase 2
 ? Where is an SSH key's passphrase checked?
 + On your own machine, to unlock the key file
-- On the server, against its password list
+- On the server, against its list of passwords
 - By the certificate authority
 - In known_hosts
 h The server never learns it.
@@ -151,14 +151,14 @@ e The passphrase decrypts the local file. The server only sees the key being use
 ? A public key is in authorized_keys but sshd ignores it, and the home directory is writable by everyone. Why?
 + StrictModes refuses files that others could tamper with
 - Public keys expire daily
-- The home directory must be writable by everyone
+- Key sign-in also asks for the account password first
 - Key sign-in needs a password too
 h Someone other than the owner could change what is there.
 e sshd checks ownership and modes before trusting the file.
 = sec-password-off 2
 ? What does turning SSH password sign-in off mainly prevent?
 + Guessing passwords over the network
-- Theft of a private key file
+- Theft of a private key file from a laptop
 - A server being switched off
 - Changes to file permissions
 h It removes one way in.
@@ -226,16 +226,16 @@ e Both sides must share the key, which is why TLS first agrees on one.
 = sec-shared-account 2
 ? Why are shared administrator accounts a problem during an investigation?
 + The logs cannot say which person acted
-- They make logs larger
-- They cannot be given a password
-- They stop events being recorded
+- They make the logs much larger, and harder to store and search
+- They cannot be protected with a password
+- Events stop being recorded for shared accounts
 h Think about what a log entry names.
 e Individual accounts with elevation when needed keep actions attributable.
 = sec-patching 1
 ? A fix for a serious flaw in an exposed service is available. What reduces the risk most?
 + Test it and apply it soon
 - Wait a year for it to mature
-- Rename the service
+- Rename the service, so that attackers cannot find it
 - Turn off logging
 h Published flaws get attention quickly.
 e Once a flaw is public, attackers look for unpatched systems.

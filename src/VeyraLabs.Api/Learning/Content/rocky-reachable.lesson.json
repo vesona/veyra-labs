@@ -50,7 +50,7 @@
       "prompt": "curl to localhost works on the server, but other machines cannot connect. What do you check next?",
       "answer": "What it listens on and which zone the firewall uses",
       "wrong": [
-        "Whether the page has the right title",
+        "Whether the page has the right title, and whether it loads quickly",
         "Whether dnf has updates waiting for the web server package",
         "Whether the disk has a label"
       ],

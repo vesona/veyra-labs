@@ -21,8 +21,8 @@ e Many accounts with few tries each looks like password spraying, which can stay
 ? There is no 4688 event for a program you know ran. What is the soundest explanation to check first?
 + Process creation auditing was not on
 - The program left no trace because it was signed
-- 4688 is only written for failures
-- The System log replaced it
+- Event 4688 is written only for failures
+- Windows writes process starts to the System log instead
 h An event is only written if something was told to record it.
 e 4688 depends on audit policy. A missing record is not proof that nothing ran.
 = win-c-lockout-where 3
@@ -64,7 +64,7 @@ e The more restrictive of the share and NTFS permissions applies.
 = win-c-share-local 2
 ? A share gives Everyone only Read. An administrator saves a file there from the server's own desktop. Why does that work?
 + Share permissions do not apply to local access
-- Administrators are not part of Everyone
+- Administrators are not counted as part of Everyone
 - Read includes writing on a server
 - NTFS is ignored on the server itself
 h Consider the route taken to the file.
@@ -74,7 +74,7 @@ e Share permissions only control access over the network. Locally, NTFS alone de
 + The NTFS permissions on the folder
 - A dollar sign at the end of the share name
 - The order the shares were created in
-- The folder's read-only attribute
+- The read-only attribute of the folder
 h Something with its own access list sits underneath the share.
 e Network users must pass both lists, so careful NTFS entries still limit them. Hiding a share is not access control.
 = win-c-inherit 2
@@ -110,7 +110,7 @@ e Over the network the more restrictive of share and NTFS permissions applies.
 + The attacker gets very wide control of the machine
 - The service can never be restarted
 - Its logs are not written
-- It is exposed to the internet by default
+- It is open to the internet unless someone turns that off
 h The attacker inherits something from the service.
 e Code running in the service has its account's rights, and LocalSystem's are very broad.
 = win-c-localservice-net 3
@@ -124,7 +124,7 @@ e LocalService connects anonymously. NetworkService and LocalSystem use the comp
 = win-c-gmsa 2
 ? What is the main advantage of a group managed service account over a normal user account for a service?
 + The domain creates and rotates its password
-- It has administrator rights everywhere
+- It holds administrator rights on every machine
 - It works without a domain
 - It never appears in logs
 h Think about the chore people forget, which leaves old secrets in place.
@@ -169,8 +169,8 @@ e A disabled service cannot be started until its type changes.
 ? A script must run after every restart, even if nobody signs in. Which fits?
 + A scheduled task triggered at startup
 - A Run key in the registry
-- A shortcut on the desktop
-- A logon script for one user
+- A shortcut to the script on the shared desktop
+- A logon script assigned to one user account
 h Most of the options wait for a person.
 e An at-startup trigger runs without a sign-in. Run keys and logon scripts wait for one.
 = win-c-task-principal 2
@@ -227,7 +227,7 @@ e Users go into global groups, those into a domain local group, and the permissi
 ? A user is added to a group but still cannot open the folder it grants. What is the likely reason?
 + Their current sign-in predates the membership
 - Groups take effect only for administrators
-- The folder must be recreated
+- The folder has to be deleted and created again
 - The domain must be restarted
 h Think about when Windows works out which groups a person is in.
 e Group membership goes into the access token at sign-in, so they need to sign out and in again.
@@ -236,7 +236,7 @@ e Group membership goes into the access token at sign-in, so they need to sign o
 + One account usable across the domain's machines
 - A password that never expires
 - Administrator rights
-- A way to sign in that skips auditing
+- A way to sign in that is left out of auditing
 h Think about managing fifty servers.
 e A domain account is kept centrally. A local account exists only on its own machine.
 = win-c-gpo-order 2
@@ -258,9 +258,9 @@ e Link order 1 has the highest precedence within a container.
 = win-c-gpo-block 3
 ? What does Block Inheritance on an OU not stop?
 + An enforced policy from higher up
-- A normal domain policy
+- A normal policy that is linked at the domain
 - A normal site policy
-- A parent OU's normal policy
+- The policy of an OU that sits above this one
 h One link setting is stronger than the block.
 e Enforced links apply despite a block.
 = win-c-gpresult 2
@@ -274,7 +274,7 @@ e gpresult reports the applied policy. gpupdate fetches and applies it again.
 = win-c-loopback 3
 ? Users on a kiosk server must get settings chosen by that server rather than by their own OU. Which policy feature does this?
 + Loopback processing
-- Block inheritance
+- Block Policy Inheritance
 - Enforced links
 - Link order
 h The computer's location ends up deciding user settings.

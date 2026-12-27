@@ -68,7 +68,7 @@
       "prompt": "You changed two settings and now it works. What is the trouble with that?",
       "answer": "You cannot tell which was needed, or what else it broke",
       "wrong": [
-        "Nothing, because the person can work again",
+        "Nothing, because the person can work again and the call can be closed",
         "The server only saves one change at a time",
         "Changes to settings are not allowed during working hours at all"
       ],

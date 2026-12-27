@@ -39,7 +39,7 @@
       "wrong": [
         "The DNS settings",
         "The history of the packages that were installed",
-        "The list of swap devices"
+        "The list of swap devices and their sizes"
       ],
       "why": "SELinux checks happen on top of the file modes."
     },

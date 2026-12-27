@@ -61,7 +61,7 @@
       "answer": "It stores a path, and nothing is at that path now",
       "wrong": [
         "It stores the inode number, and renaming changed that number",
-        "Renaming removes the data",
+        "Renaming a file removes the data that the link was using",
         "Symbolic links expire"
       ],
       "why": "A symbolic link does not follow the file when it moves."
@@ -71,7 +71,7 @@
       "prompt": "You deleted a 5 GB log and `df` shows the same free space. What is the likely reason?",
       "answer": "A process still has the file open",
       "wrong": [
-        "df only updates after a restart",
+        "df only updates after the server restarts",
         "The log was a symbolic link to nothing",
         "rm moves files to a bin"
       ],

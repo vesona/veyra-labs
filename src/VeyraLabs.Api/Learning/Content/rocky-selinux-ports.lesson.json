@@ -52,7 +52,7 @@
       "prompt": "A web server will not start on its new port and reports Permission denied, although it starts as root. What should you check?",
       "answer": "Whether SELinux allows that port for web servers",
       "wrong": [
-        "Whether the page files are readable",
+        "Whether the page files are readable by every user on the machine",
         "Whether the server's DNS name resolves to the right address from here",
         "Whether the disk is full"
       ],
@@ -74,7 +74,7 @@
       "prompt": "A web server now starts on port 7443, but other machines cannot reach it. SELinux allows the port. What is left to check?",
       "answer": "Whether firewalld lets that port in",
       "wrong": [
-        "Whether the port is above 1024",
+        "Whether the port number is higher than 1024",
         "Whether `httpd_can_network_connect` is on",
         "Whether the server was started by root"
       ],

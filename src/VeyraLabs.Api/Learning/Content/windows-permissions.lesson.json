@@ -65,7 +65,7 @@
       "prompt": "A backup program's account needs to read one folder and nothing more. What do you grant?",
       "answer": "That account read and run on the folder",
       "wrong": [
-        "The Everyone group full control on it",
+        "The Everyone group full control over it and what is inside",
         "The Users group the right to modify everything on that folder",
         "Everyone full control of the folder"
       ],

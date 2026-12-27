@@ -127,7 +127,7 @@
       "answer": "Check the layers again from the top",
       "wrong": [
         "Undo the fix",
-        "Restart the computer",
+        "Restart the computer, then try it once more",
         "Turn the firewall off and leave it off while you test"
       ],
       "why": "One fault can hide another."

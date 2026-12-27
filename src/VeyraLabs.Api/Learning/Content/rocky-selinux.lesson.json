@@ -63,7 +63,7 @@
       "prompt": "A file moved from your home folder into the web folder gives 403. What is the fix?",
       "answer": "Run restorecon on it",
       "wrong": [
-        "chmod 777 on it",
+        "Run `chmod 777` on the file",
         "Set SELinux to permissive",
         "Restart the web server"
       ],

@@ -102,7 +102,7 @@
       "wrong": [
         "Restart the server every evening",
         "Restart the server each evening, before the time it dies",
-        "Change the service's display name"
+        "Change the display name of the service so that it stands out"
       ],
       "why": "A regular time points at something scheduled."
     }

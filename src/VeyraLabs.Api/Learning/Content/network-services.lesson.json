@@ -60,7 +60,7 @@
       "prompt": "A new VLAN for visitors has no DHCP server of its own, and its devices get `169.254.` addresses. What is likely missing?",
       "answer": "A relay to the DHCP server",
       "wrong": [
-        "A second public address",
+        "A second public address from the provider",
         "A longer lease on the server",
         "A record for it in DNS"
       ],
@@ -72,7 +72,7 @@
       "answer": "Nothing tells the router where to send it",
       "wrong": [
         "The camera is blocked from all of the internet",
-        "Mobile networks cannot open web pages",
+        "Mobile networks are not able to open pages from home cameras",
         "The lease on the camera has run out"
       ],
       "why": "An incoming request needs a port forward, and think twice before exposing a camera."

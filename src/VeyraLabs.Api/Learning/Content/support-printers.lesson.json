@@ -89,7 +89,7 @@
       "prompt": "Nobody can print. The printer shows ready, and `Test-NetConnection` to its address fails. What does that point to?",
       "answer": "The network between them and the printer",
       "wrong": [
-        "An empty toner cartridge in the printer",
+        "An empty toner cartridge, or a jam, inside the printer",
         "A wrong driver on one person's laptop",
         "A document with a font the printer lacks"
       ],

@@ -106,7 +106,7 @@
       "wrong": [
         "A second network card with the same address",
         "A missing record for the server in DNS",
-        "A user who is signed in from that address"
+        "A user who is signed in to the server from that address"
       ],
       "why": "Someone else holds the address and port."
     }

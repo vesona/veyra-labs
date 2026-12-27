@@ -69,7 +69,7 @@
       "wrong": [
         "It works, because the account is still enabled",
         "It works once, then asks for a new end date",
-        "It works, but with ordinary user rights only"
+        "It works, but it is given only the rights of an ordinary user"
       ],
       "why": "Each setting is checked on its own, and any one can refuse."
     },
@@ -113,7 +113,7 @@
       "wrong": [
         "Authentication: who this account is",
         "Neither, so the computer needs a restart",
-        "Both, so the password should be reset"
+        "Both of them, so the password should be reset first"
       ],
       "why": "They are already known to the computer. The program refused what they tried to do."
     },

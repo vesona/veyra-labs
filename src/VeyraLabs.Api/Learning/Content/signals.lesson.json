@@ -67,7 +67,7 @@
       "answer": "It lets the database finish writing and close",
       "wrong": [
         "It is the only signal that root is able to send",
-        "SIGKILL is ignored by most database programs",
+        "Most database programs are written to ignore SIGKILL entirely",
         "It frees more memory than SIGKILL would free"
       ],
       "why": "SIGKILL gives the process no chance to run any code."
@@ -90,7 +90,7 @@
       "wrong": [
         "It exited because of error 137 in its settings",
         "It was ended by signal 15",
-        "It was not found"
+        "The command was not found"
       ],
       "why": "The shell reports 128 plus the signal number."
     }

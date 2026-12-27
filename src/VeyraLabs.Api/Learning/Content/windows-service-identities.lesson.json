@@ -88,7 +88,7 @@
       "prompt": "The same application runs on three servers and needs one domain identity. What fits best?",
       "answer": "A group managed service account",
       "wrong": [
-        "A shared administrator account",
+        "A shared administrator account for all three",
         "The LocalService account",
         "Three separate virtual accounts"
       ],

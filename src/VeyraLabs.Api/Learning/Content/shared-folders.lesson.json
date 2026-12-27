@@ -79,7 +79,7 @@
       "answer": "Write and execute on the directory holding it",
       "wrong": [
         "Write permission on the file that is being deleted",
-        "Being the owner of the file itself",
+        "Being the owner of the file, and having write permission on it",
         "Read permission on the directory"
       ],
       "why": "Deleting changes the directory’s list of names."

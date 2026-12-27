@@ -74,7 +74,7 @@
       "prompt": "A data volume is full. What do you do first?",
       "answer": "Find what is using the space and what writes it",
       "wrong": [
-        "Format the volume and restore it from a backup",
+        "Format the volume, then restore what was on it from a backup",
         "Delete the largest file that you can find on it",
         "Restart the server to see whether space returns"
       ],
@@ -87,7 +87,7 @@
       "wrong": [
         "A second restart of the server",
         "A larger page file on the system drive",
-        "A new letter for the data volume"
+        "A different drive letter for the data volume"
       ],
       "why": "Fix the cause as well as the symptom."
     },

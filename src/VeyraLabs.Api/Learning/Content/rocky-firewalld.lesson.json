@@ -77,7 +77,7 @@
       "answer": "It is lost at the next reload or reboot",
       "wrong": [
         "It is saved automatically",
-        "It applies only after a reload",
+        "It does not apply until the firewall is reloaded",
         "It applies to every zone until it is removed"
       ],
       "why": "It only changes the running firewall."
@@ -88,7 +88,7 @@
       "answer": "A `firewall-cmd --reload` to apply it",
       "wrong": [
         "A restart of the web server, to open the port",
-        "The same command again with `sudo`",
+        "The same command once more, with `sudo` in front",
         "Removing `--permanent` from the rule already saved"
       ],
       "why": "`--permanent` only saves. The running firewall changes at the reload."

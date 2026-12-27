@@ -74,7 +74,7 @@
       "wrong": [
         "It starts once, and stays Disabled after the next restart",
         "It starts and becomes Automatic",
-        "It starts, but runs without any rights"
+        "It starts, but it runs without any of its rights"
       ],
       "why": "Disabled means it may not be started at all."
     },

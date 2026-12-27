@@ -90,7 +90,7 @@
       "answer": "The service's startup type",
       "wrong": [
         "The size of the Security log",
-        "The share permissions",
+        "The permissions of the share",
         "The certificate of the website"
       ],
       "why": "A service started by hand does not come back by itself."

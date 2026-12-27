@@ -79,7 +79,7 @@
       "wrong": [
         "Set `gpgcheck=0` in the repository file and leave it off",
         "Download the same package from another site that has it",
-        "Run the same command with `-y`"
+        "Run the same command again, this time with `-y`"
       ],
       "why": "The check is what stops a changed package. Turning it off removes the protection."
     },
@@ -89,7 +89,7 @@
       "answer": "It can then be updated and removed cleanly",
       "wrong": [
         "Copied programs are not able to run on Rocky",
-        "It makes the program use much less memory",
+        "It makes the program use a good deal less memory",
         "Only dnf is able to write files to the disk"
       ],
       "why": "The record of files and versions is what makes later care possible."

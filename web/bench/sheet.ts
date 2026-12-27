@@ -14,7 +14,7 @@ import { arms } from './clips'
 
 type Factory = (...args: unknown[]) => unknown
 const modules = import.meta.glob<Record<string, unknown>>(
-  ['../src/cases/{props,smallprops,dataprops,equipment,fittings}.ts', '../src/cases/datacenter/hardware.ts', '../src/cases/warehouse/yard.ts'], { eager: true })
+  ['../src/cases/{props,smallprops,fittings}.ts', '../src/cases/dataprops/{parts,moving,servers,hall,security}.ts', '../src/cases/equipment/{warehouse,power-network,office,security}.ts', '../src/cases/datacenter/hardware.ts', '../src/cases/warehouse/yard.ts'], { eager: true })
 const things = new Map<string, Factory>()
 for (const module of Object.values(modules)) for (const [name, value] of Object.entries(module)) if (typeof value === 'function') things.set(name.toLowerCase(), value as Factory)
 

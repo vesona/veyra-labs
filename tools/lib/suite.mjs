@@ -28,7 +28,7 @@ export function specsFor(files) {
 }
 
 // Files of nothing but objects, each in a function of its own, which ".\\vl asset" can show and check one at a time.
-const assetFile = /^web\/src\/cases\/(props|smallprops|dataprops|equipment|fittings|datacenter\/hardware|warehouse\/yard)\.ts$/
+const assetFile = /^web\/src\/cases\/(props|smallprops|dataprops\/(parts|moving|servers|hall|security)|equipment\/(warehouse|power-network|office|security)|fittings|datacenter\/hardware|warehouse\/yard)\.ts$/
 
 /**
  * The objects a change is confined to, and the files that hold them; null when an asset file changed anywhere but

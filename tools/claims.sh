@@ -75,6 +75,10 @@ t "text: sort | uniq -c | sort -rn" 'printf "b\na\nb\n" | sort | uniq -c | sort 
 t "text: cut and awk" 'printf "u:x:1001\nr:x:0\n" | awk -F: "\$3 >= 1000 {print \$1}"; echo a:b | cut -d: -f2' 'u.b'
 t "text: xargs -I" 'printf "a\nb\n" | xargs -I _ echo got _' 'got a.got b'
 t "text: find -print0 keeps spaces" 'mkdir -p sp; touch "sp/a b"; find sp -type f -print0 | xargs -0 ls' 'sp/a b'
+t "users-and-groups: the owner's rights are used before the group's" 'useradd -m own1; echo x > p1; chown own1:own1 p1; chmod 040 p1; su own1 -c "cat $PWD/p1"' 'Permission denied' useradd
+t "disk-space: out of inodes with bytes free" 'mkdir -p in1; mount -t tmpfs -o size=4m,nr_inodes=8 none in1 || exit; for i in 1 2 3 4 5 6 7 8 9 10; do : > in1/$i; done; df --output=avail in1 | tail -1; umount in1' 'No space left.*[1-9][0-9]*'
+t "rocky-mounts: a mount hides files and unmounting shows them" 'mkdir -p mh; echo keep > mh/f; mount -t tmpfs none mh || exit; ls mh | wc -l; umount mh; cat mh/f' '^0.keep'
+t "data-and-automation: a removed secret stays in git history" 'git init -q g1; cd g1; git config user.email a@example.com; git config user.name a; echo KEY=abc123 > s; git add s; git commit -qm one; echo > s; git commit -qam two; git log -p' 'KEY=abc123' git
 t "inodes: hard and symbolic link" 'mkdir l; cd l; echo a > o; ln o hard; ln -s o soft; stat -c %h o; rm o; cat hard; cat soft' '^2.a.*No such file'
 t "inodes: no hard link to a folder" 'mkdir hd; ln hd hd2' 'hard link not allowed'
 t "memory: free shows available" 'free -h' 'available' free

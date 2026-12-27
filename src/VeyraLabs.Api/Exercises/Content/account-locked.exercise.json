@@ -34,6 +34,11 @@
     "passwd -S shows L for locked and P for usable."
   ],
   "cause": "The account's password had been locked",
+  "causeOthers": [
+    "The account had passed its expiry date",
+    "The password was too old and had to be changed",
+    "The login shell had been changed to nologin"
+  ],
   "solution": [
     "sudo passwd -u labuser"
   ],

@@ -67,6 +67,11 @@
     "A small log overwrites itself within hours on a busy server."
   ],
   "cause": "Sign-in auditing was off and the Security log was too small",
+  "causeOthers": [
+    "The Security log had been cleared by a scheduled task",
+    "The event log service was set not to start at boot",
+    "Failed sign-ins were written to the System log instead"
+  ],
   "solution": [
     "auditpol /set /subcategory:'{0CCE9215-69AE-11D9-BED3-505054503030}' /success:enable /failure:enable | Out-Null",
     "wevtutil sl Security /ms:134217728"

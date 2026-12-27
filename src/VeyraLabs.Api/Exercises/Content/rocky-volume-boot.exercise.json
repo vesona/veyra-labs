@@ -71,6 +71,11 @@
     "Run findmnt --verify or mount -a after editing fstab, while you can still fix a mistake."
   ],
   "cause": "The volume was not listed in /etc/fstab, so it was not mounted after the reboot",
+  "causeOthers": [
+    "The logical volume was deleted during the restart and its space freed",
+    "The filesystem was damaged, so the kernel refused to mount it at boot",
+    "The volume group was not found, because one of its disks was missing"
+  ],
   "solution": [
     "echo \"/dev/mapper/veyradata-reports /srv/reports xfs defaults 0 0\" | sudo tee -a /etc/fstab",
     "sudo systemctl daemon-reload",

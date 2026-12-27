@@ -75,6 +75,11 @@
     "Freeing space without restoring the cleanup only moves the next outage."
   ],
   "cause": "The task that removes old logs was disabled",
+  "causeOthers": [
+    "The order database had grown past the size of the volume",
+    "Shadow copies had taken all of the free space on V:",
+    "The audit folder was being copied into itself each night"
+  ],
   "solution": [
     "Enable-ScheduledTask -TaskName 'Veyra Log Cleanup' | Out-Null",
     "Start-ScheduledTask -TaskName 'Veyra Log Cleanup'; Start-Sleep 5"

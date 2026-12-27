@@ -34,6 +34,11 @@
     "chage -l shows both."
   ],
   "cause": "The account had passed its expiry date",
+  "causeOthers": [
+    "The account's password had been locked",
+    "The login shell had been set to nologin",
+    "The user had been removed from the contractors' group"
+  ],
   "solution": [
     "sudo chage -E -1 labuser"
   ],

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 export type Check = { id: string; label: string; passed: boolean; collateral: boolean; detail?: string }
 export type ScoreCard = { resolved: boolean; score: number; xp: number; checks: Check[]; breakdown: { label: string; points: number }[] }
-export type Debrief = { card: ScoreCard; rootCause: string; learningObjectives: string[]; skills: string[]; questions?: import('./investigation').QuestionResult[] | null; takeaways?: string[]; judgment?: { question: string; best: string; others: string[]; why: string }[]; note?: { points: { label: string; found: boolean; tip: string }[]; example: string; missed: { id: string; text: string; learned?: string }[] } | null; approaches?: { how: string; when: string; solution?: string[] | null }[]; steps?: JobStep[]; looked?: number; solution?: string[]; layers?: { layers: { layer: string; question: string; when: 'before' | 'after' | 'never' }[]; before: number } | null }
+export type Debrief = { cause?: { chosen: string; answer: string; right: boolean } | null; card: ScoreCard; rootCause: string; learningObjectives: string[]; skills: string[]; questions?: import('./investigation').QuestionResult[] | null; takeaways?: string[]; judgment?: { question: string; best: string; others: string[]; why: string }[]; note?: { points: { label: string; found: boolean; tip: string }[]; example: string; missed: { id: string; text: string; learned?: string }[] } | null; approaches?: { how: string; when: string; solution?: string[] | null }[]; steps?: JobStep[]; looked?: number; solution?: string[]; layers?: { layers: { layer: string; question: string; when: 'before' | 'after' | 'never' }[]; before: number } | null }
 /** One command that changed a simulated server, and what it caused. */
 export type JobStep = { at: string; did: string; changes: string[]; fixed: string[]; broke: string[] }
 /** One word for where an attempt stands, the same on every page. */
@@ -97,6 +97,7 @@ export async function request<T>(url: string, method = 'GET', body?: unknown, si
 }
 
 export const post = <T>(url: string, body: unknown = {}, signal?: AbortSignal) => request<T>(url, 'POST', body, signal)
+export const get = <T>(url: string) => request<T>(url, 'GET')
 
 /** Loads data once per URL, with a manual reload. */
 export function useApi<T>(url: string) {

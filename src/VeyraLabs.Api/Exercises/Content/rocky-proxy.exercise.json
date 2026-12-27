@@ -78,6 +78,11 @@
     "Without -P, setsebool lasts only until the reboot."
   ],
   "cause": "SELinux did not allow the web server to open the connection to the service behind it",
+  "causeOthers": [
+    "The server's firewall dropped the web server's connection to the service",
+    "The service listened on the network address and not on the loopback one",
+    "The web server passed requests to a port that nothing was listening on"
+  ],
   "solution": [
     "sudo setsebool -P httpd_can_network_connect on"
   ]

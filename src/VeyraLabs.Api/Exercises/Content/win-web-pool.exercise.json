@@ -73,6 +73,11 @@
     "The built-in pool identity needs no password."
   ],
   "cause": "The application pool had a wrong password for its account",
+  "causeOthers": [
+    "The site's binding had been moved to another port",
+    "The account could no longer read the site's folder",
+    "The IIS service had been stopped and left disabled"
+  ],
   "solution": [
     "Import-Module WebAdministration",
     "Set-ItemProperty IIS:\\AppPools\\Intranet -Name processModel.identityType -Value ApplicationPoolIdentity",

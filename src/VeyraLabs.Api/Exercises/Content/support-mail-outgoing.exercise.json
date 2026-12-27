@@ -119,6 +119,11 @@
     "Turning a safety check off is not a fix."
   ],
   "cause": "The outgoing settings still used a port that staff can no longer reach",
+  "causeOthers": [
+    "The account's password had changed and the program still had the old one",
+    "The incoming server was set where the outgoing server name should be",
+    "The message store was full, so the program could not send anything more"
+  ],
   "solution": [
     "sed -i 's/^outgoing_port=.*/outgoing_port=587/; s/^outgoing_security=.*/outgoing_security=starttls/' ~/mail/account.conf"
   ],

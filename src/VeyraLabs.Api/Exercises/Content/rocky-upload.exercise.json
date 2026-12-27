@@ -84,6 +84,11 @@
     "Label only the folder that must change, not the whole site."
   ],
   "cause": "The upload folder had a read-only label for the web server",
+  "causeOthers": [
+    "The upload folder belonged to root, so apache could not add to it",
+    "The script was not executable, so the server only showed its text",
+    "The filesystem holding the folder was mounted read only"
+  ],
   "solution": [
     "sudo semanage fcontext -a -t httpd_sys_rw_content_t \"/var/www/uploads(/.*)?\"",
     "sudo restorecon -Rv /var/www/uploads"

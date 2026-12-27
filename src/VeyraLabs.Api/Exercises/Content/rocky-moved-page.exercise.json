@@ -74,6 +74,11 @@
     "403 with correct permissions is often a label."
   ],
   "cause": "A file moved from a home folder kept a label the web server may not read",
+  "causeOthers": [
+    "The mv command removed the read permission that other accounts had",
+    "The page was still owned by the account that wrote it, not by apache",
+    "The web server had cached the refusal from before the file existed"
+  ],
   "solution": [
     "sudo restorecon -Rv /var/www/html"
   ]

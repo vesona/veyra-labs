@@ -89,6 +89,11 @@
     "Traffic from a server to itself does not show whether the firewall lets others in."
   ],
   "cause": "A firewall rule blocked the port and the rule allowing it was disabled",
+  "causeOthers": [
+    "The API listened only on the loopback address",
+    "The network profile had changed to Public",
+    "The service had stopped after the last restart and was not set to start again"
+  ],
   "solution": [
     "Remove-NetFirewallRule -DisplayName 'Legacy port cleanup'",
     "Enable-NetFirewallRule -DisplayName 'Veyra Inventory (TCP {port})'"

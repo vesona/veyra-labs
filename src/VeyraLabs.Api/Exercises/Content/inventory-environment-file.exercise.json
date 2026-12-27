@@ -48,6 +48,11 @@
     }
   ],
   "cause": "The unit named an environment file that did not exist, so systemd would not start it",
+  "causeOthers": [
+    "The unit ran the service as a user that did not exist on the machine, so it could not start",
+    "The service's environment file could not be read by its own account, so Python failed",
+    "The unit pointed at a program file that had been removed, so Python exited at once"
+  ],
   "operations": [
     {
       "op": "add_unit_setting",

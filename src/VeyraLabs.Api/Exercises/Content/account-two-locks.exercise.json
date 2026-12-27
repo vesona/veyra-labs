@@ -46,6 +46,11 @@
     "Password, expiry and shell are three separate gates."
   ],
   "cause": "The account was expired and also had no login shell",
+  "causeOthers": [
+    "The password was still locked and the account had expired",
+    "The login shell was nologin and the home folder missing",
+    "The password was locked and had also passed its maximum age"
+  ],
   "solution": [
     "sudo chage -E -1 labuser",
     "sudo usermod -s /bin/bash labuser"

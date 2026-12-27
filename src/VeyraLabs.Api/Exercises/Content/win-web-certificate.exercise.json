@@ -67,6 +67,11 @@
     "Check the name as well as the date: another server's certificate is just as wrong."
   ],
   "cause": "The site was still bound to the expired certificate after renewal",
+  "causeOthers": [
+    "The new certificate was issued for a different name from the site",
+    "The renewed certificate had no private key on this server",
+    "The server's clock was wrong, so a valid certificate looked expired"
+  ],
   "solution": [
     "Import-Module WebAdministration",
     "$new = Get-ChildItem Cert:\\LocalMachine\\My | Where-Object FriendlyName -eq 'Intranet (renewed)'",

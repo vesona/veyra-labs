@@ -62,6 +62,11 @@
     "Something should be expiring old sessions; without that it will fill again."
   ],
   "cause": "Thousands of small files had used up every inode, though space was free",
+  "causeOthers": [
+    "A deleted log file was still held open by a process",
+    "The shop's filesystem had been remounted read only after the kernel found errors",
+    "The filesystem had been remounted read only after errors"
+  ],
   "solution": [
     "sudo find /var/lib/shop/sessions -name 'sess_*' -delete"
   ],

@@ -48,6 +48,11 @@
     }
   ],
   "cause": "The unit's working directory did not exist, so systemd could not start the program",
+  "causeOthers": [
+    "Python was removed in the cleanup, so there was no program to start",
+    "The script named in the unit had lost its execute permission, so systemd could not run it at all",
+    "The unit's script had lost the permission that lets it be run"
+  ],
   "operations": [
     {
       "op": "add_unit_setting",

@@ -85,6 +85,11 @@
     "semanage port -l lists which ports each service may use."
   ],
   "cause": "SELinux did not allow the web server to listen on the new port",
+  "causeOthers": [
+    "The firewall blocked the new port, so the web server could not start",
+    "Another program was already listening on the port chosen for the site",
+    "An ordinary account may not open ports numbered above 1024"
+  ],
   "solution": [
     "sudo semanage port -a -t http_port_t -p tcp {port}",
     "sudo systemctl restart httpd"

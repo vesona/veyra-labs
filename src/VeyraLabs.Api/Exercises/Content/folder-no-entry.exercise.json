@@ -54,6 +54,11 @@
     "ls -ld on each folder shows the permissions step by step. On a real server, namei -l PATH shows them all at once."
   ],
   "cause": "A folder on the way to a file had lost its execute permission",
+  "causeOthers": [
+    "The file itself had lost read permission for the team group",
+    "The user had been removed from the operations group some days before",
+    "The file now belonged to another group, which the team is not in"
+  ],
   "solution": [
     "sudo chmod g+x /srv/handbook /srv/handbook/guides"
   ],

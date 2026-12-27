@@ -54,6 +54,11 @@
     "sudo sed -i '/tcp dport {port} drop/d' /etc/nftables.conf && sudo systemctl restart nftables"
   ],
   "cause": "The service listened on the wrong port and the firewall dropped the right one",
+  "causeOthers": [
+    "The service was not enabled and the firewall was off",
+    "The service listened on loopback and its port was taken",
+    "The firewall dropped every new connection, and the unit file named the wrong user"
+  ],
   "variables": {
     "other": [
       "8800",

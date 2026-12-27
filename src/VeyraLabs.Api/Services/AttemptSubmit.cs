@@ -12,7 +12,7 @@ namespace VeyraLabs.Api.Services;
 // Ending an attempt: check, score and abandon.
 public sealed partial class AttemptService
 {
-    public async Task<AttemptView> SubmitAsync(string id, string explanation, string? code = null)
+    public async Task<AttemptView> SubmitAsync(string id, string explanation, string? code = null, string? cause = null)
     {
         var text = (explanation ?? "").Trim();
         if (text.Length > 8000 || (text.Length < MinimumExplanation && !Walked(id) && !Find(id).WritingOptional))
@@ -25,6 +25,8 @@ public sealed partial class AttemptService
             var exercise = ExerciseLibrary.Instantiate(Exercise(attempt), attempt.Seed);
             RequirePower(attempt);
             RequireAllowed(id, exercise, code);
+            // Settled before anything runs, so that a bad choice does not cost a check.
+            var named = Named(attempt, exercise, cause);
             // Another server being down is never graded.
             if (attempt.LabId is null && Environment(attempt) is SimulatedLab own) own.Machine.CutOffFrom = null;
             var outcomes = await Recording(id, "Checking the work failed", () => RunChecksAsync(Environment(attempt), exercise));
@@ -36,12 +38,13 @@ public sealed partial class AttemptService
             // A hint or hypothesis can be saved while the VM is busy, so the row is read again before it is written.
             attempt = Find(id);
             var solvedBefore = store.Attempts().Any(a => a.ExerciseId == attempt.ExerciseId && a.Resolved);
-            var card = Scoring.KeepShownWork(Scoring.Score(exercise.Difficulty, outcomes, attempt.Hints, solvedBefore, exercise.Project),
-                Scoring.Score(exercise.Difficulty, before, attempt.Hints, solvedBefore, exercise.Project));
+            var missed = named is { Right: false };
+            var card = Scoring.KeepShownWork(Scoring.Score(exercise.Difficulty, outcomes, attempt.Hints, solvedBefore, exercise.Project, missed),
+                Scoring.Score(exercise.Difficulty, before, attempt.Hints, solvedBefore, exercise.Project, missed));
             // Work the app played is practice: the machine is still checked, but nothing is earned or lost.
             var walked = Walked(id);
             if (walked) card = card with { Xp = 0 };
-            var debrief = DebriefFor(id, exercise, card, text, walked);
+            var debrief = DebriefFor(id, exercise, card, text, walked) with { Cause = named };
             store.SaveAttempt(attempt = attempt with
             {
                 Status = walked ? "walked" : "completed", EndedAt = DateTimeOffset.UtcNow, Explanation = text,

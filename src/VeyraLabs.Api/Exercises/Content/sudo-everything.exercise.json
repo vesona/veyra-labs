@@ -59,6 +59,11 @@
     "A syntax error in a sudo rule can lock everyone out of sudo. On a real server, edit rules with sudo visudo -f FILE, which checks the file before saving."
   ],
   "cause": "A sudo rule let the team run every command as root",
+  "causeOthers": [
+    "The team's accounts had been added to the sudo group",
+    "The sudoers file let every user run any command",
+    "The root account's password was shared with the team"
+  ],
   "solution": [
     "sudo sed -i 's|NOPASSWD: ALL|NOPASSWD: /usr/bin/systemctl restart cron|' /etc/sudoers.d/labops"
   ]

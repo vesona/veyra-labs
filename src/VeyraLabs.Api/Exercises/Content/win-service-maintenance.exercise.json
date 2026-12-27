@@ -85,6 +85,11 @@
     "Disabling the whole task ends the outage and lets the log grow until something else breaks."
   ],
   "cause": "A scheduled maintenance script stopped the service and never started it again",
+  "causeOthers": [
+    "The service's recovery settings stopped it after a few minutes",
+    "The API leaked memory until Windows ended its process",
+    "A group policy refreshed every few minutes and set the service's startup type to Disabled"
+  ],
   "solution": [
     "(Get-Content C:\\VeyraLab\\scripts\\maintenance.ps1) -notmatch 'Stop-Service' | Set-Content C:\\VeyraLab\\scripts\\maintenance.ps1",
     "Start-Service VeyraInventory"

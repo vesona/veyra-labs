@@ -101,6 +101,11 @@
     "Granting Users or running as LocalSystem also starts it, and gives away far more than the job needs."
   ],
   "cause": "The service account had no permission to read its settings file",
+  "causeOthers": [
+    "The service's account was removed, so it could not sign in",
+    "Another program had taken the port while the permissions were being changed",
+    "Another program took the port during the change"
+  ],
   "solution": [
     "icacls C:\\ProgramData\\VeyraLab\\inventory.conf /grant 'NT SERVICE\\VeyraInventory:(R)'",
     "Start-Service VeyraInventory"

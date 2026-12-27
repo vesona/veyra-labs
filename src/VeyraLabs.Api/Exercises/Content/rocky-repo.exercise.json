@@ -66,6 +66,11 @@
     "Keep gpgcheck on: it is what proves a package is the one that was published."
   ],
   "cause": "The repository was off and pointed at the wrong folder, and the package was excluded",
+  "causeOthers": [
+    "The package's signature could not be checked, because the key was never imported",
+    "The cached package lists were out of date and had to be downloaded from the internet",
+    "The repository file had a syntax error, so dnf skipped every repository on the server"
+  ],
   "solution": [
     "sudo sed -i -e \"s/^enabled=.*/enabled=1/\" -e 's#/repos$#/repo#' /etc/yum.repos.d/veyra-internal.repo",
     "sudo sed -i \"/^excludepkgs=/d\" /etc/dnf/dnf.conf",

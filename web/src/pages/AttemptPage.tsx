@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { jobs, rockyJobs } from '../cases/datacenter/jobs'
 import { openedFrom, remember } from '../lib/openedFrom'
 import Judgment from '../components/Judgment'
+import { CauseMarked, CausePick, type CauseQuestion } from '../components/CauseCheck'
 import LayerReview from '../components/LayerReview'
 import NoteFeedback from '../components/NoteFeedback'
 import Recovered from '../components/Recovered'
@@ -14,7 +15,7 @@ import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
 import { OtherWays, RootCause, WhatYouDid } from '../components/AfterJob'
 import { Alert, Badge, Button, Difficulty, Loading, cn } from '../components/ui'
-import { kindName, statusName, post, useApi, when, type Attempt } from '../lib/api'
+import { get, kindName, statusName, post, useApi, when, type Attempt } from '../lib/api'
 import RestoreButton from '../components/RestoreButton'
 import SaveControls from '../components/SaveControls'
 import SessionControls from '../components/SessionControls'
@@ -49,6 +50,10 @@ export default function AttemptPage() {
   const [hypothesis, setHypothesis] = useState('')
   const [explanation, setExplanation] = useState(() => localStorage.getItem(`veyralabs.draft.${id}`) ?? '')
   const [busy, setBusy] = useState('')
+  // "What was the cause?" is fetched when the learner says they are done, not before.
+  const [asked, setAsked] = useState<CauseQuestion | null>(null)
+  const [cause, setCause] = useState<string | null>(null)
+  useEffect(() => { setAsked(null); setCause(null) }, [id])
   const [failure, setFailure] = useState('')
   // Set when the result on screen was earned just now, so it is brought into view.
   const [graded, setGraded] = useState(false)
@@ -87,6 +92,24 @@ export default function AttemptPage() {
       setBusy('')
     }
   }
+  // The first press asks about the cause, where there is one to ask about. The second sends both.
+  const check = async () => {
+    if (!asked && !project) {
+      setBusy('submit')
+      try {
+        const question = await get<CauseQuestion>(`/api/attempts/${attempt.id}/cause`)
+        setAsked(question)
+        if (question.choices.length) return
+      } catch (e) {
+        setFailure((e as Error).message)
+        return
+      } finally {
+        setBusy('')
+      }
+    }
+    await act('submit', 'submit', { text: explanation, cause })
+  }
+  const choosing = !!asked?.choices.length
   const active = attempt.status === 'active'
   const from = openedFrom(attempt.id)
   const host = from?.server ?? [...jobs, ...rockyJobs].find((j) => j.id === attempt.exerciseId)?.server
@@ -193,6 +216,7 @@ export default function AttemptPage() {
             <WhatYouDid attempt={attempt} />
             <h3 className="mt-7 font-serif text-lg font-semibold">{project ? 'One way to build it' : attempt.job ? 'What the job was' : 'What was wrong'}</h3>
             <RootCause className="reading mt-1" text={attempt.debrief.rootCause} />
+            {attempt.debrief.cause && <CauseMarked result={attempt.debrief.cause} />}
             <OtherWays attempt={attempt} />
             {!!attempt.debrief.judgment?.length && <Judgment calls={attempt.debrief.judgment} />}
             <RelatedLessons exerciseId={attempt.exerciseId} />
@@ -265,7 +289,8 @@ export default function AttemptPage() {
               <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : attempt.ticketNote ? '… could not … I found … I changed … I checked it by …' : 'The cause was … I fixed it by … I checked it with …'} />
               <p className="text-sm text-muted">{walked ? 'Optional after a walkthrough.' : free ? 'Optional.' : toGo(explanation)}</p>
               <div className="mt-2">
-                <Button disabled={!!busy || (!walked && !free && explanation.trim().length < 20)} onClick={() => act('submit', 'submit', { text: explanation })}>
+                {choosing && <CausePick question={asked!} chosen={cause} onChoose={setCause} />}
+                <Button disabled={!!busy || (!walked && !free && explanation.trim().length < 20) || (choosing && cause === null)} onClick={check}>
                   {busy === 'submit' ? <><Loader2 size={16} className="animate-spin" /> Checking…</> : project ? 'Submit project' : 'Check my work'}
                 </Button>
               </div>

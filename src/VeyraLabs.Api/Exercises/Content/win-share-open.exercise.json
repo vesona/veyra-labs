@@ -69,6 +69,11 @@
     "A wide share is safe only while the folder keeps people out. Microsoft’s guide “Configuring Share and NTFS Permissions” still takes Everyone off the share and names who needs access."
   ],
   "cause": "The share and the folder both gave everyone write access to private data",
+  "causeOthers": [
+    "The share was hidden but still let guests read the files",
+    "The folder inherited full control for every user from the root of the drive only",
+    "The folder took full control for everyone from the drive"
+  ],
   "solution": [
     "Grant-SmbShareAccess -Name Payroll -AccountName 'Payroll Staff' -AccessRight Change -Force | Out-Null",
     "Revoke-SmbShareAccess -Name Payroll -AccountName Everyone -Force | Out-Null",

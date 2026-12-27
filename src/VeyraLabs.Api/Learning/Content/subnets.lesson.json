@@ -102,5 +102,6 @@
     }
   ],
   "practice": [],
-  "drills": true
+  "drills": true,
+  "builder": true
 }

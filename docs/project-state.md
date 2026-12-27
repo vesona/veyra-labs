@@ -67,6 +67,14 @@ Sites to ask to have allowed in the cloud, all at once: `learn.microsoft.com` (c
 Next: Windows lessons are short, and stage 4 lacks mail, Wi-Fi, VPN, printers and accounts. Not checked: the new
 problems on a real VM, and reading by a real beginner. The subnet lesson's RFC references were not reopened.
 
+**The networking line** (first lesson to finding a fault): the first lesson ends with five steps (name, way,
+listening, let through, answer); routes now come before "Finding where a request stops", which uses the same five steps
+and has a worked example; subnets links to the network builder; five network problems show afterwards which steps were
+looked at before the first change (`NetworkLayers.cs`, simulated server only, not scored).
+
+Not checked: the new lesson text against a source, the worked example on a real VM, and reading by a real beginner.
+The step review reads command names only.
+
 ## Unfinished work
 
 - **Practice racks**: built and committed on branch `practice-racks` in both repositories, **only on the owner's

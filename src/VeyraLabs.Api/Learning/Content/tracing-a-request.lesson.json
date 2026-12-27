@@ -1,22 +1,23 @@
 {
   "id": "tracing-a-request",
-  "order": 12,
+  "order": 13,
   "title": "Finding where a request stops",
   "skill": "networking",
   "difficulty": 3,
   "minutes": 15,
-  "summary": "Name, port, firewall, service: check them in that order to find the fault.",
+  "summary": "Name, way, listening, let through, answer: check them in that order to find the fault.",
   "after": [
     "name-resolution",
     "ports",
-    "firewalls"
+    "firewalls",
+    "routes"
   ],
   "parts": [
     {
-      "title": "Four questions, in order",
+      "title": "Five questions, in order",
       "text": [
-        "A request has to get through four layers. Does the **name** turn into the right address? Is something **listening** there? Do the packets **get through**? Does the service **do its job**?",
-        "Each has one command. Stop at the first wrong answer, fix it, and start again from the top."
+        "This is the journey from your first networking lesson, now with a command for each step. Does the **name** turn into the right address? Is there a **way** to that address? Is something **listening** there? Do the packets **get through**? Does the service **answer** properly?",
+        "Stop at the first wrong answer, fix it, and start again from the top. Change nothing until you know which step fails: a change made on a guess can add a second fault."
       ]
     },
     {
@@ -29,6 +30,11 @@
           "command": "getent hosts db.veyra.internal",
           "output": "10.66.4.17      db.veyra.internal",
           "note": "The name layer. This address is wrong for a database that runs here."
+        },
+        {
+          "command": "ip route get 127.0.0.1",
+          "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 1000\n    cache <local>",
+          "note": "The way layer. A request from the server to itself goes over `lo` and needs no router. For another machine, this line names the card and the gateway."
         },
         {
           "command": "sudo ss -ltnp",
@@ -44,6 +50,44 @@
           "command": "curl -i http://127.0.0.1:8081/health",
           "output": "HTTP/1.0 503 Service Unavailable",
           "note": "The server answers but cannot work. Its journal says why."
+        }
+      ]
+    },
+    {
+      "title": "A fault, narrowed down",
+      "text": [
+        "A health check on a server is refused. Before reading each command, say which step you would test and what answer would clear it."
+      ],
+      "walk": [
+        {
+          "command": "curl -i http://127.0.0.1:8081/health",
+          "output": "curl: (7) Failed to connect to 127.0.0.1 port 8081: Connection refused",
+          "note": "The symptom. It is an address, not a name, so the name step cannot be the cause. Refused at once points at listening."
+        },
+        {
+          "command": "ip route get 127.0.0.1",
+          "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 1000\n    cache <local>",
+          "note": "There is a way. Cross that off."
+        },
+        {
+          "command": "sudo ss -ltn",
+          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*",
+          "note": "Nothing listens on 8081. That is the failing step, so the firewall is not the thing to change."
+        },
+        {
+          "command": "systemctl status veyra-inventory",
+          "output": "○ veyra-inventory.service - Veyra inventory API\n     Loaded: loaded (/etc/systemd/system/veyra-inventory.service; enabled; preset: enabled)\n     Active: inactive (dead)",
+          "note": "Why nothing listens: the service is not running. Its journal would say why it stopped."
+        },
+        {
+          "command": "sudo systemctl start veyra-inventory",
+          "output": "",
+          "note": "One change, aimed at the step that failed."
+        },
+        {
+          "command": "curl -i http://127.0.0.1:8081/health",
+          "output": "HTTP/1.0 200 OK\n\nok",
+          "note": "Proof from the same request that failed."
         }
       ]
     }
@@ -92,6 +136,17 @@
         "Turn the firewall off"
       ],
       "why": "One fault can hide another."
+    },
+    {
+      "id": "guess",
+      "prompt": "A page does not load. A colleague suggests opening the port in the firewall straight away. What do you say?",
+      "answer": "First find out whether anything is listening, then change only the step that fails",
+      "wrong": [
+        "Yes, since opening a port cannot do any harm",
+        "Yes, and turn the firewall off if that does not help",
+        "No, restart the server before looking at anything"
+      ],
+      "why": "A change to a step that was not failing fixes nothing and leaves an opening behind."
     }
   ],
   "practice": [

@@ -1,13 +1,14 @@
 {
   "id": "routes",
-  "order": 13,
+  "order": 12,
   "title": "Where packets go: routes",
   "skill": "networking",
   "difficulty": 2,
   "minutes": 12,
   "summary": "Before a packet leaves, the machine decides where to send it. The route table is that decision.",
   "after": [
-    "addresses"
+    "addresses",
+    "subnets"
   ],
   "parts": [
     {

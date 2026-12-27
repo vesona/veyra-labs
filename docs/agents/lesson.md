@@ -9,6 +9,7 @@ Look at `ports.lesson.json` for a finished one.
 - `parts`: `title`, `text` (paragraphs), and optionally `walk`: a `command`, its real `output` and a `note`.
 - `checks`: `prompt`, `answer`, three `wrong`, and `why`.
 - `practice`: ids of problems or projects. `investigations`: investigation ids. At least one of the two.
+- `builder: true` links to the network builder.
 - `drills: true` also links to the networking drills, for skills that need repetition (see `subnets.lesson.json`).
 
 **Test**: `.\vl check` ([testing.md](testing.md)).

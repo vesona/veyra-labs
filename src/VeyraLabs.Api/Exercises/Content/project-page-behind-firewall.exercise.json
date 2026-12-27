@@ -5,6 +5,7 @@
   "title": "Serve a page behind a strict firewall",
   "category": "Networking",
   "difficulty": 3,
+  "layers": true,
   "estimatedMinutes": 40,
   "ticket": "The {team} team wrote a status page and left it at /srv/incoming/index.html. It is only for people signed in on this server. Serve a copy of it from /srv/www on 127.0.0.1 port {port}, as a service named status-page under its own account. This server's firewall drops everything that is not on its list, so get the page through it, and make all of it survive a restart.",
   "learningObjectives": [

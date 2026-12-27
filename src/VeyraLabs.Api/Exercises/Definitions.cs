@@ -55,6 +55,8 @@ public sealed record ExerciseDefinition
     public Interview? Interview { get; init; }
     /// <summary>Set when the write-up is a ticket note, to say afterwards what it may be missing.</summary>
     public TicketNote? TicketNote { get; init; }
+    /// <summary>A network fault: afterwards, say which of the five steps were looked at. See NetworkLayers.</summary>
+    public bool Layers { get; init; }
     /// <summary>A first task with nothing to diagnose: no written guess or explanation is asked for.</summary>
     public bool WritingOptional { get; init; }
     /// <summary>A scripting task: the learner writes a script, and its cases are the requirements.</summary>

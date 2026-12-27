@@ -4,6 +4,7 @@
   "title": "Right port, still silent",
   "category": "Networking",
   "difficulty": 4,
+  "layers": true,
   "estimatedMinutes": 25,
   "ticket": "The inventory server was rebuilt from old notes. The service says that it is running, but monitoring gets no answer from http://127.0.0.1:{port}/health. Get it answering on that port, also after a restart, and leave the firewall on. There may be more than one cause, so explain everything you find.",
   "learningObjectives": [

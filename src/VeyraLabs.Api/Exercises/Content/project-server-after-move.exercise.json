@@ -5,6 +5,7 @@
   "title": "Get a moved server answering again",
   "category": "Networking",
   "difficulty": 4,
+  "layers": true,
   "estimatedMinutes": 60,
   "ticket": "This server was moved over the weekend and nothing on it answers. The inventory API must return 200 at http://127.0.0.1:{port}/health, and the {team} team's status page must show at http://127.0.0.1:{pageport}/index.html. The API's database runs on this same server, under the name db.veyra.internal. From the network only SSH (port 22) may get in. All of it must still work after a restart. Nobody wrote down what was changed.",
   "learningObjectives": [

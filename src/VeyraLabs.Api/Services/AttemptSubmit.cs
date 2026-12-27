@@ -77,6 +77,7 @@ public sealed partial class AttemptService
             Solution = exercise.Script is null ? exercise.Solution : [],
             // A walkthrough's note would only repeat what the app just did.
             Note = walked ? null : TicketNotes.Of(exercise, writeUp, People.Heard(store.Events(id))),
+            Layers = walked || !exercise.Layers ? null : NetworkLayers.Of(steps),
             Steps = [.. steps.Where(s => s.Changes.Length > 0)],
             Looked = steps.Count(s => s.Changes.Length == 0),
         };

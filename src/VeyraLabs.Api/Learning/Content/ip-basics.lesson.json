@@ -44,6 +44,14 @@
         "To reach something outside its own network, a computer sends the message to the **gateway**, usually the router.",
         "One computer can run many services. A **port** is the number that says which one you want: a website usually uses 80 or 443."
       ]
+    },
+    {
+      "title": "The whole journey",
+      "text": [
+        "Keep this picture for everything that follows. You ask for something on another computer, and five things have to go right, in this order.",
+        "**1. Name:** the name becomes an address. **2. Way:** your computer knows where to send it, straight there or through the gateway. **3. Listening:** a program on the other machine waits on that port. **4. Let through:** no firewall stops it. **5. Answer:** the program does its job and replies.",
+        "When something fails, you find the first of the five that goes wrong. The later lessons take them one at a time."
+      ]
     }
   ],
   "checks": [
@@ -103,5 +111,6 @@
       "why": "DHCP hands out addresses. DNS looks names up, which needs an address first."
     }
   ],
-  "practice": []
+  "practice": [],
+  "drills": true
 }

@@ -2,6 +2,7 @@
   "id": "inventory-degraded",
   "extends": "inventory",
   "title": "Inventory answers, but with errors",
+  "layers": true,
   "category": "Networking",
   "ticket": "The inventory service is running, but since this morning its health check at http://127.0.0.1:{port}/health has failed, and the dashboard shows the warehouse as unhealthy. The database runs on this same server, and the database team says it is fine. Find out why the health check fails, fix it, and explain the cause.",
   "learningObjectives": [

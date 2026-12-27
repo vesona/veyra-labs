@@ -45,6 +45,8 @@ plays it through the app. Add wrong fixes that must be refused to `<id>.play.jso
   and may have `after` (a follow-up), `learned` (kept under "What you know") and `key` (named afterwards if not asked).
   Include questions that lead nowhere. `ticketNote` lists what a note holds (`label`, `words`, `tip`) and an `example`.
   The feedback only looks for those words, so keep them specific.
+- `layers: true`, for a network fault: after the job the learner sees which of name, way, listening, firewall and
+  answer they looked at before their first change (`Services/NetworkLayers.cs`). Simulated server only, not scored.
 - `cause`, only for a new kind of fault: one sentence naming it, asked back later as a question.
 
 ## Operations (`args`)

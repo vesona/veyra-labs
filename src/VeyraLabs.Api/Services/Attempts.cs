@@ -22,6 +22,7 @@ public sealed record Debrief(ScoreCard Card, string RootCause, string[] Learning
     public Approach[] Approaches { get; init; } = [];
     public Judgment[] Judgment { get; init; } = [];
     public TicketFeedback? Note { get; init; }
+    public LayerReview? Layers { get; init; }
     /// <summary>The commands that changed a simulated server, with what each caused.</summary>
     public JobStep[] Steps { get; init; } = [];
     /// <summary>How many other commands were run, which changed nothing.</summary>

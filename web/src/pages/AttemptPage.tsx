@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { jobs, rockyJobs } from '../cases/datacenter/jobs'
 import { openedFrom, remember } from '../lib/openedFrom'
 import Judgment from '../components/Judgment'
+import LayerReview from '../components/LayerReview'
 import NoteFeedback from '../components/NoteFeedback'
 import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
@@ -207,6 +208,7 @@ export default function AttemptPage() {
 
         {attempt.debrief && (
           <>
+            {attempt.debrief.layers && <LayerReview review={attempt.debrief.layers} />}
             {attempt.debrief.note && <NoteFeedback note={attempt.debrief.note} />}
             {attempt.explanation && <ExplanationReview attempt={attempt} onReviewed={(review) => setData({ ...attempt, review })} />}
             <TutorChat attempt={attempt} onAnswered={reload} />

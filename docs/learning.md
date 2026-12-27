@@ -18,19 +18,15 @@ not there yet. This is the order of stages, and where it stands today.
 
 Work on one stage until it is good before spreading to the next. Stage 1 comes first.
 
-## Topics on the path that still have no lesson
+## Topics on the path
 
-Found by searching the lessons for each topic (12-27). Some are mentioned in passing. Each needs at least an overview.
+Checked by searching the lessons for each topic (12-27). The overview lessons (orders 70 to 78) are general
+knowledge, mostly not checked against a source.
 
-| Area | Missing |
+| Area | State |
 | --- | --- |
-| Virtual and cloud | Only overviews: virtual machines, containers, cloud. Nothing hands-on |
-| Networks | DHCP and NAT on the server side, switches and VLANs, IPv6, proxies and load balancers, reading a packet capture |
-| Windows | Updates, startup and recovery, the registry, Remote Desktop, Microsoft 365 and Entra ID |
-| Keeping it running | Patching, monitoring and alerts, change control, documentation and priorities |
-| Security | Phishing, malware and ransomware, several sign-in factors, handling an incident |
-| Other devices | macOS, phones |
-| Data and code | Databases, version control, automation tools |
+| Windows | Updates, startup and recovery, the registry, Remote Desktop, Microsoft 365 and Entra ID are missing |
+| Everything else | Has at least an overview. Hardware, virtual machines, cloud, network services, running systems, security, Macs and phones, data and automation have nothing hands-on |
 
 ## How a lesson becomes progress
 

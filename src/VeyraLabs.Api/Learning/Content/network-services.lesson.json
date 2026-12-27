@@ -1,0 +1,126 @@
+{
+  "id": "network-services",
+  "order": 74,
+  "title": "The services a network runs on",
+  "skill": "networking",
+  "difficulty": 2,
+  "minutes": 16,
+  "summary": "Addresses are handed out, shared, split and balanced by a few services. Know them, and a network stops being a black box.",
+  "after": [
+    "ip-basics",
+    "subnets"
+  ],
+  "parts": [
+    {
+      "title": "Handing out addresses",
+      "text": [
+        "**DHCP** gives a device its address, mask, gateway and DNS servers, for a set time called the **lease**. The device asks everyone nearby, a server **offers**, the device **requests** it and the server **acknowledges**.",
+        "The question is a broadcast, which routers do not pass on. So a network with no DHCP server of its own needs a **relay** that forwards it to one."
+      ]
+    },
+    {
+      "title": "Sharing one public address",
+      "text": [
+        "Addresses such as `10.x`, `172.16` to `172.31` and `192.168.x` are **private**: they are not used on the public internet. **NAT** on the router swaps them for its public address on the way out and remembers who asked.",
+        "A request starting outside matches nothing it remembers, so it needs a **port forward**. NAT is not a firewall rule you chose; do not rely on it as one."
+      ]
+    },
+    {
+      "title": "One switch, several networks",
+      "text": [
+        "A **switch** learns which hardware (MAC) address is on which port and sends frames only there. A **VLAN** splits one switch into separate networks, so that guests, phones and servers do not hear each other.",
+        "A **trunk** link carries several VLANs between switches, each frame tagged with its number. Traffic from one VLAN to another has to go through a router."
+      ]
+    },
+    {
+      "title": "IPv6 in short",
+      "text": [
+        "**IPv6** addresses are 128 bits, written in hexadecimal, such as `2001:db8::10`. There are enough for every device to have its own, so NAT is not needed, and the firewall does the guarding.",
+        "Every interface also has a **link-local** address starting `fe80:`, used on that network only. A name can have both kinds of record, `A` for IPv4 and `AAAA` for IPv6, so test the one that is really being used."
+      ]
+    },
+    {
+      "title": "Standing in front of servers",
+      "text": [
+        "A **proxy** makes requests for someone else. A **forward proxy** stands before the users, often to filter the web. A **reverse proxy** stands before servers: it receives the request and passes it on, and often handles the certificate.",
+        "A **load balancer** shares requests among several servers and stops using one that fails its **health check**. An error from the front, such as 502 or 503, often means the server behind it did not answer."
+      ]
+    },
+    {
+      "title": "Looking at the traffic",
+      "text": [
+        "When both ends disagree about what happened, a **packet capture** shows what was really sent, with `tcpdump` or Wireshark. A request with no reply, a reply that says refused, and a reply that never arrives are three different faults.",
+        "Captures can hold passwords and private data. Capture only what you need, with permission, and delete it afterwards."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "relay",
+      "prompt": "A new VLAN for visitors has no DHCP server of its own, and its devices get `169.254.` addresses. What is likely missing?",
+      "answer": "A relay to the DHCP server",
+      "wrong": [
+        "A second public address",
+        "A longer lease on the server",
+        "A record for it in DNS"
+      ],
+      "why": "The broadcast stays inside its own network unless something forwards it."
+    },
+    {
+      "id": "forward",
+      "prompt": "A camera at home can be reached from inside the house but not from a phone on mobile data. It is behind NAT. Why?",
+      "answer": "Nothing tells the router where to send it",
+      "wrong": [
+        "The camera has no default gateway set",
+        "Mobile networks cannot open web pages",
+        "The lease on the camera has run out"
+      ],
+      "why": "An incoming request needs a port forward, and think twice before exposing a camera."
+    },
+    {
+      "id": "vlan",
+      "prompt": "Two PCs on one switch are in different VLANs and cannot reach each other. What would let them?",
+      "answer": "A router between the two VLANs",
+      "wrong": [
+        "A second cable between the two PCs",
+        "The same computer name on both",
+        "A faster port on the switch"
+      ],
+      "why": "A VLAN is its own network, even on the same box."
+    },
+    {
+      "id": "aaaa",
+      "prompt": "A site works from some PCs and not others. Those that fail prefer IPv6. What do you check?",
+      "answer": "Whether the IPv6 address answers",
+      "wrong": [
+        "Whether the PCs have enough memory",
+        "Whether NAT is turned on for IPv6",
+        "Whether the lease time is too long"
+      ],
+      "why": "Two records mean two paths, and only one may be broken."
+    },
+    {
+      "id": "502",
+      "prompt": "A website behind a reverse proxy shows error 502. Where do you look?",
+      "answer": "At the server behind the proxy",
+      "wrong": [
+        "At the visitor's browser settings",
+        "At the DNS records of the visitor",
+        "At the printer on that network"
+      ],
+      "why": "The front answered, so the trouble is one step further in."
+    },
+    {
+      "id": "capture",
+      "prompt": "A vendor says they never received your requests. What settles it?",
+      "answer": "A capture showing what left and what came back",
+      "wrong": [
+        "A restart of the server that sends them",
+        "A screenshot of the error in the program",
+        "A list of the firewall rules of the vendor"
+      ],
+      "why": "A capture records what happened rather than what should have."
+    }
+  ],
+  "practice": []
+}

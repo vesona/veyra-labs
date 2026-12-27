@@ -1,0 +1,121 @@
+{
+  "id": "security-basics",
+  "order": 76,
+  "title": "How attacks happen, and what stops them",
+  "skill": "incident-response",
+  "difficulty": 2,
+  "minutes": 16,
+  "summary": "Most break-ins use a stolen password, a tricked person or a missing update. Each has a plain defence.",
+  "after": [
+    "support-sign-in"
+  ],
+  "parts": [
+    {
+      "title": "What is being protected",
+      "text": [
+        "Security keeps three things: **confidentiality** (only the right people read it), **integrity** (nobody changes it unnoticed) and **availability** (it is there when needed). Ask which one a risk threatens."
+      ]
+    },
+    {
+      "title": "Tricking people",
+      "text": [
+        "**Phishing** is a message that pushes you to act: sign in here, pay this, open that, now. Spoken calls and text messages do the same. The signs are pressure, secrecy, an odd sender and a link that goes elsewhere than it says.",
+        "Confirm unusual requests by a route you already know, never one given in the message. Make reporting easy and never mock the person who clicked: the first hour matters."
+      ]
+    },
+    {
+      "title": "Harmful programs",
+      "text": [
+        "**Malware** is software that works against you. It may steal passwords, give someone remote control, or encrypt files and demand payment (**ransomware**). It arrives in attachments, fake downloads and unpatched services."
+      ]
+    },
+    {
+      "title": "Defences in layers",
+      "text": [
+        "No single defence holds. Use unique passwords in a **password manager**, a **second factor** (an app or security key is stronger than a text message), prompt updates, the **least** rights each job needs, a firewall, protection software and backups an attacker cannot change."
+      ]
+    },
+    {
+      "title": "When something has happened",
+      "text": [
+        "Tell whoever handles incidents, at once. **Contain** it: take the machine off the network, but do not switch it off or wipe it unless told, as its memory and disk hold evidence. Change passwords from a clean device and end open sessions.",
+        "Write down times and what you saw. Then remove the cause, restore from a known good copy, watch for return, and say what will change. Some incidents must by law be reported, which is not for you to decide alone."
+      ]
+    },
+    {
+      "title": "Stay inside the lines",
+      "text": [
+        "Test, scan or read only what you are allowed to, in writing. Curiosity about a colleague's files is a breach too."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "boss",
+      "prompt": "A message from your manager asks you to buy gift cards today and tell nobody. What do you do?",
+      "answer": "Confirm with them by a route you already know",
+      "wrong": [
+        "Reply to the message and ask if it is real",
+        "Buy a few first and ask questions later",
+        "Forward it to the team so they can help"
+      ],
+      "why": "A reply goes to whoever sent it."
+    },
+    {
+      "id": "contain",
+      "prompt": "A laptop's files are being renamed and a ransom note appears. What comes first?",
+      "answer": "Disconnect it from the network and report it",
+      "wrong": [
+        "Wipe it and install the system again",
+        "Pay quickly before the price goes up",
+        "Restart it and see if the note returns"
+      ],
+      "why": "Stop the spread and keep the evidence."
+    },
+    {
+      "id": "factor",
+      "prompt": "Why does a second factor help when a password has been stolen?",
+      "answer": "The password alone no longer gets in",
+      "wrong": [
+        "It makes the password longer by itself",
+        "It tells the thief's internet provider",
+        "It encrypts every file on the laptop"
+      ],
+      "why": "The thief also needs something you hold."
+    },
+    {
+      "id": "least",
+      "prompt": "A program that reads one folder runs as administrator. What is the risk?",
+      "answer": "A fault in it can reach the whole machine",
+      "wrong": [
+        "The folder will fill up much faster",
+        "The program cannot be updated any more",
+        "Other users will see its window"
+      ],
+      "why": "Rights limit the damage."
+    },
+    {
+      "id": "which",
+      "prompt": "A customer list is quietly altered by an intruder. Which of the three was broken?",
+      "answer": "Integrity",
+      "wrong": [
+        "Availability",
+        "Redundancy",
+        "Latency"
+      ],
+      "why": "The data is still there and may not have been copied, but it can no longer be trusted."
+    },
+    {
+      "id": "scan",
+      "prompt": "You want to check a supplier's server for weak spots. What do you need first?",
+      "answer": "Their written permission",
+      "wrong": [
+        "A faster scanning tool",
+        "A quiet time of day",
+        "A second computer"
+      ],
+      "why": "Without permission it is an attack, whatever you intended."
+    }
+  ],
+  "practice": []
+}

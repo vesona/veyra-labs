@@ -1,0 +1,100 @@
+{
+  "id": "data-and-automation",
+  "order": 78,
+  "title": "Databases, version control and automation",
+  "skill": "shell",
+  "difficulty": 2,
+  "minutes": 14,
+  "summary": "You need not be a programmer to look after data, keep track of changes and stop doing the same job by hand.",
+  "after": [
+    "text-pipelines",
+    "backups"
+  ],
+  "parts": [
+    {
+      "title": "Databases",
+      "text": [
+        "A **database** keeps data in tables of rows and columns, and answers questions in **SQL**: `SELECT name FROM staff WHERE team = 'sales';` reads; `INSERT`, `UPDATE` and `DELETE` change. An `UPDATE` or `DELETE` without `WHERE` changes **every** row, so run the `SELECT` first.",
+        "An **index** makes searching fast. A **transaction** makes several changes succeed or fail together. Programs connect with their own account, which should have only the rights it needs."
+      ]
+    },
+    {
+      "title": "When a program cannot reach it",
+      "text": [
+        "The same steps as any service: is it running, is it listening where expected, does the network let you through, and does it accept this account? Its log says which."
+      ]
+    },
+    {
+      "title": "Version control",
+      "text": [
+        "**Git** records each change to text files: who, when, what and why. `git log` shows history, `git diff` what changed, and a **commit** saves a step you can return to. A shared copy lets others review a change before it is used.",
+        "A password committed once stays in the history. Treat it as leaked and change it."
+      ]
+    },
+    {
+      "title": "Automation",
+      "text": [
+        "Automate a job once you can do it by hand and check it. A script should stop on errors, say what it did and be safe to run twice.",
+        "Tools such as **Ansible** describe the state a machine should be in, and change only what differs. Run a dry run first, then one machine, then all: a mistake is automated too."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "where",
+      "prompt": "You must remove one old row. What do you run before the `DELETE`?",
+      "answer": "A `SELECT` with the same `WHERE`",
+      "wrong": [
+        "An `UPDATE` of every row first",
+        "The `DELETE` without any `WHERE`",
+        "A restart of the database"
+      ],
+      "why": "It shows exactly which rows will go."
+    },
+    {
+      "id": "trans",
+      "prompt": "A money transfer takes from one account and adds to another. What stops half of it happening?",
+      "answer": "A transaction",
+      "wrong": [
+        "An index",
+        "A second database",
+        "A longer password"
+      ],
+      "why": "Both changes are kept, or neither."
+    },
+    {
+      "id": "secret",
+      "prompt": "A key was committed to a shared repository and removed in the next commit. Is it safe?",
+      "answer": "No, change the key, as history keeps it",
+      "wrong": [
+        "Yes, because the newest files do not have it",
+        "Yes, once everyone has pulled the change",
+        "Only if the commit message is edited"
+      ],
+      "why": "Old commits can still be read."
+    },
+    {
+      "id": "twice",
+      "prompt": "A script adds a line to a settings file each time it runs. What should it do instead?",
+      "answer": "Add the line only if it is missing",
+      "wrong": [
+        "Add two lines to be certain",
+        "Delete the file before each run",
+        "Run only when someone is watching"
+      ],
+      "why": "Safe to run twice means the second run changes nothing."
+    },
+    {
+      "id": "rollout",
+      "prompt": "A new playbook will change forty servers. How do you start?",
+      "answer": "A dry run, then one server",
+      "wrong": [
+        "All forty at once, to save time",
+        "The most important server first",
+        "Without reading what it will change"
+      ],
+      "why": "Find the mistake where it costs least."
+    }
+  ],
+  "practice": []
+}

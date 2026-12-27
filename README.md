@@ -106,7 +106,7 @@ Veyra Labs 0.6.2 is an early pre-release. You need no account, virtual machine o
    [latest release](https://github.com/vesona/veyra-labs/releases/tag/v0.6.2), unzip it and double-click
    `Start Veyra Labs.cmd`.
    **Linux (x64, preview):** download `VeyraLabs-0.6.2-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
-   <http://localhost:5180>. The interface has been tried on Ubuntu-based systems. The 3D places are untested on a real
+   <http://localhost:5180>. The page asks once for a code and says which file holds it. The interface has been tried on Ubuntu-based systems. The 3D places are untested on a real
    Linux PC.
 2. Open **Places** and pick the warehouse, or open **Problems** and take a ticket.
 3. Stuck? Each ticket has hints that you open one at a time.

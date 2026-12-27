@@ -2,7 +2,7 @@ import { Loader2, Square } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import CopyButton from './CopyButton'
 import { useAiReady } from '../lib/models'
-import { ModelNeeded } from './ModelPicker'
+import ModelPicker, { ModelNeeded } from './ModelPicker'
 import { post, reach, words, type Attempt, type Review } from '../lib/api'
 import { Alert, Button, cn } from './ui'
 
@@ -128,13 +128,14 @@ export function TutorChat({ attempt, onAnswered }: { attempt: Attempt; onAnswere
         ))}
       </div>
       <Alert>{failure}</Alert>
-      <form onSubmit={ask} className="mt-3 flex gap-2">
+      {!ai.ready && <p className="mt-2 text-sm text-muted">Optional. With a local AI model you can ask questions about this fix here.</p>}
+      {ai.ready && <form onSubmit={ask} className="mt-3 flex gap-2">
         <input aria-label="Question for the tutor" placeholder="Why did that fix work?" maxLength={2000} value={question} onChange={(e) => setQuestion(e.target.value)} />
         {pending
           ? <Button type="button" variant="secondary" onClick={() => request.current?.abort()}><Square size={12} /> Stop</Button>
-          : <Button type="submit" variant="secondary" disabled={!question.trim() || !ai.ready}>Ask</Button>}
-      </form>
-      <ModelNeeded placement="above" />
+          : <Button type="submit" variant="secondary" disabled={!question.trim()}>Ask</Button>}
+      </form>}
+      {!ai.ready && <div className="mt-2"><ModelPicker placement="above" /></div>}
     </section>
   )
 }

@@ -26,10 +26,29 @@ public sealed partial class AttemptService
     // Held in memory only: a restart, or history brought from elsewhere, asks again.
     private readonly ConcurrentDictionary<string, bool> _allowed = new();
 
+    // The PowerShell script as it last went to or came from someone with the code. Only that one is graded, because
+    // the saved file can be changed by anyone who can reach the app.
+    private readonly ConcurrentDictionary<string, string> _seen = new();
+
+    private void Seen(string id, ScriptTask task, SimulatedLab sim, string? code)
+    {
+        if (task.OnThisComputer() && Key?.Matches(code) == true) _seen[id] = TextOf(sim, task);
+    }
+
+    private void RequireSeen(string id, ExerciseDefinition exercise, SimulatedLab sim)
+    {
+        if (exercise.Script is { } task && task.OnThisComputer() && _seen.GetValueOrDefault(id) != TextOf(sim, task))
+            throw new LabException("The script changed outside the editor. Click in the editor to read it, then check again.", 409);
+    }
+
     public async Task<ScriptFile> ReadScriptAsync(string id, string? code = null)
     {
         var (exercise, sim, gate) = await ScriptAsync(id);
-        try { return FileOf(id, exercise.Script!, sim, code); }
+        try
+        {
+            Seen(id, exercise.Script!, sim, code);
+            return FileOf(id, exercise.Script!, sim, code);
+        }
         finally { gate.Release(); }
     }
 
@@ -61,6 +80,7 @@ public sealed partial class AttemptService
             var shell = new SimCommands(sim.Machine) { Interactive = false };
             if (request.Text is { } text && shell.Write(task.File, text.Replace("\r\n", "\n"), SimMachine.Learner) is { } refused)
                 throw new LabException($"The script could not be saved: {refused}.", 409);
+            if (request.Text is not null) Seen(id, task, sim, code);
             var (output, error, exit) = ("", "", 0);
             if (command.Length > 0 && task.OnThisComputer())
             {

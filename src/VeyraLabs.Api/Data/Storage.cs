@@ -84,11 +84,12 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
 
     private static void Show(string folder)
     {
+        const string failed = "The folder could not be opened. Open it from your file manager instead.";
         var start = OperatingSystem.IsWindows()
-            ? new ProcessStartInfo("explorer.exe", $"\"{folder}\"")
-            : new ProcessStartInfo("xdg-open", [folder]);
+            ? new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"\"{folder}\"")
+            : new ProcessStartInfo(Programs.Find("xdg-open") ?? throw new LabException(failed), [folder]);
         try { using var process = Process.Start(start); }
-        catch (System.ComponentModel.Win32Exception) { throw new LabException("The folder could not be opened. Open it from your file manager instead."); }
+        catch (System.ComponentModel.Win32Exception) { throw new LabException(failed); }
     }
 
     private void AddData(List<StorageItem> items)

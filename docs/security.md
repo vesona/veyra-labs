@@ -2,7 +2,10 @@
 
 Veyra Labs is a single-user tool for your own computer.
 
-- It listens on `localhost` only and has no sign-in. Do not expose it with port forwarding or a reverse proxy.
+- It listens on `localhost` only. Do not expose it with port forwarding or a reverse proxy.
+- A browser signs in once with a code from a file in the data folder, which only your account can read. Opening the
+  app signs your browser in by itself. This keeps other accounts on the computer out. It is not protection against
+  programs already running as you.
 - Lab VMs should be disposable: the lab user has passwordless sudo, and exercises deliberately break things.
 - Use **NAT** while installing a VM and **Host-only** for exercises. Avoid Bridged, which puts the VM on your
   home network. Host-only still lets the VM reach services on your computer that listen on that network.

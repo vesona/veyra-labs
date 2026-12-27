@@ -36,6 +36,8 @@ public sealed partial class AttemptService
         var watched = attempt.Status == "active" || on && attempt.Status == "completed" && Simulated(attempt.Id) is not null;
         if (!watched) return new(attempt.Status, attempt.Resolved);
         var exercise = ExerciseLibrary.Instantiate(Exercise(attempt), attempt.Seed);
+        // Looking at a server must never run a script on this computer.
+        if (exercise.Script?.OnThisComputer() == true) return new(attempt.Status, attempt.Resolved);
         var sim = (SimulatedLab)Environment(attempt);
         var server = on ? Consequences.ServerOf(exercise.Id) : null;
         var required = exercise with { Checks = exercise.Checks.Where(c => !c.Collateral).ToArray() };

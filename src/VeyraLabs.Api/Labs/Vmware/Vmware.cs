@@ -11,6 +11,18 @@ public sealed record VmInspection(string VmxPath, string DisplayName, string Gue
     public bool Safe => Findings.All(f => f.Passed);
 }
 
+public static class LocalPaths
+{
+    /// <summary>
+    /// Refuses a typed path on another computer. Windows signs in to whatever computer such a path names, as the person
+    /// running the app, even when all that is asked is whether the file is there.
+    /// </summary>
+    public static string Require(string path) =>
+        OperatingSystem.IsWindows() && path.Replace('/', '\\').StartsWith(@"\\", StringComparison.Ordinal)
+            ? throw new LabException("Network paths are not supported. Use a folder on this computer.")
+            : path;
+}
+
 /// <summary>Reads a .vmx file and refuses configurations that could let an exercise reach beyond the host.</summary>
 public static class VmxInspector
 {

@@ -17,7 +17,8 @@ using VeyraLabs.Api.Preferences;
 using VeyraLabs.Api.Questions;
 using VeyraLabs.Api.Services;
 
-var builder = WebApplication.CreateSlimBuilder(args);
+// The one-file build reads settings from beside itself, not from whatever folder it was started in.
+var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = args, ContentRootPath = SingleFile.Active ? AppContext.BaseDirectory : null });
 var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 var dataDirectory = builder.Configuration["VEYRALABS_DATA"];
 if (dataDirectory is null)
@@ -26,12 +27,19 @@ if (dataDirectory is null)
     if (TestBuild.Active) TestBuild.Seed(Path.Combine(appData, "VeyraLabs"), dataDirectory);
 }
 if (TestBuild.Active && !args.Any(a => a.StartsWith("--urls", StringComparison.OrdinalIgnoreCase))) builder.Configuration["Urls"] = TestBuild.Url;
+// The folder holds the history, the lab key and any AI key. On Linux a new folder is open to other accounts to read.
+if (!OperatingSystem.IsWindows())
+{
+    Directory.CreateDirectory(dataDirectory);
+    File.SetUnixFileMode(dataDirectory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+}
 var keyPath = Path.Combine(dataDirectory, "ssh", "veyralabs_ed25519");
 // The one-file build has no settings file beside it, and is started by opening it.
 if (SingleFile.Active)
 {
     if (await SecondCopy.StopsHereAsync(builder.Configuration["Urls"] ?? "http://localhost:5180", Console.WriteLine,
-        builder.Configuration.GetValue("OpenBrowser", true) ? address => TryOpen(address) : null))
+        builder.Configuration.GetValue("OpenBrowser", true) ? address => TryOpen(address) : null,
+        builder.Configuration.GetValue("SignIn", true) ? new SignIn(dataDirectory).Proof : null))
         return;
     VeyraAdapter.ScenarioFolder = SingleFile.Unpack(dataDirectory);
     if (builder.Configuration["Urls"] is null) builder.WebHost.UseUrls("http://localhost:5180");
@@ -103,7 +111,24 @@ builder.Services.AddSingleton<ProgressTransfer>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, BuildingJson.Default));
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, ProgressJson.Default));
 
+// One copy per data folder: a second one would close the first one's work as if it had crashed.
+Directory.CreateDirectory(dataDirectory);
+FileStream running;
+try { running = new FileStream(Path.Combine(dataDirectory, "running.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+catch (IOException)
+{
+    Console.WriteLine($"Veyra Labs is already running with the data in {dataDirectory}. Close it first.");
+    return;
+}
+using var held = running;
+
+builder.Services.AddSingleton(new SignIn(dataDirectory));
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, SignInJson.Default));
+
 var app = builder.Build();
+// Switched off only by the tools and tests that call the app themselves.
+var signIn = app.Configuration.GetValue("SignIn", true) ? app.Services.GetRequiredService<SignIn>() : null;
+signIn?.Ready();
 app.Services.GetRequiredService<Studio>().LoadSaved(app.Logger);
 var settings = app.Services.GetRequiredService<Store>();
 app.Services.GetRequiredService<ExerciseLibrary>().Chosen = () => settings.ChosenSystem();
@@ -120,12 +145,25 @@ app.Use(async (context, next) =>
     var request = context.Request;
     // No page may frame the app: a click inside a frame would arrive as the app's own request.
     context.Response.Headers.XFrameOptions = "DENY";
+    context.Response.Headers.XContentTypeOptions = "nosniff";
     context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'";
     var local = request.Host.Host is "localhost" or "127.0.0.1" or "[::1]";
     var origin = request.Headers.Origin.ToString();
-    if (!local || (origin.Length > 0 && !origin.Equals($"{request.Scheme}://{request.Host}", StringComparison.OrdinalIgnoreCase)))
+    // The Host header is whatever the caller says, so where the request really comes from is checked too.
+    var from = context.Connection.RemoteIpAddress;
+    if (!local || (from is not null && !System.Net.IPAddress.IsLoopback(from)) || (origin.Length > 0 && !origin.Equals($"{request.Scheme}://{request.Host}", StringComparison.OrdinalIgnoreCase)))
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return;
+    }
+    if (signIn is not null && request.Path == "/api/running" && request.Headers["X-Nonce"] is [{ Length: <= 64 } nonce])
+        context.Response.Headers["X-Proof"] = signIn.Proof(nonce);
+    // The pages themselves hold nothing private. /api/running is what a second start asks before it can sign in.
+    if (signIn is not null && (request.Path.StartsWithSegments("/api") || request.Path.StartsWithSegments("/hubs"))
+        && !request.Path.StartsWithSegments("/api/signin") && !request.Path.StartsWithSegments("/api/running") && !signIn.Allows(context))
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        await context.Response.WriteAsJsonAsync(new ApiError("Reload the page to sign in."), AppJson.Default.ApiError);
         return;
     }
     try
@@ -272,13 +310,14 @@ api.MapPost("/soc/plan", (PlanShift r, SocAssistant a, CancellationToken cancel)
 VeyraLabs.Api.Mine.MyContent.Endpoints(api);
 
 app.MapHub<TerminalHub>("/hubs/terminal");
+signIn?.Map(app);
 app.MapServerChecks();
 app.MapFallbackToFile("index.html");
 if (app.Configuration.GetValue("OpenBrowser", SingleFile.Active))
     app.Lifetime.ApplicationStarted.Register(() =>
     {
         var url = app.Urls.FirstOrDefault() ?? "http://localhost:5180";
-        if (!TryOpen(url)) app.Logger.LogWarning("Open {Url} in your browser.", url);
+        if (!TryOpen(signIn?.Open(url) ?? url)) app.Logger.LogWarning("Open {Url} in your browser.", url);
     });
 app.Run();
 

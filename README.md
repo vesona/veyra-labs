@@ -100,12 +100,12 @@ The [guide](docs/guide.md) covers each part.
 
 ## Start in a few minutes
 
-Veyra Labs 0.6.1 is an early pre-release. You need no account, virtual machine or cloud service to start.
+Veyra Labs 0.6.2 is an early pre-release. You need no account, virtual machine or cloud service to start.
 
-1. **Windows:** download `VeyraLabs-0.6.1-win-x64.zip` from the
-   [latest release](https://github.com/vesona/veyra-labs/releases/tag/v0.6.1), unzip it and double-click
+1. **Windows:** download `VeyraLabs-0.6.2-win-x64.zip` from the
+   [latest release](https://github.com/vesona/veyra-labs/releases/tag/v0.6.2), unzip it and double-click
    `Start Veyra Labs.cmd`.
-   **Linux (x64, preview):** download `VeyraLabs-0.6.1-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
+   **Linux (x64, preview):** download `VeyraLabs-0.6.2-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
    <http://localhost:5180>. The interface has been tried on Ubuntu-based systems. The 3D places are untested on a real
    Linux PC.
 2. Open **Places** and pick the warehouse, or open **Problems** and take a ticket.
@@ -123,7 +123,7 @@ through it piece by piece, and [PROGRESS.md](PROGRESS.md) records what is verifi
 
 ## Before you use it
 
-- It is a single-user tool. It listens on your own computer only and has no sign-in, so do not expose it to a network.
+- It is a single-user tool. It listens on your own computer only, so do not expose it to a network.
 - Use only disposable VMs. Exercises break things, and the lab key gives full control of the VM.
 - A PowerShell script runs as you and can change anything you can. Read it before you run it.
 - Do not type real passwords or secrets into it, above all with an AI server on another machine.

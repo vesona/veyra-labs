@@ -4,11 +4,11 @@ As of 2026-12-27. Update this when something here changes.
 
 ## Released
 
-0.6.1 is the latest (tag `v0.6.1` at 0512ea1; later commits on `main` are documentation, Veyra 46429ac in the download). It only renames the maker to Vesona.
+0.6.2 is the latest (tag `v0.6.2`, Veyra 46429ac in the download). It fixes security problems only. 0.6.1 renamed the maker to Vesona.
 0.6.0 brought scripting tasks, simulated desktops, network operations, the first network builder job, SOC responses,
 after-job reviews and simpler menus ([CHANGELOG.md](../CHANGELOG.md)). The app has 73 tickets, 13 build projects,
 9 scripting tasks, 75 lessons, over 500 questions, 27 investigations and six 3D places.
-At 0.6.1, 746 .NET tests and 84 browser tests passed.
+At 0.6.2, 755 .NET tests and 84 browser tests passed.
 
 ## Next, in order
 
@@ -118,6 +118,15 @@ So a person can take over the code. Nothing the app does was meant to change.
 - "Make me a problem" says what you get, with and without a model. Without one it no longer stops to ask first.
 - A beginner sees one next step on Today; "Make me a problem" joins it after the first solved problem.
 - Not done: text inside the 3D places, text inside lessons, questions and problems, and a real beginner trying it.
+
+## Security after 0.6.2 (12-27, not built, not tested, not pushed)
+
+- A browser signs in; a second start only opens a copy that can show it is yours.
+- The Ubuntu image is checked before a VM is made from it; other programs are started by full path.
+- A VM problem ends when its disk is reverted; one lock for stopping and saving cases; one copy per data folder.
+- To check on Windows: opening from the Start file signs in without asking; Open folder; ssh-keygen; nvidia-smi.
+- Not done from the security review: a full content security policy, signed releases, the signature of Ubuntu's
+  checksum list, NuGet lock files, a narrower SSH rule on lab VMs.
 
 ## Unfinished work
 

@@ -6,6 +6,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App'
+import SignInGate from './SignInGate'
 import './index.css'
 import { PrefsProvider } from './lib/prefs'
 
@@ -19,10 +20,12 @@ window.addEventListener('vite:preloadError', (event) => {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <PrefsProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </PrefsProvider>
+    <SignInGate>
+      <PrefsProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </PrefsProvider>
+    </SignInGate>
   </StrictMode>,
 )

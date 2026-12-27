@@ -69,6 +69,8 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     // One change at a time: one queue for work on real VMs, which can take minutes, and one for simulated servers, so
     // that they never wait for it.
     private readonly SemaphoreSlim _gate = new(1, 1), _simulatedGate = new(1, 1);
+    /// <summary>Held while an investigation or a SOC shift is written, and while one is stopped.</summary>
+    public SemaphoreSlim Records { get; } = new(1, 1);
     private SemaphoreSlim Gate(string? labId) => labId is null ? _simulatedGate : _gate;
     private SemaphoreSlim GateOf(string attemptId) => Gate(store.FindAttempt(attemptId)?.LabId);
 
@@ -165,7 +167,8 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
             if (!exercise.Project) throw new LabException("A problem is checked when you submit it.", 409);
             RequirePower(attempt);
             RequireAllowed(id, exercise, code);
-            var outcomes = await Recording(id, "Checking the work failed", () => RunChecksAsync(Environment(attempt), exercise));
+            if (exercise.Script is not null) RequireSeen(id, exercise, (SimulatedLab)Environment(attempt));
+            var outcomes = await Recording(id, "Checking the work failed", () => RunChecksAsync(Environment(attempt), exercise, codeGiven: true));
             store.AddEvent(id, "Checked progress", $"{outcomes.Count(c => c.Passed)} of {outcomes.Length} requirements met.");
             // A script is written, not typed at the server, so its runs are its steps.
             if (exercise.Script is not null) store.AddStep(id, JobSteps.Run(store.Steps(id), outcomes));

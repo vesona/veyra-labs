@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { root, sleep, toolPort, work } from './lib/app.mjs'
 import { enter, frames, places as named, readPlaces, stand } from './lib/places.mjs'
 import { changed, serverChanged, studio } from './lib/studio.mjs'
+import { guard, keyHeader } from './lib/door.mjs'
 
 const help = `Pictures of the 3D places, headless.
 
@@ -101,7 +102,9 @@ if (!args.length || args.includes('--help')) console.log(help)
 else if (args[0] === '--serve') {
   const held = await shooter()
   let turn = Promise.resolve()
+  const allowed = guard(join(work, 'shots'), port + 2)
   createServer((request, response) => {
+    if (!allowed(request)) return void response.writeHead(403).end('Refused: the key did not match. Stop it and start again.')
     let body = ''
     request.on('data', (part) => (body += part))
     request.on('end', () => {
@@ -113,11 +116,11 @@ else if (args[0] === '--serve') {
     })
   }).listen(port + 2, '127.0.0.1', () => console.log('Ready. Stop with: .\\vl shots --stop'))
 } else if (args[0] === '--stop') {
-  console.log(await fetch(door, { method: 'POST', body: '"stop"' }).then((r) => r.text(), () => 'Nothing to stop.'))
+  console.log(await fetch(door, { method: 'POST', headers: keyHeader(join(work, 'shots')), body: '"stop"' }).then((r) => r.text(), () => 'Nothing to stop.'))
 } else {
   try {
     const list = wanted(args)
-    const up = await fetch(door, { method: 'POST', body: JSON.stringify(list) }).catch(() => undefined)
+    const up = await fetch(door, { method: 'POST', headers: keyHeader(join(work, 'shots')), body: JSON.stringify(list) }).catch(() => undefined)
     if (up) console.log(await up.text())
     else {
       const once = await shooter()

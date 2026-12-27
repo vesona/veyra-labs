@@ -53,15 +53,25 @@ public sealed partial class AttemptService
             }
             if (store.Attempts().Any(a => a.LabId == lab.Id && a.Id != id && a.Box.Length == 0 && a.Status == "active"))
                 throw new LabException("Another problem is open on this VM. Save or stop it first.", 409);
-            await Recording(id, "Starting over failed", () => RestoreBaselineKeeping(lab, id, confirmed));
-            var changed = false;
+            var (reverted, changed) = (false, false);
             try
             {
+                // The other problems are dealt with as soon as the disk is back, whatever happens next.
+                await vmware.RestoreAsync(lab, confirmed, CancellationToken.None, () =>
+                {
+                    reverted = true;
+                    LeftTheVm(lab.Id, except: id);
+                });
                 await vmware.PrepareAsync(lab, exercise, confirmed, CancellationToken.None, () => changed = true);
                 await RequireProblemAsync(new VmwareLab(vmware, lab), exercise);
             }
             catch (Exception e)
             {
+                if (!reverted)
+                {
+                    store.AddEvent(id, "Starting over failed", e.Message, failed: true);
+                    throw;
+                }
                 attempt = Find(id);
                 // The VM no longer holds this problem. A saved copy can still be resumed.
                 var saved = attempt.SaveName.Length > 0;
@@ -79,13 +89,6 @@ public sealed partial class AttemptService
             return View(attempt);
         }
         finally { gate.Release(); }
-    }
-
-    private async Task<bool> RestoreBaselineKeeping(LabRecord lab, string attemptId, bool confirmed)
-    {
-        await vmware.RestoreAsync(lab, confirmed, CancellationToken.None);
-        LeftTheVm(lab.Id, except: attemptId);
-        return true;
     }
 
     public async Task<AttemptView> RestoreAsync(string id, bool confirmed)
@@ -114,8 +117,8 @@ public sealed partial class AttemptService
 
     private async Task<bool> RestoreBaselineAsync(LabRecord lab, bool confirmed)
     {
-        await vmware.RestoreAsync(lab, confirmed, CancellationToken.None);
-        LeftTheVm(lab.Id, except: null);
+        // Said as soon as the disk is back: if the VM then fails to start, its problems are still gone from it.
+        await vmware.RestoreAsync(lab, confirmed, CancellationToken.None, () => LeftTheVm(lab.Id, except: null));
         return true;
     }
 
@@ -191,12 +194,12 @@ public sealed partial class AttemptService
                 throw new LabException("Another problem is open on this VM. Save it and restore the VM first, or give it up.", 409);
             await Recording(id, "Loading the save failed", async () =>
             {
-                await vmware.ResumeProblemAsync(FindLab(attempt.LabId), attempt.SaveName, attempt.SavedRunning, confirmed, CancellationToken.None);
+                await vmware.ResumeProblemAsync(FindLab(attempt.LabId), attempt.SaveName, attempt.SavedRunning, confirmed, CancellationToken.None,
+                    () => LeftTheVm(attempt.LabId!, except: id));
                 return true;
             });
             attempt = Find(id);
             store.AddEvent(id, "Loaded the saved copy", "The VM went back to the last save.");
-            LeftTheVm(attempt.LabId!, except: id);
             store.SaveAttempt(attempt = attempt with { Status = "active", NeedsRestore = false });
             return View(attempt);
         }

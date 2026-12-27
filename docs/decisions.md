@@ -289,3 +289,12 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
 - **Chosen.** Everything working, and the change either complete or wholly put back, both for full marks. What
   people need is shown only when the checks are run.
 - **Why.** Rolling back in time is a real good result, and checking is the habit a change night is there to teach.
+
+### A browser signs in before the app answers it (2026-12-27)
+
+- **Question.** Other accounts on the same computer can reach the local address. What stops them?
+- **Chosen.** A secret in the data folder that only the owner can read. Opening the app signs its browser in with a
+  ticket that works once. Any other browser pastes the code once. The tools and tests that call the app set
+  `SignIn=false` for the copies they start.
+- **Why.** Nothing to remember, and no password to store. It does not protect against programs already running as
+  the owner, which could read the data anyway.

@@ -56,6 +56,19 @@ public class SecondCopyTests
         Assert.False((await Try(port)).Stops);
     }
 
+    [Fact]
+    public async Task A_program_that_cannot_show_it_is_yours_is_not_opened()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var answering = Answer(listener, """{"current":"0.6.2"}""");
+        string? opened = null;
+        var stops = await SecondCopy.StopsHereAsync($"http://127.0.0.1:{PortOf(listener)}", _ => { }, url => opened = url, nonce => "expected");
+        await answering;
+        Assert.True(stops);
+        Assert.Null(opened);
+    }
+
     [Theory]
     [InlineData("""{"current":"0.4.0"}""", "Veyra Labs 0.4.0 is already running", true)]
     [InlineData("<p>another program", "Another program is using port", false)]

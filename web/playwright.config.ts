@@ -28,7 +28,8 @@ export default defineConfig({
     // E2E_BUILT: vl has built both once and is running several of these side by side (tools/lib/suite.mjs).
     command: `${process.env.E2E_BUILT ? 'dotnet run --no-build' : 'npx vite build --outDir .e2e/wwwroot --emptyOutDir --logLevel warn && dotnet run'} --project ../src/VeyraLabs.Api --no-launch-profile -- --urls=http://localhost:${port} --webroot=${resolve(import.meta.dirname, '.e2e/wwwroot')}`,
     url: `http://localhost:${port}/api/exercises`,
-    env: { VEYRALABS_DATA: process.env.E2E_DATA },
+    // The tests call the app themselves. Signing in has its own tests in tests/VeyraLabs.Tests.
+    env: { VEYRALABS_DATA: process.env.E2E_DATA, SignIn: 'false' },
     timeout: 180_000,
     reuseExistingServer: false,
   },

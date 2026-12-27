@@ -40,7 +40,7 @@ export async function startApp({ port = testPort(), data = join(work, 'data'), b
   if (await fetch(url + '/api/systems').then(() => true, () => false))
     throw new Error(`Something already listens on port ${port}. Stop it or pass --port.`)
   mkdirSync(data, { recursive: true })
-  const env = { ...process.env, VeyraRoot: veyraRoot(), VEYRALABS_DATA: data }
+  const env = { ...process.env, VeyraRoot: veyraRoot(), VEYRALABS_DATA: data, SignIn: 'false' }
   const project = join(root, 'src/VeyraLabs.Api')
   // Its own output folder, so a running test never holds the files that another build or test needs to replace.
   const folder = data + '-app' // one per data folder, so a VM run and a simulator run can go at once

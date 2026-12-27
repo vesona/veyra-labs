@@ -4,7 +4,7 @@
   "title": "The VPN will not connect",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 14,
   "summary": "A VPN is a tunnel over another network. Test the ground first, then the tunnel, then what is at the far end.",
   "after": [
     "support-wifi"
@@ -28,6 +28,13 @@
       "text": [
         "Check the name and the address separately. If the server answers by address and not by name, the PC is asking the wrong DNS server while the VPN is on.",
         "In a **split tunnel**, only company traffic goes through the VPN. In a **full tunnel**, everything does. That explains why a home printer or the web may stop when the VPN is on."
+      ]
+    },
+    {
+      "title": "The same numbers at both ends",
+      "text": [
+        "Many home routers hand out addresses such as `192.168.1.x`. If the office uses the same range, the PC cannot tell the two apart and keeps that traffic at home. The VPN connects, and one office server is unreachable from one person's house only.",
+        "Compare the PC's home address with the server's. The lasting cure is for the office to use a range homes rarely do."
       ]
     },
     {
@@ -92,6 +99,17 @@
         "Open the file server directly to the internet"
       ],
       "why": "Each of the others opens a way in for someone else too."
+    },
+    {
+      "id": "overlap",
+      "prompt": "One person at home connects fine but cannot reach `192.168.1.20` at work. Their own address is `192.168.1.57`. What is wrong?",
+      "answer": "Home and office use the same address range",
+      "wrong": [
+        "The VPN certificate has expired this morning",
+        "The office server has been switched off today",
+        "Their password has too few characters in it"
+      ],
+      "why": "The PC believes that address is in the room with it."
     }
   ],
   "practice": [

@@ -79,9 +79,14 @@ Doubtful or not proven, left as written:
 
 ## Support lessons: accounts, mail, Wi-Fi, VPN, printers (12-27)
 
-The owner set the order: the first four, then printers. Five lessons, read against the sources named in
-`content-checks.json`; nothing was run on Windows. Accounts has four Linux problems to practice on. **Mail, Wi-Fi, VPN
-and printers have no fault to fix yet**: their practice links are nearby problems and the builder.
+The owner set the order: the first four, then printers. Five lessons, read against the sources named in `content-checks.json`; nothing was run on Windows. The later depth
+paragraphs (cached sign-in, second factor, mail rules and MX, 802.1X and address pools, overlapping ranges, a printer
+that moved) are general knowledge, not checked against a source.
+
+Hands-on: four account problems, a mail settings fault and a VPN profile fault. The mail and VPN ones grade the settings
+file; nothing in the app sends mail or opens a tunnel, so the learner cannot try the fix. **Wi-Fi and printers have no
+task.** Each needs something the simulator does not have: a wireless adapter with networks to scan and join, and a print
+queue with a spooler and a device that answers.
 
 ## Security path (12-27)
 

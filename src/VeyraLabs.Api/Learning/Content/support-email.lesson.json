@@ -4,7 +4,7 @@
   "title": "Mail will not send or arrive",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 14,
   "summary": "Mail passes through several hands. Find out which one dropped it.",
   "after": [
     "support-sign-in"
@@ -35,6 +35,13 @@
       "title": "Arriving as spam",
       "text": [
         "A domain publishes in DNS which servers may send its mail. This record is called **SPF**. Mail from a server that is not listed may be marked as spam or refused. A new mail service that was never added to the record is a common cause."
+      ]
+    },
+    {
+      "title": "Mail that goes missing",
+      "text": [
+        "No error and no message? Look at the junk folder, then at the mailbox's **rules** and forwarding. A rule can move or send away mail without the person seeing it. A forwarding rule nobody remembers making is a warning that someone else has been in the account.",
+        "For a whole domain, DNS says where mail should go, in its **MX** records. On Windows, `nslookup -type=mx` followed by the domain shows them. After a move to a new mail service, old records send mail to the old place."
       ]
     },
     {
@@ -99,6 +106,17 @@
         "Wait to see whether anything strange is sent"
       ],
       "why": "The password must be treated as known to someone else from that moment."
+    },
+    {
+      "id": "rule",
+      "prompt": "A person stops receiving mail from their bank, and finds a rule they did not make that forwards it outside. What now?",
+      "answer": "Treat the account as broken into and report it",
+      "wrong": [
+        "Delete the rule and close the ticket quietly",
+        "Ask the bank to send the mail a second time",
+        "Turn off every rule in every mailbox today"
+      ],
+      "why": "Someone made that rule. Removing it alone leaves them in."
     }
   ],
   "practice": [

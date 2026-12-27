@@ -4,7 +4,7 @@
   "title": "It will not print",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 10,
+  "minutes": 12,
   "summary": "A page travels from a program to a queue to a device. Find where it stopped.",
   "after": [
     "support-vpn"
@@ -29,6 +29,12 @@
       "text": [
         "Windows runs printing through the **Print Spooler** service. When jobs will not move or cannot be removed, restarting it often clears them: `Restart-Service -Name spooler`, run as administrator.",
         "On a shared print server a restart stops everyone's printing for a moment, so say so first. A spooler that stops again has a cause, often a driver. The event logs say which."
+      ]
+    },
+    {
+      "title": "It moved",
+      "text": [
+        "A network printer that gets its address by DHCP can receive a new one after a power cut. Computers still send to the old address. Print the printer's own network page to see where it is now, and have the address **reserved** for it, so it does not move again."
       ]
     },
     {
@@ -99,6 +105,17 @@
         "When the spooler shows that it is running"
       ],
       "why": "The task they called about is the test that counts."
+    },
+    {
+      "id": "moved",
+      "prompt": "After a power cut nobody can print, and the printer's own page shows a different address than before. What fixes it for good?",
+      "answer": "Reserve an address for it and point the queue there",
+      "wrong": [
+        "Restart the spooler each morning before work",
+        "Install the newest driver on every computer",
+        "Ask people to print the page a second time"
+      ],
+      "why": "Changing the queue alone works until the address changes again."
     }
   ],
   "practice": [

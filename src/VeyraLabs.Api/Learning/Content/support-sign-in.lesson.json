@@ -4,7 +4,7 @@
   "title": "Someone cannot sign in",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 14,
   "summary": "The most common call there is. Find out who is asking, why the door is shut, and open only that.",
   "after": [
     "support-tickets"
@@ -54,6 +54,13 @@
       "text": [
         "A lockout that returns has a source. A phone, a mapped drive or a service still holding the old password keeps trying it. Find what is trying before you unlock a third time.",
         "A disabled or expired account may be that way on purpose, for example because the person has left. Ask whoever owns that decision before you switch it on."
+      ]
+    },
+    {
+      "title": "Laptops and second factors",
+      "text": [
+        "A company laptop can sign someone in with no network, using what it remembered from last time. So after a password change in the office, a laptop at home may still want the **old** one until it has reached the company again, through the VPN or in the office.",
+        "Many sign-ins also ask for a **second factor**, such as a code or a prompt on a phone. A new or lost phone stops these. Setting up a new one is as sensitive as a new password, so confirm who is asking in the same careful way. Prompts the person did not start mean someone else has their password."
       ]
     },
     {
@@ -119,6 +126,17 @@
         "To the whole team, so that someone will pass it on quickly"
       ],
       "why": "And it is changed at the first sign-in, so support no longer knows it."
+    },
+    {
+      "id": "prompts",
+      "prompt": "A person keeps getting sign-in approval prompts on their phone that they did not start. What do you tell them?",
+      "answer": "Refuse them, and change the password now",
+      "wrong": [
+        "Approve one, so that the prompts stop coming",
+        "Turn the second factor off until it settles",
+        "Ignore them, since nothing has been approved"
+      ],
+      "why": "Someone has the password and is waiting for one tap."
     }
   ],
   "practice": [

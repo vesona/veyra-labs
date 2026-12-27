@@ -4,7 +4,7 @@
   "title": "The Wi-Fi does not work",
   "skill": "support",
   "difficulty": 2,
-  "minutes": 12,
+  "minutes": 14,
   "summary": "Joining a network takes several steps. Find the one that fails.",
   "after": [
     "support-email"
@@ -28,6 +28,13 @@
       "text": [
         "`netsh wlan show interfaces` shows which network the PC is on and the signal strength. `netsh wlan show networks mode=bssid` lists the networks it can see, with channel and signal for each access point.",
         "`netsh wlan show wlanreport` writes a report of recent connections and disconnections. Use it when the fault comes and goes."
+      ]
+    },
+    {
+      "title": "Company sign-in, and a full pool",
+      "text": [
+        "Home networks share one password. Company Wi-Fi often signs in each person with their own account or a certificate (802.1X). There, one person failing may be an account fault: a changed or expired password, and a device still trying the old one can lock the account.",
+        "A DHCP server has a limited **pool** of addresses. When it is used up, devices already connected keep working and new arrivals get `169.254.` addresses. A busy day with visitors shows it."
       ]
     },
     {
@@ -99,6 +106,17 @@
         "That the access point has been switched off"
       ],
       "why": "Forgetting removes the saved password. Without it they are worse off than before."
+    },
+    {
+      "id": "pool",
+      "prompt": "In the afternoon, newly arriving laptops get `169.254.` addresses while everyone already there works. What is likely?",
+      "answer": "The DHCP server has no addresses left to give",
+      "wrong": [
+        "The Wi-Fi password was changed at lunch time",
+        "The access points have all lost their power",
+        "The arriving laptops all have broken radios"
+      ],
+      "why": "Those already holding an address keep it. Only new requests go unanswered."
     }
   ],
   "practice": [

@@ -126,7 +126,16 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
                 {data.questions.map((q, i) => (
                   <li key={q.id}>
                     <label htmlFor={q.id} className="block font-semibold">{i + 1}. {q.prompt}</label>
-                    {q.options.length > 0 ? (
+                    {q.type === 'singleChoice' ? (
+                      // Listed out, not in a drop-down: a choice gives its reason, which is too long for one line.
+                      <div role="radiogroup" id={q.id} aria-label={q.prompt} className="mt-1.5 space-y-1.5">
+                        {q.options.map((o) => (
+                          <label key={o.id} className="flex cursor-pointer items-start gap-2">
+                            <input type="radio" name={q.id} className="mt-1" checked={answers[q.id] === o.id} onChange={() => answer(q.id, o.id)} /> {o.text}
+                          </label>
+                        ))}
+                      </div>
+                    ) : q.options.length > 0 ? (
                       <select id={q.id} className="mt-1" value={answers[q.id] ?? ''} onChange={(e) => answer(q.id, e.target.value)}>
                         <option value="">Choose…</option>
                         {q.options.map((o) => <option key={o.id} value={o.id}>{o.text}</option>)}

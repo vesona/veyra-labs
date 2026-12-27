@@ -59,15 +59,20 @@ public sealed record StoredMessage(long Seq, string Role, string Content, string
 /// <summary>SQLite persistence. Hand-written SQL keeps it small and Native AOT friendly.</summary>
 public sealed class Store
 {
-    private readonly string _connection;
+    private readonly string _connection, _ownConnection;
 
     /// <summary>Waiting for the disk after every write. Only the tests turn it off: their databases are thrown away.</summary>
     public static bool FlushEveryWrite { get; set; } = true;
 
-    public Store(string databasePath)
+    /// <param name="keepConnections">
+    /// Keeps connections open between queries, which the app does. Opening, writing and closing took about 8 ms on
+    /// Windows, several times in one request. The database file stays in use for as long as the program runs.
+    /// </param>
+    public Store(string databasePath, bool keepConnections = false)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(databasePath))!);
-        _connection = new SqliteConnectionStringBuilder { DataSource = databasePath, Pooling = false }.ToString();
+        _ownConnection = new SqliteConnectionStringBuilder { DataSource = databasePath, Pooling = false }.ToString();
+        _connection = keepConnections ? new SqliteConnectionStringBuilder { DataSource = databasePath, Pooling = true }.ToString() : _ownConnection;
         Execute("""
             PRAGMA journal_mode=WAL;
             CREATE TABLE IF NOT EXISTS attempts(
@@ -481,9 +486,9 @@ public sealed class Store
         return command;
     }
 
-    private SqliteConnection Open()
+    private SqliteConnection Open(string? connection = null)
     {
-        var db = new SqliteConnection(_connection);
+        var db = new SqliteConnection(connection ?? _connection);
         db.Open();
         if (FlushEveryWrite) return db;
         using var pragma = db.CreateCommand();
@@ -498,7 +503,8 @@ public sealed class Store
     /// <summary>Everything written by <paramref name="work"/> is kept together, or not at all.</summary>
     public T Atomically<T>(Func<T> work)
     {
-        using var db = Open();
+        // A connection of its own: a kept one would stay in the middle of the change if the work failed.
+        using var db = Open(_ownConnection);
         Execute(db, "BEGIN IMMEDIATE");
         _shared.Value = db;
         try

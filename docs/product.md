@@ -8,6 +8,8 @@ The owner's standing decisions. Change them only when the owner says so.
   owner's own computer. It is called a platform, not a website or a game. There is no paid version.
 - **Not an investigation simulator.** Hands-on technical work comes first; investigation is one ingredient.
 - A beginner who has never heard of an IP address should be able to learn enough to get a job.
+- The goal is to leave users well versed in every IT field. **Software engineering is out of scope**: it is too
+  complex for this product. Scripting for admin work stays.
 - Quality that makes someone want to use it beats everything else. A few solid things beat many thin ones.
 
 ## How it behaves

@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 import { useRemembered } from '../lib/remember'
 import { difficultyName, skillName, useApi, type Dashboard, type Exercise } from '../lib/api'
+import type { LessonList, LessonSummary } from '../lib/lessons'
 import MoreDelete from './MoreDelete'
 import { Block, Button, Difficulty, cn } from './ui'
 
@@ -13,15 +14,23 @@ const useWide = () => useSyncExternalStore((changed) => {
 }, () => window.matchMedia(wide).matches)
 
 /** One or two unsolved tickets to take next, each with why. */
-function suggestions(all: Exercise[], dashboard?: Dashboard) {
+function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dashboard) {
   const step = dashboard?.path?.step
   const instead = dashboard?.path?.instead
   const next = dashboard?.next
+  // Apart from what the path names, a problem is only suggested once a lesson behind it has been passed.
+  const ready = (id: string) => {
+    const behind = lessons.filter((l) => l.practice.includes(id))
+    return !behind.length || behind.some((l) => l.completed) || !!all.find((e) => e.id === id)?.attempts
+  }
+  // The first lesson not yet passed that has a problem here: the one to read for a next ticket.
+  const lesson = lessons.find((l) => !l.completed && l.practice.some((id) => all.some((e) => e.id === id && !e.solved)))
   const picks = [
     ...step?.kind === 'problem' ? [{ id: step.id, why: step.why }] : [],
     ...instead?.kind === 'problem' ? [{ id: instead.id, why: step?.kind === 'lesson' ? `It practices "${step.title}", the lesson Today suggests next.` : 'It practices the lesson Today suggests next.' }] : [],
-    ...next ? [{ id: next.exerciseId, why: next.reason }] : [],
-    ...all.filter((e) => !e.solved).map((e) => ({ id: e.id, why: e.attempts ? 'You tried it and have not solved it yet.' : 'The easiest one you have not tried.' })),
+    ...next && ready(next.exerciseId) ? [{ id: next.exerciseId, why: next.reason }] : [],
+    ...lesson?.practice.map((id) => ({ id, why: `It practices the lesson "${lesson.title}". Read that first if it is new to you.` })) ?? [],
+    ...all.filter((e) => !e.solved && ready(e.id)).map((e) => ({ id: e.id, why: e.attempts ? 'You tried it and have not solved it yet.' : 'The easiest one you have not tried.' })),
   ]
   const found = new Map<string, { exercise: Exercise; why: string }>()
   for (const { id, why } of picks) {
@@ -44,8 +53,9 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
 }) {
   const beside = useWide()
   const { data: dashboard } = useApi<Dashboard>('/api/dashboard')
+  const lessons = useApi<LessonList>('/api/lessons').data?.lessons
   const [picked, setPicked] = useRemembered<string | undefined>('problems.ticket', undefined)
-  const next = suggest ? suggestions(all, dashboard) : []
+  const next = suggest && lessons ? suggestions(all, lessons, dashboard) : []
   const shown = groups.flatMap((g) => g.entries)
   // Beside the list something is always open; under a row only what was asked for.
   const selected = shown.find((e) => e.id === picked) ?? (beside ? shown.find((e) => e.id === next[0]?.exercise.id) ?? shown[0] : undefined)

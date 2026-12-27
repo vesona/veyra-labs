@@ -9,6 +9,7 @@ import SessionControls from '../components/SessionControls'
 import { Celebration } from '../components/visuals'
 import { Alert, Badge, Button, Difficulty, Loading, Meter, cn } from '../components/ui'
 import { statusName, post, useApi, type Attempt } from '../lib/api'
+import { useDraft } from '../lib/draft'
 import { stamp, type Case, type Question } from '../lib/investigation'
 import { usePrefs } from '../lib/prefs'
 import { Saved, Step, Timer, worksheetWidths } from './AttemptPage'
@@ -40,7 +41,7 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
     try { return JSON.parse(localStorage.getItem(draft) ?? '{}') } catch { return {} }
   })
   const free = !!attempt.writingOptional
-  const [hypothesis, setHypothesis] = useState(attempt.hypothesis)
+  const [hypothesis, setHypothesis] = useDraft(`veyralabs.draft.${attempt.id}.hypothesis`, attempt.hypothesis)
   const [explanation, setExplanation] = useState(() => localStorage.getItem(`veyralabs.draft.${attempt.id}`) ?? '')
   const [busy, setBusy] = useState('')
   const [failure, setFailure] = useState('')

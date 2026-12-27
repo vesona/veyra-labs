@@ -16,6 +16,7 @@ import SkillsLearned from '../components/SkillsLearned'
 import { OtherWays, RootCause, WhatYouDid } from '../components/AfterJob'
 import { Alert, Badge, Button, Difficulty, Loading, cn } from '../components/ui'
 import { get, kindName, statusName, post, useApi, when, type Attempt } from '../lib/api'
+import { useDraft } from '../lib/draft'
 import RestoreButton from '../components/RestoreButton'
 import SaveControls from '../components/SaveControls'
 import SessionControls from '../components/SessionControls'
@@ -47,7 +48,7 @@ export default function AttemptPage() {
   const { id } = useParams()
   const { data: attempt, error, setData, reload } = useApi<Attempt>(`/api/attempts/${id}`)
   // Unfinished writing is kept in this browser, so leaving the page does not lose it.
-  const [hypothesis, setHypothesis] = useState('')
+  const [hypothesis, setHypothesis] = useDraft(`veyralabs.draft.${id}.hypothesis`, attempt?.hypothesis)
   const [explanation, setExplanation] = useState(() => localStorage.getItem(`veyralabs.draft.${id}`) ?? '')
   const [busy, setBusy] = useState('')
   // "What was the cause?" is fetched when the learner says they are done, not before.
@@ -70,7 +71,6 @@ export default function AttemptPage() {
   const [took, setTook] = useState(() => localStorage.getItem(`veyralabs.took.${id}`) === 'yes')
   const takeOver = (on: boolean) => { setTook(on); localStorage.setItem(`veyralabs.took.${id}`, on ? 'yes' : '') }
 
-  useEffect(() => setHypothesis(attempt?.hypothesis ?? ''), [attempt?.hypothesis])
   if (!attempt) return <Loading error={error} />
   if (attempt.exerciseId === 'soc.shift') return <ShiftPage key={attempt.id} attempt={attempt} onChanged={setData} reload={reload} />
   if (attempt.investigation) return <InvestigationPage key={attempt.id} attempt={attempt} onChanged={setData} reload={reload} />

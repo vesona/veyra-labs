@@ -100,8 +100,8 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
             else if (attempt.Status == "preparing")
                 store.SaveAttempt(attempt with { Status = "failed", EndedAt = DateTimeOffset.UtcNow,
                     NeedsRestore = attempt.Box.Length == 0,
-                    Failure = attempt.Box.Length == 0 ? "Veyra Labs closed while it was setting up the exercise. Restore the VM before using it."
-                        : "Veyra Labs closed while it was setting up the exercise. The VM itself was not changed." });
+                    Failure = attempt.Box.Length == 0 ? "Veyra Labs closed while it was setting up the problem. Restore the VM before using it."
+                        : "Veyra Labs closed while it was setting up the problem. The VM itself was not changed." });
         }
     }
 
@@ -235,7 +235,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         var attempt = Active(id);
         if (attempt.Hypothesis.Length == 0 && !attempt.WritingOptional) throw new LabException("Write down your hypothesis before asking for a hint.", 409);
         var ladder = Exercise(attempt).Hints.Length;
-        if (attempt.Hints >= ladder) throw new LabException("There are no more hints for this exercise.", 409);
+        if (attempt.Hints >= ladder) throw new LabException("There are no more hints for this problem.", 409);
         store.SaveHint(new HintRecord(id, attempt.Hints + 1, DateTimeOffset.UtcNow));
         if (!store.CountHints(id)) throw Ended();
         attempt = Find(id);

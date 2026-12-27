@@ -41,7 +41,7 @@ export const sections = [
       { to: '/problems?view=questions', label: 'Questions', note: 'Short checks on what you practiced' },
       { to: '/problems?view=networking', label: 'Networking drills', note: 'IPv4 and network output, in Questions' },
       { to: '/ask', label: 'Make me a problem', note: 'Create one from your words, or by choosing faults' },
-      { to: '/create', label: 'Make a problem by chat', note: 'In a conversation with your local AI' },
+      { to: '/create', label: 'Make a problem by chat', note: 'In a conversation with your AI model' },
     ],
   },
   {

@@ -194,7 +194,7 @@ public sealed class LabDesk(AiClient ai, Store store, ExerciseLibrary library, S
         }
 
         var simulated = OperatingSystems.Get(definition.Os).Simulated;
-        await say(new("prove", simulated ? "Breaking a simulated server and proving it can be repaired" : "Checking it against the list of tested faults", reading));
+        await say(new("prove", simulated ? "Breaking a simulated server and proving it can be repaired" : "Checking the problem (it cannot be rehearsed here)", reading));
         string proof;
         try
         {

@@ -32,7 +32,7 @@ export default function RoomsPage() {
   const room = data.find((r) => r.id === id)
   if (room) return <RoomView room={room} />
   return (
-    <Page title="Learn" subtitle="There is no room of that name for this system.">
+    <Page title="Learn" subtitle="There is no practice set of that name for this system.">
       <Link to="/learn" className="link">All topics</Link>
     </Page>
   )
@@ -41,7 +41,7 @@ export default function RoomsPage() {
 function RoomView({ room }: { room: Room }) {
   const next = room.tasks.findIndex((t) => !t.done)
   return (
-    <Page title={roomName(room)} subtitle={next < 0 ? 'You have done everything in this room.' : 'Work down the list. You can come back at any time.'}
+    <Page title={roomName(room)} subtitle={next < 0 ? 'You have done everything in this practice set.' : 'Work down the list. You can come back at any time.'}
       actions={<Link to="/learn" className="link text-sm">All topics</Link>}>
       <p className="text-sm text-muted"><Progress room={room} /></p>
       <Section title="Tasks">

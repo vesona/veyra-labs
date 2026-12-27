@@ -66,6 +66,17 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
     fitter.current?.fit()
   }, [scale, terminalFontSize])
 
+  // These change in place too: a new setting must never start the shell over.
+  useEffect(() => {
+    const term = xterm.current
+    if (!term) return
+    term.options.cursorBlink = terminalBlink && !reduceMotion
+    term.options.cursorStyle = terminalCursor
+    term.options.lineHeight = terminalLineHeight
+    term.options.scrollback = terminalScrollback
+    fitter.current?.fit()
+  }, [terminalBlink, reduceMotion, terminalCursor, terminalLineHeight, terminalScrollback])
+
   useEffect(() => {
     const term = new Xterm({
       allowTransparency: true,
@@ -186,7 +197,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
       xterm.current = null
       search.current = null
     }
-  }, [attemptId, name, session, terminalBlink, terminalCursor, terminalFontSize, terminalLineHeight, terminalScrollback, reduceMotion])
+  }, [attemptId, name, session]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden" style={{ background: scheme.theme.background }}>

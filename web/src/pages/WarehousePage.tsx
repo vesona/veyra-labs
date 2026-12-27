@@ -17,6 +17,7 @@ import { device, devices, JOBS, type DeviceId, type Job } from '../cases/warehou
 import type { Spot } from '../cases/warehouse/place'
 import { prompt as handPrompt } from '../places/hands'
 import { inHand, upsItems } from '../cases/warehouse/upsItems'
+import ConfirmButton from '../components/ConfirmButton'
 import { CallSheet, MorningBar, PersonSheet, MorningEnd, JobEnd } from '../cases/warehouse/MorningSheets'
 import { keepBehind, moved, PEOPLE, RATE, report_in, restart, signOff, site as morningSite, start, tick, unlabelled, waitForLorry, departs, clock, type Morning, type Variation, type Who, call, callBack } from '../site/morning'
 import { createWarehouse } from '../cases/warehouse/scene'
@@ -323,6 +324,9 @@ export default function WarehousePage() {
   }
   const results = grade(JOBS[job], net)
   const variation = morning?.variation
+  // The one morning that is half done, since there is room to keep only one.
+  const kept = open?.sheet === 'brief' ? stored('outage').morning : undefined
+  const underWay = kept && !kept.ended && kept.t > 0 ? kept.variation : undefined
   const brief = (job === 'outage' && MORNINGS.find(([v]) => v === variation)?.[2]) || JOBS[job].brief
   const hints = HINTS[job === 'outage' && variation && variation !== 'original' ? variation : job]
   const promptFor = (aim: Spot | undefined) => !aim ? '' : aim.kind === 'read' ? `Look: ${read(aim.id, net).name}` : aim.kind === 'console' ? 'Use the switch console' : aim.kind === 'box' ? ''
@@ -412,7 +416,10 @@ export default function WarehousePage() {
           {MORNINGS.map(([v, title, brief]) => (
             <div key={v} className="flex flex-col gap-2 border-t border-line pt-3">
               <p><strong>{title}.</strong> {brief}</p>
-              <Button onClick={() => choose('outage', false, v)}>{title}</Button>
+              {underWay && underWay !== v
+                ? <ConfirmButton variant="primary" title="Drop your unfinished morning?" confirm="Start this one" action={async () => choose('outage', false, v)}
+                  description={`"${MORNINGS.find(([other]) => other === underWay)![1]}" is not finished. Starting another morning loses what you did in it.`}>{title}</ConfirmButton>
+                : <Button onClick={() => choose('outage', false, v)}>{title}</Button>}
             </div>
           ))}
           {(Object.keys(JOBS) as Job[]).filter((j) => j !== 'outage').map((j) => (

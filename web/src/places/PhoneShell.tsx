@@ -76,7 +76,7 @@ export default function PhoneShell({ up, title, pages, unread, app, setApp, put,
   }, [])
 
   return (
-    <section aria-label="Work phone" inert={!up} className={cn('night-hud phone', up && 'phone-up', alert && 'phone-alert', still && 'phone-still', className)}>
+    <section role="dialog" aria-label="Work phone" inert={!up} className={cn('night-hud phone', up && 'phone-up', alert && 'phone-alert', still && 'phone-still', className)}>
       <div className="phone-glass">
         <header className="hud-small flex items-center justify-between px-3.5 pt-2.5 pb-1.5 whitespace-nowrap text-muted">
           <span className="font-semibold text-accent">{title}</span>

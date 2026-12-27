@@ -43,7 +43,9 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
     private const int MaximumTitle = 80;
     private const int MaximumStory = 700;
     private const int HistoryMessages = 8;
-    private const string NewTitle = "New exercise";
+    private const string NewTitle = "New chat";
+    // Chats saved before the rename keep this title until their first message.
+    private const string OldNewTitle = "New exercise";
 
     // Who a ticket is from, so that two drafts of the same faults do not read alike.
     private static readonly string[] Settings =
@@ -134,7 +136,7 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
             throw new LabException($"Making your own problems is not available for {OperatingSystems.Get(library.Os).Name} yet.", 409);
         var session = Find(id);
         var text = (request.Text ?? "").Trim();
-        if (text.Length is 0 or > MaximumPrompt) throw new LabException($"Describe the exercise in up to {MaximumPrompt} characters.");
+        if (text.Length is 0 or > MaximumPrompt) throw new LabException($"Describe the problem in up to {MaximumPrompt} characters.");
         var image = request.Image ?? "";
         if (image.Length > 0 && (image.Length > MaximumImage || !DataUrl().IsMatch(image)))
             throw new LabException("Attach a PNG, JPEG or WebP picture of up to 3 MB.");
@@ -159,16 +161,16 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
         if (draft is not null)
         {
             try { await FaultCatalog.RequirePlayableAsync(FaultCatalog.Compose("draft", draft.Title, draft.Story, FaultCatalog.Choose(draft.Faults))); }
-            catch (InvalidDataException e) { throw new LabException($"That combination could not be made into a working exercise. {e.Message}", 502); }
+            catch (InvalidDataException e) { throw new LabException($"That combination could not be made into a working problem. {e.Message}", 502); }
         }
 
         // The model can take minutes. A chat deleted meanwhile stays deleted.
-        var current = store.FindChatSession(id) ?? throw new LabException("That session no longer exists.", 404);
+        var current = store.FindChatSession(id) ?? throw new LabException("That chat no longer exists.", 404);
         store.AddChatMessage(id, new StoredMessage(0, "user", text, image, "", asked));
         store.AddChatMessage(id, new StoredMessage(0, "assistant", reply, "",
             draft is null ? "" : JsonSerializer.Serialize(draft, AppJson.Default.Draft), DateTimeOffset.UtcNow));
         // Only a session nobody has named yet takes a name from the conversation.
-        var title = session.Title != NewTitle ? session.Title : draft?.Title ?? (text.Length > 48 ? text[..48].TrimEnd() + "…" : text);
+        var title = session.Title != NewTitle && session.Title != OldNewTitle ? session.Title : draft?.Title ?? (text.Length > 48 ? text[..48].TrimEnd() + "…" : text);
         // Read again, so a rename made while the model was working is kept.
         if (current.Title != session.Title) title = current.Title;
         store.SaveChatSession(session with { Title = title, UpdatedAt = DateTimeOffset.UtcNow });
@@ -181,7 +183,7 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
         Find(sessionId);
         var message = store.ChatMessages(sessionId).FirstOrDefault(m => m.Seq == seq);
         var draft = message is null ? null : ReadDraft(message.DraftJson);
-        if (draft is null) throw new LabException("There is no exercise draft in that message.", 404);
+        if (draft is null) throw new LabException("There is no problem draft in that message.", 404);
 
         var exerciseId = draft.ExerciseId.Length > 0 ? draft.ExerciseId : "made-" + Guid.NewGuid().ToString("n")[..10];
         if (draft.ExerciseId.Length > 0 && library.Find(exerciseId) is not null)
@@ -203,7 +205,7 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
     public SessionView Rename(string id, string title)
     {
         var name = (title ?? "").Trim();
-        if (name.Length is 0 or > MaximumTitle) throw new LabException($"Give the session a name of up to {MaximumTitle} characters.");
+        if (name.Length is 0 or > MaximumTitle) throw new LabException($"Give the chat a name of up to {MaximumTitle} characters.");
         store.SaveChatSession(Find(id) with { Title = name });
         return Get(id);
     }
@@ -249,7 +251,7 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
         store.SaveCustomExercise(definition.Id, JsonSerializer.Serialize(definition, DefinitionJson.Default.ExerciseDefinition));
     }
 
-    private ChatSession Find(string id) => store.FindChatSession(id) ?? throw new LabException("That session no longer exists.", 404);
+    private ChatSession Find(string id) => store.FindChatSession(id) ?? throw new LabException("That chat no longer exists.", 404);
 
     private static Draft? ReadDraft(string json) => json.Length == 0 ? null : JsonSerializer.Deserialize(json, AppJson.Default.Draft);
 
@@ -321,7 +323,7 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
         if (faults.Length == 0)
         {
             var said = Text(root, "reply", 800);
-            return (said.Length > 0 ? said : "I could not make an exercise from that. Say which kind of problem you want to practice.", faults);
+            return (said.Length > 0 ? said : "I could not make a problem from that. Say which kind of problem you want to practice.", faults);
         }
         // Models tend to explain what they broke, however they are told not to, so the application words this reply.
         return ($"Here is a draft with {(faults.Length == 1 ? "one fault" : faults.Length == 2 ? "two faults" : "three faults")} to find. " +

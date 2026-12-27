@@ -83,6 +83,11 @@ function scriptCodeHeader(url: string): Record<string, string> {
   return code ? { 'X-Script-Code': code } : {}
 }
 
+/** A last save as the page closes: the browser finishes sending it, and nobody is left to read the reply. */
+export function sendOnClose(url: string, method: string, body: unknown) {
+  void fetch(url, { method, keepalive: true, headers: { 'Content-Type': 'application/json', ...scriptCodeHeader(url) }, body: JSON.stringify(body) })
+}
+
 export async function request<T>(url: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
   const response = await reach(url, {
     method,

@@ -45,6 +45,8 @@ export default function Arrival({ id }: { id: string }) {
     return () => {
       window.clearInterval(look)
       arriving.now = false
+      // A panel that was waiting behind this screen could not take the keyboard until now.
+      document.querySelector<HTMLElement>('[data-panel]')?.focus({ preventScroll: true })
     }
   }, [gone, id])
   useEffect(() => { if (state.drawn) actions.current?.querySelector('button')?.focus() }, [state.drawn])

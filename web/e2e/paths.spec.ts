@@ -150,8 +150,10 @@ test('a project with a desktop: the brief is on it, and it is kept over a reload
 
 test('a place keeps the hints you asked for when the phone is put away, and its menu leads to its jobs', async ({ page }) => {
   await page.goto('/case/win-account-blocked')
+  // A panel over the room is a dialog and has the keyboard, so it is read out.
+  await expect(page.getByRole('dialog', { name: 'The call' })).toBeFocused()
   await page.getByRole('button', { name: 'Go in' }).click()
-  const phone = page.getByRole('region', { name: 'Work phone' })
+  const phone = page.getByRole('dialog', { name: 'Work phone' })
   await page.getByRole('button', { name: /Raise the phone/ }).click()
   await phone.getByRole('button', { name: /Hint 1 of/ }).click()
   await phone.getByRole('button', { name: /Put away/ }).click()

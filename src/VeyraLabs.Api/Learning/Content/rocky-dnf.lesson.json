@@ -5,10 +5,17 @@
   "title": "dnf and repositories",
   "skill": "dnf",
   "difficulty": 1,
-  "minutes": 8,
+  "minutes": 11,
   "summary": "Where packages come from, and why dnf may not see one.",
   "after": [],
   "parts": [
+    {
+      "title": "What a package manager does",
+      "text": [
+        "A **package** holds a program's files, its version and a list of what it needs. **dnf** reads the lists each repository publishes, works out those **dependencies**, downloads the packages and records what it installed.",
+        "Because it keeps that record, software installed this way can be updated and removed cleanly. A file copied in by hand cannot."
+      ]
+    },
     {
       "title": "Repositories",
       "text": [
@@ -75,6 +82,17 @@
         "Run the same command with `-y`"
       ],
       "why": "The check is what stops a changed package. Turning it off removes the protection."
+    },
+    {
+      "id": "how4",
+      "prompt": "Why install a program through dnf rather than copying its files into place?",
+      "answer": "It can then be updated and removed cleanly",
+      "wrong": [
+        "Copied programs are not able to run on Rocky",
+        "It makes the program use much less memory",
+        "Only dnf is able to write files to the disk"
+      ],
+      "why": "The record of files and versions is what makes later care possible."
     }
   ],
   "practice": [

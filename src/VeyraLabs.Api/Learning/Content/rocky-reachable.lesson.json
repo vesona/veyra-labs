@@ -5,12 +5,18 @@
   "title": "It works here but not from outside",
   "skill": "firewalld",
   "difficulty": 2,
-  "minutes": 9,
+  "minutes": 12,
   "summary": "Check the program, the address it listens on and the zone, in that order.",
   "after": [
     "rocky-firewalld"
   ],
   "parts": [
+    {
+      "title": "Refused or silent",
+      "text": [
+        "How a connection fails tells you where to look. **Refused** at once means something answered no: usually nothing listens on that address and port, or a firewall rejects. **Silence** until a timeout means packets are being dropped or cannot get there. An error page means the program itself answered."
+      ]
+    },
     {
       "title": "Start at the program",
       "text": [
@@ -82,6 +88,17 @@
         "No, because port 8080 can never be opened to others"
       ],
       "why": "The program has to listen on an address others can use."
+    },
+    {
+      "id": "how4",
+      "prompt": "A connection from another machine waits a long time and then times out. What does that suggest?",
+      "answer": "Packets are being dropped on the way",
+      "wrong": [
+        "The program answered and then said no",
+        "The page asked for does not exist",
+        "The password that was typed is wrong"
+      ],
+      "why": "A refusal or an error page would have come back at once."
     }
   ],
   "practice": [

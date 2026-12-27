@@ -5,10 +5,17 @@
   "title": "firewalld: zones, running and saved rules",
   "skill": "firewalld",
   "difficulty": 1,
-  "minutes": 8,
+  "minutes": 11,
   "summary": "Why a port that was opened can still be closed.",
   "after": [],
   "parts": [
+    {
+      "title": "What a firewall decides",
+      "text": [
+        "A packet that arrives is aimed at a port. The firewall decides whether it is handed on to the program listening there. **firewalld** is the service that manages those rules on Red Hat style systems, and you talk to it with `firewall-cmd`.",
+        "A **service** in firewalld is just a name for a set of ports, such as `http` for 80. Opening a port in the firewall starts nothing: a program still has to be listening."
+      ]
+    },
     {
       "title": "Zones",
       "text": [
@@ -96,6 +103,17 @@
         "The zone decides which port numbers a server can use"
       ],
       "why": "A rule in another zone is saved and does nothing for this card."
+    },
+    {
+      "id": "how4",
+      "prompt": "A port is open in the right zone, yet the connection is refused at once. What is likeliest?",
+      "answer": "No program is listening on that port",
+      "wrong": [
+        "The zone has been given the wrong name",
+        "The firewall must be opened a second time",
+        "The server needs a newer network card"
+      ],
+      "why": "The firewall lets the packet in, and nothing takes it."
     }
   ],
   "practice": [

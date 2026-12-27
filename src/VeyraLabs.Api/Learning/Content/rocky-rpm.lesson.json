@@ -5,12 +5,18 @@
   "title": "Asking the package database",
   "skill": "dnf",
   "difficulty": 1,
-  "minutes": 8,
+  "minutes": 11,
   "summary": "Find which package owns a file, what a package installed and what has changed since.",
   "after": [
     "rocky-dnf"
   ],
   "parts": [
+    {
+      "title": "A package and its record",
+      "text": [
+        "An **rpm** file is one package. When it is installed, its name, version, files, sizes, permissions and checksums are written to a database on the machine. `dnf` fetches packages and resolves what they need; `rpm` answers questions from that database."
+      ]
+    },
     {
       "title": "Who owns this file?",
       "text": [
@@ -96,6 +102,17 @@
         "The web server is installed, running and answering correctly"
       ],
       "why": "No output means no difference. It says nothing about whether the service works."
+    },
+    {
+      "id": "how4",
+      "prompt": "How can the system tell that an installed file was changed?",
+      "answer": "By comparing it with what the package recorded",
+      "wrong": [
+        "By asking every user who last opened it",
+        "By reading the file's name a second time",
+        "By checking how long the server has run"
+      ],
+      "why": "The record holds what each file looked like when installed."
     }
   ],
   "practice": [

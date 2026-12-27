@@ -5,12 +5,18 @@
   "title": "Disks that are there after a reboot",
   "skill": "lvm",
   "difficulty": 2,
-  "minutes": 8,
+  "minutes": 11,
   "summary": "What mount does now and what /etc/fstab does at the next boot.",
   "after": [
     "rocky-lvm"
   ],
   "parts": [
+    {
+      "title": "One tree, many disks",
+      "text": [
+        "Linux has a single folder tree starting at `/`. A **filesystem** on a disk or volume is attached at a folder, its **mount point**, and its files appear there. Whatever was in that folder before is hidden until it is unmounted, not deleted."
+      ]
+    },
     {
       "title": "Now and next time",
       "text": [
@@ -83,6 +89,17 @@
         "It hides the disk from users who do not know it"
       ],
       "why": "Names such as `nvme0n1` can change between starts."
+    },
+    {
+      "id": "how4",
+      "prompt": "A folder's files disappear after a disk is mounted on it. Where are they?",
+      "answer": "Still there, hidden under the mount",
+      "wrong": [
+        "Moved onto the new disk automatically",
+        "Deleted when the disk was attached",
+        "Copied into the root user's folder"
+      ],
+      "why": "Unmounting shows them again."
     }
   ],
   "practice": [

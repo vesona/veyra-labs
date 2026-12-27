@@ -1,4 +1,5 @@
 import { WritingChoice } from '../components/Written'
+import type { LessonList } from '../lib/lessons'
 import { Loader2, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
@@ -18,6 +19,7 @@ export default function ProblemsPage() {
   const { prefs } = usePrefs()
   const { system, problemLevel, hideSolved, tabPlaces } = prefs
   const { data, error, reload } = useApi<Exercise[]>('/api/exercises')
+  const lessons = useApi<LessonList>('/api/lessons').data?.lessons
   const { data: allLabs } = useApi<Lab[]>('/api/labs')
   const labs = allLabs?.filter((l) => l.os === system)
   const removed = useApi<{ id: string; title: string }[]>('/api/exercises/removed')
@@ -128,8 +130,9 @@ export default function ProblemsPage() {
     (!tool || e.tools.includes(tool)) && (!found || found.includes(e.id)) && (!hideSolved || !e.solved || !!found)
   const filtering = !!(level || minutes || tool || found)
   // Numbers follow the full list, so a problem keeps its number when the list is filtered.
-  // Within a level, the first tasks that ask for no writing come first.
-  const ordered = [...data].sort((a, b) => a.difficulty - b.difficulty || Number(!!b.writingOptional) - Number(!!a.writingOptional))
+  // Within a level, the first tasks that ask for no writing come first, in the order of the lessons behind them.
+  const taught = (e: Exercise) => e.writingOptional ? lessons?.findIndex((l) => l.practice.includes(e.id)) ?? 0 : Infinity
+  const ordered = [...data].sort((a, b) => a.difficulty - b.difficulty || (taught(a) === taught(b) ? 0 : taught(a) - taught(b)))
   const matching = ordered.filter(match)
   // A search lists its results in one run, best first; otherwise problems are grouped by difficulty.
   const groups = found

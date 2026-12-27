@@ -64,10 +64,10 @@
     {
       "id": "local2",
       "prompt": "Why is a page that loads with `curl http://localhost/` not proof that others can reach it?",
-      "answer": "A request from the server itself does not test what the firewall lets in from outside",
+      "answer": "It never passes through what the firewall lets in",
       "wrong": [
-        "`curl` shows a saved copy of the page",
-        "Other machines use a different web server",
+        "`curl` can show a saved copy of the page from earlier",
+        "Other machines are always served by a different web server program",
         "`localhost` only works while you are signed in"
       ],
       "why": "Test from the outside, or check the listening address and the zone."
@@ -75,11 +75,11 @@
     {
       "id": "where2",
       "prompt": "`ss -tln` shows the program listening on `127.0.0.1:8080`. Would opening port 8080 in the firewall be enough?",
-      "answer": "No, it only accepts connections from the server itself",
+      "answer": "No, it only listens for the server itself",
       "wrong": [
-        "Yes, the firewall forwards to it",
+        "Yes, the firewall forwards what arrives to 127.0.0.1",
         "Yes, after a reload",
-        "No, because 8080 can never be opened"
+        "No, because port 8080 can never be opened to others"
       ],
       "why": "The program has to listen on an address others can use."
     }

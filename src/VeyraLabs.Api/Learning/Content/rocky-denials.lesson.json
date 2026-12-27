@@ -77,11 +77,11 @@
     {
       "id": "which2",
       "prompt": "The audit log shows `comm=\"httpd\"` and `tcontext` with `admin_home_t` for a web page. What does that tell you?",
-      "answer": "The web server was refused because the file carries the label of a home folder",
+      "answer": "The web server was refused a file labelled as a home file",
       "wrong": [
         "The administrator deleted the page",
-        "The web server is running as the administrator",
-        "The file mode is too open"
+        "The web server is running as the administrator, which is not allowed",
+        "The file mode lets too many people read the web page"
       ],
       "why": "`comm` is who was refused, and `tcontext` is the label of what it wanted."
     },
@@ -90,9 +90,9 @@
       "prompt": "A new folder for web pages is refused, and the policy does not know the folder. What makes the fix last?",
       "answer": "A `semanage fcontext` rule, then `restorecon`",
       "wrong": [
-        "`chmod 777` on the folder",
+        "`chmod -R 777` on the folder and every file in it",
         "Turning SELinux off until the next restart",
-        "Copying the pages again after each reboot"
+        "Copying the pages into it again after each reboot"
       ],
       "why": "The rule tells the policy what the label should be, and `restorecon` applies it."
     }

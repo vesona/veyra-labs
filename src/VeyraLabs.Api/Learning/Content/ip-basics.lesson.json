@@ -69,22 +69,22 @@
     {
       "id": "dns",
       "prompt": "You can reach a file server at `192.168.1.10`, but not by its name, `files.office.lan`. What is the likeliest trouble?",
-      "answer": "The name is not being turned into the address",
+      "answer": "The name is not turned into the address",
       "wrong": [
         "The server is switched off",
-        "The network cable to the server is broken",
-        "The server has run out of space"
+        "The network cable to the file server is broken",
+        "The server has run out of space for file names"
       ],
       "why": "The address works, so the machine and the path to it are fine. Turning a name into an address is the job of DNS."
     },
     {
       "id": "loop",
       "prompt": "A page at `http://127.0.0.1:8080` opens on the server. A colleague types the same address on their laptop and gets nothing. Why?",
-      "answer": "`127.0.0.1` means their own laptop, not the server",
+      "answer": "There, `127.0.0.1` means their own laptop",
       "wrong": [
-        "Port 8080 only works on servers",
+        "Port 8080 can only be opened from a computer that runs a server",
         "The page can only be opened once at a time",
-        "Their laptop needs `sudo` to open a web page"
+        "Their laptop needs administrator rights to open a web page"
       ],
       "why": "Loopback always means the computer you are on. To reach the server they need its network address, and the server must listen there."
     },

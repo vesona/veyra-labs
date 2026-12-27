@@ -44,9 +44,9 @@
       "prompt": "A PC shows the address `169.254.17.5`. What does that tell you?",
       "answer": "It did not get an address from the network",
       "wrong": [
-        "Its DNS server is wrong",
+        "Its DNS server is set to the wrong address",
         "It is connected and working normally",
-        "The website it wants is down"
+        "The website it is trying to open is down just now"
       ],
       "why": "Windows gives itself a `169.254.` address when no DHCP server answers."
     },
@@ -66,7 +66,7 @@
       "prompt": "A PC has no internet. Which order of checks finds the fault soonest?",
       "answer": "Its own address, then the gateway, then an outside address, then a name",
       "wrong": [
-        "A name, then reinstall the browser, then its own address",
+        "A name, then reinstall the browser, then check its own address again",
         "Restart the router, then the server, then the PC",
         "Change the DNS server, then the address, then the cable"
       ],
@@ -75,11 +75,11 @@
     {
       "id": "all",
       "prompt": "Three PCs in the same room lose the network at once. What is the likeliest place to look?",
-      "answer": "Something they share, such as the switch, the router or DHCP",
+      "answer": "What they share: switch, router or DHCP",
       "wrong": [
-        "The browser settings on each PC",
+        "The browser settings on each of the three PCs",
         "One user's password",
-        "The DNS cache on the first PC"
+        "The DNS cache kept on the first PC that failed"
       ],
       "why": "Three computers rarely fail alone at the same moment."
     }

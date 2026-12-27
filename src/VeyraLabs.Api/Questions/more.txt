@@ -498,31 +498,31 @@ e chage -l lists the password and account expiry dates. passwd -l locks the pass
 # support
 = support-scope 1
 ? One person in an office of ten cannot reach a website. The others can. What is the likeliest place for the fault?
-+ That person's computer or its settings
++ That person's own computer
 - The website itself
-- The office's internet line
+- The internet line the whole office shares
 - The building's power supply
 h Think about what the nine others share with this person, and what they do not.
 e The others prove the site and the shared line work.
 = support-restart 2
 ? Why note what you saw before restarting a faulty server?
-+ A restart can remove the evidence of what went wrong
++ A restart can remove the evidence
 - A restart is never allowed
 - Notes make the restart faster
-- The server refuses to restart without them
+- A server refuses to restart without notes
 h Think about what is only held while the machine runs.
 e Running processes, memory and some logs are lost, and the fault may return with no clue left.
 = support-urgent 2
 ? Two requests arrive together: the whole sales team cannot sign in, and one person wants a second screen. Which comes first, and why?
-+ The sign-in fault, because it stops many people working
-- The screen, because it was asked politely
++ The sign-ins, because many people are stopped
+- The screen, because that person asked politely and first
 - Whichever arrived a minute earlier
 - The screen, because it is the quicker job
 h Count who is stopped from working.
 e Order work by how many are affected and how badly.
 = support-verify 1
 ? You have fixed a mail setting. What do you do before closing the ticket?
-+ Have the person send and receive a test message
++ Have them send and receive a test
 - Delete the ticket history
 - Restart every computer in the office
 - Nothing, the setting was saved
@@ -530,15 +530,15 @@ h The person wanted something, not a setting.
 e Testing the task is the only proof it works for them.
 = support-identity 3
 ? A caller says they are the manager and wants their password reset now. What do you do?
-+ Confirm who they are by the agreed method before resetting anything
++ Confirm who they are by the agreed method
 - Reset it, since a manager outranks you
 - Read them their old password
-- Email the new password to any address they give
+- Email the new password to whatever address the caller asks you to use
 h Ask yourself how you would know if it were someone else.
 e Pretending to be someone important and in a hurry is a common way to steal an account.
 = support-escalate 2
 ? You have tried what you know and the fault remains. What is the best next step?
-+ Pass it on with what you checked and what each check showed
++ Pass it on with your checks and results
 - Keep trying changes until one works
 - Close the ticket and wait for them to ask again
 - Tell the person to buy a new computer

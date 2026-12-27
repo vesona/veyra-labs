@@ -80,7 +80,7 @@
       "wrong": [
         "`uniq -c access.log`",
         "`cut -d' ' -f1 access.log | uniq -c`",
-        "`sort -c access.log | cut -d' ' -f1`"
+        "`sort -c access.log | cut -d' ' -f1 | uniq`"
       ],
       "why": "Take the column, bring equal values together, then count them."
     },

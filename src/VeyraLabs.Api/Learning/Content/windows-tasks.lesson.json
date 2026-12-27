@@ -56,11 +56,11 @@
     {
       "id": "result2",
       "prompt": "`Get-ScheduledTaskInfo` shows a last result of `0`, but the report is missing. What do you do?",
-      "answer": "Look at what the task actually runs and where it writes",
+      "answer": "Check what the task runs and where it writes",
       "wrong": [
-        "Nothing, because 0 means the report exists",
+        "Nothing, because a result of 0 means the report exists",
         "Reinstall Windows",
-        "Disable the task"
+        "Disable the task and make a new one with another name"
       ],
       "why": "0 says the program ended without reporting an error, not that it did what you wanted."
     },

@@ -76,11 +76,11 @@
     {
       "id": "uuid2",
       "prompt": "Why name a device by its UUID in `/etc/fstab`?",
-      "answer": "The UUID stays the same when disk names change",
+      "answer": "It stays the same when disk names change",
       "wrong": [
-        "A UUID makes the disk faster",
+        "A UUID lets the system read the disk faster",
         "Only a UUID can be used with XFS",
-        "It hides the disk from other users"
+        "It hides the disk from users who do not know it"
       ],
       "why": "Names such as `nvme0n1` can change between starts."
     }

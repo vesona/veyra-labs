@@ -69,11 +69,11 @@
     {
       "id": "editor",
       "prompt": "A team is allowed to run `sudo vim /etc/app.conf`. Why is that risky?",
-      "answer": "`vim` can start a shell, which would then run as root",
+      "answer": "`vim` can start a shell, which runs as root",
       "wrong": [
         "`vim` cannot save files under `/etc`",
-        "The rule stops working after a reboot",
-        "Only one of them can use `vim` at a time"
+        "The rule stops working after the next time the server restarts",
+        "Only one person on the team can have the file open at a time"
       ],
       "why": "A program that can run other programs passes its rights on to them."
     }

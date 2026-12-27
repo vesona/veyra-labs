@@ -68,11 +68,11 @@
     {
       "id": "ask2",
       "prompt": "A settings file changed yesterday afternoon. Which record helps you find who used sudo then?",
-      "answer": "The sudo lines in `/var/log/secure` for that time",
+      "answer": "The sudo lines in `/var/log/secure`",
       "wrong": [
-        "The list from `dnf repolist`",
+        "The package list from `dnf repolist` for that day",
         "The free space shown by `df`",
-        "The services that are enabled"
+        "The list of services that are enabled at start"
       ],
       "why": "Each sudo line holds the person, the folder, the user they became and the command."
     },
@@ -83,7 +83,7 @@
       "wrong": [
         "`journalctl -b`",
         "`cat /etc/ssh/sshd_config`",
-        "`systemctl status --since \"1 hour ago\"`"
+        "`systemctl status sshd --since \"1 hour ago\"`"
       ],
       "why": "`-u` picks the service and `--since` picks the time."
     }

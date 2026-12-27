@@ -88,10 +88,10 @@
     {
       "id": "warn2",
       "prompt": "`httpd -t` prints a warning about the server name and then `Syntax OK`. What do you do?",
-      "answer": "Carry on: the settings can be read, and the warning is not an error",
+      "answer": "Carry on: a warning, and the syntax is fine",
       "wrong": [
-        "Remove the configuration file",
-        "Do not start the server until the warning is gone",
+        "Remove the configuration file and install the package again",
+        "Do not start the server until the warning no longer appears",
         "Restart the computer to clear it"
       ],
       "why": "The last line says whether the settings are usable."

@@ -39,7 +39,7 @@
       "answer": "\"Sam cannot print since 08:40. Queue shows jobs stuck. Restarted the print service; a test page printed at 09:05.\"",
       "wrong": [
         "\"Printer broken again. Fixed it. Closing the ticket.\"",
-        "\"Spent a while on the printer and tried several things until it was happy.\"",
+        "\"Sam had a printer problem this morning. I spent a while on it and tried several different things until the printer seemed happy again.\"",
         "\"Sam says printing is slow or something. Should be fine now.\""
       ],
       "why": "It gives who, what was seen, what was done and how it was checked."
@@ -47,9 +47,9 @@
     {
       "id": "secret",
       "prompt": "A user sends you their password so you can test. What goes in the ticket?",
-      "answer": "That you tested with their account, and never the password",
+      "answer": "That you tested with their account, not the password",
       "wrong": [
-        "The password, so that the next person can test too",
+        "The password, so that the next person can test with it too",
         "The password with a few letters replaced",
         "A photo of the message they sent you"
       ],
@@ -58,10 +58,10 @@
     {
       "id": "guess",
       "prompt": "You believe an update caused the fault, but have not confirmed it. How do you write it?",
-      "answer": "\"Possible cause: the update last night. Not confirmed.\"",
+      "answer": "\"Possible cause: last night's update. Not confirmed.\"",
       "wrong": [
         "\"Cause: the update last night.\"",
-        "Leave it out, since guesses never help",
+        "Leave it out, because a guess in a ticket never helps anyone",
         "\"The update team broke the server.\""
       ],
       "why": "The next person needs the lead, and needs to know it is only a lead."
@@ -69,11 +69,11 @@
     {
       "id": "hand",
       "prompt": "You must hand an unsolved fault to a colleague. What matters most to include?",
-      "answer": "What you checked, what each check showed, and what you would try next",
+      "answer": "What you checked and saw, and what to try next",
       "wrong": [
-        "How long you have spent on it",
+        "How long you have already spent on it, so they know the cost",
         "That it is difficult and urgent",
-        "Your opinion of the person who reported it"
+        "Your opinion of how well the person reported the problem"
       ],
       "why": "It saves them repeating your work."
     }

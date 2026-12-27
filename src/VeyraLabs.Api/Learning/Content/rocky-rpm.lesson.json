@@ -78,9 +78,9 @@
     {
       "id": "config2",
       "prompt": "`rpm -V` marks a file with `c` as changed. What does that usually mean?",
-      "answer": "A settings file was edited, which can be expected",
+      "answer": "A settings file was edited, often on purpose",
       "wrong": [
-        "The package is damaged and must be removed",
+        "The package is damaged and has to be removed and installed again",
         "An attacker has certainly changed the program",
         "The file is compressed"
       ],
@@ -89,11 +89,11 @@
     {
       "id": "quiet2",
       "prompt": "`rpm -V httpd-core` prints nothing. What does that tell you?",
-      "answer": "The installed files match what the package recorded",
+      "answer": "The files match what the package recorded",
       "wrong": [
         "The package is not installed",
-        "The command needs `sudo` to show anything",
-        "The web server is running correctly"
+        "The command needs `sudo` before it will show any differences",
+        "The web server is installed, running and answering correctly"
       ],
       "why": "No output means no difference. It says nothing about whether the service works."
     }

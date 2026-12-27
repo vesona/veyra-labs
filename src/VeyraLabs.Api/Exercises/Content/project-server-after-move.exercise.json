@@ -201,7 +201,7 @@
   "judgment": [
     {
       "question": "The warehouse is waiting on the API and the other team on its page. You can only work on one thing at a time. What decides the order?",
-      "best": "Who is stopped from working and how badly, and you say which you are doing first",
+      "best": "Who is stopped, and how badly",
       "others": [
         "Whichever looks quickest to fix",
         "Whichever was named last",
@@ -221,10 +221,10 @@
     },
     {
       "question": "The server answers again. Which hand-over note serves its owner best?",
-      "best": "What was broken, what you changed, how you checked it, and that nobody knows who changed it in the first place",
+      "best": "What broke, what you changed and checked, and what is still unknown",
       "others": [
         "\"All fixed.\"",
-        "A list of every command you typed",
+        "A full list of every command you typed on the server, in the order you typed them",
         "\"The move broke it. Not our fault.\""
       ],
       "why": "The owner needs the changes and the open question: if nobody knows why it was changed, it may happen again."

@@ -69,7 +69,7 @@
     {
       "id": "prompt",
       "prompt": "The terminal shows `student@veyra-sim:~/Documents$`. What does that line tell you?",
-      "answer": "You are signed in as `student`, in the `Documents` folder inside your own folder",
+      "answer": "You are `student`, in `Documents` inside your own folder",
       "wrong": [
         "You are signed in as `veyra-sim`, on a computer called `student`",
         "A command called `Documents` is still running",
@@ -80,11 +80,11 @@
     {
       "id": "case",
       "prompt": "`ls` shows a file called `todo.txt`, but `cat Todo.txt` answers `No such file or directory`. Why?",
-      "answer": "Capital letters matter, so `Todo.txt` is a different name",
+      "answer": "Capital letters matter, so that is another name",
       "wrong": [
-        "`cat` can only read files in the `Documents` folder",
+        "`cat` can only read files that are in the `Documents` folder",
         "The file is locked until you use `sudo`",
-        "`ls` shows files that have already been deleted"
+        "`ls` also lists files that have already been deleted from disk"
       ],
       "why": "On Linux a name must match exactly. Read the message: it quotes the name it looked for."
     },
@@ -102,10 +102,10 @@
     {
       "id": "sudo",
       "prompt": "A command answers `Permission denied`. What is the best thing to do first?",
-      "answer": "Read what was refused, and ask whether your account should be allowed to do it",
+      "answer": "Read what was refused, and whether you should have it",
       "wrong": [
         "Run it again with `sudo` straight away",
-        "Restart the computer and try the command again",
+        "Restart the computer, then try exactly the same command again",
         "Sign in as `root` and stay signed in for the rest of the work"
       ],
       "why": "A refusal is often correct. `sudo` is for tasks that need it, because root can break anything."

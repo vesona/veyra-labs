@@ -77,16 +77,16 @@
       "wrong": [
         "`cat timeout app.conf`",
         "`ls -i timeout app.conf`",
-        "`grep timeout -n`"
+        "`grep timeout app.conf -v`"
       ],
       "why": "`grep` picks out matching lines, and `-i` ignores capital letters."
     },
     {
       "id": "denied",
       "prompt": "You edit a file in `/etc` with `nano`, and saving says `Permission denied`. Why?",
-      "answer": "The file belongs to root, and you opened it without `sudo`",
+      "answer": "The file is root's, and you lacked `sudo`",
       "wrong": [
-        "The file is too large for `nano` to save",
+        "The file is too large for `nano` to save in one go",
         "Files in `/etc` can never be changed",
         "You must delete the file before saving a new one"
       ],
@@ -95,22 +95,22 @@
     {
       "id": "copy",
       "prompt": "Why copy a settings file before you edit it?",
-      "answer": "So that you can put the working version back if your change breaks something",
+      "answer": "To have a working version to put back",
       "wrong": [
-        "Because `nano` cannot open the original",
+        "Because `nano` can only open a copy of a settings file",
         "So that the service reads both files",
-        "Because saving a file always deletes it first"
+        "Because saving a file always deletes the old one first"
       ],
       "why": "A copy turns a mistake into a small one."
     },
     {
       "id": "diff",
       "prompt": "After an edit, `diff app.conf.bak app.conf` prints nothing. What does that tell you?",
-      "answer": "The two files are the same, so your change was not saved",
+      "answer": "Nothing differs, so your change was not saved",
       "wrong": [
-        "Your change was saved and has no errors",
+        "Your change was saved, and it has no errors in it",
         "The backup file is missing",
-        "The files are too different to compare"
+        "The two files are too different to be compared line by line"
       ],
       "why": "`diff` prints only differences. A missing file would give an error message."
     }

@@ -78,22 +78,22 @@
     {
       "id": "saved2",
       "prompt": "You run `firewall-cmd --permanent --add-port=7080/tcp` and it says `success`, but other machines still cannot connect. What is missing?",
-      "answer": "A `firewall-cmd --reload`, so the saved rule is applied",
+      "answer": "A `firewall-cmd --reload` to apply it",
       "wrong": [
-        "A restart of the whole server",
+        "A restart of the whole server, to open the port",
         "The same command again with `sudo`",
-        "Removing `--permanent` from the saved rule"
+        "Removing `--permanent` from the rule already saved"
       ],
       "why": "`--permanent` only saves. The running firewall changes at the reload."
     },
     {
       "id": "where2",
       "prompt": "Before you add a rule, why find out which zone the network card is in?",
-      "answer": "Only the rules of that zone apply to what arrives on the card",
+      "answer": "Only that zone's rules apply to the card",
       "wrong": [
-        "A rule can only be added to the default zone",
+        "A rule can only ever be added to the default zone",
         "Each zone needs its own reload command",
-        "The zone decides which port numbers exist"
+        "The zone decides which port numbers a server can use"
       ],
       "why": "A rule in another zone is saved and does nothing for this card."
     }

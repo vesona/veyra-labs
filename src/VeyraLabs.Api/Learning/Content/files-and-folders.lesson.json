@@ -102,7 +102,7 @@
     {
       "id": "overwrite",
       "prompt": "A folder holds `plan.txt` and `draft.txt`. You run `cp draft.txt plan.txt`. What happens?",
-      "answer": "The old contents of `plan.txt` are replaced, without a question",
+      "answer": "`plan.txt` is replaced without a question",
       "wrong": [
         "The two files are joined, with the draft at the end",
         "The command stops because `plan.txt` is already there",

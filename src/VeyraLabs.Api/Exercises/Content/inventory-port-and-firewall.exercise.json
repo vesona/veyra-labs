@@ -25,21 +25,21 @@
   "judgment": [
     {
       "question": "You find a firewall rule you did not expect and do not understand. What is the sound move?",
-      "best": "Find out what it is for and who needs it before you remove it, unless it is plainly causing the fault",
+      "best": "Find out who needs it before you remove it",
       "others": [
         "Delete every rule and start clean",
-        "Leave it, since rules are never your business",
+        "Leave it for good, since other people's rules are not your business",
         "Turn the firewall off to see whether it mattered"
       ],
       "why": "A rule may protect something you cannot see from here. Change what the fault needs and raise the rest."
     },
     {
       "question": "The service answers after your change. What else must be true before you say it is fixed?",
-      "best": "It still answers after a restart, with its settings saved and not only set in the running system",
+      "best": "The change is saved, so a restart keeps it",
       "others": [
         "Nothing: it answers now",
         "The journal is empty",
-        "You are still signed in on the server"
+        "You are still signed in on the server as an administrator"
       ],
       "why": "A change made only to the running system is undone by the next restart, often at night."
     }

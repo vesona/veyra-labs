@@ -57,21 +57,21 @@
     {
       "id": "hidden2",
       "prompt": "A repository is enabled and holds the package, but `dnf install` says there is no match. What is one thing to check?",
-      "answer": "An `excludepkgs` line that hides the package",
+      "answer": "An `excludepkgs` line that hides it",
       "wrong": [
-        "Whether the package is already running",
+        "Whether the package is already running as a service",
         "Whether `gpgcheck` is set to 1",
-        "Whether the server has been restarted"
+        "Whether the server has been restarted since"
       ],
       "why": "Excluded packages stay hidden even when their repository is fine."
     },
     {
       "id": "unsigned2",
       "prompt": "An install fails because a signature cannot be checked. What is the safe response?",
-      "answer": "Find the right signing key, or why the package is not signed",
+      "answer": "Find the right key, or why it is unsigned",
       "wrong": [
-        "Set `gpgcheck=0` and leave it off",
-        "Download the package from any site that has it",
+        "Set `gpgcheck=0` in the repository file and leave it off",
+        "Download the same package from another site that has it",
         "Run the same command with `-y`"
       ],
       "why": "The check is what stops a changed package. Turning it off removes the protection."

@@ -64,10 +64,10 @@
     {
       "id": "norm2",
       "prompt": "You extended a logical volume without `-r`, and `df` shows the same size. Why?",
-      "answer": "The volume grew, but the filesystem on it has not been grown yet",
+      "answer": "The volume grew; its filesystem did not",
       "wrong": [
-        "The volume group had no free space after all",
-        "`df` only updates after a restart",
+        "The volume group had no free space left to give after all",
+        "`df` only shows the new size after the next restart",
         "An XFS filesystem cannot grow"
       ],
       "why": "The volume and the filesystem are two layers. `xfs_growfs` grows the second."

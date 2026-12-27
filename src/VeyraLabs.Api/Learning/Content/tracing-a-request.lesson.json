@@ -140,10 +140,10 @@
     {
       "id": "guess",
       "prompt": "A page does not load. A colleague suggests opening the port in the firewall straight away. What do you say?",
-      "answer": "First find out whether anything is listening, then change only the step that fails",
+      "answer": "Find what is failing first, then change only that",
       "wrong": [
-        "Yes, since opening a port cannot do any harm",
-        "Yes, and turn the firewall off if that does not help",
+        "Yes, since opening one port cannot do any harm to the server",
+        "Yes, and turn the firewall off altogether if that does not help",
         "No, restart the server before looking at anything"
       ],
       "why": "A change to a step that was not failing fixes nothing and leaves an opening behind."

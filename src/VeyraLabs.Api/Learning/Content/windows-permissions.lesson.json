@@ -62,11 +62,11 @@
     {
       "id": "everyone2",
       "prompt": "A service cannot read its settings file, which holds a secret. A colleague suggests granting `Everyone` read. Why not?",
-      "answer": "Every person who signs in could then read the secret",
+      "answer": "Anyone who signs in could then read the secret",
       "wrong": [
         "`Everyone` does not include services",
-        "The grant would remove all the other entries",
-        "Files with secrets cannot have permissions"
+        "The grant would remove all the other entries on the file",
+        "Files that hold secrets cannot be given any permissions"
       ],
       "why": "Grant the one account that needs it."
     },
@@ -75,8 +75,8 @@
       "prompt": "A service fails to start. Where do you often find which file it could not read?",
       "answer": "In its own messages in the event log",
       "wrong": [
-        "In the list of firewall rules",
-        "In the output of `Get-Service`",
+        "In the list of rules of the Windows firewall",
+        "In the table that `Get-Service` prints for it",
         "In the file itself"
       ],
       "why": "The message usually names the path that was refused."

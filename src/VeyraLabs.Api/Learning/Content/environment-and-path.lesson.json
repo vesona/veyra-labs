@@ -87,9 +87,9 @@
     {
       "id": "order",
       "prompt": "PATH is `/usr/local/bin:/usr/bin`, and both folders hold a program called `backup`. You type `backup`. Which runs?",
-      "answer": "The one in `/usr/local/bin`, because that folder comes first",
+      "answer": "The one in `/usr/local/bin`, which is listed first",
       "wrong": [
-        "The one in `/usr/bin`, because system folders always win",
+        "The one in `/usr/bin`, because the system's folders always win",
         "Both, one after the other",
         "Neither, until you type a full path"
       ],
@@ -98,11 +98,11 @@
     {
       "id": "here",
       "prompt": "A script `report.sh` is in the folder you are in. Typing `report.sh` says `command not found`. Why?",
-      "answer": "The current folder is not in PATH, so type `./report.sh`",
+      "answer": "This folder is not in PATH: type `./report.sh`",
       "wrong": [
-        "The script has to be renamed without `.sh`",
+        "A script has to be renamed without `.sh` before it can run",
         "Scripts only run from `/usr/bin`",
-        "You must `export` the script first"
+        "You must `export` the script once before the shell can see it"
       ],
       "why": "A name without a `/` is looked for in PATH only. `./` says: the one right here."
     }

@@ -57,22 +57,22 @@
     {
       "id": "local2",
       "prompt": "A health page answers on the server itself but not from another computer. What does the local test fail to show?",
-      "answer": "Whether the firewall lets other computers in",
+      "answer": "Whether the firewall lets others in",
       "wrong": [
-        "Whether the service is installed",
+        "Whether the service behind the page is installed",
         "Whether the page has any text",
-        "Whether the server has a name"
+        "Whether the server has a name in the company DNS"
       ],
       "why": "A request from the server to itself does not show what others can reach."
     },
     {
       "id": "off2",
       "prompt": "Why not turn the firewall off to fix one blocked application?",
-      "answer": "It would expose everything else that listens on the server",
+      "answer": "Everything else that listens would be exposed",
       "wrong": [
-        "A firewall cannot be turned on again",
+        "A firewall that is turned off cannot be turned on again",
         "The application would stop working without it",
-        "It deletes the server's network settings"
+        "It deletes the network settings saved on the server"
       ],
       "why": "Change the rules for that one port."
     }

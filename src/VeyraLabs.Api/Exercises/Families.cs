@@ -38,12 +38,11 @@ public static class Families
         _ => [],
     };
 
-    public static string[] Tools(ExerciseDefinition definition) =>
-        [.. FamilyTools(definition), .. definition.Operations.Any(o => o.Op == OperationCatalog.Firewall) ? ["nft"] : Array.Empty<string>()];
+    public static string[] Tools(ExerciseDefinition definition) => FamilyTools(definition);
 
     private static string[] FamilyTools(ExerciseDefinition definition) => definition.Operations.FirstOrDefault()?.Op switch
     {
-        OperationCatalog.InstallService => ["systemctl", "journalctl", "curl", "ss", "ps", "ls", "getent", "nano"],
+        OperationCatalog.InstallService => ["systemctl", "journalctl", "curl", "ss", "ps", "ls", "getent", "nano", "nft"],
         OperationCatalog.InstallShare => ["ls", "stat", "id", "groups", "usermod", "chmod", "chgrp"],
         OperationCatalog.InstallBackup => ["systemctl", "journalctl", "ls", "stat", "cat", "chmod", "chown", "nano", "df", "du"],
         OperationCatalog.InstallPage => ["systemctl", "journalctl", "curl", "ss", "cat", "nano"],

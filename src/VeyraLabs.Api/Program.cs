@@ -17,7 +17,8 @@ using VeyraLabs.Api.Preferences;
 using VeyraLabs.Api.Questions;
 using VeyraLabs.Api.Services;
 
-var builder = WebApplication.CreateSlimBuilder(args);
+// The one-file build reads settings from beside itself, not from whatever folder it was started in.
+var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = args, ContentRootPath = SingleFile.Active ? AppContext.BaseDirectory : null });
 var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 var dataDirectory = builder.Configuration["VEYRALABS_DATA"];
 if (dataDirectory is null)
@@ -144,6 +145,7 @@ app.Use(async (context, next) =>
     var request = context.Request;
     // No page may frame the app: a click inside a frame would arrive as the app's own request.
     context.Response.Headers.XFrameOptions = "DENY";
+    context.Response.Headers.XContentTypeOptions = "nosniff";
     context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'";
     var local = request.Host.Host is "localhost" or "127.0.0.1" or "[::1]";
     var origin = request.Headers.Origin.ToString();

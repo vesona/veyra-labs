@@ -119,6 +119,15 @@ So a person can take over the code. Nothing the app does was meant to change.
 - A beginner sees one next step on Today; "Make me a problem" joins it after the first solved problem.
 - Not done: text inside the 3D places, text inside lessons, questions and problems, and a real beginner trying it.
 
+## Security after 0.6.2 (12-27, not built, not tested, not pushed)
+
+- A browser signs in; a second start only opens a copy that can show it is yours.
+- The Ubuntu image is checked before a VM is made from it; other programs are started by full path.
+- A VM problem ends when its disk is reverted; one lock for stopping and saving cases; one copy per data folder.
+- To check on Windows: opening from the Start file signs in without asking; Open folder; ssh-keygen; nvidia-smi.
+- Not done from the security review: a full content security policy, signed releases, the signature of Ubuntu's
+  checksum list, NuGet lock files, a narrower SSH rule on lab VMs.
+
 ## Unfinished work
 
 - **Practice racks**: built and committed on branch `practice-racks` in both repositories, **only on the owner's

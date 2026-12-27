@@ -141,7 +141,8 @@ public sealed class LocalModels(AiClient ai, Store store, IVmHost host)
     // Only NVIDIA's driver tool is asked. Other cards are reported as unreadable rather than guessed.
     private static async Task<GpuInfo[]> ProbeGpusAsync()
     {
-        var start = new ProcessStartInfo("nvidia-smi") { RedirectStandardOutput = true, CreateNoWindow = true };
+        if (Programs.Find("nvidia-smi") is not { } tool) return []; // not installed
+        var start = new ProcessStartInfo(tool) { RedirectStandardOutput = true, CreateNoWindow = true };
         start.ArgumentList.Add("--query-gpu=name,memory.total,memory.used");
         start.ArgumentList.Add("--format=csv,noheader,nounits");
         try

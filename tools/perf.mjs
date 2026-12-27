@@ -128,7 +128,11 @@ async function open(page, name) {
   const from = performance.now()
   await page.goto(url + place.path)
   // The office may first ask whether to show itself.
-  if (place.kind === 'night') await press(page, 'Show the office', 4000)
+  // Whichever comes first: waiting a fixed time for a button that is not there was counted as loading.
+  if (place.kind === 'night') await Promise.race([
+    page.getByRole('button', { name: 'Show the office' }).click({ timeout: 8000 }).catch(() => {}),
+    page.waitForFunction(built, place.kind, { timeout: 180000, polling: 50 }),
+  ])
   await page.waitForFunction(built, place.kind, { timeout: 180000, polling: 50 })
   const sceneMs = performance.now() - from
   // Where the room says when its first picture is out, that is waited for too.

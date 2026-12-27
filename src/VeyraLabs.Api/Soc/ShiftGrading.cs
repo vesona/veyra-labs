@@ -60,9 +60,7 @@ public static class ShiftGrading
             var real = facts.Real.Contains(alert);
             var verdict = shift.Decisions[alert.Id].Verdict;
             missed |= real && verdict != Escalate;
-            var why = real ? "This is part of an attack."
-                : facts.Real.Length > 0 ? "This is not part of the intrusion found in the same logs."
-                : "This was harmless activity that looks like an attack.";
+            var why = $"{Verdict(alert, real, facts, byId)} {DetectionRules.Limits.GetValueOrDefault(alert.Rule)}".Trim();
             results.Add(new($"alert-{alert.Id}", $"Alert {alert.Id}: {alert.Title} at {file.Organization}", verdict == (real ? Escalate : Close),
                 Said(verdict), real ? "Escalate" : "Close as a false alarm", why, Shown(alert.Records)));
         }
@@ -74,8 +72,12 @@ public static class ShiftGrading
         void Field(string id, string prompt, string type, string[] answers, string given)
         {
             if (answers.Length == 0) return;
+            // The first record of a real alert that names each answer, so the answer can be checked.
+            var records = facts.Real.SelectMany(a => a.Records).Distinct().Select(byId.GetValueOrDefault).OfType<LogEvent>().ToList();
+            var proof = answers.Select(a => records.FirstOrDefault(e => type == "host" ? CaseFacts.Matches(type, a, e.Host)
+                : e.Fields.Any(f => CaseFacts.Matches(type, a, f.Value)))).OfType<LogEvent>().Distinct().Take(5).ToArray();
             results.Add(new($"{of.Id}-{id}", $"Report on {file.Organization}: {prompt}", answers.Any(a => CaseFacts.Matches(type, a, given)),
-                given, string.Join(" or ", answers), "", []));
+                given, string.Join(" or ", answers), "", proof));
         }
         Field("address", "the intruder's address", "ipAddress", facts.Addresses, work.Address);
         Field("account", "the account the intruder used", "account", facts.Accounts, work.Account);
@@ -89,6 +91,21 @@ public static class ShiftGrading
                 covered ? "In your timeline" : "Not in your timeline", "Add one of its records to the timeline", "", covered ? [] : Shown(alert.Records)));
         }
         return results;
+    }
+
+    /// <summary>What settles this alert, in the words of its own records.</summary>
+    private static string Verdict(SocAlert alert, bool real, CaseFacts facts, Dictionary<string, LogEvent> byId)
+    {
+        if (!real)
+            return facts.Real.Length > 0
+                ? "This is not part of the intrusion found in the same logs: none of its records belong to it."
+                : "Nothing in this company's logs was an attack. This was ordinary work that looks like one.";
+        var records = alert.Records.Select(byId.GetValueOrDefault).OfType<LogEvent>().ToList();
+        var shared = facts.Addresses.Where(a => records.Any(e => e.Fields.Any(f => CaseFacts.Matches("ipAddress", a, f.Value))))
+            .Concat(facts.Accounts.Where(a => records.Any(e => DetectionRules.AccountOf(e) is { } user && CaseFacts.Matches("account", a, user))))
+            .ToArray();
+        return shared.Length == 0 ? "This is part of an attack: its records were made by the intruder."
+            : $"This is part of an attack: its records name {string.Join(" and ", shared)}, which the intruder used.";
     }
 
     /// <summary>The investigation score, and a shift with a real threat closed or missed is never solved.</summary>

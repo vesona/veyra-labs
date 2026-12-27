@@ -72,6 +72,20 @@ public static class DetectionRules
         ],
     };
 
+    /// <summary>What each rule's records show by themselves and what they leave open. Told after the shift.</summary>
+    public static readonly Dictionary<string, string> Limits = new()
+    {
+        ["many-failed-logons"] = "This alert alone shows one address failing for many names. It does not show that any password worked.",
+        ["external-remote-logon"] = "This alert alone shows a sign-in from an internet address that worked. It does not show whether that person was meant to be there.",
+        ["repeated-lockouts"] = "This alert alone shows one account locked more than once. It does not show who typed the wrong passwords.",
+        ["regular-lookups"] = "This alert alone shows a program asking at a steady pace. It does not show that the program is unwanted.",
+        ["new-service"] = "This alert alone shows that a service was added. It does not show who wanted it or what it does.",
+        ["ticket-burst"] = "This alert alone shows one account asking for many weakly encrypted tickets. It does not show that any password was cracked.",
+        ["domain-admin-added"] = "This alert alone shows which account changed the group. It does not show whether anyone approved it.",
+        ["log-cleared"] = "This alert alone shows which account emptied the log. It does not show why.",
+        ["discovery-commands"] = "This alert alone shows which commands ran and as whom. It does not show why.",
+    };
+
     private const int SprayAccounts = 10;
     private const int DiscoveryTools = 3;
     private const int RegularLookups = 6;

@@ -20,9 +20,13 @@ public static class ResponseGrading
         // Kept from working: something of theirs never happened, or it was on a computer while that was cut off.
         bool CutOff(LogEvent e) => actions.Any(a => a.Kind == ResponseAction.Isolate && a.Target == e.Host
             && CaseReplay.At(e) is var at && at > a.At && at <= (a.Undone ?? DateTimeOffset.MaxValue));
-        var people = events.Where(e => !marked.Contains(e.Id) && e.EventId is 4624 or 4688 or 1 or 21 && (never.Contains(e.Id) || CutOff(e)))
-            .Select(CaseReplay.Person).OfType<string>().Where(p => !intruders.Contains(p)).Distinct(StringComparer.OrdinalIgnoreCase).Count();
-        if (alerted is not { } first) return new([], people, "");
+        var lost = events.Where(e => !marked.Contains(e.Id) && e.EventId is 4624 or 4688 or 1 or 21 && (never.Contains(e.Id) || CutOff(e)))
+            .Where(e => CaseReplay.Person(e) is { } p && !intruders.Contains(p))
+            .GroupBy(e => CaseReplay.Person(e)!, StringComparer.OrdinalIgnoreCase).ToArray();
+        var people = lost.Length;
+        var costs = lost.Select(p => $"At {file.Organization}, {p.Key} had no part in an attack and was kept from working: {Cause(p.First(), p.Key, actions)}.")
+            .Concat(Needless(file, events, marked, never, facts, actions)).ToList();
+        if (alerted is not { } first) return new([], people, string.Join("\n", costs));
 
         var after = events.Skip(first + 1).Where(e => marked.Contains(e.Id)).ToArray();
         var had = events.Take(first + 1).Where(e => marked.Contains(e.Id)).Select(Stages.Of).ToHashSet();
@@ -41,8 +45,31 @@ public static class ResponseGrading
             "Cut off the intruder before the shift ends", "", []));
         var story = ahead.Length == 0 ? "" : $"Had nobody acted at {file.Organization} after the first real alert, the intruder would also have done this: "
             + string.Join(", ", ahead.Select(s => Stages.Name(s.Key).ToLowerInvariant())) + ".";
-        return new([.. results], people, story, !stopped);
+        return new([.. results], people, string.Join("\n", costs.Prepend(story).Where(line => line.Length > 0)), !stopped);
     }
+
+    /// <summary>Which of the learner's actions took this record away.</summary>
+    private static string Cause(LogEvent e, string person, ResponseAction[] actions)
+    {
+        if (actions.Any(a => a.Kind == ResponseAction.Reset && a.Target.Equals(person, StringComparison.OrdinalIgnoreCase)))
+            return "their password was reset";
+        if (actions.FirstOrDefault(a => a.Kind == ResponseAction.Block && CaseReplay.Outside(e).Contains(a.Target)) is { } block)
+            return $"you blocked {block.Target}, the address they work from";
+        if (actions.FirstOrDefault(a => a.Kind == ResponseAction.Isolate && a.Target == e.Host) is { } isolate)
+            return $"you cut {isolate.Target} off the network";
+        return "one of your actions cut off what they needed";
+    }
+
+    /// <summary>Blocks on addresses no attack used, where ordinary traffic was lost. They cost no points by themselves.</summary>
+    private static IEnumerable<string> Needless(CaseFile file, LogEvent[] events, HashSet<string> marked, HashSet<string> never,
+        CaseFacts facts, ResponseAction[] actions) =>
+        from action in actions
+        where action.Kind == ResponseAction.Block
+            && !facts.Addresses.Any(a => CaseFacts.Matches("ipAddress", a, action.Target))
+            && !events.Any(e => marked.Contains(e.Id) && CaseReplay.Outside(e).Contains(action.Target))
+        let cut = events.Count(e => never.Contains(e.Id) && CaseReplay.Outside(e).Contains(action.Target))
+        where cut > 0
+        select $"At {file.Organization} you blocked {action.Target}, which no attack used. {cut} {(cut == 1 ? "record" : "records")} of ordinary traffic with it never happened.";
 
     /// <summary>A shift that left an attack running is not solved, however well it was read.</summary>
     public static ScoreCard Running(ScoreCard card, bool running)

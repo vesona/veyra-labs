@@ -44,6 +44,13 @@
       "text": [
         "A certificate has an end date. Renewing gives a new certificate, and putting it in the store changes nothing until the binding uses it. `Get-ChildItem Cert:\\LocalMachine\\My` lists certificates with their names and end dates.",
         "Keep a list of end dates and renew early. Remember that the private key has to be there too."
+      ],
+      "walk": [
+        {
+          "command": "Get-ChildItem Cert:\\LocalMachine\\My | Where-Object Subject -eq 'CN=beacon.example.test' | Format-List Subject,NotAfter",
+          "output": "Subject  : CN=beacon.example.test\nNotAfter : 12/27/2027 10:36:12 AM",
+          "note": "The name the certificate is for, and the day it stops being accepted."
+        }
       ]
     },
     {

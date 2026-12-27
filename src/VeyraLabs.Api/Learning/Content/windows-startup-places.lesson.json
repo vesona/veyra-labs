@@ -31,6 +31,13 @@
       "text": [
         "`...\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` exists under both HKLM and HKCU. Its entries run at every sign-in: for every user from HKLM, and for that one user from HKCU. **RunOnce** entries run a single time and are removed.",
         "A service's settings are under `HKLM\\SYSTEM\\CurrentControlSet\\Services`, where `Start` is 2 for automatic, 3 for manual and 4 for disabled."
+      ],
+      "walk": [
+        {
+          "command": "Get-ItemProperty 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' | Format-List BeaconTray",
+          "output": "BeaconTray : C:\\Program Files\\Beacon\\tray.exe",
+          "note": "An example entry: a program that starts when anyone signs in."
+        }
       ]
     },
     {

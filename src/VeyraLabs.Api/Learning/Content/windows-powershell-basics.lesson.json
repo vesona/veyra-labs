@@ -14,6 +14,13 @@
       "text": [
         "PowerShell commands, called **cmdlets**, are named **Verb-Noun**: `Get-Service`, `Restart-Service`, `Get-Volume`. If you know what you are looking at, you can often guess the command.",
         "`Get-Command -Noun Service` lists the commands for a noun. `Get-Help Get-Service -Examples` shows how one is used. A fresh system may have only short help until `Update-Help` has run. **Tab** completes command and option names."
+      ],
+      "walk": [
+        {
+          "command": "Get-Command -Noun Service | Format-Table CommandType,Name",
+          "output": "CommandType Name\n----------- ----\n     Cmdlet Get-Service\n     Cmdlet New-Service\n     Cmdlet Restart-Service\n     Cmdlet Resume-Service\n     Cmdlet Set-Service\n     Cmdlet Start-Service\n     Cmdlet Stop-Service\n     Cmdlet Suspend-Service",
+          "note": "Every command for services, found from the noun."
+        }
       ]
     },
     {
@@ -21,6 +28,13 @@
       "text": [
         "A command gives back **objects**, each with named **properties**. A table on screen shows only a few of them. `Format-List *` shows them all, and `Get-Member` lists their names and types.",
         "Because they are objects, you never have to cut text apart to find a value. You ask for the property by name."
+      ],
+      "walk": [
+        {
+          "command": "Get-Service W32Time | Get-Member -MemberType Property | Select-Object -First 5 Name,MemberType",
+          "output": "Name                MemberType\n----                ----------\nCanPauseAndContinue   Property\nCanShutdown           Property\nCanStop               Property\nContainer             Property\nDependentServices     Property",
+          "note": "The first few properties a service object has."
+        }
       ]
     },
     {

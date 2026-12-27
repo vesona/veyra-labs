@@ -20,6 +20,13 @@
       "text": [
         "For the first failure, the second and later ones, Windows can do nothing, restart the service, run a program or restart the computer, each after a delay. A counter of failures goes back to zero after a set time without trouble.",
         "They are set on the **Recovery** tab of a service, or with `sc.exe failure`. Write `sc.exe` in PowerShell, because `sc` alone can mean something else. `sc.exe qfailure name` shows the current settings."
+      ],
+      "walk": [
+        {
+          "command": "sc.exe qfailure BeaconSync",
+          "output": "[SC] QueryServiceConfig2 SUCCESS\n\nSERVICE_NAME: BeaconSync\n        RESET_PERIOD (in seconds)    : 86400\n        REBOOT_MESSAGE               :\n        COMMAND_LINE                 :\n        FAILURE_ACTIONS              : RESTART -- Delay = 60000 milliseconds.\n                                       RESTART -- Delay = 60000 milliseconds.",
+          "note": "Two restarts, each after a minute. The count goes back to zero after a day."
+        }
       ]
     },
     {

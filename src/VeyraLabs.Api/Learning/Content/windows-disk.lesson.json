@@ -16,6 +16,13 @@
       "text": [
         "A **disk** is the hardware, or a virtual one. It is divided into **partitions**. A **volume** is a formatted space that Windows can use, usually with a letter such as `C:` or `D:`. Server disks are often **GPT**, the newer layout for the partition table.",
         "`Get-Disk`, `Get-Partition` and `Get-Volume` show the three levels. **NTFS** is the usual file system. **ReFS** is used for some large data volumes."
+      ],
+      "walk": [
+        {
+          "command": "Get-Disk | Format-Table Number,PartitionStyle,Size",
+          "output": "Number PartitionStyle        Size\n------ --------------        ----\n     0 MBR            64424509440",
+          "note": "One disk of 64 billion bytes. MBR is the older partition layout, still seen on virtual machines."
+        }
       ]
     },
     {

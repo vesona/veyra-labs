@@ -21,6 +21,13 @@
       "text": [
         "A **local account** is kept on one computer, in its **SAM** database, and means nothing on any other. `Get-LocalUser` lists them, and `Get-LocalUser name | Format-List *` shows every setting of one.",
         "Behind each name is a **SID**, a long number that is never reused. Permissions store the SID, not the name. Rename an account and its access stays. Delete it and make a new one with the same name, and the new one has none of the old access."
+      ],
+      "walk": [
+        {
+          "command": "Get-LocalUser t.okafor | Format-List Name,Enabled,AccountExpires,SID",
+          "output": "Name           : t.okafor\nEnabled        : True\nAccountExpires : 3/31/2027 12:00:00 AM\nSID            : S-1-5-21-558898182-1190109227-2945200362-1001",
+          "note": "An example account with an end date. The SID is what permissions store."
+        }
       ]
     },
     {
@@ -37,6 +44,13 @@
         "A **group** is a named list of accounts. Give the rights to the group once, and then add or remove people. When someone changes job you change their groups, not every folder and program.",
         "`Get-LocalGroup` lists the groups, `Get-LocalGroupMember` shows who is in one, and `Add-LocalGroupMember` and `Remove-LocalGroupMember` change it. The built-in **Administrators** group can do nearly anything on the computer. **Users** is for ordinary work.",
         "At sign-in Windows builds an **access token**, a list of who you are and which groups you are in. It is built once. A group added while someone is signed in counts from their next sign-in."
+      ],
+      "walk": [
+        {
+          "command": "Get-LocalGroupMember 'Print Reviewers' | Format-Table ObjectClass,Name",
+          "output": "ObjectClass Name\n----------- ----\nUser        VEYRA-WIN\\t.okafor",
+          "note": "One member. The name in front of the backslash is the computer that holds the account."
+        }
       ]
     },
     {

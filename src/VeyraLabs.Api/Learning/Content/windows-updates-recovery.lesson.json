@@ -24,6 +24,13 @@
       "text": [
         "A single computer uses **Windows Update**. A company controls many with Group Policy and a management service, so that a few machines get an update first and the rest follow.",
         "`Get-HotFix` lists many of the installed updates, each with a **KB** number you can look up. Plan when servers restart, tell the people who use them and have a way back. Until a required restart happens, the update is not finished."
+      ],
+      "walk": [
+        {
+          "command": "Get-HotFix | Format-Table HotFixID,Description,InstalledOn",
+          "output": "HotFixID  Description     InstalledOn\n--------  -----------     -----------\nKB5066131 Update          1/14/2026 12:00:00 AM\nKB5073379 Security Update 1/14/2026 12:00:00 AM\nKB5072725 Security Update 1/14/2026 12:00:00 AM",
+          "note": "Each line is one installed update, with its KB number and date."
+        }
       ]
     },
     {

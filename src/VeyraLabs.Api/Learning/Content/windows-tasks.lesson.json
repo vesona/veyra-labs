@@ -28,6 +28,13 @@
       "text": [
         "The action is stored as text: a program and its arguments. Nothing checks that the files still exist until it runs. PowerShell scripts are run by giving `powershell.exe` the script's path with `-File`.",
         "Use full paths. A task does not start in the folder you would expect, so a script that looks for files by their short names may find nothing. `Set-ScheduledTask` with `New-ScheduledTaskAction` changes an action."
+      ],
+      "walk": [
+        {
+          "command": "(Get-ScheduledTask 'Beacon Export').Actions | Format-List Execute,Arguments",
+          "output": "Execute   : powershell.exe\nArguments : -NoProfile -ExecutionPolicy Bypass -File C:\\Lessons\\export.ps1",
+          "note": "The program, then its arguments, stored as text."
+        }
       ]
     },
     {
@@ -42,6 +49,13 @@
       "text": [
         "`Get-ScheduledTaskInfo` shows the last run time, the last result and the next run. A result of **0** means the program ended without reporting a problem. Other numbers are error codes from Windows or from the program.",
         "A result of 0 is not proof. Look for what the task should have made: the file, its date and what is in it. After a change, `Start-ScheduledTask` runs it now, so you do not wait until tomorrow."
+      ],
+      "walk": [
+        {
+          "command": "Get-ScheduledTaskInfo 'Beacon Export' | Format-List LastRunTime,LastTaskResult,NextRunTime",
+          "output": "LastRunTime    : 12/27/2026 10:25:57 AM\nLastTaskResult : 0\nNextRunTime    : 12/28/2026 2:00:00 AM",
+          "note": "It ran and reported no problem, and runs again at 2 a.m."
+        }
       ]
     },
     {

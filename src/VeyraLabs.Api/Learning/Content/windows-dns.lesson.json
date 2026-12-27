@@ -28,6 +28,13 @@
       "text": [
         "A **zone** holds the records for a domain. An **A** record gives a name an IPv4 address and **AAAA** an IPv6 one. **CNAME** makes a name an alias of another name. **MX** says where mail goes. **PTR** gives the name for an address. **SRV** says which server offers a service, which Active Directory relies on.",
         "On a Windows DNS server, `Get-DnsServerResourceRecord -ZoneName` lists them."
+      ],
+      "walk": [
+        {
+          "command": "Get-DnsServerResourceRecord -ZoneName lesson.test | Format-Table HostName,RecordType,TimeToLive,@{n='Data';e={ $_.RecordData.IPv4Address, $_.RecordData.HostNameAlias -join '' }}",
+          "output": "HostName RecordType TimeToLive Data\n-------- ---------- ---------- ----\n@        NS         01:00:00\n@        SOA        01:00:00\napp      A          01:00:00   192.0.2.10\nwww      CNAME      01:00:00   app.lesson.test.",
+          "note": "A small example zone. www is another name for app."
+        }
       ]
     },
     {

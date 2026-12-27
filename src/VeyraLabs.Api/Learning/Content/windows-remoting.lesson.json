@@ -44,6 +44,13 @@
       "text": [
         "Can the name be resolved? Does the port answer (`Test-NetConnection` with `-Port 5985`)? Does the service answer (`Test-WSMan` with `-ComputerName`)? Then, is the account allowed?",
         "A timeout, a refusal and an \"access denied\" are three different failures. The words of the error tell you which step to look at."
+      ],
+      "walk": [
+        {
+          "command": "Test-WSMan localhost",
+          "output": "wsmid           : http://schemas.dmtf.org/wbem/wsman/identity/1/wsmanidentity.xsd\nProtocolVersion : http://schemas.dmtf.org/wbem/wsman/1/wsman.xsd\nProductVendor   : Microsoft Corporation\nProductVersion  : OS: 0.0.0 SP: 0.0 Stack: 3.0",
+          "note": "The service answered. This does not yet show that your account may connect."
+        }
       ]
     },
     {

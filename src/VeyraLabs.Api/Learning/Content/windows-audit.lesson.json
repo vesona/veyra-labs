@@ -23,6 +23,13 @@
       "text": [
         "Failures show attempts that were stopped, such as wrong passwords. Successes show what really happened, such as who got in. An investigation usually needs both.",
         "More is not always better. A subcategory that writes constantly fills the log and buries what matters. Choose what you would want to know after something went wrong."
+      ],
+      "walk": [
+        {
+          "command": "auditpol /get /subcategory:Logoff",
+          "output": "System audit policy\n\nCategory/Subcategory                      Setting\nLogon/Logoff\n  Logoff                                  Success",
+          "note": "This subcategory records successes only."
+        }
       ]
     },
     {

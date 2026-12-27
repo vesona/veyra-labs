@@ -55,9 +55,7 @@ Checked on 12-27 by reading, nothing run: what a `169.254.` address means, `ipco
 `nslookup`, `Test-NetConnection -ComputerName -Port`, that a firewall may block `ping`, the private ranges (RFC 1918)
 and that LocalSystem is very powerful. Nothing was found wrong. Still to check:
 
-- The two added questions in each of eight Windows and nine Rocky lessons, written from the lessons' own text.
-- `Get-Command -Noun`, what a task's last result `0` means (the cmdlet's page does not say) and where service
-  failures are logged.
+- The two added questions in each of nine Rocky lessons, written from the lessons' own text.
 - `subnets`: the RFC references recorded for it.
 
 Walked as a beginner (12-27): first file tasks are presented as jobs, not faults; walkthroughs say what `cp`, `mv`,
@@ -66,10 +64,10 @@ problem shows "Could not reach the AI server" to someone who never set one up.
 
 Doubtful or not proven, left as written:
 
-- Windows: nothing was run, and most of it was not read against Microsoft's pages. This covers cmdlet behavior, event
-  numbers and defaults.
-- `windows-group-policy` says policies refresh about every 90 minutes. That is for member computers; domain
-  controllers refresh far more often.
+- Windows lessons (rewritten 12-27): their example output is from a run on the Windows Server 2025 VM. The riskier
+  claims were read against Microsoft's pages, but not every sentence. Read least or not at all: scheduled task
+  settings and mapped drives, IIS and certificates, shares, the recovery environment and Entra roles and licences.
+  Nothing about Active Directory or Entra was run; the VM is in no domain.
 - Rocky: SELinux (labels, booleans, ports), `httpd` and `/var/log/secure` could not be run. The host has no SELinux
   and packages cannot be installed in the Rocky container.
 - Also not run: growing a logical volume (no device-mapper), `auditd` rules, that a CPU quota really limits, cron's

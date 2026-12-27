@@ -28,6 +28,18 @@
       "text": [
         "Each network a computer is on is put in a **profile**. **Domain** means the computer can reach its domain. **Private** is a trusted network such as home. **Public** is the strictest, for places like a café. A rule applies only in the profiles it names.",
         "`Get-NetConnectionProfile` shows which profile each network is in now. A rule can be correct and still not apply, because the network is in another profile."
+      ],
+      "walk": [
+        {
+          "command": "Get-NetFirewallRule -DisplayName 'Beacon web (TCP 5050)' | Format-List DisplayName,Enabled,Direction,Action,Profile",
+          "output": "DisplayName : Beacon web (TCP 5050)\nEnabled     : True\nDirection   : Inbound\nAction      : Allow\nProfile     : Domain, Private",
+          "note": "An allow rule for the Domain and Private profiles."
+        },
+        {
+          "command": "Get-NetConnectionProfile | Format-List InterfaceAlias,NetworkCategory",
+          "output": "InterfaceAlias  : Ethernet0\nNetworkCategory : Public",
+          "note": "This network is Public, so that rule does not apply here."
+        }
       ]
     },
     {

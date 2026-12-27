@@ -21,6 +21,13 @@
       "text": [
         "The **state** says what is happening now: running or stopped. The **start type** says what happens later. **Automatic** starts it when the computer starts. **Automatic (delayed start)** does so a little after. **Manual** waits until something asks. **Disabled** refuses even that.",
         "They are separate settings, so check both. `Get-Service name | Format-List *` shows them. `Set-Service name -StartupType Manual` changes the second without touching the first, and `Start-Service` changes the first."
+      ],
+      "walk": [
+        {
+          "command": "Get-Service BeaconSync | Format-List Name,DisplayName,Status,StartType",
+          "output": "Name        : BeaconSync\nDisplayName : Beacon Sync\nStatus      : Stopped\nStartType   : Manual",
+          "note": "Stopped now, and it will stay so until something asks for it."
+        }
       ]
     },
     {
@@ -28,6 +35,13 @@
       "text": [
         "A service can **depend** on others. Windows starts what it needs first. Stopping one that others need stops them too, and PowerShell refuses unless you add `-Force`.",
         "`Get-Service name -RequiredServices` shows what it needs, and `-DependentServices` shows what needs it. Look before you stop or restart something on a busy server."
+      ],
+      "walk": [
+        {
+          "command": "Get-Service LanmanServer -RequiredServices",
+          "output": "Status   Name               DisplayName\n------   ----               -----------\nRunning  SamSS              Security Accounts Manager\nRunning  Srv2               Server SMB 2.xxx Driver",
+          "note": "What the file sharing service needs before it can run."
+        }
       ]
     },
     {

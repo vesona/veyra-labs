@@ -23,6 +23,13 @@
       "text": [
         "**NTFS** permissions sit on the files and folders and apply however they are reached. **Share** permissions sit on the share and apply only to people coming in over the network. A share has three levels: **Read**, **Change** and **Full Control**.",
         "`Get-SmbShareAccess` shows the share's list, and `icacls` shows the folder's. Changing one does not change the other."
+      ],
+      "walk": [
+        {
+          "command": "Get-SmbShareAccess -Name Plans | Format-Table Name,AccountName,AccessRight",
+          "output": "Name  AccountName               AccessRight\n----  -----------               -----------\nPlans VEYRA-WIN\\Print Reviewers      Change",
+          "note": "The share's own list. One group may change files through it."
+        }
       ]
     },
     {

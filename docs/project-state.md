@@ -22,6 +22,9 @@ At 0.6.1, 746 .NET tests and 84 browser tests passed.
 **Proposed for an overnight run, not yet approved:** fix the paused-office bug below, then the laptop on a few Linux
 and Windows problems only.
 
+Also decided, with no version yet: support calls from people who explain things badly, and a skills map
+([roadmap.md](roadmap.md)).
+
 ## Unfinished work
 
 - **Practice racks**: built and committed on branch `practice-racks` in both repositories, **only on the owner's

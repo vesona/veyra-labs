@@ -12,6 +12,23 @@ Released versions are in [CHANGELOG.md](../CHANGELOG.md). What is next and unfin
 
 Your own laptop for connecting to servers, then a better phone in the places.
 
+## Decided: support calls and a skills map
+
+The owner wants both in the plan. No version is set.
+
+| Feature | Notes |
+| --- | --- |
+| People who explain things badly | A call comes in on your phone ("the internet is broken" turns out to be one printer). You ask questions, find the real fault, fix it from your laptop and write the ticket. Good questions save time and bad ones send you after the wrong problem. It fills the biggest gap, IT support |
+| Skills map | Support, networking, Windows, Linux, cloud and accounts, security and scripting. It shows where you are weak and picks the next job. It grows out of the skill profile the app already has |
+
+Suggested order, not decided: your own laptop and the phone, then the support calls, then the skills map.
+
+## Liked, not decided: the office you built becomes yours
+
+You set up a small office in the network builder and keep running it: support calls, then a server, then a break-in,
+and earlier choices come back. Mostly hands-on technical work, with a little business on top (a small budget, what to
+fix first, explaining an outage in plain words), kept light so it does not become a business game. The largest of these.
+
 ## 0.7.0: practice and building
 
 | Feature | Notes |

@@ -143,6 +143,41 @@ public sealed class UbuntuImage(HttpMessageHandler handler, string folder, Func<
         finally { _download.Release(); }
     }
 
+    // Kept in the data folder, not beside the image, which may be in a folder that others can write to.
+    private string Kept => Path.Combine(folder, FileName + ".sha256");
+
+    private void Keep(string checksum)
+    {
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Kept, checksum);
+    }
+
+    private async Task<string> PublishedAsync(CancellationToken cancel)
+    {
+        var sums = await _http.GetStringAsync(Release + "SHA256SUMS", cancel);
+        return sums.Split('\n').Select(l => l.Split([' ', '*'], StringSplitOptions.RemoveEmptyEntries))
+            .FirstOrDefault(p => p.Length == 2 && p[1].Trim() == FileName)?[0]
+            ?? throw new LabException("Ubuntu's checksum list does not include the image.", 502);
+    }
+
+    /// <summary>
+    /// Refuses an image that is not the one Ubuntu published, before a VM is made from it. An image that was checked
+    /// when it was downloaded needs no internet again; any other is compared with Ubuntu's current list.
+    /// </summary>
+    public async Task VerifyAsync(CancellationToken cancel)
+    {
+        string found;
+        await using (var file = File.OpenRead(FilePath))
+            found = Convert.ToHexString(await SHA256.HashDataAsync(file, cancel));
+        if (File.Exists(Kept) && found.Equals(File.ReadAllText(Kept).Trim(), StringComparison.OrdinalIgnoreCase)) return;
+        string published;
+        try { published = await PublishedAsync(cancel); }
+        catch (HttpRequestException) { throw new LabException("The Ubuntu image could not be checked. Connect to the internet, then try again.", 502); }
+        if (!found.Equals(published, StringComparison.OrdinalIgnoreCase))
+            throw new LabException($"{FilePath} is not the image Ubuntu publishes now. Delete it, then download it again.", 409);
+        Keep(published);
+    }
+
     private async Task FetchAsync(Action<int> percent, CancellationToken cancel)
     {
         if (Ready) return;
@@ -151,10 +186,7 @@ public sealed class UbuntuImage(HttpMessageHandler handler, string folder, Func<
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            var sums = await _http.GetStringAsync(Release + "SHA256SUMS", cancel);
-            var expected = sums.Split('\n').Select(l => l.Split([' ', '*'], StringSplitOptions.RemoveEmptyEntries))
-                .FirstOrDefault(p => p.Length == 2 && p[1].Trim() == FileName)?[0]
-                ?? throw new LabException("Ubuntu's checksum list does not include the image.", 502);
+            var expected = await PublishedAsync(cancel);
 
             using var response = await _http.GetAsync(Release + FileName, HttpCompletionOption.ResponseHeadersRead, cancel);
             response.EnsureSuccessStatusCode();
@@ -181,6 +213,7 @@ public sealed class UbuntuImage(HttpMessageHandler handler, string folder, Func<
                 throw new LabException("The downloaded image does not match Ubuntu's checksum. It was deleted; try again.", 502);
             File.Move(partial, target);
             made?.Invoke(target);
+            Keep(expected);
         }
         catch (Exception e) when (e is HttpRequestException or IOException or UnauthorizedAccessException)
         {

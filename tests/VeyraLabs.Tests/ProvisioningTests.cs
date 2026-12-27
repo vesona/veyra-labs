@@ -323,6 +323,19 @@ public sealed class ProvisioningTests : IDisposable
         Assert.False(File.Exists(partial));
     }
 
+    [Fact]
+    public async Task An_image_that_Ubuntu_did_not_publish_is_refused()
+    {
+        var images = Path.Combine(_root, "planted");
+        Directory.CreateDirectory(images);
+        File.WriteAllText(Path.Combine(images, UbuntuImage.FileName), "someone else's ova");
+        var image = new UbuntuImage(new FakeMirror(), images);
+        await Assert.ThrowsAsync<LabException>(() => image.VerifyAsync(CancellationToken.None));
+
+        File.WriteAllText(Path.Combine(images, UbuntuImage.FileName), "an ova");
+        await image.VerifyAsync(CancellationToken.None);
+    }
+
     private sealed class FakeMirror : HttpMessageHandler
     {
         public bool Corrupt;

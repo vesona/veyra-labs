@@ -138,6 +138,7 @@ public sealed class Provisioner(VmwareLabs labs, IVmrun vmrun, IVmHost host, Ubu
         try
         {
             labs.Activity.Step($"Creating {name}: {plan.Cpus} CPU, {plan.MemoryMb} MB memory, {plan.DiskGb} GB disk.");
+            await image.VerifyAsync(cancel);
             await host.ImportAsync(image.FilePath, vmx, cancel);
             var disk = Directory.GetFiles(folder, "*.vmdk").Order().FirstOrDefault() ?? throw new LabException("The imported VM has no disk.");
             await host.GrowDiskAsync(disk, plan.DiskGb, cancel);

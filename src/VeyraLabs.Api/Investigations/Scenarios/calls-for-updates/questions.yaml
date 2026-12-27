@@ -20,10 +20,12 @@ spec:
       hints:
         - { level: 1, text: Look at the source address of the logon type 10 before the new name appeared. }
     - id: q-verdict
-      prompt: Should these lookups be escalated as an intrusion?
+      prompt: Should this be escalated, and what in the records decides it?
       answer:
         type: singleChoice
         ref: verdict
         options:
-          - { id: y, text: "Yes, a program is taking orders from an intruder" }
-          - { id: n, text: "No, software the administrator installed is checking for updates" }
+          - { id: y, text: "Yes: the session that did it came from an address outside the company" }
+          - { id: r, text: "Yes: it was done with an administrator account, as an intruder would want" }
+          - { id: n, text: "No: the session that did it came from the administrator's own workstation" }
+          - { id: p, text: "No: what was run or added has an ordinary name, and nothing failed" }

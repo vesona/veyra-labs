@@ -11,7 +11,7 @@ spec:
     verdict:
       choice: n
       evidence: { expectation: e-internal-logon, select: first }
-      explanation: "The name appears only after the administrator, from their own workstation, installed a backup agent, and it is asked a few times a day."
+      explanation: "The name first appears after a backup agent was installed from {{ bindings.source.name }}, the administrator's own workstation. A steady rhythm only shows that a program is asking. That proves which computer was used, not who sat at it, so close it once the administrator confirms the work."
   timeline:
     include: [session, discovery, install, updates]
     granularity: step

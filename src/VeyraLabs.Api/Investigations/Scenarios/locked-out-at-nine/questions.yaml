@@ -15,10 +15,12 @@ spec:
       prompt: What lets somebody at home reach the remote desktop server?
       answer: { type: misconfiguration, ref: reachable, choicesFrom: catalog }
     - id: q-verdict
-      prompt: Should this be escalated as an intrusion?
+      prompt: Should this be escalated, and what in the records decides it?
       answer:
         type: singleChoice
         ref: verdict
         options:
-          - { id: y, text: "Yes, somebody guessed their way in from outside" }
-          - { id: n, text: "No, staff working from home, and an ordinary unlock" }
+          - { id: s, text: "Yes: a sign-in from the internet is enough on its own" }
+          - { id: y, text: "Yes: it came from outside at night and went on to list accounts and groups" }
+          - { id: n, text: "No: it came in working hours, worked first time and led to nothing suspicious" }
+          - { id: p, text: "No: the password was right, so it was the account's owner" }

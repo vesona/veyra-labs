@@ -9,9 +9,9 @@ spec:
     attackerAddress: { value: "{{ bindings.attacker.address }}" }
     operatorAddress: { value: "{{ bindings.attacker.secondaryAddress }}" }
     hostileCommands:
-      choice: external
+      choice: o
       evidence: { expectation: e-discovery-processes, select: first }
-      explanation: "The hostile discovery commands ran in the overnight session from {{ bindings.attacker.secondaryAddress }} under {{ bindings.victim.samAccountName }}, whereas the daytime session came from {{ bindings.source.name }}."
+      explanation: "The overnight session came from {{ bindings.attacker.secondaryAddress }}, outside the company, as {{ bindings.victim.samAccountName }}; the daytime one came from {{ bindings.source.name }}. The hour alone would not decide it. The addresses show where each came from, not who was typing."
     serviceName: { value: "{{ steps.persistence.outputs.serviceName }}" }
     domain: { value: "{{ steps.beacon.outputs.domain }}" }
   timeline:

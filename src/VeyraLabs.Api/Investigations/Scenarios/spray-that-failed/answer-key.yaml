@@ -10,7 +10,7 @@ spec:
     compromised:
       choice: n
       evidence: { expectation: e-spray-failures, select: first }
-      explanation: "The spray from {{ bindings.attacker.address }} produced repeated 4625 failures with no subsequent successful logon."
+      explanation: "Every attempt from {{ bindings.attacker.address }} failed and no session from it follows. That shows this address did not get in during these records. It does not show that no password is known elsewhere, and the open port still needs closing."
   timeline:
     include: [spray]
     granularity: step

@@ -24,3 +24,13 @@ spec:
           - { id: b, text: Checked the account's identity and privileges }
           - { id: c, text: Copied files from a network share }
           - { id: d, text: Cleared the Security event log }
+    - id: q-verdict
+      prompt: Should this be escalated, and what in the records decides it?
+      answer:
+        type: singleChoice
+        ref: verdict
+        options:
+          - { id: s, text: "Yes: a sign-in from the internet is enough on its own" }
+          - { id: y, text: "Yes: it came from outside at night and went on to list accounts and groups" }
+          - { id: n, text: "No: it came in working hours, worked first time and led to nothing suspicious" }
+          - { id: p, text: "No: the password was right, so it was the account's owner" }

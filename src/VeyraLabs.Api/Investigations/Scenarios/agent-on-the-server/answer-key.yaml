@@ -11,7 +11,7 @@ spec:
     verdict:
       choice: n
       evidence: { expectation: e-internal-logon, select: first }
-      explanation: "The session came from {{ bindings.source.name }}, the administrator's own workstation, in working hours, and the program sits under Program Files."
+      explanation: "The session came from {{ bindings.source.name }}, the administrator's own workstation, and the program sits under Program Files. Neither shows what the service does. That proves which computer was used, not who sat at it, so close it once the administrator confirms the work."
     reachable: { misconfiguration: net.rdp-exposed-to-internet }
   timeline:
     include: [session, discovery, install]

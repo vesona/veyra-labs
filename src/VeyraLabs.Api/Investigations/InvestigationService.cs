@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using VeyraLabs.Api.Data;
@@ -80,10 +82,14 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
         return new CaseView(file.Briefing, file.Organization, file.Domain, file.TimeZone, file.WindowStart, file.Days, events.Length,
             events.Select(e => e.Source).Distinct().Order(StringComparer.Ordinal).ToArray(),
             events.Select(e => e.Host).Distinct().Order(StringComparer.Ordinal).ToArray(),
-            file.Questions.Select((q, i) => new QuestionView(q.Id, q.Prompt, q.Type, q.Options,
+            file.Questions.Select((q, i) => new QuestionView(q.Id, q.Prompt, q.Type, Mixed(attemptId, q),
                 q.Hints.Where((_, level) => taken.Contains(HintKey(i, level))).ToArray(), q.Hints.Length)).ToArray(),
             Stages.All, Alert(InvestigationKind.Find(attempt.ExerciseId), events));
     }
+
+    /// <summary>Choices in an order of this attempt's own, so a place in the list is never a clue. It does not change on reload.</summary>
+    private static CaseOption[] Mixed(string attemptId, CaseQuestion question) => question.Type != "singleChoice" ? question.Options
+        : [.. question.Options.OrderBy(o => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{attemptId}/{question.Id}/{o.Id}"))), StringComparer.Ordinal)];
 
     /// <summary>The first alert of the kind the request is about, with a few earlier records of the same computer above it.</summary>
     internal static AlertStart? Alert(InvestigationKind? kind, LogEvent[] events)

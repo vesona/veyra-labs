@@ -11,6 +11,10 @@ spec:
       choice: b
       evidence: { expectation: e-discovery-processes, select: first }
       explanation: "The first process in the session is {{ steps.discovery.outputs.firstCommandLine }}."
+    verdict:
+      choice: y
+      evidence: { expectation: e-remote-logon, select: first }
+      explanation: "{{ bindings.attacker.address }} signed in at night with a password that worked at once, then listed users and groups. That proves where the session came from and what it did. It does not show how the password was learned or who is behind it."
   timeline:
     include: [initial-access, discovery]
     granularity: step

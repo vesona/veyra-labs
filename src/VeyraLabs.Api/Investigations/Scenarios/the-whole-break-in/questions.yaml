@@ -20,13 +20,15 @@ spec:
       prompt: From which address did the interactive break-in session connect?
       answer: { type: ipAddress, ref: operatorAddress }
     - id: q-hostile-commands
-      prompt: Which of the two sets of discovery commands was hostile?
+      prompt: Which of the two sets of discovery commands was hostile, and what shows it?
       answer:
         type: singleChoice
         ref: hostileCommands
         options:
-          - { id: admin, text: "The daytime session originating from the administrator's workstation" }
-          - { id: external, text: "The overnight session originating from the external IP address" }
+          - { id: d, text: "The daytime set: it was run with an administrator account" }
+          - { id: h, text: "The overnight set: it ran outside working hours" }
+          - { id: o, text: "The overnight set: its session came from an address outside the company" }
+          - { id: b, text: "Both: the same commands are hostile whoever runs them" }
     - id: q-service-name
       prompt: What is the name of the service that was added?
       answer: { type: text, ref: serviceName }

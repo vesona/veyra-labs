@@ -8,3 +8,7 @@ shows: its title and teaser must not give the answer away, and its `id` is the f
 These also turn up in the SOC alert queue, if one of the rules in `Soc/Alerts.cs` fires on their records. For an
 intrusion, `lab.json` also needs `"intruder"`: the ids of the questions whose answers are the intruder's addresses and
 accounts, such as `["q-attacker-address", "q-compromised-account"]`. Without it the queue treats the case as harmless.
+
+A question about whether to escalate has two ways to say yes and two to say no, the same four on a harmless case and
+on the attack it resembles, so that neither the question nor the wording of a choice gives the answer. Each
+explanation says what the records prove and what they only suggest.

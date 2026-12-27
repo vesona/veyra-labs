@@ -29,3 +29,13 @@ spec:
           - { id: b, text: "So their program runs again after a restart, without signing in" }
           - { id: c, text: To guess other users' passwords faster }
           - { id: d, text: To open the remote desktop port }
+    - id: q-verdict
+      prompt: Should this be escalated, and what in the records decides it?
+      answer:
+        type: singleChoice
+        ref: verdict
+        options:
+          - { id: y, text: "Yes: the session that did it came from an address outside the company" }
+          - { id: r, text: "Yes: it was done with an administrator account, as an intruder would want" }
+          - { id: n, text: "No: the session that did it came from the administrator's own workstation" }
+          - { id: p, text: "No: what was run or added has an ordinary name, and nothing failed" }

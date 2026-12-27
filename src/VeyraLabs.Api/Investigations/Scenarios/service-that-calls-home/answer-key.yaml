@@ -13,6 +13,10 @@ spec:
       choice: b
       evidence: { expectation: e-beacon, select: first }
       explanation: "A steady rhythm that carries on after the session ends is a program checking in, not a person."
+    verdict:
+      choice: y
+      evidence: { expectation: e-remote-logon, select: first }
+      explanation: "The service that asks was installed in a remote desktop session from {{ bindings.attacker.address }}, outside the company, at night. That proves where the session came from and what it did. It does not show how the password was learned or who is behind it. The lookups alone would only show that a program asks."
   timeline:
     include: [initial-access, discovery, persistence, beacon]
     granularity: step

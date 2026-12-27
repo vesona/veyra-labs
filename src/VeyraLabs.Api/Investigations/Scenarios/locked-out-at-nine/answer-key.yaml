@@ -10,7 +10,7 @@ spec:
     verdict:
       choice: n
       evidence: { expectation: e-unlock, select: first }
-      explanation: "The sign-in from the internet succeeded at once, in working hours, and nothing was guessed before it. The unlock is a separate, ordinary call."
+      explanation: "The sign-in from the internet worked at once, in working hours, with nothing guessed before it, and the lockout was a separate call. That suggests staff working from home. The records cannot show who typed the password, so ask the employee."
   timeline:
     include: [unlock]
     granularity: step

@@ -109,6 +109,17 @@ builder.Services.AddSingleton<ProgressTransfer>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, BuildingJson.Default));
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, ProgressJson.Default));
 
+// One copy per data folder: a second one would close the first one's work as if it had crashed.
+Directory.CreateDirectory(dataDirectory);
+FileStream running;
+try { running = new FileStream(Path.Combine(dataDirectory, "running.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); }
+catch (IOException)
+{
+    Console.WriteLine($"Veyra Labs is already running with the data in {dataDirectory}. Close it first.");
+    return;
+}
+using var held = running;
+
 var app = builder.Build();
 app.Services.GetRequiredService<Studio>().LoadSaved(app.Logger);
 var settings = app.Services.GetRequiredService<Store>();

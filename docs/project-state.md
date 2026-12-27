@@ -33,7 +33,8 @@ The goal and the stages are in [learning.md](learning.md). Done, not pushed:
 - The first two lessons' checks ask about situations. A failed check keeps the answers hidden until asked for.
 - Needs Veyra 179ddbd, which [README.md](../README.md#run-from-source) names: push Veyra first.
 - A start on IT support: three lessons, six questions and a problem from a vague report. **Not checked against a
-  source** (learn.microsoft.com was not reachable), so they are not in `content-checks.json`; `vl due` lists them.
+  source** when written. Since checked: `windows-pc-network` against Microsoft's documentation (read, not run). The
+  other two are general practice with no one source, and are still listed by `vl due`.
 - Fixed: inventory problems never used their own person, as `People.json` had the wrong key.
 - Lessons now lead to every Linux problem and project that uses them. Four PowerShell script tasks stay unlinked.
 - Every lesson asks at least three questions. The new Windows and Rocky ones come from the lessons' own text and were
@@ -50,51 +51,22 @@ Windows, and [practice-ideas.md](practice-ideas.md) lists five changes to try. `
 `veyra-labs`. In a fresh clone the .NET tests, the played problem and the web build ran; `start.ps1` and Visual Studio
 were not tried.
 
-To check against a source, exactly:
+Checked on 12-27 by reading, nothing run: what a `169.254.` address means, `ipconfig /all`, `/renew` and `/flushdns`,
+`nslookup`, `Test-NetConnection -ComputerName -Port`, that a firewall may block `ping`, the private ranges (RFC 1918)
+and that LocalSystem is very powerful. Nothing was found wrong. Still to check:
 
-- `windows-pc-network`: what a `169.254.` address means, `ipconfig /renew` and `/flushdns`, `nslookup`,
-  `Test-NetConnection -ComputerName -Port`.
 - The two added questions in each of eight Windows and nine Rocky lessons, written from the lessons' own text.
+- `Get-Command -Noun`, what a task's last result `0` means (the cmdlet's page does not say) and where service
+  failures are logged.
 - `subnets`: the RFC references recorded for it.
 
 Walked as a beginner (12-27): first file tasks are presented as jobs, not faults; walkthroughs say what `cp`, `mv`,
 `mkdir` and `sed` did; terms in the first stage 2 lessons are defined. Seen and left for the AI thread: a finished
 problem shows "Could not reach the AI server" to someone who never set one up.
 
-Sites to ask to have allowed in the cloud, all at once: `learn.microsoft.com` (check the Windows support lessons),
-`www.rfc-editor.org` and `datatracker.ietf.org` (networking standards). Until then those facts are unverified.
-
-Next: Windows lessons are short, and stage 4 lacks mail, Wi-Fi, VPN, printers and accounts. Not checked: the new
-problems on a real VM, and reading by a real beginner. The subnet lesson's RFC references were not reopened.
-
-**The networking line** (first lesson to finding a fault): the first lesson ends with five steps (name, way,
-listening, let through, answer); routes now come before "Finding where a request stops", which uses the same five steps
-and has a worked example; subnets links to the network builder; five network problems show afterwards which steps were
-looked at before the first change (`NetworkLayers.cs`, simulated server only, not scored).
-
-Not checked: the new lesson text against a source, the worked example on a real VM, and reading by a real beginner.
-The step review reads command names only.
-
-## Accuracy pass over the lessons and questions (12-27)
-
-Two passes. The first only read the text (47 Linux, 11 Rocky and 23 Windows lessons, and the question files), ran
-about 30 Linux claims and opened no sources. One explanation was misleading and is fixed (`tldr-tar-list`).
-
-The second runs claims with `tools/claims.sh`, one line per check, each pass, fail or cannot test:
-
-| Where | Pass | Fail | Cannot test |
-|---|---|---|---|
-| Ubuntu 26.04 (real systemd, sshd, firewalld) | 206 | 0 | 10 |
-| Rocky Linux 10.3, base image | 102 | 0 | 10 |
-
-On Rocky only 14 passes are about Rocky itself; the rest repeat the shared shell and file checks. firewalld, XFS
-and LVM commands were run on Ubuntu, not on Rocky. The checks cover the commands, options, paths, exit codes and
-defaults picked out by hand, not every sentence. Reasoning, advice and concepts were only read, so they are not
-verified. Failures on the first runs were mistakes in the checks, not in the content.
-
 Doubtful or not proven, left as written:
 
-- Windows: nothing was run, and learn.microsoft.com could not be reached. This covers cmdlet behavior, event
+- Windows: nothing was run, and most of it was not read against Microsoft's pages. This covers cmdlet behavior, event
   numbers and defaults.
 - `windows-group-policy` says policies refresh about every 90 minutes. That is for member computers; domain
   controllers refresh far more often.
@@ -189,7 +161,6 @@ Still missing in the simulator: among others `paste`, `umask`, `date -d`, `find 
 
 ## Played as a learner (12-27)
 
-- In lesson checks added before 12-27, the right choice is the longest in 128 of 244, so length gives some answers away.
-  The newer ones were evened out; the older ones were not changed.
+- Lesson checks: the right choice is now the longest in 65 of 318, so length no longer gives answers away.
 - `ScriptTaskTests` `Every_other_way_shown_afterwards_passes(script-top-addresses)` failed once in a full run and has
   not failed since. Cause not found. A guess, not shown: the simulated shell's 100 ms limit on one pattern match.

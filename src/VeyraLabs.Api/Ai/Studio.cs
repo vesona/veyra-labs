@@ -153,11 +153,18 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
         var messages = Conversation(id, capabilities.Vision, text, image);
         // Thinking and the draft share the output limit, so leave room for both.
         var roomy = settings with { MaxTokens = Math.Max(settings.MaxTokens, 4000) };
-        using var json = await ai.CompleteJsonAsync(roomy, model, messages, "exercise_turn", Schema, cancel,
-            think: request.Think || !capabilities.Thinking);
+        var think = request.Think || !capabilities.Thinking;
+        JsonDocument answered;
+        try { answered = await ai.CompleteJsonAsync(roomy, model, messages, "exercise_turn", Schema, cancel, think); }
+        // Here thinking can be switched off beside the message box, so say that before anything harder.
+        catch (LabException e) when (think && capabilities.Thinking && e.Message == AiClient.ThoughtTooLong)
+        {
+            throw new LabException("The model used its whole reply limit on thinking. Clear “Think first” under the message box and send it again.", 502);
+        }
+        using var json = answered;
 
         var (reply, faults) = Interpret(json.RootElement);
-        var draft = faults.Length == 0 ? null : await WriteTicketAsync(roomy, model, faults, text, request.Think || !capabilities.Thinking, cancel);
+        var draft = faults.Length == 0 ? null : await WriteTicketAsync(roomy, model, faults, text, think, cancel);
         if (draft is not null)
         {
             try { await FaultCatalog.RequirePlayableAsync(FaultCatalog.Compose("draft", draft.Title, draft.Story, FaultCatalog.Choose(draft.Faults))); }

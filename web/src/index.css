@@ -313,3 +313,6 @@ details[open]::details-content { block-size: auto; opacity: 1; }
 
 /* A test copy's record button would lie over the windows of a computer. */
 main:has(section.os) [data-record] { display: none; }
+
+/* A page's main part is given focus by the app, to start reading there. It is not a control, so it has no ring. */
+main[tabindex='-1']:focus-visible { outline: none; }

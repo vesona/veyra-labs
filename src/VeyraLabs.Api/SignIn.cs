@@ -22,7 +22,7 @@ public sealed class SignIn(string dataDirectory)
 {
     private readonly ScriptKey _code = new(Path.Combine(dataDirectory, "sign-in-code.txt"));
     private readonly Lock _gate = new();
-    private (string Ticket, DateTimeOffset Until)? _ticket;
+    private readonly HashSet<string> _used = [];
 
     /// <summary>Makes the file, so it is there when a page says where to find it.</summary>
     public void Ready() => _code.Read();
@@ -32,23 +32,28 @@ public sealed class SignIn(string dataDirectory)
 
     public bool Allows(HttpContext context) => _code.Matches(context.Request.Cookies[Cookie(context)]);
 
-    /// <summary>The address to open in a browser. The ticket in it lasts two minutes and works once.</summary>
+    /// <summary>
+    /// The address to open in a browser. The ticket in it lasts two minutes and works once. It is signed with the code,
+    /// so a second start of the app can write one that the running copy accepts.
+    /// </summary>
     public string Open(string address)
     {
-        var ticket = RandomNumberGenerator.GetHexString(32, lowercase: true);
-        lock (_gate) _ticket = (ticket, DateTimeOffset.UtcNow.AddMinutes(2));
-        return $"{address.TrimEnd('/')}/api/signin?ticket={ticket}";
+        var payload = $"{DateTimeOffset.UtcNow.AddMinutes(2).ToUnixTimeSeconds()}.{RandomNumberGenerator.GetHexString(32, lowercase: true)}";
+        return $"{address.TrimEnd('/')}/api/signin?ticket={payload}.{Sign("ticket:" + payload)}";
     }
 
     private bool Redeem(string ticket)
     {
-        lock (_gate)
-        {
-            if (_ticket is not { } open || open.Ticket != ticket || open.Until < DateTimeOffset.UtcNow) return false;
-            _ticket = null;
-            return true;
-        }
+        var at = ticket.LastIndexOf('.');
+        if (at < 0) return false;
+        var payload = ticket[..at];
+        if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(ticket[(at + 1)..]), Encoding.UTF8.GetBytes(Sign("ticket:" + payload)))
+            || !long.TryParse(payload.Split('.')[0], out var until) || until < DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+            return false;
+        lock (_used) return _used.Add(payload);
     }
+
+    private string Sign(string text) => Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(_code.Read()), Encoding.UTF8.GetBytes(text)));
 
     private void Remember(HttpContext context) => context.Response.Cookies.Append(Cookie(context), _code.Read(), new CookieOptions
     {
@@ -56,7 +61,8 @@ public sealed class SignIn(string dataDirectory)
     });
 
     /// <summary>Lets a second start of the app check that what answers on the port can read the code too.</summary>
-    public string Proof(string nonce) => Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(_code.Read()), Encoding.UTF8.GetBytes(nonce)));
+    // Anyone may ask for this, so what it signs must never pass for a ticket.
+    public string Proof(string nonce) => Sign("proof:" + nonce);
 
     public void Map(WebApplication app)
     {

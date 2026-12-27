@@ -37,9 +37,10 @@ var keyPath = Path.Combine(dataDirectory, "ssh", "veyralabs_ed25519");
 // The one-file build has no settings file beside it, and is started by opening it.
 if (SingleFile.Active)
 {
+    var own = builder.Configuration.GetValue("SignIn", true) ? new SignIn(dataDirectory) : null;
     if (await SecondCopy.StopsHereAsync(builder.Configuration["Urls"] ?? "http://localhost:5180", Console.WriteLine,
-        builder.Configuration.GetValue("OpenBrowser", true) ? address => TryOpen(address) : null,
-        builder.Configuration.GetValue("SignIn", true) ? new SignIn(dataDirectory).Proof : null))
+        builder.Configuration.GetValue("OpenBrowser", true) ? address => TryOpen(own?.Open(address) ?? address) : null,
+        own is null ? null : own.Proof))
         return;
     VeyraAdapter.ScenarioFolder = SingleFile.Unpack(dataDirectory);
     if (builder.Configuration["Urls"] is null) builder.WebHost.UseUrls("http://localhost:5180");

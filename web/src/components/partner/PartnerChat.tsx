@@ -292,6 +292,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
               <ComposerPrimitive.Send asChild><Button aria-label="Send" title="Send (Enter)"><ArrowUp size={16} aria-hidden /></Button></ComposerPrimitive.Send>
             )}
           </ComposerPrimitive.Root>
+          <p className="mt-1.5 text-xs text-muted">Answers come from your AI model and can be wrong.</p>
         </div>
       </ThreadPrimitive.Root>
     </AssistantRuntimeProvider>

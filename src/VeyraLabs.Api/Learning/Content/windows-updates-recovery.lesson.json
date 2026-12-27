@@ -1,0 +1,116 @@
+{
+  "id": "windows-updates-recovery",
+  "os": "windows",
+  "order": 123,
+  "title": "Updates, startup and recovery",
+  "skill": "windows-services",
+  "difficulty": 2,
+  "minutes": 14,
+  "summary": "Keeping a Windows computer patched, how it starts, and how to get it back when it does not.",
+  "after": [
+    "windows-services",
+    "windows-disk"
+  ],
+  "parts": [
+    {
+      "title": "Why updates matter",
+      "text": [
+        "Updates close security holes and fix faults. Once a hole is published, attackers look for computers that have not been patched. So patching late is a risk, and patching carelessly is another.",
+        "**Quality updates** come monthly, usually on the second Tuesday, and are **cumulative**: the newest holds the earlier fixes. **Feature updates** bring a new version."
+      ]
+    },
+    {
+      "title": "Running them on purpose",
+      "text": [
+        "A single computer uses **Windows Update**. A company controls many with Group Policy and a management service, so that a few machines get an update first and the rest follow.",
+        "`Get-HotFix` lists many of the installed updates, each with a **KB** number you can look up. Plan when servers restart, tell the people who use them and have a way back. Until a required restart happens, the update is not finished."
+      ]
+    },
+    {
+      "title": "How a computer starts",
+      "text": [
+        "The **firmware** (**UEFI**, or the older BIOS) checks the hardware and finds a boot device. **Windows Boot Manager** reads the boot settings and loads Windows. Then drivers and services start, and you can sign in.",
+        "Where the start stops tells you where to look. Nothing on screen points at power or hardware. \"No boot device\" points at the disk or the boot order. A crash or a loop after the logo points at a driver, an update or damaged files."
+      ]
+    },
+    {
+      "title": "Recovery tools",
+      "text": [
+        "The **Windows Recovery Environment** (WinRE) is a small separate system for repair. From it you can remove a recent update, start in **Safe Mode** with only the essentials, restore a system image or open a command prompt.",
+        "On a running computer, `sfc /scannow` checks Windows' own files and `DISM /Online /Cleanup-Image /RestoreHealth` repairs the store they are restored from."
+      ]
+    },
+    {
+      "title": "Change one thing and know what",
+      "text": [
+        "Ask first what changed: an update, a driver, new hardware, a power cut. Undo the latest change before trying anything larger.",
+        "Reinstalling is the last step, not the first. It costs time and settings, and it hides what went wrong."
+      ]
+    },
+    {
+      "title": "Backups come first",
+      "text": [
+        "A repair can make things worse. Before a risky step, have a backup you have tested. A virtual machine **snapshot** is a quick way back for a short change, but it is not a backup, because it lives on the same storage.",
+        "**BitLocker** encrypts the disk. Recovery may ask for its **recovery key**, so know where that is kept before you need it."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "cumulative",
+      "prompt": "A server missed two monthly quality updates. What does installing this month's one do?",
+      "answer": "Brings in the earlier fixes too",
+      "wrong": [
+        "Applies this month's fixes only",
+        "Fails until both are installed",
+        "Upgrades to a new Windows version"
+      ],
+      "why": "Quality updates are cumulative."
+    },
+    {
+      "id": "rollout",
+      "prompt": "An update must reach 200 computers. What is the soundest way?",
+      "answer": "A few first, then the rest if they are well",
+      "wrong": [
+        "All of them at once on a Monday morning",
+        "None until someone reports a problem",
+        "One person installs each by hand slowly"
+      ],
+      "why": "A small first group finds trouble while it is still cheap."
+    },
+    {
+      "id": "loop",
+      "prompt": "A computer restarts over and over since last night's update. What do you try first?",
+      "answer": "Remove that update from the recovery environment",
+      "wrong": [
+        "Format the disk and install Windows again from a new download",
+        "Replace the power supply and the memory",
+        "Reset the passwords of its local accounts"
+      ],
+      "why": "Undo the latest change before anything larger."
+    },
+    {
+      "id": "nothing",
+      "prompt": "A computer powers on but says there is no boot device. Where do you look?",
+      "answer": "At the disk and the boot order",
+      "wrong": [
+        "At the user's password and account",
+        "At the DNS settings",
+        "At the printer queue"
+      ],
+      "why": "The firmware found nothing to start from."
+    },
+    {
+      "id": "snapshot",
+      "prompt": "Why is a virtual machine snapshot not a backup?",
+      "answer": "It depends on the same storage as the machine",
+      "wrong": [
+        "It can only be taken while the machine is off",
+        "It copies the user's files but not Windows",
+        "It is removed at every restart"
+      ],
+      "why": "If that storage is lost, both are lost."
+    }
+  ],
+  "practice": []
+}

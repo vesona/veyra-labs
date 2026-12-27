@@ -5,8 +5,8 @@
   "title": "Reading the event logs",
   "skill": "log-analysis",
   "difficulty": 2,
-  "minutes": 10,
-  "summary": "Which log holds what, and what a few event numbers tell you.",
+  "minutes": 14,
+  "summary": "Which log holds what, how to narrow thousands of events to the few that matter, and what silence means.",
   "after": [
     "windows-signins"
   ],
@@ -14,15 +14,29 @@
     {
       "title": "Several logs, not one",
       "text": [
-        "Windows keeps separate logs. **Security** records sign-ins and account changes, **System** records the system and its services, **Application** records programs. Some components keep logs of their own.",
-        "An event has a number, a source and a time. The number only means something together with the log and source it came from."
+        "Windows writes down what happens in **event logs**. **Security** holds sign-ins and account changes. **System** holds what Windows and its drivers and services report. **Application** holds what programs report. Many parts of Windows also keep logs of their own, under **Applications and Services Logs**.",
+        "Read them in **Event Viewer** or with `Get-WinEvent`. Reading the Security log needs administrator rights."
+      ]
+    },
+    {
+      "title": "What an event holds",
+      "text": [
+        "Each event has a time, a level such as Error or Warning, a **source** (who wrote it), an **ID** number and a message with details. A number only means something together with its log and source, because two sources can use the same one.",
+        "Times are shown in the computer's time zone. When you compare two machines, check their clocks and zones first."
+      ]
+    },
+    {
+      "title": "Asking the right question",
+      "text": [
+        "A busy server writes a great many events, so filter. `Get-WinEvent -FilterHashtable` takes a log name and can narrow by `Id`, `ProviderName`, `Level` and `StartTime`. `-MaxEvents` limits how many come back.",
+        "Start from what you know, usually the time the trouble began. Read a few minutes before it, not only the first red line. Errors that repeat every day were probably there while things still worked."
       ]
     },
     {
       "title": "Numbers worth knowing",
       "text": [
-        "**4624** is a successful sign-in and **4625** a failed one. **4720** means a user account was created, **4732** that a member was added to a local group, **4740** that an account was locked out.",
-        "**1102** in the Security log means that log was cleared. **7045** in the System log means a new service was installed."
+        "**4624** is a successful sign-in and **4625** a failed one. **4720** a user account was created, **4732** a member was added to a local group, **4740** an account was locked out. **1102** says the Security log was cleared, and **7045** in the System log says a new service was installed.",
+        "Nobody learns them all. Know where to look one up, and read the message inside the event."
       ],
       "walk": [
         {
@@ -35,44 +49,66 @@
     {
       "title": "What is not there",
       "text": [
-        "An event is only written if auditing for it is on. **4688**, a new process, needs process creation auditing, and the command line is only included if a separate policy turns that on.",
-        "So a missing event can mean it did not happen, was not audited, or was removed. Say which of these you have ruled out."
+        "Many security events are written only if auditing for them is switched on. Logs also have a size limit, and old events are overwritten.",
+        "So a missing event can mean it did not happen, was not being recorded, has been overwritten or was removed. Say which of these you have ruled out."
       ]
     }
   ],
   "checks": [
     {
       "id": "cleared",
-      "prompt": "The Security log starts with event 1102. What does that tell you?",
+      "prompt": "The Security log begins with event 1102. What does that tell you?",
       "answer": "The log was cleared, so earlier records are gone from it",
       "wrong": [
-        "The machine was restarted",
-        "Auditing was switched on for the first time on this machine",
-        "A user signed out"
+        "The computer was installed for the first time that day",
+        "Auditing was switched off, so nothing is being recorded",
+        "The log filled up and Windows made a fresh one"
       ],
-      "why": "1102 records that the audit log was cleared, along with who did it."
+      "why": "1102 records that the log was cleared, and by which account."
     },
     {
       "id": "command",
-      "prompt": "Event 4688 shows a program started, but no command line. Why is that possible?",
-      "answer": "Command lines need a separate setting",
+      "prompt": "Two different sources both write an event with ID 1000. What can you conclude?",
+      "answer": "Nothing from the number alone: read the source and log",
       "wrong": [
-        "The program had no file on the disk",
-        "Only failed starts record a command line",
-        "Command lines go to the System log"
+        "They report the same kind of fault",
+        "They report the same kind of fault, from two different parts of Windows",
+        "The second one replaces the first"
       ],
-      "why": "Process creation auditing and command line capture are turned on separately."
+      "why": "An ID belongs to its source."
     },
     {
       "id": "service",
-      "prompt": "You want to know when a new service appeared. Where do you look first?",
-      "answer": "Event 7045 in the System log",
+      "prompt": "A program began failing at about 14:00. Where do you start reading?",
+      "answer": "The System and Application logs from shortly before",
       "wrong": [
-        "Event 4625 in the Security log",
-        "Event 4740 in the Security log",
-        "The Application log only"
+        "The newest red line in any log, whatever its time",
+        "The Security log from the day the server was built",
+        "Only events that mention the word failed"
       ],
-      "why": "The Service Control Manager records a newly installed service there."
+      "why": "Start from the time, and include what led up to it."
+    },
+    {
+      "id": "noise",
+      "prompt": "An error appears every night for months, and a new fault began today. What is the sound view of that error?",
+      "answer": "It is probably not the cause, unless something about it changed",
+      "wrong": [
+        "It is the cause, because nothing else in the log appears as often as that",
+        "It should be cleared from the log before going on",
+        "It proves that the logs can no longer be trusted"
+      ],
+      "why": "It was there while things still worked."
+    },
+    {
+      "id": "absent",
+      "prompt": "You find no event for something a user says they did. What may you conclude?",
+      "answer": "Little, until you know it would have been recorded",
+      "wrong": [
+        "That the user did not do it",
+        "That an attacker removed the event",
+        "That the user did not do it, whatever they say about that morning"
+      ],
+      "why": "Absence means something only when recording is known to work."
     }
   ],
   "practice": [],

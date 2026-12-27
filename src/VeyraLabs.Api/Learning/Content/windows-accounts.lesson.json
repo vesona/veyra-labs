@@ -5,75 +5,114 @@
   "title": "Local accounts and groups",
   "skill": "windows-accounts",
   "difficulty": 1,
-  "minutes": 8,
-  "summary": "What stops an account signing in, and how access comes from groups.",
+  "minutes": 14,
+  "summary": "How Windows decides who you are and what you may do, and what can stop a sign-in.",
   "after": [],
   "parts": [
     {
-      "title": "Reasons a sign-in fails",
+      "title": "Two questions, every time",
       "text": [
-        "A local account can be **disabled**, or past its **expiry** date. It can also be locked after too many wrong passwords, or have the wrong password. These are separate, and more than one can be true at once.",
-        "`Get-LocalUser name | Format-List *` shows the account's settings."
-      ],
-      "walk": [
-        {
-          "command": "Get-LocalUser jmorgan | Format-List Name,Enabled,AccountExpires",
-          "output": "Name           : jmorgan\nEnabled        : False\nAccountExpires : 12/21/2026 4:16:16 AM",
-          "note": "Disabled, and also past its expiry date."
-        }
+        "Signing in is two separate questions. **Authentication** asks who you are: a name and something only you should know, such as a password. **Authorization** asks what you may do once you are known. A person can pass the first and still be refused at the second.",
+        "So find out which one failed. \"I cannot sign in\" is about the account. \"I signed in and it says access denied\" is about rights."
       ]
     },
     {
-      "title": "Access through groups",
+      "title": "Local accounts",
       "text": [
-        "Rights are usually given to **groups**, and people join the groups their job needs. `Get-LocalGroupMember` lists a group and `Add-LocalGroupMember` adds to it."
+        "A **local account** is kept on one computer, in its **SAM** database, and means nothing on any other. `Get-LocalUser` lists them, and `Get-LocalUser name | Format-List *` shows every setting of one.",
+        "Behind each name is a **SID**, a long number that is never reused. Permissions store the SID, not the name. Rename an account and its access stays. Delete it and make a new one with the same name, and the new one has none of the old access."
+      ]
+    },
+    {
+      "title": "What can stop a sign-in",
+      "text": [
+        "Each of these is its own setting. A **disabled** account was switched off by an administrator. An **expired** account passed its end date, often set for contractors and students. A **locked out** account had too many wrong passwords, and unlocks after a set time or by an administrator. An **expired password** must be changed before work can go on. A **wrong password** is only one possibility among these.",
+        "The message on screen may not say which one it was, on purpose, so that a stranger learns little. Read the account's settings instead of guessing from the message.",
+        "`Enable-LocalUser` switches an account back on. `Set-LocalUser` changes settings such as the end date. Before you reverse any of these, ask why it was set. An account that was switched off may belong to someone who has left."
+      ]
+    },
+    {
+      "title": "Groups",
+      "text": [
+        "A **group** is a named list of accounts. Give the rights to the group once, and then add or remove people. When someone changes job you change their groups, not every folder and program.",
+        "`Get-LocalGroup` lists the groups, `Get-LocalGroupMember` shows who is in one, and `Add-LocalGroupMember` and `Remove-LocalGroupMember` change it. The built-in **Administrators** group can do nearly anything on the computer. **Users** is for ordinary work.",
+        "At sign-in Windows builds an **access token**, a list of who you are and which groups you are in. It is built once. A group added while someone is signed in counts from their next sign-in."
+      ]
+    },
+    {
+      "title": "Least privilege",
+      "text": [
+        "Give an account what its job needs and no more. This is called **least privilege**. It limits what a mistake can damage, and what an attacker gets by stealing the password.",
+        "Administrators should use an ordinary account for mail and browsing, and a separate one for changes. **User Account Control** helps: even an administrator's programs run with ordinary rights until a prompt allows more."
       ]
     }
   ],
   "checks": [
     {
       "id": "expired",
-      "prompt": "An account is enabled but past its expiry date. Can it sign in?",
-      "answer": "No",
+      "prompt": "An account is enabled, the password is correct, and its end date was yesterday. What happens at sign-in?",
+      "answer": "It is refused, because the account has expired",
       "wrong": [
-        "Yes",
-        "Only the first time",
-        "Only if it is in a group"
+        "It works, because the account is still enabled",
+        "It works once, then asks for a new end date",
+        "It works, but with ordinary user rights only"
       ],
-      "why": "Expiry stops sign-in even while the account is enabled."
+      "why": "Each setting is checked on its own, and any one can refuse."
     },
     {
       "id": "least",
-      "prompt": "Someone needs to manage stock, which a group grants. What do you do?",
-      "answer": "Add them to that group",
+      "prompt": "Someone's new job includes managing stock, and a group already grants that. What do you do?",
+      "answer": "Add their account to that group",
       "wrong": [
-        "Add them to Administrators",
-        "Share your password",
-        "Create a second Administrator"
+        "Add their account to Administrators",
+        "Give the rights to their account by hand",
+        "Let them use a colleague's account"
       ],
-      "why": "Group membership gives what the job needs and no more."
+      "why": "The group gives what the job needs, and leaves a record of why."
     },
     {
       "id": "two2",
-      "prompt": "You enable a disabled account, and the person still cannot sign in. What is a sensible next step?",
-      "answer": "Check expiry, lockout and the password",
+      "prompt": "You add a signed-in person to a group, and they are still refused. What is the likeliest reason?",
+      "answer": "Their access token was built before the change",
       "wrong": [
-        "Delete the account and make a new one with the same name",
-        "Add the person to the administrators group for a day",
-        "Restart the server until it works"
+        "Groups only count after the server is restarted",
+        "The group must be renamed to match the folder",
+        "A person can only be a member of one group"
       ],
-      "why": "These states are separate, and more than one can be true at once."
+      "why": "Signing out and in again builds a new token."
     },
     {
       "id": "least2",
-      "prompt": "A new colleague needs to manage stock. Why not add them to the administrators?",
-      "answer": "It gives far more rights than the job needs",
+      "prompt": "An account was deleted by mistake, then created again with the same name. Why is its old access gone?",
+      "answer": "The new account has a different SID",
       "wrong": [
-        "Administrators are not able to manage stock at all",
-        "A person can only be in one group",
-        "The stock group would have to be renamed first"
+        "The password history was not restored",
+        "Windows blocks a name it has seen before",
+        "Group rights are removed every night"
       ],
-      "why": "Join the group the job needs, and no more."
+      "why": "Permissions point at the SID, and a new account gets a new one."
+    },
+    {
+      "id": "authz",
+      "prompt": "A person signs in without trouble, but one program says access is denied. Which question failed?",
+      "answer": "Authorization: what this account may do",
+      "wrong": [
+        "Authentication: who this account is",
+        "Neither, so the computer needs a restart",
+        "Both, so the password should be reset"
+      ],
+      "why": "They are already known to the computer. The program refused what they tried to do."
+    },
+    {
+      "id": "leaver",
+      "prompt": "You find a disabled account that someone asks you to switch on. What do you do first?",
+      "answer": "Find out why it was disabled",
+      "wrong": [
+        "Set its password to a known one",
+        "Switch it on, then watch the logs",
+        "Delete it and make a new one"
+      ],
+      "why": "It may have been switched off for a good reason, such as a leaver."
     }
   ],
   "practice": [

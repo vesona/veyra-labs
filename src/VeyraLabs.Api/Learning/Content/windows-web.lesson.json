@@ -5,78 +5,110 @@
   "title": "A website on IIS",
   "skill": "windows-web",
   "difficulty": 2,
-  "minutes": 10,
-  "summary": "A site needs a binding, a running application pool and, for HTTPS, a certificate that clients accept.",
+  "minutes": 14,
+  "summary": "Sites, bindings, pools and certificates, and what each status code tells you.",
   "after": [
     "windows-service-identities"
   ],
   "parts": [
     {
-      "title": "Sites, bindings and pools",
+      "title": "What a web server does",
       "text": [
-        "A **site** has one or more **bindings**: the protocol, port and name it answers on. Its requests are handled by an **application pool**, a worker process with its own identity.",
-        "By default the identity is **ApplicationPoolIdentity**, a virtual account named `IIS AppPool\\` followed by the pool name. If a pool cannot start, for instance because a stored password is out of date, the site answers **503 Service Unavailable**. The System log usually says why."
+        "**IIS**, Internet Information Services, is the web server built into Windows Server. A browser connects to a port, asks for a page by a host name and path, and gets back a **status code** and content.",
+        "Codes starting 2 mean success, 3 go elsewhere, 4 a problem with the request and 5 a failure on the server. So the number tells you where to start."
       ]
     },
     {
-      "title": "Certificates",
+      "title": "Sites, bindings and pools",
       "text": [
-        "An HTTPS binding points at one certificate in the computer's store. Clients check that it is in date, names the host they asked for, and chains to an authority they trust.",
-        "Importing a renewed certificate is not enough on its own: check which certificate the binding uses. `Get-ChildItem Cert:\\LocalMachine\\My` lists what is in the store with its expiry dates."
-      ],
-      "walk": [
-        {
-          "command": "Get-ChildItem Cert:\\LocalMachine\\My | Format-List Subject,NotAfter",
-          "output": "Subject  : CN=intranet.veyra.internal\nNotAfter : 12/23/2027 12:33:06 PM",
-          "note": "The name the certificate is for, and the day it stops being accepted."
-        }
+        "A **site** is a folder of content with one or more **bindings**: protocol, port, address and host name that it answers on. Two sites can share port 443 when their host names differ.",
+        "Requests are handled by an **application pool**, one or more worker processes named `w3wp.exe`. Separate pools keep one crashing site from taking the others down."
+      ]
+    },
+    {
+      "title": "The pool's identity",
+      "text": [
+        "By default a pool runs as **ApplicationPoolIdentity**, a virtual account called `IIS AppPool\\` followed by the pool name. That account needs read access to the site's files.",
+        "A pool that cannot start, or has stopped after repeated failures, makes its sites answer **503 Service Unavailable**. The System log usually says why. A **500** means a request was handled and something went wrong in it. **401** and **403** are about who may see it."
+      ]
+    },
+    {
+      "title": "HTTPS and certificates",
+      "text": [
+        "HTTPS encrypts the connection and lets the client check who it reached. The binding names one **certificate** from the computer's store. The client checks that it is in date, that it names the host that was asked for, and that it chains to an authority the client trusts.",
+        "A **self-signed** certificate encrypts but is trusted by nobody unless it is added by hand."
+      ]
+    },
+    {
+      "title": "Renewing",
+      "text": [
+        "A certificate has an end date. Renewing gives a new certificate, and putting it in the store changes nothing until the binding uses it. `Get-ChildItem Cert:\\LocalMachine\\My` lists certificates with their names and end dates.",
+        "Keep a list of end dates and renew early. Remember that the private key has to be there too."
+      ]
+    },
+    {
+      "title": "Narrowing a fault",
+      "text": [
+        "Go from the outside in. Does the name give the right address? Does the port answer? Which status code comes back? Is the pool running? What do the IIS logs, under `C:\\inetpub\\logs`, and the event logs say?",
+        "Test with the real host name, because a binding with a host name does not answer to the address alone."
       ]
     }
   ],
   "checks": [
     {
       "id": "503",
-      "prompt": "Every page of a site returns 503. What do you check first?",
+      "prompt": "Every page of one site returns 503. What do you check first?",
       "answer": "Whether its application pool is running",
       "wrong": [
-        "The DNS server's zones",
-        "Whether the browser still has an old copy in its history",
-        "The size of the page files"
+        "Whether the DNS zone has an MX record",
+        "Whether the browser has an old history",
+        "Whether the page files are very large"
       ],
       "why": "A stopped pool has nothing to hand requests to."
     },
     {
       "id": "identity",
-      "prompt": "Why is ApplicationPoolIdentity usually preferred to a named user account?",
-      "answer": "It has no password and can be granted access",
+      "prompt": "Why is ApplicationPoolIdentity usually better than a named user account?",
+      "answer": "It has no password and can be granted just what it needs",
       "wrong": [
-        "It has administrator rights on the whole server",
-        "It works without any NTFS permissions at all",
-        "It makes the site answer requests much faster"
+        "It has administrator rights over the whole server, so nothing fails",
+        "It can read any file without permissions",
+        "It makes pages load several times faster"
       ],
-      "why": "No password means none to expire or leak."
+      "why": "No password to expire or leak, and it starts with little."
     },
     {
       "id": "renew",
-      "prompt": "A renewed certificate is in the store but browsers still see the old one. Why?",
-      "answer": "The binding still points at the old certificate",
+      "prompt": "A renewed certificate is in the store, but browsers still see the old one. Why?",
+      "answer": "The binding still uses the old certificate",
       "wrong": [
-        "A new certificate takes about a week to be trusted",
-        "IIS cannot use renewed certificates",
-        "The site needs a new port"
+        "A new certificate takes about a week before browsers accept it",
+        "IIS cannot use a renewed certificate",
+        "The site has to move to a new port"
       ],
-      "why": "The binding chooses the certificate."
+      "why": "The binding chooses which certificate is sent."
     },
     {
       "id": "name",
-      "prompt": "What must a certificate match for a browser to accept it, besides being trusted and in date?",
-      "answer": "The host name the browser asked for",
+      "prompt": "A trusted certificate that is in date is still rejected by browsers. What else do you check?",
+      "answer": "That it names the host they asked for",
       "wrong": [
-        "The server's serial number",
-        "The name of the application pool",
-        "The folder of the site"
+        "That its file is larger than the old one",
+        "That the pool has the certificate's name",
+        "That the server was restarted today"
       ],
-      "why": "The subject alternative name lists the valid names."
+      "why": "The name in the certificate must match the name in the address."
+    },
+    {
+      "id": "code",
+      "prompt": "A site gives 404 for one page and works for the rest. Where is the fault likely to be?",
+      "answer": "In that page's path or file",
+      "wrong": [
+        "In the server's network card",
+        "In the pool's start setting",
+        "In the DNS server"
+      ],
+      "why": "The server answered, so the path to it works."
     }
   ],
   "practice": [

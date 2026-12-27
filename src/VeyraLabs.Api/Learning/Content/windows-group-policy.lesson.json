@@ -5,30 +5,50 @@
   "title": "Group Policy: who wins",
   "skill": "windows-accounts",
   "difficulty": 3,
-  "minutes": 10,
-  "summary": "Settings come from several levels. The order they apply in decides the result.",
+  "minutes": 15,
+  "summary": "Settings come from several levels. Which reaches a machine, which wins and how to prove it.",
   "after": [
     "windows-active-directory"
   ],
   "parts": [
     {
+      "title": "Settings from one place",
+      "text": [
+        "**Group Policy** sends settings to many computers and users: password rules, firewall rules, mapped drives, what may run. The settings live in **Group Policy Objects** (GPOs), which are **linked** to a site, a domain or an OU.",
+        "A GPO has two halves. **Computer** settings apply to the machine, at startup and on refresh. **User** settings apply to whoever signs in."
+      ]
+    },
+    {
       "title": "The order",
       "text": [
-        "Policy objects apply in this order: the **local** one, then those linked to the **site**, the **domain**, and the **OUs**, parent before child. When two set the same thing differently, the later one wins, so the OU nearest the object usually does.",
-        "Among several linked to one container, **link order 1** has the highest precedence."
+        "Policies apply in this order: **local**, then **site**, **domain** and **OU**, parent before child. When two set the same thing differently, the later one wins, so the OU nearest the object usually does. Settings that do not conflict all apply.",
+        "Where several are linked to one place, **link order 1** has the highest precedence."
+      ]
+    },
+    {
+      "title": "Which objects it reaches",
+      "text": [
+        "A linked policy reaches what is in that OU and below. A user policy follows where the user account is, and a computer policy where the computer account is. A group does not count as an OU.",
+        "**Security filtering** can limit a policy to certain groups, and a **WMI filter** to computers that match a test, such as a version of Windows."
       ]
     },
     {
       "title": "The exceptions",
       "text": [
-        "**Block inheritance** on an OU or domain stops policies from above. An **enforced** link cannot be overridden lower down and gets through a block.",
-        "Policies refresh in the background about every 90 minutes, with a random extra delay. `gpupdate` asks for it now."
+        "**Block inheritance** on an OU or domain stops policies from above. An **enforced** link cannot be overridden lower down and gets through a block. Use both rarely, because they make the result hard to predict."
+      ]
+    },
+    {
+      "title": "When it takes effect",
+      "text": [
+        "Member computers refresh in the background about every 90 minutes, with a random delay added. Domain controllers refresh much more often. `gpupdate` asks now. Some settings, such as software installation, need a restart or a new sign-in."
       ]
     },
     {
       "title": "Seeing the result",
       "text": [
-        "Do not guess from the console. Ask the machine which policies it applied."
+        "Do not guess from the console. Ask the machine what it applied: `gpresult /r` summarizes, and `gpresult /h report.html` writes a full report that names the policy behind each setting.",
+        "A setting that keeps returning after you change it by hand is usually coming from a policy. Change the policy instead."
       ],
       "walk": [
         {
@@ -42,36 +62,58 @@
   "checks": [
     {
       "id": "nearest",
-      "prompt": "A domain policy and an OU policy set the same value differently. Neither is enforced. Which applies to a computer in that OU?",
-      "answer": "The OU policy",
+      "prompt": "A domain policy and an OU policy set one value differently. Neither is enforced. What applies to a computer in that OU?",
+      "answer": "The OU policy's value",
       "wrong": [
-        "The domain policy",
-        "Neither",
-        "Whichever was created first"
+        "The domain policy's value",
+        "Neither of the two values",
+        "The value made first"
       ],
-      "why": "The OU is processed after the domain."
+      "why": "The OU is processed after the domain, so it wins."
     },
     {
       "id": "enforced",
-      "prompt": "The domain policy link is enforced and the OU blocks inheritance. Does the domain setting apply?",
+      "prompt": "The domain policy's link is enforced and the OU blocks inheritance. Does the domain setting apply?",
       "answer": "Yes, enforced gets through the block",
       "wrong": [
-        "No, blocking inheritance wins over it",
-        "Only after a restart",
-        "Only to users"
+        "No, blocking inheritance always wins over the domain",
+        "Only after two restarts",
+        "Only to user settings"
       ],
-      "why": "Block inheritance does not affect enforced links."
+      "why": "Block inheritance does not stop enforced links."
     },
     {
       "id": "now",
-      "prompt": "You changed a policy and want a server to take it without waiting. What do you run on it?",
+      "prompt": "You changed a policy and want a server to take it without waiting. What do you run there?",
       "answer": "`gpupdate`",
       "wrong": [
         "`gpresult /r`",
-        "`Restart-Service Spooler`",
-        "`ipconfig /flushdns`"
+        "`ipconfig /flushdns`",
+        "`Restart-Service Spooler`"
       ],
-      "why": "gpupdate refreshes policy; gpresult only reports it."
+      "why": "gpupdate refreshes policy, and gpresult only reports it."
+    },
+    {
+      "id": "where",
+      "prompt": "A computer setting linked to the Sales users' OU does not reach the Sales team's laptops. Why?",
+      "answer": "The computer accounts are not in that OU",
+      "wrong": [
+        "Laptops never receive any Group Policy",
+        "Computer settings only apply to servers",
+        "The policy needs a shorter name"
+      ],
+      "why": "Computer settings follow where the computer account is."
+    },
+    {
+      "id": "merge",
+      "prompt": "Two policies on one computer set different things, with no overlap. Which apply?",
+      "answer": "Both of them",
+      "wrong": [
+        "Only the nearest",
+        "Only the first",
+        "Neither of them"
+      ],
+      "why": "Precedence only matters where settings conflict."
     }
   ],
   "practice": [

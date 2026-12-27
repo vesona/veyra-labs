@@ -25,7 +25,7 @@ knowledge, mostly not checked against a source.
 
 | Area | State |
 | --- | --- |
-| Windows | Updates, startup and recovery, the registry, Remote Desktop, Microsoft 365 and Entra ID are missing |
+| Windows | Updates, startup and recovery, and Microsoft 365 with Entra ID have short lessons (orders 123 and 124). Nothing hands-on for them |
 | Everything else | Has at least an overview. Hardware, virtual machines, cloud, network services, running systems, security, Macs and phones, data and automation have nothing hands-on |
 
 ## How a lesson becomes progress

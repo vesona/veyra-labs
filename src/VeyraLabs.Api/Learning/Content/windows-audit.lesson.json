@@ -5,31 +5,38 @@
   "title": "What Windows records, and what it does not",
   "skill": "windows-logging",
   "difficulty": 2,
-  "minutes": 9,
-  "summary": "The Security log only holds what auditing was told to record, and only as much as its size allows.",
+  "minutes": 13,
+  "summary": "What Windows records, who decides it, how long it lasts, and how to know that it works.",
   "after": [
     "windows-event-log"
   ],
   "parts": [
     {
-      "title": "Auditing is a setting",
+      "title": "Recording is a choice",
       "text": [
-        "The Security log fills only with what the **audit policy** asks for. The policy is split into subcategories, such as **Logon**, and each records successes, failures, both or nothing.",
-        "`auditpol /get /category:*` shows what is on now. `auditpol /set` changes one subcategory. In a domain, Group Policy normally sets this, and overrides what you type locally at its next refresh."
-      ],
-      "walk": [
-        {
-          "command": "auditpol /get /subcategory:'{0CCE9215-69AE-11D9-BED3-505054503030}'",
-          "output": "System audit policy\n\nCategory/Subcategory                      Setting\nLogon/Logoff\n  Logon                                   Success and Failure",
-          "note": "The number names the Logon subcategory, whatever language Windows is in."
-        }
+        "**Auditing** means writing security events to the Security log. The **audit policy** decides which ones. It is divided into categories and then **subcategories**, such as Logon or User Account Management. Each records successes, failures, both or nothing.",
+        "`auditpol /get /category:*` shows what is being recorded now. `auditpol /set` changes a subcategory."
       ]
     },
     {
-      "title": "Size decides how far back you can look",
+      "title": "Successes and failures",
+      "text": [
+        "Failures show attempts that were stopped, such as wrong passwords. Successes show what really happened, such as who got in. An investigation usually needs both.",
+        "More is not always better. A subcategory that writes constantly fills the log and buries what matters. Choose what you would want to know after something went wrong."
+      ]
+    },
+    {
+      "title": "Who sets the policy",
+      "text": [
+        "On a single computer you set it locally. In a domain it normally comes from **Group Policy**, which applies again at each refresh and replaces what you typed by hand. Change it where it is set.",
+        "Some events need more than auditing. A new process is recorded as event 4688 when process creation auditing is on, and its command line is included only with a further policy setting. Command lines can hold passwords, so think about who reads the log."
+      ]
+    },
+    {
+      "title": "Size decides how far back you can see",
       "text": [
         "Each log has a maximum size. By default the oldest events are overwritten when it is full, so a small log on a busy server may hold only hours.",
-        "`wevtutil gl Security` shows the limit and `wevtutil sl Security /ms:` sets it in bytes. Turning auditing on records nothing about the past."
+        "`wevtutil gl Security` shows the settings of a log and `wevtutil sl Security /ms:` sets the size in bytes. To keep records longer, or safe from someone on that machine, send copies to another one with **Windows Event Forwarding** or a log collector."
       ],
       "walk": [
         {
@@ -38,52 +45,70 @@
           "note": "20971520 bytes is 20 MB. When the log is full, the oldest records go."
         }
       ]
+    },
+    {
+      "title": "Before you need it",
+      "text": [
+        "Auditing applies from the moment it is set. It cannot recover the past. So decide before an incident what to record and for how long, then check that the events really appear, by doing the thing once and finding it in the log.",
+        "A few object types, such as access to particular files, also need an audit entry on the object itself before anything is written."
+      ]
     }
   ],
   "checks": [
     {
       "id": "past",
-      "prompt": "Auditing of failed sign-ins is turned on today. What can it tell you about last week?",
-      "answer": "Nothing: what was not recorded is gone",
+      "prompt": "Auditing of failed sign-ins is switched on today. What can it tell you about last week?",
+      "answer": "Nothing about it, since it was not recorded then",
       "wrong": [
-        "Everything, once the log has been refreshed",
-        "Only the failures made by administrators",
-        "Only how many attempts there were in total"
+        "Only the failures that administrator accounts have caused",
+        "Only the failures of administrator accounts",
+        "Only the number of attempts, without names"
       ],
-      "why": "An audit setting applies from the moment it is made."
+      "why": "A setting applies from the moment it is made."
     },
     {
       "id": "show",
-      "prompt": "Which command shows what is being audited now?",
-      "answer": "auditpol /get /category:*",
+      "prompt": "You need to know who got into a server overnight, and only failures are recorded. What is missing?",
+      "answer": "Success auditing for sign-ins",
       "wrong": [
-        "wevtutil cl Security",
-        "gpupdate /force",
-        "Get-Service EventLog | Format-List *"
+        "A larger page file",
+        "A second Security log",
+        "A restart of the server"
       ],
-      "why": "auditpol reads and sets the audit policy."
+      "why": "Someone who guessed right leaves a success, not a failure."
     },
     {
       "id": "full",
-      "prompt": "By default, what happens when the Security log reaches its maximum size?",
-      "answer": "The oldest events are overwritten",
+      "prompt": "A server's Security log holds only the last three hours, and you need a week. What do you change?",
+      "answer": "Its maximum size, or send events elsewhere",
       "wrong": [
-        "Windows shuts down",
-        "New events are dropped silently for ever",
-        "The log doubles in size"
+        "The time zone of the server",
+        "The names of the event sources",
+        "The names that the event sources write under in the log"
       ],
-      "why": "Retention is therefore set by size and by how busy the server is."
+      "why": "Retention is set by size and by how busy the server is."
     },
     {
       "id": "domain",
-      "prompt": "A local audit setting keeps turning itself off on a domain server. What is the likely reason?",
+      "prompt": "A local audit setting keeps changing back on a domain server. What is the likely reason?",
       "answer": "A Group Policy sets it again at each refresh",
       "wrong": [
-        "auditpol settings are only kept for a few minutes",
+        "Local audit settings only last until the next person signs in",
         "The Security log has grown too large",
-        "The clock on the server has drifted"
+        "The clock of the server has drifted"
       ],
-      "why": "Domain policy overrides local settings."
+      "why": "Change it in the policy that sets it."
+    },
+    {
+      "id": "prove",
+      "prompt": "You have set the audit policy you wanted. How do you know it works?",
+      "answer": "Do the action once and find its event",
+      "wrong": [
+        "Read the policy name in the console",
+        "Check that the log file exists",
+        "Count the subcategories that are set"
+      ],
+      "why": "Only a real event proves that recording works."
     }
   ],
   "practice": [

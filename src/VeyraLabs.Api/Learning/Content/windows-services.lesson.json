@@ -5,75 +5,108 @@
   "title": "Windows services",
   "skill": "windows-services",
   "difficulty": 1,
-  "minutes": 8,
-  "summary": "What a service is, how it starts, and which account it runs as.",
+  "minutes": 14,
+  "summary": "What a service is, how it starts, what it depends on, and how to find why it will not run.",
   "after": [],
   "parts": [
     {
+      "title": "Programs with nobody signed in",
+      "text": [
+        "A **service** is a program that Windows runs in the background, without anyone signed in. File sharing, printing, web servers and many databases work this way. The **Service Control Manager** starts and stops them.",
+        "A service has a short **name**, used in commands, and a longer **display name**, shown in lists. `Get-Service` accepts either kind through `-Name` or `-DisplayName`."
+      ]
+    },
+    {
       "title": "State and start type",
       "text": [
-        "A **service** is a program Windows runs in the background without anyone signed in. `Get-Service name` shows whether it is running now.",
-        "Its **start type** decides what happens at boot: **Automatic** starts it, **Manual** waits to be asked, and **Disabled** refuses even that. `Set-Service name -StartupType Automatic` changes it."
-      ],
-      "walk": [
-        {
-          "command": "Get-Service VeyraInventory",
-          "output": "Status  Name           DisplayName\n------  ----           -----------\nStopped VeyraInventory Veyra Inventory",
-          "note": "The first question is only whether it runs."
-        }
+        "The **state** says what is happening now: running or stopped. The **start type** says what happens later. **Automatic** starts it when the computer starts. **Automatic (delayed start)** does so a little after. **Manual** waits until something asks. **Disabled** refuses even that.",
+        "They are separate settings, so check both. `Get-Service name | Format-List *` shows them. `Set-Service name -StartupType Manual` changes the second without touching the first, and `Start-Service` changes the first."
+      ]
+    },
+    {
+      "title": "Services lean on each other",
+      "text": [
+        "A service can **depend** on others. Windows starts what it needs first. Stopping one that others need stops them too, and PowerShell refuses unless you add `-Force`.",
+        "`Get-Service name -RequiredServices` shows what it needs, and `-DependentServices` shows what needs it. Look before you stop or restart something on a busy server."
       ]
     },
     {
       "title": "The account behind it",
       "text": [
-        "Every service runs as some account, and can do whatever that account can. `LocalSystem` can do nearly anything on the server. A virtual account such as `NT SERVICE\\VeyraInventory` belongs to one service and starts with very little."
+        "Every service runs as some account, and can do what that account can. So two copies of the same program can behave differently when their accounts differ.",
+        "**LocalSystem** can do nearly anything on the computer. Services made to run with less limit what a fault or an attacker can reach. A later lesson compares the accounts."
+      ]
+    },
+    {
+      "title": "When it will not start",
+      "text": [
+        "Read the whole error, then the **System** log, where the Service Control Manager writes why a start failed. Many programs also write their own reason to the **Application** log.",
+        "Common kinds of cause are a missing file, a setting the program cannot read, a port that is already taken, an account that cannot sign in and a needed service that is not running. Each leaves different words in the logs."
+      ]
+    },
+    {
+      "title": "Restarting",
+      "text": [
+        "`Restart-Service` stops and starts in one step. It clears a stuck state, and it also throws away whatever the program held in memory and interrupts whoever was using it.",
+        "Note the state and the log entries first. After a restart, test what people actually use. A running service is not proof that it works."
       ]
     }
   ],
   "checks": [
     {
       "id": "disabled",
-      "prompt": "A service is Disabled. What does `Start-Service` do?",
+      "prompt": "A service is Disabled. What happens when you run `Start-Service` on it?",
       "answer": "It fails until the start type is changed",
       "wrong": [
-        "It starts the service once",
-        "It starts the service and enables it",
-        "It restarts the server"
+        "It starts once, and stays Disabled after the next restart",
+        "It starts and becomes Automatic",
+        "It starts after the next restart"
       ],
       "why": "Disabled means it may not be started at all."
     },
     {
       "id": "boot",
-      "prompt": "A service is running and its start type is Manual. What happens after a restart?",
+      "prompt": "A service is running and its start type is Manual. What can you expect after the server restarts?",
       "answer": "It stays stopped unless something asks for it",
       "wrong": [
-        "It starts as before",
+        "It starts as before, because it was running",
         "It is removed from the list of services",
-        "It becomes Disabled"
+        "It changes itself to Automatic"
       ],
-      "why": "Only Automatic services are started at boot."
+      "why": "The state now says nothing about the next start. The start type does."
     },
     {
       "id": "auto2",
-      "prompt": "A service works after you start it, but is down again after every restart. What do you check?",
-      "answer": "Its start type, which should be Automatic",
+      "prompt": "You are about to stop a service on a busy server. What should you look at first?",
+      "answer": "Which services and people depend on it",
       "wrong": [
-        "Whether it is running as your account",
-        "Whether its window is open",
-        "Whether the server has enough screen space"
+        "How long the server has been running since its last restart",
+        "How long the server has been on",
+        "Whether your window is wide enough"
       ],
-      "why": "Manual services wait to be asked."
+      "why": "Stopping it can stop others, and interrupts whoever is using it."
     },
     {
       "id": "account2",
-      "prompt": "Why not run every service as `LocalSystem`?",
-      "answer": "A fault or attack in it could then do nearly anything",
+      "prompt": "A program works when you run it yourself but fails as a service. What differs first of all?",
+      "answer": "The account it runs as",
       "wrong": [
-        "Services that run as `LocalSystem` cannot be set to start automatically",
-        "Only one service may use that account",
-        "It makes the service slower"
+        "The version of the program",
+        "The speed of the processor",
+        "The size of the screen"
       ],
-      "why": "A service can do whatever its account can, so give it little."
+      "why": "A service uses its own account, with its own rights."
+    },
+    {
+      "id": "log",
+      "prompt": "A service stops right after starting. Where do you look for the reason?",
+      "answer": "The System and Application logs",
+      "wrong": [
+        "The list of firewall rules",
+        "The DNS server's zone",
+        "The printer queue"
+      ],
+      "why": "The Service Control Manager and the program record what went wrong."
     }
   ],
   "practice": [

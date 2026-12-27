@@ -5,17 +5,24 @@
   "title": "When a volume fills up",
   "skill": "windows-storage",
   "difficulty": 2,
-  "minutes": 9,
-  "summary": "Find out what grew before deleting anything, and why the usual clean-up did not run.",
+  "minutes": 14,
+  "summary": "From disk to volume, finding what grew, freeing space safely and keeping it from filling again.",
   "after": [
     "windows-tasks"
   ],
   "parts": [
     {
-      "title": "Look before you delete",
+      "title": "Disks, partitions and volumes",
       "text": [
-        "`Get-Volume` shows each volume, its size and the space left. Then find where the space went: `Get-ChildItem -Recurse -File` piped to `Sort-Object Length -Descending` lists the largest files.",
-        "Size alone says nothing about whether a file is needed. Data, audit records and backups are often the largest and the ones to keep. Ask what writes a file and who reads it."
+        "A **disk** is the hardware, or a virtual one. It is divided into **partitions**. A **volume** is a formatted space that Windows can use, usually with a letter such as `C:` or `D:`. Server disks are often **GPT**, the newer layout for the partition table.",
+        "`Get-Disk`, `Get-Partition` and `Get-Volume` show the three levels. **NTFS** is the usual file system. **ReFS** is used for some large data volumes."
+      ]
+    },
+    {
+      "title": "How full is it?",
+      "text": [
+        "`Get-Volume` shows each volume's size and the space left. A full volume breaks things in ways that do not mention disks: programs cannot save, databases stop, updates fail and logs go quiet.",
+        "A full system volume is the most serious, because Windows itself needs room to work."
       ],
       "walk": [
         {
@@ -26,10 +33,31 @@
       ]
     },
     {
-      "title": "Why it filled",
+      "title": "Find what grew",
       "text": [
-        "Logs that grow need something that trims them, often a scheduled task. If the disk filled, check whether that task is enabled, when it last ran and with what result: `Get-ScheduledTask` and `Get-ScheduledTaskInfo`.",
-        "Deleting by hand buys time. Making the clean-up run again is what stops it coming back. A clean-up script deserves reading too: check what it stops, moves or deletes."
+        "`Get-ChildItem -Recurse -File` piped to `Sort-Object Length -Descending` lists the largest files. Also look at when they changed: what grew recently is more telling than what has always been large.",
+        "Size says nothing about whether a file is needed. Data, audit records and backups are often the largest and the ones to keep. Ask what writes a file and who reads it."
+      ]
+    },
+    {
+      "title": "Free space safely",
+      "text": [
+        "Remove only what you understand, such as old temporary files or logs past the time they must be kept. When unsure, move it to another volume instead of deleting it.",
+        "A program may still hold a file open. Deleting it then may fail, or the space may not come back until the program lets go."
+      ]
+    },
+    {
+      "title": "Make it stop coming back",
+      "text": [
+        "Deleting by hand buys time. Then ask why it filled. Something may be writing far more than usual, or a clean-up that should run may not be running.",
+        "Check the scheduled task or the program setting that is meant to trim the data: is it enabled, when did it last run, and with what result?"
+      ]
+    },
+    {
+      "title": "Making room",
+      "text": [
+        "If the data is all needed, the answer is more space. A volume can be extended with `Resize-Partition` when there is free space right after it on the disk. A virtual disk has to be made larger in the hypervisor first.",
+        "Extending is far easier than shrinking. Have a backup before you change partitions, and set an alert for low space so you hear before users do."
       ]
     }
   ],
@@ -41,42 +69,53 @@
       "wrong": [
         "Format the volume and restore it from a backup",
         "Delete the largest file that you can find on it",
-        "Restart the server and see whether space returns"
+        "Restart the server to see whether space returns"
       ],
       "why": "The largest file may be the one that matters most."
     },
     {
       "id": "again",
-      "prompt": "You cleared old logs and the disk filled again a week later. What was missed?",
-      "answer": "Why nothing was trimming them",
+      "prompt": "You cleared old files, and a week later the volume is full again. What was missed?",
+      "answer": "The reason the files kept piling up",
       "wrong": [
-        "A second restart",
-        "A larger page file",
-        "Giving the log folder a different name"
+        "A second restart of the server",
+        "A larger page file on the system drive",
+        "A new letter for the data volume"
       ],
       "why": "Fix the cause as well as the symptom."
     },
     {
       "id": "info",
-      "prompt": "Which command shows when a scheduled task last ran and its result?",
-      "answer": "Get-ScheduledTaskInfo",
+      "prompt": "A program starts failing to save, with an error that does not mention disks. Why check free space anyway?",
+      "answer": "A full volume causes many kinds of error",
       "wrong": [
-        "Get-Volume",
-        "Get-EventLog -List",
-        "Get-Process"
+        "Free space is always the cause of errors",
+        "Programs cannot report errors about disks",
+        "Checking it frees some of the space"
       ],
-      "why": "It reports LastRunTime, LastTaskResult and NextRunTime."
+      "why": "It is quick to check and breaks many things."
     },
     {
-      "id": "script",
-      "prompt": "A nightly maintenance task runs a script and a service is down every morning. What is worth doing?",
-      "answer": "Read the script to see what it does to the service",
+      "id": "extend",
+      "prompt": "You want to extend `D:`, and the disk has no free space after it. What must happen first?",
+      "answer": "The disk itself has to get more room",
       "wrong": [
-        "Delete the task without looking",
-        "Start the service by hand every morning before people arrive",
-        "Give the service more rights"
+        "The volume has to be renamed",
+        "All its files have to be opened",
+        "The volume has to be given a shorter name first"
       ],
-      "why": "A scheduled script can stop services as part of its work."
+      "why": "A partition can only grow into free space next to it."
+    },
+    {
+      "id": "held",
+      "prompt": "You delete a large log, but free space barely changes. What is a likely reason?",
+      "answer": "A running program still has the file open",
+      "wrong": [
+        "Deleted files are kept for a full year",
+        "Windows keeps every deleted file on the volume for a year",
+        "The volume letter was assigned twice"
+      ],
+      "why": "The space is released when the last user of the file lets go."
     }
   ],
   "practice": [

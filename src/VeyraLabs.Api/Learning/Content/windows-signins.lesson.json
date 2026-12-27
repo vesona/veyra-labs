@@ -6,75 +6,106 @@
   "skill": "log-analysis",
   "difficulty": 3,
   "minutes": 15,
-  "summary": "A few Windows event numbers show who got in during a break-in, from where, and what they left behind.",
+  "summary": "Reading who signed in, how, why it failed, and what they did afterwards.",
   "after": [],
   "parts": [
     {
-      "title": "Sign-ins",
+      "title": "Where sign-ins are written",
       "text": [
-        "Windows records a successful sign-in in the Security log as event **4624** and a failed one as **4625**. The **logon type** says how: `2` at the keyboard, `3` over the network, `10` remote desktop.",
-        "For a remote desktop sign-in, also look for other events for the same account around that time, such as a type `3`. Compare their times and source addresses. The source address field says where a sign-in came from.",
-        "Many 4625 events from one outside address across many account names is **password spraying**: few passwords, many accounts, so no single account locks."
+        "Windows records a successful sign-in in the Security log as event **4624** and a failed one as **4625**, on the computer that was signed in to. In a domain, the **domain controller** also records the checking of the password or ticket.",
+        "An event names the account, the time and often where the request came from."
       ]
     },
     {
-      "title": "What stays behind",
+      "title": "How someone got in",
       "text": [
-        "Event **7045** in the System log means a new service was installed. It names the service and the program it runs. A service starts again after every restart, which is why intruders like it.",
-        "A new service is not proof of anything: installing software adds services too. Ask who was signed in at that moment, from where, and whether anyone expected it."
+        "The **logon type** says how. `2` is at the keyboard, `3` over the network, such as opening a share, `4` a scheduled task, `5` a service, `7` unlocking the screen and `10` remote desktop.",
+        "The same person can leave several of these within seconds. A remote desktop sign-in may come with a type `3` just before it. Compare times, accounts and source addresses before you read them as separate events."
       ]
     },
     {
-      "title": "Put them in order",
+      "title": "Why it failed",
       "text": [
-        "Start with what worries you and work back in time: the service, then the session that created it, then how that session began. Note each time, account and address. An explanation that fits every record is worth more than one alarming line."
+        "A 4625 event carries a **status** code that tells a wrong password from an unknown name, a disabled account or a locked one. The message on the user's screen says less than the log does."
+      ]
+    },
+    {
+      "title": "Patterns",
+      "text": [
+        "Many failures on one account suggest someone guessing its password, or a saved old password that a device keeps trying. Failures from one source across many names suggest **password spraying**: a few common passwords against many accounts, so that none locks.",
+        "A success after many failures matters most. It may mean the guess worked."
+      ]
+    },
+    {
+      "title": "What happens after",
+      "text": [
+        "Each sign-in has a **logon ID**, a number that later events on that computer carry too. It ties what was done to the session that did it. **4672** marks a session with administrator-level privileges.",
+        "Event **7045** in the System log means a new service was installed. A new service is not proof of anything, since installing software adds them too. Ask who was signed in then, from where, and whether anyone expected it."
+      ]
+    },
+    {
+      "title": "Put it in order",
+      "text": [
+        "Start with what worries you and work back in time: the change, then the session that made it, then how that session began. Note each time, account and address.",
+        "Then try the innocent explanation: planned work, a colleague, a tool that signs in by itself. Keep the one that fits every record."
       ]
     }
   ],
   "checks": [
     {
       "id": "type10",
-      "prompt": "A 4624 event has logon type 10. How did the person sign in?",
+      "prompt": "A 4624 event has logon type 10. How did the person get in?",
       "answer": "Over remote desktop",
       "wrong": [
         "At the keyboard",
-        "By reaching a shared folder",
+        "By opening a share",
         "As a scheduled task"
       ],
-      "why": "Type 10 is RemoteInteractive."
+      "why": "Type 10 is remote interactive."
     },
     {
       "id": "spray",
-      "prompt": "One outside address fails to sign in to forty accounts, once or twice each. What is this?",
+      "prompt": "One outside address fails against forty accounts, once or twice each. What does this suggest?",
       "answer": "Password spraying",
       "wrong": [
-        "One person who forgot a password",
+        "One forgetful user",
         "A full disk",
-        "A scheduled backup"
+        "A planned backup"
       ],
-      "why": "Few tries per account avoids lockouts."
+      "why": "Few tries for each account avoid lockouts."
     },
     {
       "id": "svc",
-      "prompt": "Which event says a new service was installed?",
-      "answer": "7045",
+      "prompt": "One account fails every few minutes, day and night, from one office laptop. What is a likely explanation?",
+      "answer": "Something on it is using an old saved password",
       "wrong": [
-        "4624",
-        "4625",
-        "4740"
+        "An attacker is spraying many accounts",
+        "The Security log is writing the same event again",
+        "The domain controller has stopped checking"
       ],
-      "why": "It is written to the System log by the Service Control Manager."
+      "why": "A steady rhythm from a known device often means a stored password."
     },
     {
       "id": "proof",
-      "prompt": "A service appears that you do not recognize. What do you check first?",
-      "answer": "Who was signed in when it was installed",
+      "prompt": "A new service you do not recognize appears. What helps most to judge it?",
+      "answer": "Who was signed in when it was installed, and from where",
       "wrong": [
-        "Delete the service and its program at once",
-        "Restart the server and see if it returns",
-        "Nothing, since new services are harmless"
+        "Whether its display name sounds like Windows",
+        "Whether it uses much processor time today",
+        "Whether its display name sounds like something that Windows itself would use"
       ],
       "why": "The same event can be an installer or an intruder."
+    },
+    {
+      "id": "chain",
+      "prompt": "You have an event made by a process and want the sign-in it belongs to. What links them?",
+      "answer": "The logon ID",
+      "wrong": [
+        "The event level",
+        "The log's size",
+        "The server's name"
+      ],
+      "why": "Events from one session carry the same logon ID."
     }
   ],
   "practice": [],

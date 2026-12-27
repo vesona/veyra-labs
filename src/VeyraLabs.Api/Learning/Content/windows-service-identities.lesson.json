@@ -5,17 +5,24 @@
   "title": "Who a service runs as",
   "skill": "windows-services",
   "difficulty": 2,
-  "minutes": 10,
-  "summary": "The account behind a service decides what it can reach, on the machine and across the network.",
+  "minutes": 14,
+  "summary": "The account behind a service decides what it can reach, here and across the network.",
   "after": [
     "windows-services"
   ],
   "parts": [
     {
+      "title": "Why the account matters",
+      "text": [
+        "A service acts with the rights of its account. If someone takes over the program, they get those rights. So the question for every service is: what is the least it needs to do its job?",
+        "It needs those rights in two places: on its own computer, and on other computers that it reaches over the network."
+      ]
+    },
+    {
       "title": "Built-in accounts",
       "text": [
-        "**LocalSystem** has very wide rights on the machine and uses the computer's account on the network. **NetworkService** has few local rights and also uses the computer's account on the network. **LocalService** has few local rights and reaches the network anonymously.",
-        "A service that is taken over gives the attacker whatever its account can do. Pick the smallest one that works."
+        "**LocalSystem** has very wide rights on the computer. **NetworkService** and **LocalService** have few. On the network, LocalSystem and NetworkService appear as the computer's own account, and LocalService connects anonymously.",
+        "None of them has a password for you to manage."
       ],
       "walk": [
         {
@@ -26,46 +33,88 @@
       ]
     },
     {
-      "title": "Accounts made for one service",
+      "title": "Virtual accounts",
       "text": [
-        "A **virtual account**, `NT SERVICE\\name`, belongs to one service and needs no password. File permissions can name it, so only that service gets the access. On the network it appears as the computer.",
-        "In a domain, a **group managed service account** is one domain account that several servers can use. Its password is created and rotated by the domain, so nobody has to know it."
+        "A **virtual account**, written `NT SERVICE\\name`, belongs to one service and needs no password. Permissions can name it, so only that service gets the access. On the network it too appears as the computer."
+      ]
+    },
+    {
+      "title": "Domain accounts for services",
+      "text": [
+        "A service that must act under one identity on several computers needs a domain account. An ordinary user account used this way has a password that someone has to set and change in every place it is stored.",
+        "A **group managed service account** solves that. The domain creates and changes its password, and only the computers you name may use it."
+      ]
+    },
+    {
+      "title": "Stored passwords go stale",
+      "text": [
+        "When a service or a web application pool runs as a named account, Windows keeps the password with it. If the account's password changes and the stored one does not, the next start fails. The account may then be locked by the repeated attempts.",
+        "A named account also needs the right to **log on as a service**."
+      ]
+    },
+    {
+      "title": "Choosing",
+      "text": [
+        "Start from the smallest: a virtual account or ApplicationPoolIdentity when only this computer is involved. A group managed service account when a domain identity is needed. LocalSystem only when the program really requires it.",
+        "`Get-CimInstance Win32_Service` shows the account of each service in `StartName`. An administrator account running a service is worth questioning."
       ]
     }
   ],
   "checks": [
     {
       "id": "system",
-      "prompt": "A web service needs to read one folder. Why not run it as LocalSystem?",
-      "answer": "A flaw in it would hand over nearly the whole machine",
+      "prompt": "A small web service only needs to read one folder. Why not run it as LocalSystem?",
+      "answer": "A flaw in it would give away nearly the whole computer",
       "wrong": [
-        "LocalSystem cannot read folders",
+        "LocalSystem is not able to read folders",
         "LocalSystem services cannot start at boot",
-        "It needs a password that expires and has to be typed in at each start"
+        "LocalSystem is not able to read folders that people have made themselves"
       ],
       "why": "The account's rights become the attacker's rights."
     },
     {
       "id": "virtual",
-      "prompt": "A service running as `NT SERVICE\\app` reads a file share on another server in the domain. Which identity does that server see?",
+      "prompt": "A service running as `NT SERVICE\\app` opens a share on another server in the domain. Which identity does that server see?",
       "answer": "The computer account",
       "wrong": [
         "An anonymous user",
-        "The person signed in",
-        "A local account called app"
+        "The signed-in person",
+        "A local user named app"
       ],
-      "why": "Virtual accounts use the computer's credentials on the network."
+      "why": "A virtual account uses the computer's credentials on the network."
     },
     {
       "id": "gmsa",
-      "prompt": "The same service runs on three servers and needs one domain identity. What fits?",
+      "prompt": "The same application runs on three servers and needs one domain identity. What fits best?",
       "answer": "A group managed service account",
       "wrong": [
-        "A shared administrator password",
-        "LocalService",
-        "Three virtual accounts"
+        "A shared administrator account",
+        "The LocalService account",
+        "Three separate virtual accounts"
       ],
-      "why": "One account, usable by the authorised servers, with the password managed by the domain."
+      "why": "One identity, limited to those servers, with the password handled by the domain."
+    },
+    {
+      "id": "stale",
+      "prompt": "A service ran for months, then failed at the next restart just after a password was changed. What do you suspect?",
+      "answer": "The service still holds the old password",
+      "wrong": [
+        "The service's program was deleted",
+        "The service's program was deleted by the change of password",
+        "The service became Manual by itself"
+      ],
+      "why": "The stored password is only tried when the service starts."
+    },
+    {
+      "id": "anon",
+      "prompt": "Which built-in account connects to other computers without the computer's identity?",
+      "answer": "LocalService",
+      "wrong": [
+        "LocalSystem",
+        "NetworkService",
+        "Administrator"
+      ],
+      "why": "LocalService connects anonymously."
     }
   ],
   "practice": [

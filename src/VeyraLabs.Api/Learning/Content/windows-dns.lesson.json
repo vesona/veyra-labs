@@ -5,22 +5,35 @@
   "title": "How a name becomes an address",
   "skill": "windows-dns",
   "difficulty": 2,
-  "minutes": 9,
-  "summary": "A DNS server holds the records; clients and servers remember answers for a while.",
+  "minutes": 14,
+  "summary": "How a name becomes an address, who is asked, what is remembered and how to find where an answer goes wrong.",
   "after": [],
   "parts": [
     {
-      "title": "Records in zones",
+      "title": "Why names exist",
       "text": [
-        "A DNS **zone** holds the records for a domain. An **A** record gives a name an IPv4 address. A **CNAME** makes a name an alias for another name.",
-        "On a Windows DNS server, `Get-DnsServerResourceRecord -ZoneName` lists them. `Resolve-DnsName` asks the question a client would ask, and `-Server` chooses whom to ask."
+        "Computers connect to **IP addresses**. People remember names. **DNS**, the Domain Name System, is how a name becomes an address. It works like a directory shared among many servers.",
+        "A full name such as `app.example.com` reads from the right: `com`, then `example` within it, then `app`."
       ]
     },
     {
-      "title": "Old answers stay for a while",
+      "title": "Who asks whom",
       "text": [
-        "Each record has a **time to live**. Until it runs out, a client or server may keep using the answer it already has. `Clear-DnsClientCache` empties a client's cache and `Clear-DnsServerCache` the server's.",
-        "An entry in a machine's `hosts` file is used before DNS is asked. Editing one hosts file fixes one machine, and hides the real fault from everyone else."
+        "Your computer asks the DNS server in its network settings. That server either holds the answer itself, or finds it by asking others, or passes the question to a **forwarder**, another DNS server it trusts.",
+        "A server that holds the real records for a name is **authoritative** for it. In a company the internal DNS server is authoritative for internal names, and public DNS knows nothing about them. A computer pointed at the wrong DNS server can reach the internet and still find no internal system."
+      ]
+    },
+    {
+      "title": "Records in zones",
+      "text": [
+        "A **zone** holds the records for a domain. An **A** record gives a name an IPv4 address and **AAAA** an IPv6 one. **CNAME** makes a name an alias of another name. **MX** says where mail goes. **PTR** gives the name for an address. **SRV** says which server offers a service, which Active Directory relies on.",
+        "On a Windows DNS server, `Get-DnsServerResourceRecord -ZoneName` lists them."
+      ]
+    },
+    {
+      "title": "Asking",
+      "text": [
+        "`Resolve-DnsName` asks as a client would. `-Server` chooses whom to ask, so you can compare what two servers say. `-Type` picks the kind of record."
       ],
       "walk": [
         {
@@ -28,6 +41,26 @@
           "output": "Name      Type IPAddress\n----      ---- ---------\nlocalhost AAAA ::1\nlocalhost    A 127.0.0.1",
           "note": "One name, two records: an AAAA for IPv6 and an A for IPv4."
         }
+      ]
+    },
+    {
+      "title": "Old answers stay for a while",
+      "text": [
+        "Each record has a **time to live**. Until it runs out, a client or server may keep using the answer it has. That is why a change reaches different people at different moments.",
+        "`Get-DnsClientCache` shows what a computer remembers and `Clear-DnsClientCache` empties it. `Clear-DnsServerCache` does so on a DNS server. A \"this name does not exist\" answer can be remembered too."
+      ]
+    },
+    {
+      "title": "The hosts file",
+      "text": [
+        "Each computer has a `hosts` file that maps names to addresses by hand, and it is used before DNS is asked. It is handy for a test.",
+        "As a repair it helps one computer, hides the real fault from everyone else and is easily forgotten. When one machine gets a different answer from all the others, look there."
+      ]
+    },
+    {
+      "title": "Narrowing it down",
+      "text": [
+        "Separate the two halves. Does the address answer? Then is the name giving the right address? Compare the answer on this computer, the answer straight from the server, and what the record really holds. Where they first differ is where to look."
       ]
     }
   ],
@@ -45,36 +78,47 @@
     },
     {
       "id": "ttl",
-      "prompt": "You corrected a record and one client still gets the old address. What is a likely reason?",
-      "answer": "It keeps the old answer until its time runs out",
+      "prompt": "A record was corrected, the server answers correctly, and one client still gets the old address. Why?",
+      "answer": "The client still remembers the old answer",
       "wrong": [
-        "Every machine in the domain must be restarted",
-        "An A record cannot be changed once it is made",
-        "The client never asks any DNS server for names"
+        "A record can only be changed once a day",
+        "The client never asks a DNS server",
+        "The server answers some clients from memory forever"
       ],
-      "why": "Clearing its cache makes it ask again."
+      "why": "It keeps the answer until the time to live runs out, or the cache is cleared."
     },
     {
       "id": "hosts",
-      "prompt": "Why is adding a hosts file entry a poor fix for a wrong record?",
-      "answer": "It only changes the answer on that one machine",
+      "prompt": "Why is a hosts file entry a poor repair for a wrong DNS record?",
+      "answer": "Only that one computer gets the new answer",
       "wrong": [
-        "The hosts file is only read after DNS answers",
-        "It stops the DNS server from working properly",
-        "The hosts file only works for IPv6 addresses"
+        "The hosts file is read after DNS has answered",
+        "It stops the DNS server from working",
+        "It can only hold IPv6 addresses"
       ],
       "why": "Everyone else still gets the wrong answer."
     },
     {
       "id": "ask",
-      "prompt": "How do you ask one particular DNS server for a name?",
-      "answer": "Resolve-DnsName with -Server",
+      "prompt": "One computer cannot find internal names but can browse the internet. What do you check?",
+      "answer": "Which DNS server it is set to use",
       "wrong": [
-        "Get-Service with -Name",
-        "Test-Connection with -Count",
-        "Get-NetAdapter"
+        "Whether its screen is turned on",
+        "The speed of its network cable",
+        "The certificate of the website"
       ],
-      "why": "It shows what that server answers, apart from your own cache."
+      "why": "A public DNS server knows nothing of internal names."
+    },
+    {
+      "id": "split",
+      "prompt": "A name gives one address on your computer and another when you ask the server directly. What does that show?",
+      "answer": "Your computer is using something of its own",
+      "wrong": [
+        "The server holds two different zones for the one name",
+        "The network cable is damaged",
+        "The record does not exist"
+      ],
+      "why": "A cache or a hosts file on your computer is the next place to look."
     }
   ],
   "practice": [

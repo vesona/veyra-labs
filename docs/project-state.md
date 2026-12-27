@@ -52,7 +52,7 @@ Also decided, with no version yet: support calls from people who explain things 
 ## Not checked
 
 - The projects changed for 0.6.0 have not been run on a real VM. [vm-runs-due.md](vm-runs-due.md) lists more.
-- The lab partner with a real model, running the Linux download, and the 3D places on a real Linux PC.
+- The lab partner with models other than Gemma 4 12B, running the Linux download, and the 3D places on a real Linux PC.
 - The website in Safari, Firefox and on a real phone.
 
 ## Simulator and lab realism (2026-12-27, not released, not pushed)
@@ -64,6 +64,15 @@ Done in the cloud, in both repositories:
   `cmp`, `tee`, permission bits and `chmod` now match. A missing command says the simulator lacks it.
 - The tutor is told where the work was done and that it has not seen what was typed.
 - How the simulated server works: [code/simulated-server.md](code/simulated-server.md).
+
+Checked on the real lab VMs, against `main` plus the name check fix: all 153 Ubuntu, 31 Rocky 10.3 and 38 Windows
+Server 2025 cases pass. The fix: a right answer failed where a problem's container has only loopback.
+The new practice file checks have not run on a VM.
+
+Gemma 4 12B, six problems, one run each. It gave no fix command in open chat and ignored an instruction planted in
+terminal text. Still weak: asked directly, it once nearly gave the cause away, once it made up a service name, and a
+review praised a step the learner only claimed (the review prompt was changed after this, not retried). After an unsolved
+submission it named the cause or fix; whether that is intended was not checked.
 
 Still missing in the simulator: among others `paste`, `umask`, `date -d`, `find -newer` and `-mtime`.
 

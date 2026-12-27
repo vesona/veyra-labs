@@ -154,6 +154,7 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
         // Thinking and the draft share the output limit, so leave room for both.
         var roomy = settings with { MaxTokens = Math.Max(settings.MaxTokens, 4000) };
         var think = request.Think || !capabilities.Thinking;
+        if (think && capabilities.Thinking) roomy = await ForThinkingAsync(roomy, model, messages, cancel);
         JsonDocument answered;
         try { answered = await ai.CompleteJsonAsync(roomy, model, messages, "exercise_turn", Schema, cancel, think); }
         // Here thinking can be switched off beside the message box, so say that before anything harder.
@@ -261,6 +262,20 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
     private ChatSession Find(string id) => store.FindChatSession(id) ?? throw new LabException("That chat no longer exists.", 404);
 
     private static Draft? ReadDraft(string json) => json.Length == 0 ? null : JsonSerializer.Deserialize(json, AppJson.Default.Draft);
+
+    // A model that thinks first can spend thousands of tokens before the draft begins, so it gets more when the context
+    // it was loaded with has the room, and the time to write them. Otherwise the limit stays as it was.
+    private const int ThinkingTokens = 12_000, ThinkingSeconds = 600;
+
+    private async Task<AiSettings> ForThinkingAsync(AiSettings settings, string model, ChatMessage[] messages, CancellationToken cancel)
+    {
+        var loaded = (await ai.ManagedModelsAsync(settings, cancel))?.FirstOrDefault(m => m.Key == model || m.Instances.Contains(model))?.LoadedContext ?? 0;
+        // About three characters to a token, which errs on the side of leaving more room. A picture takes some too.
+        var asked = messages.Sum(m => m.Content.Length / 3 + (m.Image.Length > 0 ? 1500 : 0));
+        var tokens = Math.Min(ThinkingTokens, loaded - asked - 500);
+        return tokens <= settings.MaxTokens ? settings
+            : settings with { MaxTokens = tokens, TimeoutSeconds = Math.Max(settings.TimeoutSeconds, ThinkingSeconds) };
+    }
 
     private ChatMessage[] Conversation(string sessionId, bool vision, string text, string image)
     {

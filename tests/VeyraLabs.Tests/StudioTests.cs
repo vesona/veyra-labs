@@ -16,6 +16,8 @@ public sealed class FakeStudioServer : HttpMessageHandler
     public List<(string Path, string Body)> Requests { get; } = [];
     public bool Vision = true;
     public bool Describes = true;
+    /// <summary>The context the model was loaded with. Zero for a server that does not say what is loaded.</summary>
+    public int Loaded;
     public string Reply = "";
     /// <summary>Runs while the model is "thinking".</summary>
     public Func<Task>? Meanwhile;
@@ -27,6 +29,13 @@ public sealed class FakeStudioServer : HttpMessageHandler
     {
         var path = request.RequestUri!.AbsolutePath;
         Requests.Add((path, request.Content is null ? "" : await request.Content.ReadAsStringAsync(cancel)));
+        if (path == "/api/v1/models" && Loaded > 0)
+            return Json(JsonSerializer.Serialize(new
+            {
+                models = new[] { new { key = "tiny-model", max_context_length = 128_000,
+                    loaded_instances = new[] { new { id = "tiny-model", config = new { context_length = Loaded } } },
+                    capabilities = new { vision = Vision, reasoning = new { allowed_options = new[] { "off", "on" } } } } },
+            }));
         if (path == "/api/v1/models")
             return Describes
                 ? Json(JsonSerializer.Serialize(new
@@ -75,6 +84,23 @@ public sealed class StudioTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, (await Send(session.Id, "something about printers")).StatusCode);
 
         Assert.Equal("[]", await _http.GetStringAsync("/api/studio/sessions"));
+    }
+
+    [Theory]
+    [InlineData(64_000, true, 12_000, 12_000)]  // plenty of room
+    [InlineData(8_000, true, 4_001, 7_500)]     // what fits beside the conversation
+    [InlineData(2_000, true, 4_000, 4_000)]     // too small to give more
+    [InlineData(64_000, false, 4_000, 4_000)]   // not thinking
+    public async Task A_thinking_model_gets_as_much_reply_as_its_context_allows(int context, bool think, int least, int most)
+    {
+        _model.Loaded = context;
+        _model.Answer("No idea yet.", "", "");
+        var session = await Session();
+
+        (await Send(session.Id, "something about printers", think: think)).EnsureSuccessStatusCode();
+
+        var chat = _model.Requests.Last(r => r.Path.EndsWith("/chat/completions")).Body;
+        Assert.InRange(JsonDocument.Parse(chat).RootElement.GetProperty("max_tokens").GetInt32(), least, most);
     }
 
     [Fact]

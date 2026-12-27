@@ -66,7 +66,7 @@ async function start(fresh) {
   if (fresh) rmSync(data, { recursive: true, force: true })
   mkdirSync(data, { recursive: true })
   const from = performance.now()
-  app = spawn(exe, [`--urls=${url}`, '--OpenBrowser=false'], { cwd: join(exe, '..'), env: { ...process.env, VEYRALABS_DATA: data }, stdio: 'ignore', windowsHide: true })
+  app = spawn(exe, [`--urls=${url}`, '--OpenBrowser=false'], { cwd: join(exe, '..'), env: { ...process.env, VEYRALABS_DATA: data, SignIn: 'false' }, stdio: 'ignore', windowsHide: true })
   for (let i = 0; ; i++) {
     if (await fetch(url + '/').then((r) => r.ok, () => false)) break
     if (i > 3000 || app.exitCode !== null) throw new Error('The app did not start.')

@@ -123,7 +123,7 @@ through it piece by piece, and [PROGRESS.md](PROGRESS.md) records what is verifi
 
 ## Before you use it
 
-- It is a single-user tool. It listens on your own computer only and has no sign-in, so do not expose it to a network.
+- It is a single-user tool. It listens on your own computer only, so do not expose it to a network.
 - Use only disposable VMs. Exercises break things, and the lab key gives full control of the VM.
 - A PowerShell script runs as you and can change anything you can. Read it before you run it.
 - Do not type real passwords or secrets into it, above all with an AI server on another machine.

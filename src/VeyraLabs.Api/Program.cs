@@ -120,7 +120,13 @@ catch (IOException)
 }
 using var held = running;
 
+builder.Services.AddSingleton(new SignIn(dataDirectory));
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, SignInJson.Default));
+
 var app = builder.Build();
+// Switched off only by the tools and tests that call the app themselves.
+var signIn = app.Configuration.GetValue("SignIn", true) ? app.Services.GetRequiredService<SignIn>() : null;
+signIn?.Ready();
 app.Services.GetRequiredService<Studio>().LoadSaved(app.Logger);
 var settings = app.Services.GetRequiredService<Store>();
 app.Services.GetRequiredService<ExerciseLibrary>().Chosen = () => settings.ChosenSystem();
@@ -145,6 +151,14 @@ app.Use(async (context, next) =>
     if (!local || (from is not null && !System.Net.IPAddress.IsLoopback(from)) || (origin.Length > 0 && !origin.Equals($"{request.Scheme}://{request.Host}", StringComparison.OrdinalIgnoreCase)))
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return;
+    }
+    // The pages themselves hold nothing private. /api/running is what a second start asks before it can sign in.
+    if (signIn is not null && (request.Path.StartsWithSegments("/api") || request.Path.StartsWithSegments("/hubs"))
+        && !request.Path.StartsWithSegments("/api/signin") && !request.Path.StartsWithSegments("/api/running") && !signIn.Allows(context))
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        await context.Response.WriteAsJsonAsync(new ApiError("Reload the page to sign in."), AppJson.Default.ApiError);
         return;
     }
     try
@@ -291,13 +305,14 @@ api.MapPost("/soc/plan", (PlanShift r, SocAssistant a, CancellationToken cancel)
 VeyraLabs.Api.Mine.MyContent.Endpoints(api);
 
 app.MapHub<TerminalHub>("/hubs/terminal");
+signIn?.Map(app);
 app.MapServerChecks();
 app.MapFallbackToFile("index.html");
 if (app.Configuration.GetValue("OpenBrowser", SingleFile.Active))
     app.Lifetime.ApplicationStarted.Register(() =>
     {
         var url = app.Urls.FirstOrDefault() ?? "http://localhost:5180";
-        if (!TryOpen(url)) app.Logger.LogWarning("Open {Url} in your browser.", url);
+        if (!TryOpen(signIn?.Open(url) ?? url)) app.Logger.LogWarning("Open {Url} in your browser.", url);
     });
 app.Run();
 

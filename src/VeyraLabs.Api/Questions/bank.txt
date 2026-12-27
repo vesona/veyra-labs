@@ -39,7 +39,7 @@ h The service should read but not change it, and nobody else should see it.
 e The service reads through its group, cannot change the file, and other users get nothing.
 = sudo-test 2 access,program
 ? How can you check whether the user svc can read /etc/app.conf without signing in as svc?
-+ sudo -u svc test -r /etc/app.conf && echo yes
++ sudo -u svc bash -c '[ -r /etc/app.conf ]' && echo yes
 - sudo cat /etc/app.conf
 - ls -l /etc/app.conf && getent passwd svc | cut -d: -f1
 - chmod --check svc /etc/app.conf
@@ -678,7 +678,7 @@ e Those ranges are not routed on the public internet.
 h 32 bits in all, 24 of them fixed.
 e 8 bits remain, giving 256 addresses, of which 254 can usually be given to hosts.
 = bind-all 3
-? What does a service listening on 0.0.0.0 accept?
+? `ss` shows a program listening on `0.0.0.0:8080`. Which connections can reach it?
 + Connections on every IPv4 address of the machine
 - Connections from the machine itself, and no others
 - No connections until a real address is set, either by hand or by DHCP
@@ -881,7 +881,7 @@ e -G alone sets the whole list.
 
 # scheduling
 = timer-unit 1 timer
-? Which command lists systemd timers and when each runs next?
+? A nightly job is run by a systemd timer, not by cron. How do you see when it runs next?
 + systemctl list-timers
 - crontab -l
 - systemctl status cron.d

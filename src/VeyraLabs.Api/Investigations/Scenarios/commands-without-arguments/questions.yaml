@@ -42,7 +42,7 @@ spec:
         type: singleChoice
         ref: verdict
         options:
-          - { id: a, text: "It was harmless: every command only read information" }
-          - { id: b, text: "It was an intrusion: account tools ran after hours" }
+          - { id: a, text: "It was harmless, because each command that ran is one that only reads information from the server" }
+          - { id: b, text: "It was an intrusion, because tools that change accounts were run after the end of working hours" }
           - { id: c, text: "It came from the administrator's own workstation; what the tools were asked to do is unknown, so confirm with them" }
-          - { id: d, text: "Nothing at all can be said without command lines" }
+          - { id: d, text: "Nothing at all can be said about who ran them or why, because the command lines were not recorded" }

@@ -102,6 +102,7 @@
     }
   ],
   "practice": [
+    "support-mail-outgoing",
     "inventory-firewall-block",
     "web-wrong-address"
   ]

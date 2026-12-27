@@ -95,6 +95,7 @@
     }
   ],
   "practice": [
+    "support-vpn-certificate",
     "inventory-firewall-allowlist",
     "inventory-hosts-ignored"
   ]

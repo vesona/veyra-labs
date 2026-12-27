@@ -17,7 +17,7 @@ wrong answers, hints and explanations were added. **That file is under CC BY 4.0
 The six tracks in `web/public/night/music` were made with Stable Audio and are under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **They are not under the MIT License.** You may reuse them,
 also commercially, if you give credit, link to the license and say what you changed. Credit them as
-**Veyra Labs by Vylera**, with a link to <https://github.com/vylera/veyra-labs>.
+**Veyra Labs by Vesona**, with a link to <https://github.com/vesona/veyra-labs>.
 
 ### Kenney Impact Sounds and Interface Sounds (CC0 1.0)
 

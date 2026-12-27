@@ -88,6 +88,7 @@ public sealed partial class AttemptService
     {
         var gate = GateOf(id);
         await gate.WaitAsync();
+        await Records.WaitAsync();
         try
         {
             var attempt = Find(id);
@@ -103,6 +104,10 @@ public sealed partial class AttemptService
             if (attempt.Box.Length > 0) await DiscardBoxAsync(attempt);
             return View(attempt);
         }
-        finally { gate.Release(); }
+        finally
+        {
+            Records.Release();
+            gate.Release();
+        }
     }
 }

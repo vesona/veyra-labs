@@ -40,7 +40,6 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
 {
     public const int PageSize = 100;
     private const int Groups = 50;
-    private readonly SemaphoreSlim _gate = new(1, 1);
 
     public InvestigationList List()
     {
@@ -57,7 +56,7 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
     {
         var kind = InvestigationKind.Find(id) ?? throw new LabException("Unknown investigation.", 404);
         var chosen = seed ?? Random.Shared.Next(1, 1_000_000);
-        await _gate.WaitAsync();
+        await attempts.Records.WaitAsync();
         try
         {
             var generated = await Task.Run(() => source.Generate(kind, chosen, CancellationToken.None));
@@ -71,7 +70,7 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
             store.AddEvent(attempt.Id, "Started", $"Veyra generated {generated.Events.Length.ToString("N0", CultureInfo.InvariantCulture)} log records to investigate.");
             return attempts.Get(attempt.Id);
         }
-        finally { _gate.Release(); }
+        finally { attempts.Records.Release(); }
     }
 
     public CaseView Case(string attemptId)
@@ -161,9 +160,9 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
     public CaseView RequestHint(string attemptId, string questionId)
     {
         // Held with submitting: a hint saved afterwards would write the finished attempt back as open.
-        _gate.Wait();
+        attempts.Records.Wait();
         try { return TakeHint(attemptId, questionId); }
-        finally { _gate.Release(); }
+        finally { attempts.Records.Release(); }
     }
 
     private CaseView TakeHint(string attemptId, string questionId)
@@ -189,7 +188,7 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
         var text = (request.Explanation ?? "").Trim();
         if (text.Length > 8000 || (text.Length < AttemptService.MinimumExplanation && !attempts.Find(attemptId).WritingOptional))
             throw new LabException($"Explain what happened and the evidence for it in at least {AttemptService.MinimumExplanation} characters.");
-        await _gate.WaitAsync();
+        await attempts.Records.WaitAsync();
         try
         {
             var (attempt, file) = Active(attemptId);
@@ -220,7 +219,7 @@ public sealed partial class InvestigationService(Store store, CaseStore cases, I
                 $"{results.Count(r => r.Correct)} of {results.Length} answers matched the record. Score {card.Score}, {card.Xp} XP.");
             return attempts.Get(attemptId);
         }
-        finally { _gate.Release(); }
+        finally { attempts.Records.Release(); }
     }
 
     private (AttemptRecord, CaseFile) Find(string attemptId)

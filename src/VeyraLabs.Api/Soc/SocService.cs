@@ -13,7 +13,6 @@ namespace VeyraLabs.Api.Soc;
 public sealed partial class SocService(Store store, CaseStore cases, IInvestigationSource source, AttemptService attempts)
 {
     private const int MostPins = 40;
-    private readonly SemaphoreSlim _gate = new(1, 1);
 
     private static InvestigationKind Kind => InvestigationKind.Shift;
 
@@ -32,7 +31,7 @@ public sealed partial class SocService(Store store, CaseStore cases, IInvestigat
         if (story.Length > 600) story = story[..600];
         var seed = request.Seed;
         var chosen = seed ?? Random.Shared.Next(1, 1_000_000);
-        await _gate.WaitAsync();
+        await attempts.Records.WaitAsync();
         try
         {
             if (store.Attempts().Any(a => a.ExerciseId == Kind.ExerciseId && a.Status == "active"))
@@ -48,7 +47,7 @@ public sealed partial class SocService(Store store, CaseStore cases, IInvestigat
             store.AddEvent(id, "Started", $"{shift.Alerts.Length} alerts from {shift.Cases.Length} companies, over {records.ToString("N0", CultureInfo.InvariantCulture)} log records.");
             return attempts.Get(id);
         }
-        finally { _gate.Release(); }
+        finally { attempts.Records.Release(); }
     }
 
     // The number of companies is kept on the attempt, because a short shift counts for less toward skills.
@@ -159,7 +158,7 @@ public sealed partial class SocService(Store store, CaseStore cases, IInvestigat
     /// <summary>The next hint on an alert. It costs points, as hints do everywhere.</summary>
     public async Task<ShiftView> HintAsync(string attemptId, string alertId)
     {
-        await _gate.WaitAsync();
+        await attempts.Records.WaitAsync();
         try
         {
             var (attempt, shift) = Active(attemptId);
@@ -175,7 +174,7 @@ public sealed partial class SocService(Store store, CaseStore cases, IInvestigat
             store.AddEvent(attempt.Id, $"Asked for a hint on alert {alert.Id}", $"{Scoring.HintPenalty} points off the score.");
             return View(attemptId);
         }
-        finally { _gate.Release(); }
+        finally { attempts.Records.Release(); }
     }
 
     public void RequireCase(string attemptId, string caseId)
@@ -203,7 +202,7 @@ public sealed partial class SocService(Store store, CaseStore cases, IInvestigat
     /// <summary>Saves verdicts, timelines and reports as they are made.</summary>
     public async Task<ShiftView> SaveAsync(string attemptId, ShiftWork work)
     {
-        await _gate.WaitAsync();
+        await attempts.Records.WaitAsync();
         try
         {
             var (attempt, shift) = Active(attemptId);
@@ -221,7 +220,7 @@ public sealed partial class SocService(Store store, CaseStore cases, IInvestigat
             cases.SaveShift(attempt.Id, next);
             return View(attemptId);
         }
-        finally { _gate.Release(); }
+        finally { attempts.Records.Release(); }
     }
 
     public async Task<AttemptView> SubmitAsync(string attemptId, SubmitShift request)
@@ -229,7 +228,7 @@ public sealed partial class SocService(Store store, CaseStore cases, IInvestigat
         var text = (request.Explanation ?? "").Trim();
         if (text.Length > 8000 || (text.Length < AttemptService.MinimumExplanation && !Find(attemptId).Attempt.WritingOptional))
             throw new LabException($"Sum up the shift for whoever takes over, in at least {AttemptService.MinimumExplanation} characters.");
-        await _gate.WaitAsync();
+        await attempts.Records.WaitAsync();
         try
         {
             var (attempt, shift) = Active(attemptId);
@@ -276,7 +275,7 @@ public sealed partial class SocService(Store store, CaseStore cases, IInvestigat
                 $"{results.Count(r => r.Correct)} of {results.Count} points matched the record. Score {card.Score}, {card.Xp} XP.");
             return attempts.Get(attemptId);
         }
-        finally { _gate.Release(); }
+        finally { attempts.Records.Release(); }
     }
 
     private CaseFile File(string caseId) => cases.Find(caseId) ?? throw new LabException("The files for this shift are gone.", 410);

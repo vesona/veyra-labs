@@ -9,14 +9,24 @@ not there yet. This is the order of stages, and where it stands today.
 | --- | --- | --- |
 | 1. First steps | Move around a server, handle files, edit a setting, say what an IP address is | Lessons, a first walk-through and two file tasks. More hands-on tasks would help |
 | 2. Run a Linux server | Manage accounts, permissions, services, logs, storage and the network, and fix them | The strongest part: lessons and many problems |
-| 3. Run a Windows Server | The same on Windows, plus Active Directory and Group Policy | Lessons are short. Problems need the person's own VM |
-| 4. Support people | Fix a user's PC, accounts, mail, Wi-Fi, VPN and printers, and explain it | A start: how to troubleshoot, ticket notes, a PC with no network, questions and one problem. Mail, Wi-Fi, VPN, printers and accounts are missing |
+| 3. Run a Windows Server | The same on Windows, plus Active Directory and Group Policy | Lessons go from the basics toward mid-level. Problems need the person's own VM |
+| 4. Support people | Fix a user's PC, accounts, mail, Wi-Fi, VPN and printers, and explain it | A start: how to troubleshoot, ticket notes, a PC with no network, questions and one problem. Lessons on accounts, mail, Wi-Fi, VPN and printers. Mail and VPN have one settings task each; Wi-Fi and printers have none |
 | 5. Networks | Plan addresses, build, and find where traffic stops | First lesson to a layered fault, with drills, one builder job and a review of the steps taken |
 | 6. Security | Notice an attack, find what happened, contain it | Investigations and alert shifts |
 | 7. Cloud and automation | Accounts and resources in a cloud, scripts for routine work | Scripting only |
 | 8. Judgment | Choose what to fix first, change safely, write it down, hand over | Projects, reviews, and unscored questions after two hard problems |
 
 Work on one stage until it is good before spreading to the next. Stage 1 comes first.
+
+## Topics on the path
+
+Checked by searching the lessons for each topic (12-27). The overview lessons (orders 70 to 78) are general
+knowledge, mostly not checked against a source.
+
+| Area | State |
+| --- | --- |
+| Windows | Updates, startup and recovery, and Microsoft 365 with Entra ID have short lessons (orders 123 and 124). Nothing hands-on for them |
+| Everything else | Has at least an overview. Hardware, virtual machines, cloud, network services, running systems, security, Macs and phones, data and automation have nothing hands-on |
 
 ## How a lesson becomes progress
 
@@ -35,6 +45,11 @@ Work on one stage until it is good before spreading to the next. Stage 1 comes f
 
 ## Writing a lesson that teaches
 
+The owner's rule: lessons cover the whole field, at least at a high level. A lesson is not a guide to a problem in the
+app. It teaches how something works and why, so that the learner can reason about problems they have not seen.
+
+- Never walk through, or give away, a problem's fault or fix. Use a made-up service, port and file for examples.
+  Linking the problem in `practice` is fine.
 - Teach a command before any problem needs it.
 - Say what it is for, what it prints, and what can go wrong.
 - Run every command and copy its real output. [The recipe](agents/lesson.md) says how.

@@ -1,0 +1,137 @@
+{
+  "id": "support-mail-outgoing",
+  "version": 1,
+  "title": "Mail arrives, but nothing sends",
+  "category": "Support",
+  "writingOptional": false,
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "ticket": "{who} can read new mail but everything they send stays in the outbox. Their mail settings and the program's log are in the folder mail in your home folder, with a message IT sent this week. Fix the settings, change nothing you do not need to, and write the ticket note.",
+  "learningObjectives": [
+    "Separate sending from receiving",
+    "Read a connection log before changing a setting",
+    "Keep encryption and certificate checks on"
+  ],
+  "skills": [
+    "support",
+    "networking"
+  ],
+  "variables": {
+    "who": [
+      "sam",
+      "priya",
+      "marek"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "mail/account.conf",
+        "text": "# Mail settings for {who}\n# security can be: none, tls (encrypted from the start) or starttls\naddress={who}@veyra.internal\nincoming_server=mail.veyra.internal\nincoming_port=993\nincoming_security=tls\noutgoing_server=mail.veyra.internal\noutgoing_port=25\noutgoing_security=none\ncheck_certificate=yes\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "mail/program.log",
+        "text": "08:51:02 incoming mail.veyra.internal:993 tls: signed in, 4 new messages\n08:52:40 outgoing mail.veyra.internal:25 none: connection timed out\n08:57:40 outgoing mail.veyra.internal:25 none: connection timed out\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "mail/it-notice.txt",
+        "text": "From: IT\nSubject: Mail changes from this week\n\nPort 25 is now only for mail between servers. Staff programs no longer reach it.\n\nStaff programs now send through the server's submission service, with your usual sign-in.\nIt starts each connection plain and then switches it to encryption.\nPorts 110 and 143 are closed. Reading mail has not changed.\nDo not turn certificate checking off. If you see a certificate warning, call us.\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "port",
+      "type": "home_file_has_line",
+      "label": "Sending uses the port staff programs can reach",
+      "args": {
+        "path": "mail/account.conf",
+        "line": "outgoing_port=587"
+      }
+    },
+    {
+      "id": "security",
+      "type": "home_file_has_line",
+      "label": "Sending is encrypted",
+      "args": {
+        "path": "mail/account.conf",
+        "line": "outgoing_security=starttls"
+      }
+    },
+    {
+      "id": "certificate",
+      "type": "home_file_has_line",
+      "label": "Certificate checking is still on",
+      "args": {
+        "path": "mail/account.conf",
+        "line": "check_certificate=yes"
+      },
+      "collateral": true
+    },
+    {
+      "id": "incoming-port",
+      "type": "home_file_has_line",
+      "label": "Reading mail is left as it was",
+      "args": {
+        "path": "mail/account.conf",
+        "line": "incoming_port=993"
+      },
+      "collateral": true
+    },
+    {
+      "id": "incoming-security",
+      "type": "home_file_has_line",
+      "label": "Reading mail is still encrypted",
+      "args": {
+        "path": "mail/account.conf",
+        "line": "incoming_security=tls"
+      },
+      "collateral": true
+    },
+    {
+      "id": "server",
+      "type": "home_file_has_line",
+      "label": "The mail server's name is unchanged",
+      "args": {
+        "path": "mail/account.conf",
+        "line": "outgoing_server=mail.veyra.internal"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Read the log first. Which direction works and which does not?",
+    "Then read what IT sent, and compare it with the outgoing lines of account.conf.",
+    "Which port does a mail program hand new mail to, and what is it called when a plain connection switches to encryption?",
+    "In ~/mail/account.conf set outgoing_port=587 and outgoing_security=starttls."
+  ],
+  "rootCause": "The mail program still sent on port 25 without encryption. Staff programs can no longer reach that port, so sending timed out while reading on 993 kept working.",
+  "takeaways": [
+    "Reading and sending use different ports, so one can fail alone.",
+    "A timeout on one port with another working points at that port, not at the password.",
+    "Turning a safety check off is not a fix."
+  ],
+  "cause": "The outgoing settings still used a port that staff can no longer reach",
+  "solution": [
+    "sed -i 's/^outgoing_port=.*/outgoing_port=587/; s/^outgoing_security=.*/outgoing_security=starttls/' ~/mail/account.conf"
+  ],
+  "judgment": [
+    {
+      "question": "The settings are changed. What shows that the problem is solved?",
+      "best": "One of the stuck messages leaves the outbox",
+      "others": [
+        "The settings file was saved without an error",
+        "New mail still arrives as it did before",
+        "The program opens without showing a warning"
+      ],
+      "why": "Only sending what was stuck tests what the person could not do."
+    }
+  ]
+}

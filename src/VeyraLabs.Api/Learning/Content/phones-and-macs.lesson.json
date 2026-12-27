@@ -1,0 +1,104 @@
+{
+  "id": "phones-and-macs",
+  "order": 77,
+  "title": "Macs, phones and tablets",
+  "skill": "support",
+  "difficulty": 2,
+  "minutes": 12,
+  "summary": "The same questions apply on every device. What differs is where the answers are and who controls the settings.",
+  "after": [
+    "support-troubleshooting"
+  ],
+  "parts": [
+    {
+      "title": "Same method",
+      "text": [
+        "Ask what changed, who else is affected and what the exact message says. Check storage, battery, updates and the network before anything clever."
+      ]
+    },
+    {
+      "title": "On a Mac",
+      "text": [
+        "**System Settings** holds most controls. **Activity Monitor** shows what uses the processor and memory, **Disk Utility** checks drives, and **Console** shows logs. The Terminal is a Unix shell, so `ls`, `ping` and `ssh` work much as on Linux.",
+        "Saved passwords sit in the **keychain**. **Time Machine** makes backups, and **FileVault** encrypts the disk: keep its recovery key somewhere safe."
+      ]
+    },
+    {
+      "title": "On phones",
+      "text": [
+        "Android and iOS keep each app in its own box and ask before it uses the camera, location or files. When an app misbehaves: update it, restart the phone, then clear or reinstall it, after checking its data is kept elsewhere.",
+        "For network trouble, try mobile data against Wi-Fi: it splits the phone from the network."
+      ]
+    },
+    {
+      "title": "Company control",
+      "text": [
+        "**Mobile device management** (MDM) lets a company set up devices, require a screen lock and encryption, install apps and erase a lost one. On a personal phone, a **work profile** or app rules keep company data apart from private things."
+      ]
+    },
+    {
+      "title": "Lost or replaced",
+      "text": [
+        "Report a lost device quickly: lock or erase it remotely and end its sign-ins. Before replacing one, move the **second-factor** app or make sure another way to sign in exists, or the person is locked out."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "lost",
+      "prompt": "A phone with company mail is left in a taxi. What comes first?",
+      "answer": "Lock or erase it remotely, and end its sign-ins",
+      "wrong": [
+        "Wait a week in case the driver brings it back",
+        "Send the owner a new charger for the next one",
+        "Change the Wi-Fi password at the office"
+      ],
+      "why": "The mail is open to whoever can unlock it."
+    },
+    {
+      "id": "split",
+      "prompt": "An app on a phone cannot connect on office Wi-Fi but works on mobile data. What does that suggest?",
+      "answer": "The office network is blocking something",
+      "wrong": [
+        "The phone's battery is nearly worn right out",
+        "The app is not installed correctly",
+        "The phone has too little free storage"
+      ],
+      "why": "The phone and app are the same in both tries."
+    },
+    {
+      "id": "factor",
+      "prompt": "Someone is about to trade in the phone that has their sign-in app. What do you do first?",
+      "answer": "Set up the app on the new phone while the old works",
+      "wrong": [
+        "Turn the second factor off for good",
+        "Wipe the old phone as soon as possible",
+        "Write their password down for them"
+      ],
+      "why": "Otherwise the codes leave with the old phone."
+    },
+    {
+      "id": "byod",
+      "prompt": "Staff read mail on their own phones. How is company data removed without erasing their photos?",
+      "answer": "A work profile that can be removed alone",
+      "wrong": [
+        "A full erase of the whole phone",
+        "Asking each of them to delete their mail app",
+        "Changing the phone's screen lock"
+      ],
+      "why": "Company data is kept in its own area."
+    },
+    {
+      "id": "vault",
+      "prompt": "A Mac's disk is encrypted and the person has forgotten their password. What saves the data?",
+      "answer": "The recovery key, or a backup",
+      "wrong": [
+        "Moving the disk into another Mac",
+        "Reinstalling the system over it",
+        "Holding the power button longer"
+      ],
+      "why": "Encryption means the disk is unreadable without the key."
+    }
+  ],
+  "practice": []
+}

@@ -14,40 +14,20 @@
     {
       "title": "What the web server says",
       "text": [
-        "Here a page was written in root's home directory and then moved with `mv` into the web folder. The server answers **403**. Its own error log says only that permission was denied, and guesses at directory permissions."
-      ],
-      "walk": [
-        {
-          "command": "sudo tail -1 /var/log/httpd/error_log",
-          "output": "(13)Permission denied: [client ::1:49738] AH00035: access to /demo.html denied (filesystem path '/var/www/html/demo.html') because search permissions are missing on a component of the path",
-          "note": "Shortened. The file modes may look perfectly fine."
-        }
+        "A web server that is refused a file answers **403**. Its error log says permission was denied and may blame folder permissions, because that is all it can tell. If the ordinary permissions look right, ask SELinux."
       ]
     },
     {
       "title": "What SELinux says",
       "text": [
-        "The audit log records the refusal. Read **comm** (the program), **path** (what it wanted), **scontext** (who asked) and **tcontext** (the label of the thing). A web page labeled **admin_home_t** kept the label of the place it came from."
-      ],
-      "walk": [
-        {
-          "command": "sudo ausearch -m avc -ts recent",
-          "output": "type=AVC msg=audit(1798059208.814:331): avc:  denied  { getattr } for  pid=2351 comm=\"httpd\" path=\"/var/www/html/demo.html\" dev=\"dm-0\" ino=8414976 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:admin_home_t:s0 tclass=file permissive=0",
-          "note": "permissive=0 means it was really refused."
-        }
+        "The audit log records each refusal as an **AVC** line, and `sudo ausearch -m avc -ts recent` shows the latest. Read **comm** (the program), **path** (what it wanted), **scontext** (who asked) and **tcontext** (the label of the thing). `permissive=0` means it was really refused.",
+        "SELinux allows a program only the labels its policy lists, whatever the file permissions say. A file takes a label from the folder it is created in, and keeps it when it is moved."
       ]
     },
     {
       "title": "Putting the label right",
       "text": [
         "`restorecon` gives a file the label the policy expects for where it now is. That fixes this one without changing any permission. A folder the policy does not know about needs a lasting rule with `semanage fcontext` first."
-      ],
-      "walk": [
-        {
-          "command": "sudo restorecon -v /var/www/html/demo.html",
-          "output": "Relabeled /var/www/html/demo.html from unconfined_u:object_r:admin_home_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
-          "note": "The page is served again."
-        }
       ]
     }
   ],

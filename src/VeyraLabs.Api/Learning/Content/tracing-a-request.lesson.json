@@ -27,67 +27,62 @@
       ],
       "walk": [
         {
-          "command": "getent hosts db.veyra.internal",
-          "output": "10.66.4.17      db.veyra.internal",
-          "note": "The name layer. This address is wrong for a database that runs here."
+          "command": "getent hosts db.shop.example",
+          "output": "192.0.2.10      db.shop.example",
+          "note": "The name step: compare this with the address the database really has."
         },
         {
           "command": "ip route get 127.0.0.1",
-          "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 1000\n    cache <local>",
-          "note": "The way layer. A request from the server to itself goes over `lo` and needs no router. For another machine, this line names the card and the gateway."
+          "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 0\n    cache <local>",
+          "note": "The way step. A request from a machine to itself goes over `lo` and needs no router."
         },
         {
           "command": "sudo ss -ltnp",
-          "output": "LISTEN 0 5 127.0.0.1:8081 users:((\"python3\",pid=812,fd=3))",
-          "note": "Something is listening, so a refusal is not the problem."
+          "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      5          127.0.0.1:9100      0.0.0.0:*    users:((\"python3\",pid=26,fd=3))",
+          "note": "Something is listening, on this machine only."
         },
         {
           "command": "sudo nft list ruleset",
-          "output": "(no rule mentions port 8081, policy accept)",
-          "note": "Nothing is dropping the packets."
+          "output": "",
+          "note": "No output: there are no firewall rules here, so nothing is being dropped."
         },
         {
-          "command": "curl -i http://127.0.0.1:8081/health",
+          "command": "curl -sS -i http://127.0.0.1:9100/health",
           "output": "HTTP/1.0 503 Service Unavailable",
-          "note": "The server answers but cannot work. Its journal says why."
+          "note": "The program answers but cannot do its work. Its log says why."
         }
       ]
     },
     {
       "title": "A fault, narrowed down",
       "text": [
-        "A health check on a server is refused. Before reading each command, say which step you would test and what answer would clear it."
+        "A request for a small test page on port 9000 is refused. Before reading each command, say which step you would test and what answer would clear it."
       ],
       "walk": [
         {
-          "command": "curl -i http://127.0.0.1:8081/health",
-          "output": "curl: (7) Failed to connect to 127.0.0.1 port 8081: Connection refused",
+          "command": "curl -sS -i http://127.0.0.1:9000/health",
+          "output": "curl: (7) Failed to connect to 127.0.0.1 port 9000 after 0 ms: Could not connect to server",
           "note": "The symptom. It is an address, not a name, so the name step cannot be the cause. Refused at once points at listening."
         },
         {
           "command": "ip route get 127.0.0.1",
-          "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 1000\n    cache <local>",
-          "note": "There is a way. Cross that off."
+          "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 1001\n    cache <local>",
+          "note": "There is a way. A request from a machine to itself goes over `lo` and needs no router. For another machine, this line names the card and the gateway."
         },
         {
-          "command": "sudo ss -ltn",
-          "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:Port\nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*\nLISTEN 0      4096      127.0.0.54:53         0.0.0.0:*",
-          "note": "Nothing listens on 8081. That is the failing step, so the firewall is not the thing to change."
+          "command": "ss -ltn",
+          "output": "State Recv-Q Send-Q Local Address:Port Peer Address:Port",
+          "note": "Nothing is listening at all. That is the failing step, so the firewall is not the thing to change."
         },
         {
-          "command": "systemctl status veyra-inventory",
-          "output": "○ veyra-inventory.service - Veyra inventory API\n     Loaded: loaded (/etc/systemd/system/veyra-inventory.service; enabled; preset: enabled)\n     Active: inactive (dead)",
-          "note": "Why nothing listens: the service is not running. Its journal would say why it stopped."
+          "command": "ss -ltn",
+          "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:Port\nLISTEN 0      5          127.0.0.1:9000      0.0.0.0:*",
+          "note": "Run again after whoever owns the program has started it. The reason it was not running is the next thing to find, in its logs."
         },
         {
-          "command": "sudo systemctl start veyra-inventory",
-          "output": "",
-          "note": "One change, aimed at the step that failed."
-        },
-        {
-          "command": "curl -i http://127.0.0.1:8081/health",
-          "output": "HTTP/1.0 200 OK\n\nok",
-          "note": "Proof from the same request that failed."
+          "command": "curl -sS -i http://127.0.0.1:9000/health",
+          "output": "HTTP/1.0 200 OK\nContent-type: application/octet-stream\nContent-Length: 3\n\nok",
+          "note": "Proof from the same request that failed. Some header lines left out."
         }
       ]
     }

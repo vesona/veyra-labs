@@ -5,74 +5,110 @@
   "title": "Shares and NTFS together",
   "skill": "windows-permissions",
   "difficulty": 2,
-  "minutes": 8,
-  "summary": "A shared folder has two sets of permissions, and a network user has to pass both.",
+  "minutes": 13,
+  "summary": "How share and file permissions combine, and how to work out what a person can really do.",
   "after": [
     "windows-permissions"
   ],
   "parts": [
     {
+      "title": "What a share is",
+      "text": [
+        "A **share** makes a folder reachable over the network, under a name such as `\\\\server\\plans`. The protocol is **SMB**, which normally uses TCP port 445.",
+        "`Get-SmbShare` lists the shares of a server and the folder behind each. Names ending in `$` are hidden from browsing, not protected."
+      ]
+    },
+    {
       "title": "Two lists",
       "text": [
-        "**NTFS** permissions sit on the files and folders and apply however they are reached. **Share** permissions sit on the share and apply only to people coming in over the network.",
-        "For a network user both are checked, and the more restrictive result wins. Changing one does not change the other."
+        "**NTFS** permissions sit on the files and folders and apply however they are reached. **Share** permissions sit on the share and apply only to people coming in over the network. A share has three levels: **Read**, **Change** and **Full Control**.",
+        "`Get-SmbShareAccess` shows the share's list, and `icacls` shows the folder's. Changing one does not change the other."
       ],
       "walk": [
         {
-          "command": "Get-SmbShareAccess -Name Reports | Format-Table Name,AccountName,AccessRight",
-          "output": "Name    AccountName   AccessRight\n----    -----------   -----------\nReports BUILTIN\\Users        Read",
-          "note": "The share list: over the network, users can read and no more."
+          "command": "Get-SmbShareAccess -Name Plans | Format-Table Name,AccountName,AccessRight",
+          "output": "Name  AccountName               AccessRight\n----  -----------               -----------\nPlans VEYRA-WIN\\Print Reviewers      Change",
+          "note": "The share's own list. One group may change files through it."
         }
       ]
     },
     {
       "title": "Working it out",
       "text": [
-        "Share **Read** with NTFS **Modify** gives read only over the network. Share **Full Control** with NTFS **Read** also gives read only.",
-        "The same user signed in on the server itself is not limited by the share at all. A common arrangement is a generous share and careful NTFS entries, so there is one place to manage."
-      ],
-      "walk": [
-        {
-          "command": "icacls C:\\Reports",
-          "output": "C:\\Reports NT AUTHORITY\\SYSTEM:(I)(OI)(CI)(F)\n           BUILTIN\\Administrators:(I)(OI)(CI)(F)\n           BUILTIN\\Users:(I)(OI)(CI)(RX)\n           BUILTIN\\Users:(I)(CI)(AD)\n           BUILTIN\\Users:(I)(CI)(WD)\n           CREATOR OWNER:(I)(OI)(CI)(IO)(F)",
-          "note": "The folder's own list lets users add files (AD and WD), but the share above still stops that over the network."
-        }
+        "Work out what each list allows the person, counting all their groups. Over the network they get only what both allow. So share Read with NTFS Modify gives read, and share Full Control with NTFS Read also gives read.",
+        "Signed in on the server itself, the share list is not used at all. That is why a test on the server can succeed while users fail."
+      ]
+    },
+    {
+      "title": "A design that stays manageable",
+      "text": [
+        "A common choice is a simple share list for the groups that use the folder, and the fine detail in NTFS, so there is one place to manage it.",
+        "Grant to groups, not to people. `Grant-SmbShareAccess` adds to a share's list and `Revoke-SmbShareAccess` removes from it."
+      ]
+    },
+    {
+      "title": "Who is connected",
+      "text": [
+        "Over the network the server has to know who you are. Windows may reuse an existing connection, so a changed group may not count until the person signs out and in again. `Get-SmbSession` shows who is connected and `Get-SmbOpenFile` which files are open.",
+        "If nobody can reach the share at all, think of the path before permissions: the name, port 445 through the firewall and the Server service."
       ]
     }
   ],
   "checks": [
     {
       "id": "both",
-      "prompt": "Share permission is Read and NTFS permission is Full Control. What can the user do over the network?",
+      "prompt": "The share gives a person Read and the folder gives them Full Control. What can they do over the network?",
       "answer": "Read only",
       "wrong": [
         "Everything",
-        "Nothing",
+        "Nothing at all",
         "Change but not delete"
       ],
-      "why": "The more restrictive of the two applies."
+      "why": "Over the network both lists must allow it."
     },
     {
       "id": "local",
-      "prompt": "The same user signs in on the server and opens the folder directly. Which permissions apply?",
-      "answer": "NTFS only",
+      "prompt": "The same person signs in on the server and opens the folder directly. Which permissions apply?",
+      "answer": "The folder's NTFS list only",
       "wrong": [
-        "Share only",
-        "Both, as before",
-        "Neither"
+        "The share's list only",
+        "Both lists, as before",
+        "Neither of the lists"
       ],
-      "why": "Share permissions apply only to access over the network."
+      "why": "The share list is used only for network access."
     },
     {
       "id": "edit",
-      "prompt": "Finance has NTFS Modify but cannot save through the share. What do you check?",
-      "answer": "The share permissions",
+      "prompt": "A test as that user on the server saves fine, yet saving from their desk fails. Which list has not been tested?",
+      "answer": "The share's list",
       "wrong": [
-        "The folder name",
-        "The DNS record of the client",
-        "The service start type"
+        "The folder's list",
+        "The DNS zone",
+        "The task list"
       ],
-      "why": "A share that allows only Read caps what NTFS would allow."
+      "why": "The local test never passed through the share."
+    },
+    {
+      "id": "hidden",
+      "prompt": "A share's name ends in `$`. What does that do?",
+      "answer": "Hides it from browsing, without limiting access",
+      "wrong": [
+        "Lets only members of the Administrators group open the folder",
+        "Encrypts the files inside it",
+        "Makes it read only for everyone"
+      ],
+      "why": "Anyone who knows the name and has permission can still open it."
+    },
+    {
+      "id": "path",
+      "prompt": "Nobody at all can open a share, not even those with full rights. What do you check before permissions?",
+      "answer": "Whether the server can be reached on port 445",
+      "wrong": [
+        "Whether the files have short names",
+        "Whether each user owns the files",
+        "Whether every user is the owner of the files inside the folder"
+      ],
+      "why": "A failure for everyone points at the path to the server."
     }
   ],
   "practice": [

@@ -1,0 +1,124 @@
+{
+  "id": "keeping-systems-running",
+  "order": 75,
+  "title": "Patching, watching and changing safely",
+  "skill": "support",
+  "difficulty": 2,
+  "minutes": 14,
+  "summary": "Most outages come from change, or from trouble nobody saw coming. Work so that both are small.",
+  "after": [
+    "backups"
+  ],
+  "parts": [
+    {
+      "title": "Know what you have",
+      "text": [
+        "An **inventory** lists each machine and service, who owns it, what it does and how important it is. Without it you cannot patch what you forgot, or know who to tell when it stops."
+      ]
+    },
+    {
+      "title": "Patching",
+      "text": [
+        "An update closes holes that are often public by the time you read about them. Apply **security updates** quickly, the most exposed systems first.",
+        "Try it on a test machine or a few users, then the rest in **rings**. Have a way back, and check afterwards that the service works, not only that the update installed. Software that no longer gets updates needs a plan to replace it."
+      ]
+    },
+    {
+      "title": "Watching",
+      "text": [
+        "**Monitoring** measures things over time: is it up, how full, how slow, how many errors. **Logs** say what happened. An **alert** should mean a person has something to do, and say what.",
+        "Too many alerts and people stop reading them. Test what the user does, such as loading the page, and not only whether the machine answers a ping."
+      ]
+    },
+    {
+      "title": "Changing",
+      "text": [
+        "Write down before a change: what, why, when, who is affected, how you will test it and how you will **roll back**. Have someone else read it. Choose a quiet time, and tell the people affected.",
+        "Change one thing at a time. An urgent fix still gets written down, afterwards."
+      ]
+    },
+    {
+      "title": "What comes first",
+      "text": [
+        "Sort by **impact** (how many, how badly) and **urgency** (how soon it matters). Everyone unable to work beats one person's second screen. A security problem in progress goes to the front.",
+        "An **SLA** is an agreed time to answer and fix. Say when you will next report, and do it, even with nothing new."
+      ]
+    },
+    {
+      "title": "During and after an outage",
+      "text": [
+        "One person leads, one talks to users, others fix. Keep a timeline. Restore service first, then find the cause.",
+        "Afterwards write what happened and what will change, without blaming a person. People who fear blame hide the facts you need."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "order",
+      "prompt": "Three tickets arrive: payroll is down on payday, one mouse is broken, and a printer icon looks odd. What first?",
+      "answer": "Payroll, for its impact and its deadline",
+      "wrong": [
+        "The mouse, because it is the quickest one to close",
+        "The icon, because it arrived first",
+        "Whichever person asks the loudest"
+      ],
+      "why": "Impact and urgency decide, not order of arrival."
+    },
+    {
+      "id": "rings",
+      "prompt": "A security update is out for every laptop. What is a sound way to apply it?",
+      "answer": "A small group first, soon followed by the rest",
+      "wrong": [
+        "All of them at once, in the middle of the day",
+        "None until the next yearly review of machines",
+        "Only the ones whose users ask for it"
+      ],
+      "why": "Rings catch a bad update while it is still small, without leaving the hole open for long."
+    },
+    {
+      "id": "back",
+      "prompt": "What should exist before you change a firewall on a distant server?",
+      "answer": "A way to undo it if you are locked out",
+      "wrong": [
+        "A second copy of the same new rule",
+        "A larger disk to hold the firewall's extra logs",
+        "A promise that nothing can go wrong"
+      ],
+      "why": "A wrong rule can cut the only way in."
+    },
+    {
+      "id": "noise",
+      "prompt": "The team ignores an alert channel with hundreds of messages a day. What do you do?",
+      "answer": "Keep alerts that need action, and fix the rest",
+      "wrong": [
+        "Add a louder sound to every message",
+        "Send the same alerts to more people",
+        "Turn monitoring off until things are calm again"
+      ],
+      "why": "An alert nobody acts on hides the one that matters."
+    },
+    {
+      "id": "ping",
+      "prompt": "Monitoring shows the web server answers ping, yet customers cannot order. What was missing?",
+      "answer": "A check of the ordering page itself",
+      "wrong": [
+        "A second ping sent from another room",
+        "A longer name for the server",
+        "A newer version of the ping program"
+      ],
+      "why": "Test what the user does."
+    },
+    {
+      "id": "blame",
+      "prompt": "A colleague's mistake caused an outage. What makes the review useful?",
+      "answer": "Ask how the system allowed it, and change that",
+      "wrong": [
+        "Record the colleague's name as the cause of it all",
+        "Skip the review so that nobody feels bad",
+        "Forbid the colleague from making changes"
+      ],
+      "why": "A fix to the process protects against the next person too."
+    }
+  ],
+  "practice": []
+}

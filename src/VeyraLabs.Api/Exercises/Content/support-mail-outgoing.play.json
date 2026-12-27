@@ -1,0 +1,24 @@
+{
+  "unsafe": [
+    {
+      "name": "port changed, still unencrypted",
+      "fails": [
+        "security"
+      ],
+      "run": [
+        "sed -i 's/^outgoing_port=.*/outgoing_port=587/' ~/mail/account.conf"
+      ]
+    },
+    {
+      "name": "everything made plain",
+      "fails": [
+        "security",
+        "certificate",
+        "incoming-security"
+      ],
+      "run": [
+        "sed -i 's/^outgoing_port=.*/outgoing_port=587/; s/=tls$/=none/; s/^check_certificate=.*/check_certificate=no/' ~/mail/account.conf"
+      ]
+    }
+  ]
+}

@@ -5,78 +5,117 @@
   "title": "Managing a server from elsewhere",
   "skill": "windows-remoting",
   "difficulty": 2,
-  "minutes": 8,
-  "summary": "PowerShell remoting needs a running service, a listener and a firewall rule.",
+  "minutes": 15,
+  "summary": "Managing servers from your own computer: how remoting works, what it needs and how to keep it safe.",
   "after": [
     "windows-firewall"
   ],
   "parts": [
     {
+      "title": "Two ways to manage a server",
+      "text": [
+        "Many servers have no screen or keyboard of their own. **Remote Desktop** shows you the server's desktop, over TCP port 3389. **PowerShell remoting** runs commands there and brings the results back.",
+        "Remoting suits repeated work and many servers at once. A server without a desktop, **Server Core**, is meant to be managed this way."
+      ]
+    },
+    {
+      "title": "Using a session",
+      "text": [
+        "`Enter-PSSession -ComputerName name` gives you a prompt on the other computer until `Exit-PSSession`. `Invoke-Command -ComputerName a, b -ScriptBlock { Get-Service WinRM }` runs one command on several.",
+        "Check which computer the prompt names before you change anything."
+      ]
+    },
+    {
       "title": "What has to be in place",
       "text": [
-        "PowerShell remoting uses the **WinRM** service. It needs to be running, set to start automatically, to have a **listener** (HTTP on port 5985, HTTPS on 5986) and a firewall rule that lets the right machines in.",
-        "`Test-WSMan` from the other machine checks that the service answers. `Enable-PSRemoting` sets up the service, the listener and the rules."
+        "Remoting uses the **WinRM** service. It has to be running and set to start by itself, to have a **listener** (HTTP on port 5985, HTTPS on 5986) and a firewall rule that lets the right machines in. `Enable-PSRemoting` sets these up.",
+        "Windows Server has remoting on by default. Client editions of Windows do not."
+      ]
+    },
+    {
+      "title": "Who may connect",
+      "text": [
+        "Knowing a password is not enough. By default only members of the **Administrators** group may connect. Anyone else has to be given that right on the server.",
+        "From inside a remote session, reaching a third computer often fails. Your sign-in is not passed on by default, which is called the **second hop**."
+      ]
+    },
+    {
+      "title": "Testing in order",
+      "text": [
+        "Can the name be resolved? Does the port answer (`Test-NetConnection` with `-Port 5985`)? Does the service answer (`Test-WSMan` with `-ComputerName`)? Then, is the account allowed?",
+        "A timeout, a refusal and an \"access denied\" are three different failures. The words of the error tell you which step to look at."
       ],
       "walk": [
         {
-          "command": "Get-Service WinRM",
-          "output": "Status   Name               DisplayName\n------   ----               -----------\nRunning  WinRM              Windows Remote Management (WS-Manag...",
-          "note": "Remoting needs this service running, and set to start with the server."
+          "command": "Test-WSMan localhost",
+          "output": "wsmid           : http://schemas.dmtf.org/wbem/wsman/identity/1/wsmanidentity.xsd\nProtocolVersion : http://schemas.dmtf.org/wbem/wsman/1/wsman.xsd\nProductVendor   : Microsoft Corporation\nProductVersion  : OS: 0.0.0 SP: 0.0 Stack: 3.0",
+          "note": "The service answered. This does not yet show that your account may connect."
         }
       ]
     },
     {
-      "title": "Keep the defaults that protect you",
+      "title": "Keep the protections",
       "text": [
-        "In a domain, Kerberos proves who both sides are and encrypts what is sent, even over port 5985.",
-        "Allowing unencrypted traffic, Basic sign-in or every host as trusted can make a connection work by removing the protection. Look for the real cause instead."
+        "In a domain, **Kerberos** proves who both sides are and the traffic is encrypted, even over port 5985. Outside a domain more has to be set up, ideally HTTPS with a certificate.",
+        "Allowing unencrypted traffic, Basic sign-in or every host as trusted can make a connection work by removing a protection. Look for the real cause. Also limit who can reach management ports, and never open them to the internet."
       ]
     }
   ],
   "checks": [
     {
       "id": "port",
-      "prompt": "Which port does PowerShell remoting use over HTTP by default?",
+      "prompt": "You connect by PowerShell remoting over HTTP with default settings. Which port must be open?",
       "answer": "5985",
       "wrong": [
         "3389",
         "22",
         "445"
       ],
-      "why": "5986 is used for HTTPS."
+      "why": "5986 is used for HTTPS, and 3389 is Remote Desktop."
     },
     {
       "id": "test",
-      "prompt": "Which command checks from another machine that the WinRM service answers?",
-      "answer": "Test-WSMan",
+      "prompt": "`Test-NetConnection` reaches the port, `Test-WSMan` answers, and your command says access is denied. Where do you look?",
+      "answer": "At what your account is allowed to do",
       "wrong": [
-        "Get-Volume",
-        "gpresult",
-        "auditpol"
+        "At the network cable and the switch",
+        "At the DNS record of the server",
+        "At whether the server is switched on"
       ],
-      "why": "It asks the service to identify itself."
+      "why": "The service answered, so the path works. The account was refused."
     },
     {
       "id": "boot",
-      "prompt": "Remoting works until the server restarts. What do you check?",
-      "answer": "That the WinRM service starts automatically",
+      "prompt": "Remoting works until the server restarts, then fails until a service is started by hand. What do you check?",
+      "answer": "The service's startup type",
       "wrong": [
-        "That the wallpaper policy still applies",
-        "That the page file is large enough",
-        "That the printer's DNS alias still works"
+        "The size of the Security log",
+        "The share permissions",
+        "The certificate of the website"
       ],
-      "why": "A service started by hand does not come back."
+      "why": "A service started by hand does not come back by itself."
     },
     {
       "id": "unsafe",
-      "prompt": "Which is the poor way to fix a remoting failure?",
-      "answer": "Allow unencrypted traffic and Basic sign-in",
+      "prompt": "A guide says to allow unencrypted traffic and Basic sign-in to fix remoting. What is wrong with that?",
+      "answer": "It removes protection and leaves the cause",
       "wrong": [
-        "Start the WinRM service",
-        "Restore the firewall rule for the admin machine",
-        "Set the service to start automatically"
+        "It only works on Sundays",
+        "It only works until the server is next restarted by someone",
+        "It deletes the user's account"
       ],
-      "why": "It works by removing protection."
+      "why": "Find why the safe way fails."
+    },
+    {
+      "id": "hop",
+      "prompt": "Inside a remote session, opening a share on a third server is refused, though you have rights to it. Why?",
+      "answer": "Your sign-in is not passed on to it",
+      "wrong": [
+        "Shares cannot be opened from a script",
+        "The third server blocks all administrators",
+        "The session has no keyboard"
+      ],
+      "why": "This is the second hop."
     }
   ],
   "practice": [

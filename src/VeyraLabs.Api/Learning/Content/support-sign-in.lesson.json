@@ -1,0 +1,148 @@
+{
+  "id": "support-sign-in",
+  "order": 62,
+  "title": "Someone cannot sign in",
+  "skill": "support",
+  "difficulty": 2,
+  "minutes": 14,
+  "summary": "The most common call there is. Find out who is asking, why the door is shut, and open only that.",
+  "after": [
+    "support-tickets"
+  ],
+  "parts": [
+    {
+      "title": "Before you touch the account",
+      "text": [
+        "Anyone can phone and say they are Sam. A new password given to the wrong caller hands them Sam's mail and files. So **confirm who is asking** in the way your company has agreed, such as a call back on the number already on record, before you change anything.",
+        "Never ask for the old password. Support does not need it: you can set a new one without it."
+      ]
+    },
+    {
+      "title": "Which refusal is it?",
+      "text": [
+        "Ask for the exact message, what they signed in to, and when it last worked. Then check the simple causes: the right account name, Caps Lock, and the keyboard language.",
+        "If those are fine, look at the account. **Locked** means too many wrong passwords, or someone locked it. **Disabled** means someone switched it off. **Expired** can mean the account's end date has passed, or only that the password is too old. Each has its own cure.",
+        "On Linux these three commands show it. The third shows the login shell in its last field."
+      ],
+      "walk": [
+        {
+          "command": "sudo passwd -S labuser",
+          "output": "labuser L 2026-12-27 0 99999 7 -1",
+          "note": "L: the password is locked. P would mean usable."
+        },
+        {
+          "command": "sudo chage -l labuser",
+          "output": "Account expires\t\t\t\t\t: Jan 31, 2026",
+          "note": "The account's end date has passed too. Other lines left out."
+        },
+        {
+          "command": "getent passwd labuser",
+          "output": "labuser:x:1001:1001::/home/labuser:/bin/bash",
+          "note": "A bash shell, so this part is fine."
+        }
+      ]
+    },
+    {
+      "title": "On Windows",
+      "text": [
+        "For an account on one PC, `Get-LocalUser` with the name, piped to `Format-List *`, shows whether it is enabled and when it and its password expire.",
+        "For a company account in Active Directory, `Get-ADUser` with `-Properties LockedOut, Enabled, AccountExpirationDate, PasswordExpired` shows each one. `Unlock-ADAccount` lifts a lockout, `Enable-ADAccount` switches a disabled account on, and `Set-ADAccountPassword -Reset` sets a new password. Each does only its own job."
+      ]
+    },
+    {
+      "title": "Fix the cause, not only the lock",
+      "text": [
+        "A lockout that returns has a source. A phone, a mapped drive or a service still holding the old password keeps trying it. Find what is trying before you unlock a third time.",
+        "A disabled or expired account may be that way on purpose, for example because the person has left. Ask whoever owns that decision before you switch it on."
+      ]
+    },
+    {
+      "title": "Laptops and second factors",
+      "text": [
+        "A company laptop can sign someone in with no network, using what it remembered from last time. So after a password change in the office, a laptop at home may still want the **old** one until it has reached the company again, through the VPN or in the office.",
+        "Many sign-ins also ask for a **second factor**, such as a code or a prompt on a phone. A new or lost phone stops these. Setting up a new one is as sensitive as a new password, so confirm who is asking in the same careful way. Prompts the person did not start mean someone else has their password."
+      ]
+    },
+    {
+      "title": "A new password, safely",
+      "text": [
+        "Set a temporary password, give it to the person by a route only they can read or hear, and make them choose their own at the next sign-in. On a Linux server, `sudo chage -d 0 name` forces that change. The practice server here does not have that option.",
+        "Then have them sign in while you wait, and write the ticket note: who, what you found, what you changed, how you checked. Leave the password out."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "caller",
+      "prompt": "A caller says they are a manager, locked out before a meeting, and need a new password now. What comes first?",
+      "answer": "Confirm who they are by the agreed method",
+      "wrong": [
+        "Reset it at once, since the meeting cannot be moved",
+        "Ask them for the old password to prove it is them",
+        "Email the new password to the address the caller gives you"
+      ],
+      "why": "Urgency is how a stranger gets a password. The old password proves little, and you should never ask for it."
+    },
+    {
+      "id": "states",
+      "prompt": "You unlock a password, and the person still cannot sign in. What now?",
+      "answer": "Check the expiry date, disabled state and login shell as well",
+      "wrong": [
+        "Delete the account and make it again with the same name",
+        "Give them administrator rights so that nothing refuses them",
+        "Unlock it again, and restart the server if that does not help"
+      ],
+      "why": "An account has several separate gates. Opening one says nothing about the others."
+    },
+    {
+      "id": "again",
+      "prompt": "An account locks again ten minutes after every unlock. What is the likeliest reason?",
+      "answer": "Something still sends the old password",
+      "wrong": [
+        "The unlock command did not really run the first time",
+        "The person types too fast when signing in",
+        "The password has become too long for the server to read"
+      ],
+      "why": "A phone or a saved connection retries by itself. Find it, or the lock returns."
+    },
+    {
+      "id": "disabled",
+      "prompt": "An account is disabled and a colleague of its owner asks you to enable it. What do you do?",
+      "answer": "Ask why it was disabled, and who may undo that",
+      "wrong": [
+        "Enable it, since a colleague would know if the person had left",
+        "Enable it for one day and disable it again tonight",
+        "Create a second account for the colleague to use in the meantime"
+      ],
+      "why": "Disabling is usually a decision. Undoing it is that decision's owner's call."
+    },
+    {
+      "id": "handover",
+      "prompt": "You have set a temporary password. How should it reach the person?",
+      "answer": "By a route only they can read or hear",
+      "wrong": [
+        "In the ticket, so that the next person in support can see it",
+        "To their work mail, which they cannot open without it",
+        "To the whole team, so that someone will pass it on quickly"
+      ],
+      "why": "And it is changed at the first sign-in, so support no longer knows it."
+    },
+    {
+      "id": "prompts",
+      "prompt": "A person keeps getting sign-in approval prompts on their phone that they did not start. What do you tell them?",
+      "answer": "Refuse them, and change the password now",
+      "wrong": [
+        "Approve one, so that the prompts stop coming",
+        "Turn the second factor off until it settles",
+        "Ignore them, since nothing has been approved"
+      ],
+      "why": "Someone has the password and is waiting for one tap."
+    }
+  ],
+  "practice": [
+    "account-locked",
+    "account-expired",
+    "account-two-locks",
+    "account-back-from-leave"
+  ]
+}

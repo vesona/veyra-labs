@@ -4,27 +4,35 @@
   "title": "Failed, and the journal says nothing",
   "skill": "log-analysis",
   "difficulty": 3,
-  "minutes": 9,
+  "minutes": 12,
   "summary": "A service can send its errors somewhere other than the journal.",
   "after": [
     "logs"
   ],
   "parts": [
     {
+      "title": "Where a program's words go",
+      "text": [
+        "Every program starts with two ways to speak: **standard output** for results and **standard error** for complaints. A service run by systemd normally has both collected into the **journal**, but its unit, or the program itself, can send them to a file instead.",
+        "A program also ends with an **exit status**: `0` for success, anything else for failure. systemd reports that number even when the program said nothing, so a bare status means \"look for the words elsewhere\"."
+      ]
+    },
+    {
       "title": "When the journal is not enough",
       "text": [
-        "The journal may only say that a service exited with an error. The unit decides where the program’s own messages go, so read the unit."
+        "A service or script may only report that it failed. Where its messages go is decided by the script, or by the unit that runs it, so read both.",
+        "In a unit, `StandardError=append:` followed by a path sends error messages to that file. `systemctl cat` shows the unit with its drop-ins."
       ],
       "walk": [
         {
-          "command": "journalctl -u veyra-report -o cat | tail -3",
-          "output": "veyra-report.service: Main process exited, code=exited, status=1/FAILURE\nveyra-report.service: Failed with result 'exit-code'.\nFailed to start veyra-report.service - Nightly sales report.",
-          "note": "No reason given."
+          "command": "su jobs -c /opt/demo/export.sh; echo \"status $?\"",
+          "output": "status 1",
+          "note": "It failed and printed nothing."
         },
         {
-          "command": "systemctl cat veyra-report",
-          "output": "[Service]\nType=oneshot\nUser=reportsvc\nExecStart=/opt/veyralab/report/report.sh\nStandardError=append:/var/log/veyra-report.log",
-          "note": "Errors are appended to a file."
+          "command": "cat /opt/demo/export.sh",
+          "output": "#!/bin/sh\nexec 2>>/tmp/export.log\ncp /etc/hostname /srv/exports/list.txt",
+          "note": "The second line sends every error to a file."
         }
       ]
     },
@@ -35,13 +43,13 @@
       ],
       "walk": [
         {
-          "command": "cat /var/log/veyra-report.log",
-          "output": "cp: cannot create regular file '/var/reports/sales.csv': Permission denied"
+          "command": "cat /tmp/export.log",
+          "output": "cp: cannot create regular file '/srv/exports/list.txt': Permission denied"
         },
         {
-          "command": "ls -ld /var/reports",
-          "output": "drwxr-xr-x 2 root root 4096 Dec 23 06:56 /var/reports",
-          "note": "Only root may write here."
+          "command": "ls -ld /srv/exports",
+          "output": "drwxr-xr-x 2 root root 4096 Dec 27 18:35 /srv/exports",
+          "note": "Only `root` may create files here, and the job runs as `jobs`."
         }
       ]
     }
@@ -79,6 +87,17 @@
         "Delete the folder and let the job remake it"
       ],
       "why": "Only the account that needs it gets it."
+    },
+    {
+      "id": "how3",
+      "prompt": "A service fails with status 1 and the journal holds no message from the program. What does that tell you?",
+      "answer": "Its messages may be going somewhere else",
+      "wrong": [
+        "The program ran without any error at all",
+        "The journal has certainly been deleted",
+        "The server's disk must be completely full"
+      ],
+      "why": "A non-zero status is a failure, and silence in the journal is only silence there."
     }
   ],
   "practice": [

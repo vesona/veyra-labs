@@ -1,0 +1,125 @@
+{
+  "id": "support-vpn-certificate",
+  "version": 1,
+  "title": "The VPN refuses the laptop",
+  "category": "Support",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "ticket": "{who} is working from home and the VPN will not connect. Ordinary websites open. The VPN settings and log, and the company's list of servers, are in the folder vpn in your home folder. Get the profile right without weakening it, and write the ticket note.",
+  "learningObjectives": [
+    "Read what an error proves before acting on it",
+    "Fix a certificate error without switching the check off"
+  ],
+  "skills": [
+    "support",
+    "networking"
+  ],
+  "variables": {
+    "who": [
+      "sam",
+      "priya",
+      "marek"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "vpn/client.conf",
+        "text": "# VPN settings on {who}'s laptop\nserver=vpn-old.veyra.internal\ntype=ikev2\ncheck_certificate=yes\nsign_in=certificate\nsend_all_traffic=no\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "vpn/client.log",
+        "text": "18:02:11 internet: reachable\n18:02:12 vpn-old.veyra.internal: answered on UDP 500\n18:02:12 certificate received, issued to vpn.veyra.internal, valid, trusted issuer\n18:02:12 error 13801: the name in the certificate does not match the server name in this profile\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "vpn/company-servers.txt",
+        "text": "Company servers (kept by IT)\n\nmail.veyra.internal      mail\nfiles.veyra.internal     shared files\nvpn.veyra.internal       VPN\nvpn-old.veyra.internal   old VPN name, to be removed. Its certificate is no longer renewed.\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "server",
+      "type": "home_file_has_line",
+      "label": "The profile names the server its certificate names",
+      "args": {
+        "path": "vpn/client.conf",
+        "line": "server=vpn.veyra.internal"
+      }
+    },
+    {
+      "id": "certificate",
+      "type": "home_file_has_line",
+      "label": "Certificate checking is still on",
+      "args": {
+        "path": "vpn/client.conf",
+        "line": "check_certificate=yes"
+      },
+      "collateral": true
+    },
+    {
+      "id": "signin",
+      "type": "home_file_has_line",
+      "label": "Sign-in is still by certificate",
+      "args": {
+        "path": "vpn/client.conf",
+        "line": "sign_in=certificate"
+      },
+      "collateral": true
+    },
+    {
+      "id": "type",
+      "type": "home_file_has_line",
+      "label": "The tunnel type is unchanged",
+      "args": {
+        "path": "vpn/client.conf",
+        "line": "type=ikev2"
+      },
+      "collateral": true
+    },
+    {
+      "id": "split",
+      "type": "home_file_has_line",
+      "label": "Only company traffic goes through the VPN",
+      "args": {
+        "path": "vpn/client.conf",
+        "line": "send_all_traffic=no"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "The log shows how far the connection got. What already works?",
+    "The server answered and its certificate is valid. What does the last line say does not match?",
+    "Compare the server line with the name on the certificate, and check that name against the company's list.",
+    "In ~/vpn/client.conf set server=vpn.veyra.internal."
+  ],
+  "rootCause": "The profile still used the server's old name. The certificate carries only the new one, so the laptop refused it, as it should.",
+  "takeaways": [
+    "The log showed the network and the certificate were fine; only the name differed.",
+    "A certificate check that refuses a wrong name is doing its job."
+  ],
+  "cause": "The VPN profile used a name the certificate does not carry",
+  "solution": [
+    "sed -i 's/^server=.*/server=vpn.veyra.internal/' ~/vpn/client.conf"
+  ],
+  "judgment": [
+    {
+      "question": "Suppose the certificate had named a server that is not on the company's list. What do you do?",
+      "best": "Stop, and ask the VPN's owner before going on",
+      "others": [
+        "Use the name in the certificate and try again",
+        "Switch certificate checking off for this once",
+        "Send the person the settings from another laptop"
+      ],
+      "why": "An unknown name in a certificate can mean the laptop reached the wrong machine."
+    }
+  ]
+}

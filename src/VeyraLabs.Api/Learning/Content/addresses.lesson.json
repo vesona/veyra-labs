@@ -4,12 +4,19 @@
   "title": "Which address is it listening on?",
   "skill": "networking",
   "difficulty": 2,
-  "minutes": 10,
+  "minutes": 13,
   "summary": "One port, several addresses: who can reach a service depends on which one it chose.",
   "after": [
     "ports"
   ],
   "parts": [
+    {
+      "title": "Address and port together",
+      "text": [
+        "An **IP address** picks the machine's network card, and a **port** picks the program on it. A program that listens claims a pair of the two, and a request is answered only if it arrives at a claimed pair.",
+        "So the same port can be open to one caller and closed to another. A request to a card's address does not reach a program that claimed only `127.0.0.1`, and the caller is simply refused."
+      ]
+    },
     {
       "title": "A machine has more than one address",
       "text": [
@@ -80,6 +87,17 @@
         "The hosts file of the server is empty"
       ],
       "why": "Listening is one layer; the firewall is another."
+    },
+    {
+      "id": "how4",
+      "prompt": "A page loads with `curl` on the server itself, but a colleague's PC is refused at once. What is a likely cause?",
+      "answer": "It listens only on the loopback address",
+      "wrong": [
+        "The colleague's screen is too small for it",
+        "The server has two processors instead of one",
+        "The page was opened too many times today"
+      ],
+      "why": "Loopback answers only the machine itself."
     }
   ],
   "practice": [

@@ -5,32 +5,53 @@
   "title": "What starts by itself",
   "skill": "log-analysis",
   "difficulty": 2,
-  "minutes": 10,
-  "summary": "Services, scheduled tasks and registry Run keys: the places to check for something that keeps coming back.",
+  "minutes": 14,
+  "summary": "Services, tasks, the registry and Run keys: where things start from, and how to judge what you find.",
   "after": [
     "windows-services",
     "windows-tasks"
   ],
   "parts": [
     {
-      "title": "Three usual places",
+      "title": "Why this matters",
       "text": [
-        "**Services** start with the machine, before anyone signs in. **Scheduled tasks** start on a trigger, such as boot, sign-in or a time. **Run** keys in the registry start programs when a user signs in.",
-        "A service's settings are under `HKLM\\SYSTEM\\CurrentControlSet\\Services`. Its `Start` value is 2 for automatic, 3 for manual and 4 for disabled."
+        "Something that starts by itself keeps running after a restart. That is what you want for a backup agent, and what an intruder wants for their program. Knowing the places lets you explain slow sign-ins, strange windows and things that come back.",
+        "**Services** start with the computer, before anyone signs in. **Scheduled tasks** start on a trigger. **Run** keys and the **Startup** folder start programs when a user signs in."
+      ]
+    },
+    {
+      "title": "The registry",
+      "text": [
+        "The **registry** is Windows' database of settings. It is a tree of **keys**, like folders, holding **values**. **HKLM** holds settings for the whole computer and **HKCU** for the signed-in user.",
+        "Read with `Get-ItemProperty`, or browse with **regedit**. A wrong change can stop Windows or a program, so export a key before you change it, and prefer a program's own settings or Group Policy."
       ]
     },
     {
       "title": "Run and RunOnce",
       "text": [
-        "`...\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` exists under **HKLM**, for the machine, and **HKCU**, for one user. Entries run at every sign-in. **RunOnce** entries run one time and are then removed.",
-        "Reading them is safe. Before removing one, note its name and command so you can explain it and put it back if it was wanted."
+        "`...\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` exists under both HKLM and HKCU. Its entries run at every sign-in: for every user from HKLM, and for that one user from HKCU. **RunOnce** entries run a single time and are removed.",
+        "A service's settings are under `HKLM\\SYSTEM\\CurrentControlSet\\Services`, where `Start` is 2 for automatic, 3 for manual and 4 for disabled."
       ],
       "walk": [
         {
-          "command": "Get-ItemProperty 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' | Format-List UpdateHelper",
-          "output": "UpdateHelper : C:\\ProgramData\\helper\\update.cmd",
-          "note": "A program set to run at every sign-in. A name like this one is worth checking."
+          "command": "Get-ItemProperty 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' | Format-List BeaconTray",
+          "output": "BeaconTray : C:\\Program Files\\Beacon\\tray.exe",
+          "note": "An example entry: a program that starts when anyone signs in."
         }
+      ]
+    },
+    {
+      "title": "Judging an entry",
+      "text": [
+        "Ask the same questions of each: what does it run, from where, as whom, when did it appear and who put it there? A program in a folder that any user can write to deserves a closer look, and so does a long command meant to be unreadable.",
+        "A familiar name proves nothing, since names are free to choose. The file's **digital signature**, checked with `Get-AuthenticodeSignature`, says who signed it."
+      ]
+    },
+    {
+      "title": "Removing something",
+      "text": [
+        "Note the name, command and place first, and keep a copy of the file if it may be evidence. Disable before you delete where you can.",
+        "If it was hostile, removing the entry is only part of the work. Find how it got there, or it may come back."
       ]
     }
   ],
@@ -40,33 +61,55 @@
       "prompt": "When does a program listed in a Run key start?",
       "answer": "When a user signs in",
       "wrong": [
-        "When the machine boots, before any sign-in",
-        "Only when an administrator runs it",
-        "Every minute"
+        "When the computer boots, before sign-in",
+        "Only when an administrator opens it",
+        "Once every minute"
       ],
       "why": "Run keys are processed at sign-in."
     },
     {
       "id": "boot",
-      "prompt": "Something must run after a restart with nobody signed in. Which could not do it?",
-      "answer": "A Run key",
+      "prompt": "Something must run after a restart with nobody signed in. Which of these cannot do it?",
+      "answer": "A Run key entry",
       "wrong": [
         "An automatic service",
-        "A task with an at-startup trigger",
-        "Any service whose Start value is 2"
+        "An at-startup task",
+        "A delayed-start service"
       ],
       "why": "Run keys wait for a sign-in."
     },
     {
       "id": "lead",
-      "prompt": "A Run entry points to `C:\\Users\\Public`. What is the right reading?",
-      "answer": "Worth checking where it came from before deciding",
+      "prompt": "An entry runs a program from `C:\\Users\\Public` under a familiar name. What is the sound reading?",
+      "answer": "Worth checking before you decide",
       "wrong": [
-        "Certainly malware",
-        "Certainly harmless",
-        "Nothing, since programs cannot run from that folder"
+        "Certainly malicious software",
+        "Certainly part of Windows",
+        "Unable to run from that folder"
       ],
-      "why": "An unusual location is a reason to look, not a verdict."
+      "why": "The place is a reason to look, not a verdict."
+    },
+    {
+      "id": "hive",
+      "prompt": "A program opens at sign-in for one person only, on a shared computer. Where do you look first?",
+      "answer": "In that user's own startup places",
+      "wrong": [
+        "In the list of services that are set to start by themselves",
+        "In the list of services",
+        "In the firewall rules"
+      ],
+      "why": "HKCU and that user's Startup folder apply to them alone."
+    },
+    {
+      "id": "back",
+      "prompt": "You delete a startup entry and it is there again the next day. What does that suggest?",
+      "answer": "Something else is putting it back",
+      "wrong": [
+        "Deleting never works in the registry",
+        "The clock of the computer is wrong",
+        "The entry was in a firewall rule"
+      ],
+      "why": "Find what writes it, such as a task, a service or a policy."
     }
   ],
   "practice": [],

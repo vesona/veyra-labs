@@ -1,0 +1,147 @@
+{
+  "id": "backups",
+  "order": 73,
+  "title": "Backups you can restore",
+  "skill": "log-analysis",
+  "difficulty": 2,
+  "minutes": 12,
+  "summary": "A backup is only as good as the last restore that worked. Decide what you can afford to lose, then prove you can get it back.",
+  "after": [
+    "files-and-folders"
+  ],
+  "parts": [
+    {
+      "title": "What can go wrong",
+      "text": [
+        "Data is lost by mistakes, broken hardware, theft, fire and **ransomware**, which encrypts files and asks for money. A second drive in the same machine survives only some of these.",
+        "A common rule is **3-2-1**: three copies, on two kinds of storage, with one somewhere else. Against ransomware, one copy should also be **offline** or unchangeable, so that an attacker on your network cannot spoil it."
+      ]
+    },
+    {
+      "title": "Two numbers to agree",
+      "text": [
+        "**How much can we lose?** An hour of work or a day? This is the **recovery point objective** (RPO), and it sets how often to back up.",
+        "**How long can we be down?** This is the **recovery time objective** (RTO), and it sets how you restore. They are business decisions: ask, and write the answer down."
+      ]
+    },
+    {
+      "title": "Full, incremental, differential",
+      "text": [
+        "A **full** backup copies everything. An **incremental** copies what changed since the last backup of any kind: small and quick, but a restore needs the full one and every incremental after it. A **differential** copies what changed since the last full: bigger each day, and a restore needs only two.",
+        "**Retention** says how long copies are kept. Keep some old ones: damage is often noticed weeks later."
+      ]
+    },
+    {
+      "title": "Prove it by restoring",
+      "text": [
+        "A job that reports success may have copied the wrong folder, or empty files. List what is inside, then restore into an **empty** place and open the result. Never test a restore on top of the live data."
+      ],
+      "walk": [
+        {
+          "command": "tar -czf copy/data.tar.gz data",
+          "output": "",
+          "note": "Pack the folder into one compressed file. No output means no error."
+        },
+        {
+          "command": "rm data/orders.csv",
+          "output": "",
+          "note": "The accident."
+        },
+        {
+          "command": "tar -tzf copy/data.tar.gz",
+          "output": "data/\ndata/orders.csv",
+          "note": "`t` lists what is inside without unpacking."
+        },
+        {
+          "command": "tar -xzf copy/data.tar.gz -C out",
+          "output": "",
+          "note": "`x` unpacks, here into a separate folder."
+        },
+        {
+          "command": "cat out/data/orders.csv",
+          "output": "id,total\n1,40",
+          "note": "Opened and checked. Now it can be copied back."
+        }
+      ]
+    },
+    {
+      "title": "Databases and running programs",
+      "text": [
+        "Copying the files of a busy database can catch it halfway through a change. Use the database's own backup tool, or a snapshot method it supports.",
+        "Back up the things needed to rebuild too: configuration, keys and the written steps. Watch that the job runs, and be told when it does not."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "restore",
+      "prompt": "The nightly backup has reported success for a year. What tells you it is usable?",
+      "answer": "A recent restore that you opened and checked",
+      "wrong": [
+        "The size of the folder that holds the backups",
+        "The number of green results in a row",
+        "The fact that the job's script has not changed"
+      ],
+      "why": "Only getting the data back shows that it can be got back."
+    },
+    {
+      "id": "ransom",
+      "prompt": "Ransomware reaches a server and the backup share it can write to. What would have saved the data?",
+      "answer": "A copy the server could not change",
+      "wrong": [
+        "A second share on the same network drive",
+        "A mirror of the server's system disk",
+        "A longer password on the backup folder"
+      ],
+      "why": "Whatever the infected machine can write to, the attacker can encrypt."
+    },
+    {
+      "id": "rpo",
+      "prompt": "The owner says losing more than one hour of orders is not acceptable. What follows?",
+      "answer": "Back up at least every hour",
+      "wrong": [
+        "Restore must finish within one hour",
+        "Keep backups for exactly one hour",
+        "Run the full backup at one o'clock"
+      ],
+      "why": "The acceptable loss sets how far apart the copies may be."
+    },
+    {
+      "id": "incr",
+      "prompt": "With a full backup on Sunday and incrementals each night, what does restoring Wednesday night need?",
+      "answer": "Sunday's full and Monday, Tuesday and Wednesday",
+      "wrong": [
+        "Only Wednesday night's incremental",
+        "Sunday's full and Wednesday's incremental",
+        "Every full backup taken this year"
+      ],
+      "why": "Each incremental holds only that day's changes."
+    },
+    {
+      "id": "keep",
+      "prompt": "A damaged spreadsheet is noticed six weeks after it happened. You keep seven days of backups. What is the lesson?",
+      "answer": "Keep some older copies for longer",
+      "wrong": [
+        "Back up the same seven days more often",
+        "Restore the newest copy straight away",
+        "Make users save their files twice"
+      ],
+      "why": "Every one of the seven copies already holds the damage."
+    },
+    {
+      "id": "where",
+      "prompt": "The backup of a server is stored on that same server. What is the main risk?",
+      "answer": "One failure takes the data and the copy",
+      "wrong": [
+        "The copy will slowly use up the memory",
+        "The job cannot run while users are signed in",
+        "A restore would need the network to work"
+      ],
+      "why": "A copy must survive what destroys the original."
+    }
+  ],
+  "practice": [
+    "backup-not-running",
+    "backup-stale"
+  ]
+}

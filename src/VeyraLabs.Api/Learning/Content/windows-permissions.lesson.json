@@ -5,81 +5,115 @@
   "title": "NTFS permissions",
   "skill": "windows-permissions",
   "difficulty": 1,
-  "minutes": 8,
-  "summary": "Who may do what with a file, and how to grant just enough.",
+  "minutes": 14,
+  "summary": "How Windows decides who may do what with a file, and how to grant just enough.",
   "after": [],
   "parts": [
     {
       "title": "Access lists",
       "text": [
-        "Each file and folder has a list of entries naming an account or group and what it may do. `icacls path` shows them: **F** is full control, **M** modify, **RX** read and run, **R** read.",
-        "Entries can be **inherited** from the folder above, or set on the file itself."
+        "Files and folders on an **NTFS** volume, the usual Windows file system, carry a list of **access control entries**. Each entry names an account or group and says what it is allowed or denied. The list is called an **ACL**.",
+        "Every object also has an **owner**. The owner can change the list even without an entry, so ownership is worth checking when permissions look strange."
       ]
     },
     {
-      "title": "Just enough",
+      "title": "Reading icacls",
       "text": [
-        "`icacls path /grant \"account:(R)\"` adds one entry and leaves the others. Grant the account that needs it, not `Users` or `Everyone`: those open the file to every person who signs in.",
-        "When a service fails, its own messages in the event log usually name the file it could not read."
+        "`icacls path` prints the list. The main rights are **F** full control, **M** modify (read, write and delete), **RX** read and run, **R** read and **W** write. Full control adds changing the permissions themselves.",
+        "Letters before the rights show how an entry travels. **(OI)** passes it to files inside, **(CI)** to folders inside, **(IO)** means it applies only to what is inside, and **(I)** means it was inherited from above."
       ],
       "walk": [
         {
-          "command": "Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='VeyraInventory'} -MaxEvents 1 | ForEach-Object Message",
-          "output": "Could not start: Access to the path 'C:\\ProgramData\\VeyraLab\\inventory.conf' is denied.",
-          "note": "The service says which file it could not read."
-        },
-        {
-          "command": "icacls C:\\ProgramData\\VeyraLab\\inventory.conf",
-          "output": "C:\\ProgramData\\VeyraLab\\inventory.conf BUILTIN\\Administrators:(F)\n                                       NT AUTHORITY\\SYSTEM:(F)",
-          "note": "No entry for the account the service runs as."
+          "command": "icacls C:\\Lessons\\Plans",
+          "output": "C:\\Lessons\\Plans VEYRA-WIN\\Print Reviewers:(OI)(CI)(M)\n                 NT AUTHORITY\\SYSTEM:(I)(OI)(CI)(F)\n                 BUILTIN\\Administrators:(I)(OI)(CI)(F)\n                 BUILTIN\\Users:(I)(OI)(CI)(RX)\n                 BUILTIN\\Users:(I)(CI)(AD)\n                 BUILTIN\\Users:(I)(CI)(WD)\n                 CREATOR OWNER:(I)(OI)(CI)(IO)(F)\n\nSuccessfully processed 1 files; Failed processing 0 files",
+          "note": "The first line was set on this folder. The lines marked (I) came from above."
         }
+      ]
+    },
+    {
+      "title": "Inheritance",
+      "text": [
+        "A new file takes its entries from the folder it is made in. That is why you set permissions on folders, and on single files only when there is a reason.",
+        "A file that is **moved** within the same volume keeps the entries it had. A file that is **copied** gets the entries of the destination. So a file moved in from somewhere else can be unreadable in a folder where everything else works."
+      ]
+    },
+    {
+      "title": "How entries add up",
+      "text": [
+        "A person gets the rights of every entry that matches them: their own and each of their groups'. If no entry gives a right, it is refused.",
+        "A **deny** entry normally beats an allow. Use deny rarely, because it is easy to forget and hard to trace. Leaving someone out is usually enough."
+      ]
+    },
+    {
+      "title": "Granting just enough",
+      "text": [
+        "`icacls path /grant \"name:(R)\"` adds one entry and keeps the rest. `/remove` takes an account's entries away. `/grant:r` replaces that account's entries.",
+        "Grant the one account or group that needs it. `Users` and `Everyone` open a file to every person who signs in. Before a large change, `icacls path /save` writes the lists to a file, so you can put them back with `/restore`."
+      ]
+    },
+    {
+      "title": "When access is refused",
+      "text": [
+        "Find out which account is really asking. A program or service may run as a different account from the one you are signed in with, so your own test proves little.",
+        "Then read that file's list, and the folders above it. Error messages and the event logs often give the full path."
       ]
     }
   ],
   "checks": [
     {
       "id": "grant",
-      "prompt": "A service account needs to read one settings file. What is the best fix?",
-      "answer": "Grant that account read on the file",
+      "prompt": "A backup program's account needs to read one folder and nothing more. What do you grant?",
+      "answer": "That account read and run on the folder",
       "wrong": [
-        "Grant Everyone full control",
-        "Run the service as LocalSystem",
-        "Move the file to a folder that all accounts read"
+        "The Everyone group full control on it",
+        "The Users group the right to modify everything on that folder",
+        "The Users group modify on the folder"
       ],
-      "why": "It gives the access the job needs and nothing more."
+      "why": "It gives the one account the one right the job needs."
     },
     {
       "id": "icacls",
-      "prompt": "In `icacls` output, what does `(R)` mean?",
-      "answer": "Read",
+      "prompt": "A file was moved from another folder on the same drive, and people who can read its neighbours cannot read it. Why?",
+      "answer": "It kept the entries from its old folder",
       "wrong": [
-        "Remove",
-        "Run as administrator",
-        "Recursive"
+        "Moving a file removes its owner",
+        "Moving a file takes its owner and all its entries away",
+        "The new folder has a size limit"
       ],
-      "why": "R is read access; M is modify and F is full control."
+      "why": "A move within a volume keeps the old list."
     },
     {
       "id": "everyone2",
-      "prompt": "A service cannot read its settings file, which holds a secret. A colleague suggests granting `Everyone` read. Why not?",
-      "answer": "Anyone who signs in could then read the secret",
+      "prompt": "A person is in two groups. One allows read and the other allows modify. What can they do?",
+      "answer": "Modify, because allowed rights add up",
       "wrong": [
-        "`Everyone` does not include services",
-        "The grant would remove all the other entries on the file",
-        "Files that hold secrets cannot be given any permissions"
+        "Read only, because the lower one wins",
+        "Nothing, because the groups conflict",
+        "Whatever the older of the two allows"
       ],
-      "why": "Grant the one account that needs it."
+      "why": "Rights from every matching entry are combined."
     },
     {
       "id": "clue2",
-      "prompt": "A service fails to start. Where do you often find which file it could not read?",
-      "answer": "In its own messages in the event log",
+      "prompt": "You can open a file yourself, but a program still reports access denied on it. What do you check?",
+      "answer": "Which account the program runs as",
       "wrong": [
-        "In the list of rules of the Windows firewall",
-        "In the table that `Get-Service` prints for it",
-        "In the file itself"
+        "Whether your screen is scaled",
+        "Whether the file has a long name",
+        "How large the file has grown"
       ],
-      "why": "The message usually names the path that was refused."
+      "why": "Permissions are checked for the account that asks."
+    },
+    {
+      "id": "deny",
+      "prompt": "A group has an allow entry, and one of its members has a deny entry for the same right on the file. What happens for that member?",
+      "answer": "The right is refused",
+      "wrong": [
+        "The right is allowed",
+        "The group entry is removed",
+        "The newer entry decides"
+      ],
+      "why": "A deny normally beats an allow."
     }
   ],
   "practice": [

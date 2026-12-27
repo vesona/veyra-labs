@@ -52,5 +52,17 @@
   "solution": [
     "sudo passwd -u labuser",
     "sudo usermod -aG labops labuser"
+  ],
+  "judgment": [
+    {
+      "question": "Before you restore someone's access after a long leave, what should you be sure of?",
+      "best": "That the person asking is them, and may have it",
+      "others": [
+        "That the server has been restarted since they left",
+        "That their old password is written in the ticket",
+        "That every group on the server includes them again"
+      ],
+      "why": "Restoring access is granting access. Give back what they had and need, to the right person."
+    }
   ]
 }

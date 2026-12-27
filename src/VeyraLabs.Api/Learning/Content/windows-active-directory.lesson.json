@@ -5,31 +5,52 @@
   "title": "Active Directory: domains, units and groups",
   "skill": "windows-accounts",
   "difficulty": 2,
-  "minutes": 12,
-  "summary": "One directory of accounts for many machines, and the difference between organizing and granting access.",
+  "minutes": 16,
+  "summary": "One directory for many computers: controllers, sign-in, units, groups and safe administration.",
   "after": [
     "windows-accounts"
   ],
   "parts": [
     {
-      "title": "A domain",
+      "title": "One directory for many computers",
       "text": [
-        "**Active Directory Domain Services** keeps users, computers and groups in one directory, held by **domain controllers**. A domain account can sign in on the domain's machines, so it is managed in one place.",
-        "A **local** account exists on one machine only. A computer that joins the domain gets an account of its own."
+        "With local accounts, ten servers mean ten lists of users to keep in step. **Active Directory Domain Services** keeps users, computers and groups in one directory. Servers that hold it are **domain controllers**.",
+        "A computer **joins** the **domain** and gets an account of its own. A domain account can then sign in on the domain's computers and is managed in one place. A local account still exists only on its own machine."
+      ]
+    },
+    {
+      "title": "Domain controllers and DNS",
+      "text": [
+        "A domain normally has at least two domain controllers that copy changes to each other, called **replication**. If one is down the other carries on, and a change made on one takes a little while to reach the rest.",
+        "Computers find a domain controller through **DNS**. A domain member that points at a public DNS server cannot find its domain."
+      ]
+    },
+    {
+      "title": "Kerberos and tickets",
+      "text": [
+        "Domain sign-in mostly uses **Kerberos**. A domain controller checks you once and gives you **tickets**, which you present to services, so your password is not sent to each one.",
+        "Tickets carry your group memberships, so a new group counts after the next sign-in. Tickets also carry times, so a computer whose clock is more than a few minutes off (five by default) is refused."
       ]
     },
     {
       "title": "Units and groups",
       "text": [
-        "An **organizational unit** (OU) is a container for organizing objects, delegating administration and linking Group Policy. It does not grant access to files.",
-        "A **security group** is what permissions name. A **distribution group** is for mail and cannot be used in permissions. Moving a user to another OU does not change their group memberships."
+        "An **organizational unit** (OU) is a folder in the directory for organizing objects, handing out administration and linking Group Policy. It does not grant access to files.",
+        "A **security group** is what permissions name. A **distribution group** is for mail lists and cannot be used in permissions. Moving a user to another OU does not change their groups."
       ]
     },
     {
       "title": "Group scopes",
       "text": [
-        "A **global** group gathers accounts from its own domain, such as everyone in Finance. A **domain local** group is what you grant access to a resource with, and it can take members from across the forest. A **universal** group does both across domains.",
-        "The usual pattern: accounts into a global group, the global group into a domain local group, and the permission on the domain local group."
+        "A **global** group gathers accounts from its own domain, such as everyone in Finance. A **domain local** group is what you give permission on a resource, and it can take members from any domain in the **forest**, a set of domains that trust each other. A **universal** group gathers across domains.",
+        "The usual pattern: accounts into a global group by job, that group into a domain local group by resource, and the permission on the domain local group."
+      ]
+    },
+    {
+      "title": "Day to day",
+      "text": [
+        "`Get-ADUser`, `Get-ADGroupMember` and `Search-ADAccount` are in the **ActiveDirectory** module, on domain controllers and on computers with the management tools. `Unlock-ADAccount` and `Set-ADAccountPassword` are common help desk actions.",
+        "Check who is asking before you reset a password. Attackers ring help desks. Delegate that right on one OU instead of making support staff domain administrators, and keep **Domain Admins** very small."
       ]
     }
   ],
@@ -37,35 +58,68 @@
     {
       "id": "ou",
       "prompt": "You move a user into the Finance OU. Do they now have access to the Finance share?",
-      "answer": "Not from that alone; access comes from group membership",
+      "answer": "Not from that alone: access comes from groups",
       "wrong": [
-        "Yes, at once",
-        "Yes, after a restart",
-        "Only if the OU and the Finance share have been given the same name"
+        "Yes, as soon as the move is saved",
+        "Yes, after they restart their computer",
+        "Only if the OU has the share's name"
       ],
       "why": "Permissions name accounts and security groups, not OUs."
     },
     {
       "id": "distribution",
-      "prompt": "A group is on a folder's permissions list. Which type must it be?",
+      "prompt": "A group must appear on a folder's permission list. Which type does it have to be?",
       "answer": "A security group",
       "wrong": [
         "A distribution group",
         "An organizational unit",
-        "A mail list"
+        "A contact list"
       ],
-      "why": "Only security groups can be used in access lists."
+      "why": "Only security groups can be used in permissions."
     },
     {
       "id": "local",
-      "prompt": "A local account on one server tries to sign in to another server. What happens?",
-      "answer": "The other server does not know that account",
+      "prompt": "A local account of one server tries to sign in to a second server. What happens?",
+      "answer": "The second server does not know that account",
       "wrong": [
-        "It works in the whole domain",
-        "The domain controller copies the account over to it",
-        "It works with fewer rights"
+        "It works, because every server in the domain trusts it",
+        "The domain controller copies it across",
+        "It works, but with fewer rights"
       ],
       "why": "A local account exists on its own machine."
+    },
+    {
+      "id": "dns",
+      "prompt": "A newly set up computer cannot join the domain, though it can browse the internet. What do you check first?",
+      "answer": "That it uses the domain's DNS server",
+      "wrong": [
+        "That its screen resolution matches the server's one",
+        "That the printer is switched on",
+        "That it has two network cables"
+      ],
+      "why": "A domain controller is found through DNS."
+    },
+    {
+      "id": "clock",
+      "prompt": "One domain computer's clock is an hour wrong. What would you expect?",
+      "answer": "Domain sign-ins that use Kerberos fail",
+      "wrong": [
+        "The DNS server stops answering for every computer",
+        "Its files become read only",
+        "Its group memberships are deleted"
+      ],
+      "why": "Kerberos refuses times that differ too much."
+    },
+    {
+      "id": "reset",
+      "prompt": "Someone rings and asks for an urgent password reset for a manager. What comes first?",
+      "answer": "Confirm who is calling",
+      "wrong": [
+        "Reset it, since it is urgent",
+        "Add the caller to a group",
+        "Read them the old password"
+      ],
+      "why": "Urgency is a common trick. Confirm identity by an agreed way."
     }
   ],
   "practice": [

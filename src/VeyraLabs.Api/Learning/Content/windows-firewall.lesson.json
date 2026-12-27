@@ -5,76 +5,120 @@
   "title": "Windows Firewall",
   "skill": "windows-firewall",
   "difficulty": 1,
-  "minutes": 8,
-  "summary": "How inbound rules decide what reaches a server.",
+  "minutes": 14,
+  "summary": "How rules and network profiles decide what reaches a computer, and how to test it properly.",
   "after": [],
   "parts": [
     {
-      "title": "Closed unless allowed",
+      "title": "What it filters",
       "text": [
-        "By default Windows Firewall blocks inbound connections that no rule allows. An **allow rule** opens a port or a program.",
-        "A **block rule** wins over an allow rule for the same traffic, so one forgotten block can undo a correct allow."
+        "**Windows Firewall** checks network traffic on the computer itself. **Inbound** traffic is a connection that someone else starts towards this computer. **Outbound** is one that this computer starts. Replies to a connection that was allowed come back without a rule of their own.",
+        "By default, inbound connections that no rule allows are blocked, and outbound ones are allowed. A blocked attempt usually gets no answer at all, so the caller waits and times out."
       ]
     },
     {
-      "title": "Finding and testing",
+      "title": "What a rule says",
       "text": [
-        "`Get-NetFirewallRule` lists rules, and `Get-NetFirewallPortFilter` shows which ports each one covers. Each rule also names the network **profiles** it applies to: Domain, Private and Public.",
-        "A request from the server to itself does not show what other computers can reach."
+        "A rule names a direction, an **action** (allow or block) and what it matches: a protocol and port such as TCP 5050, a program or service, and which remote addresses. A rule that is disabled does nothing.",
+        "Narrow rules are safer. Allowing one port from one management network is better than allowing it from everywhere."
+      ]
+    },
+    {
+      "title": "Profiles",
+      "text": [
+        "Each network a computer is on is put in a **profile**. **Domain** means the computer can reach its domain. **Private** is a trusted network such as home. **Public** is the strictest, for places like a café. A rule applies only in the profiles it names.",
+        "`Get-NetConnectionProfile` shows which profile each network is in now. A rule can be correct and still not apply, because the network is in another profile."
       ],
       "walk": [
         {
-          "command": "Get-NetFirewallPortFilter | Where-Object LocalPort -eq 8081 | Get-NetFirewallRule | Format-Table DisplayName,Enabled,Action",
-          "output": "DisplayName                Enabled Action\n-----------                ------- ------\nLegacy port cleanup           True  Block\nVeyra Inventory (TCP 8081)   False  Allow",
-          "note": "Two rules for one port: an enabled block, and an allow that is switched off."
+          "command": "Get-NetFirewallRule -DisplayName 'Beacon web (TCP 5050)' | Format-List DisplayName,Enabled,Direction,Action,Profile",
+          "output": "DisplayName : Beacon web (TCP 5050)\nEnabled     : True\nDirection   : Inbound\nAction      : Allow\nProfile     : Domain, Private",
+          "note": "An allow rule for the Domain and Private profiles."
+        },
+        {
+          "command": "Get-NetConnectionProfile | Format-List InterfaceAlias,NetworkCategory",
+          "output": "InterfaceAlias  : Ethernet0\nNetworkCategory : Public",
+          "note": "This network is Public, so that rule does not apply here."
         }
+      ]
+    },
+    {
+      "title": "Who wins",
+      "text": [
+        "A **block** rule beats an allow rule for the same traffic. So when something is allowed and still refused, look for a second rule, not only the one you expect.",
+        "`Get-NetFirewallRule` lists rules. The ports are kept apart from the rule: `Get-NetFirewallPortFilter` shows them, and you can pipe one into the other. In a domain, Group Policy can add rules that you cannot remove locally."
+      ]
+    },
+    {
+      "title": "Testing properly",
+      "text": [
+        "Think of the path in order. Is the program running? Is it **listening**, and on which address? `Get-NetTCPConnection -State Listen` shows that. Then does the firewall let others in?",
+        "A request from the server to itself skips most of that last step. Test from another computer with `Test-NetConnection` and `-Port`. A quick refusal usually means nothing is listening. A long wait usually means something dropped the request on the way."
+      ]
+    },
+    {
+      "title": "Changing it safely",
+      "text": [
+        "`New-NetFirewallRule` adds a rule, and `Enable-NetFirewallRule` and `Disable-NetFirewallRule` switch one. Keep the firewall on. Turning it off exposes everything that listens, to fix one thing.",
+        "Before changing rules over the network, make sure you will not block the connection you are working through."
       ]
     }
   ],
   "checks": [
     {
       "id": "wins",
-      "prompt": "A port has one enabled allow rule and one enabled block rule. What happens?",
+      "prompt": "A port has one enabled allow rule and one enabled block rule for the same traffic. What happens?",
       "answer": "It is blocked",
       "wrong": [
         "It is allowed",
         "The newer rule wins",
-        "The firewall turns off"
+        "Windows asks an administrator"
       ],
       "why": "Block rules take precedence over allow rules."
     },
     {
       "id": "fix",
-      "prompt": "One application port is blocked. What is the best fix?",
-      "answer": "Fix that port's rules and keep the firewall on",
+      "prompt": "A program listens on the right port and has an allow rule for Private networks, yet others cannot connect. What do you check?",
+      "answer": "Which profile the network is in",
       "wrong": [
-        "Turn the firewall off for all of the profiles",
-        "Add a rule that allows every port to connect",
-        "Restart the server so the rules load again"
+        "Whether the rule name is spelled well",
+        "How much memory the server has",
+        "Whether the program has a window"
       ],
-      "why": "Change only what concerns that port."
+      "why": "A rule only applies in the profiles it names."
     },
     {
       "id": "local2",
-      "prompt": "A health page answers on the server itself but not from another computer. What does the local test fail to show?",
-      "answer": "Whether the firewall lets others in",
+      "prompt": "A page answers on the server itself but not from another computer. What has the local test not shown?",
+      "answer": "That other computers are let in",
       "wrong": [
-        "Whether the service behind the page is installed",
-        "Whether the page has any text",
-        "Whether the server has a name in the company DNS"
+        "That the program is running",
+        "That the page has content",
+        "That the program behind the page is running"
       ],
-      "why": "A request from the server to itself does not show what others can reach."
+      "why": "The request never had to come in from outside."
     },
     {
       "id": "off2",
-      "prompt": "Why not turn the firewall off to fix one blocked application?",
+      "prompt": "A colleague suggests turning the firewall off because one program is blocked. Why not?",
       "answer": "Everything else that listens would be exposed",
       "wrong": [
-        "A firewall that is turned off cannot be turned on again",
-        "The application would stop working without it",
-        "It deletes the network settings saved on the server"
+        "It can never be turned on again afterwards",
+        "The program needs the firewall in order to run",
+        "It erases the network settings of the server"
       ],
-      "why": "Change the rules for that one port."
+      "why": "Change the rules for that one port or program."
+    },
+    {
+      "id": "reply",
+      "prompt": "A server can browse to other sites although it has no inbound rule for the answers. Why?",
+      "answer": "Replies to its own connections are let back in",
+      "wrong": [
+        "Web traffic is never checked by the firewall",
+        "Outbound connections open every inbound port",
+        "The firewall turns off while a browser is open"
+      ],
+      "why": "The firewall keeps track of connections that were allowed."
     }
   ],
   "practice": [

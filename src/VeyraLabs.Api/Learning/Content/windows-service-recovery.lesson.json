@@ -5,34 +5,55 @@
   "title": "Services that come back by themselves",
   "skill": "windows-services",
   "difficulty": 2,
-  "minutes": 8,
+  "minutes": 13,
   "summary": "Start type and recovery actions answer two different questions.",
   "after": [],
   "parts": [
     {
-      "title": "At boot",
+      "title": "Two different questions",
       "text": [
-        "The **startup type** decides what happens when the server starts. **Automatic** services are started, **Manual** ones wait to be asked, and **Disabled** ones cannot be started at all."
+        "Will the service start when the computer starts? That is the **startup type**. What happens if it stops unexpectedly later? That is its **recovery** setting. One does not answer the other."
       ]
     },
     {
-      "title": "After a failure",
+      "title": "Recovery actions",
       "text": [
-        "The **Recovery** settings decide what Windows does when a running service ends unexpectedly: nothing, restart it, run a program or restart the computer. They are set on the Recovery tab of the service, or with `sc.exe failure`.",
-        "Stopping a service on purpose is not a failure, so recovery does not start it again."
+        "For the first failure, the second and later ones, Windows can do nothing, restart the service, run a program or restart the computer, each after a delay. A counter of failures goes back to zero after a set time without trouble.",
+        "They are set on the **Recovery** tab of a service, or with `sc.exe failure`. Write `sc.exe` in PowerShell, because `sc` alone can mean something else. `sc.exe qfailure name` shows the current settings."
+      ],
+      "walk": [
+        {
+          "command": "sc.exe qfailure BeaconSync",
+          "output": "[SC] QueryServiceConfig2 SUCCESS\n\nSERVICE_NAME: BeaconSync\n        RESET_PERIOD (in seconds)    : 86400\n        REBOOT_MESSAGE               :\n        COMMAND_LINE                 :\n        FAILURE_ACTIONS              : RESTART -- Delay = 60000 milliseconds.\n                                       RESTART -- Delay = 60000 milliseconds.",
+          "note": "Two restarts, each after a minute. The count goes back to zero after a day."
+        }
       ]
     },
     {
-      "title": "A restart is not a fix",
+      "title": "What counts as a failure",
       "text": [
-        "A service that keeps crashing and restarting looks up most of the time and still loses work. Read the System log to see how often it has stopped, then find out why."
+        "A service that someone stops in the normal way has not failed, so recovery leaves it stopped. Recovery is for a program that dies without having reported that it stopped. A service can also be set to count it when it stops with an error."
+      ]
+    },
+    {
+      "title": "A restart is not a repair",
+      "text": [
+        "A service that crashes and comes back looks fine in most checks and still loses work each time. The **System** log records unexpected stops, so count them and note when they happen.",
+        "A pattern helps: every night, under load, after an update, or some minutes after starting each point to different causes."
+      ]
+    },
+    {
+      "title": "Finding the cause",
+      "text": [
+        "Read what the program wrote just before it stopped, in the Application log or its own log files. Check what else happened then: a scheduled task, a full disk, low memory, an update.",
+        "Use recovery to limit the harm while you look, and keep a way to notice it. Something that restarts quietly for months is a fault nobody is working on."
       ]
     }
   ],
   "checks": [
     {
       "id": "two",
-      "prompt": "A service is set to Automatic. It crashes at noon. What decides whether Windows starts it again?",
+      "prompt": "A service is Automatic and it crashes at noon. What decides whether Windows starts it again?",
       "answer": "Its recovery settings",
       "wrong": [
         "Its startup type",
@@ -43,36 +64,47 @@
     },
     {
       "id": "stop",
-      "prompt": "An administrator stops a service on purpose. Will its recovery actions restart it?",
+      "prompt": "An administrator stops a service in the normal way. Will its recovery actions restart it?",
       "answer": "No, a requested stop is not a failure",
       "wrong": [
-        "Yes, after the delay set for the first failure",
-        "Yes, at once",
-        "Only if the service is Manual"
+        "Yes, after the first failure's delay",
+        "Yes, straight away",
+        "Only if it is set to Manual"
       ],
       "why": "Recovery is for unexpected ends."
     },
     {
       "id": "flap2",
-      "prompt": "A service shows as running, yet work keeps getting lost. What do you look at?",
+      "prompt": "A service shows as running, yet users keep losing work. What do you look at?",
       "answer": "How often it has stopped, in the System log",
       "wrong": [
-        "Only its start type",
-        "The size of the program file",
-        "Whether recovery is set to restart the computer"
+        "Only its current state and startup type",
+        "The size of the program file on disk",
+        "The size of the program file and when it was last changed"
       ],
       "why": "A service that restarts itself looks up most of the time."
     },
     {
       "id": "cause2",
-      "prompt": "Recovery now restarts a crashing service. Is the fault fixed?",
-      "answer": "No, the reason for the crashes is still there",
+      "prompt": "Recovery now restarts a crashing service every time. What is the state of the fault?",
+      "answer": "Hidden for now, and still to be found",
       "wrong": [
-        "Yes, because it is running",
-        "Yes, once the server has been restarted and it comes up",
-        "Only if the start type is Manual"
+        "Fixed, because the service runs",
+        "Fixed once the server is restarted",
+        "Gone if nobody has complained"
       ],
-      "why": "A restart hides a crash. Find out why it happens."
+      "why": "A restart hides a crash. It does not explain it."
+    },
+    {
+      "id": "pattern",
+      "prompt": "A service dies at about 02:00 each night. What is the soundest next step?",
+      "answer": "See what else runs or happens at that time",
+      "wrong": [
+        "Restart the server every evening",
+        "Restart the server each evening, before the time it dies",
+        "Change the service's display name"
+      ],
+      "why": "A regular time points at something scheduled."
     }
   ],
   "practice": [

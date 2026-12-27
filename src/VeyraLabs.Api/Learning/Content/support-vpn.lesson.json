@@ -1,0 +1,101 @@
+{
+  "id": "support-vpn",
+  "order": 65,
+  "title": "The VPN will not connect",
+  "skill": "support",
+  "difficulty": 2,
+  "minutes": 12,
+  "summary": "A VPN is a tunnel over another network. Test the ground first, then the tunnel, then what is at the far end.",
+  "after": [
+    "support-wifi"
+  ],
+  "parts": [
+    {
+      "title": "Without the VPN first",
+      "text": [
+        "A VPN rides on the internet connection. Before anything else, check that ordinary websites open with the VPN off. If they do not, this is a network fault and not a VPN fault."
+      ]
+    },
+    {
+      "title": "Cannot connect",
+      "text": [
+        "Get the exact error number and words. On Windows, error **809** usually means something between the two ends blocks UDP ports 500 and 4500, which IKEv2 and L2TP need. Guest and hotel networks often do. Trying another network, such as a phone hotspot, tells you quickly.",
+        "Error **13801** points to the certificates: expired, not trusted, or a server name that does not match. Error **812** means the server and the PC disagree about how to sign in."
+      ]
+    },
+    {
+      "title": "Connected, and still nothing",
+      "text": [
+        "Check the name and the address separately. If the server answers by address and not by name, the PC is asking the wrong DNS server while the VPN is on.",
+        "In a **split tunnel**, only company traffic goes through the VPN. In a **full tunnel**, everything does. That explains why a home printer or the web may stop when the VPN is on."
+      ]
+    },
+    {
+      "title": "Before you change it",
+      "text": [
+        "A VPN is a way into the company. Do not switch off certificate checks or add an easier sign-in to get one person working. Pass it to whoever runs the VPN, with the error number, the network they are on and the time."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "base",
+      "prompt": "A user says the VPN is broken. No ordinary website opens either, with the VPN off. What do you fix?",
+      "answer": "The internet connection itself",
+      "wrong": [
+        "The certificate that the VPN client uses",
+        "The sign-in method set on the VPN server",
+        "The DNS server that the company runs"
+      ],
+      "why": "The tunnel needs the ground under it."
+    },
+    {
+      "id": "hotel",
+      "prompt": "The VPN works at home and fails with error 809 on a hotel network. What is the likeliest reason?",
+      "answer": "That network blocks the ports the VPN needs",
+      "wrong": [
+        "The user's password expired on the way there",
+        "The laptop's certificate only works from home",
+        "The company server has been switched off"
+      ],
+      "why": "The same laptop and account work elsewhere. A hotspot would confirm it."
+    },
+    {
+      "id": "dns",
+      "prompt": "With the VPN on, a file server answers by its address but not by its name. What is wrong?",
+      "answer": "The name is asked of the wrong DNS server",
+      "wrong": [
+        "The VPN tunnel has not really been connected",
+        "The file server has stopped sharing its files",
+        "The user has no permission on that folder"
+      ],
+      "why": "The address works, so the tunnel and the server are fine."
+    },
+    {
+      "id": "split",
+      "prompt": "With the VPN on, a home printer stops being reachable. What setting explains it?",
+      "answer": "A full tunnel sends everything through it",
+      "wrong": [
+        "A split tunnel that keeps home traffic local",
+        "A DNS record that points to the printer",
+        "A certificate that the printer does not trust"
+      ],
+      "why": "In a full tunnel, local traffic is sent to the company too, or blocked."
+    },
+    {
+      "id": "safe",
+      "prompt": "A certificate error stops a director's VPN an hour before a deadline. What do you do?",
+      "answer": "Pass it to the VPN's owner with the details",
+      "wrong": [
+        "Turn off certificate checking on their laptop",
+        "Give them a second account with no certificate",
+        "Open the file server directly to the internet"
+      ],
+      "why": "Each of the others opens a way in for someone else too."
+    }
+  ],
+  "practice": [
+    "inventory-firewall-allowlist",
+    "inventory-hosts-ignored"
+  ]
+}

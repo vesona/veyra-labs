@@ -1,0 +1,108 @@
+{
+  "id": "support-wifi",
+  "order": 64,
+  "title": "The Wi-Fi does not work",
+  "skill": "support",
+  "difficulty": 2,
+  "minutes": 12,
+  "summary": "Joining a network takes several steps. Find the one that fails.",
+  "after": [
+    "support-email"
+  ],
+  "parts": [
+    {
+      "title": "Who else, and where",
+      "text": [
+        "One device or many? One room or everywhere? One phone failing points to the phone. Every device in one corner points to the signal. Every device everywhere points to the access point or what is behind it."
+      ]
+    },
+    {
+      "title": "Four steps to a working page",
+      "text": [
+        "The device must **see** the network, **join** it (the password or company sign-in is checked), get an **address** (DHCP), and then **use** it (names and routes).",
+        "Find the last step that worked. An address starting `169.254.` means joining succeeded at most and no address was given. A right address with no web pages points to names or the way out."
+      ]
+    },
+    {
+      "title": "What Windows can tell you",
+      "text": [
+        "`netsh wlan show interfaces` shows which network the PC is on and the signal strength. `netsh wlan show networks mode=bssid` lists the networks it can see, with channel and signal for each access point.",
+        "`netsh wlan show wlanreport` writes a report of recent connections and disconnections. Use it when the fault comes and goes."
+      ]
+    },
+    {
+      "title": "Small fixes, in order",
+      "text": [
+        "Turn Wi-Fi off and on. Move closer and try again. Then **forget** the network and join it again, which throws away a stale saved password: `netsh wlan delete profile` with the network's name does the same. Have the password before you forget a network.",
+        "Networks on 2.4 GHz reach further and are more crowded. 5 GHz is usually faster and fades sooner through walls."
+      ]
+    },
+    {
+      "title": "Change the router last",
+      "text": [
+        "A restart of the access point cuts off everyone on it. Ask first, and pick the moment."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one",
+      "prompt": "One laptop cannot join the office Wi-Fi. Phones beside it can. Where do you look?",
+      "answer": "At the laptop and what it has saved",
+      "wrong": [
+        "At the access point, which needs a restart",
+        "At the internet provider, which may be down",
+        "At the DHCP server, which may have stopped"
+      ],
+      "why": "The others prove the network is working in that spot."
+    },
+    {
+      "id": "corner",
+      "prompt": "Everyone loses Wi-Fi in one meeting room and nowhere else. What is the likeliest cause?",
+      "answer": "Weak signal or interference in that room",
+      "wrong": [
+        "A wrong password saved on all of their devices",
+        "The DNS server refusing people in that room",
+        "An account lockout that affects the whole team"
+      ],
+      "why": "The fault follows the place, not the person or the device."
+    },
+    {
+      "id": "apipa",
+      "prompt": "A laptop says it is connected, and its address is `169.254.23.8`. What failed?",
+      "answer": "It was not given an address by DHCP",
+      "wrong": [
+        "The Wi-Fi password was typed wrongly",
+        "The web browser's saved settings are bad",
+        "The name of the website could not be found"
+      ],
+      "why": "Windows makes up such an address when no DHCP server answers."
+    },
+    {
+      "id": "names",
+      "prompt": "A PC has a normal address and can ping `1.1.1.1`, but no website opens by name. What next?",
+      "answer": "Check DNS with `nslookup`",
+      "wrong": [
+        "Forget the Wi-Fi network and join it again",
+        "Move the PC closer to the access point",
+        "Restart the access point for the whole floor"
+      ],
+      "why": "Traffic gets out, so the Wi-Fi is working. Names are what fail."
+    },
+    {
+      "id": "forget",
+      "prompt": "Before you choose to forget a network on someone's laptop, what do you make sure of?",
+      "answer": "That you have what is needed to join again",
+      "wrong": [
+        "That the laptop has been restarted that day",
+        "That everyone else has left the network first",
+        "That the access point has been switched off"
+      ],
+      "why": "Forgetting removes the saved password. Without it they are worse off than before."
+    }
+  ],
+  "practice": [
+    "support-vague-report"
+  ],
+  "builder": true
+}

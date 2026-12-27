@@ -1,0 +1,108 @@
+{
+  "id": "support-email",
+  "order": 63,
+  "title": "Mail will not send or arrive",
+  "skill": "support",
+  "difficulty": 2,
+  "minutes": 12,
+  "summary": "Mail passes through several hands. Find out which one dropped it.",
+  "after": [
+    "support-sign-in"
+  ],
+  "parts": [
+    {
+      "title": "Narrow it first",
+      "text": [
+        "Ask: sending, receiving, or both? One person or everyone? One recipient or all of them? Get the exact error, or the returned message.",
+        "Then try **webmail**, the same mailbox in a browser. If webmail works and the mail program does not, the mailbox is fine and the trouble is on that computer: its settings, its saved password or the program itself."
+      ]
+    },
+    {
+      "title": "Two jobs, different doors",
+      "text": [
+        "A mail program **sends** with SMTP submission, usually on port 587 (which starts plain and switches to encryption, called STARTTLS) or port 465 (encrypted from the start).",
+        "It **reads** mail with IMAP, on port 993 when encrypted, or the older POP, on port 995. So sending can fail while reading works. On Windows, `Test-NetConnection` with the server name and `-Port` shows whether a door can be reached."
+      ]
+    },
+    {
+      "title": "A returned message",
+      "text": [
+        "A server that cannot deliver sends a report back. Read it: it usually names the address and a reason code.",
+        "A code starting **4** means try again later, and the server does that by itself. A code starting **5** means it will not work as it is, such as an address that does not exist. Fix the cause before sending again."
+      ]
+    },
+    {
+      "title": "Arriving as spam",
+      "text": [
+        "A domain publishes in DNS which servers may send its mail. This record is called **SPF**. Mail from a server that is not listed may be marked as spam or refused. A new mail service that was never added to the record is a common cause."
+      ]
+    },
+    {
+      "title": "Do not open the trap",
+      "text": [
+        "If the message in question asks for a password or payment, or the sender address is slightly wrong, do not click anything in it. Report it the way your company asks, and ask whether the person already entered anything."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "webmail",
+      "prompt": "Mail fails in Priya's mail program, but works in the browser. What does that tell you?",
+      "answer": "The mailbox is fine; look at that computer",
+      "wrong": [
+        "The mail server is down for everyone in the company",
+        "Priya's mailbox is full and takes no more messages",
+        "The company's internet connection is not working"
+      ],
+      "why": "The browser reached the same mailbox, so the server and the account work."
+    },
+    {
+      "id": "sendonly",
+      "prompt": "A person can read new mail but cannot send any. What do you check first?",
+      "answer": "The outgoing server, its port and sign-in",
+      "wrong": [
+        "Whether the incoming port 993 is open to them",
+        "Whether their mailbox has room for new messages",
+        "Whether the recipients have switched on their PCs"
+      ],
+      "why": "Reading and sending use different protocols and ports."
+    },
+    {
+      "id": "bounce",
+      "prompt": "A message comes back with a code starting `5`, saying the user is unknown. What do you do?",
+      "answer": "Check the address with the person",
+      "wrong": [
+        "Send it again every hour until it is delivered",
+        "Wait, since the server retries it by itself",
+        "Restart the mail program and send it once more"
+      ],
+      "why": "A 5 is a permanent answer. The same message to the same address fails again."
+    },
+    {
+      "id": "spf",
+      "prompt": "Since a move to a new sending service, customers find your mail in spam. What do you look at?",
+      "answer": "The domain's SPF record in DNS",
+      "wrong": [
+        "The port the staff use to read their mail",
+        "The size limit set on each person's mailbox",
+        "The password policy for the mail accounts"
+      ],
+      "why": "Receivers compare the sending server with the servers the domain lists."
+    },
+    {
+      "id": "phish",
+      "prompt": "A person says they clicked a link in an odd message and typed their password. What comes first?",
+      "answer": "Change the password and report it",
+      "wrong": [
+        "Delete the message and tell them to be careful",
+        "Run a disk clean-up on the computer they used",
+        "Wait to see whether anything strange is sent"
+      ],
+      "why": "The password must be treated as known to someone else from that moment."
+    }
+  ],
+  "practice": [
+    "inventory-firewall-block",
+    "web-wrong-address"
+  ]
+}

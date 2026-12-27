@@ -10,7 +10,7 @@ not there yet. This is the order of stages, and where it stands today.
 | 1. First steps | Move around a server, handle files, edit a setting, say what an IP address is | Lessons, a first walk-through and two file tasks. More hands-on tasks would help |
 | 2. Run a Linux server | Manage accounts, permissions, services, logs, storage and the network, and fix them | The strongest part: lessons and many problems |
 | 3. Run a Windows Server | The same on Windows, plus Active Directory and Group Policy | Lessons are short. Problems need the person's own VM |
-| 4. Support people | Fix a user's PC, accounts, mail, Wi-Fi, VPN and printers, and explain it | A start: how to troubleshoot, ticket notes, a PC with no network, questions and one problem. Mail, Wi-Fi, VPN, printers and accounts are missing |
+| 4. Support people | Fix a user's PC, accounts, mail, Wi-Fi, VPN and printers, and explain it | A start: how to troubleshoot, ticket notes, a PC with no network, questions and one problem. Lessons on accounts, mail, Wi-Fi and VPN. Printers are missing, and no task yet puts you in front of a mail, Wi-Fi or VPN fault |
 | 5. Networks | Plan addresses, build, and find where traffic stops | First lesson to a layered fault, with drills, one builder job and a review of the steps taken |
 | 6. Security | Notice an attack, find what happened, contain it | Investigations and alert shifts |
 | 7. Cloud and automation | Accounts and resources in a cloud, scripts for routine work | Scripting only |

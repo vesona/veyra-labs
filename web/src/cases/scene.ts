@@ -9,6 +9,7 @@ import { inUse } from '../places/inUse'
 import { everySoOften } from '../places/thrifty'
 import { frameCap } from '../places/cap'
 import { stillness } from '../places/still'
+import { fitter } from '../places/fit'
 import { prepareRoom } from '../places/warm'
 import { releaseRoom } from '../places/release'
 import { Kit, panel } from '../night/kit'
@@ -209,13 +210,8 @@ export function createCaseScene(host: HTMLElement, place: Place, items: Evidence
   window.addEventListener('keyup', release)
   document.addEventListener('pointerlockchange', changed)
 
-  const resize = new ResizeObserver(() => {
-    const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight)
-    renderer.setSize(w, h, false)
-    finish?.setSize(w, h)
-    camera.aspect = w / h
-    camera.updateProjectionMatrix()
-  })
+  const fit = fitter(renderer, host, camera, finish)
+  const resize = new ResizeObserver(fit)
   resize.observe(host)
 
   /** Turns gently to whoever is speaking and steps back, so their face stays above the words at the foot of the view. */
@@ -296,6 +292,8 @@ export function createCaseScene(host: HTMLElement, place: Place, items: Evidence
   amount = drawing.finish
   // The lights and shadows of the chosen quality first: they are part of what the shaders are built for.
   drawing.frame(0)
+  // Sized before the shaders are asked for, while the card has nothing to do.
+  fit()
   let ready = false
   const warmed = prepareRoom(renderer, scene, camera, drawing, draw, !!finish).then(() => { ready = true })
   let last = performance.now()

@@ -9,6 +9,7 @@ import { inUse } from '../places/inUse'
 import { everySoOften } from '../places/thrifty'
 import { frameCap } from '../places/cap'
 import { stillness } from '../places/still'
+import { fitter } from '../places/fit'
 import { prepareRoom } from '../places/warm'
 import { releaseRoom } from '../places/release'
 import { createFinish, type Mood } from '../places/finish'
@@ -131,16 +132,7 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
   document.addEventListener('pointerlockchange', changed)
 
   const finish = place.mood && createFinish(renderer, scene, camera, place.mood)
-  let sized = ''
-  const fit = () => {
-    const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight)
-    // Set again only when it changes: resizing waits for the graphics card to finish what it was asked for.
-    if (sized === (sized = `${w} ${h} ${renderer.getPixelRatio()}`)) return
-    renderer.setSize(w, h, false)
-    finish?.setSize(w, h)
-    camera.aspect = w / h
-    camera.updateProjectionMatrix()
-  }
+  const fit = fitter(renderer, host, camera, finish)
   const resize = new ResizeObserver(fit)
   resize.observe(host)
 

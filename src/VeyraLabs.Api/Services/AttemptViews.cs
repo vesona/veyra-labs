@@ -28,7 +28,7 @@ public sealed partial class AttemptService
         }).ToArray();
         return new AttemptView(a.Id, a.ExerciseId, kind.Title, kind.Difficulty, file?.Briefing ?? kind.Teaser, a.Seed, "Investigation", null,
             a.Status, a.StartedAt, a.EndedAt, a.Hypothesis, a.Explanation, hints, file?.Questions.Sum(q => q.Hints.Length) ?? 0, false, false,
-            a.ResultJson.Length == 0 ? null : JsonSerializer.Deserialize(a.ResultJson, AppJson.Default.Debrief), rows.Review(a.Id),
+            Shown(a.ResultJson), rows.Review(a.Id),
             rows.Tutor(a.Id), a.Failure, null, rows.Events(a.Id), [], false, true) { WritingOptional = a.WritingOptional };
     }
 
@@ -43,7 +43,7 @@ public sealed partial class AttemptService
         return new AttemptView(a.Id, a.ExerciseId, exercise?.Title ?? a.ExerciseId, exercise?.Difficulty ?? 1, exercise?.Ticket ?? "", a.Seed,
             a.LabId is null ? "Simulated" : lab?.Name ?? "Removed VM", a.LabId, a.Status, a.StartedAt, a.EndedAt, a.Hypothesis, a.Explanation,
             hints, exercise?.Hints.Length ?? 0, Available(a, rows), a.NeedsRestore,
-            a.ResultJson.Length == 0 ? null : JsonSerializer.Deserialize(a.ResultJson, AppJson.Default.Debrief), rows.Review(a.Id), rows.Tutor(a.Id), a.Failure, a.SaveName.Length > 0 ? a.SavedAt : null, rows.Events(a.Id), [], a.Box.Length > 0)
+            Shown(a.ResultJson), rows.Review(a.Id), rows.Tutor(a.Id), a.Failure, a.SaveName.Length > 0 ? a.SavedAt : null, rows.Events(a.Id), [], a.Box.Length > 0)
         {
             WritingOptional = a.WritingOptional,
             Job = definition?.WritingOptional == true,

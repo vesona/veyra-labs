@@ -40,9 +40,10 @@ test('a problem: hypothesis, hint, fix in the terminal, check, and it counts', a
   await type(page, 'sudo systemctl enable --now veyra-backup.timer')
   await page.locator('#explanation').fill('The timer was disabled and stopped; I enabled it and started it.')
   await page.getByRole('button', { name: 'Check my work' }).click()
-  // Then it asks what the cause was, where there is one to ask about.
+  // The work is checked and closed, then it asks what the cause was before showing it.
+  await expect(page.getByRole('heading', { name: 'What was wrong' })).toBeHidden()
   await page.getByRole('radio', { name: 'I am not sure' }).check()
-  await page.getByRole('button', { name: 'Check my work' }).click()
+  await page.getByRole('button', { name: 'See the review' }).click()
   await expect(page.getByRole('heading', { name: 'Resolved', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'What was wrong' })).toBeVisible()
 

@@ -22,6 +22,10 @@ public sealed record Debrief(ScoreCard Card, string RootCause, string[] Learning
     public Approach[] Approaches { get; init; } = [];
     public Judgment[] Judgment { get; init; } = [];
     public CauseResult? Cause { get; init; }
+    /// <summary>Stored while the cause question waits for its answer, and never sent to a page.</summary>
+    public HeldCause? Held { get; init; }
+    /// <summary>Set on what a page receives while that question waits.</summary>
+    public bool Asking { get; init; }
     public TicketFeedback? Note { get; init; }
     public LayerReview? Layers { get; init; }
     /// <summary>The commands that changed a simulated server, with what each caused.</summary>

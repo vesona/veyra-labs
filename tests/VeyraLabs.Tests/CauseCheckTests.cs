@@ -48,24 +48,70 @@ public sealed class CauseCheckTests : IDisposable
         Assert.True(missed.Xp < named.Xp);
     }
 
-    [Fact]
-    public async Task The_choice_is_marked_when_the_work_is_checked()
+    private const string Text = "I looked at the account and its settings.";
+
+    private async Task<string> Start(string exercise)
     {
-        var response = await _http.PostAsJsonAsync("/api/attempts", new { exerciseId = "account-expired", seed = 1 });
-        var started = await response.Content.ReadFromJsonAsync<AttemptView>();
-        var question = await _http.GetFromJsonAsync<CauseQuestion>($"/api/attempts/{started!.Id}/cause");
-        Assert.Equal(4, question!.Choices.Length);
+        var response = await _http.PostAsJsonAsync("/api/attempts", new { exerciseId = exercise, seed = 1 });
+        return (await response.Content.ReadFromJsonAsync<AttemptView>())!.Id;
+    }
+
+    private async Task<AttemptView> Post(string path, object body)
+    {
+        var response = await _http.PostAsJsonAsync(path, body);
+        return (await response.Content.ReadFromJsonAsync<AttemptView>())!;
+    }
+
+    [Fact]
+    public async Task Nothing_about_the_cause_is_given_before_the_work_is_closed()
+    {
+        var id = await Start("account-expired");
+
+        var early = await _http.GetAsync($"/api/attempts/{id}/cause");
+        var guess = await _http.PostAsJsonAsync($"/api/attempts/{id}/cause", new { cause = "" });
+
+        Assert.Equal(HttpStatusCode.Conflict, early.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, guess.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_review_waits_for_the_answer_and_the_work_cannot_be_changed()
+    {
+        var id = await Start("account-expired");
         var cause = Stated.Single(e => e.Id == "account-expired").Cause;
+
+        var checkedWork = await Post($"/api/attempts/{id}/submit", new { text = Text, askCause = true });
+        var question = await _http.GetFromJsonAsync<CauseQuestion>($"/api/attempts/{id}/cause");
+        var again = await _http.PostAsJsonAsync($"/api/attempts/{id}/submit", new { text = Text });
+
+        Assert.True(checkedWork.Debrief!.Asking);
+        Assert.Equal("", checkedWork.Debrief.RootCause);
+        Assert.Empty(checkedWork.Debrief.Solution);
+        Assert.Null(checkedWork.Debrief.Held);
+        Assert.Equal(4, question!.Choices.Length);
         Assert.Contains(cause, question.Choices);
-        var text = "I looked at the account and its settings.";
+        Assert.NotEqual(HttpStatusCode.OK, again.StatusCode);
 
-        var made = await _http.PostAsJsonAsync($"/api/attempts/{started.Id}/submit", new { text, cause = "Something else" });
+        var made = await _http.PostAsJsonAsync($"/api/attempts/{id}/cause", new { cause = "Something else" });
         Assert.Equal(HttpStatusCode.BadRequest, made.StatusCode);
-        var done = await _http.PostAsJsonAsync($"/api/attempts/{started.Id}/submit", new { text, cause = "" });
-        var view = await done.Content.ReadFromJsonAsync<AttemptView>();
+        var named = await Post($"/api/attempts/{id}/cause", new { cause });
+        Assert.True(named.Debrief!.Cause!.Right);
+        Assert.False(named.Debrief.Asking);
+        Assert.NotEqual("", named.Debrief.RootCause);
+        Assert.DoesNotContain(named.Debrief.Card.Breakdown, line => line.Label.Contains("cause", StringComparison.OrdinalIgnoreCase));
+        var twice = await _http.PostAsJsonAsync($"/api/attempts/{id}/cause", new { cause });
+        Assert.Equal(HttpStatusCode.Conflict, twice.StatusCode);
+    }
 
-        Assert.False(view!.Debrief!.Cause!.Right);
-        Assert.Equal(cause, view.Debrief.Cause.Answer);
+    [Fact]
+    public async Task Not_being_sure_costs_less_than_a_wrong_pick()
+    {
+        var id = await Start("account-expired");
+        await Post($"/api/attempts/{id}/submit", new { text = Text, askCause = true });
+
+        var view = await Post($"/api/attempts/{id}/cause", new { cause = "" });
+
+        Assert.False(view.Debrief!.Cause!.Right);
         Assert.Contains(view.Debrief.Card.Breakdown, line => line.Points == -Scoring.UnsurePenalty);
         // Guessing one of four costs more on average than saying so.
         Assert.True(Scoring.CausePenalty * 3 > Scoring.UnsurePenalty * 4);

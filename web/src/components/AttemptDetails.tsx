@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Check, X } from 'lucide-react'
 import { OtherWays, Part, RootCause, WhatYouDid } from './AfterJob'
 import { Fold } from './disclosure'
@@ -58,7 +59,9 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
                 </ul>
               </Part>
             )}
-            <Part small title={a.investigation ? 'What happened' : a.job ? 'What the job was' : 'What was wrong'}><RootCause text={a.debrief!.rootCause} /></Part>
+            <Part small title={a.investigation ? 'What happened' : a.job ? 'What the job was' : 'What was wrong'}>{a.debrief!.asking
+              ? <Link to={`/attempts/${a.id}`} className="link">Answer the last question to see this.</Link>
+              : <RootCause text={a.debrief!.rootCause} />}</Part>
             <WhatYouDid attempt={a} small />
             <OtherWays attempt={a} small />
             {a.explanation && <Part small title="Your explanation"><p className="whitespace-pre-wrap">{a.explanation}</p></Part>}

@@ -20,6 +20,25 @@ internal static class NoSignInByDefault
     }
 }
 
+public sealed class TicketTests
+{
+    [Fact]
+    public async Task A_ticket_written_by_a_second_start_signs_a_browser_in_once_and_a_proof_is_not_a_ticket()
+    {
+        using var app = new AppFactory();
+        var on = app.WithWebHostBuilder(b => b.UseSetting("SignIn", "true"));
+        var http = on.CreateClient(new() { BaseAddress = new Uri("http://localhost"), AllowAutoRedirect = false, HandleCookies = false });
+        var second = new SignIn(app.Data);
+        var address = new Uri(second.Open("http://localhost")).PathAndQuery;
+
+        Assert.True((await http.GetAsync(address)).Headers.Contains("Set-Cookie"));
+        Assert.False((await http.GetAsync(address)).Headers.Contains("Set-Cookie"));
+
+        var forged = $"{DateTimeOffset.UtcNow.AddMinutes(2).ToUnixTimeSeconds()}.1";
+        Assert.False((await http.GetAsync($"/api/signin?ticket={forged}.{second.Proof("ticket:" + forged)}")).Headers.Contains("Set-Cookie"));
+    }
+}
+
 public sealed class OneCopyTests
 {
     [Fact]

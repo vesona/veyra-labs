@@ -30,6 +30,7 @@ export default function SignInGate({ children }: { children: ReactNode }) {
         post('/api/signin', { code: code.trim() }).then(() => location.reload(), (problem: Error) => setFailure(problem.message))
       }}>
         <label htmlFor="sign-in-code" className="block">Paste the code from <span className="font-mono break-all select-all">{state.codeFile}</span>. Only your account can read that file. This browser asks only once.</label>
+        <p className="mt-2 text-muted">Or start Veyra Labs again the way you usually do. It opens a page that is already signed in.</p>
         <input id="sign-in-code" value={code} onChange={(e) => setCode(e.target.value)} autoFocus spellCheck={false} autoComplete="off" autoCapitalize="off" className="mt-2 w-full font-mono text-sm" />
         <Button type="submit" className="mt-3" disabled={!code.trim()}>Sign in</Button>
         <Alert>{failure}</Alert>

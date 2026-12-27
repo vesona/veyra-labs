@@ -4,7 +4,7 @@
   "title": "Finding the cause in the logs",
   "skill": "log-analysis",
   "difficulty": 1,
-  "minutes": 9,
+  "minutes": 12,
   "summary": "Narrow the journal to one service and one stretch of time, then read for the first thing that went wrong.",
   "after": [
     "services"
@@ -33,6 +33,13 @@
       "title": "Read it as a timeline",
       "text": [
         "Find the first line that is unexpected. Later errors are often its consequences. Then note who reported it, `systemd` or the program itself, and check the claim yourself before changing anything: the file it names, the address, the account."
+      ]
+    },
+    {
+      "title": "Who writes, and how serious",
+      "text": [
+        "On a systemd server, the **journal** collects what services print, what the kernel reports and messages sent to the system log, each stamped with a time, the sender and a **priority** from emergency to debug. Some programs still keep their own files under `/var/log`.",
+        "Priority is whatever the sender chose. A program may call a fatal problem \"info\", so filtering by errors can hide the line you need."
       ]
     }
   ],
@@ -80,6 +87,17 @@
         "`journalctl -b 15`"
       ],
       "why": "`-n` counts lines, not minutes."
+    },
+    {
+      "id": "how4",
+      "prompt": "A web server's requests are not in its journal. Where do you look?",
+      "answer": "In its own files under `/var/log`",
+      "wrong": [
+        "In the list of installed packages",
+        "In the output of `df -h`",
+        "In the file `/etc/hosts`"
+      ],
+      "why": "Not every program sends everything to the journal."
     }
   ],
   "practice": [

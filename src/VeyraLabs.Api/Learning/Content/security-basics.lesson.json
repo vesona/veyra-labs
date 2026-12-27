@@ -32,7 +32,8 @@
     {
       "title": "Defences in layers",
       "text": [
-        "No single defence holds. Use unique passwords in a **password manager**, a **second factor** (an app or security key is stronger than a text message), prompt updates, the **least** rights each job needs, a firewall, protection software and backups an attacker cannot change."
+        "No single defence holds. Use unique passwords in a **password manager**, a **second factor** (an app or security key is stronger than a text message), prompt updates, the **least** rights each job needs, a firewall, protection software and backups an attacker cannot change.",
+        "Current US guidance (NIST) favours **long** passwords, checked against lists of leaked ones, over forced symbols and regular changes: change one when there is a sign it has leaked. A code by text message is better than nothing, but a fake site can ask you for it too. A security key or passkey resists that."
       ]
     },
     {
@@ -115,6 +116,17 @@
         "A second computer"
       ],
       "why": "Without permission it is an attack, whatever you intended."
+    },
+    {
+      "id": "expiry",
+      "prompt": "A colleague wants everyone to change passwords monthly. What is the better rule?",
+      "answer": "Long ones, changed when one has leaked",
+      "wrong": [
+        "Short ones, changed every single week",
+        "The same one for all of the team's systems",
+        "Symbols required, and written on a note"
+      ],
+      "why": "Forced changes push people to weak, predictable passwords."
     }
   ],
   "practice": []

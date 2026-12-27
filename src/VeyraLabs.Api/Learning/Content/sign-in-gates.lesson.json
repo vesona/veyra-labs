@@ -4,12 +4,19 @@
   "title": "Why can this person not sign in?",
   "skill": "users-groups",
   "difficulty": 2,
-  "minutes": 10,
+  "minutes": 13,
   "summary": "A correct password is only one of the things an account needs. Check each one.",
   "after": [
     "users-and-groups"
   ],
   "parts": [
+    {
+      "title": "Who is asking the questions",
+      "text": [
+        "Signing in is checked in steps by **PAM**, the part of Linux that programs such as `login`, `su` and `ssh` call. It asks separate questions: is the proof right, may this account be used today, and then what should be started.",
+        "Each answer is kept in a different place: password hashes and expiry dates in `/etc/shadow`, the home folder and shell in `/etc/passwd`. So fixing one of them cannot fix another, and the server's sign-in log often says which step refused."
+      ]
+    },
     {
       "title": "Three checks",
       "text": [
@@ -91,6 +98,17 @@
         "Give the user sudo"
       ],
       "why": "Each gate is separate."
+    },
+    {
+      "id": "how4",
+      "prompt": "A person signs in with an SSH key although their password is locked. Why can that work?",
+      "answer": "The key is a different proof from the password",
+      "wrong": [
+        "A locked password is unlocked by any SSH visit",
+        "Keys are only checked for the root account",
+        "The lock applies only after a server restart"
+      ],
+      "why": "Locking a password does not by itself close the account."
     }
   ],
   "practice": [

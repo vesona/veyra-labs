@@ -4,7 +4,7 @@
   "title": "No space left on device",
   "skill": "log-analysis",
   "difficulty": 2,
-  "minutes": 8,
+  "minutes": 11,
   "summary": "A full filesystem breaks programs that did nothing wrong. Find which one is full, then what filled it.",
   "after": [
     "logs"
@@ -39,6 +39,13 @@
           "output": "2.0M\t/var/backups/veyra/debug-dump.bin\n0\t/var/backups/veyra/invoices.csv",
           "note": "The copy is empty: there was no room for its contents."
         }
+      ]
+    },
+    {
+      "title": "Why a full disk breaks so much",
+      "text": [
+        "Programs write more than you expect: logs, temporary files, databases, lock files. When the **filesystem** is full, each of those writes fails, and the programs report it in their own words, or not at all.",
+        "A filesystem can also run out of **inodes**, the records it keeps one of per file, while plenty of bytes are free: `df -i` shows that. And a deleted file that a program still holds open keeps its room until the program closes it, so `df` and `du` can disagree."
       ]
     }
   ],
@@ -86,6 +93,28 @@
         "Turn the backup job off for good"
       ],
       "why": "Deleting is the step you cannot undo."
+    },
+    {
+      "id": "how4",
+      "prompt": "`df -h` shows room to spare, yet creating a file says no space left. What do you check next?",
+      "answer": "Whether the inodes are used up, with `df -i`",
+      "wrong": [
+        "Whether the file name has a space in it",
+        "Whether the clock of the server is right",
+        "Whether the user's password has expired"
+      ],
+      "why": "Millions of tiny files can use every inode."
+    },
+    {
+      "id": "how5",
+      "prompt": "You delete a huge log, and `df` shows no more room than before. What is likely?",
+      "answer": "A program still has the deleted file open",
+      "wrong": [
+        "The delete needs a day to take effect",
+        "`df` only updates after a new sign-in",
+        "The file was too large to be deleted"
+      ],
+      "why": "The room is freed when the last holder lets go."
     }
   ],
   "practice": [

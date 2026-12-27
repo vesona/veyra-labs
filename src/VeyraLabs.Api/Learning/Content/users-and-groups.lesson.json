@@ -4,12 +4,19 @@
   "title": "Users and groups",
   "skill": "users-groups",
   "difficulty": 1,
-  "minutes": 8,
+  "minutes": 11,
   "summary": "How a group gives several people the same access, and why a new membership seems not to work.",
   "after": [
     "file-permissions"
   ],
   "parts": [
+    {
+      "title": "What the system really checks",
+      "text": [
+        "Linux knows accounts and groups by numbers: the **UID** and **GID**. Names are for people, and the files `/etc/passwd` and `/etc/group` translate between them. Every file records an owner number and a group number.",
+        "When a program opens a file, the kernel compares the program's numbers with the file's. It uses the **owner** permissions if the UID matches, otherwise the **group** ones if one of its groups matches, otherwise those for **others**."
+      ]
+    },
     {
       "title": "Access by membership",
       "text": [
@@ -90,6 +97,17 @@
         "`groups --add editors`"
       ],
       "why": "`getent` reads the same account database the system uses."
+    },
+    {
+      "id": "how4",
+      "prompt": "A file is owned by sam, with no rights for the owner and read for the group. sam is in that group. Can sam read it?",
+      "answer": "No, the owner's rights are the ones used",
+      "wrong": [
+        "Yes, the group's rights are added to them",
+        "Yes, owners can always read their files",
+        "Only after the server has been restarted"
+      ],
+      "why": "The first match decides. The others are not added."
     }
   ],
   "practice": [

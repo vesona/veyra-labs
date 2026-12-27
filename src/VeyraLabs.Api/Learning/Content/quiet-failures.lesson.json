@@ -4,12 +4,19 @@
   "title": "Failed, and the journal says nothing",
   "skill": "log-analysis",
   "difficulty": 3,
-  "minutes": 9,
+  "minutes": 12,
   "summary": "A service can send its errors somewhere other than the journal.",
   "after": [
     "logs"
   ],
   "parts": [
+    {
+      "title": "Where a program's words go",
+      "text": [
+        "Every program starts with two ways to speak: **standard output** for results and **standard error** for complaints. A service run by systemd normally has both collected into the **journal**, but its unit, or the program itself, can send them to a file instead.",
+        "A program also ends with an **exit status**: `0` for success, anything else for failure. systemd reports that number even when the program said nothing, so a bare status means \"look for the words elsewhere\"."
+      ]
+    },
     {
       "title": "When the journal is not enough",
       "text": [
@@ -79,6 +86,17 @@
         "Delete the folder and let the job remake it"
       ],
       "why": "Only the account that needs it gets it."
+    },
+    {
+      "id": "how3",
+      "prompt": "A service fails with status 1 and the journal holds no message from the program. What does that tell you?",
+      "answer": "Its messages may be going somewhere else",
+      "wrong": [
+        "The program ran without any error at all",
+        "The journal has certainly been deleted",
+        "The server's disk must be completely full"
+      ],
+      "why": "A non-zero status is a failure, and silence in the journal is only silence there."
     }
   ],
   "practice": [

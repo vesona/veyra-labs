@@ -4,10 +4,17 @@
   "title": "How a name becomes an address",
   "skill": "name-resolution",
   "difficulty": 2,
-  "minutes": 10,
+  "minutes": 13,
   "summary": "The hosts file is asked before DNS, so one stale line can send a program to the wrong machine.",
   "after": [],
   "parts": [
+    {
+      "title": "What a name lookup is",
+      "text": [
+        "Machines connect to **addresses**. A name has to be turned into one first, and that is a step of its own which can fail on its own. **DNS** is the shared system for it: your machine asks a **resolver**, which finds the answer and remembers it for a while, the record's **TTL**.",
+        "So after a change in DNS, some machines keep the old answer until that time has passed."
+      ]
+    },
     {
       "title": "Who is asked, in what order",
       "text": [
@@ -94,6 +101,17 @@
         "The database server's own address"
       ],
       "why": "The real servers are shown by `resolvectl status`."
+    },
+    {
+      "id": "how4",
+      "prompt": "A record was changed an hour ago and has a TTL of one day. Some PCs still reach the old server. Why?",
+      "answer": "Their resolver still remembers the old answer",
+      "wrong": [
+        "The new server is not allowed to have a name",
+        "DNS changes apply only after a week has passed",
+        "The PCs must be given new network cards first"
+      ],
+      "why": "A cached answer is used until its time is up."
     }
   ],
   "practice": [

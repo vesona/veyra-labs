@@ -4,12 +4,19 @@
   "title": "What is making the server slow?",
   "skill": "systemd",
   "difficulty": 2,
-  "minutes": 9,
+  "minutes": 12,
   "summary": "Find the busy process, then find what starts it.",
   "after": [
     "services"
   ],
   "parts": [
+    {
+      "title": "Busy, waiting or short of memory",
+      "text": [
+        "The kernel shares the processors among all processes, a slice of time at a time. A **load average**, shown by `uptime`, counts how many want to run or are waiting on the disk: compare it with the number of processors from `nproc`.",
+        "A high load with idle processors usually means waiting on a slow or failing **disk**, or memory being moved to it. Then the busiest process by CPU is not the culprit, and `free -h` and the logs are the next look."
+      ]
+    },
     {
       "title": "Find the busy one",
       "text": [
@@ -82,6 +89,17 @@
         "Lowers how much of the disk it may read by 20 percent"
       ],
       "why": "It is a ceiling on processor time."
+    },
+    {
+      "id": "how4",
+      "prompt": "A server with 4 processors has a load average of 12, and `top` shows them mostly idle. What is likely?",
+      "answer": "Many processes are waiting on the disk",
+      "wrong": [
+        "The server is doing three times its work",
+        "The load figure counts signed-in users",
+        "The processors have been switched off"
+      ],
+      "why": "Load counts waiting as well as running."
     }
   ],
   "practice": [

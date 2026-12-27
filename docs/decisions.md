@@ -308,4 +308,4 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
   sized first. Corners are looked up by number, and a shape's pieces are kept between reads.
 - **Cost.** Anything new that joins a room late has to be listed too, or its shaders stall the first frame again.
 - **Measured.** First visit, longest stall: data hall 1.6 to 0.8 s, basement 0.9 to 0.4, warehouse 1.3 to 0.7.
-  Clinic and security room did not change. Room layouts came out identical.
+  Clinic 0.9 to 0.7, security room 0.9 to 0.5 (both only needed the sizing). Room layouts came out identical.

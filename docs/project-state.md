@@ -4,7 +4,7 @@ As of 2026-12-27. Update this when something here changes.
 
 ## Released
 
-0.6.1 is the latest (`main` 0512ea1, tag `v0.6.1`, Veyra 46429ac in the download). It only renames the maker to Vesona.
+0.6.1 is the latest (tag `v0.6.1` at 0512ea1; later commits on `main` are documentation, Veyra 46429ac in the download). It only renames the maker to Vesona.
 0.6.0 brought scripting tasks, simulated desktops, network operations, the first network builder job, SOC responses,
 after-job reviews and simpler menus ([CHANGELOG.md](../CHANGELOG.md)). The app has 73 tickets, 13 build projects,
 9 scripting tasks, 75 lessons, over 500 questions, 27 investigations and six 3D places.

@@ -42,7 +42,7 @@ public static class LabPicker
     // Read from a problem's id and skills, so a new problem is found without being listed here.
     private static readonly (string Word, string Topic)[] FromId =
     [
-        ("inventory", "services"), ("service", "services"), ("process", "performance"), ("process", "services"),
+        ("inventory", "services"), ("service", "services"), ("approved", "services"), ("process", "performance"), ("process", "services"),
         ("account", "accounts"), ("password", "accounts"), ("share", "shared-folder"), ("entry", "shared-folder"), ("sudo", "sudo"),
         ("backup", "jobs"), ("silent", "jobs"), ("task", "jobs"), ("maintenance", "jobs"), ("disk", "disk"), ("volume", "disk"), ("inodes", "disk"),
         ("firewall", "firewall"), ("zone", "firewall"), ("dns", "network"), ("database", "network"), ("hosts", "network"),

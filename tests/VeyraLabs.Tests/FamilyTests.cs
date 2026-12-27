@@ -68,7 +68,7 @@ public sealed class FamilyTests
         foreach (var definition in library.All)
         {
             var exercise = ExerciseLibrary.Instantiate(definition, 4);
-            Assert.All(exercise.Operations, step => Assert.NotEmpty(OperationCatalog.ToScript(step)));
+            Assert.All(exercise.Operations.Where(s => !OperationCatalog.SimulatedOnly(s.Op)), step => Assert.NotEmpty(OperationCatalog.ToScript(step)));
             Assert.NotEmpty(Families.Tools(exercise));
         }
     }

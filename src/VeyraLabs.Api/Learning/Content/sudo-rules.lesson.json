@@ -1,6 +1,6 @@
 {
   "id": "sudo-rules",
-  "order": 57,
+  "order": 58,
   "title": "Who may run what with sudo",
   "skill": "users-groups",
   "difficulty": 2,

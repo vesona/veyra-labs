@@ -1,6 +1,6 @@
 {
   "id": "cron",
-  "order": 54,
+  "order": 55,
   "title": "Cron and its bare environment",
   "skill": "scheduling",
   "difficulty": 2,

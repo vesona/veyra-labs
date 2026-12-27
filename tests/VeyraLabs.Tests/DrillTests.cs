@@ -182,12 +182,13 @@ public class DrillTests
             Assert.Equal("drill", saved.Source);
             Assert.Equal($"drill.{kind.Id}.42", saved.QuestionId);
 
-            // A second distinct drill kind adds another point, pushing the displayed score above 0.0.
+            // A second distinct drill kind adds another point. The displayed score is that share of all content,
+            // so with enough content two points still round down to 0.0: count what is known instead.
             var kind2 = Drills.All.First(k => k.Id == "subnet-split");
             var drill2 = kind2.Make(new Random(7));
             var right2 = Drills.Grade(new(kind2.Id, 7, drill2.Fields.Select(f => f.Answer).ToArray()), store, library);
             Assert.True(right2.Correct);
-            Assert.True(right2.After > 0);
+            Assert.Equal(2, Scoring.Skills(store.Attempts(), library, store.QuestionAnswers(), store.LessonRuns()).Single(s => s.Skill == "networking").Known);
 
             // Missing the same drills later takes their points back, matching question scoring.
             var wrong = Drills.Grade(new(kind.Id, 42, drill.Fields.Select(_ => "0").ToArray()), store, library);

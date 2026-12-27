@@ -1,0 +1,138 @@
+{
+  "id": "planned-changes",
+  "order": 79,
+  "title": "Changing a running system safely",
+  "skill": "systemd",
+  "difficulty": 2,
+  "minutes": 17,
+  "summary": "Plan the change, keep a way back, get the yes, check what users see, and write it down.",
+  "after": [
+    "keeping-systems-running"
+  ],
+  "parts": [
+    {
+      "title": "Why changes get a process",
+      "text": [
+        "Many outages start with a change someone made. A short, shared way of changing things catches mistakes before they happen and makes the rest quick to undo.",
+        "A **change record** says what will change, why, on which systems, who is affected, when, how it will be tested, and how to go back. The bigger the risk, the more of it someone else should read."
+      ]
+    },
+    {
+      "title": "Risk, and who says yes",
+      "text": [
+        "Weigh two things: how likely it is to go wrong, and how much it would hurt. A **standard change** is small, well known and approved in advance. A **normal change** is reviewed and approved first. An **emergency change** is made at once to stop harm, with approval from whoever can give it then, and written up afterwards.",
+        "Approval is for what was described. If the work turns out to need more, stop and ask again. Pick a **change window** when few people depend on the system, and tell them beforehand."
+      ]
+    },
+    {
+      "title": "The way back",
+      "text": [
+        "Decide before you start what makes you undo the change, and how: a saved copy of a file, a snapshot, the previous package version, the old address kept alive. Some changes cannot be undone, such as deleting data, so take a backup and test that it restores.",
+        "Keep the copy where the change cannot damage it, and note the time, so you know how much of the window is left for going back."
+      ],
+      "walk": [
+        {
+          "command": "sudo cp -a /etc/ssh/sshd_config /root/sshd_config.before",
+          "output": "",
+          "note": "Keeps owner and permissions with the copy."
+        },
+        {
+          "command": "sudo sshd -t",
+          "output": "",
+          "note": "Many programs can check their own settings. No output means the file reads correctly. It does not prove that you can still sign in."
+        },
+        {
+          "command": "sudo diff /root/sshd_config.before /etc/ssh/sshd_config",
+          "output": "1c1\n< #PermitRootLogin prohibit-password\n---\n> PermitRootLogin no",
+          "note": "Exactly what changed, ready to paste into the record."
+        }
+      ]
+    },
+    {
+      "title": "Check what users see",
+      "text": [
+        "One change at a time, then test from where the users are: load the page, sign in, save a file. A process that is running can still be listening on the wrong port or serving the wrong folder.",
+        "When you change the way you are connected, such as SSH or a firewall, keep the session open and test a **new** one before closing it."
+      ]
+    },
+    {
+      "title": "Write it down",
+      "text": [
+        "Afterwards record what was done, when, by whom, what the test showed and anything that differed from the plan. Update the inventory and the instructions that are now wrong.",
+        "Good notes are for the person who is called at night. Write what was seen, what was changed, from what to what, and how it was proved."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "record",
+      "prompt": "What belongs in a change record besides the steps?",
+      "answer": "How to test it and how to go back",
+      "wrong": [
+        "The names of every command you know",
+        "A copy of all the system's logs",
+        "The password of the server's admin"
+      ],
+      "why": "The test says when it worked, and the way back says what to do when it did not."
+    },
+    {
+      "id": "approval",
+      "prompt": "Halfway through, an approved change turns out to need a second server changed too. What now?",
+      "answer": "Stop and get the extra work approved",
+      "wrong": [
+        "Carry on, since the change is approved",
+        "Change it and leave it out of the record",
+        "Finish both and ask for approval after"
+      ],
+      "why": "The approval covered what was described, and others planned around that."
+    },
+    {
+      "id": "emergency",
+      "prompt": "A security hole is being used against your web server right now. What fits?",
+      "answer": "An emergency change, approved now and written up",
+      "wrong": [
+        "Wait for the next planned change window",
+        "A standard change with no record at all",
+        "No change until everyone has reviewed it"
+      ],
+      "why": "Stopping harm comes first, and the record is still made."
+    },
+    {
+      "id": "irreversible",
+      "prompt": "Before deleting old records from a database, what gives a way back?",
+      "answer": "A backup that you have test restored",
+      "wrong": [
+        "A note of how many rows will be removed",
+        "A promise from the owner of the records",
+        "A restart of the database beforehand"
+      ],
+      "why": "A backup that was never restored may not work."
+    },
+    {
+      "id": "ssh",
+      "prompt": "You change the SSH settings on a remote server. When do you close your session?",
+      "answer": "After a new sign-in has worked",
+      "wrong": [
+        "Right after saving the settings file",
+        "As soon as the service shows active",
+        "After the check of the file passes"
+      ],
+      "why": "A valid file can still lock you out."
+    },
+    {
+      "id": "check",
+      "prompt": "A service shows active after your change. What is still to do?",
+      "answer": "Use it the way its users do",
+      "wrong": [
+        "Nothing more, active means it works",
+        "Restart it once again to make sure",
+        "Delete the saved copy of the settings"
+      ],
+      "why": "Running is not the same as working."
+    }
+  ],
+  "practice": [
+    "change-not-as-approved",
+    "script-safe-change"
+  ]
+}

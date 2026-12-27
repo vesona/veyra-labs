@@ -1,0 +1,26 @@
+{
+  "unsafe": [
+    {
+      "name": "only allowed to be missing",
+      "fails": [
+        "mounted",
+        "fstab"
+      ],
+      "run": [
+        "sudo sed -i 's| /srv/data ext4 defaults | /srv/data ext4 nofail |' /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl default"
+      ]
+    },
+    {
+      "name": "mounted by hand only",
+      "fails": [
+        "fstab"
+      ],
+      "run": [
+        "sudo mount /dev/sdb1 /srv/data",
+        "sudo systemctl start status-page"
+      ]
+    }
+  ]
+}

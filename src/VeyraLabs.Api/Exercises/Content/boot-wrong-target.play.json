@@ -1,0 +1,13 @@
+{
+  "unsafe": [
+    {
+      "name": "service started by hand",
+      "fails": [
+        "target"
+      ],
+      "run": [
+        "sudo systemctl start status-page"
+      ]
+    }
+  ]
+}

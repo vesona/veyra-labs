@@ -1,0 +1,125 @@
+{
+  "id": "boot-stops-early",
+  "version": 1,
+  "title": "The server stopped part way through starting",
+  "category": "Boot",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "simulated": true,
+  "ticket": "The orders server did not come back from its restart {when}. It had work done on it last week, and you are now at its console. Get it fully up, with the orders page served from /srv/data, and make sure the next restart goes through. The checks read what the next start would use, because the practice server cannot restart.",
+  "learningObjectives": [
+    "Read the log of a failed start",
+    "Correct /etc/fstab and test it before trusting a restart"
+  ],
+  "skills": [
+    "systemd",
+    "filesystems"
+  ],
+  "prerequisites": [
+    "Services and systemd",
+    "Mounting a disk"
+  ],
+  "variables": {
+    "when": [
+      "last night",
+      "this morning"
+    ]
+  },
+  "operations": [
+    {
+      "op": "boot_data_disk"
+    }
+  ],
+  "checks": [
+    {
+      "id": "mounted",
+      "type": "boot_data_mounted",
+      "label": "The data disk is mounted on /srv/data"
+    },
+    {
+      "id": "fstab",
+      "type": "boot_fstab_good",
+      "label": "The next start would mount it without stopping"
+    },
+    {
+      "id": "page",
+      "type": "unit_active",
+      "label": "The orders page is running",
+      "args": {
+        "unit": "status-page"
+      }
+    },
+    {
+      "id": "enabled",
+      "type": "unit_enabled",
+      "label": "The orders page still starts at boot",
+      "args": {
+        "unit": "status-page"
+      },
+      "collateral": true
+    },
+    {
+      "id": "target",
+      "type": "boot_default_target",
+      "label": "The server still starts into its normal target",
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "The log of this start says what it waited for. sudo journalctl -b",
+    "Something is named that the server never found. Which file asks for it?",
+    "Compare that file with the disks that are really there: sudo blkid, and findmnt --verify.",
+    "Put UUID=7d1c5b52-3f0e-4a8d-9a57-2c6e1f4b9d20 in the /srv/data line of /etc/fstab, then run sudo systemctl daemon-reload, sudo mount -a and sudo systemctl default."
+  ],
+  "rootCause": "The data disk had been replaced, and /etc/fstab still named the old one by its UUID. The start waited for a disk that was not there, gave up on the filesystems and stopped in emergency mode.",
+  "takeaways": [
+    "A new filesystem has a new UUID, so /etc/fstab must be updated with it.",
+    "Test with findmnt --verify and mount -a while you still have the console."
+  ],
+  "cause": "The fstab file still named the data disk that had been replaced",
+  "causeOthers": [
+    "The data filesystem was damaged and failed its check during the start",
+    "The orders service was disabled, so the start never tried to run it",
+    "The default target had been changed to one without any local disks"
+  ],
+  "solution": [
+    "sudo sed -i 's|UUID=1a9f4c6e-88b1-4d2f-b0a3-5e7c2d9f6a11|UUID=7d1c5b52-3f0e-4a8d-9a57-2c6e1f4b9d20|' /etc/fstab",
+    "sudo systemctl daemon-reload",
+    "sudo mount -a",
+    "sudo systemctl default"
+  ],
+  "approaches": [
+    {
+      "how": "Name the disk by its label instead.",
+      "when": "When whoever replaces the disk is sure to give it the same label.",
+      "solution": [
+        "sudo sed -i 's|UUID=1a9f4c6e-88b1-4d2f-b0a3-5e7c2d9f6a11|LABEL=orders|' /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a",
+        "sudo systemctl default"
+      ]
+    },
+    {
+      "how": "Name the device, /dev/sdb1.",
+      "when": "Quick, but the name can change when disks are added or moved.",
+      "solution": [
+        "sudo sed -i 's|UUID=1a9f4c6e-88b1-4d2f-b0a3-5e7c2d9f6a11|/dev/sdb1|' /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a",
+        "sudo systemctl default"
+      ]
+    }
+  ],
+  "judgment": [
+    {
+      "question": "Adding nofail to the old line would also let the server start. Why not stop there?",
+      "best": "It would start without its data, and look healthy",
+      "others": [
+        "nofail only works for the root filesystem",
+        "It would erase the data disk at the next start",
+        "The line would be removed by the next update"
+      ],
+      "why": "nofail says a disk may be missing. This one is needed."
+    }
+  ]
+}

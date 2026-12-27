@@ -49,5 +49,17 @@
   "solution": [
     "sudo chage -E -1 labuser",
     "sudo usermod -s /bin/bash labuser"
+  ],
+  "judgment": [
+    {
+      "question": "Your colleague left the account looking fine after one change. What would have caught this?",
+      "best": "A test sign-in by the person before closing",
+      "others": [
+        "A second colleague reading the ticket the next day",
+        "Unlocking the password twice to be sure",
+        "Restarting the server after the change"
+      ],
+      "why": "Only the task itself shows that every gate is open."
+    }
   ]
 }

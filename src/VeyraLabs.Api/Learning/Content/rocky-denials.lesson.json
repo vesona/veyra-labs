@@ -73,6 +73,28 @@
         "cp switches SELinux off for the new file"
       ],
       "why": "A new file takes its label from the folder it is created in."
+    },
+    {
+      "id": "which2",
+      "prompt": "The audit log shows `comm=\"httpd\"` and `tcontext` with `admin_home_t` for a web page. What does that tell you?",
+      "answer": "The web server was refused because the file carries the label of a home folder",
+      "wrong": [
+        "The administrator deleted the page",
+        "The web server is running as the administrator",
+        "The file mode is too open"
+      ],
+      "why": "`comm` is who was refused, and `tcontext` is the label of what it wanted."
+    },
+    {
+      "id": "fix2",
+      "prompt": "A new folder for web pages is refused, and the policy does not know the folder. What makes the fix last?",
+      "answer": "A `semanage fcontext` rule, then `restorecon`",
+      "wrong": [
+        "`chmod 777` on the folder",
+        "Turning SELinux off until the next restart",
+        "Copying the pages again after each reboot"
+      ],
+      "why": "The rule tells the policy what the label should be, and `restorecon` applies it."
     }
   ],
   "practice": [

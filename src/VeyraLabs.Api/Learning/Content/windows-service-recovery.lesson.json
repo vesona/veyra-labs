@@ -51,6 +51,28 @@
         "Only if the service is Manual"
       ],
       "why": "Recovery is for unexpected ends."
+    },
+    {
+      "id": "flap2",
+      "prompt": "A service shows as running, yet work keeps getting lost. What do you look at?",
+      "answer": "How often it has stopped, in the System log",
+      "wrong": [
+        "Only its start type",
+        "The size of the program file",
+        "Whether recovery is set to restart the computer"
+      ],
+      "why": "A service that restarts itself looks up most of the time."
+    },
+    {
+      "id": "cause2",
+      "prompt": "Recovery now restarts a crashing service. Is the fault fixed?",
+      "answer": "No, the reason for the crashes is still there",
+      "wrong": [
+        "Yes, because it is running",
+        "Yes, once the server has restarted",
+        "Only if the start type is Manual"
+      ],
+      "why": "A restart hides a crash. Find out why it happens."
     }
   ],
   "practice": [

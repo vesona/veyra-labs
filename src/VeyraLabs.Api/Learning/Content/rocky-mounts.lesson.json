@@ -61,6 +61,28 @@
         "vgs"
       ],
       "why": "Both act on the file without restarting."
+    },
+    {
+      "id": "boot2",
+      "prompt": "Why test a new `/etc/fstab` line before you restart the server?",
+      "answer": "A mistake can stop the server from coming up",
+      "wrong": [
+        "A restart deletes lines that were not tested",
+        "Untested volumes are formatted at boot",
+        "The test is what saves the file"
+      ],
+      "why": "A problem found now costs a minute. Found at boot, it can cost the server."
+    },
+    {
+      "id": "uuid2",
+      "prompt": "Why name a device by its UUID in `/etc/fstab`?",
+      "answer": "The UUID stays the same when disk names change",
+      "wrong": [
+        "A UUID makes the disk faster",
+        "Only a UUID can be used with XFS",
+        "It hides the disk from other users"
+      ],
+      "why": "Names such as `nvme0n1` can change between starts."
     }
   ],
   "practice": [

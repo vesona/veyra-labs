@@ -52,6 +52,28 @@
         "It becomes Disabled"
       ],
       "why": "Only Automatic services are started at boot."
+    },
+    {
+      "id": "auto2",
+      "prompt": "A service works after you start it, but is down again after every restart. What do you check?",
+      "answer": "Its start type, which should be Automatic",
+      "wrong": [
+        "Whether it is running as your account",
+        "Whether its window is open",
+        "Whether the server has enough screen space"
+      ],
+      "why": "Manual services wait to be asked."
+    },
+    {
+      "id": "account2",
+      "prompt": "Why not run every service as `LocalSystem`?",
+      "answer": "A fault or attack in the service could then do nearly anything on the server",
+      "wrong": [
+        "`LocalSystem` services cannot start automatically",
+        "Only one service may use that account",
+        "It makes the service slower"
+      ],
+      "why": "A service can do whatever its account can, so give it little."
     }
   ],
   "practice": [

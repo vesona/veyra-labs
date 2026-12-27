@@ -52,6 +52,28 @@
         "Create a second Administrator"
       ],
       "why": "Group membership gives what the job needs and no more."
+    },
+    {
+      "id": "two2",
+      "prompt": "You enable a disabled account, and the person still cannot sign in. What is a sensible next step?",
+      "answer": "Check the other states: expiry, lockout and the password",
+      "wrong": [
+        "Delete the account and make a new one",
+        "Add the person to the administrators",
+        "Restart the server until it works"
+      ],
+      "why": "These states are separate, and more than one can be true at once."
+    },
+    {
+      "id": "least2",
+      "prompt": "A new colleague needs to manage stock. Why not add them to the administrators?",
+      "answer": "It gives far more rights than the job needs",
+      "wrong": [
+        "Administrators cannot manage stock",
+        "A person can only be in one group",
+        "The group would have to be renamed"
+      ],
+      "why": "Join the group the job needs, and no more."
     }
   ],
   "practice": [

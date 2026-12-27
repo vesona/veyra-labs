@@ -52,6 +52,28 @@
         "Restart the server"
       ],
       "why": "Running it and seeing the result is the proof."
+    },
+    {
+      "id": "result2",
+      "prompt": "`Get-ScheduledTaskInfo` shows a last result of `0`, but the report is missing. What do you do?",
+      "answer": "Look at what the task actually runs and where it writes",
+      "wrong": [
+        "Nothing, because 0 means the report exists",
+        "Reinstall Windows",
+        "Disable the task"
+      ],
+      "why": "0 says the program ended without reporting an error, not that it did what you wanted."
+    },
+    {
+      "id": "off2",
+      "prompt": "A task has a trigger for every night but has not run for a week. What do you check first?",
+      "answer": "Whether the task is disabled",
+      "wrong": [
+        "Whether the screen was on at night",
+        "Whether someone was signed in to watch",
+        "Whether the report file is large"
+      ],
+      "why": "A disabled task never runs, whatever its trigger says."
     }
   ],
   "practice": [

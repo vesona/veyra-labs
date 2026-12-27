@@ -64,6 +64,28 @@
         "The command failed for root"
       ],
       "why": "The name before the colon is who typed it."
+    },
+    {
+      "id": "ask2",
+      "prompt": "A settings file changed yesterday afternoon. Which record helps you find who used sudo then?",
+      "answer": "The sudo lines in `/var/log/secure` for that time",
+      "wrong": [
+        "The list from `dnf repolist`",
+        "The free space shown by `df`",
+        "The services that are enabled"
+      ],
+      "why": "Each sudo line holds the person, the folder, the user they became and the command."
+    },
+    {
+      "id": "narrow2",
+      "prompt": "You want only the SSH service messages from the last hour. What do you use?",
+      "answer": "`journalctl -u sshd --since \"1 hour ago\"`",
+      "wrong": [
+        "`journalctl -b`",
+        "`cat /etc/ssh/sshd_config`",
+        "`systemctl status --since \"1 hour ago\"`"
+      ],
+      "why": "`-u` picks the service and `--since` picks the time."
     }
   ],
   "practice": [

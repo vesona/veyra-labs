@@ -60,6 +60,28 @@
         "Be listed in fstab"
       ],
       "why": "To make it smaller you copy the data to a new filesystem."
+    },
+    {
+      "id": "norm2",
+      "prompt": "You extended a logical volume without `-r`, and `df` shows the same size. Why?",
+      "answer": "The volume grew, but the filesystem on it has not been grown yet",
+      "wrong": [
+        "The volume group had no free space after all",
+        "`df` only updates after a restart",
+        "An XFS filesystem cannot grow"
+      ],
+      "why": "The volume and the filesystem are two layers. `xfs_growfs` grows the second."
+    },
+    {
+      "id": "layers2",
+      "prompt": "A filesystem is full. Which command shows whether its volume group still has room?",
+      "answer": "`vgs`",
+      "wrong": [
+        "`lsblk -f`",
+        "`df -h`",
+        "`mount`"
+      ],
+      "why": "`vgs` lists each volume group with its free space."
     }
   ],
   "practice": [

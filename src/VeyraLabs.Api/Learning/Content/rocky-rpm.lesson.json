@@ -74,6 +74,28 @@
         "Disable the repository"
       ],
       "why": "The check could not look, which is not the same as the file being gone."
+    },
+    {
+      "id": "config2",
+      "prompt": "`rpm -V` marks a file with `c` as changed. What does that usually mean?",
+      "answer": "A settings file was edited, which can be expected",
+      "wrong": [
+        "The package is damaged and must be removed",
+        "An attacker has certainly changed the program",
+        "The file is compressed"
+      ],
+      "why": "`c` marks configuration. It is a lead to read, not proof of harm."
+    },
+    {
+      "id": "quiet2",
+      "prompt": "`rpm -V httpd-core` prints nothing. What does that tell you?",
+      "answer": "The installed files match what the package recorded",
+      "wrong": [
+        "The package is not installed",
+        "The command needs `sudo` to show anything",
+        "The web server is running correctly"
+      ],
+      "why": "No output means no difference. It says nothing about whether the service works."
     }
   ],
   "practice": [

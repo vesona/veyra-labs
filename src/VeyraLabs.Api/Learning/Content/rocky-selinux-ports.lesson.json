@@ -67,6 +67,28 @@
         "setenforce 0"
       ],
       "why": "-P writes the change to the policy store."
+    },
+    {
+      "id": "both2",
+      "prompt": "A web server now starts on port 7443, but other machines cannot reach it. SELinux allows the port. What is left to check?",
+      "answer": "Whether firewalld lets that port in",
+      "wrong": [
+        "Whether the port is above 1024",
+        "Whether `httpd_can_network_connect` is on",
+        "Whether the server was started by root"
+      ],
+      "why": "SELinux decides what the program may listen on. firewalld decides who can reach it."
+    },
+    {
+      "id": "reboot2",
+      "prompt": "A fix with `setsebool` worked yesterday. After a restart the fault is back. Why?",
+      "answer": "The boolean was set without `-P`",
+      "wrong": [
+        "SELinux was updated during the night",
+        "Booleans only work until the service restarts",
+        "The port label replaced the boolean"
+      ],
+      "why": "Without `-P` the change lasts until the next reboot."
     }
   ],
   "practice": [

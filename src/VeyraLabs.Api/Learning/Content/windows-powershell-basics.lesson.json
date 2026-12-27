@@ -52,6 +52,28 @@
         "Writes the command to a log only after it runs"
       ],
       "why": "It is a safe way to check what a command would touch."
+    },
+    {
+      "id": "find2",
+      "prompt": "You want to work with scheduled tasks but do not know the command. What helps?",
+      "answer": "`Get-Command -Noun ScheduledTask`",
+      "wrong": [
+        "`Get-Service ScheduledTask`",
+        "`Get-Member -Examples`",
+        "`Remove-ScheduledTask -WhatIf`"
+      ],
+      "why": "Commands are named Verb-Noun, so list the commands for the noun."
+    },
+    {
+      "id": "pipe2",
+      "prompt": "What does `Get-Service | Where-Object Status -eq Stopped` show?",
+      "answer": "The services that are stopped",
+      "wrong": [
+        "It stops every service",
+        "The services that were stopped by you",
+        "The first stopped service, after starting it"
+      ],
+      "why": "`Get-` reads, and `Where-Object` keeps what matches."
     }
   ],
   "practice": [

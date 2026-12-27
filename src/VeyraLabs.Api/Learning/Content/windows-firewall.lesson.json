@@ -53,6 +53,28 @@
         "Restart the server so the rules load again"
       ],
       "why": "Change only what concerns that port."
+    },
+    {
+      "id": "local2",
+      "prompt": "A health page answers on the server itself but not from another computer. What does the local test fail to show?",
+      "answer": "Whether the firewall lets other computers in",
+      "wrong": [
+        "Whether the service is installed",
+        "Whether the page has any text",
+        "Whether the server has a name"
+      ],
+      "why": "A request from the server to itself does not show what others can reach."
+    },
+    {
+      "id": "off2",
+      "prompt": "Why not turn the firewall off to fix one blocked application?",
+      "answer": "It would expose everything else that listens on the server",
+      "wrong": [
+        "A firewall cannot be turned on again",
+        "The application would stop working without it",
+        "It deletes the server's network settings"
+      ],
+      "why": "Change the rules for that one port."
     }
   ],
   "practice": [

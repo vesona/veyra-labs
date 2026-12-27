@@ -60,6 +60,28 @@
         "It opens it until reboot"
       ],
       "why": "Only the zone the traffic is sorted into applies."
+    },
+    {
+      "id": "local2",
+      "prompt": "Why is a page that loads with `curl http://localhost/` not proof that others can reach it?",
+      "answer": "A request from the server itself does not test what the firewall lets in from outside",
+      "wrong": [
+        "`curl` shows a saved copy of the page",
+        "Other machines use a different web server",
+        "`localhost` only works while you are signed in"
+      ],
+      "why": "Test from the outside, or check the listening address and the zone."
+    },
+    {
+      "id": "where2",
+      "prompt": "`ss -tln` shows the program listening on `127.0.0.1:8080`. Would opening port 8080 in the firewall be enough?",
+      "answer": "No, it only accepts connections from the server itself",
+      "wrong": [
+        "Yes, the firewall forwards to it",
+        "Yes, after a reload",
+        "No, because 8080 can never be opened"
+      ],
+      "why": "The program has to listen on an address others can use."
     }
   ],
   "practice": [

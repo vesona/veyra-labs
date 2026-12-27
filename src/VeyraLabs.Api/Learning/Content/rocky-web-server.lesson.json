@@ -73,6 +73,28 @@
         "www"
       ],
       "why": "apache2 is the Ubuntu name."
+    },
+    {
+      "id": "after2",
+      "prompt": "`httpd` works now, but after a restart the site is down. Which was most likely forgotten?",
+      "answer": "Enabling the service",
+      "wrong": [
+        "Running `httpd -t`",
+        "Restarting the service once more",
+        "Adding a second `Listen` line"
+      ],
+      "why": "Running now and starting at boot are separate. `enable --now` does both."
+    },
+    {
+      "id": "warn2",
+      "prompt": "`httpd -t` prints a warning about the server name and then `Syntax OK`. What do you do?",
+      "answer": "Carry on: the settings can be read, and the warning is not an error",
+      "wrong": [
+        "Remove the configuration file",
+        "Do not start the server until the warning is gone",
+        "Restart the computer to clear it"
+      ],
+      "why": "The last line says whether the settings are usable."
     }
   ],
   "practice": [

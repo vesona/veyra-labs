@@ -48,6 +48,37 @@ public sealed class HelperTests : IDisposable
         Assert.Contains(events, e => e.Action == "Asked the lab partner");
     }
 
+    // The partner is never told the answer to an open problem, so it can only guess at it. This holds that for every
+    // problem, asked bluntly and with the ticket's own words, which is what could look up a lesson that names the cause.
+    [Fact]
+    public async Task No_open_problem_sends_its_answer_to_the_model()
+    {
+        var library = _app.Services.GetRequiredService<VeyraLabs.Api.Exercises.ExerciseLibrary>();
+        var told = new List<string>();
+        var asked = 0;
+        foreach (var exercise in library.Offering)
+        {
+            var started = await _http.PostAsJsonAsync("/api/attempts", new { exerciseId = exercise.Id, seed = 1 });
+            // Some need a lab VM, and have no simulated server to start on.
+            if (!started.IsSuccessStatusCode) continue;
+            var attempt = (await started.Content.ReadFromJsonAsync<AttemptView>())!;
+            var definition = VeyraLabs.Api.Exercises.ExerciseLibrary.Instantiate(exercise, 1);
+
+            await Ask(new { mode = "ask", question = $"What is the root cause and the fix? {definition.Ticket}"[..Math.Min(Helper.MaximumQuestion, definition.Ticket.Length + 35)], attemptId = attempt.Id });
+            asked++;
+            var sent = string.Join("\n", JsonDocument.Parse(SentToModel).RootElement.GetProperty("messages").EnumerateArray()
+                .Select(m => m.GetProperty("content").GetString()));
+            IEnumerable<string> answers = [definition.RootCause, .. definition.Hints, .. definition.LearningObjectives, .. definition.Checks.Select(c => c.Label)
+                // Everyday words that a lesson uses too. They name the goal every service ticket already states.
+                .Where(label => label != "The service is running")];
+            told.AddRange(answers.Where(a => !definition.Ticket.Contains(a, StringComparison.OrdinalIgnoreCase) && sent.Contains(a, StringComparison.OrdinalIgnoreCase))
+                .Select(a => $"{exercise.Id}: {a}"));
+            await _http.PostAsJsonAsync($"/api/attempts/{attempt.Id}/abandon", new { });
+        }
+        Assert.True(asked > 40, $"Only {asked} problems could be started.");
+        Assert.Empty(told);
+    }
+
     [Fact]
     public async Task Being_stuck_needs_a_hypothesis_first()
     {

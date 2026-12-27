@@ -42,7 +42,7 @@ public sealed partial class AttemptService
             var walked = Walked(id);
             if (walked) card = card with { Xp = 0 };
             var debrief = new Debrief(card, exercise.RootCause, exercise.LearningObjectives, exercise.Skills) 
-            { Takeaways = exercise.Takeaways, Approaches = exercise.Approaches, Solution = exercise.Script is null ? exercise.Solution : [] };
+            { Takeaways = exercise.Takeaways, Judgment = exercise.Judgment, Approaches = exercise.Approaches, Solution = exercise.Script is null ? exercise.Solution : [] };
             var steps = store.Steps(id);
             debrief = debrief with { Steps = [.. steps.Where(s => s.Changes.Length > 0)], Looked = steps.Count(s => s.Changes.Length == 0) };
             store.SaveAttempt(attempt = attempt with

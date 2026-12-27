@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { jobs, rockyJobs } from '../cases/datacenter/jobs'
 import { openedFrom, remember } from '../lib/openedFrom'
+import Judgment from '../components/Judgment'
 import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
@@ -191,6 +192,7 @@ export default function AttemptPage() {
             <h3 className="mt-7 font-serif text-lg font-semibold">{project ? 'One way to build it' : attempt.job ? 'What the job was' : 'What was wrong'}</h3>
             <RootCause className="reading mt-1" text={attempt.debrief.rootCause} />
             <OtherWays attempt={attempt} />
+            {!!attempt.debrief.judgment?.length && <Judgment calls={attempt.debrief.judgment} />}
             <RelatedLessons exerciseId={attempt.exerciseId} />
             {attempt.explanation && (
               <>

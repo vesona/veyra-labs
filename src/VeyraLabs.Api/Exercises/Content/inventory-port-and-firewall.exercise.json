@@ -21,6 +21,28 @@
     "If the right port is listening and requests still time out, something drops the packets: sudo nft list ruleset.",
     "Set PORT={port} in /etc/veyralab/inventory.conf and restart the service. Then delete the line that drops port {port} from /etc/nftables.conf and restart nftables."
   ],
+  "judgment": [
+    {
+      "question": "You find a firewall rule you did not expect and do not understand. What is the sound move?",
+      "best": "Find out what it is for and who needs it before you remove it, unless it is plainly causing the fault",
+      "others": [
+        "Delete every rule and start clean",
+        "Leave it, since rules are never your business",
+        "Turn the firewall off to see whether it mattered"
+      ],
+      "why": "A rule may protect something you cannot see from here. Change what the fault needs and raise the rest."
+    },
+    {
+      "question": "The service answers after your change. What else must be true before you say it is fixed?",
+      "best": "It still answers after a restart, with its settings saved and not only set in the running system",
+      "others": [
+        "Nothing: it answers now",
+        "The journal is empty",
+        "You are still signed in on the server"
+      ],
+      "why": "A change made only to the running system is undone by the next restart, often at night."
+    }
+  ],
   "rootCause": "Two faults, one behind the other. The settings file held PORT={other}, so nothing listened on {port}. A firewall rule in /etc/nftables.conf also dropped port {port}, so the service stayed unreachable after it moved there.",
   "takeaways": [
     "Connection refused means nothing is listening. A timeout often means something drops the packets.",

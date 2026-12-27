@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 export type Check = { id: string; label: string; passed: boolean; collateral: boolean; detail?: string }
 export type ScoreCard = { resolved: boolean; score: number; xp: number; checks: Check[]; breakdown: { label: string; points: number }[] }
-export type Debrief = { card: ScoreCard; rootCause: string; learningObjectives: string[]; skills: string[]; questions?: import('./investigation').QuestionResult[] | null; takeaways?: string[]; approaches?: { how: string; when: string; solution?: string[] | null }[]; steps?: JobStep[]; looked?: number; solution?: string[] }
+export type Debrief = { card: ScoreCard; rootCause: string; learningObjectives: string[]; skills: string[]; questions?: import('./investigation').QuestionResult[] | null; takeaways?: string[]; judgment?: { question: string; best: string; others: string[]; why: string }[]; approaches?: { how: string; when: string; solution?: string[] | null }[]; steps?: JobStep[]; looked?: number; solution?: string[] }
 /** One command that changed a simulated server, and what it caused. */
 export type JobStep = { at: string; did: string; changes: string[]; fixed: string[]; broke: string[] }
 /** One word for where an attempt stands, the same on every page. */

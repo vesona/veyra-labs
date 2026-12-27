@@ -49,6 +49,8 @@ public sealed record ExerciseDefinition
     public string Cause { get; init; } = "";
     /// <summary>The sound ways to fix it, shown after submitting. Only for problems that really have more than one.</summary>
     public Approach[] Approaches { get; init; } = [];
+    /// <summary>Decisions a good technician makes around the fix, asked after submitting and never scored.</summary>
+    public Judgment[] Judgment { get; init; } = [];
     /// <summary>A first task with nothing to diagnose: no written guess or explanation is asked for.</summary>
     public bool WritingOptional { get; init; }
     /// <summary>A scripting task: the learner writes a script, and its cases are the requirements.</summary>
@@ -102,6 +104,9 @@ public sealed record ScriptTable(string File, string[] Columns, string[][] Rows)
 
 /// <summary>A file that must be there. A name of * accepts any name.</summary>
 public sealed record ScriptHeld(string Name, string Text = "");
+
+/// <summary>A decision about risk, order or what to tell people: the best answer, three others and why.</summary>
+public sealed record Judgment(string Question, string Best, string[] Others, string Why);
 
 /// <summary>One way to fix a problem and when to prefer it. Its solution, if any, is tested like the main one.</summary>
 public sealed record Approach(string How, string When, string[]? Solution = null);

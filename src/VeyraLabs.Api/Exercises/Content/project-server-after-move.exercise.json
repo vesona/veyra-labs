@@ -197,6 +197,38 @@
     "getent hosts db.veyra.internal shows what programs get, which may not be what /etc/hosts says.",
     "When a service listens and a request still gets nothing, read every rule with sudo nft list ruleset. A request from the server to itself has to get in too, while from outside only SSH may."
   ],
+  "judgment": [
+    {
+      "question": "The warehouse is waiting on the API and the other team on its page. You can only work on one thing at a time. What decides the order?",
+      "best": "Who is stopped from working and how badly, and you say which you are doing first",
+      "others": [
+        "Whichever looks quickest to fix",
+        "Whichever was named last",
+        "Neither: nothing is reported until both work"
+      ],
+      "why": "Order work by its effect on people, and tell the one who has to wait, so they can plan."
+    },
+    {
+      "question": "A firewall that drops everything by default is in the way. A colleague says to switch it off until Monday. What do you do?",
+      "best": "Keep it on and add only the rules the services need",
+      "others": [
+        "Switch it off and leave a note to turn it back on",
+        "Switch its default to accept, which is not the same as off",
+        "Switch it off, test, and leave it off if everything works"
+      ],
+      "why": "Each of the others leaves the server open to the network, and temporary openings tend to stay."
+    },
+    {
+      "question": "The server answers again. Which hand-over note serves its owner best?",
+      "best": "What was broken, what you changed, how you checked it, and that nobody knows who changed it in the first place",
+      "others": [
+        "\"All fixed.\"",
+        "A list of every command you typed",
+        "\"The move broke it. Not our fault.\""
+      ],
+      "why": "The owner needs the changes and the open question: if nobody knows why it was changed, it may happen again."
+    }
+  ],
   "rootCause": "Several things, one behind another. An old service held the API's port and started at boot. /etc/nsswitch.conf no longer read /etc/hosts, so the database name did not resolve. The status page listened on the IPv6 loopback only. And the firewall, strict by design, had no rule for loopback, so even a working service could not be reached from the server itself. It also let in a port that nothing used.",
   "takeaways": [
     "Faults hide each other: after each fix, test again and expect a different failure.",

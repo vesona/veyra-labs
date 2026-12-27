@@ -4,7 +4,7 @@
   "title": "Filesystems and where they are mounted",
   "skill": "log-analysis",
   "difficulty": 2,
-  "minutes": 11,
+  "minutes": 13,
   "summary": "One tree of directories can span several filesystems. Each has its own space, options and ways to fail.",
   "after": [
     "disk-space"
@@ -35,6 +35,20 @@
       "title": "Read only all of a sudden",
       "text": [
         "ext4 can be set to remount itself read only (`errors=remount-ro`) when it finds errors, so that damage does not spread. Look in `journalctl -k` for the reason before remounting."
+      ]
+    },
+    {
+      "title": "Disks, partitions and names",
+      "text": [
+        "`lsblk` lists block devices: disks, the partitions on them and where each is mounted. A new disk is not usable until it has a filesystem, made with a command such as `mkfs.ext4`, and is mounted. `mkfs` erases what was there, so check the device name twice.",
+        "A filesystem can run out of **inodes**, one of which each file needs, while space is still free. `df -i` shows them."
+      ],
+      "walk": [
+        {
+          "command": "df -i /",
+          "output": "Filesystem       Inodes  IUsed    IFree IUse% Mounted on\noverlay        16777216 320657 16456559    2% /",
+          "note": "Inodes, not bytes. Here 2% are in use."
+        }
       ]
     }
   ],
@@ -82,6 +96,17 @@
         "Run `apt update`"
       ],
       "why": "It catches mistakes while you can still fix them."
+    },
+    {
+      "id": "mkfs",
+      "prompt": "Before you run `mkfs` on a new disk, what matters most?",
+      "answer": "That the device named is the empty new disk",
+      "wrong": [
+        "That the mount point has been made already",
+        "That the disk has been added to `/etc/fstab`",
+        "That the machine has been restarted since"
+      ],
+      "why": "`mkfs` writes a new filesystem over whatever the device holds. `lsblk` shows size and mounts to tell disks apart."
     }
   ],
   "practice": [

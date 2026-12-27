@@ -4,7 +4,7 @@
   "title": "Memory and the page cache",
   "skill": "processes",
   "difficulty": 3,
-  "minutes": 9,
+  "minutes": 11,
   "summary": "Linux uses spare memory to cache files, so \"free\" is not the number that matters.",
   "after": [
     "busy-processes"
@@ -39,6 +39,20 @@
           "command": "grep -E 'Dirty|Writeback:' /proc/meminfo",
           "output": "Dirty:               184 kB\nWriteback:             0 kB",
           "note": "A little data is waiting to be written."
+        }
+      ]
+    },
+    {
+      "title": "When memory runs out",
+      "text": [
+        "**Swap** is disk space the kernel can move rarely used memory to. It is far slower than memory. A little use is normal, while constant movement in and out makes a machine crawl. `swapon --show` lists it, and prints nothing when there is none.",
+        "When memory cannot be freed, the kernel's **out of memory killer** ends a process, choosing mainly by how much it uses. The victim gets `SIGKILL`, so it writes no farewell of its own. Look in `journalctl -k` for the kernel's record."
+      ],
+      "walk": [
+        {
+          "command": "free -h",
+          "output": "               total        used        free      shared  buff/cache   available\nMem:            15Gi       1.1Gi        13Gi       189Mi       1.3Gi        14Gi\nSwap:             0B          0B          0B",
+          "note": "This machine has no swap."
         }
       ]
     }
@@ -87,6 +101,17 @@
         "Holding the program code of the kernel itself"
       ],
       "why": "It trades speed for room."
+    },
+    {
+      "id": "oom",
+      "prompt": "A service disappeared and its own log just stops. Where do you look for a sign that memory ran out?",
+      "answer": "The kernel messages, with `journalctl -k`",
+      "wrong": [
+        "The service's settings file, for an error",
+        "The output of `free` the next morning",
+        "The list of installed packages and versions"
+      ],
+      "why": "The killed process cannot log anything, but the kernel records what it killed."
     }
   ],
   "practice": [

@@ -4,7 +4,7 @@
   "title": "Who may run what with sudo",
   "skill": "users-groups",
   "difficulty": 2,
-  "minutes": 9,
+  "minutes": 11,
   "summary": "Read a sudo rule, give only what is needed and edit it safely.",
   "after": [
     "users-and-groups"
@@ -29,6 +29,25 @@
       "text": [
         "Put rules in a file under `/etc/sudoers.d/` and edit it with `visudo -f`. It checks the syntax before saving, so a typing mistake cannot lock everybody out of sudo.",
         "Group membership is read at sign-in. Someone just added to a group has to sign in again."
+      ]
+    },
+    {
+      "title": "Who used sudo, and checking the rules",
+      "text": [
+        "Each use of `sudo` is logged with the account, the folder, the user it ran as and the full command. That record is why people should use `sudo` from their own account instead of sharing the root password.",
+        "`sudo visudo -c` checks every rules file for mistakes. Keep a second root shell open while you change rules, so that you can repair a mistake."
+      ],
+      "walk": [
+        {
+          "command": "sudo visudo -c",
+          "output": "/etc/sudoers: parsed OK",
+          "note": "No mistakes found."
+        },
+        {
+          "command": "sudo journalctl _COMM=sudo -n 1 --no-pager",
+          "output": "Dec 27 19:25:43 web01 sudo[189]: student :  PWD=/home/student ; USER=root ; COMMAND=/usr/bin/journalctl _COMM=sudo -n 1 --no-pager",
+          "note": "Who, from where, as whom, and exactly what."
+        }
       ]
     }
   ],
@@ -76,6 +95,17 @@
         "Only one person on the team can have the file open at a time"
       ],
       "why": "A program that can run other programs passes its rights on to them."
+    },
+    {
+      "id": "record",
+      "prompt": "Why is it better for each administrator to use `sudo` from their own account than to share the root password?",
+      "answer": "The log shows which person ran which command",
+      "wrong": [
+        "Commands run through `sudo` can be undone later",
+        "The root account cannot read the system's logs",
+        "`sudo` commands use less memory than root's do"
+      ],
+      "why": "A shared password leaves only `root` in the record."
     }
   ],
   "practice": [

@@ -4,7 +4,7 @@
   "title": "Signals: asking a process to stop",
   "skill": "processes",
   "difficulty": 2,
-  "minutes": 9,
+  "minutes": 11,
   "summary": "A signal is a short message to a process. Some can be handled, two cannot.",
   "after": [
     "process-birth"
@@ -46,6 +46,25 @@
       "title": "Signals you meet by accident",
       "text": [
         "Ctrl+C sends `SIGINT` to the foreground programs and Ctrl+Z sends `SIGTSTP`. Closing a terminal sends `SIGHUP`, which many services also use to mean \"read your settings again\". Writing to a pipe that no one reads raises `SIGPIPE`."
+      ]
+    },
+    {
+      "title": "Finding processes and stopping services",
+      "text": [
+        "`pgrep -a name` lists matching processes with their IDs, and `pkill name` signals all of them. Check with `pgrep` first, because a short name can match more than you meant.",
+        "For a service, use `systemctl stop` and not `kill`. It signals every process of the service, waits, and sends `SIGKILL` only to what is still there after `TimeoutStopSec`, often 90 seconds. It also knows the service was stopped on purpose, so it does not restart it."
+      ],
+      "walk": [
+        {
+          "command": "pgrep -a sleep",
+          "output": "122 sleep 100",
+          "note": "The process ID and its command."
+        },
+        {
+          "command": "pkill sleep; pgrep -a sleep; echo $?",
+          "output": "1",
+          "note": "Nothing matches any more, so `pgrep` ends with status 1."
+        }
       ]
     }
   ],
@@ -93,6 +112,17 @@
         "The command was not found"
       ],
       "why": "The shell reports 128 plus the signal number."
+    },
+    {
+      "id": "service",
+      "prompt": "Why stop a service with `systemctl stop` instead of killing its main process?",
+      "answer": "systemd stops all of it and does not restart it",
+      "wrong": [
+        "`kill` is not able to signal a process that systemd started",
+        "It skips `SIGTERM` and ends everything at once with `SIGKILL`",
+        "It also removes the service so that it cannot start again"
+      ],
+      "why": "Killing one process can leave the others running, and a restart setting may bring the service back."
     }
   ],
   "practice": [

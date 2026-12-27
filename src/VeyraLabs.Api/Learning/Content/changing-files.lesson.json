@@ -4,7 +4,7 @@
   "title": "Read, search and edit a file",
   "skill": "shell",
   "difficulty": 1,
-  "minutes": 10,
+  "minutes": 12,
   "summary": "Most fixes on a Linux server are a changed line in a text file. Learn to find the line, change it safely and check it.",
   "after": [
     "files-and-folders"
@@ -67,6 +67,25 @@
           "note": "Line 3 changed. `<` is the first file, `>` the second."
         }
       ]
+    },
+    {
+      "title": "Long files and clear differences",
+      "text": [
+        "Logs can run to millions of lines. `head` shows the start of a file and `tail` the end, ten lines unless `-n` says otherwise. `tail -f` keeps printing lines as they are added, until you press `Ctrl+C`.",
+        "`diff -u` shows each change with the lines around it. A line starting with `-` is only in the first file and a line starting with `+` is only in the second. Version control tools show changes the same way."
+      ],
+      "walk": [
+        {
+          "command": "tail -n 2 app.log",
+          "output": "5\n6",
+          "note": "The newest lines are at the end."
+        },
+        {
+          "command": "diff -u settings.bak settings.conf",
+          "output": "--- settings.bak\n+++ settings.conf\n@@ -1,2 +1,2 @@\n-port=80\n+port=8080\n name=demo",
+          "note": "The port changed. `name=demo` is there for context."
+        }
+      ]
     }
   ],
   "checks": [
@@ -113,6 +132,17 @@
         "The two files are too different to be compared line by line"
       ],
       "why": "`diff` prints only differences. A missing file would give an error message."
+    },
+    {
+      "id": "follow",
+      "prompt": "You want to watch new lines arrive in a log while you try something. Which command does that?",
+      "answer": "`tail -f` on the log file",
+      "wrong": [
+        "`cat` on the log file, run one time",
+        "`head -n 20` on the log file",
+        "`diff -u` on the log and itself"
+      ],
+      "why": "`-f` follows the file and prints each new line as it is written."
     }
   ],
   "practice": [

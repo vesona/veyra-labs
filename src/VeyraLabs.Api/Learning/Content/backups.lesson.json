@@ -20,8 +20,8 @@
     {
       "title": "Two numbers to agree",
       "text": [
-        "**How much can we lose?** An hour of work or a day? This is the *recovery point objective*, and it sets how often to back up.",
-        "**How long can we be down?** This is the *recovery time objective*, and it sets how you restore. They are business decisions: ask, and write the answer down."
+        "**How much can we lose?** An hour of work or a day? This is the **recovery point objective** (RPO), and it sets how often to back up.",
+        "**How long can we be down?** This is the **recovery time objective** (RTO), and it sets how you restore. They are business decisions: ask, and write the answer down."
       ]
     },
     {

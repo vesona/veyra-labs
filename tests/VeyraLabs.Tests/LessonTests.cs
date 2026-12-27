@@ -33,7 +33,7 @@ public sealed class LessonTests : IDisposable
             Assert.All(lesson.Checks, c => Assert.Equal(4, c.Wrong.Append(c.Answer).Distinct().Count()));
             // The two basics lessons come before any problem, and two log lessons have no Linux practice that fits yet.
             // Every other lesson must offer something to try.
-            if (lesson.Id is not ("first-commands" or "ip-basics" or "linux-cleared-logs" or "linux-missing-evidence")) Assert.NotEmpty(lesson.Practice.Concat(lesson.Investigations));
+            if (lesson.Id is not ("first-commands" or "files-and-folders" or "changing-files" or "ip-basics" or "linux-cleared-logs" or "linux-missing-evidence")) Assert.NotEmpty(lesson.Practice.Concat(lesson.Investigations));
             Assert.All(lesson.Investigations, id => Assert.NotNull(VeyraLabs.Api.Investigations.InvestigationKind.Find("veyra." + id)));
             Assert.All(lesson.Practice, id => Assert.NotNull(library.Find(id)));
         }

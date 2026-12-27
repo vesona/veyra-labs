@@ -1,0 +1,119 @@
+{
+  "id": "changing-files",
+  "order": -1,
+  "title": "Read, search and edit a file",
+  "skill": "shell",
+  "difficulty": 1,
+  "minutes": 10,
+  "summary": "Most fixes on a Linux server are a changed line in a text file. Learn to find the line, change it safely and check it.",
+  "after": [
+    "files-and-folders"
+  ],
+  "parts": [
+    {
+      "title": "Find the line",
+      "text": [
+        "Settings on Linux are mostly plain text files. `cat` shows a whole file. For a long one, `less` shows a screen at a time, and `q` leaves it.",
+        "`grep` shows only the lines that hold a word. Capital letters count, unless you add `-i`."
+      ],
+      "walk": [
+        {
+          "command": "cat todo.txt",
+          "output": "- Label the spare patch cables\n- Book a time for the next updates\n- Tidy the shared drive",
+          "note": "The whole file."
+        },
+        {
+          "command": "grep -n updates todo.txt",
+          "output": "2:- Book a time for the next updates",
+          "note": "Only the line with `updates`. `-n` adds its line number."
+        }
+      ]
+    },
+    {
+      "title": "Keep a copy, then edit",
+      "text": [
+        "Before you edit a file that matters, copy it. If the change goes wrong, you can put the old one back.",
+        "`nano` is a simple editor. Move with the arrow keys and type. `Ctrl+O` then Enter saves. `Ctrl+X` leaves. The keys are listed at the bottom, where `^` means `Ctrl`.",
+        "System files, such as those in `/etc`, belong to root. You can often read them, but to save a change you need `sudo nano`."
+      ],
+      "walk": [
+        {
+          "command": "cp todo.txt todo.bak",
+          "output": "",
+          "note": "A copy to fall back on."
+        },
+        {
+          "command": "nano todo.txt",
+          "output": "",
+          "note": "Change `Tidy` to `Clean`, save with `Ctrl+O` and Enter, then leave with `Ctrl+X`."
+        },
+        {
+          "command": "ls -l /etc/hosts",
+          "output": "-rw-r--r-- 1 root root 40 Dec 27 09:00 /etc/hosts",
+          "note": "Owned by `root`. Everyone can read it; only root can change it."
+        }
+      ]
+    },
+    {
+      "title": "Check what changed",
+      "text": [
+        "`diff` compares two files and prints only the lines that differ. It is the quickest way to see that you changed what you meant to, and nothing else.",
+        "If it is wrong, `cp todo.bak todo.txt` puts the old file back. `man ls` shows the manual page for `ls`, and `q` leaves it. Many commands have one."
+      ],
+      "walk": [
+        {
+          "command": "diff todo.bak todo.txt",
+          "output": "3c3\n< - Tidy the shared drive\n---\n> - Clean the shared drive",
+          "note": "Line 3 changed. `<` is the first file, `>` the second."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "find",
+      "prompt": "A settings file has 300 lines. You want only the line about `timeout`, however it is capitalised. What do you type?",
+      "answer": "`grep -i timeout app.conf`",
+      "wrong": [
+        "`cat timeout app.conf`",
+        "`ls -i timeout app.conf`",
+        "`grep timeout -n`"
+      ],
+      "why": "`grep` picks out matching lines, and `-i` ignores capital letters."
+    },
+    {
+      "id": "denied",
+      "prompt": "You edit a file in `/etc` with `nano`, and saving says `Permission denied`. Why?",
+      "answer": "The file belongs to root, and you opened it without `sudo`",
+      "wrong": [
+        "The file is too large for `nano` to save",
+        "Files in `/etc` can never be changed",
+        "You must delete the file before saving a new one"
+      ],
+      "why": "Reading is often allowed where writing is not. Open it again with `sudo nano`."
+    },
+    {
+      "id": "copy",
+      "prompt": "Why copy a settings file before you edit it?",
+      "answer": "So that you can put the working version back if your change breaks something",
+      "wrong": [
+        "Because `nano` cannot open the original",
+        "So that the service reads both files",
+        "Because saving a file always deletes it first"
+      ],
+      "why": "A copy turns a mistake into a small one."
+    },
+    {
+      "id": "diff",
+      "prompt": "After an edit, `diff app.conf.bak app.conf` prints nothing. What does that tell you?",
+      "answer": "The two files are the same, so your change was not saved",
+      "wrong": [
+        "Your change was saved and has no errors",
+        "The backup file is missing",
+        "The files are too different to compare"
+      ],
+      "why": "`diff` prints only differences. A missing file would give an error message."
+    }
+  ],
+  "practice": []
+}

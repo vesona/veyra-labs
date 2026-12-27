@@ -1,0 +1,137 @@
+{
+  "id": "files-and-folders",
+  "order": -2,
+  "title": "Make, copy, move and delete",
+  "skill": "shell",
+  "difficulty": 1,
+  "minutes": 10,
+  "summary": "The everyday work with files. A server has no bin to take things back from, so look before you change.",
+  "after": [
+    "first-commands"
+  ],
+  "parts": [
+    {
+      "title": "Look first",
+      "text": [
+        "Before you change anything, see what is there. `ls -F` lists a folder and puts `/` after the name of every folder, so you can tell folders from files.",
+        "Names are exact. `Notes` and `notes` are two different things on Linux. A name with a space needs quotes around it, so many people use `-` instead."
+      ],
+      "walk": [
+        {
+          "command": "ls -F",
+          "output": "Documents/  todo.txt",
+          "note": "`Documents` is a folder. `todo.txt` is a file."
+        }
+      ]
+    },
+    {
+      "title": "Make and copy",
+      "text": [
+        "`mkdir` makes a folder. `cp` copies a file: first what to copy, then where the copy goes. The original stays as it was.",
+        "A command that worked usually prints nothing. Look afterward to be sure it did what you meant."
+      ],
+      "walk": [
+        {
+          "command": "mkdir notes",
+          "output": "",
+          "note": "Makes an empty folder called `notes` in the folder you are in."
+        },
+        {
+          "command": "cp todo.txt notes/",
+          "output": "",
+          "note": "Copies the list into `notes`. The `/` says you mean a folder."
+        },
+        {
+          "command": "ls notes",
+          "output": "todo.txt",
+          "note": "The copy is there."
+        }
+      ]
+    },
+    {
+      "title": "Move and rename",
+      "text": [
+        "`mv` moves a file. Moving it to a new name in the same folder is how you rename it.",
+        "If a file with the new name is already there, `cp` and `mv` replace it without asking, and its old contents are lost. Check the name first, or add `-i` to be asked."
+      ],
+      "walk": [
+        {
+          "command": "mv notes/todo.txt notes/monday.txt\nls notes",
+          "output": "monday.txt",
+          "note": "The same file, with a new name."
+        }
+      ]
+    },
+    {
+      "title": "Delete",
+      "text": [
+        "`rm` deletes a file. There is no bin and no undo, so read the command again before you press Enter.",
+        "`rm -r` deletes a folder and everything inside it. `sudo rm -r` with a wrong path can destroy a server. Run `ls` on the same path first, to see what would go."
+      ],
+      "walk": [
+        {
+          "command": "rm notes",
+          "output": "rm: cannot remove 'notes': Is a directory",
+          "note": "`rm` will not delete a folder unless you ask it to."
+        },
+        {
+          "command": "ls notes",
+          "output": "monday.txt",
+          "note": "This is what `rm -r notes` would take with it."
+        },
+        {
+          "command": "rm -r notes\nls -F",
+          "output": "Documents/  todo.txt",
+          "note": "The folder and the file in it are gone."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "rename",
+      "prompt": "`app.log` must be called `app-old.log`, in the same folder. Nothing else should change. What do you type?",
+      "answer": "`mv app.log app-old.log`",
+      "wrong": [
+        "`cp app.log app-old.log`",
+        "`rm app.log app-old.log`",
+        "`mkdir app-old.log`"
+      ],
+      "why": "`mv` renames. `cp` would leave you with two files."
+    },
+    {
+      "id": "overwrite",
+      "prompt": "A folder holds `plan.txt` and `draft.txt`. You run `cp draft.txt plan.txt`. What happens?",
+      "answer": "The old contents of `plan.txt` are replaced, without a question",
+      "wrong": [
+        "The two files are joined, with the draft at the end",
+        "The command stops because `plan.txt` is already there",
+        "A second file called `plan.txt` is made beside the first"
+      ],
+      "why": "`cp` replaces a file of that name. `cp -i` would have asked first."
+    },
+    {
+      "id": "before",
+      "prompt": "You are about to run `rm -r old-site`. What is the best thing to do first?",
+      "answer": "Run `ls old-site` and read what would be deleted",
+      "wrong": [
+        "Run it with `sudo`, so that nothing is left half done",
+        "Nothing, because deleted files can be restored from the bin",
+        "Run `mkdir old-site` to be sure the folder is there"
+      ],
+      "why": "Looking costs seconds. A server has no bin, and only a backup can bring the files back."
+    },
+    {
+      "id": "safe",
+      "prompt": "A command you ran with `cp` printed nothing. What does that usually mean?",
+      "answer": "It worked, and you can check with `ls`",
+      "wrong": [
+        "It failed, and you should run it again with `sudo`",
+        "It is still copying in the background",
+        "The file was empty, so there was nothing to copy"
+      ],
+      "why": "Many commands speak only when something is wrong."
+    }
+  ],
+  "practice": []
+}

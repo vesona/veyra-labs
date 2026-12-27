@@ -123,7 +123,9 @@ app.Use(async (context, next) =>
     context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'";
     var local = request.Host.Host is "localhost" or "127.0.0.1" or "[::1]";
     var origin = request.Headers.Origin.ToString();
-    if (!local || (origin.Length > 0 && !origin.Equals($"{request.Scheme}://{request.Host}", StringComparison.OrdinalIgnoreCase)))
+    // The Host header is whatever the caller says, so where the request really comes from is checked too.
+    var from = context.Connection.RemoteIpAddress;
+    if (!local || (from is not null && !System.Net.IPAddress.IsLoopback(from)) || (origin.Length > 0 && !origin.Equals($"{request.Scheme}://{request.Host}", StringComparison.OrdinalIgnoreCase)))
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         return;

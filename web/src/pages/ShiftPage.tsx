@@ -8,7 +8,8 @@ import ResponsePanel, { Clock, RecordActions } from '../components/ResponsePanel
 import SessionControls from '../components/SessionControls'
 import { Alert, Badge, Button, Difficulty, Loading, cn } from '../components/ui'
 import { Celebration } from '../components/visuals'
-import { statusName, post, request, useApi, type Attempt } from '../lib/api'
+import { statusName, post, request, sendOnClose, useApi, type Attempt } from '../lib/api'
+import { useSaveOnClose } from '../lib/useSaveOnClose'
 import { stamp, type LogEvent } from '../lib/investigation'
 import { useAiReady } from '../lib/models'
 import { usePrefs } from '../lib/prefs'
@@ -63,6 +64,8 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
 
   // Work is saved shortly after each change, and at once when the page is left.
   const pending = useRef<Work | null>(null)
+  // The latest work the server has not yet confirmed, including a save still on its way.
+  const unsent = useRef<Work | null>(null)
   const timer = useRef(0)
   const saving = useRef(Promise.resolve())
   const flush = () => {
@@ -72,15 +75,27 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
     // One save at a time, so an older one cannot land after a newer one.
     if (next) saving.current = saving.current.then(() => request<Shift>(url, 'PUT', saved(next))).then(
       // Deciding moves the clock, so what comes back can hold new alerts.
-      (view) => { setFailure(''); if (view.response) setShift(view) }, (e: Error) => { pending.current ??= next; setFailure(`Not saved. ${e.message}`) })
+      (view) => {
+        if (unsent.current === next) unsent.current = null
+        setFailure('')
+        if (view.response) setShift(view)
+      },
+      (e: Error) => {
+        pending.current ??= next
+        setFailure(`Not saved. ${e.message} Trying again.`)
+        clearTimeout(timer.current)
+        timer.current = window.setTimeout(() => void leave.current(), 5000)
+      })
     return saving.current
   }
   const leave = useRef(flush)
   leave.current = flush
   useEffect(() => () => { void leave.current() }, [])
+  useSaveOnClose(() => { if (unsent.current) sendOnClose(url, 'PUT', saved(unsent.current)) })
   const change = (update: (current: Work) => Work) => setWork((current) => {
     const next = update(current)
     pending.current = next
+    unsent.current = next
     clearTimeout(timer.current)
     timer.current = window.setTimeout(() => void leave.current(), 600)
     return next

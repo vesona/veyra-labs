@@ -1,7 +1,8 @@
 import { Loader2, Play } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { keepScriptCode, post, request } from '../lib/api'
+import { keepScriptCode, post, request, sendOnClose } from '../lib/api'
 import { openScript } from '../lib/scriptEditor'
+import { useSaveOnClose } from '../lib/useSaveOnClose'
 import { Alert, Button } from './ui'
 
 type Ran = { text: string; output: string; error: string; code: number }
@@ -80,11 +81,15 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
     }
   }, [load, send])
 
+  // Saved after a pause, and tried again while it fails.
   useEffect(() => {
     if (!unsaved) return
-    const timer = setTimeout(() => void send('').catch(() => {}), 800)
-    return () => clearTimeout(timer)
+    const save = () => void send('').catch(() => {})
+    const timer = setTimeout(save, 800)
+    const again = setInterval(save, 5000)
+    return () => { clearTimeout(timer); clearInterval(again) }
   }, [text, unsaved, send])
+  useSaveOnClose(() => { if (dirty.current) sendOnClose(url, 'POST', { text: latest.current, command: '' }) })
 
   const type = (to: string) => {
     latest.current = to

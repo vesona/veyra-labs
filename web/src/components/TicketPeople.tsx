@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { post, useApi } from '../lib/api'
+import { useRemembered } from '../lib/remember'
 import { Fold } from './disclosure'
 import { Alert, Button } from './ui'
 
@@ -27,7 +28,8 @@ export default function TicketPeople({ attempt, startOpen }: { attempt: string; 
 }
 
 function One({ person, attempt, answered }: { person: Person; attempt: string; answered: (people: Person[]) => void }) {
-  const [text, setText] = useState('')
+  // Remembered, so switching between terminal and desktop does not drop a half-typed question.
+  const [text, setText] = useRemembered(`ask.${attempt}.${person.id}`, '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const ask = async (body: { topic?: string; text?: string }) => {

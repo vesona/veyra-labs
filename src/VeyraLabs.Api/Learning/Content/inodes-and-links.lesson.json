@@ -90,6 +90,8 @@
     }
   ],
   "practice": [
-    "backup-disk-full"
+    "backup-disk-full",
+    "disk-deleted-log",
+    "disk-no-inodes"
   ]
 }

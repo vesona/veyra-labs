@@ -97,6 +97,11 @@
   "practice": [
     "backup-monthly",
     "backup-open",
-    "project-nightly-backup"
+    "project-nightly-backup",
+    "backup-audit",
+    "backup-two-faults",
+    "project-self-healing",
+    "project-site-with-backups",
+    "project-site-recovery"
   ]
 }

@@ -97,6 +97,7 @@
     }
   ],
   "practice": [
-    "report-silent-failure"
+    "report-silent-failure",
+    "script-top-addresses"
   ]
 }

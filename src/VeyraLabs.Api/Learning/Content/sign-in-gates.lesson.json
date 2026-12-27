@@ -97,6 +97,7 @@
     "account-two-locks",
     "account-locked",
     "account-expired",
-    "account-shell"
+    "account-shell",
+    "account-back-from-leave"
   ]
 }

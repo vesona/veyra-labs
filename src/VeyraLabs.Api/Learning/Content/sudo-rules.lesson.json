@@ -80,6 +80,7 @@
   ],
   "practice": [
     "sudo-everything",
-    "sudo-wrong-group"
+    "sudo-wrong-group",
+    "project-offboard-leaver"
   ]
 }

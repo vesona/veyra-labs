@@ -89,7 +89,9 @@
   "practice": [
     "inventory-exposed-token",
     "share-open-to-all",
-    "backup-open"
+    "backup-open",
+    "inventory-program-locked",
+    "project-harden-inventory"
   ],
   "investigations": []
 }

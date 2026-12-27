@@ -87,6 +87,7 @@
   ],
   "practice": [
     "backup-monthly",
-    "project-nightly-backup"
+    "project-nightly-backup",
+    "script-keep-backups"
   ]
 }

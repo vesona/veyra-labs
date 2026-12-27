@@ -80,6 +80,7 @@
     }
   ],
   "practice": [
-    "win-remoting"
+    "win-remoting",
+    "project-win-handover"
   ]
 }

@@ -96,6 +96,7 @@
   ],
   "practice": [
     "inventory-two-layers",
-    "project-page-behind-firewall"
+    "project-page-behind-firewall",
+    "project-server-after-move"
   ]
 }

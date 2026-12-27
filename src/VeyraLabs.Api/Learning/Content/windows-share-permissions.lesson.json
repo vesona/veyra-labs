@@ -78,6 +78,7 @@
   "practice": [
     "win-service-access",
     "win-share-cannot-save",
-    "win-share-open"
+    "win-share-open",
+    "project-win-file-server"
   ]
 }

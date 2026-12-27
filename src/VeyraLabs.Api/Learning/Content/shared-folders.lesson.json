@@ -111,6 +111,8 @@
     "share-new-files",
     "share-handover",
     "share-open-to-all",
-    "project-team-folder"
+    "project-team-folder",
+    "share-cannot-add",
+    "script-team-folders"
   ]
 }

@@ -95,6 +95,7 @@
   ],
   "practice": [
     "inventory-after-reboot",
-    "project-status-page"
+    "project-status-page",
+    "inventory-missing-requirement"
   ]
 }

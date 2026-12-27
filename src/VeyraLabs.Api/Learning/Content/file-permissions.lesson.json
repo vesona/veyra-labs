@@ -95,6 +95,7 @@
   ],
   "practice": [
     "share-report-read-only",
-    "inventory-exposed-token"
+    "inventory-exposed-token",
+    "folder-no-entry"
   ]
 }

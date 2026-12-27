@@ -91,6 +91,7 @@
   ],
   "practice": [
     "inventory-firewall-block",
-    "inventory-firewall-allowlist"
+    "inventory-firewall-allowlist",
+    "inventory-port-and-firewall"
   ]
 }

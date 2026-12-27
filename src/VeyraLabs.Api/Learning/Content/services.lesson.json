@@ -115,6 +115,7 @@
     "inventory-offline",
     "backup-not-running",
     "inventory-override",
-    "inventory-after-upgrade"
+    "inventory-after-upgrade",
+    "script-service-check"
   ]
 }

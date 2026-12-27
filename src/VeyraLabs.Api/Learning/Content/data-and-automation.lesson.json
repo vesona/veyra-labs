@@ -80,7 +80,7 @@
       "wrong": [
         "Add two lines to be certain",
         "Delete the file before each run",
-        "Run only when someone is watching"
+        "Run only when somebody is watching it"
       ],
       "why": "Safe to run twice means the second run changes nothing."
     },

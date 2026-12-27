@@ -71,7 +71,7 @@
       "prompt": "A camera at home can be reached from inside the house but not from a phone on mobile data. It is behind NAT. Why?",
       "answer": "Nothing tells the router where to send it",
       "wrong": [
-        "The camera has no default gateway set",
+        "The router has not been told where to send it",
         "Mobile networks cannot open web pages",
         "The lease on the camera has run out"
       ],
@@ -117,7 +117,7 @@
       "wrong": [
         "A restart of the server that sends them",
         "A screenshot of the error in the program",
-        "A list of the firewall rules of the vendor"
+        "A list of the firewall rules that the vendor uses"
       ],
       "why": "A capture records what happened rather than what should have."
     }

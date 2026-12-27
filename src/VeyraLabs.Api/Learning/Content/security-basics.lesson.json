@@ -55,7 +55,7 @@
       "prompt": "A message from your manager asks you to buy gift cards today and tell nobody. What do you do?",
       "answer": "Confirm with them by a route you already know",
       "wrong": [
-        "Reply to the message and ask if it is real",
+        "Reply to that message and ask whether it is really real",
         "Buy a few first and ask questions later",
         "Forward it to the team so they can help"
       ],
@@ -68,7 +68,7 @@
       "wrong": [
         "Wipe it and install the system again",
         "Pay quickly before the price goes up",
-        "Restart it and see if the note returns"
+        "Restart it first and see whether the note comes back"
       ],
       "why": "Stop the spread and keep the evidence."
     },
@@ -110,7 +110,7 @@
       "prompt": "You want to check a supplier's server for weak spots. What do you need first?",
       "answer": "Their written permission",
       "wrong": [
-        "A faster scanning tool",
+        "A faster tool for scanning",
         "A quiet time of day",
         "A second computer"
       ],

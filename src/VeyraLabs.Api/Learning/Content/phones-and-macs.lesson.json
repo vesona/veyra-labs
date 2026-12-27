@@ -60,7 +60,7 @@
       "prompt": "An app on a phone cannot connect on office Wi-Fi but works on mobile data. What does that suggest?",
       "answer": "The office network is blocking something",
       "wrong": [
-        "The phone's battery is nearly worn out",
+        "The phone's battery is nearly worn right out",
         "The app is not installed correctly",
         "The phone has too little free storage"
       ],
@@ -83,7 +83,7 @@
       "answer": "A work profile that can be removed alone",
       "wrong": [
         "A full erase of the whole phone",
-        "Asking them to delete their mail app",
+        "Asking each of them to delete their mail app",
         "Changing the phone's screen lock"
       ],
       "why": "Company data is kept in its own area."

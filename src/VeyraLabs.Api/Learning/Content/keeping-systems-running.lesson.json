@@ -58,7 +58,7 @@
       "prompt": "Three tickets arrive: payroll is down on payday, one mouse is broken, and a printer icon looks odd. What first?",
       "answer": "Payroll, for its impact and its deadline",
       "wrong": [
-        "The mouse, because it is the quickest",
+        "The mouse, because it is the quickest one to close",
         "The icon, because it arrived first",
         "Whichever person asks the loudest"
       ],
@@ -81,7 +81,7 @@
       "answer": "A way to undo it if you are locked out",
       "wrong": [
         "A second copy of the same new rule",
-        "A larger disk for the firewall's logs",
+        "A larger disk to hold the firewall's extra logs",
         "A promise that nothing can go wrong"
       ],
       "why": "A wrong rule can cut the only way in."
@@ -93,7 +93,7 @@
       "wrong": [
         "Add a louder sound to every message",
         "Send the same alerts to more people",
-        "Turn monitoring off until things are calm"
+        "Turn monitoring off until things are calm again"
       ],
       "why": "An alert nobody acts on hides the one that matters."
     },
@@ -113,7 +113,7 @@
       "prompt": "A colleague's mistake caused an outage. What makes the review useful?",
       "answer": "Ask how the system allowed it, and change that",
       "wrong": [
-        "Record the colleague's name as the cause",
+        "Record the colleague's name as the cause of it all",
         "Skip the review so that nobody feels bad",
         "Forbid the colleague from making changes"
       ],

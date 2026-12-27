@@ -1,0 +1,107 @@
+{
+  "id": "support-printers",
+  "order": 66,
+  "title": "It will not print",
+  "skill": "support",
+  "difficulty": 2,
+  "minutes": 10,
+  "summary": "A page travels from a program to a queue to a device. Find where it stopped.",
+  "after": [
+    "support-vpn"
+  ],
+  "parts": [
+    {
+      "title": "Where did it stop?",
+      "text": [
+        "Ask: one person or everyone on that printer? One document or all of them? What does the printer itself show? Paper, toner, a jam and an error on its screen are checked first, because no setting fixes them.",
+        "Then look at the queue on the computer. A job that sits there has not reached the printer. A job that leaves the queue with no page points to the printer."
+      ]
+    },
+    {
+      "title": "One person or everyone",
+      "text": [
+        "Only one person: their computer, their queue, or the wrong printer chosen. Everyone: the printer, its network connection, or the server that shares it.",
+        "For a network printer, `Test-NetConnection` with its address and `-Port` shows whether it answers. Many listen on port 9100, though not all."
+      ]
+    },
+    {
+      "title": "A stuck queue",
+      "text": [
+        "Windows runs printing through the **Print Spooler** service. When jobs will not move or cannot be removed, restarting it often clears them: `Restart-Service -Name spooler`, run as administrator.",
+        "On a shared print server a restart stops everyone's printing for a moment, so say so first. A spooler that stops again has a cause, often a driver. The event logs say which."
+      ]
+    },
+    {
+      "title": "Drivers",
+      "text": [
+        "A driver turns a page into what the printer understands. Pages of strange symbols usually mean the wrong driver. Remove the printer and add it again with the maker's driver, or try the one built into Windows."
+      ]
+    },
+    {
+      "title": "Prove it",
+      "text": [
+        "Have the person print the thing they could not print. A test page shows the path works, not that their document does."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one",
+      "prompt": "Sam cannot print, but Priya prints to the same printer without trouble. Where do you look?",
+      "answer": "At Sam's computer and queue",
+      "wrong": [
+        "At the printer's toner and paper tray",
+        "At the network cable of the printer",
+        "At the print server's spooler service"
+      ],
+      "why": "Priya proves the printer and the path to it work."
+    },
+    {
+      "id": "symbols",
+      "prompt": "A printer produces pages of strange symbols. What is the likeliest cause?",
+      "answer": "It was set up with the wrong driver",
+      "wrong": [
+        "The paper in the tray is the wrong size",
+        "The spooler service has stopped running",
+        "The printer has been given a new address"
+      ],
+      "why": "The page arrived, and was misread."
+    },
+    {
+      "id": "shared",
+      "prompt": "A queue on a shared print server is stuck and you want to restart the spooler. What first?",
+      "answer": "Tell the people who print through it",
+      "wrong": [
+        "Delete the printer and add it again",
+        "Restart the whole server straight away",
+        "Change every user's default printer"
+      ],
+      "why": "The restart interrupts everyone, so they should know."
+    },
+    {
+      "id": "answer",
+      "prompt": "Nobody can print. The printer shows ready, and `Test-NetConnection` to its address fails. What does that point to?",
+      "answer": "The network between them and the printer",
+      "wrong": [
+        "An empty toner cartridge in the printer",
+        "A wrong driver on one person's laptop",
+        "A document with a font the printer lacks"
+      ],
+      "why": "A ready printer that cannot be reached is a path problem."
+    },
+    {
+      "id": "done",
+      "prompt": "The test page prints. When do you close the ticket?",
+      "answer": "When their own document has printed",
+      "wrong": [
+        "At once, since the test page proves it",
+        "After the queue has been empty for a day",
+        "When the spooler shows that it is running"
+      ],
+      "why": "The task they called about is the test that counts."
+    }
+  ],
+  "practice": [
+    "support-vague-report"
+  ]
+}

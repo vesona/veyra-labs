@@ -61,6 +61,7 @@
         "port": "{port}"
       }
     },
+    { "id": "private", "type": "listens_locally", "label": "The port answers on 127.0.0.1 only", "args": { "port": "{port}" } },
     {
       "id": "active",
       "type": "unit_active",

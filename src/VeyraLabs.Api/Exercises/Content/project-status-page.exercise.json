@@ -30,6 +30,7 @@
   "operations": [{ "op": "install_page_source", "args": { "team": "{team}" } }],
   "checks": [
     { "id": "served", "type": "page_published", "label": "http://127.0.0.1:{port}/index.html shows the team's page", "args": { "team": "{team}", "port": "{port}" } },
+    { "id": "private", "type": "listens_locally", "label": "The port answers on 127.0.0.1 only", "args": { "port": "{port}" } },
     { "id": "active", "type": "unit_active", "label": "The status-page service is running", "args": { "unit": "status-page" } },
     { "id": "enabled", "type": "unit_enabled", "label": "The status-page service starts when the server starts", "args": { "unit": "status-page" } },
     { "id": "account", "type": "unit_not_root", "label": "The service runs under an account that is not root", "args": { "unit": "status-page" } },

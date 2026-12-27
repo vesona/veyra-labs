@@ -74,12 +74,13 @@ export default function DashboardPage() {
             {(active?.ticket ?? exercise?.ticket) && <p className="reading mt-4 border-l-3 border-accent pl-4">{active?.ticket ?? exercise?.ticket}</p>}
             {active?.hypothesis && <p className="reading mt-3"><span className="font-semibold">You suspected:</span> {active.hypothesis}</p>}
             <p className="mt-4 text-muted">{!active ? step?.why ?? 'Run any problem again to keep it fresh.'
-              : `Started ${when(active.startedAt)}. ${active.status === 'paused' ? 'Open it to load it back onto the VM.' : 'Your environment is as you left it.'}`}</p>
+              : `Started ${when(active.startedAt)}. ${active.status === 'paused' ? 'Open it to load it back onto the VM.' : 'Your server is as you left it.'}`}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button asChild size="lg">
                 <Link to={active ? `/attempts/${active.id}` : step ? stepLink(step) : '/problems'}>{active ? active.environment === 'Investigation' ? 'Resume the investigation' : 'Resume your work' : step ? stepAction(step) : 'Open problems'}</Link>
               </Button>
-              <Button asChild size="lg" variant="secondary"><Link to="/ask">Create a problem</Link></Button>
+              {/* A beginner gets one next step. The other way in appears once they have solved something. */}
+              {data.resolved > 0 && <Button asChild size="lg" variant="secondary"><Link to="/ask">Make me a problem</Link></Button>}
               {active && <SessionControls attempt={active} onChanged={() => { reload(); reloadLabs() }} />}
             </div>
             {data.completed === 0 && <p className="mt-3"><Link to="/learn" className="link">See everything you will learn</Link></p>}

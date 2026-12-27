@@ -138,9 +138,9 @@ export default function ProblemsPage() {
   const deleted = removed.data?.filter((r) => !r.id.startsWith('veyra.')) ?? []
 
   return (
-    <Page title="Problems" subtitle={drilling ? (system === 'linux' ? 'Read Linux network output and work with IPv4.' : 'Work with IPv4 addresses and subnets.') : asking ? 'Short questions on what you have practiced.' : 'Realistic tickets. Find the cause, fix it, explain it.'}
+    <Page title="Problems" subtitle={drilling ? (system === 'linux' ? 'Read Linux network output and work with IPv4.' : 'Work with IPv4 addresses and subnets.') : asking ? 'Short questions on what you have practiced.' : 'Each problem is a ticket: a report of something broken. Find the cause, fix it, explain it.'}
       actions={
-        !asking && !drilling && <Button asChild><Link to="/ask"><Plus size={16} aria-hidden /> Create a problem</Link></Button>
+        !asking && !drilling && <Button asChild><Link to="/ask"><Plus size={16} aria-hidden /> Make me a problem</Link></Button>
       }>
       <SectionTabs set="Problems" />
       {drilling || asking ? <Questions /> : <>
@@ -198,7 +198,7 @@ export default function ProblemsPage() {
         <div className="space-y-4">
           {chosen && <p className="text-sm"><span className="font-semibold">Skills you will practice:</span> {chosen.skills.map(skillName).join(', ')}</p>}
           <label className="block font-semibold">
-            Environment
+            Where to practice
             <select className="mt-1 font-normal" value={labId} onChange={(e) => { setLabId(e.target.value); setApproved(false) }} disabled={busy}>
               {simulation ? <option value="">Simulated server (no VM needed)</option> : !labs?.length && <option value="">No {systemName(system)} VM registered yet</option>}
               {labs?.map((l) => <option key={l.id} value={l.id}>Real VM: {l.name} ({l.host})</option>)}

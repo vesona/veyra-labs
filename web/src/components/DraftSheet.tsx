@@ -23,8 +23,8 @@ export default function DraftSheet({ draft, publish }: { draft: Draft; publish: 
   }
 
   return (
-    <article className="appear mt-3 border border-line border-t-2 border-t-accent bg-surface p-5" aria-label={`Exercise draft: ${draft.title}`}>
-      <p className="label">Exercise draft</p>
+    <article className="appear mt-3 border border-line border-t-2 border-t-accent bg-surface p-5" aria-label={`Problem draft: ${draft.title}`}>
+      <p className="label">Problem draft</p>
       <h3 className="mt-1 font-serif text-xl leading-snug font-semibold">{draft.title}</h3>
       <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
         <span>{draft.category}</span>
@@ -33,7 +33,7 @@ export default function DraftSheet({ draft, publish }: { draft: Draft; publish: 
       </p>
       <p className="reading mt-3">{draft.ticket}</p>
       <details className="mt-3 text-sm">
-        <summary className="cursor-pointer font-semibold text-muted hover:text-ink">Show the answer key (spoils the exercise)</summary>
+        <summary className="cursor-pointer font-semibold text-muted hover:text-ink">Show the answer key (spoils the problem)</summary>
         <div className="note mt-2">
           <ul className="list-disc pl-5">{draft.faults.map((f) => <li key={f}>{f}</li>)}</ul>
           <p className="mt-2">{draft.rootCause}</p>

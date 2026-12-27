@@ -24,5 +24,5 @@ export async function askForLab(body: { text: string; useModel: boolean; seen: s
       on(event)
     }
   }
-  if (!ended) throw new Error('The answer stopped before the lab was ready. Try again.')
+  if (!ended) throw new Error('The answer stopped before the problem was ready. Try again.')
 }

@@ -111,7 +111,7 @@ public static class LabPicker
         if (pool.All(c => c.System != system))
         {
             var other = pool.Any(c => c.System == current) ? current : pool[0].System;
-            note = $"{Name(system)} has no lab on that, so this one is for {Name(other)}.";
+            note = $"{Name(system)} has no problem on that, so this one is for {Name(other)}.";
             system = other;
         }
         pool = pool.Where(c => c.System == system).ToArray();
@@ -129,7 +129,7 @@ public static class LabPicker
             // The nearest level there is, leaning harder rather than easier when two are as near.
             var level = pool.Select(c => c.Difficulty).Distinct().OrderBy(d => Math.Abs(d - wish.Difficulty)).ThenByDescending(d => d).First();
             if (level != wish.Difficulty)
-                note = $"{note} There is no {Level(wish.Difficulty)} lab on that, so this is the nearest: {Level(level)}.".Trim();
+                note = $"{note} There is no {Level(wish.Difficulty)} problem on that, so this is the nearest: {Level(level)}.".Trim();
             pool = pool.Where(c => c.Difficulty == level).ToArray();
         }
 

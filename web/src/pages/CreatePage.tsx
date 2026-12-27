@@ -23,6 +23,7 @@ export default function CreatePage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const sessions = useApi<SessionSummary[]>('/api/studio/sessions')
+  const models = useModels()
   const [failure, setFailure] = useState('')
 
   // Opening the section without a session goes to the latest one.
@@ -51,10 +52,15 @@ export default function CreatePage() {
   if (!sessions.data) return <Loading error={sessions.error} />
 
   return (
-    <Page title="Create by chat" subtitle="Describe what you want to practice. The AI on your computer drafts a problem, and you change it until you like it." back={<BackToProblems to="/ask" name="Create a problem" />}>
+    <Page title="Make a problem by chat" subtitle="Say what you want to practice. Your local AI writes a draft problem, you ask for changes until you like it, then you add it to Problems." back={<BackToProblems to="/ask" name="Make me a problem" />}>
+      {models && !models.ready && (
+        <p className="note mb-6 [--note:var(--warn)]">
+          No model ready, and this page needs one. <Link to="/ask" className="link">Make me a problem</Link> works without AI.
+        </p>
+      )}
       <div className="grid gap-x-8 gap-y-6 md:grid-cols-[13rem_minmax(0,1fr)]">
-        <aside aria-label="Sessions">
-          <Button variant="secondary" size="sm" className="w-full" onClick={create}><Plus size={15} aria-hidden /> New session</Button>
+        <aside aria-label="Chats">
+          <Button variant="secondary" size="sm" className="w-full" onClick={create}><Plus size={15} aria-hidden /> New chat</Button>
           <Alert>{failure}</Alert>
           {sessions.data.length > 0 && (
             <ul className="mt-3 max-h-40 divide-y divide-line overflow-y-auto border-y border-line md:max-h-[60vh]">
@@ -65,18 +71,18 @@ export default function CreatePage() {
           )}
           {sessions.data.length > 1 && (
             <div className="mt-2">
-              <ConfirmButton variant="ghost" size="sm" title="Delete every session?" confirm="Delete all"
-                description={`All ${sessions.data.length} conversations are removed for good. Problems you added stay.`}
+              <ConfirmButton variant="ghost" size="sm" title="Delete every chat?" confirm="Delete all"
+                description={`All ${sessions.data.length} chats are removed for good. Problems you added stay.`}
                 action={async () => { await request('/api/studio/sessions', 'DELETE'); sessions.setData([]); navigate('/create', { replace: true }) }}>
-                Delete all sessions
+                Delete all chats
               </ConfirmButton>
             </div>
           )}
         </aside>
         {id
           ? <Conversation key={id} id={id} changed={sessions.reload} />
-          : <div><p className="reading">No sessions yet. A session keeps one conversation, so you can ask for changes until the exercise is what you want.</p>
-              <Button className="mt-4" onClick={create}>Start a session</Button></div>}
+          : <div><p className="reading">No chats yet. Each chat makes one problem, and keeps what you said so you can ask for changes.</p>
+              <Button className="mt-4" onClick={create}>Start a chat</Button></div>}
       </div>
     </Page>
   )
@@ -103,7 +109,7 @@ function SessionRow({ session, current, renamed, deleted }:
     return (
       <li className="py-2">
         <form onSubmit={rename} onKeyDown={(e) => e.key === 'Escape' && setName(undefined)}>
-          <input autoFocus required maxLength={80} aria-label="Session name" value={name} onChange={(e) => setName(e.target.value)} />
+          <input autoFocus required maxLength={80} aria-label="Chat name" value={name} onChange={(e) => setName(e.target.value)} />
           <div className="mt-1 flex gap-2">
             <Button type="submit" size="sm" disabled={!name.trim()}>Save name</Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => setName(undefined)}>Cancel</Button>
@@ -122,7 +128,7 @@ function SessionRow({ session, current, renamed, deleted }:
       <button type="button" className="cursor-pointer p-1.5 text-muted hover:text-ink" title="Rename" onClick={() => setName(session.title)}>
         <Pencil size={14} aria-hidden /><span className="sr-only">Rename {session.title}</span>
       </button>
-      <ConfirmButton variant="ghost" size="sm" title="Delete this session?" confirm="Delete session"
+      <ConfirmButton variant="ghost" size="sm" title="Delete this chat?" confirm="Delete chat"
         description={`"${session.title}" is removed for good. Problems you added from it stay.`}
         action={async () => { await request(`/api/studio/sessions/${session.id}`, 'DELETE'); deleted() }}>
         <Trash2 size={14} aria-hidden /><span className="sr-only">Delete {session.title}</span>
@@ -278,7 +284,7 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
           </label>
           <Hint about="Think first">The model reasons before it answers. Slower, usually a better draft.</Hint>
           <ModelPicker placement="above" />
-          <Button type="submit" className="ml-auto" disabled={!text.trim() || !!sending || !ai.ready}>Draft exercise</Button>
+          <Button type="submit" className="ml-auto" disabled={!text.trim() || !!sending || !ai.ready}>Write a draft</Button>
         </div>
         <div className="mt-2 space-y-1 text-sm text-muted">
           {ai.reason && <p className="text-warn">{ai.reason}</p>}

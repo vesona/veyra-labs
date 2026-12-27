@@ -31,7 +31,7 @@ The goal and the stages are in [learning.md](learning.md). Done, not pushed:
 
 - Lessons on files, editing and subnets, and two first hands-on file problems (no written guess asked for).
 - The first two lessons' checks ask about situations. A failed check keeps the answers hidden until asked for.
-- Needs Veyra 179ddbd, which [README.md](../README.md#run-from-source) names: push Veyra first.
+- Needs Veyra a9fa08d, which [README.md](../README.md#run-from-source) names: push Veyra first.
 - A start on IT support: three lessons, six questions and a problem from a vague report. **Not checked against a
   source** when written. Since checked: `windows-pc-network` against Microsoft's documentation (read, not run). The
   other two are general practice with no one source, and are still listed by `vl due`.
@@ -88,6 +88,15 @@ Doubtful or not proven, left as written:
   when no person lost anything (it costs no points).
 - Not done: escalating every alert still costs only the points for the harmless ones, and the written explanation is
   not graded without a model. No one has played the new questions; they were checked by tests.
+
+## Readability (12-27, not pushed)
+
+So a person can take over the code. Nothing the app does was meant to change.
+
+- **Simulated commands, done.** The three largest files in Veyra are split by subject, and the command switch, `grep`,
+  `sort` and `find` are cut into named steps. [code/simulated-server.md](code/simulated-server.md) says where each
+  command lives. About 230 command lines, run before and after, printed the same text.
+- **Next:** the 3D places. Long lines remain elsewhere, mostly in `SimRocky.cs` and `SimCommandsSystemTools.cs`.
 
 ## Unfinished work
 

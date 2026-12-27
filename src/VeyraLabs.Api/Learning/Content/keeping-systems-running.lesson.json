@@ -20,13 +20,13 @@
       "title": "Patching",
       "text": [
         "An update closes holes that are often public by the time you read about them. Apply **security updates** quickly, the most exposed systems first.",
-        "Try it on a test machine or a few users, then the rest in **rings**. Have a way back, and check afterwards that the service works, not only that the update installed. Software that no longer gets updates needs a plan to replace it."
+        "Try it on a test machine or a few users, then the rest in **rings**. Have a way back, and check afterwards that the service works, not only that the update installed. Software that no longer gets updates needs a plan to replace it, and to be kept apart from the rest until then."
       ]
     },
     {
       "title": "Watching",
       "text": [
-        "**Monitoring** measures things over time: is it up, how full, how slow, how many errors. **Logs** say what happened. An **alert** should mean a person has something to do, and say what.",
+        "**Monitoring** measures things over time: is it up, how full, how slow, how many errors. **Logs** say what happened. An **alert** should mean a person has to act now, and say what. Work that can wait a few days belongs in a ticket.",
         "Too many alerts and people stop reading them. Test what the user does, such as loading the page, and not only whether the machine answers a ping."
       ]
     },
@@ -47,7 +47,7 @@
     {
       "title": "During and after an outage",
       "text": [
-        "One person leads, one talks to users, others fix. Keep a timeline. Restore service first, then find the cause.",
+        "One person leads, one talks to users, others fix. Keep a timeline. Restore service first, keeping what evidence you can, then find the cause.",
         "Afterwards write what happened and what will change, without blaming a person. People who fear blame hide the facts you need."
       ]
     }

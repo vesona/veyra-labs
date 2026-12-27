@@ -28,14 +28,14 @@
       "title": "Version control",
       "text": [
         "**Git** records each change to text files: who, when, what and why. `git log` shows history, `git diff` what changed, and a **commit** saves a step you can return to. A shared copy lets others review a change before it is used.",
-        "A password committed once stays in the history. Treat it as leaked and change it."
+        "A password committed once stays in the history. Treat it as leaked: change or revoke it first, since removing it from the newest files does not remove it from history."
       ]
     },
     {
       "title": "Automation",
       "text": [
         "Automate a job once you can do it by hand and check it. A script should stop on errors, say what it did and be safe to run twice.",
-        "Tools such as **Ansible** describe the state a machine should be in, and change only what differs. Run a dry run first, then one machine, then all: a mistake is automated too."
+        "Tools such as **Ansible** describe the state a machine should be in, and most of their tasks change only what differs. Run a dry run first, then one machine, then all: a mistake is automated too."
       ]
     }
   ],

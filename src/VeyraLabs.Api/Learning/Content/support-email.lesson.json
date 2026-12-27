@@ -40,7 +40,7 @@
     {
       "title": "Mail that goes missing",
       "text": [
-        "No error and no message? Look at the junk folder, then at the mailbox's **rules** and forwarding. A rule can move or send away mail without the person seeing it. A forwarding rule nobody remembers making is a warning that someone else has been in the account.",
+        "No error and no message? Look at the junk folder, then at the mailbox's **rules** and forwarding. A rule can move or send away mail without the person seeing it. A forwarding rule nobody remembers making is a warning that someone else has been in the account. Then the password, open sessions and sign-in factors all need attention, not only the rule.",
         "For a whole domain, DNS says where mail should go, in its **MX** records. On Windows, `nslookup -type=mx` followed by the domain shows them. After a move to a new mail service, old records send mail to the old place."
       ]
     },

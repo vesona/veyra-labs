@@ -28,6 +28,7 @@ import { preloaded } from '../lib/preload'
 import { useFill } from '../lib/useFill'
 import { reached } from '../places/progress'
 import { Hud, RoomMenu, TaskCard, PromptLine } from '../places/ui'
+import { Panel } from '../places/Panel'
 import Arrival from '../places/Arrival'
 
 const Terminal = preloaded(() => import('../components/Terminal'))
@@ -401,7 +402,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
       {running && <RoomMenu title={title} open={!!open} locked={locked} notebook={() => setOpen('desk')} bookName="Jobs"
         task={{ goal: 'Keep the servers and their data safe until the morning shift arrives.', next: night?.state.night.ringing ? 'Answer the phone (P).' : goingTo ? walk(goingTo) : 'Check the alerts at the control desk, then deal with the most urgent one.', careful: 'The shop depends on these servers. Read before you change anything.' }} />}
       {(open === 'desk' || open === 'brief') && (
-        <section aria-label="Job list" className={`${sheet} w-[min(38rem,94%)]`}>
+        <Panel label="Job list" className={`${sheet} w-[min(38rem,94%)]`}>
           <h2 className="font-serif text-xl font-semibold">Jobs on the floor</h2>
           <p className="text-sm text-muted">{note}</p>
           {real && rocky && !rocky.length && (
@@ -434,10 +435,10 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
             )}
           </div>
           <Button onClick={() => setOpen(undefined)}>Walk the floor</Button>
-        </section>
+        </Panel>
       )}
       {open === 'drive' && (
-        <section aria-label="Drive job" className={`${sheet} w-[min(34rem,94%)]`}>
+        <Panel label="Drive job" className={`${sheet} w-[min(34rem,94%)]`}>
           <h2 className="font-serif text-xl font-semibold"><span className="font-mono">{FAILED.server}</span> · A drive has failed</h2>
           <p className="text-sm">Monitoring says bay {FAILED.bay + 1} of {FAILED.server} has failed. Its mirror is running on one drive. Swap the drive without touching a good one, send the old one back and leave the rack shut. The rack is in aisle B and spares are in the parts store.</p>
           <Help key="drive" hints={DRIVE_HINTS} text="mirror drive" />
@@ -446,7 +447,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
             <Button onClick={() => setOpen(undefined)}>Back to the floor</Button>
             <Button variant="secondary" onClick={() => setSite(hall())}>Start this job again</Button>
           </div>
-        </section>
+        </Panel>
       )}
       {night && open === 'console' && <Desk covered={(yes) => scene.current?.cover(yes)} state={night.state} change={dial} lines={typed} setLines={setTyped}
         manual={() => setOpen('manual')} close={() => setOpen(undefined)} />}
@@ -461,17 +462,17 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
           check={() => <ul aria-label="The job now" className="flex flex-col gap-1">{jobs.map((j) => <li key={j.id} className={stateOf(j).look === 'healthy' ? 'text-good' : 'text-warn'}>{stateOf(j).look === 'healthy' ? '✓' : '✗'} {j.server}: {j.title}</li>)}</ul>} />
       )}
       {night && (open === 'manual' || open === 'note') && (
-        <section aria-label="Night shift" className={`${sheet} w-[min(40rem,94%)]`}>
+        <Panel label="Night shift" className={`${sheet} w-[min(40rem,94%)]`}>
           {open === 'manual' && <Manual close={() => setOpen(undefined)} />}
           {open === 'note' && <Note paper={papers(night.state.night.kind).find((p) => p.id === paper)!} close={() => setOpen(undefined)} />}
-        </section>
+        </Panel>
       )}
       {night && open === 'report' && <ShiftEnd state={night.state}
         resume={night.state.night.ended === 'lost' ? () => { setNight({ state: night.calm, calm: night.calm }); setOpen(undefined) } : undefined}
         again={() => { const state = nextNight(); setNight({ state, calm: state }); setOpen(undefined) }}
         close={() => { setNight(null); setOpen('desk') }} />}
       {open === 'power' && (
-        <section aria-label="Power job" className={`${sheet} w-[min(36rem,94%)]`}>
+        <Panel label="Power job" className={`${sheet} w-[min(36rem,94%)]`}>
           <h2 className="font-serif text-xl font-semibold">Cage 2 · Power feed B is lost</h2>
           <p className="text-sm">A customer&rsquo;s three web servers should have two power feeds each, A and B, so that one can fail. Feed B is down, and they are running on feed A alone. Find out why and fix it without cutting the power to a server. The cage key hangs in this room, the power room is through the service corridor at the far end of the floor, and spares are in the parts store.</p>
           <pre className="border border-line p-3 font-mono text-xs whitespace-pre-wrap">{'03:12  Board B, breaker B4 tripped: overcurrent\n03:14  B4 closed by night shift\n03:14  Board B, breaker B4 tripped: overcurrent\n03:15  Night shift: "left it off, something in cage 2"'}</pre>
@@ -481,7 +482,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
             <Button onClick={() => setOpen(undefined)}>Back to the floor</Button>
             <Button variant="secondary" onClick={() => setFeed(power.feed())}>Start this job again</Button>
           </div>
-        </section>
+        </Panel>
       )}
       {job && attempt && (
         // The terminal and the ticket side by side, so the help is in sight.
@@ -503,7 +504,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
         ]} />
       )}
       {job && !attempt && (
-        <section aria-label={job.server} className={`${sheet} w-[min(34rem,94%)]`}>
+        <Panel label={job.server} className={`${sheet} w-[min(34rem,94%)]`}>
           <header className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-serif text-xl font-semibold"><span className="font-mono">{job.server}</span> · {job.title}</h2>
@@ -541,7 +542,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
               <Button disabled={starting || (!boxed && !approved)} onClick={() => void startJob(job, true)}>{starting ? 'Preparing the VM…' : job.simulated ? 'Start on your VM' : 'Start this job'}</Button>
             </>
           )}
-        </section>
+        </Panel>
       )}
     </main>
   )

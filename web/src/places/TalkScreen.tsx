@@ -1,6 +1,7 @@
 /** Talking to somebody, the same in every place. 1 to 9 picks an answer and Escape leaves. */
 import { useEffect, useRef, type ReactNode } from 'react'
 import { roomKeys } from './feel'
+import { Panel } from './Panel'
 import { spoke } from './people'
 import './talk.css'
 
@@ -16,7 +17,7 @@ export function TalkScreen({ name, note, text, hint, leave, children }: {
     else if (e.key === 'Escape' && leave) { e.stopImmediatePropagation(); leave() }
   }, true))
   return (
-    <section aria-label={`Talking with ${name}`} className="talk night-hud appear" data-lenis-prevent>
+    <Panel label={`Talking with ${name}`} className="talk night-hud appear" scrollsItself>
       <div className="flex flex-col gap-1 self-center">
         <p className="text-sm"><b className="font-serif text-lg text-accent">{name}</b> {note && <span className="text-muted">{note}</span>}</p>
         <p role="status" className="font-serif text-2xl leading-snug">{text}</p>
@@ -26,6 +27,6 @@ export function TalkScreen({ name, note, text, hint, leave, children }: {
         <div ref={replies} className="talk-replies">{children}</div>
         {leave && <button type="button" onClick={leave} className="cursor-pointer self-start text-sm text-muted hover:text-accent"><kbd>Esc</kbd> Leave it there</button>}
       </div>
-    </section>
+    </Panel>
   )
 }

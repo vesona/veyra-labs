@@ -1,6 +1,7 @@
 import { useLeaving } from '../lib/useLeaving'
 import { keyName, keyOf, roomKeys, takeMouse } from './feel'
 import { PlaceMenu, type Extra, type Pane } from './Menu'
+import { Panel } from './Panel'
 import type { Levels } from './sound'
 /**
  * What every place shows over its 3D room, so moving between places feels the same: the title corner, the two buttons,
@@ -192,7 +193,7 @@ export function Corner({ children, notices }: { children: ReactNode; notices?: R
 /** A panel over the room. `wide` fills the view, for long records. */
 export function Sheet({ label, title, size = 'narrow', close, children }: { label: string; title?: ReactNode; size?: 'narrow' | 'broad' | 'wide'; close?: () => void; children: ReactNode }) {
   return (
-    <section aria-label={label} className={cn('night-hud place-window pressable rise absolute z-20 flex flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-2xl',
+    <Panel label={label} className={cn('night-hud place-window pressable rise absolute z-20 flex flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-2xl',
       size === 'wide' ? 'inset-4' : 'top-1/2 left-1/2 max-h-[88%] -translate-x-1/2 -translate-y-1/2',
       size === 'narrow' && 'w-[min(36rem,92%)]', size === 'broad' && 'w-[min(48rem,94%)]')}>
       <header className="flex shrink-0 items-center justify-between gap-3 bg-sunk px-4 py-2 text-sm font-semibold">
@@ -203,7 +204,7 @@ export function Sheet({ label, title, size = 'narrow', close, children }: { labe
         {title && <h2 className="font-serif text-2xl font-semibold">{title}</h2>}
         {children}
       </div>
-    </section>
+    </Panel>
   )
 }
 

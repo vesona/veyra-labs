@@ -30,6 +30,7 @@ import { usePrefs } from '../lib/prefs'
 import { useFill } from '../lib/useFill'
 import { reached } from '../places/progress'
 import { Sheet, Corner, TaskCard, useRoomMenu } from '../places/ui'
+import { Panel } from '../places/Panel'
 import { Desktop, type Program } from '../screens/Desktop'
 import { Graded, PowerShell, ServerScreen, TryIt, newConsole } from './CaseMachine'
 import Arrival from '../places/Arrival'
@@ -378,12 +379,12 @@ function Room({ story }: { story: Case }) {
         return <Desktop system="windows" clock={clinicTime} covered={(yes) => scene.current?.cover(yes)} name={serving ? 'File server' : open.title} note="Simulated computer" programs={programs} close={() => setOpen(undefined)} />
       })()}
       {sheetOpen && !computer && (
-        <section aria-label={sheetOpen.title} className={sheet}>
+        <Panel label={sheetOpen.title} className={sheet}>
           <h2 className="font-serif text-xl font-semibold">{sheetOpen.title}</h2>
           {sheetOpen.text.map((line) => <p key={line} className={line.includes('\\') && line.length < 60 ? 'font-mono text-sm' : ''}>{line}</p>)}
           <p className="text-sm text-muted">Added to your notebook.</p>
           <Button onClick={() => setOpen(undefined)}>Put it back <kbd>{keyName('e')}</kbd></Button>
-        </section>
+        </Panel>
       )}
       {room.menu}
     </main>

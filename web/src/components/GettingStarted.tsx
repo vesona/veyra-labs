@@ -2,6 +2,7 @@ import { Check, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useApi, type Lab } from '../lib/api'
+import type { LessonList } from '../lib/lessons'
 import { usePrefs } from '../lib/prefs'
 import { Block, cn } from './ui'
 
@@ -13,10 +14,13 @@ export default function GettingStarted({ solved }: { solved: boolean }) {
   const ai = useApi<{ connected: boolean; message: string }>('/api/ai/status')
   const labs = useApi<Lab[]>('/api/labs')
   const { system, tabPlaces } = usePrefs().prefs
+  // The same first step the page above suggests: the first lesson, then a first problem.
+  const first = useApi<LessonList>('/api/lessons').data?.lessons[0]
 
   const steps = [
     // The office and the simulated server are Ubuntu machines, so only Linux is offered them.
     ...system === 'linux' ? [
+      ...first ? [{ done: first.completed || solved, title: `Read “${first.title}”`, detail: `The first lesson, about ${first.minutes} minutes. Answer its questions at the end.`, to: `/learn/${first.id}` }] : [],
       { done: solved, title: 'Solve your first problem', detail: 'On a pretend server inside the app. Nothing real can break.', to: '/problems' },
       ...tabPlaces ? [{ done: Object.keys(localStorage).some((k) => k.startsWith('veyralabs.night.')), title: 'Look round Wren House at night', detail: 'A small company where the broken servers are yours to fix.', to: '/night' }] : [],
     ] : [],
@@ -30,7 +34,7 @@ export default function GettingStarted({ solved }: { solved: boolean }) {
 
   return (
     <Block label="Getting started" title={<>Getting started <span className="ml-1 font-sans text-sm font-normal text-muted">{steps.filter((s) => s.done).length} of {steps.length}</span></>}
-      aside={<button aria-label="Hide getting started" className="cursor-pointer p-1 text-muted hover:text-ink"
+      aside={<button aria-label="Hide getting started" title="Hide this list. Settings can bring it back." className="cursor-pointer p-1 text-muted hover:text-ink"
         onClick={() => { localStorage.setItem(WELCOME_KEY, 'yes'); setDismissed(true) }}><X size={16} /></button>}>
       <ol>
         {steps.map((step, i) => (

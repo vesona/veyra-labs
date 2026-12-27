@@ -128,7 +128,8 @@ export default function ProblemsPage() {
     (!tool || e.tools.includes(tool)) && (!found || found.includes(e.id)) && (!hideSolved || !e.solved || !!found)
   const filtering = !!(level || minutes || tool || found)
   // Numbers follow the full list, so a problem keeps its number when the list is filtered.
-  const ordered = [...data].sort((a, b) => a.difficulty - b.difficulty)
+  // Within a level, the first tasks that ask for no writing come first.
+  const ordered = [...data].sort((a, b) => a.difficulty - b.difficulty || Number(!!b.writingOptional) - Number(!!a.writingOptional))
   const matching = ordered.filter(match)
   // A search lists its results in one run, best first; otherwise problems are grouped by difficulty.
   const groups = found

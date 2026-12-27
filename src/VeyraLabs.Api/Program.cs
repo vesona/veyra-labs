@@ -146,49 +146,7 @@ if ((builder.Configuration["Urls"] ?? "http://localhost:5180").Split(';', String
     .All(url => Uri.TryCreate(url, UriKind.Absolute, out var address) && address.IsLoopback))
     app.Services.GetRequiredService<AttemptService>().Key = new ScriptKey(Path.Combine(dataDirectory, "script-code.txt"));
 
-// The app drives terminals and VMs, so only this computer's own pages may call it.
-app.Use(async (context, next) =>
-{
-    var request = context.Request;
-    // No page may frame the app: a click inside a frame would arrive as the app's own request.
-    context.Response.Headers.XFrameOptions = "DENY";
-    context.Response.Headers.XContentTypeOptions = "nosniff";
-    context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'";
-    var local = request.Host.Host is "localhost" or "127.0.0.1" or "[::1]";
-    var origin = request.Headers.Origin.ToString();
-    // The Host header is whatever the caller says, so where the request really comes from is checked too.
-    var from = context.Connection.RemoteIpAddress;
-    if (!local || (from is not null && !System.Net.IPAddress.IsLoopback(from)) || (origin.Length > 0 && !origin.Equals($"{request.Scheme}://{request.Host}", StringComparison.OrdinalIgnoreCase)))
-    {
-        context.Response.StatusCode = StatusCodes.Status403Forbidden;
-        return;
-    }
-    if (signIn is not null && request.Path == "/api/running" && request.Headers["X-Nonce"] is [{ Length: <= 64 } nonce])
-        context.Response.Headers["X-Proof"] = signIn.Proof(nonce);
-    // The pages themselves hold nothing private. /api/running is what a second start asks before it can sign in.
-    if (signIn is not null && (request.Path.StartsWithSegments("/api") || request.Path.StartsWithSegments("/hubs"))
-        && !request.Path.StartsWithSegments("/api/signin") && !request.Path.StartsWithSegments("/api/running") && !signIn.Allows(context))
-    {
-        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        await context.Response.WriteAsJsonAsync(new ApiError("Reload the page to sign in."), AppJson.Default.ApiError);
-        return;
-    }
-    try
-    {
-        await next();
-    }
-    catch (LabException e) when (!context.Response.HasStarted)
-    {
-        context.Response.StatusCode = e.Status;
-        await context.Response.WriteAsJsonAsync(new ApiError(e.Message), AppJson.Default.ApiError);
-    }
-    catch (Exception e) when (!context.Response.HasStarted && e is not (OperationCanceledException or BadHttpRequestException))
-    {
-        app.Logger.LogError(e, "A request failed");
-        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-        await context.Response.WriteAsJsonAsync(new ApiError("Something went wrong, so that did not finish. Try again, and restart Veyra Labs if it happens again."), AppJson.Default.ApiError);
-    }
-});
+app.UseLocalGuard(signIn);
 
 // Slow or large work is recorded, so the learner can always see what the app is doing.
 var jobs = app.Services.GetRequiredService<JobLog>();
@@ -222,58 +180,7 @@ var api = app.MapGroup("/api");
 api.MapDrills();
 api.MapBuilding();
 api.MapPlaceJobs();
-api.MapGet("/dashboard", (Store store, ExerciseLibrary library, QuestionService questions) =>
-    Scoring.Dashboard(store.Attempts(), library, DateTimeOffset.UtcNow, store.QuestionAnswers(), store.LessonRuns(), questions.Due().Due));
-api.MapGet("/systems", (ExerciseLibrary library) => new SystemChoice(library.Os,
-    OperatingSystems.Ids.Where(library.HasContent).ToArray()));
-api.MapGet("/exercises", (AttemptService attempts) => attempts.Exercises());
-api.MapGet("/projects", (AttemptService attempts) => attempts.Projects());
-api.MapPost("/projects/write", (ProjectRequest r, ProjectWriter writer, CancellationToken cancel) => writer.WriteAsync(r, cancel));
-api.MapPost("/ask", async (AskRequest r, LabDesk desk, HttpContext context) =>
-{
-    // One JSON object to a line, each sent as it happens, so the page can show what is being done.
-    var cancel = context.RequestAborted;
-    async Task Say(AskEvent line)
-    {
-        if (!context.Response.HasStarted) context.Response.ContentType = "application/x-ndjson; charset=utf-8";
-        await context.Response.WriteAsync(JsonSerializer.Serialize(line, AskJson.Default.AskEvent) + "\n", cancel);
-        await context.Response.Body.FlushAsync(cancel);
-    }
-    try { await desk.AskAsync(r, Say, cancel); }
-    catch (LabException e) when (context.Response.HasStarted) { await Say(new("failed", e.Message)); }
-});
-api.MapPost("/ask/{id}/keep", (string id, LabDesk desk) => desk.Keep(id));
-api.MapGet("/problems", (ProblemSearch search) => search.All());
-api.MapPost("/problems/search", (ProblemSearchRequest r, ProblemSearch search, CancellationToken cancel) => search.SearchAsync(r, cancel));
-api.MapPost("/find", (VeyraLabs.Api.Ai.FindRequest r, VeyraLabs.Api.Ai.Finder finder, CancellationToken cancel) => finder.FindAsync(r, cancel));
-api.MapQuestions();
-api.MapLessons();
-api.MapRooms();
-api.MapSkillSummary();
-api.MapPost("/progress/export", (Dictionary<string, string> places, ProgressTransfer progress) =>
-    Results.File(progress.Export(places), "application/json", $"veyralabs-progress-{DateTime.Now:yyyy-MM-dd}.json"));
-api.MapPost("/progress/import", (HttpRequest request, ProgressTransfer progress) => progress.ImportAsync(request.Body, request.HttpContext.RequestAborted));
-api.MapGet("/data", (DataCleaner data) => data.Summary());
-api.MapPost("/data/clear", (ClearRequest request, DataCleaner data) => data.ClearAsync(request));
-api.MapGet("/storage", (StorageView storage) => storage.Report());
-api.MapPost("/storage/open", (StorageRequest r, StorageView storage) =>
-{
-    storage.Open(r.Id);
-    return Results.NoContent();
-});
-api.MapPost("/storage/remove", (StorageRequest r, StorageView storage) => storage.Remove(r.Id, r.Confirmed));
-// Appearance choices live with the app's data, so they survive a cleared or different browser.
-api.MapGet("/preferences", (Store store) => Results.Content(store.Preferences(), "application/json"));
-api.MapPut("/preferences", async (JsonElement preferences, SettingsService settings, CancellationToken cancel) =>
-{
-    await settings.SavePagesAsync(preferences, false, cancel);
-    return Results.NoContent();
-});
-api.MapPatch("/preferences", async (JsonElement preferences, SettingsService settings, CancellationToken cancel) =>
-{
-    await settings.SavePagesAsync(preferences, true, cancel);
-    return Results.NoContent();
-});
+api.MapGeneral();
 
 #if TEST_BUILD
 // A test copy can keep a recording of how evenly a 3D place drew, for whoever is tuning it. A released version
@@ -287,14 +194,6 @@ api.MapPost("/recording", async (HttpRequest request) =>
     return Results.Text(file);
 });
 #endif
-
-// What a second start asks, so it never waits on the internet.
-api.MapGet("/running", Updates.Here);
-
-// The pages ask when they open. Only a person's yes makes that reach the internet.
-api.MapGet("/updates", (Updates updates, CancellationToken cancel) => updates.OpenAsync(cancel));
-api.MapPost("/updates/check", (Updates updates, CancellationToken cancel) => updates.CheckAsync(cancel));
-api.MapPut("/updates", (UpdateChoice r, Updates updates, CancellationToken cancel) => updates.ChooseAsync(r.Automatic, cancel));
 
 api.MapAttempts();
 api.MapDesk();
@@ -343,137 +242,5 @@ static bool TryOpen(string url)
 
 namespace VeyraLabs.Api
 {
-    public sealed record ApiError(string Error);
-    public sealed record StartRequest(string ExerciseId, string? LabId = null, int? Seed = null, bool Confirmed = false);
-    public sealed record TextRequest(string Text);
-    /// <param name="Cause">The cause picked from the list, empty for "not sure", or nothing when it was not asked.</param>
-    public sealed record SubmitRequest(string Text, string? Cause = null);
-    public sealed record ConfirmRequest(bool Confirmed);
-    public sealed record InspectRequest(string VmxPath);
-    public sealed record InspectResponse(string DisplayName, bool Safe, VmFinding[] Findings, string[] Snapshots);
-    public sealed record LabCheck(bool Snapshot);
-    public sealed record LabState(string Id, string Name, bool Running, bool Baseline, string Problem);
-    public sealed record GuestAddress(string Address);
-    public sealed record AiStatus(bool Connected, string Message);
-    public sealed record AiRequest(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, string? ApiKey = null, string? Server = null);
-    public sealed record AiView(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, bool HasApiKey, string Server, AiChoice[] Servers);
-    public sealed record AiChoice(string Server, string Endpoint, bool HasApiKey);
-    public sealed record RegisterRequest(string Name, string VmxPath, string Host, int Port, string User, string? KeyPath = null);
-    /// <summary>The system being shown, and those with content to choose from.</summary>
-    public sealed record SystemChoice(string Current, string[] Ready);
-    public sealed record SystemStatus(bool VmrunFound, bool KeyExists, string KeyPath, string PublicKey, string DataDirectory, string SnapshotName);
-
-    [JsonSerializable(typeof(ScriptFile))]
-    [JsonSerializable(typeof(ScriptRequest))]
-    [JsonSerializable(typeof(ScriptRun))]
-    [JsonSerializable(typeof(JsonElement))]
-    [JsonSerializable(typeof(bool))]
-    [JsonSerializable(typeof(CaseFile))]
-    [JsonSerializable(typeof(LogEvent[]))]
-    [JsonSerializable(typeof(AttackPath[]))]
-    [JsonSerializable(typeof(CheckBoard))]
-    [JsonSerializable(typeof(BoardCheck))]
-    [JsonSerializable(typeof(InvestigationList))]
-    [JsonSerializable(typeof(CaseView))]
-    [JsonSerializable(typeof(LogPage))]
-    [JsonSerializable(typeof(StartInvestigation))]
-    [JsonSerializable(typeof(SubmitInvestigation))]
-    [JsonSerializable(typeof(QuestionRequest))]
-    [JsonSerializable(typeof(ApiError))]
-    [JsonSerializable(typeof(StartRequest))]
-    [JsonSerializable(typeof(TextRequest))]
-    [JsonSerializable(typeof(SubmitRequest))]
-    [JsonSerializable(typeof(Services.CauseQuestion))]
-    [JsonSerializable(typeof(ConfirmRequest))]
-    [JsonSerializable(typeof(InspectRequest))]
-    [JsonSerializable(typeof(InspectResponse))]
-    [JsonSerializable(typeof(RegisterRequest))]
-    [JsonSerializable(typeof(SystemStatus))]
-    [JsonSerializable(typeof(SystemChoice))]
-    [JsonSerializable(typeof(LabRecord))]
-    [JsonSerializable(typeof(LabRecord[]))]
-    [JsonSerializable(typeof(Dashboard))]
-    [JsonSerializable(typeof(ExerciseSummary[]))]
-    [JsonSerializable(typeof(AttemptView))]
-    [JsonSerializable(typeof(AttemptView[]))]
-    [JsonSerializable(typeof(ProjectSummary[]))]
-    [JsonSerializable(typeof(ProjectRequest))]
-    [JsonSerializable(typeof(WrittenProject))]
-    [JsonSerializable(typeof(CheckOutcome[]))]
-    [JsonSerializable(typeof(Debrief))]
-    [JsonSerializable(typeof(JobStep))]
-    [JsonSerializable(typeof(LabCheck))]
-    [JsonSerializable(typeof(LabStatus))]
-    [JsonSerializable(typeof(LabState[]))]
-    [JsonSerializable(typeof(SimState))]
-    [JsonSerializable(typeof(GuestAddress))]
-    [JsonSerializable(typeof(AiStatus))]
-    [JsonSerializable(typeof(DiscoveredVm[]))]
-    [JsonSerializable(typeof(WalkView))]
-    [JsonSerializable(typeof(WalkRequest))]
-    [JsonSerializable(typeof(WalkSay))]
-    [JsonSerializable(typeof(AiSettings))]
-    [JsonSerializable(typeof(AiRequest))]
-    [JsonSerializable(typeof(AiView))]
-    [JsonSerializable(typeof(ServerReport))]
-    [JsonSerializable(typeof(FoundServer[]))]
-    [JsonSerializable(typeof(Review))]
-    [JsonSerializable(typeof(HelperRequest))]
-    [JsonSerializable(typeof(HelperContext))]
-    [JsonSerializable(typeof(TutorMessage[]))]
-    [JsonSerializable(typeof(ModelCapabilities))]
-    [JsonSerializable(typeof(ModelList))]
-    [JsonSerializable(typeof(Job[]))]
-    [JsonSerializable(typeof(MachineReading))]
-    [JsonSerializable(typeof(ModelRequest))]
-    [JsonSerializable(typeof(InstanceRequest))]
-    [JsonSerializable(typeof(FaultInfo[]))]
-    [JsonSerializable(typeof(ProblemEntry[]))]
-    [JsonSerializable(typeof(ProblemSearchRequest))]
-    [JsonSerializable(typeof(ProblemSearchResult))]
-    [JsonSerializable(typeof(VeyraLabs.Api.Ai.FindRequest))]
-    [JsonSerializable(typeof(VeyraLabs.Api.Ai.FindResult))]
-    [JsonSerializable(typeof(RemovedProblem[]))]
-    [JsonSerializable(typeof(NewProblem))]
-    [JsonSerializable(typeof(RenameRequest))]
-    [JsonSerializable(typeof(ChatSession[]))]
-    [JsonSerializable(typeof(SessionView))]
-    [JsonSerializable(typeof(StudioRequest))]
-    [JsonSerializable(typeof(Draft))]
-    [JsonSerializable(typeof(ModelTurn))]
-    [JsonSerializable(typeof(InvestigationKind))]
-[JsonSerializable(typeof(Shift))]
-[JsonSerializable(typeof(ShiftView))]
-[JsonSerializable(typeof(ShiftWork))]
-[JsonSerializable(typeof(SubmitShift))]
-[JsonSerializable(typeof(StartShift))]
-[JsonSerializable(typeof(AlertHint))]
-[JsonSerializable(typeof(Respond))]
-[JsonSerializable(typeof(ExplainRecord))]
-[JsonSerializable(typeof(PlaceStory))]
-[JsonSerializable(typeof(ReportCheck))]
-[JsonSerializable(typeof(PlanShift))]
-[JsonSerializable(typeof(ShiftPlan))]
-[JsonSerializable(typeof(SocOverview))]
-[JsonSerializable(typeof(TuningList))]
-[JsonSerializable(typeof(RunTuning))]
-[JsonSerializable(typeof(TuningResult))]
-[JsonSerializable(typeof(ServerHealth))]
-[JsonSerializable(typeof(PowerRequest))]
-[JsonSerializable(typeof(RackState))]
-[JsonSerializable(typeof(ScreenText))]
-[JsonSerializable(typeof(Veyra.Labs.Simulated.DeskMachine))]
-[JsonSerializable(typeof(Veyra.Labs.Simulated.DeskFile[]))]
-[JsonSerializable(typeof(Veyra.Labs.Simulated.DeskText))]
-[JsonSerializable(typeof(DeskRun))]
-[JsonSerializable(typeof(DeskRan))]
-[JsonSerializable(typeof(DeskSave))]
-[JsonSerializable(typeof(DeskSaved))]
-[JsonSerializable(typeof(Dictionary<string, string[]>))]
-    [JsonSerializable(typeof(string))]
-    [JsonSerializable(typeof(int))]
-    [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-    public sealed partial class AppJson : JsonSerializerContext;
-
     public partial class Program;
 }

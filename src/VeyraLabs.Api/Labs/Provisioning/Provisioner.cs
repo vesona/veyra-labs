@@ -65,6 +65,7 @@ public sealed class Provisioner(VmwareLabs labs, IVmrun vmrun, IVmHost host, Ubu
         static string? Full(string? path)
         {
             path = path?.Trim().Trim('"');
+            if (path is not null) LocalPaths.Require(path);
             if (path is { Length: > 0 } && (!Path.IsPathFullyQualified(path) || File.Exists(path))) throw new LabException("Give the full path of a folder.");
             return path;
         }

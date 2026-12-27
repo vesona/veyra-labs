@@ -1,5 +1,14 @@
 # What's new
 
+## 0.6.2 (2026-12-27, pre-release)
+
+Security fixes. Please update.
+
+- A PowerShell script task only runs your script when you run, check or submit it with your code.
+- Network paths are refused where the app asks for a folder or a file, and only this computer can connect.
+- On Linux, the data folder can only be read by your own account.
+- The developer tools in the source only accept their own requests.
+
 ## 0.6.1 (2026-12-26, pre-release)
 
 - The maker is now Vesona. Veyra Labs, Veyra and V Suite keep their names, and nobody loses progress.

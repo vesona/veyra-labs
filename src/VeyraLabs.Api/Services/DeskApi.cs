@@ -27,7 +27,7 @@ public static class DeskApi
             var (lab, commands) = Shell(attempts, id);
             string? error = null;
             Watch(lab, $"Saved {r.Path}", () => error = commands.Write(commands.Full(r.Path), r.Text, User(r.Admin)));
-            if (error is null) lab.Changed?.Invoke();
+            if (error is null) attempts.Keep(id, lab);
             return new DeskSaved(error);
         });
         api.MapPost("/attempts/{id}/desk/run", (string id, DeskRun r, AttemptService attempts) =>

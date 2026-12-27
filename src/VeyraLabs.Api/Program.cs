@@ -50,7 +50,7 @@ if (SingleFile.Active)
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJson.Default));
 builder.Services.AddSignalR(o => o.MaximumReceiveMessageSize = 128 * 1024)
     .AddJsonProtocol(o => o.PayloadSerializerOptions.TypeInfoResolverChain.Insert(0, AppJson.Default));
-builder.Services.AddSingleton(_ => new Store(Path.Combine(dataDirectory, "veyralabs.db")));
+builder.Services.AddSingleton(_ => new Store(Path.Combine(dataDirectory, "veyralabs.db"), keepConnections: true));
 builder.Services.AddSingleton<ExerciseLibrary>(_ => new ExerciseLibrary());
 builder.Services.AddSingleton<IVmrun, Vmrun>();
 builder.Services.AddSingleton<ISshConnector, SshConnector>();
@@ -134,6 +134,8 @@ var app = builder.Build();
 // Switched off only by the tools and tests that call the app themselves.
 var signIn = app.Configuration.GetValue("SignIn", true) ? app.Services.GetRequiredService<SignIn>() : null;
 signIn?.Ready();
+// Kept database connections are closed on the way out, which folds the write log back into the database file.
+app.Lifetime.ApplicationStopped.Register(Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools);
 app.Services.GetRequiredService<Studio>().LoadSaved(app.Logger);
 var settings = app.Services.GetRequiredService<Store>();
 app.Services.GetRequiredService<ExerciseLibrary>().Chosen = () => settings.ChosenSystem();

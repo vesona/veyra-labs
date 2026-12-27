@@ -7,9 +7,9 @@ namespace VeyraLabs.Api.Data;
 // The state of a simulated server and of the night office racks.
 public sealed partial class Store
 {
-    public void SaveSim(string attemptId, SimState state) => Execute(
+    public void SaveSim(string attemptId, SimState state, bool wait = true) => Execute(wait,
         "INSERT INTO sim_states VALUES($a,$j) ON CONFLICT(attempt_id) DO UPDATE SET json=$j",
-        ("$a", attemptId), ("$j", JsonSerializer.Serialize(state, AppJson.Default.SimState)));
+        [("$a", attemptId), ("$j", JsonSerializer.Serialize(state, AppJson.Default.SimState))]);
 
     public SimState? FindSim(string attemptId) => Query("SELECT json FROM sim_states WHERE attempt_id=$a",
         r => JsonSerializer.Deserialize(r.GetString(0), AppJson.Default.SimState), ("$a", attemptId)).FirstOrDefault();

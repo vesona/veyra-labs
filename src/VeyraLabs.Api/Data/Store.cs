@@ -7,15 +7,20 @@ namespace VeyraLabs.Api.Data;
 /// <remarks>This file opens the database and keeps its tables. What is saved and read is in the other Store.*.cs files, one for each part of the app.</remarks>
 public sealed partial class Store
 {
-    private readonly string _connection;
+    private readonly string _connection, _ownConnection;
 
     /// <summary>Waiting for the disk after every write. Only the tests turn it off: their databases are thrown away.</summary>
     public static bool FlushEveryWrite { get; set; } = true;
 
-    public Store(string databasePath)
+    /// <param name="keepConnections">
+    /// Keeps connections open between queries, which the app does. Opening, writing and closing took about 8 ms on
+    /// Windows, several times in one request. The database file stays in use for as long as the program runs.
+    /// </param>
+    public Store(string databasePath, bool keepConnections = false)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(databasePath))!);
-        _connection = new SqliteConnectionStringBuilder { DataSource = databasePath, Pooling = false }.ToString();
+        _ownConnection = new SqliteConnectionStringBuilder { DataSource = databasePath, Pooling = false }.ToString();
+        _connection = keepConnections ? new SqliteConnectionStringBuilder { DataSource = databasePath, Pooling = true }.ToString() : _ownConnection;
         Execute("""
             PRAGMA journal_mode=WAL;
             CREATE TABLE IF NOT EXISTS attempts(
@@ -100,13 +105,14 @@ public sealed partial class Store
         return command;
     }
 
-    private SqliteConnection Open()
+    private SqliteConnection Open(string? connection = null, bool wait = true)
     {
-        var db = new SqliteConnection(_connection);
+        var db = new SqliteConnection(connection ?? _connection);
         db.Open();
-        if (FlushEveryWrite) return db;
+
         using var pragma = db.CreateCommand();
-        pragma.CommandText = "PRAGMA synchronous=OFF";
+        // Said every time, as a kept connection still has what it was last told.
+        pragma.CommandText = !FlushEveryWrite ? "PRAGMA synchronous=OFF" : wait ? "PRAGMA synchronous=FULL" : "PRAGMA synchronous=NORMAL";
         pragma.ExecuteNonQuery();
         return db;
     }
@@ -117,7 +123,8 @@ public sealed partial class Store
     /// <summary>Everything written by <paramref name="work"/> is kept together, or not at all.</summary>
     public T Atomically<T>(Func<T> work)
     {
-        using var db = Open();
+        // A connection of its own: a kept one would stay in the middle of the change if the work failed.
+        using var db = Open(_ownConnection);
         Execute(db, "BEGIN IMMEDIATE");
         _shared.Value = db;
         try
@@ -136,9 +143,11 @@ public sealed partial class Store
         command.ExecuteNonQuery();
     }
 
-    private int Execute(string sql, params (string, object?)[] args)
+    private int Execute(string sql, params (string, object?)[] args) => Execute(true, sql, args);
+
+    private int Execute(bool wait, string sql, (string, object?)[] args)
     {
-        using var own = _shared.Value is null ? Open() : null;
+        using var own = _shared.Value is null ? Open(wait: wait) : null;
         var db = own ?? _shared.Value!;
         using var command = Command(db, sql, args);
         return command.ExecuteNonQuery();

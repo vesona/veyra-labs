@@ -70,10 +70,12 @@ public sealed partial class Store
         "INSERT INTO reviews VALUES($a,$j) ON CONFLICT(attempt_id) DO UPDATE SET json=$j",
         ("$a", attemptId), ("$j", JsonSerializer.Serialize(review, AppJson.Default.Review)));
 
+    // With wait false, for what a practice server's terminal saves on every command, nothing waits for the disk. Closing
+    // or killing the app loses nothing. A power cut or a Windows crash can lose what Windows had not written yet.
     /// <summary>The commands of an open attempt on a simulated server, oldest first. Submitting moves them into its result.</summary>
-    public void AddStep(string attemptId, JobStep step) => Execute(
+    public void AddStep(string attemptId, JobStep step, bool wait = true) => Execute(wait,
         "INSERT INTO steps(attempt_id, json) SELECT $a, $j WHERE (SELECT COUNT(*) FROM steps WHERE attempt_id=$a) < $most",
-        ("$a", attemptId), ("$j", JsonSerializer.Serialize(step, AppJson.Default.JobStep)), ("$most", JobSteps.Most));
+        [("$a", attemptId), ("$j", JsonSerializer.Serialize(step, AppJson.Default.JobStep)), ("$most", JobSteps.Most)]);
 
     public JobStep[] Steps(string attemptId) => [.. Query("SELECT json FROM steps WHERE attempt_id=$a ORDER BY seq",
         r => JsonSerializer.Deserialize(r.GetString(0), AppJson.Default.JobStep)!, ("$a", attemptId))];

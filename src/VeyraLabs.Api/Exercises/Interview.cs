@@ -4,7 +4,10 @@ namespace VeyraLabs.Api.Exercises;
 /// What the two people behind one ticket say, written with the problem. A problem without it uses the general answers
 /// in People.json. Every word is written here: a model only matches a typed question to one of these.
 /// </summary>
-public sealed record Interview(ScriptedPerson User, ScriptedPerson Manager);
+public sealed record Interview(ScriptedPerson User, ScriptedPerson Manager)
+{
+    public ScriptedQuestion[] AllQuestions() => [.. User.Questions, .. Manager.Questions];
+}
 
 public sealed record ScriptedPerson(string Name, string Role, ScriptedQuestion[] Questions)
 {

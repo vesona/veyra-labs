@@ -143,7 +143,7 @@ export default function AttemptPage() {
           <p className="reading">{attempt.ticket}</p>
         </div>
         {project && <ProjectBrief key={attempt.id} attempt={attempt} checkable={active} />}
-        {active && !project && <TicketPeople key={attempt.id} attempt={attempt.id} open={attempt.ticketNote} />}
+        {active && !project && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} />}
 
         {attempt.debrief && card && (
           <div ref={graded ? reveal : undefined} className="fade-in">

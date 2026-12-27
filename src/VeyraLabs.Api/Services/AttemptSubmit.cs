@@ -41,11 +41,7 @@ public sealed partial class AttemptService
             // Work the app played is practice: the machine is still checked, but nothing is earned or lost.
             var walked = Walked(id);
             if (walked) card = card with { Xp = 0 };
-            var debrief = new Debrief(card, exercise.RootCause, exercise.LearningObjectives, exercise.Skills) 
-            { Takeaways = exercise.Takeaways, Judgment = exercise.Judgment, Approaches = exercise.Approaches, Solution = exercise.Script is null ? exercise.Solution : [],
-                Note = walked ? null : TicketNotes.Of(exercise, text, People.Heard(store.Events(id).Select(e => e.Result))) };
-            var steps = store.Steps(id);
-            debrief = debrief with { Steps = [.. steps.Where(s => s.Changes.Length > 0)], Looked = steps.Count(s => s.Changes.Length == 0) };
+            var debrief = DebriefFor(id, exercise, card, text, walked);
             store.SaveAttempt(attempt = attempt with
             {
                 Status = walked ? "walked" : "completed", EndedAt = DateTimeOffset.UtcNow, Explanation = text,
@@ -66,6 +62,24 @@ public sealed partial class AttemptService
             return Get(id);
         }
         finally { gate.Release(); }
+    }
+
+    /// <summary>Everything that would have given the answer away until now.</summary>
+    private Debrief DebriefFor(string id, ExerciseDefinition exercise, ScoreCard card, string writeUp, bool walked)
+    {
+        var steps = store.Steps(id);
+        return new Debrief(card, exercise.RootCause, exercise.LearningObjectives, exercise.Skills)
+        {
+            Takeaways = exercise.Takeaways,
+            Judgment = exercise.Judgment,
+            Approaches = exercise.Approaches,
+            // A script has no list of commands to show.
+            Solution = exercise.Script is null ? exercise.Solution : [],
+            // A walkthrough's note would only repeat what the app just did.
+            Note = walked ? null : TicketNotes.Of(exercise, writeUp, People.Heard(store.Events(id))),
+            Steps = [.. steps.Where(s => s.Changes.Length > 0)],
+            Looked = steps.Count(s => s.Changes.Length == 0),
+        };
     }
 
     public async Task<AttemptView> AbandonAsync(string id)

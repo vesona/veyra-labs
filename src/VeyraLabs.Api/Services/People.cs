@@ -35,7 +35,7 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
 {
     public const int MaximumQuestion = 300;
     private const string Unknown = "I don't know that one. You'll have to find out from the server.";
-    private const string Said = "Asked ";
+    private const string AskedPrefix = "Asked ";
 
     public static readonly PersonQuestion[] ForUser =
     [
@@ -84,35 +84,36 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
         return (user, manager, answers);
     }
 
-    /// <summary>The two people for a problem as this seed wrote it. A name the ticket gives is used for them.</summary>
+    /// <summary>
+    /// The two people for a problem, with every question that could ever be put to them and the answer to each (by
+    /// question id). The seed fills in variables such as a port, so an answer agrees with this attempt's server.
+    /// </summary>
     public static (Person User, Person Manager, Dictionary<string, string> Answers) Of(ExerciseDefinition written, int seed)
     {
-        var (user, manager, answers) = Sheet(written.Operations.FirstOrDefault()?.Op ?? "");
+        // Filling in a made-up ticket is how we learn which names this seed picked, if the problem names its people.
         var filled = ExerciseLibrary.Instantiate(written with { Ticket = "{who}|{person}|{manager}" }, seed);
-        if (filled.Interview is { } talk)
-            return (Scripted("user", talk.User), Scripted("manager", talk.Manager),
-                talk.User.Questions.Concat(talk.Manager.Questions).ToDictionary(q => q.Id, q => q.Answer));
-        var named = filled.Ticket.Split('|');
+        return filled.Interview is { } interview ? FromProblem(interview) : FromSheet(written, filled.Ticket.Split('|'));
+    }
+
+    /// <summary>A problem that wrote its own people.</summary>
+    private static (Person, Person, Dictionary<string, string>) FromProblem(Interview interview)
+    {
+        static Person Show(string id, ScriptedPerson person) => new(id, person.Name, person.Role,
+            person.Questions.Select(q => new PersonQuestion(q.Id, q.Text) { Words = q.Words }).ToArray(), []);
+        return (Show("user", interview.User), Show("manager", interview.Manager),
+            interview.AllQuestions().ToDictionary(q => q.Id, q => q.Answer));
+    }
+
+    /// <summary>Every other problem: the usual questions, answered from People.json for its kind of fault.</summary>
+    private static (Person, Person, Dictionary<string, string>) FromSheet(ExerciseDefinition written, string[] named)
+    {
+        var (user, manager, answers) = Sheet(written.Operations.FirstOrDefault()?.Op ?? "");
+        // A name the problem did not set is still in its braces, such as "{who}".
         string Or(string value, string fallback) => value.StartsWith('{') ? fallback : value;
         var userName = Or(named[0], Or(named[1], user.Name!));
         var managerName = Or(named[2], manager.Name!);
-        return (new("user", userName, user.Role!, ForUser, []),
-            new("manager", managerName == userName ? manager.Name! : managerName, manager.Role!, ForManager, []), answers);
-    }
-
-    private static Person Scripted(string id, ScriptedPerson person) => new(id, person.Name, person.Role,
-        person.Questions.Select(q => new PersonQuestion(q.Id, q.Text) { Words = q.Words }).ToArray(), []);
-
-    /// <summary>The answers heard so far in an attempt.</summary>
-    public static string[] Heard(IEnumerable<string> results) =>
-        results.Where(r => r.Contains('\n')).Select(r => r.Split('\n', 2)[1]).ToArray();
-
-    /// <summary>A follow-up is offered only once the question before it has been asked.</summary>
-    private static Person Open(Person person, ExerciseDefinition exercise, string[] heard)
-    {
-        if (exercise.Interview is not { } talk) return person;
-        var all = talk.User.Questions.Concat(talk.Manager.Questions).ToDictionary(q => q.Id);
-        return person with { Questions = person.Questions.Where(q => all[q.Id].After is not { } before || heard.Contains(all[before].Answer)).ToArray() };
+        if (managerName == userName) managerName = manager.Name!; // one person cannot be both
+        return (new("user", userName, user.Role!, ForUser, []), new("manager", managerName, manager.Role!, ForManager, []), answers);
     }
 
     public Person[] List(string id)
@@ -122,16 +123,16 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
         if (exercise.Project) return []; // a project's requirements are its brief
         var (user, manager, _) = Of(exercise, attempt.Seed);
         var events = store.Events(id);
-        var heard = Heard(events.Where(e => e.Action.StartsWith(Said)).Select(e => e.Result));
-        var filled = ExerciseLibrary.Instantiate(exercise, attempt.Seed).Interview;
-        var written = filled is null ? [] : filled.User.Questions.Concat(filled.Manager.Questions).ToArray();
-        Person With(Person person) => Open(person, exercise, heard) with
-        {
-            Asked = events.Where(e => e.Action == Said + person.Name && e.Result.Contains('\n'))
-                .Select(e => e.Result.Split('\n', 2))
-                .Select(p => new PersonAsked(p[0], p[1], written.FirstOrDefault(q => q.Answer == p[1])?.Learned ?? "")).ToArray(),
-        };
-        return [With(user), With(manager)];
+        var heard = Heard(events);
+        var written = ExerciseLibrary.Instantiate(exercise, attempt.Seed).Interview?.AllQuestions() ?? [];
+
+        PersonAsked[] AskedOf(Person person) => events.Where(e => e.Action == AskedPrefix + person.Name)
+            .Select(e => Exchange(e.Result)).OfType<(string Question, string Answer)>()
+            // The answer, not the question, says which written question it was: a typed question is worded freely.
+            .Select(x => new PersonAsked(x.Question, x.Answer, written.FirstOrDefault(q => q.Answer == x.Answer)?.Learned ?? ""))
+            .ToArray();
+        Person Shown(Person person) => Offered(person, exercise, heard) with { Asked = AskedOf(person) };
+        return [Shown(user), Shown(manager)];
     }
 
     public async Task<Person[]> AskAsync(string id, AskPerson request, CancellationToken cancel)
@@ -141,21 +142,43 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
         var exercise = attempts.Exercise(attempt);
         if (exercise.Project) throw new LabException("A project has its brief instead.", 409);
         var (user, manager, answers) = Of(exercise, attempt.Seed);
-        var person = request.Person == "user" ? user : request.Person == "manager" ? manager
+        var everyone = request.Person == "user" ? user : request.Person == "manager" ? manager
             : throw new LabException("There is nobody of that name.", 404);
-        person = Open(person, exercise, Heard(store.Events(id).Where(e => e.Action.StartsWith(Said)).Select(e => e.Result)));
-        var talk = exercise.Interview;
-        var unknown = talk is null ? Unknown : request.Person == "user" ? talk.User.Unknown : talk.Manager.Unknown;
+        var person = Offered(everyone, exercise, Heard(store.Events(id)));
 
+        // Either a button was pressed (Topic), or something was typed (Text).
         var question = person.Questions.FirstOrDefault(q => q.Id == request.Topic);
         var text = question?.Text ?? (request.Text ?? "").ReplaceLineEndings(" ").Trim();
         if (text.Length is 0 or > MaximumQuestion) throw new LabException($"Ask in up to {MaximumQuestion} characters.");
-        question ??= await MeantAsync(person, text, cancel);
-        store.AddEvent(id, Said + person.Name, $"{text}\n{(question is null ? unknown : answers[question.Id])}");
+        question ??= await MatchTypedAsync(person, text, cancel);
+
+        var answer = question is null ? NoAnswer(exercise, person) : answers[question.Id];
+        store.AddEvent(id, AskedPrefix + person.Name, $"{text}\n{answer}");
         return List(id);
     }
 
-    private async Task<PersonQuestion?> MeantAsync(Person person, string text, CancellationToken cancel)
+    private static string NoAnswer(ExerciseDefinition exercise, Person person) => exercise.Interview is not { } interview ? Unknown
+        : person.Id == "user" ? interview.User.Unknown : interview.Manager.Unknown;
+
+    /// <summary>A question and its answer are saved as two lines of one history entry. Null for any other entry.</summary>
+    private static (string Question, string Answer)? Exchange(string saved) =>
+        saved.Split('\n', 2) is [var question, var answer] ? (question, answer) : null;
+
+    /// <summary>The answers heard so far in an attempt.</summary>
+    public static string[] Heard(IEnumerable<AttemptEvent> events) => events
+        .Where(e => e.Action.StartsWith(AskedPrefix))
+        .Select(e => Exchange(e.Result)?.Answer).OfType<string>().ToArray();
+
+    /// <summary>The questions on offer now: a follow-up appears only once the question before it has been answered.</summary>
+    private static Person Offered(Person person, ExerciseDefinition exercise, string[] heard)
+    {
+        if (exercise.Interview is not { } interview) return person;
+        var written = interview.AllQuestions().ToDictionary(q => q.Id);
+        bool Unlocked(PersonQuestion q) => written[q.Id].After is not { } earlier || heard.Contains(written[earlier].Answer);
+        return person with { Questions = person.Questions.Where(Unlocked).ToArray() };
+    }
+
+    private async Task<PersonQuestion?> MatchTypedAsync(Person person, string text, CancellationToken cancel)
     {
         var settings = store.AiSettings();
         try

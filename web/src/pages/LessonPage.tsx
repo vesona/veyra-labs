@@ -35,6 +35,19 @@ function Walk({ steps }: { steps: WalkStep[] }) {
   )
 }
 
+/** One choice of a check, marked after checking as the answer or as the learner's miss. */
+function Option({ name, text, chosen, locked, isAnswer, isMiss, choose }:
+  { name: string; text: string; chosen: boolean; locked: boolean; isAnswer: boolean; isMiss: boolean; choose: () => void }) {
+  return (
+    <label className={cn('-mx-3 flex cursor-pointer items-start gap-3 rounded-[3px] px-3 py-2 hover:bg-sunk', locked && 'cursor-default', isAnswer && 'text-good', isMiss && 'text-bad')}>
+      <input type="radio" name={name} className="mt-1" checked={chosen} onChange={choose} />
+      <span className="min-w-0 flex-1 font-serif break-words">{formatted(text)}</span>
+      {isAnswer && <span className="inline-flex items-center gap-1 text-sm font-semibold"><Check size={16} strokeWidth={3} aria-hidden /> Answer</span>}
+      {isMiss && <span className="inline-flex items-center gap-1 text-sm font-semibold"><X size={16} strokeWidth={3} aria-hidden /> Yours</span>}
+    </label>
+  )
+}
+
 function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => void }) {
   const [choices, setChoices] = useState<string[]>(() => lesson.checks.map(() => ''))
   const [result, setResult] = useState<LessonResult>()
@@ -65,19 +78,11 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
         return (
           <fieldset key={check.id} disabled={busy || !!result} className="mb-6">
             <legend className="reading mb-2 font-semibold">{formatted(check.prompt)}</legend>
-            {check.options.map((option) => {
-              const right = open && option === answer.answer
-              const missed = answer && !answer.correct && option === choices[i]
-              return (
-                <label key={option} className={cn('-mx-3 flex cursor-pointer items-start gap-3 rounded-[3px] px-3 py-2 hover:bg-sunk', result && 'cursor-default', right && 'text-good', missed && 'text-bad')}>
-                  <input type="radio" name={check.id} className="mt-1" checked={choices[i] === option}
-                    onChange={() => setChoices(choices.map((c, n) => (n === i ? option : c)))} />
-                  <span className="min-w-0 flex-1 font-serif break-words">{formatted(option)}</span>
-                  {right && <span className="inline-flex items-center gap-1 text-sm font-semibold"><Check size={16} strokeWidth={3} aria-hidden /> Answer</span>}
-                  {missed && <span className="inline-flex items-center gap-1 text-sm font-semibold"><X size={16} strokeWidth={3} aria-hidden /> Yours</span>}
-                </label>
-              )
-            })}
+            {check.options.map((option) => (
+              <Option key={option} name={check.id} text={option} chosen={choices[i] === option} locked={!!result}
+                isAnswer={open && option === answer.answer} isMiss={!!answer && !answer.correct && option === choices[i]}
+                choose={() => setChoices(choices.map((c, n) => (n === i ? option : c)))} />
+            ))}
             {open && <p className={cn('note appear reading mt-2', answer.correct ? '[--note:var(--good)]' : '[--note:var(--warn)]')}>{formatted(answer.why)}</p>}
           </fieldset>
         )

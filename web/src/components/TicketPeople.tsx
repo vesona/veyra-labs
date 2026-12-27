@@ -6,14 +6,15 @@ import { Alert, Button } from './ui'
 type Person = { id: 'user' | 'manager'; name: string; role: string; questions: { id: string; text: string }[]; asked: { question: string; answer: string; learned?: string }[] }
 
 /** The people behind the ticket. Their answers are written with the problem; a model only matches typed questions to them. */
-export default function TicketPeople({ attempt, open }: { attempt: string; open?: boolean }) {
+export default function TicketPeople({ attempt, startOpen }: { attempt: string; startOpen?: boolean }) {
   const { data } = useApi<Person[]>(`/api/attempts/${attempt}/people`)
   const [latest, setLatest] = useState<Person[]>()
   const people = latest ?? data
   if (!people?.length) return null
   const known = people.flatMap((p) => p.asked.map((a) => a.learned).filter(Boolean))
+  // Where asking is the job the panel starts open, so it has its own remembered state.
   return (
-    <Fold id={open ? 'ticket-people-note' : 'ticket-people'} defaultOpen={open} title="Ask the people behind the ticket">
+    <Fold id={startOpen ? 'ticket-people-note' : 'ticket-people'} defaultOpen={startOpen} title="Ask the people behind the ticket">
       {people.map((p) => <One key={p.id} person={p} attempt={attempt} answered={setLatest} />)}
       {known.length > 0 && (
         <div className="mt-5 border-t border-line pt-3">
@@ -45,7 +46,7 @@ function One({ person, attempt, answered }: { person: Person; attempt: string; a
     event.preventDefault()
     if (text.trim()) void ask({ text })
   }
-  const open = person.questions.filter((q) => !person.asked.some((a) => a.question === q.text))
+  const unasked = person.questions.filter((q) => !person.asked.some((a) => a.question === q.text))
 
   return (
     <div className="mt-4">
@@ -59,7 +60,7 @@ function One({ person, attempt, answered }: { person: Person; attempt: string; a
         ))}
       </dl>
       <div className="mt-2 flex flex-wrap gap-2">
-        {open.map((q) => <Button key={q.id} size="sm" variant="secondary" className="h-auto py-1 whitespace-normal" disabled={busy} onClick={() => void ask({ topic: q.id })}>{q.text}</Button>)}
+        {unasked.map((q) => <Button key={q.id} size="sm" variant="secondary" className="h-auto py-1 whitespace-normal" disabled={busy} onClick={() => void ask({ topic: q.id })}>{q.text}</Button>)}
       </div>
       <form onSubmit={send} className="mt-2 flex gap-2">
         <input className="min-w-0 flex-1" value={text} maxLength={300} onChange={(e) => setText(e.target.value)} placeholder="Or ask in your own words" aria-label={`Ask ${person.name}`} />

@@ -12,11 +12,10 @@ public static class TicketNotes
     {
         if (exercise.TicketNote is not { } wanted) return null;
         var heard = answersHeard.ToHashSet();
-        var questions = exercise.Interview is { } talk ? talk.User.Questions.Concat(talk.Manager.Questions) : [];
-        return new(
-            wanted.Points.Select(p => new NoteResult(p.Label,
-                p.Words.Any(word => note.Contains(word, StringComparison.OrdinalIgnoreCase)), p.Tip)).ToArray(),
-            wanted.Example,
-            questions.Where(q => q.Key && !heard.Contains(q.Answer)).ToArray());
+        bool Mentions(NotePoint point) => point.Words.Any(word => note.Contains(word, StringComparison.OrdinalIgnoreCase));
+        var points = wanted.Points.Select(p => new NoteResult(p.Label, Mentions(p), p.Tip)).ToArray();
+        var questions = exercise.Interview?.AllQuestions() ?? [];
+        var missed = questions.Where(q => q.Key && !heard.Contains(q.Answer)).ToArray();
+        return new(points, wanted.Example, missed);
     }
 }

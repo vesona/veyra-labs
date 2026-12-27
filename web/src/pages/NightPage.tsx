@@ -510,7 +510,8 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
       </div>
       {room.menu}
       {struggling && (
-        <div role="alert" className="absolute bottom-28 left-4 max-w-sm border border-warn bg-surface px-4 py-3 text-sm sm:left-6">
+        // Waits while the graphics notice is up: it stands in the same corner and says much the same.
+        <div role="alert" className="absolute bottom-28 left-4 max-w-sm border border-warn bg-surface px-4 py-3 text-sm sm:left-6 [body:has([data-graphics-notice])_&]:hidden">
           <p>This computer is struggling to draw the office, even at its lowest quality.</p>
           <p className="mt-2 flex gap-2">
             <Button size="sm" onClick={onPlain}>Use the plain view</Button>

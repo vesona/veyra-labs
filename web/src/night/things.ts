@@ -1,6 +1,6 @@
 /**
  * Everything in the building that answers a click, apart from the racks. A thing either opens a device's screen or
- * does something in the room. The scene outlines it on hover; its effect is in wings.ts or scene.ts.
+ * does something in the room. The scene outlines it on hover; its effect is in actions.ts or wings.ts.
  */
 export type DeviceId = 'laptop' | 'monitor' | 'console' | 'switch'
 

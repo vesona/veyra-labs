@@ -8,16 +8,13 @@ import { audit } from '../stage/audit'
 import { repaintLaptops } from './laptops'
 import { warmShaders } from '../places/warm'
 import { stillness } from '../places/still'
-import { bakeLights } from './bake'
 import { roomCulling } from './cells'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
-import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
+import { buildActions, buildSteam } from './actions'
 import { buildAnnex, glow } from './annex'
+import { ledLights } from './leds'
+import { buildLights, reflections } from './lights'
+import { buildPasses } from './passes'
 import { FLOOR, places, rooms, type Room, type View, cells, through, type Through } from './floor'
 import { Kit, random } from './kit'
 import { nightOf, seedOf } from './nights'
@@ -34,12 +31,9 @@ import { governor, noCard, startingLevel, levels, type Level, type Quality } fro
 import { rackX, realMachines } from './rackList'
 import { blind } from './blind'
 import { buildRoom, windows, type Side } from './room'
-import { shadersOn } from '../places/shadersOn'
-import { WetGlass } from './wetGlass'
 import { stackTag } from './tags'
 import { Uses, type Use } from './use'
-import { buildServers, RACK, type Led } from './servers'
-import { softDot } from './textures'
+import { buildServers, RACK } from './servers'
 import { varied } from './variants'
 import type { Input } from './input'
 import { eggNames } from './eggNames'
@@ -49,7 +43,7 @@ import { buildLift } from './lift'
 import { buildTv } from './tv'
 import { EYE, floorPlan } from './walk'
 import { flashAt, untilStrike } from '../places/rain'
-import { buildWings, loose, timed, type Effect } from './wings'
+import { buildWings } from './wings'
 
 /** A room's id, one of the other places, or the name of a real server. */
 export type ViewName = string
@@ -106,8 +100,11 @@ type Options = {
   feel?: { look: number; walk: number; start: ViewName }
 }
 
-const amber = new THREE.Color(0xffa01e), green = new THREE.Color(0x35e08a)
-
+/**
+ * Builds the night office into `host` and returns the handles the page works it with. In order: the renderer, the
+ * building and its things, the lights (lights.ts), what a click does (actions.ts), the camera and walking, keys and
+ * pointer, the finishing passes (passes.ts), the quality level, and then `update`, which runs every frame.
+ */
 export function createNightScene(host: HTMLElement, options: Options): NightScene {
   let gone = false
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
@@ -130,22 +127,7 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
   const night = nightOf(seed)
   scene.background = new THREE.Color(SKY)
   scene.fog = new THREE.Fog(night.fog, 34, 92)
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  // A dim box of light for metal to reflect.
-  const studio = new THREE.Scene()
-  studio.background = new THREE.Color(0x0a0e14)
-  const card = (color: number, w: number, h: number, x: number, y: number, z: number) => {
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }))
-    mesh.position.set(x, y, z)
-    mesh.lookAt(0, 0, 0)
-    studio.add(mesh)
-  }
-  card(0x6c86b8, 6, 3, -4, 3, -5)
-  card(0xc08a52, 2, 2, -5, 1, 3)
-  card(0x9fb8d8, 4, 1, 3, 5, 1)
-  const environment = pmrem.fromScene(studio, 0.04)
-  scene.environment = environment.texture
-  scene.environmentIntensity = 0.8
+  const { pmrem, environment } = reflections(renderer, scene)
 
   const time = { value: 3 }
   const kit = new Kit()
@@ -175,205 +157,13 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
   const culling = roomCulling(scene, kit, [...cells, ...annex.cells], [...through, ...annex.through], FLOOR.height)
   kit.build(scene)
 
-  // ---- light ----
-  scene.add(new THREE.HemisphereLight(night.skyLight, night.ground, 1.25))
-  const moon = new THREE.DirectionalLight(night.moon, night.moonPower)
-  moon.position.set(-8, 10, -13)
-  moon.castShadow = true
-  moon.shadow.mapSize.set(2048, 2048)
-  Object.assign(moon.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 52 })
-  moon.shadow.bias = -0.0003
-  moon.shadow.normalBias = 0.025
-  moon.shadow.radius = 2
-  scene.add(moon)
-  // Soft light from the open side, so the fronts of things are never lost.
-  const fill = new THREE.DirectionalLight(0x8494b4, 0.6)
-  fill.position.set(9, 8, 14)
-  scene.add(fill)
+  const { point, moon, deskLamp, floorLamp, ceilingLights, lid, unbake } = buildLights(scene, night, office)
 
-  const spot = (color: number, power: number, from: THREE.Vector3, to: THREE.Vector3, angle: number, reach: number, shadows = true) => {
-    const light = new THREE.SpotLight(color, power, reach, angle, 0.75, 1.6)
-    light.position.copy(from)
-    light.target.position.copy(to)
-    light.castShadow = shadows
-    light.shadow.mapSize.set(1024, 1024)
-    light.shadow.bias = -0.0006
-    light.shadow.normalBias = 0.02
-    light.shadow.radius = 4
-    scene.add(light, light.target)
-    return light
-  }
-  /** A lamp that never changes: worked out once, then free to draw. */
-  const baked = <T extends THREE.Light>(light: T) => {
-    light.userData.bake = true
-    return light
-  }
-  const point = (color: number, power: number, x: number, y: number, z: number, reach: number) => {
-    const light = new THREE.PointLight(color, power, reach, 1.7)
-    light.position.set(x, y, z)
-    scene.add(light)
-    return light
-  }
-  spot(0xffac5c, 3.8, office.lampAt, office.lampAt.clone().add(new THREE.Vector3(0.25, -1, 0.2)), 1.2, 6)
-  const deskLamp = scene.children.filter((o) => o instanceof THREE.SpotLight).at(-1)!
-  const floor = point(0xffa552, 9, office.floorLamp.x + 0.05, office.floorLamp.y, office.floorLamp.z, 8)
-  // The moon and desk lamp carry the room's shadows. Point-light shadows cost six shadow views.
-  floor.castShadow = false
-  floor.shadow.mapSize.set(512, 512)
-  floor.shadow.bias = -0.004
-  floor.shadow.normalBias = 0.03
-  floor.shadow.radius = 4
-  baked(point(0xffb877, 2.2, -FLOOR.x + 0.55, 1.62, -0.3, 2.6))
-  // A pendant's worth of warmth over the meeting table.
-  baked(spot(0xffc58a, 12, new THREE.Vector3(-1.45, 3.1, 2.55), new THREE.Vector3(-1.45, 0, 2.55), 0.75, 5, false))
-  spot(0xbcd6ff, 38, new THREE.Vector3(4.4, 3.2, 1.3), new THREE.Vector3(4.5, 0.2, -1), 1.05, 10, false)
-  baked(point(0xa9c8ff, 5, 2.6, 2.9, 1.8, 6))
-  // Moonlit air in the middle of the office, and warmth by the meeting table.
-  baked(point(0x8ea6dc, 5, -2.8, 2.9, -1.2, 7))
-  baked(point(0xa9c8ff, 7, 4.5, 2.5, 0.9, 5))
-  baked(point(0xa9c8ff, 3, 6.6, 2.9, 2.6, 6))
-  baked(point(0x3f9fb0, 3.5, 4.5, 1.6, -2.75, 4))
-  // Enough to see the office and the coffee corner by, still a night.
-  baked(point(0xffb877, 7, -6.9, 2.4, 0.4, 4.5))
-  baked(point(0xb9c8e6, 10, -5, 3, -2.4, 7))
-  baked(point(0xc9c2b4, 10, -2.6, 3, 1.6, 8))
-  // The front rooms: warm in reception, cool in the network closet.
-  const ceilingLights = [point(0xffc58a, 9, -3.6, 2.9, 7.4, 9), point(0xa9c8ff, 7, 4, 2.9, 7.6, 7)]
-  const screenGlow = (x: number, y: number, z: number, turn: number, power: number) => {
-    const light = new THREE.RectAreaLight(0x8fd2c4, power, 1.3, 0.5)
-    light.position.set(x, y, z)
-    light.rotation.y = turn + Math.PI
-    scene.add(baked(light))
-  }
-  screenGlow(-4.7, 1.15, -3.8, 0, 2.6)
-  screenGlow(-4.4, 1.15, 0.35, -Math.PI / 2, 2)
 
-  // Only while the shadows are drawn: a lid, so the moon comes in through the windows alone.
-  const lid = new THREE.Mesh(new THREE.BoxGeometry(FLOOR.x + FLOOR.east + 0.6, 0.1, FLOOR.front - FLOOR.back + 0.6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))
-  lid.position.set((FLOOR.east - FLOOR.x) / 2, FLOOR.height + 0.16, (FLOOR.back + FLOOR.front) / 2)
-  lid.castShadow = true
-  scene.add(lid)
-
-  // Everything that stands in for those lamps, over the whole building.
-  const unbake = bakeLights(scene, new THREE.Box3(new THREE.Vector3(-FLOOR.x, -0.25, FLOOR.back), new THREE.Vector3(FLOOR.east, FLOOR.height + 0.25, FLOOR.front)))
-
-  // ---- steam ----
-  const dot = softDot()
-  const puffs = office.steam.flatMap((from, source) => Array.from({ length: 5 }, (_, i) => {
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0xbfc8d6, transparent: true, depthWrite: false, opacity: 0 }))
-    scene.add(sprite)
-    return { sprite, from, offset: i / 5 + source * 0.37 }
-  }))
-
-  // ---- what a click does ----
-  const effects: Record<string, Effect> = { ...wings.effects, ...lift.effects }
-  /** A switch for a light that is partly painted on: a dark cap goes over the bright part. */
-  const lampSwitch = (light: THREE.Light & { intensity: number }, at: [number, number, number], size: [number, number, number]): Effect => {
-    // A lampshade is covered face by face, so it reads as the same shade unlit. A desk lamp's head is one small cap.
-    const cap = loose(scene, at, (k) => {
-      if (size[1] < 0.1) return k.box(0, -size[1] / 2, 0, size[0], size[1], size[2], 0x2a2620)
-      for (const side of [-1, 1]) {
-        k.box(0, -size[1] / 2, side * 0.182, 0.386, size[1], 0.006, 0x6b5740, { surface: 'satin' })
-        k.box(side * 0.182, -size[1] / 2, 0, 0.006, size[1], 0.358, 0x6b5740, { surface: 'satin' })
-      }
-    })
-    const full = light.intensity
-    cap.visible = false
-    return { run: () => { cap.visible = !cap.visible; light.intensity = cap.visible ? 0 : full } }
-  }
-  effects['desk-lamp'] = lampSwitch(deskLamp, [office.lampAt.x, office.lampAt.y + 0.015, office.lampAt.z], [0.17, 0.03, 0.13])
-  effects['floor-lamp'] = lampSwitch(floor, [office.floorLamp.x, office.floorLamp.y + 0.03, office.floorLamp.z], [0.375, 0.312, 0.375])
-  const brew = timed(7)
-  let brewing = 0
-  effects.coffee = { run: brew.start, tick: (delta) => { brewing = brew.step(delta) } }
-  const page = loose(scene, [0.36, 0.735, 4.6], (k) => k.box(0, 0, 0, 0.24, 0.006, 0.2, 0xe4e2d8))
-  page.visible = false
-  const print = timed(8)
-  effects.printer = {
-    run: () => { print.start(); page.visible = true },
-    tick: (delta) => {
-      const k = print.step(delta)
-      page.position.x = 0.36 - Math.min(1, (1 - k) * 4) * 0.2
-      if (k === 0) page.visible = false
-    },
-  }
-  const boost = timed(8)
-  let fan = 5
-  effects.cooling = { run: boost.start, tick: (delta) => { fan = 5 + 22 * Math.sin(Math.min(1, boost.step(delta) * 1.4) * Math.PI / 2) } }
-  effects.whiteboard = { run: office.nextTip }
-  // Two bubbles rise through the cooler's bottle.
-  const bubbles = [-0.05, 0.05].map((dx) => loose(scene, [0.85 - 0.135, 1.0, -2.75 + dx], (k) => k.box(0, 0, 0, 0.012, 0.03, 0.03, 0xdcefff, { surface: 'glow', power: 0.7 })))
-  bubbles.forEach((b) => (b.visible = false))
-  const pour = timed(3)
-  effects.cooler = {
-    run: pour.start,
-    tick: (delta) => {
-      const k = pour.step(delta)
-      bubbles.forEach((b, i) => {
-        b.visible = k > 0
-        b.position.y = 1.0 + (((1 - k) * 3 + i * 0.5) % 1) * 0.3
-      })
-    },
-  }
-  const book = loose(scene, [-7.72, 0.91, -4.6], (k) => {
-    k.box(0, 0, 0, 0.27, 0.32, 0.065, 0xa8442f, { surface: 'satin' })
-    k.box(0.137, 0.22, 0, 0.004, 0.028, 0.055, 0xd9b94a, { surface: 'metal' })
-  })
-  book.visible = false
-  const read = timed(5)
-  effects.bookshelf = {
-    run: () => { read.start(); book.visible = true },
-    tick: (delta) => {
-      const k = read.step(delta)
-      book.position.x = -7.72 + THREE.MathUtils.smoothstep(Math.min(k, 1 - k), 0, 0.2) * 0.2
-      if (k === 0) book.visible = false
-    },
-  }
-  const knob = loose(scene, [-2.54, 1.19, 8.45], (k) => k.box(0, 0, 0, 0.022, 0.035, 0.022, 0xc9a45a, { surface: 'metal' }))
-  const ring = timed(0.4)
-  effects.bell = { run: ring.start, tick: (delta) => { knob.position.y = 1.19 - Math.sin(ring.step(delta) * Math.PI) * 0.018 } }
-  effects.clock = { run: office.watchClock }
-  // The desk phone: the handset lifts and the line light comes on.
-  const handset = loose(scene, [-1.815, 0.84, -3.61], (k) => {
-    k.box(0, 0, 0, 0.05, 0.03, 0.22, 0x15171a, { surface: 'satin' })
-    for (const z of [-0.085, 0.085]) k.box(0, -0.02, z, 0.055, 0.025, 0.05, 0x15171a, { surface: 'satin' })
-  })
-  const line = loose(scene, [-1.71, 0.826, -3.55], (k) => k.box(0, 0, 0, 0.02, 0.008, 0.02, 0x5dd68a, { surface: 'glow', power: 1.8 }))
-  line.visible = false
-  const call = timed(5)
-  effects.phone = {
-    run: () => { call.start(); line.visible = true },
-    tick: (delta) => {
-      const k = call.step(delta)
-      handset.position.y = 0.84 + THREE.MathUtils.smoothstep(Math.min(k, 1 - k), 0, 0.2) * 0.09
-      if (k === 0) line.visible = false
-    },
-  }
-  // It lies on the phone drawn on the desk, as part of it.
-  handset.userData.object = 'desk phone'
-  handset.visible = vary.has.phone!
-  // A paper ball, thrown at the bin by the partition.
-  const ball = loose(scene, [-3.0, 0.9, -2.6], (k) => k.box(0, 0, 0, 0.07, 0.07, 0.07, 0xd5d3c8))
-  ball.visible = false
-  const toss = timed(1.1)
-  effects.bin = {
-    run: () => { toss.start(); ball.visible = true },
-    tick: (delta) => {
-      const k = toss.step(delta), t = 1 - k
-      ball.position.set(-3.0 - 0.55 * t, 0.9 - 0.62 * t + Math.sin(t * Math.PI) * 0.45, -2.6 - 0.5 * t)
-      ball.rotation.set(t * 7, t * 4, 0)
-      if (k === 0) ball.visible = false
-    },
-  }
-  let dark = false
-  const full = ceilingLights.map((l) => l.intensity)
+  const steam = buildSteam(scene, office)
+  const actions = buildActions(scene, { office, wings, lift, vary, deskLamp, floorLamp, ceilingLights })
+  const effects = actions.effects
   const hemisphere = scene.children.find((o): o is THREE.HemisphereLight => o instanceof THREE.HemisphereLight)!
-  effects.breaker = {
-    run: () => {
-      dark = !dark
-      ceilingLights.forEach((l, i) => (l.intensity = dark ? 0 : full[i]))
-    },
-  }
 
   // ---- what answers the pointer: the real racks and the things, each with corners that show it ----
   const corners = (w: number, h: number, d: number) => {
@@ -654,60 +444,7 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
   renderer.domElement.addEventListener('pointerup', click)
 
   // ---- picture ----
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }))
-  composer.addPass(new RenderPass(scene, camera))
-  // On a night with rain the windows are drawn after the room, so that they can blur what is behind them.
-  const panes: THREE.Mesh[] = []
-  if (shadersOn() && night.fall.length) scene.traverse((o) => { if (o.userData.window) panes.push(o as THREE.Mesh) })
-  const wet = panes.length ? new WetGlass(panes, camera, time) : undefined
-  if (wet) composer.addPass(wet)
-  const occlusion = new GTAOPass(scene, camera, 1, 1)
-  occlusion.updateGtaoMaterial({ radius: 0.42, distanceExponent: 1.4, thickness: 0.6, scale: 1.35, samples: 16 })
-  occlusion.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 })
-  // Contact shadows are soft, so they are worked out at half size: at full size they were the dearest thing in the
-  // picture, and on a wide screen made frames miss the screen's refresh.
-  const sizeOcclusion = occlusion.setSize.bind(occlusion)
-  occlusion.setSize = (w, h) => sizeOcclusion(Math.ceil(w / 2), Math.ceil(h / 2))
-  // Glass, steam and the sky would read as solid walls to it.
-  const unseen: THREE.Object3D[] = []
-  scene.traverse((o) => { if (o.userData.glass || o instanceof THREE.Sprite || (o instanceof THREE.Mesh && o.geometry instanceof THREE.SphereGeometry)) unseen.push(o) })
-  const occlude = occlusion.render.bind(occlusion)
-  occlusion.render = (...args) => {
-    const shown = unseen.map((o) => o.visible)
-    unseen.forEach((o) => (o.visible = false))
-    occlude(...args)
-    unseen.forEach((o, i) => (o.visible = shown[i]))
-  }
-  composer.addPass(occlusion)
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.42, 0.92)
-  composer.addPass(bloom)
-  composer.addPass(new OutputPass())
-  // The finish of a photograph of a model: soft top and bottom edges, darker corners, a little grain.
-  const grade = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, texel: { value: new THREE.Vector2() }, blur: { value: 1 } },
-    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `
-      uniform sampler2D tDiffuse; uniform float time, blur; uniform vec2 texel; varying vec2 vUv;
-      void main() {
-        float edge = smoothstep(0.3, 0.52, abs(vUv.y - 0.5)) * blur;
-        vec3 color = texture2D(tDiffuse, vUv).rgb;
-        if (edge > 0.01) {
-          for (int i = 0; i < 12; i++) {
-            float a = float(i) * 2.39996, r = sqrt((float(i) + 0.5) / 12.0) * 4.5 * edge;
-            color += texture2D(tDiffuse, vUv + vec2(cos(a), sin(a)) * r * texel).rgb;
-          }
-          color /= 13.0;
-        }
-        vec2 from = vUv - 0.5;
-        color *= 1.0 - 0.42 * smoothstep(0.32, 0.82, length(from * vec2(1.0, 0.9)));
-        // Cool shadows against warm lamps.
-        float light = dot(color, vec3(0.2126, 0.7152, 0.0722));
-        color += vec3(-0.004, 0.0, 0.01) * (1.0 - smoothstep(0.0, 0.4, light));
-        color += (fract(sin(dot(vUv + fract(time), vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.006;
-        gl_FragColor = vec4(color, 1.0);
-      }`,
-  })
-  composer.addPass(grade)
+  const { composer, wet, occlusion, grade } = buildPasses(renderer, scene, camera, night, time)
 
   const resize = () => {
     width = Math.max(1, host.clientWidth)
@@ -781,50 +518,13 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
 
   // ---- every frame ----
   const rng = random(12)
-  const color = new THREE.Color()
   const heading = new THREE.Vector3()
   // Snow falls without a sound.
   const raining = night.fall.speed > 5
   options.sound?.sky({ rain: raining ? night.fall.amount : 0 })
   // Lightning comes with any rain, and more often in a storm.
   let logged = 0, ticked = 0, strike = night.lightning ? 8 : raining ? 30 : Infinity, shown = 0, frames = 0, cpuMs = 0
-  const blink = (led: Led, t: number, rate: number) => Math.sin(t * rate + led.phase) + Math.sin(t * rate * 2.7 + led.phase * 3.1) > 0.35
-
-  // Converting a colour from its hex code is slow enough to matter for hundreds of lights every frame.
-  const converted = new Map<number, THREE.Color>()
-  const linear = (hex: number) => {
-    let known = converted.get(hex)
-    if (!known) converted.set(hex, (known = new THREE.Color(hex)))
-    return known
-  }
-  const lightLeds = (t: number) => {
-    const pulse = still ? 1 : 0.55 + 0.45 * Math.sin(t * 4.2)
-    servers.leds.forEach((led, i) => {
-      // After a fix the green climbs the rack from the floor.
-      const since = led.rack ? t - healed.get(led.rack)! : Infinity
-      const well = since > led.position.y * 0.55
-      let power: number
-      if (!well) {
-        color.copy(amber)
-        power = led.kind === 'fault' ? 0.5 + 1.9 * pulse : led.kind === 'power' ? 1.7 : !still && blink(led, t, 2.2) ? 0.9 : 0.1
-      } else {
-        color.copy(linear(led.color))
-        if (led.kind === 'fault') color.copy(green)
-        power = led.kind === 'activity' || led.kind === 'port' ? (still || blink(led, t, 7) ? 2.1 : 0.25) : led.kind === 'fault' ? 2.2 : 1.6
-        if (led.rack && since - led.position.y * 0.55 < 0.35) power = 4.5
-      }
-      servers.lights.setColorAt(i, color.multiplyScalar(power))
-    })
-    servers.lights.instanceColor!.needsUpdate = true
-    for (const r of racks) {
-      const well = t - healed.get(r.name)! > RACK.height * 0.55
-      r.beacon.material.color.copy(well ? green : amber).multiplyScalar(well ? 1.1 : 0.35 + 3 * pulse)
-      r.light.color.copy(well ? green : amber)
-      // Gentler up close, where it would wash out the name plate.
-      const near = THREE.MathUtils.smoothstep(camera.position.distanceTo(r.light.position), 3.5, 13)
-      r.light.intensity = well ? 1 + near : 1.2 + near * 3 + (1.5 + near * 6) * pulse
-    }
-  }
+  const lightLeds = ledLights(servers, racks, healed, camera)
 
   const walk = (delta: number) => {
     const down = (...names: string[]) => names.some((n) => held.has(n))
@@ -901,9 +601,9 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
     // The wall between the floor and the wing stands while the camera is inside or west of it.
     walls.right.visible = indoors || at.x <= FLOOR.x
     annex.east.visible = !behind.right
-    hemisphere.intensity += ((dark ? 0.55 : indoors ? 2.3 : 1.25) + flat - hemisphere.intensity) * (still ? 1 : Math.min(1, delta * 2.5))
+    hemisphere.intensity += ((actions.dark() ? 0.55 : indoors ? 2.3 : 1.25) + flat - hemisphere.intensity) * (still ? 1 : Math.min(1, delta * 2.5))
     // Eyes adjust indoors.
-    renderer.toneMappingExposure += ((indoors ? 1.55 : 1.25) - (dark ? 0.15 : 0) - renderer.toneMappingExposure) * (still ? 1 : Math.min(1, delta * 2.5))
+    renderer.toneMappingExposure += ((indoors ? 1.55 : 1.25) - (actions.dark() ? 0.15 : 0) - renderer.toneMappingExposure) * (still ? 1 : Math.min(1, delta * 2.5))
 
     shift += (covered / 2 - shift) * (still ? 1 : Math.min(1, delta * 4))
     if (!walking && Math.abs(shift) > 0.5) camera.setViewOffset(width, height, shift, 0, width, height)
@@ -912,19 +612,12 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
     grade.uniforms.blur.value = walking ? 0 : THREE.MathUtils.smoothstep(camera.position.distanceTo(controls.target), 6, 16)
     grade.uniforms.time.value = still ? 0 : t
 
-    lightLeds(t)
+    lightLeds(t, still)
     tv.watch(walking && me.z > FLOOR.wing - 1.5 && me.x < FLOOR.x, !still)
     for (const effect of Object.values(effects)) effect.tick?.(delta, t)
-    for (const puff of puffs) {
-      const age = still ? puff.offset % 1 : (t * 0.22 + puff.offset) % 1
-      puff.sprite.position.set(puff.from.x + Math.sin(age * 7 + puff.offset * 9) * 0.035 * age, puff.from.y + age * 0.42, puff.from.z)
-      // The coffee machine's mug is the last to be poured, so its steam is the one that thickens.
-      const more = puff.from.x < -7 ? 1 + brewing * 2.5 : 1
-      puff.sprite.scale.setScalar((0.07 + age * 0.17) * more)
-      puff.sprite.material.opacity = Math.sin(age * Math.PI) * 0.13 * more
-    }
+    steam.drift(t, still, actions.brewing())
     if (!still) {
-      servers.rotor.rotation.z -= delta * fan
+      servers.rotor.rotation.z -= delta * actions.fan()
       outside.drive(delta)
       if (t - logged > 2.5) { logged = t; office.monitoring.step() }
     }

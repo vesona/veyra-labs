@@ -20,7 +20,7 @@ shows five or six lines; the whiteboard drawing is painted by hand in `textures.
 ## A thing to click, or a screen
 
 - **A thing:** an entry in `things.ts` (where it is, what to call it). If it does something in the room, give it an
-  effect with the same id in `wings.ts` or `scene.ts`. If it opens a screen, set `opens`.
+  effect with the same id in `actions.ts` (or `wings.ts` for the front rooms). If it opens a screen, set `opens`.
 - **A screen:** `devices.ts` lists each device's apps. A new app is a name there and a component in `Screen.tsx`. Apps
   show real state from the simulated server (`/api/attempts/{id}/look/{view}`), never made-up readouts.
 

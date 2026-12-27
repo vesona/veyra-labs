@@ -96,7 +96,10 @@ So a person can take over the code. Nothing the app does was meant to change.
 - **Simulated commands, done.** The three largest files in Veyra are split by subject, and the command switch, `grep`,
   `sort` and `find` are cut into named steps. [code/simulated-server.md](code/simulated-server.md) says where each
   command lives. About 230 command lines, run before and after, printed the same text.
-- **Next:** the 3D places. Long lines remain elsewhere, mostly in `SimRocky.cs` and `SimCommandsSystemTools.cs`.
+- **3D places, a first part done.** The two largest model files are folders, and the night office's lights, click
+  actions, finishing passes and rack lights have their own files. [code/3d-places.md](code/3d-places.md) explains them.
+- **Still hard to read:** `night/scene.ts` (about 850 lines, one function for walking, input and the frame),
+  `secops/room.ts`, `places/motion.ts`, and long lines, mostly in `SimRocky.cs` and `SimCommandsSystemTools.cs`.
 
 ## Unfinished work
 

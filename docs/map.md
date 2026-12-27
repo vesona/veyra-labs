@@ -83,6 +83,7 @@ Paths under Server are in `src/VeyraLabs.Api`, and under Page in `web/src`. How 
 [practice-ideas.md](practice-ideas.md).
 
 How the pretend server runs a line, and how work is checked: [code/simulated-server.md](code/simulated-server.md).
+How a 3D model is built and how the night office fits together: [code/3d-places.md](code/3d-places.md).
 
 ## Three good places to start reading
 

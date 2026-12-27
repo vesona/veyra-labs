@@ -91,7 +91,7 @@ public sealed class StudioTests : IDisposable
     }
 
     [Theory]
-    [InlineData(64_000, true, 6_000, 6_000)]  // plenty of room
+    [InlineData(64_000, true, 8_000, 8_000)]  // plenty of room
     [InlineData(6_000, true, 4_001, 5_500)]     // what fits beside the conversation
     [InlineData(2_000, true, 4_000, 4_000)]     // too small to give more
     [InlineData(64_000, false, 4_000, 4_000)]   // not thinking

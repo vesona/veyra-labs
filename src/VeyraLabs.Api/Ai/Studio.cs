@@ -269,7 +269,7 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
 
     // A model that thinks first can spend thousands of tokens before the draft begins, so it gets more when the context
     // it was loaded with has the room, and the time to write them. Otherwise the limit stays as it was.
-    private const int ThinkingTokens = 6_000, ThinkingSeconds = 600;
+    private const int ThinkingTokens = 8_000, ThinkingSeconds = 600;
 
     private async Task<AiSettings> ForThinkingAsync(AiSettings settings, string model, ChatMessage[] messages, CancellationToken cancel)
     {

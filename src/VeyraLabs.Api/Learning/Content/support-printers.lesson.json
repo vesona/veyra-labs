@@ -40,7 +40,7 @@
     {
       "title": "Drivers",
       "text": [
-        "A driver turns a page into what the printer understands. Pages of strange symbols usually mean the wrong driver. Remove the printer and add it again, first with the driver built into Windows (the IPP class driver), and with the maker's own package if a feature you need is missing."
+        "A driver turns a page into what the printer understands. Pages of strange symbols usually mean the wrong driver. Remove the printer and add it again. Many newer printers work with the driver built into Windows (the IPP class driver). Use the maker's own package for an older printer, or if a feature you need is missing."
       ]
     },
     {

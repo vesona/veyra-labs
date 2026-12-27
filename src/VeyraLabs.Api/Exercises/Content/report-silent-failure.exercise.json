@@ -1,7 +1,7 @@
 {
   "id": "report-silent-failure",
   "version": 1,
-  "title": "Failed, and the journal will not say why",
+  "title": "The sales report did not arrive",
   "category": "Scheduled jobs",
   "difficulty": 3,
   "estimatedMinutes": 20,

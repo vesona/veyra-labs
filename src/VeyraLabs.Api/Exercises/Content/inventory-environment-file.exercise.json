@@ -1,7 +1,7 @@
 {
   "id": "inventory-environment-file",
   "extends": "inventory",
-  "title": "It fails before writing a single line",
+  "title": "The inventory service stopped after a cleanup",
   "category": "Services",
   "difficulty": 2,
   "ticket": "Somebody cleaned up /etc/veyralab, and since then the inventory service does not start. It stops so early that there is not even a Python error in its log. Get it answering on http://127.0.0.1:{port}/health and explain the cause.",

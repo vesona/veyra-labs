@@ -1,8 +1,8 @@
 {
   "id": "account-expired",
   "extends": "account",
-  "title": "The contract was extended, the account was not",
-  "ticket": "{who} works here as a contractor, with the account labuser. The contract was extended, but since this morning {who} cannot sign in at all, although the password is correct. Let them back in.",
+  "title": "A contractor cannot sign in",
+  "ticket": "{who} works here as a contractor, with the account labuser. Since this morning {who} cannot sign in at all, although the password is correct. {who} is still working here. Let them back in.",
   "learningObjectives": [
     "Read an account expiry date and tell it from a password expiry"
   ],

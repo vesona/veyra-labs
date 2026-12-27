@@ -1,7 +1,7 @@
 {
   "id": "account-two-locks",
   "extends": "account",
-  "title": "Unlocked, and still locked out",
+  "title": "Still no way in after a first try",
   "difficulty": 3,
   "ticket": "{who} cannot sign in as labuser. A colleague has already unlocked the password, says the account looks fine, and has gone home. {who} still cannot sign in. Find everything that keeps labuser out, and fix it.",
   "learningObjectives": [

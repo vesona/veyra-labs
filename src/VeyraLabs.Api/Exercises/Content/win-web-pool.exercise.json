@@ -16,7 +16,7 @@
     "windows-accounts",
     "log-analysis"
   ],
-  "ticket": "The intranet, a website on this server (IIS, port 80), shows \"Service Unavailable\" to everyone. It worked until {person} changed the passwords of some accounts. Get the site working again.",
+  "ticket": "The intranet, a website on this server (IIS, port 80), shows \"Service Unavailable\" to everyone. {person} says it worked last week. Get the site working again.",
   "variables": {
     "person": [
       "Priya",

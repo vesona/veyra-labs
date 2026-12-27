@@ -1,7 +1,7 @@
 {
   "id": "sudo-everything",
   "extends": "account",
-  "title": "The team can run anything as root",
+  "title": "A security review of sudo",
   "category": "Permissions",
   "difficulty": 3,
   "ticket": "A security review asks what {who} and the rest of the operations team (account labuser) may do as root, the administrator of this server. They only ever need to restart the scheduler, with sudo systemctl restart cron. Look at what sudo allows them now, and limit it to that one command. The restart must keep working.",

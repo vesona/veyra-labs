@@ -1,7 +1,7 @@
 {
   "id": "backup-disk-full",
   "version": 1,
-  "title": "Nowhere left to put it",
+  "title": "The nightly copy is failing",
   "category": "Scheduled jobs",
   "difficulty": 2,
   "estimatedMinutes": 15,

@@ -42,8 +42,8 @@ breadth only: passing one of these exams was not tested, and nobody but the owne
 | Work like a professional | A+ operational procedures (21%) | Ticket notes, projects, unscored judgment questions | Keeping systems running, backups | Change requests, documentation, asset handling |
 
 **Weakest existing areas, in the order to deepen them:** cloud and virtual machines (nothing to do), hardware and
-devices (nothing to do), Wi-Fi and printers (no practice of their own), the overview lessons (orders 70 to 78, mostly
-not checked against a source). **Real gaps that would need a new topic:** the boot process and boot repair, and
+devices (nothing to do), Wi-Fi and printers (no practice of their own), the overview lessons (orders 70 to 78, now partly
+checked against sources). **Real gaps that would need a new topic:** the boot process and boot repair, and
 change management with documentation.
 
 ## How a lesson becomes progress

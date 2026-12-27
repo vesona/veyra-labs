@@ -1,10 +1,10 @@
 {
   "id": "inventory-missing-requirement",
   "extends": "inventory",
-  "title": "It will not even try to start",
+  "title": "The inventory service refuses to start",
   "category": "Services",
   "difficulty": 3,
-  "ticket": "The inventory service is stopped, and when you start it, it is refused at once. The journal shows no crash. The database was moved to a new systemd service, but that one was never installed on this server. Get the inventory service answering on http://127.0.0.1:{port}/health, keep it starting at boot, and explain the cause.",
+  "ticket": "The inventory service is stopped, and when you start it, it is refused at once. The journal shows no crash. The database now runs on another machine. Get the inventory service answering on http://127.0.0.1:{port}/health, keep it starting at boot, and explain the cause.",
   "learningObjectives": [
     "Read the error systemctl itself prints",
     "Know how Requires=, Wants= and After= differ"

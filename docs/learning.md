@@ -24,11 +24,10 @@ Found by searching the lessons for each topic (12-27). Some are mentioned in pas
 
 | Area | Missing |
 | --- | --- |
-| Computers | Hardware parts and faults, how a computer starts (firmware, boot), disks and RAID |
-| Virtual and cloud | Virtual machines and hypervisors, containers, cloud services and who looks after what, cloud identity, networks, storage and cost, infrastructure as code |
+| Virtual and cloud | Only overviews: virtual machines, containers, cloud. Nothing hands-on |
 | Networks | DHCP and NAT on the server side, switches and VLANs, IPv6, proxies and load balancers, reading a packet capture |
 | Windows | Updates, startup and recovery, the registry, Remote Desktop, Microsoft 365 and Entra ID |
-| Keeping it running | Backups and restore, patching, monitoring and alerts, change control, documentation and priorities |
+| Keeping it running | Patching, monitoring and alerts, change control, documentation and priorities |
 | Security | Phishing, malware and ransomware, several sign-in factors, handling an incident |
 | Other devices | macOS, phones |
 | Data and code | Databases, version control, automation tools |

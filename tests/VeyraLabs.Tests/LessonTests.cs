@@ -31,9 +31,10 @@ public sealed class LessonTests : IDisposable
             Assert.All(lesson.Parts, p => Assert.True(p.Demo is null or "permissions" or "service" or "resolver" or "ports", $"{lesson.Id}: {p.Demo}"));
             Assert.NotEmpty(lesson.Checks);
             Assert.All(lesson.Checks, c => Assert.Equal(4, c.Wrong.Append(c.Answer).Distinct().Count()));
-            // The two basics lessons come before any problem, and two log lessons have no Linux practice that fits yet.
+            // The two basics lessons come before any problem. Two log lessons and three overviews have no practice that fits yet.
             // Every other lesson must offer something to try.
-            if (lesson.Id is not ("first-commands" or "ip-basics" or "linux-cleared-logs" or "linux-missing-evidence")) Assert.True(lesson.Drills || lesson.Practice.Length + lesson.Investigations.Length > 0, lesson.Id);
+            if (lesson.Id is not ("first-commands" or "ip-basics" or "linux-cleared-logs" or "linux-missing-evidence"
+                or "computer-hardware" or "virtual-machines" or "cloud-basics")) Assert.True(lesson.Drills || lesson.Practice.Length + lesson.Investigations.Length > 0, lesson.Id);
             Assert.All(lesson.Investigations, id => Assert.NotNull(VeyraLabs.Api.Investigations.InvestigationKind.Find("veyra." + id)));
             Assert.All(lesson.Practice, id => Assert.NotNull(library.Find(id)));
         }

@@ -1,0 +1,106 @@
+{
+  "id": "subnets",
+  "order": 14,
+  "title": "Subnets: which computers are neighbours",
+  "skill": "networking",
+  "difficulty": 2,
+  "minutes": 12,
+  "summary": "What the number after the slash means, and how a computer decides whether to send straight there or through the router.",
+  "after": [
+    "ip-basics"
+  ],
+  "parts": [
+    {
+      "title": "Two parts of an address",
+      "text": [
+        "An IPv4 address has two parts. The front names the **network**, and the rest names one computer on it. The number after the `/`, called the **prefix length**, says where the line is.",
+        "An address is 32 bits (ones and zeros), and each of the four numbers is 8 of them. In `192.168.1.42/24` the first 24 bits, `192.168.1`, name the network. The last 8 bits name the computer.",
+        "The same thing written as a **subnet mask** is `255.255.255.0`: 255 where the bits belong to the network, 0 where they belong to the computer."
+      ],
+      "walk": [
+        {
+          "command": "ip -br address",
+          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128\nenp0s3           UP             10.0.2.15/24 fe80::a00:27ff:fe4e:66a1/64",
+          "note": "The network card is `10.0.2.15/24`, so its network is `10.0.2.0/24`: every address that starts `10.0.2.`."
+        }
+      ]
+    },
+    {
+      "title": "Straight there, or through the router",
+      "text": [
+        "Before it sends anything, a computer asks: is the destination in my own network? If it is, it sends straight there. If not, it sends to the **gateway**, the router that knows the way out.",
+        "The computer's **routing table** holds that decision, one rule to a line."
+      ],
+      "walk": [
+        {
+          "command": "ip route",
+          "output": "default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 \n10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15 metric 100",
+          "note": "The second line is the local network: straight out of the card. `default` is everything else, sent to `10.0.2.2`."
+        }
+      ]
+    },
+    {
+      "title": "Sizes",
+      "text": [
+        "A longer prefix means a smaller network. The bits left over count the addresses: a `/24` leaves 8, so it holds 256. A `/25` holds 128, and a `/26` holds 64.",
+        "In an ordinary network two addresses are taken. The first names the network itself, and the last is the **broadcast** address, which reaches everyone on it. So a `/24` has room for 254 computers, and a `/26` for 62.",
+        "A `/26` cuts `192.168.1.0/24` into four blocks that start at `.0`, `.64`, `.128` and `.192`."
+      ]
+    },
+    {
+      "title": "When the mask is wrong",
+      "text": [
+        "A wrong prefix often breaks only part of the network. If it is too long, a computer treats a neighbour as far away and sends to the router instead. If it is too short, it treats a far address as a neighbour, tries to reach it directly and gets no answer.",
+        "So when one computer reaches some things and not others, compare its address, prefix and gateway with a neighbour that works."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "same",
+      "prompt": "A computer is `192.168.1.20/24`. Where does it send something for `192.168.2.20`?",
+      "answer": "To its gateway, because that address is in another network",
+      "wrong": [
+        "Straight there, because both addresses start `192.168.`",
+        "Straight there, because both end in `.20`",
+        "Nowhere, because private addresses cannot reach each other"
+      ],
+      "why": "With `/24`, the first three numbers name the network. `192.168.1` and `192.168.2` differ."
+    },
+    {
+      "id": "size",
+      "prompt": "A room needs 50 computers in one network. Which is the smallest that holds them?",
+      "answer": "`/26`",
+      "wrong": [
+        "`/27`",
+        "`/24`",
+        "`/28`"
+      ],
+      "why": "A `/26` has room for 62. A `/27` has room for only 30."
+    },
+    {
+      "id": "block",
+      "prompt": "Which network is `192.168.1.200/26` in?",
+      "answer": "`192.168.1.192/26`",
+      "wrong": [
+        "`192.168.1.0/26`",
+        "`192.168.1.128/26`",
+        "`192.168.1.200/32`"
+      ],
+      "why": "A `/26` has blocks of 64 addresses: they start at 0, 64, 128 and 192. 200 is in the last."
+    },
+    {
+      "id": "wrong",
+      "prompt": "One PC reaches the internet, but not a printer at `192.168.1.200`. The PC is `192.168.1.20/25` and everyone else uses `/24`. What is wrong?",
+      "answer": "Its `/25` puts the printer outside its network, so it sends to the router",
+      "wrong": [
+        "Its address is too low a number to reach the printer",
+        "A `/25` network cannot use a router",
+        "The printer needs a public address"
+      ],
+      "why": "A `/25` here covers only `.0` to `.127`. The printer at `.200` looks far away to this PC, though it is in the same room."
+    }
+  ],
+  "practice": [],
+  "drills": true
+}

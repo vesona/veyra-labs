@@ -65,6 +65,13 @@ Done in the cloud, in both repositories:
 - The tutor is told where the work was done and that it has not seen what was typed.
 - How the simulated server works: [code/simulated-server.md](code/simulated-server.md).
 
+Also:
+
+- A test starts every problem and checks that the lab partner is never sent its answer. It still guesses from what it
+  is shown.
+- A lost VM connection says so, and a check that was cut off is not graded. Tried with a faked connection only.
+- The clinic's simulated PowerShell now sorts and selects after a pipe, or says it did not.
+
 Checked on the real lab VMs, against `main` plus the name check fix: all 153 Ubuntu, 31 Rocky 10.3 and 38 Windows
 Server 2025 cases pass. The fix: a right answer failed where a problem's container has only loopback.
 The new practice file checks have not run on a VM.

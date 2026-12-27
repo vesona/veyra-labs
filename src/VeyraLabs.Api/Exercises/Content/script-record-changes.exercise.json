@@ -57,14 +57,14 @@
         "test": ". /root/expect.sh\nrecord nowhere x\nsame 'For a missing folder the exit code was' $code 1\nsame 'Made' \"$(ls -d nowhere 2>/dev/null)\" ''\nrecord site\nsame 'With no message the exit code was' $code 2\n[ $bad -eq 0 ]"
       }
     ],
-    "solution": "[ $# -eq 2 ] || exit 2\ncd \"$1\" 2>/dev/null || exit 1\n[ -d .git ] || git init -b main > /dev/null\ngit add -A\nif [ -z \"$(git status -s)\" ]; then\n    echo \"nothing to record\"\nelse\n    git commit -m \"$2\" > /dev/null\n    echo recorded\nfi\n"
+    "solution": "[ $# -eq 2 ] || exit 2\ncd \"$1\" 2>/dev/null || exit 1\n[ -d .git ] || git init -b main > /dev/null\ngit add -A\nif [ -z \"$(git status -s)\" ]; then\n    echo \"nothing to record\"\nelse\n    git commit -m \"$2\" > /dev/null && echo recorded\nfi\n"
   },
   "hints": [
     "A folder that is a repository holds a folder named .git.",
     "git add -A includes new and deleted files, not only changed ones.",
     "git status -s prints nothing when there is nothing to commit."
   ],
-  "rootCause": "One way:\n\n[ $# -eq 2 ] || exit 2\ncd \"$1\" 2>/dev/null || exit 1\n[ -d .git ] || git init -b main > /dev/null\ngit add -A\nif [ -z \"$(git status -s)\" ]; then\n    echo \"nothing to record\"\nelse\n    git commit -m \"$2\" > /dev/null\n    echo recorded\nfi",
+  "rootCause": "One way:\n\n[ $# -eq 2 ] || exit 2\ncd \"$1\" 2>/dev/null || exit 1\n[ -d .git ] || git init -b main > /dev/null\ngit add -A\nif [ -z \"$(git status -s)\" ]; then\n    echo \"nothing to record\"\nelse\n    git commit -m \"$2\" > /dev/null && echo recorded\nfi",
   "approaches": [
     {
       "how": "Ask git whether anything is staged, instead of reading its status.",
@@ -74,13 +74,14 @@
         "cd \"$1\" 2>/dev/null || exit 1",
         "[ -d .git ] || git init -b main > /dev/null",
         "git add .",
-        "if git commit -m \"$2\" > /dev/null; then echo recorded; else echo \"nothing to record\"; fi"
+        "if [ -z \"$(git diff --staged)\" ]; then echo \"nothing to record\"; else git commit -m \"$2\" > /dev/null && echo recorded; fi"
       ]
     }
   ],
   "takeaways": [
     "A history answers what changed, when and why.",
     "Commit whole, working states, with a message that says why.",
-    "A job that runs on a timer must be quiet when there is nothing to do."
+    "A job that runs on a timer must be quiet when there is nothing to do.",
+    "Everything committed stays in the history, so keep passwords and keys out of the folder."
   ]
 }

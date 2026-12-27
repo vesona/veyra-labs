@@ -14,7 +14,7 @@
       "title": "Look first",
       "text": [
         "Before you change anything, see what is there. `ls -F` lists a folder and puts `/` after the name of every folder, so you can tell folders from files.",
-        "Names are exact. `Notes` and `notes` are two different things on Linux. A name with a space needs quotes around it, so many people use `-` instead."
+        "Names are exact. `Notes` and `notes` are two different things on Linux. A name with a space needs quotes around it, so many people use `-` instead. The program in the terminal that reads your command and runs it is the **shell**. On Ubuntu it is `bash`."
       ],
       "walk": [
         {
@@ -90,13 +90,13 @@
       "title": "Names, paths and finding things",
       "text": [
         "A path that starts with `/` is **absolute** and means the same from anywhere. One that does not is **relative** and starts from the folder you are in. `.` is this folder and `..` is the one above it.",
-        "`*` in a name stands for any run of characters. The shell replaces the pattern with the matching names before the command starts, so run `ls` with a pattern before you give it to `rm`.",
+        "`*` in a name stands for any run of characters, but not for a dot at the start. The shell replaces the pattern with the matching names before the command starts, so run `ls` with a pattern before you give it to `rm`.",
         "`ls` looks in one folder. `find` also looks in every folder under the one you name. Put the pattern in quotes so that `find` receives it unchanged."
       ],
       "walk": [
         {
           "command": "ls notes/*.txt",
-          "output": "notes/a.txt\nnotes/b.txt",
+          "output": "notes/a.txt  notes/b.txt",
           "note": "The shell picked the names that end in `.txt`."
         },
         {

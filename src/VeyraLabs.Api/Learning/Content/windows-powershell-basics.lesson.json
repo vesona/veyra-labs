@@ -1,7 +1,7 @@
 {
   "id": "windows-powershell-basics",
   "os": "windows",
-  "order": 121,
+  "order": 99,
   "title": "Finding your way in PowerShell",
   "skill": "windows-powershell",
   "difficulty": 1,

@@ -63,7 +63,7 @@
         },
         {
           "command": "ls \"$f\"",
-          "output": "my notes.txt",
+          "output": "'my notes.txt'",
           "note": "With quotes it stays one."
         }
       ]

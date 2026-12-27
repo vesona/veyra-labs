@@ -13,7 +13,7 @@
       "title": "Programs with nobody signed in",
       "text": [
         "A **service** is a program that Windows runs in the background, without anyone signed in. File sharing, printing, web servers and many databases work this way. The **Service Control Manager** starts and stops them.",
-        "A service has a short **name**, used in commands, and a longer **display name**, shown in lists. `Get-Service` accepts either kind through `-Name` or `-DisplayName`."
+        "A service has a short **name**, used in commands, and a longer **display name**, shown in lists. `Get-Service` accepts either kind through `-Name` or `-DisplayName`. A service that signs in with its own account keeps a copy of the password: `sc.exe config name password= ...` updates it after the account's password changes."
       ]
     },
     {

@@ -14,7 +14,7 @@
       "title": "Lists, then upgrades",
       "text": [
         "`apt update` fetches the lists of what is available. It installs nothing. `apt upgrade` then installs newer versions, and never removes a package to do it. `apt full-upgrade` may remove packages when that is needed. (These commands are for Ubuntu and Debian; Rocky Linux uses `dnf` and `rpm`.)",
-        "`apt remove` leaves configuration files behind. `apt purge` deletes those too, but not files in home directories."
+        "`apt remove` leaves configuration files behind. `apt purge` deletes those too, but not files in home directories. A **package** is a bundle of a program's files that the system can install, update and remove, and a **repository** is a server that offers packages."
       ]
     },
     {

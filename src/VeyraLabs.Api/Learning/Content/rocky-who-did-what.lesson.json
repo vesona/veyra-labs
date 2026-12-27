@@ -7,7 +7,9 @@
   "difficulty": 1,
   "minutes": 10,
   "summary": "Where the server records who came in and what they ran as root.",
-  "after": [],
+  "after": [
+    "rocky-selinux"
+  ],
   "parts": [
     {
       "title": "Why records matter",

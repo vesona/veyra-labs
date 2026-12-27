@@ -25,6 +25,7 @@
   ],
   "constraints": [
     "Start a stopped container instead of making another",
+    "A container that exists keeps the folder and port it was made with",
     "Exit 1 if the folder does not exist, and 2 unless there are three arguments"
   ],
   "variables": {},
@@ -62,7 +63,7 @@
   "hints": [
     "The nginx image listens on port 80 inside the container and serves /usr/share/nginx/html.",
     "-p takes HOST:CONTAINER, and -v takes a full path on the host, then the path inside.",
-    "docker inspect -f '{{.State.Status}}' NAME prints running or exited, and fails if there is no such container."
+    "docker inspect -f '{{.State.Status}}' NAME prints a state such as running or exited, and fails if there is no such container."
   ],
   "rootCause": "One way:\n\n[ $# -eq 3 ] || exit 2\nname=$1 folder=$2 port=$3\n[ -d \"$folder\" ] || exit 1\ncase $folder in /*) ;; *) folder=$PWD/$folder ;; esac\nstate=$(docker inspect -f '{{.State.Status}}' \"$name\" 2>/dev/null)\ncase $state in\n    running) echo \"already running\" ;;\n    '') docker run -d --name \"$name\" -p \"$port:80\" -v \"$folder:/usr/share/nginx/html:ro\" nginx > /dev/null && echo started ;;\n    *) docker start \"$name\" > /dev/null && echo started ;;\nesac",
   "approaches": [
@@ -79,7 +80,7 @@
     }
   ],
   "takeaways": [
-    "A container's files are lost with it, so keep what matters outside.",
+    "A container's own files are lost with it unless they are in a volume or shared folder.",
     "A published port is how others reach it.",
     "Look at the state before you change it."
   ]

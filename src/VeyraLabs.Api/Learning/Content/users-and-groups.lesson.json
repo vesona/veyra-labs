@@ -14,7 +14,7 @@
       "title": "What the system really checks",
       "text": [
         "Linux knows accounts and groups by numbers: the **UID** and **GID**. Names are for people, and the files `/etc/passwd` and `/etc/group` translate between them. Every file records an owner number and a group number.",
-        "When a program opens a file, the kernel compares the program's numbers with the file's. It uses the **owner** permissions if the UID matches, otherwise the **group** ones if one of its groups matches, otherwise those for **others**."
+        "When a program opens a file, the kernel compares the program's numbers with the file's. It uses the **owner** permissions if the UID matches, otherwise the **group** ones if one of its groups matches, otherwise those for **others**. A program that is running is a **process**, and the **kernel** is the core of the system that controls them all."
       ]
     },
     {

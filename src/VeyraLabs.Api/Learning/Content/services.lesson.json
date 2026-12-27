@@ -6,13 +6,15 @@
   "difficulty": 1,
   "minutes": 10,
   "summary": "What systemd does with a service, and why one that works today may be gone after a restart.",
-  "after": [],
+  "after": [
+    "file-permissions"
+  ],
   "parts": [
     {
       "title": "Two separate switches",
       "text": [
         "A **service** is a program that runs in the background with nobody sitting at it, such as a web server. On Ubuntu and most other Linux systems, **systemd** starts services and watches them. Each is described by a unit file, such as `web.service`.",
-        "**Active** means it is running now. **Enabled** means it will be started at boot, which means when the computer starts up. Either can be true without the other."
+        "**Active** means it is running now. **Enabled** means it will be started at boot, which means when the computer starts up. Either can be true without the other. `sudo systemctl disable --now name` stops a service and also keeps it from starting at boot."
       ],
       "walk": [
         {
@@ -106,7 +108,6 @@
   ],
   "practice": [
     "inventory-offline",
-    "backup-not-running",
     "inventory-override",
     "inventory-after-upgrade",
     "script-service-check"

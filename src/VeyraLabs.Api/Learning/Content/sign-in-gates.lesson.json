@@ -20,7 +20,7 @@
     {
       "title": "Three checks",
       "text": [
-        "A password sign-in needs a **password** that is not locked, an **account** that has not expired, and a **shell** that lets the person stay. Each is stored separately and each is refused separately. A locked password does not stop a sign-in with an SSH key."
+        "A password sign-in needs a **password** that is not locked, an **account** that has not expired, and a **shell** that lets the person stay. Each is stored separately and each is refused separately. A locked password does not stop a sign-in with an SSH key. `sudo passwd -u name` unlocks a password, `sudo chage -E -1 name` removes the end date, and `sudo usermod -s /bin/bash name` changes the login shell."
       ],
       "walk": [
         {

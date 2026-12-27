@@ -15,7 +15,7 @@
       "title": "What a web server does",
       "text": [
         "**IIS**, Internet Information Services, is the web server built into Windows Server. A browser connects to a port, asks for a page by a host name and path, and gets back a **status code** and content.",
-        "Codes starting 2 mean success, 3 go elsewhere, 4 a problem with the request and 5 a failure on the server. So the number tells you where to start."
+        "Codes starting 2 mean success, 3 go elsewhere, 4 a problem with the request and 5 a failure on the server. So the number tells you where to start. A new certificate is used only once the site's HTTPS binding points at it, which IIS Manager does under Bindings."
       ]
     },
     {

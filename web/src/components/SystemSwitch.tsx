@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router'
 import { request } from '../lib/api'
 import { usePrefs } from '../lib/prefs'
 import { placeOf } from '../lib/menus'
 import { systems } from '../lib/systems'
 import { Menu, menuRow } from './NavMenu'
 import { cn } from './ui'
+
+/** A job in a place runs on one system, whichever is picked. */
+const jobSystem = (path: string) =>
+  path.startsWith('/case/win-') ? 'windows' : path === '/basement' ? 'rocky' : path === '/datacenter' || path === '/night' ? 'linux' : undefined
 
 /** Which operating system the pages beside it are about. */
 export default function SystemSwitch() {
@@ -13,7 +18,8 @@ export default function SystemSwitch() {
   useEffect(() => {
     request<typeof choice>('/api/systems').then(setChoice, () => {})
   }, [])
-  const current = systems.find((s) => s.id === choice.current) ?? systems[0]
+  const { pathname } = useLocation()
+  const current = systems.find((s) => s.id === (jobSystem(pathname) ?? choice.current)) ?? systems[0]
 
   async function choose(id: string) {
     set({ system: id })

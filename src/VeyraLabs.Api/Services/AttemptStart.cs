@@ -16,7 +16,8 @@ public sealed partial class AttemptService
     public async Task<AttemptView> StartAsync(string exerciseId, string? labId, int? seed, bool confirmed)
     {
         var definition = library.Find(exerciseId) ?? throw new LabException("Unknown problem.", 404);
-        var chosen = seed ?? Random.Shared.Next(1, 1_000_000);
+        // A first try gets the details the problem list showed (seed 0). Later tries get new ones.
+        var chosen = seed ?? (store.Attempts().Any(a => a.ExerciseId == definition.Id) ? Random.Shared.Next(1, 1_000_000) : 0);
         var exercise = ExerciseLibrary.Instantiate(definition, chosen);
         var attempt = new AttemptRecord
         {

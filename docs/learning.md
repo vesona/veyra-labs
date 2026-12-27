@@ -10,7 +10,7 @@ not there yet. This is the order of stages, and where it stands today.
 | 1. First steps | Move around a server, handle files, edit a setting, say what an IP address is | Lessons, a first walk-through and two file tasks. More hands-on tasks would help |
 | 2. Run a Linux server | Manage accounts, permissions, services, logs, storage and the network, and fix them | The strongest part: lessons and many problems |
 | 3. Run a Windows Server | The same on Windows, plus Active Directory and Group Policy | Lessons go from the basics toward mid-level. Problems need the person's own VM |
-| 4. Support people | Fix a user's PC, accounts, mail, Wi-Fi, VPN and printers, and explain it | A start: how to troubleshoot, ticket notes, a PC with no network, questions and one problem. Lessons on accounts, mail, Wi-Fi, VPN and printers. Mail and VPN have one settings task each; Wi-Fi and printers have none |
+| 4. Support people | Fix a user's PC, accounts, mail, Wi-Fi, VPN and printers, and explain it | A start: how to troubleshoot, ticket notes, a PC with no network, questions and one problem. Lessons on accounts, mail, Wi-Fi, VPN and printers. Mail, Wi-Fi, VPN and printers have one settings task each |
 | 5. Networks | Plan addresses, build, and find where traffic stops | First lesson to a layered fault, with drills, one builder job and a review of the steps taken |
 | 6. Security | Notice an attack, find what happened, contain it | Investigations and alert shifts |
 | 7. Cloud and automation | Accounts and resources in a cloud, scripts for routine work | Scripting only |
@@ -31,20 +31,20 @@ breadth only: passing one of these exams was not tested, and nobody but the owne
 
 | Able to | Yardstick | With practice | Reading only | Missing |
 | --- | --- | --- | --- | --- |
-| Run a Linux server: files, accounts, permissions, services, logs, storage, packages, jobs | Linux+ system, services, troubleshooting | The strongest part | Missing evidence, cleared logs | Boot process and boot repair, kernel modules, archives, priorities, performance analysis in depth |
+| Run a Linux server: files, accounts, permissions, services, logs, storage, packages, jobs | Linux+ system, services, troubleshooting | The strongest part | Missing evidence, cleared logs | Boot process and boot repair, kernel modules, performance analysis in depth; priorities are reading only |
 | Automate: shell, git, containers | Linux+ automation (17%) | Scripting, git and container tasks | Ansible | A terminal job for git or containers (the practice is scripts), Compose and image building, Python, CI/CD |
 | Secure a Linux server | Linux+ security (18%) | sudo, permissions, SSH keys, password locks, certificates, SELinux (Rocky) | Password storage in depth | MFA, LDAP and Kerberos, file encryption, integrity checks and scanning |
 | Plan and troubleshoot networks | Network+ | Addresses, subnets (drills, one build), names, ports, firewalls, one routed path | DHCP, VLANs, NAT, IPv6 | Routing protocols, switching practice, wireless design, cabling, monitoring tools |
 | Run Windows Server | AZ-802 | Services, accounts, permissions, shares, firewall, DNS, IIS, tasks, disks, remoting (needs your own VM) | Updates and recovery, event logs | AD sites, replication and trusts, DHCP server, Hyper-V, Storage Spaces, DFS, performance monitoring, the Azure and hybrid topics |
-| Support users and their devices | A+ Core 1 and 2 | Troubleshooting, tickets, sign-in, mail, VPN | Wi-Fi, printers, hardware, phones and Macs | Hands-on for hardware and mobile devices, installing an operating system, removing malware, safety procedures |
+| Support users and their devices | A+ Core 1 and 2 | Troubleshooting, tickets, sign-in, mail, VPN, Wi-Fi and printer settings, reading drive health | Hardware, phones and Macs | Hands-on for hardware and mobile devices, installing an operating system, removing malware, safety procedures |
 | Notice and handle attacks | Security+ operations, threats | Investigations and alert shifts | Security basics | Phishing and malware analysis, vulnerability management, risk, compliance, security architecture |
-| Use cloud and virtual machines | A+ (11%), Network+ | None | Virtual machines, cloud, Microsoft 365 and Entra ID | Anything hands-on |
+| Use cloud and virtual machines | A+ (11%), Network+ | A firewall rule ticket, resource and snapshot reports, all from files | Virtual machines, cloud, Microsoft 365 and Entra ID | A real console or hypervisor to work in |
 | Work like a professional | A+ operational procedures (21%) | Ticket notes, projects, unscored judgment questions | Keeping systems running, backups | Change requests, documentation, asset handling |
 
-**Weakest existing areas, in the order to deepen them:** cloud and virtual machines (nothing to do), hardware and
-devices (nothing to do), Wi-Fi and printers (no practice of their own), the overview lessons (orders 70 to 78, now partly
-checked against sources). **Real gaps that would need a new topic:** the boot process and boot repair, and
-change management with documentation.
+**What still cannot be practised honestly:** a user's own PC (seeing Wi-Fi networks, a print queue and its service),
+a hypervisor and a cloud console, and anything with a screwdriver. The first two would need a new simulated machine;
+the Wi-Fi and printer tickets work on settings and log files in the meantime. **Real gaps that would need a new
+topic:** the boot process and boot repair, and change management with documentation.
 
 ## How a lesson becomes progress
 

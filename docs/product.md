@@ -32,12 +32,12 @@ The owner's standing decisions. Change them only when the owner says so.
 
 ## Code
 
-- The owner means to take over implementation after 1.0.0, so write for a person to read: named numbers, plain
+- Write for a person to read, so the owner can take over the code: named numbers, plain
   comments, one step per line.
 - Reuse shared pieces. Check whether another place already does something better before building it.
 - New content is one short file where possible, with a recipe in [agents](agents).
 - Fix known vulnerabilities properly instead of accepting them.
-- Low AI usage matters: small changes, one test run, short reports.
+- Small changes, one test run, short reports.
 
 ## Credit
 

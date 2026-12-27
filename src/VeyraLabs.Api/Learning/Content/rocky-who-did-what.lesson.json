@@ -5,10 +5,17 @@
   "title": "Sign-ins and sudo on Rocky Linux",
   "skill": "log-analysis",
   "difficulty": 1,
-  "minutes": 7,
+  "minutes": 10,
   "summary": "Where the server records who came in and what they ran as root.",
   "after": [],
   "parts": [
+    {
+      "title": "Why records matter",
+      "text": [
+        "Work done as root can change anything, so systems record who asked for it. **sudo** keeps the person's own name in the log, which a shared root password would not.",
+        "A log on the machine can be changed by whoever controls the machine. Important records are also sent to another server."
+      ]
+    },
     {
       "title": "The secure log",
       "text": [
@@ -86,6 +93,17 @@
         "`systemctl status sshd --since \"1 hour ago\"`"
       ],
       "why": "`-u` picks the service and `--since` picks the time."
+    },
+    {
+      "id": "how4",
+      "prompt": "Why is using sudo better for records than several people signing in as root?",
+      "answer": "Each command is logged under a person's name",
+      "wrong": [
+        "It makes each command run much faster",
+        "Root is not able to write to any log",
+        "sudo keeps the machine from being changed"
+      ],
+      "why": "With a shared account the log cannot say who it was."
     }
   ],
   "practice": [

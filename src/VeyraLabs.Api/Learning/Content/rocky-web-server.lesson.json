@@ -5,12 +5,19 @@
   "title": "The web server on Rocky Linux",
   "skill": "web-server",
   "difficulty": 1,
-  "minutes": 9,
+  "minutes": 12,
   "summary": "Where Apache keeps its settings, how to test them and how to see what it listens on.",
   "after": [
     "rocky-selinux"
   ],
   "parts": [
+    {
+      "title": "What a web server does",
+      "text": [
+        "A **web server** listens on a port, 80 for HTTP and 443 for HTTPS. For each request it picks a file or passes the request to a program, then answers with a **status code**: 200 for success, 403 for refused, 404 for not found, 500 for a fault of its own.",
+        "One server can hold several sites, told apart by the name the visitor asked for. Apache calls each a **virtual host**."
+      ]
+    },
     {
       "title": "Names and places",
       "text": [
@@ -95,6 +102,17 @@
         "Restart the computer to clear it"
       ],
       "why": "The last line says whether the settings are usable."
+    },
+    {
+      "id": "how4",
+      "prompt": "Two sites on one address show the same page. What does the server use to tell them apart?",
+      "answer": "The host name asked for in the request",
+      "wrong": [
+        "The visitor's screen size and browser colour",
+        "The order in which the visitors arrived",
+        "The amount of free memory on the server"
+      ],
+      "why": "Virtual hosts match the requested name."
     }
   ],
   "practice": [

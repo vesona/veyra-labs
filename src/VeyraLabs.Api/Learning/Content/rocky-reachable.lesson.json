@@ -45,7 +45,7 @@
       "answer": "What it listens on and which zone the firewall uses",
       "wrong": [
         "Whether the page has the right title",
-        "Whether dnf has updates",
+        "Whether dnf has updates waiting for the web server package",
         "Whether the disk has a label"
       ],
       "why": "The local test skips the part that differs for others."

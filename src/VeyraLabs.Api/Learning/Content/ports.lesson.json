@@ -75,7 +75,7 @@
       "prompt": "A request is refused immediately. What is the likeliest reason?",
       "answer": "Nothing is listening on that address and port",
       "wrong": [
-        "A firewall is silently dropping it",
+        "A firewall is silently dropping the request on the way",
         "The network is slow",
         "The page does not exist"
       ],

@@ -48,7 +48,7 @@
       "answer": "It stays stopped unless something asks for it",
       "wrong": [
         "It starts as before",
-        "It is removed",
+        "It is removed from the list of services",
         "It becomes Disabled"
       ],
       "why": "Only Automatic services are started at boot."

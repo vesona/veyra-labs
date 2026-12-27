@@ -56,7 +56,7 @@
       "prompt": "The domain policy link is enforced and the OU blocks inheritance. Does the domain setting apply?",
       "answer": "Yes, enforced gets through the block",
       "wrong": [
-        "No, the block wins",
+        "No, blocking inheritance wins over it",
         "Only after a restart",
         "Only to users"
       ],

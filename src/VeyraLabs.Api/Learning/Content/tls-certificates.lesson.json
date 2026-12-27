@@ -73,7 +73,7 @@
       "answer": "That this public key belongs to these names",
       "wrong": [
         "That the website is safe to use",
-        "That the server has no vulnerabilities",
+        "That the server behind it has no known flaws",
         "That the private key was published"
       ],
       "why": "It binds a key to names."
@@ -94,7 +94,7 @@
       "prompt": "What is lost with `curl -k`?",
       "answer": "Proof of who is at the other end",
       "wrong": [
-        "All encryption",
+        "All encryption of what is sent and received",
         "The ability to send data",
         "The server's private key"
       ],

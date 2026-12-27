@@ -46,7 +46,7 @@
       "prompt": "An administrator stops a service on purpose. Will its recovery actions restart it?",
       "answer": "No, a requested stop is not a failure",
       "wrong": [
-        "Yes, after one minute",
+        "Yes, after the delay set for the first failure",
         "Yes, at once",
         "Only if the service is Manual"
       ],
@@ -69,7 +69,7 @@
       "answer": "No, the reason for the crashes is still there",
       "wrong": [
         "Yes, because it is running",
-        "Yes, once the server has restarted",
+        "Yes, once the server has been restarted and it comes up",
         "Only if the start type is Manual"
       ],
       "why": "A restart hides a crash. Find out why it happens."

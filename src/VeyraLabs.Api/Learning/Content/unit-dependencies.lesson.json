@@ -55,7 +55,7 @@
       "wrong": [
         "Yes, always",
         "Yes, but only at boot",
-        "Only if the database is enabled and stopped"
+        "Only if the database unit is both enabled and currently stopped"
       ],
       "why": "Ordering and requirement are separate settings."
     },
@@ -64,7 +64,7 @@
       "prompt": "A unit has `Requires=db.service` but no `After=`. When is it started?",
       "answer": "At the same time as the database",
       "wrong": [
-        "Once the database is ready",
+        "Once the database has reported it is ready",
         "Before the database stops",
         "Never, the file is invalid"
       ],
@@ -76,7 +76,7 @@
       "answer": "The unit carries on if the wanted one fails",
       "wrong": [
         "`Wants=` also sets the order",
-        "`Wants=` applies only at boot",
+        "`Wants=` only has an effect while booting",
         "There is no difference"
       ],
       "why": "`Wants=` is the weaker request."
@@ -88,7 +88,7 @@
       "wrong": [
         "Starts the unit immediately",
         "Makes this unit require every other service",
-        "Limits who may log in"
+        "Limits who may log in while the unit is running on that server"
       ],
       "why": "It takes effect when the unit is enabled."
     }

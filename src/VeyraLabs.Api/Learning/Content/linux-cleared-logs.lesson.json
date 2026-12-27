@@ -71,7 +71,7 @@
       "prompt": "Why is `/var/log/wtmp` still worth checking when `/var/log/secure` is empty?",
       "answer": "It is a separate file and may still hold login history",
       "wrong": [
-        "`wtmp` automatically restores `secure`",
+        "`wtmp` puts back the lines of `secure` after a restart",
         "`wtmp` records every shell command",
         "`wtmp` stores remote collector copies"
       ],

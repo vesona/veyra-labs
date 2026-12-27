@@ -68,7 +68,7 @@
       "wrong": [
         "How long the account name is",
         "That the account is an administrator",
-        "That net.exe was used"
+        "That the change was made with net.exe instead of a graphical tool"
       ],
       "why": "Both kinds use the same commands and rights; the session tells them apart."
     }

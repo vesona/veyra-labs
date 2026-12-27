@@ -45,7 +45,7 @@
       "prompt": "When does `0 6 1 * 1` run?",
       "answer": "At 06:00 on the 1st and on every Monday",
       "wrong": [
-        "Only when the 1st is a Monday",
+        "At 06:00, only when the 1st of a month is a Monday",
         "Every minute on Mondays",
         "At 06:00 every day in January"
       ],

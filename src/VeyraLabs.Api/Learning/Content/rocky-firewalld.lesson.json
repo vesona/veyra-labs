@@ -71,7 +71,7 @@
       "wrong": [
         "It is saved automatically",
         "It applies only after a reload",
-        "It applies to every zone"
+        "It applies to every zone until it is removed"
       ],
       "why": "It only changes the running firewall."
     },

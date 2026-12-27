@@ -44,7 +44,7 @@
       "wrong": [
         "`journalctl -b`",
         "`systemctl list-units`",
-        "`journalctl -p web`"
+        "`journalctl -p web.service`"
       ],
       "why": "`-u` selects a unit."
     },
@@ -76,7 +76,7 @@
       "answer": "`journalctl --since \"15 min ago\"`",
       "wrong": [
         "`journalctl -n 15`",
-        "`journalctl -f 15`",
+        "`journalctl -f --lines=15`",
         "`journalctl -b 15`"
       ],
       "why": "`-n` counts lines, not minutes."

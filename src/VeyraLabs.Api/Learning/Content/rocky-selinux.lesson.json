@@ -74,7 +74,7 @@
       "prompt": "Which keeps a new label rule for a folder through a relabel?",
       "answer": "semanage fcontext, then restorecon",
       "wrong": [
-        "chcon",
+        "chcon -R with the new type",
         "chmod",
         "setenforce 0"
       ],

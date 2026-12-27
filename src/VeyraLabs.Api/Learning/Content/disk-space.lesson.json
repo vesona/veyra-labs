@@ -59,7 +59,7 @@
       "prompt": "Which command shows what is taking the room in a folder?",
       "answer": "`du -h folder/*`",
       "wrong": [
-        "`df -h`",
+        "`df -h --total`",
         "`chown -R`",
         "`ss -ltnp`"
       ],

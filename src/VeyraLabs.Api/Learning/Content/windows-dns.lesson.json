@@ -71,7 +71,7 @@
       "answer": "Resolve-DnsName with -Server",
       "wrong": [
         "Get-Service with -Name",
-        "ping with -t",
+        "Test-Connection with -Count",
         "Get-NetAdapter"
       ],
       "why": "It shows what that server answers, apart from your own cache."

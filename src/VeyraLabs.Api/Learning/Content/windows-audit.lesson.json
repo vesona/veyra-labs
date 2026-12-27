@@ -59,7 +59,7 @@
       "wrong": [
         "wevtutil cl Security",
         "gpupdate /force",
-        "Get-Service EventLog"
+        "Get-Service EventLog | Format-List *"
       ],
       "why": "auditpol reads and sets the audit policy."
     },
@@ -79,7 +79,7 @@
       "prompt": "A local audit setting keeps turning itself off on a domain server. What is the likely reason?",
       "answer": "A Group Policy sets it again at each refresh",
       "wrong": [
-        "auditpol settings only last one minute",
+        "auditpol settings are only kept for a few minutes",
         "The Security log has grown too large",
         "The clock on the server has drifted"
       ],

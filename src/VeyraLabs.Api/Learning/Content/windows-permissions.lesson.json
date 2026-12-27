@@ -44,7 +44,7 @@
       "wrong": [
         "Grant Everyone full control",
         "Run the service as LocalSystem",
-        "Move the file to the desktop"
+        "Move the file to a folder that all accounts read"
       ],
       "why": "It gives the access the job needs and nothing more."
     },

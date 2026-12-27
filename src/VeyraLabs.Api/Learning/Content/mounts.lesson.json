@@ -55,7 +55,7 @@
       "prompt": "You mount a new disk on `/srv/data` and the old files there vanish. What happened?",
       "answer": "They are hidden beneath the mount",
       "wrong": [
-        "They were deleted",
+        "They were deleted to make room for the disk",
         "They moved to the new disk",
         "The new disk was formatted"
       ],
@@ -68,7 +68,7 @@
       "wrong": [
         "It mounts faster",
         "It encrypts the disk",
-        "It skips permissions"
+        "It skips the permission checks at boot"
       ],
       "why": "The UUID belongs to the filesystem."
     },

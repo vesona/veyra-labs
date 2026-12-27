@@ -41,7 +41,7 @@
       "wrong": [
         "Yes, at once",
         "Yes, after a restart",
-        "Only if the OU name matches the share name"
+        "Only if the OU and the Finance share have been given the same name"
       ],
       "why": "Permissions name accounts and security groups, not OUs."
     },
@@ -62,7 +62,7 @@
       "answer": "The other server does not know that account",
       "wrong": [
         "It works in the whole domain",
-        "The domain controller copies it over",
+        "The domain controller copies the account over to it",
         "It works with fewer rights"
       ],
       "why": "A local account exists on its own machine."

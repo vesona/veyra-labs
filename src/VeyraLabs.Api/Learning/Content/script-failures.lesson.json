@@ -58,7 +58,7 @@
       "answer": "A pipeline returns the last command's status",
       "wrong": [
         "gzip repairs the data",
-        "The redirection decides the status",
+        "The redirection to the file sets the status",
         "Exit status is not set in scripts"
       ],
       "why": "`set -o pipefail` changes this."

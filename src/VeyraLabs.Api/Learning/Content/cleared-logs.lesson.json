@@ -43,7 +43,7 @@
       "prompt": "An intruder clears the log on a server that forwards its logs. What can you still read?",
       "answer": "The entries the collector already received",
       "wrong": [
-        "Nothing from before the clearing",
+        "Nothing at all from before the moment it was cleared",
         "Only failed sign-ins",
         "Only DNS records"
       ],
@@ -54,7 +54,7 @@
       "prompt": "How do you find how the person who cleared it had signed in?",
       "answer": "Match its logon id to a 4624",
       "wrong": [
-        "Count the 1102 events",
+        "Count how many 1102 events the log holds in all",
         "Read the computer name",
         "Look at the event level"
       ],
@@ -66,7 +66,7 @@
       "answer": "No, check who did it, from where and why",
       "wrong": [
         "Yes, always",
-        "Yes, if it happens on a server",
+        "Yes, whenever it happens on a server",
         "No, it never matters"
       ],
       "why": "The same event is written for planned maintenance."

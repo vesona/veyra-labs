@@ -74,7 +74,7 @@
       "answer": "It was found but could not be executed",
       "wrong": [
         "It was not found",
-        "It was killed by signal 126",
+        "It was killed by signal number 126 while it was starting",
         "It ran and succeeded"
       ],
       "why": "126 is the shell's status for a command it cannot run."
@@ -95,7 +95,7 @@
       "prompt": "Many zombies all have the same parent. What actually needs attention?",
       "answer": "The parent, which is not collecting its children",
       "wrong": [
-        "The zombies, with kill -9",
+        "The zombies, which need to be ended with kill -9",
         "The disk, which they are filling",
         "The memory, which they are holding"
       ],

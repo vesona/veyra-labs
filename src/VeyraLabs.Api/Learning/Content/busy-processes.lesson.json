@@ -79,7 +79,7 @@
       "wrong": [
         "Stops it after 20 seconds of work",
         "Gives it 20 percent of the memory",
-        "Lowers its use of the disk by 20 percent"
+        "Lowers how much of the disk it may read by 20 percent"
       ],
       "why": "It is a ceiling on processor time."
     }

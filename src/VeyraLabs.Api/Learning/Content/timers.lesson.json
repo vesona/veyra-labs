@@ -77,7 +77,7 @@
       "answer": "What the service’s account may read, write and run",
       "wrong": [
         "What colors the terminal is set to use",
-        "Whether DNS holds a record for the timer",
+        "Whether DNS holds a record with the name of the timer",
         "How many users are signed in at that time"
       ],
       "why": "You and the service account usually have different access."
@@ -89,7 +89,7 @@
       "wrong": [
         "Nothing, success is enough",
         "That the timer is stopped",
-        "That the script is world-writable"
+        "That the script can be changed by every account on the server"
       ],
       "why": "A job can exit cleanly after copying the wrong thing."
     }

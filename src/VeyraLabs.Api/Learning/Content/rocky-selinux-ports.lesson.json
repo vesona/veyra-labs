@@ -52,7 +52,7 @@
       "answer": "Whether SELinux allows that port for web servers",
       "wrong": [
         "Whether the page files are readable",
-        "Whether the DNS name resolves",
+        "Whether the server's DNS name resolves to the right address from here",
         "Whether the disk is full"
       ],
       "why": "SELinux only lets a restricted service listen on ports of the types its policy lists."

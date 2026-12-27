@@ -45,7 +45,7 @@
       "answer": "Extend the logical volume and grow the filesystem",
       "wrong": [
         "Format the volume again with XFS",
-        "Add another repository that has more room",
+        "Add another repository that has more room in it for the data",
         "Delete the volume group and make a new one"
       ],
       "why": "The free space can be given to the volume without touching the files."

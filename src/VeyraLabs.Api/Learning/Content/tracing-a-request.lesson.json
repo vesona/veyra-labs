@@ -111,7 +111,7 @@
       "wrong": [
         "The disk space",
         "The DNS server",
-        "The log rotation"
+        "Whether log rotation ran during the last night"
       ],
       "why": "Something on the way answered no. Usually nothing is listening there, though a firewall can also reject."
     },
@@ -133,7 +133,7 @@
       "wrong": [
         "Undo the fix",
         "Restart the computer",
-        "Turn the firewall off"
+        "Turn the firewall off and leave it off while you test"
       ],
       "why": "One fault can hide another."
     },

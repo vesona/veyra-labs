@@ -65,7 +65,7 @@
       "answer": "`sudo chage -l NAME`",
       "wrong": [
         "`id NAME`",
-        "`passwd -S NAME`",
+        "`sudo passwd -S NAME`",
         "`groups NAME`"
       ],
       "why": "chage lists the account and password dates."
@@ -86,7 +86,7 @@
       "prompt": "You fixed the expiry and it still fails. What now?",
       "answer": "Check the other gates: password state and shell",
       "wrong": [
-        "Delete the account",
+        "Delete the account and create it again with the same name",
         "Restart the server",
         "Give the user sudo"
       ],

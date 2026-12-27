@@ -78,7 +78,7 @@
       "prompt": "What decides whether you may delete a file?",
       "answer": "Write and execute on the directory holding it",
       "wrong": [
-        "Write permission on the file itself",
+        "Write permission on the file that is being deleted",
         "Being the owner of the file itself",
         "Read permission on the directory"
       ],
@@ -91,7 +91,7 @@
       "wrong": [
         "New files are owned by root",
         "Only the group may enter",
-        "Existing files change group"
+        "Files already in it move to its group at once"
       ],
       "why": "It applies to what is created afterwards."
     },

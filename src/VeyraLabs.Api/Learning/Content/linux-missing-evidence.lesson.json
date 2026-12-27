@@ -40,7 +40,7 @@
       "wrong": [
         "That nobody has read the file at all",
         "That only root has ever read the file",
-        "That someone has wiped the logs since"
+        "That someone has since wiped those lines from the logs"
       ],
       "why": "Absence of a record means nothing when that action was not being logged."
     },

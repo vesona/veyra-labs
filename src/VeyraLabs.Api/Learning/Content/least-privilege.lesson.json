@@ -81,7 +81,7 @@
       "wrong": [
         "Give it a longer password",
         "Add it to the administrators",
-        "Leave it, since removing is risky"
+        "Leave it alone, since removing it could break something"
       ],
       "why": "Check, disable or remove, then test."
     }

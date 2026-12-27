@@ -50,7 +50,7 @@
       "answer": "One that names that exact command",
       "wrong": [
         "ALL commands as root",
-        "Membership of the sudo group",
+        "Membership of the sudo group, limited to that team",
         "A shared root password"
       ],
       "why": "Grant the smallest thing that does the job."

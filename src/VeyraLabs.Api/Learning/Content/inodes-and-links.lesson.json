@@ -49,7 +49,7 @@
       "prompt": "`a` and `b` are hard links to one file. You delete `a`. What happens to `b`?",
       "answer": "It still opens the same data",
       "wrong": [
-        "It becomes a broken link",
+        "It becomes a link that points at nothing",
         "It is deleted too",
         "It opens an empty file"
       ],
@@ -60,7 +60,7 @@
       "prompt": "A symbolic link stopped working after its target was renamed. Why?",
       "answer": "It stores a path, and nothing is at that path now",
       "wrong": [
-        "It stores the inode number, which changed",
+        "It stores the inode number, and renaming changed that number",
         "Renaming removes the data",
         "Symbolic links expire"
       ],

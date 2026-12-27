@@ -53,7 +53,7 @@
       "answer": "Removes priya from every other extra group",
       "wrong": [
         "Nothing different",
-        "Removes the other members of editors",
+        "Removes the other members from the editors group",
         "Makes editors priya’s primary group"
       ],
       "why": "`-G` sets the whole list. `-a` adds to it instead."
@@ -63,7 +63,7 @@
       "prompt": "priya was just added to a group but still gets Permission denied in an open terminal. Why?",
       "answer": "That shell still has the groups it started with",
       "wrong": [
-        "The change needs a reboot",
+        "The change only takes effect after the server reboots",
         "Groups apply only to new files",
         "The file has to be recreated"
       ],
@@ -75,7 +75,7 @@
       "answer": "Put them in a group and give the group the access",
       "wrong": [
         "Let everyone write to the folder",
-        "Make each of them the owner in turn",
+        "Make each of them the owner of the folder when it is their turn",
         "Give them all sudo"
       ],
       "why": "Membership is easy to change and grants nothing to anyone else."

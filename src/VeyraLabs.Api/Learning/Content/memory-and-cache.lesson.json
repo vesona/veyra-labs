@@ -73,7 +73,7 @@
       "wrong": [
         "Write calls are only simulated",
         "The page cache is stored on the disk",
-        "The kernel deletes new files at boot"
+        "The kernel removes newly written files at the next boot"
       ],
       "why": "A successful write is not a promise that the data is on disk."
     },

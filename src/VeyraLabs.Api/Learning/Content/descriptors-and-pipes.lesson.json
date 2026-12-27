@@ -71,7 +71,7 @@
       "prompt": "A program writing to a pipe seems frozen and uses no processor. What is a likely cause?",
       "answer": "The pipe is full and nothing is reading it",
       "wrong": [
-        "The disk that holds the pipe is full",
+        "The disk that the pipe is stored on has filled",
         "The writer was ended by SIGPIPE",
         "The reader has already exited"
       ],
@@ -82,7 +82,7 @@
       "prompt": "When does the program reading a pipe see end of file?",
       "answer": "When every write end of the pipe is closed",
       "wrong": [
-        "After one second without data",
+        "After one second has passed with no new data in it",
         "When the first line has been read",
         "When the pipe is full"
       ],

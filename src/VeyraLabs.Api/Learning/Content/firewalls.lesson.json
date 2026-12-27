@@ -50,7 +50,7 @@
       "answer": "A firewall is dropping the packets",
       "wrong": [
         "The service is not running",
-        "Another program holds the port",
+        "Another program already holds that port",
         "The URL path is wrong"
       ],
       "why": "Nothing listening would refuse at once; a silent drop makes the client wait."

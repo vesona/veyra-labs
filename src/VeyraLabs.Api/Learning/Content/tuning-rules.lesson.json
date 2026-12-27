@@ -53,7 +53,7 @@
       "answer": "Different account names from one address",
       "wrong": [
         "Failed logons in one day",
-        "Failed logons for one account",
+        "Failed logons for one account across the whole day",
         "The hour of the first failure"
       ],
       "why": "A phone only ever tries its owner's account."
@@ -64,7 +64,7 @@
       "answer": "An attacker using a stolen administrator password is not seen",
       "wrong": [
         "Ordinary users raise more alerts",
-        "The logs stop recording administrators",
+        "The logs stop recording what administrators do on the servers from then on",
         "The rule runs more slowly"
       ],
       "why": "An exception applies to whoever is using the account."

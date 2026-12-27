@@ -70,7 +70,7 @@
       "answer": "Addresses that no other route covers",
       "wrong": [
         "The loopback address only",
-        "Addresses on the same network",
+        "Addresses on the same network as this one",
         "Choosing the DNS server"
       ],
       "why": "It is the fallback, usually pointing at a router."

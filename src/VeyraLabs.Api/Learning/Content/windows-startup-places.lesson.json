@@ -64,7 +64,7 @@
       "wrong": [
         "Certainly malware",
         "Certainly harmless",
-        "It cannot run from there"
+        "Nothing, since programs cannot run from that folder"
       ],
       "why": "An unusual location is a reason to look, not a verdict."
     }

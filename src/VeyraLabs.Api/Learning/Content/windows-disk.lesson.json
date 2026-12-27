@@ -52,7 +52,7 @@
       "wrong": [
         "A second restart",
         "A larger page file",
-        "Renaming the log folder"
+        "Giving the log folder a different name"
       ],
       "why": "Fix the cause as well as the symptom."
     },
@@ -73,7 +73,7 @@
       "answer": "Read the script to see what it does to the service",
       "wrong": [
         "Delete the task without looking",
-        "Start the service by hand each day",
+        "Start the service by hand every morning before people arrive",
         "Give the service more rights"
       ],
       "why": "A scheduled script can stop services as part of its work."

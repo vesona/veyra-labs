@@ -41,7 +41,7 @@
       "wrong": [
         "LocalSystem cannot read folders",
         "LocalSystem services cannot start at boot",
-        "It needs a password that expires"
+        "It needs a password that expires and has to be typed in at each start"
       ],
       "why": "The account's rights become the attacker's rights."
     },

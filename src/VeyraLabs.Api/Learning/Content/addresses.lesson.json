@@ -44,7 +44,7 @@
       "wrong": [
         "Only programs on the machine",
         "Only the first computer that connects",
-        "Nobody until it is enabled"
+        "Nobody, until a firewall rule has been added for that port"
       ],
       "why": "0.0.0.0 means every address the machine has."
     },

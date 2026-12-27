@@ -56,7 +56,7 @@
       "prompt": "How do you test a new fstab line before rebooting?",
       "answer": "findmnt --verify and mount -a",
       "wrong": [
-        "reboot and watch",
+        "reboot, then watch the console",
         "lsblk -a",
         "vgs"
       ],

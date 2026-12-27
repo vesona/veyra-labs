@@ -72,7 +72,7 @@
       "answer": "It will be started at boot",
       "wrong": [
         "It is running now",
-        "It has no errors",
+        "It has started without any errors",
         "Any user may start it"
       ],
       "why": "Running now is `active`."
@@ -94,7 +94,7 @@
       "answer": "`systemctl enable --now name`",
       "wrong": [
         "`systemctl enable name`",
-        "`systemctl restart name`",
+        "`systemctl restart --now name`",
         "`systemctl daemon-reload`"
       ],
       "why": "`enable` alone only affects the next boot."

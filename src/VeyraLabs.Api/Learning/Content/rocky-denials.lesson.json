@@ -58,7 +58,7 @@
       "answer": "The audit log for SELinux refusals",
       "wrong": [
         "The DNS settings",
-        "The package history",
+        "The history of the packages that were installed",
         "The list of swap devices"
       ],
       "why": "SELinux checks happen on top of the file modes."
@@ -69,7 +69,7 @@
       "answer": "mv keeps the old label and cp gets the new folder's",
       "wrong": [
         "mv removes the read permission from it",
-        "mv changes the file's owner to nobody",
+        "mv changes the owner of the file to the nobody account",
         "cp switches SELinux off for the new file"
       ],
       "why": "A new file takes its label from the folder it is created in."

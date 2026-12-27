@@ -47,7 +47,7 @@
       "answer": "The log was cleared, so earlier records are gone from it",
       "wrong": [
         "The machine was restarted",
-        "Auditing was switched on for the first time",
+        "Auditing was switched on for the first time on this machine",
         "A user signed out"
       ],
       "why": "1102 records that the audit log was cleared, along with who did it."

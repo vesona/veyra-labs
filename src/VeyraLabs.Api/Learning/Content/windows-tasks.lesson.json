@@ -36,7 +36,7 @@
       "prompt": "A task's script was moved. What happens to the task?",
       "answer": "It still runs the old path and fails",
       "wrong": [
-        "It follows the file",
+        "It follows the file to wherever it went",
         "It is deleted",
         "It asks for the new path"
       ],

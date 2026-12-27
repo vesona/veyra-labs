@@ -298,3 +298,14 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
   `SignIn=false` for the copies they start.
 - **Why.** Nothing to remember, and no password to store. It does not protect against programs already running as
   the owner, which could read the data anyway.
+
+### A room's shaders are asked for before anything would wait on them (2026-12-27)
+
+- **Problem.** Opening a large 3D place stood still for up to 1.6 seconds. Doors and lockers join the room at its
+  first frame, so their shaders were built one at a time during that frame. Sizing the picture after the shaders had
+  been asked for waited for the graphics card. Placing a room's loose things wrote every corner out as text.
+- **Chosen.** Things that join late are listed in `scene.userData.later` and prepared with the rest. The picture is
+  sized first. Corners are looked up by number, and a shape's pieces are kept between reads.
+- **Cost.** Anything new that joins a room late has to be listed too, or its shaders stall the first frame again.
+- **Measured.** First visit, longest stall: data hall 1.6 to 0.8 s, basement 0.9 to 0.4, warehouse 1.3 to 0.7.
+  Clinic and security room did not change. Room layouts came out identical.

@@ -6,7 +6,7 @@ Veyra Labs is a hands-on IT and security training platform that runs on your own
 ## Set up once
 
 1. Install Visual Studio 2026 with the **ASP.NET and web development** workload, the .NET 11 SDK and Node.js 22.
-2. Check that [Veyra](https://github.com/vylera/Veyra) is in a folder named `Veyra` next to this one, at the commit
+2. Check that [Veyra](https://github.com/vesona/Veyra) is in a folder named `Veyra` next to this one, at the commit
    that [README.md](README.md#run-from-source) names.
 3. In PowerShell, in this folder, run `.\start.ps1`. This builds the web pages, which Visual Studio does not do.
 4. Press Ctrl+C to stop it.

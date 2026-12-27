@@ -25,12 +25,15 @@ public sealed partial class UpdateJson : JsonSerializerContext;
 
 /// <summary>
 /// Asks GitHub whether a newer release exists. It only reads a public list and sends nothing about this computer or the
-/// person, and it never downloads or installs anything.
+/// person, and it never downloads or installs anything. The project is known by its GitHub id, not by the name it is
+/// under, so a rename does not lose it and someone else who takes a name it had is not believed.
 /// </summary>
 public sealed partial class Updates(Store store, HttpMessageHandler handler, ILogger<Updates> log)
 {
-    private const string Repository = "https://github.com/vylera/veyra-labs/";
-    private const string Releases = "https://api.github.com/repos/vylera/veyra-labs/releases?per_page=30";
+    /// <summary>GitHub's number for this repository. It stays through renames, and nobody else can have it.</summary>
+    public const long Project = 1506575484;
+    // The names it is looked for under, the newer one first.
+    private static readonly string[] Owners = ["vesona", "vylera"];
     private static readonly TimeSpan Between = TimeSpan.FromDays(1);
     private static readonly Version Running = Three(typeof(Updates).Assembly.GetName().Version!);
     private readonly SemaphoreSlim _one = new(1, 1);
@@ -80,36 +83,69 @@ public sealed partial class Updates(Store store, HttpMessageHandler handler, ILo
         // The attempt counts, so a computer that is offline is not asked again on every page.
         state = state with { TriedAt = DateTimeOffset.UtcNow };
         store.SaveUpdateState(state);
-        state = state with { CheckedAt = state.TriedAt, Newer = Newest(await ReadAsync(cancel), Running, OperatingSystem.IsWindows() ? "-win-x64.zip" : OperatingSystem.IsLinux() ? "-linux-x64.tar.gz" : null) };
+        var (releases, repository) = await ReadAsync(cancel);
+        state = state with { CheckedAt = state.TriedAt, Newer = Newest(releases, repository, Running, OperatingSystem.IsWindows() ? "-win-x64.zip" : OperatingSystem.IsLinux() ? "-linux-x64.tar.gz" : null) };
         store.SaveUpdateState(state);
         return state;
     }
 
-    private async Task<string> ReadAsync(CancellationToken cancel)
+    /// <summary>The list of releases, and the web address they belong under.</summary>
+    private async Task<(string Releases, string Repository)> ReadAsync(CancellationToken cancel)
     {
         using var client = new HttpClient(handler, disposeHandler: false) { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 4 * 1024 * 1024 };
-        using var request = new HttpRequestMessage(HttpMethod.Get, Releases);
-        // GitHub refuses a request with no user agent. The name carries no version and nothing about the computer.
-        request.Headers.UserAgent.ParseAdd("VeyraLabs");
-        request.Headers.Accept.ParseAdd("application/vnd.github+json");
         try
         {
-            using var response = await client.SendAsync(request, cancel);
-            if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
-                throw new LabException("GitHub is limiting requests from your network. Try again later.", 503);
-            if (!response.IsSuccessStatusCode)
-                throw new LabException($"GitHub could not be asked ({(int)response.StatusCode}). Try again later.", 503);
-            return await response.Content.ReadAsStringAsync(cancel);
+            foreach (var owner in Owners)
+            {
+                var api = $"https://api.github.com/repos/{owner}/veyra-labs";
+                if (await AskAsync(client, api, cancel) is not { } about || Name(about) is not { } name) continue;
+                var releases = await AskAsync(client, $"{api}/releases?per_page=30", cancel)
+                    ?? throw new LabException("GitHub could not be asked. Try again later.", 503);
+                return (releases, $"https://github.com/{name}/");
+            }
         }
         catch (Exception e) when (e is HttpRequestException || e is OperationCanceledException && !cancel.IsCancellationRequested)
         {
             throw new LabException("GitHub could not be reached. Check your connection and try again.", 503);
         }
+        throw new LabException("Veyra Labs was not found on GitHub. Look on vesona.dev for a newer version.", 503);
+    }
+
+    /// <summary>GitHub's answer, or nothing if there is nothing under that name.</summary>
+    private static async Task<string?> AskAsync(HttpClient client, string url, CancellationToken cancel)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        // GitHub refuses a request with no user agent. The name carries no version and nothing about the computer.
+        request.Headers.UserAgent.ParseAdd("VeyraLabs");
+        request.Headers.Accept.ParseAdd("application/vnd.github+json");
+        using var response = await client.SendAsync(request, cancel);
+        if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
+            throw new LabException("GitHub is limiting requests from your network. Try again later.", 503);
+        // A redirect is not followed: the name it points to is one of those already asked.
+        if (response.StatusCode == HttpStatusCode.NotFound || (int)response.StatusCode is >= 300 and < 400) return null;
+        if (!response.IsSuccessStatusCode)
+            throw new LabException($"GitHub could not be asked ({(int)response.StatusCode}). Try again later.", 503);
+        return await response.Content.ReadAsStringAsync(cancel);
+    }
+
+    /// <summary>"owner/name" if this is the project's own repository, else nothing.</summary>
+    private static string? Name(string json)
+    {
+        try
+        {
+            using var repository = JsonDocument.Parse(json);
+            return repository.RootElement.TryGetProperty("id", out var id) && id.TryGetInt64(out var number) && number == Project
+                ? Text(repository.RootElement, "full_name") : null;
+        }
+        catch (Exception e) when (e is JsonException or InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The highest release above <paramref name="running"/> in GitHub's list, pre-releases included. It is a
     /// security update if any release above the running one is.</summary>
-    public static NewRelease? Newest(string json, Version running, string? fileEnding)
+    public static NewRelease? Newest(string json, string repository, Version running, string? fileEnding)
     {
         try
         {
@@ -123,13 +159,13 @@ public sealed partial class Updates(Store store, HttpMessageHandler handler, ILo
             if (newer.Count == 0) return null;
             var (release, version) = newer[0];
             var asset = fileEnding is null || !release.TryGetProperty("assets", out var assets) ? default
-                : assets.EnumerateArray().FirstOrDefault(a => Text(a, "name").EndsWith(fileEnding, StringComparison.Ordinal) && Ours(Text(a, "browser_download_url")) is not null);
+                : assets.EnumerateArray().FirstOrDefault(a => Text(a, "name").EndsWith(fileEnding, StringComparison.Ordinal) && Ours(Text(a, "browser_download_url"), repository) is not null);
             var found = asset.ValueKind == JsonValueKind.Object;
             var digest = found ? Text(asset, "digest") : "";
             return new NewRelease(version!.ToString(),
                 newer.Any(r => SecurityTitle().IsMatch(Text(r.Release, "name")) || SecurityNote().IsMatch(Text(r.Release, "body"))),
                 // Only links into this project are ever offered.
-                Ours(Text(release, "html_url")) ?? Repository + "releases",
+                Ours(Text(release, "html_url"), repository) ?? repository + "releases",
                 found ? Text(asset, "browser_download_url") : null,
                 found ? Text(asset, "name") : null,
                 Digest().Match(digest) is { Success: true } sha ? sha.Groups[1].Value : null);
@@ -142,7 +178,7 @@ public sealed partial class Updates(Store store, HttpMessageHandler handler, ILo
 
     private static string Text(JsonElement item, string name) =>
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
-    private static string? Ours(string url) => url.StartsWith(Repository, StringComparison.Ordinal) ? url : null;
+    private static string? Ours(string url, string repository) => url.StartsWith(repository, StringComparison.Ordinal) ? url : null;
     private static Version Three(Version v) => new(v.Major, v.Minor, Math.Max(v.Build, 0));
 
     // The app teaches security, so the word alone means nothing: it has to announce a fix. See docs/agents/release.md.

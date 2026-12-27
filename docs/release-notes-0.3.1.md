@@ -23,7 +23,7 @@ opens at http://localhost:5180. Close any older copy first. Your history carries
 **Linux (x64):** unpack `VeyraLabs-0.3.1-linux-x64.tar.gz`, run `./VeyraLabs.Api` and open http://localhost:5180.
 
 What is and is not tested has not changed since
-[0.3.0](https://github.com/vylera/veyra-labs/releases/tag/v0.3.0): the Linux build is experimental, and the programs
+[0.3.0](https://github.com/vesona/veyra-labs/releases/tag/v0.3.0): the Linux build is experimental, and the programs
 are not signed.
 
 SHA-256:

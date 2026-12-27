@@ -100,12 +100,12 @@ The [guide](docs/guide.md) covers each part.
 
 ## Start in a few minutes
 
-Veyra Labs 0.6.0 is an early pre-release. You need no account, virtual machine or cloud service to start.
+Veyra Labs 0.6.1 is an early pre-release. You need no account, virtual machine or cloud service to start.
 
-1. **Windows:** download `VeyraLabs-0.6.0-win-x64.zip` from the
-   [latest release](https://github.com/vylera/veyra-labs/releases/tag/v0.6.0), unzip it and double-click
+1. **Windows:** download `VeyraLabs-0.6.1-win-x64.zip` from the
+   [latest release](https://github.com/vesona/veyra-labs/releases/tag/v0.6.1), unzip it and double-click
    `Start Veyra Labs.cmd`.
-   **Linux (x64, preview):** download `VeyraLabs-0.6.0-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
+   **Linux (x64, preview):** download `VeyraLabs-0.6.1-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
    <http://localhost:5180>. The interface has been tried on Ubuntu-based systems. The 3D places are untested on a real
    Linux PC.
 2. Open **Places** and pick the warehouse, or open **Problems** and take a ticket.
@@ -136,14 +136,14 @@ goes online only for update checks you turn on, for downloads you start, or if y
 ## Run from source
 
 You need Windows, [Git](https://git-scm.com), the [.NET 11 SDK](https://dotnet.microsoft.com/download) and
-[Node.js 22+](https://nodejs.org). Veyra Labs builds against [Veyra](https://github.com/vylera/Veyra), so clone
+[Node.js 22+](https://nodejs.org). Veyra Labs builds against [Veyra](https://github.com/vesona/Veyra), so clone
 the two side by side. The second command picks the
 version of Veyra that this version of Veyra Labs was built and tested with:
 
 ```powershell
-git clone https://github.com/vylera/Veyra
+git clone https://github.com/vesona/Veyra
 git -C Veyra checkout 46429ac
-git clone https://github.com/vylera/veyra-labs
+git clone https://github.com/vesona/veyra-labs
 cd veyra-labs
 .\start.ps1
 ```
@@ -166,5 +166,5 @@ with [the credit named here](THIRD-PARTY-NOTICES.md#music). `src/VeyraLabs.Api/Q
 follows py-fsrs, and investigations use MITRE ATT&CK technique names, (c) The MITRE Corporation.
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) has these and the fonts and packages, with their terms.
 
-Veyra Labs is part of the V Suite by Vylera, with [Veyra](https://github.com/vylera/Veyra), [Vyko SDK](https://github.com/vylera/vyko-sdk) and
-[Vyko Lang](https://github.com/vylera/vyko-lang).
+Veyra Labs is part of the V Suite by Vesona, with [Veyra](https://github.com/vesona/Veyra), [Vyko SDK](https://github.com/vesona/vyko-sdk) and
+[Vyko Lang](https://github.com/vesona/vyko-lang).

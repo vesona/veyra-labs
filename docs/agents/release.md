@@ -22,7 +22,7 @@ git -C ../Veyra restore "*packages.lock.json"
    `deploy/package-linux.sh`. It writes the `.tar.gz` with a neutral owner.
 7. `VeyraLabs-<version>-win-x64.zip` holds a folder with the exe, `LICENSE`, `THIRD-PARTY-NOTICES.md` and
    `Start Veyra Labs.cmd`.
-8. After publishing, the website (`vylera.github.io`) names the version in its Veyra Labs components.
+8. After publishing, the website (<https://vesona.dev>) names the version in its Veyra Labs components.
 
 Screenshots: from a copy with its own port and `VEYRALABS_DATA`, simulated server only, no names, paths or addresses.
 

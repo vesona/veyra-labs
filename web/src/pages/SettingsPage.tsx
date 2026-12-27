@@ -58,7 +58,7 @@ export default function SettingsPage() {
     })
   }
   const script = windows ? 'lab-vm-setup.ps1' : 'lab-vm-setup.sh'
-  const download = `curl${windows ? '.exe' : ''} -fsSLO https://raw.githubusercontent.com/vylera/veyra-labs/main/deploy/${script}`
+  const download = `curl${windows ? '.exe' : ''} -fsSLO https://raw.githubusercontent.com/vesona/veyra-labs/main/deploy/${script}`
   const command = windows
     ? `powershell -ExecutionPolicy Bypass -File ${script} "${status.publicKey}"`
     : `sudo bash ${script} "${status.publicKey}"`

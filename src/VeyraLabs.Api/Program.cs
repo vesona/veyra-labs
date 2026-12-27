@@ -26,6 +26,12 @@ if (dataDirectory is null)
     if (TestBuild.Active) TestBuild.Seed(Path.Combine(appData, "VeyraLabs"), dataDirectory);
 }
 if (TestBuild.Active && !args.Any(a => a.StartsWith("--urls", StringComparison.OrdinalIgnoreCase))) builder.Configuration["Urls"] = TestBuild.Url;
+// The folder holds the history, the lab key and any AI key. On Linux a new folder is open to other accounts to read.
+if (!OperatingSystem.IsWindows())
+{
+    Directory.CreateDirectory(dataDirectory);
+    File.SetUnixFileMode(dataDirectory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+}
 var keyPath = Path.Combine(dataDirectory, "ssh", "veyralabs_ed25519");
 // The one-file build has no settings file beside it, and is started by opening it.
 if (SingleFile.Active)

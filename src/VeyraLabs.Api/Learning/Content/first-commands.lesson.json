@@ -67,48 +67,48 @@
   ],
   "checks": [
     {
-      "id": "where",
-      "prompt": "Which command shows the folder you are in?",
-      "answer": "`pwd`",
+      "id": "prompt",
+      "prompt": "The terminal shows `student@veyra-sim:~/Documents$`. What does that line tell you?",
+      "answer": "You are signed in as `student`, in the `Documents` folder inside your own folder",
       "wrong": [
-        "`ls`",
-        "`cat`",
-        "`whoami`"
+        "You are signed in as `veyra-sim`, on a computer called `student`",
+        "A command called `Documents` is still running",
+        "You are signed in as the administrator"
       ],
-      "why": "`pwd` prints the current folder."
+      "why": "Account, then computer, then folder. `~` is your own folder, and `$` means it is ready for a command."
     },
     {
-      "id": "list",
-      "prompt": "Which command lists what is in a folder?",
-      "answer": "`ls`",
+      "id": "case",
+      "prompt": "`ls` shows a file called `todo.txt`, but `cat Todo.txt` answers `No such file or directory`. Why?",
+      "answer": "Capital letters matter, so `Todo.txt` is a different name",
       "wrong": [
-        "`cd`",
-        "`pwd`",
-        "`sudo`"
+        "`cat` can only read files in the `Documents` folder",
+        "The file is locked until you use `sudo`",
+        "`ls` shows files that have already been deleted"
       ],
-      "why": "`ls` lists files and folders."
+      "why": "On Linux a name must match exactly. Read the message: it quotes the name it looked for."
     },
     {
-      "id": "read",
-      "prompt": "You want to read the file `todo.txt`. What do you type?",
-      "answer": "`cat todo.txt`",
+      "id": "move",
+      "prompt": "You are in `/home/student` and want to see what is inside `Documents`. Which will do it?",
+      "answer": "`cd Documents`, then `ls`",
       "wrong": [
-        "`cd todo.txt`",
-        "`ls pwd`",
-        "`whoami todo.txt`"
+        "`cat Documents`, then `pwd`",
+        "`pwd Documents`, then `ls`",
+        "`ls`, then `cat Documents`"
       ],
-      "why": "`cat` shows what a file says."
+      "why": "`cd` moves into the folder and `ls` lists it. `ls Documents` would also show it without moving."
     },
     {
       "id": "sudo",
-      "prompt": "What does `sudo` do?",
-      "answer": "Runs one command as the administrator",
+      "prompt": "A command answers `Permission denied`. What is the best thing to do first?",
+      "answer": "Read what was refused, and ask whether your account should be allowed to do it",
       "wrong": [
-        "Undoes the last command",
-        "Shows help for a command",
-        "Restarts the computer"
+        "Run it again with `sudo` straight away",
+        "Restart the computer and try the command again",
+        "Sign in as `root` and stay signed in for the rest of the work"
       ],
-      "why": "It gives that command full rights."
+      "why": "A refusal is often correct. `sudo` is for tasks that need it, because root can break anything."
     }
   ],
   "practice": []

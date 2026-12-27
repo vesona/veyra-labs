@@ -49,47 +49,58 @@
   "checks": [
     {
       "id": "which",
-      "prompt": "Which of these is an IP address?",
-      "answer": "`192.168.1.20`",
+      "prompt": "A server lists `lo 127.0.0.1/8` and `enp0s3 192.168.1.42/24`. Which address do other computers in the office use to reach it?",
+      "answer": "`192.168.1.42`",
       "wrong": [
-        "`www.example.com`",
-        "`/home/student`",
-        "`443`"
+        "`127.0.0.1`",
+        "`192.168.1.0`",
+        "`24`"
       ],
-      "why": "Four numbers from 0 to 255 with dots between."
+      "why": "`lo` is loopback and never leaves the machine. The network card holds the address others can reach."
     },
     {
       "id": "dns",
-      "prompt": "What does DNS do?",
-      "answer": "Turns a name into an address",
+      "prompt": "You can reach a file server at `192.168.1.10`, but not by its name, `files.office.lan`. What is the likeliest trouble?",
+      "answer": "The name is not being turned into the address",
       "wrong": [
-        "Gives a computer its address",
-        "Blocks unwanted connections",
-        "Stores files for a team"
+        "The server is switched off",
+        "The network cable to the server is broken",
+        "The server has run out of space"
       ],
-      "why": "DHCP hands out addresses. DNS looks names up."
+      "why": "The address works, so the machine and the path to it are fine. Turning a name into an address is the job of DNS."
     },
     {
       "id": "loop",
-      "prompt": "What does `127.0.0.1` mean?",
-      "answer": "This same computer",
+      "prompt": "A page at `http://127.0.0.1:8080` opens on the server. A colleague types the same address on their laptop and gets nothing. Why?",
+      "answer": "`127.0.0.1` means their own laptop, not the server",
       "wrong": [
-        "The router",
-        "Every computer on the network",
-        "The internet"
+        "Port 8080 only works on servers",
+        "The page can only be opened once at a time",
+        "Their laptop needs `sudo` to open a web page"
       ],
-      "why": "It is the loopback address."
+      "why": "Loopback always means the computer you are on. To reach the server they need its network address, and the server must listen there."
     },
     {
       "id": "port",
-      "prompt": "What is a port for?",
-      "answer": "Saying which service on a computer you want",
+      "prompt": "One server shares files and runs a website, both at the same address. How does a computer say which of the two it wants?",
+      "answer": "By the port number",
       "wrong": [
-        "Naming the computer",
-        "Choosing which cable to use",
-        "Keeping the password safe"
+        "By the IP address",
+        "By the gateway",
+        "By the name of the account"
       ],
-      "why": "The address finds the computer; the port finds the service."
+      "why": "The address finds the computer and the port finds the service on it."
+    },
+    {
+      "id": "dhcp",
+      "prompt": "A laptop joins the office network and is given no address. Which service should have given it one?",
+      "answer": "DHCP",
+      "wrong": [
+        "DNS",
+        "SSH",
+        "HTTP"
+      ],
+      "why": "DHCP hands out addresses. DNS looks names up, which needs an address first."
     }
   ],
   "practice": []

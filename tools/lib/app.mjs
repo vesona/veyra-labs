@@ -9,10 +9,11 @@ export const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export const work = join(root, '.play')
 export const sleep = ms => new Promise(done => setTimeout(done, ms))
 
-/** The Veyra checkout to build against: VeyraRoot, else the folder beside this one. */
+/** The Veyra checkout to build against: VeyraRoot, else the folder beside this one. A folder only counts if it holds
+ *  Veyra: in a clone called veyra-labs the renamed sibling below is the clone itself. */
 export function veyraRoot() {
   // A copy named VeyraLabs-x has its Veyra in Veyra-x (see "vl copy"). The csproj does the same.
-  const found = [process.env.VeyraRoot, join(root, '..', basename(root).replace('VeyraLabs', 'Veyra')), join(root, '../Veyra')].find(p => p && existsSync(p))
+  const found = [process.env.VeyraRoot, join(root, '..', basename(root).replace('VeyraLabs', 'Veyra')), join(root, '../Veyra')].find(p => p && existsSync(join(p, 'src/Veyra.Labs')))
   if (!found) throw new Error('No Veyra checkout found. Set VeyraRoot.')
   return resolve(found)
 }

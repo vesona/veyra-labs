@@ -1,5 +1,11 @@
 # What's new
 
+## 0.6.1 (2026-12-26, pre-release)
+
+- The maker is now Vesona. Veyra Labs, Veyra and V Suite keep their names, and nobody loses progress.
+- The update check looks for the project under the new name and the old one, and only trusts this project.
+- The music credit is now Veyra Labs by Vesona.
+
 ## 0.6.0 (2026-12-26, pre-release)
 
 Menus

@@ -76,7 +76,7 @@ const joined: Step = {
     const loose = bare(w)
     return loose ? `Cable ${loose.name} to any free port on the switch.` : 'Follow each cable. The computers and the printer should all end at the switch.'
   },
-  idea: 'A switch joins the things in one office: computers and the printer plug into its sockets, called ports. A router, which comes next, is the door out: its LAN side goes to the switch and its internet side to the provider.',
+  idea: 'A switch joins the things in one office: computers and the printer plug into its sockets, called ports. A router, which comes next, is the door out: its LAN side (the local network, meaning this office) goes to the switch and its internet side to the provider.',
   begun: (w) => placed(w, 'switch'),
   first: 'Drag the switch from the tray into the cupboard.',
   kit: ['switch'],

@@ -89,7 +89,8 @@ export default function ProjectsPage() {
                   </p>
                   <p className="reading mt-2">{project.brief}</p>
                   <p className="mt-2 text-sm text-muted"><span className="font-semibold">Skills:</span> {project.skills.map(skillName).join(', ')}</p>
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  {project.onThisComputer && <p className="mt-1 text-sm text-muted">A PowerShell script that runs on this computer, whichever system is picked at the top.</p>}
+                  <div className="mt-4 flex flex-col items-start gap-3">
                     <p className="text-sm text-muted">{project.prerequisites.length > 0 && <><span className="font-semibold">You should know:</span> {project.prerequisites.join(', ')}</>}</p>
                     <div className="flex flex-wrap gap-2">
                     {project.openAttemptId

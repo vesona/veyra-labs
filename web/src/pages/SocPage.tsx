@@ -49,7 +49,7 @@ export default function SocPage() {
       <SectionTabs set="SOC" />
 
       {view === 'queue' && <Section title="Alert queue" aside={<>
-        <p>No VM needed.</p>
+        <p>No virtual machine (VM) needed.</p>
         <Link to="/soc?view=settings" className="mt-2 inline-flex items-center gap-1.5 font-semibold hover:text-ink"><Gear size={15} aria-hidden />Shift settings</Link>
       </>}>
         <p className="reading">

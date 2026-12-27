@@ -72,6 +72,8 @@ export default function App() {
   // Create keeps one page while moving between its sessions, so the list beside them does not blink.
   // A walked place fills the window, so the app's notices wait until it is left.
   const inRoom = /^\/(secops|case|datacenter|basement)\b/.test(location.pathname)
+  // A workbench is exactly as tall as the window, so a question above it would push its foot out of sight.
+  const atBench = /^\/(attempts|sandbox)\//.test(location.pathname)
   const page = location.pathname.startsWith('/create') ? '/create' : location.pathname
   useEffect(() => {
     jumpToTop()
@@ -113,7 +115,7 @@ export default function App() {
         </div>
       </header>
       {!inRoom && <RestartNotice />}
-      {!inRoom && <UpdateNotice />}
+      {!inRoom && !atBench && <UpdateNotice />}
       <SlowNotice />
       <GraphicsNotice />
       <ServerGone />

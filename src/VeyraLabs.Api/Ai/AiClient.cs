@@ -172,7 +172,7 @@ public sealed class AiClient(HttpMessageHandler handler)
         body["chat_template_kwargs"] = new JsonObject { ["enable_thinking"] = false };
     }
 
-    private const string ThoughtTooLong = "The model used its whole reply limit on thinking. Raise the longest reply in Settings, or pick a model that thinks less.";
+    internal const string ThoughtTooLong = "The model used its whole reply limit on thinking. Raise the longest reply in Settings, or pick a model that thinks less.";
 
     private static bool Thought(JsonElement message) =>
         message.TryGetProperty("reasoning_content", out var r) && r.ValueKind == JsonValueKind.String && r.GetString()!.Length > 0;

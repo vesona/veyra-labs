@@ -1,0 +1,19 @@
+# How files are laid out, for editors. It matches what is already there; nothing was reformatted.
+root = true
+
+[*]
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,ps1,py}]
+indent_size = 4
+
+[*.sh]
+end_of_line = lf
+
+# Trailing spaces mean something in Markdown, and lesson and question text is compared exactly.
+[{*.md,src/VeyraLabs.Api/Questions/*.txt,src/VeyraLabs.Api/Investigations/Scenarios/**}]
+trim_trailing_whitespace = false
+insert_final_newline = unset

@@ -15,6 +15,7 @@
   { "key": "veyralabs.desk.files.", "part": "places", "export": true },
   { "key": "veyralabs.desk.terminal", "part": "places", "export": false },
   { "key": "veyralabs.desk.look.", "part": "places", "export": true },
+  { "key": "veyralabs.desk.window.", "part": "places", "export": true },
   { "key": "veyralabs.games.", "part": "preferences", "export": true },
   { "key": "veyralabs.places.fitted", "part": "preferences", "export": false },
   { "key": "veyralabs.places.suggested", "part": "preferences", "export": false },

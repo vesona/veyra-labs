@@ -8,6 +8,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url'
 import { sleep, toolPort, work } from './lib/app.mjs'
 import { done, heavy, warnOpen, whilePlaying } from './heavy.mjs'
 import { enter, frames, places, stand } from './lib/places.mjs'
+import { guard, keyHeader } from './lib/door.mjs'
 import { studio } from './lib/studio.mjs'
 
 const help = `Play the app headless, keeping it open between calls (the first call takes about 20 s, later ones about 1 s).
@@ -190,7 +191,9 @@ async function serve() {
   let turn = Promise.resolve(), idle
   const quit = async () => { await held.close(); process.exit(0) }
   const wait = () => { clearTimeout(idle); idle = setTimeout(quit, 10 * 60_000) }
+  const allowed = guard(out, port + 2)
   createServer((request, response) => {
+    if (!allowed(request)) return void response.writeHead(403).end(JSON.stringify({ failed: true, text: 'Refused: the key did not match. Stop it and start again.' }))
     let body = ''
     request.on('data', (part) => (body += part))
     request.on('end', () => {
@@ -209,7 +212,7 @@ async function serve() {
   wait()
 }
 
-const send = (steps) => fetch(door, { method: 'POST', body: JSON.stringify(steps) }).then((r) => r.json()).catch((e) => { if (e.cause?.code === 'ECONNREFUSED') return undefined; throw e })
+const send = (steps) => fetch(door, { method: 'POST', headers: keyHeader(out), body: JSON.stringify(steps) }).then((r) => r.json()).catch((e) => { if (e.cause?.code === 'ECONNREFUSED') return undefined; throw e })
 
 async function start() {
   mkdirSync(out, { recursive: true })

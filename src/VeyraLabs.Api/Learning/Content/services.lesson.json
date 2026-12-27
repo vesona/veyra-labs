@@ -53,15 +53,8 @@
     {
       "title": "What systemd actually runs",
       "text": [
-        "A unit can be changed by **drop-in** files in a folder named after it, such as `veyra-inventory.service.d/`. The unit file alone may not be the whole story; `systemctl cat` prints it together with every drop-in.",
+        "A unit can be changed by **drop-in** files in a folder named after it, such as `web.service.d/`. The unit file alone may not be the whole story; `systemctl cat` prints it together with every drop-in.",
         "Later settings win. `ExecStart=` is special: a drop-in must first set it to nothing and then give the new command. After changing any of these files, run `sudo systemctl daemon-reload` before restarting."
-      ],
-      "walk": [
-        {
-          "command": "systemctl cat veyra-inventory",
-          "output": "# /etc/systemd/system/veyra-inventory.service\n[Service]\nUser=veyrasvc\nExecStart=/usr/bin/python3 /opt/veyralab/inventory/server.py\n\n# /etc/systemd/system/veyra-inventory.service.d/override.conf\n[Service]\nUser=nobody",
-          "note": "Shortened. The drop-in wins, so the service runs as nobody."
-        }
       ]
     }
   ],

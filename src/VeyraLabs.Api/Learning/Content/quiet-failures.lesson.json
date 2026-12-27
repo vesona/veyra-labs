@@ -20,18 +20,19 @@
     {
       "title": "When the journal is not enough",
       "text": [
-        "The journal may only say that a service exited with an error. The unit decides where the program’s own messages go, so read the unit."
+        "A service or script may only report that it failed. Where its messages go is decided by the script, or by the unit that runs it, so read both.",
+        "In a unit, `StandardError=append:` followed by a path sends error messages to that file. `systemctl cat` shows the unit with its drop-ins."
       ],
       "walk": [
         {
-          "command": "journalctl -u veyra-report -o cat | tail -3",
-          "output": "veyra-report.service: Main process exited, code=exited, status=1/FAILURE\nveyra-report.service: Failed with result 'exit-code'.\nFailed to start veyra-report.service - Nightly sales report.",
-          "note": "No reason given."
+          "command": "su jobs -c /opt/demo/export.sh; echo \"status $?\"",
+          "output": "status 1",
+          "note": "It failed and printed nothing."
         },
         {
-          "command": "systemctl cat veyra-report",
-          "output": "[Service]\nType=oneshot\nUser=reportsvc\nExecStart=/opt/veyralab/report/report.sh\nStandardError=append:/var/log/veyra-report.log",
-          "note": "Errors are appended to a file."
+          "command": "cat /opt/demo/export.sh",
+          "output": "#!/bin/sh\nexec 2>>/tmp/export.log\ncp /etc/hostname /srv/exports/list.txt",
+          "note": "The second line sends every error to a file."
         }
       ]
     },
@@ -42,13 +43,13 @@
       ],
       "walk": [
         {
-          "command": "cat /var/log/veyra-report.log",
-          "output": "cp: cannot create regular file '/var/reports/sales.csv': Permission denied"
+          "command": "cat /tmp/export.log",
+          "output": "cp: cannot create regular file '/srv/exports/list.txt': Permission denied"
         },
         {
-          "command": "ls -ld /var/reports",
-          "output": "drwxr-xr-x 2 root root 4096 Dec 23 06:56 /var/reports",
-          "note": "Only root may write here."
+          "command": "ls -ld /srv/exports",
+          "output": "drwxr-xr-x 2 root root 4096 Dec 27 18:35 /srv/exports",
+          "note": "Only `root` may create files here, and the job runs as `jobs`."
         }
       ]
     }

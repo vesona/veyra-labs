@@ -25,23 +25,23 @@
       ],
       "walk": [
         {
-          "command": "id priya",
-          "output": "uid=1003(priya) gid=1003(priya) groups=1003(priya)",
-          "note": "priya belongs only to a group of the same name."
+          "command": "id nadia",
+          "output": "uid=1003(nadia) gid=1003(nadia) groups=1003(nadia)",
+          "note": "nadia belongs only to a group of the same name."
         },
         {
-          "command": "getent group editors",
-          "output": "editors:x:1100:maria,sam",
-          "note": "The group and its members. priya is not among them."
+          "command": "getent group designers",
+          "output": "designers:x:1100:omar,sam",
+          "note": "The group and its members. nadia is not among them."
         },
         {
-          "command": "sudo usermod -aG editors priya",
+          "command": "sudo usermod -aG designers nadia",
           "output": "",
           "note": "`-a` appends. Without it, `-G` replaces every other group the account had, which can take away sudo."
         },
         {
-          "command": "id priya",
-          "output": "uid=1003(priya) gid=1003(priya) groups=1003(priya),1100(editors)",
+          "command": "id nadia",
+          "output": "uid=1003(nadia) gid=1003(nadia) groups=1003(nadia),1100(designers)",
           "note": "The account database now says so."
         }
       ]
@@ -49,25 +49,25 @@
     {
       "title": "Sessions remember the old list",
       "text": [
-        "A program receives its groups when it starts. A shell that was already open keeps the old list, so priya has to sign in again. A service has to be restarted for the same reason."
+        "A program receives its groups when it starts. A shell that was already open keeps the old list, so nadia has to sign in again. A service has to be restarted for the same reason."
       ]
     }
   ],
   "checks": [
     {
       "id": "append",
-      "prompt": "What does leaving out `-a` in `usermod -aG editors priya` do?",
-      "answer": "Removes priya from every other extra group",
+      "prompt": "What does leaving out `-a` in `usermod -aG designers nadia` do?",
+      "answer": "Removes nadia from every other extra group",
       "wrong": [
         "Nothing different",
-        "Removes the other members from the editors group",
-        "Makes editors priya’s primary group"
+        "Removes the other members from the designers group",
+        "Makes designers nadia’s primary group"
       ],
       "why": "`-G` sets the whole list. `-a` adds to it instead."
     },
     {
       "id": "session",
-      "prompt": "priya was just added to a group but still gets Permission denied in an open terminal. Why?",
+      "prompt": "nadia was just added to a group but still gets Permission denied in an open terminal. Why?",
       "answer": "That shell still has the groups it started with",
       "wrong": [
         "The change only takes effect after the server reboots",
@@ -89,12 +89,12 @@
     },
     {
       "id": "list",
-      "prompt": "Which command lists the members of the group editors?",
-      "answer": "`getent group editors`",
+      "prompt": "Which command lists the members of the group designers?",
+      "answer": "`getent group designers`",
       "wrong": [
-        "`ls -l editors`",
-        "`chown editors`",
-        "`groups --add editors`"
+        "`ls -l designers`",
+        "`chown designers`",
+        "`groups --add designers`"
       ],
       "why": "`getent` reads the same account database the system uses."
     },

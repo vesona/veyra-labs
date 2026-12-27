@@ -14,14 +14,19 @@ export type Loose = { at: [number, number, number]; size: [number, number, numbe
 /** The boxes round each connected piece of a mesh, in the mesh's own space. */
 export function pieces(geometry: THREE.BufferGeometry): THREE.Box3[] {
   const position = geometry.attributes.position, index = geometry.index
-  const parent: number[] = [], seen = new Map<string, number>(), vertex: number[] = []
+  const parent: number[] = [], seen = new Map<number, Map<number, Map<number, number>>>(), vertex: number[] = []
   const find = (i: number): number => parent[i] === i ? i : (parent[i] = find(parent[i]))
   const p = new THREE.Vector3()
   for (let i = 0; i < position.count; i++) {
     p.fromBufferAttribute(position, i)
-    const key = `${p.x.toFixed(4)} ${p.y.toFixed(4)} ${p.z.toFixed(4)}`
-    let id = seen.get(key)
-    if (id === undefined) { seen.set(key, (id = parent.length)); parent.push(id) }
+    // Corners a tenth of a millimetre apart are one corner. Looked up by number: writing each out as text was slow.
+    const x = Math.round(p.x * 1e4), y = Math.round(p.y * 1e4), z = Math.round(p.z * 1e4)
+    let ys = seen.get(x)
+    if (!ys) seen.set(x, (ys = new Map()))
+    let zs = ys.get(y)
+    if (!zs) ys.set(y, (zs = new Map()))
+    let id = zs.get(z)
+    if (id === undefined) { zs.set(z, (id = parent.length)); parent.push(id) }
     vertex.push(id)
   }
   const count = index ? index.count : position.count

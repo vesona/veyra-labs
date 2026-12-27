@@ -1,7 +1,7 @@
 {
   "id": "disk-no-inodes",
   "version": 2,
-  "title": "Space free, but no new files",
+  "title": "Customers cannot check out",
   "category": "Storage",
   "difficulty": 2,
   "estimatedMinutes": 15,

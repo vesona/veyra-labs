@@ -1,7 +1,7 @@
 {
   "id": "disk-deleted-log",
   "version": 1,
-  "title": "Full disk, nothing to find",
+  "title": "The export still says no space",
   "category": "Storage",
   "difficulty": 3,
   "estimatedMinutes": 20,

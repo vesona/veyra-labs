@@ -1,7 +1,7 @@
 {
   "id": "backup-two-faults",
   "version": 1,
-  "title": "The second error after the first",
+  "title": "The backup still fails",
   "category": "Scheduled jobs",
   "difficulty": 3,
   "estimatedMinutes": 20,

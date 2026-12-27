@@ -11,8 +11,8 @@
     {
       "title": "Two separate switches",
       "text": [
-        "systemd starts and watches services. Each is described by a unit file, such as `web.service`.",
-        "**Active** means it is running now. **Enabled** means it will be started at boot. Either can be true without the other."
+        "A **service** is a program that runs in the background with nobody sitting at it, such as a web server. **systemd** is the part of Linux that starts services and watches them. Each is described by a unit file, such as `web.service`.",
+        "**Active** means it is running now. **Enabled** means it will be started at boot, which means when the computer starts up. Either can be true without the other."
       ],
       "walk": [
         {

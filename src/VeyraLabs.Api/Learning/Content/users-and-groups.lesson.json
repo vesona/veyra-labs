@@ -50,7 +50,7 @@
     {
       "id": "append",
       "prompt": "What does leaving out `-a` in `usermod -aG editors priya` do?",
-      "answer": "Removes priya from every other supplementary group",
+      "answer": "Removes priya from every other extra group",
       "wrong": [
         "Nothing different",
         "Removes the other members of editors",

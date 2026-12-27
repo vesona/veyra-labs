@@ -112,7 +112,7 @@
     "Go into the folder with cd ~/desk. Then make archive, and use mv twice and rm once.",
     "cd ~/desk, then mkdir archive, mv rota-november.txt archive/, mv monday.txt handover.txt and rm scratch.txt."
   ],
-  "rootCause": "Nothing was broken. This is everyday file work: a new folder, one move, one rename and one delete.",
+  "rootCause": "Nothing was broken. The job was a new folder (mkdir), one move and one rename (both mv) and one delete (rm).",
   "takeaways": [
     "List a folder before you change it, and again after.",
     "mv both moves and renames, and it replaces a file of the same name without asking.",

@@ -77,7 +77,7 @@
     "Copy queue.conf to queue.conf.bak, then change only the line that starts server=.",
     "cp ~/printing/queue.conf ~/printing/queue.conf.bak, then nano ~/printing/queue.conf and set server={server}."
   ],
-  "rootCause": "The settings file still named the old server.",
+  "rootCause": "The settings file still named the old server. The job was to copy the file (cp), change one line (nano) and leave the rest alone.",
   "takeaways": [
     "A copy made before the edit is your way back.",
     "diff old new shows exactly what you changed."

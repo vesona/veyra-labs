@@ -42,6 +42,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
 {
     public ProjectBrief? Project { get; init; }
     public bool WritingOptional { get; init; }
+    /// <summary>A job to do with nothing to diagnose, so the page does not ask what was wrong.</summary>
+    public bool Job { get; init; }
     /// <summary>The system this problem's skills count under, when it is not the one chosen.</summary>
     public string? CountedUnder { get; init; }
 }

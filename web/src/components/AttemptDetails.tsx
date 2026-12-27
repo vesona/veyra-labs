@@ -58,7 +58,7 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
                 </ul>
               </Part>
             )}
-            <Part small title={a.investigation ? 'What happened' : 'What was wrong'}><RootCause text={a.debrief!.rootCause} /></Part>
+            <Part small title={a.investigation ? 'What happened' : a.job ? 'What the job was' : 'What was wrong'}><RootCause text={a.debrief!.rootCause} /></Part>
             <WhatYouDid attempt={a} small />
             <OtherWays attempt={a} small />
             {a.explanation && <Part small title="Your explanation"><p className="whitespace-pre-wrap">{a.explanation}</p></Part>}

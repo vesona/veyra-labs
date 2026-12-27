@@ -28,7 +28,7 @@
         {
           "command": "sudo -u guest cat /srv/demo/notes.txt",
           "output": "cat: /srv/demo/notes.txt: Permission denied",
-          "note": "guest is neither maria nor an editor, so the last set applies, and it is empty. Running a command as the affected account is the surest test."
+          "note": "`sudo -u guest` runs the command as the account `guest`. guest is neither maria nor an editor, so the last set applies, and it is empty. Running a command as the affected account is the surest test."
         }
       ]
     },

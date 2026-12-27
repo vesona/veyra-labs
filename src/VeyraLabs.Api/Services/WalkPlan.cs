@@ -135,8 +135,8 @@ public static class WalkPlan
             case "chmod" or "chown" or "chgrp" when paths.Length > 0:
                 return Look($"sudo ls -ld {string.Join(' ', paths)}", "Check the owner, group and mode before changing them.",
                     "The mode reads as owner, group, then everyone else.");
-            case "sed" or "tee" or "nano" when last.StartsWith('/'):
-                return Look($"sudo cat {last}", "Read the file before editing it.", "Find the line that does not say what it should.");
+            case "sed" or "tee" or "nano" when last.StartsWith('/') || last.StartsWith('~'):
+                return Look(last.StartsWith('~') ? $"cat {last}" : $"sudo cat {last}", "Read the file before editing it.", "Find the line that does not say what it should.");
             case "usermod" or "gpasswd" or "passwd" or "chage":
                 var name = words.Last(w => !w.StartsWith('-') && w != "-1");
                 if (words[0] == "gpasswd") name = words[^2];
@@ -162,7 +162,10 @@ public static class WalkPlan
             "chmod" => $"Change who may use {last}.",
             "chown" => $"Give {last} the right owner.",
             "chgrp" => $"Give {last} the right group.",
-            "sed" => $"Correct the text of {last}.",
+            "sed" => $"Change the line in {last}. sed does it in one command; opening the file in nano and editing it works as well.",
+            "mkdir" => $"Make the folder {last}. It starts empty.",
+            "cp" when words.Length > 2 => $"Copy {words[^2]} to {last}. The original stays as it was.",
+            "mv" when words.Length > 2 => $"Move {words[^2]} to {last}. Nothing is left under the old name.",
             "usermod" or "gpasswd" or "passwd" or "chage" => "Correct the account.",
             "systemctl" when words[1] == "daemon-reload" => "Tell systemd to read its unit files again.",
             "systemctl" => $"Change the state of {last} with systemctl {words[1]}.",

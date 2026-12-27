@@ -13,7 +13,7 @@
     {
       "title": "Address and port",
       "text": [
-        "A server program listens on an address and a port. `0.0.0.0` means every IPv4 address of the machine. `127.0.0.1` means only programs on the same machine."
+        "A server program waits for connections (it **listens**) on an address and a port. **TCP** is the usual way two programs connect, and **HTTP** is what web browsers and web servers speak over it. `0.0.0.0` means every IPv4 address of the machine. `127.0.0.1` means only programs on the same machine."
       ],
       "walk": [
         {
@@ -24,7 +24,7 @@
         {
           "command": "curl -i http://127.0.0.1:8080/",
           "output": "HTTP/1.1 200 OK",
-          "note": "It answers locally."
+          "note": "`curl` asks for a web page from the terminal. `200` means it worked, and the server answers locally."
         },
         {
           "command": "curl -i http://127.0.0.1:80/",

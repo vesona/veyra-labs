@@ -42,6 +42,19 @@ Work on one stage until it is good before spreading to the next. Stage 1 comes f
   learner could believe.
 - A new lesson goes in order by `order`, and `after` may only name lessons with a lower one.
 
+## A first hands-on task
+
+`files-tidy-desk.exercise.json` is the smallest example of one. It puts files in the learner's home folder
+(`install_home_file`) and checks where they ended up (`home_path_gone`, `home_file_has_line`), never which commands
+were typed. `"writingOptional": true` marks it as a job with nothing broken: the page asks for a plan instead of a
+guess at the fault, and no writing is required.
+
+- **What is checked** comes from Veyra's `Environments/PracticeFiles.cs`.
+- **What the walkthrough says** about each command is in
+  [WalkPlan.cs](../src/VeyraLabs.Api/Services/WalkPlan.cs), in `Change` and `Before`. Add a case there for a new command.
+- **To make another task:** copy the two files (`.exercise.json` and `.play.json`), change the files and checks, list
+  the new id in a lesson's `practice`, then run `.\vl play --problem <id>`.
+
 ## Try it yourself
 
 Each exercise is a little harder than the one before. Undo your change afterward with `git restore <file>`.

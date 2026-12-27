@@ -162,7 +162,7 @@ export default function AttemptPage() {
             {card.resolved && <Recovered checks={card.checks} fresh={graded} project={!!project} />}
             {card.resolved ? <NextStepAfter current={attempt.exerciseId} /> : (
               <p className="note mt-6 [--note:var(--warn)]">
-                The crosses below show what is still wrong. Read what was wrong, then{' '}
+                The crosses below show what is still wrong. {attempt.job ? 'Read what the job was' : 'Read what was wrong'}, then{' '}
                 {attempt.labId ? 'take the ticket again from Problems.' : <><button type="button" className="link cursor-pointer" disabled={!!busy} onClick={() => replay(attempt.seed)}>try this one again</button>.</>}
               </p>
             )}
@@ -188,7 +188,7 @@ export default function AttemptPage() {
             )}
 
             <WhatYouDid attempt={attempt} />
-            <h3 className="mt-7 font-serif text-lg font-semibold">{project ? 'One way to build it' : 'What was wrong'}</h3>
+            <h3 className="mt-7 font-serif text-lg font-semibold">{project ? 'One way to build it' : attempt.job ? 'What the job was' : 'What was wrong'}</h3>
             <RootCause className="reading mt-1" text={attempt.debrief.rootCause} />
             <OtherWays attempt={attempt} />
             <RelatedLessons exerciseId={attempt.exerciseId} />
@@ -228,10 +228,10 @@ export default function AttemptPage() {
           <ol className="mt-6">
             <li className="mb-5"><WhatIsChecked what={project?.script === 'powershell' ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></li>
             {!project && !attempt.labId && <NewHere />}
-            <Step number={1} done={!!attempt.hypothesis} title={project ? 'Plan it' : 'Form a hypothesis'} htmlFor="hypothesis"
-              help={(project ? 'What will you make, and in what order?' : 'What do you think is wrong, and why? A first guess is fine.') + (free ? ' Optional.' : ' Required before the first hint.')}>
+            <Step number={1} done={!!attempt.hypothesis} title={project || attempt.job ? 'Plan it' : 'Form a hypothesis'} htmlFor="hypothesis"
+              help={(project ? 'What will you make, and in what order?' : attempt.job ? 'What will you do first?' : 'What do you think is wrong, and why? A first guess is fine.') + (free ? ' Optional.' : ' Required before the first hint.')}>
               <Saved id={`attempt.${attempt.id}.hypothesis`} saved={attempt.hypothesis}>
-                <textarea id="hypothesis" rows={3} value={hypothesis} onChange={(e) => setHypothesis(e.target.value)} placeholder={project ? 'First I will … then … and check it by …' : 'I think the problem is … because …'} />
+                <textarea id="hypothesis" rows={3} value={hypothesis} onChange={(e) => setHypothesis(e.target.value)} placeholder={project || attempt.job ? 'First I will … then … and check it by …' : 'I think the problem is … because …'} />
                 <p className="text-sm text-muted">{free ? 'At least 20 characters if you save one.' : toGo(hypothesis)}</p>
                 <Button size="sm" variant="secondary" className="mt-2" disabled={!!busy || hypothesis.trim().length < 20 || hypothesis === attempt.hypothesis}
                   onClick={() => act('hypothesis', 'hypothesis', { text: hypothesis })}>
@@ -255,7 +255,7 @@ export default function AttemptPage() {
               </div>
             </Step>
 
-            <Step number={3} title={project ? 'Explain and submit' : 'Explain and check'} htmlFor="explanation" help={project ? 'Say what you built and why it is set up that way.' : 'Explain the cause and what you changed.'} last>
+            <Step number={3} title={project ? 'Explain and submit' : attempt.job ? 'Check your work' : 'Explain and check'} htmlFor="explanation" help={project ? 'Say what you built and why it is set up that way.' : attempt.job ? 'Look once more, then press the button. A note is optional.' : 'Explain the cause and what you changed.'} last>
               <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : 'The cause was … I fixed it by … I checked it with …'} />
               <p className="text-sm text-muted">{walked ? 'Optional after a walkthrough.' : free ? 'Optional.' : toGo(explanation)}</p>
               <div className="mt-2">

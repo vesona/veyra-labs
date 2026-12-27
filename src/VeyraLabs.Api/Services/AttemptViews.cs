@@ -46,6 +46,7 @@ public sealed partial class AttemptService
             a.ResultJson.Length == 0 ? null : JsonSerializer.Deserialize(a.ResultJson, AppJson.Default.Debrief), rows.Review(a.Id), rows.Tutor(a.Id), a.Failure, a.SaveName.Length > 0 ? a.SavedAt : null, rows.Events(a.Id), [], a.Box.Length > 0)
         {
             WritingOptional = a.WritingOptional,
+            Job = definition?.WritingOptional == true,
             Project = exercise is { Project: true }
                 ? new(exercise.Deliverables, exercise.Constraints, exercise.Checks.Select(c => c.Label).ToArray(), exercise.Script is { } script ? script.Language ?? "bash" : null,
                     // Every project the simulator runs has a desktop of its own, apart from scripting tasks, which are worked

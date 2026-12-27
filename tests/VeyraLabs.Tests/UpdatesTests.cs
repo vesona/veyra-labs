@@ -20,7 +20,9 @@ public sealed class UpdatesTests : IDisposable
         {"tag_name":"{{tag}}","name":"{{name}}","draft":{{(draft ? "true" : "false")}},"prerelease":true,"body":"{{body}}",
          "html_url":"https://github.com/{{repository}}/releases/tag/{{tag}}",
          "assets":[{"name":"VeyraLabs-{{tag}}-win-x64.zip","digest":"sha256:{{new string('a', 64)}}",
-                    "browser_download_url":"https://github.com/{{repository}}/releases/download/{{tag}}/VeyraLabs-{{tag}}-win-x64.zip"}]}
+                    "browser_download_url":"https://github.com/{{repository}}/releases/download/{{tag}}/VeyraLabs-{{tag}}-win-x64.zip"},
+                   {"name":"VeyraLabs-{{tag}}-linux-x64.tar.gz",
+                    "browser_download_url":"https://github.com/{{repository}}/releases/download/{{tag}}/VeyraLabs-{{tag}}-linux-x64.tar.gz"}]}
         """;
 
     private static NewRelease? Newest(string running, params string[] releases) =>

@@ -47,6 +47,11 @@ The goal and the stages are in [learning.md](learning.md). Done, not pushed:
   job a ticket note check by words only, with the questions that were worth asking. No model grades it. Not yet tried by
   a real beginner, and the word check can be wrong either way.
 
+For owning the code: [map.md](map.md) traces a submit to its grade, [running.md](running.md) covers running without
+Windows, and [practice-ideas.md](practice-ideas.md) lists five changes to try. `vl` now finds Veyra in a clone named
+`veyra-labs`. In a fresh clone the .NET tests, the played problem and the web build ran; `start.ps1` and Visual Studio
+were not tried.
+
 To check against a source, exactly:
 
 - `windows-pc-network`: what a `169.254.` address means, `ipconfig /renew` and `/flushdns`, `nslookup`,

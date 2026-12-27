@@ -19,6 +19,7 @@ Look at `ports.lesson.json` for a finished one.
 - Command output must be real: run it on a real system, or ask the owner to. Never invent it.
 - A Windows lesson's id starts `windows-` and sets `"os"`.
 - Say why as well as how.
+- Teach the idea, never one problem's answer. See the rule in [learning.md](../learning.md).
 - A check should put the reader in a situation and ask what to do or conclude. Each wrong answer is a mistake someone
   would really make, and `why` explains the reasoning.
 - Today's "next step" is built from lessons and their `practice` lists (`Services/LearningPath.cs`): a problem in no

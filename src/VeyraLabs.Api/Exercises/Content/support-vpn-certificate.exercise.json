@@ -5,7 +5,7 @@
   "category": "Support",
   "difficulty": 2,
   "estimatedMinutes": 15,
-  "ticket": "{who} is working from home and the VPN will not connect. Ordinary websites open. The VPN settings and log, and a message from IT, are in the folder vpn in your home folder. Get the profile right without weakening it, and write the ticket note.",
+  "ticket": "{who} is working from home and the VPN will not connect. Ordinary websites open. The VPN settings and log, and the company's list of servers, are in the folder vpn in your home folder. Get the profile right without weakening it, and write the ticket note.",
   "learningObjectives": [
     "Read what an error proves before acting on it",
     "Fix a certificate error without switching the check off"
@@ -39,8 +39,8 @@
     {
       "op": "install_home_file",
       "args": {
-        "path": "vpn/it-notice.txt",
-        "text": "From: IT\nSubject: VPN server renamed\n\nThe VPN server is now vpn.veyra.internal. The old name still points to it until the end of the month,\nbut its certificate carries only the new name.\nSign-in stays with your certificate. Only company traffic goes through the VPN.\n"
+        "path": "vpn/company-servers.txt",
+        "text": "Company servers (kept by IT)\n\nmail.veyra.internal      mail\nfiles.veyra.internal     shared files\nvpn.veyra.internal       VPN\nvpn-old.veyra.internal   old VPN name, to be removed. Its certificate is no longer renewed.\n"
       }
     }
   ],
@@ -98,7 +98,7 @@
   "hints": [
     "The log shows how far the connection got. What already works?",
     "The server answered and its certificate is valid. What does the last line say does not match?",
-    "Compare the server line with the name the certificate was issued to.",
+    "Compare the server line with the name on the certificate, and check that name against the company's list.",
     "In ~/vpn/client.conf set server=vpn.veyra.internal."
   ],
   "rootCause": "The profile still used the server's old name. The certificate carries only the new one, so the laptop refused it, as it should.",
@@ -112,7 +112,7 @@
   ],
   "judgment": [
     {
-      "question": "Suppose IT's message were not there, and the certificate named a server you had never heard of. What do you do?",
+      "question": "Suppose the certificate had named a server that is not on the company's list. What do you do?",
       "best": "Stop, and ask the VPN's owner before going on",
       "others": [
         "Use the name in the certificate and try again",

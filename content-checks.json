@@ -61,7 +61,7 @@
     "lesson/text-pipelines": {"version":"Ubuntu 26.04","on":"2026-12-27","source":"examples run on an Ubuntu 26.04.1 VM; https://man7.org/linux/man-pages/man1/uniq.1.html","hash":"8a46c4d73c"},
     "lesson/timers": {"version":"Ubuntu 26.04","on":"2026-12-24","hash":"cd6ff486f5","source":"https://manpages.ubuntu.com/manpages/resolute/man5/systemd.timer.5.html"},
     "lesson/tls-certificates": {"version":"Ubuntu 26.04","on":"2026-12-23","source":"examples run on an Ubuntu 26.04.1 VM; https://www.rfc-editor.org/rfc/rfc5280","hash":"dde2c37000"},
-    "lesson/tracing-a-request": {"version":"Ubuntu 26.04","on":"2026-12-24","source":"https://manpages.ubuntu.com/manpages/resolute/man8/ss.8.html (way step, worked example and one question added 2026-12-27; example run in the simulator, not on a VM)","hash":"b8810250cd"},
+    "lesson/tracing-a-request": {"version":"Ubuntu 26.04","on":"2026-12-24","source":"https://manpages.ubuntu.com/manpages/resolute/man8/ss.8.html (way step, worked example and one question added 2026-12-27; example run in the simulator, not on a VM) ; fault walk replaced 12-27 with output from an Ubuntu 26.04 container","hash":"d6e6bcd90c"},
     "lesson/tuning-rules": {"version":"Ubuntu 26.04","on":"2026-12-24","source":"https://owasp.org/www-community/attacks/Password_Spraying_Attack (two questions added 2026-12-27 from the lesson's own text, not rechecked)","hash":"9596aef816"},
     "lesson/unit-dependencies": {"version":"Ubuntu 26.04","on":"2026-12-24","source":"https://manpages.ubuntu.com/manpages/resolute/man5/systemd.unit.5.html","hash":"c65b39a958"},
     "lesson/users-and-groups": {"version":"Ubuntu 26.04","on":"2026-12-27","source":"https://manpages.ubuntu.com/manpages/resolute/man8/usermod.8.html","hash":"85123d90ef"},

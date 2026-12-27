@@ -28,7 +28,7 @@
       "op": "install_home_file",
       "args": {
         "path": "mail/account.conf",
-        "text": "# Mail settings for {who}\naddress={who}@veyra.internal\nincoming_server=mail.veyra.internal\nincoming_port=993\nincoming_security=tls\noutgoing_server=mail.veyra.internal\noutgoing_port=25\noutgoing_security=none\ncheck_certificate=yes\n"
+        "text": "# Mail settings for {who}\n# security can be: none, tls (encrypted from the start) or starttls\naddress={who}@veyra.internal\nincoming_server=mail.veyra.internal\nincoming_port=993\nincoming_security=tls\noutgoing_server=mail.veyra.internal\noutgoing_port=25\noutgoing_security=none\ncheck_certificate=yes\n"
       }
     },
     {
@@ -42,7 +42,7 @@
       "op": "install_home_file",
       "args": {
         "path": "mail/it-notice.txt",
-        "text": "From: IT\nSubject: Mail changes from this week\n\nPort 25 is now only for mail between servers. Staff programs no longer reach it.\n\nTo send, staff programs use mail.veyra.internal port 587 with STARTTLS and your usual sign-in.\nPort 110 and port 143 are closed. Reading mail on port 993 has not changed.\nDo not turn certificate checking off. If you see a certificate warning, call us.\n"
+        "text": "From: IT\nSubject: Mail changes from this week\n\nPort 25 is now only for mail between servers. Staff programs no longer reach it.\n\nStaff programs now send through the server's submission service, with your usual sign-in.\nIt starts each connection plain and then switches it to encryption.\nPorts 110 and 143 are closed. Reading mail has not changed.\nDo not turn certificate checking off. If you see a certificate warning, call us.\n"
       }
     }
   ],
@@ -109,7 +109,7 @@
   "hints": [
     "Read the log first. Which direction works and which does not?",
     "Then read what IT sent, and compare it with the outgoing lines of account.conf.",
-    "Two outgoing lines are out of date: the port and the kind of encryption.",
+    "Which port does a mail program hand new mail to, and what is it called when a plain connection switches to encryption?",
     "In ~/mail/account.conf set outgoing_port=587 and outgoing_security=starttls."
   ],
   "rootCause": "The mail program still sent on port 25 without encryption. Staff programs can no longer reach that port, so sending timed out while reading on 993 kept working.",

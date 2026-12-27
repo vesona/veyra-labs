@@ -35,6 +35,11 @@ Work on one stage until it is good before spreading to the next. Stage 1 comes f
 
 ## Writing a lesson that teaches
 
+The owner's rule: lessons cover the whole field, at least at a high level. A lesson is not a guide to a problem in the
+app. It teaches how something works and why, so that the learner can reason about problems they have not seen.
+
+- Never walk through, or give away, a problem's fault or fix. Use a made-up service, port and file for examples.
+  Linking the problem in `practice` is fine.
 - Teach a command before any problem needs it.
 - Say what it is for, what it prints, and what can go wrong.
 - Run every command and copy its real output. [The recipe](agents/lesson.md) says how.

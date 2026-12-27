@@ -53,6 +53,31 @@ public sealed class ScriptGateTests : IDisposable
         Assert.False((await attempts.SubmitAsync(id, "I wrote a script that lists big files.", code)).Debrief!.Card!.Resolved);
     }
 
+    [Fact]
+    public async Task A_script_changed_by_someone_without_the_code_is_not_graded()
+    {
+        var store = new Store(Path.Combine(_folder, "test.db"));
+        var attempts = new AttemptService(store, new ExerciseLibrary(), new VmwareLabs(null!, null!, store, _ => false))
+        {
+            Key = new ScriptKey(Path.Combine(_folder, "script-code.txt")),
+        };
+        var code = attempts.Key.Read();
+        var id = (await attempts.StartAsync("script-big-files", null, 1, false)).Id;
+        await attempts.AllowScriptsAsync(id, code);
+        var mark = Path.Combine(_folder, "ran.txt");
+        await attempts.RunScriptAsync(id, new ScriptRequest($"Set-Content -LiteralPath '{mark}' -Value ran\n"));
+
+        await Assert.ThrowsAsync<LabException>(() => attempts.CheckProgressAsync(id, code));
+        await Assert.ThrowsAsync<LabException>(() => attempts.SubmitAsync(id, "I wrote a script that lists big files.", code));
+        Assert.False(File.Exists(mark));
+
+        // Once it has been read with the code it is on screen, and is graded.
+        await attempts.ReadScriptAsync(id, code);
+        if (PowerShellRunner.Find() is null) return;
+        await attempts.CheckProgressAsync(id, code);
+        Assert.True(File.Exists(mark));
+    }
+
     // Saving needs no code, so everything that reads an attempt must be sure never to run what was saved.
     [Fact]
     public async Task Looking_at_a_task_never_runs_its_script()

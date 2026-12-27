@@ -158,6 +158,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
             if (!exercise.Project) throw new LabException("A problem is checked when you submit it.", 409);
             RequirePower(attempt);
             RequireAllowed(id, exercise, code);
+            if (exercise.Script is not null) RequireSeen(id, exercise, (SimulatedLab)Environment(attempt));
             var outcomes = await Recording(id, "Checking the work failed", () => RunChecksAsync(Environment(attempt), exercise, codeGiven: true));
             store.AddEvent(id, "Checked progress", $"{outcomes.Count(c => c.Passed)} of {outcomes.Length} requirements met.");
             // A script is written, not typed at the server, so its runs are its steps.

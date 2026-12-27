@@ -25,6 +25,7 @@ public sealed partial class AttemptService
             var exercise = ExerciseLibrary.Instantiate(Exercise(attempt), attempt.Seed);
             RequirePower(attempt);
             RequireAllowed(id, exercise, code);
+            if (exercise.Script is not null) RequireSeen(id, exercise, (SimulatedLab)Environment(attempt));
             // Another server being down is never graded.
             if (attempt.LabId is null && Environment(attempt) is SimulatedLab own) own.Machine.CutOffFrom = null;
             var outcomes = await Recording(id, "Checking the work failed", () => RunChecksAsync(Environment(attempt), exercise, codeGiven: true));

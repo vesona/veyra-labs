@@ -101,8 +101,10 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
     if (!file?.unlocked && !pasted) return
     if (!file?.unlocked) keepScriptCode(pasted)
     try {
-      setFile(await post<File>(`${url}/allow`))
+      await post(`${url}/allow`)
       setFailure('')
+      // Read again with the code, so what is on screen is what gets checked.
+      await load()
     } catch (e) {
       if (!file?.unlocked) keepScriptCode('')
       setFailure((e as Error).message)

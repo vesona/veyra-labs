@@ -1,0 +1,110 @@
+{
+  "id": "support-cloud-open-door",
+  "version": 1,
+  "title": "Strangers keep trying to sign in to the cloud server",
+  "category": "Support",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "ticket": "The sign-in log of our rented cloud server is full of attempts by people we do not know. {who} manages the server from the office and must still be able to. Its firewall rules, the log and the office's addresses are in the folder cloud in your home folder. Close what should not be open, keep what must work, and write the ticket note.",
+  "learningObjectives": [
+    "Read cloud firewall rules",
+    "Narrow who can reach a management port without locking yourself out"
+  ],
+  "skills": [
+    "support",
+    "networking"
+  ],
+  "variables": {
+    "who": [
+      "sam",
+      "priya",
+      "marek"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "cloud/firewall-rules.txt",
+        "text": "# Only what a rule allows gets in. from= takes one address, or any.\nrule=web port=443 from=any\nrule=remote-desktop port=3389 from=any\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "cloud/sign-in.log",
+        "text": "02:14:07 remote-desktop 198.51.100.23 administrator failed\n02:14:09 remote-desktop 198.51.100.23 admin failed\n02:31:50 remote-desktop 192.0.2.201 scanner failed\n08:05:11 remote-desktop 203.0.113.10 {who} succeeded\n09:12:40 web 192.0.2.77 customer page served\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "cloud/addresses.txt",
+        "text": "The office reaches the internet from 203.0.113.10.\nCustomers use the website on port 443 from anywhere.\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "narrow",
+      "type": "home_file_has_line",
+      "label": "Remote desktop is allowed from the office only",
+      "args": {
+        "path": "cloud/firewall-rules.txt",
+        "line": "rule=remote-desktop port=3389 from=203.0.113.10"
+      }
+    },
+    {
+      "id": "open",
+      "type": "home_file_lacks_line",
+      "label": "Remote desktop is no longer open to everyone",
+      "args": {
+        "path": "cloud/firewall-rules.txt",
+        "line": "rule=remote-desktop port=3389 from=any"
+      },
+      "collateral": false
+    },
+    {
+      "id": "web",
+      "type": "home_file_has_line",
+      "label": "Customers still reach the website",
+      "args": {
+        "path": "cloud/firewall-rules.txt",
+        "line": "rule=web port=443 from=any"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Which port are the strangers trying, and which rule lets them reach it?",
+    "A rule says who may come in. Who really needs this one?",
+    "The office always arrives from the same public address.",
+    "In ~/cloud/firewall-rules.txt change the remote-desktop rule to from=203.0.113.10."
+  ],
+  "rootCause": "The rule for remote desktop allowed every address on the internet, so anyone could try passwords. Only the office needs it.",
+  "takeaways": [
+    "Management ports should be reachable only from where they are managed.",
+    "A website is meant to be open. Treat each rule by what it is for."
+  ],
+  "cause": "Remote desktop was allowed in from any address on the internet",
+  "causeOthers": [
+    "The administrator password had been published on a public web page",
+    "The rule for the website on port 443 also let people sign in",
+    "The office router passed every outside connection to the server"
+  ],
+  "solution": [
+    "sed -i '/remote-desktop/s/from=any/from=203.0.113.10/' ~/cloud/firewall-rules.txt"
+  ],
+  "judgment": [
+    {
+      "question": "Before you save a new rule for the port you are connected through, what do you check?",
+      "best": "That your own address is allowed, and there is another way in",
+      "others": [
+        "That the website still opens from your phone",
+        "That the server was restarted this week",
+        "That nobody else has a copy of the old rules"
+      ],
+      "why": "A wrong rule on your own way in can lock you out of a server you cannot walk up to."
+    }
+  ]
+}

@@ -120,7 +120,8 @@
     }
   ],
   "practice": [
-    "support-vague-report"
+    "support-vague-report",
+    "support-wifi-sign-in"
   ],
   "builder": true
 }

@@ -1,0 +1,136 @@
+{
+  "id": "support-printer-moved",
+  "version": 1,
+  "title": "Print jobs wait and never come out",
+  "category": "Support",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "ticket": "Nothing {who} sends to the front desk printer comes out, and the printer's screen says Ready. The queue settings, its log, the printer's own network page and the list of reserved addresses are in the folder printing in your home folder. The printer keeps the address it has now. Get the queue to reach it, make sure this cannot happen the same way again, and write the ticket note.",
+  "learningObjectives": [
+    "Tell a printer fault from a network fault",
+    "Fix the cause as well as today's symptom"
+  ],
+  "skills": [
+    "support",
+    "networking"
+  ],
+  "variables": {
+    "who": [
+      "sam",
+      "priya",
+      "marek"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "printing/queue.conf",
+        "text": "# Print queue on {who}'s computer\nprinter=Front desk\naddress=10.66.2.41\nport=9100\ndriver=pcl\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "printing/queue.log",
+        "text": "13:58 job 31 (invoice.pdf) added\n13:58 job 31 waiting: 10.66.2.41 port 9100 did not answer\n14:02 job 32 (labels.pdf) added\n14:02 job 32 waiting behind job 31\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "printing/network-page.txt",
+        "text": "Printed from the front desk printer's own menu today\n\nstatus: Ready\nhardware address: 00-1B-44-11-3A-B7\nIP address: 10.66.2.87\nobtained by: DHCP\nraw printing port: 9100\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "printing/reservations.txt",
+        "text": "# Addresses the DHCP server keeps for one device each\n# reserve HARDWARE-ADDRESS IP-ADDRESS\nreserve 00-1B-44-11-2F-09 10.66.2.20\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "address",
+      "type": "home_file_has_line",
+      "label": "The queue points at the printer's address",
+      "args": {
+        "path": "printing/queue.conf",
+        "line": "address=10.66.2.87"
+      }
+    },
+    {
+      "id": "reserved",
+      "type": "home_file_has_line",
+      "label": "The address is reserved for the printer",
+      "args": {
+        "path": "printing/reservations.txt",
+        "line": "reserve 00-1B-44-11-3A-B7 10.66.2.87"
+      }
+    },
+    {
+      "id": "port",
+      "type": "home_file_has_line",
+      "label": "The port is unchanged",
+      "args": {
+        "path": "printing/queue.conf",
+        "line": "port=9100"
+      },
+      "collateral": true
+    },
+    {
+      "id": "stale",
+      "type": "home_file_lacks_line",
+      "label": "The queue no longer names the old address",
+      "args": {
+        "path": "printing/queue.conf",
+        "line": "address=10.66.2.41"
+      }
+    },
+    {
+      "id": "others",
+      "type": "home_file_has_line",
+      "label": "The other reservation is still there",
+      "args": {
+        "path": "printing/reservations.txt",
+        "line": "reserve 00-1B-44-11-2F-09 10.66.2.20"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "The printer says it is ready. Where does the log say a job stops?",
+    "Compare where the queue sends jobs with where the printer says it is.",
+    "The printer asks DHCP for its address. What stops it from getting another one next time?",
+    "Set address=10.66.2.87 in ~/printing/queue.conf and add the line reserve 00-1B-44-11-3A-B7 10.66.2.87 to ~/printing/reservations.txt."
+  ],
+  "rootCause": "The printer asked DHCP for an address and was given a new one. The queue still sent jobs to the old one. A reservation keeps the address from changing again.",
+  "takeaways": [
+    "A job that stays in the queue has not reached the printer.",
+    "A device that others must find needs an address that does not change."
+  ],
+  "cause": "The printer got a new address and the queue kept the old one",
+  "causeOthers": [
+    "The print service on the computer had stopped and not come back",
+    "The queue used a driver that this printer cannot understand",
+    "The printer had a paper jam and was holding back every job"
+  ],
+  "solution": [
+    "sed -i 's/^address=.*/address=10.66.2.87/' ~/printing/queue.conf",
+    "echo 'reserve 00-1B-44-11-3A-B7 10.66.2.87' >> ~/printing/reservations.txt"
+  ],
+  "judgment": [
+    {
+      "question": "Two jobs are waiting and one is a large print run of someone else's. What do you do before clearing the queue?",
+      "best": "Ask the owner whether to keep or remove it",
+      "others": [
+        "Remove every job so the queue starts clean",
+        "Restart the computer and see what is left",
+        "Send the same jobs again straight away"
+      ],
+      "why": "Clearing a queue throws away other people's work, and resending can print it twice."
+    }
+  ]
+}

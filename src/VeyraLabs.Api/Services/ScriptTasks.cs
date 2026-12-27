@@ -48,6 +48,9 @@ public sealed partial class AttemptService
         finally { gate.Release(); }
     }
 
+    /// <summary>Saves a practice server and waits for the disk, for what the learner wrote in an editor.</summary>
+    public void Keep(string id, SimulatedLab lab) => store.SaveSim(id, lab.Machine.Export());
+
     /// <summary>Saves what the editor holds, unless it holds nothing new, and runs the command if there is one.</summary>
     public async Task<ScriptRun> RunScriptAsync(string id, ScriptRequest request, string? code = null)
     {
@@ -74,7 +77,7 @@ public sealed partial class AttemptService
                 var result = shell.Run(command);
                 (output, error, exit) = (result.Output, result.Error, result.Code);
             }
-            sim.Changed?.Invoke();
+            Keep(id, sim);
             return new ScriptRun(TextOf(sim, task), output, error, exit);
         }
         finally { gate.Release(); }

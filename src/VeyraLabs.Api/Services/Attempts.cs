@@ -10,7 +10,11 @@ using VeyraLabs.Api.Labs.Vmware;
 namespace VeyraLabs.Api.Services;
 
 public sealed record ExerciseSummary(string Id, string Title, string Category, int Difficulty, int EstimatedMinutes, string Ticket,
-    string[] Prerequisites, int Attempts, bool Solved, int? BestScore, bool Custom, string[] Tools, string[] Skills, bool Simulated);
+    string[] Prerequisites, int Attempts, bool Solved, int? BestScore, bool Custom, string[] Tools, string[] Skills, bool Simulated)
+{
+    /// <summary>It never asks for writing, whatever the setting says, so starting it offers no choice.</summary>
+    public bool WritingOptional { get; init; }
+}
 
 public sealed record HintView(int Level, string Text, DateTimeOffset RequestedAt);
 
@@ -139,7 +143,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         // The ticket is previewed with the first variable values; each attempt gets its own.
         return library.All.Select(d => ExerciseLibrary.Instantiate(d, 0)).Select(d => new ExerciseSummary(d.Id, d.Title, d.Category,
             d.Difficulty, d.EstimatedMinutes, d.Ticket, d.Prerequisites, attempts[d.Id].Count(), attempts[d.Id].Any(a => a.Resolved),
-            attempts[d.Id].Max(a => a.Score), library.IsCustom(d.Id), Families.Tools(d), Families.Skills(d), d.Simulated)).ToArray();
+            attempts[d.Id].Max(a => a.Score), library.IsCustom(d.Id), Families.Tools(d), Families.Skills(d), d.Simulated) { WritingOptional = d.WritingOptional }).ToArray();
     }
 
     public ProjectSummary[] Projects()

@@ -12,7 +12,8 @@ export function WritingChoice({ label = 'Require a written hypothesis and explan
 }
 
 /** What grading looks at, said once above the steps of an open exercise. */
-export function WhatIsChecked({ what }: { what: string }) {
+export function WhatIsChecked({ what, noWriting }: { what: string; noWriting?: boolean }) {
+  if (noWriting) return <p className="note text-sm [--note:var(--line)]"><b>Checked: what you do on the server.</b> No writing is needed.</p>
   return (
     <p className="note text-sm [--note:var(--line)]">
       <b>Checked: {what}.</b> What you write does not change the score. Write it anyway: it trains how you think, and

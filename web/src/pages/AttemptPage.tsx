@@ -256,7 +256,7 @@ export default function AttemptPage() {
 
         {active && !walking && (
           <ol className="mt-6">
-            <li className="mb-5"><WhatIsChecked what={project?.script === 'powershell' ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></li>
+            <li className="mb-5"><WhatIsChecked noWriting={attempt.job} what={project?.script === 'powershell' ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></li>
             {!project && !attempt.labId && <NewHere />}
             <Step number={1} done={!!attempt.hypothesis} title={project || attempt.job ? 'Plan it' : 'Form a hypothesis'} htmlFor="hypothesis"
               help={(project ? 'What will you make, and in what order?' : attempt.job ? 'What will you do first?' : 'What do you think is wrong, and why? A first guess is fine.') + (free ? ' Optional.' : ' Required before the first hint.')}>
@@ -265,7 +265,7 @@ export default function AttemptPage() {
                 <p className="text-sm text-muted">{free ? 'At least 20 characters if you save one.' : toGo(hypothesis)}</p>
                 <Button size="sm" variant="secondary" className="mt-2" disabled={!!busy || hypothesis.trim().length < 20 || hypothesis === attempt.hypothesis}
                   onClick={() => act('hypothesis', 'hypothesis', { text: hypothesis })}>
-                  {attempt.hypothesis && hypothesis === attempt.hypothesis ? 'Saved' : project ? 'Save plan' : 'Save hypothesis'}
+                  {attempt.hypothesis && hypothesis === attempt.hypothesis ? 'Saved' : project || attempt.job ? 'Save plan' : 'Save hypothesis'}
                 </Button>
               </Saved>
             </Step>
@@ -281,7 +281,7 @@ export default function AttemptPage() {
                   onClick={() => act('hint', 'hints')}>
                   Get a hint
                 </Button>
-                <span className="text-sm text-muted">{!free && !attempt.hypothesis ? `Save your ${project ? 'plan' : 'hypothesis'} in step 1 to unlock hints.` : `${attempt.hints.length} of ${attempt.hintCount} used · −10 points each`}</span>
+                <span className="text-sm text-muted">{!free && !attempt.hypothesis ? `Save your ${project || attempt.job ? 'plan' : 'hypothesis'} in step 1 to unlock hints.` : `${attempt.hints.length} of ${attempt.hintCount} used · −10 points each`}</span>
               </div>
             </Step>
 

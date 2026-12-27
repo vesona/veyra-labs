@@ -11,7 +11,7 @@ in TypeScript (`web/src`). A second repository next to this one, `Veyra`, holds 
 | `Program.cs` | Starts the app. Its `api.Map...` lines lead to the addresses the pages call, which live beside the code they use (`AttemptApi.cs`, `LabApi.cs`) |
 | `Exercises` | The problems: one file each in `Content`, and the C# that loads them |
 | `Services` | What happens with a problem: start, check, hint, score, walk through |
-| `Questions`, `Learning` | Multiple-choice questions and lessons |
+| `Questions`, `Learning` | Multiple-choice questions and lessons ([how they work](learning.md)) |
 | `Investigations`, `Soc` | Security cases and alert shifts |
 | `Drills`, `Preferences` | Timed number drills, and settings |
 | `Data` | Saves your progress |

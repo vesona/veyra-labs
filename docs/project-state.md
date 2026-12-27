@@ -25,6 +25,13 @@ and Windows problems only.
 Also decided, with no version yet: support calls from people who explain things badly, and a skills map
 ([roadmap.md](roadmap.md)).
 
+## Learning quality (from 12-27)
+
+The goal and the stages are in [learning.md](learning.md). Done: two lessons on files and editing before anything
+asks for them, checks that ask about situations in the first two lessons, and lesson checks that keep a missed answer
+hidden until asked for. Next: hands-on practice for the first lessons, then the other early lessons' checks, then
+Windows lessons, which are short. Not yet read by a real beginner.
+
 ## Unfinished work
 
 - **Practice racks**: built and committed on branch `practice-racks` in both repositories, **only on the owner's

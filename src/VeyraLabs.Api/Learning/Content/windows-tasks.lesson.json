@@ -13,7 +13,7 @@
       "title": "Trigger, action and principal",
       "text": [
         "A scheduled task has a **trigger** (when), an **action** (what to run) and a **principal** (as which account). `Get-ScheduledTask` shows all three.",
-        "A disabled task never runs, whatever its trigger says."
+        "A disabled task ignores its triggers."
       ],
       "walk": [
         {
@@ -73,7 +73,7 @@
         "Whether someone was signed in to watch",
         "Whether the report file is large"
       ],
-      "why": "A disabled task never runs, whatever its trigger says."
+      "why": "A disabled task ignores its triggers."
     }
   ],
   "practice": [

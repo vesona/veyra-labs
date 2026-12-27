@@ -43,14 +43,14 @@
       "title": "Sizes",
       "text": [
         "A longer prefix means a smaller network. The bits left over count the addresses: a `/24` leaves 8, so it holds 256. A `/25` holds 128, and a `/26` holds 64.",
-        "In an ordinary network two addresses are taken. The first names the network itself, and the last is the **broadcast** address, which reaches everyone on it. So a `/24` has room for 254 computers, and a `/26` for 62.",
+        "In an ordinary network two addresses are taken. The first names the network itself, and the last is the **broadcast** address, which reaches everyone on it. So a `/24` has room for 254 devices, the router among them, and a `/26` for 62.",
         "A `/26` cuts `192.168.1.0/24` into four blocks that start at `.0`, `.64`, `.128` and `.192`."
       ]
     },
     {
       "title": "When the mask is wrong",
       "text": [
-        "A wrong prefix often breaks only part of the network. If it is too long, a computer treats a neighbour as far away and sends to the router instead. If it is too short, it treats a far address as a neighbour, tries to reach it directly and gets no answer.",
+        "A wrong prefix often breaks only part of the network. If it is too long, a computer treats a neighbour as far away and sends to the router instead. If it is too short, it treats a far address as a neighbour, tries to reach it directly and usually gets no answer.",
         "So when one computer reaches some things and not others, compare its address, prefix and gateway with a neighbour that works."
       ]
     }

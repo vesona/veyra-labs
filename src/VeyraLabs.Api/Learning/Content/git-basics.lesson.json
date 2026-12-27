@@ -1,0 +1,145 @@
+{
+  "id": "git-basics",
+  "order": 58,
+  "title": "Git: a history you can go back to",
+  "skill": "shell",
+  "difficulty": 2,
+  "minutes": 15,
+  "summary": "Record changes to text files, see what changed, and undo it safely.",
+  "after": [
+    "changing-files",
+    "redirection"
+  ],
+  "parts": [
+    {
+      "title": "Recording a change",
+      "text": [
+        "**Git** keeps the history of a folder of text files. That folder, with its history in `.git`, is a **repository**.",
+        "A change is recorded in two steps. `git add` puts it in the **staging area**, the list of what the next commit holds. `git commit` saves that list with your name, the time and a message saying why. `git status -s` shows what is new (`??`) or changed (`M`).",
+        "Before the first commit, tell git who you are with `git config --global user.name` and `user.email`."
+      ],
+      "walk": [
+        {
+          "command": "git init -b main",
+          "output": "Initialized empty Git repository in /home/student/conf/.git/",
+          "note": "Start a history in the current folder."
+        },
+        {
+          "command": "git status -s",
+          "output": "?? web.conf",
+          "note": "Git sees the file and is not yet keeping it."
+        },
+        {
+          "command": "git add web.conf",
+          "output": "",
+          "note": "It prints nothing."
+        },
+        {
+          "command": "git commit -m \"Add web settings\"",
+          "output": "[main (root-commit) 38ff1e7] Add web settings\n 1 file changed, 2 insertions(+)\n create mode 100644 web.conf",
+          "note": "`38ff1e7` names this commit."
+        }
+      ]
+    },
+    {
+      "title": "Seeing what changed",
+      "text": [
+        "`git diff` shows changes that are not staged yet, and `git diff --staged` those that are. `git log --oneline` lists commits, newest first, and `git show` with a commit's name prints what it changed."
+      ],
+      "walk": [
+        {
+          "command": "git diff",
+          "output": "diff --git a/web.conf b/web.conf\nindex da93575..d7d669e 100644\n--- a/web.conf\n+++ b/web.conf\n@@ -1,2 +1,2 @@\n-port=80\n+port=8080\n workers=2",
+          "note": "Read this before you commit."
+        }
+      ]
+    },
+    {
+      "title": "Undoing",
+      "text": [
+        "`git restore file` throws away changes you have not staged, and they cannot be brought back. `git restore --staged file` only takes a file off the staging area.",
+        "`git revert` makes a new commit that undoes an older one, so the history stays true and others can follow it. `git reset --hard` removes commits and uncommitted work, so leave it alone on anything shared."
+      ],
+      "walk": [
+        {
+          "command": "git revert --no-edit HEAD",
+          "output": "[main 7cfc7d5] Revert \"Move to port 8080\"\n Date: Sun Dec 27 10:00:00 2026 +0000\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+          "note": "`HEAD` is the newest commit."
+        },
+        {
+          "command": "git log --oneline",
+          "output": "7cfc7d5 Revert \"Move to port 8080\"\n78e160b Move to port 8080\n38ff1e7 Add web settings",
+          "note": "Both the change and its undoing are on record."
+        }
+      ]
+    },
+    {
+      "title": "Branches and conflicts",
+      "text": [
+        "A **branch** is a separate line of commits. Try a change on one, and `git merge` brings it into the branch you are on when it is ready.",
+        "If both branches changed the same lines, git cannot choose and reports a **conflict**. It marks both versions in the file. Edit it to what it should be, remove the markers, then `git add` and `git commit`. `git merge --abort` goes back to how things were."
+      ],
+      "walk": [
+        {
+          "command": "git merge more-workers",
+          "output": "Auto-merging web.conf\nCONFLICT (content): Merge conflict in web.conf\nAutomatic merge failed; fix conflicts and then commit the result.",
+          "note": "Nothing is committed yet."
+        },
+        {
+          "command": "cat web.conf",
+          "output": "port=80\n<<<<<<< HEAD\nworkers=8\n=======\nworkers=4\n>>>>>>> more-workers",
+          "note": "Above `=======` is your branch, below it the one being merged."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "stage",
+      "prompt": "You changed two files and want only one of them in the next commit. What do you do?",
+      "answer": "`git add` that file, then commit",
+      "wrong": [
+        "Commit with `-am`, which takes one file",
+        "Delete the other file, then commit",
+        "`git restore` the other file first"
+      ],
+      "why": "A commit holds what is staged. `restore` would throw the other change away."
+    },
+    {
+      "id": "revert",
+      "prompt": "A commit that others already have broke a service. How do you undo it?",
+      "answer": "Revert it, which adds a commit",
+      "wrong": [
+        "Reset hard to the commit before it",
+        "Delete the `.git` folder and start again",
+        "Restore the files without committing"
+      ],
+      "why": "A revert keeps the shared history true, and everyone can take it."
+    },
+    {
+      "id": "conflict",
+      "prompt": "A merge stopped with a conflict. What finishes it?",
+      "answer": "Fix the file, add it and commit",
+      "wrong": [
+        "Run the same merge a second time",
+        "Delete the branch that was merged",
+        "Commit at once, markers and all"
+      ],
+      "why": "Git waits until you have decided what the lines should be."
+    },
+    {
+      "id": "secret",
+      "prompt": "You committed a password and then deleted the line in a new commit. What must still happen?",
+      "answer": "Change the password, as history keeps it",
+      "wrong": [
+        "Nothing, the newest file no longer has it",
+        "Run `git status` to make sure it is gone",
+        "Commit once more with a clearer message"
+      ],
+      "why": "Anyone with the repository can read the earlier commit."
+    }
+  ],
+  "practice": [
+    "script-record-changes"
+  ]
+}

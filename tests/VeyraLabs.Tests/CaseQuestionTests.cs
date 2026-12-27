@@ -45,7 +45,7 @@ public sealed class CaseQuestionTests
         var outcome = ResponseGrading.Case(new ShiftCase("c", kind.ExerciseId), file, [update], new CaseFacts(kind, file, [update], []),
             ["r1"], [block], alerted: null);
 
-        Assert.Contains("you blocked 203.0.113.9, which no attack used. 1 record", outcome.Story);
+        Assert.Contains("you blocked 203.0.113.9, which no attack used. That also stopped ordinary traffic: 1 record", outcome.Story);
         Assert.Equal(0, outcome.PeopleStopped);
     }
 }

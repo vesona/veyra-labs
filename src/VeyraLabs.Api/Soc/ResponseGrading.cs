@@ -69,7 +69,7 @@ public static class ResponseGrading
             && !events.Any(e => marked.Contains(e.Id) && CaseReplay.Outside(e).Contains(action.Target))
         let cut = events.Count(e => never.Contains(e.Id) && CaseReplay.Outside(e).Contains(action.Target))
         where cut > 0
-        select $"At {file.Organization} you blocked {action.Target}, which no attack used. {cut} {(cut == 1 ? "record" : "records")} of ordinary traffic with it never happened.";
+        select $"At {file.Organization} you blocked {action.Target}, which no attack used. That also stopped ordinary traffic: {cut} {(cut == 1 ? "record" : "records")}.";
 
     /// <summary>A shift that left an attack running is not solved, however well it was read.</summary>
     public static ScoreCard Running(ScoreCard card, bool running)

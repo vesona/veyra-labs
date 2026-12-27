@@ -4,7 +4,8 @@ Why Veyra Labs is built and tuned the way it is. Add an entry when a real decisi
 chosen, what else was considered, why, what it costs, what was measured, and where to look. Where something was not
 written down at the time, the entry says **not recorded**. Do not fill such a gap with a guess.
 
-**Version** says who has the change: *0.5.0* is released, *unreleased* is not.
+**Version** says who has the change: *0.5.0* shipped in that version. Entries marked *unreleased* were written before
+0.6.0 and have shipped since, except the trials that were not taken.
 
 **The test computer.** Measurements were taken on one Windows PC with an RTX 4070 Ti Super and a 3440-wide 165 Hz
 screen, in Edge, unless an entry says otherwise. Its graphics card was often shared with other programs, so single runs

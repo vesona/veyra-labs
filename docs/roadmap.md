@@ -5,30 +5,26 @@ The versions are proposals, not promises.
 **Rule for every version:** quality over quantity. One excellent level beats three decent ones. Every level has a clear
 first step, and every place has its own look and mood.
 
-## 0.5.0: the 3D places
+Released versions are in [CHANGELOG.md](../CHANGELOG.md). What is next and unfinished is in
+[project-state.md](project-state.md).
 
-No new ideas are added to it. It holds:
+## Before 0.7.0
 
-- Five 3D places: security room, clinic, warehouse, hosting hall and basement, plus the night office.
-- Consequences in the security room: weak spots, intruders, people who react, and a report that explains what happened.
-- Two desktops: a Linux one on simulated servers and a Windows one on the clinic's file server.
-- A shared placement engine and Rapier physics.
-- 3D settings for mouse, keys, volumes, quality, incident speed and hints.
-- The whole app drawn as a building.
-- A choice of local AI server.
-- The flat office is no longer a way to play. Its art is the live picture on Today.
+Your own laptop for connecting to servers, then a better phone in the places.
 
-Before release: clear writing in every place, a good frame rate on ordinary laptops, a play-through of the jobs, the
-tour video and the release notes.
-
-## 0.6.0: scripting and Last Hop
+## 0.7.0: practice and building
 
 | Feature | Notes |
 | --- | --- |
-| Scripting jobs | Bash, PowerShell and Python for real admin work |
-| Last Hop | A game about defending a network's cables |
+| Practice racks | Random repairs on the night office's racks, without a story |
+| Problems that come back | Small and not frequent, with a different fault or setup each time, and skippable |
+| Network builder | More jobs, then free building |
 
-## 0.7.0: people and stories
+No new places or visual work is proposed for it.
+
+## People and stories (no version yet)
+
+This was the earlier plan for 0.7.0.
 
 | Feature | Notes |
 | --- | --- |

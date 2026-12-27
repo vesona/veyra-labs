@@ -93,6 +93,7 @@ $env:VEYRALABS_DATA="$env:TEMP\veyralabs-try"; dotnet run --project src/VeyraLab
 
 Text a player reads follows [docs/writing.md](docs/writing.md).
 
-Planned features and versions are in [docs/roadmap.md](docs/roadmap.md).
+Where things stand is in [docs/project-state.md](docs/project-state.md). Planned versions are in
+[docs/roadmap.md](docs/roadmap.md).
 
 When you make a real decision about performance or design, add an entry to [docs/decisions.md](docs/decisions.md).

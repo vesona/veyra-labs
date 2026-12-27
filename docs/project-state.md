@@ -77,6 +77,13 @@ Doubtful or not proven, left as written:
 - `password-storage`: the NIST guidance was not read again.
 - `bind-all` and `listen-all` ask nearly the same thing.
 
+## Support lessons: accounts, mail, Wi-Fi, VPN (12-27)
+
+The owner set the order: these four first, printers last. Four lessons, read against the sources named in
+`content-checks.json`; nothing was run on Windows. Accounts has four Linux problems to practice on. **Mail, Wi-Fi and
+VPN have no fault to fix yet**: their practice links are nearby network problems and the builder. Printers are not
+started.
+
 ## Security path (12-27)
 
 - Questions on whether to escalate were answered by their wording: asked on a harmless case the answer was always no.

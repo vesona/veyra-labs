@@ -59,7 +59,7 @@
     {
       "id": "corner",
       "prompt": "Everyone loses Wi-Fi in one meeting room and nowhere else. What is the likeliest cause?",
-      "answer": "Weak signal or interference in that room",
+      "answer": "Weak signal or something interfering in that particular room",
       "wrong": [
         "A wrong password saved on all of their devices",
         "The DNS server refusing people in that room",

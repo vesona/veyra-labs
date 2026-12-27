@@ -79,7 +79,7 @@
     {
       "id": "states",
       "prompt": "You unlock a password, and the person still cannot sign in. What now?",
-      "answer": "Check expiry, disabled state and the shell",
+      "answer": "Check the expiry date, disabled state and login shell as well",
       "wrong": [
         "Delete the account and make it again with the same name",
         "Give them administrator rights so that nothing refuses them",

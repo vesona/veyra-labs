@@ -48,7 +48,7 @@
     {
       "id": "webmail",
       "prompt": "Mail fails in Priya's mail program, but works in the browser. What does that tell you?",
-      "answer": "The mailbox is fine; look at that computer",
+      "answer": "The mailbox is fine, so look at that computer and its mail program",
       "wrong": [
         "The mail server is down for everyone in the company",
         "Priya's mailbox is full and takes no more messages",

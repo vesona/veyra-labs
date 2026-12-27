@@ -63,7 +63,7 @@
     {
       "id": "dns",
       "prompt": "With the VPN on, a file server answers by its address but not by its name. What is wrong?",
-      "answer": "The name is asked of the wrong DNS server",
+      "answer": "The name is being asked of a DNS server that does not know it",
       "wrong": [
         "The VPN tunnel has not really been connected",
         "The file server has stopped sharing its files",

@@ -4,7 +4,7 @@
   "title": "Counting and filtering with pipes",
   "skill": "shell",
   "difficulty": 1,
-  "minutes": 9,
+  "minutes": 11,
   "summary": "Join small commands to answer a question about a file.",
   "after": [
     "logs"
@@ -47,6 +47,13 @@
           "output": "nobody 65534\ndemo 1000\nveyralab 1001",
           "note": "Name and id of each matching line."
         }
+      ]
+    },
+    {
+      "title": "Build it one stage at a time",
+      "text": [
+        "Run the first command alone and look at what it prints. Add one stage, look again, and go on. When the result is wrong, you know which stage did it.",
+        "Use `head` to work on a few lines of a big file while you get it right. A pipeline only reads, so trying it costs nothing, until you redirect into a file: never redirect onto the file you are reading, because `>` empties it first."
       ]
     }
   ],
@@ -94,6 +101,17 @@
         "`| cut -f1`"
       ],
       "why": "`-n` sorts by number and `-r` puts the largest first."
+    },
+    {
+      "id": "how4",
+      "prompt": "You run `sort names.txt > names.txt`. What happens to the file?",
+      "answer": "It ends up empty",
+      "wrong": [
+        "It is sorted in place",
+        "It gains a sorted copy",
+        "It is left unchanged"
+      ],
+      "why": "The shell empties the file before `sort` reads it."
     }
   ],
   "practice": [

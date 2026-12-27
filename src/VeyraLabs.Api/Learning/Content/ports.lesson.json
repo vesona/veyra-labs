@@ -4,12 +4,19 @@
   "title": "Ports and who is listening",
   "skill": "networking",
   "difficulty": 1,
-  "minutes": 9,
+  "minutes": 11,
   "summary": "A running service is reachable only at the address and port it is listening on.",
   "after": [
     "services"
   ],
   "parts": [
+    {
+      "title": "TCP, UDP and one owner per port",
+      "text": [
+        "**TCP** sets up a connection first and resends what gets lost, so it suits pages, files and sign-ins. **UDP** just sends packets, with no connection and no resending of its own, which suits quick questions such as DNS. The same number can be in use for both, as they are counted separately.",
+        "Normally only one program can listen on a given address and port. A second one fails to start with \"address already in use\", and `ss -ltnp` shows who holds it."
+      ]
+    },
     {
       "title": "Address and port",
       "text": [
@@ -91,6 +98,17 @@
         "That a firewall has blocked the request"
       ],
       "why": "Only a running server can send a status code."
+    },
+    {
+      "id": "how4",
+      "prompt": "A service will not start and its log says the address is already in use. What do you look for?",
+      "answer": "The program already listening on that port",
+      "wrong": [
+        "A second network card with the same address",
+        "A missing record for the server in DNS",
+        "A user who is signed in from that address"
+      ],
+      "why": "Someone else holds the address and port."
     }
   ],
   "practice": [

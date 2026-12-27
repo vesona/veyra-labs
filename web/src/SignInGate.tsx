@@ -15,6 +15,11 @@ export default function SignInGate({ children }: { children: ReactNode }) {
     request<State>('/api/signin').then(setState, () => setState({ signedIn: true, codeFile: '' }))
   }, [])
 
+  // The chosen theme is only known after signing in, so this screen wears the usual one.
+  useEffect(() => {
+    if (state && !state.signedIn) Object.assign(document.documentElement.dataset, { theme: 'dark', scheme: 'dark' })
+  }, [state])
+
   if (!state) return null
   if (state.signedIn) return children
   return (

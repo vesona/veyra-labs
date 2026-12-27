@@ -28,7 +28,7 @@
       "title": "A stuck queue",
       "text": [
         "Windows runs printing through the **Print Spooler** service. When jobs will not move or cannot be removed, restarting it often clears them: `Restart-Service -Name spooler`, run as administrator.",
-        "On a shared print server a restart stops everyone's printing for a moment, so say so first. A spooler that stops again has a cause, often a driver. The event logs say which."
+        "If a job survives the restart, stop the service, delete the files in `C:\\Windows\\System32\\spool\\PRINTERS` and start it again. This drops every waiting job. On a shared print server a restart stops everyone's printing for a moment, so say so first. A spooler that stops again has a cause, often a driver. The event logs say which."
       ]
     },
     {
@@ -40,7 +40,7 @@
     {
       "title": "Drivers",
       "text": [
-        "A driver turns a page into what the printer understands. Pages of strange symbols usually mean the wrong driver. Remove the printer and add it again with the maker's driver, or try the one built into Windows."
+        "A driver turns a page into what the printer understands. Pages of strange symbols usually mean the wrong driver. Remove the printer and add it again, first with the driver built into Windows (the IPP class driver), and with the maker's own package if a feature you need is missing."
       ]
     },
     {

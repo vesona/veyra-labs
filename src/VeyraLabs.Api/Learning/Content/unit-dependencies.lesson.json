@@ -30,7 +30,7 @@
         {
           "command": "sudo systemctl edit app.service",
           "output": "[Unit]\nAfter=db.service",
-          "note": "This adds a small override file without touching the original, and reloads systemd."
+          "note": "An editor opens. Type these two lines and save. They are what you write, not what the command prints."
         },
         {
           "command": "systemctl list-dependencies app.service",

@@ -14,14 +14,14 @@
       "title": "Narrow it first",
       "text": [
         "Ask: sending, receiving, or both? One person or everyone? One recipient or all of them? Get the exact error, or the returned message.",
-        "Then try **webmail**, the same mailbox in a browser. If webmail works and the mail program does not, the mailbox is fine and the trouble is on that computer: its settings, its saved password or the program itself."
+        "Then try **webmail**, the same mailbox in a browser. If webmail works and the mail program does not, the mailbox is there and the password works on the web. Look first at that computer: its settings, its saved password and the program. If those are right, check that the account may use that kind of mail program."
       ]
     },
     {
       "title": "Two jobs, different doors",
       "text": [
         "A mail program **sends** with SMTP submission, usually on port 587 (which starts plain and switches to encryption, called STARTTLS) or port 465 (encrypted from the start).",
-        "It **reads** mail with IMAP, on port 993 when encrypted, or the older POP, on port 995. So sending can fail while reading works. On Windows, `Test-NetConnection` with the server name and `-Port` shows whether a door can be reached."
+        "It **reads** mail with IMAP, on port 993 when encrypted, or the older POP, on port 995. So sending can fail while reading works. Outlook with Microsoft 365 or Exchange usually does both over HTTPS, port 443, instead. On Windows, `Test-NetConnection` with the server name and `-Port` shows whether a door can be reached."
       ]
     },
     {
@@ -34,7 +34,7 @@
     {
       "title": "Arriving as spam",
       "text": [
-        "A domain publishes in DNS which servers may send its mail. This record is called **SPF**. Mail from a server that is not listed may be marked as spam or refused. A new mail service that was never added to the record is a common cause."
+        "A domain publishes in DNS which servers may send its mail. This record is called **SPF**. Mail from a server that is not listed may be marked as spam or refused. A new mail service that was never added to the record is a common cause. Two more records matter: **DKIM**, a signature showing the message really came through your domain, and **DMARC**, which tells receivers what to do when the checks fail. Set up all three for a new sending service."
       ]
     },
     {
@@ -55,17 +55,17 @@
     {
       "id": "webmail",
       "prompt": "Mail fails in Priya's mail program, but works in the browser. What does that tell you?",
-      "answer": "The mailbox is fine, so look at that computer and its mail program",
+      "answer": "The mailbox is there, so look first at that computer",
       "wrong": [
         "The mail server is down for everyone in the company",
         "Priya's mailbox is full and takes no more messages",
         "The company's internet connection is not working"
       ],
-      "why": "The browser reached the same mailbox, so the server and the account work."
+      "why": "Webmail uses the same mailbox without the mail program. If the computer is fine, check what the account is allowed to use."
     },
     {
       "id": "sendonly",
-      "prompt": "A person can read new mail but cannot send any. What do you check first?",
+      "prompt": "A person with an IMAP mail program can read new mail but cannot send any. What do you check first?",
       "answer": "The outgoing server, its port and sign-in",
       "wrong": [
         "Whether the incoming port 993 is open to them",

@@ -20,7 +20,7 @@
     {
       "title": "Asking what is there",
       "text": [
-        "`dpkg -S` names the package that owns a file. `dpkg -L` lists the files of a package. A file no package owns was put there some other way, which is worth knowing."
+        "`dpkg -S` names the package that owns a file. `dpkg -L` lists the files of a package. A file no package owns needs explaining: it may have been copied there by hand, or be a link that a package set up, as `/usr/bin/awk` is, which is worth knowing."
       ],
       "walk": [
         {
@@ -68,13 +68,13 @@
     {
       "id": "owner",
       "prompt": "`dpkg -S` finds no package for a program in `/usr/bin`. What does that tell you?",
-      "answer": "The package manager did not install it",
+      "answer": "No package lists that path, so find out where it came from",
       "wrong": [
         "It is certainly a piece of malware",
         "It is a part of the Linux kernel",
         "The package lists are out of date"
       ],
-      "why": "It needs explaining, but is not proof of anything bad."
+      "why": "It may have been copied in, or be a link a package made. `readlink -f` shows where a link leads."
     },
     {
       "id": "full",

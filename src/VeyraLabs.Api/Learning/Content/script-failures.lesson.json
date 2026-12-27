@@ -47,7 +47,7 @@
       "title": "Stopping on failure",
       "text": [
         "`set -e` ends a script when a command fails, with exceptions: commands tested by `if`, `while` or `until`, negated with `!`, on the left side of `&&` or `||`, or earlier in a pipeline (without `pipefail`) do not end it.",
-        "A script's own status is that of the last command it ran. A final `echo done` can hide everything before it. systemd and cron only see that final number."
+        "A script's own status is that of the last command it ran. A final `echo done` can hide everything before it. systemd sees only that final number, and marks the service failed if it is not 0. Cron does not report it by default, so the script has to say when something fails."
       ]
     }
   ],

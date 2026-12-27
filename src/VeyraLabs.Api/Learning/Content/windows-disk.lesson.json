@@ -107,7 +107,7 @@
       "prompt": "You want to extend `D:`, and the disk has no free space after it. What must happen first?",
       "answer": "The disk itself has to get more room",
       "wrong": [
-        "The volume has to be renamed",
+        "The files on it have to be compressed first",
         "All its files have to be opened",
         "The volume has to be given a shorter name first"
       ],

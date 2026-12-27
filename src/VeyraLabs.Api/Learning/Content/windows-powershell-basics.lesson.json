@@ -123,7 +123,7 @@
       "prompt": "A table from a command does not show the value you need. What do you try?",
       "answer": "List all its properties with `Format-List *`",
       "wrong": [
-        "Widen the window until it appears",
+        "Restart PowerShell as an administrator",
         "Widen the window until every column of the table appears",
         "Copy the table into a text editor"
       ],

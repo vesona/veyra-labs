@@ -22,7 +22,7 @@
       "text": [
         "Ask for the exact message, what they signed in to, and when it last worked. Then check the simple causes: the right account name, Caps Lock, and the keyboard language.",
         "If those are fine, look at the account. **Locked** means too many wrong passwords, or someone locked it. **Disabled** means someone switched it off. **Expired** can mean the account's end date has passed, or only that the password is too old. Each has its own cure.",
-        "On Linux these three commands show it. The third shows the login shell in its last field."
+        "On Linux these three commands show it. The third shows the login shell in its last field. A lock from too many wrong tries may not show here: where the system uses **faillock**, `sudo faillock --user labuser` lists the failures, and adding `--reset` clears them."
       ],
       "walk": [
         {
@@ -60,7 +60,7 @@
       "title": "Laptops and second factors",
       "text": [
         "A company laptop can sign someone in with no network, using what it remembered from last time. So after a password change in the office, a laptop at home may still want the **old** one until it has reached the company again, through the VPN or in the office.",
-        "Many sign-ins also ask for a **second factor**, such as a code or a prompt on a phone. A new or lost phone stops these. Setting up a new one is as sensitive as a new password, so confirm who is asking in the same careful way. Prompts the person did not start mean someone else has their password."
+        "Many sign-ins also ask for a **second factor**, such as a code or a prompt on a phone. A new or lost phone stops these. Setting up a new one is as sensitive as a new password, so confirm who is asking in the same careful way. A prompt the person did not start means someone is trying to get in, and often already has the password. Refuse it, report it and change the password."
       ]
     },
     {
@@ -136,7 +136,7 @@
         "Turn the second factor off until it settles",
         "Ignore them, since nothing has been approved"
       ],
-      "why": "Someone has the password and is waiting for one tap."
+      "why": "Someone is trying to get in and may have the password."
     }
   ],
   "practice": [

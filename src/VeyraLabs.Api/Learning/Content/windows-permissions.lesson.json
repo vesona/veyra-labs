@@ -47,8 +47,8 @@
     {
       "title": "Granting just enough",
       "text": [
-        "`icacls path /grant \"name:(R)\"` adds one entry and keeps the rest. `/remove` takes an account's entries away. `/grant:r` replaces that account's entries.",
-        "Grant the one account or group that needs it. `Users` and `Everyone` open a file to every person who signs in. Before a large change, `icacls path /save` writes the lists to a file, so you can put them back with `/restore`."
+        "`icacls path /grant \"name:(R)\"` adds one entry and keeps the rest. `/remove` takes away the entries set on that item. Inherited ones must be changed where they come from. `/grant:r` replaces that account's entries.",
+        "Grant the one account or group that needs it. `Users` and `Everyone` open a file to every person who signs in. Before a large change, `icacls path /save file /t` writes the lists of a folder and everything in it to a file. `icacls parentfolder /restore file` puts them back."
       ]
     },
     {
@@ -67,7 +67,7 @@
       "wrong": [
         "The Everyone group full control on it",
         "The Users group the right to modify everything on that folder",
-        "The Users group modify on the folder"
+        "Everyone full control of the folder"
       ],
       "why": "It gives the one account the one right the job needs."
     },
@@ -76,7 +76,7 @@
       "prompt": "A file was moved from another folder on the same drive, and people who can read its neighbours cannot read it. Why?",
       "answer": "It kept the entries from its old folder",
       "wrong": [
-        "Moving a file removes its owner",
+        "Copying keeps every entry the file had",
         "Moving a file takes its owner and all its entries away",
         "The new folder has a size limit"
       ],
@@ -106,7 +106,7 @@
     },
     {
       "id": "deny",
-      "prompt": "A group has an allow entry, and one of its members has a deny entry for the same right on the file. What happens for that member?",
+      "prompt": "A group has an allow entry, and one of its members has a deny entry for the same right, both set directly on the file. What happens for that member?",
       "answer": "The right is refused",
       "wrong": [
         "The right is allowed",

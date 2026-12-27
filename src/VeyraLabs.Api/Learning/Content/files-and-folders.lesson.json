@@ -66,7 +66,7 @@
       "title": "Delete",
       "text": [
         "`rm` deletes a file. There is no bin and no undo, so read the command again before you press Enter.",
-        "`rm -r` deletes a folder and everything inside it. `sudo rm -r` with a wrong path can destroy a server. Run `ls` on the same path first, to see what would go."
+        "`rm -r` deletes a folder and everything inside it. `sudo rm -r` with a wrong path can destroy a server. Run `ls -A` on the same path first, to see what would go. `-A` includes hidden names, which start with a dot and which plain `ls` leaves out."
       ],
       "walk": [
         {
@@ -77,7 +77,7 @@
         {
           "command": "ls notes",
           "output": "monday.txt",
-          "note": "This is what `rm -r notes` would take with it."
+          "note": "This is what `rm -r notes` would take with it. Use `ls -A` to include hidden files."
         },
         {
           "command": "rm -r notes\nls -F",
@@ -113,7 +113,7 @@
     {
       "id": "before",
       "prompt": "You are about to run `rm -r old-site`. What is the best thing to do first?",
-      "answer": "Run `ls old-site` and read what would be deleted",
+      "answer": "Run `ls -A old-site` and read what would be deleted",
       "wrong": [
         "Run it with `sudo`, so that nothing is left half done",
         "Nothing, because deleted files can be restored from the bin",

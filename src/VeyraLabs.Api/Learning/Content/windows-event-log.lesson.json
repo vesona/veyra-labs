@@ -15,14 +15,14 @@
       "title": "Several logs, not one",
       "text": [
         "Windows writes down what happens in **event logs**. **Security** holds sign-ins and account changes. **System** holds what Windows and its drivers and services report. **Application** holds what programs report. Many parts of Windows also keep logs of their own, under **Applications and Services Logs**.",
-        "Read them in **Event Viewer** or with `Get-WinEvent`. Reading the Security log needs administrator rights."
+        "Read them in **Event Viewer** or with `Get-WinEvent`. Reading the Security log needs administrator rights or membership of **Event Log Readers**."
       ]
     },
     {
       "title": "What an event holds",
       "text": [
         "Each event has a time, a level such as Error or Warning, a **source** (who wrote it), an **ID** number and a message with details. A number only means something together with its log and source, because two sources can use the same one.",
-        "Times are shown in the computer's time zone. When you compare two machines, check their clocks and zones first."
+        "Events are stored in UTC and shown in the time zone of the computer you read them on. Some programs write their own local times inside messages, so check clocks and zones when you compare machines."
       ]
     },
     {
@@ -71,7 +71,7 @@
       "prompt": "Two different sources both write an event with ID 1000. What can you conclude?",
       "answer": "Nothing from the number alone: read the source and log",
       "wrong": [
-        "They report the same kind of fault",
+        "The newer one replaces the older one",
         "They report the same kind of fault, from two different parts of Windows",
         "The second one replaces the first"
       ],
@@ -104,7 +104,7 @@
       "prompt": "You find no event for something a user says they did. What may you conclude?",
       "answer": "Little, until you know it would have been recorded",
       "wrong": [
-        "That the user did not do it",
+        "That the log has certainly been cleared",
         "That an attacker removed the event",
         "That the user did not do it, whatever they say about that morning"
       ],

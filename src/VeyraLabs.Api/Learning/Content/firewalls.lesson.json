@@ -19,7 +19,7 @@
       "walk": [
         {
           "command": "curl -sS --max-time 5 http://127.0.0.1:8081/health",
-          "output": "curl: (28) Failed to connect to 127.0.0.1 port 8081: Connection timed out",
+          "output": "curl: (28) Connection timed out after 5002 milliseconds",
           "note": "Silence, not a refusal. Something is dropping the packets."
         },
         {
@@ -38,8 +38,8 @@
     {
       "title": "Now and after a restart",
       "text": [
-        "`nft` changes only the rules in force now. At boot the nftables service, if enabled, loads them again from `/etc/nftables.conf`.",
-        "Put the change in that file, then load it with `sudo systemctl restart nftables`. Turning the firewall off would also make the request work, and would remove every other protection with it."
+        "On Ubuntu the usual tool is **ufw** (`sudo ufw status`, `sudo ufw allow 8081/tcp`). `nft` works underneath it with the rules themselves, as here. Do not mix hand-written rules with ufw on one machine. `nft` changes only the rules in force now. At boot the nftables service, if enabled, loads them again from `/etc/nftables.conf`.",
+        "Where you manage the rules that way, put the change in that file and load it with `sudo systemctl restart nftables`. The service is off until you enable it, and loading the usual file first clears every rule in force. Turning the firewall off would also make the request work, and would remove every other protection with it."
       ]
     }
   ],
@@ -75,7 +75,7 @@
         "The firewall stays off until someone starts it",
         "The service behind it is disabled at boot"
       ],
-      "why": "The rules are loaded from `/etc/nftables.conf` at boot."
+      "why": "Where the nftables service is enabled, it loads `/etc/nftables.conf` at boot."
     },
     {
       "id": "fix",

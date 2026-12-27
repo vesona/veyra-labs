@@ -50,7 +50,7 @@
       "title": "Devices and leavers",
       "text": [
         "A device can be joined or registered to Entra ID and managed with **Intune**, Microsoft's device management service.",
-        "When someone leaves, block sign-in and end their open sessions first. Then deal with their mail, files and licence. Changing only the password can leave sessions working for a while."
+        "When someone leaves, block sign-in and end their open sessions first. For a synchronised account, disable it and reset its password in Active Directory too. Some apps may keep access for about an hour. Then deal with their mail, files and licence. Changing only the password can leave sessions working for a while."
       ]
     }
   ],
@@ -61,7 +61,7 @@
       "answer": "Which licences the account has",
       "wrong": [
         "Which OU their laptop is in",
-        "The screen size of their laptop",
+        "The speed of their home connection",
         "The DNS cache of their laptop"
       ],
       "why": "Signing in and having a service are separate."
@@ -106,7 +106,7 @@
       "wrong": [
         "Change their job title so that others know they left",
         "Remove their licence at month end",
-        "Change their job title"
+        "Remove their licence and nothing else"
       ],
       "why": "Stop access first. Data and licences can follow."
     }

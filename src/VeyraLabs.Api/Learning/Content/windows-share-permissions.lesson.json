@@ -36,7 +36,7 @@
       "title": "Working it out",
       "text": [
         "Work out what each list allows the person, counting all their groups. Over the network they get only what both allow. So share Read with NTFS Modify gives read, and share Full Control with NTFS Read also gives read.",
-        "Signed in on the server itself, the share list is not used at all. That is why a test on the server can succeed while users fail."
+        "Opening the folder by its local path on the server does not use the share list at all. That is why a test on the server can succeed while users fail."
       ]
     },
     {
@@ -82,7 +82,7 @@
       "prompt": "A test as that user on the server saves fine, yet saving from their desk fails. Which list has not been tested?",
       "answer": "The share's list",
       "wrong": [
-        "The folder's list",
+        "The local group list",
         "The DNS zone",
         "The task list"
       ],

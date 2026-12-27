@@ -35,7 +35,7 @@
         },
         {
           "command": "curl -i http://127.0.0.1:80/",
-          "output": "curl: (7) Failed to connect to 127.0.0.1 port 80 after 0 ms: Couldn't connect to server",
+          "output": "curl: (7) Failed to connect to 127.0.0.1 port 80 after 0 ms: Could not connect to server",
           "note": "Nothing listens on 80, so the connection is refused at once."
         }
       ]

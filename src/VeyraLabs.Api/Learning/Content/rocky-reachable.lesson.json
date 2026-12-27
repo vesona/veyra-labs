@@ -14,7 +14,7 @@
     {
       "title": "Refused or silent",
       "text": [
-        "How a connection fails tells you where to look. **Refused** at once means something answered no: usually nothing listens on that address and port, or a firewall rejects. **Silence** until a timeout means packets are being dropped or cannot get there. An error page means the program itself answered."
+        "How a connection fails tells you where to look. **Connection refused** at once usually means the packet got in and nothing listens there. **No route to host** at once, from a machine you can otherwise reach, is often firewalld rejecting the port. **Silence** until a timeout means packets are being dropped or cannot get there. An error page means the program itself answered."
       ]
     },
     {

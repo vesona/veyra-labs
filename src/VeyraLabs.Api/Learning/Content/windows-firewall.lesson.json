@@ -46,14 +46,14 @@
       "title": "Who wins",
       "text": [
         "A **block** rule beats an allow rule for the same traffic. So when something is allowed and still refused, look for a second rule, not only the one you expect.",
-        "`Get-NetFirewallRule` lists rules. The ports are kept apart from the rule: `Get-NetFirewallPortFilter` shows them, and you can pipe one into the other. In a domain, Group Policy can add rules that you cannot remove locally."
+        "`Get-NetFirewallRule -PolicyStore ActiveStore` lists the rules in force, including those from Group Policy; without that option you see only the local ones. The ports are kept apart from the rule: `Get-NetFirewallPortFilter` shows them, and you can pipe one into the other. In a domain, Group Policy can add rules that you cannot remove locally."
       ]
     },
     {
       "title": "Testing properly",
       "text": [
         "Think of the path in order. Is the program running? Is it **listening**, and on which address? `Get-NetTCPConnection -State Listen` shows that. Then does the firewall let others in?",
-        "A request from the server to itself skips most of that last step. Test from another computer with `Test-NetConnection` and `-Port`. A quick refusal usually means nothing is listening. A long wait usually means something dropped the request on the way."
+        "A request from the server to itself skips most of that last step. Test from another computer with `Test-NetConnection` and `-Port`. A Windows computer with its firewall on normally does not answer on a port where nothing listens, so a long wait can mean a firewall or a stopped program. Check on the server that the program is listening. A quick refusal means the request reached something that rejected it."
       ]
     },
     {
@@ -92,7 +92,7 @@
       "prompt": "A page answers on the server itself but not from another computer. What has the local test not shown?",
       "answer": "That other computers are let in",
       "wrong": [
-        "That the program is running",
+        "That no rule anywhere blocks the port",
         "That the page has content",
         "That the program behind the page is running"
       ],

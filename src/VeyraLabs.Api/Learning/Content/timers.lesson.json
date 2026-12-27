@@ -35,7 +35,7 @@
         },
         {
           "command": "ls -l /var/backups/demo",
-          "output": "-rw-r----- 1 backup backup 2048 Mar  8 02:00 data-2027-03-08.tar.gz",
+          "output": "total 4\n-rw-r----- 1 backup backup 2048 Mar  8 14:12 data-2027-03-08.tar.gz",
           "note": "The real test is the result: a new file, of a sensible size, with the right contents."
         }
       ]

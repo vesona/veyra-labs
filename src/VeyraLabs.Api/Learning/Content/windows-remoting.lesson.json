@@ -28,7 +28,7 @@
     {
       "title": "What has to be in place",
       "text": [
-        "Remoting uses the **WinRM** service. It has to be running and set to start by itself, to have a **listener** (HTTP on port 5985, HTTPS on 5986) and a firewall rule that lets the right machines in. `Enable-PSRemoting` sets these up.",
+        "Remoting uses the **WinRM** service. It has to be running and set to start by itself, to have a **listener** (HTTP on port 5985, HTTPS on 5986) and a firewall rule that lets the right machines in. `Enable-PSRemoting` sets up the HTTP listener and firewall rules; HTTPS needs a certificate and its own listener.",
         "Windows Server has remoting on by default. Client editions of Windows do not."
       ]
     },

@@ -49,7 +49,7 @@
       "title": "Stored passwords go stale",
       "text": [
         "When a service or a web application pool runs as a named account, Windows keeps the password with it. If the account's password changes and the stored one does not, the next start fails. The account may then be locked by the repeated attempts.",
-        "A named account also needs the right to **log on as a service**."
+        "A named service account also needs the right to **log on as a service**. A named pool account needs **log on as a batch job**, which membership of `IIS_IUSRS` gives."
       ]
     },
     {
@@ -66,7 +66,7 @@
       "prompt": "A small web service only needs to read one folder. Why not run it as LocalSystem?",
       "answer": "A flaw in it would give away nearly the whole computer",
       "wrong": [
-        "LocalSystem is not able to read folders",
+        "It would stop whenever a user signs out",
         "LocalSystem services cannot start at boot",
         "LocalSystem is not able to read folders that people have made themselves"
       ],
@@ -99,7 +99,7 @@
       "prompt": "A service ran for months, then failed at the next restart just after a password was changed. What do you suspect?",
       "answer": "The service still holds the old password",
       "wrong": [
-        "The service's program was deleted",
+        "The server has run out of disk space",
         "The service's program was deleted by the change of password",
         "The service became Manual by itself"
       ],
@@ -107,7 +107,7 @@
     },
     {
       "id": "anon",
-      "prompt": "Which built-in account connects to other computers without the computer's identity?",
+      "prompt": "Which built-in service account connects to other computers without the computer's identity?",
       "answer": "LocalService",
       "wrong": [
         "LocalSystem",

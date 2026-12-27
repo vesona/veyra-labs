@@ -53,7 +53,7 @@
     },
     {
       "id": "path",
-      "prompt": "A job works when typed, but cron logs `command not found`. What is the usual cause?",
+      "prompt": "A job works when typed, but the job writes `command not found` to its output. What is the usual cause?",
       "answer": "Cron has a shorter `PATH`",
       "wrong": [
         "Cron cannot run programs",

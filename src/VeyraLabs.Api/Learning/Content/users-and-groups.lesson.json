@@ -49,7 +49,7 @@
     {
       "title": "Sessions remember the old list",
       "text": [
-        "A program receives its groups when it starts. A shell that was already open keeps the old list, so nadia has to sign in again. A service has to be restarted for the same reason."
+        "A program inherits its groups from whatever started it, ultimately your sign-in session. A shell that was already open keeps the old list, so nadia has to sign in again. A service has to be restarted for the same reason."
       ]
     }
   ],

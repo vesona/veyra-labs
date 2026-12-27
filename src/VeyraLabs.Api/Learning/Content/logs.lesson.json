@@ -24,8 +24,8 @@
         },
         {
           "command": "journalctl -u web.service -p err -b --no-pager",
-          "output": "Mar 03 09:12:01 demo systemd[1]: Failed to start web.service - Demo web server.",
-          "note": "A priority filter is quick, but programs often print their reason as ordinary output, which it would hide."
+          "output": "-- No entries --",
+          "note": "Nothing: no line was marked as an error, although the service failed. Programs often print their reason as ordinary output."
         }
       ]
     },

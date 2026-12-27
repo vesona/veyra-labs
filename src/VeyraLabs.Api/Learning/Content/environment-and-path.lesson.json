@@ -30,8 +30,8 @@
         },
         {
           "command": "type cd ls grep",
-          "output": "cd is a shell builtin\nls is /usr/bin/ls\ngrep is /usr/bin/grep",
-          "note": "What each name really is."
+          "output": "cd is a shell builtin\nls is aliased to `ls --color=auto'\ngrep is aliased to `grep --color=auto'",
+          "note": "`ls` and `grep` are aliases here, shortcuts the shell expands first. `cd` is part of the shell itself."
         }
       ]
     },
@@ -56,7 +56,7 @@
     {
       "title": "Services and scheduled jobs",
       "text": [
-        "A service or a timer does not read your shell's start-up files, so what you exported there is not set for it. A unit gets its variables from `Environment=` and `EnvironmentFile=`.",
+        "A service or a timer does not read your shell's start-up files, so what you exported there is not set for it. systemd gives a unit a small set of its own, including a `PATH`. You add variables with `Environment=` and `EnvironmentFile=`.",
         "In a script that runs unattended, write the full path of a program if it is not in one of the standard folders."
       ],
       "walk": [

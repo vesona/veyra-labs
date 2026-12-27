@@ -20,7 +20,7 @@
     {
       "title": "Tracing back to a session",
       "text": [
-        "The `useradd` line alone does not always name the person behind it. Look right before it in the same log for the `sudo` line showing which user ran the command, from which terminal (`TTY=`), and what command was run.",
+        "The `useradd` line alone does not always name the person behind it. Look right before it in the same log for the `sudo` line showing which user ran the command, from which terminal (`TTY=`), and what command was run. If they first opened a root shell with `sudo -i`, that line shows only the shell and may be much earlier. If they signed in as root there is none, so go to the SSH line.",
         "From there, match the user, terminal or session, and time back to the SSH `Accepted` line to find the source address."
       ]
     },

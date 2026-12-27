@@ -37,7 +37,8 @@ var keyPath = Path.Combine(dataDirectory, "ssh", "veyralabs_ed25519");
 if (SingleFile.Active)
 {
     if (await SecondCopy.StopsHereAsync(builder.Configuration["Urls"] ?? "http://localhost:5180", Console.WriteLine,
-        builder.Configuration.GetValue("OpenBrowser", true) ? address => TryOpen(address) : null))
+        builder.Configuration.GetValue("OpenBrowser", true) ? address => TryOpen(address) : null,
+        builder.Configuration.GetValue("SignIn", true) ? new SignIn(dataDirectory).Proof : null))
         return;
     VeyraAdapter.ScenarioFolder = SingleFile.Unpack(dataDirectory);
     if (builder.Configuration["Urls"] is null) builder.WebHost.UseUrls("http://localhost:5180");
@@ -153,6 +154,8 @@ app.Use(async (context, next) =>
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         return;
     }
+    if (signIn is not null && request.Path == "/api/running" && request.Headers["X-Nonce"] is [{ Length: <= 64 } nonce])
+        context.Response.Headers["X-Proof"] = signIn.Proof(nonce);
     // The pages themselves hold nothing private. /api/running is what a second start asks before it can sign in.
     if (signIn is not null && (request.Path.StartsWithSegments("/api") || request.Path.StartsWithSegments("/hubs"))
         && !request.Path.StartsWithSegments("/api/signin") && !request.Path.StartsWithSegments("/api/running") && !signIn.Allows(context))

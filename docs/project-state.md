@@ -55,6 +55,18 @@ Also decided, with no version yet: support calls from people who explain things 
 - The lab partner with a real model, running the Linux download, and the 3D places on a real Linux PC.
 - The website in Safari, Firefox and on a real phone.
 
+## Simulator and lab realism (2026-12-27, not released, not pushed)
+
+Done in the cloud, in both repositories:
+
+- Practice files: operations and checks for files in the learner's home folder.
+- The simulated shell was compared with bash 5.2 and coreutils 9.4: braces, word splitting, `stat`, `printf`,
+  `cmp`, `tee`, permission bits and `chmod` now match. A missing command says the simulator lacks it.
+- The tutor is told where the work was done and that it has not seen what was typed.
+- How the simulated server works: [code/simulated-server.md](code/simulated-server.md).
+
+Still missing in the simulator: among others `paste`, `umask`, `date -d`, `find -newer` and `-mtime`.
+
 ## Working in a Linux cloud container
 
 - .NET 11: if the SDK site is blocked, take `usr/share/dotnet` and `usr/share/powershell` from the layers of the

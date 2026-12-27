@@ -47,7 +47,7 @@ public sealed partial class AttemptService
         {
             WritingOptional = a.WritingOptional,
             Job = definition?.WritingOptional == true,
-            TicketNote = definition?.TicketNote is not null,
+            TicketNote = definition?.AsksForNote == true,
             Project = exercise is { Project: true }
                 ? new(exercise.Deliverables, exercise.Constraints, exercise.Checks.Select(c => c.Label).ToArray(), exercise.Script is { } script ? script.Language ?? "bash" : null,
                     // Every project the simulator runs has a desktop of its own, apart from scripting tasks, which are worked

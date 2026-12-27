@@ -26,6 +26,14 @@ public class InterviewTests
     }
 
     [Fact]
+    public void A_ticket_that_asks_for_a_note_gets_a_page_that_calls_it_one()
+    {
+        var asking = new ExerciseLibrary { Chosen = () => "linux" }.All.Where(e => e.Ticket.Contains("note on the ticket") || e.Ticket.Contains("ticket note")).ToArray();
+        Assert.NotEmpty(asking);
+        Assert.All(asking, e => Assert.True(e.AsksForNote, e.Id));
+    }
+
+    [Fact]
     public void The_port_in_an_answer_is_the_one_on_the_server()
     {
         var problem = ExerciseLibrary.Instantiate(Scripted.First(e => e.Id == "support-vague-report"), 1);

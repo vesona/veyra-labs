@@ -57,6 +57,9 @@ public sealed record ExerciseDefinition
     public Interview? Interview { get; init; }
     /// <summary>Set when the write-up is a ticket note, to say afterwards what it may be missing.</summary>
     public TicketNote? TicketNote { get; init; }
+    /// <summary>The page then calls the write-up a ticket note too, with or without the feedback above.</summary>
+    [JsonIgnore]
+    public bool AsksForNote => TicketNote is not null || Ticket.Contains("ticket note", StringComparison.OrdinalIgnoreCase);
     /// <summary>A network fault: afterwards, say which of the five steps were looked at. See NetworkLayers.</summary>
     public bool Layers { get; init; }
     /// <summary>A first task with nothing to diagnose: no written guess or explanation is asked for.</summary>

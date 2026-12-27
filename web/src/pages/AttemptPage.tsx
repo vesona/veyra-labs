@@ -202,7 +202,7 @@ export default function AttemptPage() {
             <RelatedLessons exerciseId={attempt.exerciseId} />
             {attempt.explanation && (
               <>
-                <h3 className="mt-6 font-serif text-lg font-semibold">{attempt.ticketNote ? 'Your note' : 'Your explanation'}</h3>
+                <h3 className="mt-6 font-serif text-lg font-semibold">{!attempt.ticketNote ? 'Your explanation' : attempt.debrief.note ? 'What you wrote' : 'Your ticket note'}</h3>
                 <blockquote className="reading mt-1 border-l-3 border-line pl-4 whitespace-pre-wrap text-muted">{attempt.explanation}</blockquote>
               </>
             )}
@@ -236,7 +236,7 @@ export default function AttemptPage() {
 
         {active && !walking && (
           <ol className="mt-6">
-            <li className="mb-5"><WhatIsChecked noWriting={attempt.job} what={project?.script === 'powershell' ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></li>
+            <li className="mb-5"><WhatIsChecked noWriting={attempt.job} ticketNote={attempt.ticketNote} what={project?.script === 'powershell' ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></li>
             {!project && !attempt.labId && <NewHere />}
             <Step number={1} done={!!attempt.hypothesis} title={project || attempt.job ? 'Plan it' : 'Form a hypothesis'} htmlFor="hypothesis"
               help={(project ? 'What will you make, and in what order?' : attempt.job ? 'What will you do first?' : 'What do you think is wrong, and why? A first guess is fine.') + (free ? ' Optional.' : ' Required before the first hint.')}>

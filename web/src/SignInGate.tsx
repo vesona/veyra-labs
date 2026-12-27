@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import CopyButton from './components/CopyButton'
 import { Alert, Button } from './components/ui'
 import { post, request } from './lib/api'
 
@@ -24,15 +25,28 @@ export default function SignInGate({ children }: { children: ReactNode }) {
   if (state.signedIn) return children
   return (
     <main className="mx-auto max-w-lg p-8">
-      <h1 className="font-serif text-2xl">Sign in</h1>
-      <form className="mt-4" onSubmit={(e) => {
+      <h1 className="font-serif text-2xl">Sign in to Veyra Labs</h1>
+      <p className="mt-2">Veyra Labs runs on this computer. The code keeps other accounts on it out of your work. This browser asks only once.</p>
+      <form className="mt-5" onSubmit={(e) => {
         e.preventDefault()
         post('/api/signin', { code: code.trim() }).then(() => location.reload(), (problem: Error) => setFailure(problem.message))
       }}>
-        <label htmlFor="sign-in-code" className="block">Paste the code from <span className="font-mono break-all select-all">{state.codeFile}</span>. Only your account can read that file. This browser asks only once.</label>
-        <p className="mt-2 text-muted">Or start Veyra Labs again the way you usually do. It opens a page that is already signed in.</p>
-        <input id="sign-in-code" value={code} onChange={(e) => setCode(e.target.value)} autoFocus spellCheck={false} autoComplete="off" autoCapitalize="off" className="mt-2 w-full font-mono text-sm" />
-        <Button type="submit" className="mt-3" disabled={!code.trim()}>Sign in</Button>
+        <ol className="list-decimal space-y-4 pl-5">
+          <li>
+            Open this file and copy the code in it. Only your account can read it.
+            <span className="mt-1 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-sm break-all select-all">{state.codeFile}</span>
+              <CopyButton text={state.codeFile} what="the path" />
+            </span>
+            {state.codeFile.includes('\\') && <span className="mt-1 block text-sm text-muted">To open it, press Windows+R, paste the path and press Enter.</span>}
+          </li>
+          <li>
+            <label htmlFor="sign-in-code" className="block">Paste the code here.</label>
+            <input id="sign-in-code" value={code} onChange={(e) => setCode(e.target.value)} autoFocus spellCheck={false} autoComplete="off" autoCapitalize="off" className="mt-1 w-full font-mono text-sm" />
+            <Button type="submit" className="mt-3" disabled={!code.trim()}>Sign in</Button>
+          </li>
+        </ol>
+        <p className="mt-4 text-muted">Or start Veyra Labs again the way you usually do. It opens a page that is already signed in.</p>
         <Alert>{failure}</Alert>
       </form>
     </main>

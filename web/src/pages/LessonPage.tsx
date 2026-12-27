@@ -141,7 +141,7 @@ function Lesson({ id }: { id: string }) {
         <KnowledgeCheck key={go} lesson={lesson} again={() => { setGo(go + 1); reload() }} />
       </Section>
 
-      <Section title="Now do it" aside="Where this shows up for real">
+      <Section title={lesson.practice.length ? 'Now do it' : 'What next'} aside={lesson.practice.length ? 'Where this shows up for real' : undefined}>
         <ul>
           {lesson.practice.map((p) => (
             <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0">

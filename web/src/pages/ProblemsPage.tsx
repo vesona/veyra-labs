@@ -234,7 +234,7 @@ export default function ProblemsPage() {
           )}
           {tabPlaces && chosen?.id.startsWith('win-') && (lab ? <Link to={`/case/${chosen.id}`} className="link text-sm">Investigate it in the clinic first</Link>
             : <Button asChild variant="secondary" className="w-full"><Link to={`/case/${chosen.id}`}>Investigate it in the clinic instead</Link></Button>)}
-          <WritingChoice />
+          {chosen?.writingOptional ? <p className="text-sm text-muted">No writing needed. Only what you do on the server is checked.</p> : <WritingChoice />}
           <Alert>{failure}</Alert>
           {lab && boxed === false && !approved && <p className="text-sm text-muted">Tick the approval box above to start.</p>}
           <Button size="lg" className="w-full" onClick={() => start()} disabled={busy || (!lab && !simulation) || (!!lab && !boxed && !approved)}>

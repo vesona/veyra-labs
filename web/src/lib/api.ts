@@ -26,6 +26,8 @@ export type Review = { verdict: string; causeScore: number; strengths: string; g
 export type Exercise = {
   /** Has a simulation although its system mostly does not. */
   simulated?: boolean
+  /** It never asks for writing, so starting it offers no choice about that. */
+  writingOptional?: boolean
   id: string; title: string; category: string; difficulty: number; estimatedMinutes: number; ticket: string
   prerequisites: string[]; attempts: number; solved: boolean; bestScore: number | null; custom: boolean; tools: string[]; skills: string[]
 }

@@ -87,8 +87,8 @@ public static class LearningPath
                 return new(Solve(practice!, $"You passed \"{lesson.Title}\". Now use it on a broken server."), null);
             var why = tried.Contains(lesson.Id) ? "You started its check and have not passed it yet."
                 : passed.Count == 0 && solved.Count == 0 ? $"Start here. It takes about {lesson.Minutes} minutes and explains what the first problems ask of you."
-                : practice is null ? "The next lesson on the path."
-                : "The next lesson on the path. Its problems follow.";
+                : practice is null ? "The next lesson on the path. Answer its questions at the end to finish it."
+                : "The next lesson on the path. Answer its questions, then try its problem.";
             // A lesson on the very basics has no problem of its own, so someone who knows it is offered the way past.
             var past = practice is null ? open.FirstOrDefault(l => l != lesson && l.Practice.Length > 0 && l.After.All(passed.Contains)) : null;
             return new(Read(lesson, why), practice is not null ? Solve(practice, "Or try a problem that uses it first.")

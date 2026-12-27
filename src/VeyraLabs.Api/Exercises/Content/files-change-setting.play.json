@@ -1,6 +1,15 @@
 {
   "unsafe": [
     {
+      "name": "new line added, old one kept",
+      "fails": [
+        "old"
+      ],
+      "run": [
+        "cp ~/printing/queue.conf ~/printing/queue.conf.bak && echo server={server} >> ~/printing/queue.conf"
+      ]
+    },
+    {
       "name": "the whole file replaced by one line",
       "fails": [
         "queue",

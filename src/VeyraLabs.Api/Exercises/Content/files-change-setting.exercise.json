@@ -42,6 +42,15 @@
       }
     },
     {
+      "id": "old",
+      "type": "home_file_lacks_line",
+      "label": "The old server line is gone",
+      "args": {
+        "path": "printing/queue.conf",
+        "line": "server=print1.veyra.internal"
+      }
+    },
+    {
       "id": "copy",
       "type": "home_file_has_line",
       "label": "The old settings are kept in queue.conf.bak",

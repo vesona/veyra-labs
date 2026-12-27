@@ -31,7 +31,7 @@ The goal and the stages are in [learning.md](learning.md). Done, not pushed:
 
 - Lessons on files, editing and subnets, and two first hands-on file problems (no written guess asked for).
 - The first two lessons' checks ask about situations. A failed check keeps the answers hidden until asked for.
-- Needs Veyra 340fb3b, which [README.md](../README.md#run-from-source) names: push Veyra first.
+- Needs Veyra 179ddbd, which [README.md](../README.md#run-from-source) names: push Veyra first.
 - A start on IT support: three lessons, six questions and a problem from a vague report. **Not checked against a
   source** (learn.microsoft.com was not reachable), so they are not in `content-checks.json`; `vl due` lists them.
 - Fixed: inventory problems never used their own person, as `People.json` had the wrong key.

@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Learning;
 using VeyraLabs.Api.Questions;
 
@@ -16,15 +17,23 @@ public sealed partial class ChoiceWritingTests
     private static readonly Item[] Bank = [.. QuestionBank.All.Select(q => new Item(q.Answer, q.Wrong))];
     private static readonly Item[] Checks = [.. LessonLibrary.All.SelectMany(l => l.Checks).Select(c => new Item(c.Answer, c.Wrong))];
 
+    // "What was the cause?" for every problem, as it is asked.
+    private static readonly Item[] Causes =
+        [.. new ExerciseLibrary().All.Where(e => e is { Project: false, WritingOptional: false }).Select(e => QuestionBank.Recall("any", e, new Random(1)))
+            .Where(q => q is not null).Select(q => new Item(q!.Answer, q.Wrong))];
+
+    private static Item[] Set(string set) => set switch { "bank" => Bank, "lessons" => Checks, _ => Causes };
+
     [GeneratedRegex(@"\b(all|every|always|never|only|nothing|any|no|cannot)\b", RegexOptions.IgnoreCase)]
     private static partial Regex Sweeping();
 
     [Theory]
     [InlineData("bank")]
     [InlineData("lessons")]
+    [InlineData("causes")]
     public void No_habit_beats_knowing(string set)
     {
-        var items = set == "bank" ? Bank : Checks;
+        var items = Set(set);
         // One in four is chance. The room above it is for ordinary variation.
         const double Limit = 0.36;
         var habits = new (string Name, Func<string, int> Score)[]
@@ -50,9 +59,10 @@ public sealed partial class ChoiceWritingTests
     [Theory]
     [InlineData("bank")]
     [InlineData("lessons")]
+    [InlineData("causes")]
     public void The_answer_has_no_usual_length(string set)
     {
-        var items = set == "bank" ? Bank : Checks;
+        var items = Set(set);
         // Sorted by length, the answer should turn up about as often in each of the four places.
         var places = new double[4];
         foreach (var item in items)

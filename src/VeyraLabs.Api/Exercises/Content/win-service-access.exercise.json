@@ -104,7 +104,7 @@
   "causeOthers": [
     "The service's account was removed, so it could not sign in",
     "Another program had taken the port while the permissions were being changed",
-    "Another program took the port during the change"
+    "The service's account was denied the right to start"
   ],
   "solution": [
     "icacls C:\\ProgramData\\VeyraLab\\inventory.conf /grant 'NT SERVICE\\VeyraInventory:(R)'",

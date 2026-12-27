@@ -60,7 +60,7 @@
   ],
   "cause": "A sudo rule named the wrong group",
   "causeOthers": [
-    "The user was missing from the group",
+    "The account's password had expired",
     "The rule gave the wrong path to systemctl",
     "The rules file had a syntax error in it"
   ],

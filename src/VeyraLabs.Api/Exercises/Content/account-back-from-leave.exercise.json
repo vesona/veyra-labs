@@ -52,7 +52,7 @@
   "causeOthers": [
     "The home folder had been moved away and the login shell changed to nologin",
     "The account had passed its expiry date and lost its password",
-    "The password had been changed, and the team group removed"
+    "The account had been renamed and given a new home folder"
   ],
   "solution": [
     "sudo passwd -u labuser",

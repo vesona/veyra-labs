@@ -43,7 +43,7 @@
   "cause": "The unit required another unit that was not installed, so systemd refused to start it",
   "causeOthers": [
     "A unit that had to start first had failed, so systemd waited for it",
-    "The database did not answer, so the service exited as soon as it began",
+    "The unit named a user that did not exist, so systemd could not start it",
     "The unit was masked in the move, so systemd would not start it at all"
   ],
   "operations": [

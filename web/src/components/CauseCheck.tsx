@@ -5,7 +5,7 @@ export type CauseQuestion = { prompt: string; choices: string[] }
 
 /** Naming the cause, asked before the review gives it away. The server marks it. */
 export function CausePick({ question, chosen, onChoose }: { question: CauseQuestion; chosen: string | null; onChoose: (cause: string) => void }) {
-  // Saying so is better than a lucky guess, and counts the same as a miss.
+  // Saying so costs less than a wrong pick, so there is no reason to guess.
   const options = [...question.choices.map((c) => ({ value: c, label: c })), { value: '', label: 'I am not sure' }]
   return (
     <fieldset className="appear mb-3">
@@ -23,7 +23,8 @@ export function CausePick({ question, chosen, onChoose }: { question: CauseQuest
 export function CauseMarked({ result }: { result: NonNullable<Debrief['cause']> }) {
   return (
     <p className={cn('note reading mt-2', result.right ? '[--note:var(--good)]' : '[--note:var(--warn)]')}>
-      {result.right ? 'You named the cause.' : result.chosen ? `You picked: ${result.chosen}.` : 'You were not sure of the cause.'}
+      {result.right ? 'You named the cause: ' : result.chosen ? `You picked "${result.chosen}". The cause: ` : 'You were not sure. The cause: '}
+      {result.answer}.
     </p>
   )
 }

@@ -70,7 +70,7 @@
   "causeOthers": [
     "The collector had at once written a new debug log of the same size",
     "Thousands of small files had used up every inode on the filesystem",
-    "The export wrote to a different filesystem, which was mounted read only"
+    "The export had reached a disk quota that was set for its own account"
   ],
   "solution": [
     "sudo systemctl restart metrics-collector"

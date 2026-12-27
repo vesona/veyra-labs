@@ -38,9 +38,9 @@ public sealed partial class AttemptService
             // A hint or hypothesis can be saved while the VM is busy, so the row is read again before it is written.
             attempt = Find(id);
             var solvedBefore = store.Attempts().Any(a => a.ExerciseId == attempt.ExerciseId && a.Resolved);
-            var missed = named is { Right: false };
-            var card = Scoring.KeepShownWork(Scoring.Score(exercise.Difficulty, outcomes, attempt.Hints, solvedBefore, exercise.Project, missed),
-                Scoring.Score(exercise.Difficulty, before, attempt.Hints, solvedBefore, exercise.Project, missed));
+            var cost = named switch { { Right: false, Chosen: "" } => Scoring.UnsurePenalty, { Right: false } => Scoring.CausePenalty, _ => 0 };
+            var card = Scoring.KeepShownWork(Scoring.Score(exercise.Difficulty, outcomes, attempt.Hints, solvedBefore, exercise.Project, cost),
+                Scoring.Score(exercise.Difficulty, before, attempt.Hints, solvedBefore, exercise.Project, cost));
             // Work the app played is practice: the machine is still checked, but nothing is earned or lost.
             var walked = Walked(id);
             if (walked) card = card with { Xp = 0 };

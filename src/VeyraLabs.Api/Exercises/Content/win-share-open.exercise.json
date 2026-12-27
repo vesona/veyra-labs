@@ -72,7 +72,7 @@
   "causeOthers": [
     "The share was hidden but still let guests read the files",
     "The folder inherited full control for every user from the root of the drive only",
-    "The folder took full control for everyone from the drive"
+    "Offline copies let any account change the saved files"
   ],
   "solution": [
     "Grant-SmbShareAccess -Name Payroll -AccountName 'Payroll Staff' -AccessRight Change -Force | Out-Null",

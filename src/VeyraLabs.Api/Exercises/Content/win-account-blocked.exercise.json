@@ -75,7 +75,7 @@
   ],
   "cause": "The account was disabled, expired and missing from its group",
   "causeOthers": [
-    "The password had expired and the account had been deleted",
+    "The password had expired and the profile had been removed",
     "The account was locked out after too many wrong passwords",
     "The group had lost its rights and the account was disabled"
   ],

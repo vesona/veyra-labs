@@ -92,11 +92,6 @@
     "diff old new shows exactly what you changed."
   ],
   "cause": "A settings file still named the old server",
-  "causeOthers": [
-    "A copy of the old file had replaced the settings",
-    "The server line was commented out in the file",
-    "The settings file had the wrong permissions"
-  ],
   "solution": [
     "cp ~/printing/queue.conf ~/printing/queue.conf.bak && sed -i 's/^server=.*/server={server}/' ~/printing/queue.conf"
   ]

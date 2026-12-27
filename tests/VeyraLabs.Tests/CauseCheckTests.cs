@@ -15,7 +15,7 @@ public sealed class CauseCheckTests : IDisposable
     public void Dispose() => _app.Dispose();
 
     private static readonly ExerciseDefinition[] Stated =
-        [.. new ExerciseLibrary().All.Where(e => e is { Project: false } && e.Cause.Length > 0)];
+        [.. new ExerciseLibrary().All.Where(e => e is { Project: false, WritingOptional: false } && e.Cause.Length > 0)];
 
     [Fact]
     public void Every_stated_cause_has_three_others_of_its_own()
@@ -41,7 +41,7 @@ public sealed class CauseCheckTests : IDisposable
         CheckOutcome[] passed = [new("a", "a", true, false)];
 
         var named = Scoring.Score(2, passed, 0, false);
-        var missed = Scoring.Score(2, passed, 0, false, missedCause: true);
+        var missed = Scoring.Score(2, passed, 0, false, causeCost: Scoring.CausePenalty);
 
         Assert.True(missed.Resolved);
         Assert.Equal(named.Score - Scoring.CausePenalty, missed.Score);
@@ -66,6 +66,8 @@ public sealed class CauseCheckTests : IDisposable
 
         Assert.False(view!.Debrief!.Cause!.Right);
         Assert.Equal(cause, view.Debrief.Cause.Answer);
-        Assert.Contains(view.Debrief.Card.Breakdown, line => line.Points == -Scoring.CausePenalty);
+        Assert.Contains(view.Debrief.Card.Breakdown, line => line.Points == -Scoring.UnsurePenalty);
+        // Guessing one of four costs more on average than saying so.
+        Assert.True(Scoring.CausePenalty * 3 > Scoring.UnsurePenalty * 4);
     }
 }

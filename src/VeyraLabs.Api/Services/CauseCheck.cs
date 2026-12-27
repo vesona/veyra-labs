@@ -24,9 +24,9 @@ public sealed partial class AttemptService
             [.. question.Wrong.Append(question.Answer).OrderBy(_ => order.Next())]);
     }
 
-    /// <summary>A project has nothing broken, and work the app played is only practice.</summary>
+    /// <summary>A project or a plain job has nothing broken, and work the app played is only practice.</summary>
     private Question? CauseOf(AttemptRecord attempt, ExerciseDefinition exercise) =>
-        exercise.Project || Walked(attempt.Id) ? null : QuestionBank.Recall(attempt.Id, exercise, new Random(attempt.Seed));
+        exercise.Project || exercise.WritingOptional || Walked(attempt.Id) ? null : QuestionBank.Recall(attempt.Id, exercise, new Random(attempt.Seed));
 
     /// <summary>Nothing was sent means the question was not asked, as from a place that has no room for it.</summary>
     private CauseResult? Named(AttemptRecord attempt, ExerciseDefinition exercise, string? chosen)

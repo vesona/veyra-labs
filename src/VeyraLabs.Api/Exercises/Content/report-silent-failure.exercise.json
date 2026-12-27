@@ -63,7 +63,7 @@
   ],
   "cause": "The job could not write to its destination folder, and logged that to a separate file",
   "causeOthers": [
-    "The report's timer was disabled, so the job never ran and wrote nothing",
+    "The script wrote the report to a temporary folder that was cleared",
     "The script was not executable, so systemd failed before it could log",
     "The filesystem was full, so the job's error message was lost with the output"
   ],

@@ -92,7 +92,7 @@
   "causeOthers": [
     "The API listened only on the loopback address",
     "The network profile had changed to Public",
-    "The service had stopped after the last restart and was not set to start again"
+    "Other computers looked the server up and got a wrong address"
   ],
   "solution": [
     "Remove-NetFirewallRule -DisplayName 'Legacy port cleanup'",

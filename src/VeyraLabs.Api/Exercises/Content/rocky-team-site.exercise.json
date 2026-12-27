@@ -85,7 +85,7 @@
   "cause": "The files of a site outside /var/www had a label the web server may not read",
   "causeOthers": [
     "The new folder's files could be read by their owner only",
-    "The web server had no rule letting visitors into that folder",
+    "The web server still served that address from the old folder",
     "The firewall let the port in but SELinux refused other machines"
   ],
   "solution": [

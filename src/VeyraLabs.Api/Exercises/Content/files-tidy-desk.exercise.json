@@ -119,11 +119,6 @@
     "rm has no bin. Check the name before you press Enter."
   ],
   "cause": "Files in a folder were not where they were wanted",
-  "causeOthers": [
-    "The desk folder belonged to another account and group",
-    "The files were hidden, with names that start with a dot",
-    "The folder had lost its execute permission for the owner"
-  ],
   "solution": [
     "mkdir ~/desk/archive && mv ~/desk/rota-november.txt ~/desk/archive/ && mv ~/desk/monday.txt ~/desk/handover.txt && rm ~/desk/scratch.txt"
   ]

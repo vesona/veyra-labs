@@ -82,7 +82,7 @@
   "causeOthers": [
     "The account had been removed from the server's Administrators",
     "The certificate used for remoting had expired on the server",
-    "The network profile was Public and remoting had been removed"
+    "The admin machine was not on the server's list of trusted hosts"
   ],
   "solution": [
     "Enable-PSRemoting -SkipNetworkProfileCheck -Force | Out-Null"

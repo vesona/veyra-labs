@@ -10,6 +10,8 @@ import { usePrefs } from '../lib/prefs'
 import { terminalScheme } from '../lib/terminal'
 import { MachineColours, TextScale } from '../screens/scale'
 import { Hint } from './disclosure'
+import { TouchKeys } from './TouchKeys'
+import { fingers } from '../places/touch'
 import { Button, cn } from './ui'
 
 type Status = 'connecting' | 'connected' | 'closed' | 'error'
@@ -35,6 +37,11 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
   const scale = useContext(TextScale)
   const scaled = useRef(scale)
   const search = useRef<SearchAddon>(null)
+  const frame = useRef<HTMLDivElement>(null)
+  // Set by the Ctrl button of a tablet or phone, for the next letter typed.
+  const [ctrl, setCtrl] = useState(false)
+  const ctrlNext = useRef(false)
+  useEffect(() => { ctrlNext.current = ctrl }, [ctrl])
   const [finding, setFinding] = useState(false)
   const [query, setQuery] = useState('')
   const [missing, setMissing] = useState(false)
@@ -159,7 +166,13 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
       if (lost) setMessage('The connection was lost. Check that Veyra Labs is running, then choose Reconnect.')
     })
     // Large pastes are split to stay under the hub's message limit.
-    term.onData((data) => {
+    term.onData((typed) => {
+      let data = typed
+      if (ctrlNext.current && /^[a-z]$/i.test(typed)) {
+        data = String.fromCharCode(typed.toLowerCase().charCodeAt(0) - 96)
+        ctrlNext.current = false
+        setCtrl(false)
+      }
       for (let i = 0; i < data.length; i += 8000) send('Input', data.slice(i, i + 8000))
     })
     term.onResize(({ cols, rows }) => send('Resize', cols, rows))
@@ -200,7 +213,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
   }, [attemptId, name, session]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden" style={{ background: scheme.theme.background }}>
+    <div ref={frame} className="flex h-full min-h-0 flex-col overflow-hidden" style={{ background: scheme.theme.background }}>
       <div className={cn('flex min-h-10 items-center gap-2 border-b px-4 py-1 font-mono text-xs', scheme.bar)}>
         <span className={cn('h-2 w-2', status === 'connected' ? 'bg-[#4f9a4c]' : status === 'connecting' ? 'animate-pulse bg-[#b98a2a]' : 'bg-[#cf5f45]')} />
         <span role="status">{status === 'connected' ? 'Connected' : status === 'connecting' ? 'Connecting…' : status === 'closed' ? 'Session ended' : 'Could not connect'}</span>
@@ -236,6 +249,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
       <div className="min-h-0 flex-1 p-2">
         <div ref={host} className="h-full w-full" />
       </div>
+      {fingers() && <TouchKeys term={xterm} frame={frame} ctrl={ctrl} setCtrl={setCtrl} bar={scheme.bar} />}
     </div>
   )
 }

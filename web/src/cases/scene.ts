@@ -23,6 +23,7 @@ import { loose } from '../places/loose'
 import { settle, flicker, snug, typists, unseen } from '../stage/stage'
 import { audit } from '../stage/audit'
 import { createPlayer } from '../places/player'
+import { driven, takeTurn } from '../places/drive'
 import type { Thing } from '../places/things'
 import { mover, type Actor } from '../places/actors'
 import type { Evidence, Place, Visit } from './types'
@@ -173,6 +174,13 @@ export function createCaseScene(host: HTMLElement, place: Place, items: Evidence
     const turn = 0.0022 * feel.nightLook
     yaw -= dx * turn
     pitch = THREE.MathUtils.clamp(pitch - dy * turn * (feel.invertLook ? -1 : 1), -1.3, 1.3)
+  }
+  /** Turning by a controller: taken every frame, and dropped while something is being read. */
+  const turnAsDriven = () => {
+    const turn = takeTurn()
+    if (paused) return
+    yaw -= turn.yaw
+    pitch = THREE.MathUtils.clamp(pitch - turn.pitch * (feel.invertLook ? -1 : 1), -1.3, 1.3)
   }
   let dragging = false
   const smooth = evenTurn(look)
@@ -331,6 +339,7 @@ export function createCaseScene(host: HTMLElement, place: Place, items: Evidence
     // What falls is given the time that really passed.
     const real = Math.min(0.25, (now - last) / 1000)
     last = now
+    turnAsDriven()
     if (!paused) {
       yaw += (Number(held.has('arrowleft')) - Number(held.has('arrowright'))) * delta * 2
       // Something loose in the way is shoved along, and holds the walker until it has gone.
@@ -340,7 +349,7 @@ export function createCaseScene(host: HTMLElement, place: Place, items: Evidence
     if (goal) {
       camera.position.lerp(goal, 1 - Math.exp(-delta * 5))
       // Walking off, or having arrived, puts the player back on their own feet.
-      if (!eyeAt && (camera.position.distanceTo(goal) < 0.03 || !paused && ['w', 'a', 's', 'd'].some((k) => held.has(k)))) { camera.position.copy(goal); stoodAt = undefined }
+      if (!eyeAt && (camera.position.distanceTo(goal) < 0.03 || !paused && (driven() || ['w', 'a', 's', 'd'].some((k) => held.has(k))))) { camera.position.copy(goal); stoodAt = undefined }
     }
     if (attending) attendAt(attending, delta)
     moving?.(delta)

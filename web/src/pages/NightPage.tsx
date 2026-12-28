@@ -1,3 +1,4 @@
+import { keyName } from '../places/feel'
 import { Row } from '../places/Menu'
 import { useRoomMenu } from '../places/ui'
 import { useAim } from '../places/aim'
@@ -291,7 +292,7 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
   const tagless = locked || phone
   const room = useRoomMenu({
     title: 'Wren House Operations Room', open: input === 'screen' || input === 'phone' || printed || lost, locked, onResume: resume,
-    task: { goal: headline(servers, weather), next: down.length ? 'Walk to a server that needs you and open its terminal (E). P opens your phone.' : 'Nothing is waiting. Look around, or leave the room.' },
+    task: { goal: headline(servers, weather), next: down.length ? `Walk to a server that needs you and open its terminal (${keyName('e')}). ${keyName('p')} opens your phone.` : 'Nothing is waiting. Look around, or leave the room.' },
     extra: [
       { group: 'Picture', rows: (<>
         <label className="flex min-h-12 items-center justify-between gap-4 border-b border-line py-2"><span className="text-base">Marks on usable things</span>
@@ -452,7 +453,7 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
         </div>
       )}
       {ready && mouse && input === 'paused' && walking && !room.up && (
-        <p role="status" className="[body:has([data-graphics-notice])_&]:hidden pointer-events-none absolute top-[58%] left-1/2 -translate-x-1/2 border border-line bg-surface/90 px-3 py-1.5 text-center text-sm font-semibold whitespace-nowrap">
+        <p role="status" className="click-to-look [body:has([data-graphics-notice])_&]:hidden pointer-events-none absolute top-[58%] left-1/2 -translate-x-1/2 border border-line bg-surface/90 px-3 py-1.5 text-center text-sm font-semibold whitespace-nowrap">
           {look === 'refused' ? 'The browser did not give up the mouse. Click again, or drag to look.' : 'Click to look around'}
         </p>
       )}
@@ -520,7 +521,7 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
         </div>
       )}
 
-      <div ref={side} className={cn('absolute inset-0 z-30', !open && 'desk-away invisible')}>
+      <div ref={side} data-pad-screen={open ? 'outside' : undefined} className={cn('absolute inset-0 z-30', !open && 'desk-away invisible')}>
         {drawer}
       </div>
     </main>

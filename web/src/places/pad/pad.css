@@ -1,0 +1,7 @@
+/* What a game controller adds to a place. */
+.pad-pointer { position: fixed; z-index: 100; width: 14px; height: 14px; margin: -7px; border: 2px solid #fff; border-radius: 50%; background: var(--accent); box-shadow: 0 0 4px #000; pointer-events: none }
+.pad-pointer[hidden] { display: none }
+[data-pad-lit] { outline: 3px solid var(--accent) !important; outline-offset: 1px }
+.pad-note { position: fixed; z-index: 101; left: 50%; bottom: 5rem; translate: -50% 0; width: max-content; max-width: 90%; margin: 0; padding: 0.5rem 0.9rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 0.875rem; font-weight: 600 }
+/* A controller does not click the room to look around. */
+:root[data-pad] .click-to-look { display: none }

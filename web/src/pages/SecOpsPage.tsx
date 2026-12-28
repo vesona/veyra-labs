@@ -4,7 +4,7 @@ import { Ending, ShiftReport } from '../places/Ending'
 import { useKept } from '../places/reports'
 import { Help } from '../places/Help'
 import { Told } from '../places/Told'
-import { keyName } from '../places/feel'
+import { keyName, backName } from '../places/feel'
 import { dev } from '../lib/dev'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -185,7 +185,7 @@ function Room({ attempt, story, onChanged, reload, again, which, choose }:
     <Button size="sm" variant="secondary" onClick={() => setOpen(undefined)}>Change something</Button>
     <Button size="sm" variant="secondary" onClick={() => { setSite(incident.site()); setLogs({}); setResult(undefined); setOpen(undefined) }}>Reset the devices</Button>
   </>
-  const close = <Button size="sm" variant="secondary" onClick={() => setOpen(undefined)}>Step back <kbd>Esc</kbd></Button>
+  const close = <Button size="sm" variant="secondary" onClick={() => setOpen(undefined)}>Step back <kbd>{backName()}</kbd></Button>
   const tool = open && typeof open !== 'string' ? open.tool : undefined
   const untouched = !readLog && !found.length && site.events.length === incident.site().events.length
   const task = bay && !ended ? {

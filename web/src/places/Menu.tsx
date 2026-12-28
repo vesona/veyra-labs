@@ -9,7 +9,7 @@ import { Button, cn } from '../components/ui'
 import { keepTab } from '../lib/keepTab'
 import { usePrefs, type Prefs } from '../lib/prefs'
 import { settings } from '../lib/settings'
-import { pause } from './feel'
+import { actions, pause, padUse, notebookName } from './feel'
 import { capped, screen } from './cap'
 import { inUse } from './inUse'
 import { places } from './list'
@@ -27,6 +27,7 @@ const groups: { name: string; ids: (keyof Prefs)[] }[] = [
   { name: 'Picture', ids: ['nightQuality', 'frameCap', 'brightness', 'fieldOfView', 'placeShadows', 'crosshair', 'aimOutline', 'nightFps'] },
   { name: 'Sound', ids: ['nightSound', 'nightVolume', 'roomVolume', 'callVolume', 'nightMusic', 'nightMusicVolume'] },
   { name: 'Controls', ids: ['nightLook', 'invertLook', 'nightWalk', 'pauseHidden'] },
+  { name: 'Controller', ids: ['padOn', 'padLook', 'padPointer', ...actions.flatMap((a) => a.pad ? [a.pad] : []), 'padNotebook'] },
   { name: 'Text', ids: ['textSize', 'highContrast', 'reduceMotion'] },
   { name: 'Difficulty', ids: ['incidentPace', 'placeHints', 'jobEnds'] },
 ]
@@ -101,7 +102,7 @@ export function PlaceMenu({ title, pane, onPane, task, book, onResume, onNoteboo
             {pane === 'places' && <Places here={here} />}
           </div>
         </div>
-        <p className="border-t border-line px-4 py-2 text-sm text-muted">In this menu, Tab moves to the next item and Enter chooses it. Esc goes back to the room, where Tab opens the notebook.</p>
+        <p className="border-t border-line px-4 py-2 text-sm text-muted">{padUse.now ? `In this menu, the D-pad moves and A chooses. B goes back to the room, where ${notebookName()} opens the notebook.` : 'In this menu, Tab moves to the next item and Enter chooses it. Esc goes back to the room, where Tab opens the notebook.'}</p>
       </section>
     </div>
   )
@@ -143,8 +144,23 @@ function Settings({ extra, start }: { extra?: Extra; start: string }) {
         {group === 'Picture' && screen.rate > 0 && prefs.frameCap !== 'off' && capped(screen.rate, Number(prefs.frameCap)) !== Number(prefs.frameCap) && <p className="pt-2 text-sm text-muted">On this screen the cap of {prefs.frameCap} comes to {capped(screen.rate, Number(prefs.frameCap))} frames a second.</p>}
         {extra?.filter((e) => e.group === group).map((e, i) => <div key={i}>{e.rows}</div>)}
         {group === 'Controls' && <div className="pt-4"><KeyControls /></div>}
+        {group === 'Controller' && <ControllerNotes />}
       </div>
       <Link to="/settings/all?q=3d" className="link self-start text-sm">All settings</Link>
+    </div>
+  )
+}
+
+/** What the settings above do not say about a controller. */
+function ControllerNotes() {
+  const { prefs } = usePrefs()
+  const chosen = [...actions.flatMap((a) => a.pad ? [prefs[a.pad]] : []), prefs.padNotebook]
+  return (
+    <div className="flex flex-col gap-1 pt-4 text-sm text-muted">
+      {new Set(chosen).size < chosen.length && <p role="alert" className="text-warn">One button has two uses. Only one of them works.</p>}
+      <p>The left stick walks and the right stick looks. B goes back and Start opens this menu.</p>
+      <p>On menus, the phone and computers, the left stick moves a pointer, the D-pad moves between buttons, A presses and LB and RB change the phone’s page.</p>
+      <p>Typing, such as in a terminal, needs a keyboard.</p>
     </div>
   )
 }

@@ -7,7 +7,7 @@ import HudReading from './HudReading'
 import type { Server } from './useServer'
 import { useTicket } from './useTicket'
 import PhoneShell, { PhoneButton, type PhoneTab } from '../places/PhoneShell'
-import { keyName, keyOf } from '../places/feel'
+import { keyName, keyOf, padUse } from '../places/feel'
 
 export type Sounds = { choice: SoundChoice; choose: (next: SoundChoice) => void; track: number; skip: () => void; progress: () => number }
 
@@ -62,7 +62,7 @@ export default function HudPhone({ up, setUp, still, servers, current, onPick, s
     const walking = !!document.pointerLockElement || !!(e.target instanceof Element && e.target.closest('[aria-label^="Wren House Operations Room, on foot"]'))
     if (keyOf(e) === 'p' && (up || walking)) { e.preventDefault(); return setUp(!up) }
     // Asked of the page, not of the last render: M can follow the click that took the mouse at once.
-    if (keyOf(e) === 'm' && (up || !!document.pointerLockElement)) {
+    if (keyOf(e) === 'm' && (up || !!document.pointerLockElement || padUse.now)) {
       choose({ ...choice, music: !on })
       return setSaid(on ? 'Music off' : 'Music on')
     }

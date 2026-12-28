@@ -2,6 +2,7 @@ import { together } from './together'
 import { evenTurn, reports } from '../places/evenTurn'
 import { feel, keyOf, pause } from '../places/feel'
 import { createPlayer } from '../places/player'
+import { takeTurn } from '../places/drive'
 import { inUse } from '../places/inUse'
 import * as THREE from 'three'
 import { audit } from '../stage/audit'
@@ -528,8 +529,11 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
 
   const walk = (delta: number) => {
     const down = (...names: string[]) => names.some((n) => held.has(n))
+    // A controller turns too, unless a screen or the phone has the input.
+    const driven = takeTurn()
+    if (!taken) turn(driven.yaw, driven.pitch * (feel.invertLook ? -1 : 1))
     turn(((down('arrowright') ? 1 : 0) - (down('arrowleft', 'q') ? 1 : 0)) * delta * 1.9, ((down('pagedown') ? 1 : 0) - (down('pageup') ? 1 : 0)) * delta * 1.2)
-    player.walk(me, yaw, held, delta, options.feel?.walk ?? 1)
+    if (!taken) player.walk(me, yaw, held, delta, options.feel?.walk ?? 1)
     lift.gate(was, me)
     was.copy(me)
     camera.position.copy(me)

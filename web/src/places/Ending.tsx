@@ -28,7 +28,7 @@ export function Ending({ wait, bad, stamp, title, sentence, points, actions }: {
   }, [here, wait])
   if (!here) return <p role="status" className="night-hud absolute bottom-6 left-1/2 -translate-x-1/2 text-sm text-muted">Press any key to skip</p>
   return (
-    <section style={green} aria-label="How it ended" className="night-hud appear absolute inset-0 z-30 flex flex-col justify-center gap-4 overflow-y-auto bg-linear-to-r from-[#070b12] from-55% to-[#070b12]/75 px-[7%] py-8" data-lenis-prevent>
+    <section data-pad-screen style={green} aria-label="How it ended" className="night-hud appear absolute inset-0 z-30 flex flex-col justify-center gap-4 overflow-y-auto bg-linear-to-r from-[#070b12] from-55% to-[#070b12]/75 px-[7%] py-8" data-lenis-prevent>
       <p className={bad ? 'font-semibold text-bad' : 'font-semibold text-good'}>{stamp}</p>
       <h2 className="font-serif text-4xl font-semibold sm:text-5xl">{title}</h2>
       <p className="max-w-2xl text-lg">{sentence}</p>
@@ -60,7 +60,7 @@ export function ShiftReport({ title, job, results, summary, timeline, stopped, w
   ))}</ol>, !desk)
   const held = part('What held and what did not', <ul className="flex flex-col gap-1">{results.map((r) => <li key={r.name}><span aria-hidden className={r.ok ? 'text-good' : 'text-bad'}>{r.ok ? '✓' : '✕'} </span><span className="sr-only">{r.ok ? 'Held: ' : 'Lost: '}</span><b>{r.name}.</b> <span className="text-muted">{r.detail}</span></li>)}</ul>, desk || !timeline.length)
   return (
-    <div style={desk ? undefined : green} className={`${desk ? 'bg-black/60' : 'night-hud bg-[#101722]/95'} absolute inset-0 z-40 flex justify-center overflow-y-auto p-4 sm:p-8`} data-lenis-prevent>
+    <div data-pad-screen style={desk ? undefined : green} className={`${desk ? 'bg-black/60' : 'night-hud bg-[#101722]/95'} absolute inset-0 z-40 flex justify-center overflow-y-auto p-4 sm:p-8`} data-lenis-prevent>
       <section aria-label="Shift report" className="h-max w-full max-w-4xl rounded-lg border border-line bg-surface shadow-2xl">
         <header className="flex items-center justify-between rounded-t-lg bg-sunk px-4 py-2 text-sm font-semibold">
           <span>Shift report</span><button type="button" onClick={close} aria-label="Close the report" className="cursor-pointer px-2">✕</button>

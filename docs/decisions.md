@@ -11,6 +11,21 @@ written down at the time, the entry says **not recorded**. Do not fill such a ga
 screen, in Edge, unless an entry says otherwise. Its graphics card was often shared with other programs, so single runs
 differ by up to a third, sometimes double. Nothing was measured on a laptop or on built-in graphics.
 
+## Controller
+
+### A controller walks the room, and works the screens like a mouse (unreleased)
+
+- **Problem.** The 3D places needed a mouse and keyboard.
+- **Chosen.** In the room, the sticks write to `web/src/places/drive.ts`, which every walked place reads, and the
+  buttons press the same keys the keyboard does. Over the room (menu, phone, computer, talk) `places/pad/screen.ts`
+  gives a pointer and D-pad movement between buttons.
+- **Considered.** Teaching every screen about controllers by itself. That is a change in each panel, and a new panel
+  would be missed.
+- **Trade-off.** Something new over a room has to be a dialog, or carry `data-pad-screen`, to be seen. Typing still
+  needs a keyboard.
+- **Measured.** Nothing on frame rate. With no controller plugged in, a place does one empty check a frame.
+- **Where.** `web/src/places/pad/`.
+
 ## The network builder
 
 ### Its own file beside the shared site model (unreleased)

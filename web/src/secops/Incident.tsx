@@ -296,7 +296,7 @@ export default function Incident() {
   })
   const task: Task = {
     goal: 'Find out what is wrong with the server STO-RDS01, stop it, and put the server back in service.',
-    next: !picked ? 'Answer the ringing phone (P).'
+    next: !picked ? `Answer the ringing phone (${keyName('p')}).`
       : !world.tally.looked ? 'Find the internet domain STO-RDS01 keeps contacting. Read the video wall and the analyst console.'
         : !pins.length ? 'Find out how somebody got in. At the analyst console, pin the log lines that show it.'
           : !now[6].ok ? evidenceStep[world.site.gear!.imager as keyof typeof evidenceStep]

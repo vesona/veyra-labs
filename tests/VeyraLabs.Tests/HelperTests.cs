@@ -108,6 +108,16 @@ public sealed class HelperTests : IDisposable
     }
 
     [Fact]
+    public async Task The_model_is_told_which_system_its_commands_must_work_on()
+    {
+        await Ask(new { question = "Which command shows a folder's owner?", attemptId = (await Attempt()).Id });
+        Assert.Contains("must work on Linux", SentToModel);
+
+        await Ask(new { question = "Which command shows a folder's owner?" });
+        Assert.Contains("give Linux commands", SentToModel);
+    }
+
+    [Fact]
     public async Task Being_stuck_needs_a_hypothesis_first()
     {
         var attempt = await Attempt();

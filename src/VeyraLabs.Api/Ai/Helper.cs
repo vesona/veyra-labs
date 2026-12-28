@@ -93,6 +93,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         var lesson = attempt is null && request.LessonId is { } id ? LessonLibrary.Find(id) : null;
 
         List<ChatMessage> messages = [new("system", Instructions(OperatingSystems.Get(library.Os).Name, mode, attempt, open, request.Page, request.Succinct, lesson is not null)
+            + "\n" + CommandsFor(attempt)
             + (somethingOpen ? "\nA problem they have not solved is open. " + NoAnswers : "")
             + (screen.Length + picture.Length > 0 ? "\n" + LookingAtScreen(picture.Length > 0) : ""))];
         // Only the two speaking roles are accepted, so history cannot smuggle in new instructions as the system.
@@ -150,6 +151,19 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             yield return rest;
         }
         if (!answered) throw new LabException("The model returned no answer. Raise the output limit or pick another model.", 502);
+    }
+
+    // Without this a small model reaches for whichever system it knows best, such as icacls on a Linux server.
+    private string CommandsFor(AttemptView? attempt)
+    {
+        if (attempt is not null && library.Find(attempt.ExerciseId) is { } exercise)
+        {
+            if (exercise.Script?.Language == "powershell") return "This exercise is a PowerShell script, so give PowerShell.";
+            var machine = OperatingSystems.Get(exercise.Os).Name;
+            return $"The machine in this exercise runs {machine}. Every command you give must work on {machine}. Never give one from another system unless they ask about that system.";
+        }
+        var chosen = OperatingSystems.Get(library.Os).Name;
+        return $"The learner is studying {chosen}. When neither the question nor what you are shown names a system, give {chosen} commands.";
     }
 
     private const string NoAnswers = "Never state what the root cause is, never give the command or edit that fixes it, and do not guess it aloud.";

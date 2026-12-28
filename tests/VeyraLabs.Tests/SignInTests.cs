@@ -70,7 +70,9 @@ public sealed class SignInTests : IDisposable
         Assert.Equal(HttpStatusCode.Forbidden, (await http.PostAsJsonAsync("/api/signin", new SignInRequest("wrong"))).StatusCode);
 
         var code = File.ReadAllText(Path.Combine(_app.Data, "sign-in-code.txt")).Trim();
-        (await http.PostAsJsonAsync("/api/signin", new SignInRequest(code))).EnsureSuccessStatusCode();
+        var signedIn = await http.PostAsJsonAsync("/api/signin", new SignInRequest(code));
+        signedIn.EnsureSuccessStatusCode();
+        Assert.DoesNotContain(code, Assert.Single(signedIn.Headers.GetValues("Set-Cookie")), StringComparison.Ordinal);
         (await http.GetAsync("/api/dashboard")).EnsureSuccessStatusCode();
     }
 

@@ -22,7 +22,8 @@ public sealed class SignIn(string dataDirectory)
 {
     private readonly ScriptKey _code = new(Path.Combine(dataDirectory, "sign-in-code.txt"));
     private readonly Lock _gate = new();
-    private readonly HashSet<string> _used = [];
+    /// <summary>Tickets already used, with the time each runs out. After that it is refused anyway, so it is forgotten.</summary>
+    private readonly Dictionary<string, long> _used = [];
 
     /// <summary>Makes the file, so it is there when a page says where to find it.</summary>
     public void Ready() => _code.Read();
@@ -30,7 +31,11 @@ public sealed class SignIn(string dataDirectory)
     // Cookies are shared by every port of a host, so each port has its own name.
     private static string Cookie(HttpContext context) => $"veyralabs-{context.Request.Host.Port ?? 80}";
 
-    public bool Allows(HttpContext context) => _code.Matches(context.Request.Cookies[Cookie(context)]);
+    public bool Allows(HttpContext context) => context.Request.Cookies[Cookie(context)] is { } kept
+        && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(kept), Encoding.UTF8.GetBytes(CookieValue()));
+
+    // Made from the code, so the browser never holds the code itself, which also signs tickets.
+    private string CookieValue() => Sign("cookie:1");
 
     /// <summary>
     /// The address to open in a browser. The ticket in it lasts two minutes and works once. It is signed with the code,
@@ -50,12 +55,16 @@ public sealed class SignIn(string dataDirectory)
         if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(ticket[(at + 1)..]), Encoding.UTF8.GetBytes(Sign("ticket:" + payload)))
             || !long.TryParse(payload.Split('.')[0], out var until) || until < DateTimeOffset.UtcNow.ToUnixTimeSeconds())
             return false;
-        lock (_used) return _used.Add(payload);
+        lock (_used)
+        {
+            foreach (var old in _used.Where(u => u.Value < DateTimeOffset.UtcNow.ToUnixTimeSeconds()).ToArray()) _used.Remove(old.Key);
+            return _used.TryAdd(payload, until);
+        }
     }
 
     private string Sign(string text) => Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(_code.Read()), Encoding.UTF8.GetBytes(text)));
 
-    private void Remember(HttpContext context) => context.Response.Cookies.Append(Cookie(context), _code.Read(), new CookieOptions
+    private void Remember(HttpContext context) => context.Response.Cookies.Append(Cookie(context), CookieValue(), new CookieOptions
     {
         HttpOnly = true, SameSite = SameSiteMode.Strict, Path = "/", MaxAge = TimeSpan.FromDays(365),
     });

@@ -1,0 +1,100 @@
+{
+  "id": "switching",
+  "order": 74,
+  "title": "Switches and VLANs",
+  "skill": "networking",
+  "difficulty": 2,
+  "minutes": 14,
+  "summary": "A switch joins the machines in one network. VLANs split one switch into several, and trunks carry them between switches.",
+  "after": [
+    "network-services"
+  ],
+  "parts": [
+    {
+      "title": "How a switch delivers",
+      "text": [
+        "Every network card has a **MAC address**. A switch reads the sender's MAC address on each frame it receives and notes which port it came in on. That list is the **MAC address table**.",
+        "A frame for a known address goes out of that one port. A **broadcast**, or a frame for an address not in the table yet, is **flooded**: sent out of every other port in the same VLAN. Entries that are not heard from again expire.",
+        "On your own machine, `ip neigh` shows which MAC address it has found for each neighbour. A missing or failed entry for a neighbour points to a problem below IP: the cable, the port or the VLAN."
+      ]
+    },
+    {
+      "title": "Access ports",
+      "text": [
+        "A **VLAN** is a separate network inside a switch. Broadcasts stay inside it, and traffic from one VLAN to another has to go through a router.",
+        "A port for a PC, printer or server is normally an **access port**: it belongs to one VLAN, and the device does not need to know about VLANs at all.",
+        "A device in the wrong VLAN has a working link light and still cannot reach its neighbours. It may get an address from the wrong network, or none."
+      ]
+    },
+    {
+      "title": "Trunks",
+      "text": [
+        "A **trunk** carries several VLANs over one link, usually between two switches or to a router. With **802.1Q**, each frame is **tagged** with its VLAN number.",
+        "One VLAN on a trunk, the **native VLAN**, crosses without a tag. It must be the same at both ends.",
+        "A trunk has a list of **allowed VLANs**. On Cisco switches all of them are allowed unless someone narrows the list. If one VLAN works on each switch but not between them, check the trunk at both ends."
+      ]
+    },
+    {
+      "title": "Loops and spanning tree",
+      "text": [
+        "A second cable between two switches gives a spare path, and also a **loop**. Ethernet frames carry no hop limit, so a broadcast in a loop circles and multiplies until the network stops working. This is a **broadcast storm**.",
+        "**Spanning tree** (STP) prevents this by blocking enough links that only one path is active. If the active one fails, a blocked one takes over.",
+        "A port waits before it forwards, about 30 seconds with classic STP's default timers. Cisco's **PortFast** skips the wait. Use it only on ports with a single end device, never towards another switch."
+      ]
+    },
+    {
+      "title": "Looking at a switch",
+      "text": [
+        "Commands differ between makers. On a Cisco switch, `show vlan brief` lists VLANs and their access ports, `show interfaces trunk` shows each trunk and what it allows, and `show mac address-table` shows where each address was learned.",
+        "Work from the device outwards: link light, port VLAN, the trunk at each end, then the router. Change one thing, then test again."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "unknown",
+      "prompt": "A frame arrives for a MAC address the switch has not learned yet. What does the switch do?",
+      "answer": "Sends it out of the other ports in that VLAN",
+      "wrong": [
+        "Drops it and tells the sender it was lost",
+        "Sends it to the router to look up the address",
+        "Sends it out of every port in every VLAN"
+      ],
+      "why": "This is flooding. The reply then teaches the switch where the address is."
+    },
+    {
+      "id": "access",
+      "prompt": "A new PC has a link light but gets an address from the guest network. Where do you look first?",
+      "answer": "Which VLAN its switch port is in",
+      "wrong": [
+        "Which DNS server the PC is using",
+        "How long the PC's cable run is",
+        "Which version of the PC's system it is"
+      ],
+      "why": "The port's VLAN decides which network, and so which DHCP server, the PC hears."
+    },
+    {
+      "id": "trunk",
+      "prompt": "VLAN 30 works on each of two switches, but not from one to the other. Other VLANs cross. What is the likely fault?",
+      "answer": "The trunk does not allow VLAN 30",
+      "wrong": [
+        "The link between the switches is unplugged",
+        "Spanning tree has blocked every port",
+        "The two switches have different names"
+      ],
+      "why": "The link works for other VLANs, so look at what the trunk carries."
+    },
+    {
+      "id": "loop",
+      "prompt": "Someone plugs both ends of one cable into a switch with spanning tree turned off. What happens?",
+      "answer": "Broadcasts circle and flood the network",
+      "wrong": [
+        "Only those two ports stop, and the rest is fine",
+        "The switch doubles the speed between them",
+        "Nothing, because a switch ignores its own frames"
+      ],
+      "why": "Frames have no hop limit, so nothing stops them."
+    }
+  ],
+  "practice": []
+}

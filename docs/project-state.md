@@ -31,7 +31,7 @@ The goal and the stages are in [learning.md](learning.md). Done, not pushed:
 
 - Lessons on files, editing and subnets, and two first hands-on file problems (no written guess asked for).
 - The first two lessons' checks ask about situations. A failed check keeps the answers hidden until asked for.
-- Needs Veyra f539cb2, which [README.md](../README.md#run-from-source) names: push Veyra first.
+- Needs Veyra 7f560c1, which [README.md](../README.md#run-from-source) names: push Veyra first.
 - A start on IT support: three lessons, six questions and a problem from a vague report. **Not checked against a
   source** when written. Since checked: `windows-pc-network` against Microsoft's documentation (read, not run). The
   other two are general practice with no one source, and are still listed by `vl due`.

@@ -25,6 +25,7 @@ update.
 **Also**
 - Work you had typed or decided is kept in more places where it could be lost.
 - The terminal and saving no longer wait for the disk, and the 3D places open with shorter stalls.
+- The far end of the Tidewater data hall, where there was nothing to do, is now closed off behind glass.
 <!-- The last pieces for 0.6.3 are added above this line. -->
 
 **Not checked**

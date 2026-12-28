@@ -14,6 +14,11 @@ passed on Windows.
 
 ## 0.6.4, not released
 
+- **Change records:** after a job, four boxes and a good example. With a model, up to three questions and the list of
+  what changed. No score.
+- **Controller support** in the 3D places. Tried only with a pretend controller.
+- **AI servers:** one button to connect, a Basalt preset, and OpenAI, Anthropic and Gemini off until chosen. Tried
+  against stand-ins only.
 - **Update now** replaces the downloaded program with a newer signed release. It works from 0.6.4 on, so 0.6.4 itself is
   downloaded by hand. **The button stays hidden until the owner has made a key** and its public half is in
   `ReleaseCheck.Keys` ([release.md](agents/release.md)). Rehearsed on Linux (`node tools/update-rehearsal.mjs`), **not

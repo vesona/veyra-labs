@@ -2,6 +2,10 @@
 
 ## 0.6.4 (not released)
 
+- After a job you can write a change record: what was wrong, what you changed, how you checked it and how to undo it.
+  It is not scored. With a model loaded, it can ask what is unclear.
+- A controller works in the 3D places, their menu and the phone.
+- From this version on, "Update now" can download a newer release, check its signature and restart the app.
 - Connecting an AI server is one button: Settings finds the one that is running.
 - Basalt and its forks can be chosen as the AI server.
 - An online AI service (OpenAI, Anthropic or Google Gemini) can be chosen with your own key. It is off until you do.

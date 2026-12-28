@@ -27,6 +27,9 @@ public sealed partial class Knowledge(Store store, ExerciseLibrary library, JobL
 
     private const int PastAttempts = 3;
 
+    /// <summary>Marks the record of a problem that is open, so the partner knows its answer is still to be found.</summary>
+    public const string OpenAgain = "This problem is open again, so what was found before is not shown.";
+
     // Words that ask about the past without naming a problem, so they are not searched for.
     private static readonly HashSet<string> Asking =
     [
@@ -141,7 +144,7 @@ public sealed partial class Knowledge(Store store, ExerciseLibrary library, JobL
             text.AppendLine($"Ticket: {Short(a.Ticket)}");
             if (open.Contains(record.ExerciseId))
             {
-                text.AppendLine("This problem is open again, so what was found before is not shown.");
+                text.AppendLine(OpenAgain);
                 continue;
             }
             if (a.Debrief is { } d) text.AppendLine($"{(a.Status == "walked" ? "No score" : $"Score {d.Card.Score}")}, {a.Hints.Length} hints. What was wrong: {Short(d.RootCause)}");

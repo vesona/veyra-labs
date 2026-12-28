@@ -1,0 +1,29 @@
+/* The stick and the Use button, only where a finger is used. */
+.touch-layer { display: none; }
+.by-touch > .touch-layer { display: block; position: absolute; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.by-touch > .touch-layer[hidden] { display: none; }
+.touch-stick, .touch-use { position: absolute; pointer-events: auto; touch-action: none; border: 2px solid rgb(255 255 255 / 0.45); background: rgb(10 14 22 / 0.45); border-radius: 50%; }
+.touch-stick { left: max(1.5rem, env(safe-area-inset-left)); bottom: calc(5rem + env(safe-area-inset-bottom)); width: 7.5rem; height: 7.5rem; }
+.touch-knob { position: absolute; top: calc(50% - 1.5rem); left: calc(50% - 1.5rem); width: 3rem; height: 3rem; border-radius: 50%; background: rgb(255 255 255 / 0.7); pointer-events: none; }
+.touch-use { right: max(1.5rem, env(safe-area-inset-right)); bottom: calc(5rem + env(safe-area-inset-bottom)); width: 5rem; height: 5rem; color: white; font-weight: 700; }
+.touch-use[hidden] { display: none; }
+
+/* Keys mean nothing to a finger. */
+@media (pointer: coarse) {
+  main:has(.room-host) kbd { display: none; }
+}
+
+@media (pointer: coarse) {
+  /* Words about arrows and Tab, and a button that would sit on the terminal's keys. */
+  .phone-glass p[aria-hidden], [aria-label='Menu'][role='dialog'] > p { display: none; }
+  body:has(.xterm:focus-within) button[aria-label='Back to top'] { display: none; }
+  /* A computer's terminal fills its screen while it is typed in, so the keyboard does not hide the line or the keys. */
+  .os-window:has(.xterm:focus-within) { inset: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; }
+}
+
+/* A phone on its side has no height to spare: the task is in the menu, and the controls sit low. */
+@media (pointer: coarse) and (max-height: 500px) {
+  main:has(.room-host) [aria-label='Your task'] { display: none; }
+  .touch-stick { bottom: calc(1rem + env(safe-area-inset-bottom)); left: max(4.5rem, env(safe-area-inset-left)); width: 6.5rem; height: 6.5rem; }
+  .touch-use { bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+}

@@ -19,6 +19,7 @@ import { audit } from '../stage/audit'
 import { settle, flicker, snug, typists, unseen } from '../stage/stage'
 import { createPlayer } from '../places/player'
 import { driven, takeTurn } from '../places/drive'
+import { touchControls } from '../places/touch'
 import { createPlaceSound, type Deed, type Levels, type Scape } from '../places/sound'
 
 /** Something in a place that can be aimed at and used. */
@@ -106,11 +107,13 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
   let dragging = false
   const smooth = evenTurn(look)
   const move = (e: PointerEvent) => {
-    if (paused || !(locked() || dragging) || wild(e)) return
+    // Fingers are looked after in places/touch.ts.
+    if (e.pointerType === 'touch' || paused || !(locked() || dragging) || wild(e)) return
     if (feel.evenMouse && locked()) reports(e, smooth.add)
     else look(e.movementX, e.movementY)
   }
-  const down = () => {
+  const down = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') return
     // A click in the room takes the keys back from whatever had them.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     if (paused) return
@@ -138,6 +141,31 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
   window.addEventListener('blur', lost)
   window.addEventListener('keyup', release)
   document.addEventListener('pointerlockchange', changed)
+
+  /** The nearest thing along the ray, within an arm and a step, and not behind something solid. */
+  const nearest = () => {
+    let best: (typeof boxes)[number] | undefined, far = 2.7
+    for (const entry of boxes) {
+      // Somebody who walks about is aimed at where they are now.
+      if ((entry.spot as { moves?: boolean }).moves) entry.box.setFromCenterAndSize(new THREE.Vector3(...entry.spot.at), new THREE.Vector3(...entry.spot.box))
+      if (!active(entry.spot) || !ray.ray.intersectBox(entry.box, hit)) continue
+      const d = hit.distanceTo(camera.position)
+      if (d >= far) continue
+      const inFront = ray.intersectObjects(solid, false)[0]
+      if (inFront && inFront.distance < d - 0.14) continue
+      far = d
+      best = entry
+    }
+    return best
+  }
+  // A tap uses the thing under it, within the same reach as what is aimed at; the Use button, what is aimed at.
+  const touch = touchControls(host, renderer.domElement, { still: () => paused || pause.held || pause.lost, look, use: (at) => {
+    if (!at) { if (aimed) act(aimed); return }
+    const area = renderer.domElement.getBoundingClientRect()
+    ray.setFromCamera(new THREE.Vector2((at.x - area.left) / area.width * 2 - 1, 1 - (at.y - area.top) / area.height * 2), camera)
+    const found = nearest()
+    if (found) act(found.spot)
+  } })
 
   const finish = place.mood && createFinish(renderer, scene, camera, place.mood)
   const fit = fitter(renderer, host, camera, finish)
@@ -221,25 +249,14 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
     camera.getWorldDirection(facing)
     const drawnLoose = stage.update(real, camera, renderer, paused)
     sound?.listen([camera.position.x, camera.position.y, camera.position.z], [facing.x, facing.y, facing.z])
-    // The nearest thing under the middle of the view, within an arm and a step.
     ray.setFromCamera(ahead, camera)
-    let best: (typeof boxes)[number] | undefined, far = 2.7
-    for (const entry of boxes) {
-      // Somebody who walks about is aimed at where they are now.
-      if ((entry.spot as { moves?: boolean }).moves) entry.box.setFromCenterAndSize(new THREE.Vector3(...entry.spot.at), new THREE.Vector3(...entry.spot.box))
-      if (!active(entry.spot) || !ray.ray.intersectBox(entry.box, hit)) continue
-      const d = hit.distanceTo(camera.position)
-      if (d >= far) continue
-      const inFront = ray.intersectObjects(solid, false)[0]
-      if (inFront && inFront.distance < d - 0.14) continue
-      far = d
-      best = entry
-    }
+    const best = nearest()
     // What is aimed at is outlined, which is how a thing that can be used shows itself.
     frame.visible = !!best && feel.aimOutline && !eyeAt
     if (best) frame.box.copy(outline(best.box))
     if (best?.spot !== aimed) { aimed = best?.spot; on.aim(aimed) }
     place.tick?.(now)
+    touch.frame(!!aimed)
     // Nothing is painted that a whole screen lies over.
     if (!covered && due()) {
       const shadows = renderer.shadowMap.needsUpdate
@@ -381,6 +398,7 @@ export function createWalk<S extends Aimable>(host: HTMLElement, make: (scene: T
     dispose: () => {
       renderer.setAnimationLoop(null)
       sound?.dispose()
+      touch.dispose()
       stage.dispose()
       finish?.dispose()
       place.dispose?.()

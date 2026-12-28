@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { fingers } from '../places/touch'
 
 /** It fills what is left of the window under the header, and under a notice if one is showing. */
 export function useFill() {
@@ -10,7 +11,7 @@ export function useFill() {
     const fit = () => {
       // Held over the whole window it is sized by that, and its height in the page stays as it was for the way back.
       if (!main.current || getComputedStyle(main.current).position === 'fixed') return
-      main.current.style.height = `${Math.max(520, window.innerHeight - main.current.getBoundingClientRect().top - window.scrollY)}px`
+      main.current.style.height = `${Math.max(fingers() ? 240 : 520, window.innerHeight - main.current.getBoundingClientRect().top - window.scrollY)}px`
     }
     fit()
     const watch = new ResizeObserver(fit)

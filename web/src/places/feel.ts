@@ -75,6 +75,8 @@ export const raw = { refused: false }
  * Windows, it is worked out from a pointer that keeps being put back in the middle, which drags and stutters.
  */
 export async function takeMouse(el: Element) {
+  // A finger has no mouse to take, and some tablets would take one all the same.
+  if (matchMedia('(pointer: coarse)').matches) return
   try { await el.requestPointerLock({ unadjustedMovement: true }) } catch (e) {
     if ((e as Error).name !== 'NotSupportedError') throw e
     raw.refused = true

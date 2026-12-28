@@ -1,3 +1,4 @@
+import { fingers } from '../places/touch'
 import { Aimed, useAim } from '../places/aim'
 import { keyName, keyOf, everyBeat, roomKeys, pause, notebookName } from '../places/feel'
 import { screen, useScreen } from '../places/screen'
@@ -36,8 +37,8 @@ type Health = { status: string; healthy: boolean; ticket?: string; broke?: strin
 /** On the work phone, which is for the whole floor: how to get to one job and its own hints. */
 const floorHints = {
   // Read when shown, so that they name the keys or buttons in use now.
-  get hall() { return [`Press ${notebookName()} for the list of jobs, and open one marked Needs work to read what is wrong.`, `For a job on a server, walk to it and use it (${keyName('e')}). The ticket and its own hints are beside the terminal.`, 'The jobs done by hand (files-02 and cage 2) have their hints on their page in the job list.'] },
-  get basement() { return [`Press ${notebookName()} for the list of jobs, and open one marked Needs work to read what is wrong.`, `Then walk to that server and use it (${keyName('e')}). The ticket and its own hints are beside the terminal.`] },
+  get hall() { return [`${fingers() ? 'Open Menu, then Jobs,' : `Press ${notebookName()}`} for the list of jobs, and open one marked Needs work to read what is wrong.`, `For a job on a server, walk to it and ${useIt()}. The ticket and its own hints are beside the terminal.`, 'The jobs done by hand (files-02 and cage 2) have their hints on their page in the job list.'] },
+  get basement() { return [`${fingers() ? 'Open Menu, then Jobs,' : `Press ${notebookName()}`} for the list of jobs, and open one marked Needs work to read what is wrong.`, `Then walk to that server and ${useIt()}. The ticket and its own hints are beside the terminal.`] },
 }
 /** What a step by hand has just broken for good, in words, or nothing. */
 function harm(before: Held, next: Held) {
@@ -96,7 +97,10 @@ function restoreNight(): Saved | null {
 // Only the words are needed here; the moving parts are made with the room.
 const things = items()
 
-const walk = (job: Job) => `Walk to ${job.server} and use it (${keyName('e')}). ${job.look}`
+/** How something is used and the list reached, in words that fit a keyboard, a controller or a finger. */
+const useIt = () => fingers() ? 'tap Use' : `use it (${keyName('e')})`
+const lists = () => fingers() ? 'Menu, then Jobs, lists them all.' : `${notebookName()} lists all the jobs.`
+const walk = (job: Job) => `Walk to ${job.server} and ${useIt()}. ${job.look}`
 
 export default function DataCenterPage({ place }: { place: PlaceName }) {
   const { jobs, real, title, line, note } = about[place]
@@ -366,7 +370,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
       {!running && (
         <Hud task={{
             goal: place === 'hall' ? 'Fix every server and system on the floor that needs work.' : 'Fix every server on the lower ground that needs work.',
-            next: goingTo ? <Aimed at={aim}>{(aim) => aim?.kind === 'job' && aim.id === goingTo.id ? `This is ${goingTo.server}. Use it (${keyName('e')}).` : `${walk(goingTo)} ${notebookName()} lists all the jobs.`}</Aimed> : (place === 'hall' && ((held.feed.key && cageStep) || driveStep(held.drive, Math.max(now, held.drive.rebuilding ?? 0)) || cageStep)) || <Aimed at={aim}>{(aim) => aim ? `Look it over, then use it (${keyName('e')}).` : `Walk to something marked Needs work and use it (${keyName('e')}). ${notebookName()} lists all the jobs.`}</Aimed>,
+            next: goingTo ? <Aimed at={aim}>{(aim) => aim?.kind === 'job' && aim.id === goingTo.id ? `This is ${goingTo.server}. ${fingers() ? 'Tap Use.' : `Use it (${keyName('e')}).`}` : `${walk(goingTo)} ${lists()}`}</Aimed> : (place === 'hall' && ((held.feed.key && cageStep) || driveStep(held.drive, Math.max(now, held.drive.rebuilding ?? 0)) || cageStep)) || <Aimed at={aim}>{(aim) => aim ? `Look it over, then ${useIt()}.` : `Walk to something marked Needs work and ${useIt()}. ${lists()}`}</Aimed>,
             careful: 'These machines are in use. Change only what the fault needs, and leave healthy ones alone.',
             items: [...jobs.map((j) => ({ name: `${j.server}: ${j.title}`, ok: stateOf(j).look === 'healthy' })), ...byHand],
           }} sound={(next) => scene.current?.sound(next)} title={title}
@@ -380,7 +384,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
         <>
           <span aria-hidden className="crosshair pointer-events-none absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/80" />
           <Aimed at={aim}>{(aim) => aim && <p className="pointer-events-none absolute bottom-12 left-1/2 w-max max-w-[92%] -translate-x-1/2 border border-line bg-surface/92 px-3 py-1.5 text-sm font-semibold"><kbd>{keyName('e')}</kbd> {aim.kind === 'hand' ? prompt(things.find((i) => i.id === aim.id)!, held) : aim.name}</p>}</Aimed>
-          {!locked && <p className="click-to-look [body:has([data-graphics-notice])_&]:hidden pointer-events-none absolute bottom-3 left-1/2 w-max max-w-[92%] -translate-x-1/2 bg-surface/80 px-3 py-1 text-sm text-muted">Click to look around</p>}
+          {!locked && <p className="click-to-look [body:has([data-graphics-notice])_&]:hidden pointer-events-none absolute bottom-3 left-1/2 w-max max-w-[92%] -translate-x-1/2 bg-surface/80 px-3 py-1 text-sm text-muted">{fingers() ? 'Drag to look around' : 'Click to look around'}</p>}
           {place === 'hall' && (inHand(held) || held.feed.key) && <p className="pointer-events-none absolute bottom-24 left-1/2 w-max max-w-[92%] -translate-x-1/2 bg-surface/85 px-3 py-1 text-sm font-semibold text-warn">You have: {[inHand(held)?.name, held.feed.key && 'the cage 2 key'].filter(Boolean).join(' and ')}</p>}
           {/* One thin line in the corner: the clock stays, news fades, so signs and lamps are never covered. */}
           {night && running && (

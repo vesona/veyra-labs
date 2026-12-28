@@ -266,10 +266,14 @@ export function build(scene: THREE.Scene, main: Kit, { wall, pane, stops, leds }
   for (const x of [-7, -4.6, -2.2, 2.6, 5.3, 8]) kit.box(x, 0, NORTH, 0.05, top, 0.08, steel, { surface: 'metal' })
   for (const s of [-1, 0, 1]) kit.box(doors.x + (s * doors.width) / 2, 0, NORTH, s ? 0.1 : 0.05, top, 0.1, 0x52616f, { surface: 'metal' })
   kit.box(doors.x, 2.3, NORTH, doors.width, 0.08, 0.1, 0x52616f, { surface: 'metal' })
-  for (const s of [-1, 1]) kit.box(doors.x + s * 0.1, 0.95, NORTH + 0.06, 0.03, 0.34, 0.03, 0xd5dce2, { surface: 'metal' })
+  for (const s of [-1, 1]) {
+    kit.box(doors.x + s * 0.1, 0.95, NORTH + 0.06, 0.03, 0.34, 0.03, 0xd5dce2, { surface: 'metal' })
+    // Held off the middle post by two short arms.
+    for (const y of [0.98, 1.24]) kit.box(doors.x + s * 0.055, y, NORTH + 0.055, 0.07, 0.025, 0.02, 0xd5dce2, { surface: 'metal' })
+  }
   kit.box(0.5, top + 0.08, NORTH, 15, 3.6 - top - 0.08, 0.14, 0x8b96a6)
   board(1.7, 0.28, 'CUSTOMER HALL · NO ACCESS', '#1d5d85', '#f2f9ff', doors.x, top + 0.31, NORTH + 0.08)
-  kit.box(doors.x + doors.width / 2 + 0.28, 0, NORTH, 0.09, 1.3, 0.08, 0x52616f, { surface: 'metal' })
+  kit.box(doors.x + doors.width / 2 + 0.28, 0, NORTH, 0.09, 1.3, 0.1, 0x52616f, { surface: 'metal' })
   badgeReader(scene, doors.x + doors.width / 2 + 0.28, 1.2, NORTH + 0.06, 0).set(false)
 
   // Beyond it: long rows running away from the doors, then other customers' cages.

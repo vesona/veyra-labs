@@ -20,6 +20,10 @@ Veyra Labs is a single-user tool for your own computer.
   in to that VM.
 - The 3D places keep their progress and reports in your browser. Delete data and progress export include them.
 - A remote AI endpoint receives your explanations and questions. Do not type real passwords or secrets into them.
+- Online AI services (OpenAI, Anthropic, Google Gemini) are off until you choose one and agree. It then receives what
+  you use with AI: questions and writing, tickets, hints, your notes, app facts, and after a problem is finished its
+  cause. The lab partner sends screen and terminal text only if you allow it, and is never sent the cause of an open
+  problem. Questions are not written in the background with an online service.
 - A PowerShell script task runs your script on your computer, as you. It can change anything you can, so read it first.
   It is off until you allow it, and needs a code from a file that only your account can read.
 - The setup script gives whoever holds the lab key root access to that VM. Read it before you run it.

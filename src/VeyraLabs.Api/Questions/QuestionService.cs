@@ -311,6 +311,8 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     {
         var setting = store.QuestionWriting();
         if (!setting.Automatic || DateTimeOffset.UtcNow - _lastAutomatic < TimeSpan.FromMinutes(setting.Minutes)) return;
+        // Never by itself on an online service: each request there is paid for and leaves this computer.
+        if (store.AiSettings().Cloud() is not null) return;
         if (!await _writing.WaitAsync(0, cancel)) return;
         try
         {

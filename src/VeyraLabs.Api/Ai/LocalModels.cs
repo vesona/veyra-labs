@@ -76,6 +76,13 @@ public sealed class LocalModels(AiClient ai, Store store, IVmHost host)
     {
         var local = new Uri(settings.Endpoint).IsLoopback;
         var chosen = settings.Model;
+        // An online service is not asked: every page reads this every few seconds.
+        if (settings.Cloud() is { } cloud)
+        {
+            var missing = AiClient.CloudMissing(settings, cloud);
+            return new(false, false, [], $"{cloud.Name} runs its models online, so there is nothing to load here.",
+                chosen, missing.Length == 0 ? chosen : "", missing.Length == 0, missing, "");
+        }
         var models = await ai.ManagedModelsAsync(settings, cancel);
         if (models is not null)
         {

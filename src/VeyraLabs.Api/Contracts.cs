@@ -31,8 +31,10 @@ public sealed record LabCheck(bool Snapshot);
 public sealed record LabState(string Id, string Name, bool Running, bool Baseline, string Problem);
 public sealed record GuestAddress(string Address);
 public sealed record AiStatus(bool Connected, string Message);
-public sealed record AiRequest(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, string? ApiKey = null, string? Server = null);
-public sealed record AiView(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, bool HasApiKey, string Server, AiChoice[] Servers);
+public sealed record AiRequest(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, string? ApiKey = null, string? Server = null,
+    bool Confirmed = false);
+public sealed record AiView(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, bool HasApiKey, string Server, AiChoice[] Servers,
+    Ai.CloudProvider[] Providers);
 public sealed record AiChoice(string Server, string Endpoint, bool HasApiKey);
 public sealed record RegisterRequest(string Name, string VmxPath, string Host, int Port, string User, string? KeyPath = null);
 /// <summary>The system being shown, and those with content to choose from.</summary>

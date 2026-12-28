@@ -1,6 +1,6 @@
 namespace VeyraLabs.Api.Ai;
 
-/// <summary>Problem is empty when all is well, else "unreachable", "key", "not-ai" or "no-model".</summary>
+/// <summary>Problem is empty when all is well, else "unreachable", "key", "not-ai", "no-model" or "refused".</summary>
 public sealed record ServerReport(bool Ok, string Problem, string Message, string[] Models);
 public sealed record FoundServer(string Name, string Endpoint, bool NeedsKey, int Models);
 
@@ -13,6 +13,7 @@ public static class ServerCheck
         ("LM Studio", "http://localhost:1234/v1"),
         ("Unsloth", "http://localhost:8888/v1"),
         ("Unsloth", "http://localhost:8000/v1"),
+        ("Basalt", "http://localhost:8080/v1"),
         ("Ollama", "http://localhost:11434/v1"),
     ];
 
@@ -28,6 +29,8 @@ public static class ServerCheck
                 var loaded = known.Any(m => !m.Embedding && m.Instances.Length > 0);
                 return new(false, "no-model", loaded ? missing.Reason : "The server is running, but no model is loaded. Load one, then test again.", models);
             }
+            if (settings.Cloud() is { } cloud)
+                return new(true, "", settings.Model.Length == 0 ? "Connected. Choose a model, then save." : $"Connected to {cloud.Name}.", models);
             return new(true, "", $"Connected. {models.Length} chat model{(models.Length == 1 ? "" : "s")} found.", models);
         }
         catch (AiServerException e) when (e.Answered is 401 or 403)
@@ -38,7 +41,14 @@ public static class ServerCheck
         }
         catch (AiServerException e) when (e.Answered is 0)
         {
-            return new(false, "unreachable", $"Nothing answered at {server}. Start the server, and check the address and port.", []);
+            return new(false, "unreachable", settings.Cloud() is null
+                ? $"Nothing answered at {server}. Start the server, and check the address and port."
+                : e.Message, []);
+        }
+        // An online service says what is wrong itself. Google, for one, answers a bad key with error 400.
+        catch (AiServerException e) when (settings.Cloud() is not null)
+        {
+            return new(false, "refused", e.Message, []);
         }
         catch (LabException e)
         {

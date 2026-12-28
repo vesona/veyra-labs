@@ -149,6 +149,37 @@ public sealed class AiTests : IDisposable
     }
 
     [Fact]
+    public async Task An_online_service_is_off_until_agreed_to()
+    {
+        Task<HttpResponseMessage> Send(string path, string server, string endpoint, bool confirmed) => _http.SendAsync(new(
+            path.EndsWith("test") ? HttpMethod.Post : HttpMethod.Put, path)
+        {
+            Content = JsonContent.Create(new { server, endpoint, model = "", temperature = 0.2, maxTokens = 1000, timeoutSeconds = 30, apiKey = "sk-online", confirmed }),
+        });
+
+        // Neither saving nor testing reaches the service without a yes, whichever way it was chosen.
+        foreach (var server in new[] { "cloud", "other" })
+        {
+            Assert.Equal(HttpStatusCode.Conflict, (await Send("/api/ai/settings", server, "https://api.anthropic.com/v1", false)).StatusCode);
+            Assert.Equal(HttpStatusCode.Conflict, (await Send("/api/ai/test", server, "https://api.anthropic.com/v1", false)).StatusCode);
+        }
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send("/api/ai/settings", "cloud", "http://api.openai.com/v1", true)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Send("/api/ai/settings", "cloud", "https://other.example/v1", true)).StatusCode);
+        Assert.Empty(_model.Requests);
+
+        var saved = await (await Send("/api/ai/settings", "cloud", "https://api.anthropic.com/v1", true)).Content.ReadAsStringAsync();
+        Assert.Contains("\"server\":\"cloud\"", saved);
+        Assert.DoesNotContain("sk-online", saved);
+        // Once agreed to, it need not be agreed to again. Another service does.
+        Assert.True((await Send("/api/ai/settings", "cloud", "https://api.anthropic.com/v1", false)).IsSuccessStatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await Send("/api/ai/settings", "cloud", "https://api.openai.com/v1", false)).StatusCode);
+
+        // The list every page reads says what is missing, without calling the service.
+        Assert.Contains("Choose a model for Anthropic", await _http.GetStringAsync("/api/ai/models"));
+        Assert.Empty(_model.Requests);
+    }
+
+    [Fact]
     public async Task Each_server_choice_keeps_its_own_address_and_key()
     {
         object Settings(string server, string endpoint, string? apiKey) =>

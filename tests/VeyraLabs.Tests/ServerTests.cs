@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using VeyraLabs.Api;
 using VeyraLabs.Api.Ai;
 using VeyraLabs.Api.Data;
 
@@ -20,6 +21,9 @@ public sealed class ServerTests
             return new((HttpStatusCode)status) { RequestMessage = request, Content = new StringContent(text, Encoding.UTF8) };
         }
     }
+
+    private static string Piece(string delta, string finish = "null") =>
+        "data: {\"choices\":[{\"delta\":" + delta + ",\"finish_reason\":" + finish + "}]}\n\n";
 
     // As Unsloth answers: no list of LM Studio's kind, and each model marked loaded or not.
     private static Server Unsloth(bool loaded, string chat = "") => new(request => request.RequestUri!.AbsolutePath switch
@@ -52,7 +56,6 @@ public sealed class ServerTests
     [Fact]
     public async Task Thinking_is_left_out_of_the_answer_and_switched_off_where_asked()
     {
-        static string Piece(string delta, string finish = "null") => "data: {\"choices\":[{\"delta\":" + delta + ",\"finish_reason\":" + finish + "}]}\n\n";
         var server = Unsloth(true, Piece("""{"content":"","reasoning_content":"secret plan"}""") + Piece("""{"content":"Use stat."}""") + "data: [DONE]\n\n");
         var words = "";
         await foreach (var piece in new AiClient(server).StreamAsync(Settings, "in-memory", [new("user", "hi")], default, think: false)) words += piece;
@@ -79,6 +82,51 @@ public sealed class ServerTests
         var other = await Check(500, "bad sk-unsloth-abc here");
         Assert.Equal("not-ai", other.Problem);
         Assert.DoesNotContain("sk-unsloth-abc", other.Message);
+    }
+
+    // As Basalt and its forks answer: each model carries its state, and there is no other list.
+    private static Server Basalt(string state) => new(request => request.RequestUri!.AbsolutePath switch
+    {
+        "/v1/models" => (200, """{"data":[{"id":"waiting","status":{"value":"unloaded"}},{"id":"qwen4","status":{"value":" """.TrimEnd() + state + "\"}}]}"),
+        "/v1/chat/completions" => (200, Piece("""{"content":"Use stat."}""") + "data: [DONE]\n\n"),
+        _ => (404, ""),
+    });
+
+    [Fact]
+    public async Task Basalt_is_asked_only_for_a_model_it_has_loaded()
+    {
+        var ai = new AiClient(Basalt("loaded"));
+        var settings = new AiSettings("http://localhost:8080/v1");
+        Assert.Equal("qwen4", await ai.ResolveModelAsync(settings, default));
+        var idle = new AiClient(Basalt("unloaded"));
+        Assert.Equal(409, (await Assert.ThrowsAsync<LabException>(() => idle.ResolveModelAsync(settings, default))).Status);
+    }
+
+    private static readonly AiSettings Online = new("https://api.openai.com/v1", "gpt-test", ApiKey: "sk-online");
+
+    [Fact]
+    public async Task An_online_service_gets_only_fields_it_knows()
+    {
+        var server = new Server(request => (200, Piece("""{"content":"Hi."}""") + "data: [DONE]\n\n"));
+        var ai = new AiClient(server);
+        var model = await ai.ResolveModelAsync(Online, default);
+        await foreach (var _ in ai.StreamAsync(Online, model, [new("user", "Hello")], default, think: false)) { }
+        // Nothing is asked about loaded models, and nothing but the question itself is sent.
+        var sent = Assert.Single(server.Requests);
+        Assert.Equal("https://api.openai.com/v1/chat/completions", sent.Url);
+        Assert.Contains("\"max_completion_tokens\":2000", sent.Body);
+        foreach (var field in new[] { "max_tokens\"", "temperature", "reasoning_effort", "enable_thinking" }) Assert.DoesNotContain(field, sent.Body);
+    }
+
+    [Theory]
+    [InlineData("", "sk-online")]
+    [InlineData("gpt-test", "")]
+    public async Task An_online_service_needs_a_key_and_a_chosen_model(string model, string key)
+    {
+        var server = new Server(_ => (200, "{}"));
+        var settings = Online with { Model = model, ApiKey = key };
+        await Assert.ThrowsAsync<LabException>(() => new AiClient(server).ResolveModelAsync(settings, default));
+        Assert.Empty(server.Requests);
     }
 
     [Fact]

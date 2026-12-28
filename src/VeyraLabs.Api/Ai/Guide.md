@@ -110,9 +110,9 @@ review the handover, or set up a shift from a description; it is not told the an
 earns less. Verdicts, reports and timeline are compared with what really happened, not judged by a model.
 It needs Veyra and no VM.
 
-## Local AI
-Words: ai model lm studio unsloth ollama local server address key endpoint load unload memory gpu vram connect test
-Start the local server in LM Studio, then Settings, General, Local AI server: Test connection, and pick a model. For Unsloth, choose it in the Server list there and paste its key, which starts with sk-unsloth-. For Ollama and other servers that speak the OpenAI format, choose Other and give their address, and their key if they ask for one. Each choice keeps its own address and key. Find servers on this computer looks on the usual ports. Models and memory
+## AI server
+Words: ai model lm studio unsloth basalt ollama cloud online openai anthropic claude gemini local server address key endpoint load unload memory gpu vram connect test
+Start the local server in LM Studio, then Settings, General, AI server: Test connection, and pick a model. For Unsloth, choose it in the Server list there and paste its key, which starts with sk-unsloth-. For Basalt and its forks, choose Basalt; it usually uses port 8080. For an online service (OpenAI, Anthropic or Google Gemini), choose Online service, tick the box that agrees your text is sent there, paste your key, test, and choose a model. It is off unless you choose it, and the service may charge. For Ollama and other servers that speak the OpenAI format, choose Other and give their address, and their key if they ask for one. Each choice keeps its own address and key. Find servers on this computer looks on the usual ports. Models and memory
 lists downloaded models with Load and Unload. The model never decides your score.
 
 ## Appearance and accessibility

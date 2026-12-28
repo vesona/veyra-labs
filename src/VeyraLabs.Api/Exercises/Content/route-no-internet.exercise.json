@@ -1,0 +1,108 @@
+{
+  "id": "route-no-internet",
+  "version": 1,
+  "title": "Updates cannot be fetched",
+  "category": "Networking",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "simulated": true,
+  "ticket": "Updates have failed on this server, noticed {when}: nothing on the internet answers from it, for example 8.8.8.8. The file servers can still be reached. The network notes are in network.txt. Get the internet back without losing the file servers, also after a restart. The checks read what netplan would set at the next start.",
+  "learningObjectives": [
+    "Find the default route and say what uses it",
+    "Correct one route and keep the rest"
+  ],
+  "skills": [
+    "networking"
+  ],
+  "prerequisites": [
+    "Routes and the default gateway"
+  ],
+  "variables": {
+    "when": [
+      "this morning",
+      "since last night"
+    ]
+  },
+  "operations": [
+    {
+      "op": "route_network",
+      "args": {
+        "fault": "default"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "network.txt",
+        "text": "This server: 10.0.2.15/24 on enp0s3.\nInternet router: 10.0.2.2\nOffice router: 10.0.2.254. The server network 10.20.0.0/24 is behind it.\nFile servers there: 10.20.0.10 and 10.20.0.11\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "outside",
+      "type": "route_reaches",
+      "label": "The internet answers",
+      "args": {
+        "address": "8.8.8.8"
+      }
+    },
+    {
+      "id": "outside-keep",
+      "type": "route_persists",
+      "label": "It will still answer after a restart",
+      "args": {
+        "address": "8.8.8.8"
+      }
+    },
+    {
+      "id": "files",
+      "type": "route_reaches",
+      "label": "The file server still answers",
+      "args": {
+        "address": "10.20.0.10"
+      },
+      "collateral": true
+    },
+    {
+      "id": "files-keep",
+      "type": "route_persists",
+      "label": "The file server will answer after a restart",
+      "args": {
+        "address": "10.20.0.10"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Where does the server send what it has no better route for? ip route",
+    "Compare that router with the network notes.",
+    "The file servers must keep working, so look at every route before you change one.",
+    "In the netplan file the default route must go via 10.0.2.2, and 10.20.0.0/24 stays via 10.0.2.254. Then run sudo netplan apply."
+  ],
+  "rootCause": "The default route pointed at the office router, which leads to the server network only, so nothing further away was delivered.",
+  "takeaways": [
+    "The default route carries everything no other route covers.",
+    "Change one route and check that the others still work."
+  ],
+  "cause": "The default route sent internet traffic to the office router",
+  "causeOthers": [
+    "The server had been given the same address as the internet router",
+    "A rule in the firewall refused every packet leaving the server",
+    "The route to the file servers had taken the place of all others"
+  ],
+  "solution": [
+    "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses: [10.0.2.15/24]\\n      routes:\\n        - to: default\\n          via: 10.0.2.2\\n        - to: 10.20.0.0/24\\n          via: 10.0.2.254\\n' | sudo tee /etc/netplan/50-server.yaml >/dev/null",
+    "sudo netplan apply"
+  ],
+  "approaches": [
+    {
+      "how": "Replace the default route at once, then correct the file.",
+      "when": "When the service must be back before you edit anything.",
+      "solution": [
+        "sudo ip route replace default via 10.0.2.2",
+        "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses: [10.0.2.15/24]\\n      routes:\\n        - to: default\\n          via: 10.0.2.2\\n        - to: 10.20.0.0/24\\n          via: 10.0.2.254\\n' | sudo tee /etc/netplan/50-server.yaml >/dev/null"
+      ]
+    }
+  ]
+}

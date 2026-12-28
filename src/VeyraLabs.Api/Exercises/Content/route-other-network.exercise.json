@@ -1,0 +1,116 @@
+{
+  "id": "route-other-network",
+  "version": 1,
+  "title": "The file servers cannot be reached",
+  "category": "Networking",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "simulated": true,
+  "ticket": "Nobody on this server can reach the file server at 10.20.0.10, noticed {when}. The internet still works from here. The network notes are in network.txt in your home folder. Get the file server answering, also after a restart. The checks read what netplan would set at the next start.",
+  "learningObjectives": [
+    "Read a route table and predict where a packet goes",
+    "Add a route that survives a restart"
+  ],
+  "skills": [
+    "networking"
+  ],
+  "prerequisites": [
+    "Routes and the default gateway"
+  ],
+  "variables": {
+    "when": [
+      "this morning",
+      "since last night"
+    ]
+  },
+  "operations": [
+    {
+      "op": "route_network",
+      "args": {
+        "fault": "missing"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "network.txt",
+        "text": "This server: 10.0.2.15/24 on enp0s3.\nInternet router: 10.0.2.2\nOffice router: 10.0.2.254. The server network 10.20.0.0/24 is behind it.\nFile servers there: 10.20.0.10 and 10.20.0.11\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "reach",
+      "type": "route_reaches",
+      "label": "The file server answers",
+      "args": {
+        "address": "10.20.0.10"
+      }
+    },
+    {
+      "id": "keep",
+      "type": "route_persists",
+      "label": "It will still answer after a restart",
+      "args": {
+        "address": "10.20.0.10"
+      }
+    },
+    {
+      "id": "outside",
+      "type": "route_reaches",
+      "label": "The internet still answers",
+      "args": {
+        "address": "8.8.8.8"
+      },
+      "collateral": true
+    },
+    {
+      "id": "outside-keep",
+      "type": "route_persists",
+      "label": "The internet will answer after a restart",
+      "args": {
+        "address": "8.8.8.8"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Ask the server which way it would send a packet to the file server: ip route get 10.20.0.10",
+    "Compare the router it chooses with the one the network notes name for that network.",
+    "Routes that last are written in the netplan file in /etc/netplan. Read it with sudo.",
+    "Add a route to 10.20.0.0/24 via 10.0.2.254 under routes: in the netplan file, then run sudo netplan apply."
+  ],
+  "rootCause": "The server had no route to 10.20.0.0/24, so it sent that traffic to the internet router, which cannot deliver it.",
+  "takeaways": [
+    "A network that is not your own and not reached by the default router needs its own route.",
+    "ip route changes last until the next restart; netplan is what is read then."
+  ],
+  "cause": "The server had no route that led to the file server network",
+  "causeOthers": [
+    "The firewall on the server dropped everything sent to that network",
+    "The address of the file server had been given to another machine",
+    "The network card on the server had lost its own address that day"
+  ],
+  "solution": [
+    "printf '        - to: 10.20.0.0/24\\n          via: 10.0.2.254\\n' | sudo tee -a /etc/netplan/50-server.yaml >/dev/null",
+    "sudo netplan apply"
+  ],
+  "approaches": [
+    {
+      "how": "Add it at once with ip, then write it in netplan as well.",
+      "when": "When people are waiting: the route works before the file is edited.",
+      "solution": [
+        "sudo ip route add 10.20.0.0/24 via 10.0.2.254",
+        "printf '        - to: 10.20.0.0/24\\n          via: 10.0.2.254\\n' | sudo tee -a /etc/netplan/50-server.yaml >/dev/null"
+      ]
+    },
+    {
+      "how": "Keep the new route in a file of its own.",
+      "when": "When the first file is managed by something else.",
+      "solution": [
+        "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      routes:\\n        - to: 10.20.0.0/24\\n          via: 10.0.2.254\\n' | sudo tee /etc/netplan/60-office.yaml >/dev/null",
+        "sudo netplan apply"
+      ]
+    }
+  ]
+}

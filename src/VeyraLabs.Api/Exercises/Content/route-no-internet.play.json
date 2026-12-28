@@ -1,0 +1,23 @@
+{
+  "unsafe": [
+    {
+      "name": "only until the restart",
+      "fails": [
+        "outside-keep"
+      ],
+      "run": [
+        "sudo ip route replace default via 10.0.2.2"
+      ]
+    },
+    {
+      "name": "sent everything to the internet router",
+      "fails": [
+        "files"
+      ],
+      "run": [
+        "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses: [10.0.2.15/24]\\n      routes:\\n        - to: default\\n          via: 10.0.2.2\\n' | sudo tee /etc/netplan/50-server.yaml >/dev/null",
+        "sudo netplan apply"
+      ]
+    }
+  ]
+}

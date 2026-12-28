@@ -25,7 +25,8 @@ public sealed partial class UpdateJson : JsonSerializerContext;
 
 /// <summary>
 /// Asks GitHub whether a newer release exists. It only reads a public list and sends nothing about this computer or the
-/// person, and it never downloads or installs anything. The project is known by its GitHub id, not by the name it is
+/// person, and it never downloads or installs anything
+/// by itself: that is Updating/Updater.cs, when the person presses the button. The project is known by its GitHub id, not by the name it is
 /// under, so a rename does not lose it and someone else who takes a name it had is not believed.
 /// </summary>
 public sealed partial class Updates(Store store, HttpMessageHandler handler, ILogger<Updates> log)

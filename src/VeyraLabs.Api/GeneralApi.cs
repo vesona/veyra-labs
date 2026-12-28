@@ -6,6 +6,7 @@ using VeyraLabs.Api.Learning;
 using VeyraLabs.Api.Preferences;
 using VeyraLabs.Api.Questions;
 using VeyraLabs.Api.Services;
+using VeyraLabs.Api.Services.Updating;
 
 namespace VeyraLabs.Api;
 
@@ -74,5 +75,8 @@ public static class GeneralApi
         api.MapGet("/updates", (Updates updates, CancellationToken cancel) => updates.OpenAsync(cancel));
         api.MapPost("/updates/check", (Updates updates, CancellationToken cancel) => updates.CheckAsync(cancel));
         api.MapPut("/updates", (UpdateChoice r, Updates updates, CancellationToken cancel) => updates.ChooseAsync(r.Automatic, cancel));
+        // "Update now". Only a press of the button reaches this: it is not a setting, so the app's AI cannot.
+        api.MapGet("/updates/install", (Updater updater) => updater.State());
+        api.MapPost("/updates/install", (InstallRequest r, Updater updater) => updater.Start(r));
     }
 }

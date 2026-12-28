@@ -355,3 +355,19 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
 - **Why.** One client, three rows of data. A native client for each would be three more to keep working.
 - **Cost.** Anthropic calls its OpenAI-style address a tool for trying models, not for long-term use. Temperature is
   not sent to online services, so their replies vary as they please.
+
+## Updating
+
+### "Update now" trusts a key the maker holds (unreleased)
+
+- **Problem.** A button that replaces the program runs whatever it downloads, on every computer it is pressed on.
+- **Chosen.** `SHA256SUMS.txt` signed with an ECDSA P-256 key kept on the maker's computer; the public key is in the
+  app. Nothing is offered while there is no key (`Services/Updating/ReleaseCheck.cs`).
+- **Considered.** GitHub's own checksum alone, which whoever controls the account also controls. A code-signing
+  certificate, which costs money every year. GitHub's build attestations, which need releases built by GitHub and much
+  more code to check. An installer (MSI), left for about 1.0.0.
+- **Cost.** A release takes one more step by the maker, and a lost key means one manual download for everyone.
+- **Restart.** The old program starts the new one, waits up to 90 seconds for it to answer, and puts itself back if it
+  does not. It then stays, idle, so that the window it was started in still closes the app.
+- **Where to look.** `Services/Updating`, `tools/release-key.cs`, `tools/update-rehearsal.mjs`.
+

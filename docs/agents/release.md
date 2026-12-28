@@ -20,9 +20,20 @@ git -C ../Veyra restore "*packages.lock.json"
 
 6. The Linux download is compiled on Linux (WSL will do), with the web app already built:
    `deploy/package-linux.sh`. It writes the `.tar.gz` with a neutral owner.
-7. `VeyraLabs-<version>-win-x64.zip` holds a folder with the exe, `LICENSE`, `THIRD-PARTY-NOTICES.md` and
+7. Sign the two downloads, on the owner's computer, by the owner (it asks for the passphrase of their key), and
+   attach the `SHA256SUMS.txt` and `SHA256SUMS.txt.sig` it writes to the release. Without both, "Update now" refuses
+   the release. An agent never makes, reads or stores the key.
+
+```powershell
+dotnet run tools/release-key.cs -- sign <key file> <the .zip> <the .tar.gz>
+```
+
+   Once, before the first release with "Update now": `dotnet run tools/release-key.cs -- make <key file outside the
+   repository>`, and put the public key it prints in `ReleaseCheck.Keys`. A second key kept elsewhere, as a spare, can
+   be listed beside it: a lost only key means everyone downloads by hand once.
+8. `VeyraLabs-<version>-win-x64.zip` holds a folder with the exe, `LICENSE`, `THIRD-PARTY-NOTICES.md` and
    `Start Veyra Labs.cmd`.
-8. After publishing, the website (<https://vesona.dev>) names the version in its Veyra Labs components.
+9. After publishing, the website (<https://vesona.dev>) names the version in its Veyra Labs components.
 
 Screenshots: from a copy with its own port and `VEYRALABS_DATA`, simulated server only, no names, paths or addresses.
 

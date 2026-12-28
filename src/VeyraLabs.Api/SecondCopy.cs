@@ -59,7 +59,7 @@ public static class SecondCopy
     }
 
     /// <summary>The version of the Veyra Labs that answers there, or null when something else does, or nothing.</summary>
-    private static async Task<(string Version, bool Proved)?> RunningVersionAsync(string address, Func<string, string>? prove)
+    internal static async Task<(string Version, bool Proved)?> RunningVersionAsync(string address, Func<string, string>? prove)
     {
         using var client = new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = TimeSpan.FromSeconds(3) };
         var nonce = Guid.NewGuid().ToString("n");

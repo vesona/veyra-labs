@@ -13,7 +13,20 @@ Veyra Labs is a single-user tool for your own computer.
 - History and explanations are stored unencrypted in the data folder. An AI API key is encrypted for your account on
   Windows (DPAPI) and stored unencrypted elsewhere. Settings, Advanced, Delete data can remove them.
 - If you turn on update checks, or press Check now, the app asks GitHub for the list of releases. It sends nothing
-  about you or the computer beyond what any web request shows, and never downloads or installs anything.
+  about you or the computer beyond what any web request shows, and never downloads or installs anything by itself.
+- **Update now** replaces the program only when you press it. The new one must be listed, with its checksum, in a
+  `SHA256SUMS.txt` that is signed with the maker's own key. The public half of that key is built into the app; the
+  private half is not on GitHub. The download is fetched over HTTPS from GitHub only.
+  - This protects against a damaged or cut-off download, a file changed on the way or on GitHub, and a release
+    published by someone who took over the GitHub account without also having the key.
+  - It does not protect against someone who steals the key and its passphrase, a flaw built into a signed release, or
+    a program on your computer that already runs as you (it can replace Veyra Labs without any update). Someone who
+    controls the GitHub releases can also hide a newer version, or offer an older signed one that is still newer than
+    yours.
+  - It says nothing about the first download. Windows does not know the maker, as the program has no code-signing
+    certificate.
+  - If the new program does not start, the old one is put back. It stays beside the new one as
+    `VeyraLabs.Api.previous`, and `before-update.db` in the data folder is your progress from before the update.
 - The Ubuntu image for a new lab VM is checked against the checksum list on `cloud-images.ubuntu.com`, fetched over
   HTTPS. The list's signature is not checked.
 - A VM can be registered with an SSH key other than the lab key, as `tools/play.mjs` does. The app uses it only to sign

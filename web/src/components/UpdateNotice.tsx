@@ -3,12 +3,14 @@ import { useState } from 'react'
 import { useLocation } from 'react-router'
 import { chooseUpdates, headline, useUpdates, type NewRelease } from '../lib/updates'
 import CopyButton from './CopyButton'
+import UpdateNow from './UpdateNow'
 import { Alert, Button, cn } from './ui'
 
 /** Where to get a newer version, and how to tell the file arrived as published. */
 export function Release({ release }: { release: NewRelease }) {
   return (
     <>
+      <UpdateNow release={release} />
       <p className="flex flex-wrap items-center gap-x-4">
         {release.download && <a className="underline" href={release.download}>Download {release.file}</a>}
         <a className="underline" href={release.page} target="_blank" rel="noreferrer">Release notes</a>
@@ -39,7 +41,7 @@ export default function UpdateNotice() {
     if (!onToday) return null
     return (
       <section aria-label="Update checks" className={cn(banner, 'flex flex-wrap items-center gap-x-6 gap-y-2')}>
-        <p className="min-w-0 flex-[1_1_28rem]"><b>Check for new versions automatically?</b> At most once a day, Veyra Labs would ask GitHub whether a newer release exists. It sends nothing about you, and never downloads or installs anything by itself.</p>
+        <p className="min-w-0 flex-[1_1_28rem]"><b>Check for new versions automatically?</b> At most once a day, Veyra Labs would ask GitHub whether a newer release exists. It sends nothing about you, and nothing is downloaded or installed unless you ask.</p>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={() => void choose(true)}>Check automatically</Button>
           <Button size="sm" variant="ghost" onClick={() => void choose(false)}>No, I will check myself</Button>

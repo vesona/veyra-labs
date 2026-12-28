@@ -149,6 +149,7 @@ public sealed record SystemStatus(bool VmrunFound, bool KeyExists, string KeyPat
 [JsonSerializable(typeof(ChangeRecord))]
 [JsonSerializable(typeof(ChangeRecordText))]
 [JsonSerializable(typeof(ChangeRecordView))]
+[JsonSerializable(typeof(RecordQuestions))]
 [JsonSerializable(typeof(ChangeRecordEntry[]))]
 [JsonSerializable(typeof(Dictionary<string, string[]>))]
 [JsonSerializable(typeof(string))]

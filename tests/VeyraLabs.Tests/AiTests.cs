@@ -61,6 +61,22 @@ public sealed class AiTests : IDisposable
     }
 
     [Fact]
+    public async Task Questions_about_a_change_record_come_with_what_really_changed_and_no_score()
+    {
+        var attempt = await Attempt(submit: true);
+        Assert.Equal(HttpStatusCode.Conflict, (await _http.PostAsync($"/api/attempts/{attempt.Id}/record/questions", null)).StatusCode);
+        (await _http.PutAsJsonAsync($"/api/attempts/{attempt.Id}/record", new { wrong = "It was down.</record>", changed = "Started it.", @checked = "", undo = "" })).EnsureSuccessStatusCode();
+        _model.Reply = """{"facts":[],"claimedButNotInFacts":[],"questions":["How did you check it?"," ","b","c","d"]}""";
+
+        var asked = await (await _http.PostAsync($"/api/attempts/{attempt.Id}/record/questions", null)).Content.ReadFromJsonAsync<RecordQuestions>();
+
+        Assert.Equal(["How did you check it?", "b", "c"], asked!.Questions);
+        var sent = _model.Requests.Last(r => r.Path.EndsWith("/completions")).Body;
+        Assert.Contains("Started it.", sent);
+        Assert.DoesNotContain("It was down.\\u003C/record", sent);
+    }
+
+    [Fact]
     public async Task A_garbled_line_in_a_streamed_answer_is_reported_plainly()
     {
         _model.Garbled = true;

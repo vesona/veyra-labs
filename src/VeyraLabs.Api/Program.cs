@@ -64,6 +64,7 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResol
 builder.Services.AddSingleton<HttpMessageHandler>(_ => new SocketsHttpHandler { AllowAutoRedirect = false, ConnectCallback = VeyraLabs.Api.Ai.LoopbackConnect.ConnectAsync });
 builder.Services.AddSingleton<AiClient>();
 builder.Services.AddSingleton<Tutor>();
+builder.Services.AddSingleton<RecordReview>();
 builder.Services.AddSingleton<Knowledge>();
 builder.Services.AddSingleton<Helper>();
 builder.Services.AddSingleton<Studio>();

@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Alert, Button, Loading } from './ui'
-import { request, useApi } from '../lib/api'
+import { post, request, useApi } from '../lib/api'
+import { useAiReady } from '../lib/models'
 import { useDraft } from '../lib/draft'
 
 export type ChangeText = { wrong: string; changed: string; checked: string; undo: string; savedAt: string }
@@ -21,6 +22,55 @@ const good: { [K in Field]: string } = {
   changed: 'On meeting-01, turned time sync on with "sudo timedatectl set-ntp true". It was off before.',
   checked: '"timedatectl" shows that the clock is synchronized. I asked Dana to sign in again, and it worked.',
   undo: 'Run "sudo timedatectl set-ntp false". The clock will drift again, so only do this to test.',
+}
+
+type Asked = { questions: string[]; changes: string[] }
+
+/** What a manager would still ask, when a model is loaded. */
+function Questions({ attempt, unsaved }: { attempt: string; unsaved: boolean }) {
+  const { ready } = useAiReady()
+  const [asked, setAsked] = useState<Asked>()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState('')
+
+  if (!ready && !asked) return <p className="mt-2">There is no review without an AI model. Read your record again beside a good example.</p>
+
+  const ask = async () => {
+    setBusy(true)
+    setFailed('')
+    try {
+      setAsked(await post<Asked>(`/api/attempts/${attempt}/record/questions`))
+    } catch (e) {
+      setFailed((e as Error).message)
+    }
+    setBusy(false)
+  }
+
+  return (
+    <div className="mt-3">
+      <Button type="button" size="sm" variant="secondary" disabled={busy || !ready || unsaved} onClick={() => void ask()}>
+        {busy ? 'Reading your record…' : asked ? 'Ask again' : 'Ask what is unclear'}
+      </Button>
+      {unsaved && <span className="ml-3 text-sm text-muted">Save your changes first.</span>}
+      {failed && <Alert>{failed}</Alert>}
+      {asked && (
+        <div className="mt-3" role="status">
+          <h4 className="font-semibold">Questions to think about</h4>
+          {asked.questions.length
+            ? <ul className="list-disc pl-5">{asked.questions.map((q) => <li key={q}>{q}</li>)}</ul>
+            : <p>The model has no questions.</p>}
+          <p className="text-sm text-muted">The model can miss things or ask about something you already wrote.</p>
+          {asked.changes.length > 0 && (
+            <>
+              <h4 className="mt-3 font-semibold">What the app saw change</h4>
+              <ul className="list-disc pl-5">{asked.changes.map((c) => <li key={c} className="break-words">{c}</li>)}</ul>
+              <p className="text-sm text-muted">Is each of these in your record? Restarts are not listed.</p>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default function ChangeRecord({ attempt }: { attempt: string }) {
@@ -73,8 +123,10 @@ function Form({ attempt, saved, onSaved }: { attempt: string; saved: ChangeText 
       {failed && <Alert>{failed}</Alert>}
       <Button type="submit" size="sm" variant="secondary" disabled={busy || !written || !unsaved}>{saved && !unsaved ? 'Saved' : 'Save record'}</Button>
       {saved && (
-        <div className="mt-4" role="status">
-          <p>Saved. There is no review of your record. Read it again beside a good example, or see <Link to="/history?view=records" className="link">all your records</Link>.</p>
+        <div className="mt-4">
+          <p role="status">Saved. See <Link to="/history?view=records" className="link">all your records</Link>.</p>
+          {fields.some((f) => !saved[f.id]) && <p className="mt-1 text-warn">Still empty: {fields.filter((f) => !saved[f.id]).map((f) => f.label).join(', ')}.</p>}
+          <Questions attempt={attempt} unsaved={unsaved} />
           <details className="mt-2">
             <summary className="cursor-pointer">A good example</summary>
             <dl className="reading mt-1 border-l-3 border-line pl-4 text-muted">

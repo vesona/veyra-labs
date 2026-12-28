@@ -88,7 +88,7 @@ in a scratch terminal. Settings, Advanced can shut idle VMs down after a time yo
 
 ## Change records
 Words: change record records document documented write wrote undo rollback manager
-After you check a problem or project, its page has Change record: what was wrong, what you changed, how you checked it and how to undo it. Save it, then compare it with the good example there. It is not reviewed or scored. All records are listed under Progress, Change records. The lesson Changing a running system safely explains them.
+After you check a problem or project, its page has Change record: what was wrong, what you changed, how you checked it and how to undo it. Save it, then compare it with the good example there. With a model loaded, Ask what is unclear gives questions about it, beside the list of what the app saw change; rewrite and save again. The questions can miss things. It is never scored. All records are listed under Progress, Change records. The lesson Changing a running system safely explains them.
 
 ## Creating and managing problems
 Words: create make own custom draft session add delete remove restore rename problem exercise

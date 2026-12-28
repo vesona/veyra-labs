@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { post, request, useApi } from '../lib/api'
 import { Hint } from './disclosure'
 import ModelAbilities from './ModelAbilities'
+import QuickConnect, { type Found } from './QuickConnect'
 import { Alert, Button, Section } from './ui'
 
 type Server = 'lmstudio' | 'unsloth' | 'basalt' | 'cloud' | 'other'
@@ -10,7 +11,6 @@ type Provider = { name: string; endpoint: string; note: string }
 type Settings = { endpoint: string; model: string; temperature: number; maxTokens: number; timeoutSeconds: number; hasApiKey: boolean
   server: Server; servers: { server: Server; endpoint: string; hasApiKey: boolean }[]; providers: Provider[] }
 type Report = { ok: boolean; problem: string; message: string; models: string[] }
-type Found = { name: string; endpoint: string; needsKey: boolean; models: number }
 
 /** Connection settings by default; `advanced` shows the generation limits instead. Saving either keeps the other. */
 export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
@@ -105,13 +105,8 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
 
   const remote = !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(form.endpoint.trim())
 
-  return (
-    <Section id="model" title={title}>
-      <p className="max-w-[68ch]">
-        {advanced
-          ? 'Limits sent with each request to the model. The defaults suit most local models.'
-          : 'LM Studio by default: start its local server and there is nothing to set up. Unsloth, Basalt, Ollama and other servers that speak the OpenAI format work too. An online service is off unless you choose it.'}
-      </p>
+  const byHand = (
+    <>
       <form onSubmit={save} className="mt-4 grid gap-3 sm:grid-cols-3">
         {!advanced && <>
         <label className="sm:col-span-3">Server
@@ -205,6 +200,18 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
           ))}
         </ul>
       )}
+    </>
+  )
+
+  return (
+    <Section id="model" title={title}>
+      <p className="max-w-[68ch]">
+        {advanced
+          ? 'Limits sent with each request to the model. The defaults suit most local models.'
+          : 'Optional. Start LM Studio’s local server, Unsloth or Basalt and it is found by itself. An online service is off unless you choose it.'}
+      </p>
+      {advanced || saved.data?.server === 'cloud' ? byHand
+        : <QuickConnect current={saved.data ?? form} onConnected={(next) => saved.setData(next as Settings)}>{byHand}</QuickConnect>}
     </Section>
   )
 }

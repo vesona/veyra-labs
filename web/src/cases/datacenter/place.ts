@@ -669,7 +669,8 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
         if (!(o instanceof THREE.PointLight) || changing.has(o)) return
         // The lamps the floor and the store hang are turned well down, as the strips over the machines are.
         if (!cold.includes(o)) o.intensity *= 0.25
-        o.userData.bake = true
+        // The lamp nearest the glass stays real, for its shine on the floor and cabinets behind it.
+        o.userData.bake = o.distance < 10 || o.position.z < -30
       })
       const { x, east, front } = floor.BOUNDS
       unbake = bakeLights(scene, new THREE.Box3(new THREE.Vector3(-x, -0.2, floor.FAR - 0.6), new THREE.Vector3(east, 3.8, front)))

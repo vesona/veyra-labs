@@ -309,3 +309,12 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
 - **Cost.** Anything new that joins a room late has to be listed too, or its shaders stall the first frame again.
 - **Measured.** First visit, longest stall: data hall 1.6 to 0.8 s, basement 0.9 to 0.4, warehouse 1.3 to 0.7.
   Clinic 0.9 to 0.7, security room 0.9 to 0.5 (both only needed the sizing). Room layouts came out identical.
+
+### The data hall ends at a glass wall (2026-12-27)
+
+- **Question.** The far end of Tidewater has no work in it, but it was walked and drawn like the rest. Keep it?
+- **Chosen.** A locked glass wall where the old hall ended. Behind it the cabinets are plain shells and nobody walks.
+  Two of its three lamps are worked out once. The one nearest the glass stays real, for its shine.
+- **Why.** The hall still looks big. A view towards the far end draws 4 to 8 times fewer triangles.
+- **Cost.** The far cabinets have no detail up close. Anything to be worked there later has to move in front of the
+  glass, or the wall has to move back.

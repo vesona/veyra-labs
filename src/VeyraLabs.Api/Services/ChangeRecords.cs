@@ -58,11 +58,16 @@ public sealed class RecordReview(AiClient ai, Store store, AttemptService attemp
         }
         """)!.AsObject();
 
-    public async Task<RecordQuestions> AskAsync(string id, CancellationToken cancel)
+    /// <summary>allowServer is the server the learner agreed to send this to, when it is not on this computer.</summary>
+    public async Task<RecordQuestions> AskAsync(string id, string? allowServer, CancellationToken cancel)
     {
         var record = store.FindChangeRecord(id) ?? throw new LabException("Save your record first.", 409);
         var changes = (attempts.Get(id).Debrief?.Steps ?? []).SelectMany(step => step.Changes).Distinct().ToArray();
         var settings = store.AiSettings();
+        // The lab partner's rule: the record and the app's list leave this computer only with a yes, for that server.
+        var server = new Uri(settings.Endpoint);
+        if (!server.IsLoopback && allowServer != server.GetLeftPart(UriPartial.Authority))
+            throw new LabException("Your AI server is not on this computer. Allow sending your record to it first.", 409);
         var model = await ai.ResolveModelAsync(settings, cancel);
         // A closing tag typed into a box must not end the block early.
         static string Box(string text) => text.Replace("</record>", "", StringComparison.OrdinalIgnoreCase);
@@ -129,7 +134,8 @@ public static class ChangeRecords
     {
         api.MapGet("/records", (Store store, ExerciseLibrary library) => List(store, library));
         api.MapGet("/attempts/{id}/record", (string id, Store store) => new ChangeRecordView(store.FindChangeRecord(id)));
-        api.MapPost("/attempts/{id}/record/questions", (string id, RecordReview review, CancellationToken cancel) => review.AskAsync(id, cancel));
+        api.MapPost("/attempts/{id}/record/questions", (string id, string? allowServer, RecordReview review, CancellationToken cancel) =>
+            review.AskAsync(id, allowServer, cancel));
         api.MapPut("/attempts/{id}/record", (string id, ChangeRecordText text, Store store) => new ChangeRecordView(Save(store, id, text)));
     }
 }

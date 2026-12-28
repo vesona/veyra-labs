@@ -37,6 +37,8 @@ Veyra Labs is a single-user tool for your own computer.
   you use with AI: questions and writing, tickets, hints, your notes, app facts, and after a problem is finished its
   cause. The lab partner sends screen and terminal text only if you allow it, and is never sent the cause of an open
   problem. Questions are not written in the background with an online service.
+- A change record and the app's list of what changed are sent to a server that is not on this computer only after
+  you tick the box beside the button, the same rule as the lab partner's screen text.
 - A PowerShell script task runs your script on your computer, as you. It can change anything you can, so read it first.
   It is off until you allow it, and needs a code from a file that only your account can read.
 - The setup script gives whoever holds the lab key root access to that VM. Read it before you run it.

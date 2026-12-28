@@ -32,6 +32,10 @@ function Questions({ attempt, unsaved }: { attempt: string; unsaved: boolean }) 
   const [asked, setAsked] = useState<Asked>()
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState('')
+  const { data: ai, reload } = useApi<{ server: string; local: boolean }>('/api/helper/context')
+  const [allowed, setAllowed] = useState('')
+  const remote = !!ai && !ai.local
+  const waiting = !ai || (remote && allowed !== ai.server)
 
   if (!ready && !asked) return <p className="mt-2">There is no review without an AI model. Read your record again beside a good example.</p>
 
@@ -39,16 +43,23 @@ function Questions({ attempt, unsaved }: { attempt: string; unsaved: boolean }) 
     setBusy(true)
     setFailed('')
     try {
-      setAsked(await post<Asked>(`/api/attempts/${attempt}/record/questions`))
+      setAsked(await post<Asked>(`/api/attempts/${attempt}/record/questions?allowServer=${encodeURIComponent(allowed)}`))
     } catch (e) {
       setFailed((e as Error).message)
+      reload() // The server may have changed in Settings since this page was opened.
     }
     setBusy(false)
   }
 
   return (
     <div className="mt-3">
-      <Button type="button" size="sm" variant="secondary" disabled={busy || !ready || unsaved} onClick={() => void ask()}>
+      {remote && (
+        <label className="mb-2 flex items-start gap-2">
+          <input type="checkbox" checked={allowed === ai.server} onChange={(e) => setAllowed(e.target.checked ? ai.server : '')} />
+          <span>Your AI server is not on this computer. Allow sending your record and the list of changes to {ai.server}.</span>
+        </label>
+      )}
+      <Button type="button" size="sm" variant="secondary" disabled={busy || !ready || unsaved || waiting} onClick={() => void ask()}>
         {busy ? 'Reading your record…' : asked ? 'Ask again' : 'Ask what is unclear'}
       </Button>
       {unsaved && <span className="ml-3 text-sm text-muted">Save your changes first.</span>}

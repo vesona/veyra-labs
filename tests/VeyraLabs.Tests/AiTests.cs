@@ -76,6 +76,26 @@ public sealed class AiTests : IDisposable
         Assert.DoesNotContain("It was down.\\u003C/record", sent);
     }
 
+    [Theory]
+    [InlineData("http://192.168.1.20:1234/v1", "http://192.168.1.20:1234")]
+    [InlineData("https://api.openai.com/v1", "https://api.openai.com")]
+    public async Task A_change_record_leaves_this_computer_only_with_a_yes_for_that_server(string endpoint, string server)
+    {
+        var attempt = await Attempt(submit: true);
+        (await _http.PutAsJsonAsync($"/api/attempts/{attempt.Id}/record", new { wrong = "It was down.", changed = "Started it.", @checked = "", undo = "" })).EnsureSuccessStatusCode();
+        (await _http.PutAsJsonAsync("/api/ai/settings", new { endpoint, model = "tiny-model", temperature = 0.2, maxTokens = 500, timeoutSeconds = 60, apiKey = "sk-test", confirmed = true })).EnsureSuccessStatusCode();
+        _model.Reply = """{"facts":[],"claimedButNotInFacts":[],"questions":[]}""";
+        _model.Requests.Clear();
+        var url = $"/api/attempts/{attempt.Id}/record/questions";
+
+        Assert.Equal(HttpStatusCode.Conflict, (await _http.PostAsync(url, null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await _http.PostAsync(url + "?allowServer=http://192.168.1.99:1234", null)).StatusCode);
+        Assert.Empty(_model.Requests);
+
+        (await _http.PostAsync($"{url}?allowServer={Uri.EscapeDataString(server)}", null)).EnsureSuccessStatusCode();
+        Assert.Contains("Started it.", _model.Requests.Last(r => r.Path.EndsWith("/completions")).Body);
+    }
+
     [Fact]
     public async Task A_garbled_line_in_a_streamed_answer_is_reported_plainly()
     {

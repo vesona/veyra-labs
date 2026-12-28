@@ -60,7 +60,7 @@
       "title": "Laptops and second factors",
       "text": [
         "A company laptop can sign someone in with no network, using what it remembered from last time. So after a password change in the office, a laptop at home may still want the **old** one until it has reached the company again, through the VPN or in the office.",
-        "Many sign-ins also ask for a **second factor**, such as a code or a prompt on a phone. A new or lost phone stops these. Setting up a new one is as sensitive as a new password, so confirm who is asking in the same careful way. A prompt the person did not start means someone is trying to get in, and often already has the password. Refuse it, report it and change the password."
+        "Many sign-ins also ask for a **second factor**, such as a code, a security key, or a phone prompt where you type the number shown on the sign-in screen. A prompt that only asks you to press approve is weak, because people press it without thinking. A new or lost phone stops these. Setting up a new one is as sensitive as a new password, so confirm who is asking in the same careful way. A prompt the person did not start means someone is trying to get in, and often already has the password. Refuse it, report it and change the password."
       ]
     },
     {

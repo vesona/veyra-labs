@@ -33,7 +33,7 @@ export function TouchKeys({ term, frame, ctrl, setCtrl, bar }: {
     return () => { clearTimeout(timer); seen.removeEventListener('resize', fit); box?.removeEventListener('focusin', fit) }
   }, [frame])
 
-  const key = 'min-h-10 min-w-11 flex-1 cursor-pointer border border-current/30 px-2 active:bg-current/20'
+  const key = 'min-h-10 min-w-11 flex-1 cursor-pointer border border-current/30 px-0.5 active:bg-current/20 max-sm:text-xs'
   return (
     // A press here must not take the focus, which would put the keyboard away.
     <div role="group" aria-label="Terminal keys" className={cn('flex flex-wrap gap-1 border-t px-1 py-1 font-mono text-sm', bar)} onPointerDown={(e) => e.preventDefault()}>

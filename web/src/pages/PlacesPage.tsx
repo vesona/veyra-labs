@@ -75,7 +75,7 @@ export default function PlacesPage() {
   useEffect(() => ahead(first), [first])
   const open = list.flatMap((place) => place.jobs.filter((j) => stateOf(j.id) === 'started').map((job) => ({ place, job })))
   return (
-    <Page title="Places" subtitle="Choose a place and a job, then press Start. Your progress is kept for each job. Times are rough guesses."
+    <Page title="Places" subtitle="Choose a place and a job, then press Start. Your progress is kept for each job."
       actions={<Link to="/building" className="link text-sm">The building, floor by floor</Link>}>
       {open.length > 0 && (
         <nav aria-label="Continue" className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pb-4 text-sm">

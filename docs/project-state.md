@@ -10,6 +10,9 @@ after-job reviews and simpler menus ([CHANGELOG.md](../CHANGELOG.md)). The app h
 9 scripting tasks, 75 lessons, over 500 questions, 27 investigations and six 3D places.
 At 0.6.2, 755 .NET tests and 84 browser tests passed.
 
+0.6.3 is prepared and not released: the version number, [notes](release-notes-0.6.3.md) and the change log are set.
+Publishing needs the owner's yes, and Veyra must be pushed first.
+
 ## Next, in order
 
 1. Your own laptop: you work from it and connect to servers (SSH for Linux, Remote Desktop or PowerShell remoting for
@@ -119,7 +122,7 @@ So a person can take over the code. Nothing the app does was meant to change.
 - A beginner sees one next step on Today; "Make me a problem" joins it after the first solved problem.
 - Not done: text inside the 3D places, text inside lessons, questions and problems, and a real beginner trying it.
 
-## Security after 0.6.2 (12-27, not built, not tested, not pushed)
+## Security that 0.6.3 adds (from 12-27)
 
 - A browser signs in; a second start only opens a copy that can show it is yours.
 - The Ubuntu image is checked before a VM is made from it; other programs are started by full path.

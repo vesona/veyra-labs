@@ -1,5 +1,13 @@
 # What's new
 
+## 0.6.3 (not released yet, pre-release)
+
+- One clear start for a beginner, plainer words, and no more guesses of how long things take.
+- New lessons, problems and scripting tasks, and two more network builder jobs. Facts checked and corrected.
+- A browser now signs in, and other security fixes. Please update.
+- Less work can be lost, and the terminal and 3D places are quicker.
+<!-- The last pieces for 0.6.3 go above this line. -->
+
 ## 0.6.2 (2026-12-27, pre-release)
 
 Security fixes. Please update.

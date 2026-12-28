@@ -1,7 +1,8 @@
 /** The network builder: what reaches what across switches and a router, and that the first job can be done. */
 import { expect, test } from '@playwright/test'
 import { run, type Mode } from '../src/cases/warehouse/cli'
-import { firstOffice as job, newBox, nextMove, unmet } from '../src/builder/jobs'
+import { newBox, nextMove, unmet } from '../src/builder/job'
+import { firstOffice as job } from '../src/builder/jobFirst'
 import { cableEffect } from '../src/builder/ports'
 import { add, addNetwork, addressOf, configureSwitch, connect, newSwitch, node, reach, siteOf, unplug, wired, type Network, type Node, type Wired } from '../src/site/wired'
 

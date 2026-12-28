@@ -6,13 +6,13 @@ using System.Text.Json.Nodes;
 
 namespace VeyraLabs.Api.Ai;
 
-/// <summary>Where and how to reach a model. Any OpenAI-compatible server works; LM Studio is the default.</summary>
-/// <summary>The address and key last saved for one of the choices: "lmstudio", "unsloth" or "other".</summary>
+/// <summary>The address and key last saved for one of the choices: "lmstudio", "unsloth", "basalt", "cloud" or "other".</summary>
 public sealed record SavedServer(string Server, string Endpoint, string ApiKey)
 {
     public override string ToString() => $"SavedServer {{ Server = {Server}, Endpoint = {Endpoint} }}";
 }
 
+/// <summary>Where and how to reach a model. Any OpenAI-compatible server works; LM Studio is the default.</summary>
 public sealed record AiSettings(string Endpoint = "http://localhost:1234/v1", string Model = "", double Temperature = 0.2,
     int MaxTokens = 2000, int TimeoutSeconds = 180, string ApiKey = "", string Server = "", SavedServer[]? Saved = null)
 {
@@ -29,6 +29,9 @@ public sealed record AiSettings(string Endpoint = "http://localhost:1234/v1", st
         var address = uri.AbsolutePath == "/" && uri.Query.Length == 0 ? Endpoint!.Trim().TrimEnd('/') + "/v1" : Endpoint!.Trim().TrimEnd('/');
         return this with { Endpoint = address, Model = (Model ?? "").Trim(), ApiKey = key };
     }
+
+    /// <summary>The online service this address belongs to, or null for a server of the learner's own.</summary>
+    public CloudProvider? Cloud() => CloudProviders.At(Endpoint);
 
     // A record prints all its parts, and the key must never reach a log that way.
     public override string ToString() => $"AiSettings {{ Endpoint = {Endpoint}, Model = {Model} }}";
@@ -71,7 +74,9 @@ public sealed class AiClient(HttpMessageHandler handler)
         using var json = await ParseAsync(response, limit.Token);
         return json.RootElement.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array
             ? data.EnumerateArray().Select(m => m.TryGetProperty("id", out var id) ? id.GetString() : null)
-                .OfType<string>().Where(id => !id.Contains("embed", StringComparison.OrdinalIgnoreCase)).ToArray()
+                // Google lists "models/name" and takes "name".
+                .OfType<string>().Select(id => id.StartsWith("models/", StringComparison.Ordinal) ? id[7..] : id)
+                .Where(id => !id.Contains("embed", StringComparison.OrdinalIgnoreCase)).ToArray()
             : throw new LabException("That server did not return a model list. Is the address an OpenAI-compatible /v1 endpoint?", 502);
     }
 
@@ -81,6 +86,7 @@ public sealed class AiClient(HttpMessageHandler handler)
     /// </summary>
     public async Task<string> ResolveModelAsync(AiSettings settings, CancellationToken cancel)
     {
+        if (settings.Cloud() is { } cloud) return CloudModel(settings, cloud);
         if (await KnownModelsAsync(settings, cancel) is { } models)
         {
             var (model, reason) = Choose(models, settings.Model);
@@ -92,6 +98,7 @@ public sealed class AiClient(HttpMessageHandler handler)
     /// <summary>The model that would be chosen, loaded or not. For asking about it, never for running it.</summary>
     public async Task<string> PreferredModelAsync(AiSettings settings, CancellationToken cancel)
     {
+        if (settings.Cloud() is { } cloud) return CloudModel(settings, cloud);
         if (settings.Model.Length > 0) return settings.Model;
         if (await KnownModelsAsync(settings, cancel) is { } models)
         {
@@ -100,6 +107,14 @@ public sealed class AiClient(HttpMessageHandler handler)
         }
         return (await ListModelsAsync(settings, cancel)).FirstOrDefault() ?? throw new LabException("The AI server has no chat model available.", 502);
     }
+
+    /// <summary>Why an online service cannot be used yet, or empty. It costs money, so nothing is picked for the learner.</summary>
+    public static string CloudMissing(AiSettings settings, CloudProvider cloud) =>
+        settings.ApiKey.Length == 0 ? $"Add your {cloud.Name} key in Settings."
+        : settings.Model.Length == 0 ? $"Choose a model for {cloud.Name} in Settings." : "";
+
+    private static string CloudModel(AiSettings settings, CloudProvider cloud) =>
+        CloudMissing(settings, cloud) is { Length: > 0 } why ? throw new LabException(why, 409) : settings.Model;
 
     /// <summary>The loaded model AI features use, or why there is none. An empty choice means automatic.</summary>
     public static (string Model, string Reason) Choose(ModelInfo[] models, string chosen)
@@ -114,10 +129,10 @@ public sealed class AiClient(HttpMessageHandler handler)
 
     /// <summary>
     /// Which models are loaded, from LM Studio's own list or from a server that marks them in its model list, as
-    /// Unsloth does, or lists the running ones, as Ollama does. Null when the server says neither.
+    /// Unsloth and Basalt do, or lists the running ones, as Ollama does. Null when the server says neither.
     /// </summary>
     public async Task<ModelInfo[]?> KnownModelsAsync(AiSettings settings, CancellationToken cancel) =>
-        await ManagedModelsAsync(settings, cancel) ?? await ReportedModelsAsync(settings, cancel);
+        settings.Cloud() is not null ? null : await ManagedModelsAsync(settings, cancel) ?? await ReportedModelsAsync(settings, cancel);
 
     private async Task<ModelInfo[]?> ReportedModelsAsync(AiSettings settings, CancellationToken cancel)
     {
@@ -128,9 +143,14 @@ public sealed class AiClient(HttpMessageHandler handler)
         static string Name(JsonElement e, string property) =>
             e.TryGetProperty(property, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString()! : "";
 
-        if (data.Any(e => e.TryGetProperty("loaded", out var l) && l.ValueKind is JsonValueKind.True or JsonValueKind.False))
-            return data.Where(e => Name(e, "id").Length > 0)
-                .Select(e => Info(Name(e, "id"), e.TryGetProperty("loaded", out var l) && l.ValueKind == JsonValueKind.True)).ToArray();
+        // Unsloth says "loaded": true or false. Basalt and llama.cpp's router say "status": {"value": "loaded"}.
+        static bool? Marked(JsonElement e) =>
+            e.TryGetProperty("loaded", out var l) && l.ValueKind is JsonValueKind.True or JsonValueKind.False ? l.GetBoolean()
+            : e.TryGetProperty("status", out var s) && s.ValueKind == JsonValueKind.Object && Name(s, "value") is { Length: > 0 } value
+                ? value == "loaded" : null;
+
+        if (data.Any(e => Marked(e) is not null))
+            return data.Where(e => Name(e, "id").Length > 0).Select(e => Info(Name(e, "id"), Marked(e) == true)).ToArray();
 
         using var running = await TryGetAsync(Root(settings), "/api/ps", cancel);
         if (running is null || Entries(running, "models") is not { } models) return null;
@@ -157,6 +177,11 @@ public sealed class AiClient(HttpMessageHandler handler)
     // True when the server is one that only reports what is loaded, not LM Studio.
     private async Task<bool> RequireLoadedAsync(AiSettings settings, string model, CancellationToken cancel)
     {
+        if (settings.Cloud() is { } cloud)
+        {
+            if (model.Length == 0 || settings.ApiKey.Length == 0) CloudModel(settings with { Model = model }, cloud);
+            return false;
+        }
         var managed = await ManagedModelsAsync(settings, cancel);
         var models = managed ?? await ReportedModelsAsync(settings, cancel);
         if (models is not null && Choose(models, model) is { Model.Length: 0 } missing) throw new LabException(missing.Reason, 409);
@@ -196,6 +221,7 @@ public sealed class AiClient(HttpMessageHandler handler)
     public async Task<ModelCapabilities> CapabilitiesAsync(AiSettings settings, string model, CancellationToken cancel)
     {
         var unknown = new ModelCapabilities(model, false, false, false, 0);
+        if (settings.Cloud() is not null) return unknown;
         var root = settings with { Endpoint = new Uri(settings.Endpoint).GetLeftPart(UriPartial.Authority) };
         foreach (var path in new[] { "/api/v1/models", "/api/v0/models" })
         {
@@ -218,6 +244,7 @@ public sealed class AiClient(HttpMessageHandler handler)
     /// <summary>Every model LM Studio has, loaded or not. Null when the server has no such API.</summary>
     public async Task<ModelInfo[]?> ManagedModelsAsync(AiSettings settings, CancellationToken cancel)
     {
+        if (settings.Cloud() is not null) return null;
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromSeconds(10));
         using var response = await SendAsync(Request(Root(settings), HttpMethod.Get, "/api/v1/models"),
@@ -316,14 +343,26 @@ public sealed class AiClient(HttpMessageHandler handler)
         catch (Exception e) when (e is LabException or HttpRequestException or OperationCanceledException or JsonException or UriFormatException) { }
     }
 
-    private static JsonObject Body(AiSettings settings, string model, IEnumerable<ChatMessage> messages, bool stream) => new()
+    // Online models often think within the reply limit, so a very small one would leave no answer at all.
+    private const int CloudSmallestReply = 2000;
+
+    private static JsonObject Body(AiSettings settings, string model, IEnumerable<ChatMessage> messages, bool stream)
     {
-        ["model"] = model,
-        ["messages"] = new JsonArray(messages.Select(Message).ToArray()),
-        ["temperature"] = settings.Temperature,
-        ["max_tokens"] = settings.MaxTokens,
-        ["stream"] = stream,
-    };
+        var body = new JsonObject
+        {
+            ["model"] = model,
+            ["messages"] = new JsonArray(messages.Select(Message).ToArray()),
+            ["stream"] = stream,
+        };
+        // Newer online models refuse max_tokens, and many refuse a temperature, so neither is sent to them.
+        if (settings.Cloud() is not null) body["max_completion_tokens"] = Math.Max(settings.MaxTokens, CloudSmallestReply);
+        else
+        {
+            body["temperature"] = settings.Temperature;
+            body["max_tokens"] = settings.MaxTokens;
+        }
+        return body;
+    }
 
     /// <summary>
     /// Asks for one JSON object. Uses the server's schema enforcement when it has it, and falls back
@@ -339,7 +378,8 @@ public sealed class AiClient(HttpMessageHandler handler)
         foreach (var enforce in new[] { true, false })
         {
             var body = Body(settings, model, messages, stream: false);
-            if (!think) NoThinking(body, other);
+            // An online service refuses fields it does not know.
+            if (!think && settings.Cloud() is null) NoThinking(body, other);
             if (enforce)
                 body["response_format"] = new JsonObject
                 {
@@ -356,7 +396,7 @@ public sealed class AiClient(HttpMessageHandler handler)
                 ? content.GetString() ?? "" : "";
             if (ExtractObject(text) is { } result) return result;
             if (text.Length == 0 && choices.ValueKind == JsonValueKind.Array && choices.GetArrayLength() > 0 && CutOff(choices[0])
-                && choices[0].TryGetProperty("message", out var spent) && Thought(spent))
+                && choices[0].TryGetProperty("message", out var spent) && (Thought(spent) || settings.Cloud() is not null))
                 throw new LabException(ThoughtTooLong, 502);
             if (!enforce) break;
         }
@@ -383,7 +423,7 @@ public sealed class AiClient(HttpMessageHandler handler)
         limit.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
         var other = await RequireLoadedAsync(settings, model, limit.Token);
         var body = Body(settings, model, messages, stream: true);
-        if (!think) NoThinking(body, other);
+        if (!think && settings.Cloud() is null) NoThinking(body, other);
         using var response = await SendAsync(Request(settings, HttpMethod.Post, "/chat/completions", body),
             HttpCompletionOption.ResponseHeadersRead, limit.Token, cancel);
         await RequireSuccessAsync(response, limit.Token);
@@ -411,7 +451,8 @@ public sealed class AiClient(HttpMessageHandler handler)
             said = true;
             yield return piece;
         }
-        if (!said && thought && cut) throw new LabException(ThoughtTooLong, 502);
+        // Online services mostly keep their thinking to themselves: nothing said and cut off means the same.
+        if (!said && cut && (thought || settings.Cloud() is not null)) throw new LabException(ThoughtTooLong, 502);
     }
 
     private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, HttpCompletionOption option,
@@ -420,8 +461,10 @@ public sealed class AiClient(HttpMessageHandler handler)
         try { return await _http.SendAsync(request, option, limit); }
         catch (HttpRequestException)
         {
-            throw new AiServerException($"Could not reach the AI server at {request.RequestUri?.GetLeftPart(UriPartial.Authority)}. " +
-                                   "Start it (in LM Studio, its local server), or check the address in Settings.", 0);
+            var at = request.RequestUri?.GetLeftPart(UriPartial.Authority) ?? "";
+            throw new AiServerException($"Could not reach the AI server at {at}. " + (CloudProviders.At(at) is null
+                ? "Start it (in LM Studio, its local server), or check the address in Settings."
+                : "Check your internet connection."), 0);
         }
         catch (OperationCanceledException) when (!caller.IsCancellationRequested)
         {

@@ -1,5 +1,11 @@
 # What's new
 
+## 0.6.4 (not released)
+
+- Connecting an AI server is one button: Settings finds the one that is running.
+- Basalt and its forks can be chosen as the AI server.
+- An online AI service (OpenAI, Anthropic or Google Gemini) can be chosen with your own key. It is off until you do.
+
 ## 0.6.3 (2026-12-27, pre-release)
 
 - One clear start for a beginner, plainer words, and no more guesses of how long things take.

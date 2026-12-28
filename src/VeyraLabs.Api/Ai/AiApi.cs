@@ -52,9 +52,19 @@ public static class AiApi
     private static AiSettings Merge(AiRequest r, AiSettings saved)
     {
         var next = new AiSettings(r.Endpoint, r.Model, r.Temperature, r.MaxTokens, r.TimeoutSeconds, r.ApiKey ?? "").Validated();
-        var server = r.Server is "lmstudio" or "unsloth" or "other" ? r.Server : ChoiceOf(saved);
+        var server = r.Server is "lmstudio" or "unsloth" or "basalt" or "other" or "cloud" ? r.Server : ChoiceOf(saved);
         var kept = Choices(saved);
         var at = Authority(next.Endpoint);
+        // Online services are off until the learner says yes to one, once for each.
+        if (next.Cloud() is { } cloud)
+        {
+            if (!next.Endpoint.StartsWith("https:", StringComparison.OrdinalIgnoreCase))
+                throw new LabException($"{cloud.Name} must be reached over https.");
+            if (!r.Confirmed && !kept.Any(k => k.Server == "cloud" && Authority(k.Endpoint) == at))
+                throw new LabException($"Tick the box to agree that your text is sent to {cloud.Name}.", 409);
+            server = "cloud";
+        }
+        else if (server == "cloud") throw new LabException("Choose one of the online services listed.");
         if (r.ApiKey is null)
             next = next with { ApiKey = kept.OrderBy(k => k.Server == server ? 0 : 1).FirstOrDefault(k => k.ApiKey.Length > 0 && Authority(k.Endpoint) == at)?.ApiKey ?? "" };
         // An empty key, sent on purpose, forgets the one for this address.
@@ -65,9 +75,9 @@ public static class AiApi
     private static string Authority(string endpoint) => new Uri(endpoint).GetLeftPart(UriPartial.Authority);
     // Someone who saved an address before there was a choice gets the one that fits it.
     private static string ChoiceOf(AiSettings s) => s.Server.Length > 0 ? s.Server
-        : new Uri(s.Endpoint) is { IsLoopback: true, Port: var port } ? port switch { 1234 => "lmstudio", 8888 or 8000 => "unsloth", _ => "other" } : "other";
+        : new Uri(s.Endpoint) is { IsLoopback: true, Port: var port } ? port switch { 1234 => "lmstudio", 8888 or 8000 => "unsloth", 8080 => "basalt", _ => "other" } : "other";
     private static SavedServer[] Choices(AiSettings s) =>
         [.. (s.Saved ?? []).Where(k => k.Server != ChoiceOf(s)), new SavedServer(ChoiceOf(s), s.Endpoint, s.ApiKey)];
     private static AiView Show(AiSettings s) => new(s.Endpoint, s.Model, s.Temperature, s.MaxTokens, s.TimeoutSeconds, s.ApiKey.Length > 0, ChoiceOf(s),
-        [.. Choices(s).Select(k => new AiChoice(k.Server, k.Endpoint, k.ApiKey.Length > 0))]);
+        [.. Choices(s).Select(k => new AiChoice(k.Server, k.Endpoint, k.ApiKey.Length > 0))], CloudProviders.All);
 }

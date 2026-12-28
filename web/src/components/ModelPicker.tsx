@@ -106,7 +106,7 @@ export default function ModelPicker({ placement = 'below', header }: { placement
               <p className="text-sm"><Link to="/settings" className="link" onClick={() => setOpen(false)}>Set up AI in Settings</Link></p>
             </>
           )}
-          {!data.managed && data.ready && <p className="text-sm text-muted">This AI server does not report which models are loaded. Choose the model in Settings.</p>}
+          {!data.managed && data.ready && <p className="text-sm text-muted">Models for this server are chosen in Settings.</p>}
           <ul className="max-h-72 divide-y divide-line overflow-y-auto">
             {chat.map((m) => {
               const loaded = m.instances.length > 0

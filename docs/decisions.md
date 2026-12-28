@@ -318,3 +318,12 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
 - **Why.** The hall still looks big. A view towards the far end draws 4 to 8 times fewer triangles.
 - **Cost.** The far cabinets have no detail up close. Anything to be worked there later has to move in front of the
   glass, or the wall has to move back.
+
+### Online AI services use the same OpenAI-style client (2026-12-28)
+
+- **Question.** Some learners have no computer that can run a model. How is an online service added?
+- **Chosen.** OpenAI, Anthropic and Google Gemini through their OpenAI-style addresses, told apart by host name
+  (`Ai/CloudProviders.cs`). Off until the learner ticks a box for that service; https only; no model is picked for them.
+- **Why.** One client, three rows of data. A native client for each would be three more to keep working.
+- **Cost.** Anthropic calls its OpenAI-style address a tool for trying models, not for long-term use. Temperature is
+  not sent to online services, so their replies vary as they please.

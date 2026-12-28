@@ -40,7 +40,7 @@ problems and most Rocky Linux jobs need your own VM.
 intrusions and write a short report. The companies and their logs are invented.
 
 **Does it need the internet or an AI model?** No. Both are optional after the download. A model on your own computer
-can help you think, if you want one.
+can help you think, if you want one. You can also choose an online service with your own key.
 
 ## Small and quick
 
@@ -153,10 +153,11 @@ through it piece by piece, and [PROGRESS.md](PROGRESS.md) records what is verifi
 - It is a single-user tool. It listens on your own computer only, so do not expose it to a network.
 - Use only disposable VMs. Exercises break things, and the lab key gives full control of the VM.
 - A PowerShell script runs as you and can change anything you can. Read it before you run it.
-- Do not type real passwords or secrets into it, above all with an AI server on another machine.
+- Do not type real passwords or secrets into it, above all with an AI server on another machine or online.
 
 Veyra Labs has no account and no tracking, and we don't collect your data. Your progress stays on your computer. It
-goes online only for update checks you turn on, for downloads you start, or if you connect an online AI server.
+goes online only for update checks you turn on, for downloads you start, or if you connect an online AI server. That
+server receives what you use with AI, under its own privacy terms.
 
 [Security](docs/security.md) has the rest.
 

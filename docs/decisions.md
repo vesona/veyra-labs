@@ -11,6 +11,19 @@ written down at the time, the entry says **not recorded**. Do not fill such a ga
 screen, in Edge, unless an entry says otherwise. Its graphics card was often shared with other programs, so single runs
 differ by up to a third, sometimes double. Nothing was measured on a laptop or on built-in graphics.
 
+## Change records
+
+### A model asks questions about a record and never scores it (unreleased)
+
+- **Problem.** Writing down a change is part of the job, and the app cannot judge free text by itself.
+- **Chosen.** A loaded model returns at most three questions. Beside them the app lists what it saw change on the
+  machine, and names empty boxes itself. Nothing is graded or written for the learner.
+- **Why.** A small model misses things. The list of changes and the empty boxes are facts, so they do not depend on it.
+- **Cost.** A restart or reload leaves no difference on the machine, so it is in neither the list nor the questions.
+- **Measured.** Gemma 4 12B QAT, 10 written records. Going through each change before asking caught a left-out group
+  change and a restart that was claimed but not shown, which the first prompt missed. One run each, so no rate.
+- **Where.** `Services/ChangeRecords.cs`.
+
 ## The network builder
 
 ### Its own file beside the shared site model (unreleased)

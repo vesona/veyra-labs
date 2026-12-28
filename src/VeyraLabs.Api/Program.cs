@@ -64,6 +64,7 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResol
 builder.Services.AddSingleton<HttpMessageHandler>(_ => new SocketsHttpHandler { AllowAutoRedirect = false, ConnectCallback = VeyraLabs.Api.Ai.LoopbackConnect.ConnectAsync });
 builder.Services.AddSingleton<AiClient>();
 builder.Services.AddSingleton<Tutor>();
+builder.Services.AddSingleton<RecordReview>();
 builder.Services.AddSingleton<Knowledge>();
 builder.Services.AddSingleton<Helper>();
 builder.Services.AddSingleton<Studio>();
@@ -201,6 +202,7 @@ api.MapPost("/recording", async (HttpRequest request) =>
 #endif
 
 api.MapAttempts();
+api.MapChangeRecords();
 api.MapDesk();
 api.MapLabs(keyPath, dataDirectory);
 api.MapAi();

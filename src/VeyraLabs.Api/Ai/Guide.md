@@ -86,6 +86,10 @@ Words: vm vms running active start shutdown shut idle power scratch terminal exp
 The VM switch in the top bar shows how many lab VMs are on. From it you can start or shut down a VM, or experiment
 in a scratch terminal. Settings, Advanced can shut idle VMs down after a time you choose; it is off by default.
 
+## Change records
+Words: change record records document documented write wrote undo rollback manager
+After you check a problem or project, its page has Change record: what was wrong, what you changed, how you checked it and how to undo it. Save it, then compare it with the good example there. With a model loaded, Ask what is unclear gives questions about it, beside the list of what the app saw change; rewrite and save again. The questions can miss things. It is never scored. All records are listed under Progress, Change records. The lesson Changing a running system safely explains them.
+
 ## Creating and managing problems
 Words: create make own custom draft session add delete remove restore rename problem exercise
 Problems, then Make me a problem: say what you want and you get a problem at once. The same page leads to Make a problem

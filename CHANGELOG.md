@@ -9,6 +9,7 @@
 - Connecting an AI server is one button: Settings finds the one that is running.
 - Basalt and its forks can be chosen as the AI server.
 - An online AI service (OpenAI, Anthropic or Google Gemini) can be chosen with your own key. It is off until you do.
+- The lab partner is told which system its commands must work on.
 
 ## 0.6.3 (2026-12-27, pre-release)
 

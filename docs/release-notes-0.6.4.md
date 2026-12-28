@@ -14,6 +14,7 @@
 - Basalt and its forks can be chosen.
 - You can use OpenAI, Anthropic or Google Gemini with your own key. It costs what that service charges and sends your
   text to them. It is off until you agree.
+- The lab partner is told which system its commands must work on.
 - A change record goes to a server that is not on your computer only after you allow it.
 
 **Updates**

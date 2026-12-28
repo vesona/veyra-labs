@@ -1,0 +1,13 @@
+{
+  "unsafe": [
+    {
+      "name": "only until the restart",
+      "fails": [
+        "keep"
+      ],
+      "run": [
+        "sudo ip route del 10.20.0.10/32"
+      ]
+    }
+  ]
+}

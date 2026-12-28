@@ -1,0 +1,116 @@
+{
+  "id": "route-one-host",
+  "version": 1,
+  "title": "One file server stopped answering",
+  "category": "Networking",
+  "difficulty": 3,
+  "estimatedMinutes": 25,
+  "simulated": true,
+  "ticket": "One file server, 10.20.0.10, has not answered this server, noticed {when}. The other one, 10.20.0.11, on the same network answers. The network notes are in network.txt. Get 10.20.0.10 answering, also after a restart. The checks read what netplan would set at the next start.",
+  "learningObjectives": [
+    "Choose between routes by the longest prefix",
+    "Remove a route that no longer belongs"
+  ],
+  "skills": [
+    "networking"
+  ],
+  "prerequisites": [
+    "Routes and the default gateway"
+  ],
+  "variables": {
+    "when": [
+      "this morning",
+      "since last night"
+    ]
+  },
+  "operations": [
+    {
+      "op": "route_network",
+      "args": {
+        "fault": "host"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "network.txt",
+        "text": "This server: 10.0.2.15/24 on enp0s3.\nInternet router: 10.0.2.2\nOffice router: 10.0.2.254. The server network 10.20.0.0/24 is behind it.\nFile servers there: 10.20.0.10 and 10.20.0.11\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "reach",
+      "type": "route_reaches",
+      "label": "10.20.0.10 answers",
+      "args": {
+        "address": "10.20.0.10"
+      }
+    },
+    {
+      "id": "keep",
+      "type": "route_persists",
+      "label": "It will still answer after a restart",
+      "args": {
+        "address": "10.20.0.10"
+      }
+    },
+    {
+      "id": "other",
+      "type": "route_reaches",
+      "label": "10.20.0.11 still answers",
+      "args": {
+        "address": "10.20.0.11"
+      },
+      "collateral": true
+    },
+    {
+      "id": "outside",
+      "type": "route_reaches",
+      "label": "The internet still answers",
+      "args": {
+        "address": "8.8.8.8"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Two servers on one network are treated differently. Ask the server the way to each: ip route get",
+    "Which line of ip route decides for one address and not for its neighbor?",
+    "When several routes fit, the most exact one wins.",
+    "Remove the route for 10.20.0.10/32 from the netplan file, then run sudo netplan apply."
+  ],
+  "rootCause": "A leftover route for that one address sent it to the internet router. The most exact route wins, so it beat the route for the whole network.",
+  "takeaways": [
+    "The longest matching prefix wins, not the first or newest line.",
+    "Temporary routes for one host need a note and an end date."
+  ],
+  "cause": "A more exact route sent that one address the wrong way",
+  "causeOthers": [
+    "The server's address table still held an old card for that host",
+    "The file server had a firewall rule that refused this server only",
+    "The route for the whole network had stopped covering that address"
+  ],
+  "solution": [
+    "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses: [10.0.2.15/24]\\n      routes:\\n        - to: default\\n          via: 10.0.2.2\\n        - to: 10.20.0.0/24\\n          via: 10.0.2.254\\n' | sudo tee /etc/netplan/50-server.yaml >/dev/null",
+    "sudo netplan apply"
+  ],
+  "approaches": [
+    {
+      "how": "Delete the route with ip, then remove it from the file.",
+      "when": "When the one host is needed at once.",
+      "solution": [
+        "sudo ip route del 10.20.0.10/32",
+        "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses: [10.0.2.15/24]\\n      routes:\\n        - to: default\\n          via: 10.0.2.2\\n        - to: 10.20.0.0/24\\n          via: 10.0.2.254\\n' | sudo tee /etc/netplan/50-server.yaml >/dev/null"
+      ]
+    },
+    {
+      "how": "Point the exact route at the office router.",
+      "when": "When the line must stay for now, for example until its owner is asked.",
+      "solution": [
+        "printf 'network:\\n  version: 2\\n  ethernets:\\n    enp0s3:\\n      dhcp4: false\\n      addresses: [10.0.2.15/24]\\n      routes:\\n        - to: default\\n          via: 10.0.2.2\\n        - to: 10.20.0.0/24\\n          via: 10.0.2.254\\n        - to: 10.20.0.10/32\\n          via: 10.0.2.254\\n' | sudo tee /etc/netplan/50-server.yaml >/dev/null",
+        "sudo netplan apply"
+      ]
+    }
+  ]
+}

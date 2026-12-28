@@ -16,6 +16,14 @@ using VeyraLabs.Api.Labs.Vmware;
 using VeyraLabs.Api.Preferences;
 using VeyraLabs.Api.Questions;
 using VeyraLabs.Api.Services;
+using VeyraLabs.Api.Services.Updating;
+
+// What an update asks a new program before it is let in: does it run, and which version is it.
+if (args is [Updater.VersionCheck])
+{
+    Console.WriteLine(Updates.Here().Current);
+    return;
+}
 
 // The one-file build reads settings from beside itself, not from whatever folder it was started in.
 var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = args, ContentRootPath = SingleFile.Active ? AppContext.BaseDirectory : null });
@@ -105,6 +113,18 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResol
 
 builder.Services.AddSingleton<Updates>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, UpdateJson.Default));
+var install = new InstallSetup
+{
+    Program = SingleFile.Active ? Environment.ProcessPath : null,
+    DataDirectory = dataDirectory,
+    FailedVersion = builder.Configuration[Restart.FailedOption],
+};
+builder.Services.AddSingleton(install);
+#if UPDATE_REHEARSAL
+Rehearsal.Use(builder.Services, install);
+#endif
+builder.Services.AddSingleton<Updater>();
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, InstallJson.Default));
 builder.Services.AddSingleton<SettingsService>();
 builder.Services.AddSingleton<SettingsAssistant>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, SettingsJson.Default));
@@ -230,7 +250,17 @@ if (app.Configuration.GetValue("OpenBrowser", SingleFile.Active))
         var url = app.Urls.FirstOrDefault() ?? "http://localhost:5180";
         if (!TryOpen(signIn?.Open(url) ?? url)) app.Logger.LogWarning("Open {Url} in your browser.", url);
     });
+var updater = app.Services.GetRequiredService<Updater>();
+if (app.Services.GetRequiredService<InstallSetup>().Program is { } program) new ProgramFiles(program).Tidy();
+var listening = "http://localhost:5180";
+// An address for every interface is reached through this computer's own.
+app.Lifetime.ApplicationStarted.Register(() => listening = (app.Urls.FirstOrDefault() ?? listening)
+    .Replace("0.0.0.0", "localhost").Replace("[::]", "localhost").Replace("*", "localhost").Replace("+", "localhost"));
 app.Run();
+// An update has put the new program in place. By now the port, the database and the lock are free for it.
+if (updater.Swapped is { } files)
+    Environment.ExitCode = await Restart.RunAsync(files, updater.Installing, listening, args,
+        signIn is null ? null : signIn.Proof, Console.WriteLine);
 
 static bool TryOpen(string url)
 {

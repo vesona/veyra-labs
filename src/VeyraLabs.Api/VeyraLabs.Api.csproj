@@ -16,6 +16,8 @@
     <Version>0.6.3</Version>
     <!-- An unreleased version (TestBuild.cs) has what is only for trying it; a released one is compiled without. -->
     <DefineConstants Condition="$(Version.Contains('-'))">$(DefineConstants);TEST_BUILD</DefineConstants>
+    <!-- Only for tools/update-rehearsal.mjs: an update played out from a folder, with a throwaway key. -->
+    <DefineConstants Condition="'$(UpdateRehearsal)' == 'true'">$(DefineConstants);UPDATE_REHEARSAL</DefineConstants>
     <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
 

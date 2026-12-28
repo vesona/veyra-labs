@@ -12,6 +12,13 @@ after-job reviews and simpler menus ([CHANGELOG.md](../CHANGELOG.md)). The app h
 Windows Server and Rocky Linux. At 0.6.3, 839 app tests, 1173 engine tests, 96 browser tests and 169 rules tests
 passed on Windows.
 
+## 0.6.4, not released
+
+- **Update now** replaces the downloaded program with a newer signed release. It works from 0.6.4 on, so 0.6.4 itself is
+  downloaded by hand. **The button stays hidden until the owner has made a key** and its public half is in
+  `ReleaseCheck.Keys` ([release.md](agents/release.md)). Rehearsed on Linux (`node tools/update-rehearsal.mjs`), **not
+  yet on Windows**: run it there before releasing.
+
 ## Next, in order
 
 1. Your own laptop: you work from it and connect to servers (SSH for Linux, Remote Desktop or PowerShell remoting for

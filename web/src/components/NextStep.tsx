@@ -25,7 +25,7 @@ export default function NextStepAfter({ current }: { current: string }) {
 export function StepDetails({ exercise }: { exercise: Exercise }) {
   return (
     <p className="mt-2 flex flex-wrap items-center gap-x-4 text-sm text-muted">
-      <span>{exercise.category}</span><Difficulty level={exercise.difficulty} /><span>About {exercise.estimatedMinutes} minutes</span>
+      <span>{exercise.category}</span><Difficulty level={exercise.difficulty} />
     </p>
   )
 }

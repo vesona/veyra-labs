@@ -96,11 +96,11 @@ export default function DashboardPage() {
           </article>
 
           {prefs.todayChoices && (data.daysPracticed > 0 || open.length > 0) && (data.time?.short || data.time?.long) && (
-            <Block title="With the time you have">
+            <Block title="Something short or long">
               <ul>
-                {[data.time.short, data.time.long].map((choice) => choice && (
+                {[data.time.short, data.time.long].map((choice, i) => choice && (
                   <li key={choice.kind + choice.id} className="grid gap-x-4 py-2 sm:grid-cols-[6.5rem_minmax(0,1fr)]">
-                    <span className="text-sm text-muted tabular-nums">{choice.minutes} minutes</span>
+                    <span className="text-sm text-muted">{i === 0 ? 'Shorter' : 'Longer'}</span>
                     <span>
                       <Link to={stepLink(choice)} className="link">{choice.title}</Link>
                       <span className="block text-sm text-muted">{choice.why}</span>

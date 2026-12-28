@@ -241,7 +241,7 @@ export function WalkNext({ attempt }: { attempt: Attempt }) {
     <div className="mt-6 border-y border-ink py-4">
       <p className="label">Now one on your own</p>
       <p className="mt-1 font-serif text-lg font-semibold">{next.title}</p>
-      <p className="text-sm text-muted">{difficultyName(next.difficulty)} · about {next.estimatedMinutes} minutes · same kind of problem</p>
+      <p className="text-sm text-muted">{difficultyName(next.difficulty)} · same kind of problem</p>
       <Button className="mt-3" onClick={start} disabled={busy}>{busy && <Loader2 size={16} className="animate-spin" />} Try it alone</Button>
       <Alert>{failure}</Alert>
     </div>

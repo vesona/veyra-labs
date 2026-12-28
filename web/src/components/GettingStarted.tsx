@@ -20,7 +20,7 @@ export default function GettingStarted({ solved }: { solved: boolean }) {
   const steps = [
     // The office and the simulated server are Ubuntu machines, so only Linux is offered them.
     ...system === 'linux' ? [
-      ...first ? [{ done: first.completed || solved, title: `Read “${first.title}”`, detail: `The first lesson, about ${first.minutes} minutes. Answer its questions at the end.`, to: `/learn/${first.id}` }] : [],
+      ...first ? [{ done: first.completed || solved, title: `Read “${first.title}”`, detail: 'The first lesson. Answer its questions at the end.', to: `/learn/${first.id}` }] : [],
       { done: solved, title: 'Solve your first problem', detail: 'On a pretend server inside the app. Nothing real can break.', to: '/problems' },
       ...tabPlaces ? [{ done: Object.keys(localStorage).some((k) => k.startsWith('veyralabs.night.')), title: 'Look round Wren House at night', detail: 'A small company where the broken servers are yours to fix.', to: '/night' }] : [],
     ] : [],

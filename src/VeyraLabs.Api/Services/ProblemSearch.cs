@@ -92,7 +92,7 @@ public sealed partial class ProblemSearch(AiClient ai, Store store, ExerciseLibr
         var model = await ai.ResolveModelAsync(settings, cancel);
         var capabilities = await ai.CapabilitiesAsync(settings, model, cancel);
         var list = string.Join('\n', problems.Select(p =>
-            $"- id={p.Id} | {p.Title} | {p.Category} | {Levels.ElementAtOrDefault(p.Difficulty)} | {p.Minutes} min | tools: {string.Join(", ", p.Tools)} | " +
+            $"- id={p.Id} | {p.Title} | {p.Category} | {Levels.ElementAtOrDefault(p.Difficulty)} | tools: {string.Join(", ", p.Tools)} | " +
             $"{(p.Solved ? $"solved, best {p.BestScore}" : p.Attempts > 0 ? "tried, not solved" : "never tried")}" +
             $"{(p.LastAttempt is { } at ? $", last {at.ToLocalTime():yyyy-MM-dd}" : "")} | {Short(p.Ticket)}"));
         var schema = new JsonObject

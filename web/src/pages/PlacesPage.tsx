@@ -32,7 +32,7 @@ function Place({ place }: { place: PlaceEntry }) {
               <label key={job.id} className="flex cursor-pointer items-baseline gap-3 py-2">
                 <input type="radio" name={place.id} checked={chosen.id === job.id} onChange={() => setChosen(job)} />
                 <span className="grow"><b>{job.title}</b> <span className="text-sm text-muted">{job.brief}</span>
-                  <span className="block text-sm text-muted">About {job.minutes} min{job.vm === 'needed' && <strong className="text-warn"> · needs your Rocky VM</strong>}{job.vm === 'optional' && ' · no VM needed'}</span></span>
+                  {job.vm && <span className="block text-sm text-muted">{job.vm === 'needed' ? <strong className="text-warn">Needs your Rocky VM</strong> : 'No VM needed'}</span>}</span>
                 <span className={progress === 'done' ? 'shrink-0 text-sm font-semibold text-good' : 'shrink-0 text-sm text-muted'}>{progress === 'done' ? 'Done' : progress ? 'In progress' : 'Not started'}</span>
               </label>
             )

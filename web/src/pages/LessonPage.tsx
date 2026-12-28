@@ -120,7 +120,6 @@ function Lesson({ id }: { id: string }) {
       <p className="mb-6 flex flex-wrap items-center gap-x-4 text-sm text-muted">
         <span>{skillName(lesson.skill)}</span>
         <Difficulty level={lesson.difficulty} />
-        <span>About {lesson.minutes} minutes</span>
         {lesson.after.length > 0 && <span>Builds on {lesson.after.map((a, i) => <span key={a.id}>{i > 0 && ', '}<Link to={`/learn/${a.id}`} className="link">{a.title}</Link></span>)}</span>}
         {lesson.completed && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Completed</span>}
       </p>

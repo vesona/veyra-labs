@@ -27,7 +27,8 @@ public sealed class WritingTests : IDisposable
 
         if (!optional)
         {
-            Assert.Throws<LabException>(() => attempts.RequestHint(started.Id));
+            // A first-level problem gives a hint without a written guess; finishing still asks for the writing.
+            Assert.Single(attempts.RequestHint(started.Id).Hints);
             await Assert.ThrowsAsync<LabException>(() => attempts.SubmitAsync(started.Id, ""));
             return;
         }
@@ -36,6 +37,17 @@ public sealed class WritingTests : IDisposable
         var done = await attempts.SubmitAsync(started.Id, "");
         Assert.Equal("completed", done.Status);
         Assert.False(done.Debrief!.Card.Resolved);
+    }
+
+    [Fact]
+    public async Task Above_the_first_level_a_hint_waits_for_a_written_guess()
+    {
+        var store = new Store(Path.Combine(_directory, "guess.sqlite"));
+        var library = new ExerciseLibrary();
+        var attempts = new AttemptService(store, library, new VmwareLabs(null!, null!, store, _ => false));
+        var harder = library.All.First(e => e.Difficulty > 1 && !e.WritingOptional);
+        var started = await attempts.StartAsync(harder.Id, null, 1, confirmed: false);
+        Assert.Throws<LabException>(() => attempts.RequestHint(started.Id));
     }
 
     // 0.4.0 adds a row by position, so a new column would stop it saving after this version has run.

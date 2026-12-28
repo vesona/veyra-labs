@@ -1,4 +1,5 @@
 import { WritingChoice } from '../components/Written'
+import type { LessonList } from '../lib/lessons'
 import { Loader2, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
@@ -18,11 +19,11 @@ export default function ProblemsPage() {
   const { prefs } = usePrefs()
   const { system, problemLevel, hideSolved, tabPlaces } = prefs
   const { data, error, reload } = useApi<Exercise[]>('/api/exercises')
+  const lessons = useApi<LessonList>('/api/lessons').data?.lessons
   const { data: allLabs } = useApi<Lab[]>('/api/labs')
   const labs = allLabs?.filter((l) => l.os === system)
   const removed = useApi<{ id: string; title: string }[]>('/api/exercises/removed')
   const [wantedLevel, setLevel] = useRemembered('problems.level', problemLevel)
-  const [minutes, setMinutes] = useRemembered('problems.minutes', 0)
   const [tool, setTool] = useRemembered('problems.tool', '')
   // Ids from a search, best first. Undefined while nothing has been searched for.
   const [found, setFound] = useRemembered<string[] | undefined>('problems.found', undefined)
@@ -124,11 +125,13 @@ export default function ProblemsPage() {
   const tools = [...new Set(data.flatMap((e) => e.tools))].sort()
   // A difficulty this system has no problem of filters nothing.
   const level = levels.includes(wantedLevel) ? wantedLevel : 0
-  const match = (e: Exercise) => (!level || e.difficulty === level) && (!minutes || e.estimatedMinutes <= minutes) &&
+  const match = (e: Exercise) => (!level || e.difficulty === level) &&
     (!tool || e.tools.includes(tool)) && (!found || found.includes(e.id)) && (!hideSolved || !e.solved || !!found)
-  const filtering = !!(level || minutes || tool || found)
+  const filtering = !!(level || tool || found)
   // Numbers follow the full list, so a problem keeps its number when the list is filtered.
-  const ordered = [...data].sort((a, b) => a.difficulty - b.difficulty)
+  // Within a level, the first tasks that ask for no writing come first, in the order of the lessons behind them.
+  const taught = (e: Exercise) => e.writingOptional ? lessons?.findIndex((l) => l.practice.includes(e.id)) ?? 0 : Infinity
+  const ordered = [...data].sort((a, b) => a.difficulty - b.difficulty || (taught(a) === taught(b) ? 0 : taught(a) - taught(b)))
   const matching = ordered.filter(match)
   // A search lists its results in one run, best first; otherwise problems are grouped by difficulty.
   const groups = found
@@ -146,20 +149,13 @@ export default function ProblemsPage() {
       {drilling || asking ? <Questions /> : <>
       <div className="mb-8">
         <Filters search={(toggle) => <ProblemSearch found={setFound}>{toggle}</ProblemSearch>}
-          chosen={[level ? difficultyName(level) : '', minutes ? `${minutes} min or less` : '', tool]}
-          clear={() => { setLevel(0); setMinutes(0); setTool('') }}>
+          chosen={[level ? difficultyName(level) : '', tool]}
+          clear={() => { setLevel(0); setTool('') }}>
           <label className="flex items-center gap-2">
             Difficulty
             <select className="w-36" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
               <option value={0}>Any</option>
               {levels.map((l) => <option key={l} value={l}>{difficultyName(l)}</option>)}
-            </select>
-          </label>
-          <label className="flex items-center gap-2">
-            Time
-            <select className="w-36" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-              <option value={0}>Any</option>
-              {[10, 15, 20, 30].map((m) => <option key={m} value={m}>{m} min or less</option>)}
             </select>
           </label>
           <label className="flex items-center gap-2">
@@ -171,7 +167,7 @@ export default function ProblemsPage() {
           </label>
         </Filters>
       </div>
-      <div key={`${level} ${minutes} ${tool} ${found?.join()}`} className="appear">
+      <div key={`${level} ${tool} ${found?.join()}`} className="appear">
       {hideSolved && !found && data.some((e) => e.solved) && <p className="pb-5 text-sm text-muted">Solved problems are hidden. <Link to="/settings/all?q=hideSolved" className="link">Change</Link></p>}
       {data.length === 0 && <p className="reading pb-7">No problems left. <Link to="/ask" className="link">Make a new one</Link>, or restore a deleted one below.</p>}
       {filtering && data.length > 0 && matching.length === 0 && <p className="pb-7 text-muted" role="status">No problem matches. Try other words in the search, or set the filters to Any. Investigations are under <Link to="/soc?view=investigations" className="link">SOC and NOC</Link>.</p>}

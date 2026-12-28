@@ -25,6 +25,10 @@ async function goTo(page: Page, where: string) {
   await page.getByLabel('Go to').selectOption(where)
 }
 
+/** On a computer with no graphics card a notice covers the first view. Nothing asks to be clicked until it is closed. */
+const closeGraphicsNotice = (page: Page) =>
+  page.locator('[data-graphics-notice]').getByRole('button', { name: 'OK' }).click({ timeout: 3000 }).catch(() => {})
+
 test('one scene, the walker stays put through a terminal and a reload, and a first click only takes the mouse', async ({ page }) => {
   await page.goto('/night?seed=7')
   await page.getByRole('button', { name: 'No, I will check myself' }).click({ timeout: 3000 }).catch(() => {})
@@ -122,6 +126,7 @@ test('one thing has the input at a time: walking, a terminal or screen, paused',
   await expect(host.or(show).first()).toBeVisible({ timeout: 30_000 })
   if (await show.isVisible()) await show.click()
   await expect(page.locator('[data-ready=true]')).toBeVisible({ timeout: 60_000 })
+  await closeGraphicsNotice(page)
   const locked = () => page.evaluate(() => !!document.pointerLockElement)
   const prompt = page.getByText('Click to look around', { exact: true })
   const screen = page.getByRole('region', { name: 'Server console' })
@@ -199,6 +204,7 @@ test('the phone takes the input from walking and from paused, and gives it back 
   await expect(host.or(show).first()).toBeVisible({ timeout: 30_000 })
   if (await show.isVisible()) await show.click()
   await expect(page.locator('[data-ready=true]')).toBeVisible({ timeout: 60_000 })
+  await closeGraphicsNotice(page)
   const locked = () => page.evaluate(() => !!document.pointerLockElement)
   const up = page.locator('.phone-up')
   const prompt = page.getByText('Click to look around', { exact: true })
@@ -281,6 +287,7 @@ test('a mouse the browser would not give back is not taken by the phone later', 
   await expect(host.or(show).first()).toBeVisible({ timeout: 30_000 })
   if (await show.isVisible()) await show.click()
   await expect(page.locator('[data-ready=true]')).toBeVisible({ timeout: 60_000 })
+  await closeGraphicsNotice(page)
   const locked = () => page.evaluate(() => !!document.pointerLockElement)
   const up = page.locator('.phone-up')
   const phone = async (shown: number) => {

@@ -271,7 +271,7 @@ export default function LabPartner() {
       )}
       <aside ref={surface} className="partner" data-mode={mode} data-hidden={away || undefined} aria-label="Lab partner" data-lenis-prevent
         onKeyDown={(e) => { if (e.key === 'Escape' && isOpen) close() }}>
-        <button type="button" className="partner-tab" onClick={() => open()} aria-expanded={isOpen} title={shortcut ? `Lab partner (${shortcut})` : 'Lab partner'} tabIndex={isOpen ? -1 : 0} inert={isOpen}>
+        <button type="button" className="partner-tab" onClick={() => open()} aria-expanded={isOpen} title={`Lab partner: ask an AI model for help (optional)${shortcut ? `, ${shortcut}` : ''}`} tabIndex={isOpen ? -1 : 0} inert={isOpen}>
           <MessageCircleQuestion size={15} aria-hidden />
           <span>Lab partner</span>
         </button>

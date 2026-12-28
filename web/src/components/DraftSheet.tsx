@@ -29,7 +29,6 @@ export default function DraftSheet({ draft, publish }: { draft: Draft; publish: 
       <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
         <span>{draft.category}</span>
         <Difficulty level={draft.difficulty} />
-        <span>About {draft.estimatedMinutes} minutes</span>
       </p>
       <p className="reading mt-3">{draft.ticket}</p>
       <details className="mt-3 text-sm">

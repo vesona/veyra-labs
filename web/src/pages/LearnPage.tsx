@@ -44,7 +44,7 @@ export default function LearnPage() {
       <Section title="Find a topic">
         <form onSubmit={teach} className="flex flex-wrap gap-2">
           <input className="min-w-0 flex-1 basis-60" value={wanted} onChange={(e) => setWanted(e.target.value)} maxLength={200}
-            placeholder="For example: permissions, or Terraform" aria-label="What do you want to learn?" />
+            placeholder="For example: permissions, or backups" aria-label="What do you want to learn?" />
           <Button type="submit" variant="secondary" disabled={!wanted.trim()}>Ask your lab partner to teach it</Button>
         </form>
         <p className="mt-2 text-sm text-muted">
@@ -71,7 +71,6 @@ export default function LearnPage() {
                   <p className="mt-1">{l.summary.replaceAll('`', '')}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
                     <Difficulty level={l.difficulty} />
-                    <span>About {l.minutes} minutes</span>
                     {l.completed && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Completed</span>}
                     {!l.completed && l.tried && <span className="font-semibold">Check not passed yet</span>}
                   </p>

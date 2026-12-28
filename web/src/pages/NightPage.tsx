@@ -452,7 +452,7 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
         </div>
       )}
       {ready && mouse && input === 'paused' && walking && !room.up && (
-        <p role="status" className="pointer-events-none absolute top-[58%] left-1/2 -translate-x-1/2 border border-line bg-surface/90 px-3 py-1.5 text-center text-sm font-semibold whitespace-nowrap">
+        <p role="status" className="[body:has([data-graphics-notice])_&]:hidden pointer-events-none absolute top-[58%] left-1/2 -translate-x-1/2 border border-line bg-surface/90 px-3 py-1.5 text-center text-sm font-semibold whitespace-nowrap">
           {look === 'refused' ? 'The browser did not give up the mouse. Click again, or drag to look.' : 'Click to look around'}
         </p>
       )}

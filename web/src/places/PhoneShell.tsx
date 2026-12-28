@@ -24,7 +24,7 @@ export function PhoneButton({ unread, raise, said }: { unread?: boolean; raise: 
     <div className="night-hud absolute bottom-5 left-6 z-10 flex items-center gap-3">
       <button type="button" onClick={raise} onMouseDown={(e) => e.preventDefault()} aria-label={unread ? 'Raise the phone: new message' : 'Raise the phone'}
         className={cn('phone-icon hud-veil flex cursor-pointer items-center gap-2', unread && 'phone-pulse')}>
-        <Smartphone size={18} aria-hidden className={unread ? 'text-warn' : 'text-accent'} /> <kbd>{keyName('p')}</kbd>
+        <Smartphone size={18} aria-hidden className={unread ? 'text-warn' : 'text-accent'} /> Phone <kbd>{keyName('p')}</kbd>
         {unread && <span className="text-warn">New message</span>}
       </button>
       <p role="status" className={said ? 'hud-veil hud-small' : 'sr-only'}>{said}</p>

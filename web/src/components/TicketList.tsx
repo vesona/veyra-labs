@@ -25,11 +25,14 @@ function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dash
   }
   // The first lesson not yet passed that has a problem here: the one to read for a next ticket.
   const lesson = lessons.find((l) => !l.completed && l.practice.some((id) => all.some((e) => e.id === id && !e.solved)))
+  // Before anything is solved, the lesson to read is the very first one, as on Today.
+  const start = lessons[0]
+  const unread = start && !start.completed && !all.some((e) => e.solved)
   const picks = [
     ...step?.kind === 'problem' ? [{ id: step.id, why: step.why }] : [],
     ...instead?.kind === 'problem' ? [{ id: instead.id, why: step?.kind === 'lesson' ? `It practices "${step.title}", the lesson Today suggests next.` : 'It practices the lesson Today suggests next.' }] : [],
     ...next && ready(next.exerciseId) ? [{ id: next.exerciseId, why: next.reason }] : [],
-    ...lesson?.practice.map((id) => ({ id, why: `It practices the lesson "${lesson.title}". Read that first if it is new to you.` })) ?? [],
+    ...lesson?.practice.map((id) => ({ id, why: unread ? `A good first problem. New to commands? Read "${start.title}" first.` : `It practices the lesson "${lesson.title}". Read that first if it is new to you.` })) ?? [],
     ...all.filter((e) => !e.solved && ready(e.id)).map((e) => ({ id: e.id, why: e.attempts ? 'You tried it and have not solved it yet.' : 'The easiest one you have not tried.' })),
   ]
   const found = new Map<string, { exercise: Exercise; why: string }>()
@@ -95,12 +98,12 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
       <div className="min-w-0 space-y-8">
         {next.length > 0 && (
           <Block title="Suggested next">
-            <ol>{next.map(({ exercise, why }) => row(exercise, `${why} About ${exercise.estimatedMinutes} minutes.`))}</ol>
+            <ol>{next.map(({ exercise, why }) => row(exercise, why))}</ol>
           </Block>
         )}
         {rest.map(({ title, entries, listed }) => (
           <Block key={title} title={title} aside={<span className="text-sm text-muted">{entries.filter((e) => e.solved).length} of {entries.length} solved</span>}>
-            <ol>{listed.map((exercise) => row(exercise, `${exercise.category} · ${exercise.estimatedMinutes} min${exercise.custom ? ' · made by you' : ''}`))}</ol>
+            <ol>{listed.map((exercise) => row(exercise, `${exercise.category}${exercise.custom ? ' · made by you' : ''}`))}</ol>
           </Block>
         ))}
       </div>
@@ -123,7 +126,6 @@ function Ticket({ exercise, take, remove, heading }: { exercise: Exercise; take:
         <span>{exercise.category}</span>
         <Difficulty level={exercise.difficulty} />
         <span className="sr-only">{difficultyName(exercise.difficulty)}</span>
-        <span>About {exercise.estimatedMinutes} minutes</span>
         {exercise.solved && <span className="font-semibold text-good">Solved · best {exercise.bestScore}</span>}
       </p>
       <p className="label mt-6 mb-1.5">The ticket</p>

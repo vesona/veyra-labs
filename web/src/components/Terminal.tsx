@@ -206,7 +206,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
         <span role="status">{status === 'connected' ? 'Connected' : status === 'connecting' ? 'Connecting…' : status === 'closed' ? 'Session ended' : 'Could not connect'}</span>
         {message && <span role="alert" className="min-w-0 text-[#cf5f45]">{message}</span>}
         {short || machine ? <span className="ml-auto"><Hint about="the list of keys">Ctrl+C copies a selection, Ctrl+V pastes, and Ctrl+Shift+F then Shift+Tab leaves the terminal.</Hint></span>
-          : <span className="ml-auto hidden sm:inline">Ctrl+C copies a selection · Ctrl+V pastes<span className="hidden lg:inline"> · Ctrl+Shift+F, then Shift+Tab, leaves</span></span>}
+          : <span className="ml-auto hidden sm:inline">Ctrl+C copies a selection · Ctrl+V pastes<span className="hidden lg:inline"> · To leave: Ctrl+Shift+F, then Shift+Tab</span></span>}
         <span className="sr-only">Tab is used by the shell. To leave the terminal press Control Shift F, then Shift Tab.</span>
         <Button size="sm" variant="ghost" className="text-inherit hover:text-inherit max-sm:ml-auto" aria-expanded={finding}
           title="Find in the terminal (Ctrl+Shift+F)" onClick={() => (finding ? closeFind() : setFinding(true))}>

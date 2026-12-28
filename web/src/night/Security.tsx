@@ -37,7 +37,7 @@ export default function Security() {
         {waiting.map((i) => (
           <li key={i.id} className="py-3 first:pt-0">
             <h3 className="font-serif text-lg font-semibold">{i.title}</h3>
-            <p className="text-sm text-muted">{difficultyName(i.difficulty)} · about {i.estimatedMinutes} min</p>
+            <p className="text-sm text-muted">{difficultyName(i.difficulty)}</p>
             <p className="reading mt-1">{i.teaser}</p>
             <p className="mt-2">
               {i.openAttemptId

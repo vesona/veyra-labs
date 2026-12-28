@@ -1,5 +1,6 @@
 import { ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
+import { useLocation } from 'react-router'
 import { chooseUpdates, headline, useUpdates, type NewRelease } from '../lib/updates'
 import CopyButton from './CopyButton'
 import { Alert, Button, cn } from './ui'
@@ -26,6 +27,7 @@ const DISMISSED = 'veyralabs.update.dismissed'
 
 export default function UpdateNotice() {
   const updates = useUpdates()
+  const onToday = useLocation().pathname === '/'
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(DISMISSED))
   const [failure, setFailure] = useState('')
   if (!updates) return null
@@ -33,6 +35,8 @@ export default function UpdateNotice() {
   const choose = (automatic: boolean) => chooseUpdates(automatic).catch((e: Error) => setFailure(e.message))
 
   if (updates.automatic === null) {
+    // A question can wait: it is asked on Today and takes no room anywhere else.
+    if (!onToday) return null
     return (
       <section aria-label="Update checks" className={cn(banner, 'flex flex-wrap items-center gap-x-6 gap-y-2')}>
         <p className="min-w-0 flex-[1_1_28rem]"><b>Check for new versions automatically?</b> At most once a day, Veyra Labs would ask GitHub whether a newer release exists. It sends nothing about you, and never downloads or installs anything by itself.</p>

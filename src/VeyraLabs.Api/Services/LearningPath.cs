@@ -7,7 +7,8 @@ namespace VeyraLabs.Api.Services;
 /// <summary>One thing to do, and why it is the one. <c>Kind</c> is "lesson", "problem" or "review" (the due questions).</summary>
 public sealed record PathStep(string Kind, string Id, string Title, string Why, int Minutes = 0);
 
-/// <summary>Something for a short sit-down and something for a long one. Either may be missing.</summary>
+/// <summary>Something for a short sit-down and something for a long one. Either may be missing.
+/// The minutes in content are a rough size that tells short work from long. They are never shown.</summary>
 public sealed record TimeChoices(PathStep? Short, PathStep? Long);
 
 /// <summary><c>Instead</c> is offered beside a lesson, for someone who would rather try first.</summary>
@@ -86,7 +87,7 @@ public static class LearningPath
             if (passed.Contains(lesson.Id))
                 return new(Solve(practice!, $"You passed \"{lesson.Title}\". Now use it on a broken server."), null);
             var why = tried.Contains(lesson.Id) ? "You started its check and have not passed it yet."
-                : passed.Count == 0 && solved.Count == 0 ? $"Start here. It takes about {lesson.Minutes} minutes and explains what the first problems ask of you."
+                : passed.Count == 0 && solved.Count == 0 ? "Start here. It explains what the first problems ask of you."
                 : practice is null ? "The next lesson on the path. Answer its questions at the end to finish it."
                 : "The next lesson on the path. Answer its questions, then try its problem.";
             // A lesson on the very basics has no problem of its own, so someone who knows it is offered the way past.

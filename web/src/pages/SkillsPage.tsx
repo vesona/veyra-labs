@@ -9,7 +9,7 @@ export default function SkillsPage() {
   const { data, error } = useApi<Dashboard>('/api/dashboard')
   if (!data) return <Loading error={error} />
   return (
-    <Page title="Skills" subtitle="How much of everything in Veyra Labs you have done.">
+    <Page title="Skills" subtitle="How much of everything in Veyra Labs you have done, from 0 to 100. Level and XP on Today are counted separately.">
       <SectionTabs set="Progress" />
       <Section title="Your skills" aside={data.skills.length > 0 && <>{data.skills.length} practiced so far<Hint about="the four stages">Early is 0 to 24, Developing 25 to 49, Capable 50 to 74, and Strong 75 and up.</Hint></>}>
         {data.skills.length === 0 && <p className="mb-6 text-muted">Nothing yet. <Link to="/learn" className="link">Pass a lesson check</Link> or <Link to="/problems" className="link">solve a problem</Link> to start your profile.</p>}

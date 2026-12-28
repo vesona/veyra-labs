@@ -49,7 +49,7 @@ export default function SocPage() {
       <SectionTabs set="SOC" />
 
       {view === 'queue' && <Section title="Alert queue" aside={<>
-        <p>No VM needed.</p>
+        <p>No virtual machine (VM) needed.</p>
         <Link to="/soc?view=settings" className="mt-2 inline-flex items-center gap-1.5 font-semibold hover:text-ink"><Gear size={15} aria-hidden />Shift settings</Link>
       </>}>
         <p className="reading">
@@ -58,7 +58,7 @@ export default function SocPage() {
         </p>
         <p className="mt-3 flex flex-wrap items-center gap-x-4 text-sm text-muted">
           <Difficulty level={data.difficulty} />
-          <span>{respond ? 'About 20 minutes' : `About ${prefs.socCompanies * 10} minutes with ${prefs.socCompanies} ${prefs.socCompanies === 1 ? 'company' : 'companies'}`}</span>
+          <span>{respond ? 'Two or three companies' : `${prefs.socCompanies} ${prefs.socCompanies === 1 ? 'company' : 'companies'}`}</span>
           {data.completed > 0 && <span>{data.completed} finished · best {data.bestScore}</span>}
         </p>
         <p className="mt-2 text-sm text-muted"><span className="font-semibold">Skills:</span> {data.skills.map(skillName).join(', ')}</p>

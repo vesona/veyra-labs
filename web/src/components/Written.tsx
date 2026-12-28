@@ -24,8 +24,7 @@ export function WhatIsChecked({ what, noWriting, ticketNote }: { what: string; n
   }
   return (
     <p className="note text-sm [--note:var(--line)]">
-      <b>Checked: {what}.</b> What you write does not change the score. Write it anyway: it trains how you think, and
-      with an AI model connected you can ask for comments on it afterwards.
+      <b>Checked: {what}.</b> Your writing does not change the score. It trains how you think.
     </p>
   )
 }

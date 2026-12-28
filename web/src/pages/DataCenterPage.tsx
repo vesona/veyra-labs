@@ -379,7 +379,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
         <>
           <span aria-hidden className="crosshair pointer-events-none absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/80" />
           <Aimed at={aim}>{(aim) => aim && <p className="pointer-events-none absolute bottom-12 left-1/2 w-max max-w-[92%] -translate-x-1/2 border border-line bg-surface/92 px-3 py-1.5 text-sm font-semibold"><kbd>{keyName('e')}</kbd> {aim.kind === 'hand' ? prompt(things.find((i) => i.id === aim.id)!, held) : aim.name}</p>}</Aimed>
-          {!locked && <p className="pointer-events-none absolute bottom-3 left-1/2 w-max max-w-[92%] -translate-x-1/2 bg-surface/80 px-3 py-1 text-sm text-muted">Click to look around</p>}
+          {!locked && <p className="[body:has([data-graphics-notice])_&]:hidden pointer-events-none absolute bottom-3 left-1/2 w-max max-w-[92%] -translate-x-1/2 bg-surface/80 px-3 py-1 text-sm text-muted">Click to look around</p>}
           {place === 'hall' && (inHand(held) || held.feed.key) && <p className="pointer-events-none absolute bottom-24 left-1/2 w-max max-w-[92%] -translate-x-1/2 bg-surface/85 px-3 py-1 text-sm font-semibold text-warn">You have: {[inHand(held)?.name, held.feed.key && 'the cage 2 key'].filter(Boolean).join(' and ')}</p>}
           {/* One thin line in the corner: the clock stays, news fades, so signs and lamps are never covered. */}
           {night && running && (
@@ -411,7 +411,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
           <div className="flex flex-col gap-1.5">
             {place === 'hall' && (
               <button type="button" onClick={() => { if (night) return setOpen(ended ? 'report' : undefined); const state = nextNight(); setNight({ state, calm: state }); setOpen(undefined) }} className="flex cursor-pointer justify-between gap-3 border border-warn px-3 py-2 text-left text-sm hover:border-ink">
-                <span><strong>One good copy</strong> · the long night shift, 20 to 30 minutes</span>
+                <span><strong>One good copy</strong> · the long night shift</span>
                 <span className="shrink-0 text-muted">{night ? ended ? 'Ended' : 'Running' : 'Start'}</span>
               </button>
             )}

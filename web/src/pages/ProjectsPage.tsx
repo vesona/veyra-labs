@@ -82,14 +82,14 @@ export default function ProjectsPage() {
                   <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
                     <span>{project.category}</span>
                     <Difficulty level={project.difficulty} />
-                    <span>About {project.estimatedMinutes} minutes</span>
                     <span>{project.requirements} requirements</span>
                     {project.custom && <span className="font-semibold">Written by your model</span>}
                     {project.completed && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Completed · best {project.bestScore}</span>}
                   </p>
                   <p className="reading mt-2">{project.brief}</p>
                   <p className="mt-2 text-sm text-muted"><span className="font-semibold">Skills:</span> {project.skills.map(skillName).join(', ')}</p>
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  {project.onThisComputer && <p className="mt-1 text-sm text-muted">A PowerShell script that runs on this computer, whichever system is picked at the top.</p>}
+                  <div className="mt-4 flex flex-col items-start gap-3">
                     <p className="text-sm text-muted">{project.prerequisites.length > 0 && <><span className="font-semibold">You should know:</span> {project.prerequisites.join(', ')}</>}</p>
                     <div className="flex flex-wrap gap-2">
                     {project.openAttemptId

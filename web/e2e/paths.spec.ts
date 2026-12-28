@@ -20,8 +20,8 @@ async function type(page: Page, line: string) {
 test('first start: Today offers a first problem', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Getting started/ })).toBeVisible()
-  await page.getByRole('link', { name: /Solve your first problem/ }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Problems' })).toBeVisible()
+  await page.getByRole('link', { name: /Read “Your first commands”/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Your first commands' })).toBeVisible()
 })
 
 test('a problem: hypothesis, hint, fix in the terminal, check, and it counts', async ({ page }) => {
@@ -31,7 +31,8 @@ test('a problem: hypothesis, hint, fix in the terminal, check, and it counts', a
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()
 
   const hint = page.getByRole('button', { name: 'Get a hint' })
-  await expect(hint).toBeDisabled()
+  // A first-level problem gives a hint without a written guess. Harder ones still ask for it first.
+  await expect(hint).toBeEnabled()
   await page.getByRole('textbox', { name: /hypothesis/i }).fill('I think the backup timer is stopped and not enabled.')
   await page.getByRole('button', { name: 'Save hypothesis' }).click()
   await hint.click()

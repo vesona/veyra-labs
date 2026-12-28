@@ -181,7 +181,6 @@ export default function AskPage() {
             <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
               <span>{lab.systemName}</span>
               <Difficulty level={lab.difficulty} />
-              <span>About {lab.estimatedMinutes} minutes</span>
             </p>
             <p className="reading mt-4">{lab.ticket}</p>
             <p className="mt-2 text-sm text-muted">{lab.ticketBy ? `Ticket written by ${lab.ticketBy} just now.` : 'Ticket worded by Veyra Labs.'}</p>

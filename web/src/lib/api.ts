@@ -86,6 +86,9 @@ function scriptCodeHeader(url: string): Record<string, string> {
 }
 
 /** A last save as the page closes: the browser finishes sending it, and nobody is left to read the reply. */
+/** Whether a hint waits for a written guess: not when writing is off, and not on a first-level problem. */
+export const guessFirst = (attempt: { writingOptional?: boolean; difficulty: number }) => !attempt.writingOptional && attempt.difficulty > 1
+
 export function sendOnClose(url: string, method: string, body: unknown) {
   void fetch(url, { method, keepalive: true, headers: { 'Content-Type': 'application/json', ...scriptCodeHeader(url) }, body: JSON.stringify(body) })
 }

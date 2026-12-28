@@ -49,7 +49,6 @@ export default function Investigations({ deleted, remove, shown }:
             <h3 className="font-serif text-xl leading-snug font-semibold">{i.title}</h3>
             <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
               <Difficulty level={i.difficulty} />
-              <span>About {i.estimatedMinutes} minutes</span>
               {i.solved && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Solved · best {i.bestScore}</span>}
             </p>
             <p className="reading mt-2">{i.teaser}</p>

@@ -1,7 +1,7 @@
 /** Help for a job worked inside a place: what to do next, and the problem's own hints, without leaving the room. */
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { post, type Attempt } from '../lib/api'
+import { post, type Attempt, guessFirst } from '../lib/api'
 import { remember } from '../lib/openedFrom'
 import { Words } from '../places/Help'
 
@@ -19,7 +19,7 @@ export function JobHelp({ attempt, server, working, broke, changed }: {
   const [failure, setFailure] = useState('')
   const [busy, setBusy] = useState(false)
   const active = attempt.status === 'active'
-  const asks = !attempt.hypothesis && !attempt.writingOptional
+  const asks = !attempt.hypothesis && guessFirst(attempt)
   const left = attempt.hintCount - attempt.hints.length
   const { pathname } = useLocation()
   useEffect(() => remember(attempt.id, { path: pathname, server }), [attempt.id, pathname, server])

@@ -15,7 +15,7 @@ import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
 import { OtherWays, RootCause, WhatYouDid } from '../components/AfterJob'
 import { Alert, Badge, Button, Difficulty, Loading, cn } from '../components/ui'
-import { kindName, statusName, post, useApi, when, type Attempt } from '../lib/api'
+import { kindName, statusName, post, useApi, when, type Attempt, guessFirst } from '../lib/api'
 import { useDraft } from '../lib/draft'
 import RestoreButton from '../components/RestoreButton'
 import SaveControls from '../components/SaveControls'
@@ -236,13 +236,13 @@ export default function AttemptPage() {
 
         {active && !walking && (
           <ol className="mt-6">
-            <li className="mb-5"><WhatIsChecked noWriting={attempt.job} ticketNote={attempt.ticketNote} what={project?.script === 'powershell' ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></li>
             {!project && !attempt.labId && <NewHere />}
+            <li className="mb-5"><WhatIsChecked noWriting={attempt.job} ticketNote={attempt.ticketNote} what={project?.script === 'powershell' ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></li>
             <Step number={1} done={!!attempt.hypothesis} title={project || attempt.job ? 'Plan it' : 'Form a hypothesis'} htmlFor="hypothesis"
-              help={(project ? 'What will you make, and in what order?' : attempt.job ? 'What will you do first?' : 'What do you think is wrong, and why? A first guess is fine.') + (free ? ' Optional.' : ' Required before the first hint.')}>
+              help={(project ? 'What will you make, and in what order?' : attempt.job ? 'What will you do first?' : 'What do you think is wrong, and why? A first guess is fine.') + (free ? ' Optional.' : guessFirst(attempt) ? ' Required before the first hint.' : ' Optional for a hint.')}>
               <Saved id={`attempt.${attempt.id}.hypothesis`} saved={attempt.hypothesis}>
                 <textarea id="hypothesis" rows={3} value={hypothesis} onChange={(e) => setHypothesis(e.target.value)} placeholder={project || attempt.job ? 'First I will … then … and check it by …' : 'I think the problem is … because …'} />
-                <p className="text-sm text-muted">{free ? 'At least 20 characters if you save one.' : toGo(hypothesis)}</p>
+                <p className="text-sm text-muted">{guessFirst(attempt) ? toGo(hypothesis) : 'At least 20 characters if you save one.'}</p>
                 <Button size="sm" variant="secondary" className="mt-2" disabled={!!busy || hypothesis.trim().length < 20 || hypothesis === attempt.hypothesis}
                   onClick={() => act('hypothesis', 'hypothesis', { text: hypothesis })}>
                   {attempt.hypothesis && hypothesis === attempt.hypothesis ? 'Saved' : project || attempt.job ? 'Save plan' : 'Save hypothesis'}
@@ -257,11 +257,11 @@ export default function AttemptPage() {
                   </p>
                 ))}
               <div className="flex flex-wrap items-center gap-3">
-                <Button size="sm" variant="secondary" disabled={!!busy || (!free && !attempt.hypothesis) || attempt.hints.length >= attempt.hintCount}
+                <Button size="sm" variant="secondary" disabled={!!busy || (guessFirst(attempt) && !attempt.hypothesis) || attempt.hints.length >= attempt.hintCount}
                   onClick={() => act('hint', 'hints')}>
                   Get a hint
                 </Button>
-                <span className="text-sm text-muted">{!free && !attempt.hypothesis ? `Save your ${project || attempt.job ? 'plan' : 'hypothesis'} in step 1 to unlock hints.` : `${attempt.hints.length} of ${attempt.hintCount} used · −10 points each`}</span>
+                <span className="text-sm text-muted">{guessFirst(attempt) && !attempt.hypothesis ? `Save your ${project || attempt.job ? 'plan' : 'hypothesis'} in step 1 to unlock hints.` : `${attempt.hints.length} of ${attempt.hintCount} used · −10 points each`}</span>
               </div>
             </Step>
 

@@ -241,7 +241,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     public AttemptView RequestHint(string id)
     {
         var attempt = Active(id);
-        if (attempt.Hypothesis.Length == 0 && !attempt.WritingOptional) throw new LabException("Write down your hypothesis before asking for a hint.", 409);
+        if (GuessFirst(attempt)) throw new LabException("Write down your hypothesis before asking for a hint.", 409);
         var ladder = Exercise(attempt).Hints.Length;
         if (attempt.Hints >= ladder) throw new LabException("There are no more hints for this problem.", 409);
         store.SaveHint(new HintRecord(id, attempt.Hints + 1, DateTimeOffset.UtcNow));
@@ -250,6 +250,13 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         store.AddEvent(id, $"Asked for hint {attempt.Hints}", $"{Scoring.HintPenalty} points off the score.");
         return View(attempt);
     }
+
+    /// <summary>
+    /// Whether help waits for a written guess. Not on a first-level problem: a beginner has nothing to guess from yet.
+    /// </summary>
+    public bool GuessFirst(string id) => GuessFirst(Find(id));
+
+    private bool GuessFirst(AttemptRecord attempt) => attempt.Hypothesis.Length == 0 && !attempt.WritingOptional && Exercise(attempt).Difficulty > 1;
 
     /// <summary>The environment a terminal or check may use. The client supplies only an attempt id, never a host.</summary>
     public ILab Environment(AttemptRecord attempt)

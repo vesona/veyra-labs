@@ -7,7 +7,7 @@
 - A browser now signs in, and other security fixes. Please update.
 - Less work can be lost, and the terminal and 3D places are quicker.
 - The unused end of the Tidewater data hall is closed off behind glass.
-<!-- The last pieces for 0.6.3 go above this line. -->
+- The lab partner is reminded not to give away the answer to an open problem.
 
 ## 0.6.2 (2026-12-27, pre-release)
 

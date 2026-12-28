@@ -7,9 +7,9 @@ As of 2026-12-27. Update this when something here changes.
 0.6.3 is the latest (tag `v0.6.3`, Veyra 7f560c1 in the download). It gives a clearer start and more to learn, and a
 browser now signs in ([notes](release-notes-0.6.3.md)). 0.6.2 fixed security problems. 0.6.1 renamed the maker to Vesona.
 0.6.0 brought scripting tasks, simulated desktops, network operations, the first network builder job, SOC responses,
-after-job reviews and simpler menus ([CHANGELOG.md](../CHANGELOG.md)). The app has 73 tickets, 13 build projects,
-9 scripting tasks, 75 lessons, over 500 questions, 27 investigations and six 3D places.
-The counts above are from 0.6.2. At 0.6.3, 839 app tests, 1173 engine tests, 96 browser tests and 169 rules tests
+after-job reviews and simpler menus ([CHANGELOG.md](../CHANGELOG.md)). The app has 87 tickets, 13 build projects,
+16 scripting tasks, 102 lessons, over 500 questions, 27 investigations and six 3D places, counted across Linux,
+Windows Server and Rocky Linux. At 0.6.3, 839 app tests, 1173 engine tests, 96 browser tests and 169 rules tests
 passed on Windows.
 
 ## Next, in order

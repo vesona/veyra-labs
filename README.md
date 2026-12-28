@@ -2,16 +2,45 @@
 
 ![A basement server room with racks on both sides under amber lamps](docs/media/opening.jpg)
 
-**Break and fix servers and networks in places you can walk through, on your own computer.**
-
-Veyra Labs is a hands-on IT and security training platform. You get something that is not working, find out why, and
-put it right. Then what you did is checked, including for anything you broke on the way.
+**Veyra Labs is a free, open-source IT and cybersecurity simulator for Windows and Linux.** Practice help desk,
+networking, Linux and Windows Server administration and SOC analyst work on your own computer. Something is not
+working: you find out why and put it right. Then what you did is checked, including for anything you broke on the way.
 
 **[Download for Windows](#start-in-a-few-minutes)** · [Linux](#start-in-a-few-minutes) ·
+[Try it in your browser](https://vesona.dev/veyra-labs/try) · [Website](https://vesona.dev/veyra-labs/) ·
 [Run from source](#run-from-source) · [What is simulated](docs/what-is-simulated.md)
 
-It is for people learning IT support, system administration, networking or security. You practice reading the evidence,
-finding the cause and proving the fix, on problems you can try again. It is practice, not a certificate.
+## What is in it
+
+- **87 troubleshooting tickets** for Linux, Windows Server and Rocky Linux
+- **27 security investigations**, and SOC shifts with a queue of alerts
+- **102 lessons** and **over 500 review questions**
+- **13 build projects** and **16 scripting tasks** in Bash and PowerShell
+- **6 places in 3D** to walk through, network operations shifts and a network builder
+
+Topics include Linux permissions, services and logs, SSH and sudo, DNS, DHCP, subnets, VLANs, routing, firewalls,
+Windows Server, Active Directory, Group Policy, Microsoft 365, SELinux, backups, containers, VPN, Wi-Fi, email and
+printers. The app shows one system at a time: switch between Linux, Windows Server and Rocky Linux from the menu at
+the top.
+
+## Who it is for
+
+People learning IT support, system administration, networking or cybersecurity, from a first command upward. It works
+as a home lab that needs no extra hardware to start. You practice reading the evidence, finding the cause and proving
+the fix, on problems you can try again. It is practice, not a certificate.
+
+## Common questions
+
+**Is Veyra Labs free?** Yes. It is open source under the MIT License, with no subscription and no account.
+
+**Do I need a virtual machine or a home lab?** Not to start. A simulated Linux server is built in. Windows Server
+problems and most Rocky Linux jobs need your own VM.
+
+**Can I practice SOC analyst work?** Yes. You search Windows and network logs, close or escalate alerts, respond to
+intrusions and write a short report. The companies and their logs are invented.
+
+**Does it need the internet or an AI model?** No. Both are optional after the download. A model on your own computer
+can help you think, if you want one.
 
 ## Small and quick
 
@@ -76,7 +105,7 @@ session, and see what it changes.
 hours.
 
 In the **network builder** you set up a small office yourself: drag a switch and a router onto the plan, cable them,
-give the office its addresses and test it. One job so far, with hints and a "Show me how".
+give the office its addresses and test it. Three jobs, with hints and a "Show me how".
 
 ![An office plan with a switch in the cupboard and one computer cabled to it](docs/media/network-builder.jpg)
 
@@ -94,8 +123,6 @@ users, a firewall, disks and terminals on the same machine. You can change how t
 
 ![A Linux desktop with a terminal and a file manager open](docs/media/desktop.jpg)
 
-In all there are 76 tickets, 13 build projects, 9 scripting tasks, 81 lessons, over 500 review questions and 27 investigations, for Linux,
-Windows Server, Rocky Linux and security. A model on your own computer can help you think, if you want one.
 The [guide](docs/guide.md) covers each part.
 
 ## Start in a few minutes
@@ -153,6 +180,11 @@ of commands; type `help` in its terminal.
 
 [Building and developing](docs/running.md) covers the native build and the tests, and
 [CONTRIBUTING.md](CONTRIBUTING.md) goes from opening Visual Studio to your first change.
+
+## Why it exists
+
+I built Veyra Labs because I wanted somewhere to practice fixing real IT and security problems on my own computer. I
+still use it for that, and I made it open source so others can too.
 
 ## License and credits
 

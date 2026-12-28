@@ -1,6 +1,6 @@
 # What's new
 
-## 0.6.3 (not released yet, pre-release)
+## 0.6.3 (2026-12-27, pre-release)
 
 - One clear start for a beginner, plainer words, and no more guesses of how long things take.
 - New lessons, problems and scripting tasks, and two more network builder jobs. Facts checked and corrected.

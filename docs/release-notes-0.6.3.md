@@ -32,7 +32,7 @@ update.
 **Not checked**
 - The new problems and lessons have not all been tried on real virtual machines. Start-up faults and switches are
   practised on a simulation only.
-- The Linux download has not been run, and the 3D places have not been tried on a real Linux PC.
+- The Linux download was only started and signed in to under WSL, and nothing has been tried on a real Linux PC.
 - Nobody new to the subject has worked through the new beginner path yet.
 
 Your progress stays in the same data folder.

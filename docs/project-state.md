@@ -4,14 +4,13 @@ As of 2026-12-27. Update this when something here changes.
 
 ## Released
 
-0.6.2 is the latest (tag `v0.6.2`, Veyra 46429ac in the download). It fixes security problems only. 0.6.1 renamed the maker to Vesona.
+0.6.3 is the latest (tag `v0.6.3`, Veyra 7f560c1 in the download). It gives a clearer start and more to learn, and a
+browser now signs in ([notes](release-notes-0.6.3.md)). 0.6.2 fixed security problems. 0.6.1 renamed the maker to Vesona.
 0.6.0 brought scripting tasks, simulated desktops, network operations, the first network builder job, SOC responses,
 after-job reviews and simpler menus ([CHANGELOG.md](../CHANGELOG.md)). The app has 73 tickets, 13 build projects,
 9 scripting tasks, 75 lessons, over 500 questions, 27 investigations and six 3D places.
-At 0.6.2, 755 .NET tests and 84 browser tests passed.
-
-0.6.3 is prepared and not released: the version number, [notes](release-notes-0.6.3.md) and the change log are set.
-Publishing needs the owner's yes, and Veyra must be pushed first.
+The counts above are from 0.6.2. At 0.6.3, 839 app tests, 1173 engine tests, 96 browser tests and 169 rules tests
+passed on Windows.
 
 ## Next, in order
 

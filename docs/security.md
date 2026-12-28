@@ -10,7 +10,14 @@ Veyra Labs is a single-user tool for your own computer.
 - Use **NAT** while installing a VM and **Host-only** for exercises. Avoid Bridged, which puts the VM on your
   home network. Host-only still lets the VM reach services on your computer that listen on that network.
 - The lab SSH key has no passphrase. Do not use it for anything else.
-- History, explanations and any AI API key are stored unencrypted in the data folder. Settings, Advanced, Delete data can remove them.
+- History and explanations are stored unencrypted in the data folder. An AI API key is encrypted for your account on
+  Windows (DPAPI) and stored unencrypted elsewhere. Settings, Advanced, Delete data can remove them.
+- If you turn on update checks, or press Check now, the app asks GitHub for the list of releases. It sends nothing
+  about you or the computer beyond what any web request shows, and never downloads or installs anything.
+- The Ubuntu image for a new lab VM is checked against the checksum list on `cloud-images.ubuntu.com`, fetched over
+  HTTPS. The list's signature is not checked.
+- A VM can be registered with an SSH key other than the lab key, as `tools/play.mjs` does. The app uses it only to sign
+  in to that VM.
 - The 3D places keep their progress and reports in your browser. Delete data and progress export include them.
 - A remote AI endpoint receives your explanations and questions. Do not type real passwords or secrets into them.
 - A PowerShell script task runs your script on your computer, as you. It can change anything you can, so read it first.

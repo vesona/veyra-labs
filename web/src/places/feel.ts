@@ -1,3 +1,4 @@
+import { buttonNames, type Button } from './pad/buttons'
 /**
  * The settings the 3D places read while they run. PrefsProvider fills it in, so a change made anywhere, the built-in
  * AI included, is felt at once without building the room again.
@@ -7,13 +8,21 @@ export type Feel = {
   brightness: number; crosshair: boolean; aimOutline: boolean; nightFps: boolean; evenMouse: boolean; nightQuality: 'auto' | 'high' | 'medium' | 'low'; frameCap: 'off' | '30' | '60' | '120'
   nightSound: boolean; nightVolume: number; roomVolume: number; callVolume: number; nightMusic: boolean; nightMusicVolume: number
   incidentPace: 'calm' | 'normal' | 'fast'; pauseHidden: boolean
+  /** A game controller: whether it is read, how fast it turns and points, and which button does what. */
+  padOn: boolean; padLook: number; padPointer: number
+  padUse: Button; padThrow: Button; padPhone: Button; padNotebook: Button; padTask: Button; padHint: Button; padCheck: Button; padMusic: Button; padRun: Button
 }
 
 export const feel: Feel = {
   nightLook: 1, nightWalk: 1, invertLook: false, fieldOfView: 72, keyForward: 'w', keyBack: 's', keyLeft: 'a', keyRight: 'd', keyRun: 'shift', keyUse: 'e', keyThrow: 'f', keyPhone: 'p', keyHint: 'h', keyCheck: 'c', keyTask: 'j', keyMusic: 'm', placeShadows: true, binding: false, brightness: 100, crosshair: true, aimOutline: true,
   nightFps: false, evenMouse: true, nightQuality: 'auto', frameCap: 'off', nightSound: true, nightVolume: 50, roomVolume: 60, callVolume: 80, nightMusic: true, nightMusicVolume: 20,
   incidentPace: 'normal', pauseHidden: true,
+  padOn: true, padLook: 5, padPointer: 5,
+  padUse: 'a', padThrow: 'x', padPhone: 'y', padNotebook: 'view', padTask: 'lb', padHint: 'rb', padCheck: 'up', padMusic: 'down', padRun: 'rt',
 }
+
+/** Whether the controller was what was touched last, so that prompts name its buttons. */
+export const padUse = { now: false }
 
 const heard = new Set<() => void>()
 /** Told after every change. Returns how to stop. */
@@ -44,18 +53,18 @@ export function choose(patch: Partial<Feel>) {
 
 /** What has a key of its own, each known to the rest of the code by the letter it starts with. */
 export const actions = [
-  { id: 'keyForward', name: 'Walk forward', letter: 'w' },
-  { id: 'keyBack', name: 'Walk back', letter: 's' },
-  { id: 'keyLeft', name: 'Walk left', letter: 'a' },
-  { id: 'keyRight', name: 'Walk right', letter: 'd' },
-  { id: 'keyRun', name: 'Run (hold)', letter: 'shift' },
-  { id: 'keyUse', name: 'Read or use', letter: 'e' },
-  { id: 'keyThrow', name: 'Pick up or put down', letter: 'f' },
-  { id: 'keyPhone', name: 'Work phone', letter: 'p' },
-  { id: 'keyHint', name: 'Ask for a hint', letter: 'h' },
-  { id: 'keyCheck', name: 'Check your fix, or take a call', letter: 'c' },
-  { id: 'keyTask', name: 'Show the task', letter: 'j' },
-  { id: 'keyMusic', name: 'Music on or off', letter: 'm' },
+  { id: 'keyForward', name: 'Walk forward', letter: 'w', pad: undefined },
+  { id: 'keyBack', name: 'Walk back', letter: 's', pad: undefined },
+  { id: 'keyLeft', name: 'Walk left', letter: 'a', pad: undefined },
+  { id: 'keyRight', name: 'Walk right', letter: 'd', pad: undefined },
+  { id: 'keyRun', name: 'Run (hold)', letter: 'shift', pad: 'padRun' },
+  { id: 'keyUse', name: 'Read or use', letter: 'e', pad: 'padUse' },
+  { id: 'keyThrow', name: 'Pick up or put down', letter: 'f', pad: 'padThrow' },
+  { id: 'keyPhone', name: 'Work phone', letter: 'p', pad: 'padPhone' },
+  { id: 'keyHint', name: 'Ask for a hint', letter: 'h', pad: 'padHint' },
+  { id: 'keyCheck', name: 'Check your fix, or take a call', letter: 'c', pad: 'padCheck' },
+  { id: 'keyTask', name: 'Show the task', letter: 'j', pad: 'padTask' },
+  { id: 'keyMusic', name: 'Music on or off', letter: 'm', pad: 'padMusic' },
 ] as const
 
 /** Whether this browser would not give the mouse unfiltered; a recording says so. */
@@ -100,9 +109,16 @@ export function roomKeys(handler: (e: KeyboardEvent) => void, capture = false) {
   return () => window.removeEventListener('keydown', press, capture)
 }
 
-/** The key to show for an action, given its usual letter. */
-export const keyName = (letter: string) => feel[actions.find((a) => a.letter === letter)!.id].toUpperCase()
-export const walkNames = () => ['w', 'a', 's', 'd'].map(keyName).join(' ')
+/** The key or controller button to show for an action, given its usual letter. */
+export const keyName = (letter: string) => {
+  const action = actions.find((a) => a.letter === letter)!
+  if (padUse.now) return action.pad ? buttonNames[feel[action.pad]] : 'Left stick'
+  return feel[action.id].toUpperCase()
+}
+/** What opens the notebook, and what steps back, on whatever is in the player's hands. */
+export const notebookName = () => padUse.now ? buttonNames[feel.padNotebook] : 'Tab'
+export const backName = () => padUse.now ? 'B' : 'Esc'
+export const walkNames = () => padUse.now ? 'Left stick' : ['w', 'a', 's', 'd'].map(keyName).join(' ')
 
 /**
  * `held`: the menu holds the place still; the notebook, the phone and the computers leave it running.

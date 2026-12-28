@@ -1,5 +1,5 @@
 import { useLeaving } from '../lib/useLeaving'
-import { keyName, keyOf, roomKeys, takeMouse } from './feel'
+import { keyName, keyOf, roomKeys, takeMouse, padUse } from './feel'
 import { PlaceMenu, type Extra, type Pane } from './Menu'
 import { Panel } from './Panel'
 import type { Levels } from './sound'
@@ -28,7 +28,7 @@ export function Hud({ title, sub, prompt, locked, open, notebook, book, bookName
         <>
           <span aria-hidden className="crosshair pointer-events-none absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/80" />
           {typeof prompt === 'string' ? <PromptLine>{prompt}</PromptLine> : prompt}
-          {!locked && <p className="[body:has([data-graphics-notice])_&]:hidden pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 bg-surface/80 px-3 py-1 text-sm whitespace-nowrap text-muted">Click to look around</p>}
+          {!locked && <p className="click-to-look [body:has([data-graphics-notice])_&]:hidden pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 bg-surface/80 px-3 py-1 text-sm whitespace-nowrap text-muted">Click to look around</p>}
           <div className="absolute top-4 right-4 flex gap-2">
             {actions}
             {room.button}
@@ -68,7 +68,7 @@ export function useRoomMenu({ title, open, locked, task, book, bookName, noteboo
   return {
     up: !!(menu || book?.shown),
     show,
-    button: <Button size="sm" variant="secondary" className="bg-surface" onClick={() => show('settings')}>Menu <kbd>Esc</kbd></Button>,
+    button: <Button size="sm" variant="secondary" className="bg-surface" onClick={() => show('settings')}>Menu <kbd>{padUse.now ? 'Start' : 'Esc'}</kbd></Button>,
     menu: pane && <PlaceMenu leaving={leaving} title={title} pane={pane} task={task} book={book?.page} bookName={bookName} extra={extra} here={here}
       onPane={(next) => { book?.close(); show(next) }} onResume={back} onNotebook={notebook && (() => { show(undefined); notebook() })} />,
   }

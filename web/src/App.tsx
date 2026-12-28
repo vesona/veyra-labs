@@ -1,6 +1,7 @@
 import { copy } from './lib/copy'
 import { lazy, Suspense, useEffect } from 'react'
 import { tellDone } from './places/progress'
+import { startPad } from './places/pad/pad'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { Settings } from 'lucide-react'
 import ActivityCenter from './components/ActivityCenter'
@@ -61,6 +62,9 @@ export default function App() {
   const location = useLocation()
   useSmoothScrolling()
   useEffect(preloadAll, [])
+  // A game controller works in the walked places, and is not read anywhere else.
+  const walked = /^\/(night|secops|case|datacenter|basement)\b/.test(location.pathname)
+  useEffect(() => walked ? startPad() : undefined, [walked])
   useEffect(tellDone, [])
   // The chosen start page, when the app is opened at its front. Today stays where its tab leads.
   const navigate = useNavigate()

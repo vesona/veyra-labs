@@ -2,6 +2,7 @@
  * A whole desktop on a computer in a 3D place: a wallpaper, icons, windows that overlap, snap and minimise, a taskbar
  * with a start menu and search, a tray, and menus. A window's contents know nothing of where the window is.
  */
+import { backName } from '../../places/feel'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { cn } from '../../components/ui'
@@ -534,7 +535,7 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
               {network && <button type="button" aria-label={network.fault ? `Network: ${network.fault}` : 'Network: connected'} title={network.fault ? `Not connected: ${network.fault}` : 'Connected'} onClick={() => open(network.open)}><Icon name={network.fault ? 'offline' : 'network'} /></button>}
               {sound && <button type="button" data-panel aria-label="Sound" aria-expanded={panel === 'sound'} onClick={() => setPanel(panel === 'sound' ? undefined : 'sound')}><Icon name="sound" /></button>}
               {clock ? <span className="os-clock">{clock}</span> : <Clock hours={prefs.deskClock} />}
-              <button type="button" className="os-leave" onClick={leave}>{fromPage ? 'Close desktop' : 'Step back'} <kbd>Esc</kbd></button>
+              <button type="button" className="os-leave" onClick={leave}>{fromPage ? 'Close desktop' : 'Step back'} <kbd>{backName()}</kbd></button>
               </>)}
             </div>
           </nav>

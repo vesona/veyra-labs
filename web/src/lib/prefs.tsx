@@ -4,6 +4,7 @@ import { prefsSync } from './prefsSync'
 import { applyCursor } from './cursor'
 import { settings } from './settings'
 import { onAsked, setFeel, type Feel } from '../places/feel'
+import type { Button } from '../places/pad/buttons'
 import { copy } from './copy'
 import { themes, type ThemeId } from './themes'
 import { carried } from './carried'
@@ -121,6 +122,19 @@ export type Prefs = {
   keyRun: string
   keyTask: string
   keyMusic: string
+  /** A game controller in the 3D places. */
+  padOn: boolean
+  padLook: number
+  padPointer: number
+  padUse: Button
+  padThrow: Button
+  padPhone: Button
+  padNotebook: Button
+  padTask: Button
+  padHint: Button
+  padCheck: Button
+  padMusic: Button
+  padRun: Button
   placeShadows: boolean
   brightness: number
   crosshair: boolean

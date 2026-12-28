@@ -1,6 +1,6 @@
 /** Talking to somebody, the same in every place. 1 to 9 picks an answer and Escape leaves. */
 import { useEffect, useRef, type ReactNode } from 'react'
-import { roomKeys } from './feel'
+import { roomKeys, backName } from './feel'
 import { Panel } from './Panel'
 import { spoke } from './people'
 import './talk.css'
@@ -25,7 +25,7 @@ export function TalkScreen({ name, note, text, hint, leave, children }: {
       </div>
       <div className="flex flex-col justify-center gap-2">
         <div ref={replies} className="talk-replies">{children}</div>
-        {leave && <button type="button" onClick={leave} className="cursor-pointer self-start text-sm text-muted hover:text-accent"><kbd>Esc</kbd> Leave it there</button>}
+        {leave && <button type="button" onClick={leave} className="cursor-pointer self-start text-sm text-muted hover:text-accent"><kbd>{backName()}</kbd> Leave it there</button>}
       </div>
     </Panel>
   )

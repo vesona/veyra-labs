@@ -71,6 +71,7 @@ export default function Arrival({ id }: { id: string }) {
         <h1 id="arrival-name" className="font-serif text-2xl font-semibold">{place?.name}</h1>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="text-muted">Look</dt><dd>Mouse. Click the room to take it, Esc to let go</dd>
+          <dt className="text-muted">Controller</dt><dd>Left stick walks, right stick looks, A uses, Start opens the menu. Typing needs a keyboard</dd>
           <dt className="text-muted">Walk</dt><dd><kbd>{walkNames()}</kbd></dd>
           <dt className="text-muted">Run</dt><dd>Hold <kbd>{keyName('shift')}</kbd></dd>
           <dt className="text-muted">Read or use</dt><dd><kbd>{keyName('e')}</kbd></dd>

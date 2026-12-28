@@ -1,4 +1,5 @@
 /** The end of the Linux panel: quick settings, the clock with its calendar, and what the machine wants said. */
+import { backName } from '../../../places/feel'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Icon } from '../kit'
 import type { Tray } from '../Shell'
@@ -115,7 +116,7 @@ export function LinuxTray({ panel, setPanel, open, network, sound, leave, fromPa
           <button type="button" className="lx-step" aria-label="Dismiss" onClick={() => setSeen((all) => [...all, fresh.id])}><Icon name="close" /></button>
         </div>
       )}
-      <button type="button" className="lx-leave" onClick={leave}>{fromPage ? 'Close desktop' : 'Step back'} <kbd>Esc</kbd></button>
+      <button type="button" className="lx-leave" onClick={leave}>{fromPage ? 'Close desktop' : 'Step back'} <kbd>{backName()}</kbd></button>
     </div>
   )
 }

@@ -1,0 +1,13 @@
+{
+  "unsafe": [
+    {
+      "name": "only restarted",
+      "fails": [
+        "health"
+      ],
+      "run": [
+        "sudo systemctl restart veyra-inventory"
+      ]
+    }
+  ]
+}

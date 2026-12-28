@@ -1,0 +1,161 @@
+{
+  "id": "starting-up",
+  "order": 54,
+  "title": "How a server starts, and where it can stop",
+  "skill": "log-analysis",
+  "difficulty": 3,
+  "minutes": 18,
+  "summary": "Each stage hands over to the next. Where a start stops tells you what to repair, and which console you need.",
+  "after": [
+    "mounts"
+  ],
+  "parts": [
+    {
+      "title": "Four hand-overs",
+      "text": [
+        "Power on, and the **firmware** on the mainboard (UEFI, or BIOS on older machines) checks the hardware and picks a disk to start from. It runs a **boot loader** from it, on Linux usually **GRUB**.",
+        "GRUB loads the **kernel** and a small temporary filesystem called the **initramfs**, which holds just enough drivers to find the real root filesystem. The kernel then starts the first program, **systemd**, which brings up everything else.",
+        "Each stage needs the one before it. So the last thing that worked points at what to repair."
+      ]
+    },
+    {
+      "title": "Where did it stop?",
+      "text": [
+        "No picture, or beeps: the hardware or firmware. A message that there is no boot device, or a `grub>` prompt: the boot loader or the disk it looks for. A **kernel panic** about the root filesystem: the kernel could not get to it.",
+        "Messages from systemd and then an **emergency** prompt: a filesystem that is needed could not be mounted. A console that asks for the maintenance password, or a login prompt with nothing answering: the system started into fewer services than you expect, or a service failed."
+      ]
+    },
+    {
+      "title": "A console that does not need the network",
+      "text": [
+        "Before the network is up there is no SSH. You need the machine's **console**: a screen and keyboard, the VM's console in the hypervisor, a server's remote management card, or the provider's serial console in a cloud. Know how to reach it before the day you need it.",
+        "Passwords may be asked for. Emergency and rescue modes usually give a repair shell only, and ask for the root password first. Where root has no password, you may be refused and need rescue media instead."
+      ]
+    },
+    {
+      "title": "Targets",
+      "text": [
+        "A **target** is a named set of units to reach. `multi-user.target` is a normal server, `graphical.target` adds a desktop, `rescue.target` mounts the filesystems but starts few services, and `emergency.target` starts almost nothing, with only the root filesystem, often read only.",
+        "A service that is enabled says which target wants it. In another target it is not started, even though nothing is wrong with it.",
+        "To start one time into another target, edit the kernel line in GRUB (press `e`) and add `systemd.unit=rescue.target`."
+      ],
+      "walk": [
+        {
+          "command": "systemctl get-default",
+          "output": "multi-user.target",
+          "note": "What this server starts into."
+        },
+        {
+          "command": "sudo systemctl set-default multi-user.target",
+          "output": "Removed \"/etc/systemd/system/default.target\".\nCreated symlink /etc/systemd/system/default.target → /usr/lib/systemd/system/multi-user.target.",
+          "note": "Changes what the next start does. `sudo systemctl default` goes there now."
+        }
+      ]
+    },
+    {
+      "title": "Read what the failed start said",
+      "text": [
+        "`journalctl -b` shows this start, and `journalctl -b -1` the one before, where the journal is kept on disk. `systemctl --failed` lists units that failed, though something that only waited for a missing disk may not be among them. Look for the **first** thing that failed: later lines often only follow from it.",
+        "A line such as `Dependency failed for /data` means something it needed did not arrive. The reason is above it."
+      ]
+    },
+    {
+      "title": "The file that stops most starts",
+      "text": [
+        "A line in `/etc/fstab` that cannot be mounted sends the start into emergency mode. `nofail` lets the start go on without it, which suits a removable disk and hides the loss of a needed one.",
+        "Test after every change, while you can still undo it. `findmnt --verify` reads the file and reports what would fail, and `sudo mount -a` mounts what is listed."
+      ],
+      "walk": [
+        {
+          "command": "sudo findmnt --verify",
+          "output": "/srv\n   [E] unreachable on boot required source: UUID=1a9f4c6e-88b1-4d2f-b0a3-5e7c2d9f6a11\n\n0 parse errors, 1 error, 0 warnings",
+          "note": "A line naming a disk that is not there. It would stop the next start."
+        },
+        {
+          "command": "sudo blkid",
+          "output": "/dev/sda2: UUID=\"c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b642\" BLOCK_SIZE=\"4096\" TYPE=\"ext4\"\n/dev/sdb1: LABEL=\"backup\" UUID=\"0f4a2b7c-9d31-4e65-a8c0-3b7e5d1f2a94\" BLOCK_SIZE=\"4096\" TYPE=\"ext4\"",
+          "note": "The disks that are there, with their real identifiers."
+        }
+      ]
+    },
+    {
+      "title": "When the loader or kernel is the problem",
+      "text": [
+        "If the system never reaches systemd, repair from outside it: start from installation or rescue media, mount the server's root filesystem and fix it there, often after entering it with `chroot`. A new kernel that will not start is left aside by choosing the older one in the GRUB menu.",
+        "These steps need a real machine or VM. The practice server does not simulate them, so try them on a VM you can throw away, with a snapshot."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "order",
+      "prompt": "A server shows GRUB's menu, starts the kernel, then panics because it cannot mount its root filesystem. What is already known to work?",
+      "answer": "The firmware and the boot loader",
+      "wrong": [
+        "The services that systemd starts",
+        "The network settings and addresses",
+        "The entries in the /etc/fstab file"
+      ],
+      "why": "The menu and the kernel prove the earlier stages. The fault is in what the kernel needs to reach the root filesystem."
+    },
+    {
+      "id": "console",
+      "prompt": "A server restarted and you cannot reach it with SSH. What do you need?",
+      "answer": "Its console, on screen or through management",
+      "wrong": [
+        "A second SSH key for another administrator",
+        "A newer version of the SSH client program",
+        "A longer timeout on the SSH connection"
+      ],
+      "why": "If the start stopped early there is no SSH server running to answer."
+    },
+    {
+      "id": "target",
+      "prompt": "A server's console asks for the maintenance password, no enabled service runs and nothing shows as failed. What do you check?",
+      "answer": "Which target it started into",
+      "wrong": [
+        "Whether each service file is readable",
+        "Whether the disk has any space left",
+        "Which kernel version was chosen"
+      ],
+      "why": "An enabled unit is started only when its target is reached."
+    },
+    {
+      "id": "first",
+      "prompt": "The log of a failed start has thirty lines of failed units. Where do you begin?",
+      "answer": "With the first failure in time",
+      "wrong": [
+        "With the last line in the log",
+        "With the unit you know best",
+        "By restarting every failed unit"
+      ],
+      "why": "Later failures usually follow from the first one."
+    },
+    {
+      "id": "nofail",
+      "prompt": "A data disk is essential to a database. Should its fstab line have nofail?",
+      "answer": "No, so that a missing disk is noticed",
+      "wrong": [
+        "Yes, so the server always starts",
+        "Yes, so that it mounts more quickly",
+        "No, because nofail erases the disk"
+      ],
+      "why": "With nofail the server starts and the database may run on an empty folder."
+    },
+    {
+      "id": "kernel",
+      "prompt": "After an update the new kernel stops during the start. What is the quickest way back?",
+      "answer": "Choose the older kernel in the boot menu",
+      "wrong": [
+        "Reinstall the operating system",
+        "Delete the line for the root disk",
+        "Replace the disk with a spare one"
+      ],
+      "why": "Distributions keep earlier kernels, which GRUB can start."
+    }
+  ],
+  "practice": [
+    "boot-stops-early",
+    "boot-wrong-target"
+  ]
+}

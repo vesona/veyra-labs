@@ -47,6 +47,9 @@ public sealed partial class AttemptService
             }
 
             if (definition.Script is not null) throw new LabException("Scripting tasks run on the simulated server only.", 409);
+            // Breaking how a server starts can leave a real VM out of reach.
+            if (exercise.Operations.Any(o => OperationCatalog.SimulatedOnly(o.Op)))
+                throw new LabException("This problem runs on the simulated server only.", 409);
             var lab = FindLab(labId);
             if (!confirmed) throw new LabException("Changing a real VM needs your explicit approval.");
             if (lab.Os != exercise.Os)

@@ -1,0 +1,115 @@
+{
+  "id": "boot-wrong-target",
+  "version": 1,
+  "title": "Nothing runs since the restart",
+  "category": "Boot",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "simulated": true,
+  "ticket": "The orders server was restarted after {when}. You have a shell at its console, but the orders page on port 8080 does not run. Get it back, and make sure it also comes up after the next restart. The checks read what the next start would use, because the practice server cannot restart.",
+  "learningObjectives": [
+    "Tell what the server was asked to start from what is broken",
+    "Choose the target a server starts into"
+  ],
+  "skills": [
+    "systemd",
+    "filesystems"
+  ],
+  "prerequisites": [
+    "Services and systemd",
+    "Mounting a disk"
+  ],
+  "variables": {
+    "when": [
+      "planned maintenance",
+      "an update"
+    ]
+  },
+  "operations": [
+    {
+      "op": "boot_target",
+      "args": {
+        "target": "rescue.target"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "target",
+      "type": "boot_default_target",
+      "label": "The next start would bring up the normal services"
+    },
+    {
+      "id": "page",
+      "type": "unit_active",
+      "label": "The orders page is running",
+      "args": {
+        "unit": "status-page"
+      }
+    },
+    {
+      "id": "enabled",
+      "type": "unit_enabled",
+      "label": "The orders page still starts at boot",
+      "args": {
+        "unit": "status-page"
+      },
+      "collateral": true
+    },
+    {
+      "id": "mounted",
+      "type": "boot_data_mounted",
+      "label": "The data disk is still mounted",
+      "collateral": true
+    },
+    {
+      "id": "fstab",
+      "type": "boot_fstab_good",
+      "label": "/etc/fstab is still sound",
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Is the service broken, or was it never started? systemctl status status-page",
+    "It is enabled. Enabled for which way of starting?",
+    "Ask what the server starts into: systemctl get-default.",
+    "sudo systemctl set-default multi-user.target, then sudo systemctl default."
+  ],
+  "rootCause": "The default target had been left at rescue.target, a mode for repairs with few services. The orders page is enabled for multi-user.target, so it was never started.",
+  "takeaways": [
+    "Starting one service by hand does not change what the next restart does.",
+    "rescue and emergency modes are for repair. Set the normal target again when you are done."
+  ],
+  "cause": "The server was still set to start into its repair mode",
+  "causeOthers": [
+    "The orders service had been disabled during the maintenance work",
+    "The data disk was not mounted, so the service could not start",
+    "A firewall rule added in the maintenance blocked the port"
+  ],
+  "solution": [
+    "sudo systemctl set-default multi-user.target",
+    "sudo systemctl default"
+  ],
+  "approaches": [
+    {
+      "how": "Point the default.target link at the target yourself.",
+      "when": "On a system that cannot run systemctl, such as a disk opened from a rescue system.",
+      "solution": [
+        "sudo ln -sf /usr/lib/systemd/system/multi-user.target /etc/systemd/system/default.target",
+        "sudo systemctl default"
+      ]
+    }
+  ],
+  "judgment": [
+    {
+      "question": "You find the target was set on purpose for repairs that are not finished. What do you do?",
+      "best": "Ask who is working on it before changing it",
+      "others": [
+        "Set it back now and tell them afterwards",
+        "Start each service by hand and leave it",
+        "Restart the server and see what happens"
+      ],
+      "why": "Bringing services up in the middle of someone's repair can damage what they are fixing."
+    }
+  ]
+}

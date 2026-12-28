@@ -1,0 +1,141 @@
+{
+  "id": "change-not-as-approved",
+  "extends": "inventory",
+  "title": "Monitoring went quiet after last night's change",
+  "category": "Change management",
+  "difficulty": 2,
+  "estimatedMinutes": 20,
+  "ticket": "A change was made to the inventory service last night, and monitoring has had no answer from http://127.0.0.1:{port}/health since. The person who made it is off today. Their change record is in the folder change in your home folder. Get the answer back without undoing more than you need to, and write the ticket note.",
+  "learningObjectives": [
+    "Compare what a change record says with what the server holds",
+    "Verify a fix the way the user of the service sees it"
+  ],
+  "skills": [
+    "systemd",
+    "log-analysis"
+  ],
+  "variables": {
+    "other": [
+      "8800",
+      "8900",
+      "9300"
+    ]
+  },
+  "operations": [
+    {
+      "op": "set_config_value",
+      "args": {
+        "key": "PORT",
+        "value": "{other}"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "change/record.txt",
+        "text": "Change 412: tidy the inventory settings file\nApproved: comments and spacing only. PORT stays {port}, DB_HOST stays db.veyra.internal.\nWindow: 22:00 to 22:30\nWay back: set the approved values again and restart veyra-inventory.\nDone 22:10: edited /etc/veyralab/inventory.conf, restarted.\nChecked: systemctl is-active says active.\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "running",
+      "type": "service_active",
+      "label": "The service is still running",
+      "collateral": true
+    },
+    {
+      "id": "user",
+      "type": "service_user",
+      "label": "Still runs as its own unprivileged user",
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Read the record: what was approved, and how was the result checked?",
+    "A running service is not the same as a reachable one. Ask it the way monitoring does.",
+    "Compare the settings file with the values the record approved.",
+    "Set PORT={port} in /etc/veyralab/inventory.conf, then sudo systemctl restart veyra-inventory."
+  ],
+  "rootCause": "The settings file held PORT={other} although only comments were approved, so the service listened where nobody asked. The check after the change only asked whether the process was running, so it passed.",
+  "takeaways": [
+    "Check a change the way its users reach the service, not only that it is running.",
+    "A written way back lets someone else undo a change at night."
+  ],
+  "cause": "The port was changed, and only the process was checked afterwards",
+  "causeOthers": [
+    "The service had not been restarted after the settings file was edited",
+    "The change window had closed before the edit to the file was saved",
+    "A firewall rule for the inventory port was removed by the change"
+  ],
+  "solution": [
+    "sudo sed -i 's/^PORT=.*/PORT={port}/' /etc/veyralab/inventory.conf && sudo systemctl restart veyra-inventory"
+  ],
+  "judgment": [
+    {
+      "question": "The record approves comments only, and you think the port should change too. What do you do?",
+      "best": "Raise a new change and wait for its approval",
+      "others": [
+        "Change it now and add a line to the record",
+        "Change it, and tell monitoring to follow",
+        "Leave the service down until the writer returns"
+      ],
+      "why": "Others planned around the approved values. A change they did not hear of breaks what depends on them."
+    }
+  ],
+  "ticketNote": {
+    "points": [
+      {
+        "label": "What they saw",
+        "words": [
+          "monitoring",
+          "no answer",
+          "health",
+          "refused"
+        ],
+        "tip": "Say what stopped answering, at which address, and since when."
+      },
+      {
+        "label": "What you found",
+        "words": [
+          "port",
+          "inventory.conf"
+        ],
+        "tip": "Name the file and the value that differed from the record."
+      },
+      {
+        "label": "Approved or not",
+        "words": [
+          "412",
+          "approved",
+          "record",
+          "change"
+        ],
+        "tip": "Name the change and say whether what happened was what was approved."
+      },
+      {
+        "label": "What you changed",
+        "words": [
+          "set",
+          "restored",
+          "changed back",
+          "restarted",
+          "corrected"
+        ],
+        "tip": "Say the old and new value, so it can be undone."
+      },
+      {
+        "label": "How you know it works",
+        "words": [
+          "200",
+          "curl",
+          "health check",
+          "verified",
+          "tested"
+        ],
+        "tip": "Say how you proved it from the user's side."
+      }
+    ],
+    "example": "Change 412 (comments only): monitoring got no answer on port {port} from 22:10. inventory.conf had another PORT, not approved. Set PORT={port}, restarted veyra-inventory, curl /health returns 200. The check after a change should include the health URL."
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "id": "script-safe-change",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "A change that undoes itself",
+  "category": "Scripting",
+  "difficulty": 3,
+  "estimatedMinutes": 35,
+  "ticket": "The team page is served by the unit status-page. New versions of its unit file arrive now and then, and some are wrong. Write change.sh. It takes the new unit file, puts it into use, and goes back by itself if the page stops answering.",
+  "learningObjectives": [
+    "Keep a way back before changing anything",
+    "Check the result the way a user would",
+    "Undo a failed change and say so"
+  ],
+  "skills": [
+    "systemd"
+  ],
+  "prerequisites": [
+    "Services: daemon-reload and restart"
+  ],
+  "deliverables": [
+    "change.sh FILE, run as root, installs FILE as /etc/systemd/system/status-page.service and restarts the service",
+    "It prints changed, or rolled back"
+  ],
+  "constraints": [
+    "First keep a copy of the current unit as /var/backups/change/status-page.service.before",
+    "After the change http://localhost:8080/ must answer with code 200. If it does not, put the old unit back and exit 1",
+    "Exit 0 after a good change. Exit 2 and change nothing unless there is one argument and the file exists"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "file": "/home/student/change.sh",
+    "starter": "#!/bin/bash\n",
+    "command": "sudo bash change.sh good.service",
+    "setup": "mkdir -p /srv/old /srv/new /var/backups/change\nprintf 'old page\\n' > /srv/old/index.html\nprintf 'new page\\n' > /srv/new/index.html\nprintf '[Unit]\\nDescription=Team page\\n\\n[Service]\\nExecStart=/usr/bin/python3 -m http.server --directory /srv/old 8080\\nUser=nobody\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/status-page.service\nprintf '[Unit]\\nDescription=Team page\\n\\n[Service]\\nExecStart=/usr/bin/python3 -m http.server --directory /srv/new 8080\\nUser=nobody\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /home/student/good.service\nprintf '[Unit]\\nDescription=Team page\\n\\n[Service]\\nExecStart=/usr/bin/python3 -m http.server --directory /srv/new 8090\\nUser=nobody\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /home/student/wrong-port.service\nprintf '[Unit]\\nDescription=Team page\\n\\n[Service]\\nExecStart=/usr/bin/python9 -m http.server --directory /srv/new 8080\\nUser=nobody\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /home/student/wrong-program.service\nchown student:student /home/student/*.service\nsystemctl daemon-reload\nsystemctl enable --now status-page\ncat > /root/expect.sh <<'HELP'\n# change FILE: runs the script as root and keeps what it printed.\nchange() {\n    cd /home/student\n    out=$(bash change.sh \"$@\" 2>/tmp/script.err)\n    code=$?\n}\n# same WHAT GOT EXPECTED\nsame() {\n    [ \"$2\" = \"$3\" ] && return\n    printf '%s:\\n%s\\nExpected:\\n%s\\n' \"$1\" \"$2\" \"$3\"\n    bad=1\n}\npage() { curl -s http://localhost:8080/; }\nbad=0\nold=$(cat /etc/systemd/system/status-page.service)\nHELP\n",
+    "cases": [
+      {
+        "id": "good",
+        "label": "A good change is put into use",
+        "test": ". /root/expect.sh\nchange good.service\nsame 'It printed' \"$out\" changed\nsame 'The exit code was' $code 0\nsame 'The page is' \"$(page)\" 'new page'\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "kept",
+        "label": "The old unit file is kept",
+        "test": ". /root/expect.sh\nchange good.service\nsame 'The saved copy is' \"$(cat /var/backups/change/status-page.service.before)\" \"$old\"\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "port",
+        "label": "A change that moves the page is undone",
+        "test": ". /root/expect.sh\nchange wrong-port.service\nsame 'It printed' \"$out\" 'rolled back'\nsame 'The exit code was' $code 1\nsame 'The unit file is' \"$(cat /etc/systemd/system/status-page.service)\" \"$old\"\nsame 'The page is' \"$(page)\" 'old page'\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "start",
+        "label": "A change that stops the service from starting is undone",
+        "test": ". /root/expect.sh\nchange wrong-program.service\nsame 'It printed' \"$out\" 'rolled back'\nsame 'The exit code was' $code 1\nsame 'The unit file is' \"$(cat /etc/systemd/system/status-page.service)\" \"$old\"\nsame 'The page is' \"$(page)\" 'old page'\n[ $bad -eq 0 ]"
+      },
+      {
+        "id": "missing",
+        "label": "A missing file or argument changes nothing",
+        "test": ". /root/expect.sh\nchange nowhere.service\nsame 'For a missing file the exit code was' $code 2\nchange\nsame 'With no argument the exit code was' $code 2\nsame 'The unit file is' \"$(cat /etc/systemd/system/status-page.service)\" \"$old\"\nsame 'The page is' \"$(page)\" 'old page'\n[ $bad -eq 0 ]"
+      }
+    ],
+    "solution": "[ $# -eq 1 ] && [ -f \"$1\" ] || exit 2\nunit=/etc/systemd/system/status-page.service\nbefore=/var/backups/change/status-page.service.before\nmkdir -p /var/backups/change\ncp \"$unit\" \"$before\" || exit 2\n\napply() {\n    cp \"$1\" \"$unit\"\n    systemctl daemon-reload\n    systemctl restart status-page\n}\n\napply \"$1\"\nif [ \"$(curl -s --retry 5 --retry-delay 1 --retry-connrefused -o /dev/null -w '%{http_code}' http://localhost:8080/)\" = 200 ]; then\n    echo changed\nelse\n    apply \"$before\"\n    echo \"rolled back\"\n    exit 1\nfi\n"
+  },
+  "hints": [
+    "Order matters: check the argument, keep the copy, change, test, and only then report.",
+    "systemd reads a changed unit file only after systemctl daemon-reload.",
+    "A service can need a moment after a restart before it answers. curl can try again: --retry and --retry-connrefused.",
+    "curl -s -o /dev/null -w '%{http_code}' URL prints only the status code."
+  ],
+  "rootCause": "One way:\n\n[ $# -eq 1 ] && [ -f \"$1\" ] || exit 2\nunit=/etc/systemd/system/status-page.service\nbefore=/var/backups/change/status-page.service.before\nmkdir -p /var/backups/change\ncp \"$unit\" \"$before\" || exit 2\n\napply() {\n    cp \"$1\" \"$unit\"\n    systemctl daemon-reload\n    systemctl restart status-page\n}\n\napply \"$1\"\nif [ \"$(curl -s --retry 5 --retry-delay 1 --retry-connrefused -o /dev/null -w '%{http_code}' http://localhost:8080/)\" = 200 ]; then\n    echo changed\nelse\n    apply \"$before\"\n    echo \"rolled back\"\n    exit 1\nfi",
+  "takeaways": [
+    "Make the way back before the change, not after it fails.",
+    "A service can be active and still not do its job, so test what it serves."
+  ],
+  "approaches": [
+    {
+      "how": "Let curl's own exit code decide.",
+      "when": "Shorter, when any successful answer is enough.",
+      "solution": [
+        "[ $# -eq 1 ] && [ -f \"$1\" ] || exit 2",
+        "unit=/etc/systemd/system/status-page.service",
+        "mkdir -p /var/backups/change",
+        "cp \"$unit\" /var/backups/change/status-page.service.before || exit 2",
+        "cp \"$1\" \"$unit\" && systemctl daemon-reload && systemctl restart status-page",
+        "if curl -sf --retry 5 --retry-delay 1 --retry-connrefused http://localhost:8080/ > /dev/null; then",
+        "    echo changed",
+        "    exit 0",
+        "fi",
+        "cp /var/backups/change/status-page.service.before \"$unit\"",
+        "systemctl daemon-reload",
+        "systemctl restart status-page",
+        "echo \"rolled back\"",
+        "exit 1"
+      ]
+    }
+  ]
+}

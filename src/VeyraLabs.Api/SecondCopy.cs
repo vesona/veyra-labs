@@ -1,3 +1,5 @@
+using System.Text;
+using System.Security.Cryptography;
 using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
@@ -72,7 +74,7 @@ public static class SecondCopy
                 using var answer = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
                 if (answer.RootElement.ValueKind == JsonValueKind.Object && answer.RootElement.TryGetProperty("current", out var current))
                     return current.GetString() is { } version
-                        ? (version, prove is null || response.Headers.TryGetValues("X-Proof", out var proof) && proof.First() == prove(nonce))
+                        ? (version, prove is null || response.Headers.TryGetValues("X-Proof", out var proof) && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(proof.First()), Encoding.UTF8.GetBytes(prove(nonce))))
                         : null;
             }
             catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException)

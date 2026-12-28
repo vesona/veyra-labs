@@ -122,7 +122,13 @@ public static class PowerShellGrading
             File.WriteAllText(At(name), script, new UTF8Encoding(true));
         }
 
-        public string At(string relative) => System.IO.Path.Combine(Path, relative.Replace('/', System.IO.Path.DirectorySeparatorChar));
+        /// <summary>A file the exercise names, which must be inside this folder.</summary>
+        public string At(string relative)
+        {
+            var full = System.IO.Path.GetFullPath(System.IO.Path.Combine(Path, relative.Replace('/', System.IO.Path.DirectorySeparatorChar)));
+            return full.StartsWith(Path + System.IO.Path.DirectorySeparatorChar, StringComparison.Ordinal)
+                ? full : throw new InvalidOperationException($"'{relative}' is outside the folder of its case.");
+        }
 
         private static string Read(string path) => new FileInfo(path).Length > ReadLimit ? "(too large)" : File.ReadAllText(path);
 

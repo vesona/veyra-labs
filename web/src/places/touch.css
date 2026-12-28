@@ -27,3 +27,10 @@
   .touch-stick { bottom: calc(1rem + env(safe-area-inset-bottom)); left: max(4.5rem, env(safe-area-inset-left)); width: 6.5rem; height: 6.5rem; }
   .touch-use { bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
 }
+
+/* Nothing in a place zooms the page, menus and computers included: zoomed in, the room itself takes every touch, so
+   there would be no pinching back out. Text size is in the menu. The words over the room cannot be picked out. */
+@media (pointer: coarse) {
+  main:has(.room-host) { touch-action: pan-x pan-y; }
+  main:has(.room-host) > .pointer-events-none, main:has(.room-host) [aria-label='Your task'], .touch-layer { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+}

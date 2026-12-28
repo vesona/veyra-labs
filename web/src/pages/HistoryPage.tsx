@@ -1,4 +1,5 @@
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import RecordsPage from './RecordsPage'
 import AnsweredQuestions from '../components/AnsweredQuestions'
 import AttemptDetails from '../components/AttemptDetails'
 import { useListFilter } from '../components/ListFilter'
@@ -18,6 +19,11 @@ const since = (days: number) => new Date().setHours(0, 0, 0, 0) - days * 86_400_
 const ranges = [{ value: '', label: 'Any time' }, { value: '0', label: 'Today' }, { value: '6', label: 'Last 7 days' }, { value: '29', label: 'Last 30 days' }]
 
 export default function HistoryPage() {
+  const [query] = useSearchParams()
+  return query.get('view') === 'records' ? <RecordsPage /> : <Attempts />
+}
+
+function Attempts() {
   const { data: all, error, reload } = useApi<Attempt[]>('/api/attempts')
   const [range, setRange] = useRemembered('history.range', '')
   // A long history is drawn a page at a time: thousands of entries at once took the browser over a minute.

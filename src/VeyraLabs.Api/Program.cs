@@ -201,6 +201,7 @@ api.MapPost("/recording", async (HttpRequest request) =>
 #endif
 
 api.MapAttempts();
+api.MapChangeRecords();
 api.MapDesk();
 api.MapLabs(keyPath, dataDirectory);
 api.MapAi();

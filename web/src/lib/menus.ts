@@ -4,7 +4,7 @@ import type { Prefs } from './prefs'
 /** The tabs inside a page, as [text, link]. A page shows them with <SectionTabs set="..." />. */
 export const tabs = {
   Problems: [['Tickets', '/problems'], ['Questions', '/problems?view=questions']],
-  Progress: [['Skills', '/skills'], ['History', '/history']],
+  Progress: [['Skills', '/skills'], ['History', '/history'], ['Change records', '/history?view=records']],
   SOC: [['Alert queue', '/soc'], ['Investigations', '/soc?view=investigations'], ['Rule tuning', '/soc?view=tuning']],
 }
 
@@ -67,6 +67,7 @@ export const sections = [
       { to: '/skills#summary', label: 'Strong points', note: 'A short summary by your AI model' },
       { to: '/history', label: 'History', note: 'Every problem you took' },
       { to: '/history#answered', label: 'Answered questions', note: 'Right and wrong answers' },
+      { to: '/history?view=records', label: 'Change records', note: 'What you wrote down after jobs' },
       { to: '/skills#scoring', label: 'How it is scored', note: 'What moves a skill' },
     ],
   },

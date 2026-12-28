@@ -1,6 +1,7 @@
 using System.Text.Json;
 using VeyraLabs.Api.Learning;
 using VeyraLabs.Api.Questions;
+using VeyraLabs.Api.Services;
 
 namespace VeyraLabs.Api.Data;
 
@@ -24,6 +25,16 @@ public sealed partial class Store
 
     public void AddLessonRun(LessonRun run) => Execute("INSERT INTO lesson_runs(lesson_id, correct, total, at) VALUES($l,$r,$n,$t)",
         ("$l", run.LessonId), ("$r", run.Right), ("$n", run.Total), ("$t", Text(run.At)));
+
+    public ChangeRecord? FindChangeRecord(string attemptId) => Query("SELECT json FROM change_records WHERE attempt_id=$a",
+        r => JsonSerializer.Deserialize(r.GetString(0), AppJson.Default.ChangeRecord), ("$a", attemptId)).FirstOrDefault();
+
+    public Dictionary<string, ChangeRecord> ChangeRecords() => Query("SELECT attempt_id, json FROM change_records",
+        r => (Id: r.GetString(0), Record: JsonSerializer.Deserialize(r.GetString(1), AppJson.Default.ChangeRecord)!)).ToDictionary(x => x.Id, x => x.Record);
+
+    public void SaveChangeRecord(string attemptId, ChangeRecord record) => Execute(
+        "INSERT INTO change_records VALUES($a,$j) ON CONFLICT(attempt_id) DO UPDATE SET json=$j",
+        ("$a", attemptId), ("$j", JsonSerializer.Serialize(record, AppJson.Default.ChangeRecord)));
 
     /// <summary>The set in which each question was last shown, counting up from 1.</summary>
     public Dictionary<string, long> ShownQuestions() =>

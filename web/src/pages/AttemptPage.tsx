@@ -22,6 +22,7 @@ import SaveControls from '../components/SaveControls'
 import SessionControls from '../components/SessionControls'
 import { Fold, Hint } from '../components/disclosure'
 import { ExplanationReview, TutorChat } from '../components/Debrief'
+import ChangeRecord from '../components/ChangeRecord'
 import ProjectBrief from '../components/ProjectBrief'
 import ScriptEditor from '../components/ScriptEditor'
 import { openScript } from '../lib/scriptEditor'
@@ -215,6 +216,7 @@ export default function AttemptPage() {
             {attempt.debrief.layers && <LayerReview review={attempt.debrief.layers} />}
             {attempt.debrief.note && <NoteFeedback note={attempt.debrief.note} />}
             {attempt.explanation && <ExplanationReview attempt={attempt} onReviewed={(review) => setData({ ...attempt, review })} />}
+            {attempt.status === 'completed' && <ChangeRecord attempt={attempt.id} />}
             <TutorChat attempt={attempt} onAnswered={reload} />
           </>
         )}

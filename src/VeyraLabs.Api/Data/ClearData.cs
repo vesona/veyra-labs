@@ -35,7 +35,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
 
     private const string Work = "Your work", Setup = "App setup", Files = "Downloads and keys";
 
-    private static readonly string[] AttemptTables = ["hints", "reviews", "tutor_messages", "sim_states", "events", "writing_optional", "steps"];
+    private static readonly string[] AttemptTables = ["hints", "reviews", "tutor_messages", "sim_states", "events", "writing_optional", "steps", "change_records"];
     private static readonly string[] QuestionTables = ["question_answers", "shown_questions", "model_questions"];
     private static readonly string[] LessonTables = ["lesson_runs"];
     private static readonly string[] ChatTables = ["chat_sessions", "chat_messages"];
@@ -122,7 +122,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
 
         DataPart[] parts =
         [
-            Attempted("problems", "Problem history", "attempt", "attempts", "Scores, XP, hints, tutor chats and saved simulated servers.", all),
+            Attempted("problems", "Problem history", "attempt", "attempts", "Scores, XP, hints, tutor chats, change records and saved simulated servers.", all),
             Attempted("projects", "Project history", "attempt", "attempts", "Your scores and progress on projects.", all),
             Attempted("investigations", "Investigations and SOC shifts", "attempt", "attempts", "Answers, scores and the generated logs.", all, caseBytes + Size(Tuning)),
             new("places", Work, "3D places and office", "Saved rooms and reports",

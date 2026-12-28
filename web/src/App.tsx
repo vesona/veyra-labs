@@ -143,7 +143,7 @@ export default function App() {
           <Route path="/operations" element={<OperationsPage />} />
           <Route path="/soc" element={<SocPage />} />
           <Route path="/noc" element={<NocPage />} />
-          <Route path="/builder" element={<BuilderPage />} />
+          <Route path="/builder/:job?" element={<BuilderPage />} />
           <Route path="/create/:id" element={<CreatePage />} />
           <Route path="/attempts/:id" element={<AttemptPage />} />
           <Route path="/sandbox/:id" element={<SandboxPage />} />

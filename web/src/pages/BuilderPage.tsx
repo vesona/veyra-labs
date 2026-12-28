@@ -1,8 +1,10 @@
 /** The network builder: a place with nothing plugged in, built up a step at a time and tested. */
 import { useEffect, useState, type KeyboardEvent, type PointerEvent as ReactPointer } from 'react'
+import { Link, useParams } from 'react-router'
 import '../builder/builder.css'
 import DeviceWindow, { type Console } from '../builder/DeviceWindow'
-import { BOXES, firstOffice as job, newBox, nextMove, PLAN, unmet, type Box, type Move } from '../builder/jobs'
+import { BOXES, newBox, nextMove, PLAN, unmet, type Box, type Job, type Move } from '../builder/job'
+import { JOBS } from '../builder/jobs'
 import Plan, { type Asked, type View } from '../builder/Plan'
 import { cableEffect, sizeOf } from '../builder/ports'
 import BackToOperations from '../components/BackToOperations'
@@ -13,36 +15,44 @@ import { add, connect, linkAt, move, node, remove, unplug, type End, type Wired 
 
 /** `shown` is set once "Show me how" has been used, and `done` when every step passed a test. */
 type Saved = { layout: number; w: Wired; step: number; hints: number; shown: boolean; done: boolean }
-const KEY = 'veyralabs.builder.v2'
-const fresh = (layout = 0): Saved => ({ layout, w: job.start(layout), step: 0, hints: 0, shown: false, done: false })
-function stored(): Saved {
+// The first job keeps the name it was saved under before there were others.
+const keyOf = (job: Job) => job === JOBS[0] ? 'veyralabs.builder.v2' : `veyralabs.builder.v2.${job.id}`
+const fresh = (job: Job, layout = 0): Saved => ({ layout, w: job.start(layout), step: 0, hints: 0, shown: false, done: false })
+function read(job: Job): Saved | undefined {
   try {
-    return (JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null) ?? fresh()
-  } catch { return fresh() }
+    return (JSON.parse(localStorage.getItem(keyOf(job)) ?? 'null') as Saved | null) ?? undefined
+  } catch { return }
 }
 const HINT_KINDS = ['What to look at', 'What to do', 'Exactly how']
 const home: View = { x: 0, y: 0, z: 1 }
 const heading = 'mb-2 border-b border-line pb-1 text-xs font-semibold tracking-wider text-muted uppercase'
 
 /** Kept inside the room it is over, and beside whatever is already there, so that nothing hides another. */
-function freeSpot(w: Wired, id: string, kind: Box['kind'], x: number, y: number) {
+function freeSpot(job: Job, w: Wired, id: string, kind: Box['kind'], x: number, y: number) {
   const size = sizeOf(kind)
   const clear = (at: { x: number; y: number }) => w.nodes.every((n) => n.id === id || Math.abs(n.x - at.x) >= (size.w + sizeOf(n.kind).w) / 2 + 6 || Math.abs(n.y - at.y) >= (size.h + sizeOf(n.kind).h) / 2 + 6)
   for (let away = 0; away <= PLAN.w; away += 20) {
-    for (const at of [inRoom(kind, x + away, y), inRoom(kind, x - away, y)]) if (clear(at)) return at
+    for (const at of [inRoom(job, kind, x + away, y), inRoom(job, kind, x - away, y)]) if (clear(at)) return at
   }
-  return inRoom(kind, x, y)
+  return inRoom(job, kind, x, y)
 }
 
-function inRoom(kind: Box['kind'], x: number, y: number) {
+function inRoom(job: Job, kind: Box['kind'], x: number, y: number) {
   const room = job.rooms.find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) ?? job.rooms.at(-1)!
   const { w, h } = sizeOf(kind)
   return { x: Math.round(Math.min(room.x + room.w - w / 2 - 8, Math.max(room.x + w / 2 + 8, x))), y: Math.round(Math.min(room.y + room.h - h / 2 - 28, Math.max(room.y + h / 2 + 24, y))) }
 }
 
 export default function BuilderPage() {
-  const [saved, setSaved] = useState(stored)
-  useEffect(() => localStorage.setItem(KEY, JSON.stringify(saved)), [saved])
+  const { job: wanted } = useParams()
+  const job = JOBS.find((j) => j.id === wanted) ?? JOBS[0]
+  // Each job starts from its own saved state, so changing jobs starts the view afresh.
+  return <Building key={job.id} job={job} />
+}
+
+function Building({ job }: { job: Job }) {
+  const [saved, setSaved] = useState(() => read(job) ?? fresh(job))
+  useEffect(() => localStorage.setItem(keyOf(job), JSON.stringify(saved)), [job, saved])
   // For the headless playthrough only; left out of a release build.
   useEffect(() => dev('builder', { get: () => saved, set: setSaved }))
   const { w, step, layout } = saved
@@ -97,7 +107,7 @@ export default function BuilderPage() {
       setOpen(undefined)
       setSaid(`${n.name} is back in the tray. Undo brings it back.`)
     },
-    move: (id, x, y) => { const n = node(w, id); if (n.kind === 'switch' || n.kind === 'router') { const to = freeSpot(w, id, n.kind, x, y); change(move(w, id, to.x, to.y)) } },
+    move: (id, x, y) => { const n = node(w, id); if (n.kind === 'switch' || n.kind === 'router') { const to = freeSpot(job, w, id, n.kind, x, y); change(move(w, id, to.x, to.y)) } },
     say: setSaid,
   }
 
@@ -106,7 +116,7 @@ export default function BuilderPage() {
   const left = (box: (typeof tray)[number]) => box.most - w.nodes.filter((n) => n.kind === box.kind).length
   const put = (kind: Box['kind'], x: number, y: number) => {
     if (w.nodes.some((n) => n.kind === kind)) return
-    const at = freeSpot(w, kind, kind, x, y)
+    const at = freeSpot(job, w, kind, kind, x, y)
     change(add(w, newBox(kind, at.x, at.y)))
     setSaid(kind === 'switch' ? 'The switch is in. Now cable things to it.' : 'The router is in. Its LAN port faces the office, its Internet port the provider.')
   }
@@ -141,13 +151,13 @@ export default function BuilderPage() {
       setWalk(undefined)
       return setSaid(`${current.title}: that works. Now step ${next + 1}.`)
     }
-    setSaid('Everything works. The office is ready to open.')
+    setSaid(job.done)
     if (!saved.done && !saved.shown) void fetch(`/api/places/jobs/${job.id}`, { method: 'POST' })
     setSaved((s) => ({ ...s, step: job.steps.length - 1, done: true }))
   }
 
   const restart = (next: number) => {
-    setSaved(fresh(next % job.layouts))
+    setSaved(fresh(job, next % job.layouts))
     setPast([])
     setTested(false)
     setOpen(undefined)
@@ -185,9 +195,19 @@ export default function BuilderPage() {
       <BackToOperations />
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-ink pb-2">
         <h1 className="font-serif text-2xl font-semibold">Network builder</h1>
-        <span className="text-muted">{job.title}</span>
+        <nav aria-label="Jobs" className="flex flex-wrap gap-x-3 text-sm">
+          {JOBS.map((other) => {
+            const finished = other === job ? saved.done : read(other)?.done
+            return (
+              <Link key={other.id} to={other === JOBS[0] ? '/builder' : `/builder/${other.id}`} aria-current={other === job ? 'page' : undefined}
+                className={cn('border-b-2 py-0.5', other === job ? 'border-accent font-semibold' : 'border-transparent text-muted hover:text-ink')}>
+                {other.title}{finished && <span className="text-good"> ✓<span className="sr-only"> done</span></span>}
+              </Link>
+            )
+          })}
+        </nav>
         <span className="ml-auto flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted">Tray:</span>
+          {tray.length > 0 && <span className="text-sm text-muted">Tray:</span>}
           {tray.map((box) => (
             <Button key={box.kind} variant="secondary" size="sm" className="cursor-grab touch-none border-dashed select-none" disabled={!left(box)}
               onPointerDown={lift(box.kind, box.name)}
@@ -213,7 +233,7 @@ export default function BuilderPage() {
         </section>
         <aside aria-label="The job" className="flex flex-col gap-4">
           {open && w.nodes.some((n) => n.id === open) ? (
-            <DeviceWindow w={w} id={open} console={consoles[open]} keep={(next) => setConsoles({ ...consoles, [open]: next })} change={change}
+            <DeviceWindow w={w} job={job} id={open} console={consoles[open]} keep={(next) => setConsoles({ ...consoles, [open]: next })} change={change}
               close={() => { setOpen(undefined); document.querySelector<SVGElement>(`[data-device="${open}"]`)?.focus() }}
               connect={join} unplug={asked.unplug} remove={() => asked.remove(open)} say={setSaid} />
           ) : !tested && <p className="reading-face">{job.brief}</p>}
@@ -243,11 +263,11 @@ export default function BuilderPage() {
             <section aria-label="Show me how" className="note">
               {walk.at < walk.moves.length
                 ? <><p className="mb-2">Watching one way of doing it, move {walk.at + 1} of {walk.moves.length}.</p><Button size="sm" onClick={showNext}>Show the next move</Button></>
-                : <><p className="mb-2">That is one way, not the only one. Now build it yourself in a different office.</p><Button size="sm" onClick={() => restart(layout + 1)}>Start again, differently</Button></>}
+                : <><p className="mb-2">That is one way, not the only one. Now build it yourself, laid out differently.</p><Button size="sm" onClick={() => restart(layout + 1)}>Start again, differently</Button></>}
               <Button variant="ghost" size="sm" onClick={() => setWalk(undefined)}>Stop showing</Button>
             </section>
           ) : saved.done ? (
-            <div><Button onClick={() => restart(layout + 1)}>Build it again, in a different office</Button></div>
+            <div><Button onClick={() => restart(layout + 1)}>Build it again, laid out differently</Button></div>
           ) : (
             <section aria-label="Help" className="flex flex-col items-start gap-2">
               {current.hints.slice(0, saved.hints).map((hint, i) => <p key={hint} className="border-l-2 border-accent pl-2"><strong>{HINT_KINDS[i]}.</strong> {hint}</p>)}

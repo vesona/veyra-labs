@@ -6,18 +6,25 @@
 import { emptySite, type Config, type Site, type Switch } from './model'
 
 export const PORTS = 12
-/** A router's two ports. */
-export const LAN = 1, WAN = 2
+/** A router's ports. The third, to another office, is there only where the router has a `line`. */
+export const LAN = 1, WAN = 2, LINE = 3
 
 export type Kind = 'pc' | 'printer' | 'switch' | 'router' | 'socket'
 export const PORT_COUNT: Record<Kind, number> = { pc: 1, printer: 1, switch: PORTS, router: 2, socket: 1 }
 
-/** `fixed` things belong to the place: they cannot be moved or taken away. `x` and `y` are the middle, on the plan. */
-export type Node = { id: string; kind: Kind; name: string; x: number; y: number; fixed?: boolean; sw?: Switch }
+/** Where else a router sends things. `to` is a network such as `192.168.2.0/24`, or `default` for everything else. */
+export type Route = { to: string; via: string }
+/**
+ * `fixed` things belong to the place: they cannot be moved or taken away. `x` and `y` are the middle, on the plan.
+ * `line` is a router's address on the link to another office, empty until somebody gives it one.
+ */
+export type Node = { id: string; kind: Kind; name: string; x: number; y: number; fixed?: boolean; sw?: Switch; line?: string; routes?: Route[] }
+export const portCount = (n: Node) => n.kind === 'router' && n.line !== undefined ? LINE : PORT_COUNT[n.kind]
 export type End = { node: string; port: number }
 export type Link = { id: string; a: End; b: End }
-/** One network the router looks after. VLAN 1 travels untagged. */
-export type Network = { name: string; vlan: number; ip: string; dhcp: boolean }
+/** One network a router looks after. VLAN 1 travels untagged. `router` is left out where there is only one. */
+export type Network = { name: string; vlan: number; ip: string; dhcp: boolean; router?: string }
+export const routerOf = (n: Network) => n.router ?? 'router'
 /** `to` is a network's name or `Internet`. The first rule that fits decides, and what no rule fits is blocked. */
 export type Rule = { from: string; to: string; action: 'Allow' | 'Block' }
 export type Wired = { nodes: Node[]; links: Link[]; nets: Network[]; rules: Rule[] }
@@ -59,17 +66,61 @@ export const addNetwork = (w: Wired, net: Network): Wired =>
 export const removeNetwork = (w: Wired, name: string): Wired =>
   ({ ...w, nets: w.nets.filter((n) => n.name !== name), rules: w.rules.filter((r) => r.from !== name && r.to !== name) })
 
+// Addresses. Every network here is a /24: the first three numbers name it.
+
+const isAddress = (ip: string) => { const parts = ip.split('.'); return parts.length === 4 && parts.every((p) => /^\d{1,3}$/.test(p) && Number(p) < 256) }
+const bits = (ip: string) => ip.split('.').reduce((n, p) => n * 256 + Number(p), 0)
+const within = (ip: string, base: string, length: number) => Math.floor(bits(ip) / 2 ** (32 - length)) === Math.floor(bits(base) / 2 ** (32 - length))
+export const sameNetwork = (a: string, b: string) => isAddress(a) && isAddress(b) && within(a, b, 24)
+
+/** What is wrong with an address somebody gives a router, or nothing. */
+function addressFault(ip: string): string | undefined {
+  if (!isAddress(ip)) return `${ip || 'That'} is not an address. It is four numbers from 0 to 255 with dots between.`
+  const [a, b, , d] = ip.split('.').map(Number)
+  if (!(a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31))) return 'Use a private address, one starting 192.168. or 10.'
+  if (d === 0 || d === 255) return 'The last number cannot be 0 or 255.'
+}
+
 /** What is wrong with a network somebody wants to add, or nothing. */
 export function networkFault(w: Wired, net: Network): string | undefined {
   if (!net.name || net.name === 'Internet') return 'Give the network a name.'
   if (w.nets.some((n) => n.name === net.name)) return `There is already a network called ${net.name}.`
-  if (w.nets.some((n) => n.vlan === net.vlan)) return 'The router already has a network there. One is enough for this.'
-  const parts = net.ip.split('.')
-  if (parts.length !== 4 || !parts.every((p) => /^\d{1,3}$/.test(p) && Number(p) < 256)) return `${net.ip || 'That'} is not an address. It is four numbers from 0 to 255 with dots between.`
-  const [a, b] = parts.map(Number)
-  if (!(a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31))) return 'Use a private address, one starting 192.168. or 10.'
-  if (parts[3] === '0' || parts[3] === '255') return 'The last number cannot be 0 or 255.'
+  if (!Number.isInteger(net.vlan) || net.vlan < 1 || net.vlan > 4094) return 'A VLAN is a number from 1 to 4094.'
+  if (w.nets.some((n) => routerOf(n) === routerOf(net) && n.vlan === net.vlan)) return 'The router already has a network there. One is enough for this.'
+  const wrong = addressFault(net.ip)
+  if (wrong) return wrong
+  if (w.nets.some((n) => sameNetwork(n.ip, net.ip)) || w.nodes.some((n) => n.line && sameNetwork(n.line, net.ip))) return 'Another network already starts with those three numbers. Each network needs its own.'
 }
+
+/** What is wrong with a router's address on the link between offices, or nothing. */
+export const lineFault = (w: Wired, ip: string) =>
+  addressFault(ip) ?? (w.nets.some((n) => sameNetwork(n.ip, ip)) ? 'An office network already starts with those numbers. The link is a network of its own.'
+    : w.nodes.some((n) => n.line === ip) ? 'The other router already has that address.' : undefined)
+
+/** A destination as a route keeps it, or nothing when it is not one. */
+export function destination(text: string): { to: string; base: string; length: number } | undefined {
+  const typed = text.trim().toLowerCase()
+  if (typed === 'default' || typed === '0.0.0.0/0') return { to: 'default', base: '0.0.0.0', length: 0 }
+  const [base, after] = typed.split('/'), length = after === undefined ? 24 : Number(after)
+  if (!isAddress(base) || !Number.isInteger(length) || length < 8 || length > 32 || bits(base) % 2 ** (32 - length)) return
+  return { to: `${base}/${length}`, base, length }
+}
+
+/** What is wrong with a route somebody wants to add, or nothing. */
+export function routeFault(w: Wired, router: string, route: Route): string | undefined {
+  const to = destination(route.to)
+  if (!to) return 'Write a whole network, such as 192.168.5.0/24, or default.'
+  const line = node(w, router).line
+  if (!line) return 'Give this router its address on the office link first.'
+  if (!sameNetwork(line, route.via) || line === route.via) return `The next router has to be on the link: an address that starts like ${line}, and is not this router's own.`
+  if (node(w, router).routes?.some((r) => r.to === to.to)) return `There is already a route to ${to.to}.`
+}
+
+const setNode = (w: Wired, id: string, change: Partial<Node>): Wired => ({ ...w, nodes: w.nodes.map((n) => n.id === id ? { ...n, ...change } : n) })
+export const setLine = (w: Wired, router: string, ip: string) => setNode(w, router, { line: ip })
+export const addRoute = (w: Wired, router: string, route: Route) =>
+  setNode(w, router, { routes: [...node(w, router).routes ?? [], { to: destination(route.to)!.to, via: route.via }] })
+export const removeRoute = (w: Wired, router: string, to: string) => setNode(w, router, { routes: node(w, router).routes?.filter((r) => r.to !== to) })
 
 /** One switch as the switch console sees a site. */
 export function siteOf(w: Wired, id: string): Site {
@@ -116,7 +167,7 @@ function flood(w: Wired, from: End, saved: boolean): Arrival[] {
 export function gatewayOf(w: Wired, id: string, saved = false) {
   if (!linkAt(w, id, 1)) return
   const at = flood(w, { node: id, port: 1 }, saved).find((x) => node(w, x.node).kind === 'router' && x.port === LAN)
-  return at && { router: at.node, net: w.nets.find((n) => n.vlan === (at.tag ?? 1)), path: at.path }
+  return at && { router: at.node, net: w.nets.find((n) => routerOf(n) === at.node && n.vlan === (at.tag ?? 1)), path: at.path }
 }
 
 export type Address = { ip: string; /** The network that gave it. Left out, the device made the address up. */ net?: Network }
@@ -132,6 +183,32 @@ export function addressOf(w: Wired, id: string, saved = false): Address | undefi
 
 const allowed = (w: Wired, from: string, to: string) => w.rules.find((r) => r.from === from && r.to === to)?.action === 'Allow'
 
+/**
+ * Carries something from a router towards an address, or towards the internet, one router at a time. The answer is
+ * where it arrives and the cables on the way. Nothing when some router on the way does not know where to send it.
+ */
+export function travel(w: Wired, router: string, to: string): { router: string; net?: Network; path: string[] } | undefined {
+  const path: string[] = []
+  let at = router
+  // A few hops are enough here, and stop two routers passing something back and forth for ever.
+  for (let hop = 0; hop < 4; hop++) {
+    const net = w.nets.find((n) => routerOf(n) === at && sameNetwork(n.ip, to))
+    if (net) return { router: at, net, path }
+    const out = linkAt(w, at, WAN)
+    if (to === 'internet' && out && node(w, farEnd(out, at, WAN).node).kind === 'socket') return { router: at, path: [...path, out.id] }
+    // The route with the longest prefix that covers the address wins. Only `default` covers the internet.
+    const best = (node(w, at).routes ?? []).map((r) => ({ ...destination(r.to)!, via: r.via }))
+      .filter((r) => r.length === 0 || (to !== 'internet' && within(to, r.base, r.length)))
+      .sort((a, b) => b.length - a.length)[0]
+    const link = linkAt(w, at, LINE)
+    if (!best || !link) return
+    const next = node(w, farEnd(link, at, LINE).node)
+    if (next.line !== best.via || !sameNetwork(node(w, at).line ?? '', best.via)) return
+    path.push(link.id)
+    at = next.id
+  }
+}
+
 /** The cables a connection runs over, or nothing when it does not get through. `to` is a device or `internet`. */
 export function reach(w: Wired, from: string, to: string, saved = false): string[] | undefined {
   if (!linkAt(w, from, 1)) return
@@ -139,13 +216,19 @@ export function reach(w: Wired, from: string, to: string, saved = false): string
   if (to === 'internet') {
     const way = gatewayOf(w, from, saved)
     if (!a.net || !way || !allowed(w, a.net.name, 'Internet')) return
-    const out = linkAt(w, way.router, WAN)
-    return out && node(w, farEnd(out, way.router, WAN).node).kind === 'socket' ? [...way.path, out.id] : undefined
+    const out = travel(w, way.router, 'internet')
+    // The answer has to find its way back as well.
+    return out && travel(w, out.router, a.ip)?.net === a.net ? [...way.path, ...out.path] : undefined
   }
   // On the same piece of network, devices find each other even with addresses they made up.
   const direct = flood(w, { node: from, port: 1 }, saved).find((x) => x.node === to && x.tag === undefined)
   if (direct) return direct.path
   const b = addressOf(w, to, saved)
-  if (!b?.net || !a.net || a.net === b.net || !allowed(w, a.net.name, b.net.name)) return
-  return [...gatewayOf(w, from, saved)!.path, ...gatewayOf(w, to, saved)!.path]
+  if (!b?.net || !a.net || a.net === b.net) return
+  // A router's own networks are kept apart unless a rule allows it. What comes from the other office is your own.
+  if (routerOf(a.net) === routerOf(b.net) && !allowed(w, a.net.name, b.net.name)) return
+  const near = gatewayOf(w, from, saved)!, far = gatewayOf(w, to, saved)!
+  const there = travel(w, near.router, b.ip)
+  if (there?.net !== b.net || travel(w, far.router, a.ip)?.net !== a.net) return
+  return [...near.path, ...there.path, ...far.path]
 }

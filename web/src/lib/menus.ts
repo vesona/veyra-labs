@@ -56,7 +56,7 @@ export const sections = [
       { to: '/soc?view=tuning', label: 'Rule tuning', note: 'Catch attacks without drowning in alarms' },
       { to: '/soc?view=settings', label: 'Shift settings', note: 'Length, difficulty, cases and AI help' },
       { to: '/noc', label: 'Network operations', note: 'NOC: keep a company’s network working' },
-      { to: '/builder', label: 'Network builder', note: 'Cable and set up a new office' },
+      { to: '/builder', label: 'Network builder', note: 'Set up offices: cables, VLANs and routes' },
     ],
   },
   {

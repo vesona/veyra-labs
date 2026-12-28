@@ -19,7 +19,7 @@ we cannot run for real, and the pages say that it is simulated.
 | `model.ts` | The `Site` type and every change and question: cables, switch, addresses, DHCP, DNS, reachability, firewall, computers, accounts, shares, detection rules, events |
 | `scenario.ts` | `Scenario` and `grade` |
 | `warehouse.ts` | The warehouse as it should be, and checks its jobs share |
-| `wired.ts` | A network somebody builds (`/builder`): several switches, the cables between everything, a router's networks and rules, and what reaches what. It shares the switch settings, so the switch console works on these too. Jobs are in `web/src/builder/jobs.ts` |
+| `wired.ts` | A network somebody builds (`/builder`): several switches, the cables between everything, each router's networks, rules and routes, and what reaches what. It shares the switch settings, so the switch console works on these too. Jobs are in `web/src/builder/`: `job.ts` says what a job is made of, and each job has its own file, listed in `jobs.ts` |
 | `map.ts` | Any site as a drawing of ports and links, for `components/NetworkMap.tsx` |
 | `scenarios/*.ts` | One job each |
 

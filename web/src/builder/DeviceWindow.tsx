@@ -5,14 +5,15 @@ import { prompt, run, type Mode } from '../cases/warehouse/cli'
 import { Button, cn } from '../components/ui'
 import Computer from '../places/Computer'
 import { Words } from '../places/Help'
-import { addNetwork, addressOf, configureSwitch, farEnd, linkAt, networkFault, node, PORT_COUNT, reach, removeNetwork, siteOf, type End, type Wired } from '../site/wired'
+import { addressOf, configureSwitch, farEnd, linkAt, node, portCount, reach, siteOf, type End, type Wired } from '../site/wired'
+import type { Job } from './job'
 import { portName } from './ports'
+import { field, Networks, Routes } from './RouterPage'
 
 export type Console = { mode: Mode; lines: string[] }
-const field = 'border border-rule bg-bg px-2 py-1'
 
-export default function DeviceWindow({ w, id, console: kept, keep, change, close, connect, unplug, remove, say }: {
-  w: Wired; id: string
+export default function DeviceWindow({ w, job, id, console: kept, keep, change, close, connect, unplug, remove, say }: {
+  w: Wired; job: Job; id: string
   console?: Console; keep: (next: Console) => void
   change: (next: Wired) => void
   close: () => void
@@ -26,7 +27,7 @@ export default function DeviceWindow({ w, id, console: kept, keep, change, close
   useEffect(() => { box.current?.querySelector<HTMLElement>('input, select, button')?.focus({ preventScroll: true }) }, [id])
   const name = n.name.toLowerCase().replaceAll(' ', '')
   const now = kept ?? { mode: { at: 'exec' } as Mode, lines: [`${n.name}, a simulated switch. Type ? for the commands.`] }
-  const parts = n.kind === 'pc' ? 'Computer' : n.kind === 'socket' ? 'The way to the internet' : n.kind === 'printer' ? 'Network printer' : n.kind === 'router' ? 'Between your office and the provider' : 'Joins the office together'
+  const parts = n.kind === 'pc' ? 'Computer' : n.kind === 'socket' ? 'The way to the internet' : n.kind === 'printer' ? 'Network printer' : n.kind === 'router' ? (n.line === undefined ? 'Between your office and the provider' : 'Joins this office to the others') : 'Joins the office together'
   return (
     <div ref={box} role="dialog" aria-label={n.name} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close() } }}
       className="appear border border-line bg-surface text-sm">
@@ -38,9 +39,10 @@ export default function DeviceWindow({ w, id, console: kept, keep, change, close
         <button type="button" aria-label="Close" onClick={close} className="-mr-1 cursor-pointer p-1 text-muted hover:text-ink"><X size={18} /></button>
       </div>
       <div className="flex flex-col divide-y divide-line px-4">
-        {n.kind === 'router' && <Part title="Networks"><RouterPage w={w} change={change} say={say} /></Part>}
+        {n.kind === 'router' && <Part title="Networks"><Networks key={id} w={w} router={n} vlans={job.vlans} change={change} say={say} /></Part>}
+        {n.kind === 'router' && n.line !== undefined && <Part title="Office link and routes"><Routes key={id} w={w} router={n} change={change} say={say} /></Part>}
         {n.kind === 'switch' && <Part title="Console">
-          <p className="mb-2">A switch works as it comes, so there is nothing to set up in this job. This is its console, for later.</p>
+          <p className="mb-2">{job.console}</p>
           <Computer book="switch" prompt={prompt(now.mode, name)} lines={now.lines} send={(line) => {
             const site = siteOf(w, id), next = run(site, now.mode, line)
             if (next.site.switch !== site.switch) change(configureSwitch(w, id, next.site.switch!))
@@ -60,7 +62,7 @@ export default function DeviceWindow({ w, id, console: kept, keep, change, close
 }
 
 /** Which terms each kind of device brings up. */
-const GLOSSARY = { pc: 'IP address, gateway, ping, DHCP', printer: 'IP address, gateway, ping, DHCP', router: 'router, DHCP, LAN, IP address', switch: 'switch, port', socket: 'router' }
+const GLOSSARY = { pc: 'IP address, gateway, ping, DHCP', printer: 'IP address, gateway, ping, DHCP', router: 'router, DHCP, LAN, IP address', switch: 'switch, port, VLAN, trunk', socket: 'router' }
 
 const Part = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="py-3">
@@ -68,46 +70,6 @@ const Part = ({ title, children }: { title: string; children: ReactNode }) => (
     {children}
   </section>
 )
-
-function RouterPage({ w, change, say }: { w: Wired; change: (next: Wired) => void; say: (text: string) => void }) {
-  const [failure, setFailure] = useState('')
-  const add = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const data = new FormData(e.currentTarget)
-    const net = { name: String(data.get('name')).trim(), vlan: 1, ip: String(data.get('ip')).trim(), dhcp: data.has('dhcp') }
-    const wrong = networkFault(w, net)
-    setFailure(wrong ?? '')
-    if (wrong) return
-    change(addNetwork(w, net))
-    say(`Network ${net.name} added.${net.dhcp ? ' Devices that reach the router’s LAN port now get an address.' : ''}`)
-  }
-  if (w.nets.length) return <>
-    {w.nets.map((net) => (
-      <div key={net.name} className="flex items-start justify-between gap-3">
-        <div>
-          <p className="font-semibold">{net.name}</p>
-          <p>Router’s address <span className="font-mono">{net.ip}</span></p>
-          <p>Hands out addresses (DHCP): {net.dhcp ? 'on' : 'off'}</p>
-        </div>
-        <Button variant="secondary" size="sm" onClick={() => change(removeNetwork(w, net.name))}>Remove</Button>
-      </div>
-    ))}
-    <p className="mt-2 text-muted">Its people may use the internet.</p>
-  </>
-  return (
-    <form onSubmit={add} className="flex flex-col gap-3">
-      <p>None yet, so the router has no addresses to hand out.</p>
-      <label className="flex flex-col gap-1 font-semibold">Name<input name="name" maxLength={12} placeholder="Office" className={`${field} font-normal`} /></label>
-      <label className="flex flex-col gap-1 font-semibold">The router’s own address
-        <input name="ip" placeholder="192.168.1.1" inputMode="decimal" className={`${field} font-mono font-normal`} />
-        <span className="font-normal text-muted">Home and office networks usually start 192.168. The others get the same first three numbers.</span>
-      </label>
-      <label className="flex items-center gap-2"><input type="checkbox" name="dhcp" defaultChecked /> <span>Hand out addresses by itself (DHCP)</span></label>
-      <div><Button type="submit" size="sm">Add network</Button></div>
-      {failure && <p role="alert" className="text-bad">{failure}</p>}
-    </form>
-  )
-}
 
 function Desk({ w, id }: { w: Wired; id: string }) {
   const others = w.nodes.filter((o) => o.id !== id && (o.kind === 'pc' || o.kind === 'printer'))
@@ -140,7 +102,7 @@ function Desk({ w, id }: { w: Wired; id: string }) {
 /** The same cabling without dragging, in words. */
 function Cables({ w, id, connect, unplug }: { w: Wired; id: string; connect: (a: End, b: End) => void; unplug: (link: string) => void }) {
   const n = node(w, id)
-  const ports = (of: string) => Array.from({ length: PORT_COUNT[node(w, of).kind] }, (_, i) => ({ node: of, port: i + 1 }))
+  const ports = (of: string) => Array.from({ length: portCount(node(w, of)) }, (_, i) => ({ node: of, port: i + 1 }))
   const free = (e: End) => !linkAt(w, e.node, e.port)
   const mine = ports(id), far = w.nodes.filter((o) => o.id !== id).flatMap((o) => ports(o.id)).filter(free)
   const linked = mine.flatMap((e) => { const link = linkAt(w, e.node, e.port); return link ? [{ link, here: e, there: farEnd(link, e.node, e.port) }] : [] })

@@ -3,8 +3,8 @@
  * everything can be done from the keyboard too. It changes nothing itself: it says what was asked for.
  */
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointer } from 'react'
-import { addressOf, farEnd, LAN, linkAt, node, PORT_COUNT, type End, type Kind, type Node, type Wired } from '../site/wired'
-import { PLAN, type Flow, type Room } from './jobs'
+import { addressOf, farEnd, LAN, linkAt, node, portCount, routerOf, WAN, type End, type Kind, type Node, type Wired } from '../site/wired'
+import { PLAN, type Flow, type Room } from './job'
 import { portHelp, portName, sizeOf } from './ports'
 
 export type View = { x: number; y: number; z: number }
@@ -24,7 +24,7 @@ export type Asked = {
 function portAt(w: Wired, end: End) {
   const n = node(w, end.node), { h } = sizeOf(n.kind)
   if (n.kind === 'switch') return { x: n.x - 132 + (end.port - 1) * 24, y: n.y - h / 2 + 24, out: 0 }
-  if (n.kind === 'router') return { x: n.x + (end.port === LAN ? -55 : 55), y: n.y - h / 2, out: -1 }
+  if (n.kind === 'router') return { x: n.x + (end.port === LAN ? -55 : end.port === WAN ? 55 : 0), y: n.y - h / 2, out: -1 }
   if (n.kind === 'socket') return { x: n.x, y: n.y - h / 2, out: -1 }
   return { x: n.x, y: n.y + h / 2, out: 1 }
 }
@@ -38,8 +38,14 @@ function curve(a: Point, b: Point) {
 /** What a device says about itself, in plain words, as things stand. */
 function status(w: Wired, n: Node): string {
   if (n.kind === 'socket') return linkAt(w, n.id, 1) ? 'cable in' : 'no cable'
-  if (n.kind === 'router') return w.nets.length ? `Network: ${w.nets[0].name}` : 'Not set up yet'
-  if (n.kind === 'switch') return 'ready as it is'
+  if (n.kind === 'router') {
+    const own = w.nets.filter((net) => routerOf(net) === n.id).map((net) => net.name)
+    return own.length ? `Network: ${own.join(', ')}` : 'Not set up yet'
+  }
+  if (n.kind === 'switch') {
+    const vlans = Object.keys(n.sw!.running.vlans).length
+    return vlans > 1 ? `${vlans} VLANs` : 'ready as it is'
+  }
   const address = addressOf(w, n.id)
   return !address ? 'no cable' : address.net ? address.ip : 'cable in, no address yet'
 }
@@ -213,7 +219,7 @@ export default function Plan({ w, rooms, view, setView, open, marks, flows, aske
     document.querySelector<SVGElement>(`svg.plan [data-device="${id}"]`)?.focus()
   }
 
-  const ports = (n: Node) => Array.from({ length: PORT_COUNT[n.kind] }, (_, i) => {
+  const ports = (n: Node) => Array.from({ length: portCount(n) }, (_, i) => {
     const end = { node: n.id, port: i + 1 }, at = portAt(plan, end), used = !!linkAt(plan, n.id, i + 1), sw = n.sw?.running.ports[i]
     const extra = sw && (!sw.up ? 'off' : sw.mode === 'trunk' ? 'trunk' : sw.vlan > 1 ? `VLAN ${sw.vlan}` : '')
     return (
@@ -243,6 +249,7 @@ export default function Plan({ w, rooms, view, setView, open, marks, flows, aske
           </> : n.kind === 'router' ? <>
             <text className="plan-side" x={n.x - 55} y={top + 27}>LAN</text>{' '}
             <text className="plan-side" x={n.x + 55} y={top + 27}>Internet</text>{' '}
+            {n.line !== undefined && <text className="plan-side" x={n.x} y={top + 27}>Link</text>}{' '}
             <text className="plan-name" x={n.x} y={top + 51}>{n.name}</text>{' '}
             <text className="plan-status" x={n.x} y={top + 70}>{note}</text>{' '}
           </> : <>

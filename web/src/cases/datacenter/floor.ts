@@ -85,13 +85,14 @@ export function build(scene: THREE.Scene, main: Kit, { wall, pane, stops, leds }
   const board = (w: number, h: number, text: string, back: string, ink: string, x: number, y: number, z: number, turn = 0) =>
     panel(scene, w, h, screenMaterial(sign(text, back, ink, Math.round(w * 500), Math.round(h * 500), Math.round(h * 300)), 0.95), new THREE.Vector3(x, y, z), turn)
 
-  /** A cabinet seen only from the other side of the glass: its shell, a dark front and a few steady lights. */
+  /** A cabinet seen only from the other side of the glass: a closed box with a dark front and a few steady lights. */
   const plain = (x: number, z: number, turn: number, shell: number) => {
     const at = kit.at(x, 0, z, turn)
-    for (const s of [-0.29, 0.29]) at.box(s, 0, 0, 0.025, 2.2, 0.9, shell, { surface: 'metal' })
-    for (const y of [0, 2.15]) at.box(0, y, 0, 0.6, 0.05, 0.9, shell, { surface: 'metal' })
-    for (const s of [-1, 1]) for (const v of [-0.22, 0.22]) at.box(s * 0.303, 0.14, v, 0.003, 1.94, 0.38, 0x3c4a57, { surface: 'metal' })
-    at.box(0, 0.05, 0.19, 0.578, 2.1, 0.46, 0x2f3a44, { surface: 'metal', jitter: 0.04 })
+    // Solid, so that no angle looks into it or through the row. Nearly as wide as the step between cabinets.
+    at.box(0, 0, -0.015, 0.612, 2.2, 0.87, shell, { surface: 'metal' })
+    // Pressed panels on the sides and the back.
+    for (const s of [-1, 1]) for (const v of [-0.22, 0.22]) at.box(s * 0.308, 0.14, v, 0.003, 1.94, 0.38, 0x3c4a57, { surface: 'metal' })
+    at.box(0, 0.14, -0.452, 0.5, 1.94, 0.003, 0x3c4a57, { surface: 'metal' })
     for (let y = 0.2; y < 2; y += 0.3) {
       at.box(0.06, y, 0.423, 0.36, 0.1, 0.006, rng() < 0.5 ? 0x4a5661 : 0x39444f, { surface: 'metal' })
       for (const u of [-0.22, -0.18, 0.2]) if (rng() < 0.6) at.box(u, y + 0.04, 0.428, 0.018, 0.012, 0.004, rng() < 0.75 ? green : blue, { surface: 'glow' })

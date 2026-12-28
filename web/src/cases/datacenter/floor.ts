@@ -1,13 +1,14 @@
 /**
  * The north end of the server floor: customer cages, a storage row, a closed hot aisle, a row still being built,
  * and the service corridor to the power room. None of it can be worked; `feedroom` adds what can.
+ * Past a locked glass wall is the customer hall. It is only seen, so it is drawn plainly and nobody walks there.
  */
 import * as THREE from 'three'
 import { stageOf } from '../../stage/stage'
 import { own, Kit, panel, random } from '../../night/kit'
 import { screenMaterial, sign } from '../../night/textures'
 import * as props from '../dataprops'
-import { slidingDoor } from '../fittings'
+import { badgeReader, slidingDoor } from '../fittings'
 import * as small from '../smallprops'
 import { fill as equip, type Unit } from '../../night/racktypes'
 import type { Draw } from '../../night/parts'
@@ -16,11 +17,11 @@ import { flatten } from '../../night/flatten'
 import { blue, green } from './front'
 import { inUse } from '../../places/inUse'
 
-/** How far the hall reaches, for walking. */
-export const BOUNDS = { x: 13.4, east: 14.4, back: -45.6, front: 9.5 }
-/** Where the old hall ended, and where the floor beyond it ends now. */
+/** Where the walked floor ends, at the glass, and where the customer hall beyond it ends. */
 export const NORTH = -21
 export const FAR = -45
+/** How far the hall reaches, for walking. */
+export const BOUNDS = { x: 13.4, east: 14.4, back: NORTH - 0.5, front: 9.5 }
 /** The doorway from the server floor into the service corridor. */
 export const CORRIDOR = { z: -6.6, width: 1.4 }
 /** Customer cage 2: its gate faces south. */
@@ -77,15 +78,30 @@ export function build(scene: THREE.Scene, main: Kit, { wall, pane, stops, leds }
     // Cables down from the tray into the top.
     for (const [u, c] of [[-0.14, blue], [-0.05, 0x1b1f23], [0.06, 0xe8702a]] as const) at.box(u, 2.19, -0.24, 0.022, 0.55, 0.022, c, { surface: 'satin' })
   }
-  // Where the cabinets and cages go: the far floor is drawn apart, so it is skipped when out of view.
-  let kit = main, blinking = true
+  // Where the cabinets and cages go: the customer hall is drawn apart, so it is skipped when out of view.
+  let kit = main, beyond = false
   const rng = random(17)
   const moving: ((dt: number) => void)[] = []
   const board = (w: number, h: number, text: string, back: string, ink: string, x: number, y: number, z: number, turn = 0) =>
     panel(scene, w, h, screenMaterial(sign(text, back, ink, Math.round(w * 500), Math.round(h * 500), Math.round(h * 300)), 0.95), new THREE.Vector3(x, y, z), turn)
 
+  /** A cabinet seen only from the other side of the glass: a closed box with a dark front and a few steady lights. */
+  const plain = (x: number, z: number, turn: number, shell: number) => {
+    const at = kit.at(x, 0, z, turn)
+    // Solid, so that no angle looks into it or through the row. Nearly as wide as the step between cabinets.
+    at.box(0, 0, -0.015, 0.612, 2.2, 0.87, shell, { surface: 'metal' })
+    // Pressed panels on the sides and the back.
+    for (const s of [-1, 1]) for (const v of [-0.22, 0.22]) at.box(s * 0.308, 0.14, v, 0.003, 1.94, 0.38, 0x3c4a57, { surface: 'metal' })
+    at.box(0, 0.14, -0.452, 0.5, 1.94, 0.003, 0x3c4a57, { surface: 'metal' })
+    for (let y = 0.2; y < 2; y += 0.3) {
+      at.box(0.06, y, 0.423, 0.36, 0.1, 0.006, rng() < 0.5 ? 0x4a5661 : 0x39444f, { surface: 'metal' })
+      for (const u of [-0.22, -0.18, 0.2]) if (rng() < 0.6) at.box(u, y + 0.04, 0.428, 0.018, 0.012, 0.004, rng() < 0.75 ? green : blue, { surface: 'glow' })
+    }
+  }
+
   /** A cabinet 0.6 wide and 0.9 deep that faces `turn`, filled one of four ways. */
   const cabinet = (x: number, z: number, turn: number, fill: 'mixed' | 'thin' | 'disks' | 'bare', shell = dark) => {
+    if (beyond) return plain(x, z, turn, shell)
     const at = kit.at(x, 0, z, turn)
     for (const s of [-0.29, 0.29]) at.box(s, 0, 0, 0.025, 2.2, 0.9, shell, { surface: 'metal' })
     for (const y of [0, 2.15]) at.box(0, y, 0, 0.6, 0.05, 0.9, shell, { surface: 'metal' })
@@ -111,9 +127,7 @@ export function build(scene: THREE.Scene, main: Kit, { wall, pane, stops, leds }
       if (rng() < 0.8) {
         const color = rng() < 0.75 ? green : blue
         const p = at.point(-0.22, y + 0.03, 0.428)
-        // Far off, a steady light reads the same as a blinking one and costs nothing each frame.
-        if (blinking) leds.push({ x: p.x, y: p.y, z: p.z, turn, color, phase: rng() * 100 })
-        else at.box(-0.22, y + 0.024, 0.427, 0.018, 0.012, 0.004, color, { surface: 'glow' })
+        leds.push({ x: p.x, y: p.y, z: p.z, turn, color, phase: rng() * 100 })
       }
       y += tall
     }
@@ -245,14 +259,27 @@ export function build(scene: THREE.Scene, main: Kit, { wall, pane, stops, leds }
   stops.push(...machines(scene, -12.93, -7.07, NORTH + 0.07, -13.07))
   for (const z of [-19, -15]) tray(-10, z, 5.9)
 
-  // Beyond the old north end: long rows running away from the door, then other customers' cages.
+  // The wall the customer hall is seen through: glass in a steel frame, with a locked pair of doors on the main aisle.
+  const doors = { x: 0.2, width: 1.8 }, top = 3.05
+  pane(0.5, 0.08, NORTH, 15, top - 0.08, 0.04)
+  for (const y of [0, top]) kit.box(0.5, y, NORTH, 15, 0.08, 0.08, steel, { surface: 'metal' })
+  for (const x of [-7, -4.6, -2.2, 2.6, 5.3, 8]) kit.box(x, 0, NORTH, 0.05, top, 0.08, steel, { surface: 'metal' })
+  for (const s of [-1, 0, 1]) kit.box(doors.x + (s * doors.width) / 2, 0, NORTH, s ? 0.1 : 0.05, top, 0.1, 0x52616f, { surface: 'metal' })
+  kit.box(doors.x, 2.3, NORTH, doors.width, 0.08, 0.1, 0x52616f, { surface: 'metal' })
+  for (const s of [-1, 1]) kit.box(doors.x + s * 0.1, 0.95, NORTH + 0.06, 0.03, 0.34, 0.03, 0xd5dce2, { surface: 'metal' })
+  kit.box(0.5, top + 0.08, NORTH, 15, 3.6 - top - 0.08, 0.14, 0x8b96a6)
+  board(1.7, 0.28, 'CUSTOMER HALL · NO ACCESS', '#1d5d85', '#f2f9ff', doors.x, top + 0.31, NORTH + 0.08)
+  kit.box(doors.x + doors.width / 2 + 0.28, 0, NORTH, 0.09, 1.3, 0.08, 0x52616f, { surface: 'metal' })
+  badgeReader(scene, doors.x + doors.width / 2 + 0.28, 1.2, NORTH + 0.06, 0).set(false)
+
+  // Beyond it: long rows running away from the doors, then other customers' cages.
   kit = new Kit()
-  blinking = false
+  beyond = true
   for (let x = -13; x < 13.9; x += 1.2) for (let z = FAR; z < NORTH - 0.1; z += 1.2) kit.box(x + 0.6, -0.05, z + 0.6, 1.188, 0.05, 1.188, 0x939da6, { jitter: 0.04, surface: 'satin' })
   for (const x of [-0.95, 1.35]) kit.box(x, 0.002, (FAR + NORTH) / 2, 0.06, 0.003, NORTH - FAR, blue, { surface: 'satin' })
   const rows: [number, number][] = [[-2, 1], [-4.5, -1], [-6.5, 1], [-9.5, -1], [-11.5, 1], [2.6, -1], [5.1, 1], [7.1, -1], [10.1, 1], [12.1, -1]]
   rows.forEach(([x, face], r) => {
-    for (let z = -23.4; z > -36.6; z -= 0.62) cabinet(x, z, (face * Math.PI) / 2, r % 3 === 2 ? 'mixed' : 'thin', r % 4 === 1 ? 0x59646f : dark)
+    for (let z = -23.4; z > -36.6; z -= 0.62) plain(x, z, (face * Math.PI) / 2, r % 4 === 1 ? 0x59646f : dark)
     board(0.7, 0.24, `ROW ${String.fromCharCode(67 + r)}`, '#e8f4fb', '#1d5d85', x, 2.55, -22.9)
     kit.box(x, 2.67, -22.9, 0.02, 0.93, 0.02, steel, { surface: 'metal' })
     for (const s of [-0.17, 0.17]) kit.box(x + s, 2.72, -30, 0.025, 0.06, 13.6, steel, { surface: 'metal' })
@@ -286,7 +313,6 @@ export function build(scene: THREE.Scene, main: Kit, { wall, pane, stops, leds }
   for (const x of [-11, -7, -3.4, 3.8, 8, 12]) {
     const unit = props.put(scene, props.coolingUnit(props.m.white, '18.0°C'), x, 0, FAR + 0.45)
     units.push(unit.group)
-    stops.push([x, FAR + 0.45, 0.86, 0.6])
   }
   flatten(scene, units)
   const list = [...patches.values()]

@@ -23,3 +23,19 @@ test('the first network job can be watched, tested and finished, and a right cli
   await page.getByRole('navigation', { name: 'Back' }).getByRole('link', { name: 'SOC and NOC' }).click()
   await expect(page.getByRole('heading', { name: 'SOC and NOC', level: 1 })).toBeVisible()
 })
+
+test('the VLAN job and the routing job can be watched through to done', async ({ page }) => {
+  await page.goto('/builder')
+  for (const [title, name] of [['A practice with visitors', 'visitors'], ['A second office', 'offices']]) {
+    await page.getByRole('navigation', { name: 'Jobs' }).getByRole('link', { name: title }).click()
+    await expect(page).toHaveURL(new RegExp(`/builder/network-${name}$`))
+    // "Show me how" goes as far as the step in hand, and testing moves on to the next.
+    while (await page.getByRole('heading', { name: /^Step / }).count()) {
+      await page.getByRole('button', { name: 'Show me how' }).click()
+      const next = page.getByRole('button', { name: 'Show the next move' })
+      while (await next.count()) await next.click()
+      await page.getByRole('button', { name: 'Test the network' }).click()
+    }
+    await expect(page.getByRole('heading', { name: 'Done' })).toBeVisible()
+  }
+})

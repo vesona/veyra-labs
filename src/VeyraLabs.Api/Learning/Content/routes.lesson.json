@@ -171,6 +171,7 @@
       "why": "Both directions need a route."
     }
   ],
+  "builder": true,
   "practice": [
     "route-other-network",
     "route-no-internet",

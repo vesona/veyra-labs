@@ -6,7 +6,7 @@ import { tabs } from '../lib/menus'
 const AREAS = [
   { title: 'Security operations', note: 'Work a queue of alerts, investigate one case, or tune the rules that raise them.', to: '/soc', open: 'Open the alert queue', more: tabs.SOC.slice(1) },
   { title: 'Network operations', note: 'Keep a company’s network working for a shift, or make one planned change at night.', to: '/noc', open: 'Open network operations', more: [] },
-  { title: 'Network builder', note: 'Cable and set up a new office yourself, then test that everyone can work.', to: '/builder', open: 'Open the builder', more: [] },
+  { title: 'Network builder', note: 'Set up offices yourself, with cables, VLANs and routes, then test that everyone can work.', to: '/builder', open: 'Open the builder', more: [] },
 ]
 
 export default function OperationsPage() {

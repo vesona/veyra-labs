@@ -96,5 +96,6 @@
       "why": "Frames have no hop limit, so nothing stops them."
     }
   ],
+  "builder": true,
   "practice": []
 }

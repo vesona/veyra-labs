@@ -67,6 +67,26 @@ public sealed class RhcsaGradingTests
             "sudo semanage port -at http_port_t -p tcp {port}", "sudo semanage fcontext -at httpd_sys_content_t '/srv/{site}(/.*)?'",
             "sudo restorecon -Rv /srv/{site}", "sudo systemctl enable --now httpd",
             "sudo firewall-cmd --permanent --add-port={port}/tcp", "sudo firewall-cmd --reload"]),
+        // Guided first tasks.
+        ["first-cron: a file in /etc/cron.d"] = new("deploy-first-cron", ["echo '30 22 * * * {user} /usr/local/bin/{name}' | sudo tee /etc/cron.d/report"]),
+        ["first-link: a relative soft link"] = new("files-first-link", ["ln -s ../../srv/data /home/student/shop-data", "sudo ln /srv/data/prices.csv /root/prices-keep.csv"]),
+        ["first-folder: made with install and symbolic modes"] = new("files-first-shared-folder", [
+            "sudo groupadd webteam", "sudo gpasswd -a student webteam", "sudo install -d -g webteam /srv/webteam", "sudo chmod u=rwx,g=rwxs,o= /srv/webteam"]),
+        ["first-script: the other path of bash"] = new("scripts-first-script", [
+            "printf '#!/usr/bin/bash\\necho Hello, \"$1\"\\n' | sudo tee /usr/local/bin/greet", "sudo chmod 755 /usr/local/bin/greet"]),
+        ["first-key: an RSA key"] = new("security-ssh-first-key", ["ssh-keygen -t rsa -N \"\" -f ~/.ssh/id_rsa", "ssh-copy-id student@serverb", "yes", "student"]),
+        ["first-repo: key imported by hand"] = new("software-first-repo", [
+            "sudo rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10",
+            "printf '[disc]\\nname=Disc\\nbaseurl=file:///mnt/disc/BaseOS/\\ngpgcheck=1\\n' | sudo tee /etc/yum.repos.d/disc.repo", "sudo dnf install -y tree"]),
+        ["first-archive: stored with short paths"] = new("tools-first-archive", ["sudo mkdir -p /root/backup", "sudo tar -C /srv -czf /root/backup/first.tar.gz webapp"]),
+        ["first-find: size in bytes"] = new("tools-first-find", ["sudo sh -c 'find /srv/projects -type f -size +10240c > /root/large-files.txt'"]),
+        ["first-autofs: a direct map"] = new("network-autofs-first", [
+            "echo '/- /etc/auto.direct' | sudo tee /etc/auto.master.d/direct.autofs", "echo '/remote/{share} -rw serverb:/shares/{share}' | sudo tee /etc/auto.direct",
+            "sudo systemctl enable --now autofs"]),
+        ["first-autofs: a wildcard map"] = new("network-autofs-first", [
+            "echo '/remote /etc/auto.remote' | sudo tee /etc/auto.master.d/remote.autofs", "echo '* -rw serverb:/shares/&' | sudo tee /etc/auto.remote",
+            "sudo systemctl enable --now autofs"]),
+        ["first-firewall: in force first, then saved"] = new("network-firewall-first", ["sudo firewall-cmd --add-service=http", "sudo firewall-cmd --runtime-to-permanent"]),
     };
 
     /// <summary>Wrong, incomplete or temporary results. Something must fail, and every check named here.</summary>
@@ -92,6 +112,24 @@ public sealed class RhcsaGradingTests
         ["SE1 the site served from a copy elsewhere"] = new("security-selinux-docroot", [
             "sudo cp /srv/{site}/index.html /var/www/html/index.html", "sudo rm /etc/httpd/conf.d/veyra-site.conf",
             "sudo restorecon -R /var/www/html", "sudo systemctl restart httpd"], "page"),
+        // Guided first tasks.
+        ["first-cron: the whole table replaced"] = new("deploy-first-cron", ["echo '30 22 * * * /usr/local/bin/{name}' | sudo crontab -u {user} -"], "kept"),
+        ["first-link: a soft link where a hard one was asked"] = new("files-first-link", ["ln -s /srv/data ~/shop-data", "sudo ln -s /srv/data/prices.csv /root/prices-keep.csv"], "hard"),
+        ["first-folder: new files keep their own group"] = new("files-first-shared-folder", [
+            "sudo groupadd webteam", "sudo usermod -aG webteam student", "sudo mkdir /srv/webteam", "sudo chgrp webteam /srv/webteam", "sudo chmod 770 /srv/webteam"], "folder"),
+        ["first-folder: others can look in"] = new("files-first-shared-folder", [
+            "sudo groupadd webteam", "sudo usermod -aG webteam student", "sudo mkdir /srv/webteam", "sudo chgrp webteam /srv/webteam", "sudo chmod 2775 /srv/webteam"], "folder"),
+        ["first-script: one name written in"] = new("scripts-first-script", [
+            "printf '#!/bin/bash\\necho Hello, student\\n' | sudo tee /usr/local/bin/greet", "sudo chmod +x /usr/local/bin/greet"], "team"),
+        ["first-flatpak: added for one user only"] = new("software-first-flatpak", [
+            "sudo dnf install -y flatpak", "flatpak remote-add --user --no-gpg-verify lab http://repo.lab.example.com/flatpak", "flatpak install --user -y lab org.example.Calculator"], "remote", "app"),
+        ["first-repo: signature checking off"] = new("software-first-repo", [
+            "printf '[disc]\\nname=Disc\\nbaseurl=file:///mnt/disc/BaseOS\\ngpgcheck=0\\n' | sudo tee /etc/yum.repos.d/disc.repo", "sudo dnf install -y tree"], "baseos"),
+        ["first-archive: compressed the other way"] = new("tools-first-archive", ["sudo mkdir -p /root/backup", "sudo tar -cjf /root/backup/first.tar.gz /srv/webapp"], "web"),
+        ["first-find: searched without sudo"] = new("tools-first-find", ["find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt"], "list"),
+        ["first-autofs: mounted through fstab instead"] = new("network-autofs-first", [
+            "sudo mkdir -p /remote/{share}", "echo 'serverb:/shares/{share} /remote/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"], "auto"),
+        ["first-firewall: the other zone"] = new("network-firewall-first", ["sudo firewall-cmd --permanent --zone=dmz --add-service=http", "sudo firewall-cmd --reload"], "web"),
     };
 
     /// <summary>A mock exam with one task done this way and every other task done by its own solution.</summary>

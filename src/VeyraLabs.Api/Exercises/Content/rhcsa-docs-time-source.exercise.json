@@ -16,7 +16,7 @@
     "documentation",
     "systems"
   ],
-  "ticket": "servera must take its time from {server} and from no other source. After the service starts, the first synchronisation should take seconds, not minutes. Keep it that way after a restart. Use only the documentation on the server.",
+  "ticket": "servera must take its time from {server}. Its configuration must name no other server or pool; the line that accepts servers offered by DHCP may stay. After the service starts, the first synchronisation should take seconds, not minutes. Keep it that way after a restart. Use only the documentation on the server.",
   "variables": {
     "server": [
       "ntp.lab.example.com",
@@ -32,7 +32,7 @@
     {
       "id": "source",
       "type": "rhcsa_docs_time_source",
-      "label": "{server} is the only time source, with a quick first synchronisation",
+      "label": "{server} is the only time server configured, with a quick first synchronisation",
       "args": {
         "server": "{server}"
       }

@@ -1,7 +1,7 @@
 /* The network builder's plan. Drawn in SVG, in the theme's own colours. */
 .plan { display: block; width: 100%; touch-action: none; user-select: none; }
-/* On a phone the plan keeps its full size, so that names and buttons can be read, and a finger scrolls along it. */
-@media (max-width: 640px) { .plan { width: 1040px; height: auto !important; touch-action: pan-x pan-y; } }
+/* On a phone, or zoomed in, the plan keeps its full size, so that names and buttons can be read, and a finger scrolls along it. */
+@media (width < 48rem) { .plan { width: 1040px; height: auto !important; touch-action: pan-x pan-y; } }
 .plan-room { fill: none; stroke: var(--line); stroke-width: 2; }
 .plan-room-name { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
 .plan-device, .plan-box { cursor: pointer; }

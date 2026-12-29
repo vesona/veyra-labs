@@ -229,7 +229,7 @@ function Building({ job }: { job: Job }) {
       <div className="grid grid-cols-1 items-start gap-x-6 gap-y-4 pt-3 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <section aria-label="Plan" className="min-w-0">
           <Plan w={w} rooms={job.rooms} view={view} setView={setView} open={open} marks={marks} flows={flows} asked={asked} />
-          <p className="text-sm text-muted">Drag from one small square to another to run a cable. Right click a cable to take it out. The button on a device, Open or Set up, shows what is inside it.<span className="sm:hidden"> Swipe to see the rest of the plan.</span></p>
+          <p className="text-sm text-muted">Drag from one small square to another to run a cable. Right click a cable to take it out. The button on a device, Open or Set up, shows what is inside it.<span className="md:hidden"> Scroll sideways to see the rest of the plan.</span></p>
         </section>
         <aside aria-label="The job" className="flex flex-col gap-4">
           {open && w.nodes.some((n) => n.id === open) ? (

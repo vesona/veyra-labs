@@ -13,6 +13,9 @@ export type BlackHole = {
   evidenceAt: number
   toldProvider: boolean
   told?: 'honest' | 'restart' | 'network'
+  /** Told, truthfully, that it works by a way round. */
+  followed: boolean
+  recorded: boolean
   weakened: boolean
   /** When it was first working for Accounts. Zero is never. */
   workingAt: number
@@ -30,7 +33,7 @@ export const blackhole: Incident<BlackHole> = {
   brief: 'Theo: “I can sign in to the stock system, but the monthly export never downloads. Invoices have to go by 11:00.” Over the weekend the provider moved the head office to a new circuit.',
   opens: 9 * 60 + 10,
   length: 90,
-  start: { clamp: false, mtu: false, onBackup: false, sized: false, evidenceAt: 0, toldProvider: false, weakened: false, workingAt: 0 },
+  start: { clamp: false, mtu: false, onBackup: false, sized: false, evidenceAt: 0, toldProvider: false, followed: false, recorded: false, weakened: false, workingAt: 0 },
   events: [
     { at: 20, run: (f, now) => ({ said: downloads(f, now) ? undefined : 'Theo: “Still nothing. The bank is waiting for those invoices.”' }) },
     { at: (f) => f.evidenceAt ? f.evidenceAt + REPAIR : undefined, run: (f, now) => ({ facts: { workingAt: f.workingAt || now }, said: 'Larkline: “We had missed a setting on the new circuit. It now carries full-size packets.”' }) },
@@ -87,26 +90,31 @@ export const blackhole: Incident<BlackHole> = {
       id: 'tell', group: 'People', label: 'Tell Theo and Accounts', minutes: 2,
       choices: [
         { id: 'honest', text: '“Large files fail on the new line. I am working round it and will update you at 09:45.”' },
-        { id: 'restart', text: '“Restart your PC and try again.”' },
-        { id: 'network', text: '“The network is fine, ping works. It must be the stock system.”' },
+        { id: 'restart', text: '“Please clear your browser cache, restart your PC and try the export again.”' },
+        { id: 'network', text: '“Our checks show the network path is healthy. Please raise it with the stock system’s supplier.”' },
+        { id: 'works', text: '“Downloads work again, by a way round. The provider’s circuit still needs fixing.”' },
       ],
-      run: (_, __, [said]) => ({ facts: { told: said as BlackHole['told'] }, said: said === 'honest' ? 'Theo: “Thank you. I will tell the bank it may be 10:30.”' : said === 'restart' ? 'Theo: “Restarted twice. The same.”' : 'Theo: “Then why does it work from home?”' }),
+      run: (f, now, [said]) => said === 'works'
+        ? downloads(f, now) ? { facts: { followed: true }, said: 'Theo: “Got the export. Thank you.”' } : { facts: { followed: false }, said: 'Theo: “It does not. I have just tried.”' }
+        : { facts: { told: said as BlackHole['told'] }, said: said === 'honest' ? 'Theo: “Thank you. I will warn the bank.”' : said === 'restart' ? 'Theo: “Done that. The same.”' : 'Theo: “Then why does it work from home?”' },
     },
+    { id: 'record', group: 'People', label: 'Write the way round into the change record', minutes: 2, show: (f) => (f.clamp || f.mtu || f.onBackup) && !f.recorded, run: () => ({ facts: { recorded: true }, said: 'Written down: what was changed, why, and to undo it when the circuit is fixed.' }) },
   ],
   grade: (f, { minute }) => {
     const working = downloads(f, minute)
     return [
-      row('Accounts working again', 35, !working ? 0 : f.workingAt <= 30 ? 35 : 20, 'Large files moved again with time to spare.', working ? 'It works, but it took long. The backup line would have carried them while you searched.' : 'Large files still stall.'),
+      row('Accounts working again', 30, !working ? 0 : f.workingAt <= 30 ? 30 : 15, 'Large files moved again with time to spare.', working ? 'It works, but it took long. The backup line would have carried them while you searched.' : 'Large files still stall.'),
       row('Found that size was the problem', 20, f.sized ? 20 : 0, 'The sized ping showed that full-size packets vanish.', 'Nobody showed that large packets were being lost. Ping with a set size and “do not fragment”.'),
-      row('Provider given proof', 20, f.evidenceAt ? 20 : f.toldProvider ? 8 : 0, 'Larkline got the sizes and fixed their circuit.', f.toldProvider ? 'Larkline was called without proof, so nothing happened on their side.' : 'The circuit is still wrong. A change on your router only works round it.'),
+      row('Provider given proof', 15, f.evidenceAt ? 15 : f.toldProvider ? 6 : 0, 'Larkline got the sizes and fixed their circuit.', f.toldProvider ? 'Larkline was called without proof, so nothing happened on their side.' : 'The circuit is still wrong. A change on your router only works round it.'),
       row('Nothing weakened or restarted', 10, f.weakened ? 0 : 10, 'You changed nothing that was not involved.', 'A restart or a switched-off firewall cost people and fixed nothing.'),
-      row('Accounts kept informed', 15, f.told === 'honest' ? 15 : 0, 'Theo knew what was wrong and when to expect news.', 'Theo did not get a plain answer with a time for the next update.'),
+      row('Accounts kept informed', 15, (f.told === 'honest' ? 9 : 0) + (f.followed ? 6 : 0), 'Theo knew what was wrong, and heard when it worked again.', f.told !== 'honest' ? 'Theo did not get a plain answer with a time for the next update.' : 'Theo was not told when downloads worked again.'),
+      row('Way round written down', 10, f.recorded || (working && !f.clamp && !f.mtu && !f.onBackup) ? 10 : 0, 'Nothing temporary is left for somebody to trip over.', 'A way round that nobody wrote down stays for years.'),
     ]
   },
   lessons: [
     'Ping working does not mean the path works. It sends small packets.',
     'If small things work and large ones stall, test the packet size (RFC 2923 calls this a black hole).',
-    'Good ways: limit the TCP segment size, lower the MTU on the sending server, or use the backup line. Then have the provider fix the circuit.',
+    'Ways round it for now: limit the TCP segment size, lower the MTU on the sending server, or use the backup line. Then have the provider fix the circuit.',
     'Write down any workaround, so somebody takes it out when the real fix is in.',
   ],
 }

@@ -59,11 +59,11 @@ test.describe('large transfers stall', () => {
   const proof: [string, ...string[]] = ['provider', 'change', 'ping', 'sizes']
 
   test('clamp the segment size and give the provider proof', () => {
-    expect(play('blackhole', 'ping', 'try', ['size', '1472'], ['clamp', '1360'], proof, ['tell', 'honest']).score).toBe(100)
+    expect(play('blackhole', 'ping', 'try', ['size', '1472'], ['clamp', '1360'], proof, ['tell', 'honest'], ['tell', 'works'], 'record').score).toBe(100)
   })
   test('carry the work on the backup line, or a smaller packet on the server', () => {
-    expect(play('blackhole', 'backup', ['tell', 'honest'], 'main', ['mtu', '1400'], ['size', '1472'], proof, 'wait:60').score).toBe(100)
-    expect(play('blackhole', 'backup', ['tell', 'honest'], 'main', ['size', '1472'], proof, 'backup', 'wait:60').score).toBe(100)
+    expect(play('blackhole', 'backup', ['tell', 'honest'], 'main', ['mtu', '1400'], ['size', '1472'], proof, ['tell', 'works'], 'record').score).toBe(100)
+    expect(play('blackhole', 'backup', ['tell', 'honest'], 'main', ['size', '1472'], proof, 'backup', ['tell', 'works'], 'record').score).toBe(100)
   })
   test('ping, restart and blame the server', () => {
     const wrong = play('blackhole', 'ping', 'server', 'firewall', ['clamp', '1460'], ['provider', 'ping'], ['tell', 'network'], 'wait:90')
@@ -78,6 +78,10 @@ test.describe('the new name', () => {
   test('send people to the old page and wait it out', () => {
     expect(play('newname', 'soa', ['tell', 'old'], ['note', 'order'], 'wait:30').score).toBe(100)
   })
+  test('saying it is fixed before it is earns nothing for the message', () => {
+    const early = play('newname', 'soa', 'pcs', 'resolver', ['tell', 'fixed'], 'wait:30')
+    expect(early.results[2].points).toBe(0)
+  })
   test('PCs first does nothing, and adding the record again makes it longer', () => {
     const wrong = play('newname', 'pcs', 'readd', 'web', ['tell', 'soon'], ['note', 'blame'], 'wait:20')
     expect(wrong.score).toBeLessThan(15)
@@ -89,10 +93,10 @@ test.describe('the warehouse goes dark', () => {
   const all: [string, ...string[]] = ['handover', 'what', 'done', 'open', 'who', 'next']
 
   test('look, restore, declare and hand over', () => {
-    expect(play('dark', ['declare', 'major'], 'look', 'wall', 'port', ['tell', 'time'], all, 'ack').score).toBe(100)
+    expect(play('dark', ['declare', 'major'], ['tell', 'time'], 'look', 'wall', 'services', 'port', ['back', 'open'], all, 'ack').score).toBe(100)
   })
   test('paper first, then power', () => {
-    expect(play('dark', 'look', ['declare', 'major'], ['tell', 'time'], 'paper', 'wall', 'services', 'port', all, 'ack').score).toBe(100)
+    expect(play('dark', 'look', ['declare', 'major'], ['tell', 'time'], 'paper', 'wall', 'services', 'port', ['back', 'open'], all, 'ack').score).toBe(100)
   })
   test('plug in blind, call it minor and leave a thin note', () => {
     const wrong = play('dark', 'wall', ['declare', 'minor'], ['tell', 'vague'], ['handover', 'what'], 'ack')

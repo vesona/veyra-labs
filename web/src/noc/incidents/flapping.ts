@@ -58,7 +58,7 @@ export const flapping: Incident<Flapping> = {
         { id: 'circuit', text: 'The circuit number for the warehouse' },
         { id: 'times', text: 'The times of each drop' },
         { id: 'logs', text: 'The router’s log lines for the WAN interface' },
-        { id: 'broken', text: '“Your line is broken, please fix it today”' },
+        { id: 'broken', text: '“Urgent: the circuit is faulty, please send an engineer today”' },
       ],
       run: (f, now, picked) => {
         const enough = picked.includes('circuit') && picked.includes('times')
@@ -73,8 +73,8 @@ export const flapping: Incident<Flapping> = {
       id: 'dana', group: 'People', label: 'Tell Dana at the warehouse', minutes: 2,
       choices: [
         { id: 'honest', text: '“The line is unstable. I will keep you sending, on the backup line if need be.”' },
-        { id: 'fine', text: '“It was a blip. It is fine now.”' },
-        { id: 'shrug', text: '“It is the provider’s fault. Nothing we can do.”' },
+        { id: 'fine', text: '“The alert cleared and monitoring shows the line healthy.”' },
+        { id: 'shrug', text: '“This is on the provider’s side. Please raise it with them if it affects you.”' },
       ],
       run: (_, __, [said]) => ({ facts: { dana: said as Flapping['dana'] }, said: said === 'honest' ? 'Dana: “Good to know. Tell me if it changes.”' : said === 'fine' ? 'Dana: “Great, I will stop worrying about it.”' : 'Dana: “So what do we do about the lorry?”' }),
     },
@@ -86,18 +86,19 @@ export const flapping: Incident<Flapping> = {
         { id: 'line', text: 'Which line the warehouse is on' },
         { id: 'ref', text: 'The provider’s reference' },
         { id: 'next', text: 'What to do next, and when to go back' },
+        { id: 'closed', text: '“Alert cleared itself, no further action”' },
       ],
-      run: (_, __, picked) => ({ facts: { handover: picked }, said: `Added to the handover (${picked.length} of 4 points).` }),
+      run: (_, __, picked) => ({ facts: { handover: picked }, said: `Added to the handover.` }),
     },
   ],
   grade: (f, { lost }) => {
-    const followed = ['times', 'line', 'ref', 'next'].filter((p) => f.handover.includes(p)).length
+    const followed = f.handover.includes('closed') ? 0 : ['times', 'line', 'ref', 'next'].filter((p) => f.handover.includes(p)).length
     return [
       row('Dispatch kept working', 35, lost <= 60 ? 35 : lost <= 120 ? 20 : 0, 'The warehouse hardly lost any time.', `The warehouse lost ${lost} person-minutes. Moving to the backup early, or the moment it failed, avoids most of that.`),
       row('Provider had what they needed', 25, f.evidenceAt ? 25 : f.toldProviderAt ? 10 : 0, 'Circuit number and times let Larkline find the fault.', f.toldProviderAt ? 'Larkline was called without the circuit number and the times, so they found nothing.' : 'Nobody told the provider, so the fault is still there.'),
       row('Dana heard the truth', 15, f.dana === 'honest' ? 15 : 0, 'Dana knew the line was unstable and what would happen.', 'Dana was not told plainly that the line was unstable and what you would do.'),
       row('Left alone what was off on purpose', 10, f.restarted || f.portOn ? 0 : 10, 'Nothing was restarted or switched on without cause.', 'A restart or turning on port 2 changed something that was not broken. A port shut by a command is not a fault.'),
-      row('Written down for the next person', 15, Math.round(followed / 4 * 15), 'Times, line in use, reference and next step are all written down.', `The handover has ${followed} of 4 points. A cleared alert still needs a record.`),
+      row('Written down for the next person', 15, Math.round(followed / 4 * 15), 'Times, line in use, reference and next step are all written down.', f.handover.includes('closed') ? 'The handover closes something that is not fixed.' : `The handover has ${followed} of 4 points. A cleared alert still needs a record.`),
     ]
   },
   lessons: [

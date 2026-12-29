@@ -147,11 +147,13 @@ if [ "$ID" = ubuntu ]; then
     t "logs: -n, --since and -b" 'journalctl -u noisy -n 2 --no-pager; journalctl --since "15 min ago" -u noisy -o cat --no-pager; journalctl -b -n1 --no-pager; journalctl -k -n1 --no-pager; echo ok' 'why it broke.*ok'
     t "question journalctl --list-boots" 'journalctl --list-boots' 'BOOT ID|FIRST ENTRY'
     t "cleared-logs: verify without sealing" 'journalctl --verify' 'PASS'
+    t "starting-up: set-default prints single quotes" 'old=$(systemctl get-default); systemctl set-default rescue.target >/dev/null 2>&1; systemctl set-default multi-user.target; systemctl set-default "$old" >/dev/null 2>&1' "Created symlink '/etc/systemd/system/default.target' → '.*multi-user.target'"
     t "cleared-logs: --setup-keys and --verify-key exist" 'journalctl --help' 'setup-keys.*verify-key|verify-key.*setup-keys'
     printf '[Service]\nType=oneshot\nStandardError=append:/var/log/r.log\nExecStart=/bin/sh -c "echo cannot write >&2; exit 1"\n' > /etc/systemd/system/report.service; systemctl daemon-reload; systemctl start report 2>/dev/null
     t "quiet-failures: StandardError= sends errors to a file" 'cat /var/log/r.log; journalctl -u report -o cat --no-pager' '^cannot write'
     printf '[Service]\nType=oneshot\nExecStart=/bin/true\n' > /etc/systemd/system/backup.service; printf '[Timer]\nOnCalendar=daily\nPersistent=true\n[Install]\nWantedBy=timers.target\n' > /etc/systemd/system/backup.timer; systemctl daemon-reload; systemctl enable -q --now backup.timer
     t "timers: list-timers shows the next run" 'systemctl list-timers backup.timer --no-pager' 'NEXT.*backup.timer'
+    t "timers: LEFT is only a length of time" 'systemctl list-timers backup.timer --no-pager | head -1; systemctl list-timers backup.timer --no-pager | grep -c " left "' 'NEXT +LEFT +LAST +PASSED +UNIT +ACTIVATES.0'
     t "timers: the service is idle between runs" 'systemctl is-active backup.service; systemctl is-active backup.timer' 'inactive.active'
     t "timers: daily is midnight" 'systemd-analyze calendar daily' '\*-\*-\* 00:00:00'
     t "timers: monthly is the first" 'systemd-analyze calendar monthly' '\*-\*-01 00:00:00'
@@ -212,6 +214,8 @@ if [ "$ID" = ubuntu ]; then
     # sudo.
     t "sudo-rules: visudo -c rejects a bad rule" 'echo "nonsense rule (" > bad; visudo -cf bad; echo $?' '[1-9]\s*$' visudo
     t "sudo-rules: one command for one group" 'groupadd -f ops; usermod -aG ops maria; echo "%ops ALL=(root) NOPASSWD: /usr/bin/systemctl restart web" > /etc/sudoers.d/ops; chmod 440 /etc/sudoers.d/ops; runuser -u maria -- sudo -n /usr/bin/systemctl restart web && echo allowed; runuser -u maria -- sudo -n /usr/bin/id' 'allowed.*(password|not allowed|sorry)'
+    t "sudo-rules: on Ubuntu a new group counts in a shell that was already open" 'useradd -m latecomer 2>/dev/null; runuser -u latecomer -- bash -c "sleep 2; id -nG; sudo -n -l" & sleep 1; usermod -aG ops latecomer; wait' '^latecomer.*systemctl restart web'
+    t "sudo-rules: a bad line in one file does not stop sudo" 'echo "nonsense rule (" > /etc/sudoers.d/zz; chmod 440 /etc/sudoers.d/zz; runuser -u maria -- sudo -n -l; rm /etc/sudoers.d/zz' 'systemctl restart web'
     t "sudo-rules: sudo -l lists rules" 'runuser -u maria -- sudo -n -l' 'systemctl restart web'
     t "users: Ubuntu admin group is sudo" 'grep -h "^%" /etc/sudoers' '%sudo'
     t "redirection: sudo echo > file is refused, tee works" 'echo "maria ALL=(root) NOPASSWD: ALL" > /etc/sudoers.d/m; chmod 440 /etc/sudoers.d/m; runuser -u maria -- bash -c "sudo -n echo x > /etc/claimfile; echo x | sudo -n tee /etc/claimfile"; cat /etc/claimfile' 'Permission denied.*x'
@@ -264,6 +268,7 @@ else
     useradd -m u1
     t "rocky-rpm: ? is a file that could not be read" 'setpriv --reuid=u1 --regid=u1 --clear-groups rpm -Va 2>/dev/null' '\.\.\?\.' setpriv
     t "rocky-rpm: missing (Permission denied) without the right" 'chmod 700 /usr/libexec/utempter; setpriv --reuid=u1 --regid=u1 --clear-groups rpm -V libutempter' 'missing.*Permission denied' setpriv
+    t "cleared-logs: Rocky has no journal sealing" 'journalctl --version' '[-]GCRYPT' journalctl
     t "account-changes: Rocky admin group is wheel" 'getent group wheel; grep -h "^%wheel" /etc/sudoers 2>/dev/null' '^wheel:'
     na "rocky: SELinux labels, booleans and ports" "the host kernel has no SELinux"
     na "rocky: httpd paths and commands" "the package cannot be installed here"

@@ -46,8 +46,8 @@
       "walk": [
         {
           "command": "df -i /",
-          "output": "Filesystem       Inodes  IUsed    IFree IUse% Mounted on\noverlay        16777216 320657 16456559    2% /",
-          "note": "Inodes, not bytes. Here 2% are in use."
+          "output": "Filesystem      Inodes  IUsed   IFree IUse% Mounted on\n/dev/vda1      2383360 102213 2281147    5% /",
+          "note": "Inodes, not bytes. Here 5% are in use."
         }
       ]
     }

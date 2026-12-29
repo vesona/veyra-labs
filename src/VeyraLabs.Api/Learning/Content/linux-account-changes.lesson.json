@@ -20,14 +20,14 @@
     {
       "title": "Tracing back to a session",
       "text": [
-        "The `useradd` line alone does not always name the person behind it. Look right before it in the same log for the `sudo` line showing which user ran the command, from which terminal (`TTY=`), and what command was run. If they first opened a root shell with `sudo -i`, that line shows only the shell and may be much earlier. If they signed in as root there is none, so go to the SSH line.",
-        "From there, match the user, terminal or session, and time back to the SSH `Accepted` line to find the source address."
+        "The `useradd` line does not name the person behind it. Look right before it in the same log for the `sudo` line showing which user ran the command, from which terminal (`TTY=`), and what command was run. If they first opened a root shell with `sudo -i`, that line shows only the shell and may be much earlier. If they signed in as root there is none, so go to the SSH line.",
+        "Then find the SSH `Accepted` line for that user from before that time. It shows the source address."
       ]
     },
     {
       "title": "SSH keys left behind",
       "text": [
-        "An intruder does not always make a new account. Adding a public key to an existing user's `~/.ssh/authorized_keys` gives persistent SSH access without a password.",
+        "An intruder does not always make a new account. Adding a public key to an existing user's `~/.ssh/authorized_keys` usually gives lasting SSH access without a password.",
         "Linux does not log edits to `authorized_keys` by default. Check file modification times, unexpected lines inside the file, and whether anyone ran an editor or redirection around that time. A dull username or key comment proves nothing on its own."
       ]
     }
@@ -64,7 +64,7 @@
         "To get past the rules of the firewall",
         "To give the server a shorter hostname"
       ],
-      "why": "Any matching public key in `authorized_keys` lets that account sign in without a password."
+      "why": "Whoever holds the matching private key can sign in to that account without its password."
     },
     {
       "id": "judge",

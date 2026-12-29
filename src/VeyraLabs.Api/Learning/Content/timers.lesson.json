@@ -20,7 +20,7 @@
       "walk": [
         {
           "command": "systemctl list-timers backup.timer --no-pager",
-          "output": "NEXT                        LEFT     LAST                        PASSED  UNIT         ACTIVATES\nTue 2027-03-09 02:00:00 UTC 11h left Mon 2027-03-08 02:00:01 UTC 12h ago backup.timer backup.service",
+          "output": "NEXT                        LEFT LAST                         PASSED UNIT         ACTIVATES\nTue 2027-03-09 02:00:00 UTC  11h Mon 2027-03-08 02:00:00 UTC 12h ago backup.timer backup.service",
           "note": "When it last ran and when it runs next. A timer that is not in the list is not active."
         },
         {

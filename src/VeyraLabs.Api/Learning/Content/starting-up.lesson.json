@@ -35,7 +35,7 @@
     {
       "title": "Targets",
       "text": [
-        "A **target** is a named set of units to reach. `multi-user.target` is a normal server, `graphical.target` adds a desktop, `rescue.target` mounts the filesystems but starts few services, and `emergency.target` starts almost nothing, with only the root filesystem, often read only.",
+        "A **target** is a named set of units to reach. `multi-user.target` is a normal server, `graphical.target` adds a desktop, `rescue.target` mounts the filesystems but starts few services, and `emergency.target` starts almost nothing, with only the root filesystem, which may be read only.",
         "A service that is enabled says which target wants it. In another target it is not started, even though nothing is wrong with it.",
         "To start one time into another target, edit the kernel line in GRUB (press `e`) and add `systemd.unit=rescue.target`."
       ],
@@ -43,11 +43,11 @@
         {
           "command": "systemctl get-default",
           "output": "multi-user.target",
-          "note": "What this server starts into."
+          "note": "What this server starts into. Ubuntu Server is normally set to `graphical.target`, even with no desktop installed."
         },
         {
           "command": "sudo systemctl set-default multi-user.target",
-          "output": "Removed \"/etc/systemd/system/default.target\".\nCreated symlink /etc/systemd/system/default.target → /usr/lib/systemd/system/multi-user.target.",
+          "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/multi-user.target'.",
           "note": "Changes what the next start does. `sudo systemctl default` goes there now."
         }
       ]
@@ -62,7 +62,7 @@
     {
       "title": "The file that stops most starts",
       "text": [
-        "A line in `/etc/fstab` that cannot be mounted sends the start into emergency mode. `nofail` lets the start go on without it, which suits a removable disk and hides the loss of a needed one.",
+        "A local disk in `/etc/fstab` that cannot be mounted sends the start into emergency mode. `nofail` lets the start go on without it, which suits a removable disk and hides the loss of a needed one.",
         "Test after every change, while you can still undo it. `findmnt --verify` reads the file and reports what would fail, and `sudo mount -a` mounts what is listed."
       ],
       "walk": [

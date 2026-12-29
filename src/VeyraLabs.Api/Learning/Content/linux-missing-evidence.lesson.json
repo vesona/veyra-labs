@@ -21,7 +21,7 @@
       "title": "What auditd adds",
       "text": [
         "The Linux Audit framework (`auditd`) can record system calls (requests programs make to the kernel), such as `execve`, which starts a program, and watches on specific files. Do not assume it is there. `systemctl status auditd` shows whether it is running. On Ubuntu, `sudo apt install auditd` installs it.",
-        "Even when `auditd` is installed, it records only what its rules ask for. You query its logs with `ausearch`, for example by syscall (`-sc execve`) or key (`-k`), with `-i` to decode IDs and text."
+        "With no rules, `auditd` still records some events, such as sign-ins and services starting. It records each program start or file read only if a rule asks for it. You query its logs with `ausearch`, for example by syscall (`-sc execve`) or key (`-k`), with `-i` to decode IDs and text."
       ]
     },
     {
@@ -53,7 +53,7 @@
         "Read `~/.bash_history`",
         "Run `journalctl -u ssh`"
       ],
-      "why": "It shows whether the service is there and running. It still records only what its rules ask for."
+      "why": "It shows whether the service is there and running. Running does not mean it records every program start or file read. That needs rules."
     },
     {
       "id": "history",

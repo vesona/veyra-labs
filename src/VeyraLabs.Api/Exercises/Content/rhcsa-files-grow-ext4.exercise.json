@@ -1,0 +1,103 @@
+{
+  "id": "rhcsa-files-grow-ext4",
+  "os": "rocky",
+  "version": 1,
+  "title": "Grow a full ext4 volume",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 12,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage",
+    "files",
+    "lvm"
+  ],
+  "ticket": "/data is nearly full. It is an ext4 filesystem on the logical volume data in the group vg0. Make the volume and its filesystem about 900 MiB, between 880 and 960 MiB, without losing what is on it. This is graded after a restart, as in the exam.",
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "1024",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "600",
+        "fs": "ext4",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "volume",
+      "type": "rhcsa_storage_lv",
+      "label": "The volume is between 880 and 960 MiB",
+      "args": {
+        "group": "vg0",
+        "volume": "data",
+        "min": "880",
+        "max": "960"
+      }
+    },
+    {
+      "id": "filesystem",
+      "type": "rhcsa_storage_fs_size",
+      "label": "The filesystem uses the new space",
+      "args": {
+        "folder": "/data",
+        "min": "880"
+      }
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_storage_file",
+      "label": "The files that were there are still there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "collateral": true
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "The volume is still mounted on /data after a restart",
+      "args": {
+        "folder": "/data",
+        "fs": "ext4",
+        "device": "vg0/data"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Grow an ext4 filesystem with its volume"
+  ],
+  "hints": [
+    "A volume and the filesystem in it have separate sizes.",
+    "Check the filesystem type first: the tool that grows it depends on the type.",
+    "lvextend can grow the filesystem in the same step. man lvextend, look for resize.",
+    "sudo lvextend -r -L 900M /dev/vg0/data"
+  ],
+  "rootCause": "Making a volume larger does not by itself make the filesystem larger.",
+  "takeaways": [
+    "ext4 grows with resize2fs, XFS with xfs_growfs; lvextend -r picks the right one.",
+    "Prove it: did the filesystem grow, or only the volume? Compare lvs with df -h /data."
+  ],
+  "cause": "A full ext4 volume",
+  "solution": [
+    "sudo lvextend -r -L 900M /dev/vg0/data"
+  ]
+}

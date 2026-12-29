@@ -1,3 +1,4 @@
+using VeyraLabs.Api;
 using VeyraLabs.Api.Ai;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Services;
@@ -97,8 +98,9 @@ public sealed class ProjectTests
                 break;
             case "project-page-behind-firewall":
                 Build(lab, project with { Id = "project-status-page" });
-                var opened = Value("port");
-                Run(shell, $"sudo sed -i 's/dport {int.Parse(opened) - 1} accept/dport {opened} accept/' /etc/nftables.conf", "sudo systemctl restart nftables");
+                // The server may reach itself; nobody else gets a way in.
+                Write("/etc/nftables.conf", DefaultDrop());
+                Run(shell, "sudo systemctl restart nftables");
                 break;
             case "project-status-page":
                 var port = Value("port");
@@ -106,7 +108,7 @@ public sealed class ProjectTests
                 Write("/etc/systemd/system/status-page.service",
                     $"[Service]\nUser=webpage\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {port}\n\n[Install]\nWantedBy=multi-user.target\n");
                 Run(shell, "sudo systemctl daemon-reload", "sudo systemctl enable --now status-page");
-                // Behind a firewall the page answers only once the port is opened.
+                // Behind a firewall the page answers only once the server may reach itself.
                 if (project.Operations.All(o => o.Op != "set_firewall")) Run(shell, $"curl -s http://127.0.0.1:{port}/index.html");
                 break;
             case "project-nightly-backup":
@@ -206,6 +208,32 @@ public sealed class ProjectTests
         }
     }
 
+    /// <summary>The ways a review shows, typed as they are written there.</summary>
+    public static TheoryData<string> WrittenOut() =>
+        [.. new ExerciseLibrary().Projects.Where(p => p.Script is null && p.Os == OperatingSystems.Linux && p.Approaches.Any(a => a.Solution is not null)).Select(p => p.Id)];
+
+    [Theory]
+    [MemberData(nameof(WrittenOut))]
+    public async Task Every_way_a_review_shows_meets_every_requirement(string id)
+    {
+        for (var seed = 1; seed <= 3; seed++)
+            for (var way = 0; way < new ExerciseLibrary().Find(id)!.Approaches.Length; way++)
+            {
+                var (lab, project) = Start(id, seed);
+                if (project.Approaches[way].Solution is not { } lines) continue;
+                Run(new SimCommands(lab.Machine) { Interactive = false }, lines);
+                Assert.All(await Check(lab, project), c => Assert.True(c.Passed, $"{project.Approaches[way].How} (seed {seed}): {c.Id}"));
+            }
+    }
+
+    [Fact]
+    public void Every_project_review_shows_other_ways_and_says_why_common_tries_fall_short() =>
+        Assert.All(new ExerciseLibrary().Projects.Where(p => p.Script is null), p =>
+        {
+            Assert.True(p.Approaches.Length >= 2, $"{p.Id} shows fewer than two ways");
+            Assert.True(p.Pitfalls.Length >= 2, $"{p.Id} explains fewer than two tries that fall short");
+        });
+
     [Theory]
     [InlineData("shared-folder", "project-team-folder")]
     [InlineData("web-page", "project-status-page")]
@@ -265,8 +293,12 @@ public sealed class ProjectTests
         var lab = new SimulatedLab();
         var shell = new SimCommands(lab.Machine);
         Assert.Null(shell.Write("/etc/systemd/system/hello.service", "[Service]\nExecStart=/usr/bin/python3 -m http.server 8099\n", "root"));
-        Assert.Contains("daemon-reload", shell.Run("sudo systemctl start hello").Error);
-        Run(shell, "sudo systemctl daemon-reload", "sudo systemctl start hello", "systemctl is-active hello");
+        // A new unit is read the first time it is used, as on a real server.
+        Run(shell, "sudo systemctl start hello", "systemctl is-active hello");
+        Run(shell, "sudo sed -i 's/8099/8100/' /etc/systemd/system/hello.service", "sudo systemctl restart hello");
+        Assert.Contains("8099", shell.Run("ss -ltn").Output);
+        Run(shell, "sudo systemctl daemon-reload", "sudo systemctl restart hello");
+        Assert.Contains("8100", shell.Run("ss -ltn").Output);
         Assert.NotEqual(0, shell.Run("sudo systemctl enable hello").Code); // no WantedBy=
     }
 }

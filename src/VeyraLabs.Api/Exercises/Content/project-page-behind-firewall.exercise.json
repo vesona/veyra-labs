@@ -36,91 +36,24 @@
     "Open nothing new to other computers"
   ],
   "variables": {
-    "team": [
-      "design",
-      "finance",
-      "support"
-    ],
-    "port": [
-      "8081",
-      "8088",
-      "8090"
-    ]
+    "team": ["design", "finance", "support"],
+    "port": ["8081", "8088", "8090"]
   },
   "operations": [
-    {
-      "op": "install_page_source",
-      "args": {
-        "team": "{team}"
-      }
-    },
-    {
-      "op": "set_firewall",
-      "args": {
-        "port": "{port}",
-        "mode": "allowlist"
-      }
-    }
+    { "op": "install_page_source", "args": {"team": "{team}"} },
+    { "op": "set_firewall", "args": {"port": "{port}", "mode": "allowlist"} }
   ],
   "checks": [
-    {
-      "id": "served",
-      "type": "page_published",
-      "label": "http://127.0.0.1:{port}/index.html shows the team's page",
-      "args": {
-        "team": "{team}",
-        "port": "{port}"
-      }
-    },
-    { "id": "folder", "type": "page_from_folder", "label": "The page served is the copy in /srv/www (the check adds a line to it for a moment)", "args": { "port": "{port}" } },
-    { "id": "private", "type": "listens_locally", "label": "The port answers on 127.0.0.1 only", "args": { "port": "{port}" } },
-    {
-      "id": "active",
-      "type": "unit_active",
-      "label": "The status-page service is running",
-      "args": {
-        "unit": "status-page"
-      }
-    },
-    {
-      "id": "enabled",
-      "type": "unit_enabled",
-      "label": "The status-page service starts when the server starts",
-      "args": {
-        "unit": "status-page"
-      }
-    },
-    {
-      "id": "account",
-      "type": "unit_not_root",
-      "label": "The service runs under an account that is not root",
-      "args": {
-        "unit": "status-page"
-      }
-    },
-    {
-      "id": "kept",
-      "type": "page_source_kept",
-      "label": "The original page is still in /srv/incoming",
-      "args": {
-        "team": "{team}"
-      },
-      "collateral": true
-    },
-    {
-      "id": "boot-open",
-      "type": "port_open_at_boot",
-      "label": "The firewall still lets the page through after a restart",
-      "args": {
-        "port": "{port}"
-      }
-    },
-    {
-      "id": "guarded",
-      "type": "firewall_kept",
-      "label": "The firewall is still on and still protecting the server",
-      "collateral": true
-    }
+    { "id": "served", "type": "page_published", "label": "http://127.0.0.1:{port}/index.html shows the team's page", "ifNotMet": "Try curl -i http://127.0.0.1:{port}/index.html. If it waits and gives up, the firewall drops the request. If it is refused at once, nothing listens there. File not found means the wrong folder or a page its account may not read.", "args": {"team": "{team}", "port": "{port}"} },
+    { "id": "folder", "type": "page_from_folder", "label": "The page served is the copy in /srv/www (the check adds a line to it for a moment)", "ifNotMet": "systemctl cat status-page shows which folder is served. It has to be /srv/www, with a copy of the page in it.", "args": {"port": "{port}"} },
+    { "id": "private", "type": "listens_locally", "label": "The port answers on 127.0.0.1 only", "ifNotMet": "sudo ss -ltnp shows the address in front of the port. 0.0.0.0 means every address this server has. If the port is not in the list, nothing is listening yet.", "args": {"port": "{port}"} },
+    { "id": "active", "type": "unit_active", "label": "The status-page service is running", "ifNotMet": "systemctl status status-page shows its state, and journalctl -u status-page says why it stopped.", "args": {"unit": "status-page"} },
+    { "id": "enabled", "type": "unit_enabled", "label": "The status-page service starts when the server starts", "ifNotMet": "systemctl is-enabled status-page. Only a unit with an [Install] part can be enabled.", "args": {"unit": "status-page"} },
+    { "id": "account", "type": "unit_not_root", "label": "The service runs under an account that is not root", "ifNotMet": "systemctl show -p User status-page names the account. Nothing after the = means root, unless the unit says DynamicUser=yes.", "args": {"unit": "status-page"} },
+    { "id": "kept", "type": "page_source_kept", "label": "The original page is still in /srv/incoming", "ifNotMet": "The ticket asks for a copy. Put the page back at /srv/incoming/index.html.", "args": {"team": "{team}"}, "collateral": true },
+    { "id": "boot-open", "type": "port_open_at_boot", "label": "The firewall still lets the page through after a restart", "ifNotMet": "At the next start only /etc/nftables.conf is read. Compare it with sudo nft list ruleset, which shows the rules in force now.", "args": {"port": "{port}"} },
+    { "id": "guarded", "type": "firewall_kept", "label": "The firewall is still on and still protecting the server", "ifNotMet": "systemctl is-enabled nftables, and look for policy drop in /etc/nftables.conf.", "collateral": true },
+    { "id": "closed", "type": "port_closed_to_others", "label": "The firewall still keeps other computers away from port {port}", "ifNotMet": "A rule with only a port number lets every computer in through it. The page is for this server alone, so say where the request comes from.", "args": {"port": "{port}"}, "collateral": true }
   ],
   "hints": [
     "Build the service first, then find out why nothing reaches it.",
@@ -129,6 +62,39 @@
     "Add iif \"lo\" accept to the input chain in /etc/nftables.conf, then sudo systemctl restart nftables."
   ],
   "rootCause": "One way: publish the page with a status-page.service under its own account, then add iif \"lo\" accept to the input chain in /etc/nftables.conf and restart nftables. The firewall had no rule for loopback, so it dropped even the server's own requests.",
+  "approaches": [
+    {
+      "how": "Let everything on the loopback interface in.",
+      "when": "The usual rule on a server. Its own programs can reach each other, and nothing from the network arrives there.",
+      "solution": [
+        "sudo useradd --system --no-create-home webpage",
+        "sudo install -D -m 644 /srv/incoming/index.html /srv/www/index.html",
+        "sudo tee /etc/systemd/system/status-page.service >/dev/null <<'EOF'\n[Unit]\nDescription=Team status page\n\n[Service]\nUser=webpage\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {port}\n\n[Install]\nWantedBy=multi-user.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now status-page",
+        "sudo sed -i '/ct state/a iif \"lo\" accept' /etc/nftables.conf",
+        "sudo systemctl restart nftables"
+      ]
+    },
+    {
+      "how": "Let in only this port on loopback.",
+      "when": "When the rules should list everything that is allowed. Each other local service then needs a line of its own.",
+      "solution": [
+        "sudo useradd --system --no-create-home webpage",
+        "sudo install -D -m 644 /srv/incoming/index.html /srv/www/index.html",
+        "sudo tee /etc/systemd/system/status-page.service >/dev/null <<'EOF'\n[Unit]\nDescription=Team status page\n\n[Service]\nUser=webpage\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {port}\n\n[Install]\nWantedBy=multi-user.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now status-page",
+        "sudo sed -i '/ct state/a iif \"lo\" tcp dport {port} accept' /etc/nftables.conf",
+        "sudo systemctl restart nftables"
+      ]
+    }
+  ],
+  "pitfalls": [
+    { "tried": "A rule that only says tcp dport {port} accept", "why": "The page answers, but the port is now open to the whole network. Only the address the service listens on still keeps others out." },
+    { "tried": "Adding the rule with nft and not saving it", "why": "It works until the next start. The file is what gets loaded then." },
+    { "tried": "Turning the firewall off to see if it helps", "why": "It shows where the fault is, but leaves the server open meanwhile. sudo nft list ruleset shows the same without the risk." }
+  ],
   "takeaways": [
     "A service that runs is not yet a service that can be reached.",
     "A default-drop firewall needs a rule for loopback, or the server cannot reach its own services."

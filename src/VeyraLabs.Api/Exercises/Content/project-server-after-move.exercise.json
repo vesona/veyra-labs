@@ -36,161 +36,32 @@
     "The settings file with the token stays private"
   ],
   "variables": {
-    "team": [
-      "design",
-      "finance",
-      "support"
-    ],
-    "port": [
-      "8095",
-      "8123",
-      "9100"
-    ],
-    "pageport": [
-      "8088",
-      "8090"
-    ]
+    "team": ["design", "finance", "support"],
+    "port": ["8095", "8123", "9100"],
+    "pageport": ["8088", "8090"]
   },
   "operations": [
-    {
-      "op": "install_lab_service",
-      "args": {
-        "port": "{port}"
-      }
-    },
-    {
-      "op": "install_status_site",
-      "args": {
-        "team": "{team}",
-        "port": "{pageport}",
-        "bind": "::1"
-      }
-    },
-    {
-      "op": "install_rival_service",
-      "args": {
-        "port": "{port}"
-      }
-    },
-    {
-      "op": "set_name_sources",
-      "args": {
-        "sources": "myhostname"
-      }
-    },
-    {
-      "op": "set_firewall",
-      "args": {
-        "port": "{port}",
-        "mode": "allowlist"
-      }
-    }
+    { "op": "install_lab_service", "args": {"port": "{port}"} },
+    { "op": "install_status_site", "args": {"team": "{team}", "port": "{pageport}", "bind": "::1"} },
+    { "op": "install_rival_service", "args": {"port": "{port}"} },
+    { "op": "set_name_sources", "args": {"sources": "myhostname"} },
+    { "op": "set_firewall", "args": {"port": "{port}", "mode": "allowlist"} }
   ],
   "checks": [
-    {
-      "id": "health",
-      "type": "http_health",
-      "label": "http://127.0.0.1:{port}/health answers",
-      "args": {
-        "port": "{port}"
-      }
-    },
-    {
-      "id": "name",
-      "type": "name_resolves_locally",
-      "label": "The database name resolves to this server"
-    },
-    {
-      "id": "rival",
-      "type": "rival_stopped",
-      "label": "Nothing else holds the API's port",
-      "args": {
-        "port": "{port}"
-      }
-    },
-    {
-      "id": "rival-boot",
-      "type": "rival_not_at_boot",
-      "label": "Nothing else takes the port at the next start",
-      "args": {
-        "port": "{port}"
-      }
-    },
-    {
-      "id": "page",
-      "type": "page_published",
-      "label": "http://127.0.0.1:{pageport}/index.html shows the team's page",
-      "args": {
-        "team": "{team}",
-        "port": "{pageport}"
-      }
-    },
-    {
-      "id": "api-boot",
-      "type": "port_open_at_boot",
-      "label": "The firewall still lets the server reach the API after a restart",
-      "args": {
-        "port": "{port}"
-      }
-    },
-    {
-      "id": "page-boot",
-      "type": "port_open_at_boot",
-      "label": "The firewall still lets the server reach the page after a restart",
-      "args": {
-        "port": "{pageport}"
-      }
-    },
-    {
-      "id": "firewall",
-      "type": "firewall_default_drop",
-      "label": "The firewall drops by default, lets only SSH in from the network, and does so after a restart",
-      "args": {
-        "port": "{port}"
-      }
-    },
-    {
-      "id": "api-enabled",
-      "type": "service_enabled",
-      "label": "The inventory API starts when the server starts",
-      "collateral": true
-    },
-    {
-      "id": "page-enabled",
-      "type": "unit_enabled",
-      "label": "The status page starts when the server starts",
-      "args": {
-        "unit": "status-page"
-      },
-      "collateral": true
-    },
-    {
-      "id": "api-user",
-      "type": "service_user",
-      "label": "The API still runs as veyrasvc",
-      "collateral": true
-    },
-    {
-      "id": "page-user",
-      "type": "unit_not_root",
-      "label": "The status page does not run as root",
-      "args": {
-        "unit": "status-page"
-      },
-      "collateral": true
-    },
-    {
-      "id": "private",
-      "type": "config_private",
-      "label": "Other accounts cannot read the settings file",
-      "collateral": true
-    },
-    {
-      "id": "code",
-      "type": "program_unchanged",
-      "label": "Application code left unmodified",
-      "collateral": true
-    }
+    { "id": "health", "type": "http_health", "label": "http://127.0.0.1:{port}/health answers", "ifNotMet": "curl -i http://127.0.0.1:{port}/health. If it waits, look at the firewall. If it is refused, look at sudo ss -ltnp and journalctl -u veyra-inventory.", "args": {"port": "{port}"} },
+    { "id": "name", "type": "name_resolves_locally", "label": "The database name resolves to this server", "ifNotMet": "getent hosts db.veyra.internal shows what programs are told. /etc/nsswitch.conf says where the system looks, and in what order." },
+    { "id": "rival", "type": "rival_stopped", "label": "Nothing else holds the API's port", "ifNotMet": "sudo ss -ltnp shows which program holds port {port}.", "args": {"port": "{port}"} },
+    { "id": "rival-boot", "type": "rival_not_at_boot", "label": "Nothing else takes the port at the next start", "ifNotMet": "systemctl is-enabled says whether a service comes back at the next start. Stopping it does not change that.", "args": {"port": "{port}"} },
+    { "id": "page", "type": "page_published", "label": "http://127.0.0.1:{pageport}/index.html shows the team's page", "ifNotMet": "curl -i http://127.0.0.1:{pageport}/index.html, then compare the address in sudo ss -ltnp with the one in the ticket.", "args": {"team": "{team}", "port": "{pageport}"} },
+    { "id": "api-boot", "type": "port_open_at_boot", "label": "The firewall still lets the server reach the API after a restart", "ifNotMet": "At the next start only /etc/nftables.conf is read. Check that it lets the server reach itself.", "args": {"port": "{port}"} },
+    { "id": "page-boot", "type": "port_open_at_boot", "label": "The firewall still lets the server reach the page after a restart", "ifNotMet": "At the next start only /etc/nftables.conf is read. Check that it lets the server reach itself.", "args": {"port": "{pageport}"} },
+    { "id": "firewall", "type": "firewall_default_drop", "label": "The firewall drops by default, lets only SSH in from the network, and does so after a restart", "ifNotMet": "Read every accept rule in sudo nft list ruleset and in /etc/nftables.conf. The default has to be drop, only port 22 may be open to the network, and the service nftables has to start at boot.", "args": {"port": "{port}"} },
+    { "id": "api-enabled", "type": "service_enabled", "label": "The inventory API starts when the server starts", "ifNotMet": "systemctl is-enabled veyra-inventory.", "collateral": true },
+    { "id": "page-enabled", "type": "unit_enabled", "label": "The status page starts when the server starts", "ifNotMet": "systemctl is-enabled status-page.", "args": {"unit": "status-page"}, "collateral": true },
+    { "id": "api-user", "type": "service_user", "label": "The API still runs as veyrasvc", "ifNotMet": "systemctl show -p User veyra-inventory should say veyrasvc.", "collateral": true },
+    { "id": "page-user", "type": "unit_not_root", "label": "The status page does not run as root", "ifNotMet": "systemctl show -p User status-page should name an account that is not root.", "args": {"unit": "status-page"}, "collateral": true },
+    { "id": "private", "type": "config_private", "label": "Other accounts cannot read the settings file", "ifNotMet": "ls -l /etc/veyralab/inventory.conf: everyone else, the last three letters, must have no access.", "collateral": true },
+    { "id": "code", "type": "program_unchanged", "label": "Application code left unmodified", "collateral": true }
   ],
   "hints": [
     "Take one service at a time and ask in order: is it running, what is it listening on, can this server reach it, and can it reach what it needs?",
@@ -231,6 +102,43 @@
     }
   ],
   "rootCause": "Several things, one behind another. An old service held the API's port and started at boot. /etc/nsswitch.conf no longer read /etc/hosts, so the database name did not resolve. The status page listened on the IPv6 loopback only. And the firewall, strict by design, had no rule for loopback, so even a working service could not be reached from the server itself. It also let in a port that nothing used.",
+  "approaches": [
+    {
+      "how": "Turn the old service off, and correct each setting where it was changed.",
+      "when": "When nobody needs the old service. Every setting is then back in the file where people look for it.",
+      "solution": [
+        "sudo systemctl disable --now inventory-legacy",
+        "sudo sed -i 's/^hosts:.*/hosts: files dns/' /etc/nsswitch.conf",
+        "sudo sed -i 's/--bind ::1 /--bind 127.0.0.1 /' /etc/systemd/system/status-page.service",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl restart status-page",
+        "sudo tee /etc/nftables.conf >/dev/null <<'EOF'\n#!/usr/sbin/nft -f\n\nflush ruleset\n\ntable inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy drop;\n\t\tct state established,related accept\n\t\tiif \"lo\" accept\n\t\tmeta l4proto { icmp, ipv6-icmp } accept\n\t\ttcp dport 22 accept\n\t}\n}\nEOF",
+        "sudo systemctl restart nftables",
+        "sudo systemctl restart veyra-inventory"
+      ]
+    },
+    {
+      "how": "Move the old service to a free port, and change the page's address in a drop-in file.",
+      "when": "When someone may still use the old service, or a unit came with a package. A drop-in survives the package's updates.",
+      "solution": [
+        "sudo sed -i 's/{port}/8500/' /etc/systemd/system/inventory-legacy.service",
+        "sudo mkdir -p /etc/systemd/system/status-page.service.d",
+        "sudo tee /etc/systemd/system/status-page.service.d/address.conf >/dev/null <<'EOF'\n[Service]\nExecStart=\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {pageport}\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl restart inventory-legacy status-page",
+        "sudo sed -i 's/^hosts:.*/hosts: files dns/' /etc/nsswitch.conf",
+        "sudo tee /etc/nftables.conf >/dev/null <<'EOF'\n#!/usr/sbin/nft -f\n\nflush ruleset\n\ntable inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy drop;\n\t\tct state established,related accept\n\t\tiif \"lo\" accept\n\t\tmeta l4proto { icmp, ipv6-icmp } accept\n\t\ttcp dport 22 accept\n\t}\n}\nEOF",
+        "sudo systemctl restart nftables",
+        "sudo systemctl restart veyra-inventory"
+      ]
+    }
+  ],
+  "pitfalls": [
+    { "tried": "Writing 127.0.0.1 in the API's settings instead of the name", "why": "The API starts, but the name is still broken for everything else. The setting is also wrong the day the database moves." },
+    { "tried": "Stopping the old service without disabling it", "why": "Everything works until the next restart, when the old service takes the port again." },
+    { "tried": "Opening the two service ports in the firewall", "why": "The services answer, but now to the whole network. They only had to be reached from the server itself." },
+    { "tried": "Changing several things before testing again", "why": "If it works, you cannot say why. If it does not, you cannot say what made it worse." }
+  ],
   "takeaways": [
     "Faults hide each other: after each fix, test again and expect a different failure.",
     "A service can be running, listening and still unreachable.",

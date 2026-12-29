@@ -32,126 +32,78 @@
     "A script you write for it starts with a #! line and names the files in full"
   ],
   "variables": {
-    "team": [
-      "design",
-      "finance",
-      "support"
-    ],
-    "port": [
-      "8081",
-      "8088",
-      "8090"
-    ]
+    "team": ["design", "finance", "support"],
+    "port": ["8081", "8088", "8090"]
   },
   "operations": [
-    {
-      "op": "install_page_source",
-      "args": {
-        "team": "{team}"
-      }
-    }
+    { "op": "install_page_source", "args": {"team": "{team}"} }
   ],
   "checks": [
-    {
-      "id": "served",
-      "type": "page_published",
-      "label": "http://127.0.0.1:{port}/index.html shows the team's page",
-      "args": {
-        "team": "{team}",
-        "port": "{port}"
-      }
-    },
-    { "id": "private", "type": "listens_locally", "label": "The port answers on 127.0.0.1 only", "args": { "port": "{port}" } },
-    {
-      "id": "active",
-      "type": "unit_active",
-      "label": "The status-page service is running",
-      "args": {
-        "unit": "status-page"
-      }
-    },
-    {
-      "id": "enabled",
-      "type": "unit_enabled",
-      "label": "The status-page service starts when the server starts",
-      "args": {
-        "unit": "status-page"
-      }
-    },
-    {
-      "id": "account",
-      "type": "unit_not_root",
-      "label": "The web server runs under an account that is not root",
-      "args": {
-        "unit": "status-page"
-      }
-    },
-    {
-      "id": "copies",
-      "type": "site_copy_runs",
-      "label": "Starting nightly-backup puts today's page in /var/backups/site/index.html (the check runs your service)",
-      "args": {
-        "unit": "nightly-backup"
-      }
-    },
-    {
-      "id": "previous",
-      "type": "site_copy_previous",
-      "label": "The copy from the run before is kept as /var/backups/site/index.previous.html (the check marks a copy, then runs your service)",
-      "args": {
-        "unit": "nightly-backup"
-      }
-    },
-    {
-      "id": "job-account",
-      "type": "unit_not_root",
-      "label": "The backup runs under an account that is not root",
-      "args": {
-        "unit": "nightly-backup"
-      }
-    },
-    {
-      "id": "daily",
-      "type": "timer_unit_daily",
-      "label": "The timer runs every day",
-      "args": {
-        "unit": "nightly-backup"
-      }
-    },
-    {
-      "id": "waiting",
-      "type": "timer_unit_active",
-      "label": "The timer is waiting for its next run",
-      "args": {
-        "unit": "nightly-backup"
-      }
-    },
-    {
-      "id": "at-boot",
-      "type": "timer_unit_enabled",
-      "label": "The timer starts when the server starts",
-      "args": {
-        "unit": "nightly-backup"
-      }
-    },
-    {
-      "id": "kept",
-      "type": "page_source_kept",
-      "label": "The original page is still in /srv/incoming",
-      "args": {
-        "team": "{team}"
-      },
-      "collateral": true
-    }
+    { "id": "served", "type": "page_published", "label": "http://127.0.0.1:{port}/index.html shows the team's page", "ifNotMet": "curl -i http://127.0.0.1:{port}/index.html. Connection refused means nothing listens there. File not found means the server looks in another folder, or its account may not read the page.", "args": {"team": "{team}", "port": "{port}"} },
+    { "id": "folder", "type": "page_from_folder", "label": "The page served is the one in /srv/www (the check adds a line to it for a moment)", "ifNotMet": "systemctl cat status-page shows which folder is served. It has to be /srv/www, with a copy of the page in it.", "args": {"port": "{port}"} },
+    { "id": "private", "type": "listens_locally", "label": "The port answers on 127.0.0.1 only", "ifNotMet": "sudo ss -ltnp shows the address in front of the port. 0.0.0.0 means every address this server has. If the port is not in the list, nothing is listening yet.", "args": {"port": "{port}"} },
+    { "id": "active", "type": "unit_active", "label": "The status-page service is running", "ifNotMet": "systemctl status status-page shows its state, and journalctl -u status-page says why it stopped.", "args": {"unit": "status-page"} },
+    { "id": "enabled", "type": "unit_enabled", "label": "The status-page service starts when the server starts", "ifNotMet": "systemctl is-enabled status-page. Only a unit with an [Install] part can be enabled.", "args": {"unit": "status-page"} },
+    { "id": "account", "type": "unit_not_root", "label": "The web server runs under an account that is not root", "ifNotMet": "systemctl show -p User status-page names the account. Nothing after the = means root, unless the unit says DynamicUser=yes.", "args": {"unit": "status-page"} },
+    { "id": "copies", "type": "site_copy_runs", "label": "Starting nightly-backup copies the live page to /var/backups/site/index.html (the check adds a line to the page for a moment, then runs your service)", "ifNotMet": "Run sudo systemctl start nightly-backup, then journalctl -u nightly-backup -n 20. Permission denied means the job's account may not write there, or the file already in the folder belongs to someone else.", "args": {"unit": "nightly-backup"} },
+    { "id": "previous", "type": "site_copy_previous", "label": "The copy from the run before is kept as /var/backups/site/index.previous.html (the check marks a copy, then runs your service)", "ifNotMet": "Run the job twice and look in /var/backups/site with ls -l. The older copy has to be set aside before the new one is written.", "args": {"unit": "nightly-backup"} },
+    { "id": "job-account", "type": "unit_not_root", "label": "The backup runs under an account that is not root", "ifNotMet": "systemctl show -p User nightly-backup names the account. Nothing after the = means root.", "args": {"unit": "nightly-backup"} },
+    { "id": "daily", "type": "timer_unit_daily", "label": "The timer runs every day", "ifNotMet": "systemctl cat nightly-backup.timer shows the timer. After you edit it, systemd reads it again at sudo systemctl daemon-reload.", "args": {"unit": "nightly-backup"} },
+    { "id": "waiting", "type": "timer_unit_active", "label": "The timer is waiting for its next run", "ifNotMet": "systemctl list-timers shows the timers that are waiting. enable alone does not start one.", "args": {"unit": "nightly-backup"} },
+    { "id": "at-boot", "type": "timer_unit_enabled", "label": "The timer starts when the server starts", "ifNotMet": "systemctl is-enabled nightly-backup.timer. It has to be the timer, not the service, and it needs an [Install] part.", "args": {"unit": "nightly-backup"} },
+    { "id": "kept", "type": "page_source_kept", "label": "The original page is still in /srv/incoming", "ifNotMet": "The ticket asks for a copy. Put the page back at /srv/incoming/index.html.", "args": {"team": "{team}"}, "collateral": true }
   ],
   "hints": [
     "Get the site answering first, and only then start on the backup.",
     "ExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {port}",
-    "The account that runs the backup must be able to read /srv/www/index.html and write in /var/backups/site. It does not need to own the site.",
+    "The account that runs the backup must be able to read /srv/www/index.html and write in /var/backups/site. It does not need to own the site. Try the job as its own account before you trust it: sudo -u ACCOUNT /usr/local/bin/backup-site.sh. Run as root, it leaves files that account cannot replace.",
     "A script of two cp lines is enough: first the current copy to index.previous.html, then the live page to index.html. On the very first run there is no copy yet, so do not stop the script (set -e) when the first line fails.",
     "The service needs [Service] with Type=oneshot, User= and ExecStart=. The timer needs [Timer] with OnCalendar=daily and [Install] with WantedBy=timers.target. Then: sudo systemctl daemon-reload and sudo systemctl enable --now nightly-backup.timer"
   ],
   "rootCause": "One way: copy the page to /srv/www and write status-page.service with its own system account. For the backup, make a second account that owns /var/backups/site, a script that copies the current copy to index.previous.html and then the live page to index.html, a oneshot service that runs it and a daily timer.",
+  "approaches": [
+    {
+      "how": "A script of two copies, run by the service.",
+      "when": "When the job may grow, for example to send a message when it fails.",
+      "solution": [
+        "sudo useradd --system --no-create-home webpage",
+        "sudo install -D -m 644 /srv/incoming/index.html /srv/www/index.html",
+        "sudo tee /etc/systemd/system/status-page.service >/dev/null <<'EOF'\n[Unit]\nDescription=Team status page\n\n[Service]\nUser=webpage\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {port}\n\n[Install]\nWantedBy=multi-user.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now status-page",
+        "sudo useradd --system archiver",
+        "sudo install -d -o archiver -g archiver /var/backups/site",
+        "sudo tee /usr/local/bin/backup-site.sh >/dev/null <<'EOF'\n#!/bin/sh\ncp /var/backups/site/index.html /var/backups/site/index.previous.html\ncp /srv/www/index.html /var/backups/site/index.html\nEOF",
+        "sudo chmod 755 /usr/local/bin/backup-site.sh",
+        "sudo tee /etc/systemd/system/nightly-backup.service >/dev/null <<'EOF'\n[Service]\nType=oneshot\nUser=archiver\nExecStart=/usr/local/bin/backup-site.sh\nEOF",
+        "sudo tee /etc/systemd/system/nightly-backup.timer >/dev/null <<'EOF'\n[Timer]\nOnCalendar=daily\n\n[Install]\nWantedBy=timers.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now nightly-backup.timer"
+      ]
+    },
+    {
+      "how": "No script: two ExecStart= lines in the service. A - in front of the first lets it fail on the first night.",
+      "when": "When the job is only a few commands. There is one file fewer to look after.",
+      "solution": [
+        "sudo useradd --system --no-create-home webpage",
+        "sudo install -D -m 644 /srv/incoming/index.html /srv/www/index.html",
+        "sudo tee /etc/systemd/system/status-page.service >/dev/null <<'EOF'\n[Unit]\nDescription=Team status page\n\n[Service]\nUser=webpage\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {port}\n\n[Install]\nWantedBy=multi-user.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now status-page",
+        "sudo useradd --system archiver",
+        "sudo install -d -o archiver -g archiver /var/backups/site",
+        "sudo tee /etc/systemd/system/nightly-backup.service >/dev/null <<'EOF'\n[Service]\nType=oneshot\nUser=archiver\nExecStart=-/usr/bin/cp /var/backups/site/index.html /var/backups/site/index.previous.html\nExecStart=/usr/bin/cp /srv/www/index.html /var/backups/site/index.html\nEOF",
+        "sudo tee /etc/systemd/system/nightly-backup.timer >/dev/null <<'EOF'\n[Timer]\nOnCalendar=daily\n\n[Install]\nWantedBy=timers.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now nightly-backup.timer"
+      ]
+    }
+  ],
+  "pitfalls": [
+    { "tried": "Copying the new page first and the older copy second", "why": "Both files then hold today's page, so a mistake in it is in both." },
+    { "tried": "Backing up /srv/incoming/index.html", "why": "That is the team's draft, not what visitors see. A change made to the live page would never be saved." },
+    { "tried": "One account for the site and its backups", "why": "It works, but whoever breaks into the site can then also change or delete the copies." }
+  ],
   "takeaways": [
     "The account that serves a site does not need to write its backups.",
     "One copy that is overwritten every night also copies every mistake. Keeping the one before gives you a way back.",

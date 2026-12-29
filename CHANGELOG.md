@@ -4,6 +4,7 @@
 
 - Network operations has four incidents to work by decisions: a flapping line, large downloads that stall, a new
   name that cannot be found, and a site that goes dark before a handover. Each ends with a short review.
+- Project reviews now show other ways to do the job and explain why common tries fall short.
 - Anthropic is now reached through Claude's own API, for better answers from the lab partner, the reviews and the
   explanations. It says plainly when a key is wrong, credit has run out or you are asking too fast.
 - A network builder job that starts broken: find the faults and fix them.

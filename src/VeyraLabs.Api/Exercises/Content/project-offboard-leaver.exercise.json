@@ -33,123 +33,25 @@
     "maria and sam keep working in the folder, and new files there keep the reports group"
   ],
   "operations": [
-    {
-      "op": "install_shared_folder"
-    },
-    {
-      "op": "set_folder_access",
-      "args": {
-        "group": "reports",
-        "mode": "2777"
-      }
-    },
-    {
-      "op": "install_leaver_leftovers"
-    }
+    { "op": "install_shared_folder" },
+    { "op": "set_folder_access", "args": {"group": "reports", "mode": "2777"} },
+    { "op": "install_leaver_leftovers" }
   ],
   "checks": [
-    {
-      "id": "expired",
-      "type": "account_expired",
-      "label": "priya's account is expired, so no login method works",
-      "args": {
-        "user": "priya"
-      }
-    },
-    {
-      "id": "removed",
-      "type": "left_share_group",
-      "label": "priya is not in the reports group",
-      "args": {
-        "user": "priya"
-      }
-    },
-    {
-      "id": "sudo",
-      "type": "leftover_sudo_gone",
-      "label": "priya has no rights as root"
-    },
-    {
-      "id": "job-account",
-      "type": "leftover_job_account",
-      "label": "The daily summary job runs under an account that is no person and not root"
-    },
-    {
-      "id": "job-runs",
-      "type": "leftover_job_runs",
-      "label": "The daily summary is still written (the check overwrites it, then runs the job)",
-      "collateral": true
-    },
-    {
-      "id": "notes",
-      "type": "leftover_notes_editable",
-      "label": "maria and sam can read and update the handover notes"
-    },
-    {
-      "id": "private",
-      "type": "folder_private",
-      "label": "Nobody outside the group can get into /srv/reports"
-    },
-    {
-      "id": "job-timer",
-      "type": "timer_unit_active",
-      "label": "The summary timer is still waiting for its next run",
-      "args": {
-        "unit": "team-report"
-      },
-      "collateral": true
-    },
-    {
-      "id": "job-boot",
-      "type": "timer_unit_enabled",
-      "label": "The summary timer still starts when the server starts",
-      "args": {
-        "unit": "team-report"
-      },
-      "collateral": true
-    },
-    {
-      "id": "setgid",
-      "type": "folder_setgid",
-      "label": "New files in /srv/reports still take the reports group",
-      "collateral": true
-    },
-    {
-      "id": "maria",
-      "type": "account_not_expired",
-      "label": "maria's account still works",
-      "args": {
-        "user": "maria"
-      },
-      "collateral": true
-    },
-    {
-      "id": "sam",
-      "type": "account_not_expired",
-      "label": "sam's account still works",
-      "args": {
-        "user": "sam"
-      },
-      "collateral": true
-    },
-    {
-      "id": "maria-write",
-      "type": "user_can_write",
-      "label": "maria can still add files to the folder",
-      "args": {
-        "user": "maria"
-      },
-      "collateral": true
-    },
-    {
-      "id": "sam-edit",
-      "type": "report_editable",
-      "label": "sam can still edit the summary",
-      "args": {
-        "user": "sam"
-      },
-      "collateral": true
-    }
+    { "id": "expired", "type": "account_expired", "label": "priya's account is expired, so no login method works", "ifNotMet": "sudo chage -l priya shows when the account expires. The date has to be in the past.", "args": {"user": "priya"} },
+    { "id": "removed", "type": "left_share_group", "label": "priya is not in the reports group", "ifNotMet": "id priya lists the groups priya belongs to.", "args": {"user": "priya"} },
+    { "id": "sudo", "type": "leftover_sudo_gone", "label": "priya has no rights as root", "ifNotMet": "sudo -l -U priya lists what priya may still run as root." },
+    { "id": "job-account", "type": "leftover_job_account", "label": "The daily summary job runs under an account that is no person and not root", "ifNotMet": "systemctl show -p User team-report names the account systemd uses. After you edit the unit, it is read again at sudo systemctl daemon-reload." },
+    { "id": "job-runs", "type": "leftover_job_runs", "label": "The daily summary is still written (the check overwrites it, then runs the job)", "ifNotMet": "Run sudo systemctl start team-report, then journalctl -u team-report. Permission denied means the new account may not enter the folder or write to the file that is there.", "collateral": true },
+    { "id": "notes", "type": "leftover_notes_editable", "label": "maria and sam can read and update the handover notes", "ifNotMet": "Try it as sudo -u maria cat /srv/reports/handover.txt, and look at the file's own group and mode with ls -l." },
+    { "id": "private", "type": "folder_private", "label": "Nobody outside the group can get into /srv/reports", "ifNotMet": "ls -ld /srv/reports: the last three letters say what everyone else may do there." },
+    { "id": "job-timer", "type": "timer_unit_active", "label": "The summary timer is still waiting for its next run", "ifNotMet": "systemctl list-timers should still show team-report.", "args": {"unit": "team-report"}, "collateral": true },
+    { "id": "job-boot", "type": "timer_unit_enabled", "label": "The summary timer still starts when the server starts", "ifNotMet": "systemctl is-enabled team-report.timer.", "args": {"unit": "team-report"}, "collateral": true },
+    { "id": "setgid", "type": "folder_setgid", "label": "New files in /srv/reports still take the reports group", "ifNotMet": "In ls -ld /srv/reports, the group's part should read rws. The s makes new files take the reports group.", "collateral": true },
+    { "id": "maria", "type": "account_not_expired", "label": "maria's account still works", "ifNotMet": "sudo chage -l maria: this account must not expire.", "args": {"user": "maria"}, "collateral": true },
+    { "id": "sam", "type": "account_not_expired", "label": "sam's account still works", "ifNotMet": "sudo chage -l sam: this account must not expire.", "args": {"user": "sam"}, "collateral": true },
+    { "id": "maria-write", "type": "user_can_write", "label": "maria can still add files to the folder", "ifNotMet": "id maria should list reports, and the group needs to write in /srv/reports.", "args": {"user": "maria"}, "collateral": true },
+    { "id": "sam-edit", "type": "report_editable", "label": "sam can still edit the summary", "ifNotMet": "The group needs to be able to write to /srv/reports/daily.txt. ls -l shows its group and mode.", "args": {"user": "sam"}, "collateral": true }
   ],
   "hints": [
     "Before you change anything, list what belongs to her: sudo find / -user priya, sudo grep -r priya /etc/systemd/system /etc/sudoers.d, and systemctl list-timers.",
@@ -158,6 +60,45 @@
     "chage -E sets the date an account stops working. useradd --system makes an account for a job, and usermod -aG adds it to a group."
   ],
   "rootCause": "priya was more than a login: the daily summary job ran as her, the file it wrote was hers, her handover notes were readable by her alone, and a sudo rule let her run any systemctl command. One way: expire the account and remove it from the group; delete /etc/sudoers.d/priya; make a system account in the reports group, set it as User= in team-report.service, give it daily.txt and reload; give the notes to the group with mode 660; and set the folder back to 2770.",
+  "approaches": [
+    {
+      "how": "Give the job a system account in the reports group, and hand it the summary file.",
+      "when": "The usual way. The account's name says what it is for, and the next person can find it.",
+      "solution": [
+        "sudo chage -E 0 priya",
+        "sudo gpasswd -d priya reports",
+        "sudo rm /etc/sudoers.d/priya",
+        "sudo useradd --system reporter",
+        "sudo usermod -aG reports reporter",
+        "sudo chown reporter:reports /srv/reports/daily.txt",
+        "sudo sed -i 's/^User=priya$/User=reporter/' /etc/systemd/system/team-report.service",
+        "sudo systemctl daemon-reload",
+        "sudo chgrp reports /srv/reports/handover.txt",
+        "sudo chmod 660 /srv/reports/handover.txt",
+        "sudo chmod 2770 /srv/reports"
+      ]
+    },
+    {
+      "how": "DynamicUser=yes with SupplementaryGroups=reports, and let the group write to the summary.",
+      "when": "When the job only needs the group's rights. There is no account left behind to forget. Such a service may write nowhere until ReadWritePaths= names the folder.",
+      "solution": [
+        "sudo usermod --expiredate 1 priya",
+        "sudo gpasswd -d priya reports",
+        "sudo rm /etc/sudoers.d/priya",
+        "sudo sed -i 's/^User=priya$/DynamicUser=yes\\nSupplementaryGroups=reports\\nReadWritePaths=\\/srv\\/reports/' /etc/systemd/system/team-report.service",
+        "sudo systemctl daemon-reload",
+        "sudo chown root:reports /srv/reports/daily.txt /srv/reports/handover.txt",
+        "sudo chmod 660 /srv/reports/daily.txt /srv/reports/handover.txt",
+        "sudo chmod 2770 /srv/reports"
+      ]
+    }
+  ],
+  "pitfalls": [
+    { "tried": "passwd -l and nothing else", "why": "It only blocks the password. An SSH key still gets in." },
+    { "tried": "Closing the account before looking at what runs as it", "why": "The summary stops, and you hear about it from the team." },
+    { "tried": "Running the job as maria", "why": "It works until maria leaves, and then the same job has to move again." },
+    { "tried": "Deleting the account", "why": "Its files then show only a number as their owner, and a new account can later be given that same number." }
+  ],
   "takeaways": [
     "Ask what runs as a person before you remove them: units, timers, cron and sudo rules.",
     "A job belongs to an account made for the job, not to whoever set it up.",

@@ -11,8 +11,15 @@
     "Write a systemd service from nothing",
     "Run a web server with no more rights than it needs"
   ],
-  "skills": ["systemd", "linux-permissions", "networking"],
-  "prerequisites": ["Editing a file with nano", "Using sudo"],
+  "skills": [
+    "systemd",
+    "linux-permissions",
+    "networking"
+  ],
+  "prerequisites": [
+    "Editing a file with nano",
+    "Using sudo"
+  ],
   "deliverables": [
     "A copy of the page in /srv/www",
     "The unit file /etc/systemd/system/status-page.service"
@@ -27,23 +34,57 @@
     "team": ["design", "finance", "support"],
     "port": ["8081", "8088", "8090"]
   },
-  "operations": [{ "op": "install_page_source", "args": { "team": "{team}" } }],
+  "operations": [
+    { "op": "install_page_source", "args": {"team": "{team}"} }
+  ],
   "checks": [
-    { "id": "served", "type": "page_published", "label": "http://127.0.0.1:{port}/index.html shows the team's page", "args": { "team": "{team}", "port": "{port}" } },
-    { "id": "folder", "type": "page_from_folder", "label": "The page served is the copy in /srv/www (the check adds a line to it for a moment)", "args": { "port": "{port}" } },
-    { "id": "private", "type": "listens_locally", "label": "The port answers on 127.0.0.1 only", "args": { "port": "{port}" } },
-    { "id": "active", "type": "unit_active", "label": "The status-page service is running", "args": { "unit": "status-page" } },
-    { "id": "enabled", "type": "unit_enabled", "label": "The status-page service starts when the server starts", "args": { "unit": "status-page" } },
-    { "id": "account", "type": "unit_not_root", "label": "The service runs under an account that is not root", "args": { "unit": "status-page" } },
-    { "id": "kept", "type": "page_source_kept", "label": "The original page is still in /srv/incoming", "args": { "team": "{team}" }, "collateral": true }
+    { "id": "served", "type": "page_published", "label": "http://127.0.0.1:{port}/index.html shows the team's page", "ifNotMet": "curl -i http://127.0.0.1:{port}/index.html. Connection refused means nothing listens there. File not found means the server looks in another folder, or its account may not read the page.", "args": {"team": "{team}", "port": "{port}"} },
+    { "id": "folder", "type": "page_from_folder", "label": "The page served is the copy in /srv/www (the check adds a line to it for a moment)", "ifNotMet": "systemctl cat status-page shows which folder is served. It has to be /srv/www, with a copy of the page in it.", "args": {"port": "{port}"} },
+    { "id": "private", "type": "listens_locally", "label": "The port answers on 127.0.0.1 only", "ifNotMet": "sudo ss -ltnp shows the address in front of the port. 0.0.0.0 means every address this server has. If the port is not in the list, nothing is listening yet.", "args": {"port": "{port}"} },
+    { "id": "active", "type": "unit_active", "label": "The status-page service is running", "ifNotMet": "systemctl status status-page shows its state, and journalctl -u status-page says why it stopped.", "args": {"unit": "status-page"} },
+    { "id": "enabled", "type": "unit_enabled", "label": "The status-page service starts when the server starts", "ifNotMet": "systemctl is-enabled status-page. Only a unit with an [Install] part can be enabled.", "args": {"unit": "status-page"} },
+    { "id": "account", "type": "unit_not_root", "label": "The service runs under an account that is not root", "ifNotMet": "systemctl show -p User status-page names the account. Nothing after the = means root, unless the unit says DynamicUser=yes.", "args": {"unit": "status-page"} },
+    { "id": "kept", "type": "page_source_kept", "label": "The original page is still in /srv/incoming", "ifNotMet": "The ticket asks for a copy. Put the page back at /srv/incoming/index.html.", "args": {"team": "{team}"}, "collateral": true }
   ],
   "hints": [
     "There are four parts: a folder with the page, an account, a unit file, then telling systemd about it.",
     "useradd --system makes an account for a service. A unit needs [Service] with User= and ExecStart=, and [Install] with WantedBy=multi-user.target.",
     "ExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {port}",
-    "After writing the unit: sudo systemctl daemon-reload, then sudo systemctl enable --now status-page"
+    "After writing the unit: sudo systemctl daemon-reload, then sudo systemctl enable --now status-page. If it does not start, journalctl -u status-page says why."
   ],
   "rootCause": "One way: copy the page to /srv/www, create a system account, and write status-page.service with User= set to it and ExecStart= running python3 -m http.server bound to 127.0.0.1 on port {port} with --directory /srv/www. Then daemon-reload and enable --now.",
+  "approaches": [
+    {
+      "how": "Make a system account and name it with User= in the unit.",
+      "when": "The usual way. The account's name also shows in ps and in the files it owns.",
+      "solution": [
+        "sudo useradd --system --no-create-home webpage",
+        "sudo install -D -m 644 /srv/incoming/index.html /srv/www/index.html",
+        "sudo tee /etc/systemd/system/status-page.service >/dev/null <<'EOF'\n[Unit]\nDescription=Team status page\n\n[Service]\nUser=webpage\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {port}\n\n[Install]\nWantedBy=multi-user.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now status-page"
+      ]
+    },
+    {
+      "how": "Write DynamicUser=yes and let systemd make an account while the service runs.",
+      "when": "For a service that keeps no files of its own. There is no account to clean up later, and it may not write to the disk.",
+      "solution": [
+        "sudo install -D -m 644 /srv/incoming/index.html /srv/www/index.html",
+        "sudo tee /etc/systemd/system/status-page.service >/dev/null <<'EOF'\n[Unit]\nDescription=Team status page\n\n[Service]\nDynamicUser=yes\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {port}\n\n[Install]\nWantedBy=multi-user.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now status-page"
+      ]
+    },
+    {
+      "how": "Serve the page with a web server such as nginx.",
+      "when": "For a real site. Python's documentation says http.server is not for production use."
+    }
+  ],
+  "pitfalls": [
+    { "tried": "Leaving User= out", "why": "The page shows, but the server runs as root. A flaw in it would then give away the whole machine." },
+    { "tried": "Leaving --bind out", "why": "Python then listens on every address, so other computers can reach the page too." },
+    { "tried": "Pointing the service at /srv/incoming", "why": "The page shows until somebody tidies that folder or drops in a new draft. A copy changes only when you change it." }
+  ],
   "takeaways": [
     "After you edit a unit, run daemon-reload. Until then systemd keeps using the old version.",
     "start runs a service now; enable runs it at every boot. They are separate.",

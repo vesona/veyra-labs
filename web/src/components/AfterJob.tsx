@@ -95,11 +95,11 @@ function Commands({ id, title, lines }: { id: string; title: string; lines: stri
   )
 }
 
-/** Other good ways to do the job, each with when to pick it, then what to remember from it. */
+/** Other good ways to do the job, each with when to pick it, then the ways that fall short and what to remember. */
 export function OtherWays({ attempt: a, small }: { attempt: Attempt; small?: boolean }) {
   const debrief = a.debrief
   if (!debrief) return null
-  const { approaches = [], solution = [], takeaways = [] } = debrief
+  const { approaches = [], pitfalls = [], solution = [], takeaways = [] } = debrief
   return (
     <>
       {(approaches.length > 0 || solution.length > 0) && (
@@ -117,6 +117,18 @@ export function OtherWays({ attempt: a, small }: { attempt: Attempt; small?: boo
           {/* The tested commands, unless a way above already shows its own. */}
           {solution.length > 0 && !approaches.some((w) => w.solution?.length)
             && <Commands id={`solution.${a.id}`} title={approaches.length ? 'Commands for one of them' : 'Show them'} lines={solution} />}
+        </Part>
+      )}
+      {pitfalls.length > 0 && (
+        <Part title="What falls short" small={small}>
+          <ul>
+            {pitfalls.map((p) => (
+              <li key={p.tried} className="border-b border-line py-2">
+                <p><KeepOptions text={p.tried} /></p>
+                <p className="text-muted"><KeepOptions text={p.why} /></p>
+              </li>
+            ))}
+          </ul>
         </Part>
       )}
       {takeaways.length > 0 && (

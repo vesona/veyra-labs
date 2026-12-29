@@ -12,8 +12,15 @@
     "Give a secret only to the account that needs it",
     "Turn an allow-by-default firewall into a default-drop one without locking yourself out"
   ],
-  "skills": ["networking", "systemd", "linux-permissions"],
-  "prerequisites": ["Editing a file with nano", "Using sudo"],
+  "skills": [
+    "networking",
+    "systemd",
+    "linux-permissions"
+  ],
+  "prerequisites": [
+    "Editing a file with nano",
+    "Using sudo"
+  ],
   "deliverables": [
     "inventory-legacy stopped and not starting at boot",
     "veyra-inventory running and answering on 127.0.0.1:{port}",
@@ -27,23 +34,25 @@
     "Keep the rules in /etc/nftables.conf, written as blocks (a table, its chains and their rules inside braces), not as add rule lines",
     "Cover IPv6 as well as IPv4: one table inet does both"
   ],
-  "variables": { "port": ["8410", "8520", "9130"] },
+  "variables": {
+    "port": ["8410", "8520", "9130"]
+  },
   "operations": [
-    { "op": "install_lab_service", "args": { "port": "{port}" } },
-    { "op": "set_config_access", "args": { "owner": "root", "group": "veyrasvc", "mode": "644" } },
-    { "op": "install_rival_service", "args": { "port": "{port}" } },
-    { "op": "set_firewall", "args": { "port": "9999", "mode": "block" } }
+    { "op": "install_lab_service", "args": {"port": "{port}"} },
+    { "op": "set_config_access", "args": {"owner": "root", "group": "veyrasvc", "mode": "644"} },
+    { "op": "install_rival_service", "args": {"port": "{port}"} },
+    { "op": "set_firewall", "args": {"port": "9999", "mode": "block"} }
   ],
   "checks": [
-    { "id": "stopped", "type": "rival_stopped", "label": "The old web server is not running" },
-    { "id": "disabled", "type": "rival_not_at_boot", "label": "The old web server does not start again at boot" },
-    { "id": "running", "type": "service_active", "label": "The inventory API is running" },
-    { "id": "health", "type": "http_health", "label": "http://127.0.0.1:{port}/health answers", "args": { "port": "{port}" } },
-    { "id": "private", "type": "config_private", "label": "Other accounts cannot read the settings file" },
-    { "id": "readable", "type": "config_readable_by_service", "label": "The API's own account can still read its settings", "collateral": true },
-    { "id": "account", "type": "service_user", "label": "The API still runs as veyrasvc", "collateral": true },
-    { "id": "enabled", "type": "service_enabled", "label": "The API still starts at boot", "collateral": true },
-    { "id": "firewall", "type": "firewall_default_drop", "label": "The firewall drops by default, lets only SSH in from the network, and does so after a restart", "args": { "port": "{port}" } }
+    { "id": "stopped", "type": "rival_stopped", "label": "The old web server is not running", "ifNotMet": "sudo ss -ltnp shows what is listening and which program it is." },
+    { "id": "disabled", "type": "rival_not_at_boot", "label": "The old web server does not start again at boot", "ifNotMet": "systemctl is-enabled inventory-legacy. Stopping a service does not keep it from starting at boot." },
+    { "id": "running", "type": "service_active", "label": "The inventory API is running", "ifNotMet": "journalctl -u veyra-inventory -n 20 says why it did not start. It needs its port free and its settings readable." },
+    { "id": "health", "type": "http_health", "label": "http://127.0.0.1:{port}/health answers", "ifNotMet": "curl -i http://127.0.0.1:{port}/health. If it waits, look at the firewall. If it is refused, look at sudo ss -ltnp and journalctl -u veyra-inventory.", "args": {"port": "{port}"} },
+    { "id": "private", "type": "config_private", "label": "Other accounts cannot read the settings file", "ifNotMet": "ls -l /etc/veyralab/inventory.conf: everyone else, the last three letters, must have no access." },
+    { "id": "readable", "type": "config_readable_by_service", "label": "The API's own account can still read its settings", "ifNotMet": "The API runs as veyrasvc. Try sudo -u veyrasvc cat /etc/veyralab/inventory.conf.", "collateral": true },
+    { "id": "account", "type": "service_user", "label": "The API still runs as veyrasvc", "ifNotMet": "systemctl show -p User veyra-inventory should say veyrasvc.", "collateral": true },
+    { "id": "enabled", "type": "service_enabled", "label": "The API still starts at boot", "ifNotMet": "systemctl is-enabled veyra-inventory.", "collateral": true },
+    { "id": "firewall", "type": "firewall_default_drop", "label": "The firewall drops by default, lets only SSH in from the network, and does so after a restart", "ifNotMet": "Read every accept rule in sudo nft list ruleset and in /etc/nftables.conf. The default has to be drop, only port 22 may be open to the network, and the service nftables has to start at boot. It has to cover IPv6 too.", "args": {"port": "{port}"} }
   ],
   "hints": [
     "Start with what is running and listening: sudo ss -ltnp, then systemctl status inventory-legacy.",
@@ -52,6 +61,43 @@
     "Rules: ct state established,related accept; iif \"lo\" accept; tcp dport 22 accept; meta l4proto ipv6-icmp accept (IPv6 does not work without it). Then sudo systemctl restart nftables and curl http://127.0.0.1:{port}/health."
   ],
   "rootCause": "One way: sudo systemctl disable --now inventory-legacy, sudo systemctl start veyra-inventory, sudo chmod 640 /etc/veyralab/inventory.conf, then give the input chain in /etc/nftables.conf a policy of drop with accept rules for established connections, loopback, ICMPv6 and port 22, and restart nftables.",
+  "approaches": [
+    {
+      "how": "Write the whole /etc/nftables.conf again, then load it.",
+      "when": "When you can say everything the server needs. The file then holds the full answer, with nothing left over.",
+      "solution": [
+        "sudo systemctl disable --now inventory-legacy",
+        "sudo chmod 640 /etc/veyralab/inventory.conf",
+        "sudo systemctl start veyra-inventory",
+        "sudo tee /etc/nftables.conf >/dev/null <<'EOF'\n#!/usr/sbin/nft -f\n\nflush ruleset\n\ntable inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy drop;\n\t\tct state established,related accept\n\t\tiif \"lo\" accept\n\t\tmeta l4proto { icmp, ipv6-icmp } accept\n\t\ttcp dport 22 accept\n\t}\n}\nEOF",
+        "sudo nft -c -f /etc/nftables.conf",
+        "sudo systemctl restart nftables"
+      ]
+    },
+    {
+      "how": "Change the rules in force first, test, and save them last.",
+      "when": "When you are connected over SSH and could lock yourself out. A mistake is gone after a restart, because nothing is saved yet. Add the accept rules before you switch to drop.",
+      "solution": [
+        "sudo systemctl disable --now inventory-legacy",
+        "sudo chown veyrasvc /etc/veyralab/inventory.conf",
+        "sudo chmod 600 /etc/veyralab/inventory.conf",
+        "sudo systemctl start veyra-inventory",
+        "sudo nft add rule inet inventory_fw input ct state established,related accept",
+        "sudo nft add rule inet inventory_fw input iif lo accept",
+        "sudo nft add rule inet inventory_fw input meta l4proto ipv6-icmp accept",
+        "sudo nft add rule inet inventory_fw input tcp dport 22 accept",
+        "sudo nft chain inet inventory_fw input '{ policy drop; }'",
+        "echo 'flush ruleset' | sudo tee /etc/nftables.conf",
+        "sudo nft list ruleset | sudo tee -a /etc/nftables.conf"
+      ]
+    }
+  ],
+  "pitfalls": [
+    { "tried": "Switching to drop before port 22 is accepted", "why": "Over SSH, new sign-ins stop at once, and you need another way into the server." },
+    { "tried": "Adding one more block rule for each port", "why": "That closes what you know about today. The next service someone installs is open again." },
+    { "tried": "chmod 600 while root owns the settings file", "why": "Nobody else can read the token, and neither can the API, so it does not start." },
+    { "tried": "A table of the kind ip", "why": "It covers IPv4 only. Everything stays reachable over IPv6." }
+  ],
   "takeaways": [
     "Every running service is something to defend; the safest one is the one you turned off.",
     "Default drop means new services stay private until someone decides otherwise.",

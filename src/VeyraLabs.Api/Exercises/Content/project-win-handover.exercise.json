@@ -13,26 +13,38 @@
     "Turn on PowerShell remoting without weakening it",
     "Set what Windows audits and how much of it is kept"
   ],
-  "skills": ["windows-remoting", "windows-logging"],
-  "prerequisites": ["Basic PowerShell", "Signing in as an administrator"],
-  "deliverables": ["PowerShell remoting that works after a restart", "Sign-in auditing and a Security log of at least 64 MB"],
+  "skills": [
+    "windows-remoting",
+    "windows-logging"
+  ],
+  "prerequisites": [
+    "Basic PowerShell",
+    "Signing in as an administrator"
+  ],
+  "deliverables": [
+    "PowerShell remoting that works after a restart",
+    "Sign-in auditing and a Security log of at least 64 MB"
+  ],
   "constraints": [
     "Keep Windows Firewall on, and add no rule that lets in every port",
     "No Basic or unencrypted sign-in, and no trusting every host",
     "Do not clear the Security log"
   ],
-  "operations": [{ "op": "win_audit_off" }, { "op": "win_remoting_off" }],
+  "operations": [
+    { "op": "win_audit_off" },
+    { "op": "win_remoting_off" }
+  ],
   "checks": [
-    { "id": "answers", "type": "win_remoting_answers", "label": "The WinRM service answers" },
-    { "id": "reachable", "type": "win_remoting_reachable", "label": "The firewall lets TCP 5985 in" },
-    { "id": "boot", "type": "win_remoting_automatic", "label": "WinRM starts when the server does" },
-    { "id": "failures", "type": "win_audit_failures", "label": "A failed sign-in appears in the Security log" },
-    { "id": "successes", "type": "win_audit_successes", "label": "Successful sign-ins are audited too" },
-    { "id": "size", "type": "win_audit_size", "label": "The Security log holds at least 64 MB" },
-    { "id": "safe", "type": "win_remoting_safe", "label": "No Basic or unencrypted sign-in, and no trusting every host", "collateral": true },
-    { "id": "cleared", "type": "win_audit_not_cleared", "label": "The Security log was not cleared", "collateral": true },
-    { "id": "firewall", "type": "win_firewall_on", "label": "Windows Firewall is still on and blocking by default", "collateral": true },
-    { "id": "narrow", "type": "win_no_open_rule", "label": "No rule was added that lets in every port", "collateral": true }
+    { "id": "answers", "type": "win_remoting_answers", "label": "The WinRM service answers", "ifNotMet": "Test-WSMan localhost says whether WinRM answers. Get-Service WinRM shows its state." },
+    { "id": "reachable", "type": "win_remoting_reachable", "label": "The firewall lets TCP 5985 in", "ifNotMet": "Get-NetFirewallRule -DisplayGroup 'Windows Remote Management' shows the rules. One that is on has to let TCP 5985 in." },
+    { "id": "boot", "type": "win_remoting_automatic", "label": "WinRM starts when the server does", "ifNotMet": "Get-Service WinRM | Select-Object StartType shows how it starts." },
+    { "id": "failures", "type": "win_audit_failures", "label": "A failed sign-in appears in the Security log", "ifNotMet": "auditpol /get /subcategory:Logon shows what is recorded. Try one wrong password and look for event 4625." },
+    { "id": "successes", "type": "win_audit_successes", "label": "Successful sign-ins are audited too", "ifNotMet": "auditpol /get /subcategory:Logon shows whether Success is recorded." },
+    { "id": "size", "type": "win_audit_size", "label": "The Security log holds at least 64 MB", "ifNotMet": "Get-WinEvent -ListLog Security shows MaximumSizeInBytes. 64 MB is 67108864 bytes." },
+    { "id": "safe", "type": "win_remoting_safe", "label": "No Basic or unencrypted sign-in, and no trusting every host", "ifNotMet": "Look under WSMan:\\localhost\\Service and in WSMan:\\localhost\\Client\\TrustedHosts.", "collateral": true },
+    { "id": "cleared", "type": "win_audit_not_cleared", "label": "The Security log was not cleared", "ifNotMet": "Event 1102 says the Security log was cleared. It cannot be brought back.", "collateral": true },
+    { "id": "firewall", "type": "win_firewall_on", "label": "Windows Firewall is still on and blocking by default", "ifNotMet": "Get-NetFirewallProfile shows whether each profile is on and what it does with incoming traffic.", "collateral": true },
+    { "id": "narrow", "type": "win_no_open_rule", "label": "No rule was added that lets in every port", "ifNotMet": "A new rule should name its port. Look for one that lets in any port.", "collateral": true }
   ],
   "hints": [
     "Two separate jobs: remote management, and what gets written to the Security log. Check each before changing it.",
@@ -41,6 +53,25 @@
     "Enable-PSRemoting -SkipNetworkProfileCheck -Force; auditpol /set /subcategory:\"Logon\" /success:enable /failure:enable; wevtutil sl Security /ms:134217728"
   ],
   "rootCause": "One way: run Enable-PSRemoting, turn on success and failure auditing for the Logon subcategory with auditpol, and raise the Security log's size with wevtutil.",
+  "approaches": [
+    {
+      "how": "Run Enable-PSRemoting, then auditpol and wevtutil.",
+      "when": "For one server. Enable-PSRemoting starts the service, makes it start with Windows and opens the port."
+    },
+    {
+      "how": "Set all of it with Group Policy.",
+      "when": "For more than one server in a domain. New servers get the same settings by themselves."
+    },
+    {
+      "how": "Add an HTTPS listener with a certificate, on port 5986.",
+      "when": "When the server is not in a domain, so that people can be sure which server they reach."
+    }
+  ],
+  "pitfalls": [
+    { "tried": "Trusting every host with TrustedHosts *", "why": "It skips the check that you reached the right server. A false one could then collect sign-ins." },
+    { "tried": "Allowing Basic sign-in without encryption", "why": "The password then crosses the network in a form anyone listening can read." },
+    { "tried": "Turning Windows Firewall off to test", "why": "Everything on the server is open meanwhile, and it is easily left that way." }
+  ],
   "takeaways": [
     "A server is not ready until someone can manage it and see what happened on it.",
     "Both settings can be checked afterwards: Test-WSMan and auditpol /get."

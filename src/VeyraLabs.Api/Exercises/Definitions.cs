@@ -54,6 +54,8 @@ public sealed record ExerciseDefinition
     public string[] CauseOthers { get; init; } = [];
     /// <summary>The sound ways to fix it, shown after submitting. Only for problems that really have more than one.</summary>
     public Approach[] Approaches { get; init; } = [];
+    /// <summary>Ways that look right and fall short, and why. Shown after submitting.</summary>
+    public Pitfall[] Pitfalls { get; init; } = [];
     /// <summary>Decisions a good technician makes around the fix, asked after submitting and never scored.</summary>
     public Judgment[] Judgment { get; init; } = [];
     /// <summary>Its own questions and answers for the people behind the ticket, when general ones would not do.</summary>
@@ -128,6 +130,9 @@ public sealed record Judgment(string Question, string Best, string[] Others, str
 
 /// <summary>One way to fix a problem and when to prefer it. Its solution, if any, is tested like the main one.</summary>
 public sealed record Approach(string How, string When, string[]? Solution = null);
+
+/// <summary>A way that looks right, and what goes wrong with it.</summary>
+public sealed record Pitfall(string Tried, string Why);
 
 public sealed record CheckSpec
 {
@@ -313,6 +318,7 @@ public sealed partial class ExerciseLibrary
             Hints = def.Hints.Select(Fill).ToArray(),
             Solution = def.Solution.Select(Fill).ToArray(),
             Approaches = def.Approaches.Select(a => new Approach(Fill(a.How), Fill(a.When), a.Solution?.Select(Fill).ToArray())).ToArray(),
+            Pitfalls = def.Pitfalls.Select(p => new Pitfall(Fill(p.Tried), Fill(p.Why))).ToArray(),
             Deliverables = def.Deliverables.Select(Fill).ToArray(),
             Constraints = def.Constraints.Select(Fill).ToArray(),
             Operations = def.Operations.Select(o => o with { Args = FillArgs(o.Args) }).ToArray(),

@@ -1,5 +1,5 @@
 /** The incident list on the network operations page, and the desk that works one. */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import BackToOperations from '../../components/BackToOperations'
 import { Button, Page, Section, cn } from '../../components/ui'
 import { ShiftReport } from '../../places/Ending'
@@ -21,6 +21,9 @@ export function IncidentList({ begin }: { begin: (run: Run) => void }) {
   )
 }
 
+// Runs being sent right now, so a redraw does not send one twice.
+const sending = new Set<string>()
+
 const heading = 'mb-2 border-b border-line pb-1 text-xs font-semibold tracking-wider text-muted uppercase'
 const toneClass = { good: 'text-good', warn: 'text-warn', bad: 'text-bad' }
 const toneMark = { good: '✓', warn: '◐', bad: '✕' }
@@ -30,6 +33,14 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
   const [showReport, setShowReport] = useState(run.ended)
   const out = run.minute >= incident.length
   const over = run.ended || out
+  // An ended one is told to the server once, for the Progress page, as a network shift is. It is tried again if that fails.
+  useEffect(() => {
+    if (!run.ended || run.counted || !run.acted || sending.has(run.incident)) return
+    sending.add(run.incident)
+    void fetch(`/api/places/jobs/noc-${run.incident}?score=${report(incident, run).score}`, { method: 'POST' })
+      .then((answer) => { if (answer.ok) setRun({ ...run, counted: true }) }, () => {})
+      .finally(() => sending.delete(run.incident))
+  }, [incident, run, setRun])
   const finish = () => { setRun(end(incident, run)); setShowReport(true) }
   return (
     <Page title={incident.title} subtitle="Kestrel Freight · network operations" back={<BackToOperations />}>

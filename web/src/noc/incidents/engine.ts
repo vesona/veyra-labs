@@ -55,6 +55,8 @@ export type Run<F = Record<string, unknown>> = {
   acted: number
   log: { at: number; text: string }[]
   ended: boolean
+  /** Whether the server has been told the score. */
+  counted?: boolean
 }
 
 export const clock = <F,>(incident: Incident<F>, minute: number) => {

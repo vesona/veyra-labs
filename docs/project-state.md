@@ -87,7 +87,6 @@ Doubtful or not proven, left as written:
   and packages cannot be installed in the Rocky container.
 - Also not run: growing a logical volume (no device-mapper), `auditd` rules, that a CPU quota really limits, cron's
   day-of-month or day-of-week rule, `errors=remount-ro`, DHCP, out-of-memory kills, Zeek, `ufw`, editor keys.
-- `password-storage`: the NIST guidance was not read again.
 
 ## Support lessons: accounts, mail, Wi-Fi, VPN, printers (12-27)
 

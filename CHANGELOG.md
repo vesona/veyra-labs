@@ -1,5 +1,13 @@
 # What's new
 
+## 0.6.5 (2026-12-29, pre-release)
+
+- Three jobs on JSON, YAML and SQL, two lessons on them, and `jq` and `sqlite3` on the simulated server.
+- Two new support calls, and on every call you can ask the person to try it again.
+- The 3D places and the terminal work by touch.
+- Facts and wording checked in the lessons, fairer job checks and a more faithful simulated server.
+- With a controller, B closes the lab partner before it goes back a page.
+
 ## 0.6.4 (2026-12-28, pre-release)
 
 - After a job you can write a change record: what was wrong, what you changed, how you checked it and how to undo it.

@@ -25,7 +25,7 @@ passed on Windows.
   works from 0.6.4 on. Rehearsed on Linux and Windows (`node tools/update-rehearsal.mjs`); the first real update will
   be to the release after 0.6.4.
 
-## For 0.6.5, not released
+## For 0.6.5, not released ([notes](release-notes-0.6.5.md))
 
 - **Support calls:** two more (`support-says-hacked`, `support-broke-the-shop`) beside `support-vague-report`, and on
   all three the person can be asked to try it, with an answer that follows the server. Tried on the simulated server
@@ -37,7 +37,7 @@ passed on Windows.
 - **Data formats:** JSON, YAML and SQL inside jobs: `route-change-not-applied`, `cloud-scan-finding`, `support-account-record`, the lessons
   `data-formats` and `sql-records`, and five questions. Not done: a run on Windows, a real VM (all three jobs are
   simulated only), log search with regex, XML.
-- Needs Veyra 1da40f3, which [README.md](../README.md#run-from-source) names: push Veyra first.
+- Needs Veyra e39b69b, which [README.md](../README.md#run-from-source) names: push Veyra first.
 
 ## Next, in order
 

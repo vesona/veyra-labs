@@ -127,12 +127,12 @@ The [guide](docs/guide.md) covers each part.
 
 ## Start in a few minutes
 
-Veyra Labs 0.6.4 is an early pre-release. You need no account, virtual machine or cloud service to start.
+Veyra Labs 0.6.5 is an early pre-release. You need no account, virtual machine or cloud service to start.
 
-1. **Windows:** download `VeyraLabs-0.6.4-win-x64.zip` from the
-   [latest release](https://github.com/vesona/veyra-labs/releases/tag/v0.6.4), unzip it and double-click
+1. **Windows:** download `VeyraLabs-0.6.5-win-x64.zip` from the
+   [latest release](https://github.com/vesona/veyra-labs/releases/tag/v0.6.5), unzip it and double-click
    `Start Veyra Labs.cmd`.
-   **Linux (x64, preview):** download `VeyraLabs-0.6.4-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
+   **Linux (x64, preview):** download `VeyraLabs-0.6.5-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
    <http://localhost:5180>. The page asks once for a code and says which file holds it. The interface has been tried on Ubuntu-based systems. The 3D places are untested on a real
    Linux PC.
 2. Open **Places** and pick the warehouse, or open **Problems** and take a ticket.
@@ -170,7 +170,7 @@ version of Veyra that this version of Veyra Labs was built and tested with:
 
 ```powershell
 git clone https://github.com/vesona/Veyra
-git -C Veyra checkout 1da40f3
+git -C Veyra checkout e39b69b
 git clone https://github.com/vesona/veyra-labs
 cd veyra-labs
 .\start.ps1

@@ -26,7 +26,7 @@
       ]
     },
     {
-      "title": "Now and at boot are separate",
+      "title": "Now and at boot are separate", "demo": "service",
       "text": [
         "`start`, `stop` and `restart` act **now**. `enable` and `disable` act on **boot** by making or removing a link. Neither does the other. `enable --now` does both, and so does `disable --now`. `reload` asks a service to reread its settings without stopping, if it supports that; `reload-or-restart` falls back to a restart.",
         "**The exam trap:** a service you only started is stopped again after a reboot, and you lose the points. Check both words before you move on. For a network service also open the firewall, which the firewalld lessons cover."

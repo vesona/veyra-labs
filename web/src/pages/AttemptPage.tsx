@@ -364,7 +364,7 @@ export default function AttemptPage() {
             <button type="button" className="link cursor-pointer text-sm" onClick={() => setPlain(true)}>Use the terminal here instead</button>
           </div>
         ) : attempt.environmentAvailable ? (!desktop || shownFor === attempt.id) && <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}><Terminal key={session} attemptId={attempt.id} host={host} /></Suspense> : (
-          <div className="grid h-full place-items-center bg-sunk p-6 text-center font-serif text-muted italic">{attempt.status === 'paused' ? 'Saved. Resume to get your terminal back.' : 'This environment has ended.'}</div>
+          <div className="grid h-full place-items-center bg-sunk p-6 text-center font-serif text-muted italic">{attempt.status === 'paused' ? 'Saved. Resume to get your terminal back.' : 'This server has ended.'}</div>
         )}
         </div>
       </section>

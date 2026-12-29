@@ -12,7 +12,7 @@
   ],
   "parts": [
     {
-      "title": "Names and inodes",
+      "title": "Names and inodes", "figure": "links",
       "text": [
         "A filesystem stores a file as an **inode**: a numbered record holding the owner, permissions, times and where the data is. A file name is an entry in a folder that points at an inode number. `ls -i` shows the number.",
         "A **link** is a second way to reach a file. There are two kinds: **hard links** and **symbolic links** (soft links, symlinks)."

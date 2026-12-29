@@ -21,9 +21,21 @@
   ],
   "ticket": "{user}'s contract has ended, but their program {program} is still using the processor. Keep their account and home folder for the audit. Make sure that: nobody can log in as {user}; nothing of theirs is running or scheduled, now or after a restart; they are no longer in the group deploy but stay in developers; and they have no sudo rights left.",
   "variables": {
-    "user": ["rowan", "sasha", "kim"],
-    "program": ["sync-cache", "mirror-feed", "pull-orders"],
-    "time": ["23:30", "22:45", "21:15"]
+    "user": [
+      "rowan",
+      "sasha",
+      "kim"
+    ],
+    "program": [
+      "sync-cache",
+      "mirror-feed",
+      "pull-orders"
+    ],
+    "time": [
+      "23:30",
+      "22:45",
+      "21:15"
+    ]
   },
   "operations": [
     {
@@ -85,7 +97,8 @@
       "label": "Nobody can log in as {user}",
       "args": {
         "user": "{user}"
-      }
+      },
+      "ifNotMet": "sudo passwd -S and sudo chage -l show whether the account can still be used. A locked password alone does not stop a key sign-in."
     },
     {
       "id": "stopped",
@@ -93,7 +106,8 @@
       "label": "{program} is not running after a restart",
       "args": {
         "name": "{program}"
-      }
+      },
+      "ifNotMet": "ps -u {user} shows what runs. If it comes back, something starts it: a service or a scheduled job."
     },
     {
       "id": "scheduled",
@@ -101,7 +115,8 @@
       "label": "Nothing is scheduled for {user}",
       "args": {
         "user": "{user}"
-      }
+      },
+      "ifNotMet": "There are two ways to schedule: sudo crontab -u {user} -l and sudo atq."
     },
     {
       "id": "deploy",
@@ -111,7 +126,8 @@
         "user": "{user}",
         "group": "deploy",
         "member": "no"
-      }
+      },
+      "ifNotMet": "id with the user name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "developers",
@@ -121,7 +137,8 @@
         "user": "{user}",
         "group": "developers"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "id with the user name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "sudo",
@@ -131,7 +148,8 @@
         "user": "{user}",
         "command": "/usr/bin/systemctl",
         "allowed": "no"
-      }
+      },
+      "ifNotMet": "sudo -l -U {user} shows what is left. Rules can name a user or a group."
     },
     {
       "id": "account",
@@ -140,21 +158,24 @@
       "args": {
         "name": "{user}"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "getent passwd shows whether the account is there."
     },
     {
       "id": "files",
       "type": "rhcsa_accounts_file",
-      "label": "His files are still there",
+      "label": "The files in /home/{user} are still there",
       "args": {
         "path": "/home/{user}/notes.txt"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "sudo ls -la /home/{user} shows what is there."
     },
     {
       "id": "sudoers",
       "type": "rhcsa_accounts_sudoers",
       "label": "The sudo rules have no mistakes and safe file permissions",
+      "ifNotMet": "sudo visudo -c checks the rules and file permissions.",
       "args": {},
       "collateral": true
     }
@@ -164,16 +185,16 @@
     "Take away one group and keep the others"
   ],
   "hints": [
-    "Make a list first: what is {user} running, what will start later, and what may he do?",
-    "There is more than one way to schedule work. Look at his processes, both kinds of scheduled job, his groups and the files in /etc/sudoers.d.",
-    "Remove his crontab and his waiting one-time job, end his processes, lock and expire the account, take him out of deploy only, and remove his sudo rule.",
+    "Make a list first: what is {user} running, what will start later, and what may that account do?",
+    "There is more than one way to schedule work. Look at the processes, both kinds of scheduled job, the groups and the files in /etc/sudoers.d.",
+    "Remove the crontab and the waiting one-time job, end the processes, lock and expire the account, take it out of deploy only, and remove the sudo rule.",
     "sudo crontab -r -u {user}; sudo atq and atrm; sudo pkill -9 -u {user}; sudo usermod -L -e 1 {user}; sudo gpasswd -d {user} deploy; sudo rm /etc/sudoers.d/{user}"
   ],
   "rootCause": "{user} still had a program started at boot, a waiting job, a group and a sudo rule.",
   "takeaways": [
     "Locking a password stops neither running programs nor scheduled jobs.",
     "gpasswd -d takes away one group; usermod -G without -a replaces the whole list.",
-    "Prove it: how do you know nothing of his comes back? pgrep -u {user} after a restart, sudo crontab -u {user} -l, sudo atq, id {user} and sudo -l -U {user}."
+    "Prove it: how do you know that nothing comes back? pgrep -u {user} after a restart, sudo crontab -u {user} -l, sudo atq, id {user} and sudo -l -U {user}."
   ],
   "cause": "The account was left with work and rights of its own",
   "causeOthers": [
@@ -188,7 +209,7 @@
     "pkill -9 -u {user}",
     "usermod -L -e 1 {user}",
     "gpasswd -d {user} deploy",
-    "rm /etc/sudoers.d/{user}",
+    "rm -f /etc/sudoers.d/{user}",
     "exit"
   ]
 }

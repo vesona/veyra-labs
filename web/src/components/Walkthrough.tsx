@@ -106,7 +106,7 @@ export default function Walkthrough({ attempt, onRan, onTakeOver, onFinished }:
       <div className="h-0.5 bg-line" role="progressbar" aria-label="Steps run" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}>
         <div className="h-full bg-accent transition-[width]" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
       </div>
-      <p className="mt-2 text-sm text-muted">The commands are this problem's tested solution, plus looks that change nothing. This attempt counts as practice.</p>
+      <p className="mt-2 text-sm text-muted">The commands are this problem's tested solution, plus some checks that change nothing. This attempt counts as practice.</p>
 
       <ol aria-live="polite">
         {view.steps.map((step, i) => {
@@ -159,7 +159,7 @@ export default function Walkthrough({ attempt, onRan, onTakeOver, onFinished }:
 
 /** Says who wrote the paragraph above, because a model can be wrong. */
 function Source({ said }: { said: Said }) {
-  const text = said.by ? `Written by ${said.by}, which can be wrong. The terminal is what happened.` : said.note
+  const text = said.by ? `Written by ${said.by}, which can be wrong. The terminal shows what really happened.` : said.note
   return text ? <p className="mt-1 text-xs text-muted">{text}</p> : null
 }
 

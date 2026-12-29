@@ -89,7 +89,7 @@
       "id": "max",
       "type": "rhcsa_accounts_aging",
       "label": "{who} got the maximum of {max} days",
-      "ifNotMet": "sudo chage -l hana shows what hana really got. An account made before the change keeps the old values.",
+      "ifNotMet": "sudo chage -l {who} shows what {who} really got. An account made before the change keeps the old values.",
       "args": {
         "user": "{who}",
         "field": "max",
@@ -100,7 +100,7 @@
       "id": "min",
       "type": "rhcsa_accounts_aging",
       "label": "{who} got the minimum of {wait}",
-      "ifNotMet": "sudo chage -l hana shows what hana really got. An account made before the change keeps the old values.",
+      "ifNotMet": "sudo chage -l {who} shows what {who} really got. An account made before the change keeps the old values.",
       "args": {
         "user": "{who}",
         "field": "min",
@@ -111,7 +111,7 @@
       "id": "warn",
       "type": "rhcsa_accounts_aging",
       "label": "{who} got the warning of {warn} days",
-      "ifNotMet": "sudo chage -l hana shows what hana really got. An account made before the change keeps the old values.",
+      "ifNotMet": "sudo chage -l {who} shows what {who} really got. An account made before the change keeps the old values.",
       "args": {
         "user": "{who}",
         "field": "warn",
@@ -122,7 +122,7 @@
       "id": "home",
       "type": "rhcsa_accounts_file",
       "label": "{who}'s home has SECURITY.txt",
-      "ifNotMet": "sudo ls -a /home/hana. The skeleton is copied only at the moment the account is made.",
+      "ifNotMet": "sudo ls -a /home/{who}. The skeleton is copied only at the moment the account is made.",
       "args": {
         "path": "/home/{who}/SECURITY.txt",
         "owner": "{who}"

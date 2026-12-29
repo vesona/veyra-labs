@@ -27,7 +27,7 @@ export function Networks({ w, router, vlans, change, say }: Props & { vlans?: bo
       <label className="flex flex-col gap-1 font-semibold">Name<input name="name" maxLength={12} placeholder="Office" className={`${field} font-normal`} /></label>
       {vlans && <label className="flex flex-col gap-1 font-semibold">VLAN number
         <input name="vlan" placeholder="1" inputMode="numeric" className={`${field} font-mono font-normal`} />
-        <span className="font-normal text-muted">1 is the network that travels without a mark.</span>
+        <span className="font-normal text-muted">1 is the network whose traffic has no VLAN tag.</span>
       </label>}
       <label className="flex flex-col gap-1 font-semibold">The router’s own address
         <input name="ip" placeholder="192.168.1.1" inputMode="decimal" className={`${field} font-mono font-normal`} />

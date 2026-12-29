@@ -24,7 +24,8 @@
   "rootCause": "The hosts line in /etc/nsswitch.conf had been cut down to myhostname alone, so /etc/hosts was never consulted. The entry for db.veyra.internal was correct and had no effect.",
   "takeaways": [
     "getent shows what programs really get; reading a file only shows what it says.",
-    "/etc/nsswitch.conf decides which sources are asked, and in what order."
+    "/etc/nsswitch.conf decides which sources are asked, and in what order.",
+    "Keep dns on the hosts line. With files alone, this file is read again, but names that are only in DNS stop resolving."
   ],
   "solution": [
     "sudo sed -i 's/^hosts:.*/hosts: files dns/' /etc/nsswitch.conf"
@@ -34,6 +35,7 @@
   ],
   "checks": [
     { "id": "running", "type": "service_active", "label": "The service is still running", "collateral": true },
-    { "id": "name", "type": "name_resolves_locally", "label": "The database name resolves to this host" }
+    { "id": "name", "type": "name_resolves_locally", "label": "The database name resolves to this host" },
+    { "id": "dns", "type": "dns_kept", "label": "The server still asks DNS for other names", "collateral": true }
   ]
 }

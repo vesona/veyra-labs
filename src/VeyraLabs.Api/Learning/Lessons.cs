@@ -9,8 +9,8 @@ namespace VeyraLabs.Api.Learning;
 
 /// <summary>A command in a guided walk-through, what it prints and what to notice.</summary>
 public sealed record WalkStep(string Command, string Output, string Note);
-/// <summary>One idea of a lesson. <c>Demo</c> names an interactive model in the web app.</summary>
-public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = null, string? Demo = null);
+/// <summary>One idea of a lesson. <c>Demo</c> names an interactive model in the web app, <c>Figure</c> a drawing (<c>Figures.tsx</c>).</summary>
+public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = null, string? Demo = null, string? Figure = null);
 public sealed record LessonCheck(string Id, string Prompt, string Answer, string[] Wrong, string Why);
 
 /// <summary>A lesson as written by hand, so what it teaches and its answer key never come from a model.</summary>

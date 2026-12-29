@@ -29,7 +29,7 @@
     {
       "id": "swap",
       "type": "rhcsa_storage_swap",
-      "label": "{mib} MiB of new swap is in use after a restart",
+      "label": "{mib} MiB of new swap is in use after a restart", "ifNotMet": "If the server did not start, look at the last check first. swapon --show lists each swap area and its size. To see what a restart gives, run sudo swapoff -a and then sudo swapon -a. Check the size of the partition with lsblk.",
       "args": {
         "min": "{min}",
         "max": "{max}",
@@ -39,13 +39,13 @@
     {
       "id": "old",
       "type": "rhcsa_storage_swap_kept",
-      "label": "The swap it already had is still in use",
+      "label": "The swap it already had is still in use", "ifNotMet": "If the server did not start, look at the last check first. sudo swapon --show should still list the old swap. Its line in /etc/fstab must stay.",
       "collateral": true
     },
     {
       "id": "boots",
       "type": "rhcsa_storage_boots",
-      "label": "The server starts by itself after a restart",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check every line in /etc/fstab: its device must still exist. sudo findmnt --verify finds bad lines.",
       "collateral": true
     }
   ],

@@ -76,7 +76,7 @@
     {
       "id": "first",
       "type": "rhcsa_selinux_page",
-      "label": "http://localhost/{first} shows, also after a relabel",
+      "label": "http://localhost/{first} shows, also after a relabel", "ifNotMet": "Ask for the page with curl. If it fails, check the service, then sudo ausearch -m avc -ts recent, then ls -lZ on the file and its folders. A label set by hand is lost at a relabel: restorecon -n -v shows what a relabel would change.",
       "args": {
         "root": "/var/www/html",
         "port": "80",
@@ -86,7 +86,7 @@
     {
       "id": "second",
       "type": "rhcsa_selinux_page",
-      "label": "http://localhost/{second} shows, also after a relabel",
+      "label": "http://localhost/{second} shows, also after a relabel", "ifNotMet": "Ask for the page with curl. If it fails, check the service, then sudo ausearch -m avc -ts recent, then ls -lZ on the file and its folders. A label set by hand is lost at a relabel: restorecon -n -v shows what a relabel would change. The two pages may fail for different reasons.",
       "args": {
         "root": "/var/www/html",
         "port": "80",
@@ -96,7 +96,7 @@
     {
       "id": "running",
       "type": "rhcsa_selinux_unit",
-      "label": "The web server is running and starts at boot",
+      "label": "The web server is running and starts at boot", "ifNotMet": "systemctl status httpd shows whether it runs and starts at boot, and journalctl -u httpd why it did not start.",
       "args": {
         "unit": "httpd"
       }
@@ -104,7 +104,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_selinux_sshd",
-      "label": "SSH listens on port {sshport}",
+      "label": "SSH listens on port {sshport}", "ifNotMet": "sudo ss -tlnp shows what listens, and sudo journalctl -u sshd why a port was refused.",
       "args": {
         "port": "{sshport}"
       }
@@ -112,7 +112,7 @@
     {
       "id": "usual",
       "type": "rhcsa_selinux_sshd",
-      "label": "SSH still listens on port 22",
+      "label": "SSH still listens on port 22", "ifNotMet": "sudo ss -tlnp should still show port 22.",
       "args": {
         "port": "22"
       },
@@ -121,7 +121,7 @@
     {
       "id": "firewall",
       "type": "rhcsa_selinux_firewall",
-      "label": "The firewall lets port {sshport} in",
+      "label": "The firewall lets port {sshport} in", "ifNotMet": "sudo firewall-cmd --list-ports shows what is open now. A rule without --permanent is lost at the next start, and a permanent one needs --reload.",
       "args": {
         "port": "{sshport}"
       }
@@ -129,7 +129,7 @@
     {
       "id": "enforcing",
       "type": "rhcsa_selinux_mode",
-      "label": "SELinux is enforcing, now and after a restart",
+      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "getenforce shows the mode now, and the SELINUX= line in /etc/selinux/config decides it at the next start.",
       "args": {
         "mode": "enforcing"
       },
@@ -138,7 +138,7 @@
     {
       "id": "closed",
       "type": "rhcsa_selinux_closed",
-      "label": "Nothing in /var/www/html can be changed by everybody",
+      "label": "Nothing in /var/www/html can be changed by everybody", "ifNotMet": "Something here can be written by everybody. ls -l shows the permissions.",
       "args": {
         "root": "/var/www/html"
       },

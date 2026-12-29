@@ -12,7 +12,7 @@
   ],
   "parts": [
     {
-      "title": "Stop at GRUB and edit one boot",
+      "title": "Stop at GRUB and edit one boot", "figure": "boot",
       "text": [
         "**GRUB** is the boot loader: the small program that loads the kernel. You need the machine's console (the screen and keyboard, or the virtual machine window). SSH is not running yet.",
         "Restart the machine. When the menu appears, press an arrow key to stop the countdown. Highlight the normal entry and press `e`.",

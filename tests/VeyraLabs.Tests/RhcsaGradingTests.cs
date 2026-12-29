@@ -158,7 +158,7 @@ public sealed class RhcsaGradingTests
             "sudo nmcli con add con-name lab-net ifname enp2s0 type ethernet ipv4.meth manual ipv4.address 192.168.50.31/24 ipv4.dns 192.168.50.1",
             "sudo nmcli con up lab-net"]),
         ["A1 at with -f in an exam"] = new(2, "at", true, ["sudo systemctl enable --now atd", "sudo at -f /usr/local/bin/once-cleanup 22:30"]),
-        ["A5 login stopped by the shell in an exam"] = new(2, "temp", true, ["sudo chage -E 2027-06-30 kofi", "sudo usermod -s /sbin/nologin tomas"]),
+        ["A5 login stopped by the shell in an exam"] = new(2, "temp", true, ["sudo chage -E 2030-06-30 kofi", "sudo usermod -s /sbin/nologin tomas"]),
         ["new: a port for one machine through the internal zone"] = new(2, "restrict", true, [
             "sudo firewall-cmd --permanent --zone=internal --add-source=172.25.250.11",
             "sudo firewall-cmd --permanent --zone=internal --add-port=5432/tcp", "sudo firewall-cmd --reload"]),

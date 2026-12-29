@@ -54,7 +54,7 @@ namespace VeyraLabs.Api.Services
 
     public sealed partial class AttemptService
     {
-        /// <summary>The most solved tasks asked for again on one day, so that they never pile up.</summary>
+        /// <summary>The most solved tasks asked for again on one day, so that they never pile up. Each one done counts.</summary>
         private const int DueADay = 2;
         private const int WeakADay = 3;
 
@@ -67,7 +67,7 @@ namespace VeyraLabs.Api.Services
             bool Done(PlanDay d) => (d.Lessons ?? []).All(passed.Contains) && (d.Tasks ?? []).All(solved.Contains) && (d.Exam is null || sat.Contains(d.Exam));
 
             var (days, pace) = RhcsaSchedule.Fit(RhcsaStudy.Plan, Done, DateOnly.FromDateTime(now.LocalDateTime),
-                Date("studyStart"), Date("examDate"), Hours());
+                Date("studyStart"), Date("examDate"), Number("studyHours", 0), (int)Number("studyDays", 7));
 
             var retries = attempts.Select(a => a.ExerciseId).Distinct().Where(NextGoIsBlind).ToArray();
             var marks = new List<TaskMark>();
@@ -79,7 +79,8 @@ namespace VeyraLabs.Api.Services
                 if (!retries.Contains(goes.Key) && !goes.Any(Open) && Remembered(exercise, goes) is { Missed: false } memory && memory.Due <= now)
                     due.Add((goes.Key, memory.Due));
             }
-            return new(days, retries, [.. due.OrderBy(d => d.Since).Take(DueADay).Select(d => d.Id)], [.. marks], Weak(attempts), pace);
+            var room = Math.Max(0, DueADay - BroughtBack(attempts, now));
+            return new(days, retries, [.. due.OrderBy(d => d.Since).Take(room).Select(d => d.Id)], [.. marks], Weak(attempts), pace);
         }
 
         private bool Alone(AttemptRecord a, ExerciseDefinition exercise) =>
@@ -89,10 +90,24 @@ namespace VeyraLabs.Api.Services
         {
             var solves = goes.Where(a => a.Status == "completed" && a.Resolved).ToArray();
             if (solves.Length == 0) return null;
-            var first = (solves[0].EndedAt ?? solves[0].StartedAt).LocalDateTime.Date;
+            var first = solves[0].EndedAt ?? solves[0].StartedAt;
             var alone = solves.Where(a => Alone(a, exercise)).ToArray();
             if (alone.Length == 0) return "help";
-            return alone.Any(a => (a.EndedAt ?? a.StartedAt).LocalDateTime.Date > first) ? "later" : "alone";
+            // Another date is not enough: two goes either side of midnight are one sitting.
+            return alone.Select(a => a.EndedAt ?? a.StartedAt)
+                .Any(at => at.LocalDateTime.Date > first.LocalDateTime.Date && at - first >= NightApart) ? "later" : "alone";
+        }
+
+        private static readonly TimeSpan NightApart = TimeSpan.FromHours(8);
+
+        // Tasks finished today that were already solved on an earlier day: the ones that have had their turn.
+        private static int BroughtBack(AttemptRecord[] attempts, DateTimeOffset now)
+        {
+            var today = now.LocalDateTime.Date;
+            DateTime Day(AttemptRecord a) => (a.EndedAt ?? a.StartedAt).LocalDateTime.Date;
+            var before = attempts.Where(a => a.Status == "completed" && a.Resolved && Day(a) < today).Select(a => a.ExerciseId).ToHashSet();
+            return attempts.Where(a => a.Status == "completed" && Day(a) == today && before.Contains(a.ExerciseId))
+                .Select(a => a.ExerciseId).Distinct().Count();
         }
 
         // The same spacing the recall questions use: each go alone on a later day moves the next one further off.
@@ -128,7 +143,7 @@ namespace VeyraLabs.Api.Services
         private DateOnly? Date(string name) => DateOnly.TryParseExact(Setting(name) is { ValueKind: JsonValueKind.String } v ? v.GetString() : null,
             "yyyy-MM-dd", out var day) ? day : null;
 
-        private double Hours() => Setting("studyHours") is { ValueKind: JsonValueKind.Number } v ? v.GetDouble() : 0;
+        private double Number(string name, double unset) => Setting(name) is { ValueKind: JsonValueKind.Number } v ? v.GetDouble() : unset;
 
         private JsonElement? Setting(string name)
         {

@@ -12,7 +12,7 @@
   ],
   "parts": [
     {
-      "title": "Three layers",
+      "title": "Three layers", "figure": "volumes",
       "text": [
         "**LVM** (Logical Volume Manager) shares out disk space more flexibly than partitions. A **physical volume** (PV) is a disk or partition given to LVM. A **volume group** (VG) pools physical volumes. A **logical volume** (LV) is a slice of the pool, and you put a filesystem or swap on it.",
         "You build from the bottom up: PV, then VG, then LV. You remove from the top down. The commands start with `pv`, `vg` or `lv`. `pvs`, `vgs` and `lvs` list; `pvdisplay`, `vgdisplay` and `lvdisplay` show detail. A partition for LVM should have the `lvm` type, though a whole disk also works."

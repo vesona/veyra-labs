@@ -1,7 +1,7 @@
 /** The NetSecurity cmdlets for the server's own firewall (site/hostFirewall.ts). */
 import { IN_USE, PROFILES, standard, type HostRule, type Profile, type Protocol } from '../site/hostFirewall'
 import { setHostFirewall, type Site } from '../site/model'
-import type { Args } from '../site/psline'
+import { wildcard, type Args } from '../site/psline'
 
 const rule = ['displayname', 'name']
 /** Each command's parameters that take a value. */
@@ -28,7 +28,9 @@ const table = (rules: HostRule[]) => {
   return ['', line(rows[0]), line(wide.map((w) => '-'.repeat(w))), ...rows.slice(1).map(line), '']
 }
 
-export function firewallCommand(site: Site, name: string, { named, loose }: Args, fail: (...out: string[]) => { site: Site; out: string[] }): { site: Site; out: string[] } {
+const row = (r: HostRule): [string, string][] => [['DisplayName', r.name], ['Enabled', r.enabled ? 'True' : 'False'], ['Direction', r.direction], ['Action', r.action]]
+
+export function firewallCommand(site: Site, name: string, { named, loose }: Args, fail: (...out: string[]) => { site: Site; out: string[] }): { site: Site; out: string[]; rows?: [string, string][][]; columns?: string[] } {
   const firewall = site.devices.server.hostFirewall ?? standard
   const keep = (rules: HostRule[], off = firewall.off) => setHostFirewall(site, 'server', { off, rules })
   const show = (out: string[]) => ({ site, out })
@@ -65,10 +67,11 @@ export function firewallCommand(site: Site, name: string, { named, loose }: Args
     return { site: keep([...firewall.rules, made]), out: table([made]) }
   }
 
-  const found = firewall.rules.filter((r) => !wanted || r.name.toLowerCase() === wanted.toLowerCase())
+  // Only looking takes * in a name. A change names its rule in full.
+  const found = firewall.rules.filter((r) => !wanted || (name === 'get-netfirewallrule' ? wildcard(wanted).test(r.name) : r.name.toLowerCase() === wanted.toLowerCase()))
   const missing = () => fail(`No MSFT_NetFirewallRule objects found with property 'DisplayName' equal to '${wanted ?? ''}'.`)
-  if (wanted && !found.length) return missing()
-  if (name === 'get-netfirewallrule') return show(table(found))
+  if (wanted && !found.length && !(name === 'get-netfirewallrule' && /[*?]/.test(wanted))) return missing()
+  if (name === 'get-netfirewallrule') return { ...show(table(found)), rows: found.map(row), columns: ['DisplayName', 'Enabled', 'Direction', 'Action'] }
   if (!wanted) return fail('Name the rule with -DisplayName, in quotes if it has spaces.')
   if (name === 'remove-netfirewallrule') return { site: keep(firewall.rules.filter((r) => !found.includes(r))), out: [] }
   const change: Partial<HostRule> = {}

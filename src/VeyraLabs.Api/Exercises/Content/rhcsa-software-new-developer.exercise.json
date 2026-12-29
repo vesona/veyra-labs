@@ -21,9 +21,21 @@
   ],
   "ticket": "{who} starts tomorrow and wants zsh and wget. servera has no internet, and dnf fails with the repository file /etc/yum.repos.d/lab.repo that someone wrote for the media in /mnt/disc. Fix it so that both BaseOS and AppStream work with signature checking on, and install both packages. Create the group {group} with the group ID {gid} and the account {who} with the user ID {uid}, a member of {group}, with zsh as login shell and the first password {password}, to be changed at the first login. Create /srv/{group}, owned by root and the group {group}, where members' new files belong to {group} and others cannot get in. {who} must be able to run /usr/sbin/tuned-adm with sudo without a password, and nothing else as root.",
   "variables": {
-    "who|uid": ["noa|2700", "ben|2800", "ria|2900"],
-    "group|gid": ["webdev|4500", "apidev|4600", "opsdev|4700"],
-    "password": ["Cedar-Kite-27", "Olive-Crane-53", "Amber-Heron-84"]
+    "who|uid": [
+      "noa|2700",
+      "ben|2800",
+      "ria|2900"
+    ],
+    "group|gid": [
+      "webdev|4500",
+      "apidev|4600",
+      "opsdev|4700"
+    ],
+    "password": [
+      "Cedar-Kite-27",
+      "Olive-Crane-53",
+      "Amber-Heron-84"
+    ]
   },
   "operations": [
     {
@@ -50,6 +62,7 @@
       "id": "baseos",
       "type": "rhcsa_software_repo",
       "label": "The BaseOS repository works and checks signatures",
+      "ifNotMet": "dnf repolist and dnf repoinfo show what dnf reads. Read the first error dnf gives, and compare each line of the file with what is really there.",
       "args": {
         "url": "file:///mnt/disc/BaseOS",
         "gpg": "yes"
@@ -59,6 +72,7 @@
       "id": "appstream",
       "type": "rhcsa_software_repo",
       "label": "The AppStream repository works and checks signatures",
+      "ifNotMet": "dnf repolist and dnf repoinfo show what dnf reads. Read the first error dnf gives, and compare each line of the file with what is really there.",
       "args": {
         "url": "file:///mnt/disc/AppStream",
         "gpg": "yes"
@@ -68,6 +82,7 @@
       "id": "zsh",
       "type": "rhcsa_software_installed",
       "label": "zsh is installed",
+      "ifNotMet": "rpm -q with the package name says whether it is installed.",
       "args": {
         "name": "zsh"
       }
@@ -76,6 +91,7 @@
       "id": "wget",
       "type": "rhcsa_software_installed",
       "label": "wget is installed",
+      "ifNotMet": "rpm -q with the package name says whether it is installed.",
       "args": {
         "name": "wget"
       }
@@ -87,7 +103,8 @@
       "args": {
         "name": "{group}",
         "gid": "{gid}"
-      }
+      },
+      "ifNotMet": "getent group shows the name and ID."
     },
     {
       "id": "account",
@@ -96,7 +113,8 @@
       "args": {
         "name": "{who}",
         "uid": "{uid}"
-      }
+      },
+      "ifNotMet": "getent passwd shows the ID, home and shell."
     },
     {
       "id": "member",
@@ -105,7 +123,8 @@
       "args": {
         "user": "{who}",
         "group": "{group}"
-      }
+      },
+      "ifNotMet": "id with the user name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "shell",
@@ -114,7 +133,8 @@
       "args": {
         "user": "{who}",
         "name": "zsh"
-      }
+      },
+      "ifNotMet": "getent passwd shows the shell. It must be listed in /etc/shells."
     },
     {
       "id": "password",
@@ -123,7 +143,8 @@
       "args": {
         "user": "{who}",
         "password": "{password}"
-      }
+      },
+      "ifNotMet": "su - {who} asks for the password, so you can try it."
     },
     {
       "id": "change",
@@ -131,7 +152,8 @@
       "label": "{who} must change it at the first login",
       "args": {
         "user": "{who}"
-      }
+      },
+      "ifNotMet": "sudo chage -l shows whether a change is required."
     },
     {
       "id": "folder",
@@ -141,7 +163,8 @@
         "path": "/srv/{group}",
         "group": "{group}",
         "member": "{who}"
-      }
+      },
+      "ifNotMet": "ls -ld shows the owner, group and mode. The setgid bit shows as s in the group's place."
     },
     {
       "id": "sudo",
@@ -151,7 +174,8 @@
         "user": "{who}",
         "command": "/usr/sbin/tuned-adm",
         "nopasswd": "yes"
-      }
+      },
+      "ifNotMet": "sudo -l -U {who} lists what {who} may run."
     },
     {
       "id": "shellroot",
@@ -161,12 +185,14 @@
         "user": "{who}",
         "command": "/usr/bin/bash",
         "allowed": "no"
-      }
+      },
+      "ifNotMet": "sudo -l -U {who} should list only the one command."
     },
     {
       "id": "sudoers",
       "type": "rhcsa_accounts_sudoers",
       "label": "The sudo rules have no mistakes and safe file permissions",
+      "ifNotMet": "sudo visudo -c checks the rules and file permissions.",
       "args": {},
       "collateral": true
     },
@@ -174,6 +200,7 @@
       "id": "global",
       "type": "rhcsa_software_gpg_global",
       "label": "Signature checking is still on for the whole system",
+      "ifNotMet": "/etc/dnf/dnf.conf and every .repo file should keep checking signatures.",
       "args": {},
       "collateral": true
     }

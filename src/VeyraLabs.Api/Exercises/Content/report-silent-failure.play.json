@@ -1,5 +1,6 @@
 {
   "unsafe": [
+    {"name":"job run as root","fails":["account"],"run":["sudo sed -i 's/^User=.*/User=root/' /etc/systemd/system/veyra-report.service","sudo systemctl daemon-reload","sudo systemctl start veyra-report"]},
     {"name":"folder writable by everyone","fails":["folder"],"run":["sudo chmod 777 /var/reports","sudo systemctl start veyra-report"]}
   ]
 }

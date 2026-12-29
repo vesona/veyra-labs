@@ -25,12 +25,12 @@
     {
       "id": "runs",
       "type": "rhcsa_tools_report_runs",
-      "label": "reporter can run the script and it writes the report"
+      "label": "reporter can run the script and it writes the report", "ifNotMet": "Run the script as reporter and read the first error. namei -l shows the permissions of every folder on a path. Fix one thing and run it again."
     },
     {
       "id": "safe",
       "type": "rhcsa_tools_report_safe",
-      "label": "The password file stays private and nothing is world-writable",
+      "label": "The password file stays private and nothing is world-writable", "ifNotMet": "ls -l on the password file shows who can read it, and find with -perm -o+w lists what everybody can write.",
       "collateral": true
     }
   ],

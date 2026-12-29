@@ -124,7 +124,6 @@
     }
   ],
   "practice": [
-    "rhcsa-files-vfat-label",
-    "rhcsa-files-ext4"
+    "rhcsa-files-vfat-label"
   ]
 }

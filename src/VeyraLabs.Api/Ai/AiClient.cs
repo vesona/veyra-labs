@@ -19,7 +19,7 @@ public sealed record AiSettings(string Endpoint = "http://localhost:1234/v1", st
     public AiSettings Validated()
     {
         if (!Uri.TryCreate(Endpoint?.Trim(), UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || uri.UserInfo.Length > 0)
-            throw new LabException("The endpoint must be an http or https address, such as http://localhost:1234/v1.");
+            throw new LabException("The server address must start with http or https, such as http://localhost:1234/v1.");
         if (Temperature is < 0 or > 2) throw new LabException("Temperature must be between 0 and 2.");
         if (MaxTokens is < 200 or > 32000) throw new LabException("Maximum output tokens must be between 200 and 32000.");
         if (TimeoutSeconds is < 10 or > 900) throw new LabException("The timeout must be between 10 and 900 seconds.");
@@ -87,7 +87,7 @@ public sealed partial class AiClient(HttpMessageHandler handler)
                 // Google lists "models/name" and takes "name".
                 .OfType<string>().Select(id => id.StartsWith("models/", StringComparison.Ordinal) ? id[7..] : id)
                 .Where(id => !id.Contains("embed", StringComparison.OrdinalIgnoreCase)).ToArray()
-            : throw new LabException("That server did not return a model list. Is the address an OpenAI-compatible /v1 endpoint?", 502);
+            : throw new LabException("That server did not send a list of models. Check the address. It usually ends in /v1.", 502);
     }
 
     /// <summary>

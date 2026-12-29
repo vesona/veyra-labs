@@ -43,6 +43,27 @@ public sealed class RhcsaTests
         }
     }
 
+    // Ordinary words that happen to be a value as well: "your own set" beside a remote named own, and the fixed backup-web.service.
+    private static readonly HashSet<(string Id, string Name)> OrdinaryWords = [("rhcsa-software-flatpak-user", "remote"), ("rhcsa-tools-nightly-backup", "store")];
+
+    [Theory]
+    [MemberData(nameof(Tasks))]
+    public void An_explanation_never_spells_out_a_value_that_changes_from_try_to_try(string id)
+    {
+        var definition = Library.Find(id)!;
+        foreach (var (names, options) in definition.Variables)
+        {
+            var split = names.Split('|');
+            for (var i = 0; i < split.Length; i++)
+            {
+                var values = options.Select(o => split.Length == 1 ? o : o.Split('|')[i]).Distinct().ToArray();
+                if (values.Length < 2 || OrdinaryWords.Contains((id, split[i]))) continue;
+                foreach (var value in values.Where(v => v.Length > 1))
+                    Assert.All(definition.Checks, c => Assert.DoesNotMatch($@"(?<![\w{{]){System.Text.RegularExpressions.Regex.Escape(value)}(?![\w}}])", c.IfNotMet ?? ""));
+            }
+        }
+    }
+
     internal static string[] Fill(ExerciseDefinition filled, string[] lines) =>
         [.. lines.Select(l => filled.Variables.Aggregate(l, (text, v) => text.Replace("{" + v.Key + "}", v.Value[0])))];
 

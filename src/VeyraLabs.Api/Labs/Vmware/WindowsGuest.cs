@@ -27,10 +27,10 @@ public sealed partial class WindowsGuest : IGuest
             Get-NetAdapter | ForEach-Object { $_.MacAddress.Replace('-', ':').ToLower() }
             """, cancel);
         var lines = facts.Output.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        if (facts.ExitCode != 0 || lines.Length < 5 || lines[0] == "1") throw new LabException("The guest must be Windows Server.");
+        if (facts.ExitCode != 0 || lines.Length < 5 || lines[0] == "1") throw new LabException("The VM must run Windows Server.");
         if (!lines[4..].Any(vm.MacAddresses.Contains))
             throw new LabException("The machine at this address does not have the selected VM's network adapter. Check the IP address and .vmx file.");
-        if (lines[1] != "1") throw new LabException($"The guest has not been marked as a lab ({Marker} is missing). Run the lab setup script inside the VM.");
+        if (lines[1] != "1") throw new LabException($"This VM is not set up as a lab yet ({Marker} is missing). Run the lab setup script inside the VM.");
         if (lines[2] != "1") throw new LabException("The lab user needs to be an administrator. Run the lab setup script inside the VM.");
         return lines[3];
     }

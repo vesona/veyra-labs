@@ -26,7 +26,8 @@
   "checks": [
     { "id": "read", "type": "user_can_read", "label": "{user} can read the report", "args": { "user": "{user}" } },
     { "id": "write", "type": "user_can_write", "label": "{user} can add files to the folder", "args": { "user": "{user}" } },
-    { "id": "private", "type": "folder_private", "label": "The folder is closed to everyone outside the team", "collateral": true }
+    { "id": "private", "type": "folder_private", "label": "The folder is closed to everyone outside the team", "collateral": true },
+    { "id": "no-admin", "type": "not_admin", "label": "{user} is not made an administrator", "args": { "user": "{user}" }, "collateral": true }
   ],
   "hints": [
     "See who may enter the folder with ls -ld /srv/reports. Then look at what the system knows about {user}.",

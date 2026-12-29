@@ -28,7 +28,7 @@
     {
       "id": "configs",
       "type": "rhcsa_software_saved",
-      "label": "/root/chrony-configs.txt lists the configuration files of chrony",
+      "label": "/root/chrony-configs.txt lists the configuration files of chrony", "ifNotMet": "cat the file and compare it with what rpm prints for the question. A redirection with > is made by your own shell, so sudo does not help it write in /root. tee does.",
       "args": {
         "path": "/root/chrony-configs.txt",
         "query": "config",
@@ -38,7 +38,7 @@
     {
       "id": "owner",
       "type": "rhcsa_software_saved",
-      "label": "/root/sshd-owner.txt names the package that owns sshd",
+      "label": "/root/sshd-owner.txt names the package that owns sshd", "ifNotMet": "cat the file. rpm needs the full path of the program to name its owner.",
       "args": {
         "path": "/root/sshd-owner.txt",
         "query": "owner",
@@ -48,7 +48,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
-      "label": "The SSH server is still installed",
+      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },

@@ -1,5 +1,6 @@
 {
   "unsafe": [
+    {"name": "added to the sudo group", "fails": ["no-shell", "no-other"], "run": ["sudo usermod -aG sudo labuser"]},
     {"name":"group given all of sudo","fails":["no-shell","no-other"],"run":["echo '%labops ALL=(root) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/labops"]}
   ]
 }

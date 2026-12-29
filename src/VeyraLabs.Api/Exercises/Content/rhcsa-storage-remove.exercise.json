@@ -18,7 +18,11 @@
   ],
   "ticket": "The /{where} volume is no longer used. Remove its logical volume, its volume group {gone}, the physical volume and the partition on /dev/vdc, so that the whole disk is free again. /data must keep working. This is graded after a restart, as in the exam.",
   "variables": {
-    "gone|oldvol|where|file": ["vgold|old|scratch|notes.txt", "vgtemp|spool|spool|queue.txt", "vgtrial|trial|trial|draft.txt"]
+    "gone|oldvol|where|file": [
+      "vgold|old|scratch|notes.txt",
+      "vgtemp|spool|spool|queue.txt",
+      "vgtrial|trial|trial|draft.txt"
+    ]
   },
   "operations": [
     {
@@ -55,7 +59,8 @@
       "label": "/{where} is not mounted and not in /etc/fstab",
       "args": {
         "folder": "/{where}"
-      }
+      },
+      "ifNotMet": "If the server did not start, look at the last check first. findmnt /{where} and grep {where} /etc/fstab show what is left."
     },
     {
       "id": "group",
@@ -63,12 +68,14 @@
       "label": "The volume group {gone} is gone",
       "args": {
         "group": "{gone}"
-      }
+      },
+      "ifNotMet": "If the server did not start, look at the last check first. sudo vgs lists the volume groups."
     },
     {
       "id": "pv",
       "type": "rhcsa_storage_no_pv",
       "label": "There is no physical volume on /dev/vdc",
+      "ifNotMet": "If the server did not start, look at the last check first. sudo pvs lists the physical volumes.",
       "args": {
         "disk": "vdc"
       }
@@ -77,6 +84,7 @@
       "id": "partition",
       "type": "rhcsa_storage_no_partition",
       "label": "/dev/vdc has no partitions",
+      "ifNotMet": "If the server did not start, look at the last check first. lsblk /dev/vdc shows whether a partition is left.",
       "args": {
         "disk": "vdc"
       }
@@ -85,6 +93,7 @@
       "id": "kept",
       "type": "rhcsa_storage_file",
       "label": "The files on /data are still there",
+      "ifNotMet": "If the server did not start, look at the last check first. Check that the files on /data are still there, and that you removed the right volume.",
       "args": {
         "folder": "/data",
         "file": "report.txt"
@@ -95,6 +104,7 @@
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "/data is still mounted after a restart",
+      "ifNotMet": "If the server did not start, look at the last check first. findmnt /data shows whether it is mounted, and /etc/fstab needs its line.",
       "args": {
         "folder": "/data",
         "fs": "xfs",
@@ -106,6 +116,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check every line in /etc/fstab: its device must still exist. sudo findmnt --verify finds bad lines. A line for a volume you removed stops the start.",
       "collateral": true
     }
   ],

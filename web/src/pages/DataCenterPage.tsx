@@ -445,7 +445,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
       {open === 'drive' && (
         <Panel label="Drive job" className={`${sheet} w-[min(34rem,94%)]`}>
           <h2 className="font-serif text-xl font-semibold"><span className="font-mono">{FAILED.server}</span> · A drive has failed</h2>
-          <p className="text-sm">Monitoring says bay {FAILED.bay + 1} of {FAILED.server} has failed. Its mirror is running on one drive. Swap the drive without touching a good one, send the old one back and leave the rack shut. The rack is in aisle B and spares are in the parts store.</p>
+          <p className="text-sm">Monitoring says bay {FAILED.bay + 1} of {FAILED.server} has failed. It was one of two drives holding the same data (a mirror), so only one copy is left. Swap the drive without touching a good one, send the old one back and leave the rack shut. The rack is in aisle B and spares are in the parts store.</p>
           <Help key="drive" hints={DRIVE_HINTS} text="mirror drive" />
           {check(site, Math.max(now, site.rebuilding ?? 0)).map((t) => <p key={t.name} className="text-sm"><b className={t.ok ? 'text-ok' : 'text-warn'}>{t.ok ? 'Pass' : 'Fail'}</b> · {t.name}: {t.detail}</p>)}
           <div className="flex gap-2">
@@ -541,7 +541,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
               {boxed === false && (
                 <label className="note flex gap-3 text-sm [--note:var(--warn)]">
                   <input type="checkbox" checked={approved} disabled={starting} onChange={(e) => setApproved(e.target.checked)} />
-                  <span>I approve changing <b>{lab.name}</b>. Veyra Labs will install a practice service and deliberately break it. Restoring later reverts the whole VM to its baseline snapshot.</span>
+                  <span>I approve changing <b>{lab.name}</b>. Veyra Labs will install a practice service and deliberately break it. Restoring later takes the whole VM back to its baseline snapshot.</span>
                 </label>
               )}
               <Button disabled={starting || (!boxed && !approved)} onClick={() => void startJob(job, true)}>{starting ? 'Preparing the VM…' : job.simulated ? 'Start on your VM' : 'Start this job'}</Button>

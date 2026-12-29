@@ -27,7 +27,7 @@
     {
       "id": "dig",
       "type": "rhcsa_software_installed",
-      "label": "The package with dig is installed",
+      "label": "The package with dig is installed", "ifNotMet": "dnf provides with the full path of the command names the package. rpm -q says whether it is installed.",
       "args": {
         "name": "bind-utils"
       }
@@ -35,7 +35,7 @@
     {
       "id": "lsof",
       "type": "rhcsa_software_installed",
-      "label": "The package with lsof is installed",
+      "label": "The package with lsof is installed", "ifNotMet": "dnf provides with the full path of the command names the package. rpm -q says whether it is installed.",
       "args": {
         "name": "lsof"
       }
@@ -43,7 +43,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
-      "label": "The SSH server is still installed",
+      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },

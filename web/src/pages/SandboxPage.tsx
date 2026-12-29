@@ -28,7 +28,7 @@ export default function SandboxPage() {
           <h1 className="font-serif text-[1.5rem] leading-tight font-semibold">Experimenting on {vm?.name ?? 'a lab VM'}</h1>
           <p className="max-w-[80ch] text-muted">
             {container
-              ? 'A scratch container of its own inside the VM. Nothing here is scored, and it does not touch your problems or the VM itself. It has no network beyond itself, and keeps your changes until you reset it.'
+              ? 'A practice space of its own inside the VM (a scratch container). Nothing here is scored, and it does not touch your problems or the VM itself. It cannot reach any network, and it keeps your changes until you reset it.'
               : 'This VM cannot run containers, so this is the VM itself. Changes stay until you restore the VM from Settings.'}
           </p>
         </div>

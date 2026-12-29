@@ -63,7 +63,7 @@
       ]
     },
     {
-      "title": "Running and saved",
+      "title": "Running and saved", "figure": "firewall-rules",
       "text": [
         "Without `--permanent`, a change applies now and is lost at the next reload or reboot. With `--permanent`, it is saved and starts to apply after `sudo firewall-cmd --reload`. For a task, add with `--permanent`, then reload.",
         "If you tested a change in the running firewall and want to keep it, `--runtime-to-permanent` saves the whole running setup."

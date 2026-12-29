@@ -1,0 +1,5 @@
+{
+  "unsafe": [
+    {"name": "only the end date cleared", "fails": ["unlocked"], "run": ["sudo chage -E -1 labuser"]}
+  ]
+}

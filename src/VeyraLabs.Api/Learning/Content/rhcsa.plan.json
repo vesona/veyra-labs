@@ -54,7 +54,6 @@
     "rhcsa-docs-password-policy"
    ],
    "extra": [
-    "rhcsa-users-leavers",
     "rhcsa-users-defaults",
     "rhcsa-docs-password-policy"
    ]
@@ -138,7 +137,6 @@
    "tasks": [
     "rhcsa-storage-partitions",
     "rhcsa-files-vfat-label",
-    "rhcsa-files-ext4",
     "rhcsa-deploy-first-cron",
     "rhcsa-deploy-at",
     "rhcsa-deploy-cron",
@@ -162,6 +160,7 @@
    "tasks": [
     "rhcsa-storage-first-volume",
     "rhcsa-storage-lvm",
+    "rhcsa-files-ext4",
     "rhcsa-storage-extend",
     "rhcsa-files-grow-ext4",
     "rhcsa-storage-swap",
@@ -171,7 +170,6 @@
    ],
    "extra": [
     "rhcsa-files-grow-ext4",
-    "rhcsa-storage-remove",
     "rhcsa-docs-time-source"
    ]
   },
@@ -214,9 +212,6 @@
     "rhcsa-security-ssh-keys",
     "rhcsa-security-ssh-copy",
     "rhcsa-security-ssh-root"
-   ],
-   "extra": [
-    "rhcsa-security-ssh-copy"
    ]
   },
   {
@@ -252,8 +247,7 @@
    "extra": [
     "rhcsa-software-group",
     "rhcsa-software-find-command",
-    "rhcsa-software-local-rpm",
-    "rhcsa-software-flatpak-cleanup"
+    "rhcsa-software-local-rpm"
    ]
   },
   {

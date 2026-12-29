@@ -18,9 +18,20 @@
   ],
   "ticket": "Build one volume from an empty disk, one layer at a time. 1: make /dev/{disk} a physical volume. 2: make a volume group {group} on it. 3: make a {mib} MiB logical volume {volume} in the group. 4: put an XFS filesystem on it. 5: mount it on /mnt/{volume} so that it is still there after a restart.",
   "variables": {
-    "disk": ["vdc", "vdb"],
-    "group|volume": ["vgfirst|notes", "vgstart|drafts", "vgintro|photos"],
-    "mib|max": ["400|404", "360|364", "500|504"]
+    "disk": [
+      "vdc",
+      "vdb"
+    ],
+    "group|volume": [
+      "vgfirst|notes",
+      "vgstart|drafts",
+      "vgintro|photos"
+    ],
+    "mib|max": [
+      "400|404",
+      "360|364",
+      "500|504"
+    ]
   },
   "operations": [
     {
@@ -37,7 +48,8 @@
         "volume": "{volume}",
         "min": "{mib}",
         "max": "{max}"
-      }
+      },
+      "ifNotMet": "If the server did not start, look at the last check first. sudo lvs shows each logical volume and its size, and sudo vgs shows its group and the free space. -L takes a size and small -l counts extents."
     },
     {
       "id": "mounted",
@@ -47,12 +59,14 @@
         "folder": "/mnt/{volume}",
         "fs": "xfs",
         "device": "{group}/{volume}"
-      }
+      },
+      "ifNotMet": "findmnt with the folder shows what is mounted there now. A hand mount is gone after a restart: compare with /etc/fstab, then test with sudo mount -a."
     },
     {
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check every line in /etc/fstab: its device must still exist. sudo findmnt --verify finds bad lines.",
       "collateral": true
     }
   ],

@@ -37,4 +37,44 @@ public sealed class RhcsaReviewTests : IDisposable
         Assert.Equal("later", Assert.Single(later.Marks).Mark);
         Assert.Empty(later.Due);
     }
+
+    // Two tasks a day come back. Doing them does not bring two more the same day.
+    [Fact]
+    public void Due_tasks_do_not_pile_up_within_a_day()
+    {
+        var store = new Store(Path.Combine(_data, "d.sqlite"));
+        var library = new ExerciseLibrary();
+        var attempts = new AttemptService(store, library, new VmwareLabs(null!, null!, store, _ => false));
+        var first = new DateTimeOffset(2030, 3, 4, 12, 0, 0, TimeSpan.Zero);
+        var tasks = library.Offering.Where(e => e is { Category: "RHCSA", Exam: null }).Take(5).Select(e => e.Id).ToArray();
+        for (var i = 0; i < tasks.Length; i++) Solve(store, tasks[i], first.AddMinutes(i));
+
+        var later = first.AddDays(30);
+        Assert.Equal(tasks[..2], attempts.Track(later).Due);
+        Solve(store, tasks[0], later);
+        Assert.Equal([tasks[1]], attempts.Track(later).Due);
+        Solve(store, tasks[1], later);
+        Assert.Empty(attempts.Track(later).Due);
+        Assert.Equal(tasks[2..4], attempts.Track(later.AddDays(1)).Due);
+    }
+
+    // Around midnight the date changes, but it is still the same sitting.
+    [Fact]
+    public void Two_solves_either_side_of_midnight_are_not_a_later_day()
+    {
+        var store = new Store(Path.Combine(_data, "m.sqlite"));
+        var attempts = new AttemptService(store, new ExerciseLibrary(), new VmwareLabs(null!, null!, store, _ => false));
+        var night = new DateTime(2030, 3, 4, 23, 50, 0, DateTimeKind.Local);
+        Solve(store, Task, night);
+        Solve(store, Task, night.AddMinutes(20));
+        Assert.Equal("alone", Assert.Single(attempts.Track(night.AddMinutes(20)).Marks).Mark);
+        Solve(store, Task, night.AddHours(20));
+        Assert.Equal("later", Assert.Single(attempts.Track(night.AddHours(20)).Marks).Mark);
+    }
+
+    private static void Solve(Store store, string task, DateTimeOffset at) => store.SaveAttempt(new AttemptRecord
+    {
+        Id = Guid.NewGuid().ToString("N"), ExerciseId = task, ExerciseVersion = 1, Seed = 1, Status = "completed",
+        Resolved = true, StartedAt = at, EndedAt = at,
+    });
 }

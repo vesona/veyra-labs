@@ -112,7 +112,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
           if (!model?.vision) sent.note = 'The loaded model cannot read pictures, so it only gets the words.'
           else {
             sent.picture = await screenPicture()
-            if (!sent.picture) sent.note = 'The view could not be pictured, so it only gets the words.'
+            if (!sent.picture) sent.note = 'No picture of the view could be made, so it only gets the words.'
           }
         }
         const shown = sent
@@ -239,7 +239,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
           {messages.length === 0 && (
             <div className="font-serif text-muted">
               <p>Ask about what is in front of you. Select a command, an error or a log line and choose <b>Ask about this</b> to put it in your message.</p>
-              {context?.phase === 'open' && <p className="mt-2">While a problem is open I help you reason, and leave the finding to you.</p>}
+              {context?.phase === 'open' && <p className="mt-2">While a problem is open I help you think it through, and leave finding the cause to you.</p>}
             </div>
           )}
           <ThreadPrimitive.Messages>

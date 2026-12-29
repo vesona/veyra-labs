@@ -5,7 +5,7 @@
   "skill": "incident-response",
   "difficulty": 2,
   "minutes": 16,
-  "summary": "Most break-ins use a stolen password, a tricked person or a missing update. Each has a plain defence.",
+  "summary": "Many break-ins start with a stolen password, a tricked person or a missing update. Each has a plain defence.",
   "after": [
     "support-sign-in"
   ],
@@ -46,7 +46,7 @@
     {
       "title": "Stay inside the lines",
       "text": [
-        "Open only what your job allows. Before you test or scan a system, get permission in writing. Curiosity about a colleague's files is a breach too."
+        "Open only what your job allows. Before you test or scan a system, get permission in writing. Do not look at a colleague's files out of curiosity, either."
       ]
     }
   ],

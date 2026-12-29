@@ -1,0 +1,70 @@
+{
+  "id": "rhcsa-deploy-first-service",
+  "os": "rocky",
+  "version": 1,
+  "title": "Your first service",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "systemd",
+    "services"
+  ],
+  "ticket": "A service is a program that runs in the background. The service {unit} {what}, but on this server it is off. 1: look at its state. Is it running now, and will it start with the server? 2: start it. 3: make it start with the server from now on. 4: look at its state again.",
+  "variables": {
+    "unit|what": [
+      "chronyd|keeps the clock right",
+      "tuned|tunes the server for its work",
+      "atd|runs jobs that were planned for one moment"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    },
+    {
+      "op": "rhcsa_system_stopped",
+      "args": {
+        "unit": "{unit}.service"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "on",
+      "type": "rhcsa_system_unit_on",
+      "label": "{unit} runs after a restart",
+      "ifNotMet": "systemctl status {unit} says two things: the Loaded line shows enabled or disabled, which is about the next start, and the Active line is about now.",
+      "args": {
+        "unit": "{unit}.service"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Read the state of a service",
+    "Start it now and at every start"
+  ],
+  "hints": [
+    "Running now and starting with the server are two separate settings.",
+    "One command does all of it: systemctl. It takes a verb, such as status, and the name of the service.",
+    "The verbs are status, start and enable. The last two need sudo.",
+    "systemctl status {unit}; sudo systemctl start {unit}; sudo systemctl enable {unit}; systemctl status {unit}"
+  ],
+  "rootCause": "The service was stopped, and it was not set to start with the server.",
+  "takeaways": [
+    "start is for now, enable is for the next start. enable --now does both.",
+    "Prove it: how do you know it will be there after a restart? systemctl is-active and systemctl is-enabled, each with the service's name."
+  ],
+  "cause": "A service that was off",
+  "solution": [
+    "sudo systemctl start {unit}",
+    "sudo systemctl enable {unit}",
+    "systemctl status {unit}"
+  ]
+}

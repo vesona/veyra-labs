@@ -1,0 +1,80 @@
+{
+  "id": "rhcsa-deploy-first-timer",
+  "os": "rocky",
+  "version": 1,
+  "title": "Your first timer",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "systemd",
+    "timers",
+    "scheduling"
+  ],
+  "ticket": "systemd can run a job on a timetable. That takes two files with the same name: {name}.service says what to run, and {name}.timer says when. The service is already there. 1: read /etc/systemd/system/{name}.service. 2: write /etc/systemd/system/{name}.timer next to it, so that the job runs every {every}. 3: tell systemd to read its files again. 4: turn on the timer, now and for every start.",
+  "variables": {
+    "name": [
+      "disk-note",
+      "link-check",
+      "stock-count"
+    ],
+    "every|cal|minutes": [
+      "hour|hourly|60",
+      "day|daily|1440",
+      "hour|hourly|60"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    },
+    {
+      "op": "rhcsa_cover_job",
+      "args": {
+        "name": "{name}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "timer",
+      "type": "rhcsa_system_timer",
+      "label": "A timer runs {name} every {every}, also after a restart",
+      "ifNotMet": "systemctl list-timers shows the active timers and when they run next. If yours is missing there, it was not started. If it is gone after a restart, it was not enabled: look at its [Install] part.",
+      "args": {
+        "path": "/usr/local/bin/{name}",
+        "minutes": "{minutes}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Write a timer for a service that exists",
+    "Turn on the timer, not the service"
+  ],
+  "hints": [
+    "The timer has two parts that matter: when it runs, and what turns it on at a start.",
+    "[Timer] holds an OnCalendar= line. [Install] holds WantedBy=timers.target. man systemd.timer has examples near its end.",
+    "OnCalendar={cal} means every {every}. After sudo systemctl daemon-reload, enable the .timer with --now. The .service stays as it is.",
+    "printf '[Timer]\\nOnCalendar={cal}\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer; sudo systemctl daemon-reload; sudo systemctl enable --now {name}.timer; systemctl list-timers"
+  ],
+  "rootCause": "The job had a service, but nothing started it.",
+  "takeaways": [
+    "NAME.timer starts NAME.service, because the names match.",
+    "hourly and daily are short for full times: systemd-analyze calendar daily shows which.",
+    "Prove it: how do you know the job will run after a restart? systemctl is-enabled on the timer, then systemctl list-timers."
+  ],
+  "cause": "A service without a timer",
+  "solution": [
+    "cat /etc/systemd/system/{name}.service",
+    "printf '[Unit]\\nDescription=Run {name} every {every}\\n\\n[Timer]\\nOnCalendar={cal}\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+    "sudo systemctl daemon-reload",
+    "sudo systemctl enable --now {name}.timer",
+    "systemctl list-timers"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "fix": [
+    {
+      "name": "with fdisk",
+      "run": [
+        "sudo fdisk /dev/{disk}",
+        "g",
+        "n",
+        "",
+        "",
+        "+{mib}M",
+        "w",
+        "sudo mkfs.xfs /dev/{disk}1",
+        "sudo mkdir /{folder}",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{disk}1) /{folder} xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo mount -a"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "mounted by hand",
+      "fails": [
+        "mounted"
+      ],
+      "run": [
+        "sudo parted -s /dev/{disk} mklabel gpt mkpart data xfs 1MiB {end}MiB",
+        "sudo mkfs.xfs /dev/{disk}1",
+        "sudo mkdir /{folder}",
+        "sudo mount /dev/{disk}1 /{folder}"
+      ]
+    },
+    {
+      "name": "by the disk's name",
+      "fails": [
+        "mounted"
+      ],
+      "run": [
+        "sudo parted -s /dev/{disk} mklabel gpt mkpart data xfs 1MiB {end}MiB",
+        "sudo mkfs.xfs /dev/{disk}1",
+        "sudo mkdir /{folder}",
+        "echo '/dev/{disk}1 /{folder} xfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo mount -a"
+      ]
+    },
+    {
+      "name": "no partition",
+      "fails": [
+        "partition",
+        "table"
+      ],
+      "run": [
+        "sudo mkfs.xfs /dev/{disk}",
+        "sudo mkdir /{folder}",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{disk}) /{folder} xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo mount -a"
+      ]
+    }
+  ]
+}

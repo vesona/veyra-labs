@@ -69,6 +69,7 @@
     "rhcsa-script-basics"
    ],
    "tasks": [
+    "rhcsa-files-first-modes",
     "rhcsa-users-private-files",
     "rhcsa-files-first-shared-folder",
     "rhcsa-files-team-folder",
@@ -90,6 +91,7 @@
     "rhcsa-logs"
    ],
    "tasks": [
+    "rhcsa-deploy-first-service",
     "rhcsa-systems-cpu-hog",
     "rhcsa-systems-tuned",
     "rhcsa-systems-renice",
@@ -118,8 +120,10 @@
    ],
    "tasks": [
     "rhcsa-systems-boot-target",
+    "rhcsa-systems-rescue-once",
     "rhcsa-systems-root-password",
     "rhcsa-systems-bootloader",
+    "rhcsa-scripts-first-loop",
     "rhcsa-scripts-check-users",
     "rhcsa-scripts-sysreport"
    ]
@@ -135,12 +139,14 @@
     "rhcsa-timers"
    ],
    "tasks": [
+    "rhcsa-storage-first-partition",
     "rhcsa-storage-partitions",
     "rhcsa-files-vfat-label",
     "rhcsa-deploy-first-cron",
     "rhcsa-deploy-at",
     "rhcsa-deploy-cron",
     "rhcsa-deploy-cron-access",
+    "rhcsa-deploy-first-timer",
     "rhcsa-deploy-timer"
    ],
    "extra": [
@@ -164,6 +170,7 @@
     "rhcsa-storage-extend",
     "rhcsa-files-grow-ext4",
     "rhcsa-storage-swap",
+    "rhcsa-storage-swap-file",
     "rhcsa-storage-remove",
     "rhcsa-deploy-time",
     "rhcsa-docs-time-source"

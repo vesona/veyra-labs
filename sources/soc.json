@@ -6,7 +6,7 @@
     {"for": "job/locked-out-from-outside", "claim": "Guessing at one account's password is T1110.001.", "how": "not opened for this file", "source": "https://attack.mitre.org/techniques/T1110/001/"},
     {"for": "job/tickets-every-morning", "claim": "Ticket encryption type 0x17 in events 4768 and 4769 is RC4-HMAC.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos"},
     {"for": "job/tickets-every-morning", "claim": "Some older or non-Windows software gets RC4 tickets by design.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/linux-accounts-cannot-get-aes-tickets"},
-    {"for": "job/tickets-every-morning", "claim": "A password sign-in shows pre-authentication type 2 in event 4768.", "how": "search summary of the page; the records still show 15", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"},
+    {"for": "job/tickets-every-morning", "claim": "A password sign-in shows pre-authentication type 2 in event 4768.", "how": "search summary of the page; the records now show 2", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"},
     {"for": "job/tickets-every-morning", "claim": "Logon type 4 is a batch logon, used for work that runs without the user.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"},
     {"for": "job/tickets-every-morning", "claim": "Event 4688 records a new process; the command line needs its own audit setting.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4688"},
     {"for": "job/domain-admin-for-a-reason", "claim": "A member added to a global security group is event 4728.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management"}
@@ -16,7 +16,9 @@
     "One command counts once in the discovery alert, and adding a domain administrator no longer counts as looking around.",
     "Question wording no longer gives an earlier answer away.",
     "Statements no record shows now start with 'The company later confirmed'.",
-    "The review of a false alarm names what decides it."
+    "The review of a false alarm names what decides it.",
+    "An alert carries the time its rule was met.",
+    "Pre-authentication type, the 4688 domain field and the elevated token follow the documented form."
   ],
   "unchecked": [
     "That net.exe starts net1.exe for group and user commands: known behaviour, no official source found.",

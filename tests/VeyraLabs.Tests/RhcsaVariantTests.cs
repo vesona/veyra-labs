@@ -13,13 +13,11 @@ public sealed partial class RhcsaVariantTests
 {
     private static readonly ExerciseLibrary Library = new();
 
-    // Changes a check does not see. The journal takes a smaller limit on purpose. These three storage tasks name a
-    // disk, but their checks do not ask which disk was used. The journal task asks for a number; the program and the
-    // time only say where it is.
+    // Changes a check does not see: the journal task and mock exam 4 ask for a number, and the program and the time only
+    // say where it is.
     private static readonly (string, string)[] NotGraded =
     [
-        ("rhcsa-docs-journal-size", "mib"), ("rhcsa-files-ext4", "disk"), ("rhcsa-storage-lvm", "disk"),
-        ("rhcsa-storage-first-volume", "disk"),
+        ("rhcsa-exam-4", "logger"),
         ("rhcsa-systems-journal-window", "name"), ("rhcsa-systems-journal-window", "from|to|at"),
     ];
 
@@ -46,8 +44,7 @@ public sealed partial class RhcsaVariantTests
         // The answer as first written, given to a version that asks for something else.
         var other = ExerciseLibrary.Instantiate(definition, ExerciseLibrary.NewSeed(definition, 0));
         Assert.NotEqual(Said(written), Said(other));
-        // A smaller journal limit than the one asked is accepted on purpose.
-        if (id != "rhcsa-docs-journal-size" && !written.Solution.SequenceEqual(other.Solution))
+        if (!written.Solution.SequenceEqual(other.Solution))
             Assert.True((await RhcsaTests.Failing(other, written.Solution)).Count > 0, $"the first answer passes [{Said(other)}]");
     }
 
@@ -62,8 +59,8 @@ public sealed partial class RhcsaVariantTests
         var unseen = new List<string>();
         foreach (var (name, values) in definition.Variables.Where(v => v.Value.Length > 1))
         {
-            var changed = ExerciseLibrary.Instantiate(definition with { Variables = new(first) { [name] = [values[1]] } }, 0);
             if (NotGraded.Contains((id, name))) continue;
+            var changed = ExerciseLibrary.Instantiate(definition with { Variables = new(first) { [name] = [values[1]] } }, 0);
             if (!written.Solution.SequenceEqual(changed.Solution) && (await RhcsaTests.Failing(changed, written.Solution)).Count == 0)
                 unseen.Add(name);
         }

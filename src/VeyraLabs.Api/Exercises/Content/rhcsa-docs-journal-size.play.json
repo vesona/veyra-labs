@@ -28,6 +28,9 @@
       "run": [
         "sudo mkdir -p /etc/systemd/journald.conf.d",
         "printf '[Journal]\\nSystemMaxUse=100M\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf"
+      ],
+      "fails": [
+        "limit"
       ]
     }
   ]

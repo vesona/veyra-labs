@@ -175,7 +175,8 @@
       "label": "{swap} MiB of new swap is in use",
       "args": {
         "min": "{swaplow}",
-        "max": "{swaphigh}"
+        "max": "{swaphigh}",
+        "on": "{diska}"
       }
     },
     {
@@ -196,6 +197,15 @@
       "args": {
         "group": "{group}",
         "extent": "{pe}"
+      }
+    },
+    {
+      "id": "volume-on",
+      "type": "rhcsa_storage_vg",
+      "label": "The group {group} is on /dev/{diskb}",
+      "args": {
+        "group": "{group}",
+        "disk": "{diskb}"
       }
     },
     {
@@ -669,7 +679,8 @@
       "type": "rhcsa_network_dns",
       "label": "The DNS server is set",
       "args": {
-        "server": "192.168.50.1"
+        "server": "192.168.50.1",
+        "device": "enp2s0"
       }
     },
     {
@@ -782,6 +793,7 @@
         "text": "On the disk /dev/{diskb}, create a volume group named {group} with a physical extent size of {pe} MiB. In it, create a logical volume named {volume} of {count} extents. Format it with ext4 and have it mounted on /mnt/{folder}.",
         "checks": [
           "volume-1",
+          "volume-on",
           "volume-2",
           "volume-3"
         ],

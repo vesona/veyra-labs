@@ -273,7 +273,8 @@
       "label": "{swap} of new swap is in use",
       "args": {
         "min": "{swaplow}",
-        "max": "{swaphigh}"
+        "max": "{swaphigh}",
+        "on": "{diskb}"
       }
     },
     {
@@ -495,7 +496,8 @@
       "type": "rhcsa_network_search",
       "label": "lab.example is searched",
       "args": {
-        "domain": "lab.example"
+        "domain": "lab.example",
+        "device": "enp2s0"
       }
     },
     {

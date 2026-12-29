@@ -40,7 +40,7 @@
         {
           "command": "mkdir -p reports/2026 reports/2027\ntouch reports/2026/jan.txt reports/2026/feb.txt notes.txt .hidden\ntree -a",
           "output": ".\n├── .hidden\n├── notes.txt\n└── reports\n    ├── 2026\n    │   ├── feb.txt\n    │   └── jan.txt\n    └── 2027\n\n4 directories, 4 files",
-          "note": "`tree` draws a folder. If it is not installed, `ls -R` lists the same things."
+          "note": "`tree` draws a folder. If it is not installed, `ls -RA` lists the same names."
         }
       ]
     },

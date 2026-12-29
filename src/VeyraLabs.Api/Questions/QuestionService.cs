@@ -5,6 +5,7 @@ using VeyraLabs.Api.Ai;
 using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Investigations;
+using VeyraLabs.Api.Learning;
 using VeyraLabs.Api.Services;
 
 namespace VeyraLabs.Api.Questions;
@@ -186,18 +187,46 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     /// <summary>
     /// Reviews that are due and what the learner's work calls for come first. Then questions not yet tried, the ones
     /// shown longest ago first, then by study day and easier before harder, so the whole bank is gone through. Those not yet due come
-    /// last, so there is always something to practice.
+    /// last, so there is always something to practice. A learner on the RHCSA plan gets another order, see <see cref="StudyTurn"/>.
     /// </summary>
     private List<Candidate> Best(IEnumerable<Candidate> pool, int count)
     {
         var shown = store.ShownQuestions();
         var candidates = pool.ToArray();
         var now = DateTimeOffset.UtcNow;
-        var ready = candidates.Where(c => c.Ready(now)).OrderByDescending(c => c.Weight + Random.Shared.NextDouble() * 3).ToArray();
+        var day = StudyDay();
+        var ready = day == 0
+            ? candidates.Where(c => c.Ready(now)).OrderByDescending(c => c.Weight + Random.Shared.NextDouble() * 3).ToArray()
+            : candidates.Where(c => c.Ready(now) || IsNewBy(c, day)).OrderBy(c => StudyTurn(c, day))
+                .ThenByDescending(c => IsNewBy(c, day) ? c.Question.Day : 0).ThenBy(c => c.Memory?.Stability ?? 0)
+                .ThenBy(c => c.Question.Difficulty).ThenBy(_ => Random.Shared.Next()).ToArray();
         var rest = candidates.Except(ready).OrderBy(c => c.Memory is not null).ThenBy(c => shown.GetValueOrDefault(c.Question.Id))
             .ThenBy(c => c.Memory?.Due).ThenBy(c => c.Question.Day).ThenBy(c => c.Question.Difficulty).ThenBy(_ => Random.Shared.Next());
         return ready.Concat(rest).Take(count).ToList();
     }
+
+    /// <summary>The latest day of the RHCSA plan with a passed lesson, or 0 for a learner who is not on the plan.</summary>
+    private int StudyDay()
+    {
+        if (library.Os != OperatingSystems.Rocky) return 0;
+        var passed = store.LessonRuns().Where(r => r.Passed).Select(r => r.LessonId).ToHashSet();
+        var seen = new HashSet<string>();
+        var reached = 0;
+        var days = RhcsaStudy.Plan.Days;
+        for (var i = 0; i < days.Length; i++)
+            foreach (var lesson in days[i].Lessons ?? [])
+                // A lesson that comes back on a later day counts for its first one.
+                if (seen.Add(lesson) && passed.Contains(lesson)) reached = i + 1;
+        return reached;
+    }
+
+    private static bool IsNewBy(Candidate c, int day) => c.Memory is null && c.Question.Day <= day;
+
+    /// <summary>
+    /// The order that makes a short session worth it: what was missed, then what is new up to the day reached with the
+    /// latest day first, then reviews with the best known last.
+    /// </summary>
+    private static int StudyTurn(Candidate c, int day) => c.Memory is { Missed: true } ? 0 : IsNewBy(c, day) ? 1 : 2;
 
     /// <summary>Whether a question would give away a problem or case that is open, for any system.</summary>
     public Func<Question, bool> HeldBack()

@@ -123,6 +123,62 @@ e dd cuts the current line and p puts it after the line the cursor is now on. yy
 - The h key
 h Capital and small letters do opposite jumps.
 e G goes to the end and g to the start. q leaves less and h shows its help.
+= rocky-ex-rel-path 1
+? You are in /var/log and type  cd ../tmp  . Where are you now?
++ /var/tmp
+- /tmp
+- /var/log/tmp
+- /home/tmp
+h Two dots mean the folder one level up.
+e From /var/log, .. is /var, so ../tmp is /var/tmp. A path that starts with / would not depend on where you are.
+= rocky-ex-mkdir-p 1
+? The folder /srv/web does not exist yet. What does  mkdir -p /srv/web/2027/jan  do?
++ Makes jan and every missing folder above it
+- Fails, because web has to be made first
+- Makes one folder with the name 2027/jan
+- Makes the folder and opens it to all users
+h The letter is short for "parents".
+e -p makes missing parent folders and does not complain when the folder already exists. Without it, mkdir stops at the first missing parent.
+= rocky-ex-vim-substitute 2
+? In vim you type  :%s/web1/web2/g  and press Enter. What happens?
++ Every web1 in the file becomes web2
+- Every web1 on this line becomes web2
+- The cursor jumps to the next web1
+- The file is saved with the name web2
+h The percent sign says how much of the file is meant.
+e % means all lines and g means every match on a line. Without % only the current line changes. Nothing is on disk until you save with :w.
+= rocky-ex-man-search 1
+? You opened a long manual page. What do you type to find the word "expire" in it?
++ /expire
+- expire?
+- :expire
+- Ctrl+F expire
+h The pager less shows the page, so its search key works.
+e / and a word searches forward in less, n goes to the next match and N back. q leaves the page.
+= rocky-ex-man-same-name 2
+? crontab is a command and also a file format. Which command opens the page about how to write its lines?
++ man 5 crontab
+- man crontab
+- man 8 crontab
+- man -k crontab
+h File formats have a section of their own.
+e man crontab opens the first match, the command in section 1. The number picks the section: 5 holds file formats. man -k only searches.
+= rocky-ex-cp-slash 2
+? The folder /backup exists. Where does  cp -r /etc/ssh /backup  put the files?
++ In /backup/ssh
+- Straight into /backup
+- In /backup/etc/ssh
+- Nowhere, it needs a final slash
+h Compare it with moving something into a folder that is already there.
+e When the target folder exists, cp makes a copy with the same name inside it. If /backup did not exist, it would itself become the copy.
+= rocky-ex-find-exec 3
+? What does  find /srv -name '*.tmp' -exec rm {} \;  do with the braces?
++ Puts each file that was found in their place
+- Keeps the files that match and removes the others
+- Asks about each file before rm is started
+- Collects the names in a file for later use
+h rm needs to be told what to remove.
+e find runs the command once for each file and writes its path where {} stands. \; ends the command. Run find without -exec first to see what matches.
 
 d 2
 # shell
@@ -167,7 +223,7 @@ e tee copies its input to the screen and to the file. > saves it and shows nothi
 h It is short for "ignore case".
 e -i ignores case. -v inverts the match, -c counts matching lines and -w matches whole words only.
 = rocky-ex-grep-end 2
-? Which pattern matches lines that end with nologin?
+? Which pattern matches only the lines that end with nologin?
 + 'nologin$'
 - '^nologin'
 - 'nologin*'
@@ -238,6 +294,70 @@ e gzip replaces the file with the compressed one. gzip -k keeps the original.
 - tar -xf notes.txt
 h The tool's name carries the same number as the suffix.
 e bunzip2 (or bzip2 -d) undoes bzip2. gunzip is for .gz and unzip for .zip.
+= rocky-ex-append 1
+? log.txt already has ten lines. What does  date >> log.txt  do?
++ Adds a line at the end
+- Replaces the ten lines
+- Adds a line at the top
+- Fails, as the file exists
+h Two signs are kinder to the file than one.
+e >> appends. A single > empties the file first, which is a common way to lose a settings file.
+= rocky-ex-redirect-order 3
+? What does  ./job > all.txt 2>&1  put into all.txt?
++ Normal output and error messages
+- Error messages and nothing else
+- Normal output and nothing else
+- Only the exit code of the job
+h Read it from left to right: where does channel 2 go?
+e First output goes to the file, then 2>&1 sends errors to the same place. Written the other way round, 2>&1 > all.txt, the errors still go to the screen.
+= rocky-ex-grep-comments 2
+? What does  grep -v '^#' /etc/chrony.conf  show?
++ The lines that do not start with #
+- The lines that start with a # sign
+- Only the number of comment lines
+- Every line, with its # taken away
+h The option turns the search around.
+e ^# matches lines that start with # and -v prints the others. It is a quick way to see the active settings. Empty lines still show.
+= rocky-ex-link-relative 3
+? In /srv you run  ln -s app/v2 links/current  . Opening links/current fails. Why?
++ The path is read from the folder of the link
+- A link to a folder has to be a hard link
+- The link was made before the folder v2
+- Only root can follow links inside /srv
+h Ask from which folder app/v2 is looked up.
+e A relative target is looked up from where the link is, so this one means /srv/links/app/v2. Use a full path, or ../app/v2.
+= rocky-ex-link-delete 2
+? notes has a hard link named copy. You delete notes. What happens to copy?
++ It still opens the same contents
+- It becomes a broken link
+- It is deleted together with notes
+- It opens as an empty file
+h Both names lead to one inode.
+e The data stays until its last name is gone. A soft link would be broken, because it only stores the path.
+= rocky-ex-tar-target 2
+? What does  -C /restore  do in  tar -xf home.tar -C /restore ?
++ Unpacks the files below /restore
+- Unpacks only the folder /restore
+- Checks the archive against /restore
+- Compresses the files into /restore
+h It is short for "change to that folder first".
+e tar moves to that folder before it unpacks. The folder must exist. Without -C the files land where you are.
+= rocky-ex-tar-list 2
+? You got backup.tar.gz and want to see what is inside before you unpack it. What do you run?
++ tar -tf backup.tar.gz
+- tar -xf backup.tar.gz
+- tar -cf backup.tar.gz
+- tar -rf backup.tar.gz
+h Think of a table of contents.
+e t lists, x unpacks, c creates and r appends. With c, the archive you wanted to read would be overwritten.
+= rocky-ex-tar-leading-slash 3
+? You packed /etc/hosts with tar and unpack the archive in /tmp. Where does the file land?
++ In /tmp/etc/hosts
+- In /tmp/hosts
+- In /etc/hosts
+- In /tmp/tar/hosts
+h tar prints a short message about the first character of the name.
+e tar removes the leading / from the names, so unpacking does not overwrite the real file. Use -C / to put it back in its place.
 
 d 3
 # users-groups
@@ -336,7 +456,7 @@ e sudo -i runs root's login shell after checking your password. su - would ask f
 - Members of ops can sign in with no password
 - Everyone may run commands as the user ops
 h The percent sign says what kind of name follows.
-e % marks a group. ALL=(ALL) allows any command as any user on any host, and NOPASSWD removes sudo's password question. It does not change sign-in.
+e % marks a group. The first ALL means any host, (ALL) means as any user, and the last ALL means any command. NOPASSWD removes sudo's password question. It does not change sign-in.
 = rocky-ex-visudo-c 2
 ? Which command only checks the syntax of the file /etc/sudoers.d/ops?
 + visudo -cf /etc/sudoers.d/ops
@@ -345,6 +465,102 @@ e % marks a group. ALL=(ALL) allows any command as any user on any host, and NOP
 - sudo -v /etc/sudoers.d/ops
 h Combine "check" with "file".
 e visudo -c checks and -f names the file. Nothing is edited.
+= rocky-ex-usermod-append 2
+? lee is in the extra groups ops and web. What does  usermod -G audit lee  do?
++ Leaves audit as lee's only extra group
+- Adds audit and keeps ops and web
+- Makes audit lee's primary group
+- Fails while lee is in other groups
+h One small letter is missing for the harmless version.
+e -G sets the whole list. usermod -aG audit lee adds to it. Always check with id lee afterwards.
+= rocky-ex-group-new-login 2
+? You added ana to the group web while she was signed in. Why can she still not open the group's files?
++ Her session keeps the groups it started with
+- New members have to wait until the next day
+- The group must be made her primary group
+- The server reads its groups only at boot
+h id ana and id typed by ana show different things.
+e Groups are given to a session at sign-in. She has to sign out and in again, or start a new session with su - ana.
+= rocky-ex-login-defs 2
+? You set PASS_MAX_DAYS 60 in /etc/login.defs. Who gets the new limit?
++ Only accounts that are created after it
+- Every account from its next sign-in on
+- Every account after the next restart
+- Only accounts that have no password yet
+h The file is read by the tool that makes accounts.
+e useradd copies the value into /etc/shadow when it makes an account. Existing users need chage -M 60 NAME.
+= rocky-ex-skel 2
+? What are the files in /etc/skel for?
++ They are copied into each new home folder
+- They are run each time a user signs in
+- They hold the defaults of deleted users
+- They list the shells that users may pick
+h It is short for skeleton.
+e useradd copies them when it makes the home folder. Homes that already exist are not changed.
+= rocky-ex-nologin 1
+? What does the shell /sbin/nologin do for an account?
++ It refuses to give the user a shell
+- It lets the user in with no password
+- It hides the user from other people
+- It signs the user out after an hour
+h Read the name of the program aloud.
+e Service accounts use it: programs can run as the user, but a sign-in gets a short message and ends.
+= rocky-ex-useradd-r 2
+? A backup program needs an account that no person signs in with. Which option of useradd makes a system account?
++ -r
+- -s
+- -N
+- -m
+h It is not the option for the shell or for the home folder.
+e -r takes a UID from the system range, and no home folder is made by default. Add -s /sbin/nologin to refuse a shell.
+= rocky-ex-chage-d0 2
+? What does  chage -d 0 kim  make kim do?
++ Choose a new password at the next sign-in
+- Sign in today, or the account is closed
+- Keep the same password for all time
+- Wait a day before changing the password
+h It sets the date of the last change to a very old one.
+e A last change of 0 means the password must be changed at once. chage -l kim shows it.
+= rocky-ex-lock-key 3
+? You ran  usermod -L kim  . How could kim still get in?
++ With an SSH key, as only the password is locked
+- With the old password on the server's own screen
+- With sudo, as it does not look at locked users
+- In no way, as the lock stops every sign-in
+h Think about sign-in that asks for no password.
+e -L puts a ! before the password. To close the account itself, set an end date in the past, such as usermod -e 1 kim, as well.
+= rocky-ex-userdel-files 2
+? You deleted a user without -r. ls -l now shows a number, 1007, as owner of some files. Why?
++ No account has that UID any more
+- The files were moved to the user nobody
+- The files belong to a group, not a user
+- The disk has errors and needs a check
+h A file stores the owner as a number.
+e ls looks the name up in /etc/passwd and finds none. A new account with UID 1007 would own these files. find / -nouser lists them.
+= rocky-ex-sudoers-dot 3
+? You wrote a correct rule in /etc/sudoers.d/ops.rules but sudo ignores it. Why?
++ Files with a dot in their name are skipped
+- Rules only count after the next restart
+- The folder is only for the user root
+- The file name must be that of a user
+h Look at the name of the file, not at the rule.
+e sudo skips files in this folder whose name contains a dot or ends in ~. Name it ops. visudo -f /etc/sudoers.d/ops creates and checks it.
+= rocky-ex-sudo-limited 2
+? What does this allow?  %web ALL=(ALL) /usr/bin/systemctl restart httpd
++ Members of web restart httpd with sudo
+- Members of web use every systemctl command
+- The user web restarts httpd with no password
+- Members of web restart any service at all
+h The arguments in the rule count as well.
+e With arguments written in the rule, only that exact command is allowed. A password is asked, because NOPASSWD is not there.
+= rocky-ex-sudo-l 1
+? Which command shows what you are allowed to do with sudo?
++ sudo -l
+- sudo -v
+- sudo -i
+- sudo -k
+h It is short for "list".
+e sudo -l lists your rules, and root can check another user with sudo -l -U ana. -v only renews the time until the next password question.
 
 d 4
 # linux-permissions
@@ -428,6 +644,159 @@ e -perm -4000 matches files with setuid set, whatever the other bits. Without th
 - The file cannot be changed
 h It is about a second layer of security labels.
 e GNU ls prints a dot for a file with a security context and no other extra access method. A + would mean more, such as an access control list.
+= rocky-ex-owner-first 3
+? A file has mode 040 and belongs to ana:web. ana is in the group web. Can ana read it?
++ No, only the owner's bits count for ana
+- Yes, because the group is allowed to read
+- Yes, because an owner may always read
+- No, because the others have no access
+h The kernel looks at one set of three bits and then stops.
+e The owner is checked first. ana is the owner, so the empty owner bits decide. As owner she could change the mode with chmod.
+= rocky-ex-delete-right 2
+? What does a user need in order to delete a file in a folder without the sticky bit?
++ Write and execute on the folder
+- Write permission on the file itself
+- To be the owner of that file
+- Read and write on both of them
+h A name is an entry in something else.
+e Deleting changes the folder, not the file. That is why even a read-only file can be deleted by someone who may write in the folder.
+= rocky-ex-parent-x 2
+? /data/team/plan.txt has mode 644, but sam gets "Permission denied" when reading it. Where do you look first?
++ At execute for sam on /data and /data/team
+- At execute for sam on the file plan.txt
+- At write for sam on the folder /data/team
+- At the owner of sam's own home folder
+h The path has more than one part.
+e Every folder on the way needs x for the user. namei -l /data/team/plan.txt shows them all in one list.
+= rocky-ex-capital-s 3
+? ls -ld shows  drwxr-S---  . What does the capital S tell you?
++ setgid is set, but the group has no execute
+- setgid is set, and the group has execute
+- setuid is set for the owner of the folder
+- The sticky bit protects the group's files
+h A small letter and a capital differ by one ordinary bit.
+e Small s means the special bit and x are both on. Capital S means x is missing, which is usually a mistake: here the group cannot enter the folder.
+= rocky-ex-chmod-X 3
+? No file in /srv/docs has an execute bit. What does the capital X in  chmod -R g+rX /srv/docs  do?
++ Gives execute to folders, not to plain files
+- Gives execute to all files and folders
+- Takes execute away from files and folders
+- Gives execute to files owned by the group
+h The group must be able to enter, but documents are not programs.
+e X adds execute to folders, and to files that already have execute for someone. So a tree becomes readable without turning texts into programs.
+= rocky-ex-umask-existing 2
+? You changed your umask from 022 to 077. What happens to the files you already have?
++ Nothing, it only counts for new files
+- They lose all rights for group and others
+- They change when they are next opened
+- They change after you sign out and in
+h Think of when a mode is chosen.
+e The umask is used at the moment a file or folder is made. For existing files use chmod.
+= rocky-ex-umask-lasting 2
+? You typed  umask 027  at the prompt. How long does it hold?
++ Until this shell session ends
+- Until the server is restarted
+- Until another user changes it
+- For all your sessions from now on
+h Compare it with a variable you set at the prompt.
+e It belongs to the running shell. To keep it, write the line in ~/.bashrc for one user, or in a file in /etc/profile.d for everyone who signs in.
+= rocky-ex-umask-dir 2
+? The umask is 077. What mode does a new folder get?
++ 700
+- 600
+- 770
+- 777
+h A folder starts from a different number than a file.
+e Folders start from 777 and files from 666. Taking away 077 leaves 700 for a folder and 600 for a file.
+= rocky-ex-setgid-existing 3
+? You ran  chmod g+s /srv/team  and  chgrp web /srv/team  . Which group do the files already in it have?
++ The same group as before
+- web, from that moment on
+- web, once they are edited
+- The group of their owner's umask
+h The special bit speaks about files that are still to come.
+e setgid gives the folder's group to new files. For old ones run chgrp -R web /srv/team.
+# shell
+= rocky-ex-test-d 1
+? Which test is true only if $path is an existing folder?
++ [ -d "$path" ]
+- [ -f "$path" ]
+- [ -x "$path" ]
+- [ -n "$path" ]
+h The letter is the first of "directory".
+e -d tests for a directory and -f for a regular file. -x and -n can also be true for a folder, but not only for a folder.
+= rocky-ex-var-dollar-zero 2
+? Inside a script, what does $1 hold?
++ The first argument given to it
+- The name of the script itself
+- The exit status of the last command
+- The number of arguments
+h Counting of the arguments starts at one.
+e $1 is the first argument, $0 the script's name, $? the last exit status and $# the count.
+= rocky-ex-read-p 2
+? Which line asks "Name: " and stores the typed answer in the variable who?
++ read -p "Name: " who
+- read who -p "Name: "
+- echo "Name: " > who
+- input "Name: " who
+h The option for a prompt comes before the variable.
+e read -p prints the prompt and reads into the named variable. Options must come before the name.
+= rocky-ex-assign-space 2
+? Why does the script line  count = 0  fail?
++ Spaces make the shell run count as a command
+- Numbers must always be put in quotes
+- The variable must be declared first
+- count is a reserved shell word
+h Look at the characters around the equals sign.
+e An assignment has no spaces: count=0. With spaces the shell runs a command named count with two arguments.
+= rocky-ex-exit-zero 1
+? What does an exit code of 0 say about a command?
++ It worked
+- It found nothing
+- It was stopped
+- It is still running
+h There is one way to be fine and many ways to fail.
+e 0 means success and any other number means some kind of failure. echo $? shows the code of the last command.
+= rocky-ex-arg-count 2
+? A script starts with  if [ $# -ne 2 ]; then  . When does the part after then run?
++ When it was not given exactly two arguments
+- When it was given exactly two arguments
+- When its second argument is an empty text
+- When two copies of the script are running
+h -ne is short for "not equal".
+e $# is the number of arguments. Scripts use this to print a usage line and leave with a code that is not 0.
+= rocky-ex-script-denied 2
+? You wrote hello.sh and  ./hello.sh  says "Permission denied". What is missing?
++ Execute permission on the file
+- The line #!/bin/bash at the top
+- The folder in your PATH variable
+- The right to use sudo for scripts
+h bash hello.sh would work.
+e chmod +x hello.sh fixes it. ./ already says where the script is, so PATH does not matter here.
+= rocky-ex-bracket-space 2
+? What is wrong with  if ["$1" = "start"]; then ?
++ The brackets need spaces on their inner sides
+- The equals sign must be written twice here
+- The variable must stand without its quotes
+- The word then must stand on its own line
+h [ is a command with arguments.
+e Without the spaces the shell looks for a command called [start]. Write [ "$1" = "start" ].
+= rocky-ex-num-compare 2
+? Which test is true only if the number in $n is larger than 10?
++ [ "$n" -gt 10 ]
+- [ "$n" > 10 ]
+- [ "$n" -lt 10 ]
+- [ "$n" -ne 10 ]
+h The two letters are short for "greater than".
+e -gt, -lt and -eq compare numbers. Inside [ ] a plain > is a redirect: it makes a file named 10 and the test is always true.
+= rocky-ex-exit-script 2
+? A script ends with  exit 3  . What does  echo $?  print right after it ran?
++ 3
+- 0
+- 1
+- exit
+h The next command can read the number the script left behind.
+e exit sets the code of the script and $? shows it. Run anything in between and $? is about that command instead.
 
 d 5
 # systemd
@@ -455,7 +824,54 @@ e is-enabled reports the boot setting. is-active says whether it runs now.
 - systemctl reset-failed httpd
 h Undo the thing the message names.
 e A masked unit is linked to /dev/null and cannot be started until it is unmasked. enable does not remove a mask.
-
+= rocky-ex-start-only 1
+? You ran  systemctl start httpd  and it works. The server restarts. What now?
++ httpd is off unless it was also enabled
+- httpd runs, as it was running before
+- httpd runs once and then stays off
+- httpd starts when the first visitor comes
+h Running now and starting at boot are two settings.
+e start acts now, enable acts at boot. systemctl enable --now does both.
+= rocky-ex-daemon-reload 2
+? You edited a unit file in /etc/systemd/system. What comes before you restart the service?
++ systemctl daemon-reload
+- systemctl reset-failed
+- systemctl is-enabled
+- systemctl list-units
+h systemd still has the old text in memory.
+e daemon-reload makes systemd read the unit files again. The running service keeps its old settings until you restart it.
+= rocky-ex-reload-restart 2
+? What is the difference between systemctl reload and systemctl restart?
++ reload reads the settings without stopping the service
+- reload also makes the service start at every boot
+- reload stops the service and leaves it switched off
+- reload reads the unit file, restart the settings
+h One of them keeps the open connections.
+e reload asks the program to read its own configuration again. Not every service can. Reading unit files again is daemon-reload.
+= rocky-ex-unit-user 2
+? Which line in a service file makes the program run as the account backup?
++ User=backup
+- Owner=backup
+- RunAs=backup
+- Account=backup
+h It is the plain word for an account on Linux.
+e User= belongs in the [Service] section. Without it a system service runs as root.
+= rocky-ex-wantedby 2
+? A service file has no [Install] section. What can you not do with the service?
++ Enable it, so that it starts at boot
+- Start it by hand with systemctl start
+- See its messages in the journal
+- Stop it once it has been started
+h Think about what WantedBy= is for.
+e enable makes the links that [Install] asks for, usually WantedBy=multi-user.target. Without them there is nothing to link, though the service can still be started.
+= rocky-ex-failed-where 1
+? systemctl start says the job failed. Which command shows the service's own error messages?
++ journalctl -u NAME
+- systemctl cat NAME
+- systemctl is-failed NAME
+- systemctl list-units
+h You need the log of one unit.
+e journalctl -u shows what the service wrote. systemctl status NAME shows the last few lines too. systemctl cat shows the unit file.
 # processes
 = rocky-ex-pgrep 1
 ? Which command prints the IDs of processes named sshd, with their names?
@@ -497,7 +913,46 @@ e The numbers are the average load over 1, 5 and 15 minutes. 6 now against 1 ear
 - tuned-adm off
 h You want the one that is in effect, not the choices.
 e tuned-adm active names the current profile. list shows all of them, recommend suggests one and off stops tuning.
-
+= rocky-ex-kill-default 1
+? What does  kill 4120  do when you name no signal?
++ Asks the process to end and lets it clean up
+- Ends the process at once with no clean-up
+- Pauses the process until you let it go on
+- Tells the process to read its settings again
+h The default is the polite one.
+e kill sends SIGTERM (15). A program can finish its work, or even ignore it. SIGKILL (9) cannot be ignored.
+= rocky-ex-kill-returns 2
+? You kill a runaway process and a new one appears right away with another PID. What do you do?
++ Find the service that starts it and stop that
+- Send signal 9 so that it cannot come back
+- Lower its priority so that it does no harm
+- Restart the server to clear its process list
+h Look at what is above it: ps, pstree or systemctl status PID.
+e A service with Restart=, a timer or a cron job starts it again. systemctl status PID names the service. Stop and disable it there.
+= rocky-ex-top-sort 2
+? In top, which key sorts the list by memory use?
++ M
+- P
+- K
+- R
+h The other well-known key sorts by processor use.
+e Capital M sorts by memory and capital P by CPU. Small k sends a signal and small r changes the niceness.
+= rocky-ex-renice-user 3
+? An ordinary user started a job with niceness 10. What may that user do with renice?
++ Raise it to 15, but not bring it back to 5
+- Bring it back to 5, but not raise it to 15
+- Set it to any number from -20 up to 19
+- Nothing, as only root can use renice
+h Being nicer to others is always allowed.
+e Users can only raise the niceness of their own processes. Lowering the number, so taking more CPU, needs root.
+= rocky-ex-tuned-profile 2
+? You chose a profile with tuned-adm profile. What makes sure that it is used after a restart?
++ The service tuned being enabled
+- Running the command from root's crontab
+- A copy of the profile in /etc/sysctl.d
+- Adding its name to the kernel's options
+h Something has to read the saved choice when the server starts.
+e tuned-adm profile stores the choice in /etc/tuned/active_profile, and the service applies it at start. Check with systemctl is-enabled tuned.
 # log-analysis
 = rocky-ex-journal-since 2
 ? Which option of journalctl shows only entries from the last 30 minutes?
@@ -523,8 +978,6 @@ e -t filters by syslog identifier. -p is the priority, -b the boot and -o the ou
 - /tmp/journal
 h One of the two usual places is cleared at every boot.
 e /var/log/journal is on disk. /run is in memory and is emptied at reboot. See journald.conf(5), Storage=.
-
-# log-analysis
 = rocky-ex-journal-unit-line 2
 ? A journal line reads  Dec 30 10:12:01 web1 sshd-session[812]: Failed password for ana from 192.0.2.9  What is 812?
 + The process ID of sshd-session
@@ -533,6 +986,46 @@ e /var/log/journal is on disk. /run is in memory and is emptied at reboot. See j
 - The line number in the log
 h It sits in brackets right after the program's name.
 e A journal line shows time, host, program[PID] and the message.
+= rocky-ex-journal-prio 2
+? Which messages does  journalctl -p err  show?
++ Errors and everything more serious
+- Errors and everything less serious
+- Only messages of exactly this level
+- Only services that are failed now
+h The levels run from emerg down to debug.
+e One level name means that level and all that are more serious: emerg, alert, crit and err. -p err..err would show only errors.
+= rocky-ex-journal-prev-boot 2
+? The journal is kept on disk. The server crashed and restarted. Which option of journalctl shows the messages from before the crash?
++ -b -1
+- -b 0
+- -n 1
+- -k 1
+h Count the boots backwards from the one you are in.
+e -b 0 or just -b is the boot you are in, -b -1 the one before. Without a journal on disk there is nothing from before. --list-boots shows what there is.
+= rocky-ex-journal-storage 3
+? In journald.conf, what does  Storage=auto  do?
++ Keeps logs on disk only if /var/log/journal exists
+- Keeps logs on disk and makes the folder if needed
+- Keeps logs in memory and never writes them to disk
+- Keeps logs on disk only while there is enough room
+h The setting looks for a folder.
+e persistent makes the folder and always uses the disk, volatile uses only memory. With auto, making the folder is what switches it on.
+= rocky-ex-journal-follow 1
+? What does  journalctl -f -u sshd  do?
++ Shows new messages of sshd as they arrive
+- Shows only failed messages of sshd so far
+- Writes the messages of sshd into a file
+- Shows the first messages sshd ever wrote
+h tail has the same letter.
+e -f follows. It is useful in a second terminal while you try to reproduce a problem. Ctrl+C ends it.
+= rocky-ex-messages-file 1
+? Which plain text file gets most general system messages on Rocky Linux?
++ /var/log/messages
+- /var/log/syslog
+- /var/log/secure
+- /var/log/journal
+h Debian and Ubuntu use another name for theirs.
+e rsyslog writes them there. Sign-ins and sudo go to /var/log/secure, and cron to /var/log/cron. The journal is a folder with files that journalctl reads.
 
 d 6
 # systemd
@@ -600,8 +1093,6 @@ e --remove-args removes options. --remove-kernel deletes the boot entry itself, 
 - /etc/sysconfig/kernel
 h It is in the folder of default settings.
 e grub2-mkconfig reads /etc/default/grub. grub.cfg is generated and should not be edited.
-
-# systemd
 = rocky-ex-poweroff 1
 ? Which command shuts the server down and turns it off now?
 + systemctl poweroff
@@ -626,8 +1117,6 @@ e At rd.break you are in the initial RAM disk. The installed system is mounted o
 - touch /etc/selinux/config
 h An empty file in the top folder is the signal.
 e The file /.autorelabel makes the next boot relabel the files, so that files written without a loaded policy, such as /etc/shadow after passwd, get their labels back.
-
-# systemd
 = rocky-ex-man-kernel-cmdline 2
 ? At the boot menu you want to add an option that systemd reads, such as systemd.unit=. Which manual page lists these options?
 + man 7 kernel-command-line
@@ -636,7 +1125,94 @@ e The file /.autorelabel makes the next boot relabel the files, so that files wr
 - man 8 grubby
 h The page is named after the line you edit in GRUB.
 e kernel-command-line(7) lists these options, including systemd.unit= and rd.systemd.unit=. systemd.unit(5) is about unit files, and grubby(8) only explains how to change the options.
-
+= rocky-ex-shutdown-plan 1
+? What does  shutdown -r +10  do?
++ Restarts the server in ten minutes
+- Powers the server off in ten minutes
+- Restarts the server ten times in a row
+- Restarts after ten users have signed out
+h One letter says restart, the plus sign says from now.
+e -r restarts, -h powers off. shutdown -c cancels the plan and shutdown --show tells you whether one is waiting.
+= rocky-ex-isolate-boot 2
+? You ran  systemctl isolate rescue.target  . Where does the server start next time?
++ In the default target, as before
+- In rescue mode, until you change it
+- In the target before the default one
+- At the GRUB menu, waiting for you
+h Compare "now" with "at every boot".
+e isolate switches the running system only. set-default is what changes later starts.
+= rocky-ex-rescue-password 3
+? root has a password. You start into rescue mode with systemd.unit=rescue.target. What does the server ask for?
++ The password of root
+- The password of any user in wheel
+- The password of the GRUB menu
+- Nothing, you get a shell at once
+h That is why this mode does not help when it is forgotten.
+e Rescue and emergency mode check root's password, and refuse a shell when the root account is locked. When it is lost, stop the start earlier, with rd.break or init=/bin/bash.
+= rocky-ex-remount-rw 2
+? In the rd.break shell, passwd fails because nothing can be written. What did you forget?
++ To mount /sysroot again with write access
+- To start the network before the passwd command
+- To sign in as root with the old password first
+- To turn SELinux off in its settings file first
+h The installed system is mounted, but in a careful way.
+e /sysroot is read-only at first. Run mount -o remount,rw /sysroot, then chroot /sysroot, then passwd.
+= rocky-ex-chroot-order 3
+? You are in the rd.break shell. Which order resets the root password?
++ Remount /sysroot, chroot /sysroot, passwd
+- chroot /sysroot, passwd, remount /sysroot
+- passwd, remount /sysroot, chroot /sysroot
+- chroot /boot, remount /sysroot, then passwd
+h You can only write once it is writable, and only in the real system once you are inside it.
+e After passwd, touch /.autorelabel while you are still inside, then leave both shells. Without the relabel, sign-in can fail under SELinux.
+= rocky-ex-no-relabel 3
+? You reset the root password with rd.break, but skipped the relabel. SELinux is enforcing. What can happen?
++ Sign-in fails, as /etc/shadow has no proper label
+- The old password comes back after the restart
+- The server starts in permissive mode by itself
+- The new password works, but only on the console
+h The file was written before any policy was loaded.
+e passwd replaced the file while no policy was active, so it got no valid label. touch /.autorelabel before leaving prevents this.
+= rocky-ex-grub-edit-once 2
+? You changed the linux line with e in the GRUB menu and started the server. What happens at the next restart?
++ The change is gone
+- The change is kept
+- GRUB asks whether to keep it
+- The server stops at the menu
+h The editor works on a copy in memory.
+e Such an edit counts for one start. Use grubby --update-kernel=ALL --args="..." to keep an option.
+= rocky-ex-grubby-args 2
+? What does  grubby --update-kernel=ALL --args="quiet"  do?
++ Adds quiet to every boot entry
+- Leaves quiet as the only option
+- Updates every kernel to a new version
+- Adds quiet for the next start only
+h It changes entries, it does not install anything.
+e --args adds or changes an option and leaves the others. ALL covers every installed kernel. It counts from the next start.
+= rocky-ex-grub-mkconfig 2
+? You changed GRUB_TIMEOUT in /etc/default/grub. What has to follow?
++ Writing grub.cfg again with grub2-mkconfig
+- Installing the boot loader with grub2-install
+- Loading the settings with systemctl daemon-reload
+- Nothing, GRUB reads that file at every start
+h The file is the recipe, not the dish.
+e grub2-mkconfig -o /boot/grub2/grub.cfg builds the file that GRUB reads. Until then the old waiting time stays.
+= rocky-ex-emergency-why 2
+? After a restart the server stops in emergency mode and names a mount that timed out. What is the usual cause?
++ A wrong line in /etc/fstab
+- A wrong password for root
+- A full disk in a volume group
+- A missing kernel in the menu
+h Which file lists what to mount at boot?
+e systemd waits for each filesystem in /etc/fstab. Sign in with root's password, correct or comment out the line, run mount -a and restart.
+= rocky-ex-cmdline 2
+? You added a kernel option for every start and restarted. Which file proves that the running kernel got it?
++ /proc/cmdline
+- /etc/default/grub
+- /boot/grub2/grub.cfg
+- /etc/kernel/version
+h It is not a file on the disk.
+e /proc/cmdline holds the options the running kernel was started with. The other files only show what was meant to happen.
 # shell
 = rocky-ex-loop-args 2
 ? Which line starts a loop over every argument the script was given, also those with a space in them?
@@ -654,6 +1230,38 @@ e "$@" gives each argument as its own word. "$*" joins them into one, $# is only
 - a, and then the loop ends
 h echo runs once for each word in the list.
 e The loop runs its commands once for a and once for b, and echo ends its line each time.
+= rocky-ex-cmd-subst 2
+? What does  n=$(wc -l < users.txt)  store in n?
++ The number of lines in users.txt
+- The text of the command itself
+- The first line of users.txt
+- The exit code of the wc command
+h $( ) is replaced by what the command prints.
+e The command runs and its output becomes the value. Reading with < keeps the file name out of the output.
+= rocky-ex-while-read 2
+? What does this do?  while read -r name; do useradd "$name"; done < names.txt
++ Makes a user for each line of names.txt
+- Makes one user named names.txt
+- Makes users until you press Ctrl+C
+- Writes the names of all users to the file
+h Look at what the loop is fed with at its end.
+e read takes one line per round and the loop ends with the file. -r keeps backslashes as they are.
+= rocky-ex-glob-loop 2
+? In  for f in /etc/*.conf; do ... done  , what does f hold?
++ One file path at a time
+- All the paths in one long text
+- The number of files that match
+- The contents of one file at a time
+h The shell fills in the star before the loop starts.
+e The pattern becomes a list of paths and the loop takes them one by one. Write "$f" in quotes, as a name may hold spaces.
+= rocky-ex-cut-field 2
+? What does  cut -d: -f1 /etc/passwd  print?
++ The name of every account
+- The first line of the file
+- The first letter of each line
+- The home folder of each account
+h -d gives the separator and -f the field number.
+e The fields are split at the colon and the first one is the user name. Field 6 is the home folder and 7 the shell.
 
 d 7
 # disk-space
@@ -713,7 +1321,62 @@ e xfs_admin -L relabels XFS. e2label is for ext filesystems, fatlabel for VFAT, 
 - fatlabel
 h The name carries the number of the ext family.
 e e2label changes the label of ext2, ext3 and ext4. mkfs.ext4 would format the device.
-
+= rocky-ex-gpt-g 3
+? In fdisk you press g on a disk with partitions and then w. What have you done?
++ Replaced the table, so the partitions are gone
+- Changed the table to GPT and kept the partitions
+- Grown the last partition to the end of the disk
+- Listed the partitions and left without a change
+h The letter makes something new and empty.
+e g makes an empty GPT table. On a disk in use press p first and only add with n. Until w, q leaves everything as it was.
+= rocky-ex-fdisk-plus 2
+? In fdisk, what do you type as the last sector to get a partition of 2 GiB?
++ +2G
+- 2G
+- 2048
+- -2G
+h It is counted from the first sector.
+e +2G means 2 GiB after the start. -2G would leave 2 GiB free at the end of the disk.
+= rocky-ex-mib-mb 2
+? A task asks for 512 MiB. How many bytes is one MiB?
++ 1,048,576
+- 1,000,000
+- 1,024,000
+- 1,000,024
+h It is 1024 times 1024.
+e MB is a million bytes and MiB is 1,048,576. In fdisk and in LVM sizes, a plain M means MiB. In parted, MB and MiB are different.
+= rocky-ex-delete-part-order 3
+? You want to delete a partition that is mounted at boot. What comes first?
++ Unmount it and remove its line in /etc/fstab
+- Delete it in fdisk and restart the server
+- Format it again so that it holds no files
+- Remove its folder and all that is inside
+h Think of what the next start would try to do.
+e Stop using it, take it out of fstab, then delete it. With the line left in, the next start waits for a disk that is gone and stops in emergency mode.
+= rocky-ex-mkfs-again 2
+? You run mkfs.ext4 on a partition that already holds data and confirm. What happens to the data?
++ It is lost, as a new filesystem is written
+- It is kept, as only the type is changed
+- It is moved to the folder lost+found
+- It is kept if the size stays the same
+h The command makes something, it does not convert.
+e mkfs writes an empty filesystem. Check with lsblk -f or blkid that you have the right device. mkfs.xfs refuses without -f when it finds one.
+= rocky-ex-uuid-new 3
+? You formatted a partition again. Its line in /etc/fstab uses UUID=. What do you have to do?
++ Put the new UUID in the line
+- Nothing, as the UUID stays the same
+- Add the old UUID to the filesystem table
+- Use the name of the disk's serial number
+h The number belongs to the filesystem, not to the partition.
+e Each mkfs makes a new UUID. blkid shows it. With the old one the next start would wait for a filesystem that no longer exists.
+= rocky-ex-umount-busy 2
+? umount /data says "target is busy". What does it mean?
++ A process is using a file or folder there
+- The filesystem has errors to be repaired
+- The line in /etc/fstab forbids unmounting
+- Data is copied, so you must wait a minute
+h Your own shell can be the reason.
+e Leave the folder first with cd. lsof +D /data or fuser -vm /data names the processes.
 # lvm
 = rocky-ex-fstab-fields 1
 ? In the line  UUID=1a2b /data xfs defaults 0 0  what is  /data?
@@ -747,8 +1410,6 @@ e The Linux filesystem type is vfat. There is no type called fat32.
 - lsblk /data
 h Its name says "find a mount".
 e findmnt prints the source, type and options for a mount point. mount /data would try to mount it.
-
-# lvm
 = rocky-ex-man-fstab 1
 ? You forgot what the fields of /etc/fstab mean. Which manual page explains them?
 + man 5 fstab
@@ -765,6 +1426,143 @@ e fstab(5) describes all six fields. Section 5 is for file formats.
 - The options must list rw and auto
 h Look at how the first field says what kind of name it is.
 e A filesystem is named as UUID=value or LABEL=value in the first field. A bare value is read as a device path.
+= rocky-ex-mount-hides 3
+? /data holds files. You mount a new disk on /data. What happened to the old files?
++ They are hidden until you unmount the disk
+- They are deleted when the disk is mounted
+- They are moved onto the new disk at once
+- They are shown together with the new ones
+h Nothing on the first disk was touched.
+e A mount covers the folder. Unmount it and the files are there again. Move them to the new disk before you mount it for good.
+= rocky-ex-mount-lost 1
+? You mounted a disk with the mount command only. What happens after a restart?
++ It is no longer mounted
+- It is mounted as before
+- It is mounted read-only
+- The server asks what to do
+h Where would the server have written it down?
+e mount works on the running system. A line in /etc/fstab makes it last. findmnt --verify and mount -a test the line.
+= rocky-ex-fstab-last-fields 3
+? What do the last two numbers in an fstab line stand for, in this order?
++ dump and the order of the check at boot
+- The order of the check at boot and dump
+- The user ID and the group ID of the owner
+- The number of tries and the waiting time
+h man 5 fstab lists them as the fifth and the sixth field.
+e The fifth is for the old dump tool and stays 0. The sixth is the fsck order: 1 for the root filesystem, 2 for others, 0 for no check. XFS uses 0.
+= rocky-ex-mount-a-ok 2
+? You added a line to /etc/fstab and  mount -a  reports no error. What does that prove?
++ No mount that it tried has failed
+- The disk is free of errors
+- The line was not read at all
+- Every option was left at its default
+h No news is good news, but check one thing more.
+e mount -a mounts what is listed and not yet mounted. Look with findmnt that your folder is really there. A filesystem that is already mounted is skipped, so unmount it first to test its line.
+# scheduling
+= rocky-ex-cron-fields 2
+? When does  */10 8-17 * * 1-5  run?
++ Every 10 minutes, 08:00-17:59, Monday to Friday
+- At 10 past each hour, on days 1 to 5
+- Every 10 hours, from May to August
+- At 08:10 and 17:10 on the first five days
+h The fields are minute, hour, day, month, weekday.
+e */10 in the minute field means every 10 minutes, 8-17 is the hour range and 1-5 the weekdays Monday to Friday. See crontab(5).
+= rocky-ex-crontab-u 1
+? Which command lets root edit the user ana's personal crontab?
++ crontab -e -u ana
+- crontab -l -u ana
+- crontab -r -u ana
+- vi /etc/crontab ana
+h Combine "edit" with "user".
+e -e edits and -u picks the user. -l only lists, and -r removes the whole crontab without asking.
+= rocky-ex-at-remove 1
+? Which command removes the pending at job number 4?
++ atrm 4
+- atq 4
+- at -l 4
+- crontab -r 4
+h Its name joins the scheduler and "remove".
+e atrm (or at -r) deletes a job by number. atq lists them.
+= rocky-ex-oncalendar-check 2
+? Which command shows when the timer expression "Mon 09:00" will next fire?
++ systemd-analyze calendar "Mon 09:00"
+- systemctl list-timers "Mon 09:00"
+- timedatectl show "Mon 09:00"
+- date -d "Mon 09:00" --timer
+h An analysing tool can read calendar expressions.
+e systemd-analyze calendar prints the normal form and the next time. It is the way to test OnCalendar= before using it.
+= rocky-ex-timer-unit-name 2
+? By default, which unit does backup.timer start when it fires?
++ backup.service
+- backup.sh
+- timers.target
+- backup.target
+h The two units share everything but the ending.
+e A timer activates the service with the same name, unless Unit= names another. See systemd.timer(5).
+= rocky-ex-man-systemd-time 2
+? Which manual page explains how to write OnCalendar= values?
++ man 7 systemd.time
+- man 5 systemd.calendar
+- man 5 crontab
+- man 1 date
+h The page is about times and dates in systemd.
+e systemd.time(7) defines calendar events and time spans, with examples. systemd.timer(5) points to it.
+= rocky-ex-cron-d-user 3
+? Why does a line in /etc/cron.d have one field more than a line in your own crontab?
++ It names the user that runs the command
+- It names the year in which the job runs
+- It names the file for the job's output
+- It names the server that runs the job
+h Whose job is it when the file belongs to the system?
+e After the five time fields comes the user name, then the command. In crontab -e there is no such field, because the owner is known.
+= rocky-ex-cron-both-days 3
+? When does  0 6 1 * 1  run?
++ On the 1st of the month and on every Monday
+- Only on a Monday that is the 1st of a month
+- Only on the first Monday of every month
+- On January 1st, if that day is a Monday
+h Two fields speak about the day, and cron is generous.
+e When both the day of the month and the weekday are given, one match is enough. See crontab(5).
+= rocky-ex-cron-deny 2
+? /etc/cron.allow exists and holds only ana. Who can use crontab?
++ ana, and root as always
+- Everybody who is not in cron.deny
+- Only ana, not even root
+- Everybody, with ana going first
+h One list makes the other one unimportant.
+e If cron.allow exists, only users in it may use crontab, and cron.deny is not read. root is always allowed.
+= rocky-ex-at-when 1
+? What does  echo '/usr/local/bin/clean' | at 23:00  do?
++ Runs the command once, at 23:00
+- Runs the command every day at 23:00
+- Runs it now and stops it at 23:00
+- Shows a reminder on screen at 23:00
+h Compare at with cron.
+e at runs a job a single time. atq lists waiting jobs and atrm removes one. The service atd has to be running.
+= rocky-ex-timer-enable 2
+? You wrote backup.service and backup.timer. What do you enable so that it runs on schedule?
++ backup.timer
+- backup.service
+- Both of them, in this order
+- timers.target
+h One unit is the clock, the other the work.
+e systemctl enable --now backup.timer starts the clock and it starts the service. Enabling the service too would run the job at every boot.
+= rocky-ex-timer-persistent 3
+? A nightly timer has  Persistent=true  . The server was off at that time. What happens?
++ The job runs soon after the server starts
+- The job is skipped until the next night
+- The job runs twice during the next night
+- The server wakes up by itself to run it
+h systemd remembers when the job last ran.
+e With this setting a missed run is made up at the next start of the timer. It only works with OnCalendar=.
+= rocky-ex-timer-list 1
+? Which command shows when each timer runs next and when it last ran?
++ systemctl list-timers
+- systemctl list-jobs
+- systemctl list-sockets
+- systemctl show-environment
+h The clocks have a list of their own.
+e NEXT and LAST are its main columns. Add --all to see timers that are not active.
 
 d 8
 # lvm
@@ -808,7 +1606,86 @@ e -l gives a number of extents: 100 extents of 4 MiB. -L 100M would be a size.
 - vgs
 h There is a short report and a long one for each layer.
 e lvdisplay gives the long report. lvs gives one line per volume, and pv and vg commands describe other layers.
-
+= rocky-ex-df-h 1
+? Which command shows how full each mounted filesystem is, in readable units, with its type?
++ df -hT
+- du -sh
+- fdisk -l
+- vgs
+h One command reports on filesystems, another adds up folders.
+e df -h shows size, use and free space per filesystem and -T adds the type. du adds up the size of files.
+= rocky-ex-lv-full-order 1
+? You have an empty disk. Which order gives you a mounted logical volume?
++ pvcreate, vgcreate, lvcreate, mkfs, mount
+- vgcreate, pvcreate, mkfs, lvcreate, mount
+- pvcreate, lvcreate, vgcreate, mkfs, mount
+- mkfs, pvcreate, vgcreate, lvcreate, mount
+h Each layer needs the one below it.
+e Disk, group, volume, filesystem, folder. Then add the line in /etc/fstab.
+= rocky-ex-extend-no-r 2
+? You ran  lvextend -L +2G /dev/vg0/data  and df shows the old size. What is left to do?
++ Grow the filesystem on the volume
+- Restart so that df reads the new size
+- Format the volume so that it fits again
+- Add another disk to the volume group
+h There are two layers, and one is still small.
+e xfs_growfs for XFS or resize2fs for ext4 grows the filesystem. With lvextend -r both happen in one step.
+= rocky-ex-size-exact 3
+? A volume of 1 GiB must become 3 GiB in total. Which size do you give to lvextend?
++ -L 3G
+- -L +3G
+- -l 3G
+- -l +2G
+h A plus sign adds to what is there.
+e -L 3G sets the total, -L +2G would give the same result and +3G would make it 4 GiB. Small l counts extents, not gigabytes.
+= rocky-ex-extent-size 3
+? A task asks for a volume group with extents of 8 MiB. When do you set this?
++ When you make the group, with vgcreate -s 8M
+- When you prepare the disk, with pvcreate -s 8M
+- When you make the volume, with lvcreate -s 8M
+- When you format the volume, with mkfs -s 8M
+h The extent size belongs to one layer.
+e vgdisplay shows it as PE Size. The default is 4 MiB. In lvcreate -s means a snapshot, which is something else.
+= rocky-ex-extents-count 2
+? A group has extents of 8 MiB. How large is a volume of 60 extents?
++ 480 MiB
+- 240 MiB
+- 68 MiB
+- 60 MiB
+h Multiply.
+e 60 times 8 MiB. lvcreate -l 60 makes it. A size that is not a whole number of extents is rounded up.
+= rocky-ex-pvmove 3
+? You want to take a disk out of a volume group, but volumes use it. What comes before vgreduce?
++ Moving its data to other disks with pvmove
+- Wiping its label with the pvremove command
+- Unmounting all volumes that are in the group
+- Shrinking the group's largest volume by half
+h The group needs enough free room elsewhere.
+e pvmove /dev/sdb moves the used extents while the volumes stay in use. Then vgreduce, then pvremove.
+= rocky-ex-lvremove-order 2
+? You remove a volume that is in use. Which order is right?
++ umount, fstab line, lvremove
+- lvremove, umount, fstab line
+- fstab line, lvremove, umount
+- vgremove, umount, lvremove
+h Stop using it first, delete it last.
+e lvremove refuses a mounted volume. A line left in /etc/fstab would stop the next start.
+= rocky-ex-growfs-target 3
+? What do you give to xfs_growfs?
++ Its mount point, such as /data
+- The name of the volume group
+- The new size of the filesystem
+- The UUID of the filesystem
+h The filesystem has to be in use while it grows.
+e xfs_growfs /data grows it to fill the volume. XFS grows only while mounted. resize2fs takes the device of an ext4 volume.
+= rocky-ex-vg-full 2
+? lvextend says there is "Insufficient free space". What gives the group more room?
++ pvcreate on a new disk, then vgextend
+- xfs_growfs on the volume, then lvextend
+- mkfs on a new disk, then mount
+- vgrename on the group, then vgcreate
+h Free extents come from physical volumes.
+e vgs shows free room in the column VFree. After vgextend the same lvextend works.
 # disk-space
 = rocky-ex-swapon-show 1
 ? Which command lists the swap areas in use, with their size?
@@ -842,16 +1719,87 @@ e 600 lets only the owner, root, read and write it. mkswap and swapon warn when 
 - UUID=9f3c none defaults swap 0 0
 h The third field is the type and nothing is mounted anywhere.
 e The type is swap and the mount point field is none. The other lines put swap in the wrong field.
-
-# lvm
-= rocky-ex-df-h 1
-? Which command shows how full each mounted filesystem is, in readable units, with its type?
-+ df -hT
-- du -sh
-- fdisk -l
-- vgs
-h One command reports on filesystems, another adds up folders.
-e df -h shows size, use and free space per filesystem and -T adds the type. du adds up the size of files.
+= rocky-ex-swap-order 2
+? In which order do you make a swap file?
++ Make the file, chmod 600, mkswap, swapon
+- mkswap, make the file, swapon, chmod 600
+- Make the file, swapon, mkswap, chmod 600
+- chmod 600, swapon, make the file, mkswap
+h It has to exist, be private and be prepared before it is used.
+e dd or fallocate makes the file. Then add a line with its path, none, swap, defaults to /etc/fstab.
+= rocky-ex-swap-test 2
+? You added a swap line to /etc/fstab. How do you test it without a restart?
++ Run swapon -a and then swapon --show
+- Run mount -a and then findmnt
+- Run mkswap -a and then blkid
+- Run lsblk -f and then free -h
+h mount -a leaves this type alone.
+e swapon -a turns on every swap area in fstab. If it is on already, turn it off first with swapoff, or you test nothing.
+= rocky-ex-swap-second 2
+? The server has 1 GiB of swap. You add another 512 MiB partition as swap. What happens to the first?
++ It stays, and both are used
+- It is switched off by the new one
+- It is joined with the new partition
+- It must be removed before you start
+h swapon --show can have more than one line.
+e Swap areas add up. That is what "without destroying what is there" means: add, do not replace.
+# systemd
+= rocky-ex-timedatectl-zone 1
+? Which command sets the server's time zone to Europe/Paris?
++ timedatectl set-timezone Europe/Paris
+- timedatectl set-time Europe/Paris
+- hostnamectl set-timezone Europe/Paris
+- chronyc timezone Europe/Paris
+h The verb names exactly what you change.
+e timedatectl set-timezone sets it, and timedatectl list-timezones shows the names.
+= rocky-ex-chrony-star 2
+? In chronyc sources, what does ^* before a server mean?
++ It is the source now being followed
+- It cannot be reached at all
+- Its time differs too much to use
+- It is a clock on this machine
+h The second character gives the state of the source.
+e ^ means a server and * the source chronyd is synchronised to. ^? is unusable, ^x a false ticker. See chronyc(1).
+= rocky-ex-chrony-iburst 2
+? What does iburst do on a server line in chrony.conf?
++ Speeds up the first synchronisation
+- Ignores a server that answers slowly
+- Lets other machines ask this one
+- Sets the clock only at boot
+h It is about the first few requests.
+e iburst sends a quick series of requests at start, so the first update comes sooner.
+= rocky-ex-chrony-restart 2
+? You changed the server line in /etc/chrony.conf. When does it count?
++ After chronyd is restarted
+- At once, as the file is watched
+- Only after the next restart of the server
+- After the time zone is set again
+h A service reads its file when it starts.
+e systemctl restart chronyd, then chronyc sources to see whether the new server is used.
+= rocky-ex-ntp-sync 2
+? timedatectl shows  NTP service: active  and  System clock synchronized: no  . What does it say?
++ chronyd runs, but has not got a good time yet
+- chronyd is stopped, but starts at every boot
+- The clock is right, but the time zone is wrong
+- The clock is set by hand and must not be changed
+h Running and succeeding are two things.
+e Look at chronyc sources: no line with ^* means no source is followed. Check the server's name, the network and the firewall.
+= rocky-ex-set-ntp 2
+? What does  timedatectl set-ntp true  do?
++ Starts the time service and enables it
+- Sets the clock once from the internet
+- Turns this machine into a time server
+- Sets the time zone from the network
+h It is a switch, not a one-time action.
+e On Rocky Linux it starts and enables chronyd. With false it is stopped and disabled.
+= rocky-ex-tz-clock 2
+? You change the time zone from UTC to Europe/Paris. What happens to the moment the server counts?
++ It stays the same, only its display changes
+- It moves forward by one or two hours
+- It is read again from the time server
+- It is lost until the server restarts
+h Two people in two countries can read one moment differently.
+e The kernel counts in UTC. The time zone only changes how times are shown. cron does follow the local time.
 
 d 9
 # selinux
@@ -895,8 +1843,6 @@ e semanage-port(8) describes the options and has an EXAMPLE section. man semanag
 - firewall-cmd --list-ports --zone=public
 h Ask the tool that manages port labels.
 e semanage port -l lists each port type with its ports. fcontext lists file labels and getsebool lists switches. The firewall list says nothing about SELinux.
-
-# selinux
 = rocky-ex-avc-read 3
 ? An AVC line has  comm="httpd" name="index.html" scontext=...:httpd_t:s0 tcontext=...:user_home_t:s0  What does tcontext describe?
 + The file that was being accessed
@@ -905,8 +1851,406 @@ e semanage port -l lists each port type with its ports. fcontext lists file labe
 - The label the file should have
 h One context is the source and the other the target.
 e scontext is the source (the httpd process) and tcontext the target (index.html), here still labelled as a home file.
+= rocky-ex-se-fcontext-then 2
+? You added a rule with semanage fcontext for /srv/site, but ls -Z shows the old labels. What is missing?
++ Running restorecon -R on the folder
+- Restarting the server to load the rule
+- Adding the same rule with chcon -R
+- Turning the matching boolean on with -P
+h The rule says what should be. Something has to carry it out.
+e semanage writes the rule, restorecon puts it on the files that exist. Add -v to see what was changed.
+= rocky-ex-se-cp-label 2
+? You copy a page with a plain cp from your home folder to /var/www/html. Which label does the copy get?
++ The one that belongs to the target folder
+- The one that the page had in your home folder
+- No label, until you run restorecon on it
+- The label of the program cp that made it
+h A copy is a new file.
+e A new file takes its type from the folder it is made in. mv, and cp -a, keep the old label, which is a common cause of a refused page.
+= rocky-ex-se-chcon-test 2
+? A page works after chcon. Months later a relabel is done and it fails again. What was missed?
++ A rule for the path with semanage fcontext
+- A restart of the web server after chcon
+- The option -R, so only one file was changed
+- Setting the server to permissive before chcon
+h The change was on the file, not in the rules.
+e restorecon and a full relabel put back what the rules say. Use chcon only to try something out.
+= rocky-ex-se-lasting-mode 2
+? getenforce says Permissive, and so does the config file. The task: enforcing now and after a restart. What do you do?
++ setenforce 1, and SELINUX=enforcing in the config file
+- setenforce 1, and setsebool -P for the time after
+- SELINUX=enforcing in the config file, and nothing more
+- setenforce 1, and restorecon -R / before the restart
+h Now and at boot are two places.
+e setenforce changes the running mode only, and /etc/selinux/config is read at boot. Do both, then check with getenforce after a restart.
+= rocky-ex-se-permissive-test 2
+? A service fails. After setenforce 0 it works. What have you learned?
++ SELinux is part of the cause, so read the denials
+- The file permissions are wrong, so read ls -l
+- The firewall is part of the cause, so list its rules
+- The service needs its boolean, so turn that on
+h It is a test, not a repair.
+e Set enforcing again, look with ausearch -m avc -ts recent, and correct the label, port or boolean.
+= rocky-ex-se-perm-order 3
+? A file has mode 000 and a right label. The web server cannot read it. What will SELinux log?
++ Nothing, as the file mode refused it first
+- An AVC line that names the file's mode
+- An AVC line that names the wrong type
+- A line that says the label was changed
+h There are two checks, one after the other.
+e The ordinary permissions are looked at first. Only what they allow reaches SELinux. No AVC line is a hint to check ls -l.
+= rocky-ex-se-port-modify 3
+? semanage port -d -p tcp 443  says that the port cannot be deleted. Why?
++ It comes with the policy, not from a local rule
+- It is in use by a web server at this moment
+- It is a port below 1024, which only root can delete
+- It is still open in the saved rules of the firewall
+h Who defined this port?
+e semanage deletes only what was added on this server, which semanage port -l -C lists. A port from the policy can still get another type with semanage port -m.
+= rocky-ex-se-ssh-port 3
+? sshd shall listen on port 2222. Which three places need the change?
++ sshd's settings, the SELinux port label, the firewall
+- sshd's settings, the hosts file, the sudo rules
+- The SELinux mode, the firewall, the file /etc/services
+- The user's key, the SELinux boolean, the network profile
+h The program, the policy and the way in.
+e Port 2222 in sshd's settings, semanage port -a -t ssh_port_t -p tcp 2222, and firewall-cmd --permanent --add-port=2222/tcp. Then restart sshd and reload the firewall.
+= rocky-ex-se-bool-lost 2
+? You ran  setsebool httpd_enable_homedirs on  . After a restart it is off again. Why?
++ The option -P was left out
+- The web server switched it off
+- Booleans are always off at boot
+- The change needed restorecon first
+h Now and for good are different.
+e Without -P only the running value changes. semanage boolean -l shows the running and the saved value side by side.
+= rocky-ex-se-process-type 2
+? Apache runs with the type httpd_t. What does that type decide?
++ Which file, port and other types it may use
+- Which Linux user account it is started with
+- How much memory and processor it may take
+- In which order it is started at boot
+h The type of a process is also called its domain.
+e The policy lists what each domain may do with each type. That limits Apache even where file permissions would allow more.
+= rocky-ex-se-default-t 3
+? Files in a new top folder /web have the type default_t. What does that tell you?
++ No rule covers this path yet
+- The files may be used by any service
+- SELinux is switched off for the folder
+- The folder was labelled by the web server
+h It is the label for "I know nothing about this".
+e Confined services are not allowed to read default_t. Add a rule with semanage fcontext for "/web(/.*)?" and run restorecon -R /web.
 
 d 10
+# networking
+= rocky-ex-nmcli-show 1
+? Which command lists the NetworkManager connection profiles and the device each one uses?
++ nmcli connection show
+- nmcli device wifi
+- nmcli general status
+- ip link show
+h Profiles are called connections.
+e nmcli connection show lists profiles. ip link shows network cards, not profiles.
+= rocky-ex-nmcli-method 2
+? Which value of ipv4.method uses only the address you typed yourself?
++ manual
+- auto
+- shared
+- disabled
+h It is the opposite of getting one automatically.
+e manual uses static addresses. auto asks the network, and shared gives addresses to others. See nm-settings-nmcli(5).
+= rocky-ex-nmcli-v6 2
+? Which property holds a connection's static IPv6 address?
++ ipv6.addresses
+- ipv6.gateway
+- ipv6.address-data
+- ip6.addr
+h It mirrors the name used for version 4.
+e ipv6.addresses takes the address with its prefix length. ipv6.gateway is the router.
+= rocky-ex-prefix 1
+? How many host addresses can be used in an IPv4 network with prefix /24?
++ 254
+- 256
+- 24
+- 255
+h Two addresses in the block are reserved.
+e /24 leaves 8 host bits, 256 addresses. The network and broadcast addresses cannot be given to hosts.
+= rocky-ex-ip-route 2
+? In  default via 192.0.2.1 dev enp1s0  what is 192.0.2.1?
++ The gateway for other networks
+- This server's own address
+- The DNS server in use
+- The broadcast address
+h It follows the word "via".
+e The default route sends traffic for other networks via that router, out of enp1s0.
+= rocky-ex-ss-listen 2
+? ss -tln shows  LISTEN 0 511 0.0.0.0:8080  What does 0.0.0.0 mean here?
++ It accepts on every IPv4 address
+- It accepts from this machine only
+- No program is using the port yet
+- The address is not yet set
+h Compare it with 127.0.0.1.
+e 0.0.0.0 means all IPv4 addresses of the machine. 127.0.0.1 would accept local connections only.
+= rocky-ex-man-nmcli-examples 1
+? Which manual page gives ready-made nmcli commands, such as adding a connection with a static address?
++ man nmcli-examples
+- man 5 ifcfg
+- man nmtui-examples
+- man 8 NetworkManager-examples
+h The page is named after the command plus what it shows.
+e nmcli-examples(7) holds worked examples. nm-settings-nmcli(5) lists every property.
+= rocky-ex-ssh-user 1
+? Which command signs in to serverb as the user ops?
++ ssh ops@serverb
+- ssh serverb@ops
+- ssh -u ops serverb
+- ssh -p ops serverb
+h The form looks like an e-mail address.
+e ssh takes user@host, or -l user. -p is the port.
+= rocky-ex-scp-r 1
+? Which option makes scp copy a whole folder?
++ -r
+- -a
+- -d
+- -P
+h It is short for "recursive".
+e scp -r copies folders. -P gives the port.
+= rocky-ex-sftp 1
+? In an sftp session, which command copies a file from the server to your machine?
++ get
+- put
+- mget-all
+- cp
+h Think from your own side: fetching or sending.
+e get downloads and put uploads.
+= rocky-ex-sshd-test 2
+? Which command checks the SSH server's configuration for mistakes before you reload it?
++ sshd -t
+- ssh -t
+- systemctl status sshd
+- ssh-keygen -t
+h The server program has a test mode.
+e sshd -t tests the configuration and keys. ssh -t asks for a terminal, and ssh-keygen -t picks a key type.
+= rocky-ex-rsync-a 2
+? What does rsync -a do that a plain rsync of a folder does not?
++ Copies subfolders and keeps permissions and times
+- Deletes files at the destination that the source lacks
+- Compresses the data while it is sent
+- Asks before it replaces each file
+h The letter is short for "archive".
+e -a is archive mode: recursive, keeping links, permissions, times, group, owner and device files. --delete removes extras and -z compresses.
+= rocky-ex-nmcli-up 2
+? You changed an address with nmcli connection modify. ip addr still shows the old one. What is next?
++ nmcli connection up NAME
+- nmcli connection show NAME
+- nmcli connection delete NAME
+- nmcli general status
+h The profile is saved, but the device still uses what it got earlier.
+e modify writes the profile, up applies it to the device. Over SSH you may lose your connection when the address changes.
+= rocky-ex-nmcli-plus 3
+? What does  nmcli connection modify lan +ipv4.addresses 192.0.2.20/24  do?
++ Adds a second address to the profile
+- Replaces the address in the profile
+- Raises the address by one number
+- Tries the address without saving it
+h Look at the sign in front of the property.
+e + adds to a list and - takes one away. Without a sign the whole value is replaced.
+= rocky-ex-nmcli-autoconnect 2
+? A connection works after nmcli connection up, but is down after every restart. Which property do you check?
++ connection.autoconnect
+- connection.interface-name
+- ipv4.may-fail
+- ipv4.never-default
+h Its name says that it connects by itself.
+e With no, the profile waits until somebody starts it. Set it to yes. autoconnect-priority decides when several profiles fit.
+= rocky-ex-no-gateway 2
+? A server reaches machines in its own network but nothing outside. What is most likely missing?
++ The default gateway
+- The host name
+- The loopback address
+- The broadcast address
+h Who passes on traffic for other networks?
+e ip route should show a line that starts with default. Set it with ipv4.gateway and bring the connection up again.
+= rocky-ex-ip-not-name 2
+? ping 192.0.2.10 works, ping db.example.com says the name is not known. What do you check?
++ The DNS server in the connection profile
+- The default gateway of the connection
+- The firewall rules on this server
+- The prefix length of the address
+h The road is open, only the address book is missing.
+e Look at nmcli connection show NAME, the lines with ipv4.dns, and at /etc/resolv.conf, which NetworkManager writes.
+= rocky-ex-resolv-conf 2
+? You typed a DNS server into /etc/resolv.conf and later it was gone. Why?
++ NetworkManager writes this file from its profiles
+- The file is emptied by the DNS server every night
+- The file only takes entries from the user root
+- The name server must stand in /etc/hosts too
+h The top of the file says who made it.
+e Set ipv4.dns in the connection profile and bring the connection up. Then the entry comes back at every start.
+= rocky-ex-prefix-26 3
+? Can 192.0.2.10/26 reach 192.0.2.100 without a router?
++ No, as its network ends at 192.0.2.63
+- Yes, as the first three numbers are equal
+- Yes, as its network ends at 192.0.2.127
+- No, as a /26 holds a single address
+h A /26 has 64 addresses.
+e The networks start at .0, .64, .128 and .192. So .10 and .100 are in different ones, and traffic goes through the gateway.
+= rocky-ex-v6-link-local 2
+? ip addr shows an IPv6 address that starts with fe80. What is it good for?
++ Only for talking on the same link
+- For reaching servers on the internet
+- For talking to this machine itself
+- For addresses of web servers only
+h Every card makes one by itself.
+e fe80::/10 is link-local: routers do not pass it on. ::1 is the machine itself. A static address is set with ipv6.addresses.
+= rocky-ex-refused-timeout 3
+? One server answers "Connection refused", another does not answer until it times out. What fits the first?
++ It was reached, but nothing listens on the port
+- It is switched off, so nobody could answer
+- Its firewall throws the packets away silently
+- Its name could not be turned into an address
+h Somebody had to send the refusal.
+e A refusal is an answer: check the service with systemctl and ss -tln. Silence points at a firewall that drops, a wrong address or a machine that is off.
+= rocky-ex-listen-local 2
+? ss -tln shows  127.0.0.1:8080  for your service. Another machine cannot reach it. Why?
++ The service listens to this machine only
+- The firewall has no rule for port 8080
+- The port is above 1024 and so it is closed
+- The service has to run as root for that
+h Look at the address, not at the port.
+e Change the listen address in the service's own settings and restart it. A firewall rule alone would not help here.
+= rocky-ex-permit-root 3
+? sshd has  PermitRootLogin prohibit-password  . How can root sign in over SSH?
++ With a key only
+- With a password only
+- With a key or a password
+- In no way at all
+h Read the value as a sentence.
+e no would refuse root completely and yes would allow both ways. sshd -T shows the value in use, under its old name without-password.
+= rocky-ex-host-key-changed 2
+? ssh warns that the remote host identification has changed. You know the server was installed again. What do you do?
++ Remove its old entry with ssh-keygen -R
+- Make a new key pair with ssh-keygen -t
+- Delete authorized_keys on the server
+- Turn password sign-in off on the server
+h Your own machine remembers the old one.
+e The old host key is in ~/.ssh/known_hosts. When you did not expect the change, find out why before you connect.
+= rocky-ex-keep-session 2
+? You change sshd's settings over SSH. What saves you if the change is wrong?
++ Keeping this session open while you test a second one
+- Closing this session first, so the change can count
+- Restarting the server instead of only the service
+- Making the change twice, in two different files
+h A door that is already open stays open.
+e Restarting sshd does not end open sessions. Check with sshd -t, restart, then sign in from another terminal before you leave.
+# name-resolution
+= rocky-ex-hostnamectl 1
+? Which command shows the server's current host name and related details?
++ hostnamectl
+- nslookup
+- ip addr
+- resolvectl
+h One tool both shows and sets the name.
+e hostnamectl (or hostnamectl status) prints the static and transient names.
+= rocky-ex-getent-hosts 2
+? Which command looks up a name the way most programs do, using /etc/hosts and then DNS?
++ getent hosts app1
+- dig app1
+- host app1
+- cat /etc/resolv.conf
+h It asks the system's name service switch.
+e getent follows the order in /etc/nsswitch.conf. dig and host ask a DNS server only.
+= rocky-ex-hosts-wins 2
+? /etc/hosts says app1 is 10.0.0.5, DNS says 10.0.0.9. Which does ping app1 use on a default install?
++ 10.0.0.5, as the file is asked first
+- 10.0.0.9, as DNS is asked first
+- Both, one after the other
+- Neither, as they do not agree
+h Look at the hosts line in /etc/nsswitch.conf.
+e files stands before dns there. dig app1 would still show 10.0.0.9, because dig does not read /etc/hosts.
+= rocky-ex-set-hostname 1
+? You set a name with hostnamectl set-hostname web1.example.com. When does it count?
++ At once, and after every restart
+- At once, but only until a restart
+- Only after the next restart
+- Only after it is added to DNS
+h The command does two things.
+e It changes the running name and writes /etc/hostname. The prompt shows the new name in the next shell. Other machines still need DNS or a hosts entry.
+# firewalld
+= rocky-ex-fw-port-syntax 1
+? What is wrong with  firewall-cmd --permanent --add-port=8080 ?
++ The protocol is missing, as in 8080/tcp
+- Ports above 1024 need a rich rule
+- --permanent cannot add a port
+- The zone must always be given
+h A port number alone does not say what kind of traffic.
+e --add-port takes port/protocol, such as 8080/tcp. Without --zone the default zone is used.
+= rocky-ex-fw-list-permanent 2
+? Which command shows the saved rules of the default zone, which may differ from the running ones?
++ firewall-cmd --permanent --list-all
+- firewall-cmd --list-all
+- firewall-cmd --permanent --get-zones
+- firewall-cmd --runtime-to-permanent
+h You need the flag that means "saved" and the full listing of a zone.
+e With --permanent the listing shows the saved configuration. Without it you see what runs now. --runtime-to-permanent saves the running rules over the saved ones.
+= rocky-ex-fw-rich-help 2
+? You need one firewalld rule that names a source network, a service and reject. Which manual page has the full syntax, with examples?
++ man 5 firewalld.richlanguage
+- man 5 firewalld.service
+- man 5 firewalld.policies
+- man 5 firewalld.conf
+h The page is named after the language of these rules.
+e firewalld.richlanguage(5) gives the grammar and examples. firewall-cmd(1) points to it.
+= rocky-ex-fw-runtime-gone 2
+? You opened a port without --permanent and it worked. The next day, after a restart, it is closed. Why?
++ The rule was only in the running firewall
+- The rule was removed by the service itself
+- The rule needed the name of a service
+- The rule was saved in another zone
+h firewalld has two sets of rules.
+e Add it with --permanent and run --reload, or save the running rules with --runtime-to-permanent. Then compare both lists.
+= rocky-ex-fw-only-from 3
+? Only 192.0.2.0/24 may use SSH. You added a rich rule for it. Everybody else still gets in. Why?
++ The service ssh is still open for all in the zone
+- A rich rule counts only after a restart of the server
+- A rich rule works for single addresses, not networks
+- The rule must be put into the zone called block
+h Count the ways in.
+e A rule that accepts some does not refuse the others. Remove ssh from the zone's services, saved and running, and keep the rich rule.
+= rocky-ex-fw-after-reload 3
+? You added a rule with --permanent and ran --reload. What happens to rules that were only in the running firewall?
++ They are dropped
+- They are saved as well
+- They stay until a restart
+- They move to the zone public
+h The saved rules replace what is running.
+e --reload loads the saved rules. Look at --list-all before you reload, in case something there was never saved.
+# authentication
+= rocky-ex-keygen-type 1
+? Which command creates an SSH key pair of the ed25519 kind?
++ ssh-keygen -t ed25519
+- ssh-keygen -b ed25519
+- ssh-add -t ed25519
+- ssh-copy-id -t ed25519
+h One letter chooses the key type.
+e -t selects the type. -b is the number of bits, and ssh-add loads keys that exist.
+= rocky-ex-copy-id 1
+? Which command appends your public key to ops's authorized_keys on serverb?
++ ssh-copy-id ops@serverb
+- ssh-keygen ops@serverb
+- scp ~/.ssh/id_ed25519 ops@serverb:
+- ssh-add ops@serverb
+h A helper command is made for exactly this.
+e ssh-copy-id installs the public key on the server. The scp line would copy the private key, which must never leave your machine.
+= rocky-ex-auth-mode 2
+? Which mode should ~/.ssh/authorized_keys normally have?
++ 600
+- 777
+- 666
+- 664
+h Only its owner needs to write or even read it.
+e sshd with StrictModes refuses keys when others can write the file or folders above it. 600 keeps it private.
+
+d 11
 # dnf
 = rocky-ex-dnf-remove 1
 ? Which command uninstalls the package httpd?
@@ -964,175 +2308,86 @@ e flatpak remotes lists them. list shows installed apps and runtimes.
 - flatpak search --app
 h You want what is installed here, filtered to one kind.
 e flatpak list --app lists installed apps. remote-ls looks at what a remote offers.
-
-d 11
-# networking
-= rocky-ex-nmcli-show 1
-? Which command lists the NetworkManager connection profiles and the device each one uses?
-+ nmcli connection show
-- nmcli device wifi
-- nmcli general status
-- ip link show
-h Profiles are called connections.
-e nmcli connection show lists profiles. ip link shows network cards, not profiles.
-= rocky-ex-nmcli-method 2
-? Which value of ipv4.method uses only the address you typed yourself?
-+ manual
-- auto
-- shared
-- disabled
-h It is the opposite of getting one automatically.
-e manual uses static addresses. auto asks the network, and shared gives addresses to others. See nm-settings-nmcli(5).
-= rocky-ex-nmcli-v6 2
-? Which property holds a connection's static IPv6 address?
-+ ipv6.addresses
-- ipv6.gateway
-- ipv6.address-data
-- ip6.addr
-h It mirrors the name used for version 4.
-e ipv6.addresses takes the address with its prefix length. ipv6.gateway is the router.
-= rocky-ex-prefix 1
-? How many host addresses can be used in an IPv4 network with prefix /24?
-+ 254
-- 256
-- 24
-- 255
-h Two addresses in the block are reserved.
-e /24 leaves 8 host bits, 256 addresses. The network and broadcast addresses cannot be given to hosts.
-= rocky-ex-ip-route 2
-? In  default via 192.0.2.1 dev enp1s0  what is 192.0.2.1?
-+ The gateway for other networks
-- This server's own address
-- The DNS server in use
-- The broadcast address
-h It follows the word "via".
-e The default route sends traffic for other networks via that router, out of enp1s0.
-
-# name-resolution
-= rocky-ex-hostnamectl 1
-? Which command shows the server's current host name and related details?
-+ hostnamectl
-- nslookup
-- ip addr
-- resolvectl
-h One tool both shows and sets the name.
-e hostnamectl (or hostnamectl status) prints the static and transient names.
-= rocky-ex-getent-hosts 2
-? Which command looks up a name the way most programs do, using /etc/hosts and then DNS?
-+ getent hosts app1
-- dig app1
-- host app1
-- cat /etc/resolv.conf
-h It asks the system's name service switch.
-e getent follows the order in /etc/nsswitch.conf. dig and host ask a DNS server only.
-
-# firewalld
-= rocky-ex-fw-port-syntax 1
-? What is wrong with  firewall-cmd --permanent --add-port=8080 ?
-+ The protocol is missing, as in 8080/tcp
-- Ports above 1024 need a rich rule
-- --permanent cannot add a port
-- The zone must always be given
-h A port number alone does not say what kind of traffic.
-e --add-port takes port/protocol, such as 8080/tcp. Without --zone the default zone is used.
-= rocky-ex-fw-list-permanent 2
-? Which command shows the saved rules of the default zone, which may differ from the running ones?
-+ firewall-cmd --permanent --list-all
-- firewall-cmd --list-all
-- firewall-cmd --permanent --get-zones
-- firewall-cmd --runtime-to-permanent
-h You need the flag that means "saved" and the full listing of a zone.
-e With --permanent the listing shows the saved configuration. Without it you see what runs now. --runtime-to-permanent saves the running rules over the saved ones.
-= rocky-ex-fw-rich-help 2
-? You need one firewalld rule that names a source network, a service and reject. Which manual page has the full syntax, with examples?
-+ man 5 firewalld.richlanguage
-- man 5 firewalld.service
-- man 5 firewalld.policies
-- man 5 firewalld.conf
-h The page is named after the language of these rules.
-e firewalld.richlanguage(5) gives the grammar and examples. firewall-cmd(1) points to it.
-
-# networking
-= rocky-ex-ss-listen 2
-? ss -tln shows  LISTEN 0 511 0.0.0.0:8080  What does 0.0.0.0 mean here?
-+ It accepts on every IPv4 address
-- It accepts from this machine only
-- No program is using the port yet
-- The address is not yet set
-h Compare it with 127.0.0.1.
-e 0.0.0.0 means all IPv4 addresses of the machine. 127.0.0.1 would accept local connections only.
-
-# networking
-= rocky-ex-man-nmcli-examples 1
-? Which manual page gives ready-made nmcli commands, such as adding a connection with a static address?
-+ man nmcli-examples
-- man 5 ifcfg
-- man nmtui-examples
-- man 8 NetworkManager-examples
-h The page is named after the command plus what it shows.
-e nmcli-examples(7) holds worked examples. nm-settings-nmcli(5) lists every property.
-
-d 12
-# networking
-= rocky-ex-ssh-user 1
-? Which command signs in to serverb as the user ops?
-+ ssh ops@serverb
-- ssh serverb@ops
-- ssh -u ops serverb
-- ssh -p ops serverb
-h The form looks like an e-mail address.
-e ssh takes user@host, or -l user. -p is the port.
-= rocky-ex-scp-r 1
-? Which option makes scp copy a whole folder?
-+ -r
-- -a
-- -d
-- -P
-h It is short for "recursive".
-e scp -r copies folders. -P gives the port.
-= rocky-ex-sftp 1
-? In an sftp session, which command copies a file from the server to your machine?
-+ get
-- put
-- mget-all
-- cp
-h Think from your own side: fetching or sending.
-e get downloads and put uploads.
-= rocky-ex-sshd-test 2
-? Which command checks the SSH server's configuration for mistakes before you reload it?
-+ sshd -t
-- ssh -t
-- systemctl status sshd
-- ssh-keygen -t
-h The server program has a test mode.
-e sshd -t tests the configuration and keys. ssh -t asks for a terminal, and ssh-keygen -t picks a key type.
-
-# authentication
-= rocky-ex-keygen-type 1
-? Which command creates an SSH key pair of the ed25519 kind?
-+ ssh-keygen -t ed25519
-- ssh-keygen -b ed25519
-- ssh-add -t ed25519
-- ssh-copy-id -t ed25519
-h One letter chooses the key type.
-e -t selects the type. -b is the number of bits, and ssh-add loads keys that exist.
-= rocky-ex-copy-id 1
-? Which command appends your public key to ops's authorized_keys on serverb?
-+ ssh-copy-id ops@serverb
-- ssh-keygen ops@serverb
-- scp ~/.ssh/id_ed25519 ops@serverb:
-- ssh-add ops@serverb
-h A helper command is made for exactly this.
-e ssh-copy-id installs the public key on the server. The scp line would copy the private key, which must never leave your machine.
-= rocky-ex-auth-mode 2
-? Which mode should ~/.ssh/authorized_keys normally have?
-+ 600
-- 777
-- 666
-- 664
-h Only its owner needs to write or even read it.
-e sshd with StrictModes refuses keys when others can write the file or folders above it. 600 keeps it private.
-
+= rocky-ex-installed-not-on 1
+? You installed httpd with dnf. What is its state right after that?
++ Installed, but not started and not enabled
+- Started now, but not enabled for the next boot
+- Enabled for the next boot, but not started now
+- Started now and enabled for the next boot
+h On Rocky Linux, a package leaves that choice to you.
+e Run systemctl enable --now httpd, then open the firewall if others shall reach it.
+= rocky-ex-baseurl-file 2
+? The packages are in the folder /mnt/repo on this server. What does the repository file need?
++ baseurl=file:///mnt/repo
+- baseurl=file://mnt/repo
+- baseurl=http:///mnt/repo
+- baseurl=local:/mnt/repo
+h It is an address like any other, with its own kind in front.
+e file:// and then the path, which itself starts with /, so there are three slashes. With two, mnt would be read as the name of a server. The folder must hold a repodata folder.
+= rocky-ex-gpg-fail 2
+? dnf stops with "GPG check FAILED" for a repository you trust. What is the proper repair?
++ Give the right gpgkey= in the repository file
+- Set gpgcheck=0 in the repository file
+- Install the package with rpm --nosignature
+- Remove the package cache and the database
+h The check is useful. It only lacks something.
+e dnf asks to import the key named in gpgkey=, or you import it with rpm --import. Turning the check off would accept changed packages too.
+= rocky-ex-repo-verify 2
+? You wrote a new repository file. Which command shows best that its packages can really be read?
++ dnf --repo=ID list --available
+- cat /etc/yum.repos.d/ID.repo
+- dnf repolist --all
+- rpm -qa ID
+h Showing a name is not the same as reading what is behind it.
+e repolist only lists what is set up. Listing the packages makes dnf fetch the repository's data, so a wrong address shows at once.
+= rocky-ex-group-remove 2
+? What does  dnf group list --installed  tell you?
++ Which package groups were installed
+- Which users are in a package group
+- Which packages have updates waiting
+- Which repositories have groups
+h A group here is a named set of packages.
+e dnf group install and dnf group remove work on the whole set. dnf group info NAME shows what belongs to it.
+= rocky-ex-kernel-kept 2
+? The server has one kernel and dnf installs a newer one. What happens to the old one?
++ It stays and can be chosen in the boot menu
+- It is removed as soon as the new one is there
+- It is overwritten, as both have the same name
+- It stays the one that starts, until you remove it
+h It is your way back when the new one does not start.
+e Kernels are installed next to each other, up to installonly_limit in dnf.conf. The new one is used after a restart.
+= rocky-ex-rpm-file-not-installed 3
+? The command semanage is not installed. What does  rpm -qf /usr/sbin/semanage  give you?
++ An error, as it only knows files that are here
+- The name of the package that would bring it
+- An offer to install the package that is missing
+- The name of the repository that holds the package
+h It looks into the database of what is on this server.
+e rpm -qf names the installed package a file belongs to. To find a package you do not have yet, dnf provides '*/semanage' searches the repositories.
+= rocky-ex-flatpak-user 2
+? You added a Flatpak remote with --user. Who can install apps from it?
++ Only you
+- Every user
+- Only root
+- Everyone in wheel
+h There are two places: one for the system, one for a person.
+e --user keeps the remote and its apps in your home folder. Without it, or with --system, they are for everybody on the server.
+= rocky-ex-flatpak-empty 2
+? flatpak install says it cannot find the app. flatpak remotes prints nothing. What comes first?
++ Adding a remote with flatpak remote-add
+- Updating the apps with flatpak update
+- Repairing the files with flatpak repair
+- Installing the app's runtime with dnf
+h Where would the app come from?
+e A remote is to Flatpak what a repository is to dnf. Then use flatpak install REMOTE APP.
+= rocky-ex-flatpak-runtime 2
+? You installed one Flatpak app and two things appear in the list. What is most likely the second?
++ The runtime that the app needs
+- A copy of the app for each user
+- The remote the app came from
+- The older version of the app
+h Apps share a base with libraries.
+e Flatpak brings the runtime by itself. After apps are removed, flatpak uninstall --unused takes away runtimes that nothing needs.
 # disk-space
 = rocky-ex-nfs-fstab 2
 ? Which type goes in the third field of an fstab line for an NFS share?
@@ -1174,18 +2429,6 @@ e A map entry is key, -options, location. Options must start with a hyphen. See 
 - /etc/automount/
 h It is named after the master map, with .d added.
 e /etc/auto.master includes files ending in .autofs from /etc/auto.master.d/.
-
-# networking
-= rocky-ex-rsync-a 2
-? What does rsync -a do that a plain rsync of a folder does not?
-+ Copies subfolders and keeps permissions and times
-- Deletes files at the destination that the source lacks
-- Compresses the data while it is sent
-- Asks before it replaces each file
-h The letter is short for "archive".
-e -a is archive mode: recursive, keeping links, permissions, times, group, owner and device files. --delete removes extras and -z compresses.
-
-# disk-space
 = rocky-ex-nfs-line-colon 2
 ? What is wrong with this fstab line?  nas/exports/docs /mnt/docs nfs defaults 0 0
 + A colon must follow the server's name
@@ -1194,121 +2437,64 @@ e -a is archive mode: recursive, keeping links, permissions, times, group, owner
 - The path on the server must be relative
 h Compare it with the way mount names a share.
 e An NFS source is written server:/path, as in nas:/exports/docs. See nfs(5).
+= rocky-ex-showmount 2
+? Which command asks the server nas which folders it shares over NFS?
++ showmount -e nas
+- findmnt nas
+- mount -t nfs nas
+- exportfs nas
+h You want to see its exports.
+e showmount -e lists the exports. It needs the server to answer older NFS requests, so a server that offers only NFS 4 may not answer.
+= rocky-ex-nfs-uid 3
+? On an NFS share your own files show another user as owner. Both servers have a user ana. What is the likely cause?
++ ana has a different UID on each server
+- ana has a different password on each server
+- The share was mounted with the option ro
+- The share has no SELinux label for users
+h What does a file store about its owner?
+e With the usual sys security, NFS uses numbers for permissions. The same person needs the same UID on both machines. Compare id ana on each.
+= rocky-ex-nfs-root 3
+? root on your machine cannot write in an NFS share, though root owns the folder on the server. Why?
++ The server treats a remote root as nobody
+- The client mounts all NFS shares read-only
+- NFS lets only the user that mounted it write
+- The server needs root's password every time
+h The server does not trust every machine's administrator.
+e This is root_squash, the default for an export. Write as a user that has rights there. The server can switch it off with no_root_squash.
+= rocky-ex-autofs-ls-empty 2
+? autofs manages /shares with the key docs. ls /shares shows nothing. What do you try?
++ ls /shares/docs
+- mkdir /shares/docs
+- mount /shares/docs
+- ls -a /shares
+h It mounts on demand. So demand something.
+e An indirect map does not list its keys by default. Using the full path mounts it. Do not make the folder yourself, autofs does that.
+= rocky-ex-autofs-home-map 3
+? An autofs map has the line  *  -rw  nas:/home/&  . What does the & stand for?
++ The name that was asked for
+- Every folder on the server
+- The user that is signed in
+- A job that runs in the background
+h The star catches a word, and the other sign repeats it.
+e For /home/guests/ana, * matches ana and & becomes ana, so nas:/home/ana is mounted. One line serves every user.
+= rocky-ex-autofs-after-edit 2
+? You added a new mount point to autofs's master map. What makes autofs use it?
++ systemctl restart autofs
+- mount -a
+- systemctl daemon-reload
+- exportfs -r
+h The service reads its master map when it starts.
+e A reload works too. A change in an indirect map that is already in use is often seen without it. Do not forget to enable the service.
+= rocky-ex-autofs-vs-fstab 2
+? What is gained by mounting a share with autofs and not in /etc/fstab?
++ It is only mounted while somebody uses it
+- It is copied to the disk, so it is faster
+- It works for users without any permission
+- It does not need the name of the server
+h Think of the word automatic, and of the timeout.
+e After some minutes without use the share is unmounted again. A server that is away does not hold up the start. Do not list the same share in both.
 
-d 13
-# scheduling
-= rocky-ex-cron-fields 2
-? When does  */10 8-17 * * 1-5  run?
-+ Every 10 minutes, 08:00-17:59, Monday to Friday
-- At 10 past each hour, on days 1 to 5
-- Every 10 hours, from May to August
-- At 08:10 and 17:10 on the first five days
-h The fields are minute, hour, day, month, weekday.
-e */10 in the minute field means every 10 minutes, 8-17 is the hour range and 1-5 the weekdays Monday to Friday. See crontab(5).
-= rocky-ex-crontab-u 1
-? Which command lets root edit the user ana's personal crontab?
-+ crontab -e -u ana
-- crontab -l -u ana
-- crontab -r -u ana
-- vi /etc/crontab ana
-h Combine "edit" with "user".
-e -e edits and -u picks the user. -l only lists, and -r removes the whole crontab without asking.
-= rocky-ex-at-remove 1
-? Which command removes the pending at job number 4?
-+ atrm 4
-- atq 4
-- at -l 4
-- crontab -r 4
-h Its name joins the scheduler and "remove".
-e atrm (or at -r) deletes a job by number. atq lists them.
-= rocky-ex-oncalendar-check 2
-? Which command shows when the timer expression "Mon 09:00" will next fire?
-+ systemd-analyze calendar "Mon 09:00"
-- systemctl list-timers "Mon 09:00"
-- timedatectl show "Mon 09:00"
-- date -d "Mon 09:00" --timer
-h An analysing tool can read calendar expressions.
-e systemd-analyze calendar prints the normal form and the next time. It is the way to test OnCalendar= before using it.
-= rocky-ex-timer-unit-name 2
-? By default, which unit does backup.timer start when it fires?
-+ backup.service
-- backup.sh
-- timers.target
-- backup.target
-h The two units share everything but the ending.
-e A timer activates the service with the same name, unless Unit= names another. See systemd.timer(5).
-
-# systemd
-= rocky-ex-timedatectl-zone 1
-? Which command sets the server's time zone to Europe/Paris?
-+ timedatectl set-timezone Europe/Paris
-- timedatectl set-time Europe/Paris
-- hostnamectl set-timezone Europe/Paris
-- chronyc timezone Europe/Paris
-h The verb names exactly what you change.
-e timedatectl set-timezone sets it, and timedatectl list-timezones shows the names.
-= rocky-ex-chrony-star 2
-? In chronyc sources, what does ^* before a server mean?
-+ It is the source now being followed
-- It cannot be reached at all
-- Its time differs too much to use
-- It is a clock on this machine
-h The second character gives the state of the source.
-e ^ means a server and * the source chronyd is synchronised to. ^? is unusable, ^x a false ticker. See chronyc(1).
-= rocky-ex-chrony-iburst 2
-? What does iburst do on a server line in chrony.conf?
-+ Speeds up the first synchronisation
-- Ignores a server that answers slowly
-- Lets other machines ask this one
-- Sets the clock only at boot
-h It is about the first few requests.
-e iburst sends a quick series of requests at start, so the first update comes sooner.
-
-# shell
-= rocky-ex-test-d 1
-? Which test is true only if $path is an existing folder?
-+ [ -d "$path" ]
-- [ -f "$path" ]
-- [ -x "$path" ]
-- [ -n "$path" ]
-h The letter is the first of "directory".
-e -d tests for a directory and -f for a regular file. -x and -n can also be true for a folder, but not only for a folder.
-= rocky-ex-var-dollar-zero 2
-? Inside a script, what does $1 hold?
-+ The first argument given to it
-- The name of the script itself
-- The exit status of the last command
-- The number of arguments
-h Counting of the arguments starts at one.
-e $1 is the first argument, $0 the script's name, $? the last exit status and $# the count.
-= rocky-ex-read-p 2
-? Which line asks "Name: " and stores the typed answer in the variable who?
-+ read -p "Name: " who
-- read who -p "Name: "
-- echo "Name: " > who
-- input "Name: " who
-h The option for a prompt comes before the variable.
-e read -p prints the prompt and reads into the named variable. Options must come before the name.
-= rocky-ex-assign-space 2
-? Why does the script line  count = 0  fail?
-+ Spaces make the shell run count as a command
-- Numbers must always be put in quotes
-- The variable must be declared first
-- count is a reserved shell word
-h Look at the characters around the equals sign.
-e An assignment has no spaces: count=0. With spaces the shell runs a command named count with two arguments.
-
-# scheduling
-= rocky-ex-man-systemd-time 2
-? Which manual page explains how to write OnCalendar= values?
-+ man 7 systemd.time
-- man 5 systemd.calendar
-- man 5 crontab
-- man 1 date
-h The page is about times and dates in systemd.
-e systemd.time(7) defines calendar events and time spans, with examples. systemd.timer(5) points to it.
-
-d 14
+d 12
 # web-server
 = rocky-ex-docroot 1
 ? Where does a default Apache install on Rocky Linux look for web pages?
@@ -1318,7 +2504,22 @@ d 14
 - /srv/html
 h It is under the folder for variable data.
 e DocumentRoot is /var/www/html in /etc/httpd/conf/httpd.conf.
-
+= rocky-ex-web-order 3
+? Your page works with curl on the server, but not from another machine. What do you check first?
++ The firewall
+- The page's file mode
+- The page's SELinux label
+- The document root
+h Which part does a local request not pass?
+e The server could read and send the page, so mode, label and folder are fine. Look for http in firewall-cmd --list-all, then at the address it listens on.
+= rocky-ex-web-forbidden 3
+? Your page gives 403 Forbidden, even on the server itself. File modes are right. What is the next suspect?
++ The SELinux label of the page
+- The firewall rule for http
+- The gateway of the network
+- The DNS name of the server
+h The web server is running and answers, but may not read something.
+e Compare ls -Z with matchpathcon, or just run restorecon -Rv on the folder. ausearch -m avc -ts recent shows the refusal.
 # log-analysis
 = rocky-ex-last 1
 ? Which command shows recent sign-ins with where they came from?
@@ -1328,3 +2529,28 @@ e DocumentRoot is /var/www/html in /etc/httpd/conf/httpd.conf.
 - id
 h Its name is the opposite of "first".
 e last reads the sign-in records and lists sessions with their source and time. history shows your own commands.
+= rocky-ex-lastb 2
+? Which command lists sign-ins that failed?
++ lastb
+- last
+- lastlog
+- who
+h It is the sibling of the one that lists sign-ins, with b for "bad".
+e lastb reads /var/log/btmp and needs root. /var/log/secure and journalctl -t sshd-session show failed tries as well.
+# systemd
+= rocky-ex-final-restart 1
+? You finished all tasks. Why do you restart the server once before you stop?
++ It shows which settings were never saved
+- It makes the settings count for all users
+- It writes the running settings to the disk
+- It clears the errors from the log files
+h The grading looks at what is there afterwards.
+e Mounts, services, firewall rules, addresses and SELinux settings can work now and be gone after a restart. Leave time to repair what you find.
+= rocky-ex-after-restart-first 2
+? After the restart, which command shows quickly whether a service failed to start?
++ systemctl --failed
+- systemctl get-default
+- systemctl list-timers
+- systemctl daemon-reload
+h Ask for the units in a bad state only.
+e It lists failed units and nothing else. Then check mounts with findmnt, swap with swapon --show and the firewall with --list-all.

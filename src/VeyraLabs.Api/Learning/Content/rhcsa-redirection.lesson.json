@@ -28,7 +28,8 @@
     {
       "title": "Send output to a file",
       "text": [
-        "`> file` writes standard output to the file and **empties it first**. `>> file` adds to the end. `2>` and `2>>` do the same for errors. Never send output to the file the command is reading: `sort list > list` leaves it empty. Write to a new file, then rename it.",
+        "`> file` writes standard output to the file and **empties it first**. `>> file` adds to the end. `2>` and `2>>` do the same for errors.",
+        "Never send output to the file the command is reading: `sort list > list` leaves it empty. Write to a new file, then copy it back with `cp new list`. That keeps the owner, permissions and SELinux label of `list`, which a rename would replace.",
         "A single `>` in the wrong place destroys a configuration file. When you add a line to an existing file, use `>>` and read the file afterwards. `set -o noclobber` makes the shell refuse to overwrite with `>`, and `>|` forces it."
       ],
       "walk": [

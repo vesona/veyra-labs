@@ -265,6 +265,15 @@
       }
     },
     {
+      "id": "appvol-on",
+      "type": "rhcsa_storage_vg",
+      "label": "The group {vg} is on /dev/{diska}",
+      "args": {
+        "group": "{vg}",
+        "disk": "{diska}"
+      }
+    },
+    {
       "id": "appvol-2",
       "type": "rhcsa_storage_partition",
       "label": "The LVM partition on /dev/{diska} has the size asked for",
@@ -332,7 +341,8 @@
       "label": "{swap} MiB of new swap is in use",
       "args": {
         "min": "{low}",
-        "max": "{high}"
+        "max": "{high}",
+        "on": "{diska}"
       }
     },
     {
@@ -723,7 +733,8 @@
       "type": "rhcsa_network_search",
       "label": "lab.example is searched",
       "args": {
-        "domain": "lab.example"
+        "domain": "lab.example",
+        "device": "enp2s0"
       }
     },
     {
@@ -922,6 +933,7 @@
         "text": "After removing /{where}, create a partition of type LVM, about 1.5 GiB, on /dev/{diska} and on it a volume group {vg} with {pe} MiB extents, in it a volume {lv} of {count} extents with XFS, labelled {label} and mounted on /srv/{dir} by that label.",
         "checks": [
           "appvol-1",
+          "appvol-on",
           "appvol-2",
           "appvol-3",
           "appvol-4"

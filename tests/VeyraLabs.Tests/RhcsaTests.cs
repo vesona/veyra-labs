@@ -35,8 +35,10 @@ public sealed class RhcsaTests
             Assert.Contains(await Failing(exercise, []), c => !exercise.Checks.Single(x => x.Id == c).Collateral);
             foreach (var way in (Way[])[new("solution", exercise.Solution), .. plan.Fix ?? []])
             {
-                var failing = await Failing(exercise, Filled(way.Run));
-                Assert.True(failing.Count == 0, $"{i} {way.Name}: {string.Join(", ", failing)}");
+                // What the shell answered is part of the message, so that a failure that does not come back can still be explained.
+                var errors = new List<string>();
+                var failing = await Failing(exercise, Filled(way.Run), errors);
+                Assert.True(failing.Count == 0, $"{i} {way.Name}: {string.Join(", ", failing)}\n{string.Join('\n', errors)}");
             }
             foreach (var way in plan.Unsafe ?? [])
             {
@@ -94,9 +96,9 @@ public sealed class RhcsaTests
     internal static string[] Fill(ExerciseDefinition filled, string[] lines) =>
         [.. lines.Select(l => filled.Variables.Aggregate(l, (text, v) => text.Replace("{" + v.Key + "}", v.Value[0])))];
 
-    internal static async Task<List<string>> Failing(ExerciseDefinition exercise, string[] lines)
+    internal static async Task<List<string>> Failing(ExerciseDefinition exercise, string[] lines, List<string>? errors = null)
     {
-        var lab = Work(exercise, lines);
+        var lab = Work(exercise, lines, (line, result) => { if (result.Code != 0) errors?.Add($"{line} => {result.Error}"); });
         var probes = exercise.Checks.Select(c => Veyra.Labs.Environments.RockyCatalog.Instance.Probe(c.Condition)).ToList();
         var output = await lab.RunChecksAsync([.. probes.Select(p => p.Command)], CancellationToken.None);
         return [.. exercise.Checks.Where((_, i) => !probes[i].Passes(output[i])).Select(c => c.Id)];

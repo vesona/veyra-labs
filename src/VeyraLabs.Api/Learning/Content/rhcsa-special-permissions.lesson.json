@@ -80,6 +80,11 @@
       ],
       "walk": [
         {
+          "command": "touch f1\nchmod 644 f1",
+          "output": "",
+          "note": "An empty file to try it on, in a root shell."
+        },
+        {
           "command": "chmod u+s f1; ls -l f1\nchmod u+x f1; ls -l f1",
           "output": "-rwSr--r--. 1 root root 0 Dec 29 17:33 f1\n-rwsr--r--. 1 root root 0 Dec 29 17:33 f1",
           "note": "Capital first, small once execute is there."

@@ -27,6 +27,11 @@
           "note": "The Rocky default."
         },
         {
+          "command": "su - ana",
+          "output": "",
+          "note": "Continue as ana, from a root shell."
+        },
+        {
           "command": "umask 027\ntouch a; mkdir d\nls -ld a d",
           "output": "-rw-r-----. 1 ana ana 0 Dec 29 17:33 a\ndrwxr-x---. 2 ana ana 6 Dec 29 17:33 d",
           "note": "Run as ana. Others get nothing."
@@ -35,6 +40,11 @@
           "command": "rm -r a d\numask 002\ntouch a; mkdir d\nls -ld a d",
           "output": "-rw-rw-r--. 1 ana ana 0 Dec 29 17:33 b\ndrwxrwxr-x. 2 ana ana 6 Dec 29 17:33 e",
           "note": "A mask changes new files, so the old ones are removed first. Group members can now write."
+        },
+        {
+          "command": "exit",
+          "output": "",
+          "note": "Back to the root shell. The mask of that login is gone with it."
         }
       ]
     },

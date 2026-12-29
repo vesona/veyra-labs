@@ -47,6 +47,13 @@
       }
     },
     {
+      "op": "rhcsa_software_package",
+      "args": {
+        "name": "tuned",
+        "state": "present"
+      }
+    },
+    {
       "op": "rhcsa_software_offline",
       "args": {}
     },

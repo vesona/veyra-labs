@@ -56,7 +56,7 @@
     "Write a direct autofs map"
   ],
   "hints": [
-    "autofs reads a master map that says which folders it watches, and a map that says what goes there.",
+    "autofs mounts a shared folder only when someone uses it. A master map says which folders it watches, and a map says what goes there.",
     "A map for a full path is a direct map, and the master map names it with /-.",
     "Files ending .autofs in /etc/auto.master.d are part of the master map. The service must be enabled.",
     "echo '/- /etc/auto.data' | sudo tee /etc/auto.master.d/data.autofs; echo '/data/{share} -rw serverb:/shares/{share}' | sudo tee /etc/auto.data; sudo systemctl enable --now autofs"

@@ -15,7 +15,7 @@
     "shell scripts",
     "loops"
   ],
-  "ticket": "Write /usr/local/bin/check-users. It takes a file with one user name per line and prints, for each name in order, \"NAME: present\" or \"NAME: missing\". /root/names.txt is an example, but any such file must work.",
+  "ticket": "Write the script /usr/local/bin/check-users and make it executable. It takes a file with one user name per line and prints, for each name in order, \"NAME: present\" or \"NAME: missing\". /root/names.txt is an example, but any such file must work.",
   "operations": [
     {
       "op": "rhcsa_tools_names"

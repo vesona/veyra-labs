@@ -55,7 +55,7 @@
     "Show a process's niceness"
   ],
   "hints": [
-    "There is a command for changing the priority of something that already runs.",
+    "Niceness is how much a program gives way to others: a higher number means lower priority. One command changes it for a program that already runs.",
     "Find the process number with pgrep -f {name}. renice takes a niceness and a process number.",
     "After renice, ps can show the niceness column: ps -o pid,ni,cmd -p NUMBER.",
     "sudo renice -n {nice} -p $(pgrep -f /usr/local/bin/{name}) && ps -o pid,ni,cmd -p $(pgrep -f /usr/local/bin/{name}) | sudo tee /root/priority.txt"

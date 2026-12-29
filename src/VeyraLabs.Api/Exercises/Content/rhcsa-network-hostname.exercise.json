@@ -16,7 +16,7 @@
     "networking",
     "name-resolution"
   ],
-  "ticket": "Give this server the host name {name}.lab.example, so that it keeps it. The team also wants to reach the file service at 172.25.250.11 by the name files.lab.example, without any change on the DNS server.",
+  "ticket": "Give this server the host name {name}.lab.example, and keep it after a restart. The team also wants to reach the file service at 172.25.250.11 by the name files.lab.example, without any change on the DNS server.",
   "variables": {
     "name": [
       "web1",

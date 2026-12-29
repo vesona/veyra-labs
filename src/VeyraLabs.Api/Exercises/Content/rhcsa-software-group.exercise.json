@@ -54,7 +54,7 @@
     "Install a package group"
   ],
   "hints": [
-    "Some sets of packages have one name.",
+    "A package group is a set of packages with one name.",
     "dnf group list shows the groups, and dnf group info shows what is in one.",
     "A group name with a space needs quotes.",
     "sudo dnf group install \"Security Tools\""

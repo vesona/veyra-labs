@@ -63,7 +63,7 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
           {today?.title ?? (track.days.length ? 'Every day of the plan is done' : 'The study plan is not written yet')}
         </h2>
         {today?.note && <p className="reading mt-3">{today.note}</p>}
-        {!today && !track.days.length && <p className="mt-3 text-muted">The topics below have the tasks there are.</p>}
+        {!today && !track.days.length && <p className="mt-3 text-muted">All the tasks are listed by topic below.</p>}
         {today && (
           <ol className="mt-4 divide-y divide-line border-y border-line">
             {days[at].map((item) => (

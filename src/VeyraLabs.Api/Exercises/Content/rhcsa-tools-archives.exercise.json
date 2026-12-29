@@ -56,7 +56,7 @@
     "One program makes, lists and unpacks archives. The compression is one more letter.",
     "tar -c creates, -t lists, -x extracts, -f names the archive. -z is gzip, -j bzip2, -J xz.",
     "List the old archive with tar -tf to learn the exact name of the member, then give that name when extracting. -C chooses where.",
-    "sudo tar -cjf ... /srv/webapp ; sudo tar -czf ... /etc/ssh ; sudo tar -xf /root/old-release.tar.xz -C /root/restore release/conf/settings.ini"
+    "sudo mkdir /root/backup /root/restore ; sudo tar -cjf /root/backup/webapp.tar.bz2 /srv/webapp ; sudo tar -czf /root/backup/ssh-config.tar.gz /etc/ssh ; sudo tar -xf /root/old-release.tar.xz -C /root/restore release/conf/settings.ini"
   ],
   "rootCause": "Each compressor has its own tar letter, and a single member can be extracted by its name.",
   "takeaways": [

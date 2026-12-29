@@ -16,7 +16,7 @@
     "storage",
     "lvm"
   ],
-  "ticket": "/data (volume data in group vg0) must be at least 2 GiB, but the group has almost no free space. The disk /dev/vdc is empty and yours to use. Nothing on /data may be lost. This is graded after a restart, as in the exam.",
+  "ticket": "/data (volume data in group vg0) needs to be about 2 GiB, between 2 and 2.2 GiB, but the group has almost no free space. The disk /dev/vdc is empty and yours to use. Nothing on /data may be lost. This is graded after a restart, as in the exam.",
   "operations": [
     {
       "op": "rhcsa_storage_volume",

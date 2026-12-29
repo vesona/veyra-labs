@@ -15,7 +15,7 @@
   "skills": [
     "storage"
   ],
-  "ticket": "The disk /dev/vdb is new and empty. Give it a GPT partition table with two partitions: one of {size} GiB for Linux files, and one of 512 MiB of type Linux swap. Leave /dev/vdc alone. This is graded after a restart, as in the exam.",
+  "ticket": "The disk /dev/vdb is new and empty. Give it a GPT partition table with two partitions: one of {size} GiB of type Linux filesystem, and one of 512 MiB of type Linux swap. Leave /dev/vdc alone. This is graded after a restart, as in the exam.",
   "variables": {
     "size": [
       "1",

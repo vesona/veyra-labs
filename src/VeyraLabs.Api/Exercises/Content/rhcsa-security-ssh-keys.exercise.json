@@ -38,7 +38,7 @@
     "Install a public key on another server"
   ],
   "hints": [
-    "A key pair has a private half that stays here and a public half that goes to the other server.",
+    "An SSH key can replace the password. It has a private half that stays here and a public half that goes to the other server.",
     "ssh-keygen makes the pair. ssh-copy-id puts the public key on the server.",
     "Press Enter at the passphrase questions, then copy the key while you can still log in with the password.",
     "ssh-keygen ; ssh-copy-id student@serverb ; ssh student@serverb"

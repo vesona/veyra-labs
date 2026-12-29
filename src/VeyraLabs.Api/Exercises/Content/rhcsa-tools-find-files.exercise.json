@@ -52,7 +52,7 @@
     "One command can search by owner, size, name and age. Work as root.",
     "find has -user, -size, -name, -mtime and -exec. + means more than, so think about which way round.",
     "-size +10k is bigger than 10 KiB. -mtime +30 is changed more than 30 days ago. cp -p keeps owner, mode and time. Always run find without -delete first.",
-    "sudo mkdir /root/mlopez-files; sudo find /srv/projects -type f -user mlopez -exec cp -p {} /root/mlopez-files/ \\;  then  -size +10k  and  -name \"*.tmp\" -mtime +30 -delete"
+    "sudo mkdir /root/mlopez-files ; sudo find /srv/projects -type f -user mlopez -exec cp -p {} /root/mlopez-files/ \\; ; sudo find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt ; sudo find /srv/projects -type f -name \"*.tmp\" -mtime +30 -delete"
   ],
   "rootCause": "find selects files by any mix of properties and can then copy, list or delete them.",
   "takeaways": [

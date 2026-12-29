@@ -16,7 +16,7 @@
     "journal",
     "log-analysis"
   ],
-  "ticket": "The {name} job reports that something failed. Save the error messages it logged to /root/errors.txt. Only errors, not the ordinary progress messages.",
+  "ticket": "The {name} job reports that something failed. Save the error messages it logged to /root/errors.txt. Only messages of priority error or worse, not the ordinary progress messages.",
   "variables": {
     "name": [
       "order-sync",

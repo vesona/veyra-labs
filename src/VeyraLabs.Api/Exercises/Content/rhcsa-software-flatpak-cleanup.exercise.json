@@ -81,7 +81,7 @@
     "Uninstall Flatpak apps and remove remotes"
   ],
   "hints": [
-    "Look at what is installed and where it came from.",
+    "A remote is a place Flatpak gets apps from, and a runtime holds files that apps share. Look at what is installed and where it came from.",
     "flatpak has commands to uninstall and to delete a remote.",
     "Removing an app leaves its runtime. flatpak uninstall has an option for unused ones.",
     "sudo flatpak uninstall org.example.Timer, sudo flatpak uninstall --unused, sudo flatpak remote-delete oldapps"

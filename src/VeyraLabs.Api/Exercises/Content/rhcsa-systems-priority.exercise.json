@@ -59,7 +59,7 @@
     "Make the priority part of a service"
   ],
   "hints": [
-    "A change to a running process is one thing. What happens to it at the next restart?",
+    "Niceness is how much a program gives way to others: a higher number means lower priority. A change to a running process is one thing. What happens to it at the next restart?",
     "The priority has to be part of the service. A unit can say which niceness it starts with.",
     "Add Nice=10 under [Service], in a drop-in folder /etc/systemd/system/{name}.service.d/. Then reload systemd and restart the service.",
     "sudo mkdir -p /etc/systemd/system/{name}.service.d && printf '[Service]\\nNice=10\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf && sudo systemctl daemon-reload && sudo systemctl restart {name}"

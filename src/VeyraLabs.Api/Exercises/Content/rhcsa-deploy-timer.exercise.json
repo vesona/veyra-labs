@@ -51,7 +51,7 @@
   "hints": [
     "A timer does not run a command itself. What does it start?",
     "Two files in /etc/systemd/system with the same name: {name}.service and {name}.timer.",
-    "The service is Type=oneshot with ExecStart. The timer has OnCalendar=*:0/10 under [Timer] and WantedBy=timers.target under [Install]. Enable the timer, not the service.",
+    "The service is Type=oneshot (it runs once and stops) with ExecStart. The timer has OnCalendar=*:0/10 under [Timer] and WantedBy=timers.target under [Install]. Enable the timer, not the service.",
     "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service; printf '[Timer]\\nOnCalendar=*:0/10\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer; sudo systemctl daemon-reload; sudo systemctl enable --now {name}.timer"
   ],
   "rootCause": "There was no unit to start the script.",

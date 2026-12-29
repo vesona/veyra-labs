@@ -51,7 +51,7 @@
     "Ordinary rwx bits say who gets in. Two special bits handle the group of new files and who may delete.",
     "setgid on a folder gives new files its group. The sticky bit lets only the owner of a file delete it.",
     "In a four-digit mode the first digit is 2 for setgid and 1 for sticky; add them.",
-    "sudo groupadd editors ; sudo usermod -aG editors amira (and bogdan) ; sudo mkdir /srv/editors ; sudo chgrp editors /srv/editors ; sudo chmod 3770 /srv/editors"
+    "sudo groupadd editors ; sudo usermod -aG editors amira ; sudo usermod -aG editors bogdan ; sudo mkdir /srv/editors ; sudo chgrp editors /srv/editors ; sudo chmod 3770 /srv/editors"
   ],
   "rootCause": "A shared folder needs group write, setgid for the group of new files, nothing for others, and the sticky bit.",
   "takeaways": [

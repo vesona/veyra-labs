@@ -15,7 +15,7 @@
   "skills": [
     "networking"
   ],
-  "ticket": "Set up enp2s0 so that after every restart it has 192.168.50.{host}/24 and fd00:50::{host}/64, both set by hand, with the IPv6 gateway fd00:50::1. It must also search the domain lab.example and ask 192.168.50.1 for names.",
+  "ticket": "Set up enp2s0 so that after every restart it has 192.168.50.{host}/24 and fd00:50::{host}/64, both set by hand, with the IPv6 gateway fd00:50::1. Its DNS server is 192.168.50.1 and its DNS search domain is lab.example.",
   "variables": {
     "host": [
       "20",

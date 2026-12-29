@@ -24,6 +24,7 @@ public static class PlaceJobs
         new("network-first", 1, ["networking"]),
         new("network-visitors", 2, ["networking"]),
         new("network-offices", 2, ["networking"]),
+        new("network-repair", 3, ["networking"]),
         new("warehouse-outage", 2, ["networking"]),
         new("warehouse-bench", 2, ["networking"]),
         new("warehouse-ups", 2, ["networking"]),

@@ -66,6 +66,82 @@ public class DrillTests
         Assert.True(answered > 0);
     }
 
+    // SPOILERS: these work the routing drills out again from what the learner sees.
+    // SPOILERS: these read each capture again and reach the answer on their own.
+    [Fact]
+    public void Capture_drills_agree_with_what_the_capture_shows()
+    {
+        var byId = Drills.All.ToDictionary(k => k.Id);
+        var seen = new HashSet<string>();
+        for (var seed = 1; seed <= 1000; seed++)
+        {
+            var dns = byId["capture-dns"].Make(new Random(seed));
+            var meaning = dns.Output.Contains("NXDomain") ? 1 : dns.Output.Contains("ServFail") ? 2 : dns.Output.Contains(" 1/0/0 A ") ? 0 : 3;
+            Check(dns, meaning, Regex.Match(dns.Output, @"> (\S+)\.53: ").Groups[1].Value);
+
+            var ping = byId["capture-ping"].Make(new Random(seed));
+            var far = !ping.Output.Contains(" is-at ") ? 0 : ping.Output.Contains("echo reply") ? 2 : 1;
+            Check(ping, far, Regex.Match(ping.Output, @"who-has (\S+) tell").Groups[1].Value);
+
+            var icmp = byId["capture-icmp"].Make(new Random(seed));
+            var said = icmp.Output.Contains("udp port") ? 0 : icmp.Output.Contains("ICMP net ") ? 1 : icmp.Output.Contains("admin prohibited") ? 2 : 3;
+            Check(icmp, said, Regex.Match(icmp.Output, @" IP (\S+) > ").Groups[1].Value);
+        }
+        // Every outcome of every kind comes up.
+        Assert.Equal(11, seen.Count);
+
+        void Check(Drill drill, int meaning, string address)
+        {
+            var (first, second) = (drill.Fields[0], drill.Fields[1]);
+            seen.Add(first.Answer);
+            Assert.Equal(first.Choices![meaning], first.Answer);
+            Assert.Equal(address, second.Answer);
+            Assert.True(Drills.Matches(first, first.Answer.ToUpperInvariant()));
+            Assert.True(Drills.Matches(second, $" {address} "));
+            Assert.False(Drills.Matches(first, first.Choices[(meaning + 1) % first.Choices.Length]));
+        }
+    }
+
+    [Fact]
+    public void Routing_drills_agree_with_independent_working()
+    {
+        static bool Covers(string route, uint address)
+        {
+            if (route == "default") return true;
+            var parts = route.Split('/');
+            var mask = Mask64(int.Parse(parts[1]));
+            return (address & mask) == (ToUInt(parts[0]) & mask);
+        }
+        var byId = Drills.All.ToDictionary(k => k.Id);
+        for (var seed = 1; seed <= 1000; seed++)
+        {
+            var longest = byId["route-longest"].Make(new Random(seed));
+            var target = ToUInt(Regex.Match(longest.Prompt, @"\d+\.\d+\.\d+\.\d+").Value);
+            var best = Regex.Matches(longest.Output, @"^(\S+) via (\S+)", RegexOptions.Multiline)
+                .Where(m => Covers(m.Groups[1].Value, target))
+                .OrderByDescending(m => m.Groups[1].Value == "default" ? 0 : int.Parse(m.Groups[1].Value.Split('/')[1]))
+                .First().Groups[2].Value;
+            Assert.Equal(best, longest.Fields[0].Answer);
+
+            var metric = byId["route-metric"].Make(new Random(seed));
+            var lowest = Regex.Matches(metric.Output, @"via (\S+) .*metric (\d+)").MinBy(m => int.Parse(m.Groups[2].Value))!;
+            Assert.Equal(lowest.Groups[1].Value, metric.Fields[0].Answer);
+
+            var arp = byId["route-arp"].Make(new Random(seed));
+            var own = Regex.Match(arp.Output, @"UP\s+(\S+)/(\d+)");
+            var to = Regex.Match(arp.Prompt, @"\d+\.\d+\.\d+\.\d+").Value;
+            var via = Regex.Match(arp.Output, @"default via (\S+)").Groups[1].Value;
+            var mask = Mask64(int.Parse(own.Groups[2].Value));
+            var near = (ToUInt(to) & mask) == (ToUInt(own.Groups[1].Value) & mask);
+            Assert.Equal(near ? to : via, arp.Fields[0].Answer);
+            Assert.NotEqual(own.Groups[1].Value, to);
+            Assert.NotEqual(via, to);
+            // Written another way it is still right; the other candidate is not.
+            Assert.True(Drills.Matches(arp.Fields[0], $" {arp.Fields[0].Answer} "));
+            Assert.False(Drills.Matches(arp.Fields[0], near ? via : to));
+        }
+    }
+
     private static uint ToUInt(string ip)
     {
         var bytes = IPAddress.Parse(ip).GetAddressBytes();

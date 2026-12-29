@@ -1,6 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { post, request, useApi } from '../lib/api'
+import { answered as counted, beats, clock, emptyRound, finished, ROUND, type Round } from '../lib/drillRound'
 import { usePrefs } from '../lib/prefs'
 import { Alert, Button, Section, cn } from './ui'
 
@@ -10,6 +11,10 @@ type Drill = { id: string; seed: number; topic: string; title: string; prompt: s
 type Result = { correct: boolean; fields: { correct: boolean; answer: string }[]; explanation: string }
 
 const PICKED = 'veyralabs.networking.pick'
+const BEST = 'veyralabs.networking.best'
+const bests = (): Record<string, Round> => {
+  try { return JSON.parse(localStorage.getItem(BEST) ?? '{}') as Record<string, Round> } catch { return {} }
+}
 // Kept outside the page, so that moving between the tabs does not start the count again.
 const tally = { right: 0, done: 0 }
 
@@ -47,6 +52,16 @@ export default function Networking() {
     form.current?.querySelector('input')?.focus({ preventScroll: true })
     form.current?.closest('section')?.scrollIntoView({ block: 'nearest' })
   }, [drill])
+  // A timed round, when one is on. The clock runs only while a question is waiting for its answer.
+  const [round, setRound] = useState<Round & { record?: boolean }>()
+  const [shown, setShown] = useState(0)
+  const [now, setNow] = useState(0)
+  const timing = !!round && !finished(round) && !!drill && !result
+  useEffect(() => {
+    if (!timing) return
+    const tick = setInterval(() => setNow(Date.now()), 250)
+    return () => clearInterval(tick)
+  }, [timing])
 
   const load = useCallback((from: Kind[], wanted: string) => {
     const kind = choose(from, wanted, last.current)
@@ -58,6 +73,7 @@ export default function Networking() {
       if (mine !== turn.current) return
       last.current = next.id
       setDrill(next)
+      setShown(Date.now())
       setAnswers(next.fields.map(() => ''))
       setResult(undefined)
       setBusy(false)
@@ -77,6 +93,7 @@ export default function Networking() {
   const picked = kinds.some((k) => k.id === pick || `topic:${k.topic}` === pick) ? pick : ''
   const change = (next: string) => {
     localStorage.setItem(PICKED, next)
+    setRound(undefined)
     setPick(next)
   }
   const answer = (at: number, value: string) => setAnswers((now) => now.map((a, i) => (i === at ? value : a)))
@@ -84,7 +101,7 @@ export default function Networking() {
   const check = async (event: FormEvent) => {
     event.preventDefault()
     if (!drill || result || busy || !complete) return
-    const mine = turn.current
+    const mine = turn.current, took = Date.now() - shown
     setBusy(true)
     setFailure('')
     try {
@@ -93,12 +110,26 @@ export default function Networking() {
       tally.done++
       if (answered.correct) tally.right++
       setResult(answered)
+      if (round && !finished(round)) {
+        const next = counted(round, answered.correct, took)
+        // Each choice of drills keeps its own best round.
+        const key = picked || 'mixed', kept = bests()
+        const record = finished(next) && beats(next, kept[key])
+        if (record) localStorage.setItem(BEST, JSON.stringify({ ...kept, [key]: next }))
+        setRound({ ...next, record })
+      }
     } catch (e) {
       if (mine !== turn.current) return
       setFailure((e as Error).message)
     }
     setBusy(false)
   }
+
+  const startRound = () => {
+    setRound(emptyRound)
+    load(kinds, picked)
+  }
+  const best = bests()[picked || 'mixed']
 
   return (
     <div className="appear">
@@ -115,7 +146,15 @@ export default function Networking() {
             ))}
           </select>
         </label>
-        {tally.done > 0 && <span className="tabular-nums">{tally.right} of {tally.done} right this session</span>}
+        <span className="flex flex-wrap items-center gap-3">
+          {tally.done > 0 && <span className="tabular-nums">{tally.right} of {tally.done} right this session</span>}
+          {round && !finished(round)
+            ? <>
+              <span className="tabular-nums">Question {Math.min(ROUND, round.asked + (result ? 0 : 1))} of {ROUND}, {clock(round.ms + (timing ? Math.max(0, now - shown) : 0))}</span>
+              <Button variant="ghost" size="sm" onClick={() => setRound(undefined)}>Stop</Button>
+            </>
+            : <Button variant="secondary" size="sm" disabled={busy} onClick={startRound}>Time {ROUND} questions</Button>}
+        </span>
       </div>
 
       {drill && (
@@ -164,6 +203,12 @@ export default function Networking() {
                 <p className="font-semibold">{result.correct ? 'Right.' : 'Not quite.'}</p>
                 <p className="reading whitespace-pre-line">{result.explanation}</p>
               </div>
+            )}
+            {round && finished(round) && result && (
+              <p role="status" className="note appear mt-4">
+                <span className="font-semibold">{round.right} of {ROUND} right in {clock(round.ms)}.</span>{' '}
+                {round.record ? 'Your best so far.' : best ? `Your best is ${best.right} of ${ROUND} in ${clock(best.ms)}.` : ''}
+              </p>
             )}
             <div className="mt-4">
               {result

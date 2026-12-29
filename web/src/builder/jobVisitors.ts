@@ -11,7 +11,7 @@ const desks = (w: Wired) => staff(w).filter((n) => n.kind === 'pc')
 // Each rule is asked of the switch as it runs now, and of what it would come back with after a power cut.
 
 /** Staff print, and the visitor is connected but reaches none of them. */
-function apart(w: Wired, saved = false): Fault | undefined {
+export function apart(w: Wired, saved = false): Fault | undefined {
   if (!linkAt(w, GUEST, 1)) return { node: GUEST, says: 'The visitor’s laptop has no cable. Visitors are to be kept apart, not cut off.' }
   const cut = desks(w).find((d) => !reach(w, d.id, 'printer', saved))
   if (cut) return { node: cut.id, says: `${cut.name} cannot print. The staff computers and the printer need to stay together.` }
@@ -20,7 +20,7 @@ function apart(w: Wired, saved = false): Fault | undefined {
 }
 
 /** The visitor and the staff all get out to the internet. */
-function online(w: Wired, saved = false): Fault | undefined {
+export function online(w: Wired, saved = false): Fault | undefined {
   const cut = desks(w).find((d) => !reach(w, d.id, 'internet', saved))
   if (cut) return { node: cut.id, says: `${cut.name} has lost the internet. Follow the way from that computer to the router.` }
   if (reach(w, GUEST, 'internet', saved)) return

@@ -156,8 +156,8 @@ public sealed class RhcsaAccountsTests
         Assert.Equal("0022\n", Run(shell, "umask").Output);
         Run(shell, "umask 027");
         Run(shell, "touch f; mkdir d");
-        Assert.Matches("-rw-r----- .* f\\n", Run(shell, "ls -l").Output);
-        Assert.Matches("drwxr-x--- .* d\\n", Run(shell, "ls -l").Output);
+        Assert.Matches("-rw-r-----\\. .* f\\n", Run(shell, "ls -l").Output);
+        Assert.Matches("drwxr-x---\\. .* d\\n", Run(shell, "ls -l").Output);
         Run(shell, "exit");
         Assert.Equal("student", shell.User);
         Assert.Equal("0022\n", Run(shell, "umask").Output);

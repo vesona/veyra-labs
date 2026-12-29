@@ -58,6 +58,8 @@ public sealed class HelperTests : IDisposable
         var asked = 0;
         foreach (var exercise in library.Offering)
         {
+            // RHCSA tasks keep the partner locked until commands have been run; RhcsaTutorTests covers them.
+            if (exercise.Category == "RHCSA") continue;
             var started = await _http.PostAsJsonAsync("/api/attempts", new { exerciseId = exercise.Id, seed = 1 });
             // Some need a lab VM, and have no simulated server to start on.
             if (!started.IsSuccessStatusCode) continue;

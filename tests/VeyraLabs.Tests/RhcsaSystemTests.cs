@@ -17,8 +17,9 @@ public sealed class RhcsaSystemTests
     public static TheoryData<string> Tasks() => [.. Library().All.Select(d => d.Id)
         .Where(id => (id.StartsWith("rhcsa-systems-", StringComparison.Ordinal) || id.StartsWith("rhcsa-deploy-", StringComparison.Ordinal)) && Mine(id))];
 
-    private static bool Mine(string id) => Library().Find(id)!.Operations.All(o => o.Op.StartsWith("rhcsa_system", StringComparison.Ordinal) || o.Op == "rhcsa_server")
-        || id is "rhcsa-deploy-broken-report" or "rhcsa-systems-contractor-cleanup";
+    // Boot targets, the root password and the boot loader are the networking and boot area's.
+    private static bool Mine(string id) => id is not ("rhcsa-systems-boot-target" or "rhcsa-systems-root-password" or "rhcsa-systems-bootloader") && (Library().Find(id)!.Operations.All(o => o.Op.StartsWith("rhcsa_system", StringComparison.Ordinal) || o.Op == "rhcsa_server")
+        || id is "rhcsa-deploy-broken-report" or "rhcsa-systems-contractor-cleanup");
 
     private static (SimulatedLab Lab, ExerciseDefinition Exercise, Clock Time) Start(string id, int seed = 1)
     {

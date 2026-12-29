@@ -10,7 +10,9 @@ public sealed class RhcsaToolsTests
     private static readonly ExerciseLibrary Library = new() { Chosen = () => "rocky" };
 
     private static bool Mine(string id) => id.StartsWith("rhcsa-tools-", StringComparison.Ordinal) || id.StartsWith("rhcsa-scripts-", StringComparison.Ordinal)
-        || id.StartsWith("rhcsa-files-", StringComparison.Ordinal) || id.StartsWith("rhcsa-security-ssh-", StringComparison.Ordinal);
+        // The disk tasks under files are the storage area's, and RhcsaTests runs them.
+        || id.StartsWith("rhcsa-files-", StringComparison.Ordinal) && id is not ("rhcsa-files-ext4" or "rhcsa-files-vfat-label" or "rhcsa-files-grow-ext4")
+        || id.StartsWith("rhcsa-security-ssh-", StringComparison.Ordinal);
 
     public static TheoryData<string> Tasks() => [.. Library.All.Where(d => Mine(d.Id)).Select(d => d.Id)];
 
@@ -170,7 +172,7 @@ public sealed class RhcsaToolsTests
         shell.Answer("student");
         Assert.Equal("serverb\n", shell.Run("hostname").Output);
         Assert.Contains("Connection to serverb closed.", shell.Run("exit").Output);
-        Assert.Equal("servera\n", shell.Run("hostname").Output);
+        Assert.Equal("servera.lab.example\n", shell.Run("hostname").Output);
     }
 
     [Fact]

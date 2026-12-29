@@ -261,20 +261,20 @@ e -G lists supplementary groups. -g sets the primary group and -c only writes a 
 ? Which command removes the user kim together with kim's home folder?
 + userdel -r kim
 - userdel kim
-- userdel -f kim
+- userdel -Z kim
 - usermod -L kim
 h You need an option that also removes files.
 e userdel -r removes the home folder and mail spool. Without it they stay, and usermod -L only locks the password.
 = rocky-ex-shadow-bang 2
-? A line in /etc/shadow starts  dev1:!!:20000:  What does the !! mean?
+? A line in /etc/shadow starts  dev1:!:20000:  What does the ! mean?
 + No password can be used to sign in
 - The password has to be changed now
 - The account has passed its end date
 - The password is an empty string
 h A valid password hash never looks like that.
-e A password field that is not a valid hash, such as one starting with !, means password sign-in is not possible. An empty field would mean no password is asked.
+e A password field that is not a valid hash, such as a lone !, means password sign-in is not possible. An empty field would mean no password is asked.
 = rocky-ex-chage-E 2
-? Which command makes the account temp stop working after 31 March 2027?
+? Which command makes the account temp stop working on 31 March 2027?
 + chage -E 2027-03-31 temp
 - chage -M 2027-03-31 temp
 - chage -I 2027-03-31 temp
@@ -327,7 +327,7 @@ e With - (or -l), su starts a login shell: ana's home folder, PATH and variables
 - sudo -k
 - sudo -l
 - su - with your password
-h The option is the first letter of "initial" sign-in.
+h The option is short for --login.
 e sudo -i runs root's login shell after checking your password. su - would ask for root's password instead.
 = rocky-ex-sudoers-line 2
 ? What does the line  %ops ALL=(ALL) NOPASSWD: ALL  in a sudoers file allow?
@@ -526,7 +526,7 @@ e /var/log/journal is on disk. /run is in memory and is emptied at reboot. See j
 
 # log-analysis
 = rocky-ex-journal-unit-line 2
-? A journal line reads  Dec 30 10:12:01 web1 sshd[812]: Failed password for ana from 192.0.2.9  What is 812?
+? A journal line reads  Dec 30 10:12:01 web1 sshd-session[812]: Failed password for ana from 192.0.2.9  What is 812?
 + The process ID of sshd
 - The port that ana used
 - The number of failed tries
@@ -609,7 +609,7 @@ e systemctl poweroff (or shutdown -h now) stops the system and powers off. reboo
 - /mnt/root
 - /boot
 h The boot stops inside a temporary system in memory.
-e At rd.break you are in the initial RAM disk. The installed system is mounted on /sysroot, at first read-only.
+e At rd.break you are in the initial RAM disk. The installed system is mounted on /sysroot, read-only until you remount it.
 = rocky-ex-autorelabel 2
 ? You changed the root password from a recovery shell at boot. Which command makes SELinux fix the labels at the next boot?
 + touch /.autorelabel
@@ -617,7 +617,7 @@ e At rd.break you are in the initial RAM disk. The installed system is mounted o
 - restorecon /root
 - touch /etc/selinux/config
 h An empty file in the top folder is the signal.
-e The file /.autorelabel makes the next boot relabel the files, including the /etc/shadow that passwd rewrote without a policy loaded.
+e The file /.autorelabel makes the next boot relabel the files, so that files written without a loaded policy, such as /etc/shadow after passwd, get their labels back.
 
 # systemd
 = rocky-ex-man-kernel-cmdline 2
@@ -814,7 +814,7 @@ e The type is swap and the mount point field is none. The other lines put swap i
 ? Which command shows how full each mounted filesystem is, in readable units, with its type?
 + df -hT
 - du -sh
-- lsblk -f
+- fdisk -l
 - vgs
 h One command reports on filesystems, another adds up folders.
 e df -h shows size, use and free space per filesystem and -T adds the type. du adds up the size of files.
@@ -830,13 +830,13 @@ d 9
 h It is the third field, and its name ends in _t.
 e The type is the third part of user:role:type:level. Targeted policy rules are mainly about which types may do what.
 = rocky-ex-fcontext-pattern 2
-? Which path pattern covers the folder /srv/site and everything inside it in semanage fcontext?
+? Which path pattern covers the folder /srv/site and everything inside it, and no other path?
 + "/srv/site(/.*)?"
 - "/srv/site/*"
 - "/srv/site.*"
 - "/srv/site/"
 h It is a regular expression, not a shell pattern.
-e (/.*)? means "optionally a slash and anything after it", so it matches the folder itself and all below. See semanage-fcontext(8).
+e (/.*)? means "optionally a slash and anything after it", so it matches the folder itself and all below. "/srv/site.*" would also match /srv/site2. See semanage-fcontext(8).
 = rocky-ex-fcontext-list 2
 ? Which command lists only the file label rules that were added or changed on this server?
 + semanage fcontext -l -C
@@ -1095,7 +1095,7 @@ e ssh-copy-id installs the public key on the server. The scp line would copy the
 + 600
 - 777
 - 666
-- 755
+- 664
 h Only its owner needs to write or even read it.
 e sshd with StrictModes refuses keys when others can write the file or folders above it. 600 keeps it private.
 
@@ -1125,13 +1125,13 @@ e _netdev makes systemd treat it as a network mount. noauto skips it at boot, an
 h A direct map has no parent folder of its own.
 e In a direct map the key is a full path such as /mnt/docs. In an indirect map it is a name below the folder in the master map. See autofs(5).
 = rocky-ex-autofs-options 2
-? What is wrong with this autofs map line?  docs rw nas:/exports/docs
+? What is wrong with this line in an indirect autofs map?  docs rw nas:/exports/docs
 + The options need a leading hyphen
 - The key must be a full path
 - The server must be named last
 - Options are not allowed in maps
 h Compare how options are marked in autofs(5).
-e A map entry is key, -options, location. Written without the hyphen, rw is read as part of the location.
+e A map entry is key, -options, location. Options must start with a hyphen. See autofs(5).
 = rocky-ex-autofs-master-file 1
 ? In which folder can you add your own autofs master map file, ending in .autofs?
 + /etc/auto.master.d/
@@ -1180,7 +1180,7 @@ e */10 in the minute field means every 10 minutes, 8-17 is the hour range and 1-
 h Combine "edit" with "user".
 e -e edits and -u picks the user. -l only lists, and -r removes the whole crontab without asking.
 = rocky-ex-at-remove 1
-? Which command removes the waiting at job number 4?
+? Which command removes the pending at job number 4?
 + atrm 4
 - atq 4
 - at -l 4
@@ -1232,13 +1232,13 @@ e iburst sends a quick series of requests at start, so the first update comes so
 
 # shell
 = rocky-ex-test-d 1
-? Which test is true when $path is an existing folder?
+? Which test is true only if $path is an existing folder?
 + [ -d "$path" ]
 - [ -f "$path" ]
 - [ -x "$path" ]
 - [ -n "$path" ]
 h The letter is the first of "directory".
-e -d tests for a directory and -f for a regular file. -n only asks whether the text is not empty.
+e -d tests for a directory and -f for a regular file. -x and -n can also be true for a folder, but not only for a folder.
 = rocky-ex-var-dollar-zero 2
 ? Inside a script, what does $1 hold?
 + The first argument given to it

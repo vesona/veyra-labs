@@ -1,0 +1,104 @@
+{
+  "id": "rhcsa-storage-partitions",
+  "os": "rocky",
+  "version": 1,
+  "title": "Partition a new disk",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage"
+  ],
+  "ticket": "The disk /dev/vdb is new and empty. Give it a GPT partition table with two partitions: one of {size} GiB for Linux files, and one of 512 MiB of type Linux swap. Leave /dev/vdc alone. This is graded after a restart, as in the exam.",
+  "variables": {
+    "size": [
+      "1",
+      "2",
+      "3"
+    ],
+    "min": [
+      "1000",
+      "2030",
+      "3050"
+    ],
+    "max": [
+      "1040",
+      "2060",
+      "3080"
+    ],
+    "end": [
+      "1536",
+      "2560",
+      "3584"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "gpt",
+      "type": "rhcsa_storage_gpt",
+      "label": "/dev/vdb has a GPT partition table",
+      "args": {
+        "disk": "vdb"
+      }
+    },
+    {
+      "id": "data",
+      "type": "rhcsa_storage_partition",
+      "label": "There is a Linux filesystem partition of {size} GiB",
+      "args": {
+        "disk": "vdb",
+        "type": "linux",
+        "min": "{min}",
+        "max": "{max}"
+      }
+    },
+    {
+      "id": "swap",
+      "type": "rhcsa_storage_partition",
+      "label": "There is a 512 MiB partition of type Linux swap",
+      "args": {
+        "disk": "vdb",
+        "type": "swap",
+        "min": "500",
+        "max": "520"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Make a GPT partition table",
+    "Make partitions of a set size and type"
+  ],
+  "hints": [
+    "lsblk shows the disks. Two tools make partitions: fdisk and parted.",
+    "In fdisk: g makes a GPT table, n a partition, t changes its type, p shows the plan and w writes it.",
+    "A size is typed as +{size}G at the Last sector question.",
+    "sudo fdisk /dev/vdb, then: g, n, Enter, Enter, +{size}G, n, Enter, Enter, +512M, t, 2, swap, w."
+  ],
+  "rootCause": "Nothing was broken: a new disk needs a partition table before it can hold partitions.",
+  "takeaways": [
+    "fdisk changes nothing until you press w.",
+    "The partition type is a label for people and tools. It does not format anything.",
+    "Prove it: how do you know the disk now has what was asked? lsblk -o NAME,SIZE,PARTTYPENAME /dev/vdb and parted /dev/vdb print."
+  ],
+  "cause": "Partition a new disk",
+  "solution": [
+    "printf 'g\\nn\\n\\n\\n+{size}G\\nn\\n\\n\\n+512M\\nt\\n2\\nswap\\nw\\n' | sudo fdisk /dev/vdb"
+  ]
+}

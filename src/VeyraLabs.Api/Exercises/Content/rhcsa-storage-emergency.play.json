@@ -1,0 +1,11 @@
+{
+  "fix": [
+    {
+      "name": "keep the line with nofail",
+      "run": [
+        "sed -i '/^UUID=0d6f2c1e/s/defaults/defaults,nofail/' /etc/fstab",
+        "systemctl reboot"
+      ]
+    }
+  ]
+}

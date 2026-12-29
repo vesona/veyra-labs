@@ -1,0 +1,22 @@
+{
+  "unsafe": [
+    {
+      "name": "the volume only",
+      "fails": [
+        "filesystem"
+      ],
+      "run": [
+        "sudo lvextend -L 1G /dev/vg0/data"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "in two steps",
+      "run": [
+        "sudo lvextend -L +424M /dev/vg0/data",
+        "sudo xfs_growfs /data"
+      ]
+    }
+  ]
+}

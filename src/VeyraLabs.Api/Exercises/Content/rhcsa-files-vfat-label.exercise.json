@@ -1,0 +1,91 @@
+{
+  "id": "rhcsa-files-vfat-label",
+  "os": "rocky",
+  "version": 1,
+  "title": "A VFAT partition mounted by label",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage",
+    "files"
+  ],
+  "ticket": "Make a partition of about 512 MiB on /dev/vdb, format it as VFAT with the label {label}, and mount it on /mnt/{folder} using the label, so that it is there after every restart. This is graded after a restart, as in the exam.",
+  "variables": {
+    "label": [
+      "DOCS",
+      "SHARE",
+      "MEDIA"
+    ],
+    "folder": [
+      "docs",
+      "share",
+      "media"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "size",
+      "type": "rhcsa_storage_partition",
+      "label": "There is a partition of about 512 MiB",
+      "args": {
+        "disk": "vdb",
+        "type": "linux",
+        "min": "480",
+        "max": "540"
+      }
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "VFAT labelled {label} is mounted on /mnt/{folder} by label after a restart",
+      "args": {
+        "folder": "/mnt/{folder}",
+        "fs": "vfat",
+        "by": "label",
+        "label": "{label}",
+        "on": "vdb"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Make and label a VFAT filesystem",
+    "Mount by label"
+  ],
+  "hints": [
+    "Partition first, then make the filesystem on the partition, not on the disk.",
+    "mkfs.vfat -n sets the label.",
+    "In fstab, the first field can be LABEL=NAME.",
+    "sudo parted -s /dev/vdb mklabel gpt mkpart files 1MiB 513MiB; sudo mkfs.vfat -n {label} /dev/vdb1; sudo mkdir /mnt/{folder}; add LABEL={label} /mnt/{folder} vfat defaults 0 0 to /etc/fstab; sudo mount -a."
+  ],
+  "rootCause": "Nothing was broken: a label is a name you choose that fstab can use instead of a device.",
+  "takeaways": [
+    "The label option differs: mkfs.vfat -n, mkfs.xfs -L, mkfs.ext4 -L.",
+    "Prove it: how do you know it is mounted by its label? lsblk -f, grep LABEL /etc/fstab, mount -a."
+  ],
+  "cause": "A VFAT partition mounted by label",
+  "solution": [
+    "sudo parted -s /dev/vdb mklabel gpt mkpart files 1MiB 513MiB",
+    "sudo mkfs.vfat -n {label} /dev/vdb1",
+    "sudo mkdir /mnt/{folder}",
+    "echo 'LABEL={label} /mnt/{folder} vfat defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo mount -a"
+  ]
+}

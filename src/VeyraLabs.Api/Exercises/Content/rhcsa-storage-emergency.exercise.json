@@ -1,0 +1,63 @@
+{
+  "id": "rhcsa-storage-emergency",
+  "os": "rocky",
+  "version": 1,
+  "title": "The server stops in emergency mode",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage",
+    "boot-process"
+  ],
+  "ticket": "After the last change, the server restarts into emergency mode and nobody can reach it. You are on its console as root. Make it start normally again. The folder /{folder} is not needed until its disk arrives.",
+  "variables": {
+    "folder": [
+      "archive",
+      "backup",
+      "scratch"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_storage_bad_fstab",
+      "args": {
+        "uuid": "0d6f2c1e-9b4a-4c6e-8a11-5f0d7e3b9a42",
+        "folder": "/{folder}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart"
+    }
+  ],
+  "learningObjectives": [
+    "Repair a start that stopped on /etc/fstab"
+  ],
+  "hints": [
+    "The boot messages say what it waited for. journalctl -xb shows them.",
+    "Every line in /etc/fstab must be mountable at start, unless it says otherwise.",
+    "findmnt --verify points at the bad line. Either remove it or add nofail to its options.",
+    "Delete the /{folder} line from /etc/fstab (or give it the option nofail), then systemctl reboot."
+  ],
+  "rootCause": "A line in /etc/fstab named a device that does not exist. Without nofail, the start stops there.",
+  "takeaways": [
+    "Test fstab with mount -a before you restart.",
+    "nofail lets a start go on when a disk is missing.",
+    "Prove it: how do you know the next start will work before you try it? findmnt --verify and mount -a."
+  ],
+  "cause": "The server stops in emergency mode",
+  "solution": [
+    "sed -i '/^UUID=0d6f2c1e/d' /etc/fstab",
+    "systemctl reboot"
+  ]
+}

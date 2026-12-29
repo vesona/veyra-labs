@@ -1,0 +1,86 @@
+{
+  "id": "rhcsa-storage-swap",
+  "os": "rocky",
+  "version": 1,
+  "title": "Add swap space that stays",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage"
+  ],
+  "ticket": "The server needs {mib} MiB more swap, on the empty disk /dev/vdb. Keep the swap it already has. The new swap must be in use after every restart. This is graded after a restart, as in the exam.",
+  "variables": {
+    "mib": [
+      "512",
+      "756",
+      "1024"
+    ],
+    "min": [
+      "500",
+      "740",
+      "1010"
+    ],
+    "max": [
+      "540",
+      "780",
+      "1040"
+    ],
+    "end": [
+      "513",
+      "757",
+      "1025"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "swap",
+      "type": "rhcsa_storage_swap",
+      "label": "{mib} MiB of new swap is in use after a restart",
+      "args": {
+        "min": "{min}",
+        "max": "{max}"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Add swap without touching what is there",
+    "Make it last with /etc/fstab"
+  ],
+  "hints": [
+    "Swap needs three things: a partition, a swap signature on it, and a line in /etc/fstab.",
+    "mkswap writes the signature, swapon uses it now, and blkid shows its UUID.",
+    "The fstab line reads: UUID=... none swap defaults 0 0. Test it with swapoff and swapon -a before any restart.",
+    "sudo parted -s /dev/vdb mklabel gpt mkpart swap linux-swap 1MiB {end}MiB; sudo mkswap /dev/vdb1; add UUID=$(sudo blkid -s UUID -o value /dev/vdb1) none swap defaults 0 0 to /etc/fstab; sudo swapon -a."
+  ],
+  "rootCause": "Nothing was broken: swap made with swapon lasts only until the restart. The line in /etc/fstab is what makes it stay.",
+  "takeaways": [
+    "swapon by hand is not permanent.",
+    "Use the UUID in fstab: disk names can change.",
+    "Prove it: how do you know the swap returns after a restart? findmnt --verify, then swapoff -a, swapon -a and swapon --show."
+  ],
+  "cause": "Add swap space that stays",
+  "solution": [
+    "sudo parted -s /dev/vdb mklabel gpt mkpart swap linux-swap 1MiB {end}MiB",
+    "sudo mkswap /dev/vdb1",
+    "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdb1) none swap defaults 0 0\" | sudo tee -a /etc/fstab",
+    "sudo swapon -a"
+  ]
+}

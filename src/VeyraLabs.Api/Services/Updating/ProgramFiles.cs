@@ -55,6 +55,7 @@ public sealed class ProgramFiles(string program)
             if (name == program) { Write(content, Next); found = true; }
             else if (name == folder + "LICENSE") Write(content, Path.Combine(texts, "LICENSE"));
             else if (name == folder + "THIRD-PARTY-NOTICES.md") Write(content, Path.Combine(texts, "THIRD-PARTY-NOTICES.md"));
+            else if (name == folder + "THIRD-PARTY-MANUALS.txt") Write(content, Path.Combine(texts, "THIRD-PARTY-MANUALS.txt"));
         }
 
         if (fileName.EndsWith(".zip", StringComparison.Ordinal))

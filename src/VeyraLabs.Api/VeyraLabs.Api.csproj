@@ -37,6 +37,7 @@
   <!-- The license and the notices its terms require go wherever a build goes. -->
   <ItemGroup>
     <None Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(VeyraRoot)\third-party\rhcsa-manuals-licenses.txt" Link="THIRD-PARTY-MANUALS.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\deploy\Start Veyra Labs.cmd" Link="Start Veyra Labs.cmd" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

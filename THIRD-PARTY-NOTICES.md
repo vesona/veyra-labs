@@ -25,6 +25,15 @@ Some of the night office's footsteps, switches and knocks (`web/public/night/sfx
 [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [Interface Sounds](https://kenney.nl/assets/interface-sounds)
 by Kenney (www.kenney.nl), renamed and otherwise unchanged.
 
+### Rocky Linux 10 manual pages (GPL, LGPL, BSD, MIT, ISC and others)
+
+The RHCSA practice server shows real manual pages, `--help` texts and a few `/usr/share/doc` files of Rocky Linux 10
+packages. **Each keeps the license of its package; they are not under the MIT License.** `THIRD-PARTY-MANUALS.txt`,
+beside this file in a build, lists every package, version and license and holds the license texts. The page sources are
+in [`third-party/rhcsa-man-sources.tar.xz`](https://github.com/vesona/veyra/tree/main/third-party) of the Veyra
+repository, and the complete source packages are at <https://dl.rockylinux.org/pub/rocky/10/>. Rocky Linux is a
+trademark of the Rocky Enterprise Software Foundation; Veyra Labs is not affiliated with it or with Red Hat.
+
 ### IANA port registry (CC0 1.0)
 
 Port numbers and service names in `Questions/ports.txt` come from the

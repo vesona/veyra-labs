@@ -172,7 +172,7 @@ public sealed class Updater(InstallSetup setup, Updates updates, HttpMessageHand
     // The license texts beside the program are those of the new one. Not worth stopping an update over.
     private void CopyTexts(string from, string to)
     {
-        foreach (var file in new[] { "LICENSE", "THIRD-PARTY-NOTICES.md" })
+        foreach (var file in new[] { "LICENSE", "THIRD-PARTY-NOTICES.md", "THIRD-PARTY-MANUALS.txt" })
         {
             try
             {

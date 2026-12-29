@@ -86,7 +86,7 @@
     "In YAML, indentation is part of the meaning. Use spaces, never tabs.",
     "After editing a settings file, run the program's own check before calling the change done."
   ],
-  "cause": "netplan could not read the file, because one line was indented wrongly",
+  "cause": "netplan could not read the file, because one line in it was indented wrongly",
   "causeOthers": [
     "The route named a router that is on a different network from the server",
     "The file was saved in the wrong folder, so netplan never looked at it",

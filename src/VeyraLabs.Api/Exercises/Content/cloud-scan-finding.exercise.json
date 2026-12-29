@@ -5,7 +5,7 @@
   "category": "Support",
   "difficulty": 2,
   "estimatedMinutes": 20,
-  "ticket": "The weekly scan from outside shows a port open that nobody expects. The scan, the cloud provider's export of servers, the firewall rules and the notes on who needs what are in the folder cloud in your home folder. Find the machine, close what should not be open, keep what must work, and write the ticket note.",
+  "ticket": "The weekly scan from outside, run {when}, shows a port open that nobody expects. The scan, the cloud provider's export of servers, the firewall rules and the notes on who needs what are in the folder cloud in your home folder. Find the machine, close what should not be open, keep what must work, and write the ticket note.",
   "learningObjectives": [
     "Pick what you need out of a JSON export with jq",
     "Narrow a firewall rule without cutting off what depends on it"
@@ -177,5 +177,11 @@
       }
     ],
     "example": "reports-2 (198.51.100.23) answered on 5432 from the internet. Removed the debug rule. The app servers still reach the databases. Sam should check the database sign-in log."
+  },
+  "variables": {
+    "when": [
+      "last night",
+      "this morning"
+    ]
   }
 }

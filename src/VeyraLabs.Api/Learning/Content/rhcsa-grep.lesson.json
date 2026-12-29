@@ -5,7 +5,7 @@
   "title": "Search text with grep and regular expressions",
   "skill": "shell",
   "difficulty": 2,
-  "minutes": 20,
+  "minutes": 25,
   "summary": "Find the lines that matter, and describe patterns instead of fixed words.",
   "after": [
     "rhcsa-redirection"
@@ -188,6 +188,31 @@
           "command": "grep -Ev '^\\s*(#|$)' demo.conf",
           "output": "listen=8080\nname=demo\ntimeout=30",
           "note": "Only the settings remain."
+        }
+      ]
+    },
+    {
+      "title": "Change text with sed",
+      "text": [
+        "`sed` uses the same patterns to change text. `s/old/new/` replaces the first match on each line, and a `g` at the end replaces all of them. `/pattern/d` deletes the lines that match. Separate several changes with `;`.",
+        "On its own, `sed` prints the result and leaves the file alone. Look at that first, then add `-i` to write it into the file, or `-i.bak` to keep a copy of the old one too.",
+        "`vim` does the same job for one file. `sed` is handy when you change many lines, and in scripts. If the text holds slashes, such as a path, use another separator: `s|old|new|`."
+      ],
+      "walk": [
+        {
+          "command": "sed 's/^listen=.*/listen=9090/' demo.conf | grep listen\ngrep listen demo.conf",
+          "output": "listen=9090\nlisten=8080",
+          "note": "`.*` takes the rest of the line. The file itself still has the old value."
+        },
+        {
+          "command": "sed -i 's/^listen=.*/listen=9090/; /^timeout=/d' demo.conf\ncat demo.conf",
+          "output": "# demo service settings\n\nlisten=9090\n#debug=true\nname=demo\n  # indented note",
+          "note": "One line changed and one deleted, this time in the file."
+        },
+        {
+          "command": "echo 'login failed from 10.0.0.12' | sed 's/.*from //'",
+          "output": "10.0.0.12",
+          "note": "Replacing with nothing cuts a part away."
         }
       ]
     }

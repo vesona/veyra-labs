@@ -68,7 +68,7 @@
       "title": "Checking and fixing",
       "text": [
         "Test by using the path, then `findmnt`. If it fails, check `systemctl status autofs`, `sudo journalctl -u autofs` and `sudo automount -m`, which shows the maps autofs loaded. Look for a typo in the master line, the key, the server path, or a map name that does not match its file.",
-        "Do not also list the share in `/etc/fstab`. When the server is the client itself, autofs may bind-mount the folder instead of using NFS. The `nobind` option stops that. You will not normally need it for a remote server."
+        "Do not also list the share in `/etc/fstab`. If it was mounted from there before, unmount it and remove that line before you start autofs. When the server is the client itself, autofs may bind-mount the folder instead of using NFS. The `nobind` option stops that. You will not normally need it for a remote server."
       ]
     }
   ],

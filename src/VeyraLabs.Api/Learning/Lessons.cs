@@ -173,5 +173,6 @@ public static class LessonApi
         api.MapGet("/lessons", (LessonService lessons) => lessons.List());
         api.MapGet("/lessons/{id}", (string id, LessonService lessons) => lessons.View(id));
         api.MapPost("/lessons/{id}/check", (string id, CheckRequest r, LessonService lessons) => lessons.Check(id, r));
+        api.MapRhcsaStudy();
     }
 }

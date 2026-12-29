@@ -4,7 +4,7 @@ import { visitorsApart } from '../site/warehouse'
 import { siteIds, SITES, type Company, type SiteId } from './company'
 import { CHECKS, state } from './checks'
 import { faultById } from './faults'
-import { affected, totalLost, untouched, type Shift } from './shift'
+import { affected, lastHeard, totalLost, untouched, type Shift } from './shift'
 
 export type Result = { name: string; ok: boolean; detail: string; points: number; of: number }
 
@@ -34,7 +34,7 @@ export function grade(shift: Shift): { results: Result[]; score: number; lost: n
   const still = touched.filter((c) => shift.since[c.id] !== undefined && !waiting(c))
   const lost = totalLost(shift), alone = totalLost(untouched(shift))
   const teams = affected(shift)
-  const told = teams.filter((t) => shift.updates.some((u) => u.teams.includes(t)))
+  const told = teams.filter((t) => lastHeard(shift, t))
   const wrong = shift.updates.flatMap((u) => u.wrong)
   const unsafe = safety(shift.company)
   const unreported = faults.filter((f) => f.owner === 'provider' && !shift.reported.includes(f.site))
@@ -47,10 +47,10 @@ export function grade(shift: Shift): { results: Result[]; score: number; lost: n
       detail: `Minutes down or slow, counted for each person: ${lost}. With nobody on the desk: ${alone}.` },
     { name: 'People told', of: 20, points: teams.length || wrong.length ? part((told.length - wrong.length) / Math.max(1, teams.length), 20) : 20, ok: told.length === teams.length && !wrong.length,
       detail: wrong.length ? `${[...new Set(wrong)].join(', ')}: told it was fixed while something was still wrong.`
-        : told.length < teams.length ? `Not told: ${teams.filter((t) => !told.includes(t)).join(', ')}.` : teams.length ? 'Everyone affected heard from you.' : 'Nobody was without anything long enough to need telling.' },
+        : told.length < teams.length ? `Not told about their trouble: ${teams.filter((t) => !told.includes(t)).join(', ')}. Send an update once a team has noticed something.` : teams.length ? 'Everyone affected heard from you.' : 'Nobody was without anything long enough to need telling.' },
     { name: 'Left safe', of: 10, points: unsafe.length ? 0 : 10, ok: !unsafe.length, detail: unsafe.join(' ') || 'Networks are apart, the switches are saved and no site is left on its backup.' },
     { name: 'Handed to the right owner', of: 10, points: unreported.length ? 0 : 10, ok: !unreported.length,
       detail: unreported.length ? 'The provider was never told about their fault.' : 'The provider had what was theirs.' },
   ]
-  return { results, score: results.reduce((a, r) => a + r.points, 0), lost, alone, causes: faults.map((f) => f.cause) }
+  return { results, score: results.reduce((a, r) => a + r.points, 0), lost, alone, causes: faults.map((f) => `${f.cause} How it showed: ${f.shows}`) }
 }

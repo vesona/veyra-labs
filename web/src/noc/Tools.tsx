@@ -8,12 +8,14 @@ import { CHECKS, TEAMS, type Team } from './checks'
 import { SITES, siteIds, type Company, type SiteId } from './company'
 import { counters } from './network'
 import { askVisitors, lookAtSwitch, newLead, plugIn, pullSpare } from './onsite'
-import { affected, type Shift, type Update } from './shift'
+import { affected, lastHeard, type Shift, type Update } from './shift'
 
 export type Terminal = { mode: Mode; lines: string[] }
 
 /** `show interfaces counters`, cut short as on the real thing. The counting is the desk's, so it is answered here. */
 const COUNTERS = /^sh(ow?)?\s+int(e|er|erf|erfa|erfac|erface|erfaces)?\s+cou(n|nt|nte|nter|nters)?$/i
+
+const COUNTERS_PAGE = { use: 'show interfaces counters', does: 'Lists what each port is carrying now and how many errors it has had in the last five minutes.' }
 
 export function SwitchConsole({ id, company, terminal, show, change }: { id: SiteId; company: Company; terminal?: Terminal; show: (next: Terminal) => void; change: (next: Site) => void }) {
   const name = SITES[id].switch, site = company.sites[id]
@@ -27,7 +29,7 @@ export function SwitchConsole({ id, company, terminal, show, change }: { id: Sit
   }
   return (
     <div>
-      <Computer book="switch" prompt={prompt(now.mode, name)} lines={now.lines} send={(line) => {
+      <Computer book="switch" more={[COUNTERS_PAGE]} prompt={prompt(now.mode, name)} lines={now.lines} send={(line) => {
         const next = answer(line)
         if (next.site !== site) change(next.site)
         show({ mode: next.mode, lines: [...now.lines, `${prompt(now.mode, name)} ${line}`, ...next.out].slice(-300) })
@@ -72,6 +74,7 @@ export function UpdateForm({ shift, send }: { shift: Shift; send: (teams: Team[]
     <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); send(teams, state, note.trim()) }}>
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 font-semibold">Who is it for?</legend>
+        <p className="text-sm text-muted">Tell a team once it has noticed something. Word sent earlier does not count.</p>
         {TEAMS.map((team) => (
           <label key={team} className="flex items-center gap-2"><input type="checkbox" checked={teams.includes(team)} onChange={(e) => setTeams(e.target.checked ? [...teams, team] : teams.filter((t) => t !== team))} /> {team}</label>
         ))}
@@ -95,7 +98,7 @@ export function Handover({ shift, done }: { shift: Shift; done: (note: string) =
   const [note, setNote] = useState('')
   const open = CHECKS.filter((c) => shift.since[c.id] !== undefined)
   const onBackup = siteIds.filter((id) => shift.company.wan[id].use === 'backup')
-  const untold = affected(shift).filter((t) => !shift.updates.some((u) => u.teams.includes(t)))
+  const untold = affected(shift).filter((t) => !lastHeard(shift, t))
   return (
     <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); done(note.trim()) }}>
       {open.length ? <><p className="font-semibold">Still not right</p><ul className="list-disc pl-5">{open.map((c) => <li key={c.id}>{SITES[c.site].name}: {c.title}{shift.how[c.id] === 'slow' && ', slow'}</li>)}</ul></> : <p>Everything on the board is working.</p>}

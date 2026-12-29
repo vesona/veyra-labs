@@ -6,7 +6,7 @@
   "difficulty": 3,
   "estimatedMinutes": 20,
   "simulated": true,
-  "ticket": "Updates have failed on this server, noticed {when}: nothing on the internet answers from it, for example 8.8.8.8. The file servers can still be reached. The network notes are in network.txt. Get the internet back without losing the file servers, also after a restart. The checks read what netplan would set at the next start.",
+  "ticket": "Updates on this server have been failing since {when}. Nothing on the internet answers from it, for example 8.8.8.8. The file servers can still be reached. The network notes are in network.txt. Get the internet back without losing the file servers, also after a restart. The checks read what netplan would set at the next start.",
   "learningObjectives": [
     "Find the default route and say what uses it",
     "Correct one route and keep the rest"
@@ -20,7 +20,7 @@
   "variables": {
     "when": [
       "this morning",
-      "since last night"
+      "last night"
     ]
   },
   "operations": [

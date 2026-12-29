@@ -35,14 +35,16 @@ public static class ResponseGrading
         foreach (var stage in ahead)
         {
             var kept = stage.All(e => never.Contains(e.Id));
-            results.Add(new($"{of.Id}-kept-{stage.Key}", $"{file.Organization}: was this step prevented: {Stages.Name(stage.Key).ToLowerInvariant()}?", kept,
-                kept ? "Yes" : "No, it happened", "Stop the intruder before this step", "", kept ? [] : [.. stage.Take(3)]));
+            results.Add(new($"{of.Id}-kept-{stage.Key}", $"{file.Organization}: did you prevent the step “{Stages.Name(stage.Key)}”?", kept,
+                kept ? "Yes" : "No, it happened", "Yes", kept ? "" : "It came after the first real alert, so there was time to cut the intruder off before it.",
+                kept ? [] : [.. stage.Take(3)]));
         }
         // Stopped means an action cut something off, and nothing of the attack is left after the last one.
         var last = actions.Length == 0 ? DateTimeOffset.MaxValue : actions.Max(a => a.At);
         var stopped = after.Length == 0 || after.Any(e => never.Contains(e.Id)) && after.All(e => never.Contains(e.Id) || CaseReplay.At(e) <= last);
-        results.Add(new($"{of.Id}-stopped", $"{file.Organization}: was the attack stopped?", stopped, stopped ? "Yes" : "No",
-            "Cut off the intruder before the shift ends", "", []));
+        results.Add(new($"{of.Id}-stopped", $"{file.Organization}: was the attack stopped?", stopped, stopped ? "Yes" : "No", "Yes",
+            stopped ? "" : "Isolating a computer, blocking an address, resetting a password and ending a session each cut off something different. "
+                + "Pick what the intruder is using, and check whether colleagues need it too.", []));
         var story = ahead.Length == 0 ? "" : $"Had nobody acted at {file.Organization} after the first real alert, the intruder would also have done this: "
             + string.Join(", ", ahead.Select(s => Stages.Name(s.Key).ToLowerInvariant())) + ".";
         return new([.. results], people, string.Join("\n", costs.Prepend(story).Where(line => line.Length > 0)), !stopped);

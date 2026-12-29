@@ -6,7 +6,7 @@
   "category": "Scheduled jobs",
   "difficulty": 3,
   "estimatedMinutes": 45,
-  "ticket": "Last month the only copy of /srv/data/{data}.csv was lost. Write a script at /usr/local/bin/backup-{data}.sh that copies it to /var/backups/{data}/{data}.csv, and have systemd run it every night as a service and timer both named nightly-backup. Keep the copy from the run before as {data}.previous.csv. The export has been empty before after a bad import: when it is empty, the job must fail and leave the good copy as it is. It holds customer details, so other accounts must not get into the backup folder.",
+  "ticket": "Last month the only copy of /srv/data/{data}.csv was lost. Write a script at /usr/local/bin/backup-{data}.sh that copies it to /var/backups/{data}/{data}.csv, and have systemd run it every night as a service and timer both named nightly-backup. Keep the copy from the run before as {data}.previous.csv. A bad import has left the export empty before. When it is empty, the job must fail and leave the good copy as it is. It holds customer details, so other accounts must not get into the backup folder.",
   "learningObjectives": [
     "Write a script and run it as a service",
     "Schedule a job with a systemd timer",

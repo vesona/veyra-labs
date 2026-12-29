@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { run as type, type Mode } from '../src/cases/warehouse/cli'
 import { run as ps } from '../src/cases/powershell'
 import { setServerAddress } from '../src/cases/clinicSite'
-import { failing, state, CHECKS } from '../src/noc/checks'
+import { failing, state, CHECKS, TEAMS } from '../src/noc/checks'
 import { company, siteIds, type Company, type SiteId } from '../src/noc/company'
 import { LINES, OURS, SLOW, faultById, type Fault } from '../src/noc/faults'
 import { counters } from '../src/noc/network'
@@ -198,6 +198,17 @@ test('an empty desk scores low, and calling something fixed while it is down is 
   expect(grade(idle).score).toBeLessThan(25)
   const false_ = tell(idle, affected(idle), 'fixed', '')
   expect(false_.updates[0].wrong.length).toBeGreaterThan(0)
+})
+
+test('word sent before a team has noticed anything tells them nothing', () => {
+  const early = tell(start(3), [...TEAMS], 'looking', '')
+  const later = pass(early, 20)
+  expect(grade(later).results.find((r) => r.name === 'People told')!.points).toBeLessThan(20)
+  expect(grade(tell(later, affected(later), 'looking', '')).results.find((r) => r.name === 'People told')!.points).toBe(20)
+})
+
+test('every fault says where it could have been seen', () => {
+  for (const f of [...ourFaults, ...LINES]) expect(f.shows.length, f.id).toBeGreaterThan(20)
 })
 
 test('ringing about a good line finds nothing, and about a bad one gets it mended', () => {

@@ -12,9 +12,9 @@ working: you find out why and put it right. Then what you did is checked, includ
 
 ## What is in it
 
-- **87 troubleshooting tickets** for Linux, Windows Server and Rocky Linux
+- **92 troubleshooting tickets** for Linux, Windows Server and Rocky Linux
 - **27 security investigations**, and SOC shifts with a queue of alerts
-- **102 lessons** and **over 500 review questions**
+- **104 lessons** and **over 500 review questions**
 - **13 build projects** and **16 scripting tasks** in Bash and PowerShell
 - **6 places in 3D** to walk through, network operations shifts and a network builder
 
@@ -170,7 +170,7 @@ version of Veyra that this version of Veyra Labs was built and tested with:
 
 ```powershell
 git clone https://github.com/vesona/Veyra
-git -C Veyra checkout e39b69b
+git -C Veyra checkout ab74a7f
 git clone https://github.com/vesona/veyra-labs
 cd veyra-labs
 .\start.ps1

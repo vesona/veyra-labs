@@ -29,6 +29,8 @@ test('the VLAN job and the routing job can be watched through to done', async ({
   for (const [title, name] of [['A practice with visitors', 'visitors'], ['A second office', 'offices']]) {
     await page.getByRole('navigation', { name: 'Jobs' }).getByRole('link', { name: title }).click()
     await expect(page).toHaveURL(new RegExp(`/builder/network-${name}$`))
+    // The job is drawn a moment after the address changes, and the loop below does not wait.
+    await expect(page.getByRole('heading', { name: /^Step / })).toBeVisible()
     // "Show me how" goes as far as the step in hand, and testing moves on to the next.
     while (await page.getByRole('heading', { name: /^Step / }).count()) {
       await page.getByRole('button', { name: 'Show me how' }).click()

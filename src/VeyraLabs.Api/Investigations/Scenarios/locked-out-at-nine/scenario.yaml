@@ -5,7 +5,7 @@ metadata:
   version: 1.0.0
   title: An unlock, and a sign-in from home
   summary: >-
-    The help desk unlocks an employee's account, at a company where an employee works from home over remote desktop.
+    The help desk unlocks an employee's account on the morning another employee works from home over remote desktop.
     Benign look-alike of an intrusion through an exposed port.
   tags: [authentication, benign, false-positive, windows, active-directory]
 spec:
@@ -19,11 +19,11 @@ spec:
     - Tell an ordinary account unlock from the result of password guessing.
   narrative:
     briefing: >-
-      The alert queue shows a remote desktop sign-in from the internet, on a day the help desk was busy. Work out who
-      signed in and whether it needs an incident response.
+      The alert queue shows a remote desktop sign-in from the internet. The help desk unlocked an account the same
+      morning. Work out who signed in and whether it needs an incident response.
     background: >-
-      Nothing here was an attack. One employee works from home over remote desktop on some days. The help desk also
-      unlocked an employee's account that morning.
+      Nothing here was an attack. One employee worked from home that day, over remote desktop. The help desk also
+      unlocked another employee's account that morning.
   attack:
     version: "18"
   compatibility:
@@ -38,7 +38,11 @@ spec:
       pick: { count: 1 }
     caller:
       select: account
-      where: { kind: User, enabled: true, administrator: false }
+      where: { kind: User, enabled: true, administrator: false, worksFromHome: false }
+      pick: { count: 1 }
+    home:
+      select: account
+      where: { kind: User, enabled: true, worksFromHome: true }
       pick: { count: 1 }
     target:
       select: host
@@ -55,6 +59,12 @@ spec:
           createdBy: { externalParty: it-contractor }
       misconfiguration: net.rdp-exposed-to-internet
   timeline:
+    - id: home-office
+      activity: benign.remote-work.rdp
+      actor: "binding:home"
+      at: { day: 2, local: { between: ["08:20", "08:55"] } }
+      with:
+        sessionLength: { dist: uniform, min: PT2H30M, max: PT7H }
     - id: unlock
       activity: benign.helpdesk.account-unlock
       actor: "binding:helpdesk"
@@ -64,6 +74,13 @@ spec:
         days: 1
         callsPerDay: 1
   expectations:
+    - id: e-home-logon
+      step: home-office
+      source: windows.security
+      host: "binding:target"
+      match: { eventId: 4624, fields: { LogonType: "10" } }
+      count: { eq: 1 }
+      required: true
     - id: e-unlock
       step: unlock
       source: windows.security

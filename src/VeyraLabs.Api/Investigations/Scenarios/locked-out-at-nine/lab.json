@@ -1,8 +1,8 @@
 {
   "id": "locked-out-at-nine",
   "responds": true,
-  "title": "Locked out at nine",
-  "teaser": "A sign-in from the internet on a morning the help desk was busy. Does anything here need an incident response?",
+  "title": "Unlocked at nine",
+  "teaser": "A sign-in from the internet, on the morning the help desk unlocked an account. Does anything here need an incident response?",
   "difficulty": 2,
   "minutes": 15,
   "skills": [

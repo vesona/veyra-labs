@@ -9,10 +9,10 @@ spec:
     reachable: { misconfiguration: net.rdp-exposed-to-internet }
     verdict:
       choice: n
-      evidence: { expectation: e-unlock, select: first }
-      explanation: "The sign-in from the internet worked at once, in working hours, with nothing guessed before it. The unlock was a separate help desk job. That suggests staff working from home. The records cannot show who typed the password, so ask the employee."
+      evidence: { expectation: e-home-logon, select: first }
+      explanation: "The sign-in from the internet worked at once, in working hours, with nothing guessed before it. The unlock was for another account. That suggests staff working from home. The records cannot show who typed the password, so ask the employee."
   timeline:
-    include: [unlock]
+    include: [home-office, unlock]
     granularity: step
   instructorNotes: >-
     A sign-in from the internet on an exposed server is not an intrusion by itself.

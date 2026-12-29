@@ -1,0 +1,97 @@
+{
+  "id": "script-collect-reports",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Gather the reports without losing one",
+  "category": "Scripting",
+  "difficulty": 3,
+  "estimatedMinutes": 25,
+  "ticket": "Each team saves its reports in its own folder, often under the same names. Write collect.sh to move them all into one folder. No report may be lost.",
+  "learningObjectives": [
+    "Walk through folders safely",
+    "Move files without overwriting",
+    "Handle awkward file names"
+  ],
+  "skills": [
+    "linux-files"
+  ],
+  "prerequisites": [
+    "Moving files",
+    "Loops"
+  ],
+  "deliverables": [
+    "collect.sh SOURCE DEST moves every .csv file from SOURCE and the folders inside it into DEST"
+  ],
+  "constraints": [
+    "Make DEST if it is not there",
+    "Never overwrite. A name that is taken gets a new one that still ends in .csv",
+    "Leave other files where they are",
+    "Names can have spaces",
+    "A missing SOURCE is an error, and nothing is made"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "file": "/home/student/collect.sh",
+    "starter": "#!/bin/bash\n",
+    "command": "bash collect.sh teams all",
+    "setup": "mkdir -p /home/student/teams/north '/home/student/teams/south office'\necho 'north sales' > /home/student/teams/north/report.csv\necho 'south sales' > '/home/student/teams/south office/report.csv'\necho 'south stock' > '/home/student/teams/south office/stock list.csv'\necho 'notes' > /home/student/teams/north/notes.txt\nchown -R student:student /home/student\ncat > /root/collect.sh <<'HELP'\n# contents DIR: the text of every file in DIR, sorted. run ARGS...: the script, as the student.\ncontents() { find \"$1\" -type f -exec cat {} + 2>/dev/null | sort; }\nrun() { cd /home/student; out=$(sudo -u student bash collect.sh \"$@\" 2>/tmp/script.err); code=$?; }\nsame() { [ \"$2\" = \"$3\" ] || { printf '%s:\\n%s\\nExpected:\\n%s\\n' \"$1\" \"$2\" \"$3\"; bad=1; }; }\nok() { [ $code -eq 0 ] || { echo \"It exited with $code. Expected 0.\"; bad=1; }; }\nbad=0\nHELP\n",
+    "cases": [
+      {
+        "id": "move",
+        "label": "Every report ends up in the one folder",
+        "test": ". /root/collect.sh\nrun teams all\nsame 'all holds' \"$(contents all)\" $'north sales\\nsouth sales\\nsouth stock'\nsame 'Left in teams' \"$(contents teams)\" 'notes'\n[ \"$(cat 'all/stock list.csv' 2>/dev/null)\" = 'south stock' ] || { echo 'stock list.csv should keep its name.'; bad=1; }\nok\nexit $bad\n"
+      },
+      {
+        "id": "clash",
+        "label": "Nothing already there is overwritten",
+        "test": ". /root/collect.sh\nmkdir -p /home/student/all; echo 'last year' > /home/student/all/report.csv; echo 'the year before' > /home/student/all/report-1.csv\nchown -R student:student /home/student/all\nrun teams all\nsame 'all holds' \"$(contents all)\" $'last year\\nnorth sales\\nsouth sales\\nsouth stock\\nthe year before'\n[ \"$(cat all/report.csv)\" = 'last year' ] || { echo 'all/report.csv was changed.'; bad=1; }\n[ \"$(cat all/report-1.csv)\" = 'the year before' ] || { echo 'all/report-1.csv was changed.'; bad=1; }\nother=$(find all -type f ! -name '*.csv')\n[ -z \"$other\" ] || { echo \"Not ending in .csv: $other\"; bad=1; }\nok\nexit $bad\n"
+      },
+      {
+        "id": "again",
+        "label": "A second run finds nothing to do and succeeds",
+        "test": ". /root/collect.sh\nrun teams all\nok\nrun teams all\nok\nsame 'all holds' \"$(contents all)\" $'north sales\\nsouth sales\\nsouth stock'\nexit $bad\n"
+      },
+      {
+        "id": "missing",
+        "label": "A missing folder is an error, and nothing is made",
+        "test": ". /root/collect.sh\nrun nowhere all\n[ $code -ne 0 ] || { echo 'It exited with 0 for a folder that is not there.'; bad=1; }\n[ ! -e all ] || { echo 'It made all.'; bad=1; }\nexit $bad\n"
+      }
+    ],
+    "solution": "#!/bin/bash\n[ -d \"$1\" ] || { echo \"no such folder: $1\" >&2; exit 2; }\nmkdir -p \"$2\" || exit 1\nfind \"$1\" -type f -name '*.csv' -print0 |\n    while IFS= read -r -d '' file; do\n        name=$(basename \"$file\" .csv)\n        target=$2/$name.csv\n        n=1\n        while [ -e \"$target\" ]; do\n            target=$2/$name-$n.csv\n            n=$((n + 1))\n        done\n        mv -- \"$file\" \"$target\"\n    done\n"
+  },
+  "hints": [
+    "find SOURCE -type f -name '*.csv' lists them, however deep they are.",
+    "Keep each name whole: find -print0 with while IFS= read -r -d ''.",
+    "Before each move, test whether the name is taken with [ -e ], and try the next number until it is free.",
+    "basename \"$file\" .csv gives the name without the ending, so the number can go before it."
+  ],
+  "rootCause": "One way:\n\n#!/bin/bash\n[ -d \"$1\" ] || { echo \"no such folder: $1\" >&2; exit 2; }\nmkdir -p \"$2\" || exit 1\nfind \"$1\" -type f -name '*.csv' -print0 |\n    while IFS= read -r -d '' file; do\n        name=$(basename \"$file\" .csv)\n        target=$2/$name.csv\n        n=1\n        while [ -e \"$target\" ]; do\n            target=$2/$name-$n.csv\n            n=$((n + 1))\n        done\n        mv -- \"$file\" \"$target\"\n    done",
+  "approaches": [
+    {
+      "how": "Cut the name apart with parameter expansion.",
+      "when": "When you want to stay inside Bash.",
+      "solution": [
+        "[ -d \"$1\" ] || exit 2",
+        "mkdir -p \"$2\"",
+        "while IFS= read -r file; do",
+        "    name=${file##*/}",
+        "    target=$2/$name",
+        "    n=0",
+        "    while [ -e \"$target\" ]; do",
+        "        n=$((n + 1))",
+        "        target=$2/${name%.csv}-$n.csv",
+        "    done",
+        "    mv -- \"$file\" \"$target\"",
+        "done < <(find \"$1\" -type f -name '*.csv')"
+      ]
+    }
+  ],
+  "takeaways": [
+    "mv replaces a file without asking.",
+    "Check the name is free before every move.",
+    "A second run should be harmless."
+  ]
+}

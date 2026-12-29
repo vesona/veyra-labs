@@ -45,6 +45,8 @@ public sealed class ScriptTaskTests
     [InlineData("script-safe-cleanup", "[ -d \"$1\" ] || exit 2\nfor f in $(find \"$1\" -type f \\( -name '*.tmp' -o -name '*.bak' \\)); do echo \"$f\"; [ \"$2\" = --dry-run ] || rm -f $f; done\n", "spaces")]
     // rm -rf takes folders with matching names too.
     [InlineData("script-safe-cleanup", "[ -d \"$1\" ] || exit 2\nfind \"$1\" \\( -name '*.tmp' -o -name '*.bak' \\) -print -exec rm -rf {} +\n", "old")]
+    // Moving straight in replaces reports with the same name.
+    [InlineData("script-collect-reports", "mkdir -p \"$2\"\nfind \"$1\" -name \"*.csv\" -exec mv {} \"$2\" \\;\n", "clash")]
     public void Grading_looks_at_what_the_script_does(string id, string script, string failing)
     {
         var graded = Grade(ExerciseLibrary.Instantiate(Library.Find(id)!, 1), script);
@@ -65,6 +67,8 @@ public sealed class ScriptTaskTests
     [InlineData("script-top-addresses", "awk '/Failed password/ { for (i = 1; i < NF; i++) if ($i == \"from\") a = $(i + 1); n[a]++ } END { for (a in n) print n[a] \"\\t\" a }' \"$1\" | sort -k1,1nr -k2,2 | head -n 3\n")]
     // A glob instead of find.
     [InlineData("script-safe-cleanup", "dir=$1\n[[ -n $dir && -d $dir ]] || exit 2\ncd -- \"$dir\" || exit 2\nshopt -s globstar nullglob dotglob\nfor f in **/*.tmp **/*.bak; do\n  [[ -f $f ]] || continue\n  printf \"%s\\n\" \"$f\"\n  [[ $2 == --dry-run ]] || rm -f -- \"$f\"\ndone\nexit 0\n")]
+    // A glob, and a counter for names that are taken.
+    [InlineData("script-collect-reports", "[ -d \"$1\" ] || exit 1\nmkdir -p \"$2\"\nshopt -s globstar nullglob\nfor f in \"$1\"/**/*.csv; do\n  b=${f##*/}; t=\"$2/$b\"; i=0\n  while [[ -e $t ]]; do ((i++)); t=\"$2/${b%.csv}-$i.csv\"; done\n  mv \"$f\" \"$t\"\ndone\n")]
     public void Another_way_of_reporting_is_as_good(string id, string script)
     {
         var graded = Grade(ExerciseLibrary.Instantiate(Library.Find(id)!, 1), script);

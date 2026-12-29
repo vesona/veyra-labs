@@ -527,7 +527,7 @@ e /var/log/journal is on disk. /run is in memory and is emptied at reboot. See j
 # log-analysis
 = rocky-ex-journal-unit-line 2
 ? A journal line reads  Dec 30 10:12:01 web1 sshd-session[812]: Failed password for ana from 192.0.2.9  What is 812?
-+ The process ID of sshd
++ The process ID of sshd-session
 - The port that ana used
 - The number of failed tries
 - The line number in the log
@@ -629,13 +629,13 @@ e The file /.autorelabel makes the next boot relabel the files, so that files wr
 
 # systemd
 = rocky-ex-man-kernel-cmdline 2
-? Which manual page lists kernel command line options that systemd reads, such as systemd.unit=?
+? At the boot menu you want to add an option that systemd reads, such as systemd.unit=. Which manual page lists these options?
 + man 7 kernel-command-line
-- man 5 grub
-- man 8 reboot
-- man 5 systemd.kernel
+- man 5 systemd.unit
+- man 1 systemctl
+- man 8 grubby
 h The page is named after the line you edit in GRUB.
-e kernel-command-line(7) lists these options, including systemd.unit= and rd.systemd.unit=.
+e kernel-command-line(7) lists these options, including systemd.unit= and rd.systemd.unit=. systemd.unit(5) is about unit files, and grubby(8) only explains how to change the options.
 
 # shell
 = rocky-ex-loop-args 2
@@ -649,9 +649,9 @@ e "$@" gives each argument as its own word. "$*" joins them into one, $# is only
 = rocky-ex-loop-output 2
 ? What does this print?  for n in a b; do echo "$n"; done
 + a and b, each on its own line
-- a b on one line
-- n two times
-- a only
+- a b, both on the same line
+- n and n, each on its own line
+- a, and then the loop ends
 h echo runs once for each word in the list.
 e The loop runs its commands once for a and once for b, and echo ends its line each time.
 
@@ -890,11 +890,11 @@ e semanage-port(8) describes the options and has an EXAMPLE section. man semanag
 = rocky-ex-port-list 1
 ? Which command shows which ports a web server may use under SELinux?
 + semanage port -l | grep http_port_t
-- firewall-cmd --list-ports
-- ss -tln | grep httpd
-- getsebool -a | grep port
+- semanage fcontext -l | grep httpd_t
+- getsebool -a | grep httpd
+- firewall-cmd --list-ports --zone=public
 h Ask the tool that manages port labels.
-e semanage port -l lists each port type with its ports. The firewall list and ss say nothing about SELinux.
+e semanage port -l lists each port type with its ports. fcontext lists file labels and getsebool lists switches. The firewall list says nothing about SELinux.
 
 # selinux
 = rocky-ex-avc-read 3
@@ -933,13 +933,13 @@ e dnf reads baseurl, metalink or mirrorlist. A key called url is not used, so th
 h Give the tool that resolves dependencies a path.
 e dnf install accepts a local file and resolves its dependencies from the repositories. The rpm commands here only query or verify.
 = rocky-ex-config-manager 2
-? Which command switches off the repository with ID lab without editing its file by hand?
+? Which command switches off the repository with ID lab, so that later dnf commands skip it too?
 + dnf config-manager --set-disabled lab
-- dnf repolist --disable lab
-- dnf remove lab
-- dnf clean lab
+- dnf repolist --disablerepo=lab
+- dnf clean all --repo lab
+- dnf makecache --disablerepo=lab
 h A plugin command manages repository settings.
-e dnf config-manager --set-disabled writes enabled=0 for that repository.
+e dnf config-manager --set-disabled writes enabled=0 for that repository. --disablerepo leaves it out of that one command only.
 = rocky-ex-gpg-import 2
 ? Which command adds a package signing key to the RPM database?
 + rpm --import KEYFILE
@@ -1039,16 +1039,16 @@ e --add-port takes port/protocol, such as 8080/tcp. Without --zone the default z
 ? Which command shows the saved rules of the default zone, which may differ from the running ones?
 + firewall-cmd --permanent --list-all
 - firewall-cmd --list-all
-- firewall-cmd --reload
-- firewall-cmd --get-zones
-h Add the flag that means "saved".
-e With --permanent the listing shows the saved configuration. Without it you see what runs now.
+- firewall-cmd --permanent --get-zones
+- firewall-cmd --runtime-to-permanent
+h You need the flag that means "saved" and the full listing of a zone.
+e With --permanent the listing shows the saved configuration. Without it you see what runs now. --runtime-to-permanent saves the running rules over the saved ones.
 = rocky-ex-fw-rich-help 2
-? Where is the full syntax of a firewalld rich rule, with examples?
-+ man firewalld.richlanguage
-- man firewall-config
-- man 5 services
-- man iptables
+? You need one firewalld rule that names a source network, a service and reject. Which manual page has the full syntax, with examples?
++ man 5 firewalld.richlanguage
+- man 5 firewalld.service
+- man 5 firewalld.policies
+- man 5 firewalld.conf
 h The page is named after the language of these rules.
 e firewalld.richlanguage(5) gives the grammar and examples. firewall-cmd(1) points to it.
 
@@ -1179,7 +1179,7 @@ e /etc/auto.master includes files ending in .autofs from /etc/auto.master.d/.
 = rocky-ex-rsync-a 2
 ? What does rsync -a do that a plain rsync of a folder does not?
 + Copies subfolders and keeps permissions and times
-- Deletes extra files at the destination
+- Deletes files at the destination that the source lacks
 - Compresses the data while it is sent
 - Asks before it replaces each file
 h The letter is short for "archive".

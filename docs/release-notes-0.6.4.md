@@ -7,7 +7,8 @@
   The model can miss things.
 
 **Controller**
-- A controller can walk the 3D places and use the things in them, the menu and the phone.
+- A controller can walk the 3D places and work the app's other pages: a stick moves a pointer and A clicks. Typing
+  still needs a keyboard.
 
 **AI**
 - Settings finds a running AI server and connects with one button.
@@ -22,8 +23,13 @@
   the app. This version you download yourself.
 
 **Not checked**
-- The controller support has not been tried with a real controller.
-- The online AI services have not been tried with real accounts, and Basalt has not been tried with a real server.
+- A real controller has only been tried in the 3D data hall of the browser demo. In the downloaded app, and on
+  ordinary pages, only a simulated controller has been used.
+- The AI additions have not been tried with a real model, server or account: connecting with one button, Basalt, the
+  online services, the change record questions and the lab partner change.
+- The "high quality" 3D tests were not run on this version.
+- "Update now" has been rehearsed on Windows and Linux with made-up versions. The first real update will be from
+  0.6.4 to the next release.
 - The Linux download has not been tried on a real Linux PC.
 
 Your progress stays in the same data folder.

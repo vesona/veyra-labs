@@ -1,28 +1,29 @@
 # Project state
 
-As of 2026-12-27. Update this when something here changes.
+As of 2026-12-28. Update this when something here changes.
 
 ## Released
 
-0.6.3 is the latest (tag `v0.6.3`, Veyra 7f560c1 in the download). It gives a clearer start and more to learn, and a
-browser now signs in ([notes](release-notes-0.6.3.md)). 0.6.2 fixed security problems. 0.6.1 renamed the maker to Vesona.
+0.6.4 is the latest (tag `v0.6.4`, Veyra 7f560c1 in the download). It adds change records, controller support, more AI
+servers and "Update now" ([notes](release-notes-0.6.4.md)). 0.6.3 gave a clearer start and more to learn, and a
+browser signs in from then on. 0.6.2 fixed security problems. 0.6.1 renamed the maker to Vesona.
 0.6.0 brought scripting tasks, simulated desktops, network operations, the first network builder job, SOC responses,
 after-job reviews and simpler menus ([CHANGELOG.md](../CHANGELOG.md)). The app has 87 tickets, 13 build projects,
 16 scripting tasks, 102 lessons, over 500 questions, 27 investigations and six 3D places, counted across Linux,
 Windows Server and Rocky Linux. At 0.6.3, 839 app tests, 1173 engine tests, 96 browser tests and 169 rules tests
 passed on Windows.
 
-## 0.6.4, not released
+## What 0.6.4 added
 
 - **Change records:** after a job, four boxes and a good example. With a model, up to three questions and the list of
   what changed. No score.
-- **Controller support** in the 3D places. Tried only with a pretend controller.
+- **Controller support** in the 3D places and on ordinary pages. A real controller has only been tried in the 3D data
+  hall of the browser demo.
 - **AI servers:** one button to connect, a Basalt preset, and OpenAI, Anthropic and Gemini off until chosen. Tried
   against stand-ins only.
-- **Update now** replaces the downloaded program with a newer signed release. It works from 0.6.4 on, so 0.6.4 itself is
-  downloaded by hand. **The button stays hidden until the owner has made a key** and its public half is in
-  `ReleaseCheck.Keys` ([release.md](agents/release.md)). Rehearsed on Linux (`node tools/update-rehearsal.mjs`), **not
-  yet on Windows**: run it there before releasing.
+- **Update now** replaces the downloaded program with a newer signed release ([release.md](agents/release.md)). It
+  works from 0.6.4 on. Rehearsed on Linux and Windows (`node tools/update-rehearsal.mjs`); the first real update will
+  be to the release after 0.6.4.
 
 ## Next, in order
 

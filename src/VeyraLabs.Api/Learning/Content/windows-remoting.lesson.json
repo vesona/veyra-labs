@@ -56,7 +56,7 @@
     {
       "title": "Keep the protections",
       "text": [
-        "In a domain, **Kerberos** proves who both sides are and the traffic is encrypted, even over port 5985. Outside a domain more has to be set up, ideally HTTPS with a certificate.",
+        "In a domain, when you connect by computer name, **Kerberos** proves who both sides are. The traffic is encrypted, even over port 5985. Outside a domain more has to be set up, ideally HTTPS with a certificate.",
         "Allowing unencrypted traffic, Basic sign-in or every host as trusted can make a connection work by removing a protection. Look for the real cause. Also limit who can reach management ports, and never open them to the internet."
       ]
     }

@@ -57,7 +57,7 @@
       {
         "id": "order",
         "label": "Lines in any order still give one line per drive",
-        "test": ". /root/expect.sh\ncat > /tmp/o.txt <<'END'\nsdb Current_Pending_Sector 2\nsda Temperature_Celsius 30\nsdb Temperature_Celsius 31\nsda Reallocated_Sector_Ct 0\nsdb Reallocated_Sector_Ct 0\nEND\nexpect 1 $'sda ok\\nsdb replace' /tmp/o.txt"
+        "test": ". /root/expect.sh\ncat > /tmp/o.txt <<'END'\nsdb Current_Pending_Sector 16\nsda Temperature_Celsius 30\nsdb Temperature_Celsius 31\nsda Reallocated_Sector_Ct 0\nsdb Reallocated_Sector_Ct 0\nEND\nexpect 1 $'sda ok\\nsdb replace' /tmp/o.txt"
       },
       {
         "id": "missing",

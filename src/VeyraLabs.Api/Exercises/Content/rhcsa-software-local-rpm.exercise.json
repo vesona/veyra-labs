@@ -35,7 +35,7 @@
     {
       "id": "httpd",
       "type": "rhcsa_software_installed",
-      "label": "httpd is installed",
+      "label": "httpd is installed", "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped. Files are installed by their path, not by package name.",
       "args": {
         "name": "httpd"
       }
@@ -43,7 +43,7 @@
     {
       "id": "core",
       "type": "rhcsa_software_installed",
-      "label": "What httpd needs is installed too",
+      "label": "What httpd needs is installed too", "ifNotMet": "rpm cannot fetch what a file needs. dnf can, when you give it the files.",
       "args": {
         "name": "httpd-core"
       }
@@ -51,7 +51,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
-      "label": "The SSH server is still installed",
+      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },

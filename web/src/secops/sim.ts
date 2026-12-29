@@ -1,6 +1,6 @@
 /** The security room's typed consoles: each line becomes changes to the shared site model. */
 import { setBadge } from '../site/physical'
-import { args, flatten, notRecognized, parse } from '../site/psline'
+import { args, flatten, parse, unknownCommand } from '../site/psline'
 import { block, configure, connections, drop, endSession, inPort, record, removeAccount, removeFile, save, setAccount, setDevice, setForward, setProcess, setService, type Port, type Site } from '../site/model'
 
 export type Console = 'fw' | 'dc' | 'rds' | 'stock' | 'sw' | 'access'
@@ -182,7 +182,7 @@ function one(at: Console, line: string, site: Site): Result {
   const words = low.split(' ')
   const same = (out: string[]) => ({ out, site })
   const to = (next: Site, out: string[] = []) => ({ out, site: next })
-  const unknown = () => same(windows.includes(at) ? [notRecognized(said.split(' ')[0]), 'Type help for the commands this server knows.'] : [`'${said}' is not recognized here. Type help.`])
+  const unknown = () => same(windows.includes(at) ? unknownCommand([words[0]], 'help') : [`'${said}' is not recognized here. Type help.`])
   if (!said) return same([])
   if (low === 'help' || low === '?') return same(consoles[at].help)
 

@@ -13,6 +13,14 @@ public sealed partial class RhcsaVariantTests
 {
     private static readonly ExerciseLibrary Library = new();
 
+    // Changes a check does not see. The journal takes a smaller limit on purpose. These three storage tasks name a
+    // disk, but their checks do not ask which disk was used.
+    private static readonly (string, string)[] NotGraded =
+    [
+        ("rhcsa-docs-journal-size", "mib"), ("rhcsa-files-ext4", "disk"), ("rhcsa-storage-lvm", "disk"),
+        ("rhcsa-storage-first-volume", "disk"),
+    ];
+
     public static TheoryData<string> Varied() => [.. Library.BuiltIn
         .Where(e => e.Id.StartsWith("rhcsa-", StringComparison.Ordinal) && e.Variables.Count > 0).Select(e => e.Id)];
 
@@ -36,9 +44,28 @@ public sealed partial class RhcsaVariantTests
         // The answer as first written, given to a version that asks for something else.
         var other = ExerciseLibrary.Instantiate(definition, ExerciseLibrary.NewSeed(definition, 0));
         Assert.NotEqual(Said(written), Said(other));
-        // The journal limit is the exception: a smaller limit than the one asked is accepted on purpose.
+        // A smaller journal limit than the one asked is accepted on purpose.
         if (id != "rhcsa-docs-journal-size" && !written.Solution.SequenceEqual(other.Solution))
             Assert.True((await RhcsaTests.Failing(other, written.Solution)).Count > 0, $"the first answer passes [{Said(other)}]");
+    }
+
+    /// <summary>One value changed on its own: the answer for the old value is then wrong, so some check must see it.</summary>
+    [Theory]
+    [MemberData(nameof(Varied))]
+    public async Task Each_value_on_its_own_is_graded(string id)
+    {
+        var definition = Library.Find(id)!;
+        var first = definition.Variables.ToDictionary(v => v.Key, v => new[] { v.Value[0] });
+        var written = ExerciseLibrary.Instantiate(definition with { Variables = first }, 0);
+        var unseen = new List<string>();
+        foreach (var (name, values) in definition.Variables.Where(v => v.Value.Length > 1))
+        {
+            var changed = ExerciseLibrary.Instantiate(definition with { Variables = new(first) { [name] = [values[1]] } }, 0);
+            if (NotGraded.Contains((id, name))) continue;
+            if (!written.Solution.SequenceEqual(changed.Solution) && (await RhcsaTests.Failing(changed, written.Solution)).Count == 0)
+                unseen.Add(name);
+        }
+        Assert.True(unseen.Count == 0, "unseen: " + string.Join(", ", unseen));
     }
 
     private static string Said(ExerciseDefinition filled) => string.Join(" ", filled.Variables.Select(v => $"{v.Key}={v.Value[0]}"));

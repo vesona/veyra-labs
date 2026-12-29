@@ -18,7 +18,11 @@
   ],
   "ticket": "/data is nearly full. It is the logical volume data in the group vg0. Make the volume and its filesystem about {about}, between {low} and {high} MiB, without losing what is on it. This is graded after a restart, as in the exam.",
   "variables": {
-    "about|low|high|size|more": ["1 GiB|900|1100|1G|424", "1.5 GiB|1450|1600|1536M|936", "800 MiB|780|860|800M|200"]
+    "about|low|high|size|more": [
+      "1 GiB|900|1100|1G|424",
+      "1.5 GiB|1450|1600|1536M|936",
+      "800 MiB|780|860|800M|200"
+    ]
   },
   "operations": [
     {
@@ -45,7 +49,8 @@
         "volume": "data",
         "min": "{low}",
         "max": "{high}"
-      }
+      },
+      "ifNotMet": "If the server did not start, look at the last check first. sudo lvs shows each logical volume and its size, and sudo vgs shows its group and the free space."
     },
     {
       "id": "filesystem",
@@ -54,12 +59,14 @@
       "args": {
         "folder": "/data",
         "min": "{low}"
-      }
+      },
+      "ifNotMet": "df -h /data shows the size of the filesystem, which is separate from the size of the volume. man lvextend describes the resize option, and each filesystem type has its own tool."
     },
     {
       "id": "kept",
       "type": "rhcsa_storage_file",
       "label": "The files that were there are still there",
+      "ifNotMet": "If the server did not start, look at the last check first. Files are missing from /data. Making a new filesystem erases what was there.",
       "args": {
         "folder": "/data",
         "file": "report.txt"
@@ -70,6 +77,7 @@
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "The volume is still mounted on /data after a restart",
+      "ifNotMet": "findmnt with the folder shows what is mounted there now. A hand mount is gone after a restart: compare with /etc/fstab, then test with sudo mount -a.",
       "args": {
         "folder": "/data",
         "fs": "xfs",
@@ -81,6 +89,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check every line in /etc/fstab: its device must still exist. sudo findmnt --verify finds bad lines.",
       "collateral": true
     }
   ],

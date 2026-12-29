@@ -30,7 +30,7 @@
     {
       "id": "tree",
       "type": "rhcsa_software_installed",
-      "label": "tree is installed",
+      "label": "tree is installed", "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped.",
       "args": {
         "name": "tree"
       }
@@ -38,7 +38,7 @@
     {
       "id": "zsh",
       "type": "rhcsa_software_installed",
-      "label": "zsh is installed",
+      "label": "zsh is installed", "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped.",
       "args": {
         "name": "zsh"
       }
@@ -46,7 +46,7 @@
     {
       "id": "ncat",
       "type": "rhcsa_software_absent",
-      "label": "nmap-ncat is removed",
+      "label": "nmap-ncat is removed", "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped.",
       "args": {
         "name": "nmap-ncat"
       }
@@ -54,7 +54,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
-      "label": "The SSH server is still installed",
+      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },

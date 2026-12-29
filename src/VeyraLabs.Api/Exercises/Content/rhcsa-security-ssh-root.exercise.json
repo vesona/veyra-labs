@@ -27,12 +27,12 @@
     {
       "id": "root",
       "type": "rhcsa_tools_root_ssh_off",
-      "label": "serverb refuses root over SSH, also after a restart"
+      "label": "serverb refuses root over SSH, also after a restart", "ifNotMet": "On serverb, sudo sshd -T | grep -i permitroot shows what is in effect. sshd keeps the first value it reads, the service reads files again after a reload, and sudo sshd -t finds mistakes."
     },
     {
       "id": "student",
       "type": "rhcsa_tools_student_ssh",
-      "label": "student can still log in",
+      "label": "student can still log in", "ifNotMet": "ssh student@serverb should still work. sudo sshd -t on serverb finds mistakes in the files.",
       "collateral": true
     }
   ],

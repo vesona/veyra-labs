@@ -21,7 +21,7 @@
       "title": "How it starts",
       "text": [
         "Power on, and the **firmware** on the mainboard runs first. It is called UEFI on current machines and BIOS on older ones. It checks the hardware, then looks for something to start from, in a set **boot order**.",
-        "On the drive it finds a **boot loader**, which loads the operating system's **kernel**. The kernel loads drivers and starts the first services. So where a start stops tells you where to look: before any picture, during the firmware's checks, at \"no boot device\", or inside the operating system."
+        "On the drive it finds a **boot loader**, which loads the operating system's **kernel**. The kernel loads drivers and starts the first program, which starts the services. So where a start stops tells you where to look: before any picture, during the firmware's checks, at \"no boot device\", or inside the operating system."
       ]
     },
     {

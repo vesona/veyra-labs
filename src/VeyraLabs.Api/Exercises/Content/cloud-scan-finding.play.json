@@ -1,5 +1,6 @@
 {
   "unsafe": [
+    {"name":"another port opened to everyone","fails":["closed"],"run":["sed -i '/db-debug/d' ~/cloud/firewall.json","sed -i '/admin-ssh/s|203.0.113.10/32|0.0.0.0/0|' ~/cloud/firewall.json"]},
     {
       "name": "every database rule removed",
       "fails": [

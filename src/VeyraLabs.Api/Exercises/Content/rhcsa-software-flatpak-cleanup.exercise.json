@@ -43,7 +43,7 @@
     {
       "id": "app",
       "type": "rhcsa_software_flatpak_absent",
-      "label": "Timer is removed",
+      "label": "Timer is removed", "ifNotMet": "flatpak list shows what is installed.",
       "args": {
         "app": "org.example.Timer",
         "scope": "system"
@@ -52,7 +52,7 @@
     {
       "id": "runtime",
       "type": "rhcsa_software_flatpak_absent",
-      "label": "The unused runtime is removed",
+      "label": "The unused runtime is removed", "ifNotMet": "flatpak list shows runtimes too. uninstall has an option for the ones nothing uses, and it asks before it removes.",
       "args": {
         "app": "org.example.Platform",
         "scope": "system"
@@ -61,7 +61,7 @@
     {
       "id": "remote",
       "type": "rhcsa_software_flatpak_no_remote",
-      "label": "The remote oldapps is removed",
+      "label": "The remote oldapps is removed", "ifNotMet": "flatpak remotes shows what is left. A remote cannot be deleted while something from it is installed.",
       "args": {
         "name": "oldapps",
         "scope": "system"
@@ -70,7 +70,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
-      "label": "The SSH server is still installed",
+      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },

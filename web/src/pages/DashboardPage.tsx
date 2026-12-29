@@ -67,7 +67,7 @@ export default function DashboardPage() {
   ]
 
   return (
-    <Page title="Today" subtitle={studying ? 'Your study plan for the RHCSA, Red Hat’s hands-on exam for Linux administrators.' : data.completed === 0 ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}>
+    <Page title="Today" subtitle={studying ? 'Today’s study for the Red Hat Certified System Administrator (RHCSA) exam.' : data.completed === 0 ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}>
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="min-w-0 space-y-12">
           {studying ? <RhcsaTrack exercises={exercises ?? []} attempts={attempts ?? []} /> : (
@@ -93,7 +93,7 @@ export default function DashboardPage() {
             )}
             {prefs.system === 'windows' && !labs?.length && (
               <p className="note mt-4 text-sm [--note:var(--warn)]">
-                Windows Server problems need your own Windows Server VM.{prefs.tabPlaces && <> Without one, you can still practice in{' '}
+                Most Windows Server problems need your own Windows Server VM. Some jobs under <Link to="/problems" className="link">Problems</Link> are simulated.{prefs.tabPlaces && <> You can also practice in{' '}
                 <Link to="/places#clinic" className="link">the clinic</Link>, a simulated office.</>}
               </p>
             )}

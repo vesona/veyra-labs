@@ -1,0 +1,20 @@
+{
+  "checked": "2026-12-29",
+  "spoilers": true,
+  "claims": [
+    {"for": "job/noc-flapping", "claim": "Nagios, when something starts flapping, sends one flapping start notification and suppresses other notifications.", "how": "read", "source": "https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/4/en/flapping.html"},
+    {"for": "job/noc-flapping", "claim": "An interface that is administratively down is expected to be down. One that should be up and is down is presumed faulty, apart from states such as dormant or lower layer down.", "how": "read", "source": "https://www.rfc-editor.org/rfc/rfc2863.txt", "note": "From a summary of the later sections, not the verbatim text."},
+    {"for": "job/noc-flapping", "claim": "Cisco shows a port turned off with shutdown as 'administratively down'.", "how": "not checked", "source": null, "note": "Not confirmed against a vendor page."},
+    {"for": "job/noc-blackhole", "claim": "When 'fragmentation needed' messages are lost, small packets and ordinary-sized ping get through and bulk transfers stall. Full-size pings that may not be split fail.", "how": "read", "source": "https://www.rfc-editor.org/rfc/rfc2923.txt"},
+    {"for": "job/noc-blackhole", "claim": "Windows ping sends 32 bytes unless told otherwise. -f forbids splitting and -l sets the data length.", "how": "read", "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping"},
+    {"for": "job/noc-blackhole", "claim": "1472 data bytes plus 8 (ICMP) plus 20 (IPv4) make a 1500-byte packet. The segment size is the packet size less 40, so 1400 gives 1360.", "how": "worked out", "source": "https://www.rfc-editor.org/rfc/rfc6691.txt", "note": "Arithmetic from the header sizes."},
+    {"for": "job/noc-blackhole", "claim": "ip tcp adjust-mss changes the segment size in TCP opening packets that pass through the router. Range 500 to 1460.", "how": "read", "source": "https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipapp/command/iap-cr-book/iap-i2.html"},
+    {"for": "job/noc-blackhole", "claim": "Lowering the segment size works round a smaller path. It is a workaround: RFC 2923 does not recommend it as a fix.", "how": "read", "source": "https://www.cisco.com/c/en/us/support/docs/ip/transmission-control-protocol-tcp/200932-Ethernet-MTU-and-TCP-MSS-Adjustment-Conc.html", "note": "Cisco says so for PPPoE."},
+    {"for": "job/noc-blackhole", "claim": "netsh interface ipv4 set subinterface sets the MTU on Windows.", "how": "read", "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-interface", "note": "Only the syntax was read."},
+    {"for": "job/noc-newname", "claim": "A 'no such name' answer is cached for the lower of the SOA TTL and SOA MINIMUM.", "how": "read", "source": "https://www.rfc-editor.org/rfc/rfc2308.txt"},
+    {"for": "job/noc-newname", "claim": "ipconfig /flushdns clears the Windows resolver cache, failed lookups included.", "how": "read", "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig"},
+    {"for": "job/noc-newname", "claim": "A Windows PC keeps a failed lookup for at most 15 minutes.", "how": "not checked", "source": null, "note": "Not confirmed for current Windows. 900 seconds is documented for older versions."},
+    {"for": "job/noc-newname", "claim": "A Windows DNS server caps cached failed lookups at 15 minutes, so the resolver here is a forwarder on the router, not Windows.", "how": "read", "source": "https://learn.microsoft.com/en-us/powershell/module/dnsserver/set-dnsservercache"},
+    {"for": "job/noc-dark", "claim": "Changes to a switch's running configuration that were never saved are lost when power fails.", "how": "not checked", "source": null, "note": "Common knowledge."}
+  ]
+}

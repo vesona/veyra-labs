@@ -1,0 +1,309 @@
+/**
+ * The server's PowerShell: lines, pipes, variables, $_ and script blocks, filters and the way results are printed. The
+ * cmdlets themselves are in the files beside this one and are listed in cmdlets.ts. It reads a line with the same
+ * reader as the other Windows consoles (../site/psline.ts).
+ */
+import { args, bareValue, command, list, parse, readFilter, typedName, unknownCommand, wasQuoted, whereFilter, type Filter, type Statement } from '../site/psline'
+import { cmdlet as named, positions } from './cmdlets'
+import type { Server } from './model'
+
+/**
+ * One object in a pipe: what kind it is, what it stands for, and what it shows. A view names the columns of the usual
+ * table when that is not every property; a heading is printed above it.
+ */
+export type Obj = { kind: string; ref: string; props: Record<string, unknown>; secure?: string; view?: string[]; heading?: string }
+export type Secure = { secure: string }
+export type Value = string | boolean | number | Secure | Obj | Value[] | undefined
+
+export type Call = {
+  server: Server
+  /** Parameters by name, without the dash. A switch is there with an empty value. */
+  named: Record<string, Value>
+  loose: Value[]
+  /** What the pipe handed over. Undefined when nothing is piped in. */
+  input?: Obj[]
+  /** Whether an object passes the command's -Filter. Without one, every object does. */
+  passes: (o: Obj) => boolean
+  print: (...lines: string[]) => void
+  /** Stops the command with PowerShell's kind of error. */
+  fail: (message: string) => never
+  /** Asks for a password on the next line. */
+  ask: () => Secure
+  /** Set when the command ran with -WhatIf, so nothing may change. */
+  whatIf: boolean
+}
+export type Cmdlet = {
+  name: string
+  params: string[]
+  switches?: string[]
+  use: string
+  does: string
+  run: (call: Call) => Obj[] | void
+}
+
+export type Shell = {
+  server: Server
+  out: string[]
+  vars: Record<string, Value>
+  /** A line that stopped to ask for a password, and the ones already typed for it. */
+  pending?: { statement: Statement; rest: Statement[]; answers: string[] }
+}
+
+class Failed extends Error {}
+class NeedsInput extends Error {}
+
+export const prompt = 'PS C:\\>'
+
+/** How each kind of object is shown when the pipe does not choose: a table of these, or a list of everything. */
+const views: Record<string, string[] | 'list'> = {
+  ADGroup: 'list', ADMember: 'list', ADUser: 'list', ADObject: 'list',
+}
+
+const isObj = (v: Value): v is Obj => typeof v === 'object' && !!v && 'kind' in v
+export const text = (v: Value): string => {
+  if (v === undefined) return ''
+  if (typeof v === 'boolean') return v ? 'True' : 'False'
+  if (Array.isArray(v)) return v.length === 1 ? text(v[0]) : `{${v.map(text).join(', ')}}`
+  if (isObj(v)) return v.ref
+  if (typeof v === 'object') return 'System.Security.SecureString'
+  return String(v)
+}
+
+/** A property by name, whatever its case. */
+export const prop = (o: Obj, name: string): Value => {
+  const key = Object.keys(o.props).find((k) => k.toLowerCase() === name.toLowerCase())
+  return key === undefined ? undefined : (o.props[key] as Value)
+}
+
+const passes = (filter: Filter, o: Obj) => filter.passes((name) => { const had = prop(o, name); return Array.isArray(had) && !had.length ? '' : text(had) })
+
+type Session = { server: Server; vars: Record<string, Value>; out: string[]; answers: string[]; asked: number }
+
+/** What a word of a command stands for: a variable, something in brackets, or itself. */
+function valueOf(session: Session, word: string): Value {
+  if (/^\$true$/i.test(word)) return true
+  if (/^\$false$/i.test(word)) return false
+  if (/^\$null$/i.test(word)) return undefined
+  const variable = /^\$(\w+|_)(\[(\d+)\])?((?:\.\w+)*)$/.exec(word)
+  if (variable) {
+    let found = session.vars[variable[1].toLowerCase()]
+    if (found === undefined) return undefined
+    if (variable[2]) found = (Array.isArray(found) ? found : [found])[Number(variable[3])]
+    return dotted(found, variable[4])
+  }
+  const bracketed = /^@?\((.*)\)((?:\.\w+)*)$/s.exec(word)
+  if (bracketed) {
+    // ($user.Name) is the value itself. Anything else in brackets is a command to run.
+    if (/^\$[\w.[\]]+$/.test(bracketed[1].trim())) return dotted(valueOf(session, bracketed[1].trim()), bracketed[2])
+    const statements = parse(bracketed[1]), [first] = statements[0] ?? []
+    // ('Dana', 'Omar') is a list of values.
+    if (first && statements.length === 1 && first.length === 1 && wasQuoted(first, 0)) return dotted(values(session, typedName(first)), bracketed[2])
+    const results = statements.flatMap((s) => pipeline(session, s))
+    return dotted(results.length === 1 ? results[0] : results, bracketed[2])
+  }
+  return filledIn(session, word)
+}
+/** "$first.$last" and "$($user.Name) (left)" with the values put in. A name that nothing was kept under stays as it is. */
+const filledIn = (session: Session, words: string) => words.replace(/\$(\([^()]*\))|\$(\w+)/g, (whole, inBrackets?: string, name?: string) =>
+  inBrackets ? text(valueOf(session, inBrackets)) : name!.toLowerCase() in session.vars ? text(session.vars[name!.toLowerCase()]) : whole)
+
+const dotted = (value: Value, path = ''): Value => path.split('.').filter(Boolean).reduce<Value>((v, name) =>
+  Array.isArray(v) ? v.map((one) => (isObj(one) ? prop(one, name) : undefined)) : v !== undefined && isObj(v) ? prop(v, name) : undefined, value)
+
+/** A value in a filter, as it was typed. Only single quotes keep a variable's name as it is. */
+const filterValue = (session: Session) => (typed: string) => (typed.startsWith("'") || /^\$(true|false)$/i.test(typed) ? bareValue(typed) : text(valueOf(session, bareValue(typed))))
+
+/** An Active Directory -Filter. * is everything. "Name -eq '$name'" has the value put in, as in any text in double quotes. */
+function directoryFilter(session: Session, raw: string): (o: Obj) => boolean {
+  const bare = raw.trim().replace(/^\{(.*)\}$/s, '$1').trim().replace(/'[^']*'|"[^"]*"/g, (part) => filledIn(session, part))
+  if (!bare || bare === '*') return () => true
+  const filter = readFilter(bare, { directory: true, resolve: filterValue(session) })
+  if ('error' in filter) throw new Failed(filter.error)
+  return (o) => passes(filter, o)
+}
+
+/** A parameter's value, keeping a comma list as a list. */
+const values = (session: Session, raw: string): Value => {
+  const parts = list(raw).map((w) => valueOf(session, w))
+  return parts.length > 1 ? parts.flatMap((p) => (Array.isArray(p) ? p : [p])) : parts.length ? parts[0] : ''
+}
+
+/** A value as the list it is. */
+export const many = (v: Value): Value[] => (v === undefined || v === '' ? [] : Array.isArray(v) ? v : [v])
+
+function pipeline(session: Session, stages: Statement): Obj[] {
+  let input: Obj[] | undefined
+  let printed = false
+  for (const stage of stages) {
+    const [name, ...rest] = stage
+    if (name === 'where-object') { input = whereObject(session, rest, input ?? []); continue }
+    if (name === 'foreach-object') { input = forEachObject(session, rest, input ?? []); continue }
+    if (name === 'select-object') { input = selectObject(rest, input ?? []); continue }
+    if (name === 'sort-object') {
+      const by = rest.filter((w) => !w.startsWith('-')).flatMap(list)
+      const down = rest.some((w) => /^-desc/i.test(w))
+      input = [...input ?? []].sort((a, b) => text(prop(a, by[0] ?? 'Name')).localeCompare(text(prop(b, by[0] ?? 'Name')), 'en', { numeric: true }) * (down ? -1 : 1))
+      continue
+    }
+    if (name === 'measure-object') { input = [{ kind: 'Measure', ref: '', props: { Count: input?.length ?? 0 } }]; continue }
+    if (name === 'format-list' || name === 'format-table') {
+      const only = rest.filter((w) => !w.startsWith('-')).flatMap(list)
+      show(session, input ?? [], name === 'format-list' ? 'list' : 'table', only.filter((o) => o !== '*'), only.includes('*'))
+      input = []; printed = true
+      continue
+    }
+    if (name === 'out-null') { input = []; continue }
+    if (name === 'out-host' || name === 'out-string') continue
+    // A variable or a bracketed expression at the head of a pipe hands its objects on.
+    if (/^[$(]/.test(name)) {
+      const found = valueOf(session, name)
+      const all = many(found)
+      if (all.every(isObj)) input = all as Obj[]
+      else { session.out.push(...all.map(text)); input = []; printed = true }
+      continue
+    }
+    input = invoke(session, stage, input)
+  }
+  return printed ? [] : input ?? []
+}
+
+/** The parameters that a piped object can fill. */
+const piped = ['identity', 'name', 'policy', 'target', 'scopeid']
+
+function invoke(session: Session, stage: string[], input?: Obj[]): Obj[] {
+  const [name, ...rest] = stage
+  const cmdlet = named(name)
+  if (!cmdlet) throw new Failed(unknownCommand(stage).join('\n'))
+  const fail = (message: string): never => { throw new Failed(`${cmdlet.name} : ${message}`) }
+  const given = args(rest, cmdlet.params.map((p) => p.toLowerCase()), (cmdlet.switches ?? []).map((s) => s.toLowerCase()))
+  if (given.unknown) fail(`A parameter cannot be found that matches parameter name '${given.unknown}'.`)
+  // Words given without a parameter name fill the cmdlet's positions in order. What a pipe brings fills the first.
+  const order = positions[cmdlet.name]
+  if (order) {
+    const open = order.filter((p, i) => !(p in given.named) && !(i === 0 && input && piped.includes(p)))
+    if (given.loose.length > open.length) fail(`A positional parameter cannot be found that accepts argument '${given.loose[open.length]}'.`)
+    given.loose.forEach((word, i) => { given.named[open[i]] = word })
+    given.loose = []
+  }
+  const whatIf = given.whatIf
+  const call: Call = {
+    server: whatIf ? structuredClone(session.server) : session.server,
+    named: Object.fromEntries(Object.entries(given.named).map(([k, v]) => [k, k === 'filter' ? v : values(session, v)])),
+    passes: directoryFilter(session, given.named.filter ?? '*'),
+    loose: given.loose.map((w) => values(session, w)),
+    input, fail, whatIf,
+    print: (...lines) => { session.out.push(...lines) },
+    ask: () => {
+      const answer = session.answers[session.asked++]
+      if (answer === undefined) throw new NeedsInput()
+      return { secure: answer }
+    },
+  }
+  const result = cmdlet.run(call) ?? []
+  if (whatIf) { session.out.push(`What if: Performing the operation "${cmdlet.name}".`); return [] }
+  return result
+}
+
+function whereObject(session: Session, rest: string[], input: Obj[]): Obj[] {
+  const filter = whereFilter(rest, filterValue(session))
+  if ('error' in filter) throw new Failed(filter.error)
+  return input.filter((o) => passes(filter, o))
+}
+
+function forEachObject(session: Session, rest: string[], input: Obj[]): Obj[] {
+  if (/^\(.*\bin\b/i.test(rest[0] ?? '')) throw new Failed('This server does not simulate the foreach loop. Pipe the objects into ForEach-Object { } instead.')
+  const block = rest.find((w) => w.startsWith('{'))
+  // ForEach-Object Name and ForEach-Object { $_.Name } both print that property.
+  const member = block ? /^\{\s*\$_\.(\w+)\s*\}$/.exec(block)?.[1] : /^\w+$/.exec(rest.at(-1) ?? '')?.[0]
+  if (member) { session.out.push(...input.map((item) => text(prop(item, member)))); return [] }
+  if (!block) throw new Failed('ForEach-Object : Give the commands in braces, for example { $_.Name }.')
+  const before = session.vars._
+  const out = input.flatMap((item) => {
+    session.vars._ = item
+    return parse(block.slice(1, -1)).flatMap((s) => pipeline(session, s))
+  })
+  session.vars._ = before
+  return out
+}
+
+function selectObject(rest: string[], input: Obj[]): Obj[] {
+  const { named, loose } = args(rest, ['property', 'first', 'last', 'expandproperty'])
+  let out = input
+  if (named.first) out = out.slice(0, Number(named.first))
+  if (named.last) out = out.slice(-Number(named.last))
+  if (named.expandproperty) {
+    return out.flatMap((o) => many(prop(o, named.expandproperty)).map((v) => (isObj(v) ? v : { kind: 'Text', ref: text(v), props: { [named.expandproperty]: v } })))
+  }
+  const wanted = list(named.property).concat(loose.flatMap(list)).filter((w) => w !== '*')
+  if (!wanted.length) return out
+  return out.map((o) => ({ kind: 'Selected', ref: o.ref, props: Object.fromEntries(wanted.map((w) => [Object.keys(o.props).find((k) => k.toLowerCase() === w.toLowerCase()) ?? w, prop(o, w)])) }))
+}
+
+/** Prints objects as PowerShell would: a table of a few values, or a list. */
+function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: string[] = [], all = false) {
+  if (!objects.length) return
+  if (objects.every((o) => o.kind === 'Text')) { session.out.push(...objects.map((o) => o.ref)); return }
+  const view = views[objects[0].kind]
+  const usual = !only.length && !all && as !== 'list' ? objects[0].view : undefined
+  const names = only.length ? only : usual ?? Object.keys(objects[0].props)
+  const form = as ?? (usual ? 'table' : view === 'list' || names.length > 5 ? 'list' : 'table')
+  if (objects[0].heading) session.out.push('', objects[0].heading)
+  const rows = objects.map((o) => names.map((n) => text(prop(o, n))))
+  const titles = names.map((n) => Object.keys(objects[0].props).find((k) => k.toLowerCase() === n.toLowerCase()) ?? n)
+  if (form === 'list') {
+    const wide = Math.max(...titles.map((t) => t.length))
+    session.out.push('', ...rows.flatMap((row) => [...row.map((v, i) => `${titles[i].padEnd(wide)} : ${v}`.trimEnd()), '']))
+    return
+  }
+  const widths = titles.map((t, i) => Math.max(t.length, ...rows.map((r) => r[i].length)) + 1)
+  const line = (cells: string[]) => cells.map((c, i) => c.padEnd(widths[i])).join('').trimEnd()
+  session.out.push('', line(titles), line(titles.map((t) => '-'.repeat(t.length))), ...rows.map(line), '')
+}
+
+/** $name = something, typed with or without spaces: either a value or a command whose results are kept. */
+function assignment(session: Session, statement: Statement): { name: string; value?: Value; rest?: Statement } | undefined {
+  const [first, ...others] = statement
+  const found = /^\$(\w+)(?:=(.*))?$/s.exec(first[0])
+  if (!found) return
+  // The words after the = sign, and the place of the first of them among all the words.
+  let words = first.slice(1), at = 1
+  if (found[2] === undefined) {
+    if (!words[0]?.startsWith('=')) return
+    if (words[0] === '=') { words = words.slice(1); at = 2 } else words = [words[0].slice(1), ...words.slice(1)]
+  } else if (found[2]) { words = [found[2], ...words]; at = 0 }
+  if (!words.length) return
+  const name = found[1].toLowerCase()
+  if (words.length === 1 && !others.length && (wasQuoted(first, at) || /^(\d+|\$[\w.[\]]+|@\(.*\))$/s.test(words[0]))) return { name, value: values(session, words[0]) }
+  return { name, rest: [command(words), ...others] }
+}
+
+/**
+ * Runs one statement. What it did before a failure stays done, as on Windows. A statement that stops to ask for a
+ * password does nothing yet: it runs from its start once the password is there.
+ */
+function statement(shell: Shell, one: Statement, answers: string[]): Shell {
+  const session: Session = { server: structuredClone(shell.server), vars: { ...shell.vars }, out: [], answers, asked: 0 }
+  try {
+    const kept = assignment(session, one)
+    const result = kept && !kept.rest ? [] : pipeline(session, kept?.rest ?? one)
+    if (kept) session.vars[kept.name] = kept.rest ? (result.length > 1 ? result : result[0]) : kept.value
+    else show(session, result)
+    return { server: session.server, vars: session.vars, out: [...shell.out, ...session.out] }
+  } catch (error) {
+    if (error instanceof NeedsInput) return { ...shell, pending: { statement: one, rest: [], answers } }
+    if (!(error instanceof Failed)) throw error
+    return { server: session.server, vars: session.vars, out: [...shell.out, ...session.out, ...error.message.split('\n')] }
+  }
+}
+
+export function run(server: Server, line: string, pending?: Shell['pending'], vars: Record<string, Value> = {}): Shell {
+  let shell: Shell = { server, out: [], vars }
+  const statements = pending ? [pending.statement, ...pending.rest] : parse(line)
+  let answers = pending ? [...pending.answers, line] : []
+  for (let i = 0; i < statements.length; i++) {
+    shell = statement(shell, statements[i], answers)
+    answers = []
+    if (shell.pending) return { ...shell, pending: { ...shell.pending, rest: statements.slice(i + 1) } }
+  }
+  return shell
+}

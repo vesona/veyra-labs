@@ -17,8 +17,15 @@
   ],
   "ticket": "The disk /dev/{disk} is new and empty. Give it a GPT partition table with two partitions: one of {size} GiB of type Linux filesystem, and one of 512 MiB of type Linux swap. Leave /dev/{other} alone. This is graded after a restart, as in the exam.",
   "variables": {
-    "size|min|max|end": ["1|1000|1040|1536", "2|2030|2060|2560", "3|3050|3080|3584"],
-    "disk|other": ["vdb|vdc", "vdc|vdb"]
+    "size|min|max|end": [
+      "1|1000|1040|1536",
+      "2|2030|2060|2560",
+      "3|3050|3080|3584"
+    ],
+    "disk|other": [
+      "vdb|vdc",
+      "vdc|vdb"
+    ]
   },
   "operations": [
     {
@@ -32,7 +39,8 @@
       "label": "/dev/{disk} has a GPT partition table",
       "args": {
         "disk": "{disk}"
-      }
+      },
+      "ifNotMet": "sudo parted /dev/{disk} print shows the table type on the Partition Table line. msdos means the old MBR format. On an empty disk fdisk starts that format unless you press g first."
     },
     {
       "id": "data",
@@ -43,7 +51,8 @@
         "type": "linux",
         "min": "{min}",
         "max": "{max}"
-      }
+      },
+      "ifNotMet": "sudo parted /dev/{disk} print lists each partition with its size. lsblk /dev/{disk} shows the same in GiB."
     },
     {
       "id": "swap",
@@ -54,12 +63,14 @@
         "type": "swap",
         "min": "500",
         "max": "520"
-      }
+      },
+      "ifNotMet": "sudo parted /dev/{disk} print shows the size and whether the partition is marked as swap. A new partition gets the Linux filesystem type until you change it."
     },
     {
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check the lines in /etc/fstab with sudo findmnt --verify.",
       "collateral": true
     }
   ],

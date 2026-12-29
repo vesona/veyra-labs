@@ -47,7 +47,7 @@
       {
         "id": "keeps",
         "label": "An existing account keeps its other groups",
-        "test": ". /root/expect.sh\nstarters starters.csv\nmember maria support\nmember maria audit\n[ $bad -eq 0 ]"
+        "test": ". /root/expect.sh\nstarters starters.csv\nmember maria support\nmember maria audit\nmember maria maria\n[ $bad -eq 0 ]"
       },
       {
         "id": "windows",
@@ -57,7 +57,7 @@
       {
         "id": "rows",
         "label": "Bad rows are reported by line number, and the rest still work",
-        "test": ". /root/expect.sh\nprintf 'username,group\\nbad name,ops\\neli,\\nfay,ops,extra\\n9lives,ops\\ngus,ops\\n' > /tmp/new.csv\nstarters /tmp/new.csv\nsame 'It reported' \"$out\" $'bad row: 2\\nbad row: 3\\nbad row: 4\\nbad row: 5'\nmember gus ops\nfor name in eli fay 9lives; do id $name > /dev/null 2>&1 && { echo \"$name was on a bad row but has an account.\"; bad=1; }; done\nsame 'The exit code was' $code 1\n[ $bad -eq 0 ]"
+        "test": ". /root/expect.sh\nprintf 'username,group\\nbad name,ops\\neli,\\nfay,ops,extra\\n9lives,ops\\ngus,ops\\nabcdefghijklmnopqrstuvwxyzabcdefg,ops\\nHal,ops\\n' > /tmp/new.csv\nstarters /tmp/new.csv\nsame 'It reported' \"$out\" $'bad row: 2\\nbad row: 3\\nbad row: 4\\nbad row: 5\\nbad row: 7\\nbad row: 8'\nmember gus ops\nfor name in eli fay 9lives Hal; do id $name > /dev/null 2>&1 && { echo \"$name was on a bad row but has an account.\"; bad=1; }; done\nsame 'The exit code was' $code 1\n[ $bad -eq 0 ]"
       },
       {
         "id": "rerun",

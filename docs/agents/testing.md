@@ -114,5 +114,27 @@ Anything not listed has not been checked, and so has anything whose file changed
 - When a new system version comes out, change `newest` at the top of `content-checks.json`: everything checked on an
   older one is listed again.
 
+### Lists of sources
+
+`content-checks.json` holds one line for a whole lesson. A thorough check, claim by claim, goes in `sources/<area>.json`,
+one list for each area, all in the same format (`SourceListTests` checks it):
+
+```json
+{
+  "checked": "2026-12-29",
+  "claims": [
+    {"for": "lesson/cron", "claim": "what the app says", "how": "read", "source": "https://...", "note": "only if needed"}
+  ],
+  "changes": [{"for": "lesson/cron", "was": "...", "now": "...", "why": "...", "source": "https://..."}],
+  "unchecked": [{"for": "lesson/cron", "what": "what was not checked, and why"}]
+}
+```
+
+- `for` is a kind and an id: `lesson/`, `problem/`, `project/`, `question/`, or `job/` with an id from `PlaceJobs.cs`.
+- `how` is one of `read` (in the page named), `run` (on a real system, which the note names), `worked out`, `advice`
+  (working advice, which no source settles) and `not checked`. `source` is a web address or `null`.
+- One entry to a line. `"spoilers": true` at the top marks a list that gives answers away.
+- The lists are public. Write "the test computer", and nothing else about whose it was.
+
 After writing or changing what a Linux or Rocky lesson or question states, add a line to `tools/claims.sh` and
 run it; its header says how.

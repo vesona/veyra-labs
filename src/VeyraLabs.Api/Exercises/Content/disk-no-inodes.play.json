@@ -1,5 +1,6 @@
 {
   "unsafe": [
+    {"name":"only some of the old files removed","fails":["inodes"],"run":["sudo find /var/lib/shop/sessions -name 'sess_1*' -delete"]},
     {"name":"shop settings deleted too","fails":["settings"],"run":["sudo rm /var/lib/shop/settings.ini"]}
   ]
 }

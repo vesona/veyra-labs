@@ -46,7 +46,7 @@
       "title": "Who wins",
       "text": [
         "A **block** rule beats an allow rule for the same traffic. So when something is allowed and still refused, look for a second rule, not only the one you expect.",
-        "`Get-NetFirewallRule -PolicyStore ActiveStore` lists the rules in force, including those from Group Policy; without that option you see only the local ones. The ports are kept apart from the rule: `Get-NetFirewallPortFilter` shows them, and you can pipe one into the other. In a domain, Group Policy can add rules that you cannot remove locally."
+        "`Get-NetFirewallRule -PolicyStore ActiveStore` lists the rules from every source, including Group Policy; without that option you see only the local ones. Both lists also show disabled rules. The ports are kept apart from the rule: `Get-NetFirewallPortFilter` shows them, and you can pipe one into the other. In a domain, Group Policy can add rules that you cannot remove locally."
       ]
     },
     {
@@ -92,7 +92,7 @@
       "prompt": "A page answers on the server itself but not from another computer. What has the local test not shown?",
       "answer": "That other computers are let in",
       "wrong": [
-        "That no rule anywhere blocks the port",
+        "That the program is listening on the port",
         "That the page has some content on it",
         "That the program behind the page is running"
       ],

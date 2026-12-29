@@ -175,7 +175,7 @@ public sealed class RhcsaSystemTests
         var terminal = new SimTerminal(lab.Machine, 100, 30, t => shown.Append(t), () => { });
         terminal.Write("at 23:00\recho hi\r\x04");
         Assert.Contains("job 1 at", shown.ToString());
-        terminal.Write("crontab -e\r\x1b[B1 2 * * * true\x0f\x18");
+        terminal.Write("crontab -e\rGo1 2 * * * true\x1b:wq\r");
         Assert.Contains("1 2 * * * true", new SimCommands(lab.Machine).Run("crontab -l").Output);
     }
 }

@@ -64,7 +64,7 @@
   "checks": [
     {
       "id": "x",
-      "prompt": "A directory is `drw-rw----` for its group. What happens when a member tries to open a file in it?",
+      "prompt": "A directory's mode is `drwxrw----`. What happens when a member of its group tries to open a file in it?",
       "answer": "Refused, as the group has no `x` to get through",
       "wrong": [
         "It opens, since the group is allowed to read",

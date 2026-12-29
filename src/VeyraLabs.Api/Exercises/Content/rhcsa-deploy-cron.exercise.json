@@ -18,9 +18,21 @@
   ],
   "ticket": "Run the script /usr/local/bin/{name} as {user} at {at}, Monday to Friday. Keep the jobs {user} already has.",
   "variables": {
-    "user": ["nora", "felix", "priya"],
-    "name": ["disk-report", "db-dump", "purge-cache"],
-    "at|m|h": ["02:30|30|2", "03:45|45|3", "01:15|15|1"]
+    "user": [
+      "nora",
+      "felix",
+      "priya"
+    ],
+    "name": [
+      "disk-report",
+      "db-dump",
+      "purge-cache"
+    ],
+    "at|m|h": [
+      "02:30|30|2",
+      "03:45|45|3",
+      "01:15|15|1"
+    ]
   },
   "operations": [
     {
@@ -53,12 +65,14 @@
         "minute": "{m}",
         "hour": "{h}",
         "days": "1-5"
-      }
+      },
+      "ifNotMet": "List the table of the right user with sudo crontab -u and -l. Check each of the five fields, and the path of the script."
     },
     {
       "id": "kept",
       "type": "rhcsa_system_cron_line",
       "label": "{user}'s cleanup job is still there",
+      "ifNotMet": "An old job is gone. crontab followed by a file or - replaces the whole table. Use -e to add a line.",
       "args": {
         "user": "{user}",
         "path": "/usr/bin/find"

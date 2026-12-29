@@ -65,7 +65,7 @@
     {
       "id": "one",
       "type": "rhcsa_network_automounted",
-      "label": "/rhome/{one} mounts itself when used",
+      "label": "/rhome/{one} mounts itself when used", "ifNotMet": "Use the path, for example with ls, then look at findmnt. systemctl status autofs and sudo journalctl -u autofs show what the service did, and systemctl is-enabled autofs whether it starts at boot. The file in /etc/auto.master.d must end in .autofs, and it is read when autofs restarts.",
       "args": {
         "target": "/rhome/{one}",
         "source": "serverb:/export/home/{one}"
@@ -74,7 +74,7 @@
     {
       "id": "two",
       "type": "rhcsa_network_automounted",
-      "label": "/rhome/{two} mounts itself when used",
+      "label": "/rhome/{two} mounts itself when used", "ifNotMet": "Use the path, for example with ls, then look at findmnt. systemctl status autofs and sudo journalctl -u autofs show what the service did, and systemctl is-enabled autofs whether it starts at boot. The file in /etc/auto.master.d must end in .autofs, and it is read when autofs restarts.",
       "args": {
         "target": "/rhome/{two}",
         "source": "serverb:/export/home/{two}"
@@ -83,7 +83,7 @@
     {
       "id": "later",
       "type": "rhcsa_network_automounted",
-      "label": "A user the ticket does not name gets a home too",
+      "label": "A user the ticket does not name gets a home too", "ifNotMet": "One line must serve every name. man 5 autofs explains the key that matches anything and the sign that stands for that name.",
       "args": {
         "target": "/rhome/newstarter",
         "source": "serverb:/export/home/newstarter"
@@ -92,7 +92,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own. Check the lines in /etc/fstab with sudo findmnt --verify.",
       "collateral": true
     }
   ],

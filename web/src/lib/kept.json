@@ -7,6 +7,7 @@
   { "key": "veyralabs.reports", "part": "places", "export": true },
   { "key": "veyralabs.office.", "part": "places", "export": true },
   { "key": "veyralabs.noc.", "part": "places", "export": true },
+  { "key": "veyralabs.winserver.", "part": "places", "export": true },
   { "key": "veyralabs.builder.", "part": "places", "export": true },
   { "key": "veyralabs.places.read", "part": "places", "export": false },
   { "key": "veyralabs.console.", "part": "places", "export": false },

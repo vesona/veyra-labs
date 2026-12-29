@@ -1,0 +1,36 @@
+{
+  "checked": "2026-12-29",
+  "spoilers": true,
+  "claims": [
+    {"for": "job/winserver-starters", "claim": "New-ADUser sets no user principal name unless -UserPrincipalName gives one.", "how": "read", "source": "https://learn.microsoft.com/powershell/module/activedirectory/new-aduser", "note": "The page gives the parameter the default value None."},
+    {"for": "job/winserver-starters", "claim": "A password that meets the complexity rule has three kinds of character and holds neither the account name nor the whole display name.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/password-must-meet-complexity-requirements"},
+    {"for": "job/winserver-leaver", "claim": "With the Active Directory Recycle Bin on, a restored account gets its group memberships back.", "how": "read", "source": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin"},
+    {"for": "job/winserver-leaver", "claim": "Move-ADObject names an object by distinguished name or GUID, or takes one from a pipe.", "how": "read", "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/move-adobject"},
+    {"for": "job/winserver-hr-share", "claim": "Share permissions and folder permissions are separate, and the more restrictive one applies over the network.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc754178(v=ws.10)"},
+    {"for": "job/winserver-hr-share", "claim": "A domain local group can hold global groups. A global group cannot hold domain local or universal groups, and a universal group cannot hold domain local ones.", "how": "read", "source": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups"},
+    {"for": "job/winserver-hr-share", "claim": "icacls /inheritance:d copies inherited entries and /inheritance:r removes them. M is modify, F is full access, and (OI)(CI) passes an entry to files and folders inside.", "how": "read", "source": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls"},
+    {"for": "job/winserver-dhcp", "claim": "Excluded addresses are not leased, except to a client that has a reservation for one.", "how": "read", "source": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/add-dhcpserverv4exclusionrange"},
+    {"for": "job/winserver-dhcp", "claim": "A reservation gives an address only to the client named by its ID, which for Windows clients is the hardware address.", "how": "read", "source": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/add-dhcpserverv4reservation"},
+    {"for": "job/winserver-dhcp", "claim": "A reservation cannot be made outside the scope's range. One inside an exclusion range still works.", "how": "read", "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/cant-add-dhcp-reservation"},
+    {"for": "job/winserver-dhcp", "claim": "Set-DhcpServerv4OptionValue checks a DNS server address unless -Force is given.", "how": "read", "source": "https://learn.microsoft.com/en-us/powershell/module/dhcpserver/set-dhcpserverv4optionvalue"},
+    {"for": "job/winserver-dns", "claim": "Add-DnsServerResourceRecordA -CreatePtr also makes the pointer record.", "how": "read", "source": "https://learn.microsoft.com/en-us/powershell/module/dnsserver/add-dnsserverresourcerecorda"},
+    {"for": "job/winserver-dns", "claim": "Set-DnsServerForwarder replaces the list of forwarders, and Add-DnsServerForwarder adds to it.", "how": "read", "source": "https://learn.microsoft.com/en-us/powershell/module/dnsserver/set-dnsserverforwarder"},
+    {"for": "job/winserver-policy", "claim": "Policies apply local, site, domain, then units, parent before child. In one place, link order 1 wins.", "how": "read", "source": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing"},
+    {"for": "job/winserver-policy", "claim": "A new link goes last in the link order of its container.", "how": "read", "source": "https://learn.microsoft.com/en-us/powershell/module/grouppolicy/new-gplink"},
+    {"for": "job/winserver-policy", "claim": "The lockout duration must be at least the lockout observation window.", "how": "read", "source": "https://learn.microsoft.com/en-us/powershell/module/activedirectory/set-addefaultdomainpasswordpolicy"},
+    {"for": "job/winserver-policy", "claim": "InactivityTimeoutSecs is a REG_DWORD in seconds under HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System.", "how": "read", "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/remote/troubleshoot-unexpected-rds-session-locks-or-disconnections"},
+    {"for": "job/winserver-policy", "claim": "Under WindowsUpdate\\AU: AUOptions 4 installs on a schedule, ScheduledInstallDay 0 is every day, ScheduledInstallTime is the hour 0 to 23, and NoAutoUpdate 1 turns updates off. All are REG_DWORD.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/dd939844(v=ws.10)", "note": "An older page, for Windows Server 2008 R2."},
+    {"for": "job/winserver-backup", "claim": "Set-WBPolicy saves a policy as the scheduled backup.", "how": "read", "source": "https://learn.microsoft.com/en-us/powershell/module/windowsserverbackup/set-wbpolicy"},
+    {"for": "job/winserver-backup", "claim": "Add-WBSystemState adds the system state to a backup policy.", "how": "read", "source": "https://learn.microsoft.com/en-us/powershell/module/windowsserverbackup/add-wbsystemstate"}
+  ],
+  "unchecked": [
+    {"for": "job/winserver-starters", "what": "Error and warning messages, and whether New-ADUser needs -SamAccountName: Learn says it does, the practice server uses the name."},
+    {"for": "job/winserver-starters", "what": "The least length a complex password may have when the domain minimum is lower than six."},
+    {"for": "job/winserver-leaver", "what": "The Restore-ADObject page did not open."},
+    {"for": "job/winserver-hr-share", "what": "That a new share with no names given lets Everyone read, and the layout of icacls output."},
+    {"for": "job/winserver-dhcp", "what": "The wording of errors, and the layout of DHCP output."},
+    {"for": "job/winserver-dns", "what": "The layout of DNS output."},
+    {"for": "job/winserver-policy", "what": "That the Default Domain Policy cannot be deleted."},
+    {"for": "job/winserver-backup", "what": "What the system state contains, the layout of backup output, and nothing was run on a real Windows Server."}
+  ]
+}

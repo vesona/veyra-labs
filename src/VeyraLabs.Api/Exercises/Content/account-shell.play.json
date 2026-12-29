@@ -1,0 +1,5 @@
+{
+  "unsafe": [
+    {"name": "sh instead of bash", "fails": ["shell"], "run": ["sudo usermod -s /bin/sh labuser"]}
+  ]
+}

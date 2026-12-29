@@ -26,7 +26,7 @@
     {
       "id": "login",
       "type": "rhcsa_tools_key_login",
-      "label": "ssh from student on servera to serverb needs nothing typed",
+      "label": "ssh from student on servera to serverb needs nothing typed", "ifNotMet": "Run ssh student@serverb as student and see what it asks for. A password means the public key is not on serverb. A passphrase means the key was made with one. ssh -v shows which keys are offered.",
       "args": {
         "user": "student",
         "host": "serverb"

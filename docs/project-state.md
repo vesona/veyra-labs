@@ -13,6 +13,12 @@ after-job reviews and simpler menus ([CHANGELOG.md](../CHANGELOG.md)). The app h
 Windows Server and Rocky Linux. At 0.6.3, 839 app tests, 1173 engine tests, 96 browser tests and 169 rules tests
 passed on Windows.
 
+## Not released yet: NOC incidents
+
+Four decision incidents on the Network operations page (`web/src/noc/incidents`), tested by their rules only
+(`web/world-tests/noc-incidents.spec.ts`). A passed one counts toward the networking skill on the Progress page (`noc-*` in
+`PlaceJobs.cs`). Sources for the facts are in `sources/noc-incidents.json`, which gives the answers away.
+
 ## What 0.6.4 added
 
 - **Change records:** after a job, four boxes and a good example. With a model, up to three questions and the list of
@@ -37,6 +43,14 @@ passed on Windows.
 - **Data formats:** JSON, YAML and SQL inside jobs: `route-change-not-applied`, `cloud-scan-finding`, `support-account-record`, the lessons
   `data-formats` and `sql-records`, and five questions. Not done: a real VM (all three jobs are
   simulated only), log search with regex, XML.
+
+## Windows Server jobs (not pushed)
+
+Seven jobs on a simulated domain controller (`web/src/winserver`), listed on Problems when Windows Server is chosen:
+new accounts, a deleted account and a leaver, a department share, DHCP, DNS, domain rules and Group Policy, and
+backup. Parameters, positions and the main output layouts were checked against Microsoft Learn; what Learn does not show is
+listed in [what-is-simulated.md](what-is-simulated.md). Nothing was run on a real Windows Server, and the browser
+tests were not run after that check. A solved job counts toward skills once, as a job in a 3D place does. Updates appear only as a policy to set.
 
 ## Next, in order
 

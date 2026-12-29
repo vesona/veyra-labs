@@ -3,7 +3,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-const pages = ['/', '/learn', '/learn/file-permissions', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects',
+const pages = ['/', '/learn', '/learn/file-permissions', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects', '/winserver/starters',
   '/skills', '/history', '/create', '/operations', '/soc', '/builder', '/building', '/case/win-share-cannot-save', '/places', '/settings', '/settings/appearance', '/settings/advanced', '/settings/storage', '/settings/all']
 
 // Screens that only appear after doing something. The tests share one database, so a shift is started once.
@@ -24,6 +24,17 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
     await page.goto('/problems?start=backup-not-running')
     await page.getByRole('button', { name: 'Start problem' }).click()
     await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+  },
+  'a network incident': async (page) => {
+    await page.goto('/noc')
+    await page.getByRole('button', { name: 'Start: The line that keeps coming back' }).click()
+    await page.getByRole('button', { name: /Tell Dana/ }).click()
+  },
+  // Carries on from the one above, which the browser has kept.
+  'a network incident report': async (page) => {
+    await page.goto('/noc')
+    await page.getByRole('button', { name: 'Finish and see the report' }).click()
+    await expect(page.getByRole('dialog', { name: 'Shift report' })).toBeVisible()
   },
   'a SOC shift': async (page) => {
     if (shift) await page.goto(shift)

@@ -69,7 +69,7 @@ export function firewallCommand(site: Site, name: string, { named, loose }: Args
 
   // Only looking takes * in a name. A change names its rule in full.
   const found = firewall.rules.filter((r) => !wanted || (name === 'get-netfirewallrule' ? wildcard(wanted).test(r.name) : r.name.toLowerCase() === wanted.toLowerCase()))
-  const missing = () => fail(`No MSFT_NetFirewallRule objects found with property 'DisplayName' equal to '${wanted ?? ''}'.`)
+  const missing = () => fail(`No MSFT_NetFirewallRule objects found with property 'DisplayName' equal to '${wanted ?? ''}'.  Verify the value of the property and retry.`)
   if (wanted && !found.length && !(name === 'get-netfirewallrule' && /[*?]/.test(wanted))) return missing()
   if (name === 'get-netfirewallrule') return { ...show(table(found)), rows: found.map(row), columns: ['DisplayName', 'Enabled', 'Direction', 'Action'] }
   if (!wanted) return fail('Name the rule with -DisplayName, in quotes if it has spaces.')

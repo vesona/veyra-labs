@@ -27,7 +27,7 @@
     {
       "id": "group",
       "type": "rhcsa_software_group",
-      "label": "The Security Tools group is installed",
+      "label": "The Security Tools group is installed", "ifNotMet": "dnf group list shows the exact names and which groups are installed. A name with a space needs quotes, and groups have their own dnf subcommand.",
       "args": {
         "name": "Security-Tools"
       }
@@ -35,7 +35,7 @@
     {
       "id": "scap",
       "type": "rhcsa_software_installed",
-      "label": "Its default package is installed",
+      "label": "Its default package is installed", "ifNotMet": "dnf group info with the group name shows its packages. Installing the group brings the default ones.",
       "args": {
         "name": "scap-security-guide"
       }
@@ -43,7 +43,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
-      "label": "The SSH server is still installed",
+      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },

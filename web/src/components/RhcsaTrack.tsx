@@ -10,7 +10,7 @@ import { Block, Button, Loading, cn } from './ui'
 type PlanDay = { title: string; lessons?: string[]; tasks?: string[]; exam?: string; note?: string }
 type Pace = { left: number; available: number | null; state: '' | 'shorter' | 'short' | 'passed'; starts: string | null }
 type Track = { days: PlanDay[]; retries: string[]; due: string[]; marks: { id: string; mark: 'help' | 'alone' | 'later' }[]; weak: string[]; pace: Pace }
-/** One thing on a day's list: a lesson to read, a task to do or a mock exam to take. */
+/** One thing on a day's list: read, do or take. */
 type Item = { id: string; kind: 'Read' | 'Do' | 'Take'; title: string; to: string; done: boolean; level?: number }
 
 /** The topics of the track, in the order of the exam objectives. The second part of a task's id names its topic. */
@@ -204,7 +204,7 @@ function Exams({ list, sat, open }: { list: Exercise[]; sat: (id: string) => Att
     const attempt = await post<Attempt>('/api/attempts', { exerciseId: id })
     navigate(`/attempts/${attempt.id}`)
   }
-  /** The most tasks passed in one sitting. */
+  /** The most tasks passed in one go. */
   const best = (id: string) => sat(id).flatMap((a) => a.exam ? [{ passed: a.exam.tasks.filter((t) => t.passed).length, of: a.exam.tasks.length }] : [])
     .sort((a, b) => b.passed - a.passed)[0]
   return (

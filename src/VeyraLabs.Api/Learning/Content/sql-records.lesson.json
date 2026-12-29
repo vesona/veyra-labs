@@ -40,7 +40,7 @@
       "title": "Changing one row",
       "text": [
         "`UPDATE books SET lent = 0 WHERE id = 2` changes the rows that match the `WHERE`. **Without a `WHERE` it changes every row**, and `DELETE` is the same. So write the `SELECT` first, see that it gives the rows you mean, and keep its `WHERE`.",
-        "`changes()` says how many rows the last statement changed. Compare it with the number you expected."
+        "`changes()` says how many rows the last `INSERT`, `UPDATE` or `DELETE` changed. Compare it with the number you expected."
       ],
       "walk": [
         {

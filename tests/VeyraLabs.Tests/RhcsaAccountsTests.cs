@@ -181,7 +181,7 @@ public sealed class RhcsaAccountsTests
         Assert.DoesNotContain("Tq9-vLm2x", screen.ToString());
         screen.Clear();
         terminal.Write("sudo visudo -f /etc/sudoers.d/alice\r");
-        terminal.Write("alice ALL=(ALL) ALL\x0f\x18");
+        terminal.Write("ialice ALL=(ALL) ALL\x1b:wq\r");
         Assert.Contains("alice ALL=(ALL) ALL", lab.Machine.Files["/etc/sudoers.d/alice"].Content);
     }
 }

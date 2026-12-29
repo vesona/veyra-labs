@@ -20,7 +20,7 @@
   "variables": {
     "user": ["tkovac", "rmensah"],
     "comment": ["contractor", "auditor"],
-    "expires": ["2027-06-30", "2027-09-30", "2027-12-15"]
+    "expires": ["2030-06-30", "2030-09-30", "2030-12-15"]
   },
   "operations": [
     {

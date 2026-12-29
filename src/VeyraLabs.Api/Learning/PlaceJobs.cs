@@ -17,6 +17,10 @@ public static class PlaceJobs
     public static readonly PlaceJob[] All =
     [
         new("noc-shift", 3, ["networking"]) { Scored = true },
+        new("noc-flapping", 1, ["networking"]) { Scored = true },
+        new("noc-blackhole", 1, ["networking"]) { Scored = true },
+        new("noc-newname", 1, ["networking"]) { Scored = true },
+        new("noc-dark", 1, ["networking", "incident-response"]) { Scored = true },
         new("network-first", 1, ["networking"]),
         new("network-visitors", 2, ["networking"]),
         new("network-offices", 2, ["networking"]),
@@ -26,6 +30,14 @@ public static class PlaceJobs
         new("secops-access", 2, ["authentication", "incident-response"]),
         new("secops-bay-box", 2, ["log-analysis", "incident-response"]),
         new("new-starter", 2, ["windows-accounts", "windows-permissions"], OperatingSystems.Windows),
+        // The practice Windows Server (web/src/winserver), one entry for each of its jobs.
+        new("winserver-starters", 1, ["windows-accounts"], OperatingSystems.Windows),
+        new("winserver-leaver", 2, ["windows-accounts"], OperatingSystems.Windows),
+        new("winserver-hr-share", 2, ["windows-shares", "windows-permissions"], OperatingSystems.Windows),
+        new("winserver-dhcp", 2, ["networking"], OperatingSystems.Windows),
+        new("winserver-dns", 2, ["windows-dns", "networking"], OperatingSystems.Windows),
+        new("winserver-policy", 2, ["windows-accounts", "windows-permissions"], OperatingSystems.Windows),
+        new("winserver-backup", 2, ["windows-storage", "windows-scheduling"], OperatingSystems.Windows),
         new("hall-drive", 2, ["hardware"], OperatingSystems.Linux),
         new("hall-power", 2, ["hardware"], OperatingSystems.Linux),
         new("hall-shift", 3, ["hardware", "incident-response"], OperatingSystems.Linux),

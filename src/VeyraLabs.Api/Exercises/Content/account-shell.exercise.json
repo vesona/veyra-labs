@@ -25,7 +25,7 @@
   "hints": [
     "The password is accepted, so look at what happens next.",
     "getent passwd labuser shows the whole account line; the last field matters.",
-    "/usr/sbin/nologin refuses politely. That is right for service accounts, not for people.",
+    "/usr/sbin/nologin prints that message and ends the session. That is right for service accounts, not for people.",
     "sudo usermod -s /bin/bash labuser"
   ],
   "rootCause": "The login shell of labuser was /usr/sbin/nologin, which prints a message and exits.",

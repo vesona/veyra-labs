@@ -349,6 +349,14 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
   Someone who can use that browser can also read the code, or start the app and be signed in. To sign every browser
   out, close the app and delete `sign-in-code.txt` in the data folder. A new code is made at the next start.
 
+### AI keys on Linux are plain text, and the app says so (2026-12-29)
+
+- **Question.** Windows encrypts a key for the account. Should Linux use the desktop's secret store?
+- **Chosen.** No. The key stays in the database, in a folder only the account can open, and Settings says it is plain text.
+- **Why.** The secret store is missing on servers and small desktops. Its command (`secret-tool`) is not part of a plain
+  Ubuntu, and a locked store stops to ask for a password. Once unlocked, any program of the account can read it anyway.
+- **Cost.** A backup of the data folder, or a disk that is not encrypted, gives the key away.
+
 ### A room's shaders are asked for before anything would wait on them (2026-12-27)
 
 - **Problem.** Opening a large 3D place stood still for up to 1.6 seconds. Doors and lockers join the room at its

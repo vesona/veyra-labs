@@ -14,12 +14,16 @@ public sealed partial class Store
         .Select(s => s with { ApiKey = KeyVault.Open(s.ApiKey ?? ""), Saved = s.Saved?.Select(o => o with { ApiKey = KeyVault.Open(o.ApiKey ?? "") }).ToArray() })
         .FirstOrDefault() ?? new AiSettings();
 
-    public void SaveAiSettings(AiSettings settings) => Execute(
-        "INSERT INTO settings VALUES('ai',$v) ON CONFLICT(key) DO UPDATE SET value=$v",
-        ("$v", JsonSerializer.Serialize(settings with
-        {
-            ApiKey = KeyVault.Seal(settings.ApiKey), Saved = settings.Saved?.Select(o => o with { ApiKey = KeyVault.Seal(o.ApiKey) }).ToArray(),
-        }, AppJson.Default.AiSettings)));
+    public void SaveAiSettings(AiSettings settings)
+    {
+        // SQLite leaves what it replaced in the file, and in the log beside it. A key that was removed must be gone from both.
+        Execute("PRAGMA secure_delete=ON; INSERT INTO settings VALUES('ai',$v) ON CONFLICT(key) DO UPDATE SET value=$v",
+            ("$v", JsonSerializer.Serialize(settings with
+            {
+                ApiKey = KeyVault.Seal(settings.ApiKey), Saved = settings.Saved?.Select(o => o with { ApiKey = KeyVault.Seal(o.ApiKey) }).ToArray(),
+            }, AppJson.Default.AiSettings)));
+        Execute("PRAGMA wal_checkpoint(TRUNCATE)");
+    }
 
     /// <summary>How the learner has set up the interface, as the web app wrote it.</summary>
     public string Preferences() => Query("SELECT value FROM settings WHERE key='preferences'", r => r.GetString(0)).FirstOrDefault() ?? "{}";

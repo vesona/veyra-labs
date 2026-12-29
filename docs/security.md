@@ -14,7 +14,8 @@ Veyra Labs is a single-user tool for your own computer.
   home network. Host-only still lets the VM reach services on your computer that listen on that network.
 - The lab SSH key has no passphrase. Do not use it for anything else.
 - History and explanations are stored unencrypted in the data folder. An AI API key is encrypted for your account on
-  Windows (DPAPI) and stored unencrypted elsewhere. Settings, Advanced, Delete data can remove them.
+  Windows (DPAPI) and stored as plain text elsewhere, which Settings says beside the box. On Linux other accounts cannot
+  open the folder, but a backup of it holds the key. Settings, Advanced, Delete data can remove them.
 - If you turn on update checks, or press Check now, the app asks GitHub for the list of releases. It sends nothing
   about you or the computer beyond what any web request shows, and never downloads or installs anything by itself.
 - **Update now** replaces the program only when you press it. The new one must be listed, with its checksum, in a

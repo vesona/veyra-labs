@@ -7,6 +7,7 @@
 - In the RHCSA track the AI helps in steps: it opens once you have tried, gives a nudge first, and "Show answer" shows
   the app's own tested commands. It is locked in mock exams and when you retry a task you missed. A badge says which.
 - On Linux, another account on the computer can no longer sign in with the address your browser is opened with.
+- Settings says how your AI key is saved, beside every box for one. A key you remove is wiped from the file too.
 
 ## 0.6.5 (2026-12-29, pre-release)
 

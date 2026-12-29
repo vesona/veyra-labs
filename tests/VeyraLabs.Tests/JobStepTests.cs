@@ -107,6 +107,17 @@ public sealed class JobStepTests : IDisposable
     }
 
     [Fact]
+    public async Task A_server_is_untouched_until_something_on_it_changes()
+    {
+        var id = await Start("inventory-offline");
+        Assert.True(_attempts.Get(id).Untouched);
+        await Type(id, "systemctl status veyra-inventory");
+        Assert.True(_attempts.Get(id).Untouched);
+        await Type(id, "sudo chgrp veyrasvc /etc/veyralab/inventory.conf");
+        Assert.False(_attempts.Get(id).Untouched);
+    }
+
+    [Fact]
     public async Task Starting_over_drops_the_steps_of_the_server_that_is_gone()
     {
         var id = await Start("inventory-offline");

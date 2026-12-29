@@ -38,8 +38,11 @@ test('a problem: hypothesis, hint, fix in the terminal, check, and it counts', a
   await hint.click()
   await expect(page.getByText('Hint 1.')).toBeVisible()
 
-  await type(page, 'sudo systemctl enable --now veyra-backup.timer')
   await page.locator('#explanation').fill('The timer was disabled and stopped; I enabled it and started it.')
+  // With the server as it was, checking asks first.
+  await page.getByRole('button', { name: 'Check my work' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Keep working' }).click()
+  await type(page, 'sudo systemctl enable --now veyra-backup.timer')
   await page.getByRole('button', { name: 'Check my work' }).click()
   // The work is checked and closed, then it asks what the cause was before showing it.
   await expect(page.getByRole('heading', { name: 'What was wrong' })).toBeHidden()

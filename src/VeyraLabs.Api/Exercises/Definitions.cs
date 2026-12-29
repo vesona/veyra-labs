@@ -290,6 +290,7 @@ public sealed partial class ExerciseLibrary
         ScriptedPerson FillPerson(ScriptedPerson person) => person with
         {
             Name = Fill(person.Name),
+            Role = Fill(person.Role),
             Unknown = Fill(person.Unknown),
             Questions = person.Questions.Select(q => q with
             {

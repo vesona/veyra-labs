@@ -42,7 +42,7 @@ public static class LabPicker
     // Read from a problem's id and skills, so a new problem is found without being listed here.
     private static readonly (string Word, string Topic)[] FromId =
     [
-        ("inventory", "services"), ("service", "services"), ("approved", "services"), ("process", "performance"), ("process", "services"),
+        ("inventory", "services"), ("service", "services"), ("approved", "services"), ("process", "performance"), ("slow", "performance"), ("process", "services"),
         ("account", "accounts"), ("password", "accounts"), ("share", "shared-folder"), ("entry", "shared-folder"), ("sudo", "sudo"),
         ("backup", "jobs"), ("silent", "jobs"), ("task", "jobs"), ("maintenance", "jobs"), ("disk", "disk"), ("volume", "disk"), ("inodes", "disk"),
         ("firewall", "firewall"), ("zone", "firewall"), ("dns", "network"), ("database", "network"), ("hosts", "network"),
@@ -55,7 +55,7 @@ public static class LabPicker
     {
         ["selinux"] = "selinux", ["linux-permissions"] = "permissions", ["windows-permissions"] = "permissions", ["permissions"] = "permissions",
         ["networking"] = "network", ["name-resolution"] = "network", ["scheduling"] = "jobs", ["windows-scheduling"] = "jobs",
-        ["windows-accounts"] = "accounts", ["windows-shares"] = "shared-folder", ["windows-firewall"] = "firewall", ["firewalld"] = "firewall",
+        ["windows-accounts"] = "accounts", ["users-groups"] = "accounts", ["windows-shares"] = "shared-folder", ["windows-firewall"] = "firewall", ["firewalld"] = "firewall",
         ["disk-space"] = "disk", ["windows-storage"] = "disk", ["lvm"] = "disk", ["dnf"] = "packages", ["shell"] = "files", ["boot-process"] = "boot", ["storage"] = "disk", ["web-server"] = "web", ["windows-web"] = "web",
         ["ssh"] = "network", ["processes"] = "performance", ["tuned"] = "performance", ["journal"] = "services", ["chrony"] = "services",
         ["files"] = "files", ["tar"] = "files", ["documentation"] = "files", ["grep"] = "files", ["shell scripts"] = "jobs",

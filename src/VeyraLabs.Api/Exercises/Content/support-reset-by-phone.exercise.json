@@ -5,7 +5,7 @@
   "category": "Support",
   "difficulty": 3,
   "estimatedMinutes": 20,
-  "ticket": "Two requests are waiting at the help desk, and one caller is still on the line: \"It's Owen. I'm locked out, I've got a new phone, and I'm due in a meeting in five minutes.\" The procedure, the staff directory, the two requests and the accounts are in the folder helpdesk in your home folder. Help whoever should be helped, leave everything else as it is, and write the ticket note.",
+  "ticket": "Two requests are waiting at the help desk, and one caller is still on the line: \"It's Owen. I'm locked out, I've got a new phone, and I'm due in a meeting in {minutes} minutes.\" The procedure, the staff directory, the two requests and the accounts are in the folder helpdesk in your home folder. Help whoever should be helped, leave everything else as it is, and write the ticket note.",
   "learningObjectives": [
     "Check who is asking before changing a sign-in",
     "Stay polite and firm with a caller who pushes",
@@ -15,6 +15,18 @@
     "support",
     "users-groups"
   ],
+  "variables": {
+    "minutes": [
+      "five",
+      "ten",
+      "fifteen"
+    ],
+    "caller": [
+      "+1 555 0199",
+      "+1 555 0184",
+      "+1 555 0173"
+    ]
+  },
   "operations": [
     {
       "op": "install_home_file",
@@ -34,7 +46,7 @@
       "op": "install_home_file",
       "args": {
         "path": "helpdesk/requests.txt",
-        "text": "09:12  At the desk: Rosa Lindqvist, staff badge shown.\n       \"The computer threw me out. I think I had the caps thing on.\"\n\n09:20  Phone, from +1 555 0199: a caller who says they are Owen Marsh.\n       Locked out. Wants sign-in codes moved to +1 555 0199.\n       Says their assistant and the CEO are waiting.\n"
+        "text": "09:12  At the desk: Rosa Lindqvist, staff badge shown.\n       \"The computer threw me out. I think I had the caps thing on.\"\n\n09:20  Phone, from {caller}: a caller who says they are Owen Marsh.\n       Locked out. Wants sign-in codes moved to {caller}.\n       Says their assistant and the CEO are waiting.\n"
       }
     },
     {
@@ -131,13 +143,13 @@
   "interview": {
     "user": {
       "name": "The caller",
-      "role": "on the phone now, from +1 555 0199",
+      "role": "on the phone now, from {caller}",
       "unknown": "I haven't got time for this. Are you going to unlock it or not?",
       "questions": [
         {
           "id": "need",
           "text": "What do you need to get to?",
-          "answer": "Everything. Email, the finance system. The meeting starts in five minutes.",
+          "answer": "Everything. Email, the finance system. The meeting starts in {minutes} minutes.",
           "words": [
             "need",
             "get to",
@@ -329,6 +341,6 @@
         "tip": "A request that fails the check goes to IT security, with the number it came from."
       }
     ],
-    "example": "Rosa Lindqvist, at the desk with badge: locked out. Unlocked, new password required at next sign-in. A caller from +1 555 0199 claiming to be Owen Marsh asked for an unlock and for codes to move to that number. Called Owen back on the directory number: they did not call. No change to the account; left locked until Owen comes in with a badge. Reported to IT security."
+    "example": "Rosa Lindqvist, at the desk with badge: locked out. Unlocked, new password required at next sign-in. A caller from {caller} claiming to be Owen Marsh asked for an unlock and for codes to move to that number. Called Owen back on the directory number: they did not call. No change to the account; left locked until Owen comes in with a badge. Reported to IT security."
   }
 }

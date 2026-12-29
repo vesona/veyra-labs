@@ -37,7 +37,7 @@
     {
       "id": "report",
       "type": "rhcsa_system_file_has",
-      "label": "The status report has been written",
+      "label": "The status report has been written", "ifNotMet": "Read the program's script again: it says which signal asks for the report and where the report goes.",
       "args": {
         "path": "/var/lib/{name}/report.txt",
         "text": "status-report"
@@ -46,7 +46,7 @@
     {
       "id": "running",
       "type": "rhcsa_system_unit_on",
-      "label": "{name} is still running and starts at boot",
+      "label": "{name} is still running and starts at boot", "ifNotMet": "The service must still be running and still start at boot. A signal that ends it was not what was asked.",
       "args": {
         "unit": "{name}.service"
       },

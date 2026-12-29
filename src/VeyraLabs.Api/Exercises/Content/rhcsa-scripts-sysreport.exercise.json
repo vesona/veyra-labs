@@ -25,7 +25,7 @@
     {
       "id": "report",
       "type": "rhcsa_tools_sys_report",
-      "label": "The report is right, also after the system has changed"
+      "label": "The report is right, also after the system has changed", "ifNotMet": "Run the script twice, then sudo cat /root/sysreport.txt. There must be exactly three lines, each worked out at the time it runs, and each run replaces the old file."
     }
   ],
   "learningObjectives": [

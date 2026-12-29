@@ -35,7 +35,7 @@
     {
       "id": "profile",
       "type": "rhcsa_system_tuned",
-      "label": "The recommended profile is in use after a restart",
+      "label": "The recommended profile is in use after a restart", "ifNotMet": "Compare tuned-adm recommend with tuned-adm active, then check that the tuned service both runs and starts at boot.",
       "args": {
         "profile": "virtual-guest"
       }

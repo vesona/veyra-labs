@@ -33,7 +33,7 @@
     {
       "id": "limit",
       "type": "rhcsa_docs_journal_size",
-      "label": "The journal on disk is limited to {mib} MiB",
+      "label": "The journal on disk is limited to {mib} MiB", "ifNotMet": "systemd-analyze cat-config systemd/journald.conf shows every line that is read. The setting goes under [Journal], in a file ending in .conf.",
       "args": {
         "mib": "{mib}"
       }

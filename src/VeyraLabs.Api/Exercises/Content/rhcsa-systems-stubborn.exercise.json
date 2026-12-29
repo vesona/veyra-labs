@@ -57,7 +57,7 @@
     {
       "id": "gone",
       "type": "rhcsa_system_no_process",
-      "label": "{name} is not running after a restart",
+      "label": "{name} is not running after a restart", "ifNotMet": "Something starts it again after a restart. It is not only a running process: look at the user's scheduled jobs.",
       "args": {
         "name": "{name}"
       }
@@ -65,7 +65,7 @@
     {
       "id": "kept",
       "type": "rhcsa_system_cron_line",
-      "label": "{user}'s cleanup job is still scheduled",
+      "label": "{user}'s cleanup job is still scheduled", "ifNotMet": "The user's other scheduled job is gone. sudo crontab -u NAME -l shows what is left; remove only the one line.",
       "args": {
         "user": "{user}",
         "path": "/usr/bin/find"

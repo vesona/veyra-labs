@@ -44,7 +44,7 @@
     {
       "id": "off",
       "type": "rhcsa_system_unit_off",
-      "label": "{name} is stopped and stays stopped after a restart",
+      "label": "{name} is stopped and stays stopped after a restart", "ifNotMet": "Stopping is for now only. systemctl is-enabled shows whether it comes back at the next start.",
       "args": {
         "unit": "{name}.service"
       }
@@ -52,7 +52,7 @@
     {
       "id": "named",
       "type": "rhcsa_system_file_has",
-      "label": "/root/hog.txt names the program",
+      "label": "/root/hog.txt names the program", "ifNotMet": "sudo cat /root/hog.txt. It should hold the program's name as ps shows it.",
       "args": {
         "path": "/root/hog.txt",
         "text": "{name}"
@@ -61,7 +61,7 @@
     {
       "id": "agent",
       "type": "rhcsa_system_unit_on",
-      "label": "The metrics agent still runs",
+      "label": "The metrics agent still runs", "ifNotMet": "Another service was stopped. Only the busy one was to be stopped.",
       "args": {
         "unit": "metrics-agent.service"
       },

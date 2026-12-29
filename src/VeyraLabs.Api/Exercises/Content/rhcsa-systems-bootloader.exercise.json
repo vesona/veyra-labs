@@ -33,7 +33,7 @@
     {
       "id": "timeout",
       "type": "rhcsa_systems_grub_timeout",
-      "label": "The menu waits {seconds} seconds",
+      "label": "The menu waits {seconds} seconds", "ifNotMet": "/etc/default/grub does nothing by itself. Check the generated file: sudo grep timeout /boot/grub2/grub.cfg.",
       "args": {
         "seconds": "{seconds}"
       }
@@ -41,7 +41,7 @@
     {
       "id": "arg",
       "type": "rhcsa_systems_kernel_arg",
-      "label": "The kernels start with audit=1",
+      "label": "The kernels start with audit=1", "ifNotMet": "sudo grubby --info=ALL lists every entry. Each one needs the option.",
       "args": {
         "arg": "audit=1"
       }
@@ -49,7 +49,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server would not start after your change. Look at what you wrote in the boot settings.",
       "collateral": true
     }
   ],

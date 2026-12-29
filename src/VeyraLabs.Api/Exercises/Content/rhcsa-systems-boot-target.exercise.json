@@ -29,7 +29,7 @@
     {
       "id": "target",
       "type": "rhcsa_systems_default_target",
-      "label": "It starts into multi-user.target",
+      "label": "It starts into multi-user.target", "ifNotMet": "systemctl get-default shows what the server starts into. Switching what runs now does not change it.",
       "args": {
         "target": "multi-user.target"
       }
@@ -37,7 +37,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server would not start properly. Check that the default target is one that exists: systemctl get-default.",
       "collateral": true
     }
   ],

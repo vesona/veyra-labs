@@ -42,7 +42,7 @@
     {
       "id": "report",
       "type": "rhcsa_system_nice_report",
-      "label": "/root/priority.txt shows {name} at niceness {nice}",
+      "label": "/root/priority.txt shows {name} at niceness {nice}", "ifNotMet": "cat the file. It must show the process of the program in the ticket with its niceness column, so compare the number with the ticket.",
       "args": {
         "path": "/root/priority.txt",
         "name": "{name}",

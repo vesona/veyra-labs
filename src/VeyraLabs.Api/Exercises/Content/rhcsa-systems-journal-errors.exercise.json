@@ -42,7 +42,7 @@
     {
       "id": "found",
       "type": "rhcsa_system_file_has",
-      "label": "/root/errors.txt holds the error the job logged",
+      "label": "/root/errors.txt holds the error the job logged", "ifNotMet": "cat your file. It must hold the error the job itself logged, so narrow the journal to that unit.",
       "args": {
         "path": "/root/errors.txt",
         "text": "{code}"
@@ -51,7 +51,7 @@
     {
       "id": "only",
       "type": "rhcsa_system_file_lacks",
-      "label": "/root/errors.txt leaves out the ordinary messages",
+      "label": "/root/errors.txt leaves out the ordinary messages", "ifNotMet": "Ordinary messages are in your file too. journalctl can show only one priority and worse.",
       "args": {
         "path": "/root/errors.txt",
         "text": "finished"

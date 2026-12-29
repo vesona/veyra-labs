@@ -26,7 +26,7 @@
     {
       "id": "kept",
       "type": "rhcsa_system_journal_persistent",
-      "label": "The journal is kept on disk and survives a restart"
+      "label": "The journal is kept on disk and survives a restart", "ifNotMet": "Find which setting of journald decides where the journal is kept: man journald.conf, then look at the files in /etc/systemd. Restart journald after a change."
     }
   ],
   "learningObjectives": [

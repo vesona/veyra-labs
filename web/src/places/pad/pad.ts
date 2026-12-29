@@ -1,13 +1,14 @@
 /**
- * A game controller in the 3D places. In the room the sticks walk and look and the buttons do what the keys do; over
- * the room (menu, phone, computer, talk) it works the screen instead: see screen.ts. It is only read while one is
- * plugged in and a place is open.
+ * A game controller. In a 3D place the sticks walk and look and the buttons do what the keys do. Over the room (menu,
+ * phone, computer, talk) and on every ordinary page it works the screen instead: see screen.ts. It is only read while
+ * one is plugged in.
  */
 import { drive, rest, turnBy } from '../drive'
 import { actions, feel, onFeel, padUse } from '../feel'
 import { BACK, BUTTONS, MENU, type Button } from './buttons'
 import * as screen from './screen'
 import { push } from './sticks'
+import { padPlace } from './connect'
 import './pad.css'
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -26,6 +27,8 @@ const NOTE_FOR = 7000
 
 const HINT_KEY = 'veyralabs.pad.hint'
 const HINT = 'Controller on. Left stick walks, right stick looks, A uses, Start opens the menu. Typing needs a keyboard.'
+const PAGE_HINT_KEY = 'veyralabs.pad.hint.pages'
+const PAGE_HINT = 'Controller on. Left stick moves the pointer, A presses, B goes back, LB and RB change page. Typing needs a keyboard.'
 const DIRECTIONS = [['up', 0, -1], ['down', 0, 1], ['left', -1, 0], ['right', 1, 0]] as const
 
 type Down = Record<Button, boolean>
@@ -63,6 +66,16 @@ function back(top: HTMLElement) {
   press('Escape', focused && top.contains(focused) ? focused : top)
 }
 
+/** LB and RB on an ordinary page: the page before or after this one in the app's top menu. */
+function turnPage(by: number) {
+  const links = [...document.querySelectorAll<HTMLElement>('nav[aria-label="Main"] a')]
+  if (!links.length) return
+  const here = links.findIndex((link) => link.getAttribute('aria-current') === 'page')
+  const next = here < 0 ? (by > 0 ? 0 : links.length - 1) : (here + by + links.length) % links.length
+  screen.put()
+  links[next].click()
+}
+
 /** Starts listening for a controller. Returns what stops it. */
 export function startPad() {
   let frame = 0
@@ -78,10 +91,15 @@ export function startPad() {
     if (yes === padUse.now) return
     padUse.now = yes
     document.documentElement.toggleAttribute('data-pad', yes)
-    if (!yes) return screen.put()
-    if (localStorage.getItem(HINT_KEY)) return
-    localStorage.setItem(HINT_KEY, 'shown')
-    say(HINT)
+    if (!yes) screen.put()
+  }
+
+  /** Said once for the 3D places, and once for the pages. */
+  const hint = () => {
+    const [key, text] = padPlace.walked ? [HINT_KEY, HINT] : [PAGE_HINT_KEY, PAGE_HINT]
+    if (localStorage.getItem(key)) return
+    localStorage.setItem(key, 'shown')
+    say(text)
   }
 
   const walking = (controller: Gamepad, down: Down, fresh: (b: Button) => boolean, seconds: number) => {
@@ -105,10 +123,10 @@ export function startPad() {
 
   const over = (top: HTMLElement, controller: Gamepad, down: Down, fresh: (b: Button) => boolean, time: number, seconds: number) => {
     rest()
-    if (top !== told && top.querySelector(screen.COMMAND_LINE)) {
-      told = top
-      say(screen.TYPING_NOTE)
-    }
+    const page = top === document.body
+    const commandLine = top.querySelector(screen.COMMAND_LINE) ?? undefined
+    if (commandLine && commandLine !== told) say(screen.TYPING_NOTE)
+    told = commandLine
     screen.sticks(top, push(controller.axes[0], controller.axes[1]), push(0, controller.axes[3]).y, seconds)
     for (const [name, stepX, stepY] of DIRECTIONS) {
       if (!down[name] || (was[name] && time < repeatAt)) continue
@@ -118,7 +136,14 @@ export function startPad() {
     if (fresh('a')) screen.pressA(top, say)
     if (was.a && !down.a) screen.releaseA()
 
-    if (fresh(BACK)) back(top)
+    if (fresh(BACK)) {
+      if (page) history.back()
+      else back(top)
+    } else if (page) {
+      // An ordinary page: no phone and no pause menu here.
+      if (fresh('lb')) turnPage(-1)
+      else if (fresh('rb')) turnPage(1)
+    }
     else if (fresh(MENU)) press('Escape', top)
     // The phone: its own button puts it away, and LB and RB change its page.
     else if (fresh(feel.padPhone)) press(feel.keyPhone, top)
@@ -141,7 +166,8 @@ export function startPad() {
     const touched = Object.values(down).some(Boolean) || [0, 1, 2, 3].some((i) => Math.abs(controller.axes[i] ?? 0) > 0.5)
     if (touched) turnOn(true)
     if (padUse.now) {
-      const top = screen.onTop()
+      hint()
+      const top = padPlace.walked ? screen.onTop() : (screen.onTop(screen.DIALOGS) ?? document.body)
       if (top) over(top, controller, down, fresh, time, seconds)
       else {
         told = undefined

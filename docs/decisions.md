@@ -26,6 +26,12 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
 - **Measured.** Nothing on frame rate. With no controller plugged in, a place does one empty check a frame.
 - **Where.** `web/src/places/pad/`.
 
+### The controller also works the ordinary pages (unreleased)
+
+- **Problem.** It was only read inside a 3D place, so reaching one still needed a mouse.
+- **Chosen.** On every other page, the page itself is the screen for `places/pad/screen.ts`: B goes back, and LB and
+  RB change the page in the top menu. `places/pad/connect.ts` fetches the code only once a controller is there.
+
 ## The network builder
 
 ### Its own file beside the shared site model (unreleased)

@@ -248,10 +248,10 @@ public sealed class RhcsaGradingTests
             "sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=12/' /etc/default/grub", "sudo grub2-mkconfig -o /boot/grub2/grub.cfg", "sudo grubby --update-kernel=DEFAULT --remove-args=mitigations=off"]),
         ["shelve: a loop that counts"] = new(2, "shelve", true, [
             "printf '#!/bin/bash\\ncd \"$1\" || exit 1\\n[ -d old ] || mkdir old\\nn=0\\nwhile IFS= read -r f; do\\n  mv \"$f\" old/\\n  n=$((n+1))\\ndone < <(find . -maxdepth 1 -type f -mtime +\"$2\")\\necho \"$n files moved\"\\n' | sudo tee /usr/local/bin/shelve",
-            "sudo chmod 755 /usr/local/bin/shelve", "sudo shelve /srv/queue 30"]),
+            "sudo chmod 755 /usr/local/bin/shelve", "sudo /usr/local/bin/shelve /srv/queue 30"]),
         ["shelve: files of other folders moved too"] = new(2, "shelve", false, [
             "printf '#!/bin/bash\\nmkdir -p \"$1/old\"\\ncount=$(find \"$1\" -type f -mtime +\"$2\" | wc -l)\\nfind \"$1\" -type f -mtime +\"$2\" -exec mv {} \"$1/old/\" \\\\;\\necho \"$count files moved\"\\n' | sudo tee /usr/local/bin/shelve",
-            "sudo chmod 755 /usr/local/bin/shelve", "sudo shelve /srv/queue 30"]),
+            "sudo chmod 755 /usr/local/bin/shelve", "sudo /usr/local/bin/shelve /srv/queue 30"]),
         ["shelve: never run"] = new(2, "shelve", false, [Solution, "sudo sh -c 'mv /srv/queue/old/* /srv/queue/'"]),
         ["nice: always started again"] = new(2, "nice", true, [
             "sudo sed -i 's/^\\[Service\\]$/[Service]\\nNice=12\\nRestart=always\\nRestartSec=2/' /etc/systemd/system/media-pack.service", "sudo systemctl daemon-reload", "sudo systemctl restart media-pack"]),

@@ -746,16 +746,16 @@
     },
     {
       "id": "nice-2",
-      "type": "rhcsa_mock_comes_back",
-      "label": "It comes back after it is killed",
+      "type": "rhcsa_system_unit_on",
+      "label": "It starts with the server",
       "args": {
         "unit": "{nicejob}.service"
       }
     },
     {
       "id": "nice-3",
-      "type": "rhcsa_system_unit_on",
-      "label": "It starts with the server",
+      "type": "rhcsa_mock_comes_back",
+      "label": "It comes back after it is killed",
       "args": {
         "unit": "{nicejob}.service"
       }

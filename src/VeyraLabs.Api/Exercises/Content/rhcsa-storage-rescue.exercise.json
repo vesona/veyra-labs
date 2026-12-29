@@ -17,7 +17,7 @@
     "lvm",
     "boot-process"
   ],
-  "ticket": "The server restarts into emergency mode, and you are on its console as root. Get it to start normally; /{where} is not needed until its disk arrives. Then: /data (volume data in group vg0) needs to be about 2 GiB, between 2 and 2.2 GiB, and the server needs {swap} MiB of new swap. The disk /dev/vdc is empty and yours to use. Nothing on /data may be lost. This is graded after a restart, as in the exam.",
+  "ticket": "The server restarts into emergency mode, and you are on its console as root. Get it to start normally; the disk for /{where} has not arrived yet, and the server must start without it. Then: /data (volume data in group vg0) needs to be about 2 GiB, between 2 and 2.2 GiB, and the server needs {swap} MiB of new swap. The disk /dev/vdc is empty and yours to use. Nothing on /data may be lost. This is graded after a restart, as in the exam.",
   "variables": {
     "swap|low|high|end": [
       "512|500|540|2049",
@@ -56,13 +56,13 @@
     {
       "id": "volume",
       "type": "rhcsa_storage_lv",
-      "label": "The data volume is at least 2 GiB",
+      "label": "The data volume is between 2 and 2.2 GiB",
       "ifNotMet": "If the server did not start, look at the last check first. `sudo lvs` shows each logical volume and its size, and `sudo vgs` the free space in its group.",
       "args": {
         "group": "vg0",
         "volume": "data",
         "min": "2048",
-        "max": "7000"
+        "max": "2256"
       }
     },
     {

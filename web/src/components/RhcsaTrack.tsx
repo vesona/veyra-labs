@@ -97,7 +97,7 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
       return l ? [{ id, kind: 'Read', title: l.title, to: `/learn/${id}`, done: l.completed }] : []
     }),
     // A mock exam comes before the day's tasks, while the learner is fresh.
-    ...all.filter((e) => e.id === day.exam).map((e): Item => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
+    ...all.filter((e) => e.id === day.exam && !e.comingSoon).map((e): Item => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
     ...(day.tasks ?? []).flatMap((id): Item[] => {
       const e = tasks.find((x) => x.id === id), open = openAttempt(id)
       return e ? [{ id, kind: 'Do', title: e.title, to: open ? `/attempts/${open.id}` : taskLink(id), done: e.solved, level: e.difficulty }] : []
@@ -244,9 +244,9 @@ function Exams({ list, sat, open }: { list: Exercise[]; sat: (id: string) => Att
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
                 <span>
                   <b>{e.title}</b>
-                  <span className="block text-sm text-muted">{running ? 'In progress, the clock is running' : result ? `Best: ${result.passed} of ${result.of} tasks` : 'Not taken yet'}</span>
+                  <span className="block text-sm text-muted">{running ? 'In progress, the clock is running' : result ? `Best: ${result.passed} of ${result.of} tasks` : e.comingSoon ? 'Coming soon. Its tasks are still being checked.' : 'Not taken yet'}</span>
                 </span>
-                {running ? <Button asChild size="sm"><Link to={`/attempts/${running.id}`}>Go back to it</Link></Button> : (
+                {running ? <Button asChild size="sm"><Link to={`/attempts/${running.id}`}>Go back to it</Link></Button> : !e.comingSoon && (
                   <ConfirmButton size="sm" title={`Start ${e.title}?`} description={`You have ${e.estimatedMinutes} minutes. The clock starts at once and does not stop. There are no hints and no AI until it ends.`}
                     confirm="Start the clock" action={() => start(e.id)}>{result ? 'Take it again' : 'Start'}</ConfirmButton>
                 )}

@@ -16,7 +16,7 @@
     "user accounts",
     "groups"
   ],
-  "ticket": "The user with the login {old} now wants to be called {new}. Give them the login name {new}, the home folder /home/{new} with all their files in it, and the user ID {uid}. Also add them to the group docs, without taking away any group they are already in.",
+  "ticket": "The user with the login {old} now wants to be called {new}. Give them the login name {new}, the home folder /home/{new} with all their files in it, and the user ID {uid}. Also add them to the group docs, without taking away any group they are already in. Do not change the password.",
   "variables": {
     "old|new": [
       "pat|patricia",

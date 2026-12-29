@@ -96,13 +96,13 @@
     "A sudo rule can list single commands instead of ALL.",
     "Write a rule in a new file under `/etc/sudoers.d`. Commands need their full path, separated by commas.",
     "The shape is: `user ALL=(root) NOPASSWD: /full/path/one, /full/path/two`",
-    "Put {who} ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd in /etc/sudoers.d/{who} with mode 0440, then visudo -c."
+    "Put {who} ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd in /etc/sudoers.d/{who} with mode 0440, then sudo visudo -c."
   ],
   "rootCause": "{who} had no sudo rule.",
   "takeaways": [
     "List full paths, separated by commas.",
     "Give only what the job needs; being able to run a shell or edit sudoers is full root.",
-    "Prove it: how do you know the rule lists these commands and no others? `sudo -l -U {who}`, then `visudo -c`.",
+    "Prove it: how do you know the rule lists these commands and no others? `sudo -l -U {who}`, then `sudo visudo -c`.",
     "These two commands amount to full root: `passwd` can set root's password, and `useradd -o -u 0` makes a second UID 0 account. On a real server give them only to someone you would trust with root."
   ],
   "cause": "There was no rule for the helpdesk user",
@@ -113,6 +113,7 @@
   ],
   "solution": [
     "echo '{who} ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd' | sudo tee /etc/sudoers.d/{who}",
-    "sudo chmod 0440 /etc/sudoers.d/{who}"
+    "sudo chmod 0440 /etc/sudoers.d/{who}",
+    "sudo visudo -c"
   ]
 }

@@ -31,7 +31,8 @@
       "text": [
         "**Symbolic** form: who (`u`, `g`, `o`, `a` for all), then `+` add, `-` remove or `=` set exactly, then the rights. `chmod g+w,o-r FILE` changes only what you name.",
         "**Octal** form gives all nine bits as three digits, adding `r`=4, `w`=2, `x`=1 for each set. `640` is `rw-r-----`, `755` is `rwxr-xr-x`, `700` is private to the owner. `stat -c '%a %A' FILE` shows both forms.",
-        "`chmod -R` changes a whole tree. A capital `X` adds execute only to folders and to files that someone can already execute, so ordinary files do not become programs."
+        "`chmod -R` changes a whole tree. A capital `X` adds execute only to folders and to files that someone can already execute, so ordinary files do not become programs.",
+        "`X` leaves the `x` on a file that already has one. To give folders one mode and files another, whatever they had before, let `find` pick them: `find FOLDER -type f -exec chmod 600 {} \\;`, then the same with `-type d` and the mode for folders."
       ],
       "walk": [
         {

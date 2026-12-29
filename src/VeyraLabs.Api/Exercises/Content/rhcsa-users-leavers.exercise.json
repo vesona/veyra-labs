@@ -15,7 +15,7 @@
   "skills": [
     "user accounts"
   ],
-  "ticket": "{away} is on long leave: stop that account from logging in, but keep it and files. {left} has left for good: remove that account together with its home folder.",
+  "ticket": "{away} is on long leave. Nobody may log in to that account, not even with an SSH key. Keep the account and its files. {left} has left for good: remove that account together with its home folder.",
   "variables": {
     "away": ["julia", "dana", "erin"],
     "left": ["marco", "pieter", "yusuf"]
@@ -103,7 +103,7 @@
     "Locking keeps everything and can be undone: `usermod -U -e '' {away}`.",
     "`passwd -l` and `usermod -L` stop only the password. Expiring the account stops SSH keys too.",
     "`userdel` without `-r` leaves the home behind.",
-    "Prove it: how do you know one can no longer log in and the other is gone for good? `chage -l {away}`, `getent passwd {left}`, and `ls /home`."
+    "Prove it: how do you know one can no longer log in and the other is gone for good? `sudo chage -l {away}`, `getent passwd {left}`, and `ls /home`."
   ],
   "cause": "The accounts of people who left were still open",
   "causeOthers": [

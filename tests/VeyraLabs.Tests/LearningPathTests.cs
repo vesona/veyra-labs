@@ -48,7 +48,7 @@ public class LearningPathTests
         List<LessonRun> runs = [];
         List<string> offered = [];
         var plan = RhcsaStudy.Plan.Days;
-        var wanted = plan.SelectMany(d => (d.Lessons ?? []).Concat(d.Exam is null ? [] : [d.Exam]).Concat(d.Tasks ?? [])).Distinct().ToArray();
+        var wanted = plan.SelectMany(d => (d.Lessons ?? []).Concat(library.Find(d.Exam ?? "") is { ComingSoon: false } ? [d.Exam!] : []).Concat(d.Tasks ?? [])).Distinct().ToArray();
 
         while (offered.Count < wanted.Length)
         {

@@ -15,7 +15,7 @@
       "title": "Shut down and reboot",
       "text": [
         "A clean shutdown stops services and unmounts filesystems, so data reaches the disk. Do not pull the power or reset a virtual machine as a habit.",
-        "`systemctl reboot` restarts. `systemctl poweroff` turns the machine off. `systemctl halt` stops the system but may leave the power on. All three need `sudo` or root.",
+        "`systemctl reboot` restarts. `systemctl poweroff` turns the machine off. `systemctl halt` stops the system but may leave the power on. Over SSH all three need `sudo` or root. Someone signed in at the machine's own screen may restart it without either.",
         "`shutdown` can also wait. `shutdown -r +10 'message'` reboots in 10 minutes, `shutdown -h 22:30` powers off at that time, and `shutdown -c` cancels. `shutdown -h now` powers off at once. With no time at all, `shutdown` waits one minute."
       ],
       "walk": [

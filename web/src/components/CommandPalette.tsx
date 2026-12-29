@@ -24,7 +24,7 @@ const settingEntries: Entry[] = settings.map((s) => ({ kind: 'Setting', title: s
 /** Everything that can be opened, asked for afresh each time so new content is there without any list to keep. */
 const sources: (() => Promise<Entry[]>)[] = [
   () => request<Exercise[]>('/api/exercises').then((all) =>
-    all.map((e) => ({ kind: 'Problem', title: e.title, note: e.category, to: `/problems?start=${encodeURIComponent(e.id)}` }))),
+    all.filter((e) => !e.comingSoon).map((e) => ({ kind: 'Problem', title: e.title, note: e.category, to: `/problems?start=${encodeURIComponent(e.id)}` }))),
   () => request<Project[]>('/api/projects').then((all) => all.map((p) => ({
     kind: 'Project', title: p.title, note: p.category, to: p.openAttemptId ? `/attempts/${p.openAttemptId}` : `/projects?start=${encodeURIComponent(p.id)}`,
   }))),

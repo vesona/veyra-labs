@@ -76,7 +76,7 @@
     {
       "title": "Paths, permissions and root",
       "text": [
-        "`tar` removes the leading `/` from names, so extracting cannot silently overwrite the real system files. `-C dir name` changes into `dir` first and stores short paths.",
+        "`tar` removes the leading `/` from names, so files land under the folder you extract in, not straight back over the originals. **Files of the same name in that folder are replaced without a question**, so extracting in `/` does overwrite the system's own. `-C dir name` changes into `dir` first and stores short paths.",
         "Files you cannot read are not archived, so back up system files with `sudo`. When root extracts, owners and permissions are restored. SELinux labels are kept only if you add `--selinux` both when creating and extracting. Otherwise check them with `ls -Z` and use `restorecon`."
       ],
       "walk": [
@@ -101,7 +101,7 @@
       "title": "gzip, bzip2 and xz on single files",
       "text": [
         "`gzip file` replaces `file` with `file.gz`. `bzip2` makes `.bz2` and `xz` makes `.xz`. Undo with `gunzip`, `bunzip2` and `unxz`. `-k` keeps the original. `zcat`, `bzcat` and `xzcat` print the content without unpacking the file on disk.",
-        "They work on one file, not a folder: use `tar` for folders. As a rule of thumb `gzip` is quickest, while `bzip2` and `xz` usually squeeze harder."
+        "They compress each file on its own and cannot pack a folder into one file: use `tar` for that. As a rule of thumb `gzip` is quickest, while `bzip2` and `xz` usually squeeze harder."
       ],
       "walk": [
         {
@@ -137,7 +137,7 @@
         "`tar -czf backup.tar.gz`",
         "`gzip -d backup.tar.gz`"
       ],
-      "why": "`t` lists. `x` extracts, `c` would create over your file and `gzip -d` removes the compression."
+      "why": "`t` lists. `x` extracts into the current folder, `gzip -d` removes the compression, and `c` makes a new archive. Given files to pack, `c` would replace your backup."
     },
     {
       "id": "bzip",
@@ -153,7 +153,7 @@
     {
       "id": "forder",
       "prompt": "`tar -cfz site.tar.gz site` does not do what was meant. Why?",
-      "answer": "`f` takes the next word as the name, so the archive is `z`",
+      "answer": "`f` takes what follows it as the name, so the archive is `z`",
       "wrong": [
         "`z` has to be typed before `c`, otherwise the archive is created but stays empty",
         "A folder cannot be archived and compressed by `tar` in one and the same step",
@@ -181,7 +181,7 @@
         "The files were moved out of their old folders",
         "The top folder was left out of the archive"
       ],
-      "why": "It protects against overwriting system files on extraction."
+      "why": "The files land under the folder you extract in, not over the originals."
     },
     {
       "id": "keep",

@@ -29,8 +29,8 @@
         },
         {
           "command": "id",
-          "output": "uid=1000(student) gid=1000(student) groups=1000(student),10(wheel)",
-          "note": "Your user number, main group and other groups. `wheel` is the group that is allowed to use `sudo`."
+          "output": "uid=1000(student) gid=1000(student) groups=1000(student),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023",
+          "note": "Your user number, main group and other groups. `wheel` is the group that is allowed to use `sudo`. The last part, `context`, belongs to SELinux and is covered later."
         }
       ]
     },
@@ -97,9 +97,9 @@
           "note": "`cd` goes home, then `cd -` jumps back to the folder before that and prints it."
         },
         {
-          "command": "cd documents",
+          "command": "cd\ncd documents",
           "output": "-bash: cd: documents: No such file or directory",
-          "note": "The folder is called `Documents`. Lower case is a different name."
+          "note": "Home again first. The folder there is called `Documents`, and lower case is a different name."
         }
       ]
     },
@@ -111,9 +111,9 @@
       ],
       "walk": [
         {
-          "command": "cat my notes.txt",
+          "command": "echo \"a note\" > \"my notes.txt\"\ncat my notes.txt",
           "output": "cat: my: No such file or directory\ncat: notes.txt: No such file or directory",
-          "note": "`cat` shows a file. Without quotes it looked for two files."
+          "note": "The first line makes the file (`>` sends text to a file, covered soon). `cat` shows a file. Without quotes it looked for two files."
         },
         {
           "command": "cat \"my notes.txt\"",
@@ -137,7 +137,7 @@
       "text": [
         "Press **Tab** to finish a command or file name that you have started. Press it twice to list the choices when more than one fits. It saves typing and proves the name exists.",
         "The **up arrow** brings back earlier commands. `Ctrl+R` searches back through them: type a few letters. `history` lists them. `Ctrl+A` jumps to the start of the line, `Ctrl+E` to the end and `Ctrl+L` clears the screen.",
-        "`Ctrl+C` stops a command that is still running, or throws away a half typed line. If the prompt changes to `>`, the shell is waiting for you to close a quote: press `Ctrl+C` and type again."
+        "`Ctrl+C` stops a command that is still running, or throws away a half typed line. If the prompt changes to `>`, the shell thinks your command is not finished, most often because a quote was never closed: press `Ctrl+C` and type again."
       ],
       "walk": [
         {

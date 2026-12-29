@@ -16,7 +16,7 @@
     "permissions",
     "groups"
   ],
-  "ticket": "Every file has an owner and a group. Permissions say what the owner, the group and everyone else may do: read (r), write (w) or run (x). Two files in /srv/{team} are open to everyone. 1: look at them with ls -l. 2: give both to the user {user} and the group {team}. 3: {plan}: {planrule}. 4: {tool}: {toolrule}. 5: look again.",
+  "ticket": "Every file has an owner and a group. Permissions say what the owner, the group and everyone else may do: read (r), write (w) or run (x). Two files in /srv/{team} are open to everyone. 1: look at them with ls -l. 2: give both to the user {user} and the group {team}. 3: set {plan} so that {planrule}. 4: set {tool} so that {toolrule}. 5: look again.",
   "variables": {
     "team|user": [
       "planning|vera",

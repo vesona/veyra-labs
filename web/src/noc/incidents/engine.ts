@@ -94,7 +94,8 @@ export function wait<F>(incident: Incident<F>, run: Run<F>): Run<F> {
   return pass(incident, run, next - run.minute)
 }
 
-export const end = <F,>(run: Run<F>): Run<F> => ({ ...run, ended: true })
+/** Finishing runs the clock out first, so that stopping early does not hide what happens next. */
+export const end = <F,>(incident: Incident<F>, run: Run<F>): Run<F> => ({ ...pass(incident, run, incident.length - run.minute), ended: true })
 
 export function report<F>(incident: Incident<F>, run: Run<F>) {
   // One that was only watched is not scored, as with a change night left alone.

@@ -1,6 +1,6 @@
 /** Incidents: one right way, another right way and a wrong way for each. The score reads what was done, not the order. */
 import { expect, test } from '@playwright/test'
-import { act, report, start, wait, type Incident, type Run } from '../src/noc/incidents/engine'
+import { act, end, report, start, wait, type Incident, type Run } from '../src/noc/incidents/engine'
 import { INCIDENTS } from '../src/noc/incidents/index'
 
 const incident = (id: string) => INCIDENTS.find((i) => i.id === id)!
@@ -27,6 +27,15 @@ test('every incident is out of 100, and one only watched scores nothing', () => 
     expect(score, it.id).toBe(0)
     expect(act(it, run, it.acts[0].id)).toBe(run)
   }
+})
+
+test('finishing early does not hide what happens next', () => {
+  const it = incident('flapping')
+  const { run } = play('flapping', ['dana', 'honest'])
+  const done = end(it, run)
+  expect(done.minute).toBe(it.length)
+  expect(done.lost).toBeGreaterThan(150)
+  expect(report(it, done).results[0].points).toBe(0)
 })
 
 test.describe('flapping line', () => {

@@ -30,13 +30,14 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
   const [showReport, setShowReport] = useState(run.ended)
   const out = run.minute >= incident.length
   const over = run.ended || out
-  const finish = () => { setRun(end(run)); setShowReport(true) }
+  const finish = () => { setRun(end(incident, run)); setShowReport(true) }
   return (
     <Page title={incident.title} subtitle="Kestrel Freight · network operations" back={<BackToOperations />}>
       <div className="mb-5 flex flex-wrap items-center gap-3 border-b-2 border-ink pb-3">
         <span className="font-mono" aria-label="Time">{clock(incident, run.minute)}</span>
         {out && !run.ended && <span className="text-sm text-warn">Time is up.</span>}
         <span className="ml-auto" />
+        {!over && <span className="text-sm text-muted">Finishing runs the clock to the end.</span>}
         {!over && <Button variant="secondary" size="sm" onClick={() => setRun(wait(incident, run))}>Wait</Button>}
         {run.ended ? <Button variant="secondary" size="sm" onClick={() => setShowReport(true)}>Report</Button>
           : <Button size="sm" onClick={finish}>Finish and see the report</Button>}

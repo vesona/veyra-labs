@@ -43,8 +43,8 @@
       },
       {
         "id": "change",
-        "label": "Changes and new files are both recorded",
-        "test": ". /root/expect.sh\nrecord site one\necho port=8080 > site/web.conf\nsudo -u student sh -c 'echo hello > site/new.txt'\nrecord site 'move the port'\nsame 'It printed' \"$out\" recorded\nsame 'The history is' \"$(history site)\" $'move the port\\none'\nsame 'Left out of it' \"$(pending site)\" ''\n[ $bad -eq 0 ]"
+        "label": "Changed, new, hidden and deleted files are all recorded",
+        "test": ". /root/expect.sh\nrecord site one\necho port=8080 > site/web.conf\nsudo -u student sh -c 'echo hello > site/new.txt; echo mode=live > site/.env'\nrm site/index.txt\nrecord site 'move the port'\nsame 'It printed' \"$out\" recorded\nsame 'The history is' \"$(history site)\" $'move the port\\none'\nsame 'Left out of it' \"$(pending site)\" ''\n[ $bad -eq 0 ]"
       },
       {
         "id": "quiet",

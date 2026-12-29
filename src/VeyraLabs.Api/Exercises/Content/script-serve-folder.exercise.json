@@ -40,7 +40,7 @@
       {
         "id": "serves",
         "label": "The folder is served on the port asked for",
-        "test": ". /root/expect.sh\nserve team pages 8080\nsame 'It printed' \"$out\" started\nsame 'The container is' \"$(state team)\" running\nsame 'The page is' \"$(curl -s http://localhost:8080/)\" 'team page'\n[ $bad -eq 0 ]"
+        "test": ". /root/expect.sh\n# Another team's container, with a longer name that holds this one.\ndocker run -d --name team-old nginx > /dev/null\nserve team pages 8080\nsame 'It printed' \"$out\" started\nsame 'The container is' \"$(state team)\" running\nsame 'The page is' \"$(curl -s http://localhost:8080/)\" 'team page'\n[ $bad -eq 0 ]"
       },
       {
         "id": "rerun",
@@ -50,7 +50,7 @@
       {
         "id": "stopped",
         "label": "A stopped container is started again",
-        "test": ". /root/expect.sh\nserve team pages 8080\ndocker stop team > /dev/null\nserve team pages 8080\nsame 'It printed' \"$out\" started\nsame 'The container is' \"$(state team)\" running\n[ $bad -eq 0 ]"
+        "test": ". /root/expect.sh\nserve team pages 8080\ndocker stop team > /dev/null\n# Another port this time: the container keeps the one it was made with.\nserve team pages 9090\nsame 'It printed' \"$out\" started\nsame 'The container is' \"$(state team)\" running\nsame 'The page on port 8080 is' \"$(curl -s http://localhost:8080/)\" 'team page'\n[ $bad -eq 0 ]"
       },
       {
         "id": "wrong",

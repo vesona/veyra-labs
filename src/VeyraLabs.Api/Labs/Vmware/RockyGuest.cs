@@ -16,7 +16,7 @@ public sealed class RockyGuest : IGuest
         var id = await Linux.ProveIdentityAsync(connection, vm, cancel);
         var family = await connection.RunAsync(". /etc/os-release; echo \" $ID $ID_LIKE \"", cancel);
         return family.Output.Contains(" rhel ") ? id
-            : throw new LabException("The guest must be Rocky Linux or another of the Red Hat family, such as AlmaLinux or RHEL.");
+            : throw new LabException("The VM must run Rocky Linux or another of the Red Hat family, such as AlmaLinux or RHEL.");
     }
 
     public Task ShutDownAsync(ISshConnection connection, CancellationToken cancel) => Linux.ShutDownAsync(connection, cancel);

@@ -283,7 +283,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     public ILab Environment(AttemptRecord attempt)
     {
         if (attempt.LabId is null)
-            return Simulated(attempt.Id) ?? throw new LabException("This simulated environment has ended. Start a new attempt.", 410);
+            return Simulated(attempt.Id) ?? throw new LabException("This simulated server has ended. Start a new attempt.", 410);
         var lab = FindLab(attempt.LabId);
         return attempt.Box.Length > 0 ? new BoxLab(vmware, lab, attempt.Box) : new VmwareLab(vmware, lab);
     }

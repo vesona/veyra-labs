@@ -98,7 +98,7 @@ public sealed partial class AttemptService
         try
         {
             var attempt = Find(id);
-            if (attempt.LabId is null) throw new LabException("A simulated environment needs no restore.");
+            if (attempt.LabId is null) throw new LabException("A simulated server does not need restoring.");
             if (attempt.Box.Length > 0) throw new LabException("This problem runs in its own container. Start it over instead.", 409);
             if (!attempt.NeedsRestore && attempt.Status != "active") throw new LabException("This attempt has already been restored.", 409);
             await Recording(id, "Restore failed", () => RestoreBaselineAsync(FindLab(attempt.LabId), confirmed));

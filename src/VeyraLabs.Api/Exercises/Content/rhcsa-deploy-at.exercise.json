@@ -18,8 +18,16 @@
   ],
   "ticket": "The script /usr/local/bin/{name} has to run one time only, at {time}, as root. Schedule it. The service that runs one-time jobs has been switched off.",
   "variables": {
-    "name": ["month-close", "stock-count", "archive-mail"],
-    "time": ["23:00", "21:30", "22:15"]
+    "name": [
+      "month-close",
+      "stock-count",
+      "archive-mail"
+    ],
+    "time": [
+      "23:00",
+      "21:30",
+      "22:15"
+    ]
   },
   "operations": [
     {
@@ -44,7 +52,8 @@
         "user": "root",
         "time": "{time}",
         "path": "/usr/local/bin/{name}"
-      }
+      },
+      "ifNotMet": "sudo atq lists each job with its time and owner, and sudo at -c with the job number shows its commands. systemctl is-enabled atd and is-active atd show whether the job service runs now and after a restart."
     }
   ],
   "learningObjectives": [

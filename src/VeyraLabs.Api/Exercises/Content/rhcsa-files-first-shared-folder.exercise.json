@@ -38,7 +38,7 @@
       "id": "folder",
       "type": "rhcsa_combined_group_folder",
       "label": "/srv/{team} is a shared folder for {team} only",
-      "ifNotMet": "ls -ld /srv/webteam shows owner, group and mode. Compare each of the three sets of letters with the ticket, and look for the s that hands the group to new files.",
+      "ifNotMet": "ls -ld /srv/{team} shows owner, group and mode. Compare each of the three sets of letters with the ticket, and look for the s that hands the group to new files.",
       "args": {
         "path": "/srv/{team}",
         "group": "{team}",

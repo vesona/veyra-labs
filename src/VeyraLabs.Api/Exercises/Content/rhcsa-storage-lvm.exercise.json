@@ -18,11 +18,30 @@
   ],
   "ticket": "On /dev/{disk}, make a volume group called {group} with a physical extent size of {pe} MiB. In it, make a logical volume called {volume} that is exactly {count} extents. Put an XFS filesystem on it and mount it on /mnt/{volume}, by UUID, so that it is there after every restart. This is graded after a restart, as in the exam.",
   "variables": {
-    "group": ["vgdata", "vgapps", "vgstore"],
-    "volume": ["lvdata", "lvweb", "lvdocs"],
-    "disk": ["vdb", "vdc"],
-    "pe": ["16", "8", "32"],
-    "count": ["60", "45", "75"]
+    "group": [
+      "vgdata",
+      "vgapps",
+      "vgstore"
+    ],
+    "volume": [
+      "lvdata",
+      "lvweb",
+      "lvdocs"
+    ],
+    "disk": [
+      "vdb",
+      "vdc"
+    ],
+    "pe": [
+      "16",
+      "8",
+      "32"
+    ],
+    "count": [
+      "60",
+      "45",
+      "75"
+    ]
   },
   "operations": [
     {
@@ -37,7 +56,8 @@
       "args": {
         "group": "{group}",
         "extent": "{pe}"
-      }
+      },
+      "ifNotMet": "If the server did not start, look at the last check first. sudo vgdisplay shows the PE Size of each group. It is set when the group is made."
     },
     {
       "id": "size",
@@ -47,12 +67,14 @@
         "group": "{group}",
         "volume": "{volume}",
         "extents": "{count}"
-      }
+      },
+      "ifNotMet": "sudo lvdisplay shows Current LE, the number of extents. -l counts extents and -L takes a size."
     },
     {
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "XFS on {volume} is mounted on /mnt/{volume} by UUID after a restart",
+      "ifNotMet": "findmnt with the folder shows what is mounted there now. A hand mount is gone after a restart: compare with /etc/fstab, then test with sudo mount -a. sudo blkid shows the UUID of the filesystem.",
       "args": {
         "folder": "/mnt/{volume}",
         "fs": "xfs",
@@ -64,6 +86,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check every line in /etc/fstab: its device must still exist. sudo findmnt --verify finds bad lines.",
       "collateral": true
     }
   ],

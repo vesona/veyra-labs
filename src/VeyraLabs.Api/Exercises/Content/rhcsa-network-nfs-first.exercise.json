@@ -36,7 +36,7 @@
     {
       "id": "mounted",
       "type": "rhcsa_network_mounted",
-      "label": "/srv/{share} holds the share after a restart",
+      "label": "/srv/{share} holds the share after a restart", "ifNotMet": "findmnt with the folder shows what is mounted there now. In /etc/fstab the source is server:/path, then the folder and the type nfs. Test with sudo mount -a.",
       "args": {
         "target": "/srv/{share}",
         "source": "serverb:/shares/{share}"
@@ -45,7 +45,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own. Check the lines in /etc/fstab with sudo findmnt --verify.",
       "collateral": true
     }
   ],

@@ -51,7 +51,7 @@
     {
       "id": "login",
       "type": "rhcsa_network_key_login",
-      "label": "student signs in to {user}@serverb with a key",
+      "label": "student signs in to {user}@serverb with a key", "ifNotMet": "Run the ssh command as student and see what it asks for. On the server side, sudo journalctl -u sshd says why a key was refused, and ls -ld shows who can write the home folder, .ssh and authorized_keys.",
       "args": {
         "user": "student",
         "to": "{user}"
@@ -60,7 +60,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. findmnt --verify checks /etc/fstab, and journalctl -xb shows what the start waited for.",
       "collateral": true
     }
   ],

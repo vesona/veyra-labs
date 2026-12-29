@@ -30,7 +30,7 @@
     {
       "id": "web",
       "type": "rhcsa_network_web",
-      "label": "serverb can read the page",
+      "label": "serverb can read the page", "ifNotMet": "firewall-cmd --list-all shows what is open now, and with --permanent what is saved. A saved rule needs --reload, and an unsaved one is gone after a restart. The web service is called http.",
       "args": {
         "port": "80",
         "page": "intranet",
@@ -40,12 +40,12 @@
     {
       "id": "running",
       "type": "rhcsa_network_firewall_running",
-      "label": "The firewall stays on"
+      "label": "The firewall stays on", "ifNotMet": "systemctl status firewalld shows whether it runs and whether it starts at boot."
     },
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check /etc/fstab and the last thing you changed.",
       "collateral": true
     }
   ],

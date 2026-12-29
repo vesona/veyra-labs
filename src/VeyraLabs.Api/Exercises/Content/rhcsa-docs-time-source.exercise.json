@@ -29,7 +29,7 @@
     {
       "id": "source",
       "type": "rhcsa_docs_time_source",
-      "label": "{server} is the only time server configured, with a quick first synchronisation",
+      "label": "{server} is the only time server configured, with a quick first synchronisation", "ifNotMet": "grep -v '^#' /etc/chrony.conf shows the active lines. In man chrony.conf, compare server with pool and read what iburst does. Restart chronyd after a change.",
       "args": {
         "server": "{server}"
       }

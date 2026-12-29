@@ -19,8 +19,17 @@
   ],
   "ticket": "Run /usr/local/bin/{name} as root every {every} minutes. Use a systemd timer, not cron, and make sure it keeps running after a restart.",
   "variables": {
-    "name": ["health-ping", "temp-sweep", "quota-check"],
-    "every": ["10", "15", "20", "5"]
+    "name": [
+      "health-ping",
+      "temp-sweep",
+      "quota-check"
+    ],
+    "every": [
+      "10",
+      "15",
+      "20",
+      "5"
+    ]
   },
   "operations": [
     {
@@ -38,7 +47,8 @@
       "args": {
         "path": "/usr/local/bin/{name}",
         "minutes": "{every}"
-      }
+      },
+      "ifNotMet": "systemctl list-timers shows the timer and when it runs next. systemctl is-enabled shows whether it starts at boot. systemd-analyze calendar tests an OnCalendar value, and systemctl status and journalctl -u show what is wrong with a unit."
     }
   ],
   "learningObjectives": [

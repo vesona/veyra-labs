@@ -16,11 +16,35 @@
     "lvm"
   ],
   "ticket": "servera was left half finished by someone else, and parts of it are broken. Some tasks depend on others. Everything must still work after the server is restarted.",
+  "variables": {
+    "diska|diskb": ["vdb|vdc", "vdc|vdb"],
+    "rootpass": ["Copper-Lantern-27", "Marble-Harbor-44", "Cedar-Falcon-59"],
+    "about|low|high|size": ["2 GiB|1900|2150|2G", "1.5 GiB|1450|1600|1536M", "2.5 GiB|2450|2650|2560M"],
+    "swap|swaplow|swaphigh|end": ["1 GiB|1000|1050|1025", "512 MiB|500|540|513", "768 MiB|750|790|769"],
+    "who": ["gwen", "nadia", "bela"],
+    "password": ["Violet-Ridge-86", "Indigo-Trail-33", "Scarlet-Pine-61"],
+    "group|gid": ["oncall|4600", "nightops|4700", "duty|4800"],
+    "mask": ["027", "007"],
+    "worker": ["sam", "lee", "ravi"],
+    "program": ["log-scraper", "old-collect", "gather-stats"],
+    "check": ["backup-check", "disk-check", "mail-check"],
+    "at|m|h": ["01:40|40|1", "02:20|20|2", "03:10|10|3"],
+    "server": ["time.example.com", "ntp.example.com", "classroom.example.com"],
+    "site": ["status", "board", "catalog"],
+    "port": ["84", "82", "8282"],
+    "net": ["backup-net", "storage-net", "lab-net"],
+    "addr": ["57", "35", "74"],
+    "share": ["projects", "media", "reports"],
+    "remoteuser": ["operator1", "backup1", "deploy1"],
+    "account": ["webbackup", "backupweb", "archiver"],
+    "marker": ["web-backup-complete", "webapp-backup-done", "backup-finished"],
+    "leaver": ["olduser", "pvries", "tnolan"]
+  },
   "operations": [
     {
       "op": "rhcsa_storage_volume",
       "args": {
-        "disk": "vdb",
+        "disk": "{diska}",
         "pvmib": "700",
         "group": "vgsrv",
         "volume": "shared",
@@ -33,15 +57,15 @@
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "gwen",
-        "password": "Violet-Ridge-86"
+        "name": "{who}",
+        "password": "{password}"
       }
     },
     {
       "op": "rhcsa_accounts_broken",
       "args": {
-        "user": "gwen",
-        "password": "Violet-Ridge-86"
+        "user": "{who}",
+        "password": "{password}"
       }
     },
     {
@@ -61,29 +85,29 @@
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "sam",
+        "name": "{worker}",
         "password": "Harbor-Stone-12"
       }
     },
     {
       "op": "rhcsa_system_crontab",
       "args": {
-        "user": "sam"
+        "user": "{worker}"
       }
     },
     {
       "op": "rhcsa_system_program",
       "args": {
-        "name": "log-scraper",
+        "name": "{program}",
         "kind": "stubborn",
         "start": "cron",
-        "user": "sam"
+        "user": "{worker}"
       }
     },
     {
       "op": "rhcsa_system_script",
       "args": {
-        "name": "backup-check"
+        "name": "{check}"
       }
     },
     {
@@ -98,8 +122,8 @@
     {
       "op": "rhcsa_selinux_web",
       "args": {
-        "root": "/srv/status",
-        "port": "84"
+        "root": "/srv/{site}",
+        "port": "{port}"
       }
     },
     {
@@ -111,7 +135,7 @@
     {
       "op": "rhcsa_network_profile",
       "args": {
-        "name": "backup-net",
+        "name": "{net}",
         "device": "enp2s0",
         "address": "192.168.50.200/24",
         "autoconnect": "no"
@@ -120,7 +144,7 @@
     {
       "op": "rhcsa_network_export",
       "args": {
-        "path": "/shares/projects"
+        "path": "/shares/{share}"
       }
     },
     {
@@ -129,21 +153,21 @@
     {
       "op": "rhcsa_network_remote_user",
       "args": {
-        "user": "operator1"
+        "user": "{remoteuser}"
       }
     },
     {
       "op": "rhcsa_network_key_setup",
       "args": {
         "user": "student",
-        "to": "operator1"
+        "to": "{remoteuser}"
       }
     },
     {
       "op": "rhcsa_network_remote_mode",
       "args": {
-        "user": "operator1",
-        "path": "/home/operator1/.ssh/authorized_keys",
+        "user": "{remoteuser}",
+        "path": "/home/{remoteuser}/.ssh/authorized_keys",
         "mode": "666"
       }
     },
@@ -178,7 +202,7 @@
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "olduser",
+        "name": "{leaver}",
         "password": "Maple-Ridge-19"
       }
     },
@@ -195,7 +219,7 @@
       "type": "rhcsa_systems_root_password",
       "label": "The root password is set",
       "args": {
-        "password": "Copper-Lantern-27"
+        "password": "{rootpass}"
       }
     },
     {
@@ -216,12 +240,12 @@
     {
       "id": "grow-1",
       "type": "rhcsa_storage_lv",
-      "label": "The volume is about 2 GiB",
+      "label": "The volume is about {about}",
       "args": {
         "group": "vgsrv",
         "volume": "shared",
-        "min": "1900",
-        "max": "2150"
+        "min": "{low}",
+        "max": "{high}"
       }
     },
     {
@@ -230,7 +254,7 @@
       "label": "The file system uses the new space",
       "args": {
         "folder": "/srv/shared",
-        "min": "1900"
+        "min": "{low}"
       }
     },
     {
@@ -245,56 +269,56 @@
     {
       "id": "swap-1",
       "type": "rhcsa_storage_swap",
-      "label": "1 GiB of new swap is in use",
+      "label": "{swap} of new swap is in use",
       "args": {
-        "min": "1000",
-        "max": "1050"
+        "min": "{swaplow}",
+        "max": "{swaphigh}"
       }
     },
     {
       "id": "swap-2",
       "type": "rhcsa_storage_partition",
-      "label": "It is a swap partition on /dev/vdc",
+      "label": "It is a swap partition on /dev/{diskb}",
       "args": {
-        "disk": "vdc",
+        "disk": "{diskb}",
         "type": "swap",
-        "min": "1000",
-        "max": "1050"
+        "min": "{swaplow}",
+        "max": "{swaphigh}"
       }
     },
     {
       "id": "login-1",
       "type": "rhcsa_accounts_login",
-      "label": "gwen can log in",
+      "label": "{who} can log in",
       "args": {
-        "user": "gwen",
-        "password": "Violet-Ridge-86"
+        "user": "{who}",
+        "password": "{password}"
       }
     },
     {
       "id": "ops-1",
       "type": "rhcsa_accounts_group",
-      "label": "oncall has group ID 4600",
+      "label": "{group} has group ID {gid}",
       "args": {
-        "name": "oncall",
-        "gid": "4600"
+        "name": "{group}",
+        "gid": "{gid}"
       }
     },
     {
       "id": "ops-2",
       "type": "rhcsa_accounts_member",
-      "label": "gwen is in oncall",
+      "label": "{who} is in {group}",
       "args": {
-        "user": "gwen",
-        "group": "oncall"
+        "user": "{who}",
+        "group": "{group}"
       }
     },
     {
       "id": "ops-3",
       "type": "rhcsa_accounts_sudo",
-      "label": "oncall may use sudo, with a password",
+      "label": "{group} may use sudo, with a password",
       "args": {
-        "user": "gwen",
+        "user": "{who}",
         "command": "/usr/bin/bash",
         "nopasswd": "no"
       }
@@ -307,28 +331,28 @@
     {
       "id": "umask-1",
       "type": "rhcsa_accounts_umask",
-      "label": "gwen gets 027",
+      "label": "{who} gets {mask}",
       "args": {
-        "user": "gwen",
-        "value": "0027"
+        "user": "{who}",
+        "value": "0{mask}"
       }
     },
     {
       "id": "umask-2",
       "type": "rhcsa_accounts_umask",
-      "label": "student gets 027",
+      "label": "student gets {mask}",
       "args": {
         "user": "student",
-        "value": "0027"
+        "value": "0{mask}"
       }
     },
     {
       "id": "umask-3",
       "type": "rhcsa_accounts_umask",
-      "label": "root gets 027",
+      "label": "root gets {mask}",
       "args": {
         "user": "root",
-        "value": "0027"
+        "value": "0{mask}"
       }
     },
     {
@@ -368,38 +392,38 @@
     {
       "id": "stubborn-1",
       "type": "rhcsa_system_no_process",
-      "label": "log-scraper is gone",
+      "label": "{program} is gone",
       "args": {
-        "name": "log-scraper"
+        "name": "{program}"
       }
     },
     {
       "id": "stubborn-2",
       "type": "rhcsa_system_cron_line",
-      "label": "sam's other job is still there",
+      "label": "{worker}'s other job is still there",
       "args": {
-        "user": "sam",
+        "user": "{worker}",
         "path": "/usr/bin/find"
       }
     },
     {
       "id": "cron-1",
       "type": "rhcsa_system_cron",
-      "label": "backup-check is scheduled",
+      "label": "{check} is scheduled",
       "args": {
-        "user": "sam",
-        "path": "/usr/local/bin/backup-check",
-        "minute": "40",
-        "hour": "1",
+        "user": "{worker}",
+        "path": "/usr/local/bin/{check}",
+        "minute": "{m}",
+        "hour": "{h}",
         "days": "1-5"
       }
     },
     {
       "id": "time-1",
       "type": "rhcsa_system_chrony",
-      "label": "Time comes from time.example.com",
+      "label": "Time comes from {server}",
       "args": {
-        "server": "time.example.com"
+        "server": "{server}"
       }
     },
     {
@@ -410,10 +434,10 @@
     {
       "id": "web-1",
       "type": "rhcsa_selinux_page",
-      "label": "The site is served on port 84",
+      "label": "The site is served on port {port}",
       "args": {
-        "root": "/srv/status",
-        "port": "84"
+        "root": "/srv/{site}",
+        "port": "{port}"
       }
     },
     {
@@ -427,9 +451,9 @@
     {
       "id": "web-3",
       "type": "rhcsa_selinux_firewall",
-      "label": "The firewall lets port 84 in",
+      "label": "The firewall lets port {port} in",
       "args": {
-        "port": "84"
+        "port": "{port}"
       }
     },
     {
@@ -445,7 +469,7 @@
       "type": "rhcsa_selinux_closed",
       "label": "Nothing was opened to everybody",
       "args": {
-        "root": "/srv/status"
+        "root": "/srv/{site}"
       }
     },
     {
@@ -454,7 +478,7 @@
       "label": "enp2s0 has the right address",
       "args": {
         "device": "enp2s0",
-        "address": "192.168.50.57/24"
+        "address": "192.168.50.{addr}/24"
       }
     },
     {
@@ -485,10 +509,10 @@
     {
       "id": "autodata-1",
       "type": "rhcsa_network_automounted",
-      "label": "The share appears on /data/projects",
+      "label": "The share appears on /data/{share}",
       "args": {
-        "target": "/data/projects",
-        "source": "serverb:/shares/projects"
+        "target": "/data/{share}",
+        "source": "serverb:/shares/{share}"
       }
     },
     {
@@ -497,25 +521,25 @@
       "label": "Key sign-in works",
       "args": {
         "user": "student",
-        "to": "operator1"
+        "to": "{remoteuser}"
       }
     },
     {
       "id": "backup-1",
       "type": "rhcsa_accounts_account",
-      "label": "webbackup cannot log in",
+      "label": "{account} cannot log in",
       "args": {
-        "name": "webbackup",
+        "name": "{account}",
         "shell": "nologin"
       }
     },
     {
       "id": "backup-2",
       "type": "rhcsa_combined_private",
-      "label": "The folder is private to webbackup",
+      "label": "The folder is private to {account}",
       "args": {
         "path": "/var/backups/web",
-        "owner": "webbackup"
+        "owner": "{account}"
       }
     },
     {
@@ -524,7 +548,7 @@
       "label": "The service makes the archive",
       "args": {
         "unit": "backup-web.service",
-        "user": "webbackup",
+        "user": "{account}",
         "archive": "/var/backups/web/web.tar.gz",
         "source": "/srv/webapp"
       }
@@ -535,7 +559,7 @@
       "label": "The line reaches the journal",
       "args": {
         "unit": "backup-web.service",
-        "text": "web-backup-complete"
+        "text": "{marker}"
       }
     },
     {
@@ -602,9 +626,9 @@
     {
       "id": "leaver-1",
       "type": "rhcsa_accounts_absent",
-      "label": "olduser is gone",
+      "label": "{leaver} is gone",
       "args": {
-        "user": "olduser"
+        "user": "{leaver}"
       }
     },
     {
@@ -635,7 +659,7 @@
       {
         "id": "root",
         "area": "systems",
-        "text": "Nobody knows the root password of servera, and your account can no longer use sudo. Start here. Get in from the boot menu at the console and set the root password to Copper-Lantern-27. Then let student use sudo for every command again, without a password. SELinux must stay enforcing.",
+        "text": "Nobody knows the root password of servera, and your account can no longer use sudo. Start here. Get in from the boot menu at the console and set the root password to {rootpass}. Then let student use sudo for every command again, without a password. SELinux must stay enforcing.",
         "checks": [
           "root-1",
           "root-2",
@@ -648,12 +672,12 @@
           "boot",
           "mount -o remount,rw /",
           "passwd",
-          "Copper-Lantern-27",
-          "Copper-Lantern-27",
+          "{rootpass}",
+          "{rootpass}",
           "touch /.autorelabel",
           "exec /usr/sbin/init",
           "su -",
-          "Copper-Lantern-27",
+          "{rootpass}",
           "echo 'student ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/student",
           "chmod 0440 /etc/sudoers.d/student",
           "exit"
@@ -662,50 +686,50 @@
       {
         "id": "grow",
         "area": "files",
-        "text": "/srv/shared must have about 2 GiB, between 1900 and 2150 MiB, keeping its files. Its volume group does not have the room.",
+        "text": "/srv/shared must have about {about}, between {low} and {high} MiB, keeping its files. Its volume group does not have the room.",
         "checks": [
           "grow-1",
           "grow-2",
           "grow-3"
         ],
         "solution": [
-          "sudo parted -s /dev/vdb mkpart more 702MiB 2752MiB set 2 lvm on",
-          "sudo vgextend vgsrv /dev/vdb2",
-          "sudo lvextend -r -L 2G /dev/vgsrv/shared"
+          "sudo parted -s /dev/{diska} mkpart more 702MiB 2752MiB set 2 lvm on",
+          "sudo vgextend vgsrv /dev/{diska}2",
+          "sudo lvextend -r -L {size} /dev/vgsrv/shared"
         ]
       },
       {
         "id": "swap",
         "area": "storage",
-        "text": "Add 1 GiB of swap, on a new partition of type swap on /dev/vdc, without disturbing what the server already uses.",
+        "text": "Add {swap} of swap, on a new partition of type swap on /dev/{diskb}, without disturbing what the server already uses.",
         "checks": [
           "swap-1",
           "swap-2"
         ],
         "solution": [
-          "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB 1025MiB",
-          "sudo mkswap /dev/vdc1",
-          "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc1) none swap defaults 0 0\" | sudo tee -a /etc/fstab",
+          "sudo parted -s /dev/{diskb} mklabel gpt mkpart swap linux-swap 1MiB {end}MiB",
+          "sudo mkswap /dev/{diskb}1",
+          "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{diskb}1) none swap defaults 0 0\" | sudo tee -a /etc/fstab",
           "sudo swapon -a"
         ]
       },
       {
         "id": "login",
         "area": "users",
-        "text": "gwen cannot log in, although the password Violet-Ridge-86 is right. Fix every reason, without making a new account or changing the password.",
+        "text": "{who} cannot log in, although the password {password} is right. Fix every reason, without making a new account or changing the password.",
         "checks": [
           "login-1"
         ],
         "solution": [
-          "sudo usermod -U gwen",
-          "sudo chage -E -1 gwen",
-          "sudo usermod -s /bin/bash gwen"
+          "sudo usermod -U {who}",
+          "sudo chage -E -1 {who}",
+          "sudo usermod -s /bin/bash {who}"
         ]
       },
       {
         "id": "ops",
         "area": "users",
-        "text": "Create the group oncall with group ID 4600 and add gwen to it without removing other groups. Members of oncall may run any command with sudo after typing their password.",
+        "text": "Create the group {group} with group ID {gid} and add {who} to it without removing other groups. Members of {group} may run any command with sudo after typing their password.",
         "checks": [
           "ops-1",
           "ops-2",
@@ -713,23 +737,23 @@
           "ops-4"
         ],
         "solution": [
-          "sudo groupadd -g 4600 oncall",
-          "sudo usermod -aG oncall gwen",
-          "echo '%oncall ALL=(ALL) ALL' | sudo tee /etc/sudoers.d/oncall",
-          "sudo chmod 0440 /etc/sudoers.d/oncall"
+          "sudo groupadd -g {gid} {group}",
+          "sudo usermod -aG {group} {who}",
+          "echo '%{group} ALL=(ALL) ALL' | sudo tee /etc/sudoers.d/{group}",
+          "sudo chmod 0440 /etc/sudoers.d/{group}"
         ]
       },
       {
         "id": "umask",
         "area": "security",
-        "text": "Make 027 the default umask for everyone who logs in, including accounts made later.",
+        "text": "Make {mask} the default umask for everyone who logs in, including accounts made later.",
         "checks": [
           "umask-1",
           "umask-2",
           "umask-3"
         ],
         "solution": [
-          "echo 'umask 027' | sudo tee /etc/profile.d/umask.sh"
+          "echo 'umask {mask}' | sudo tee /etc/profile.d/umask.sh"
         ]
       },
       {
@@ -750,38 +774,38 @@
       {
         "id": "stubborn",
         "area": "systems",
-        "text": "A program called log-scraper keeps running under the user sam. End it, keep it from starting again, and keep sam's other scheduled work.",
+        "text": "A program called {program} keeps running under the user {worker}. End it, keep it from starting again, and keep {worker}'s other scheduled work.",
         "checks": [
           "stubborn-1",
           "stubborn-2"
         ],
         "solution": [
-          "sudo crontab -u sam -l | grep -v log-scraper | sudo crontab -u sam -",
-          "sudo pkill -9 -f /usr/local/bin/log-scraper"
+          "sudo crontab -u {worker} -l | grep -v {program} | sudo crontab -u {worker} -",
+          "sudo pkill -9 -f /usr/local/bin/{program}"
         ]
       },
       {
         "id": "cron",
         "area": "deploy",
-        "text": "Run /usr/local/bin/backup-check as sam at 01:40, Monday to Friday, keeping sam's other jobs.",
+        "text": "Run /usr/local/bin/{check} as {worker} at {at}, Monday to Friday, keeping {worker}'s other jobs.",
         "checks": [
           "cron-1"
         ],
         "solution": [
-          "sudo crontab -u sam -l > /tmp/jobs",
-          "echo '40 1 * * 1-5 /usr/local/bin/backup-check' >> /tmp/jobs",
-          "sudo crontab -u sam /tmp/jobs"
+          "sudo crontab -u {worker} -l > /tmp/jobs",
+          "echo '{m} {h} * * 1-5 /usr/local/bin/{check}' >> /tmp/jobs",
+          "sudo crontab -u {worker} /tmp/jobs"
         ]
       },
       {
         "id": "time",
         "area": "deploy",
-        "text": "servera's clock must follow time.example.com and no other source, after every restart.",
+        "text": "servera's clock must follow {server} and no other source, after every restart.",
         "checks": [
           "time-1"
         ],
         "solution": [
-          "sudo sed -i 's/^pool .*/server time.example.com iburst/' /etc/chrony.conf",
+          "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf",
           "sudo systemctl enable --now chronyd",
           "sudo systemctl restart chronyd"
         ]
@@ -803,7 +827,7 @@
       {
         "id": "web",
         "area": "security",
-        "text": "The web server should serve /srv/status on port 84 to other machines, with SELinux enforcing. Nothing about it is in order.",
+        "text": "The web server should serve /srv/{site} on port {port} to other machines, with SELinux enforcing. Nothing about it is in order.",
         "checks": [
           "web-1",
           "web-2",
@@ -814,18 +838,18 @@
         "solution": [
           "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
           "sudo setenforce 1",
-          "sudo semanage port -a -t http_port_t -p tcp 84",
-          "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/status(/.*)?'",
-          "sudo restorecon -Rv /srv/status",
+          "sudo semanage port -a -t http_port_t -p tcp {port}",
+          "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?'",
+          "sudo restorecon -Rv /srv/{site}",
           "sudo systemctl enable --now httpd",
-          "sudo firewall-cmd --permanent --add-port=84/tcp",
+          "sudo firewall-cmd --permanent --add-port={port}/tcp",
           "sudo firewall-cmd --reload"
         ]
       },
       {
         "id": "network",
         "area": "network",
-        "text": "servera cannot be reached on its second network after a restart. The connection for enp2s0 is called backup-net. It should have 192.168.50.57/24, set by hand, and search lab.example. Make it work, now and after a restart.",
+        "text": "servera cannot be reached on its second network after a restart. The connection for enp2s0 is called {net}. It should have 192.168.50.{addr}/24, set by hand, and search lab.example. Make it work, now and after a restart.",
         "checks": [
           "network-1",
           "network-2",
@@ -833,39 +857,39 @@
           "network-4"
         ],
         "solution": [
-          "sudo nmcli connection modify backup-net ipv4.addresses 192.168.50.57/24 ipv4.dns-search lab.example connection.autoconnect yes",
-          "sudo nmcli connection up backup-net"
+          "sudo nmcli connection modify {net} ipv4.addresses 192.168.50.{addr}/24 ipv4.dns-search lab.example connection.autoconnect yes",
+          "sudo nmcli connection up {net}"
         ]
       },
       {
         "id": "autodata",
         "area": "files",
-        "text": "serverb shares /shares/projects. Set up autofs so that it appears on /data/projects when somebody uses that path. Do not add it to /etc/fstab.",
+        "text": "serverb shares /shares/{share}. Set up autofs so that it appears on /data/{share} when somebody uses that path. Do not add it to /etc/fstab.",
         "checks": [
           "autodata-1"
         ],
         "solution": [
           "echo '/- /etc/auto.data' | sudo tee /etc/auto.master.d/data.autofs",
-          "echo '/data/projects -rw serverb:/shares/projects' | sudo tee /etc/auto.data",
+          "echo '/data/{share} -rw serverb:/shares/{share}' | sudo tee /etc/auto.data",
           "sudo systemctl enable --now autofs"
         ]
       },
       {
         "id": "keyfix",
         "area": "security",
-        "text": "Key sign-in from student on servera to operator1 on serverb used to work, but now it asks for a password. Find out why and fix it. The password of operator1 on serverb is redhat-lab.",
+        "text": "Key sign-in from student on servera to {remoteuser} on serverb used to work, but now it asks for a password. Find out why and fix it. The password of {remoteuser} on serverb is redhat-lab.",
         "checks": [
           "keyfix-1"
         ],
         "solution": [
-          "ssh operator1@serverb chmod 600 .ssh/authorized_keys",
+          "ssh {remoteuser}@serverb chmod 600 .ssh/authorized_keys",
           "redhat-lab"
         ]
       },
       {
         "id": "backup",
         "area": "scripts",
-        "text": "Set up a daily backup of /srv/webapp. Create the account webbackup with a shell that refuses logins, and the folder /var/backups/web, which belongs to webbackup and which no other account but root can enter. The script /usr/local/bin/backup-web puts a gzip compressed tar of /srv/webapp into /var/backups/web/web.tar.gz and then reports the line web-backup-complete to the system journal. A service backup-web.service runs the script as webbackup, and a timer backup-web.timer runs that service once a day, also after a restart.",
+        "text": "Set up a daily backup of /srv/webapp. Create the account {account} with a shell that refuses logins, and the folder /var/backups/web, which belongs to {account} and which no other account but root can enter. The script /usr/local/bin/backup-web puts a gzip compressed tar of /srv/webapp into /var/backups/web/web.tar.gz and then reports the line {marker} to the system journal. A service backup-web.service runs the script as {account}, and a timer backup-web.timer runs that service once a day, also after a restart.",
         "checks": [
           "backup-1",
           "backup-2",
@@ -874,13 +898,13 @@
           "backup-5"
         ],
         "solution": [
-          "sudo useradd -r -s /sbin/nologin webbackup",
+          "sudo useradd -r -s /sbin/nologin {account}",
           "sudo mkdir -p /var/backups/web",
-          "sudo chown webbackup:webbackup /var/backups/web",
+          "sudo chown {account}:{account} /var/backups/web",
           "sudo chmod 700 /var/backups/web",
-          "printf '#!/bin/bash\\nset -e\\ntar -czf /var/backups/web/web.tar.gz -C /srv webapp\\necho web-backup-complete\\n' | sudo tee /usr/local/bin/backup-web",
+          "printf '#!/bin/bash\\nset -e\\ntar -czf /var/backups/web/web.tar.gz -C /srv webapp\\necho {marker}\\n' | sudo tee /usr/local/bin/backup-web",
           "sudo chmod 755 /usr/local/bin/backup-web",
-          "printf '[Unit]\\nDescription=Web backup\\n\\n[Service]\\nType=oneshot\\nUser=webbackup\\nExecStart=/usr/local/bin/backup-web\\n' | sudo tee /etc/systemd/system/backup-web.service",
+          "printf '[Unit]\\nDescription=Web backup\\n\\n[Service]\\nType=oneshot\\nUser={account}\\nExecStart=/usr/local/bin/backup-web\\n' | sudo tee /etc/systemd/system/backup-web.service",
           "printf '[Unit]\\nDescription=Daily web backup\\n\\n[Timer]\\nOnCalendar=daily\\nPersistent=true\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/backup-web.timer",
           "sudo systemctl daemon-reload",
           "sudo systemctl enable --now backup-web.timer"
@@ -958,12 +982,12 @@
       {
         "id": "leaver",
         "area": "users",
-        "text": "The user olduser has left. Remove the account together with its home folder.",
+        "text": "The user {leaver} has left. Remove the account together with its home folder.",
         "checks": [
           "leaver-1"
         ],
         "solution": [
-          "sudo userdel -r olduser"
+          "sudo userdel -r {leaver}"
         ]
       },
       {

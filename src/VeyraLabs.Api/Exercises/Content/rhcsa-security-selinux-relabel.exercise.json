@@ -44,7 +44,7 @@
     {
       "id": "page",
       "type": "rhcsa_selinux_page",
-      "label": "http://localhost/ shows the page, also after a relabel",
+      "label": "http://localhost/ shows the page, also after a relabel", "ifNotMet": "Ask for the page with curl. If it fails, check the service, then sudo ausearch -m avc -ts recent, then ls -lZ on the file and its folders. A label set by hand is lost at a relabel: restorecon -n -v shows what a relabel would change.",
       "args": {
         "root": "/srv/{site}",
         "port": "80"
@@ -53,7 +53,7 @@
     {
       "id": "enforcing",
       "type": "rhcsa_selinux_mode",
-      "label": "SELinux is enforcing, now and after a restart",
+      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "getenforce shows the mode now, and the SELINUX= line in /etc/selinux/config decides it at the next start.",
       "args": {
         "mode": "enforcing"
       },
@@ -62,7 +62,7 @@
     {
       "id": "running",
       "type": "rhcsa_selinux_unit",
-      "label": "The web server is running and starts at boot",
+      "label": "The web server is running and starts at boot", "ifNotMet": "systemctl status httpd shows whether it runs and starts at boot, and journalctl -u httpd why it did not start.",
       "args": {
         "unit": "httpd"
       },
@@ -71,7 +71,7 @@
     {
       "id": "closed",
       "type": "rhcsa_selinux_closed",
-      "label": "Nothing in /srv/{site} can be changed by everybody",
+      "label": "Nothing in /srv/{site} can be changed by everybody", "ifNotMet": "Something here can be written by everybody. ls -l shows the permissions.",
       "args": {
         "root": "/srv/{site}"
       },

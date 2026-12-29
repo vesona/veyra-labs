@@ -33,7 +33,7 @@
     {
       "id": "hostname",
       "type": "rhcsa_network_hostname",
-      "label": "The host name is {name}.lab.example",
+      "label": "The host name is {name}.lab.example", "ifNotMet": "hostnamectl shows the name. The full name is needed, and the older hostname command does not keep it after a restart.",
       "args": {
         "name": "{name}.lab.example"
       }
@@ -41,7 +41,7 @@
     {
       "id": "files",
       "type": "rhcsa_network_resolves",
-      "label": "files.lab.example leads to 172.25.250.11",
+      "label": "files.lab.example leads to 172.25.250.11", "ifNotMet": "getent hosts with the name shows what it leads to. In /etc/hosts the address comes first, then the names.",
       "args": {
         "name": "files.lab.example",
         "address": "172.25.250.11"
@@ -50,7 +50,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check /etc/fstab and the last thing you changed.",
       "collateral": true
     }
   ],

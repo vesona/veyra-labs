@@ -18,8 +18,16 @@
   ],
   "ticket": "The user with the login {old} now wants to be called {new}. Give them the login name {new}, the home folder /home/{new} with all their files in it, and the user ID {uid}. Also add them to the group docs, without taking away any group they are already in.",
   "variables": {
-    "old|new": ["pat|patricia", "alex|alexandra", "chris|christine"],
-    "uid": ["2600", "2650", "2700"]
+    "old|new": [
+      "pat|patricia",
+      "alex|alexandra",
+      "chris|christine"
+    ],
+    "uid": [
+      "2600",
+      "2650",
+      "2700"
+    ]
   },
   "operations": [
     {
@@ -59,7 +67,8 @@
         "name": "{new}",
         "uid": "{uid}",
         "home": "/home/{new}"
-      }
+      },
+      "ifNotMet": "getent passwd shows the name, ID and home."
     },
     {
       "id": "old",
@@ -67,43 +76,48 @@
       "label": "The login {old} is gone",
       "args": {
         "user": "{old}"
-      }
+      },
+      "ifNotMet": "getent passwd {old} should print nothing."
     },
     {
       "id": "files",
       "type": "rhcsa_accounts_file",
-      "label": "Her files moved with her",
+      "label": "The files moved to the new home folder",
       "args": {
         "path": "/home/{new}/budget.txt",
         "owner": "{new}"
-      }
+      },
+      "ifNotMet": "ls -ln on the new home shows the files and their owner ID."
     },
     {
       "id": "docs",
       "type": "rhcsa_accounts_member",
-      "label": "She is in docs",
+      "label": "{new} is in docs",
       "args": {
         "user": "{new}",
         "group": "docs"
-      }
+      },
+      "ifNotMet": "id with the user name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "finance",
       "type": "rhcsa_accounts_member",
-      "label": "She is still in finance",
+      "label": "{new} is still in finance",
       "args": {
         "user": "{new}",
         "group": "finance"
-      }
+      },
+      "ifNotMet": "id with the user name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "password",
       "type": "rhcsa_accounts_password",
-      "label": "Her password is unchanged",
+      "label": "The password is unchanged",
       "args": {
         "user": "{new}",
         "password": "Amber-Field-42"
-      }
+      },
+      "ifNotMet": "The password should not be set again. A rename keeps it."
     }
   ],
   "learningObjectives": [

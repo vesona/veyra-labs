@@ -19,8 +19,15 @@
   ],
   "ticket": "Flatpak is a second way to install apps. It gets them from a remote, a place that publishes apps. 1: install the flatpak package. 2: add the lab's remote for the whole system, with the name {remote} and the address http://repo.lab.example.com/flatpak. It is not signed. 3: install the app org.example.{app} from it, for everyone.",
   "variables": {
-    "remote": ["lab", "school", "campus"],
-    "app": ["Calculator", "Notes"]
+    "remote": [
+      "lab",
+      "school",
+      "campus"
+    ],
+    "app": [
+      "Calculator",
+      "Notes"
+    ]
   },
   "operations": [
     {
@@ -35,6 +42,7 @@
       "id": "pkg",
       "type": "rhcsa_software_installed",
       "label": "flatpak is installed",
+      "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped.",
       "args": {
         "name": "flatpak"
       }
@@ -47,7 +55,8 @@
         "name": "{remote}",
         "url": "http://repo.lab.example.com/flatpak",
         "scope": "system"
-      }
+      },
+      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
     },
     {
       "id": "app",
@@ -56,12 +65,14 @@
       "args": {
         "app": "org.example.{app}",
         "scope": "system"
-      }
+      },
+      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
     },
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
       "label": "The SSH server is still installed",
+      "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },

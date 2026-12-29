@@ -37,7 +37,7 @@
     {
       "id": "boots",
       "type": "rhcsa_storage_boots",
-      "label": "The server starts by itself after a restart"
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. findmnt --verify checks /etc/fstab, and journalctl -xb shows what the start waited for."
     }
   ],
   "learningObjectives": [

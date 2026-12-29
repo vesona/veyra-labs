@@ -138,7 +138,6 @@
    "tasks": [
     "rhcsa-storage-partitions",
     "rhcsa-files-vfat-label",
-    "rhcsa-files-ext4",
     "rhcsa-deploy-first-cron",
     "rhcsa-deploy-at",
     "rhcsa-deploy-cron",
@@ -162,6 +161,7 @@
    "tasks": [
     "rhcsa-storage-first-volume",
     "rhcsa-storage-lvm",
+    "rhcsa-files-ext4",
     "rhcsa-storage-extend",
     "rhcsa-files-grow-ext4",
     "rhcsa-storage-swap",

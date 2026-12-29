@@ -29,7 +29,7 @@
     {
       "id": "expat",
       "type": "rhcsa_software_current",
-      "label": "expat is at the newest version",
+      "label": "expat is at the newest version", "ifNotMet": "dnf check-update lists what has a newer version, and rpm -q shows the version installed.",
       "args": {
         "name": "expat"
       }
@@ -37,7 +37,7 @@
     {
       "id": "others",
       "type": "rhcsa_software_others_kept",
-      "label": "The other packages were left as they were",
+      "label": "The other packages were left as they were", "ifNotMet": "More than the one package was updated. dnf history lists what each change did, and a change can be undone by its number.",
       "args": {
         "name": "expat"
       },
@@ -46,7 +46,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
-      "label": "The SSH server is still installed",
+      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },

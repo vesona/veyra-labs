@@ -19,7 +19,10 @@
   ],
   "ticket": "A repository is a place dnf, the package tool, installs software from. servera has no internet, but a copy of the installation disc is in /mnt/disc. 1: create the file /etc/yum.repos.d/disc.repo with one repository for /mnt/disc/BaseOS, with signature checking on. The signing key is /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10. 2: install {package} from it.",
   "variables": {
-    "package": ["tree", "zsh"]
+    "package": [
+      "tree",
+      "zsh"
+    ]
   },
   "operations": [
     {
@@ -40,6 +43,7 @@
       "id": "baseos",
       "type": "rhcsa_software_repo",
       "label": "A repository for BaseOS works and checks signatures",
+      "ifNotMet": "dnf repolist shows the repositories that are on, and sudo dnf clean all followed by sudo dnf makecache reads them again. Each section needs a baseurl that dnf can read, gpgcheck=1 and a gpgkey. A local folder starts with file:///. dnf config-manager --add-repo writes no key line.",
       "args": {
         "url": "file:///mnt/disc/BaseOS",
         "gpg": "yes"
@@ -51,12 +55,14 @@
       "label": "{package} is installed",
       "args": {
         "name": "{package}"
-      }
+      },
+      "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped."
     },
     {
       "id": "global",
       "type": "rhcsa_software_gpg_global",
       "label": "Signature checking is still on for the whole system",
+      "ifNotMet": "/etc/dnf/dnf.conf and every .repo file should keep checking signatures. A gpgcheck=0 line turns it off.",
       "collateral": true
     }
   ],

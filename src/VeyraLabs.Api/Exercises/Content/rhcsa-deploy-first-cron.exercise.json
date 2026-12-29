@@ -18,9 +18,19 @@
   ],
   "ticket": "cron runs commands on a timetable. Each user has a table of jobs, called a crontab, and each line is five time fields and then a command. Make the script /usr/local/bin/{name} run as {user} every day at {at}. Keep the job that {user} already has. 1: look at the table. 2: add your line. 3: look again.",
   "variables": {
-    "user": ["lina", "marek"],
-    "name": ["usage-report", "stock-export"],
-    "at|m|h": ["22:30|30|22", "21:15|15|21", "23:40|40|23"]
+    "user": [
+      "lina",
+      "marek"
+    ],
+    "name": [
+      "usage-report",
+      "stock-export"
+    ],
+    "at|m|h": [
+      "22:30|30|22",
+      "21:15|15|21",
+      "23:40|40|23"
+    ]
   },
   "operations": [
     {
@@ -53,12 +63,14 @@
         "minute": "{m}",
         "hour": "{h}",
         "days": "0-6"
-      }
+      },
+      "ifNotMet": "List the table of the right user with sudo crontab -u and -l. Read the five fields from the left: minute comes first, then hour."
     },
     {
       "id": "kept",
       "type": "rhcsa_system_cron_line",
       "label": "{user}'s cleanup job is still there",
+      "ifNotMet": "An old job is gone. crontab followed by a file or - replaces the whole table. Use -e to add a line.",
       "args": {
         "user": "{user}",
         "path": "/usr/bin/find"

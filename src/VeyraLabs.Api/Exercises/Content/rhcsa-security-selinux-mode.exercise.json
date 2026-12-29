@@ -32,7 +32,7 @@
     {
       "id": "mode",
       "type": "rhcsa_selinux_mode",
-      "label": "SELinux is {mode}, now and after a restart",
+      "label": "SELinux is {mode}, now and after a restart", "ifNotMet": "getenforce shows the mode now, and the SELINUX= line in /etc/selinux/config decides it at the next start. Check the spelling of that line. sestatus shows both.",
       "args": {
         "mode": "{mode}"
       }

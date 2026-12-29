@@ -10,8 +10,8 @@ import { Block, Button, Loading, cn } from './ui'
 type PlanDay = { title: string; lessons?: string[]; tasks?: string[]; exam?: string; note?: string }
 type Pace = { left: number; available: number | null; state: '' | 'shorter' | 'short' | 'passed'; starts: string | null }
 type Track = { days: PlanDay[]; retries: string[]; due: string[]; marks: { id: string; mark: 'help' | 'alone' | 'later' }[]; weak: string[]; pace: Pace }
-/** One thing on a day's list: read, do or sit. */
-type Item = { id: string; kind: 'Read' | 'Do' | 'Sit'; title: string; to: string; done: boolean; level?: number }
+/** One thing on a day's list: read, do or take. */
+type Item = { id: string; kind: 'Read' | 'Do' | 'Take'; title: string; to: string; done: boolean; level?: number }
 
 /** The topics of the track, in the order of the exam objectives. The second part of a task's id names its topic. */
 const TOPICS: [string, string][] = [
@@ -81,7 +81,7 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
       const e = tasks.find((x) => x.id === id), open = openAttempt(id)
       return e ? [{ id, kind: 'Do', title: e.title, to: open ? `/attempts/${open.id}` : taskLink(id), done: e.solved, level: e.difficulty }] : []
     }),
-    ...all.filter((e) => e.id === day.exam).map((e): Item => ({ id: e.id, kind: 'Sit', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
+    ...all.filter((e) => e.id === day.exam).map((e): Item => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
   ]
   // The plan goes by what is done, not by the calendar: the day is the first one with something left.
   const days = track.days.map(itemsOf)
@@ -129,7 +129,7 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
       </article>
 
       {retries.length > 0 && (
-        <Block title="Blind retry due">
+        <Block title="Try again without help">
           <p className="mb-1 text-sm text-muted">Missed last time. Solve it again from memory, man pages and --help. No AI, hints or walkthrough.</p>
           <ul>{retries.map(taskRow)}</ul>
         </Block>
@@ -204,7 +204,7 @@ function Exams({ list, sat, open }: { list: Exercise[]; sat: (id: string) => Att
     const attempt = await post<Attempt>('/api/attempts', { exerciseId: id })
     navigate(`/attempts/${attempt.id}`)
   }
-  /** The most tasks passed in one sitting. */
+  /** The most tasks passed in one go. */
   const best = (id: string) => sat(id).flatMap((a) => a.exam ? [{ passed: a.exam.tasks.filter((t) => t.passed).length, of: a.exam.tasks.length }] : [])
     .sort((a, b) => b.passed - a.passed)[0]
   return (
@@ -218,11 +218,11 @@ function Exams({ list, sat, open }: { list: Exercise[]; sat: (id: string) => Att
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
                 <span>
                   <b>{e.title}</b>
-                  <span className="block text-sm text-muted">{running ? 'In progress, the clock is running' : result ? `Best: ${result.passed} of ${result.of} tasks` : 'Not sat yet'}</span>
+                  <span className="block text-sm text-muted">{running ? 'In progress, the clock is running' : result ? `Best: ${result.passed} of ${result.of} tasks` : 'Not taken yet'}</span>
                 </span>
                 {running ? <Button asChild size="sm"><Link to={`/attempts/${running.id}`}>Go back to it</Link></Button> : (
                   <ConfirmButton size="sm" title={`Start ${e.title}?`} description="The clock starts at once and does not stop. There are no hints and no AI until it ends."
-                    confirm="Start the clock" action={() => start(e.id)}>{result ? 'Sit it again' : 'Start'}</ConfirmButton>
+                    confirm="Start the clock" action={() => start(e.id)}>{result ? 'Take it again' : 'Start'}</ConfirmButton>
                 )}
               </li>
             )

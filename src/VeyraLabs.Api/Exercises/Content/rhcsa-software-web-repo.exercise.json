@@ -36,7 +36,7 @@
     {
       "id": "baseos",
       "type": "rhcsa_software_repo",
-      "label": "A repository for BaseOS works and checks signatures",
+      "label": "A repository for BaseOS works and checks signatures", "ifNotMet": "dnf repolist shows the repositories that are on, and sudo dnf clean all followed by sudo dnf makecache reads them again. Each section needs a baseurl that dnf can read, gpgcheck=1 and a gpgkey. A local folder starts with file:///. dnf config-manager --add-repo writes no key line.",
       "args": {
         "url": "http://repo.lab.example.com/rocky/BaseOS",
         "gpg": "yes"
@@ -45,7 +45,7 @@
     {
       "id": "appstream",
       "type": "rhcsa_software_repo",
-      "label": "A repository for AppStream works and checks signatures",
+      "label": "A repository for AppStream works and checks signatures", "ifNotMet": "dnf repolist shows the repositories that are on, and sudo dnf clean all followed by sudo dnf makecache reads them again. Each section needs a baseurl that dnf can read, gpgcheck=1 and a gpgkey. A local folder starts with file:///. dnf config-manager --add-repo writes no key line.",
       "args": {
         "url": "http://repo.lab.example.com/rocky/AppStream",
         "gpg": "yes"
@@ -54,7 +54,7 @@
     {
       "id": "tmux",
       "type": "rhcsa_software_installed",
-      "label": "tmux is installed",
+      "label": "tmux is installed", "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped.",
       "args": {
         "name": "tmux"
       }
@@ -62,7 +62,7 @@
     {
       "id": "bind",
       "type": "rhcsa_software_installed",
-      "label": "bind-utils is installed",
+      "label": "bind-utils is installed", "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped.",
       "args": {
         "name": "bind-utils"
       }
@@ -70,7 +70,7 @@
     {
       "id": "global",
       "type": "rhcsa_software_gpg_global",
-      "label": "Signature checking is still on for the whole system",
+      "label": "Signature checking is still on for the whole system", "ifNotMet": "/etc/dnf/dnf.conf and every .repo file should keep checking signatures. A gpgcheck=0 line turns it off.",
       "args": {},
       "collateral": true
     }

@@ -21,9 +21,21 @@
   ],
   "ticket": "Set up a daily backup of /srv/webapp. Create the account {account} with a shell that refuses logins, and the folder /var/backups/{store}, which belongs to {account} and which no other account but root can enter. Write the script /usr/local/bin/backup-web: it puts a gzip compressed tar of /srv/webapp into /var/backups/{store}/web.tar.gz and then reports the line {marker} to the system journal. A service backup-web.service runs the script as {account}, and a timer backup-web.timer runs that service once a day, also after a restart.",
   "variables": {
-    "account": ["webbackup", "backupweb", "archiver"],
-    "marker": ["web-backup-complete", "webapp-backup-done", "backup-finished"],
-    "store": ["web", "site", "app"]
+    "account": [
+      "webbackup",
+      "backupweb",
+      "archiver"
+    ],
+    "marker": [
+      "web-backup-complete",
+      "webapp-backup-done",
+      "backup-finished"
+    ],
+    "store": [
+      "web",
+      "site",
+      "app"
+    ]
   },
   "operations": [
     {
@@ -39,7 +51,8 @@
       "args": {
         "name": "{account}",
         "shell": "nologin"
-      }
+      },
+      "ifNotMet": "getent passwd shows the account and its shell."
     },
     {
       "id": "folder",
@@ -48,7 +61,8 @@
       "args": {
         "path": "/var/backups/{store}",
         "owner": "{account}"
-      }
+      },
+      "ifNotMet": "ls -ld shows the owner and mode."
     },
     {
       "id": "backup",
@@ -59,7 +73,8 @@
         "user": "{account}",
         "archive": "/var/backups/{store}/web.tar.gz",
         "source": "/srv/webapp"
-      }
+      },
+      "ifNotMet": "Start the service with systemctl and read journalctl -u backup-web.service. tar -tzf lists what the archive holds."
     },
     {
       "id": "logged",
@@ -68,12 +83,14 @@
       "args": {
         "unit": "backup-web.service",
         "text": "{marker}"
-      }
+      },
+      "ifNotMet": "journalctl -u backup-web.service shows what the script printed when the service ran it."
     },
     {
       "id": "timer",
       "type": "rhcsa_combined_daily",
       "label": "An enabled timer runs the script once a day",
+      "ifNotMet": "systemctl list-timers and systemctl is-enabled show the timer. The timer is what gets enabled.",
       "args": {
         "path": "/usr/local/bin/backup-web"
       }

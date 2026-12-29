@@ -19,10 +19,23 @@
   ],
   "ticket": "On servera only root and {user} may use crontab. {other} and everyone else must be refused. {user} also needs /usr/local/bin/{name} to run every day at {at}.",
   "variables": {
-    "user": ["nora", "priya"],
-    "other": ["felix", "marco"],
-    "name": ["sales-digest", "cert-check"],
-    "at|m|h": ["06:15|15|6", "07:45|45|7", "05:30|30|5"]
+    "user": [
+      "nora",
+      "priya"
+    ],
+    "other": [
+      "felix",
+      "marco"
+    ],
+    "name": [
+      "sales-digest",
+      "cert-check"
+    ],
+    "at|m|h": [
+      "06:15|15|6",
+      "07:45|45|7",
+      "05:30|30|5"
+    ]
   },
   "operations": [
     {
@@ -49,6 +62,7 @@
       "id": "other",
       "type": "rhcsa_system_may",
       "label": "{other} may not use crontab",
+      "ifNotMet": "man crontab says which of cron.allow and cron.deny is read, and what happens to users who are not listed.",
       "args": {
         "user": "{other}",
         "tool": "cron",
@@ -59,6 +73,7 @@
       "id": "student",
       "type": "rhcsa_system_may",
       "label": "Other accounts may not use crontab either",
+      "ifNotMet": "A deny list only refuses the names in it. man crontab describes the file that refuses everyone who is not named.",
       "args": {
         "user": "student",
         "tool": "cron",
@@ -69,6 +84,7 @@
       "id": "user",
       "type": "rhcsa_system_may",
       "label": "{user} may use crontab",
+      "ifNotMet": "Check the spelling of the name in the file, one name per line. ls -l /etc/cron.allow shows that it can be read.",
       "args": {
         "user": "{user}",
         "tool": "cron",
@@ -86,7 +102,8 @@
         "minute": "{m}",
         "hour": "{h}",
         "days": "0-6"
-      }
+      },
+      "ifNotMet": "List the table with sudo crontab -u and -l. Minute comes first, then hour."
     }
   ],
   "learningObjectives": [

@@ -54,7 +54,6 @@
     "rhcsa-docs-password-policy"
    ],
    "extra": [
-    "rhcsa-users-leavers",
     "rhcsa-users-defaults",
     "rhcsa-docs-password-policy"
    ]
@@ -171,7 +170,6 @@
    ],
    "extra": [
     "rhcsa-files-grow-ext4",
-    "rhcsa-storage-remove",
     "rhcsa-docs-time-source"
    ]
   },
@@ -214,9 +212,6 @@
     "rhcsa-security-ssh-keys",
     "rhcsa-security-ssh-copy",
     "rhcsa-security-ssh-root"
-   ],
-   "extra": [
-    "rhcsa-security-ssh-copy"
    ]
   },
   {
@@ -252,8 +247,7 @@
    "extra": [
     "rhcsa-software-group",
     "rhcsa-software-find-command",
-    "rhcsa-software-local-rpm",
-    "rhcsa-software-flatpak-cleanup"
+    "rhcsa-software-local-rpm"
    ]
   },
   {

@@ -10,6 +10,8 @@ public sealed class LocalPathsTests
     [InlineData("//server/share/lab.vmx")]
     [InlineData(@"\/server\share")]
     [InlineData(@"\\?\UNC\server\share")]
+    [InlineData(@"\??\UNC\server\share\lab.vmx")]
+    [InlineData("/??/UNC/server/share")]
     public void A_path_on_another_computer_is_refused_on_Windows(string path)
     {
         if (OperatingSystem.IsWindows()) Assert.Throws<LabException>(() => LocalPaths.Require(path));

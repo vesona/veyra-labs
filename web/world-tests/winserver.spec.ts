@@ -358,3 +358,20 @@ test('a deleted account is found by its display name and remembers its unit', ()
   expect(type('leaver', [`${find} -Properties LastKnownParent`]).out).toContain('OU=Accounts,OU=Staff')
   expect(type('leaver', [`${find} | Restore-ADObject`]).server.deleted).toEqual([])
 })
+
+test('policy: a number counts however it is written, and only a number is taken', () => {
+  const put = (name: string, value: string) => `Set-GPRegistryValue -Name Upd -Key ${updateKey} -ValueName ${name} -Type DWord -Value ${value}`
+  const { server, out } = type('policy', ['New-GPO Upd', put('ScheduledInstallTime', '03'), put('AUOptions', '0x4'), put('ScheduledInstallDay', 'daily')])
+  expect(server.gpos.Upd.values.map((v) => v.value)).toEqual(['3', '4'])
+  expect(out).toContain("Cannot store 'daily' as a number")
+})
+
+test('text in quotes can start a pipe, and a table of parameters says it is not simulated', () => {
+  solves('starters', [
+    'Import-Module ActiveDirectory', '$pw = "Tulip-Harbour-42" | ConvertTo-SecureString -AsPlainText -Force',
+    `New-ADUser "Priya Shah" -SamAccountName priya.shah -Path ${staff('Accounts')} -AccountPassword $pw -Enabled 1 -ChangePasswordAtLogon 1`,
+    `New-ADUser "Tom Reid" -SamAccountName tom.reid -Path ${staff('Warehouse')} -AccountPassword $pw -Enabled 1 -ChangePasswordAtLogon 1`,
+    'Get-ADGroup GG-Accounts | Add-ADGroupMember -Members priya.shah', 'Add-ADGroupMember GG-Warehouse tom.reid',
+  ])
+  expect(type('policy', ['$au = @{ Name = "Upd" }', 'New-GPO @au']).out.match(/table of parameters/g)).toHaveLength(2)
+})

@@ -115,8 +115,12 @@ export const policyCmdlets: Cmdlet[] = [
       const valueName = text(call.named.valuename), type = text(call.named.type)
       if (!valueName || call.named.value === undefined) call.fail('Give -ValueName, -Type and -Value.')
       if (!/^(dword|qword|string|expandstring|multistring|binary)$/i.test(type)) call.fail('-Type is DWord, String, ExpandString, MultiString, QWord or Binary.')
+      if (many(call.named.valuename).length > 1) call.fail('This server sets one value at a time.')
+      // A number is kept as Windows keeps it, so 03 and 0x3 are both 3.
+      const typed = text(call.named.value), number = /^[dq]word$/i.test(type)
+      if (number && !/^(\d+|0x[\da-f]+)$/i.test(typed)) call.fail(`Cannot store '${typed}' as a number. A ${type} takes a whole number.`)
       it.values = it.values.filter((v) => !(same(v.key, key) && same(v.name, valueName)))
-      it.values.push({ key, name: valueName, type, value: text(call.named.value) })
+      it.values.push({ key, name: valueName, type, value: number ? String(Number(typed)) : typed })
       return [gpoObj(call.server, name)]
     },
   },

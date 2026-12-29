@@ -196,7 +196,7 @@ export const adCmdlets: Cmdlet[] = [
   ...(['Add', 'Remove'] as const).map((verb): Cmdlet => ({
     name: `${verb}-ADGroupMember`, params: ['identity', 'members'], use: `${verb}-ADGroupMember <group> -Members <names>`, does: `${verb}s accounts or groups ${verb === 'Add' ? 'to' : 'from'} a group.`,
     run(call) {
-      const g = oneGroup(call, call.named.identity ?? call.loose[0])
+      const g = oneGroup(call, call.named.identity ?? call.loose[0] ?? (call.named.members === undefined ? undefined : call.input?.[0]))
       const given = many(call.named.members ?? call.loose[call.named.identity === undefined ? 1 : 0] ?? call.input)
       if (!given.length) call.fail('Name who with -Members.')
       for (const each of given.map((v) => member(call, v))) {

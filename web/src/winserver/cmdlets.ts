@@ -10,6 +10,7 @@ const hidden = (secure: string): Obj => ({ kind: 'Secure', ref: 'System.Security
 
 const small: Cmdlet[] = [
   { name: 'hostname', params: [], use: 'hostname', does: 'Shows the server’s name.', run: ({ print }) => print('DC01') },
+  { name: 'Import-Module', params: ['name'], use: 'Import-Module <name>', does: 'Loads a set of commands. The ones here are loaded already.', run: () => {} },
   { name: 'whoami', params: [], use: 'whoami', does: 'Shows who you are signed in as.', run: ({ print }) => print('corp\\administrator') },
   { name: 'Write-Output', params: ['inputobject'], use: 'Write-Output <text>', does: 'Prints a value.', run: ({ loose, print }) => print(...loose.flatMap(many).map(text)) },
   {
@@ -34,7 +35,7 @@ const small: Cmdlet[] = [
     name: 'ConvertTo-SecureString', params: ['string'], switches: ['asplaintext'], use: 'ConvertTo-SecureString <text> -AsPlainText -Force', does: 'Turns typed text into a password value.',
     run(call) {
       if (!('asplaintext' in call.named) || !('force' in call.named)) call.fail('Typed text needs -AsPlainText -Force.')
-      return [hidden(String(call.named.string ?? call.loose[0] ?? ''))]
+      return [hidden(text(call.named.string ?? call.loose[0] ?? call.input?.[0]))]
     },
   },
 ]
@@ -75,6 +76,7 @@ export const positions: Record<string, string[]> = Object.fromEntries(
     ['filespec', 'New-WBFileSpec'],
     ['volumepath', 'New-WBBackupTarget'],
     ['prompt', 'Read-Host'],
+    ['name', 'Import-Module'],
     ['string', 'ConvertTo-SecureString'],
     ['', 'New-TimeSpan Search-ADAccount Get-ADDomain Clear-DnsServerCache Get-DnsServerForwarder Get-DhcpServerv4OptionValue New-WBPolicy Get-WBPolicy Get-WBVolume Get-WBSummary'],
   ] as const).flatMap(([order, names]) => names.split(' ').map((name) => [name, order ? order.split(' ') : []])),

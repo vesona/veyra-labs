@@ -105,8 +105,8 @@
     "Set the IPv6 gateway and DNS server of a connection"
   ],
   "hints": [
-    "Everything belongs into the connection that exists. A second connection on the same card would only get in the way.",
-    "In an IPv6 address you may leave out the zeros in front of a group, and write one run of zero groups as ::. Both forms mean the same address.",
+    "Everything belongs in the connection that is already there. A second connection on the same card would only get in the way.",
+    "`nmcli connection modify` changes the connection. In an IPv6 address you may leave out the zeros in front of a group, and write one run of zero groups as ::.",
     "The settings are `ipv6.addresses`, `ipv6.gateway`, `ipv6.dns` and `ipv6.method`. `nmcli` takes several of them in one command.",
     "sudo nmcli connection modify {name} ipv6.method manual ipv6.addresses fd00:50::{host}/64 ipv6.gateway fd00:50::1 ipv6.dns fd00:50::1; sudo nmcli connection up {name}"
   ],

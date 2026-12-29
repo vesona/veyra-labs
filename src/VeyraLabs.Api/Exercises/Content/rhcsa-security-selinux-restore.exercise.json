@@ -86,7 +86,7 @@
   "hints": [
     "The file permissions allow reading. Something else refuses, and it writes down what it refused.",
     "Compare the label of this file with the labels of the files around it.",
-    "`sudo ausearch -m avc -ts recent` shows the refusal and `ls -Z` shows the labels. One tool puts back the label a path should have.",
+    "`sudo ausearch -m avc -ts recent` shows the refusal and `ls -Z` shows the labels. `restorecon` puts back the label a path should have.",
     "sudo restorecon -v /var/www/html/{page}"
   ],
   "rootCause": "The page was made elsewhere and moved in. A moved file keeps its label, and the web server may not read that one.",

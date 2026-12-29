@@ -54,7 +54,7 @@
   ],
   "hints": [
     "NFS shares a folder over the network. Mounting it by hand does not last past a restart.",
-    "The file that lists what is mounted at boot takes network shares too.",
+    "`/etc/fstab` lists what is mounted at boot, and it takes network shares too. Read `man nfs` for how a share is written.",
     "In `/etc/fstab` the source is server:/path and the type is nfs.",
     "sudo mkdir /mnt/{share}; echo 'serverb:/shares/{share} /mnt/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab; sudo mount -a"
   ],

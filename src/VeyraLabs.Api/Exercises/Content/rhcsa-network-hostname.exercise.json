@@ -71,7 +71,7 @@
   ],
   "hints": [
     "Two separate things: the machine's own name, and a name it can look up.",
-    "There is a command for the host name, and a file for names without DNS.",
+    "`hostnamectl` is the command for the host name. Names without DNS are in a file: read `man 5 hosts`.",
     "`hostnamectl` sets the name. `/etc/hosts` holds address and name, one line each.",
     "sudo hostnamectl set-hostname {name}.lab.example; echo '172.25.250.11 files.lab.example' | sudo tee -a /etc/hosts"
   ],

@@ -34,7 +34,7 @@
   ],
   "hints": [
     "A loop handles one name at a time. The file name arrives as `$1`.",
-    "Use for name in `$(cat \"$1\")` or `while read name ... done < \"$1\"`.",
+    "Use `for name in $(cat \"$1\")` or `while read name; do ... done < \"$1\"`.",
     "`id NAME` succeeds only for an existing user, and if can test a command directly. Send its output to `/dev/null`.",
     "for n in $(cat \"$1\"); do if id \"$n\" &>/dev/null; then echo \"$n: present\"; else echo \"$n: missing\"; fi; done"
   ],

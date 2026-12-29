@@ -135,7 +135,7 @@
   ],
   "hints": [
     "Change the group that exists. Do not make a second one.",
-    "There is one command to change a group, one to delete it, and one to manage its members.",
+    "Look at `groupmod --help`, `groupdel --help` and `gpasswd --help`.",
     "`groupmod` has options for a new name and a new ID. `gpasswd -d` takes one user out of one group.",
     "sudo groupmod -n {new} -g 3500 {old}; sudo groupdel {temp}; sudo gpasswd -d {user} finance"
   ],

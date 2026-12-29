@@ -45,7 +45,7 @@
   "hints": [
     "The list is different each time, so the script reads it.",
     "Check the argument, loop over the lines, ask whether each account exists, and add the group without removing others.",
-    "for name in `$(cat \"$1\")` walks the list, `id NAME` fails for a missing account, and `usermod -aG` adds a group.",
+    "`for name in $(cat \"$1\")` walks the list, `id NAME` fails for a missing account, and `usermod -aG` adds a group.",
     "[ -f \"$1\" ] || exit 1; for u in $(cat \"$1\"); do id \"$u\" &>/dev/null || useradd \"$u\"; usermod -aG trainees \"$u\"; done"
   ],
   "rootCause": "Creating accounts one by one does not scale.",

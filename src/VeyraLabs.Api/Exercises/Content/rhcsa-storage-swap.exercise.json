@@ -55,7 +55,7 @@
   ],
   "hints": [
     "Swap needs three things: a partition, a swap signature on it, and a line in `/etc/fstab`.",
-    "`mkswap` writes the signature, `swapon` uses it now, and `blkid` shows its UUID.",
+    "`parted` or `fdisk` makes the partition, `mkswap` writes the signature, `swapon` uses it now, and `blkid` shows its UUID.",
     "The fstab line reads: `UUID=... none swap defaults 0 0`. Test it with `swapoff` and `swapon -a` before any restart.",
     "sudo parted -s /dev/{disk} mklabel gpt mkpart swap linux-swap 1MiB {end}MiB; sudo mkswap /dev/{disk}1; add UUID=$(sudo blkid -s UUID -o value /dev/{disk}1) none swap defaults 0 0 to /etc/fstab; sudo swapon -a."
   ],

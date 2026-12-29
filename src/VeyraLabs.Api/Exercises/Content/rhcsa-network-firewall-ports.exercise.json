@@ -89,7 +89,7 @@
   ],
   "hints": [
     "Try the page from the other machine first, so you know what failure looks like.",
-    "firewalld keeps two sets of rules: the ones in force and the ones it loads at start.",
+    "`firewall-cmd` lists and changes the rules. firewalld keeps two sets: the ones in force and the ones it loads at start.",
     "A rule added without the permanent flag is gone after a restart, and a permanent one is not in force until a reload.",
     "sudo firewall-cmd --permanent --add-port={port}/tcp; sudo firewall-cmd --permanent --add-service=https; sudo firewall-cmd --reload (one kind of rule in each command)"
   ],

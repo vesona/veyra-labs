@@ -116,7 +116,7 @@
   "hints": [
     "`ls -l` prints three letters each for the owner, the group and others. A dash means not allowed.",
     "`chown` changes the owner, and the group too. `chmod` changes the permissions.",
-    "Each set is one number: r is 4, w is 2, x is 1. Add them up for the owner, the group and others. rw-r----- is 640.",
+    "Each set is one number: r is 4, w is 2, x is 1. Add them up for the owner, the group and others. rwx--x--- is 710.",
     "sudo chown {user}:{team} /srv/{team}/{plan} /srv/{team}/{tool}; sudo chmod {planmode} /srv/{team}/{plan}; sudo chmod {toolmode} /srv/{team}/{tool}; ls -l /srv/{team}"
   ],
   "rootCause": "Both files belonged to root and could be read and changed by everyone.",

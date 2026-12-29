@@ -76,8 +76,8 @@
   ],
   "hints": [
     "Look for what was refused, and compare the label with that of the usual web folder.",
-    "A relabel puts every file back to the label the policy gives its path. The policy knows nothing about this folder. It needs to be told what belongs there, and then the files need their labels.",
-    "`semanage fcontext` adds a rule for a path pattern. `man semanage-fcontext` has examples. `restorecon` applies the rules.",
+    "The policy knows nothing about this folder, so a relabel gives the files the wrong label again. It needs a rule for the path: `man semanage-fcontext` has examples.",
+    "`semanage fcontext` adds the rule for a path pattern. The rule alone changes no file: `restorecon` applies it.",
     "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?' then sudo restorecon -Rv /srv/{site}"
   ],
   "rootCause": "Files under `/srv` have a general label that the web server may not read.",

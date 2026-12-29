@@ -45,7 +45,7 @@
   ],
   "hints": [
     "Look at the log first: the words ERROR and CRITICAL also appear inside some messages that are not errors.",
-    "A regular expression can fix the position: ^ is the start of the line. `-E` allows (one|other). `-v` turns a match round.",
+    "`grep` with a regular expression can fix the position: ^ is the start of the line. `-E` allows (one|other). `-v` turns a match round.",
     "^ means start, $ means end, so ^$ is an empty line. `-i` ignores case and `-c` counts.",
     "grep -E \"^[^ ]+ [^ ]+ (ERROR|CRITICAL) \" /var/log/orders/app.log > ~/errors.log ; grep -Ev \"^(#|$)\" /etc/orders/orders.conf > ~/settings.txt ; grep -ic jdoe /var/log/orders/app.log > ~/jdoe-count.txt"
   ],

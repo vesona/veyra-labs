@@ -205,7 +205,7 @@
   "hints": [
     "Work through the ticket one point at a time, and check what {new} has now before you change it.",
     "A job moved to another account runs with that account's rights. Can {new} write everything the script writes?",
-    "Add the group rather than replacing the list, set the setgid bit on the folder, give the group write access to `release.log`, move the `crontab` line and lock {old}.",
+    "`usermod` can add a group without replacing the list, and can lock {old}. The folder needs the setgid bit, `release.log` needs write access for the group, and `crontab -u` moves the job.",
     "sudo usermod -aG releases {new}; sudo chgrp releases /srv/releases /srv/releases/release.log; sudo chmod 2770 /srv/releases; sudo chmod g+w /srv/releases/release.log; then move the line with crontab -u and lock {old} with usermod -L -e 1."
   ],
   "rootCause": "The job, its files and its permissions all still belonged to {old}.",

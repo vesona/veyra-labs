@@ -77,7 +77,7 @@
   ],
   "hints": [
     "A label can be written on a file system that already holds data, without formatting it.",
-    "Each file system has its own tool for this. For XFS it must not be mounted while you do it.",
+    "Each filesystem has its own tool for this. For XFS read `man xfs_admin`. The filesystem must not be mounted while you do it.",
     "Unmount `/data`, set the label with `xfs_admin -L`, change the first field of the line in `/etc/fstab` to `LABEL=`, then `mount -a`.",
     "sudo umount /data; sudo xfs_admin -L {label} /dev/vg0/data; in /etc/fstab write LABEL={label} for /data; sudo mount -a"
   ],

@@ -74,7 +74,7 @@
   ],
   "hints": [
     "Opening the service for the whole zone would let everybody in.",
-    "firewalld can limit a rule to where the connection comes from.",
+    "`firewall-cmd` can limit a rule to where the connection comes from. Read `man firewalld.richlanguage`, or look at zones in `man firewall-cmd`.",
     "Either a rich rule with a source address, or a source bound to a zone of its own that allows the service.",
     "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=172.25.250.11 service name=http accept'; sudo firewall-cmd --reload"
   ],

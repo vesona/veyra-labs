@@ -92,7 +92,7 @@
   ],
   "hints": [
     "One-time jobs sit in a queue that you can list and remove from.",
-    "`atq` lists the queue and another at command removes a job by its number. Run them as the user who owns the job.",
+    "`atq` lists the queue and another at command removes a job by its number. root sees the jobs of all users, but the new job must be queued as {user}.",
     "`atrm` removes a job. `echo COMMAND | at 02:15` queues a new one.",
     "sudo -u {user} atq; sudo -u {user} atrm NUMBER; echo /usr/local/bin/{new} | sudo -u {user} at 02:15"
   ],

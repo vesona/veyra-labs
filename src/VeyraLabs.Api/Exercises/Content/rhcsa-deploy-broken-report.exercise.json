@@ -138,7 +138,7 @@
   "hints": [
     "Follow the job from start to end: is anything scheduling it, when, and may {user} do each step?",
     "Look at the service that runs scheduled jobs, at the line in {user}'s table, and at the permissions of the script and of the log folder.",
-    "There are four faults: the scheduler is off, two time fields are swapped, the script cannot be executed and {user} cannot write to the log folder.",
+    "Expect something wrong in each place. `systemctl status crond` shows the service, `man 5 crontab` gives the order of the time fields, and `ls -l` and `ls -ld` show who may run the script and write to the folder.",
     "sudo systemctl enable --now crond; sudo chmod 755 /usr/local/bin/sales-report; sudo chown {user} /var/log/sales; sudo crontab -u {user} -e and make the time {minute} {hour}."
   ],
   "rootCause": "The cron service was disabled, the time fields were swapped, the script was not executable and {user} could not write the log folder.",

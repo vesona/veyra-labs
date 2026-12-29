@@ -353,6 +353,16 @@ public sealed class RhcsaGradingTests
         Assert.True(way.Passes == (own.Count == 0), way.Passes ? "refused: " + string.Join(", ", own) : "passed");
     }
 
+    /// <summary>Work that needs no root still counts when the root password was never recovered, as it would on a real server.</summary>
+    [Fact]
+    public async Task What_student_can_do_counts_while_root_is_locked()
+    {
+        var exercise = Ready("rhcsa-exam-3", out _);
+        var failing = await RhcsaTests.Failing(exercise, exercise.Exam!.Tasks.Single(t => t.Id == "feed").Solution);
+        Assert.DoesNotContain(failing, c => c.StartsWith("feed-", StringComparison.Ordinal));
+        Assert.Contains("root-1", failing);
+    }
+
     /// <summary>A ticket that asks for one value or a range has to say so, when the check refuses anything outside it.</summary>
     [Theory]
     [InlineData("S1", "rhcsa-storage-grow-group", "2.2")]

@@ -154,6 +154,13 @@
       }
     },
     {
+      "op": "rhcsa_software_package",
+      "args": {
+        "name": "at",
+        "state": "present"
+      }
+    },
+    {
       "op": "rhcsa_software_lab",
       "args": {
         "at": "/mnt/disc",
@@ -342,13 +349,6 @@
         "text": "Chapter+one",
         "group": "{writers}",
         "mode": "600"
-      }
-    },
-    {
-      "op": "rhcsa_software_package",
-      "args": {
-        "name": "at",
-        "state": "present"
       }
     },
     {

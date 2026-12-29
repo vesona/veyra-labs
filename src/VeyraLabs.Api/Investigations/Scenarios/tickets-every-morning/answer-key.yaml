@@ -1,0 +1,22 @@
+apiVersion: veyra/v1
+kind: AnswerKey
+metadata:
+  id: veyra.core/tickets-every-morning/answer-key
+  scenario: veyra.core/tickets-every-morning
+spec:
+  answers:
+    administrator: { account: "binding:admin" }
+    sourceHost: { value: "{{ bindings.source.name }}" }
+    verdict:
+      choice: n
+      evidence: { expectation: e-rc4-tickets, select: first }
+      explanation: "{{ bindings.source.name }} asks for the same tickets at about six every morning, and nobody signed in from outside. That fits a scheduled tool. The logs cannot name the tool, so confirm it with IT."
+    followUp:
+      choice: a
+      evidence: { expectation: e-rc4-tickets, select: first }
+      explanation: "RC4 tickets make service passwords quicker to guess for anyone who does steal them, and they can hide a real attack among the daily ones."
+  timeline:
+    include: [morning-1, morning-2, morning-3]
+    granularity: step
+  instructorNotes: >-
+    The same alert as Kerberoasting. A history of the same requests, from the same computer, decides it.

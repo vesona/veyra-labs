@@ -124,6 +124,11 @@ queue with a spooler and a device that answers.
 - Not done: escalating every alert still costs only the points for the harmless ones, and the written explanation is
   not graded without a model. No one has played the new questions; they were checked by tests.
 
+## Alert queue (12-29, not pushed)
+
+- Three more cases, so more alerts can mean either thing. Branch `add-soc`, with two new activities in Veyra.
+- Response grading was corrected for checks made by the domain controller.
+
 ## Readability (12-27, not pushed)
 
 So a person can take over the code. Nothing the app does was meant to change.

@@ -1,0 +1,124 @@
+{
+  "id": "rhcsa-storage-rescue",
+  "os": "rocky",
+  "version": 1,
+  "title": "A server that will not start, and more to do",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 30,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage",
+    "lvm",
+    "boot-process"
+  ],
+  "ticket": "The server restarts into emergency mode, and you are on its console as root. Get it to start normally; /archive is not needed until its disk arrives. Then: /data (volume data in group vg0) must be at least 2 GiB, and the server needs 512 MiB of new swap. The disk /dev/vdc is empty and yours to use. Nothing on /data may be lost. This is graded after a restart, as in the exam.",
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "1024",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "800",
+        "fs": "xfs",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    },
+    {
+      "op": "rhcsa_storage_bad_fstab",
+      "args": {
+        "uuid": "0d6f2c1e-9b4a-4c6e-8a11-5f0d7e3b9a42",
+        "folder": "/archive"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "volume",
+      "type": "rhcsa_storage_lv",
+      "label": "The data volume is between 2 and 2.2 GiB",
+      "args": {
+        "group": "vg0",
+        "volume": "data",
+        "min": "2048",
+        "max": "2253"
+      }
+    },
+    {
+      "id": "filesystem",
+      "type": "rhcsa_storage_fs_size",
+      "label": "The filesystem uses the new space",
+      "args": {
+        "folder": "/data",
+        "min": "2048"
+      }
+    },
+    {
+      "id": "swap",
+      "type": "rhcsa_storage_swap",
+      "label": "512 MiB of new swap is in use after a restart",
+      "args": {
+        "min": "500",
+        "max": "540"
+      }
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_storage_file",
+      "label": "The files on /data are still there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "collateral": true
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "/data is mounted after a restart",
+      "args": {
+        "folder": "/data",
+        "fs": "xfs",
+        "device": "vg0/data"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart"
+    }
+  ],
+  "learningObjectives": [
+    "Recover a failed start, then finish storage work on the same server"
+  ],
+  "hints": [
+    "Start with what stops the boot; nothing else counts until the server starts.",
+    "journalctl -xb and findmnt --verify show what the start waits for.",
+    "After the repair: split /dev/vdc in two, one part for the volume group and one for swap.",
+    "Remove the /archive line; partition vdc (1.5 GiB and 512 MiB); vgextend vg0 /dev/vdc1; lvextend -r -L 2G /dev/vg0/data; mkswap /dev/vdc2; add it to /etc/fstab."
+  ],
+  "rootCause": "A line in /etc/fstab for a missing disk stopped the start; the volume group was also full and there was no room for swap.",
+  "takeaways": [
+    "Repair the start first. A server that does not boot scores nothing.",
+    "Prove it: how do you know all of it returns? findmnt --verify, mount -a, swapon --show and df -h, then restart."
+  ],
+  "cause": "A broken start and two storage jobs",
+  "solution": [
+    "sed -i '/^UUID=0d6f2c1e/d' /etc/fstab",
+    "parted -s /dev/vdc mklabel gpt mkpart lvm 1MiB 1537MiB mkpart swap linux-swap 1537MiB 2049MiB set 1 lvm on",
+    "vgextend vg0 /dev/vdc1",
+    "lvextend -r -L 2G /dev/vg0/data",
+    "mkswap /dev/vdc2",
+    "echo \"UUID=$(blkid -s UUID -o value /dev/vdc2) none swap defaults 0 0\" >> /etc/fstab",
+    "systemctl reboot"
+  ]
+}

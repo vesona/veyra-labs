@@ -1,0 +1,17 @@
+{
+  "unsafe": [
+    {
+      "name": "mounted by hand only",
+      "fails": [
+        "mounted"
+      ],
+      "run": [
+        "sudo vgcreate vgfirst /dev/vdc",
+        "sudo lvcreate -n notes -L 400M vgfirst",
+        "sudo mkfs.xfs /dev/vgfirst/notes",
+        "sudo mkdir /mnt/notes",
+        "sudo mount /dev/vgfirst/notes /mnt/notes"
+      ]
+    }
+  ]
+}

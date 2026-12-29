@@ -1,0 +1,78 @@
+{
+  "id": "rhcsa-storage-first-volume",
+  "os": "rocky",
+  "version": 1,
+  "title": "Your first logical volume",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 20,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage",
+    "lvm"
+  ],
+  "ticket": "Build one volume from an empty disk, one layer at a time. 1: make /dev/vdc a physical volume. 2: make a volume group vgfirst on it. 3: make a 400 MiB logical volume notes in the group. 4: put an XFS filesystem on it. 5: mount it on /mnt/notes so that it is still there after a restart.",
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "group",
+      "type": "rhcsa_storage_lv",
+      "label": "vgfirst holds a 400 MiB volume called notes",
+      "args": {
+        "group": "vgfirst",
+        "volume": "notes",
+        "min": "400",
+        "max": "404"
+      }
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "The XFS volume is mounted on /mnt/notes after a restart",
+      "args": {
+        "folder": "/mnt/notes",
+        "fs": "xfs",
+        "device": "vgfirst/notes"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "The layers of LVM, from disk to mounted folder"
+  ],
+  "hints": [
+    "The layers go: physical volume, volume group, logical volume, filesystem, mount. Each step has its own command.",
+    "The commands start with pv, vg and lv. man lvm lists them.",
+    "pvcreate, vgcreate, lvcreate -n -L, mkfs.xfs, mkdir, then a line in /etc/fstab.",
+    "sudo pvcreate /dev/vdc; sudo vgcreate vgfirst /dev/vdc; sudo lvcreate -n notes -L 400M vgfirst; sudo mkfs.xfs /dev/vgfirst/notes; sudo mkdir /mnt/notes; add '/dev/vgfirst/notes /mnt/notes xfs defaults 0 0' to /etc/fstab; sudo mount -a"
+  ],
+  "rootCause": "Nothing was broken: this is the path every storage task follows.",
+  "takeaways": [
+    "A mount made by hand is gone after a restart; /etc/fstab is what stays.",
+    "Prove it: how do you know each layer is there and will return? pvs, vgs, lvs, then findmnt --verify and mount -a."
+  ],
+  "cause": "A first volume from an empty disk",
+  "solution": [
+    "sudo pvcreate /dev/vdc",
+    "sudo vgcreate vgfirst /dev/vdc",
+    "sudo lvcreate -n notes -L 400M vgfirst",
+    "sudo mkfs.xfs /dev/vgfirst/notes",
+    "sudo mkdir /mnt/notes",
+    "echo '/dev/vgfirst/notes /mnt/notes xfs defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo mount -a"
+  ]
+}

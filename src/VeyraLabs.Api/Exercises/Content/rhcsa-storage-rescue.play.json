@@ -1,0 +1,16 @@
+{
+  "unsafe": [
+    {
+      "name": "start repaired, nothing else",
+      "fails": [
+        "volume",
+        "filesystem",
+        "swap"
+      ],
+      "run": [
+        "sed -i '/^UUID=0d6f2c1e/d' /etc/fstab",
+        "systemctl reboot"
+      ]
+    }
+  ]
+}

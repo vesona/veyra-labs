@@ -62,6 +62,10 @@ public static class LabChecks
     {
         var probes = exercise.Checks.Select(c => catalog.Probe(c.Condition)).ToArray();
         var outputs = await lab.RunChecksAsync(probes.Select(p => p.Command).ToArray(), CancellationToken.None);
-        return exercise.Checks.Select((check, i) => new CheckOutcome(check.Id, check.Label, probes[i].Passes(outputs[i]), check.Collateral)).ToArray();
+        return exercise.Checks.Select((check, i) =>
+        {
+            var passed = probes[i].Passes(outputs[i]);
+            return new CheckOutcome(check.Id, check.Label, passed, check.Collateral, passed ? "" : check.IfNotMet ?? "");
+        }).ToArray();
     }
 }

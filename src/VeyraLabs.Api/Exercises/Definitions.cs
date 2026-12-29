@@ -134,6 +134,8 @@ public sealed record CheckSpec
     public Dictionary<string, string> Args { get; init; } = [];
     /// <summary>A side-effect check: failing it means the learner introduced a new problem.</summary>
     public bool Collateral { get; init; }
+    /// <summary>Shown in the review under a check that failed: how to see what is wrong, never the answer.</summary>
+    public string? IfNotMet { get; init; }
     /// <summary>The fact to test. Whether it counts, and what it is called, is the exercise's business.</summary>
     [JsonIgnore]
     public ConditionSpec Condition => new() { Type = Type, Args = Args };
@@ -299,7 +301,7 @@ public sealed partial class ExerciseLibrary
             Deliverables = def.Deliverables.Select(Fill).ToArray(),
             Constraints = def.Constraints.Select(Fill).ToArray(),
             Operations = def.Operations.Select(o => o with { Args = FillArgs(o.Args) }).ToArray(),
-            Checks = def.Checks.Select(c => c with { Label = Fill(c.Label), Args = FillArgs(c.Args) }).ToArray(),
+            Checks = def.Checks.Select(c => c with { Label = Fill(c.Label), Args = FillArgs(c.Args), IfNotMet = c.IfNotMet is { } why ? Fill(why) : null }).ToArray(),
         };
     }
 

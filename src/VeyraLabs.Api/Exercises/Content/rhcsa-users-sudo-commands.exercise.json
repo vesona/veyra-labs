@@ -29,7 +29,7 @@
     {
       "id": "useradd",
       "type": "rhcsa_accounts_sudo",
-      "label": "theo may run useradd with sudo without a password",
+      "label": "theo may run useradd with sudo without a password", "ifNotMet": "sudo -l -U theo lists what theo may run, and whether a password is asked. Commands in a rule need their full path, which command -v shows.",
       "args": {
         "user": "theo",
         "command": "/usr/sbin/useradd",
@@ -39,7 +39,7 @@
     {
       "id": "passwd",
       "type": "rhcsa_accounts_sudo",
-      "label": "theo may run passwd with sudo without a password",
+      "label": "theo may run passwd with sudo without a password", "ifNotMet": "sudo -l -U theo lists what theo may run, and whether a password is asked. Commands in a rule need their full path, which command -v shows.",
       "args": {
         "user": "theo",
         "command": "/usr/bin/passwd",
@@ -49,7 +49,7 @@
     {
       "id": "shell",
       "type": "rhcsa_accounts_sudo",
-      "label": "The rule does not let theo start a root shell",
+      "label": "The rule does not let theo start a root shell", "ifNotMet": "sudo -l -U theo shows the rule is wider than the two commands.",
       "args": {
         "user": "theo",
         "command": "/usr/bin/bash",
@@ -60,7 +60,7 @@
     {
       "id": "visudo",
       "type": "rhcsa_accounts_sudo",
-      "label": "The rule does not let theo run visudo",
+      "label": "The rule does not let theo run visudo", "ifNotMet": "sudo -l -U theo shows the rule is wider than the two commands.",
       "args": {
         "user": "theo",
         "command": "/usr/sbin/visudo",
@@ -71,7 +71,7 @@
     {
       "id": "usermod",
       "type": "rhcsa_accounts_sudo",
-      "label": "The rule does not let theo run usermod",
+      "label": "The rule does not let theo run usermod", "ifNotMet": "sudo -l -U theo shows the rule is wider than the two commands.",
       "args": {
         "user": "theo",
         "command": "/usr/sbin/usermod",
@@ -82,7 +82,7 @@
     {
       "id": "sudoers",
       "type": "rhcsa_accounts_sudoers",
-      "label": "The sudo rules have no mistakes and safe file permissions",
+      "label": "The sudo rules have no mistakes and safe file permissions", "ifNotMet": "sudo visudo -c checks the syntax of every rules file.",
       "collateral": true
     }
   ],

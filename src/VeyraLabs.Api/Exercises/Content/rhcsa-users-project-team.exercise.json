@@ -35,7 +35,7 @@
     {
       "id": "group",
       "type": "rhcsa_accounts_group",
-      "label": "The group apollo exists with group ID 5100",
+      "label": "The group apollo exists with group ID 5100", "ifNotMet": "getent group apollo shows the group and its number.",
       "args": {
         "name": "apollo",
         "gid": "5100"
@@ -44,7 +44,7 @@
     {
       "id": "amir",
       "type": "rhcsa_accounts_account",
-      "label": "amir exists with user ID 3100",
+      "label": "amir exists with user ID 3100", "ifNotMet": "getent passwd amir shows the account and its user ID.",
       "args": {
         "name": "amir",
         "uid": "3100"
@@ -53,7 +53,7 @@
     {
       "id": "amirm",
       "type": "rhcsa_accounts_member",
-      "label": "amir is in apollo",
+      "label": "amir is in apollo", "ifNotMet": "id amir shows every group of the account.",
       "args": {
         "user": "amir",
         "group": "apollo"
@@ -62,7 +62,7 @@
     {
       "id": "bianca",
       "type": "rhcsa_accounts_member",
-      "label": "bianca is in apollo",
+      "label": "bianca is in apollo", "ifNotMet": "id bianca shows every group of the account.",
       "args": {
         "user": "bianca",
         "group": "apollo"
@@ -71,7 +71,7 @@
     {
       "id": "vendor",
       "type": "rhcsa_accounts_account",
-      "label": "vendor exists and has no login shell",
+      "label": "vendor exists and has no login shell", "ifNotMet": "getent passwd vendor ends with the shell. Nobody may be able to sign in with it.",
       "args": {
         "name": "vendor",
         "shell": "nologin"
@@ -80,7 +80,7 @@
     {
       "id": "vendorm",
       "type": "rhcsa_accounts_member",
-      "label": "vendor is not in apollo",
+      "label": "vendor is not in apollo", "ifNotMet": "id vendor shows the groups. This account must not be in apollo.",
       "args": {
         "user": "vendor",
         "group": "apollo",
@@ -90,7 +90,7 @@
     {
       "id": "p1",
       "type": "rhcsa_accounts_password",
-      "label": "amir's password is set",
+      "label": "amir's password is set", "ifNotMet": "sudo passwd -S amir shows whether a password is set. Test it with su - amir.",
       "args": {
         "user": "amir",
         "password": "{password}"
@@ -99,7 +99,7 @@
     {
       "id": "p2",
       "type": "rhcsa_accounts_password",
-      "label": "bianca's password is set",
+      "label": "bianca's password is set", "ifNotMet": "sudo passwd -S bianca shows whether a password is set. Test it with su - bianca.",
       "args": {
         "user": "bianca",
         "password": "{password}"
@@ -108,7 +108,7 @@
     {
       "id": "p3",
       "type": "rhcsa_accounts_password",
-      "label": "vendor's password is set",
+      "label": "vendor's password is set", "ifNotMet": "sudo passwd -S vendor shows whether a password is set. Refusing sign-in does not replace setting one.",
       "args": {
         "user": "vendor",
         "password": "{password}"

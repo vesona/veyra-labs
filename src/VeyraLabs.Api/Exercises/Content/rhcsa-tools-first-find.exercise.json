@@ -27,12 +27,12 @@
     {
       "id": "list",
       "type": "rhcsa_tools_large_list",
-      "label": "large-files.txt lists exactly the big files"
+      "label": "large-files.txt lists exactly the big files", "ifNotMet": "cat the list and compare it with sudo find and ls -lh on the sizes. Check what your size test means: more than, less than or exactly."
     },
     {
       "id": "kept",
       "type": "rhcsa_tools_projects_kept",
-      "label": "The project files are still there",
+      "label": "The project files are still there", "ifNotMet": "A project file is missing. Searching and listing must not remove or move anything.",
       "collateral": true
     }
   ],

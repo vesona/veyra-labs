@@ -27,7 +27,7 @@
     {
       "id": "web",
       "type": "rhcsa_tools_archive_holds",
-      "label": "first.tar.gz is a gzip tar of the whole folder",
+      "label": "first.tar.gz is a gzip tar of the whole folder", "ifNotMet": "sudo file on the archive shows how it is compressed, and sudo tar -tf lists what is in it. Check the path, the name and that all of /srv/webapp is inside.",
       "args": {
         "path": "/root/backup/first.tar.gz",
         "kind": "gzip",

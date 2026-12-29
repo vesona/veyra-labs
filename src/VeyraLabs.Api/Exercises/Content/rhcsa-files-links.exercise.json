@@ -25,7 +25,7 @@
     {
       "id": "current",
       "type": "rhcsa_tools_link_to",
-      "label": "/opt/shop/current leads to the newest release",
+      "label": "/opt/shop/current leads to the newest release", "ifNotMet": "ls -l /opt/shop/current shows where it points, and ls /srv/data/releases shows what is newest. A link to a folder that already exists can end up inside it instead of replacing it.",
       "args": {
         "path": "/opt/shop/current",
         "target": "/srv/data/releases/2027.01"
@@ -34,7 +34,7 @@
     {
       "id": "hard",
       "type": "rhcsa_tools_hard_link",
-      "label": "prices-keep.csv is a second name of prices.csv",
+      "label": "prices-keep.csv is a second name of prices.csv", "ifNotMet": "ls -li on both files shows their numbers. Two names of one file share a number. A copy or a soft link does not.",
       "args": {
         "path": "/root/prices-keep.csv",
         "of": "/srv/data/prices.csv"
@@ -43,7 +43,7 @@
     {
       "id": "soft",
       "type": "rhcsa_tools_link_to",
-      "label": "shop-data is a soft link to /srv/data",
+      "label": "shop-data is a soft link to /srv/data", "ifNotMet": "ls -l in student's home shows where shop-data points. The order is what exists first, then the new name.",
       "args": {
         "path": "/home/student/shop-data",
         "target": "/srv/data"

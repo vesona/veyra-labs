@@ -37,7 +37,7 @@
     {
       "id": "group",
       "type": "rhcsa_accounts_group",
-      "label": "The group sysops exists",
+      "label": "The group sysops exists", "ifNotMet": "getent group sysops shows whether it exists.",
       "args": {
         "name": "sysops"
       }
@@ -45,7 +45,7 @@
     {
       "id": "member",
       "type": "rhcsa_accounts_member",
-      "label": "rafael is in sysops",
+      "label": "rafael is in sysops", "ifNotMet": "id rafael shows the groups. A group is added with usermod's append option, or older groups are lost.",
       "args": {
         "user": "rafael",
         "group": "sysops"
@@ -54,7 +54,7 @@
     {
       "id": "sudo",
       "type": "rhcsa_accounts_sudo",
-      "label": "rafael may run anything with sudo without a password",
+      "label": "rafael may run anything with sudo without a password", "ifNotMet": "sudo -l -U rafael lists what rafael may run. If your rule is missing there, check its file name (no dot) and run sudo visudo -c.",
       "args": {
         "user": "rafael",
         "command": "/usr/bin/bash",
@@ -64,7 +64,7 @@
     {
       "id": "everyone",
       "type": "rhcsa_accounts_sudo_group",
-      "label": "Any member of sysops, not only rafael, may run anything without a password",
+      "label": "Any member of sysops, not only rafael, may run anything without a password", "ifNotMet": "The rule has to name the group, not one person. In sudo rules a group is written with a % in front.",
       "args": {
         "group": "sysops",
         "command": "/usr/bin/bash"
@@ -73,7 +73,7 @@
     {
       "id": "other",
       "type": "rhcsa_accounts_sudo",
-      "label": "ines did not get sudo rights",
+      "label": "ines did not get sudo rights", "ifNotMet": "ines can run sudo now. Look for a rule that is wider than the group asked for: sudo -l -U ines.",
       "args": {
         "user": "ines",
         "command": "/usr/bin/bash",
@@ -84,7 +84,7 @@
     {
       "id": "sudoers",
       "type": "rhcsa_accounts_sudoers",
-      "label": "The sudo rules have no mistakes and safe file permissions, and /etc/sudoers is unchanged",
+      "label": "The sudo rules have no mistakes and safe file permissions, and /etc/sudoers is unchanged", "ifNotMet": "sudo visudo -c checks the syntax of every rules file. The main file /etc/sudoers must stay as it was.",
       "args": {
         "main": "unchanged"
       },

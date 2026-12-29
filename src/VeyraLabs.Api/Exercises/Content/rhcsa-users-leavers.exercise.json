@@ -50,7 +50,7 @@
     {
       "id": "locked",
       "type": "rhcsa_combined_no_login",
-      "label": "julia cannot log in, not even with an SSH key",
+      "label": "julia cannot log in, not even with an SSH key", "ifNotMet": "sudo chage -l julia and sudo passwd -S julia show both states. A locked password alone still lets an SSH key in: the account has to be expired as well.",
       "args": {
         "user": "julia",
         "key": "yes"
@@ -59,7 +59,7 @@
     {
       "id": "kept",
       "type": "rhcsa_accounts_account",
-      "label": "julia's account is still there",
+      "label": "julia's account is still there", "ifNotMet": "julia's account must stay. Removing it was only asked for marco.",
       "args": {
         "name": "julia"
       },
@@ -68,7 +68,7 @@
     {
       "id": "files",
       "type": "rhcsa_accounts_file",
-      "label": "julia's files are still there",
+      "label": "julia's files are still there", "ifNotMet": "julia's files must stay where they were.",
       "args": {
         "path": "/home/julia/notes.txt",
         "owner": "julia"
@@ -78,7 +78,7 @@
     {
       "id": "gone",
       "type": "rhcsa_accounts_absent",
-      "label": "marco's account and home folder are gone",
+      "label": "marco's account and home folder are gone", "ifNotMet": "getent passwd marco and ls /home show what is left. Removing an account keeps the home folder unless you ask otherwise.",
       "args": {
         "user": "marco"
       }

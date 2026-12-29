@@ -25,17 +25,17 @@
     {
       "id": "errors",
       "type": "rhcsa_tools_error_lines",
-      "label": "errors.log has exactly the ERROR and CRITICAL entries"
+      "label": "errors.log has exactly the ERROR and CRITICAL entries", "ifNotMet": "Read your file line by line. A line can mention ERROR inside its message and still be another level, so tie the pattern to where the level stands. CRITICAL counts too."
     },
     {
       "id": "settings",
       "type": "rhcsa_tools_setting_lines",
-      "label": "settings.txt has the settings without comments or blank lines"
+      "label": "settings.txt has the settings without comments or blank lines", "ifNotMet": "cat your file. No line may be blank or a comment, and every setting must be there, also one that has a # later in the line."
     },
     {
       "id": "count",
       "type": "rhcsa_tools_user_count",
-      "label": "jdoe-count.txt holds the right number"
+      "label": "jdoe-count.txt holds the right number", "ifNotMet": "The ticket says the user's name in any case. Check what your search does with capital letters, and that the file holds only the number."
     }
   ],
   "learningObjectives": [

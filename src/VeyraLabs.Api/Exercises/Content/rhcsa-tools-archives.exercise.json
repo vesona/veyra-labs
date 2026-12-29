@@ -25,7 +25,7 @@
     {
       "id": "web",
       "type": "rhcsa_tools_archive_holds",
-      "label": "webapp.tar.bz2 is a bzip2 tar of the whole folder",
+      "label": "webapp.tar.bz2 is a bzip2 tar of the whole folder", "ifNotMet": "sudo file shows how it is compressed, and sudo tar -tf lists what is in it. The name's ending and the compression must match.",
       "args": {
         "path": "/root/backup/webapp.tar.bz2",
         "kind": "bzip2",
@@ -35,7 +35,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_tools_archive_holds",
-      "label": "ssh-config.tar.gz is a gzip tar of /etc/ssh",
+      "label": "ssh-config.tar.gz is a gzip tar of /etc/ssh", "ifNotMet": "sudo file shows how it is compressed, and sudo tar -tf lists what is in it. Check which folder went in.",
       "args": {
         "path": "/root/backup/ssh-config.tar.gz",
         "kind": "gzip",
@@ -45,7 +45,7 @@
     {
       "id": "restore",
       "type": "rhcsa_tools_restored",
-      "label": "settings.ini is back under /root/restore"
+      "label": "settings.ini is back under /root/restore", "ifNotMet": "List with sudo find /root/restore. Only the one file should be there. Names are given to tar exactly as tar -t shows them, folders included."
     }
   ],
   "learningObjectives": [

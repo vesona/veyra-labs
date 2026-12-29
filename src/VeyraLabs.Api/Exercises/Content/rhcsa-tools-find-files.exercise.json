@@ -25,22 +25,22 @@
     {
       "id": "copies",
       "type": "rhcsa_tools_owned_copies",
-      "label": "/root/mlopez-files holds true copies of mlopez's files"
+      "label": "/root/mlopez-files holds true copies of mlopez's files", "ifNotMet": "ls -l the copies beside the originals: owner, permissions and time must match, and the originals stay. cp loses the owner and time unless you ask it to keep them."
     },
     {
       "id": "large",
       "type": "rhcsa_tools_large_list",
-      "label": "large-files.txt lists exactly the big files"
+      "label": "large-files.txt lists exactly the big files", "ifNotMet": "cat the list and check the sizes with ls -lh. Check what your size test means: more than, less than or exactly."
     },
     {
       "id": "old",
       "type": "rhcsa_tools_old_tmp",
-      "label": "Only the old .tmp files are gone"
+      "label": "Only the old .tmp files are gone", "ifNotMet": "Run your search again without removing anything. Check which way your age test points, and that only names ending in .tmp match."
     },
     {
       "id": "kept",
       "type": "rhcsa_tools_projects_kept",
-      "label": "The other files are still in place",
+      "label": "The other files are still in place", "ifNotMet": "A file that should have stayed is gone. Always run a search without delete first and read the list.",
       "collateral": true
     }
   ],

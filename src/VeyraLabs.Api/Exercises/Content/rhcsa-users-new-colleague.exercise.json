@@ -41,7 +41,7 @@
     {
       "id": "group",
       "type": "rhcsa_accounts_group",
-      "label": "The group design exists with group ID 4200",
+      "label": "The group design exists with group ID 4200", "ifNotMet": "getent group design shows the group and its number.",
       "args": {
         "name": "design",
         "gid": "4200"
@@ -50,7 +50,7 @@
     {
       "id": "account",
       "type": "rhcsa_accounts_account",
-      "label": "The account {person} exists with the comment \"New designer\"",
+      "label": "The account {person} exists with the comment \"New designer\"", "ifNotMet": "getent passwd {person} shows the account and its comment, letter for letter.",
       "args": {
         "name": "{person}",
         "comment": "New+designer"
@@ -59,7 +59,7 @@
     {
       "id": "member",
       "type": "rhcsa_accounts_member",
-      "label": "{person} is a member of design",
+      "label": "{person} is a member of design", "ifNotMet": "id {person} shows every group of the account.",
       "args": {
         "user": "{person}",
         "group": "design"
@@ -68,7 +68,7 @@
     {
       "id": "password",
       "type": "rhcsa_accounts_password",
-      "label": "{person} can use the password that was asked for",
+      "label": "{person} can use the password that was asked for", "ifNotMet": "Test it: from your own shell, su - {person} and type the password from the ticket. Capitals count.",
       "args": {
         "user": "{person}",
         "password": "{password}"

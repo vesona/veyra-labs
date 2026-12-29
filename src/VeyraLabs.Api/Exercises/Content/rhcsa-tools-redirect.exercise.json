@@ -25,17 +25,17 @@
     {
       "id": "list",
       "type": "rhcsa_tools_conf_list",
-      "label": "conf-list.txt lists exactly the .conf files that student can see"
+      "label": "conf-list.txt lists exactly the .conf files that student can see", "ifNotMet": "cat the list. It should hold only paths, found by student without sudo. Error lines in it mean errors went the same way as results, and extra folders mean the search ran as root. Did you name the folder to search and quote the pattern?"
     },
     {
       "id": "errors",
       "type": "rhcsa_tools_conf_errors",
-      "label": "conf-errors.txt holds the refusals and nothing else"
+      "label": "conf-errors.txt holds the refusals and nothing else", "ifNotMet": "cat the file. It should hold the refusals only. Results go through > and errors through 2>, each to its own file."
     },
     {
       "id": "audit",
       "type": "rhcsa_tools_audit_line",
-      "label": "audit.txt ends with the new line and keeps the old ones"
+      "label": "audit.txt ends with the new line and keeps the old ones", "ifNotMet": "cat audit.txt. The two old lines must still be there, with the new line last. One > empties a file before writing. If the old lines are gone, start the task again."
     }
   ],
   "learningObjectives": [

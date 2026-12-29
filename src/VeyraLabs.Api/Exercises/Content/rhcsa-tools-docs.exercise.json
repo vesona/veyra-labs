@@ -25,12 +25,12 @@
     {
       "id": "config",
       "type": "rhcsa_tools_doc_config",
-      "label": "/etc/veyra-backup.conf matches the sample with the required change"
+      "label": "/etc/veyra-backup.conf matches the sample with the required change", "ifNotMet": "Compare your file with the sample under /usr/share/doc/veyra-backup (diff shows the lines that differ), then read the README again. The file has to be at the exact path in the ticket."
     },
     {
       "id": "answer",
       "type": "rhcsa_tools_doc_answer",
-      "label": "answer.txt names the right command"
+      "label": "answer.txt names the right command", "ifNotMet": "cat the file with sudo. It should hold just the command's name. Search the manual descriptions for words from the ticket."
     }
   ],
   "learningObjectives": [
@@ -41,7 +41,7 @@
     "Packages keep their documentation in one place, and manual pages can be searched.",
     "Look under /usr/share/doc. apropos (or man -k) searches the short descriptions of manual pages.",
     "Read the README, copy the file under examples, then change one setting. Try apropos pathname.",
-    "sudo cp /usr/share/doc/veyra-backup/examples/backup.conf.sample /etc/veyra-backup.conf ; then edit KEEP_DAYS ; apropos pathname"
+    "sudo cp /usr/share/doc/veyra-backup/examples/backup.conf.sample /etc/veyra-backup.conf ; then sudo vim /etc/veyra-backup.conf and set KEEP_DAYS ; apropos pathname ; sudo vim /root/answer.txt and write the name in it"
   ],
   "rootCause": "The documentation on the machine says both where the sample is and what to change.",
   "takeaways": [

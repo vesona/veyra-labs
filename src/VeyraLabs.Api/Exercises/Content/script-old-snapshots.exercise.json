@@ -25,6 +25,7 @@
   "constraints": [
     "Older means more than DAYS, not equal",
     "Oldest first",
+    "Names hold no spaces. Ages and sizes are whole numbers",
     "Exit 0 when it reports. Exit 2 and print nothing but error messages (to standard error) unless there are two arguments, the file exists and DAYS is a whole number"
   ],
   "variables": {},

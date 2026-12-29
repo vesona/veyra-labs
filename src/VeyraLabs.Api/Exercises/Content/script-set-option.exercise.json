@@ -25,7 +25,7 @@
   ],
   "constraints": [
     "Leave every other line as it is, comments included",
-    "Each name is in the file at most once, and a value holds no |, & or \\",
+    "Names hold only letters, digits and _, and each is in the file at most once. A value holds no |, & or \\",
     "Exit 1 if the file does not exist, and 2 unless there are three arguments"
   ],
   "variables": {},

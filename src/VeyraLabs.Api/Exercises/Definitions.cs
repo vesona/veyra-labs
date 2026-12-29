@@ -184,9 +184,9 @@ public sealed partial class ExerciseLibrary
         {
             var def = JsonSerializer.Deserialize(ExerciseBases.Expand(json), DefinitionJson.Default.ExerciseDefinition)
                       ?? throw new InvalidDataException("Empty exercise definition.");
-            // A scripting task is checked case by case, so its cases are its checks.
             // An exam's solution is written task by task.
             if (def.Exam is { } exam && def.Solution.Length == 0) def = def with { Solution = [.. exam.Tasks.SelectMany(t => t.Solution)] };
+            // A scripting task is checked case by case, so its cases are its checks.
             return def.Script is null ? def
                 : def with { Checks = [.. def.Script.Cases.Select(c => new CheckSpec { Id = c.Id, Type = ScriptCheck, Label = c.Label })] };
         }

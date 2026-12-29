@@ -141,7 +141,7 @@ export default function ProblemsPage() {
   const deleted = removed.data?.filter((r) => !r.id.startsWith('veyra.')) ?? []
 
   return (
-    <Page title="Problems" subtitle={drilling ? (system === 'linux' ? 'Read Linux network output and work with IPv4.' : 'Work with IPv4 addresses and subnets.') : asking ? 'Short questions on what you have practiced.' : 'Each problem is a ticket: a report of something broken. Find the cause, fix it, explain it.'}
+    <Page title="Problems" subtitle={drilling ? (system === 'linux' ? 'Read Linux network output and work with IPv4.' : 'Work with IPv4 addresses and subnets.') : asking ? 'Short questions on what you have practiced.' : system === 'rocky' ? 'Practice tasks and broken things to fix. Do the work on the server, then check it.' : 'Each problem is a ticket: a report of something broken. Find the cause, fix it, explain it.'}
       actions={
         !asking && !drilling && <Button asChild><Link to="/ask"><Plus size={16} aria-hidden /> Make me a problem</Link></Button>
       }>

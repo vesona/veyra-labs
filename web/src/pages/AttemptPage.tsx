@@ -147,11 +147,11 @@ export default function AttemptPage() {
         </div>
         <h1 className="mt-3 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
         <div className="mt-4 border-y border-ink py-4">
-          <p className="label mb-1">{project ? 'The brief' : 'The ticket'}</p>
+          <p className="label mb-1">{project ? 'The brief' : attempt.exerciseId.startsWith('rhcsa-') ? 'The task' : 'The ticket'}</p>
           <p className="reading">{attempt.ticket}</p>
         </div>
         {project && <ProjectBrief key={attempt.id} attempt={attempt} checkable={active} />}
-        {active && !project && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} />}
+        {active && !project && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} work={attempt.exerciseId.startsWith('rhcsa-') ? 'task' : 'ticket'} />}
 
         {attempt.debrief?.asking && <CauseAsk attemptId={attempt.id} onAnswered={(next) => { setData(next); setGraded(true) }} />}
 
@@ -174,7 +174,7 @@ export default function AttemptPage() {
             {card.resolved && <Recovered checks={card.checks} fresh={graded} project={!!project} />}
             {card.resolved ? <NextStepAfter current={attempt.exerciseId} /> : (
               <p className="note mt-6 [--note:var(--warn)]">
-                The crosses below show what is still wrong. {attempt.job ? 'Read what the job was' : 'Read what was wrong'}, then{' '}
+                The crosses below show what is still wrong. {attempt.exerciseId.startsWith('rhcsa-') ? 'Read what the task was' : attempt.job ? 'Read what the job was' : 'Read what was wrong'}, then{' '}
                 {attempt.labId ? 'take the ticket again from Problems.' : <><button type="button" className="link cursor-pointer" disabled={!!busy} onClick={() => replay(attempt.seed)}>try this one again</button>.</>}
               </p>
             )}
@@ -200,7 +200,7 @@ export default function AttemptPage() {
             )}
 
             <WhatYouDid attempt={attempt} />
-            <h3 className="mt-7 font-serif text-lg font-semibold">{project ? 'One way to build it' : attempt.job ? 'What the job was' : 'What was wrong'}</h3>
+            <h3 className="mt-7 font-serif text-lg font-semibold">{project ? 'One way to build it' : attempt.exerciseId.startsWith('rhcsa-') ? 'What the task was' : attempt.job ? 'What the job was' : 'What was wrong'}</h3>
             <RootCause className="reading mt-1" text={attempt.debrief.rootCause} />
             {attempt.debrief.cause && <CauseMarked result={attempt.debrief.cause} />}
             <OtherWays attempt={attempt} />
@@ -257,7 +257,7 @@ export default function AttemptPage() {
               </Saved>
             </Step>
 
-            <Step number={2} title={project ? 'Build it' : 'Investigate and repair'} help={project?.script === 'powershell' ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. A hint is there if you stall.`}>
+            <Step number={2} title={project ? 'Build it' : attempt.exerciseId.startsWith('rhcsa-') ? 'Do the task' : 'Investigate and repair'} help={project?.script === 'powershell' ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. A hint is there if you stall.`}>
                 {attempt.hints.map((h) => (
                   <p key={h.level} className="unroll note mb-2 reading-face whitespace-pre-line [--note:var(--accent)]">
                     <b className="font-sans text-sm text-accent">Hint {h.level}.</b> {h.text}
@@ -274,7 +274,7 @@ export default function AttemptPage() {
             </Step>
 
             <Step number={3} title={project ? 'Explain and submit' : attempt.job ? 'Check your work' : attempt.ticketNote ? 'Write the ticket note and check' : 'Explain and check'} htmlFor="explanation" help={project ? 'Say what you built and why it is set up that way.' : attempt.job ? 'Look once more, then press the button. A note is optional.' : attempt.ticketNote ? 'For the next person: who it stopped, what they saw, what you found, what you changed and how you know it works.' : 'Explain the cause and what you changed.'} last>
-              <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : attempt.ticketNote ? '… could not … I found … I changed … I checked it by …' : 'The cause was … I fixed it by … I checked it with …'} />
+              <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : attempt.ticketNote ? '… could not … I found … I changed … I checked it by …' : attempt.exerciseId.startsWith('rhcsa-') ? 'I changed … I checked it with …' : 'The cause was … I fixed it by … I checked it with …'} />
               <p className="text-sm text-muted">{walked ? 'Optional after a walkthrough.' : free ? 'Optional.' : toGo(explanation)}</p>
               <div className="mt-2">
                 <Button disabled={!!busy || (!walked && !free && explanation.trim().length < 20)} onClick={() => act('submit', 'submit', { text: explanation, askCause: true })}>
@@ -337,7 +337,7 @@ export default function AttemptPage() {
       {terminal && (
       <section aria-label={atDesk ? 'Desktop' : 'Terminal'} className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:min-h-0 lg:flex-1', scripting && 'lg:flex-[2] min-[1440px]:flex-1')}>
         {attempt.exerciseId.startsWith('rhcsa-') && (
-          <div className="border-b border-line px-3 py-1.5"><AiModeBadge attemptId={attempt.id} /></div>
+          <div className="border-b border-line px-3 py-1.5 empty:hidden"><AiModeBadge key={attempt.status} attemptId={attempt.id} /></div>
         )}
         {problemDesk && attempt.environmentAvailable ? (
           <div role="group" aria-label="Where to work" className="flex justify-end gap-1 border-b border-line px-3 py-1">

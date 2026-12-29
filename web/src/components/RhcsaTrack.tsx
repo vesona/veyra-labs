@@ -112,12 +112,12 @@ function Topic({ name, list }: { name: string; list: Exercise[] }) {
   const solved = list.filter((e) => e.solved).length
   const next = list.find((e) => !e.solved)
   return (
-    <li className="grid items-center gap-x-4 gap-y-1 py-2 sm:grid-cols-[minmax(0,1fr)_auto_6rem]">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1.5 py-3">
       <span>
         <b>{name}</b>
         {next && <span className="block text-sm text-muted">Next: <Link to={taskLink(next.id)} className="link">{next.title}</Link></span>}
       </span>
-      <span className="flex flex-wrap gap-1" role="list" aria-label={`${name}, tasks by step`}>
+      <span className="order-last col-span-2 flex flex-wrap gap-1" role="list" aria-label={`${name}, tasks by step`}>
         {list.map((e) => (
           <Link key={e.id} role="listitem" to={taskLink(e.id)} title={`Step ${e.difficulty} of 4: ${e.title}${e.solved ? ', solved' : ''}`}
             aria-label={`Step ${e.difficulty}: ${e.title}, ${e.solved ? 'solved' : 'not solved'}`}
@@ -126,7 +126,7 @@ function Topic({ name, list }: { name: string; list: Exercise[] }) {
           </Link>
         ))}
       </span>
-      <span className="text-sm text-muted tabular-nums sm:text-right">{solved} of {list.length}</span>
+      <span className="text-right text-sm text-muted tabular-nums">{solved} of {list.length}</span>
     </li>
   )
 }

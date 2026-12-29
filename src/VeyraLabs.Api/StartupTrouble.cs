@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.Connections;
 using Microsoft.Data.Sqlite;
 
 namespace VeyraLabs.Api;
 
-/// <summary>What to say when the app cannot start because of its data folder: a full disk, a folder that cannot be
-/// written to, or a damaged database. A few plain lines, where the program would otherwise end in a page of code.</summary>
+/// <summary>What to say when the app cannot start because of its data folder (a full disk, a folder that cannot be
+/// written to, or a damaged database) or because its address is taken. A few plain lines, where the program would otherwise end in a page of code.</summary>
 public static class StartupTrouble
 {
     // The numbers SQLite gives for a database it may not write, read, open or understand, and for a full disk.
@@ -21,9 +22,16 @@ public static class StartupTrouble
     public static string? WhileRunning(Exception problem) => problem is SqliteException { SqliteErrorCode: Full }
         ? "The disk is full, so that was not saved. Free some space, then try again." : null;
 
-    /// <summary>The message for a failure to do with the data, or nothing for any other.</summary>
+    /// <summary>The message for a failure to do with the data or with the app's address, or nothing for any other.</summary>
     public static string? Message(Exception problem, string dataDirectory)
     {
+        // This is an IOException too, and has nothing to do with the folder.
+        if (problem is IOException { InnerException: AddressInUseException })
+            return $"""
+                Veyra Labs could not start, because another program is using its address.
+                Close that program, or start Veyra Labs on another port: add --urls=http://localhost:5181
+                The system said: {problem.Message}
+                """;
         var advice = problem switch
         {
             SqliteException { SqliteErrorCode: Corrupt or NotADatabase } =>

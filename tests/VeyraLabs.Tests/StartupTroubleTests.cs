@@ -33,6 +33,14 @@ public sealed class StartupTroubleTests
     }
 
     [Fact]
+    public void A_taken_address_is_not_blamed_on_the_folder()
+    {
+        var message = StartupTrouble.Message(new IOException("Failed to bind", new Microsoft.AspNetCore.Connections.AddressInUseException("in use")), "/data");
+        Assert.Contains("another program is using its address", message);
+        Assert.DoesNotContain("/data", message);
+    }
+
+    [Fact]
     public void Any_other_failure_is_left_to_be_reported_in_full()
     {
         Assert.Null(StartupTrouble.Message(new InvalidOperationException("a fault in the app"), "/data"));

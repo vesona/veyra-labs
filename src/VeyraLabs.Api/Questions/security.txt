@@ -192,9 +192,9 @@ e Validity is judged against the client's own time.
 = sec-tls-san 2
 ? Where does a client look for the names a certificate is valid for?
 + The subject alternative name
-- The file name
-- The issuer
-- The serial number
+- The name of the certificate file
+- The issuer's common name
+- The certificate's serial number
 h It is an extension listing DNS names.
 e Modern clients match the requested name against the subject alternative name entries.
 = sec-tls-self 3

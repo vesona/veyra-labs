@@ -1013,9 +1013,9 @@ e Spreading attempts across accounts keeps each below its limit.
 = lockout 2 !
 ? An account keeps locking soon after its password was changed. What is a common cause?
 + A device or saved session still using the old password
-- The new password being too long
-- The server's clock showing the right time
-- Too few accounts on the system
+- The new password being longer than the server allows
+- The DNS server still holding the old record
+- The home folder having the wrong owner
 h Something may not know about the change.
 e Phones, mounted shares and saved passwords keep retrying the old password.
 = mfa 1 !
@@ -1061,8 +1061,8 @@ e known_hosts is the other direction: servers your client has seen.
 = known-hosts 3
 ? SSH warns that a server's host key has changed. What should you do?
 + Confirm why it changed before accepting the new key
-- Delete the whole .ssh folder
-- Accept it at once
+- Delete known_hosts, then accept whatever key is offered
+- Accept it, since the connection is encrypted anyway
 - Switch to password sign-in and carry on
 h The warning exists to catch something.
 e A rebuilt server is one cause; someone in the middle is another. Check by another route.

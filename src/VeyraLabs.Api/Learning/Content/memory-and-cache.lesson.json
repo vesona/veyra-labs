@@ -85,7 +85,7 @@
       "prompt": "A program's write call succeeded, then the power failed at once. Why might the data be missing?",
       "answer": "It may only have reached memory, not the disk",
       "wrong": [
-        "Write calls are only simulated",
+        "The write call copied it to swap",
         "The page cache is stored on the disk",
         "The kernel removes newly written files at the next boot"
       ],

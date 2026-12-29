@@ -162,7 +162,7 @@ e -x looks up the PTR record, which holds the name for an address. @ only choose
 - curl --connect-timeout shop.test:80:127.0.0.1 http://shop.test
 - curl --header shop.test:127.0.0.1 http://shop.test
 h You are supplying the answer to the name lookup for this one request.
-e --resolve gives curl an address for a name and port. --interface only chooses where to send from.
+e --resolve gives curl an address for a name and port. --proxy sends the request through another machine, and --header only adds a line to the request.
 
 # networking
 = tldr-ip-brief 1

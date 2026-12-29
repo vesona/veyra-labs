@@ -11,6 +11,8 @@ public sealed record Question(string Id, string Skill, int Difficulty, string Pr
     string Explanation, string[] Ops, bool Investigation = false, string Hint = "")
 {
     public string Os { get; init; } = OperatingSystems.Linux;
+    /// <summary>The study day it belongs to. New questions are asked in this order; those with none come after.</summary>
+    public int Day { get; init; } = int.MaxValue;
 }
 
 /// <summary>Written and checked by hand in bank.txt, commands.txt and ports.txt, so they need no model.</summary>
@@ -34,7 +36,8 @@ public static class QuestionBank
         .. Load("questions-security.txt"), .. Load("questions-internals.txt"), .. Load("questions-more.txt"),
         .. Load("questions-windows.txt").Select(q => q with { Os = OperatingSystems.Windows }),
         .. Load("questions-windows-concepts.txt").Select(q => q with { Os = OperatingSystems.Windows }),
-        .. Load("questions-rocky.txt").Select(q => q with { Os = OperatingSystems.Rocky }), .. Mine.MyContent.Questions()];
+        .. Load("questions-rocky.txt").Select(q => q with { Os = OperatingSystems.Rocky }),
+        .. Load("questions-rhcsa.txt").Select(q => q with { Os = OperatingSystems.Rocky }), .. Mine.MyContent.Questions()];
 
     private static Question[] Load(string name)
     {
@@ -47,6 +50,7 @@ public static class QuestionBank
     public static Question[] Parse(string text, string file = "the question bank")
     {
         var number = 0;
+        var day = int.MaxValue;
         InvalidDataException Bad(string problem) => new($"{file} line {number}: {problem}");
         var questions = new List<Question>();
         var skill = "";
@@ -58,11 +62,14 @@ public static class QuestionBank
             number++;
             var line = raw.Trim();
             if (line.Length == 0 || line[0] == ';') continue;
-            if (line.Length < 3 || line[1] != ' ') throw Bad($"each line starts with one of # = ? + - h e and a space, not \"{line}\".");
+            if (line.Length < 3 || line[1] != ' ') throw Bad($"each line starts with one of # d = ? + - h e and a space, not \"{line}\".");
             var rest = line[2..].Trim();
             switch (line[0])
             {
                 case '#': skill = rest; break;
+                case 'd':
+                    if (!int.TryParse(rest, out day)) throw Bad("write d and the study day, such as d 3.");
+                    break;
                 case '=': head = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries); (prompt, answer, hint) = ("", "", ""); wrong.Clear(); break;
                 case '?': prompt = rest; break;
                 case '+': answer = rest; break;
@@ -75,10 +82,10 @@ public static class QuestionBank
                     var faults = head.Skip(2).Where(h => h != "!").SelectMany(h => h.Split(',')).Select(Fault).ToArray();
                     if (head.Length < 2 || !int.TryParse(head[1], out var level)) throw Bad("write = id level, such as = my-question 2.");
                     questions.Add(new("bank." + head[0], skill, level, prompt, answer, [.. wrong], rest, faults,
-                        head.Contains("!"), hint));
+                        head.Contains("!"), hint) { Day = day });
                     head = null;
                     break;
-                default: throw Bad($"a line cannot start with \"{line[0]}\". Use # = ? + - h or e.");
+                default: throw Bad($"a line cannot start with \"{line[0]}\". Use # d = ? + - h or e.");
             }
         }
         return [.. questions];

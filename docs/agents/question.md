@@ -18,6 +18,8 @@ e Why the answer is right
 
 **Traps**
 
+- RHCSA daily recall is in `rhcsa.txt`. A line `d 3` puts the questions after it on study day 3, and new questions are asked
+  in day order.
 - Difficulty is 1 to 3. Exactly three wrong answers. `e` comes last: it closes the question.
 - The hint must not contain the answer's words. No two questions of a skill share an answer.
 - A Windows question's id starts `win-`, a Rocky Linux one (`rocky.txt`) `rocky-`.

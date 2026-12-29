@@ -30,6 +30,14 @@ public sealed class QuestionTests : IDisposable
     }
 
     [Fact]
+    public async Task A_new_Rocky_learner_starts_with_the_first_study_day()
+    {
+        _app.Services.GetRequiredService<ExerciseLibrary>().Chosen = () => OperatingSystems.Rocky;
+        var first = (await Set()).Questions;
+        Assert.All(first, q => Assert.Equal(1, QuestionBank.All.Single(x => x.Id == q.Id).Day));
+    }
+
+    [Fact]
     public void Bank_questions_are_well_formed()
     {
         Assert.Equal(QuestionBank.All.Length, QuestionBank.All.Select(q => q.Id).Distinct().Count());

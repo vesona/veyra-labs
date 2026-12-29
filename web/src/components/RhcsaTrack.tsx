@@ -10,8 +10,8 @@ import { Block, Button, Loading, cn } from './ui'
 type PlanDay = { title: string; lessons?: string[]; tasks?: string[]; exam?: string; note?: string }
 type Pace = { left: number; available: number | null; state: '' | 'shorter' | 'short' | 'passed'; starts: string | null }
 type Track = { days: PlanDay[]; retries: string[]; due: string[]; marks: { id: string; mark: 'help' | 'alone' | 'later' }[]; weak: string[]; pace: Pace }
-/** One thing on a day's list: read, do or sit. */
-type Item = { id: string; kind: 'Read' | 'Do' | 'Sit'; title: string; to: string; done: boolean; level?: number }
+/** One thing on a day's list: a lesson to read, a task to do or a mock exam to take. */
+type Item = { id: string; kind: 'Read' | 'Do' | 'Take'; title: string; to: string; done: boolean; level?: number }
 
 /** The topics of the track, in the order of the exam objectives. The second part of a task's id names its topic. */
 const TOPICS: [string, string][] = [
@@ -36,9 +36,9 @@ function paceText({ left, available, state, starts }: Pace) {
   if (state === 'passed') return 'Your exam date has passed. Change it to fit the plan to a new one.'
   const begin = starts ? `Your plan starts on ${dayName(starts)}. ` : ''
   if (available === null) return begin || null
-  if (state === 'short') return `${begin}This does not fit. Even shortened, ${days(left)} of the plan are left, and your time before the exam holds ${available}. Move the exam, add hours, or expect to miss topics.`
+  if (state === 'short') return `${begin}There is not enough time. The shortened plan still needs ${days(left)}, and you have time for ${available} before the exam. Move the exam, study more hours a day, or expect to miss topics.`
   if (state === 'shorter') return `${begin}The plan is shortened to fit: ${days(left)} left, with some extra tasks left out. Every exam objective stays in.`
-  return `${begin}${days(left)} of the plan left. Your time before the exam holds ${days(available)}.`
+  return `${begin}The plan fits. It needs ${days(left)}, and you have time for ${available} before the exam.`
 }
 
 /** The learner's own dates and hours. They are settings, shown here where they matter. */
@@ -81,7 +81,7 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
       const e = tasks.find((x) => x.id === id), open = openAttempt(id)
       return e ? [{ id, kind: 'Do', title: e.title, to: open ? `/attempts/${open.id}` : taskLink(id), done: e.solved, level: e.difficulty }] : []
     }),
-    ...all.filter((e) => e.id === day.exam).map((e): Item => ({ id: e.id, kind: 'Sit', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
+    ...all.filter((e) => e.id === day.exam).map((e): Item => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
   ]
   // The plan goes by what is done, not by the calendar: the day is the first one with something left.
   const days = track.days.map(itemsOf)
@@ -129,7 +129,7 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
       </article>
 
       {retries.length > 0 && (
-        <Block title="Blind retry due">
+        <Block title="Try again without help">
           <p className="mb-1 text-sm text-muted">Missed last time. Solve it again from memory, man pages and --help. No AI, hints or walkthrough.</p>
           <ul>{retries.map(taskRow)}</ul>
         </Block>
@@ -218,11 +218,11 @@ function Exams({ list, sat, open }: { list: Exercise[]; sat: (id: string) => Att
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
                 <span>
                   <b>{e.title}</b>
-                  <span className="block text-sm text-muted">{running ? 'In progress, the clock is running' : result ? `Best: ${result.passed} of ${result.of} tasks` : 'Not sat yet'}</span>
+                  <span className="block text-sm text-muted">{running ? 'In progress, the clock is running' : result ? `Best: ${result.passed} of ${result.of} tasks` : 'Not taken yet'}</span>
                 </span>
                 {running ? <Button asChild size="sm"><Link to={`/attempts/${running.id}`}>Go back to it</Link></Button> : (
-                  <ConfirmButton size="sm" title={`Start ${e.title}?`} description="The clock starts at once and does not stop. There are no hints and no AI until it ends."
-                    confirm="Start the clock" action={() => start(e.id)}>{result ? 'Sit it again' : 'Start'}</ConfirmButton>
+                  <ConfirmButton size="sm" title={`Start ${e.title}?`} description={`You have ${e.estimatedMinutes} minutes. The clock starts at once and does not stop. There are no hints and no AI until it ends.`}
+                    confirm="Start the clock" action={() => start(e.id)}>{result ? 'Take it again' : 'Start'}</ConfirmButton>
                 )}
               </li>
             )

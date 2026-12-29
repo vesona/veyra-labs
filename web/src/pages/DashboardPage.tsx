@@ -67,7 +67,7 @@ export default function DashboardPage() {
   ]
 
   return (
-    <Page title="Today" subtitle={studying ? 'Your RHCSA study for today.' : data.completed === 0 ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}>
+    <Page title="Today" subtitle={studying ? 'Your study plan for the RHCSA, Red Hat’s hands-on exam for Linux administrators.' : data.completed === 0 ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}>
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="min-w-0 space-y-12">
           {studying ? <RhcsaTrack exercises={exercises ?? []} attempts={attempts ?? []} /> : (
@@ -78,7 +78,7 @@ export default function DashboardPage() {
             {(active?.ticket ?? exercise?.ticket) && <p className="reading mt-4 border-l-3 border-accent pl-4">{active?.ticket ?? exercise?.ticket}</p>}
             {active?.hypothesis && <p className="reading mt-3"><span className="font-semibold">You suspected:</span> {active.hypothesis}</p>}
             <p className="mt-4 text-muted">{!active ? step?.why ?? 'Run any problem again to keep it fresh.'
-              : `Started ${when(active.startedAt)}. ${active.status === 'paused' ? 'Open it to load it back onto the VM.' : 'Your server is as you left it.'}`}</p>
+              : `Started ${when(active.startedAt)}. ${active.status === 'paused' ? 'Open it to load it back onto the VM.' : active.investigation ? 'Your answers are as you left them.' : 'Your server is as you left it.'}`}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button asChild size="lg">
                 <Link to={active ? `/attempts/${active.id}` : step ? stepLink(step) : '/problems'}>{active ? active.environment === 'Investigation' ? 'Resume the investigation' : 'Resume your work' : step ? stepAction(step) : 'Open problems'}</Link>

@@ -11,7 +11,7 @@ public class RockyTests
     public void Rocky_problems_are_listed_only_for_Rocky_and_take_the_whole_VM()
     {
         var library = new ExerciseLibrary { Chosen = () => "rocky" };
-        Assert.Equal(9, library.All.Count);
+        Assert.Equal(9, library.All.Count(e => !e.Id.StartsWith("rhcsa-", StringComparison.Ordinal)));
         var catalog = OperatingSystems.Get("rocky").Catalog;
         Assert.All(library.All, definition =>
         {

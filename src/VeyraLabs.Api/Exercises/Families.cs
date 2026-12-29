@@ -37,7 +37,8 @@ public static class Families
         "win_remoting_off" => ["windows-remoting", "windows-firewall"],
         "win_web_install" => ["windows-web", "windows-accounts", "networking", "log-analysis"],
         "win_dns_stale" => ["windows-dns", "networking"],
-        _ => [],
+        // The RHCSA practice tasks say their own.
+        _ => definition.Id.StartsWith("rhcsa-", StringComparison.Ordinal) ? definition.Skills : [],
     };
 
     public static string[] Tools(ExerciseDefinition definition) => FamilyTools(definition);

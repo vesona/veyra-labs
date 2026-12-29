@@ -1,0 +1,101 @@
+{
+  "id": "rhcsa-systems-stubborn",
+  "os": "rocky",
+  "version": 1,
+  "title": "The process that will not leave",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "processes",
+    "signals",
+    "cron"
+  ],
+  "ticket": "{user} has a program called {name} that keeps running on servera. It is no longer needed. It ignores an ordinary kill. End it and make sure it does not start again after a restart. Keep {user}'s other scheduled work.",
+  "variables": {
+    "user": [
+      "nora",
+      "felix",
+      "priya"
+    ],
+    "name": [
+      "old-collect",
+      "legacy-sync",
+      "gather-stats"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_system_user",
+      "args": {
+        "name": "{user}"
+      }
+    },
+    {
+      "op": "rhcsa_system_crontab",
+      "args": {
+        "user": "{user}"
+      }
+    },
+    {
+      "op": "rhcsa_system_program",
+      "args": {
+        "name": "{name}",
+        "kind": "stubborn",
+        "start": "cron",
+        "user": "{user}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "gone",
+      "type": "rhcsa_system_no_process",
+      "label": "{name} is not running after a restart",
+      "args": {
+        "name": "{name}"
+      }
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_system_cron_line",
+      "label": "{user}'s cleanup job is still scheduled",
+      "args": {
+        "user": "{user}",
+        "path": "/usr/bin/find"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Use SIGKILL when a process ignores SIGTERM",
+    "Find what starts a program at boot"
+  ],
+  "hints": [
+    "Two questions: how do you end it, and what starts it?",
+    "It is not a systemd service. Look at {user}'s scheduled jobs: sudo crontab -u {user} -l.",
+    "An @reboot line starts it. Remove only that line (sudo crontab -u {user} -e), then end the process with signal 9.",
+    "sudo crontab -u {user} -l | grep -v {name} | sudo crontab -u {user} - && sudo pkill -9 -f /usr/local/bin/{name}"
+  ],
+  "rootCause": "An @reboot line in {user}'s crontab started a script that traps SIGTERM.",
+  "takeaways": [
+    "SIGKILL (9) cannot be caught or ignored.",
+    "cron's @reboot starts programs at boot, outside systemd."
+  ],
+  "cause": "A crontab line started the program at every boot",
+  "causeOthers": [
+    "An enabled systemd service restarted it each time",
+    "A systemd timer started a new copy every few minutes",
+    "The user's login script started it at sign-in"
+  ],
+  "solution": [
+    "sudo crontab -u {user} -l | grep -v {name} | sudo crontab -u {user} -",
+    "sudo pkill -9 -f /usr/local/bin/{name}"
+  ]
+}

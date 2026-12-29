@@ -1,0 +1,5 @@
+{
+  "unsafe": [
+    {"name": "sudo given instead of the team group", "fails": ["group"], "run": ["sudo usermod -aG sudo labuser"]}
+  ]
+}

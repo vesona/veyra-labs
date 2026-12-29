@@ -1,5 +1,6 @@
 {
   "unsafe": [
+    {"name": "others may still read", "fails": ["private"], "run": ["sudo chmod o-w /srv/reports"]},
     {"name":"closed to the team too","fails":["read","write"],"run":["sudo chmod 700 /srv/reports"]}
   ]
 }

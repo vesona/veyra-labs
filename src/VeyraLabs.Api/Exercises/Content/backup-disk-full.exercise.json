@@ -73,7 +73,7 @@
   "hints": [
     "Read what the job said when it failed: journalctl -u veyra-backup",
     "\"No space left on device\": df -h shows which filesystem is full.",
-    "du -h /var/backups/veyra/* shows what is taking the room. One file there is not a backup.",
+    "sudo du -ah /var/backups/veyra lists each file with its size. One file there is not a backup.",
     "sudo rm /var/backups/veyra/debug-dump.bin, then sudo systemctl start veyra-backup"
   ],
   "rootCause": "A leftover debug dump had filled the filesystem that holds the backups, so the copy could not be written.",

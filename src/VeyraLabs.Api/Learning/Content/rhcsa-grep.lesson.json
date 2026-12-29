@@ -166,9 +166,9 @@
           "note": "Four groups of digits with dots: the shape of an IPv4 address."
         },
         {
-          "command": "cat > events.log <<'EOF'\n09:14 backup started by web\n09:15 web started\n09:16 db slow answer to web\n09:20 web stopped\nEOF",
+          "command": "cat > events.log <<'EOF'\n09:12 db started\n09:14 backup started by web\n09:15 web started\n09:16 db slow answer to web\n09:20 web stopped\nEOF",
           "output": "",
-          "note": "Another small log. The second column says which program wrote the line."
+          "note": "Another small log to search: the time, the program that wrote the line, then what it did."
         },
         {
           "command": "grep web events.log",
@@ -193,12 +193,12 @@
         {
           "command": "cat > demo.conf <<'EOF'\n# demo service settings\n\nlisten=8080\n#debug=true\nname=demo\n  # indented note\ntimeout=30\nEOF",
           "output": "",
-          "note": "Make a small settings file."
+          "note": "Make a small settings file. It has a blank line and an indented comment."
         },
         {
           "command": "cat demo.conf",
           "output": "# demo service settings\n\nlisten=8080\n#debug=true\nname=demo\n  # indented note\ntimeout=30",
-          "note": "A made-up file."
+          "note": "The whole file, before you search it."
         },
         {
           "command": "grep -v \"^#\" demo.conf",

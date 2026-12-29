@@ -12,7 +12,7 @@
       "title": "Two ways to be wrong",
       "text": [
         "A detection rule raises an **alert** when records match it. It can be wrong by staying quiet during an attack (a **miss**), or by firing on ordinary work (a **false alarm**).",
-        "Loosening a rule removes misses and adds false alarms. Tightening it does the opposite. Too many false alarms and people stop reading them, which turns into misses again."
+        "Loosening a rule usually means fewer misses and more false alarms. Tightening it does the opposite. Too many false alarms and people stop reading them, which turns into misses again."
       ]
     },
     {

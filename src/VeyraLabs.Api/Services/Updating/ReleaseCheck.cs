@@ -19,7 +19,10 @@ public static partial class ReleaseCheck
     /// The public halves of the signing keys: base64 of the SubjectPublicKeyInfo that "tools/release-key.cs make" prints.
     /// A second one can be a spare, kept somewhere else. With none here there is no "Update now" button.
     /// </summary>
-    public static readonly IReadOnlyList<string> Keys = [];
+    public static readonly IReadOnlyList<string> Keys =
+    [
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAELRtNMFN+Juu3NCUxADqdb5XUKMrBNGIM1N9vBwIJCxmPgnwVXyElsORF0tS1N13qpIhNzOLZT6qYvyFiGATbXg==",
+    ];
 
     /// <summary>The signed checksum of <paramref name="file"/>. Throws unless the list is signed and names the file once.</summary>
     public static string SignedChecksum(byte[] sums, byte[] signature, string file, IReadOnlyList<string> keys)

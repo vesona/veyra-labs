@@ -2,7 +2,8 @@
 import { Link } from 'react-router'
 import { Section } from '../components/ui'
 import { jobs } from './jobs'
-import { isDone } from './saved'
+import { progressOf } from '../places/progress'
+import { jobId } from './saved'
 
 export default function ServerJobs() {
   return (
@@ -12,7 +13,7 @@ export default function ServerJobs() {
           <li key={job.id} className="flex flex-wrap items-baseline gap-x-3">
             <Link to={`/winserver/${job.id}`} className="link font-serif">{job.title}</Link>
             <span className="text-sm text-muted">{job.about}</span>
-            {isDone(job) && <span className="text-sm font-semibold text-good">Done</span>}
+            {progressOf(jobId(job)) === 'done' && <span className="text-sm font-semibold text-good">Done</span>}
           </li>
         ))}
       </ul>

@@ -3,9 +3,10 @@ import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { Button, cn, KeepOptions, Page } from '../components/ui'
 import Computer from '../places/Computer'
+import { reached } from '../places/progress'
 import { all } from './cmdlets'
 import { jobs, verdict, type Job } from './jobs'
-import { load, save } from './saved'
+import { jobId, load, save } from './saved'
 import { prompt, run, type Shell } from './shell'
 
 export default function WinServerPage() {
@@ -18,30 +19,28 @@ export default function WinServerPage() {
 const opening = ['Windows PowerShell', 'You are signed in on DC01 as CORP\\Administrator. Type man for the commands.', '']
 
 function Desk({ job }: { job: Job }) {
-  const [server, setServer] = useState(() => load(job).server)
+  const [server, setServer] = useState(() => load(job))
   const [terminal, setTerminal] = useState<{ lines: string[]; pending?: Shell['pending']; vars: Shell['vars'] }>({ lines: opening, vars: {} })
   const [hints, setHints] = useState(0)
   // The server as it was when the work was last checked, so that a later change asks to be checked again.
   const [checked, setChecked] = useState<typeof server>()
-  const [solved, setSolved] = useState(() => load(job).done)
   const shownPrompt = terminal.pending ? 'Password:' : prompt
 
   const send = (line: string) => {
     const next = run(server, line, terminal.pending, terminal.vars)
     setServer(next.server)
-    save(job, next.server, solved)
+    save(job, next.server)
     setTerminal({ pending: next.pending, vars: next.vars, lines: [...terminal.lines, `${shownPrompt} ${terminal.pending ? '********' : line}`, ...next.out].slice(-400) })
   }
   const check = () => {
     setChecked(server)
-    const done = solved || verdict(job, server) === 'fixed'
-    setSolved(done)
-    save(job, server, done)
+    // Counted toward skills like a job in a 3D place: once, and kept after Start again.
+    if (verdict(job, server) === 'fixed') reached(jobId(job), 'done')
   }
   const again = () => {
     const fresh = job.start()
     setServer(fresh)
-    save(job, fresh, solved)
+    save(job, fresh)
     setTerminal({ lines: opening, vars: {} })
     setChecked(undefined)
   }

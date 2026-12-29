@@ -43,7 +43,7 @@ passed on Windows.
 Seven jobs on a simulated domain controller (`web/src/winserver`), listed on Problems when Windows Server is chosen:
 new accounts, a deleted account and a leaver, a department share, DHCP, DNS, domain rules and Group Policy, and
 backup. Cmdlet names and behaviour were checked in part against Microsoft Learn; nothing was run on a real Windows
-Server. Solved jobs are kept in the browser only and do not count toward skills. Updates appear only as a policy to set.
+Server. A solved job counts toward skills once, as a job in a 3D place does. Updates appear only as a policy to set.
 
 ## Next, in order
 

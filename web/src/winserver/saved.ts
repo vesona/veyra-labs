@@ -2,18 +2,17 @@
 import type { Job } from './jobs'
 import type { Server } from './model'
 
+/** The job's name in the app's progress and skills (PlaceJobs.cs on the server). */
+export const jobId = (job: Job) => `winserver-${job.id}`
 const key = (job: Job) => `veyralabs.winserver.${job.id}`
 
-export function load(job: Job): { server: Server; done: boolean } {
+export function load(job: Job): Server {
   try {
-    const found = JSON.parse(localStorage.getItem(key(job)) ?? '') as { server: Server; done: boolean }
+    const found = JSON.parse(localStorage.getItem(key(job)) ?? '') as Server
     // A server saved by an older version may lack parts; then the job starts again.
-    if (Object.keys(job.start()).every((part) => part === 'policy' || part in found.server)) return found
-    return { server: job.start(), done: found.done }
-  } catch {
-    return { server: job.start(), done: false }
-  }
+    if (Object.keys(job.start()).every((part) => part === 'policy' || part in found)) return found
+  } catch { /* Nothing saved yet. */ }
+  return job.start()
 }
 
-export const save = (job: Job, server: Server, done: boolean) => localStorage.setItem(key(job), JSON.stringify({ server, done }))
-export const isDone = (job: Job) => load(job).done
+export const save = (job: Job, server: Server) => localStorage.setItem(key(job), JSON.stringify(server))

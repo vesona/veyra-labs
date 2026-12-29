@@ -16,7 +16,7 @@
     "networking",
     "firewalld"
   ],
-  "ticket": "A web server runs here on port {port}, but serverb cannot reach it. Open that port in the firewall, also after a restart. Also open the https service. SSH must keep working, and the firewall must stay on.",
+  "ticket": "A web server runs here on port {port}, but serverb cannot reach it. Open that port in the firewall, so that it is also open after a restart. Also open the https service. SSH must keep working, and the firewall must stay on.",
   "variables": {
     "port": [
       "8080",

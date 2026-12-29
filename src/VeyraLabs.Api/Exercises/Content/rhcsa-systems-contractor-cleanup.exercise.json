@@ -19,7 +19,7 @@
     "user accounts",
     "sudo"
   ],
-  "ticket": "{user}'s contract has ended, but their program {program} is still using the processor. Keep their account and home folder for the audit. Make sure that: nobody can log in as {user}; nothing of theirs is running or scheduled, now or after a restart; they are no longer in the group deploy but stay in developers; and they have no sudo rights left.",
+  "ticket": "{user}'s contract has ended, but their program {program} is still using the processor. Keep their account and home folder for the audit. Make sure that: nobody can log in as {user}, not even with an SSH key; nothing of theirs is running or scheduled, now or after a restart; they are no longer in the group deploy but stay in developers; and they have no sudo rights left.",
   "variables": {
     "user": [
       "rowan",

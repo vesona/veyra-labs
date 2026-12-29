@@ -17,7 +17,7 @@
     "lvm",
     "boot-process"
   ],
-  "ticket": "The server restarts into emergency mode, and you are on its console as root. Get it to start normally; the disk for /{where} has not arrived yet, and the server must start without it. Then: /data (volume data in group vg0) needs to be about 2 GiB, between 2 and 2.2 GiB, and the server needs {swap} MiB of new swap. The disk /dev/vdc is empty and yours to use. Nothing on /data may be lost. This is graded after a restart, as in the exam.",
+  "ticket": "The server restarts into emergency mode, and you are on its console as root. Get it to start normally. The disk for /{where} has not arrived yet, and the server must start without it. Then: /data (volume data in group vg0) needs to be about 2 GiB, between 2 and 2.2 GiB, and the server needs {swap} MiB of new swap. The disk /dev/vdc is empty and yours to use. Nothing on /data may be lost. This is graded after a restart, as in the exam.",
   "variables": {
     "swap|low|high|end": [
       "512|500|540|2049",

@@ -16,6 +16,9 @@
     "flatpak",
     "repositories"
   ],
+  "lessons": [
+    "rhcsa-flatpak"
+  ],
   "variables": {
     "remote": [
       "lab",

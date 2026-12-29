@@ -16,6 +16,9 @@
     "journal",
     "log-analysis"
   ],
+  "lessons": [
+    "rhcsa-logs"
+  ],
   "variables": {
     "name": [
       "order-sync",

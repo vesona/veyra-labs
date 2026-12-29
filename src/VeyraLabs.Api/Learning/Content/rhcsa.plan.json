@@ -127,7 +127,8 @@
     "rhcsa-deploy-service-states",
     "rhcsa-systems-memory-hog",
     "rhcsa-systems-tuned-choose",
-    "rhcsa-systems-log-files"
+    "rhcsa-systems-log-files",
+    "rhcsa-systems-earlier-start"
    ],
    "extra": [
     "rhcsa-systems-signal",
@@ -137,7 +138,8 @@
     "rhcsa-deploy-service-states",
     "rhcsa-systems-memory-hog",
     "rhcsa-systems-tuned-choose",
-    "rhcsa-systems-log-files"
+    "rhcsa-systems-log-files",
+    "rhcsa-systems-earlier-start"
    ]
   },
   {
@@ -334,6 +336,7 @@
     "rhcsa-network-autofs-home",
     "rhcsa-software-undo-group",
     "rhcsa-software-retire-repo",
+    "rhcsa-software-flatpak-update",
     "rhcsa-network-nfs-replace",
     "rhcsa-network-autofs-not-fstab"
    ],
@@ -343,6 +346,7 @@
     "rhcsa-software-local-rpm",
     "rhcsa-software-undo-group",
     "rhcsa-software-retire-repo",
+    "rhcsa-software-flatpak-update",
     "rhcsa-network-nfs-replace",
     "rhcsa-network-autofs-not-fstab"
    ]

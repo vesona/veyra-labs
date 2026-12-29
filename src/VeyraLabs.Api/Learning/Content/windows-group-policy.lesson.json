@@ -41,7 +41,7 @@
     {
       "title": "When it takes effect",
       "text": [
-        "Member computers refresh in the background about every 90 minutes, with a random delay added. Domain controllers refresh much more often. `gpupdate` asks now. Some settings, such as software installation, need a restart or a new sign-in."
+        "Member computers refresh in the background about every 90 minutes, with a random delay added. Domain controllers check every five minutes. `gpupdate` asks now. Some settings, such as software installation, need a restart or a new sign-in."
       ]
     },
     {

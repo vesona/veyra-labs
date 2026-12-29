@@ -34,14 +34,14 @@
       "title": "Inheritance",
       "text": [
         "A new file takes its entries from the folder it is made in. That is why you set permissions on folders, and on single files only when there is a reason.",
-        "A file that is **moved** within the same volume keeps the entries it had. A file that is **copied** gets the entries of the destination. So a file moved in from somewhere else can be unreadable in a folder where everything else works."
+        "A file that is **moved** within the same volume keeps the entries it had. A file that is **copied** gets the entries of the destination. A move only changes the folder that lists the file, so the file and its list stay as they were. A copy is a new file, and a new file takes its list from where it is made. So a file moved in from somewhere else can be unreadable in a folder where everything else works."
       ]
     },
     {
       "title": "How entries add up",
       "text": [
         "A person gets the rights of every entry that matches them: their own and each of their groups'. If no entry gives a right, it is refused.",
-        "A **deny** entry normally beats an allow. Use deny rarely, because it is easy to forget and hard to trace. Leaving someone out is usually enough."
+        "A **deny** entry normally beats an allow. The exception: an entry set on the item itself counts before an inherited one, so a direct allow wins over an inherited deny. Use deny rarely, because it is easy to forget and hard to trace. Leaving someone out is usually enough."
       ]
     },
     {

@@ -35,7 +35,7 @@
     {
       "title": "Working it out",
       "text": [
-        "Work out what each list allows the person, counting all their groups. Over the network they get only what both allow. So share Read with NTFS Modify gives read, and share Full Control with NTFS Read also gives read.",
+        "Work out what each list allows the person, counting all their groups. Over the network they get only what both allow, because the request has to get past the share and then past the folder. So share Read with NTFS Modify gives read, and share Full Control with NTFS Read also gives read.",
         "Opening the folder by its local path on the server does not use the share list at all. That is why a test on the server can succeed while users fail."
       ]
     },

@@ -22,14 +22,14 @@
       "title": "Domain controllers and DNS",
       "text": [
         "A domain normally has at least two domain controllers that copy changes to each other, called **replication**. If one is down the other carries on, and a change made on one takes a little while to reach the rest.",
-        "Computers find a domain controller through **DNS**. A domain member that points at a public DNS server cannot find its domain."
+        "Computers find a domain controller through **DNS**. The domain lists its controllers in its own DNS, which public servers do not have. So a domain member that points at a public DNS server cannot find its domain."
       ]
     },
     {
       "title": "Kerberos and tickets",
       "text": [
         "Domain sign-in mostly uses **Kerberos**. A domain controller checks you once and gives you **tickets**, which you present to services, so your password is not sent to each one.",
-        "Tickets carry your group memberships, so a new group counts after the next sign-in. Tickets also carry times, so a computer whose clock is more than a few minutes off (five by default) is refused. Windows clients can often correct for this as they sign in, but other systems and copying between domain controllers may fail, so keep time synchronised."
+        "Tickets carry your group memberships, so a new group counts after the next sign-in. Tickets also carry times, so that a copied one cannot be used long afterwards. For that reason a computer whose clock is more than a few minutes off (five by default) is refused. Windows clients can often correct for this as they sign in, but other systems and copying between domain controllers may fail, so keep time synchronised."
       ]
     },
     {

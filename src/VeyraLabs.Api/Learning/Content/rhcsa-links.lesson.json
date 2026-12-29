@@ -19,6 +19,11 @@
       ],
       "walk": [
         {
+          "command": "mkdir ~/links\ncd ~/links",
+          "output": "",
+          "note": "A folder of its own for the examples."
+        },
+        {
           "command": "echo \"version 1\" > report.txt\nln report.txt hard.txt\nln -s report.txt soft.txt\nls -li",
           "output": "total 8\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 hard.txt\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 report.txt\n959072 lrwxrwxrwx. 1 student student 10 Dec 29 17:43 soft.txt -> report.txt",
           "note": "`ln target linkname` makes a hard link, `ln -s` a soft one. `hard.txt` and `report.txt` share one inode. The soft link has its own, starts with `l` and shows where it points."

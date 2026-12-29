@@ -52,6 +52,11 @@
           "note": "A group rule without a password. `-c` checks, `-f` names the file. Whoever may install any package with `dnf` is as good as root, so give such a rule only to administrators."
         },
         {
+          "command": "echo '%support ALL=(root) /usr/bin/systemctl restart chronyd' | sudo tee /etc/sudoers.d/support",
+          "output": "%support ALL=(root) /usr/bin/systemctl restart chronyd",
+          "note": "A rule written with `tee`, to see what goes wrong. `tee` prints the line it wrote."
+        },
+        {
           "command": "sudo visudo -c",
           "output": "/etc/sudoers.d/support: bad permissions, should be mode 0440\n/etc/sudoers: parsed OK\n/etc/sudoers.d/student: parsed OK",
           "note": "This new file was made with `tee`."

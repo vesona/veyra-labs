@@ -176,6 +176,11 @@
           "note": "It checks each folder named in a list."
         },
         {
+          "command": "printf '# folders to check\\n\\n/srv/none\\n/etc\\n' > folders.txt",
+          "output": "",
+          "note": "The list: a comment, a blank line, a folder that is missing and one that exists."
+        },
+        {
           "command": "bash folders.sh folders.txt; echo $?",
           "output": "no folder /srv/none\n1",
           "note": "The last folder in the list exists, and the script still reports the failure."

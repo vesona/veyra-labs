@@ -59,7 +59,7 @@
         {
           "command": "cat args.sh",
           "output": "#!/bin/bash\necho \"script: $0\"\necho \"first:  $1\"\necho \"second: $2\"\necho \"count:  $#\"\necho \"all:    $@\"",
-          "note": "A small script to see what arrives."
+          "note": "A small script to see what arrives. Run `chmod +x args.sh` before you start it."
         },
         {
           "command": "./args.sh red green blue",
@@ -109,7 +109,7 @@
         {
           "command": "cat check.sh",
           "output": "#!/bin/bash\nif [ $# -ne 1 ]; then\n    echo \"usage: $0 FILE\" >&2\n    exit 2\nfi\n\nif [ -d \"$1\" ]; then\n    echo \"$1 is a directory\"\nelif [ -f \"$1\" ]; then\n    echo \"$1 is a regular file\"\nelse\n    echo \"$1 does not exist\"\n    exit 1\nfi",
-          "note": "It checks its input first. `>&2` sends the usage line to standard error."
+          "note": "It checks its input first. `>&2` sends the usage line to standard error. Run `chmod +x check.sh` before you start it."
         },
         {
           "command": "./check.sh /etc",
@@ -148,7 +148,7 @@
         {
           "command": "cat ask.sh",
           "output": "#!/bin/bash\nread -p \"Service name: \" name\nif systemctl is-active --quiet \"$name\"; then\n    echo \"$name is running\"\nelse\n    echo \"$name is not running\"\nfi",
-          "note": "`if` uses the status of any command, not only of `[ ]`. `systemctl is-active` asks whether a background program is running. The services lesson covers it."
+          "note": "`if` uses the status of any command, not only of `[ ]`. `systemctl is-active` asks whether a background program is running. The services lesson covers it. Run `chmod +x ask.sh` before you start it."
         },
         {
           "command": "echo systemd-journald | ./ask.sh",

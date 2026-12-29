@@ -19,6 +19,11 @@
       ],
       "walk": [
         {
+          "command": "mkdir -p site/css\necho '<h1>Home</h1>' > site/index.html\necho 'body{}' > site/css/main.css\nseq 2000 > site/data.txt",
+          "output": "",
+          "note": "Make a small folder to pack. `seq 2000` prints the numbers 1 to 2000, one on each line."
+        },
+        {
           "command": "tar -czvf site.tar.gz site",
           "output": "site/\nsite/data.txt\nsite/index.html\nsite/css/\nsite/css/main.css",
           "note": "Create a gzip compressed archive of the folder `site` and name each item as it goes in."

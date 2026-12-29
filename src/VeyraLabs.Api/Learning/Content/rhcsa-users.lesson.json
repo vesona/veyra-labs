@@ -89,9 +89,14 @@
       ],
       "walk": [
         {
+          "command": "sudo useradd ben\nsudo sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS\\t45/' /etc/login.defs",
+          "output": "",
+          "note": "Make one user, then change the default. `sed -i` replaces the line in the file, as the grep lesson showed."
+        },
+        {
           "command": "grep '^PASS_MAX' /etc/login.defs\nsudo useradd rita\nsudo chage -l rita | grep Maximum\nsudo chage -l ben | grep Maximum",
           "output": "PASS_MAX_DAYS\t45\nMaximum number of days between password change\t\t: 45\nMaximum number of days between password change\t\t: 99999",
-          "note": "The file was edited to 45. `rita`, made afterwards, got it. `ben`, made before, did not."
+          "note": "The file was edited to 45 after `ben` was made. `rita`, made afterwards, got the new value. `ben` did not."
         }
       ]
     }

@@ -190,7 +190,7 @@ export const policyCmdlets: Cmdlet[] = [
     name: 'Add-WBFileSpec', params: ['policy', 'filespec'], use: 'Add-WBFileSpec -Policy $policy -FileSpec $files', does: 'Adds those files to a policy.',
     run(call) {
       needsBackup(call)
-      const specs = many(call.named.filespec).map((v) => (typeof v === 'object' && v && 'kind' in v && v.kind === 'WBFileSpec' ? v.ref : call.fail('-FileSpec takes what New-WBFileSpec made.')))
+      const specs = many(call.named.filespec ?? call.input?.filter((o) => o.kind === 'WBFileSpec')).map((v) => (typeof v === 'object' && v && 'kind' in v && v.kind === 'WBFileSpec' ? v.ref : call.fail('-FileSpec takes what New-WBFileSpec made.')))
       if (!specs.length) call.fail('Give -FileSpec.')
       editing(call, (p) => { p.files.push(...specs) })
     },
@@ -235,8 +235,9 @@ export const policyCmdlets: Cmdlet[] = [
     run(call) {
       needsBackup(call)
       const times = many(call.named.schedule ?? call.loose[call.named.policy === undefined && !call.input ? 1 : 0]).map((v) => {
-        const found = /^(\d{1,2}):(\d{2})$/.exec(text(v))
-        return found && Number(found[1]) < 24 && Number(found[2]) < 60 ? `${found[1].padStart(2, '0')}:${found[2]}` : call.fail(`'${text(v)}' is not a time of day such as 12:00.`)
+        const found = /^(\d{1,2}):(\d{2})(?::00)?(?:\s*([ap])m)?$/i.exec(text(v)), half = found?.[3]?.toLowerCase()
+        const typed = Number(found?.[1]), hour = half ? (typed % 12) + (half === 'p' ? 12 : 0) : typed
+        return found && hour < 24 && !(half && (typed < 1 || typed > 12)) && Number(found[2]) < 60 ? `${String(hour).padStart(2, '0')}:${found[2]}` : call.fail(`'${text(v)}' is not a time of day such as 12:00.`)
       })
       if (!times.length) call.fail('Give -Schedule.')
       editing(call, (p) => { p.times = times })

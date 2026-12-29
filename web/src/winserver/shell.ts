@@ -154,6 +154,8 @@ function pipeline(session: Session, stages: Statement): Obj[] {
     }
     if (name === 'out-null') { input = []; continue }
     if (name === 'out-host' || name === 'out-string') continue
+    if (/^\$\w+(\.\w+)*\.\w+\(/.test(name)) throw new Failed('This server does not simulate calling a method, such as .Clone(). Nothing was changed.')
+    if (/^\$\w+(\.\w+)+$/.test(name) && rest[0] === '=') throw new Failed('This server does not simulate changing a property of an object. Nothing was changed. Use a cmdlet instead.')
     // A variable or a bracketed expression at the head of a pipe hands its objects on.
     if (/^[$(]/.test(name)) {
       const found = valueOf(session, name)
@@ -176,7 +178,7 @@ function invoke(session: Session, stage: string[], input?: Obj[]): Obj[] {
   if (!cmdlet) throw new Failed(unknownCommand(stage).join('\n'))
   const fail = (message: string): never => { throw new Failed(`${cmdlet.name} : ${message}`) }
   const given = args(rest, cmdlet.params.map((p) => p.toLowerCase()), (cmdlet.switches ?? []).map((s) => s.toLowerCase()))
-  if (given.unknown) fail(`A parameter cannot be found that matches parameter name '${given.unknown}'.`)
+  if (given.unknown) fail(`A parameter cannot be found that matches parameter name '${given.unknown}'.\nIf Windows has this parameter, it is not simulated here.`)
   // Words given without a parameter name fill the cmdlet's positions in order. What a pipe brings fills the first.
   const order = positions[cmdlet.name]
   if (order) {
@@ -242,6 +244,10 @@ function selectObject(rest: string[], input: Obj[]): Obj[] {
 /** Prints objects as PowerShell would: a table of a few values, or a list. */
 function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: string[] = [], all = false) {
   if (!objects.length) return
+  // An alias and the address behind it have different properties, so each kind of answer gets its own table.
+  const shape = (o: Obj) => Object.keys(o.props).join()
+  const other = objects[0].kind === 'DnsAnswer' && !only.length ? objects.findIndex((o) => shape(o) !== shape(objects[0])) : -1
+  if (other > 0) { show(session, objects.slice(0, other), as, only, all); show(session, objects.slice(other), as, only, all); return }
   if (objects.every((o) => o.kind === 'Text')) { session.out.push(...objects.map((o) => o.ref)); return }
   const view = views[objects[0].kind]
   const usual = !only.length && !all && as !== 'list' ? objects[0].view : undefined

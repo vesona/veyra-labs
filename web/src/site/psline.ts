@@ -188,7 +188,7 @@ const real = new Set(`
   get-windowsfeature install-windowsfeature wbadmin get-volume get-disk get-partition
   new-smbshare set-smbshare remove-smbshare block-smbshareaccess unblock-smbshareaccess
   new-localgroup remove-localgroup rename-localuser get-localuser get-localgroup new-localuser
-  gpupdate gpresult get-gporeport backup-gpo dcdiag repadmin netdom nltest dsquery dsadd dsmod dnscmd
+  gpupdate gpresult get-gporeport backup-gpo dcdiag repadmin netdom nltest set-dnsserverresourcerecord get-dnsserverroothint get-dhcpserverindc get-wbdisk get-wbjob get-wbbackupset dsquery dsadd dsmod dnscmd
 `.trim().split(/\s+/))
 
 /** The answer to a command a console does not have. `help` is the word that lists the ones it does. */

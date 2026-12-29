@@ -1,5 +1,5 @@
 /** The DnsServer and DhcpServer cmdlets the jobs need, and Resolve-DnsName to try a name. */
-import { DOMAIN, isIp, num, type DhcpScope, type DnsRecord, type Server } from './model'
+import { DOMAIN, isIp, num, type DhcpOptions, type DhcpScope, type DnsRecord, type Server } from './model'
 import { many, text, type Call, type Cmdlet, type Obj, type Value } from './shell'
 
 const zone = (call: Call, value: Value): string => {
@@ -207,31 +207,35 @@ export const networkCmdlets: Cmdlet[] = [
     },
   },
   {
-    name: 'Get-DhcpServerv4ExclusionRange', params: ['scopeid'], use: 'Get-DhcpServerv4ExclusionRange -ScopeId <network>', does: 'Lists the excluded runs.',
-    run: (call) => scope(call).exclusions.map(([a, b]): Obj => ({ kind: 'DhcpExclusion', ref: a, props: { ScopeId: scope(call).id, StartRange: a, EndRange: b } })),
+    name: 'Get-DhcpServerv4ExclusionRange', params: ['scopeid'], use: 'Get-DhcpServerv4ExclusionRange -ScopeId <network>', does: 'Lists the excluded runs, of every scope when none is named.',
+    run: (call) => (call.input ? call.server.scopes.filter((s) => call.input!.some((o) => o.ref === s.id)) : 'scopeid' in call.named ? [scope(call)] : call.server.scopes)
+      .flatMap((s) => s.exclusions.map(([a, b]): Obj => ({ kind: 'DhcpExclusion', ref: a, props: { ScopeId: s.id, StartRange: a, EndRange: b } }))),
   },
   {
-    name: 'Set-DhcpServerv4OptionValue', params: ['scopeid', 'router', 'dnsserver', 'dnsdomain', 'optionid', 'value'], use: 'Set-DhcpServerv4OptionValue -ScopeId <network> -Router <ip> -DnsServer <ip> -DnsDomain <name>', does: 'Sets what clients are told along with their address.',
+    name: 'Set-DhcpServerv4OptionValue', params: ['scopeid', 'router', 'dnsserver', 'dnsdomain', 'optionid', 'value'], use: 'Set-DhcpServerv4OptionValue -ScopeId <network> -Router <ip> -DnsServer <ip> -DnsDomain <name>', does: 'Sets what clients are told along with their address. Without -ScopeId it is for every scope that has no value of its own.',
     run(call) {
-      const s = scope(call), { named } = call
+      const { named } = call
+      const s = 'scopeid' in named || call.input ? scope(call) : undefined
+      const options: DhcpOptions = s ?? (call.server.dhcpOptions ??= {})
       const option = Number(text(named.optionid)), value = many(named.value).map(text)
       const router = text(named.router ?? (option === 3 ? value : undefined))
       const dns = many(named.dnsserver ?? (option === 6 ? value : undefined)).map(text)
       const domain = text(named.dnsdomain ?? (option === 15 ? value : undefined))
       if (!router && !dns.length && !domain) call.fail('Give -Router, -DnsServer or -DnsDomain.')
-      if (router) s.router = inScope(call, s, router, 'Router')
+      if (router && !isIp(router)) call.fail(`Router ${router} is not an IPv4 address.`)
+      if (router) options.router = s ? inScope(call, s, router, 'Router') : router
       if (dns.length) {
         // Windows checks that each address answers as a DNS server, unless -Force is given.
         if (!dns.every(isIp) || (!('force' in named) && dns.some((d) => d !== '192.168.10.10'))) call.fail(`${dns.join(', ')} is not a valid DNS server.`)
-        s.dns = dns
+        options.dns = dns
       }
-      if (domain) s.domain = domain
+      if (domain) options.domain = domain
     },
   },
   {
-    name: 'Get-DhcpServerv4OptionValue', params: ['scopeid'], use: 'Get-DhcpServerv4OptionValue -ScopeId <network>', does: 'Shows the options of a scope.',
+    name: 'Get-DhcpServerv4OptionValue', params: ['scopeid'], use: 'Get-DhcpServerv4OptionValue -ScopeId <network>', does: 'Shows the options of a scope. Without -ScopeId it shows those of the whole server.',
     run(call) {
-      const s = scope(call)
+      const s: DhcpOptions = 'scopeid' in call.named || call.input ? scope(call) : call.server.dhcpOptions ?? {}
       return ([[3, 'Router', s.router], [6, 'DNS Servers', s.dns], [15, 'DNS Domain Name', s.domain]] as const).filter(([, , v]) => v).map(([id, name, v]): Obj => ({ kind: 'DhcpOption', ref: name, props: { OptionId: id, Name: name, Value: v } }))
     },
   },

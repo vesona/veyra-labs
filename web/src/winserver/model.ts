@@ -16,10 +16,11 @@ export type Scope = 'Global' | 'DomainLocal' | 'Universal'
 export type Group = { name: string; ou: string; scope: Scope; members: string[] }
 export type DnsRecord = { name: string; type: 'A' | 'CNAME' | 'PTR' | 'NS' | 'SOA'; data: string }
 export type Reservation = { ip: string; clientId: string; name: string }
-export type DhcpScope = {
+export type DhcpOptions = { router?: string; dns?: string[]; domain?: string }
+export type DhcpScope = DhcpOptions & {
   id: string; name: string; start: string; end: string; mask: string; active: boolean
   exclusions: [string, string][]; reservations: Reservation[]
-  router?: string; dns?: string[]; domain?: string; leaseDays: number
+  leaseDays: number
 }
 export type Right = 'read' | 'change' | 'full'
 export type Acl = Record<string, Right>
@@ -49,6 +50,8 @@ export type Server = {
   zones: Record<string, DnsRecord[]>
   forwarders: string[]
   scopes: DhcpScope[]
+  /** DHCP options set for the whole server. A scope's own options win over them. */
+  dhcpOptions?: DhcpOptions
   shares: Record<string, Share>
   folders: Record<string, Folder>
   features: string[]
@@ -167,6 +170,10 @@ export function access(s: Server, sam: string, share: Share): Right | undefined 
 /** A dotted address as one number, to compare and count addresses. */
 export const num = (ip: string) => ip.split('.').reduce((n, part) => n * 256 + Number(part), 0)
 export const isIp = (ip = '') => /^\d{1,3}(\.\d{1,3}){3}$/.test(ip) && ip.split('.').every((p) => Number(p) < 256)
+
+/** What a client in this scope is told along with its address: the scope's options, and the server's where it has none. */
+export const optionsOf = (s: Server, scope: DhcpScope): DhcpOptions =>
+  ({ router: scope.router ?? s.dhcpOptions?.router, dns: scope.dns ?? s.dhcpOptions?.dns, domain: scope.domain ?? s.dhcpOptions?.domain })
 
 /** Whether the DHCP server could lease this address to any computer that asks. */
 export const leasable = (scope: DhcpScope, ip: string) =>

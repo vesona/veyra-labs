@@ -56,7 +56,7 @@ public static class LabPicker
         ["selinux"] = "selinux", ["linux-permissions"] = "permissions", ["windows-permissions"] = "permissions", ["permissions"] = "permissions",
         ["networking"] = "network", ["name-resolution"] = "network", ["scheduling"] = "jobs", ["windows-scheduling"] = "jobs",
         ["windows-accounts"] = "accounts", ["windows-shares"] = "shared-folder", ["windows-firewall"] = "firewall", ["firewalld"] = "firewall",
-        ["disk-space"] = "disk", ["windows-storage"] = "disk", ["lvm"] = "disk", ["dnf"] = "packages", ["shell"] = "files", ["web-server"] = "web", ["windows-web"] = "web",
+        ["disk-space"] = "disk", ["windows-storage"] = "disk", ["lvm"] = "disk", ["dnf"] = "packages", ["shell"] = "files", ["boot-process"] = "boot", ["storage"] = "disk", ["web-server"] = "web", ["windows-web"] = "web",
     };
 
     private static readonly Lazy<LabCandidate[]> Composed = new(() =>

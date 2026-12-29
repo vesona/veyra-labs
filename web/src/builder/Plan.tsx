@@ -97,8 +97,11 @@ export default function Plan({ w, rooms, view, setView, open, marks, flows, aske
   useEffect(() => { wheel.current = (e) => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.1 : 1 / 1.1, toPlan(e)) } })
   useEffect(() => {
     const el = svg.current!, turned = (e: WheelEvent) => wheel.current(e)
+    // A finger on a port or a device drags it. Anywhere else it scrolls.
+    const touched = (e: TouchEvent) => { if ((e.target as Element).closest('[data-port], [data-device]')) e.preventDefault() }
     el.addEventListener('wheel', turned, { passive: false })
-    return () => el.removeEventListener('wheel', turned)
+    el.addEventListener('touchmove', touched, { passive: false })
+    return () => { el.removeEventListener('wheel', turned); el.removeEventListener('touchmove', touched) }
   }, [])
 
   /** Follows the mouse from a press until it is let go. */
@@ -106,9 +109,12 @@ export default function Plan({ w, rooms, view, setView, open, marks, flows, aske
     let moved = false
     dragged.current = false
     const on = (e: PointerEvent) => { if (moved || Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) > 4) { moved = dragged.current = true; setTip(undefined); move(e) } }
-    const up = (e: PointerEvent) => { removeEventListener('pointermove', on); removeEventListener('pointerup', up); drop(e, moved) }
+    const done = () => { removeEventListener('pointermove', on); removeEventListener('pointerup', up); removeEventListener('pointercancel', done) }
+    const up = (e: PointerEvent) => { done(); drop(e, moved) }
     addEventListener('pointermove', on)
     addEventListener('pointerup', up)
+    // A swipe that the browser takes for scrolling ends here, and drops nothing.
+    addEventListener('pointercancel', done)
   }
 
   const press = (e: ReactPointer) => {
@@ -265,7 +271,7 @@ export default function Plan({ w, rooms, view, setView, open, marks, flows, aske
 
   const through = new Set(flows.flatMap((f) => f.path ?? []))
   return (
-    <div className="relative border border-line" onKeyDown={key}>
+    <div className="relative border border-line max-sm:overflow-x-auto" onKeyDown={key}>
       <svg ref={svg} className="plan" style={{ height }} viewBox={`${view.x} ${view.y} ${PLAN.w / view.z} ${PLAN.h / view.z}`} aria-label="Plan of the place"
         onPointerDown={press} onClick={click} onContextMenu={rightClick}>
         {rooms.map((r) => <g key={r.name}><rect className="plan-room" x={r.x} y={r.y} width={r.w} height={r.h} /><text className="plan-room-name" x={r.x + 12} y={r.y + r.h - 12}>{r.name}</text></g>)}

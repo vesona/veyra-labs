@@ -28,7 +28,8 @@
     {
       "title": "Asking the journal",
       "text": [
-        "Run `journalctl` with `sudo` (or as a member of `wheel`, `adm` or `systemd-journal`) to see everything. Useful filters: `-u NAME` one service, `-n 20` last lines, `-f` follow, `-k` kernel, `-b` this boot, `--since \"1 hour ago\"` or `--since today`, and `_PID=123`. Filters combine.",
+        "Run `journalctl` with `sudo` (or as a member of `wheel`, `adm` or `systemd-journal`) to see everything. Useful filters: `-u NAME` one service, `-t NAME` one program, `-n 20` last lines, `-f` follow, `-k` kernel, `-b` this boot, `--since \"1 hour ago\"` or `--since today`, and `_PID=123`. Filters combine.",
+        "`--since` and `--until` take a date with a time too. `--since \"2026-12-28 13:00\" --until \"2026-12-28 14:00\"` shows one hour of that day. `yesterday` and `today` both mean midnight, so `--since yesterday --until today` is the whole of yesterday.",
         "`-p err` shows that priority and worse. The levels run `emerg`, `alert`, `crit`, `err`, `warning`, `notice`, `info`, `debug` (0 to 7)."
       ],
       "walk": [
@@ -150,5 +151,5 @@
       "why": "`-f` keeps printing new lines until you press Ctrl+C."
     }
   ],
-  "practice": ["rhcsa-systems-journal-keep", "rhcsa-systems-journal-errors", "rhcsa-docs-journal-size"]
+  "practice": ["rhcsa-systems-journal-window", "rhcsa-systems-journal-keep", "rhcsa-systems-journal-errors", "rhcsa-docs-journal-size"]
 }

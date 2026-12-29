@@ -99,6 +99,7 @@
     "rhcsa-systems-stubborn",
     "rhcsa-systems-priority",
     "rhcsa-systems-journal-errors",
+    "rhcsa-systems-journal-window",
     "rhcsa-systems-journal-keep",
     "rhcsa-docs-journal-size"
    ],

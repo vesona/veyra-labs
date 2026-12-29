@@ -1,0 +1,93 @@
+{
+  "id": "rhcsa-software-flatpak-system",
+  "os": "rocky",
+  "version": 1,
+  "title": "Set up Flatpak for everyone",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "flatpak",
+    "repositories",
+    "dnf"
+  ],
+  "ticket": "Staff will get some apps through Flatpak. Install flatpak on servera, add the lab's repository at http://repo.lab.example.com/flatpak as a remote named lab for the whole system, and install the app org.example.Notes for everyone. The lab repository is not signed.",
+  "operations": [
+    {
+      "op": "rhcsa_software_flatpak_lab",
+      "args": {
+        "at": "web"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "pkg",
+      "type": "rhcsa_software_installed",
+      "label": "flatpak is installed",
+      "args": {
+        "name": "flatpak"
+      }
+    },
+    {
+      "id": "remote",
+      "type": "rhcsa_software_flatpak_remote",
+      "label": "The system has the remote lab",
+      "args": {
+        "name": "lab",
+        "url": "http://repo.lab.example.com/flatpak",
+        "scope": "system"
+      }
+    },
+    {
+      "id": "app",
+      "type": "rhcsa_software_flatpak_app",
+      "label": "Notes is installed for everyone",
+      "args": {
+        "app": "org.example.Notes",
+        "scope": "system"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_software_installed",
+      "label": "The SSH server is still installed",
+      "args": {
+        "name": "openssh-server"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Add a Flatpak remote",
+    "Install a Flatpak app for the whole system"
+  ],
+  "hints": [
+    "Flatpak is a package of its own and starts with no remotes.",
+    "Look at flatpak remote-add and flatpak install.",
+    "An unsigned repository needs --no-gpg-verify. System-wide changes need sudo.",
+    "sudo flatpak remote-add --no-gpg-verify lab http://repo.lab.example.com/flatpak, then sudo flatpak install lab org.example.Notes"
+  ],
+  "rootCause": "Flatpak was not installed and had no remote.",
+  "takeaways": [
+    "Without --user, flatpak works on the whole system.",
+    "flatpak remotes and flatpak list show what you set up."
+  ],
+  "cause": "Flatpak had not been set up",
+  "causeOthers": [
+    "The dnf repositories were disabled",
+    "The app was blocked by the firewall",
+    "The user was not in the wheel group"
+  ],
+  "solution": [
+    "sudo dnf install -y flatpak",
+    "sudo flatpak remote-add --no-gpg-verify lab http://repo.lab.example.com/flatpak",
+    "sudo flatpak install -y lab org.example.Notes"
+  ]
+}

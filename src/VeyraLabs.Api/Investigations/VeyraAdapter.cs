@@ -20,6 +20,7 @@ public sealed class VeyraAdapter : IInvestigationSource
     public GeneratedCase Generate(InvestigationKind kind, int seed, CancellationToken cancel)
     {
         if (kind.Id == TwoServers.Id) return TwoServers.Generate(seed); // ours: Veyra has no case across two systems
+        if (CloudCases.Has(kind.Id)) return CloudCases.Generate(kind, seed); // ours: cloud email, one file a case
         // People with habits of their own, and whoever works from home is not also at their desk that day. A case is saved
         // when it is made, so older ones read as they did.
         InvestigationRequest request = new(kind.Id, (ulong)seed, kind.Days, kind.Employees) { NaturalDays = true, RemoteWorkerStaysHome = true, SensorPosture = kind.Posture };

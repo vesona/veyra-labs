@@ -13,12 +13,12 @@ export type CaseSheet = {
   id: string; organization: string; domain: string; timeZone: string; windowStart: string; days: number; records: number
   sources: string[]; hosts: string[]; timeline: PinView[]; address: string; account: string; host: string
 }
-export type ActionKind = 'isolate' | 'block' | 'reset' | 'end'
+export type ActionKind = 'isolate' | 'block' | 'reset' | 'end' | 'rule'
 export type ActionTaken = { id: number; kind: ActionKind; target: string; time: string; undone: boolean }
 /** What one company has that can be acted on, and what has been done there. */
 export type ResponseCase = {
   caseId: string; now: string; computers: string[]; addresses: string[]; accounts: string[]
-  sessions: { id: string; label: string }[]; done: ActionTaken[]
+  sessions: { id: string; label: string }[]; done: ActionTaken[]; rules: { id: string; label: string }[]
 }
 export type ResponseView = { clock: boolean; minutes: number; moreComing: boolean; cases: ResponseCase[] }
 /** `response` is set for a shift where the learner also acts on what they find. */

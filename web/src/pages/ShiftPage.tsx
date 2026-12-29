@@ -116,6 +116,9 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
   const logs = useRef<HTMLElement>(null)
   // In a narrow window the logs are under everything else, so asking for records goes there.
   const show = () => {
+    // Asking for an alert's records again drops what was typed over that search.
+    const search = alert.search
+    if (search) sessionStorage.removeItem(`veyralabs.view.logs.${url}/cases/${company.id}/logs..${search.eventId ? String(search.eventId) : ''}.${search.text}`)
     setShown((n) => n + 1)
     if (!window.matchMedia('(min-width: 1024px)').matches) requestAnimationFrame(() => logs.current?.scrollIntoView({ behavior: 'smooth' }))
   }
@@ -377,7 +380,8 @@ function Report({ company, sheet, editable, fill }:
   return (
     <section aria-label="Incident report" className="mt-6">
       <h3 className="label border-b border-line pb-1">Incident report for {company.organization}</h3>
-      {fields.map((f) => (
+      {/* A company with only cloud records has no computer to name. */}
+      {fields.filter((f) => f.key !== 'host' || company.hosts.some((h) => h !== 'Microsoft 365')).map((f) => (
         <div key={f.key} className="mt-2">
           <label htmlFor={f.key} className="block text-sm font-semibold">{f.label}</label>
           <input id={f.key} maxLength={100} placeholder={f.example} disabled={!editable} value={sheet[f.key]}

@@ -11,6 +11,8 @@ public sealed record ResponseAction(int Id, string CaseId, string Kind, string T
     public const string Block = "block";
     public const string Reset = "reset";
     public const string End = "end";
+    /// <summary>Removes an inbox rule, so it stops sending mail on.</summary>
+    public const string Rule = "rule";
 }
 
 /// <summary>
@@ -51,7 +53,10 @@ public sealed class CaseReplay
     public static IEnumerable<string> Outside(LogEvent e) =>
         AddressFields.Select(f => Plain(Value(e, f))).OfType<string>().Where(DetectionRules.IsExternal);
 
-    private static bool SignIn(LogEvent e) => e.EventId is 4624 or 4625 or 4768 or 4771 or 4776;
+    private static bool SignIn(LogEvent e) => e.EventId is 4624 or 4625 or 4768 or 4771 or 4776 || e.Source == CloudCases.SignIn;
+
+    /// <summary>A sign-in that worked, and so opened a session.</summary>
+    public static bool LoggedOn(LogEvent e) => e.EventId == 4624 || e.Source == CloudCases.SignIn && Value(e, "ResultType") == "0";
 
     /// <summary>The person a record is about, or nothing for the machines' own accounts.</summary>
     public static string? Person(LogEvent e)
@@ -65,7 +70,7 @@ public sealed class CaseReplay
 
     private static string? LogonId(LogEvent e)
     {
-        var id = e.EventId is 4624 or 4634 or 4647 && e.Source == "windows.security" ? Value(e, "TargetLogonId") : Value(e, "LogonId") ?? Value(e, "SubjectLogonId");
+        var id = e.EventId is 4624 or 4634 or 4647 && e.Source == "windows.security" ? Value(e, "TargetLogonId") : Value(e, "LogonId") ?? Value(e, "SubjectLogonId") ?? Value(e, "SessionId");
         // The system's own sessions are not anybody's to end.
         return id is null || id.ToLowerInvariant() is "0x0" or "0x3e7" or "0x3e4" or "0x3e5" ? null : e.Host + "/" + id.ToLowerInvariant();
     }
@@ -176,7 +181,7 @@ public sealed class CaseReplay
             if (action.Kind == ResponseAction.End) dead.Add(action.Target);
             for (var i = 0; i < _events.Length; i++)
             {
-                if (_events[i].EventId != 4624 || _session[i] is not { } session || gone[i] || _time[i] > until || Plain(Value(_events[i], "IpAddress")) is not { } from) continue;
+                if (!LoggedOn(_events[i]) || _session[i] is not { } session || gone[i] || _time[i] > until || Plain(Value(_events[i], "IpAddress")) is not { } from) continue;
                 if (action.Kind == ResponseAction.Block && from == action.Target
                     || action.Kind == ResponseAction.Isolate && (_events[i].Host == action.Target || addresses.Contains(from)))
                     dead.Add(session);
@@ -186,6 +191,7 @@ public sealed class CaseReplay
             {
                 if (_time[i] > until) return false;
                 var e = _events[i];
+                if (action.Kind == ResponseAction.Rule) return e.Source == CloudCases.Mail && Value(e, "RuleId") == action.Target;
                 if (action.Kind == ResponseAction.Block) return _from[i] == action.Target || Outside(e).Contains(action.Target);
                 if (action.Kind == ResponseAction.Reset) return SignIn(e) && string.Equals(Person(e), action.Target, StringComparison.OrdinalIgnoreCase);
                 if (action.Kind != ResponseAction.Isolate) return false;
@@ -206,7 +212,7 @@ public sealed class CaseReplay
                     if (later.Length == 0) continue;
                     var about = _steps.GetValueOrDefault(name);
                     var begins = _time[records[0]] > action.At;
-                    var signIns = records.Where(i => _events[i].EventId == 4624).ToArray();
+                    var signIns = records.Where(i => LoggedOn(_events[i])).ToArray();
                     // A step cannot begin if its sign-in is turned away, if nothing of it is left, or if what it needs never was.
                     bool Stopped(int i) => gone[i] || Later(i) && (Touches(i) || _session[i] is { } s && dead.Contains(s));
                     if (signIns.Length > 0 && signIns.All(Stopped) || records.All(Stopped)
@@ -226,7 +232,7 @@ public sealed class CaseReplay
                 var touched = Touches(i);
                 if (!stepGone && !touched && !(_session[i] is { } own && dead.Contains(own))) continue;
                 gone[i] = true;
-                if (_events[i].EventId == 4624 && _session[i] is { } never4624) dead.Add(never4624);
+                if (LoggedOn(_events[i]) && _session[i] is { } never4624) dead.Add(never4624);
                 // What was turned away at the door still leaves a line in the log.
                 if (touched && shown < MostRefused && Refusal(action, _events[i]) is { } line)
                 {
@@ -262,6 +268,12 @@ public sealed class CaseReplay
         if (action.Kind == ResponseAction.Block && e.Source.StartsWith("firewall", StringComparison.Ordinal) && Value(e, "sourceAddress") == action.Target)
             return With($"block {Value(e, "direction")} {Value(e, "protocol")} {action.Target}:{Value(e, "sourcePort")} to {Value(e, "destinationAddress")}:{Value(e, "destinationPort")}",
                 0, ("action", "block"));
+        if (e.Source == CloudCases.SignIn && action.Kind is ResponseAction.Block or ResponseAction.Reset)
+        {
+            var (code, text) = action.Kind == ResponseAction.Block ? ("53003", "Blocked by a sign-in policy") : ("50126", "Wrong user name or password");
+            return With($"{text}: {Value(e, "UserPrincipalName")}, from {Value(e, "IpAddress")}", 0,
+                ("ResultType", code), ("ResultDescription", text), ("SessionId", ""));
+        }
         if (action.Kind == ResponseAction.Reset && e.EventId is 4624 or 4625 && Value(e, "IpAddress") is { } from)
             return With($"Logon failed: {Value(e, "TargetUserName")}, from {from}, logon type {Value(e, "LogonType")}", 4625,
                 ("Status", "0xc000006d"), ("SubStatus", "0xc000006a"), ("TargetLogonId", "0x0"), ("TargetUserSid", "S-1-0-0"));
@@ -270,11 +282,15 @@ public sealed class CaseReplay
 
     private LogEvent? SignedOff(ResponseAction action)
     {
-        var opened = Enumerable.Range(0, _events.Length).FirstOrDefault(i => _events[i].EventId == 4624 && _session[i] == action.Target, -1);
+        var opened = Enumerable.Range(0, _events.Length).FirstOrDefault(i => LoggedOn(_events[i]) && _session[i] == action.Target, -1);
         if (opened < 0) return null;
         var e = _events[opened];
+        var time = action.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture);
+        if (e.Source == CloudCases.SignIn)
+            return new LogEvent($"response-{action.Id}", time, CloudCases.Audit, e.Host, 0, $"Sign-in session ended: {Value(e, "UserPrincipalName")}",
+                [new("Operation", "Revoke sign-in session"), new("UserPrincipalName", Value(e, "UserPrincipalName") ?? "")]);
         var user = Value(e, "TargetUserName") ?? "";
-        return new LogEvent($"response-{action.Id}", action.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture), "windows.security", e.Host, 4634,
+        return new LogEvent($"response-{action.Id}", time, "windows.security", e.Host, 4634,
             $"Logoff: {user}", [new("TargetUserName", user), new("TargetLogonId", Value(e, "TargetLogonId") ?? ""), new("LogonType", Value(e, "LogonType") ?? "")]);
     }
 }

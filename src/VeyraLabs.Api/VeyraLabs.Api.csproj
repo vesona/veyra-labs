@@ -76,6 +76,8 @@
   <ItemGroup>
     <Content Remove="Investigations\Scenarios\**\lab.json" />
     <EmbeddedResource Include="Investigations\Scenarios\**\lab.json" LogicalName="investigation/%(RecursiveDir)lab.json" />
+    <Content Remove="Investigations\Scenarios\**\cloud.json" />
+    <EmbeddedResource Include="Investigations\Scenarios\**\cloud.json" LogicalName="cloud/%(RecursiveDir)cloud.json" />
     <None Remove="Investigations\Scenarios\**\*.yaml" />
     <None Include="Investigations\Scenarios\**\*.yaml" Link="scenarios\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

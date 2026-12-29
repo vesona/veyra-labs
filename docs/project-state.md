@@ -155,6 +155,11 @@ queue with a spooler and a device that answers.
 - Three more cases, so more alerts can mean either thing. Branch `add-soc`, with two new activities in Veyra.
 - Response grading was corrected for checks made by the domain controller.
 
+## Email and cloud sign-in cases (12-29, not pushed)
+
+- Three cases in the alert queue and Investigate, from sign-in, audit and mail records. Branch `add-soc-mail`, on `add-soc`.
+- One new response: remove a mail rule. No engine change. New cases are two JSON files ([cloud-case](agents/cloud-case.md)).
+
 ## Readability (12-27, not pushed)
 
 So a person can take over the code. Nothing the app does was meant to change.

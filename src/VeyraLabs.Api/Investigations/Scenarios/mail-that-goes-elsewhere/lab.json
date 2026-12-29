@@ -1,0 +1,20 @@
+{
+  "id": "mail-that-goes-elsewhere",
+  "responds": true,
+  "opens": "approval-refused",
+  "title": "Refused, again and again",
+  "teaser": "One person's sign-in approvals were refused several times early one morning. Is anything wrong?",
+  "difficulty": 3,
+  "minutes": 25,
+  "skills": [
+    "log-analysis",
+    "authentication",
+    "incident-response"
+  ],
+  "days": 4,
+  "intruder": [
+    "q-address",
+    "q-account"
+  ],
+  "employees": 14
+}

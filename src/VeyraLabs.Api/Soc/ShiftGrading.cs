@@ -28,7 +28,10 @@ public sealed class CaseFacts
             : [.. bad.Select(e => DetectionRules.Value(e, "IpAddress")).OfType<string>().Where(DetectionRules.IsExternal).Distinct()];
         Accounts = marked is null
             ? [.. intruder.Where(q => q.Type == "account").Select(q => q.Answer)]
-            : [.. bad.Where(e => e.EventId == 4624).Select(e => DetectionRules.Value(e, "TargetUserName")).OfType<string>().Distinct()];
+            // In the cloud a password was also right when only the second step stopped it.
+            : [.. bad.Where(e => e.EventId == 4624).Select(e => DetectionRules.Value(e, "TargetUserName"))
+                .Concat(bad.Where(e => e.Source == CloudCases.SignIn && DetectionRules.Value(e, "ResultType") is "0" or "50074" or "500121").Select(CaseReplay.Person))
+                .OfType<string>().Distinct()];
 
         var byId = events.ToDictionary(e => e.Id);
         Real = marked is not null
@@ -36,10 +39,11 @@ public sealed class CaseFacts
             : [.. alerts.Where(a => a.Records.Select(byId.GetValueOrDefault).OfType<LogEvent>().Any(Intruders))];
 
         // The network sensor writes a DNS record, and the domain controller a ticket request (4769) and a lockout (4740).
-        // None of them is the computer the intruder was at. For a lockout, the wrong passwords (4625) name it.
+        // None of them is the computer the intruder was at. For a lockout, the wrong passwords (4625) name it. A cloud
+        // service is not a computer anyone can name.
         Guesses = [.. events.Where(e => e.EventId == 4625 && DetectionRules.Value(e, "IpAddress") is { } ip && Addresses.Any(a => Matches("ipAddress", a, ip)))];
         Hosts = [.. Real.Where(a => a.Rule is not ("regular-lookups" or "ticket-burst"))
-            .SelectMany(a => a.Rule == "repeated-lockouts" && Guesses.Length > 0 ? Guesses.Select(e => e.Host) : [a.Host]).Distinct()];
+            .SelectMany(a => a.Rule == "repeated-lockouts" && Guesses.Length > 0 ? Guesses.Select(e => e.Host) : [a.Host]).Where(h => h != CloudCases.Tenant).Distinct()];
     }
 
     private bool Intruders(LogEvent e) =>

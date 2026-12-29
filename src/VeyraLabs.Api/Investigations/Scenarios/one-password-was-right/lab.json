@@ -1,0 +1,20 @@
+{
+  "id": "one-password-was-right",
+  "responds": true,
+  "opens": "cloud-password-spray",
+  "title": "Failures across the staff",
+  "teaser": "One address is failing to sign in as many people. Did any of it work, and what now?",
+  "difficulty": 3,
+  "minutes": 20,
+  "skills": [
+    "log-analysis",
+    "authentication",
+    "incident-response"
+  ],
+  "days": 4,
+  "intruder": [
+    "q-address",
+    "q-account"
+  ],
+  "employees": 14
+}

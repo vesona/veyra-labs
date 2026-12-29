@@ -34,14 +34,15 @@ export function Clock({ response, open, busy, wait }: { response: ResponseView; 
 
 /** One thing that can be done: to a computer, an address, an account or a session. */
 type Target = { kind: ActionKind; target: string; name: string }
-const verbs = { isolate: 'Isolate', block: 'Block', reset: 'Reset password of', end: 'End session of' } as const
-const done = { isolate: 'Isolated', block: 'Blocked', reset: 'Reset the password of', end: 'Ended the session' } as const
+const verbs = { isolate: 'Isolate', block: 'Block', reset: 'Reset password of', end: 'End session of', rule: 'Remove rule' } as const
+const done = { isolate: 'Isolated', block: 'Blocked', reset: 'Reset the password of', end: 'Ended the session', rule: 'Removed the rule' } as const
 
 const targetsOf = (panel: ResponseCase): Target[] => [
   ...panel.computers.map((v) => ({ kind: 'isolate' as const, target: v, name: v })),
   ...panel.addresses.map((v) => ({ kind: 'block' as const, target: v, name: v })),
   ...panel.accounts.map((v) => ({ kind: 'reset' as const, target: v, name: v })),
   ...panel.sessions.map((s) => ({ kind: 'end' as const, target: s.id, name: s.label })),
+  ...panel.rules.map((r) => ({ kind: 'rule' as const, target: r.id, name: r.label })),
 ]
 
 /** A record can name an account with its domain in front or behind. */
@@ -52,12 +53,13 @@ function targetsIn(event: LogEvent, panel: ResponseCase) {
   const values = event.fields.map((f) => f.value)
   const addresses = new Set(values.map((v) => v.replace('::ffff:', '')))
   const accounts = new Set(values.map(bare))
-  const sessions = new Set(event.fields.filter((f) => f.name.endsWith('LogonId')).map((f) => `${event.host}/${f.value.toLowerCase()}`))
+  const sessions = new Set(event.fields.filter((f) => f.name.endsWith('LogonId') || f.name === 'SessionId').map((f) => `${event.host}/${f.value.toLowerCase()}`))
   return targetsOf(panel).filter((t) =>
     t.kind === 'isolate' ? t.target === event.host
       : t.kind === 'block' ? addresses.has(t.target)
         : t.kind === 'reset' ? accounts.has(t.target.toLowerCase())
-          : sessions.has(t.target))
+          : t.kind === 'rule' ? values.includes(t.target)
+            : sessions.has(t.target))
 }
 
 /** The button for one action, or what has already been done. */
@@ -101,7 +103,7 @@ export default function ResponsePanel({ organization, panel, editable, busy, act
           <p className="mt-1 text-sm text-muted">
             Open a record to act on what it names. Acting cuts off later activity, harmful or not. You do not have to be sure first.
           </p>
-          <label className="mt-2 block text-sm font-semibold">Or find a computer, address or account
+          <label className="mt-2 block text-sm font-semibold">Or find a computer, address, account or rule
             <input type="search" className="mt-0.5 font-normal" value={search} maxLength={60} onChange={(e) => setSearch(e.target.value)} />
           </label>
           {wanted && (

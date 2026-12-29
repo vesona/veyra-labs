@@ -10,7 +10,16 @@
     {"for": "investigation/tickets-every-morning", "claim": "A password sign-in shows pre-authentication type 2 in event 4768.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"},
     {"for": "investigation/tickets-every-morning", "claim": "Logon type 4 is a batch logon, for work that runs on behalf of a user.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"},
     {"for": "investigation/tickets-every-morning", "claim": "Event 4688 records every new process. Its command line is empty unless a policy turns it on.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4688"},
-    {"for": "investigation/domain-admin-for-a-reason", "claim": "A member added to a global security group is event 4728.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management"}
+    {"for": "investigation/domain-admin-for-a-reason", "claim": "A member added to a global security group is event 4728.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management"},
+    {"for": "investigation/mail-that-goes-elsewhere", "claim": "Sign-in result 50126 is a wrong user name or password.", "how": "read", "source": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes"},
+    {"for": "investigation/mail-that-goes-elsewhere", "claim": "Sign-in result 500121 is a second step that was asked for and not passed.", "how": "read", "source": "https://learn.microsoft.com/en-us/answers/questions/1190353/mfa-issue-for-a-user-error-500121", "note": "Microsoft's list of codes leaves this one out. Only its question pages describe it."},
+    {"for": "investigation/mail-that-goes-elsewhere", "claim": "Asking for approval until someone accepts is T1621.", "how": "read", "source": "https://attack.mitre.org/techniques/T1621/"},
+    {"for": "investigation/mail-that-goes-elsewhere", "claim": "A forwarding rule that collects mail is T1114.003, and it can outlast a new password.", "how": "read", "source": "https://attack.mitre.org/techniques/T1114/003/"},
+    {"for": "investigation/mail-that-goes-elsewhere", "claim": "Rules that move or delete mail so the owner does not see it are T1564.008.", "how": "read", "source": "https://attack.mitre.org/techniques/T1564/008/"},
+    {"for": "investigation/invoices-to-the-bookkeeper", "claim": "An alert about a forwarding rule is settled by where it sends, the address that made it and the sign-ins before it.", "how": "read", "source": "https://learn.microsoft.com/en-us/defender-xdr/alert-grading-playbook-inbox-forwarding-rules"},
+    {"for": "investigation/one-password-was-right", "claim": "Trying a few passwords on many accounts is password spraying, T1110.003.", "how": "read", "source": "https://attack.mitre.org/techniques/T1110/003/"},
+    {"for": "investigation/one-password-was-right", "claim": "Sign-in result 50074 means the second step was required and not passed.", "how": "read", "source": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes"},
+    {"for": "investigation/one-password-was-right", "claim": "Using a cloud account that belongs to someone else is T1078.004.", "how": "read", "source": "https://attack.mitre.org/techniques/T1078/004/"}
   ],
   "changes": [
     {"for": "investigation/tickets-every-morning", "was": "The records showed only the old tool's tickets.", "now": "A scheduled run leaves a batch logon, a ticket request and a program start before them.", "why": "The records have to show that a program on a timer asked, not a person.", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"},
@@ -20,6 +29,7 @@
     {"for": null, "was": "An administrator's sign-in over the network showed no elevated token.", "now": "It shows one.", "why": "The field says whether the sign-in has administrator rights, however it was made.", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"}
   ],
   "unchecked": [
-    {"for": "investigation/domain-admin-for-a-reason", "what": "That net.exe starts net1.exe for user and group commands. No official page was found."}
+    {"for": "investigation/domain-admin-for-a-reason", "what": "That net.exe starts net1.exe for user and group commands. No official page was found."},
+    {"for": null, "what": "The cloud records are a much reduced form of Microsoft 365's, with simpler field names. They were not compared with a real tenant."}
   ]
 }

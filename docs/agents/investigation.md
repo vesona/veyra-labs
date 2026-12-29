@@ -20,6 +20,8 @@ in the YAML starts `veyra.core/<id>`, and `lab.json`'s `id` is the folder name.
   `helpdesk.account-unlock`, `remote-work.rdp` (an employee works from home that day).
   A new one is code in Veyra (`../Veyra/docs/agents/activity.md`).
 
+A case about cloud email needs no scenario: see [cloud-case.md](cloud-case.md).
+
 **Test**: `.\vl check` ([testing.md](testing.md)).
 
 **Traps**

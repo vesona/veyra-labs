@@ -20,7 +20,7 @@ public static class ResponseGrading
         // Kept from working: something of theirs never happened, or it was on a computer while that was cut off.
         bool CutOff(LogEvent e) => actions.Any(a => a.Kind == ResponseAction.Isolate && a.Target == e.Host
             && CaseReplay.At(e) is var at && at > a.At && at <= (a.Undone ?? DateTimeOffset.MaxValue));
-        var lost = events.Where(e => !marked.Contains(e.Id) && e.EventId is 4624 or 4688 or 1 or 21 && (never.Contains(e.Id) || CutOff(e)))
+        var lost = events.Where(e => !marked.Contains(e.Id) && (CaseReplay.LoggedOn(e) || e.EventId is 4688 or 1 or 21 || e.Source == CloudCases.Mail && DetectionRules.Value(e, "Direction") == "Forwarded") && (never.Contains(e.Id) || CutOff(e)))
             .Where(e => CaseReplay.Person(e) is { } p && !intruders.Contains(p))
             .GroupBy(e => CaseReplay.Person(e)!, StringComparer.OrdinalIgnoreCase).ToArray();
         var people = lost.Length;
@@ -43,7 +43,7 @@ public static class ResponseGrading
         var last = actions.Length == 0 ? DateTimeOffset.MaxValue : actions.Max(a => a.At);
         var stopped = after.Length == 0 || never.Contains(after[^1].Id) && after.All(e => never.Contains(e.Id) || CaseReplay.At(e) <= last);
         results.Add(new($"{of.Id}-stopped", $"{file.Organization}: was the attack stopped?", stopped, stopped ? "Yes" : "No", "Yes",
-            stopped ? "" : "Isolating a computer, blocking an address, resetting a password and ending a session each cut off something different. "
+            stopped ? "" : "Isolating a computer, blocking an address, resetting a password, ending a session and removing a mail rule each cut off something different. "
                 + "Pick what the intruder is using, and check whether colleagues need it too. A block here also closes the open connections of that address; on a real firewall that can be a separate step.", []));
         var story = ahead.Length == 0 ? "" : $"Had nobody acted at {file.Organization} after the first real alert, the intruder would also have done this: "
             + string.Join(", ", ahead.Select(s => Stages.Name(s.Key).ToLowerInvariant())) + ".";
@@ -53,6 +53,8 @@ public static class ResponseGrading
     /// <summary>Which of the learner's actions took this record away.</summary>
     private static string Cause(LogEvent e, string person, ResponseAction[] actions)
     {
+        if (e.Source == CloudCases.Mail && actions.Any(a => a.Kind == ResponseAction.Rule && a.Target == DetectionRules.Value(e, "RuleId")))
+            return "you removed a rule they use for their work";
         if (actions.Any(a => a.Kind == ResponseAction.Reset && a.Target.Equals(person, StringComparison.OrdinalIgnoreCase)))
             return "their password was reset";
         if (actions.FirstOrDefault(a => a.Kind == ResponseAction.Block && CaseReplay.Outside(e).Contains(a.Target)) is { } block)

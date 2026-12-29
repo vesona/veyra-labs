@@ -146,6 +146,8 @@ public static class AttackPaths
                 $"Added {List(Of("MemberName"))} to Domain Admins, which gives control of every computer in the domain.", "T1098.007"),
             "persist" when events.Any(e => e.EventId == 4720) => ("Made an account of their own",
                 $"Created a local administrator{With(" called ", List([.. events.Where(e => e.EventId == 4720).Select(e => DetectionRules.Value(e, "TargetUserName")).OfType<string>()]))}, which still works after the stolen password is changed.", "T1136.001"),
+            "persist" when events.All(e => e.EventId != 7045) && events.Any(e => Line(e).Contains("schtasks", StringComparison.OrdinalIgnoreCase)) => ("Left a way back in",
+                "Created a scheduled task, so their program runs again without them.", "T1053.005"),
             "persist" => ("Left a way back in",
                 $"Installed a service{With(" called ", List(Of("ServiceName")))} that starts with Windows, so their program runs again after every restart.", "T1543.003"),
             _ => ("Tried to cover their tracks", "Cleared an event log, so there would be less to find afterwards.", "T1685.005"),

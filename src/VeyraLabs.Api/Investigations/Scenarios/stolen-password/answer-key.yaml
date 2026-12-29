@@ -10,7 +10,7 @@ spec:
     firstAction:
       choice: b
       evidence: { expectation: e-discovery-processes, select: first }
-      explanation: "The first process in the session is {{ steps.discovery.outputs.firstCommandLine }}."
+      explanation: "The first command typed in the session is {{ steps.discovery.outputs.firstCommandLine }}. It shows the account's groups and privileges."
     verdict:
       choice: y
       evidence: { expectation: e-remote-logon, select: first }

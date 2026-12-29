@@ -18,6 +18,22 @@ public class CaseRecordsTests
         made.Events.Single(e => e.Id == Assert.Single(made.File.Questions.Single(q => q.Id == question).Evidence));
 
     [Fact]
+    public void Nobody_works_from_home_and_at_their_desk_on_the_same_day()
+    {
+        foreach (var kind in InvestigationKind.All.Where(k => !k.Linux && k.Id != TwoServers.Id))
+        foreach (var seed in Seeds)
+        {
+            var made = Make(kind.Id, seed);
+            var harmless = made.Events.Where(e => e.EventId == 4624 && !(made.File.MaliciousRecords ?? []).Contains(e.Id)).ToArray();
+            var fromHome = harmless.Where(e => Value(e, "LogonType") == "10" && !Value(e, "IpAddress").StartsWith("10.", StringComparison.Ordinal))
+                .Select(e => (Value(e, "TargetUserName"), e.Time[..10])).ToHashSet();
+            var atDesk = harmless.Where(e => Value(e, "LogonType") == "2").Select(e => (Value(e, "TargetUserName"), e.Time[..10]));
+
+            Assert.DoesNotContain(atDesk, fromHome.Contains);
+        }
+    }
+
+    [Fact]
     public void Somebody_always_signs_in_from_home_on_the_day_of_the_unlock()
     {
         foreach (var seed in Seeds)

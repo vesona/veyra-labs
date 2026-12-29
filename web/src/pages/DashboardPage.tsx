@@ -169,7 +169,7 @@ export default function DashboardPage() {
                       </div>
                       {lab.baseline && (
                         <ConfirmButton size="sm" variant="danger" title={`Restore ${lab.name}?`} confirm="Revert the VM"
-                          description={`The VM reverts to its baseline snapshot. Everything changed on it since then is lost.${held && !held.savedAt ? ` "${held.title}" has no saved copy, so it ends here.` : held ? ` Changes to "${held.title}" since its last save are lost.` : ''}${boxed ? ` Open container problems on this VM (${boxed}) are removed with it and end.` : ''}`}
+                          description={`The VM goes back to its baseline snapshot, its saved clean state. You lose every change made since then.${held && !held.savedAt ? ` "${held.title}" has no saved copy, so it ends here.` : held ? ` Changes to "${held.title}" since its last save are lost.` : ''}${boxed ? ` Open container problems on this VM (${boxed}) are removed with it and end.` : ''}`}
                           action={async () => { await post(`/api/labs/${lab.id}/restore`, { confirmed: true }); reload(); reloadLabs() }}>
                           <RotateCcw size={14} /> Restore
                         </ConfirmButton>
@@ -214,7 +214,7 @@ export default function DashboardPage() {
             <p className="label">Your record</p>
             <p className="mt-2 flex items-baseline justify-between">
               <span className="font-serif text-2xl font-semibold">Level {data.level}</span>
-              <span className="text-muted tabular-nums">{data.xp} XP<Hint about="XP">Experience points. You earn them by resolving problems; higher difficulty and fewer hints earn more.</Hint></span>
+              <span className="text-muted tabular-nums">{data.xp} XP<Hint about="XP">Experience points. Solve problems to earn them. Harder problems and fewer hints earn more.</Hint></span>
             </p>
             <Meter value={(data.xpIntoLevel / data.xpForLevel) * 100} className="mt-2" label={`Progress to level ${data.level + 1}`} />
             <p className="mt-1 text-sm text-muted">{data.xpForLevel - data.xpIntoLevel} XP to level {data.level + 1}</p>

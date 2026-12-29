@@ -286,6 +286,7 @@ public sealed partial class ExerciseLibrary
             Ticket = Fill(def.Ticket),
             Interview = def.Interview is not { } talk ? null : new(FillPerson(talk.User), FillPerson(talk.Manager)),
             TicketNote = def.TicketNote is not { } note ? null : new(note.Points.Select(p => p with { Words = p.Words.Select(Fill).ToArray() }).ToArray(), Fill(note.Example)),
+            Judgment = def.Judgment.Select(j => new Judgment(Fill(j.Question), Fill(j.Best), j.Others.Select(Fill).ToArray(), Fill(j.Why))).ToArray(),
             RootCause = Fill(def.RootCause),
             Takeaways = def.Takeaways.Select(Fill).ToArray(),
             LearningObjectives = def.LearningObjectives.Select(Fill).ToArray(),

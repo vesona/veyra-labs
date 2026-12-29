@@ -8,6 +8,8 @@ import { dev } from '../lib/dev'
 import { CHECKS, type Check } from '../noc/checks'
 import { SITES, type SiteId } from '../noc/company'
 import { grade } from '../noc/grade'
+import { IncidentDesk, IncidentList } from '../noc/incidents/Incidents'
+import { useIncident } from '../noc/incidents/useIncident'
 import { finish, gradeNight, NIGHT, startNight, changeOf, WINDOW } from '../noc/night'
 import NightPanel, { FinishNight } from '../noc/NightPanel'
 import { carried, LINES_OUT, type Which } from '../noc/network'
@@ -42,6 +44,8 @@ export default function NocPage() {
   const seed = () => Math.floor(Math.random() * 2 ** 31)
   const begin = () => setShift(start(seed()))
   const again = () => { localStorage.removeItem(KEY); setShift(undefined) }
+  const incident = useIncident()
+  if (!shift && incident.run) return <IncidentDesk key={incident.run.incident} run={incident.run} setRun={incident.setRun} leave={incident.leave} />
   if (!shift) {
     return (
       <Page title="Network operations" subtitle="The work of a NOC (network operations center): keep Kestrel Freight’s head office and warehouse working." back={<BackToOperations />}>
@@ -55,6 +59,7 @@ export default function NocPage() {
           <p className="mt-2 mb-4 text-sm text-muted">Running the checks takes time on the clock too.</p>
           <Button variant="secondary" onClick={() => setShift(startNight(seed()))}>Start a change night</Button>
         </Section>
+        <IncidentList begin={incident.setRun} />
       </Page>
     )
   }

@@ -2,6 +2,8 @@
 
 ## Not released yet
 
+- Network operations has four incidents to work by decisions: a flapping line, large downloads that stall, a new
+  name that cannot be found, and a site that goes dark before a handover. Each ends with a short review.
 - Anthropic is now reached through Claude's own API, for better answers from the lab partner, the reviews and the
   explanations. It says plainly when a key is wrong, credit has run out or you are asking too fast.
 - In the RHCSA track the AI helps in steps: it opens once you have tried, gives a nudge first, and "Show answer" shows

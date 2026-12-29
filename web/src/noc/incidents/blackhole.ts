@@ -1,0 +1,112 @@
+/**
+ * The provider moved the head office onto a new circuit that carries slightly smaller packets, and something on the way
+ * throws away the message that says so. Ping and small pages work, and anything large stalls.
+ */
+import { row, type Incident } from './engine'
+
+export type BlackHole = {
+  clamp: boolean
+  /** The stock server's packet size was lowered. */
+  mtu: boolean
+  onBackup: boolean
+  sized: boolean
+  evidenceAt: number
+  toldProvider: boolean
+  told?: 'honest' | 'restart' | 'network'
+  weakened: boolean
+  /** When it was first working for Accounts. Zero is never. */
+  workingAt: number
+}
+
+const REPAIR = 25
+const providerDone = (f: BlackHole, now: number) => !!f.evidenceAt && now >= f.evidenceAt + REPAIR
+export const downloads = (f: BlackHole, now: number) => f.clamp || f.mtu || f.onBackup || providerDone(f, now)
+const fixedBy = (f: BlackHole, change: Partial<BlackHole>, now: number) => ({ ...change, workingAt: f.workingAt || (downloads({ ...f, ...change }, now) ? now : 0) })
+
+export const blackhole: Incident<BlackHole> = {
+  id: 'blackhole',
+  title: 'Small things work, big things stall',
+  about: 'Accounts can sign in to the stock system but cannot download from it.',
+  brief: 'Theo: “I can sign in to the stock system, but the monthly export never downloads. Invoices have to go by 11:00.” Over the weekend the provider moved the head office to a new circuit.',
+  opens: 9 * 60 + 10,
+  length: 90,
+  start: { clamp: false, mtu: false, onBackup: false, sized: false, evidenceAt: 0, toldProvider: false, weakened: false, workingAt: 0 },
+  events: [
+    { at: 20, run: (f, now) => ({ said: downloads(f, now) ? undefined : 'Theo: “Still nothing. The bank is waiting for those invoices.”' }) },
+    { at: (f) => f.evidenceAt ? f.evidenceAt + REPAIR : undefined, run: (f, now) => ({ facts: { workingAt: f.workingAt || now }, said: 'Larkline: “We had missed a setting on the new circuit. It now carries full-size packets.”' }) },
+  ],
+  board: (f, now) => [
+    { name: 'Head office to warehouse, ping', tone: 'good', note: 'Replies, 9 ms' },
+    { name: 'Stock system sign-in page', tone: 'good', note: 'Opens' },
+    { name: 'Export download', tone: downloads(f, now) ? 'good' : 'bad', note: downloads(f, now) ? 'Completes' : 'Stalls' },
+    { name: 'Head office line', tone: f.onBackup ? 'warn' : 'good', note: f.onBackup ? 'On the backup, 30 Mbit' : 'Main line, up' },
+  ],
+  hurting: (f, now) => downloads(f, now) ? 0 : 7,
+  acts: [
+    { id: 'ping', group: 'Look', label: 'Ping the stock server from the head office', minutes: 1, run: () => ({ said: 'ping 192.168.10.11: four replies, 9 ms each. Ping sends only 32 bytes unless told otherwise.' }) },
+    { id: 'try', group: 'Look', label: 'Try the download yourself', minutes: 2, run: (f, now) => ({ said: downloads(f, now) ? 'The export downloads all the way.' : 'The page opens at once. The export starts, then stops after a few KB.' }) },
+    {
+      id: 'size', group: 'Look', label: 'Ping with a set size, not allowed to be split', minutes: 2,
+      choices: [{ id: '1472', text: 'ping -f -l 1472 (a full 1500-byte packet)' }, { id: '1372', text: 'ping -f -l 1372 (a 1400-byte packet)' }, { id: '1272', text: 'ping -f -l 1272 (a 1300-byte packet)' }],
+      run: (f, now, [bytes]) => {
+        const passes = bytes !== '1472' || f.onBackup || providerDone(f, now)
+        return { facts: bytes === '1472' && !passes ? { sized: true } : {}, said: passes ? `${bytes} bytes: four replies.`
+          : '1472 bytes: “Request timed out.” Nothing comes back to say the packet was too big.' }
+      },
+    },
+    {
+      id: 'clamp', group: 'Change', label: 'Limit TCP segment size on the head office router', minutes: 3,
+      choices: [{ id: '1460', text: 'ip tcp adjust-mss 1460' }, { id: '1360', text: 'ip tcp adjust-mss 1360' }],
+      run: (f, now, [mss]) => mss === '1360' ? { facts: fixedBy(f, { clamp: true }, now), said: 'Done. New connections agree on pieces that fit the circuit.' }
+        : { facts: { clamp: false }, said: '1460 is what a full 1500-byte packet carries already. Nothing changes.' },
+    },
+    {
+      id: 'mtu', group: 'Change', label: 'Set the largest packet size (MTU) on the stock server', minutes: 3,
+      choices: [{ id: '1400', text: '1400' }, { id: '1500', text: '1500' }],
+      run: (f, now, [mtu]) => mtu === '1400' ? { facts: fixedBy(f, { mtu: true }, now), said: 'Done. The server now sends packets no bigger than 1400 bytes.' }
+        : { facts: { mtu: false }, said: 'The server is set to 1500 already.' },
+    },
+    { id: 'backup', group: 'Change', label: 'Move the head office to the backup line', minutes: 2, show: (f) => !f.onBackup, run: (f, now) => ({ facts: fixedBy(f, { onBackup: true }, now), said: 'On the backup line. Large transfers work there, more slowly.' }) },
+    { id: 'main', group: 'Change', label: 'Move the head office back to the main line', minutes: 2, show: (f) => f.onBackup, run: () => ({ facts: { onBackup: false }, said: 'Back on the main line.' }) },
+    { id: 'server', group: 'Change', label: 'Restart the stock server', minutes: 6, run: () => ({ facts: { weakened: true }, said: 'The server restarted. The warehouse could not scan while it did, and the download stalls as before.' }) },
+    { id: 'firewall', group: 'Change', label: 'Turn off the stock server’s firewall to test', minutes: 2, run: () => ({ facts: { weakened: true }, said: 'No difference. The firewall is now off.' }) },
+    {
+      id: 'provider', group: 'People', label: 'Open a fault with Larkline, the provider', minutes: 5, many: true,
+      choices: [
+        { id: 'change', text: 'It started after their weekend work' },
+        { id: 'ping', text: 'Ordinary ping works' },
+        { id: 'sizes', text: 'Full-size packets that may not be split get no answer' },
+      ],
+      run: (f, now, picked) => {
+        const proof = picked.includes('sizes') && f.sized
+        return { facts: { toldProvider: true, evidenceAt: f.evidenceAt || (proof ? now : 0) }, said: proof ? 'Larkline: “That points at the new circuit. We will check its packet size setting.”'
+          : picked.includes('sizes') ? 'Larkline: “Which sizes did you try?” Run the sized ping first, then call again.' : 'Larkline: “We can ping your router. The circuit is fine.”' }
+      },
+    },
+    {
+      id: 'tell', group: 'People', label: 'Tell Theo and Accounts', minutes: 2,
+      choices: [
+        { id: 'honest', text: '“Large files fail on the new line. I am working round it and will update you at 09:45.”' },
+        { id: 'restart', text: '“Restart your PC and try again.”' },
+        { id: 'network', text: '“The network is fine, ping works. It must be the stock system.”' },
+      ],
+      run: (_, __, [said]) => ({ facts: { told: said as BlackHole['told'] }, said: said === 'honest' ? 'Theo: “Thank you. I will tell the bank it may be 10:30.”' : said === 'restart' ? 'Theo: “Restarted twice. The same.”' : 'Theo: “Then why does it work from home?”' }),
+    },
+  ],
+  grade: (f, { minute }) => {
+    const working = downloads(f, minute)
+    return [
+      row('Accounts working again', 35, !working ? 0 : f.workingAt <= 30 ? 35 : 20, 'Large files moved again with time to spare.', working ? 'It works, but it took long. The backup line would have carried them while you searched.' : 'Large files still stall.'),
+      row('Found that size was the problem', 20, f.sized ? 20 : 0, 'The sized ping showed that full-size packets vanish.', 'Nobody showed that large packets were being lost. Ping with a set size and “do not fragment”.'),
+      row('Provider given proof', 20, f.evidenceAt ? 20 : f.toldProvider ? 8 : 0, 'Larkline got the sizes and fixed their circuit.', f.toldProvider ? 'Larkline was called without proof, so nothing happened on their side.' : 'The circuit is still wrong. A change on your router only works round it.'),
+      row('Nothing weakened or restarted', 10, f.weakened ? 0 : 10, 'You changed nothing that was not involved.', 'A restart or a switched-off firewall cost people and fixed nothing.'),
+      row('Accounts kept informed', 15, f.told === 'honest' ? 15 : 0, 'Theo knew what was wrong and when to expect news.', 'Theo did not get a plain answer with a time for the next update.'),
+    ]
+  },
+  lessons: [
+    'Ping working does not mean the path works. It sends small packets.',
+    'If small things work and large ones stall, test the packet size (RFC 2923 calls this a black hole).',
+    'Good ways: limit the TCP segment size, lower the MTU on the sending server, or use the backup line. Then have the provider fix the circuit.',
+    'Write down any workaround, so somebody takes it out when the real fix is in.',
+  ],
+}

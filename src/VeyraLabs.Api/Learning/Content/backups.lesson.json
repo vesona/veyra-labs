@@ -27,7 +27,7 @@
     {
       "title": "Full, incremental, differential",
       "text": [
-        "A **full** backup copies everything. An **incremental** copies what changed since the last backup of any kind: small and quick, but a restore needs the full one and every incremental after it. A **differential** copies what changed since the last full: bigger each day, and a restore needs only two.",
+        "A **full** backup copies everything. An **incremental** copies what changed since the last full or incremental backup: small and quick, but a restore needs the full one and every incremental after it. A **differential** copies what changed since the last full: bigger each day, and a restore needs only two.",
         "**Retention** says how long copies are kept. Keep some old ones: damage is often noticed weeks later."
       ]
     },
@@ -55,7 +55,7 @@
         {
           "command": "tar -xzf copy/data.tar.gz -C out",
           "output": "",
-          "note": "`x` unpacks, here into a separate folder."
+          "note": "`x` unpacks, here into `out`, an empty folder made earlier."
         },
         {
           "command": "cat out/data/orders.csv",
@@ -89,7 +89,7 @@
       "prompt": "Ransomware reaches a server and the backup share it can write to. What would have saved the data?",
       "answer": "A copy the server could not change",
       "wrong": [
-        "A second share on the same network drive",
+        "A second share the server can also write to",
         "A mirror of the server's system disk",
         "A longer password on the backup folder"
       ],

@@ -69,7 +69,7 @@ namespace VeyraLabs.Api.Services
             var (days, pace) = RhcsaSchedule.Fit(RhcsaStudy.Plan, Done, DateOnly.FromDateTime(now.LocalDateTime),
                 Date("studyStart"), Date("examDate"), Number("studyHours", 0), (int)Number("studyDays", 7));
 
-            var retries = attempts.Select(a => a.ExerciseId).Distinct().Where(NextGoIsBlind).ToArray();
+            var retries = attempts.GroupBy(a => a.ExerciseId).Where(goes => MissedLast(goes.Key, goes)).Select(goes => goes.Key).ToArray();
             var marks = new List<TaskMark>();
             var due = new List<(string Id, DateTimeOffset Since)>();
             foreach (var goes in attempts.GroupBy(a => a.ExerciseId))
@@ -126,13 +126,14 @@ namespace VeyraLabs.Api.Services
             var last = attempts.LastOrDefault(a => a.Status == "completed" && library.Find(a.ExerciseId)?.Exam is not null);
             if (last is null || Get(last.Id).Exam is not { } result) return [];
             var tasks = library.All.Where(IsRhcsaTask).ToArray();
+            var solves = attempts.Where(a => a.Status == "completed" && a.Resolved).ToArray();
+            var solved = solves.Select(a => a.ExerciseId).ToHashSet();
+            var since = solves.Where(a => a.StartedAt > last.StartedAt).Select(a => a.ExerciseId).ToHashSet();
             var picked = new List<string>();
             foreach (var area in result.Tasks.Where(t => t.Passed == false).Select(t => t.Area).Distinct())
             {
                 var here = tasks.Where(t => t.Id.Split('-')[1] == area).OrderBy(t => t.Difficulty).ThenBy(t => t.Id, StringComparer.Ordinal).ToArray();
-                var since = attempts.Where(a => a.Status == "completed" && a.Resolved && a.StartedAt > last.StartedAt).Select(a => a.ExerciseId).ToHashSet();
                 if (here.Any(t => since.Contains(t.Id))) continue;
-                var solved = attempts.Where(a => a.Status == "completed" && a.Resolved).Select(a => a.ExerciseId).ToHashSet();
                 // One not solved yet, at exam level if there is one; otherwise any from the area again.
                 var next = here.FirstOrDefault(t => !solved.Contains(t.Id) && t.Difficulty >= 3) ?? here.FirstOrDefault(t => !solved.Contains(t.Id)) ?? here.LastOrDefault();
                 if (next is not null) picked.Add(next.Id);

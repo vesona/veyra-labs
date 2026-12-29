@@ -32,10 +32,20 @@ public sealed partial class Store
     public bool CountHints(string id) => Execute(
         "UPDATE attempts SET hints=(SELECT COUNT(*) FROM hints WHERE attempt_id=$id) WHERE id=$id AND status='active'", ("$id", id)) > 0;
 
-    public AttemptRecord? FindAttempt(string id) => Query("SELECT *, EXISTS(SELECT 1 FROM writing_optional w WHERE w.attempt_id = attempts.id) FROM attempts WHERE id=$id", ReadAttempt, ("$id", id)).FirstOrDefault();
+    private const string SelectAttempts = "SELECT *, EXISTS(SELECT 1 FROM writing_optional w WHERE w.attempt_id = attempts.id) FROM attempts";
+
+    public AttemptRecord? FindAttempt(string id) => Query($"{SelectAttempts} WHERE id=$id", ReadAttempt, ("$id", id)).FirstOrDefault();
 
     /// <summary>Oldest first, which is the order proficiency is computed in.</summary>
-    public List<AttemptRecord> Attempts() => Query("SELECT *, EXISTS(SELECT 1 FROM writing_optional w WHERE w.attempt_id = attempts.id) FROM attempts ORDER BY started_at", ReadAttempt);
+    public List<AttemptRecord> Attempts() => Query($"{SelectAttempts} ORDER BY started_at", ReadAttempt);
+
+    // Finished attempts carry long results, so a question about a few of them is answered without reading all.
+
+    /// <summary>The attempts not finished yet, oldest first.</summary>
+    public List<AttemptRecord> OpenAttempts() => Query($"{SelectAttempts} WHERE status IN ('preparing','active','paused') ORDER BY started_at", ReadAttempt);
+
+    /// <summary>Every go at one exercise, oldest first.</summary>
+    public List<AttemptRecord> AttemptsAt(string exerciseId) => Query($"{SelectAttempts} WHERE exercise_id=$ex ORDER BY started_at", ReadAttempt, ("$ex", exerciseId));
 
     public void AddEvent(string attemptId, string action, string result, bool failed = false, DateTimeOffset? at = null) => Execute(
         "INSERT INTO events(attempt_id, at, action, result, failed) VALUES($a,$t,$n,$r,$f)",

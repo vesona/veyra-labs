@@ -34,19 +34,13 @@ public sealed partial class AttemptService
 
     /// <summary>Another go at a task that was missed the last time it was worked.</summary>
     private bool IsBlindRetry(AttemptRecord attempt) =>
-        library.Find(attempt.ExerciseId) is { } exercise && MissedLast(exercise, attempt);
+        MissedLast(attempt.ExerciseId, store.AttemptsAt(attempt.ExerciseId).Where(a => a.Id != attempt.Id && a.StartedAt < attempt.StartedAt));
 
-    /// <summary>Whether the next go at a task would be blind, for a list of the tasks due for a retry.</summary>
-    public bool NextGoIsBlind(string exerciseId) => library.Find(exerciseId) is { } exercise && MissedLast(exercise, null);
-
-    // The newest go that counts, before the given one if there is one.
-    private bool MissedLast(ExerciseDefinition exercise, AttemptRecord? before)
+    // Whether the newest go that counts was missed. An attempt given up before trying does not count.
+    private bool MissedLast(string exerciseId, IEnumerable<AttemptRecord> goes)
     {
-        if (!IsRhcsaTask(exercise)) return false;
-        var last = store.Attempts()
-            .Where(a => a.ExerciseId == exercise.Id && (before is null || a.Id != before.Id && a.StartedAt < before.StartedAt)
-                        && (a.Status is "completed" or "walked" || Missed(a, exercise)))
-            .MaxBy(a => a.StartedAt);
+        if (library.Find(exerciseId) is not { } exercise || !IsRhcsaTask(exercise)) return false;
+        var last = goes.Where(a => a.Status is "completed" or "walked" || Missed(a, exercise)).MaxBy(a => a.StartedAt);
         return last is not null && Missed(last, exercise);
     }
 
@@ -70,7 +64,7 @@ public sealed partial class AttemptService
             return new("AI: Concept", 0, false, "");
 
         // The answer of a finished attempt is also the answer of one that is open again.
-        var open = Open(attempt) ? attempt : store.Attempts().FirstOrDefault(a => a.ExerciseId == attempt.ExerciseId && Open(a));
+        var open = Open(attempt) ? attempt : store.OpenAttempts().FirstOrDefault(a => a.ExerciseId == attempt.ExerciseId);
         if (open is null) return new("AI: Debrief", 0, false, "");
         if (IsBlindRetry(open)) return new("AI: Locked (Blind Retry)", 0, true, RetryWhy);
         if (open.Id != attempt.Id) return new("AI: Locked (task open again)", 0, true, "This task is open again, so its review waits until you finish it.");
@@ -90,7 +84,7 @@ public sealed partial class AttemptService
     {
         if (ModeOf(attemptId) is { Locked: true } mode) throw new LabException(mode.Why, 409);
         // With no task named, a blind retry somewhere still counts: the question could be about it.
-        if (string.IsNullOrEmpty(attemptId) && store.Attempts().Any(a => Open(a) && IsBlindRetry(a)))
+        if (string.IsNullOrEmpty(attemptId) && store.OpenAttempts().Any(IsBlindRetry))
             throw new LabException("A blind retry is open. Finish it or give it up first.", 409);
     }
 

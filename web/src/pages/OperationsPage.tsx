@@ -12,9 +12,10 @@ const AREAS = [
 export default function OperationsPage() {
   return (
     <Page title="SOC and NOC" subtitle="A SOC (security operations center) watches for attacks. A NOC (network operations center) keeps a network working.">
-      <div className="grid gap-x-10 gap-y-10 md:grid-cols-3">
+      {/* The three share their rows, so the buttons line up whatever the length of the text. */}
+      <div className="grid gap-x-10 gap-y-10 md:grid-cols-3 md:grid-rows-[auto_auto_auto_auto] md:gap-y-0">
         {AREAS.map((a) => (
-          <section key={a.to} aria-label={a.title} className="flex flex-col items-start">
+          <section key={a.to} aria-label={a.title} className="grid content-start justify-items-start md:row-span-4 md:grid-rows-subgrid">
             <h2 className="font-serif text-xl font-semibold">{a.title}</h2>
             <p className="mt-1 mb-4 text-muted">{a.note}</p>
             <Button asChild><Link to={a.to}>{a.open}</Link></Button>

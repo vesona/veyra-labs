@@ -5,7 +5,7 @@
   "category": "Support",
   "difficulty": 2,
   "estimatedMinutes": 15,
-  "ticket": "Nadia Rossi cannot sign in to the booking system this morning. A copy of HR's note and the system's database, booking.db, are in the folder booking in your home folder. Find out why, correct what is wrong and nothing else, and write the ticket note.",
+  "ticket": "Nadia Rossi cannot sign in to the booking system {when}. A copy of HR's note and the system's database, booking.db, are in the folder booking in your home folder. Find out why, correct what is wrong and nothing else, and write the ticket note.",
   "learningObjectives": [
     "Look records up with SELECT and a WHERE that names one person",
     "Change one row and prove that only one changed"
@@ -14,7 +14,12 @@
     "support",
     "log-analysis"
   ],
-  "variables": {},
+  "variables": {
+    "when": [
+      "this morning",
+      "since Monday"
+    ]
+  },
   "operations": [
     {
       "op": "install_home_file",

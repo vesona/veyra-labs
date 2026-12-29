@@ -93,9 +93,9 @@
       "prompt": "A page loads with `curl` on the server itself, but a colleague's PC is refused at once. What is a likely cause?",
       "answer": "It listens only on the loopback address",
       "wrong": [
-        "The colleague's screen is too small for it",
-        "The server has two processors instead of one",
-        "The page was opened too many times today"
+        "The service is not enabled to start at boot",
+        "A firewall silently drops the packets on the way",
+        "The server has no default route set at all"
       ],
       "why": "Loopback answers only the machine itself."
     }

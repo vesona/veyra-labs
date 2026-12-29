@@ -178,8 +178,8 @@ if [ "$ID" = ubuntu ]; then
     python3 -m http.server 8081 --bind 0.0.0.0 >/dev/null 2>&1 & all=$!; sleep 1
     t "ports: ss -ltnp shows address and program" 'ss -ltnp' '127.0.0.1:8080.*python3'
     t "ports: 200 locally" 'curl -si http://127.0.0.1:8080/ | head -1' '200'
-    t "ports: nothing on 80 is refused" 'curl -sS http://127.0.0.1:80/' 'Could not connect|refused'
-    t "addresses, question bind-one: a service on one address is not reachable on another" 'curl -sS --max-time 5 http://10.0.2.15:8080/' 'Could not connect|refused'
+    t "ports: nothing on 80 is refused" 'curl -sS http://127.0.0.1:80/' "Could(n't| not) connect|refused"
+    t "addresses, question bind-one: a service on one address is not reachable on another" 'curl -sS --max-time 5 http://10.0.2.15:8080/' "Could(n't| not) connect|refused"
     t "addresses: 0.0.0.0 answers on every address" 'curl -so /dev/null -w "%{http_code}" http://10.0.2.15:8081/' '200'
     t "question curl -f fails on 404" 'curl -so /dev/null http://127.0.0.1:8080/no; echo $?; curl -sfo /dev/null http://127.0.0.1:8080/no; echo $?' '^0.22'
     t "firewalls: a drop rule times out" 'nft add table inet f; nft add chain inet f input "{ type filter hook input priority 0; }"; nft add rule inet f input tcp dport 8081 drop; curl -sS --max-time 3 http://127.0.0.1:8081/; nft list ruleset' 'timed out.*dport 8081 drop'
@@ -195,15 +195,17 @@ if [ "$ID" = ubuntu ]; then
     t "question /etc/hosts ignored without files in nsswitch" 'cp /etc/nsswitch.conf n.bak; sed -i "s/^hosts:.*/hosts: dns/" /etc/nsswitch.conf; getent hosts db.example.internal || echo none; cp n.bak /etc/nsswitch.conf' 'none'
 
     # SSH.
-    mkdir -p /run/sshd /root/.ssh; ssh-keygen -A >/dev/null
+    install -d -m 755 /run/sshd; mkdir -p /root/.ssh; ssh-keygen -A >/dev/null
     t "ssh-keys: StrictModes is on by default" 'sshd -T' 'strictmodes yes'
-    t "ssh-keys: keyboard-interactive is its own setting" 'sshd -T' 'kbdinteractiveauthentication'
+    t "ssh-keys: keyboard-interactive is its own setting" 'sshd -T' 'kbdinteractiveauthentication no'
     t "ssh-keys: two files, fingerprint" 'rm -f key key.pub; ssh-keygen -q -t ed25519 -N "" -f key; ls key key.pub; ssh-keygen -lf key.pub' 'key.*key.pub.*SHA256'
     t "ssh-keys: a key others can read is refused" 'chmod 644 key; ssh-keygen -y -f key' 'too open|UNPROTECTED'
     t "linux-signins: the service is ssh" 'systemctl cat ssh' 'sshd'
     t "linux-signins: rsyslog writes auth.log" 'systemctl start rsyslog; logger -p authpriv.info claim-mark; sleep 1; cat /var/log/auth.log' 'claim-mark'
-    t "linux-signins: last is not installed on 26.04" 'command -v last || echo absent' 'absent'
-    t "linux-signins: no lastb on 26.04" 'command -v lastb || echo absent' 'absent'
+    if [ "$VERSION_ID" = 26.04 ]; then
+        t "linux-signins: last is not installed on 26.04" 'command -v last || echo absent' 'absent'
+        t "linux-signins: no lastb on 26.04" 'command -v lastb || echo absent' 'absent'
+    fi
     t "missing-evidence: auditd comes from the package auditd" 'apt-cache show auditd 2>/dev/null || dpkg -s auditd' 'auditd'
     na "missing-evidence: audit rules and ausearch" "auditd cannot run in a container"
 
@@ -213,6 +215,13 @@ if [ "$ID" = ubuntu ]; then
     t "sudo-rules: sudo -l lists rules" 'runuser -u maria -- sudo -n -l' 'systemctl restart web'
     t "users: Ubuntu admin group is sudo" 'grep -h "^%" /etc/sudoers' '%sudo'
     t "redirection: sudo echo > file is refused, tee works" 'echo "maria ALL=(root) NOPASSWD: ALL" > /etc/sudoers.d/m; chmod 440 /etc/sudoers.d/m; runuser -u maria -- bash -c "sudo -n echo x > /etc/claimfile; echo x | sudo -n tee /etc/claimfile"; cat /etc/claimfile' 'Permission denied.*x'
+
+    t "sudo-rules, linux-account-changes: the log names who, the terminal, where, as whom and what" 'script -qc "runuser -u maria -- sudo -n /usr/bin/id" /dev/null >/dev/null; sleep 1; journalctl -t sudo --no-pager | grep "COMMAND=/usr/bin/id"' 'maria : .*TTY=(/dev/)?pts/[0-9]+ ; PWD=.* ; USER=root ; COMMAND=/usr/bin/id' script
+    t "linux-account-changes: the line for sudo -i shows only the shell" 'script -qc "runuser -u maria -- sudo -n -i true" /dev/null >/dev/null; sleep 1; journalctl -t sudo --no-pager | grep COMMAND= | tail -1' 'COMMAND=(/usr)?/bin/(ba)?sh' script
+    t "password-storage: Ubuntu stores yescrypt hashes" 'echo "guest:Longpass-4411" | chpasswd; getent shadow guest' '^guest:\$y\$'
+    t "password-storage: the hashes shown for hello and Hello" 'echo -n hello | sha256sum; echo -n Hello | sha256sum' '^2cf24dba.*185f8db3'
+    t "sign-in-gates: what su says for an expired account" 'chage -E 0 guest; su - guest -c true; chage -E -1 guest' 'account has expired.*su: Authentication failure'
+    t "timers: a weekday schedule" 'systemd-analyze calendar "Mon..Fri 09:00"' 'Mon\.\.Fri \*-\*-\* 09:00:00'
 
     # Packages, cron, mounts.
     t "packages: dpkg -S names the owner" 'dpkg -S /usr/bin/grep' '^grep:'

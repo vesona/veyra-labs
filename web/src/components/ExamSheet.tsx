@@ -21,12 +21,17 @@ export default function ExamSheet({ attempt, busy, failure, handIn, again }:
   const running = attempt.status === 'active'
   // Handing in happens at the foot of a long list, and the result is at the top.
   const top = useRef<HTMLHeadingElement>(null)
+  const ran = useRef(running)
   useEffect(() => {
-    if (!running) top.current?.scrollIntoView({ block: 'nearest' })
+    if (running) return
+    top.current?.scrollIntoView({ block: 'nearest' })
+    // The button that handed it in is gone, so the keyboard starts again at the result.
+    if (ran.current) top.current?.focus({ preventScroll: true })
+    ran.current = false
   }, [running])
   return (
     <>
-      <h1 ref={top} className="font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
+      <h1 ref={top} tabIndex={-1} className="outline-none font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
       <p className="reading mt-3 border-y border-ink py-4">{attempt.ticket}</p>
       {running ? <Running attempt={attempt} busy={busy} handIn={handIn} />
         : attempt.debrief ? <Results tasks={exam.tasks} />
@@ -44,11 +49,15 @@ export default function ExamSheet({ attempt, busy, failure, handIn, again }:
   )
 }
 
+/** Minutes left at which a screen reader is told about the clock, which it would not hear otherwise. */
+const TOLD = [1, 5, 10, 30]
+
 function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; handIn: () => Promise<void> }) {
   const { tasks, endsAt, minutes } = attempt.exam!
   // Which tasks the learner has ticked off. It is their own note and is not graded.
   const [done, setDone] = useRemembered<string[]>(`exam.${attempt.id}.done`, [])
   const left = useSecondsLeft(endsAt)
+  const under = TOLD.find((m) => left <= m * 60)
   // When the time is up it hands itself in, once. The terminal has already stopped taking input.
   const sent = useRef(false)
   useEffect(() => {
@@ -62,6 +71,7 @@ function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; h
     <div data-exam-running>
       <div className="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-4 border-b border-ink bg-surface py-2">
         <p className={cn('font-mono text-2xl tabular-nums', left <= 600 && 'text-warn')}><span className="sr-only">Time left </span>{clock(left)}</p>
+        <p role="status" className="sr-only">{under && `Less than ${under} ${under === 1 ? 'minute' : 'minutes'} left.`}</p>
         <p className="text-sm text-muted">{done.length} of {tasks.length} ticked</p>
       </div>
       <ul className="mt-3 list-disc pl-5 text-sm text-muted">
@@ -73,7 +83,7 @@ function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; h
       <ol className="mt-5">
         {tasks.map((task, i) => (
           <li key={task.id} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-t border-line py-3">
-            <input type="checkbox" className="mt-1.5 justify-self-center" aria-label={`Task ${i + 1} is done`} checked={done.includes(task.id)}
+            <input type="checkbox" className="mt-1.5 scroll-mt-16 justify-self-center" aria-label={`Task ${i + 1} is done`} checked={done.includes(task.id)}
               onChange={(e) => setDone(e.target.checked ? [...done, task.id] : done.filter((id) => id !== task.id))} />
             <div className="min-w-0">
               <p className="label">Task {i + 1}</p>

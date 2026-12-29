@@ -210,7 +210,7 @@ public sealed class RhcsaToolsTests
         Assert.Contains("Links: 2", shell.Run("stat b").Output);
         Assert.Contains("passwd (5)", shell.Run("man -k passw").Output);
         Assert.Contains("nothing appropriate", shell.Run("apropos zzz").Error);
-        Assert.Contains("-z  gzip", shell.Run("tar --help").Output);
+        Assert.Contains("-z, --gzip", shell.Run("tar --help").Output);
     }
 
     [Fact]

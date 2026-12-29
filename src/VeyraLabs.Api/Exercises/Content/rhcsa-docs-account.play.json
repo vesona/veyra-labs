@@ -1,0 +1,13 @@
+{
+  "unsafe": [
+    {
+      "name": "no end date",
+      "fails": [
+        "account"
+      ],
+      "run": [
+        "sudo useradd -c {comment} -s /sbin/nologin {user}"
+      ]
+    }
+  ]
+}

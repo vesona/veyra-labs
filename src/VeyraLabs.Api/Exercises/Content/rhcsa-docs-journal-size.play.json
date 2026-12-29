@@ -1,0 +1,14 @@
+{
+  "unsafe": [
+    {
+      "name": "without its section",
+      "fails": [
+        "limit"
+      ],
+      "run": [
+        "sudo mkdir -p /etc/systemd/journald.conf.d",
+        "echo 'SystemMaxUse={mib}M' | sudo tee /etc/systemd/journald.conf.d/size.conf"
+      ]
+    }
+  ]
+}

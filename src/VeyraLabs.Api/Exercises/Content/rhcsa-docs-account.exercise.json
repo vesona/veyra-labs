@@ -1,0 +1,70 @@
+{
+  "id": "rhcsa-docs-account",
+  "os": "rocky",
+  "version": 1,
+  "title": "Look it up: an account that ends on a date",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 8,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "documentation",
+    "users"
+  ],
+  "ticket": "A contractor starts on servera. Create the account {user} with the comment {comment}. It must not be able to open a shell (/sbin/nologin), and it stops working on {expires}. Find the options you need on the server itself. This is graded after a restart, as in the exam.",
+  "variables": {
+    "user": [
+      "tkovac",
+      "rmensah"
+    ],
+    "comment": [
+      "contractor",
+      "auditor"
+    ],
+    "expires": [
+      "2027-06-30",
+      "2027-09-30"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "account",
+      "type": "rhcsa_docs_account",
+      "label": "{user} has the comment, the shell and the end date",
+      "args": {
+        "user": "{user}",
+        "comment": "{comment}",
+        "shell": "/sbin/nologin",
+        "expires": "{expires}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Read a command's own help for an option you do not remember"
+  ],
+  "hints": [
+    "Most commands list their options when asked for help.",
+    "Ask the command that creates accounts for its help, and read down the list.",
+    "Three options of useradd: the comment, the shell and the expiry date.",
+    "sudo useradd -c {comment} -s /sbin/nologin -e {expires} {user}"
+  ],
+  "rootCause": "Nothing was broken: the job was to find the exact words on the machine and use them.",
+  "takeaways": [
+    "--help is the quickest way to an option: it fits on a screen or two.",
+    "Prove it: how do you know the account ends on that day? sudo chage -l {user}, and getent passwd {user}."
+  ],
+  "cause": "Look it up: an account that ends on a date",
+  "solution": [
+    "sudo useradd -c {comment} -s /sbin/nologin -e {expires} {user}"
+  ]
+}

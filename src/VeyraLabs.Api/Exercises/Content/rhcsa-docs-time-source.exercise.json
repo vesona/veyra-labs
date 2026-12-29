@@ -1,0 +1,61 @@
+{
+  "id": "rhcsa-docs-time-source",
+  "os": "rocky",
+  "version": 1,
+  "title": "Look it up: one time server, synchronised quickly",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 12,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "documentation",
+    "systems"
+  ],
+  "ticket": "servera must take its time from {server} and from no other source. After the service starts, the first synchronisation should take seconds, not minutes. Keep it that way after a restart. Use only the documentation on the server.",
+  "variables": {
+    "server": [
+      "ntp.lab.example.com",
+      "time.lab.example.com"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "source",
+      "type": "rhcsa_docs_time_source",
+      "label": "{server} is the only time source, with a quick first synchronisation",
+      "args": {
+        "server": "{server}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Choose between two similar directives by reading their manual text",
+    "Find the option that does what a sentence describes"
+  ],
+  "hints": [
+    "Find the configuration file of the time service and read its manual page.",
+    "In man chrony.conf, compare the server and pool directives, then search for burst.",
+    "Replace the pool line with one server line that has the option for a quick start, then restart chronyd.",
+    "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf; sudo systemctl restart chronyd"
+  ],
+  "rootCause": "Nothing was broken: the job was to find the exact words on the machine and use them.",
+  "takeaways": [
+    "Read what an option does, not only its name: several look alike.",
+    "Prove it: how do you know which source is used? chronyc sources, and systemctl is-enabled chronyd."
+  ],
+  "cause": "Look it up: one time server, synchronised quickly",
+  "solution": [
+    "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf",
+    "sudo systemctl restart chronyd"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "unsafe": [
+    {
+      "name": "old sources left in",
+      "fails": [
+        "source"
+      ],
+      "run": [
+        "echo 'server {server} iburst' | sudo tee -a /etc/chrony.conf",
+        "sudo systemctl restart chronyd"
+      ]
+    }
+  ]
+}

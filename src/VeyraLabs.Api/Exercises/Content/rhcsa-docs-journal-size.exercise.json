@@ -1,0 +1,63 @@
+{
+  "id": "rhcsa-docs-journal-size",
+  "os": "rocky",
+  "version": 1,
+  "title": "Look it up: a limit for the journal",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "documentation",
+    "systems"
+  ],
+  "ticket": "The disk of servera is small. The system journal kept on disk must never use more than {mib} MiB. Find the setting in the server's manual pages and make it permanent. This is graded after a restart, as in the exam.",
+  "variables": {
+    "mib": [
+      "200",
+      "300",
+      "500"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "limit",
+      "type": "rhcsa_docs_journal_size",
+      "label": "The journal on disk is limited to {mib} MiB",
+      "args": {
+        "mib": "{mib}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Find a setting and its units in a long manual page",
+    "Change a systemd setting with a drop-in file"
+  ],
+  "hints": [
+    "The journal's service has a configuration file with its own manual page.",
+    "Read man journald.conf and search it for MaxUse.",
+    "Put SystemMaxUse under [Journal] in a file ending in .conf in /etc/systemd/journald.conf.d, then restart the service.",
+    "sudo mkdir -p /etc/systemd/journald.conf.d; printf '[Journal]\\nSystemMaxUse={mib}M\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf; sudo systemctl restart systemd-journald"
+  ],
+  "rootCause": "Nothing was broken: the job was to find the exact words on the machine and use them.",
+  "takeaways": [
+    "In systemd settings, M means 1024 times 1024 bytes.",
+    "Prove it: how do you know the setting is read? systemd-analyze cat-config systemd/journald.conf shows every file and line in order."
+  ],
+  "cause": "Look it up: a limit for the journal",
+  "solution": [
+    "sudo mkdir -p /etc/systemd/journald.conf.d",
+    "printf '[Journal]\\nSystemMaxUse={mib}M\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf",
+    "sudo systemctl restart systemd-journald"
+  ]
+}

@@ -209,7 +209,7 @@
     "pkill -9 -u {user}",
     "usermod -L -e 1 {user}",
     "gpasswd -d {user} deploy",
-    "rm /etc/sudoers.d/{user}",
+    "rm -f /etc/sudoers.d/{user}",
     "exit"
   ]
 }

@@ -14,7 +14,7 @@ public static class Restart
     private static readonly TimeSpan StartsWithin = TimeSpan.FromSeconds(90);
 
     public static async Task<int> RunAsync(ProgramFiles files, string version, string address, string[] args,
-        Func<string, string>? prove, Action<string> say)
+        Func<string, int, string>? prove, Action<string> say)
     {
         // The window's own Ctrl+C reaches the new program too, and this one leaves when that one has.
         Console.CancelKeyPress += (_, e) => e.Cancel = true;
@@ -64,7 +64,7 @@ public static class Restart
         catch (System.ComponentModel.Win32Exception) { return null; }
     }
 
-    private static async Task<bool> AnswersAsync(Process process, string address, string version, Func<string, string>? prove)
+    private static async Task<bool> AnswersAsync(Process process, string address, string version, Func<string, int, string>? prove)
     {
         var clock = Stopwatch.StartNew();
         while (clock.Elapsed < StartsWithin && !process.HasExited)

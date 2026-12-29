@@ -5,11 +5,14 @@ namespace VeyraLabs.Api.Ai;
 
 /// <summary>
 /// Keeps the AI server's key unreadable on disk. On Windows it is encrypted for the signed-in user, so a copy of the
-/// database is no use to anyone else. Other systems have nothing like it built in, and the key is stored as written.
+/// database is no use to anyone else. Other systems have nothing like it built in, and the key is stored as written,
+/// which Settings says beside the box for it.
 /// </summary>
 public static class KeyVault
 {
     private const string Mark = "dpapi:";
+
+    public static bool Encrypts => OperatingSystem.IsWindows();
 
     public static string Seal(string key) => key.Length == 0 || !OperatingSystem.IsWindows()
         ? key

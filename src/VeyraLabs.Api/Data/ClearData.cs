@@ -66,6 +66,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
         .Distinct(StringComparer.OrdinalIgnoreCase);
     private IEnumerable<string> FailedBuilds =>
         Existing(Path.Combine("images", "last-failed-vmware.log"), Path.Combine("images", "last-failed-console.log"));
+    private IEnumerable<string> BeforeUpdate => Existing(Services.Updating.Updater.CopyName);
     private IEnumerable<string> Key => Existing(Path.Combine("ssh", "veyralabs_ed25519"), Path.Combine("ssh", "veyralabs_ed25519.pub"));
 
     private IEnumerable<string> CaseFiles
@@ -141,6 +142,8 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
             new("activity", Setup, "Activity log", Count(logged, "entry", "entries"), "The list of what ran in the background, and logs of a VM that failed to build.",
                 ActivityTables.Sum(t => store.Measure(t).Bytes) + Size(FailedBuilds), logged == 0 && !FailedBuilds.Any()),
             new("image", Files, "Downloaded Ubuntu image", Image.Any() ? "Downloaded" : "Not downloaded", "Creating a VM automatically downloads it again.", Size(Image), !Image.Any()),
+            new("before-update", Files, "Copy from before the last update", BeforeUpdate.Any() ? "Present" : "Not made",
+                "Holds your work and app setup as they were then, even what you delete above.", Size(BeforeUpdate), !BeforeUpdate.Any()),
             new("key", Files, "Lab SSH key", Key.Any() ? "Present" : "Not made", "", Size(Key), !Key.Any(),
                 Key.Any() ? "Without the key Veyra Labs cannot sign in to VMs set up with it. Their setup would have to be run again." : ""),
         ];
@@ -180,6 +183,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
             if (chosen.Contains("investigations")) files.AddRange(CaseFiles.Concat(Tuning));
             if (chosen.Contains("preferences")) files.AddRange(VmSettings);
             if (chosen.Contains("image")) files.AddRange(Image);
+            if (chosen.Contains("before-update")) files.AddRange(BeforeUpdate);
             if (chosen.Contains("key")) files.AddRange(Key);
             if (chosen.Contains("activity")) files.AddRange(FailedBuilds);
             foreach (var file in files)

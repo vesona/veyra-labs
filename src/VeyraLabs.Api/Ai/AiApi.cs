@@ -79,5 +79,5 @@ public static class AiApi
     private static SavedServer[] Choices(AiSettings s) =>
         [.. (s.Saved ?? []).Where(k => k.Server != ChoiceOf(s)), new SavedServer(ChoiceOf(s), s.Endpoint, s.ApiKey)];
     private static AiView Show(AiSettings s) => new(s.Endpoint, s.Model, s.Temperature, s.MaxTokens, s.TimeoutSeconds, s.ApiKey.Length > 0, ChoiceOf(s),
-        [.. Choices(s).Select(k => new AiChoice(k.Server, k.Endpoint, k.ApiKey.Length > 0))], CloudProviders.All);
+        [.. Choices(s).Select(k => new AiChoice(k.Server, k.Endpoint, k.ApiKey.Length > 0))], CloudProviders.All, KeyVault.Encrypts);
 }

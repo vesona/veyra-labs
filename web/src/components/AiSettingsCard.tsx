@@ -3,13 +3,13 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { post, request, useApi } from '../lib/api'
 import { Hint } from './disclosure'
 import ModelAbilities from './ModelAbilities'
-import QuickConnect, { type Found } from './QuickConnect'
+import QuickConnect, { KeyStorage, type Found } from './QuickConnect'
 import { Alert, Button, Section } from './ui'
 
 type Server = 'lmstudio' | 'unsloth' | 'basalt' | 'cloud' | 'other'
 type Provider = { name: string; endpoint: string; note: string }
 type Settings = { endpoint: string; model: string; temperature: number; maxTokens: number; timeoutSeconds: number; hasApiKey: boolean
-  server: Server; servers: { server: Server; endpoint: string; hasApiKey: boolean }[]; providers: Provider[] }
+  server: Server; servers: { server: Server; endpoint: string; hasApiKey: boolean }[]; providers: Provider[]; keysEncrypted: boolean }
 type Report = { ok: boolean; problem: string; message: string; models: string[] }
 
 /** Connection settings by default; `advanced` shows the generation limits instead. Saving either keeps the other. */
@@ -128,7 +128,6 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
           <p>What you use with AI leaves this computer and goes to {provider?.name}. That includes your questions and writing, the problem’s ticket, your hints and notes, and facts from the app. The lab partner sends screen and terminal text only if you allow it there.</p>
           <p>{provider?.name} may charge for each request. Never type real passwords or private details.</p>
           {provider?.note && <p>{provider.note}</p>}
-          <p>Your key is encrypted for your account on Windows. On other systems it is saved as plain text in the app’s data folder.</p>
           <label className="flex items-start gap-2">
             <input type="checkbox" className="mt-0.5" required checked={confirmed} disabled={!!savedFor('cloud')} onChange={(e) => setAgreed(e.target.checked)} />
             <span>Send this to {provider?.name}</span>
@@ -165,6 +164,7 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
         <label className="sm:col-span-3">{cloud ? `Your ${provider?.name} key` : 'Key, if the server asks for one'} {keyed && <span className="text-muted">(one is saved; leave blank to keep it)</span>}
           <input type="password" autoComplete="off" className="mt-1" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={form.server === 'unsloth' ? 'sk-unsloth-…' : cloud ? 'Paste the key' : form.server === 'lmstudio' ? 'Not needed for LM Studio' : ''} />
         </label>
+        <KeyStorage encrypted={form.keysEncrypted} />
         {form.server === 'unsloth' && (
           <p className="flex flex-wrap items-center gap-3 text-sm text-muted sm:col-span-3">Unsloth gives you a key that starts with sk-unsloth-.
             <Button type="button" size="sm" variant="secondary" disabled={!!busy} onClick={() => void test()}>Test this key</Button></p>

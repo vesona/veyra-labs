@@ -6,7 +6,7 @@ import { Alert, Button } from './ui'
 
 export type Found = { name: string; endpoint: string; needsKey: boolean; models: number }
 type Report = { ok: boolean; problem: string; message: string }
-type Current = { endpoint: string; temperature: number; maxTokens: number; timeoutSeconds: number }
+type Current = { endpoint: string; temperature: number; maxTokens: number; timeoutSeconds: number; keysEncrypted: boolean }
 
 const origin = (address: string) => { try { return new URL(address).origin } catch { return address } }
 const CHOICE: Record<string, string> = { 'LM Studio': 'lmstudio', Unsloth: 'unsloth', Basalt: 'basalt' }
@@ -16,6 +16,13 @@ const KEY_STEPS: Record<string, string> = {
   Unsloth: 'In Unsloth, click your picture at the bottom left, then Settings, API & Deploy. Under Access tokens, type any name and press Create token. Copy the key straight away, as it is shown only once.',
   Basalt: 'Paste the key Basalt was started with (--api-key).',
   'LM Studio': 'LM Studio asks for a token when authentication is on. Make one in the server settings on its Developer page.',
+}
+
+/** Said wherever a key is typed. Only Windows has something built in to encrypt it with. */
+export function KeyStorage({ encrypted }: { encrypted: boolean }) {
+  return <p className="max-w-[68ch] text-sm text-muted sm:col-span-3">{encrypted
+    ? 'Your key is saved on this computer, encrypted for your Windows account.'
+    : 'Your key is saved on this computer as plain text. Other accounts cannot open the app’s data folder, but a backup of it will hold the key.'}</p>
 }
 
 /**
@@ -87,6 +94,7 @@ export default function QuickConnect({ current, onConnected, children }:
                     value={keys[server.endpoint] ?? ''} onChange={(e) => setKeys({ ...keys, [server.endpoint]: e.target.value })} />
                 </label>
               )}
+              {server.needsKey && <KeyStorage encrypted={current.keysEncrypted} />}
               <Button type="submit" className="mt-3" disabled={!!busy}>
                 {busy === server.endpoint && <Loader2 size={16} className="animate-spin" />} Connect to {server.name}
               </Button>

@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using VeyraLabs.Api;
 using Xunit;
 
@@ -63,10 +66,36 @@ public class SecondCopyTests
         listener.Start();
         var answering = Answer(listener, """{"current":"0.6.2"}""");
         string? opened = null;
-        var stops = await SecondCopy.StopsHereAsync($"http://127.0.0.1:{PortOf(listener)}", _ => { }, url => opened = url, nonce => "expected");
+        var stops = await SecondCopy.StopsHereAsync($"http://127.0.0.1:{PortOf(listener)}", _ => { }, url => opened = url, (nonce, port) => "expected");
         await answering;
         Assert.True(stops);
         Assert.Null(opened);
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    public async Task A_running_copy_is_opened_only_when_its_proof_is_for_this_port(int away, bool opened)
+    {
+        var signIn = new SignIn(Directory.CreateTempSubdirectory("veyralabs-proof-").FullName);
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var app = builder.Build();
+        // One port away, it passes on what the real app answers there.
+        app.MapGet("/api/running", (HttpContext context) =>
+        {
+            context.Response.Headers[SecondCopy.ProofHeader] = signIn.Proof(context.Request.Headers["X-Nonce"].ToString(), context.Connection.LocalPort + away);
+            context.Response.Headers["X-Proof"] = signIn.OldProof(context.Request.Headers["X-Nonce"].ToString());
+            return Results.Text("""{"current":"1.0.0"}""", "application/json");
+        });
+        await app.StartAsync();
+
+        var open = new List<string>();
+        Assert.True(await SecondCopy.StopsHereAsync(app.Urls.Single(), _ => { }, open.Add, signIn.Proof));
+        Assert.Equal(opened, open.Count == 1);
+        // The old proof signs any question, and must not be a way to get the new one.
+        foreach (var asked in new[] { "5180:x", "for port 5180:x", " for port 5180:x" })
+            Assert.NotEqual(signIn.Proof("x", 5180), signIn.OldProof(asked));
     }
 
     [Theory]

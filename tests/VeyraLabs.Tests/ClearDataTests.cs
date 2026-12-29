@@ -30,6 +30,7 @@ public sealed class ClearDataTests
         var other = Write(app, "holiday.txt");
         var image = Write(app, "images", "ubuntu-26.04-server-cloudimg-amd64.ova");
         var key = Write(app, "ssh", "veyralabs_ed25519");
+        var beforeUpdate = Write(app, "before-update.db");
         await client.PostAsync("/api/studio/sessions", null);
 
         Assert.Equal(HttpStatusCode.BadRequest, (await Clear(client, "yes", "image")).StatusCode);
@@ -41,7 +42,9 @@ public sealed class ClearDataTests
 
         Assert.False(File.Exists(caseFile));
         Assert.False(File.Exists(image));
-        Assert.True(File.Exists(key) && File.Exists(notMine) && File.Exists(other));
+        Assert.True(File.Exists(key) && File.Exists(notMine) && File.Exists(other) && File.Exists(beforeUpdate));
+        Assert.Equal(HttpStatusCode.OK, (await Clear(client, DataCleaner.Phrase, "before-update")).StatusCode);
+        Assert.False(File.Exists(beforeUpdate));
         Assert.NotEqual("[]", await client.GetStringAsync("/api/studio/sessions"));
     }
 

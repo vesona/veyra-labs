@@ -120,6 +120,8 @@ public sealed class UpdaterTests : IDisposable
     public async Task A_genuine_release_takes_the_programs_place_and_asks_for_a_restart()
     {
         var world = World();
+        var database = Path.Combine(world.Data, "veyralabs.db");
+        new Store(database).SaveAiSettings(new() { ApiKey = "sk-kept", Model = "my-model" });
         world.Updater.Start(new(Version, true));
         await world.Updater.Work;
 
@@ -128,7 +130,9 @@ public sealed class UpdaterTests : IDisposable
         Assert.Equal("old", File.ReadAllText(world.Files.Previous));
         Assert.True(world.Life.Stopped);
         Assert.NotNull(world.Updater.Swapped);
-        Assert.True(File.Exists(Path.Combine(world.Data, "before-update.db")));
+        // The copy of the learner's work is made without the AI settings, which are still there in the real one.
+        Assert.DoesNotContain("my-model", File.ReadAllText(Path.Combine(world.Data, Updater.CopyName)));
+        Assert.Equal("sk-kept", new Store(database).AiSettings().ApiKey);
     }
 
     [Theory]

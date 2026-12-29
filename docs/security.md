@@ -6,12 +6,20 @@ Veyra Labs is a single-user tool for your own computer.
 - A browser signs in once with a code from a file in the data folder, which only your account can read. Opening the
   app signs your browser in by itself. This keeps other accounts on the computer out. It is not protection against
   programs already running as you.
+- What your browser keeps after signing in works only from your own account. The app asks Windows or Linux whose
+  program is calling, so it is no use to another account that gets hold of it.
+- On Linux, other accounts can see the address your browser is opened with. The app accepts it only from your own
+  account (or root). If Linux does not say who is asking, the browser asks for the code instead.
+- While the app is closed, another account could put its own page at the same address. Start Veyra Labs and let it open
+  the page, and close any tab that you loaded while it was closed.
+- To sign every browser out, close the app and delete `sign-in-code.txt` in the data folder.
 - Lab VMs should be disposable: the lab user has passwordless sudo, and exercises deliberately break things.
 - Use **NAT** while installing a VM and **Host-only** for exercises. Avoid Bridged, which puts the VM on your
   home network. Host-only still lets the VM reach services on your computer that listen on that network.
 - The lab SSH key has no passphrase. Do not use it for anything else.
 - History and explanations are stored unencrypted in the data folder. An AI API key is encrypted for your account on
-  Windows (DPAPI) and stored unencrypted elsewhere. Settings, Advanced, Delete data can remove them.
+  Windows (DPAPI) and stored as plain text elsewhere, which Settings says beside the box. On Linux other accounts cannot
+  open the folder, but a backup of it holds the key. Settings, Advanced, Delete data can remove them.
 - If you turn on update checks, or press Check now, the app asks GitHub for the list of releases. It sends nothing
   about you or the computer beyond what any web request shows, and never downloads or installs anything by itself.
 - **Update now** replaces the program only when you press it. The new one must be listed, with its checksum, in a
@@ -26,7 +34,8 @@ Veyra Labs is a single-user tool for your own computer.
   - It says nothing about the first download. Windows does not know the maker, as the program has no code-signing
     certificate.
   - If the new program does not start, the old one is put back. It stays beside the new one as
-    `VeyraLabs.Api.previous`, and `before-update.db` in the data folder is your progress from before the update.
+    `VeyraLabs.Api.previous`, and `before-update.db` in the data folder is your progress from before the update,
+    without the AI settings. Delete data lists it, as it still holds work you delete elsewhere.
 - The Ubuntu image for a new lab VM is checked against the checksum list on `cloud-images.ubuntu.com`, fetched over
   HTTPS. The list's signature is not checked.
 - A VM can be registered with an SSH key other than the lab key, as `tools/play.mjs` does. The app uses it only to sign
@@ -41,5 +50,6 @@ Veyra Labs is a single-user tool for your own computer.
 - A change record and the app's list of what changed are sent to a server that is not on this computer only after
   you tick the box beside the button, the same rule as the lab partner's screen text.
 - A PowerShell script task runs your script on your computer, as you. It can change anything you can, so read it first.
-  It is off until you allow it, and needs a code from a file that only your account can read.
+  It is off until you allow it, and needs a code from a file that only your account can read. The code is
+  new each time the app starts.
 - The setup script gives whoever holds the lab key root access to that VM. Read it before you run it.

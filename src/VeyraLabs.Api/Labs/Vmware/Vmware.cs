@@ -18,9 +18,13 @@ public static class LocalPaths
     /// running the app, even when all that is asked is whether the file is there.
     /// </summary>
     public static string Require(string path) =>
-        OperatingSystem.IsWindows() && path.Replace('/', '\\').StartsWith(@"\\", StringComparison.Ordinal)
+        OperatingSystem.IsWindows() && Elsewhere(path.Replace('/', '\\'))
             ? throw new LabException("Network paths are not supported. Use a folder on this computer.")
             : path;
+
+    // Windows reads \??\ as it reads \\?\, so \??\UNC\server\share is another computer too.
+    private static bool Elsewhere(string path) =>
+        path.StartsWith(@"\\", StringComparison.Ordinal) || path.StartsWith(@"\??\", StringComparison.Ordinal);
 }
 
 /// <summary>Reads a .vmx file and refuses configurations that could let an exercise reach beyond the host.</summary>

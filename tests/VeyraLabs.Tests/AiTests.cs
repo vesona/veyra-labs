@@ -225,6 +225,7 @@ public sealed class AiTests : IDisposable
             var response = await _http.PutAsJsonAsync("/api/ai/settings", Settings(server, endpoint, apiKey));
             var text = await response.Content.ReadAsStringAsync();
             Assert.DoesNotContain("sk-", text);
+            Assert.Equal(OperatingSystem.IsWindows(), JsonDocument.Parse(text).RootElement.GetProperty("keysEncrypted").GetBoolean());
             return JsonDocument.Parse(text).RootElement.GetProperty("hasApiKey").GetBoolean() ? "key" : "none";
         }
 

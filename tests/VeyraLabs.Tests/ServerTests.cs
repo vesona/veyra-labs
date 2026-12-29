@@ -156,4 +156,18 @@ public sealed class ServerTests
         Assert.DoesNotContain("sk-unsloth-abc", Settings.ToString());
         Assert.Equal("http://localhost:8888/v1", new AiSettings("http://localhost:8888/").Validated().Endpoint);
     }
+
+    [Fact]
+    public void A_removed_key_is_gone_from_the_files_too()
+    {
+        var folder = Directory.CreateTempSubdirectory("veyralabs-key-").FullName;
+        var store = new Store(Path.Combine(folder, "test.db"));
+        bool Holds(string text) => Directory.GetFiles(folder).Any(f => File.ReadAllBytes(f).AsSpan().IndexOf(System.Text.Encoding.UTF8.GetBytes(text)) >= 0);
+
+        // The model's name is written as it is on every system, so it shows what is left of an older save.
+        store.SaveAiSettings(Settings with { Model = "left-behind", ApiKey = "sk-removed" });
+        Assert.True(Holds("left-behind"));
+        store.SaveAiSettings(Settings with { Model = "", ApiKey = "" });
+        Assert.False(Holds("left-behind") || Holds("sk-removed"));
+    }
 }

@@ -36,6 +36,9 @@ export default function Web({ attempt }: { attempt: string }) {
   )
 }
 
+// The simulated server has no internet, so its page must not fetch a picture or a style from the real one.
+const nothingFromOutside = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">`
+
 function Page({ attempt, machine, url, again, source }: { attempt: string; machine: Machine; url: string; again: number; source: boolean }) {
   const ran = useOutput(attempt, `curl -sS -i --max-time 5 '${url}'`, machine, again)
   if (!ran) return <p className="lx-scroll" role="status">Loading…</p>
@@ -48,7 +51,7 @@ function Page({ attempt, machine, url, again, source }: { attempt: string; machi
     <>
       {source ? <pre className="lx-text lx-fill" tabIndex={0}>{`${headers}\n\n${body}`}</pre>
         // No scripts and no way out: the page is only drawn.
-        : html ? <iframe className="lx-page" title="Page" sandbox="" srcDoc={body} />
+        : html ? <iframe className="lx-page" title="Page" sandbox="" srcDoc={nothingFromOutside + body} />
           : <pre className="lx-text lx-fill" tabIndex={0} aria-label="Page">{body}</pre>}
       <p className="os-status" role="status">{status}</p>
     </>

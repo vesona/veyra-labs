@@ -81,12 +81,12 @@ export async function* words(response: Response) {
 }
 
 const codeName = 'veyralabs.scriptCode'
-/** The code that lets PowerShell tasks run, pasted once and kept in this browser. */
+/** The code that lets PowerShell tasks run, pasted once for each time the app is started. */
 export const keepScriptCode = (code: string) => code ? localStorage.setItem(codeName, code) : localStorage.removeItem(codeName)
 
-// Sent only with what concerns one attempt, which is where a script can run.
+// Sent only where a script can run, and not with what the page asks every few seconds.
 function scriptCodeHeader(url: string): Record<string, string> {
-  const code = url.startsWith('/api/attempts/') ? localStorage.getItem(codeName) : null
+  const code = /^\/api\/attempts\/[^/]+\/(script(\/allow)?|check|submit)$/.test(url) ? localStorage.getItem(codeName) : null
   return code ? { 'X-Script-Code': code } : {}
 }
 

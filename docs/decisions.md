@@ -342,6 +342,26 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
   `SignIn=false` for the copies they start.
 - **Why.** Nothing to remember, and no password to store. It does not protect against programs already running as
   the owner, which could read the data anyway.
+- **On Linux (2026-12-29).** Any account can read a browser's command line, and so the ticket. Linux also lists who owns
+  each connection, so the ticket is taken only from the app's own account (`CallerAccount.cs`). A private page that
+  passes the ticket on was the other way, but Ubuntu's own Firefox may not open files in hidden folders.
+- **The cookie belongs to an account (2026-12-29).** A browser gives a cookie for `localhost` to every port, and to
+  whatever holds the app's own port while it is closed. So it is made for the account whose program is at the other end
+  of the connection, as Windows and Linux list it, and another account cannot use it. A new cookie at each start was the
+  other way, but it would ask for the code after "Update now" and does nothing about other ports.
+- **What is left.** A page that another account served at the app's address while it was closed, and that is still open
+  in the owner's browser, looks to the app like its own page. No cookie can tell them apart.
+- **No sign out (2026-12-29).** The cookie is in the browser of the person who runs the app.
+  Someone who can use that browser can also read the code, or start the app and be signed in. To sign every browser
+  out, close the app and delete `sign-in-code.txt` in the data folder. A new code is made at the next start.
+
+### AI keys on Linux are plain text, and the app says so (2026-12-29)
+
+- **Question.** Windows encrypts a key for the account. Should Linux use the desktop's secret store?
+- **Chosen.** No. The key stays in the database, in a folder only the account can open, and Settings says it is plain text.
+- **Why.** The secret store is missing on servers and small desktops. Its command (`secret-tool`) is not part of a plain
+  Ubuntu, and a locked store stops to ask for a password. Once unlocked, any program of the account can read it anyway.
+- **Cost.** A backup of the data folder, or a disk that is not encrypted, gives the key away.
 
 ### A room's shaders are asked for before anything would wait on them (2026-12-27)
 

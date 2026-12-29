@@ -34,7 +34,7 @@ public sealed record AiStatus(bool Connected, string Message);
 public sealed record AiRequest(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, string? ApiKey = null, string? Server = null,
     bool Confirmed = false);
 public sealed record AiView(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, bool HasApiKey, string Server, AiChoice[] Servers,
-    Ai.CloudProvider[] Providers);
+    Ai.CloudProvider[] Providers, bool KeysEncrypted);
 public sealed record AiChoice(string Server, string Endpoint, bool HasApiKey);
 public sealed record RegisterRequest(string Name, string VmxPath, string Host, int Port, string User, string? KeyPath = null);
 /// <summary>The system being shown, and those with content to choose from.</summary>

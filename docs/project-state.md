@@ -184,6 +184,15 @@ So a person can take over the code. Nothing the app does was meant to change.
 - Not done from the security review: a full content security policy, signed releases, the signature of Ubuntu's
   checksum list, NuGet lock files, a narrower SSH rule on lab VMs.
 
+## Security review for 0.6.6 (12-29)
+
+- A browser's sign-in works only from the account it was made for (`CallerAccount.cs`). The code for PowerShell tasks is
+  new at each start. A removed AI key is wiped, and "Delete data" lists the copy made before an update.
+- To check on Linux, where none of it was run: opening the app signs in without asking, and another account that uses
+  the same address first is refused.
+- To check with a second Windows account: it cannot use the owner's cookie.
+- To check: "Update now" from 0.6.5 to a version with these changes.
+
 ## Unfinished work
 
 - **Practice racks**: built and committed on branch `practice-racks` in both repositories, **only on the owner's

@@ -155,18 +155,24 @@ public sealed class Updater(InstallSetup setup, Updates updates, HttpMessageHand
         lock (_gate) _stage = stage;
     }
 
-    /// <summary>The database as it was before the new version first opened it.</summary>
+    public const string CopyName = "before-update.db";
+
+    /// <summary>The database as it was before the new version first opened it, without the AI settings and their keys.</summary>
     private void KeepCopyOfProgress()
     {
         var database = Path.Combine(setup.DataDirectory, "veyralabs.db");
         if (!File.Exists(database)) return;
-        var copy = Path.Combine(setup.DataDirectory, "before-update.db");
+        var copy = Path.Combine(setup.DataDirectory, CopyName);
         File.Delete(copy);
         using var source = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = database, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
         using var target = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = copy, Pooling = false }.ToString());
         source.Open();
         target.Open();
         source.BackupDatabase(target);
+        // A key removed in Settings later must not live on here. VACUUM writes the file anew, so nothing is left in it.
+        using var forget = target.CreateCommand();
+        forget.CommandText = "DELETE FROM settings WHERE key='ai'; VACUUM;";
+        forget.ExecuteNonQuery();
     }
 
     // The license texts beside the program are those of the new one. Not worth stopping an update over.

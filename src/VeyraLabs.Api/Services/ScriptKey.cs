@@ -19,6 +19,21 @@ public sealed class ScriptKey(string path)
     public bool Matches(string? typed) =>
         typed is not null && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(typed.Trim()), Encoding.UTF8.GetBytes(Read()));
 
+    /// <summary>
+    /// Forgets the code, so a new one is made. A browser may have given the old one to whatever used the app's address
+    /// while it was closed.
+    /// </summary>
+    public ScriptKey Renewed()
+    {
+        lock (_gate)
+        {
+            try { File.Delete(Path); }
+            // Another program has the file open. The app must still start, and the old code still keeps others out.
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+        return this;
+    }
+
     /// <summary>The code in the file, which is made the first time it is needed. It is never sent to a page.</summary>
     public string Read()
     {

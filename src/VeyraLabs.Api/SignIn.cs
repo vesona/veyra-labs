@@ -78,7 +78,8 @@ public sealed class SignIn(string dataDirectory)
         app.MapGet("/api/signin", (HttpContext context, string? ticket) =>
         {
             if (ticket is null) return Results.Json(new SignInState(Allows(context), _code.Path), SignInJson.Default.SignInState);
-            if (Redeem(ticket)) Remember(context);
+            // Another account that saw the ticket is turned away before it is used up, so it still works for its owner.
+            if (CallerAccount.IsMine(context.Connection) && Redeem(ticket)) Remember(context);
             return Results.Redirect("/");
         });
         app.MapPost("/api/signin", (HttpContext context, SignInRequest request) =>

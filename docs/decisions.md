@@ -342,6 +342,12 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
   `SignIn=false` for the copies they start.
 - **Why.** Nothing to remember, and no password to store. It does not protect against programs already running as
   the owner, which could read the data anyway.
+- **On Linux (2026-12-29).** Any account can read a browser's command line, and so the ticket. Linux also lists who owns
+  each connection, so the ticket is taken only from the app's own account (`CallerAccount.cs`). A private page that
+  passes the ticket on was the other way, but Ubuntu's own Firefox may not open files in hidden folders.
+- **No sign out (2026-12-29).** The cookie is in the browser of the person who runs the app.
+  Someone who can use that browser can also read the code, or start the app and be signed in. To sign every browser
+  out, close the app and delete `sign-in-code.txt` in the data folder. A new code is made at the next start.
 
 ### A room's shaders are asked for before anything would wait on them (2026-12-27)
 

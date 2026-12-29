@@ -6,6 +6,9 @@ Veyra Labs is a single-user tool for your own computer.
 - A browser signs in once with a code from a file in the data folder, which only your account can read. Opening the
   app signs your browser in by itself. This keeps other accounts on the computer out. It is not protection against
   programs already running as you.
+- On Linux, other accounts can see the address your browser is opened with. The app accepts it only from your own
+  account (or root). If Linux does not say who is asking, the browser asks for the code instead.
+- To sign every browser out, close the app and delete `sign-in-code.txt` in the data folder.
 - Lab VMs should be disposable: the lab user has passwordless sudo, and exercises deliberately break things.
 - Use **NAT** while installing a VM and **Host-only** for exercises. Avoid Bridged, which puts the VM on your
   home network. Host-only still lets the VM reach services on your computer that listen on that network.

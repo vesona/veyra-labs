@@ -2,7 +2,7 @@
   "id": "rhcsa-deploy-collect-report",
   "os": "rocky",
   "version": 1,
-  "title": "Fetch a report from serverb every morning",
+  "title": "Fetch a report from serverb every day",
   "category": "RHCSA",
   "difficulty": 4,
   "estimatedMinutes": 30,

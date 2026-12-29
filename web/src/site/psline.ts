@@ -15,6 +15,8 @@ const aliases: Record<string, string> = {
   glu: 'get-localuser', nlu: 'new-localuser', rlu: 'remove-localuser', rlgm: 'remove-localgroupmember', slu: 'set-localuser',
   gsmbs: 'get-smbshare', gsmba: 'get-smbshareaccess', grsmba: 'grant-smbshareaccess', rksmba: 'revoke-smbshareaccess',
   fl: 'format-list', ft: 'format-table', select: 'select-object', sort: 'sort-object', gci: 'get-childitem', dir: 'get-childitem', ls: 'get-childitem',
+  tnc: 'test-netconnection', gip: 'get-netipconfiguration', gcm: 'get-command', echo: 'write-output', write: 'write-output',
+  sasv: 'start-service', where: 'where-object', '?': 'where-object', measure: 'measure-object',
   del: 'remove-item', rm: 'remove-item', erase: 'remove-item', ri: 'remove-item', rd: 'remove-item', rmdir: 'remove-item',
   gsv: 'get-service', spsv: 'stop-service', gps: 'get-process', ps: 'get-process', spps: 'stop-process', kill: 'stop-process',
 }
@@ -65,7 +67,7 @@ export function parse(line: string): Statement[] {
 }
 
 /** What the end of a pipe asks to see. */
-export type Show = { as?: 'list' | 'table'; only?: string[]; sort?: { by: string[]; down: boolean }; first?: number; last?: number; expand?: string }
+export type Show = { as?: 'list' | 'table'; only?: string[]; sort?: { by: string[]; down: boolean }; first?: number; last?: number; expand?: string; where?: Filter; count?: 'object' | 'number' }
 /** Whether a pipe asked for anything other than the usual view. */
 export const reshapes = (show: Show) => Object.values(show).some((v) => v !== undefined)
 
@@ -73,7 +75,7 @@ export const reshapes = (show: Show) => Object.values(show).some((v) => v !== un
 const takes: Record<string, string[]> = {
   'get-localuser': ['enable-localuser', 'disable-localuser', 'set-localuser', 'remove-localuser'],
   'get-smbshare': ['get-smbshareaccess', 'grant-smbshareaccess', 'revoke-smbshareaccess'],
-  'get-service': ['stop-service', 'set-service'],
+  'get-service': ['start-service', 'stop-service', 'restart-service', 'set-service'],
   'get-process': ['stop-process'],
   'get-scheduledtask': ['unregister-scheduledtask'],
   'get-aduser': ['disable-adaccount', 'enable-adaccount', 'unlock-adaccount', 'set-adaccountpassword', 'set-aduser', 'remove-aduser'],
@@ -81,6 +83,13 @@ const takes: Record<string, string[]> = {
 
 /** Turns a pipe into the one command it amounts to. A stage it cannot carry out is an error, never quietly dropped. */
 export function flatten(stages: Statement): { words: string[]; show: Show } | { error: string } {
+  // (Get-Service Spooler).Status is the same as asking for that one property.
+  const of = stages.length === 1 && stages[0].length === 1 ? /^\((get-(?!acl\b)[^()]+)\)\.(\w+)$/i.exec(typedName(stages[0])) : null
+  if (of) {
+    const inner = flatten(parse(of[1])[0])
+    if ('error' in inner) return inner
+    return { words: inner.words, show: { ...inner.show, ...(/^count$/i.test(of[2]) ? { count: 'number' as const } : { expand: of[2] }) } }
+  }
   let words = stages[0]
   const show: Show = {}
   for (const [name, ...rest] of stages.slice(1)) {
@@ -102,6 +111,16 @@ export function flatten(stages: Statement): { words: string[]; show: Show } | { 
       // Sorting what was already cut down would give another answer than the one worked out here.
       if (show.first !== undefined || show.last !== undefined) return { error: 'This server simulates Sort-Object only before Select-Object -First or -Last.' }
       show.sort = { by: list(named.property).concat(loose.flatMap(list)), down: 'descending' in named }
+    } else if (name === 'where-object') {
+      // Filtering what was already cut down would give another answer than the one worked out here.
+      if (show.first !== undefined || show.last !== undefined) return { error: 'This server simulates Where-Object only before Select-Object -First or -Last.' }
+      const filter = whereFilter(rest)
+      if ('error' in filter) return filter
+      if (show.where) return { error: 'This server simulates one Where-Object in a line. Join the tests with -and.' }
+      show.where = filter
+    } else if (name === 'measure-object') {
+      if (rest.length) return { error: 'This server simulates Measure-Object only for counting.' }
+      show.count = 'object'
     } else if (name === 'out-host' || name === 'out-string' || name === 'more') continue
     else if (takes[words[0]]?.includes(name)) {
       const given = words.slice(1), at = given.findIndex((w) => /^-(name|identity|taskname)$/i.test(w))
@@ -142,3 +161,54 @@ export function args(rest: string[], params: string[], switches: string[] = []):
 /** What PowerShell says to a name it does not know. */
 export const notRecognized = (name: string) =>
   `${name} : The term '${name}' is not recognized as the name of a cmdlet, function, script file, or operable program.`
+
+/** One test on a property, as Where-Object makes it: `Status -eq 'Running'`, or `Enabled` on its own. */
+export type Test = { property: string; op?: string; value?: string; not?: boolean }
+/** Tests joined by one of -and and -or. */
+export type Filter = { tests: Test[]; any: boolean }
+
+const operators = ['eq', 'ne', 'like', 'notlike', 'match', 'notmatch', 'gt', 'ge', 'lt', 'le']
+const bareValue = (text: string) => text.trim().replace(/^(["'])(.*)\1$/, '$2').replace(/^\$(true|false)$/i, '$1')
+const filterHelp = { error: 'This server simulates Where-Object as: Where-Object Status -eq Running, or Where-Object { $_.Status -eq \'Running\' }.' }
+
+/** What follows Where-Object, in the short form or between braces. */
+export function whereFilter(rest: string[]): Filter | { error: string } {
+  const block = rest.length === 1 ? /^\{(.*)\}$/.exec(rest[0].trim())?.[1] : undefined
+  if (block === undefined) {
+    const [property, op, value, ...more] = rest
+    if (!property || more.length || property.startsWith('-') || property.startsWith('{')) return filterHelp
+    if (op === undefined) return { tests: [{ property }], any: false }
+    const known = operators.find((o) => `-${o}` === op.toLowerCase())
+    return known && value !== undefined ? { tests: [{ property, op: known, value: bareValue(value) }], any: false } : filterHelp
+  }
+  const joins = [...block.matchAll(/\s-(and|or)\s/gi)].map((m) => m[1].toLowerCase())
+  if (new Set(joins).size > 1) return { error: 'This server does not simulate -and and -or in the same test.' }
+  const tests: Test[] = []
+  for (const part of block.split(/\s-(?:and|or)\s/i)) {
+    const found = /^\s*(-not\s+|!\s*)?\$(?:_|psitem)\.(\w+)\s*(?:-(\w+)\s+(\S.*?))?\s*$/i.exec(part)
+    const op = found?.[3]?.toLowerCase()
+    if (!found || (op && !operators.includes(op))) return filterHelp
+    tests.push({ property: found[2], op, value: op ? bareValue(found[4]) : undefined, not: !!found[1] })
+  }
+  return { tests, any: joins[0] === 'or' }
+}
+
+/** The pattern of a name with * and ?, as PowerShell matches it, without regard to case. */
+export const wildcard = (pattern: string) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`, 'i')
+
+function holds({ op, value = '', not }: Test, found: string) {
+  const a = found.toLowerCase(), b = value.toLowerCase()
+  const numbers = Number(a) - Number(b)
+  const order = Number.isNaN(numbers) ? a.localeCompare(b) : numbers
+  const yes = op === undefined ? a !== '' && a !== 'false' && a !== '0'
+    : op === 'eq' ? a === b : op === 'ne' ? a !== b
+      : op === 'like' ? wildcard(value).test(found) : op === 'notlike' ? !wildcard(value).test(found)
+        : op === 'match' || op === 'notmatch' ? matches(value, found) === (op === 'match')
+          : op === 'gt' ? order > 0 : op === 'ge' ? order >= 0 : op === 'lt' ? order < 0 : order <= 0
+  return yes !== !!not
+}
+const matches = (pattern: string, text: string) => { try { return new RegExp(pattern, 'i').test(text) } catch { return false } }
+
+/** Whether a row, given as the value of each property, passes the filter. */
+export const passesFilter = ({ tests, any }: Filter, valueOf: (property: string) => string) =>
+  any ? tests.some((t) => holds(t, valueOf(t.property))) : tests.every((t) => holds(t, valueOf(t.property)))

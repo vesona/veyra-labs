@@ -9,9 +9,10 @@ import { passes } from '../site/hostFirewall'
 import { firewallCommand, firewallNames, firewallParams, firewallSteps } from './psfirewall'
 import { schtasks, taskCommand, taskNames, taskParams, taskSteps } from './pstasks'
 import { diskCommand, diskNames, diskParams, diskSteps } from './psdisks'
+import { netCommand, netNames, netParams, sc } from './psnet'
 import { fileAliases, fileCommand, fileParams, fileTitles } from './psfiles'
 import { full as fullPath, nameOf, children } from '../site/disk'
-import { args, flatten, list, notRecognized, parse, reshapes, typedName, type Args, type Show, type Statement } from '../site/psline'
+import { args, flatten, list, notRecognized, parse, reshapes, typedName, passesFilter, wildcard, type Args, type Show, type Statement } from '../site/psline'
 
 export const PROMPT = 'PS C:\\>'
 export const prompt = (cwd = 'C:\\') => `PS ${cwd}>`
@@ -32,14 +33,16 @@ const builtin = ['Administrators', 'Users', 'Remote Desktop Users']
 const known = ['Administrators', 'Project Team', 'Inventory Operators', 'Users', 'Remote Desktop Users', 'Everyone']
 
 /** Commands that Windows has and this server does not play out. */
-const absent = ['shutdown', 'restart-computer', 'tracert', 'test-netconnection', 'netstat',
+const absent = ['shutdown', 'restart-computer', 'tracert', 'netstat', 'pathping', 'auditpol', 'wevtutil', 'secedit', 'reg', 'regedit', 'sfc', 'dism', 'chkdsk', 'diskpart', 'gpedit.msc', 'services.msc', 'eventvwr', 'taskschd.msc',
+  'get-ciminstance', 'get-wmiobject', 'get-netadapter', 'get-nettcpconnection', 'get-netroute', 'new-netipaddress', 'set-netipaddress', 'get-dnsclientserveraddress', 'set-dnsclientserveraddress', 'get-dnsclientcache',
+  'get-windowsfeature', 'install-windowsfeature', 'enable-psremoting', 'test-wsman', 'enter-pssession', 'invoke-command', 'get-hotfix', 'get-computerinfo', 'get-mpcomputerstatus', 'update-help', 'get-member',
   'new-smbshare', 'set-smbshare', 'remove-smbshare', 'block-smbshareaccess', 'unblock-smbshareaccess',
-  'set-acl', 'takeown', 'gpupdate', 'gpresult', 'new-localgroup', 'remove-localgroup', 'rename-localuser', 'get-command', 'notepad', 'lusrmgr.msc', 'compmgmt.msc']
+  'set-acl', 'takeown', 'gpupdate', 'gpresult', 'new-localgroup', 'remove-localgroup', 'rename-localuser', 'notepad', 'lusrmgr.msc', 'compmgmt.msc']
 
 const names: Record<string, string> = Object.fromEntries(['Get-SmbShare', 'Get-SmbShareAccess', 'Grant-SmbShareAccess', 'Revoke-SmbShareAccess',
   'Get-LocalUser', 'New-LocalUser', 'Set-LocalUser', 'Enable-LocalUser', 'Disable-LocalUser', 'Remove-LocalUser', 'Get-LocalGroup',
   'Get-LocalGroupMember', 'Add-LocalGroupMember', 'Remove-LocalGroupMember', 'Get-Acl', ...fileTitles, 'Get-WinEvent',
-  'Get-EventLog', 'Get-Service', 'Start-Service', 'Stop-Service', 'Restart-Service', 'Set-Service', 'Get-Process', 'Stop-Process', ...firewallNames, ...taskNames, ...diskNames].map((n) => [n.toLowerCase(), n]))
+  'Get-EventLog', 'Get-Service', 'Start-Service', 'Stop-Service', 'Restart-Service', 'Set-Service', 'Get-Process', 'Stop-Process', ...firewallNames, ...taskNames, ...diskNames, ...netNames, 'Get-Command', 'Get-Date', 'Write-Output'].map((n) => [n.toLowerCase(), n]))
 
 const bare = (name = '') => name.replace(/^(\.|server|builtin|nt authority|localhost)\\/i, '').trim()
 const principal = (site: Site, name?: string) => [...known, ...Object.keys(site.accounts)].find((p) => p.toLowerCase() === bare(name).toLowerCase())
@@ -81,9 +84,14 @@ function arranged(show: Show, rows: [string, string][][]) {
 /** A table, or a list when the pipe asks for one or for only some of the values. */
 const shown = (show: Show, all: [string, string][][], columns: string[]) => {
   used.add(show)
-  const rows = arranged(show, all)
+  // A property this server does not keep is said, so that an empty answer is never mistaken for a true one.
+  const asked = [...(show.where?.tests.map((t) => t.property) ?? []), ...(show.expand ? [show.expand] : [])]
+  const unknown = all.length ? asked.find((p) => !all[0].some(([name]) => name.toLowerCase() === p.toLowerCase())) : undefined
+  if (unknown) return [`This server does not keep the property ${unknown}. It keeps: ${all[0].map(([name]) => name).join(', ')}.`]
+  const rows = arranged(show, show.where ? all.filter((row) => passesFilter(show.where!, (p) => valueOf(row, p))) : all)
+  if (show.count) return show.count === 'number' ? [String(rows.length)] : ['', `Count : ${rows.length}`, '']
   // -ExpandProperty prints the values alone.
-  if (show.expand) return ['', ...rows.map((row) => valueOf(row, show.expand!)), '']
+  if (show.expand) return rows.map((row) => valueOf(row, show.expand!))
   const named = show.only?.includes('*') ? undefined : show.only
   const wanted = named?.map((n) => n.toLowerCase()) ?? (show.as === 'list' || show.only ? undefined : columns.map((c) => c.toLowerCase()))
   const picked = rows.map((row) => (wanted ? wanted.flatMap((n) => row.filter(([name]) => name.toLowerCase() === n)) : row))
@@ -221,18 +229,27 @@ function command(site: Site, words: string[], show: Show, vars: Record<string, s
 
   if (name === 'net' && /^(start|stop)$/i.test(rest[0] ?? '')) return netService(site, rest, vars)
   if (name === 'net') return net(site, rest, vars)
-  if (name === 'ipconfig') return say(ipconfig(site, /^\/all$/i.test(rest[0] ?? '')))
+  if (name === 'ipconfig') {
+    const option = (rest[0] ?? '').toLowerCase()
+    if (option === '/flushdns') return say(['', 'Windows IP Configuration', '', 'Successfully flushed the DNS Resolver Cache.', ''])
+    if (option && option !== '/all') return say([`ipconfig ${rest[0]} is not simulated on this server. /all and /flushdns are.`])
+    return say(ipconfig(site, option === '/all'))
+  }
+  if (name === 'sc.exe') { const made = sc(site, rest); return say(made.out, made.site) }
+  if (name === 'write-output') return say(rest.flatMap(list))
+  if (name === 'get-date') return say(['', new Date(site.clock).toLocaleString('en-US', { timeZone: 'UTC', dateStyle: 'full', timeStyle: 'medium' }).replace(' at ', ' '), ''])
+  if (name === 'get-command') return say(commands(rest))
   if (name === 'nslookup') return say(nslookup(site, rest[0]))
   if (name === 'ping') return say(ping(site, rest.filter((w) => !w.startsWith('-')).at(-1)))
   if (name === 'netsh') return netsh(site, rest, vars)
   if (name === 'schtasks' || name === 'schtasks.exe') return { vars, ...schtasks(site, rest, run) }
   // icacls and Get-Acl take a path from the folder the window is in.
   if (name === 'icacls') return icacls(site, rest[0] && !rest[0].startsWith('/') ? [fullPath(rest[0], cwd), ...rest.slice(1)] : rest, vars)
-  if (name === 'whoami') return say(['server\\practiceadmin'])
+  if (name === 'whoami') return say(rest.length ? [`whoami ${rest.join(' ')} is not simulated on this server.`] : ['server\\practiceadmin'])
   if (name === 'hostname') return say(['SERVER'])
   if (name === 'help' || name === 'get-help') return say(['Type man to list the commands this server knows, or man and a command.'])
 
-  const spec = fileParams[name] ?? firewallParams[name] ?? taskParams[name] ?? diskParams[name] ?? params[name]
+  const spec = fileParams[name] ?? firewallParams[name] ?? taskParams[name] ?? diskParams[name] ?? netParams[name] ?? params[name]
   if (!spec) {
     const acls = /^\(get-acl\s+(.*)\)\.access$/i.exec(name)
     if (acls) return say(listed(entries(site).map(([who, right]) => [['FileSystemRights', ntfs[right]], ['AccessControlType', 'Allow'], ['IdentityReference', who]])))
@@ -244,9 +261,21 @@ function command(site: Site, words: string[], show: Show, vars: Record<string, s
   const result: Shell = name in fileParams ? { vars, ...fileCommand(site, name, given, cwd, fail) }
     : name in firewallParams ? { vars, ...firewallCommand(site, name, given, fail) }
     : name in taskParams ? { vars, ...taskCommand(site, name, given, fail, run) }
-    : name in diskParams ? { vars, ...diskCommand(site, name, given, fail) } : cmdlet(site, name, given, show, vars, say, fail, cwd)
+    : name in diskParams ? { vars, ...diskCommand(site, name, given, fail) }
+    : name in netParams ? { vars, ...netCommand(site, name, given, fail) } : cmdlet(site, name, given, show, vars, say, fail, cwd)
   if (given.whatIf && (result.site !== site || result.pending)) return say([`What if: Performing the operation "${title}" on target "${given.named.name ?? given.loose[0] ?? ''}".`])
   return result
+}
+
+/** Get-Command: the cmdlets this server knows, by -Noun, -Verb or a name with *. */
+function commands(rest: string[]) {
+  const { named, loose } = args(rest, ['noun', 'verb', 'name'])
+  const known = Object.values(names).filter((n) => {
+    const [verb, noun = ''] = n.split('-')
+    return (!named.noun || wildcard(named.noun).test(noun)) && (!named.verb || wildcard(named.verb).test(verb))
+      && (!(named.name ?? loose[0]) || wildcard(named.name ?? loose[0]).test(n))
+  }).sort()
+  return known.length ? table(['CommandType', 'Name'], known.map((n) => ['Cmdlet', n])) : ['This server knows no command like that.']
 }
 
 const member = ['group', 'name', 'member']
@@ -334,11 +363,17 @@ function cmdlet(site: Site, name: string, { named, loose }: Args, show: Show, va
   }
 
   if (name === 'get-localuser') {
-    if (!first) return say(users(site, [builtInAccount, ...Object.values(site.accounts)], show))
+    const everyone = [builtInAccount, ...Object.values(site.accounts)]
+    if (!first) return say(users(site, everyone, show))
+    if (/[*?]/.test(first)) return say(users(site, everyone.filter((a) => wildcard(bare(first)).test(a.name)), show))
     const one = isBuiltIn(first) ? builtInAccount : account(site, first)
     return one ? say(users(site, [one], show)) : noUser(first)
   }
-  if (name === 'get-localgroup') return say(table(['Name'], known.filter((g) => g !== 'Everyone').map((g) => [g])))
+  if (name === 'get-localgroup') {
+    const some = known.filter((g) => g !== 'Everyone' && (!first || wildcard(first).test(g)))
+    if (first && !some.length && !/[*?]/.test(first)) return fail(`Group ${first} was not found.`)
+    return say(shown(show, some.map((g) => [['Name', g]]), ['Name']))
+  }
 
   if (name === 'enable-localuser' || name === 'disable-localuser' || name === 'remove-localuser' || name === 'set-localuser') {
     if (isBuiltIn(first)) return fail(keptAsIs)
@@ -382,7 +417,8 @@ function cmdlet(site: Site, name: string, { named, loose }: Args, show: Show, va
   if (name === 'get-localgroupmember') {
     const members = Object.values(site.accounts).filter((a) => a.groups.includes(group))
     const given = (builtInMembers[group] ?? []).map((m) => (m.includes('\\') ? ['Group', m, 'Unknown'] : ['User', `SERVER\\${m}`, 'Local']))
-    return say(table(['ObjectClass', 'Name', 'PrincipalSource'], [...given, ...members.map((m) => ['User', `SERVER\\${m.name}`, 'Local'])]))
+    const all = [...given, ...members.map((m) => ['User', `SERVER\\${m.name}`, 'Local'])]
+    return say(shown(show, all.map(([kind, who, source]) => [['ObjectClass', kind], ['Name', who], ['PrincipalSource', source]]), ['ObjectClass', 'Name', 'PrincipalSource']))
   }
   const who = list(named.member ?? loose[named.group ?? named.name ? 0 : 1])
   if (!who.length) return fail('Name the account with -Member.')
@@ -402,39 +438,49 @@ function cmdlet(site: Site, name: string, { named, loose }: Args, show: Show, va
 function services(site: Site, name: string, named: Args['named'], first: string | undefined, show: Show,
   say: (out: string[], next?: Site) => Shell, fail: (...out: string[]) => Shell): Shell {
   const all = site.devices.server.services ?? {}
-  const asked = (named.displayname ?? first ?? '').toLowerCase()
-  const key = Object.keys(all).find((k) => k.toLowerCase() === asked || serviceNames[k].toLowerCase() === asked)
+  // Several names, with commas, and * for any letters.
+  const asked = list(named.displayname ?? first).map((a) => a.toLowerCase())
+  const found = asked.map((one) => Object.keys(all).filter((k) => [k, serviceNames[k]].some((n) => wildcard(one).test(n))))
+  const keys = [...new Set(found.flat())]
+  const missing = asked.find((one, i) => !found[i].length && !/[*?]/.test(one))
   const rows = (some: string[], from: Site) => shown(show, some.map((k): [string, string][] => {
     const s = from.devices.server.services![k]
     return [['Status', capital(s.state)], ['Name', k], ['DisplayName', serviceNames[k]], ['StartType', startNames[s.start]]]
   }), ['Status', 'Name', 'DisplayName'])
-  if (name === 'get-service' && !asked) return say(rows(Object.keys(all), site))
-  if (!key) return fail(asked ? `Cannot find any service with service name '${asked}'.` : `Name the service, for example: Get-Service ${Object.keys(all)[0]}`)
-  if (name === 'get-service') return say(rows([key], site))
-  let next = site
+  if (name === 'get-service' && !asked.length) return say(rows(Object.keys(all), site))
+  if (missing) return fail(`Cannot find any service with service name '${missing}'.`)
+  if (name === 'get-service') return say(rows(keys, site))
+  if (!keys.length) return fail(asked.length ? `Cannot find any service with service name '${asked[0]}'.` : `Name the service, for example: Get-Service ${Object.keys(all)[0]}`)
+
+  const start = (Object.keys(startNames) as Service['start'][]).find((s) => startNames[s].toLowerCase() === named.startuptype?.toLowerCase())
+  const wantedState = named.status?.toLowerCase()
   if (name === 'set-service') {
-    const start = (Object.keys(startNames) as Service['start'][]).find((s) => startNames[s].toLowerCase() === named.startuptype?.toLowerCase())
     if (named.startuptype && !start) return fail('-StartupType is Automatic, Manual or Disabled.')
-    const state = named.status?.toLowerCase()
-    if (state && state !== 'running' && state !== 'stopped') return fail('-Status is Running or Stopped.')
-    if (!start && !state) return fail('Say what to set, for example -StartupType Automatic.')
-    if (start) next = setService(next, 'server', key, { start })
-    if (!state) return say([], next)
+    if (wantedState && wantedState !== 'running' && wantedState !== 'stopped') return fail('-Status is Running or Stopped.')
+    if (!start && !wantedState) return fail('Say what to set, for example -StartupType Automatic.')
   }
-  const stop = name === 'stop-service' || named.status?.toLowerCase() === 'stopped'
-  const now = next.devices.server.services![key]
-  if (!stop && now.start === 'disabled') return say([`Service '${serviceNames[key]} (${key})' cannot be started because it is disabled. Change its start type first.`], next)
-  const state = stop ? 'stopped' : 'running'
-  return say([], now.state === state && name !== 'restart-service' ? next : setService(next, 'server', key, { state }))
+  const stop = name === 'stop-service' || wantedState === 'stopped'
+  let next = site
+  const out: string[] = []
+  for (const key of keys) {
+    if (start && name === 'set-service') next = setService(next, 'server', key, { start })
+    if (name === 'set-service' && !wantedState) continue
+    const now = next.devices.server.services![key]
+    if (!stop && now.start === 'disabled') { out.push(`Service '${serviceNames[key]} (${key})' cannot be started because it is disabled. Change its start type first.`); continue }
+    const state = stop ? 'stopped' : 'running'
+    if (now.state !== state || name === 'restart-service') next = setService(next, 'server', key, { state })
+  }
+  return say(out, next)
 }
 
 /** Get-Process and Stop-Process, on the processes of the running services. */
 function tasks(site: Site, name: string, named: Args['named'], first: string | undefined, show: Show,
   say: (out: string[], next?: Site) => Shell, fail: (...out: string[]) => Shell): Shell {
-  const asked = (named.name ?? first ?? '').toLowerCase().replace(/\.exe$/, '')
+  const names = list(named.name ?? first).map((n) => n.toLowerCase().replace(/\.exe$/, ''))
+  const asked = names.join(', ')
   const all = processes(site)
-  const found = named.id ? all.filter((p) => String(p.id) === named.id) : asked ? all.filter((p) => p.name.toLowerCase() === asked) : all
-  if ((asked || named.id) && !found.length) return fail(named.id ? `Cannot find a process with the process identifier ${named.id}.` : `Cannot find a process with the name "${asked}".`)
+  const found = named.id ? all.filter((p) => String(p.id) === named.id) : asked ? all.filter((p) => names.some((n) => wildcard(n).test(p.name))) : all
+  if ((named.id || names.some((n) => !/[*?]/.test(n))) && !found.length) return fail(named.id ? `Cannot find a process with the process identifier ${named.id}.` : `Cannot find a process with the name "${asked}".`)
   if (name === 'get-process') return say(shown(show, found.map((p): [string, string][] => [['Id', String(p.id)], ['ProcessName', p.name]]), ['Id', 'ProcessName']))
   if (!asked && !named.id) return fail('Name the process, for example: Stop-Process -Name ClinicStock')
   return say([], found.reduce((next, p) => setService(next, 'server', p.service, { state: 'stopped' }), site))

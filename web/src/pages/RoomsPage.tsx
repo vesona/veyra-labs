@@ -55,7 +55,7 @@ function RoomView({ room }: { room: Room }) {
           ))}
         </ol>
         <p className="mt-4 text-sm text-muted">
-          Stuck on a problem? Its page can walk you through it with your AI model. Want more practice?{' '}
+          Stuck on a problem? Start it again and choose Walk me through it. Want more practice?{' '}
           <Link to={`/ask?wish=${encodeURIComponent(`Something about ${skillName(room.skill).toLowerCase()}`)}`} className="link">Make me a problem</Link>.
         </p>
       </Section>

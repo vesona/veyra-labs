@@ -31,7 +31,7 @@ export default function CopyButton({ text, what = 'command' }: { text: string; w
 
   const copy = () => void write(text).then((done) => setState(done ? 'copied' : 'failed'))
   return (
-    <Button size="sm" variant="ghost" className="shrink-0 px-2" aria-label={`Copy ${what}`} title={`Copy ${what}`} onClick={copy}>
+    <Button type="button" size="sm" variant="ghost" className="shrink-0 px-2" aria-label={`Copy ${what}`} title={`Copy ${what}`} onClick={copy}>
       {state === 'copied' ? <><Check size={14} strokeWidth={3} aria-hidden className="pop text-good" /><span className="text-good">Copied</span></>
         : state === 'failed' ? <span className="text-bad">Could not copy</span>
         : <Copy size={14} aria-hidden />}

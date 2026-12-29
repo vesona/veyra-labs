@@ -151,12 +151,13 @@ export default function AttemptPage() {
           <p className="reading">{attempt.ticket}</p>
         </div>
         {project && <ProjectBrief key={attempt.id} attempt={attempt} checkable={active} />}
-        {active && !project && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} work={attempt.exerciseId.startsWith('rhcsa-') ? 'task' : 'ticket'} />}
+        {/* A practice task for the exam has nobody behind it to ask. */}
+        {active && !project && !attempt.exerciseId.startsWith('rhcsa-') && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} />}
 
         {attempt.debrief?.asking && <CauseAsk attemptId={attempt.id} onAnswered={(next) => { setData(next); setGraded(true) }} />}
 
         {attempt.debrief && card && !attempt.debrief.asking && (
-          <div ref={graded ? reveal : undefined} className="fade-in">
+          <div ref={graded ? reveal : undefined} className="fade-in scroll-mt-5">
             {attempt.status === 'walked' ? (
               <>
                 <h2 className="mt-6 font-serif text-xl font-semibold">Walked through</h2>
@@ -275,11 +276,12 @@ export default function AttemptPage() {
 
             <Step number={3} title={project ? 'Explain and submit' : attempt.job ? 'Check your work' : attempt.ticketNote ? 'Write the ticket note and check' : 'Explain and check'} htmlFor="explanation" help={project ? 'Say what you built and why it is set up that way.' : attempt.job ? 'Look once more, then press the button. A note is optional.' : attempt.ticketNote ? 'For the next person: who it stopped, what they saw, what you found, what you changed and how you know it works.' : 'Explain the cause and what you changed.'} last>
               <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : attempt.ticketNote ? '… could not … I found … I changed … I checked it by …' : attempt.exerciseId.startsWith('rhcsa-') ? 'I changed … I checked it with …' : 'The cause was … I fixed it by … I checked it with …'} />
-              <p className="text-sm text-muted">{walked ? 'Optional after a walkthrough.' : free ? 'Optional.' : toGo(explanation)}</p>
+              {!attempt.job && <p className="text-sm text-muted">{walked ? 'Optional after a walkthrough.' : free ? 'Optional.' : toGo(explanation)}</p>}
               <div className="mt-2">
                 <Button disabled={!!busy || (!walked && !free && explanation.trim().length < 20)} onClick={() => act('submit', 'submit', { text: explanation, askCause: true })}>
                   {busy === 'submit' ? <><Loader2 size={16} className="animate-spin" /> Checking…</> : project ? 'Submit project' : 'Check my work'}
                 </Button>
+                {!project && <p className="mt-2 text-sm text-muted">You can check once. It ends the attempt and shows the answer.</p>}
               </div>
             </Step>
           </ol>
@@ -352,7 +354,7 @@ export default function AttemptPage() {
         {desktop && (problemDesk || attempt.environmentAvailable) && (
           <Suspense fallback={null}>
             <LinuxDesktop key={attempt.id} attempt={attempt.id} restarts={attempt.events.filter((e) => e.action === 'Started over').length} lasting={project?.desktop} brief={project?.desktop ? attempt : undefined} close={() => (problemDesk ? show(false) : setDesktop(false))}
-              problem={problemDesk ? { id: attempt.exerciseId, ticket: worksheet, server: attempt.labId ? attempt.environment : host ?? 'veyra-sim', host, real: !!attempt.labId, closed: attempt.environmentAvailable ? undefined : attempt.status === 'paused' ? 'Saved. Resume it in the Ticket window.' : 'This server has ended.' } : undefined} />
+              problem={problemDesk ? { id: attempt.exerciseId, ticket: worksheet, server: attempt.labId ? attempt.environment : host ?? (attempt.exerciseId.startsWith('rhcsa-') ? 'servera' : 'veyra-sim'), host, real: !!attempt.labId, closed: attempt.environmentAvailable ? undefined : attempt.status === 'paused' ? 'Saved. Resume it in the Ticket window.' : 'This server has ended.' } : undefined} />
           </Suspense>
         )}
         <div className="min-h-0 flex-1">

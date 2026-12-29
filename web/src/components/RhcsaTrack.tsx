@@ -36,9 +36,9 @@ function paceText({ left, available, state, starts }: Pace) {
   if (state === 'passed') return 'Your exam date has passed. Change it to fit the plan to a new one.'
   const begin = starts ? `Your plan starts on ${dayName(starts)}. ` : ''
   if (available === null) return begin || null
-  if (state === 'short') return `${begin}This does not fit. Even shortened, ${days(left)} of the plan are left, and your time before the exam holds ${available}. Move the exam, add hours, or expect to miss topics.`
+  if (state === 'short') return `${begin}There is not enough time. The shortened plan still needs ${days(left)}, and you have time for ${available} before the exam. Move the exam, study more hours a day, or expect to miss topics.`
   if (state === 'shorter') return `${begin}The plan is shortened to fit: ${days(left)} left, with some extra tasks left out. Every exam objective stays in.`
-  return `${begin}${days(left)} of the plan left. Your time before the exam holds ${days(available)}.`
+  return `${begin}The plan fits. It needs ${days(left)}, and you have time for ${available} before the exam.`
 }
 
 /** The learner's own dates and hours. They are settings, shown here where they matter. */
@@ -221,7 +221,7 @@ function Exams({ list, sat, open }: { list: Exercise[]; sat: (id: string) => Att
                   <span className="block text-sm text-muted">{running ? 'In progress, the clock is running' : result ? `Best: ${result.passed} of ${result.of} tasks` : 'Not taken yet'}</span>
                 </span>
                 {running ? <Button asChild size="sm"><Link to={`/attempts/${running.id}`}>Go back to it</Link></Button> : (
-                  <ConfirmButton size="sm" title={`Start ${e.title}?`} description="The clock starts at once and does not stop. There are no hints and no AI until it ends."
+                  <ConfirmButton size="sm" title={`Start ${e.title}?`} description={`You have ${e.estimatedMinutes} minutes. The clock starts at once and does not stop. There are no hints and no AI until it ends.`}
                     confirm="Start the clock" action={() => start(e.id)}>{result ? 'Take it again' : 'Start'}</ConfirmButton>
                 )}
               </li>

@@ -69,7 +69,7 @@ export function WhatYouDid({ attempt: a, small }: { attempt: Attempt; small?: bo
           ))}
         </ol>
       )}
-      {looked > 0 && <p className="mt-1 text-sm text-muted">{looked === 1 ? 'One other command' : `${looked} other commands`} changed nothing.</p>}
+      {looked > 0 && <p className="mt-1 text-sm text-muted">{looked === 1 ? 'One' : looked}{steps.length > 0 && ' other'} {looked === 1 ? 'command' : 'commands'} changed nothing.</p>}
     </Part>
   )
 }

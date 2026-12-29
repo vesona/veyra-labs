@@ -18,7 +18,7 @@ export default function CaseDebrief({ attempt, fresh, onChanged, reload, board }
   if (!attempt.debrief || !card) return null
   return (
     <>
-      <div ref={fresh ? reveal : undefined} className="appear mt-6 flex items-end justify-between gap-4">
+      <div ref={fresh ? reveal : undefined} className="appear mt-6 scroll-mt-5 flex items-end justify-between gap-4">
         <div>
           <h2 className={cn('font-serif text-xl font-semibold', card.resolved ? 'text-good' : 'text-warn')}>{card.resolved ? 'Solved' : 'Not solved yet'}</h2>
           <p className="text-muted">{card.xp > 0 ? `+${card.xp} XP` : 'No XP this time. It will be worth another try.'}</p>

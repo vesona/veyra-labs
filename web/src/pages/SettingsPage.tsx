@@ -71,15 +71,15 @@ export default function SettingsPage() {
 
         <Section id="labs" title="Real lab VMs" aside={labs.data && `${labs.data.length} registered`}>
           <p className="max-w-[68ch]">
-            To practice on a real VM (a computer that runs inside yours), you need VMware Workstation and a {windows ? 'Windows Server VM' : rocky ? 'Rocky Linux VM (AlmaLinux and RHEL work too)' : 'Linux VM (any distribution that uses systemd)'} on a <b>Host-only</b><Hint about="Host-only">A VMware network that only this computer and the VM share. The VM cannot reach the internet or your home network.</Hint> network adapter. Use a VM you can afford to reset.
+            To practice on a real VM (a computer that runs inside yours), you need VMware Workstation and a {windows ? 'Windows Server VM' : rocky ? 'Rocky Linux VM (AlmaLinux and RHEL work too)' : 'Linux VM (any distribution that uses systemd)'} on a <span className="whitespace-nowrap"><b>Host-only</b><Hint about="Host-only">A VMware network that only this computer and the VM share. The VM cannot reach the internet or your home network.</Hint></span> network adapter. Use a VM you can afford to reset.
           </p>
           <ul className="note mt-3 list-disc space-y-1 pl-8 text-sm [--note:var(--warn)]" aria-label="Security notes">
             <li>Use a disposable VM with no personal files or reused passwords. The user Veyra Labs signs in with {windows ? 'is an administrator' : 'can run anything as root (the Linux administrator) without a password'}.</li>
-            <li>Prefer <b>NAT</b><Hint about="NAT">A VMware network that lets the VM reach the internet through this computer, without being visible on your home network.</Hint> while installing, and switch to <b>Host-only</b> before exercises. Avoid Bridged: it puts a deliberately broken machine on your home network.</li>
+            <li>Prefer <span className="whitespace-nowrap"><b>NAT</b><Hint about="NAT">A VMware network that lets the VM reach the internet through this computer, without being visible on your home network.</Hint></span> while installing, and switch to <b>Host-only</b> before exercises. Avoid Bridged: it puts a deliberately broken machine on your home network.</li>
             <li>Host-only is not total isolation: the VM can still reach services on this computer that listen on that network.</li>
             <li>The lab SSH key (the file Veyra Labs signs in with) has no passphrase. Use it for lab VMs only.</li>
           </ul>
-          {!status.vmrunFound && <div className="mt-3"><Alert>VMware's vmrun.exe was not found on this computer. Install VMware Workstation, then reload this page.</Alert></div>}
+          {!status.vmrunFound && <p className="note mt-3 [--note:var(--warn)]">VMware Workstation was not found on this computer. Install it to use a real VM, then reload this page. Simulated practice works without it.</p>}
 
           {!!labs.data?.length && (
             <ul className="mt-4 space-y-1" aria-label="Registered labs">

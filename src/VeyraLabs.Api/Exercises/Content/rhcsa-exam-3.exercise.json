@@ -173,6 +173,16 @@
       "op": "rhcsa_tools_redirect"
     },
     {
+      "op": "rhcsa_tools_ssh_copy"
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "olduser",
+        "password": "Maple-Ridge-19"
+      }
+    },
+    {
       "op": "rhcsa_software_offline"
     },
     {
@@ -580,6 +590,33 @@
       "label": "The line is added"
     },
     {
+      "id": "transfer-1",
+      "type": "rhcsa_tools_sent_reports",
+      "label": "The reports arrived on serverb with their times"
+    },
+    {
+      "id": "transfer-2",
+      "type": "rhcsa_tools_fetched",
+      "label": "The inventory was fetched"
+    },
+    {
+      "id": "leaver-1",
+      "type": "rhcsa_accounts_absent",
+      "label": "olduser is gone",
+      "args": {
+        "user": "olduser"
+      }
+    },
+    {
+      "id": "context-1",
+      "type": "rhcsa_system_file_has",
+      "label": "The context is recorded",
+      "args": {
+        "path": "/root/shadow-context.txt",
+        "text": "shadow_t"
+      }
+    },
+    {
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
@@ -900,6 +937,44 @@
         "solution": [
           "find /srv/configs -name \"*.conf\" > ~/conf-list.txt 2> ~/conf-errors.txt",
           "echo \"search done\" >> ~/audit.txt"
+        ]
+      },
+      {
+        "id": "transfer",
+        "area": "tools",
+        "text": "Copy the folder /srv/reports from servera to /home/student/reports on serverb, keeping the modification times. Then fetch /srv/stock/inventory.txt from serverb into /home/student/incoming on servera. student's password on serverb is student.",
+        "checks": [
+          "transfer-1",
+          "transfer-2"
+        ],
+        "solution": [
+          "scp -rp /srv/reports student@serverb:/home/student/",
+          "yes",
+          "student",
+          "scp student@serverb:/srv/stock/inventory.txt ~/incoming/",
+          "student"
+        ]
+      },
+      {
+        "id": "leaver",
+        "area": "users",
+        "text": "The user olduser has left. Remove the account together with its home folder.",
+        "checks": [
+          "leaver-1"
+        ],
+        "solution": [
+          "sudo userdel -r olduser"
+        ]
+      },
+      {
+        "id": "context",
+        "area": "security",
+        "text": "Write the SELinux context of the file /etc/shadow into /root/shadow-context.txt.",
+        "checks": [
+          "context-1"
+        ],
+        "solution": [
+          "ls -Z /etc/shadow | sudo tee /root/shadow-context.txt"
         ]
       }
     ]

@@ -89,7 +89,7 @@
       "op": "rhcsa_software_lab",
       "args": {
         "at": "web",
-        "baseos": "tmux,tree",
+        "baseos": "tmux,tree,expat",
         "appstream": "bind-utils"
       }
     },
@@ -185,6 +185,19 @@
     },
     {
       "op": "rhcsa_tools_docs"
+    },
+    {
+      "op": "rhcsa_software_flatpak_app",
+      "args": {
+        "remote": "oldapps",
+        "app": "org.example.Timer"
+      }
+    },
+    {
+      "op": "rhcsa_software_older",
+      "args": {
+        "name": "expat"
+      }
     },
     {
       "op": "rhcsa_software_offline"
@@ -796,6 +809,46 @@
       "label": "student still can"
     },
     {
+      "id": "restrict-1",
+      "type": "rhcsa_network_firewall_open",
+      "label": "serverb may reach port 5432",
+      "args": {
+        "port": "5432",
+        "from": "172.25.250.11"
+      }
+    },
+    {
+      "id": "restrict-2",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "No other machine may",
+      "args": {
+        "port": "5432",
+        "from": "172.25.250.99"
+      }
+    },
+    {
+      "id": "restrict-3",
+      "type": "rhcsa_network_firewall_running",
+      "label": "The firewall stays on"
+    },
+    {
+      "id": "oldapp-1",
+      "type": "rhcsa_software_flatpak_absent",
+      "label": "Timer is gone",
+      "args": {
+        "app": "org.example.Timer",
+        "scope": "system"
+      }
+    },
+    {
+      "id": "update-1",
+      "type": "rhcsa_software_current",
+      "label": "expat is at the newest version",
+      "args": {
+        "name": "expat"
+      }
+    },
+    {
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
@@ -1191,6 +1244,42 @@
           "sudo sshd -t",
           "sudo systemctl reload sshd",
           "exit"
+        ]
+      },
+      {
+        "id": "restrict",
+        "area": "security",
+        "text": "TCP port 5432 must be reachable from serverb (172.25.250.11) and from no other machine, also after a restart.",
+        "checks": [
+          "restrict-1",
+          "restrict-2",
+          "restrict-3"
+        ],
+        "solution": [
+          "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=172.25.250.11 port port=5432 protocol=tcp accept'",
+          "sudo firewall-cmd --reload"
+        ]
+      },
+      {
+        "id": "oldapp",
+        "area": "software",
+        "text": "The Flatpak app org.example.Timer, installed for everyone, is no longer wanted. Remove it.",
+        "checks": [
+          "oldapp-1"
+        ],
+        "solution": [
+          "sudo flatpak uninstall -y org.example.Timer"
+        ]
+      },
+      {
+        "id": "update",
+        "area": "software",
+        "text": "The package expat on servera is out of date. Update it to the newest version the repositories you set up offer.",
+        "checks": [
+          "update-1"
+        ],
+        "solution": [
+          "sudo dnf update -y expat"
         ]
       }
     ]

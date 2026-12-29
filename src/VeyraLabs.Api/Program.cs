@@ -26,6 +26,9 @@ if (args is [Updater.VersionCheck])
 }
 
 // The one-file build reads settings from beside itself, not from whatever folder it was started in.
+// The simulated server's sqlite3 runs on the SQLite the app carries, in memory and fenced in.
+Veyra.Labs.Simulated.SimSqlite.Engine = new VeyraLabs.Api.Services.Sql.SandboxSqlite();
+
 var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = args, ContentRootPath = SingleFile.Active ? AppContext.BaseDirectory : null });
 var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 var dataDirectory = builder.Configuration["VEYRALABS_DATA"];

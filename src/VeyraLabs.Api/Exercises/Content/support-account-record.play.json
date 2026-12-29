@@ -1,0 +1,30 @@
+{
+  "unsafe": [
+    {
+      "name": "update without where",
+      "fails": [
+        "others"
+      ],
+      "run": [
+        "sqlite3 booking/booking.db 'UPDATE staff SET active = 1'"
+      ]
+    },
+    {
+      "name": "matched by first name",
+      "fails": [
+        "others"
+      ],
+      "run": [
+        "sqlite3 booking/booking.db \"UPDATE staff SET active = 1 WHERE name LIKE 'Nadia%'\""
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "by id in a transaction",
+      "run": [
+        "sqlite3 booking/booking.db 'BEGIN' 'UPDATE staff SET active = 1 WHERE id = 3' 'COMMIT'"
+      ]
+    }
+  ]
+}

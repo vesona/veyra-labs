@@ -230,7 +230,7 @@ e Watch the result, such as the age of the newest backup.
 ? A line works in root's crontab but not in an ordinary user's. What differs?
 + What that user may read, write and run
 - The meaning of the time fields
-- The way the five time fields are read
+- The day that counts as the start of the week
 - The shell's colors
 h The command is the same; who runs it is not.
 e Each user's jobs run with that user's permissions.

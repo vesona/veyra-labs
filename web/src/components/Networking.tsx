@@ -126,8 +126,14 @@ export default function Networking() {
   }
 
   const startRound = () => {
+    moved.current = true
     setRound(emptyRound)
     load(kinds, picked)
+  }
+  // The Stop button goes away, so the keyboard returns to the question.
+  const stopRound = () => {
+    setRound(undefined)
+    form.current?.querySelector<HTMLElement>('input:enabled, button:enabled')?.focus({ preventScroll: true })
   }
   const best = bests()[picked || 'mixed']
 
@@ -151,7 +157,7 @@ export default function Networking() {
           {round && !finished(round)
             ? <>
               <span className="tabular-nums">Question {Math.min(ROUND, round.asked + (result ? 0 : 1))} of {ROUND}, {clock(round.ms + (timing ? Math.max(0, now - shown) : 0))}</span>
-              <Button variant="ghost" size="sm" onClick={() => setRound(undefined)}>Stop</Button>
+              <Button variant="ghost" size="sm" onClick={stopRound}>Stop</Button>
             </>
             : <Button variant="secondary" size="sm" disabled={busy} onClick={startRound}>Time {ROUND} questions</Button>}
         </span>
@@ -160,7 +166,7 @@ export default function Networking() {
       {drill && (
         <Section key={`${drill.id} ${drill.seed}`} title={drill.title} aside={drill.topic} className="appear">
           <form ref={form} onSubmit={check}>
-            <p className="reading font-semibold whitespace-pre-line">{drill.prompt}</p>
+            <p id="drill-prompt" className="reading font-semibold whitespace-pre-line">{drill.prompt}</p>
             {drill.output && (
               <pre tabIndex={0} aria-label="Command output" className="mt-3 overflow-x-auto border border-line bg-sunk p-3 font-mono text-sm leading-relaxed break-words whitespace-pre-wrap">{drill.output}</pre>
             )}
@@ -174,7 +180,7 @@ export default function Networking() {
                   </p>
                 )
                 return field.kind === 'choice' ? (
-                  <fieldset key={i} className="max-w-md">
+                  <fieldset key={i} aria-describedby="drill-prompt" className="max-w-md">
                     <legend className="mb-1 font-semibold">{field.label}</legend>
                     {field.choices?.map((option) => (
                       <label key={option} className="flex items-start gap-3 py-1">
@@ -189,7 +195,7 @@ export default function Networking() {
                   <div key={i} className="max-w-md">
                     <label className="block font-semibold">
                       {field.label}
-                      <input className="mt-1 font-mono font-normal" value={answers[i] ?? ''} readOnly={!!result}
+                      <input aria-describedby="drill-prompt" className="mt-1 font-mono font-normal" value={answers[i] ?? ''} readOnly={!!result}
                         inputMode={field.kind === 'number' ? 'numeric' : field.kind === 'ipv4' ? 'decimal' : 'text'}
                         autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={(e) => answer(i, e.target.value)} />
                     </label>

@@ -88,6 +88,9 @@ public sealed class RhcsaGradingTests
             "echo '/remote /etc/auto.remote' | sudo tee /etc/auto.master.d/remote.autofs", "echo '* -rw serverb:/shares/&' | sudo tee /etc/auto.remote",
             "sudo systemctl enable --now autofs"]),
         ["first-firewall: in force first, then saved"] = new("network-firewall-first", ["sudo firewall-cmd --add-service=http", "sudo firewall-cmd --runtime-to-permanent"]),
+        // Near misses (12-29): these were refused.
+        ["swap on a logical volume"] = new("storage-swap", ["sudo vgcreate vgswap /dev/{disk}", "sudo lvcreate -n more -L {mib}M vgswap", "sudo mkswap /dev/vgswap/more",
+            "echo '/dev/vgswap/more none swap defaults 0 0' | sudo tee -a /etc/fstab", "sudo swapon -a"]),
     };
 
     /// <summary>Wrong, incomplete or temporary results. Something must fail, and every check named here.</summary>
@@ -130,6 +133,16 @@ public sealed class RhcsaGradingTests
         ["first-autofs: mounted through fstab instead"] = new("network-autofs-first", [
             "sudo mkdir -p /remote/{share}", "echo 'serverb:/shares/{share} /remote/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"], "auto"),
         ["first-firewall: the other zone"] = new("network-firewall-first", ["sudo firewall-cmd --permanent --zone=dmz --add-service=http", "sudo firewall-cmd --reload"], "web"),
+        // Near misses (12-29): these passed.
+        ["ext4 volume on the wrong disk"] = new("files-ext4", ["sudo vgcreate {group} /dev/vdb", "sudo lvcreate -n {volume} -L {mib}M {group}", "sudo mkfs.ext4 /dev/{group}/{volume}",
+            "sudo mkdir -p /srv/{folder}", "echo '/dev/{group}/{volume} /srv/{folder} ext4 defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"], "size"),
+        ["first volume on the wrong disk"] = new("storage-first-volume", ["sudo vgcreate {group} /dev/vdb", "sudo lvcreate -n {volume} -L {mib}M {group}"], "group"),
+        ["extents right, disk wrong"] = new("storage-lvm", ["sudo vgcreate -s {pe}M {group} /dev/vdc"], "group"),
+        ["usermod -G without -a"] = new("files-first-shared-folder", ["sudo groupadd {team}", "sudo usermod -G {team} student"], "groups"),
+        ["the whole free space instead of 2 GiB"] = new("storage-grow-group", ["sudo vgextend vg0 /dev/vdc", "sudo lvextend -r -l +100%FREE /dev/vg0/data"], "volume"),
+        ["2 GiB added instead of reached"] = new("storage-grow-group", ["sudo vgextend vg0 /dev/vdc", "sudo lvextend -r -L +{size} /dev/vg0/data"], "volume"),
+        ["the other disk partitioned too"] = new("storage-partitions", [Solution, "printf 'g\\nn\\n\\n\\n+100M\\nw\\n' | sudo fdisk /dev/{other}"], "other"),
+        ["a third partition"] = new("storage-partitions", [Solution, "printf 'n\\n\\n\\n+100M\\nw\\n' | sudo fdisk /dev/{disk}"], "two"),
     };
 
     /// <summary>A mock exam with one task done this way and every other task done by its own solution.</summary>

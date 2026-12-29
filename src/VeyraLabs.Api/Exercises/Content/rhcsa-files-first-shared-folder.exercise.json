@@ -28,11 +28,22 @@
       "id": "member",
       "type": "rhcsa_accounts_member",
       "label": "student is a member of {team}",
-      "ifNotMet": "`id student` shows every group. `usermod` without its append option replaces the groups student had.",
+      "ifNotMet": "`id student` shows every group of the account. Compare the name of the group with the ticket.",
       "args": {
         "user": "student",
         "group": "{team}"
       }
+    },
+    {
+      "id": "groups",
+      "type": "rhcsa_accounts_member",
+      "label": "student is still in the groups they had",
+      "args": {
+        "user": "student",
+        "group": "wheel"
+      },
+      "collateral": true,
+      "ifNotMet": "id student shows every group. usermod without its append option replaces the groups student had."
     },
     {
       "id": "folder",

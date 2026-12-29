@@ -52,12 +52,13 @@
     {
       "id": "group",
       "type": "rhcsa_storage_vg",
-      "label": "The group {group} has {pe} MiB extents",
+      "label": "The group {group} is on /dev/{disk} and has {pe} MiB extents",
       "args": {
+        "disk": "{disk}",
         "group": "{group}",
         "extent": "{pe}"
       },
-      "ifNotMet": "If the server did not start, look at the last check first. `sudo vgdisplay` shows the PE Size of each group. It is set when the group is made."
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo vgdisplay` shows the PE Size of each group. It is set when the group is made. `sudo pvs` shows which disk the group uses."
     },
     {
       "id": "size",

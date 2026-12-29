@@ -67,6 +67,26 @@
       "ifNotMet": "`sudo parted /dev/{disk} print` shows the size and whether the partition is marked as swap. A new partition gets the Linux filesystem type until you change it."
     },
     {
+      "id": "two",
+      "type": "rhcsa_storage_partition_count",
+      "label": "/dev/{disk} has exactly two partitions",
+      "args": {
+        "disk": "{disk}",
+        "count": "2"
+      },
+      "ifNotMet": "lsblk /dev/{disk} lists the partitions. The ticket asks for these two and nothing else."
+    },
+    {
+      "id": "other",
+      "type": "rhcsa_storage_no_partition",
+      "label": "/dev/{other} was left alone",
+      "args": {
+        "disk": "{other}"
+      },
+      "collateral": true,
+      "ifNotMet": "lsblk shows both disks. There is a partition on the disk that was to be left alone."
+    },
+    {
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",

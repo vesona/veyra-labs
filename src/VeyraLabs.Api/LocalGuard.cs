@@ -42,6 +42,12 @@ public static class LocalGuard
                 context.Response.StatusCode = e.Status;
                 await context.Response.WriteAsJsonAsync(new ApiError(e.Message), AppJson.Default.ApiError);
             }
+            catch (Exception e) when (!context.Response.HasStarted && StartupTrouble.WhileRunning(e) is { } full)
+            {
+                app.Logger.LogError(e, "The disk is full");
+                context.Response.StatusCode = StatusCodes.Status507InsufficientStorage;
+                await context.Response.WriteAsJsonAsync(new ApiError(full), AppJson.Default.ApiError);
+            }
             catch (Exception e) when (!context.Response.HasStarted && e is not (OperationCanceledException or BadHttpRequestException))
             {
                 app.Logger.LogError(e, "A request failed");

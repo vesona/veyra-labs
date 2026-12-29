@@ -38,6 +38,8 @@ if (dataDirectory is null)
     if (TestBuild.Active) TestBuild.Seed(Path.Combine(appData, "VeyraLabs"), dataDirectory);
 }
 if (TestBuild.Active && !args.Any(a => a.StartsWith("--urls", StringComparison.OrdinalIgnoreCase))) builder.Configuration["Urls"] = TestBuild.Url;
+// A full disk or a folder that cannot be written to is said plainly, from here on.
+StartupTrouble.Explain(dataDirectory);
 // The folder holds the history, the lab key and any AI key. On Linux a new folder is open to other accounts to read.
 if (!OperatingSystem.IsWindows())
 {
@@ -140,12 +142,14 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResol
 Directory.CreateDirectory(dataDirectory);
 // Switched off only by tests, which start the app more than once on the same data to act as a restart.
 FileStream? running = null;
+var lockFile = Path.Combine(dataDirectory, "running.lock");
 try
 {
     if (builder.Configuration.GetValue("OneCopy", true))
-        running = new FileStream(Path.Combine(dataDirectory, "running.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        running = new FileStream(lockFile, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
 }
-catch (IOException)
+// A lock that could not even be made is a problem with the folder, not a second copy.
+catch (IOException) when (File.Exists(lockFile))
 {
     Console.WriteLine($"Veyra Labs is already running with the data in {dataDirectory}. Close it first.");
     return;

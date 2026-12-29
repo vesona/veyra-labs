@@ -26,7 +26,7 @@ export default function SignInGate({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto max-w-lg p-8">
       <h1 className="font-serif text-2xl">Sign in to Veyra Labs</h1>
-      <p className="mt-2">Veyra Labs runs on this computer. The code keeps other accounts on it out of your work. This browser asks only once.</p>
+      <p className="mt-2">Veyra Labs runs on this computer. The code stops other users of this computer from opening your work. This browser asks only once.</p>
       <form className="mt-5" onSubmit={(e) => {
         e.preventDefault()
         post('/api/signin', { code: code.trim() }).then(() => location.reload(), (problem: Error) => setFailure(problem.message))

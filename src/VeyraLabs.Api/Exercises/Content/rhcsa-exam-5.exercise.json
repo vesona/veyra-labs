@@ -1112,7 +1112,7 @@
    {
     "id": "share",
     "area": "files",
-    "text": "serverb shares the folder /shares/{share}. Mount it read-only on /mnt/{share} at every start.",
+    "text": "The files in /shares/{share} on serverb are needed on servera too. Every start of servera must mount that network folder on /mnt/{share}, read-only.",
     "checks": [
      "share-1",
      "share-2"
@@ -1161,6 +1161,9 @@
      "sudo firewall-cmd --permanent --zone=public --add-port=5000/tcp",
      "sudo firewall-cmd --permanent --zone=public --remove-service=cockpit",
      "sudo firewall-cmd --reload"
+    ],
+    "lessons": [
+     "rocky-firewalld"
     ]
    },
    {
@@ -1262,7 +1265,7 @@
    {
     "id": "rule",
     "area": "users",
-    "text": "Members of the group {team} may run \"systemctl restart {feed}-feed.service\" as root without a password, and nothing else as root. A rule for this exists, but it has no effect.",
+    "text": "A sudo rule for the group {team} exists, but it has no effect. It should let every member run \"systemctl restart {feed}-feed.service\" as root without typing a password. Make it work, and give the group no other rights as root.",
     "checks": [
      "rule-1",
      "rule-2",
@@ -1297,7 +1300,7 @@
    {
     "id": "nightly",
     "area": "deploy",
-    "text": "systemd must start {feed}-feed.service every day at {at}. If servera was off at that time, the service must be started soon after the next start of servera.",
+    "text": "Nobody should have to start {feed}-feed.service by hand. Let systemd do it every day at {at}. When servera is switched off at {at}, that day's start must be made up for as soon as servera is running again.",
     "checks": [
      "nightly-1"
     ],

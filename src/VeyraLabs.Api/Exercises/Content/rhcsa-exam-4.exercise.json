@@ -45,8 +45,8 @@
     "job": ["map-index", "sheet-check", "print-queue"],
     "day": ["Mon", "Fri", "Sun"],
     "time": ["05:30", "04:45", "06:20"],
-    "clockA": ["ntp1.example.com", "clock-a.example.com", "time1.example.com"],
-    "clockB": ["ntp2.example.com", "clock-b.example.com", "time2.example.com"],
+    "pool": ["pool.ntp.example.com", "clocks.example.com", "time.example.com"],
+    "most": ["2", "3", "6"],
     "hog": ["tilecache", "previewer", "sheetcache"],
     "logger": ["catalog-sync", "index-build", "price-load"],
     "code": ["4481", "5927", "7306"],
@@ -200,7 +200,7 @@
     { "id": "timer-2", "type": "rhcsa_exam4_service_nice", "label": "It runs with a niceness of {nice}", "args": { "path": "/usr/local/bin/{job}", "nice": "{nice}" } },
     { "id": "cron-1", "type": "rhcsa_exam4_monthly", "label": "{sweep} runs at the times asked for", "args": { "user": "batch", "path": "/usr/local/bin/{sweep}", "minute": "45", "hour": "6", "days": "1,15" } },
     { "id": "cron-2", "type": "rhcsa_system_cron_line", "label": "The other job is still there", "args": { "user": "batch", "path": "/usr/bin/find" } },
-    { "id": "time-1", "type": "rhcsa_exam4_two_sources", "label": "Time comes from the two servers, {clockA} preferred", "args": { "first": "{clockA}", "second": "{clockB}" } },
+    { "id": "time-1", "type": "rhcsa_exam4_time_pool", "label": "Time comes from {pool} alone, with a limit of {most} servers", "args": { "pool": "{pool}", "most": "{most}" } },
     { "id": "memory-1", "type": "rhcsa_system_no_process", "label": "The program is gone", "args": { "name": "{hog}" } },
     { "id": "memory-2", "type": "rhcsa_exam4_only_says", "label": "Its name is in /root/memory.txt", "args": { "path": "/root/memory.txt", "text": "{hog}" } },
     { "id": "memory-3", "type": "rhcsa_system_cron_line", "label": "The user's other job is still there", "args": { "user": "batch", "path": "/usr/bin/find" } },
@@ -238,6 +238,7 @@
         "area": "software",
         "text": "servera has no internet. Set up two package repositories, both with signature checking on. The signing key is /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10. The first has the ID {repoOn} and the address http://repo.lab.example.com/rocky/BaseOS. The second has the ID {repoOff} and the address http://repo.lab.example.com/rocky/AppStream. The second must be switched off by default, so that dnf uses it only when a command asks for it. Then install tree from the first and wget from the second.",
         "checks": ["repo-1", "repo-2", "repo-3", "repo-4", "repo-5", "repo-6"],
+        "lessons": ["rhcsa-repositories"],
         "solution": [
           "printf '[{repoOn}]\\nname=BaseOS\\nbaseurl=http://repo.lab.example.com/rocky/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n[{repoOff}]\\nname=AppStream\\nbaseurl=http://repo.lab.example.com/rocky/AppStream\\nenabled=0\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/lab.repo",
           "sudo dnf install -y tree",
@@ -249,6 +250,7 @@
         "area": "software",
         "text": "The folder /srv/packages holds several package files. Install the package lsof from there, with only what it needs from the same folder. Do not install the other packages in it.",
         "checks": ["rpmfile-1", "rpmfile-2"],
+        "lessons": ["rocky-rpm"],
         "solution": [
           "ls /srv/packages",
           "sudo dnf install -y $(ls /srv/packages/*.rpm | grep -v zsh)"
@@ -259,6 +261,7 @@
         "area": "software",
         "text": "The app org.example.{app} is installed for everyone from the Flatpak remote oldapps, and that remote is being closed. Its successor is described by the file http://repo.lab.example.com/flatpak/lab.flatpakrepo. Add the successor for the whole system as a remote named {remote}. In the end, everyone must have org.example.{app} from {remote}, and the remote oldapps must be gone.",
         "checks": ["flatpak-1", "flatpak-2", "flatpak-3"],
+        "lessons": ["rhcsa-flatpak"],
         "solution": [
           "sudo flatpak remote-add --from {remote} http://repo.lab.example.com/flatpak/lab.flatpakrepo",
           "sudo flatpak uninstall -y org.example.{app}",
@@ -272,6 +275,7 @@
         "area": "network",
         "text": "The network card enp2s0 has a connection called {con}, which asks the network for its IPv4 address. Change this connection, and do not add another one for the card. It must have two fixed addresses, 192.168.50.{host}/24 and 10.77.0.{host}/24, and no gateway, and must no longer ask for an address. It must come up at every start. Leave the card enp1s0 as it is.",
         "checks": ["address-1", "address-2", "address-3", "address-4", "address-5", "address-6"],
+        "lessons": ["rhcsa-addresses"],
         "solution": [
           "sudo nmcli connection modify {con} ipv4.method manual ipv4.addresses 192.168.50.{host}/24,10.77.0.{host}/24",
           "sudo nmcli connection up {con}"
@@ -282,6 +286,7 @@
         "area": "network",
         "text": "The host name of servera must be {server}.lab.example. On servera, the names {alias}.lab.example and {alias} must both lead to the IPv6 address fd00:50::{six}, without a change to any DNS server.",
         "checks": ["names-1", "names-2", "names-3"],
+        "lessons": ["rhcsa-hostnames"],
         "solution": [
           "sudo hostnamectl set-hostname {server}.lab.example",
           "echo 'fd00:50::{six} {alias}.lab.example {alias}' | sudo tee -a /etc/hosts"
@@ -292,6 +297,7 @@
         "area": "network",
         "text": "In the firewall's default zone, public, let in only these: the service ssh, the service dns, and UDP port {udp}. Take out everything else that is let in there now. The firewall must stay on, and all this must also hold after a restart.",
         "checks": ["firewall-1", "firewall-2", "firewall-3", "firewall-4", "firewall-5", "firewall-6", "firewall-7", "firewall-8", "firewall-9"],
+        "lessons": ["rocky-firewalld"],
         "solution": [
           "sudo firewall-cmd --list-all",
           "sudo firewall-cmd --permanent --add-service=dns",
@@ -306,6 +312,7 @@
         "area": "storage",
         "text": "One partition on /dev/vdc holds a file system with the label {old}. It is no longer needed: delete that partition, and leave the others on the disk as they are. Then make a new partition on /dev/vdc of at least {size}00 MiB and at most {size}50 MiB. Put a VFAT file system with the label {label} on it, and have it mounted by its label on /srv/maps/new at every start.",
         "checks": ["partition-1", "partition-2", "partition-3", "partition-4", "partition-5"],
+        "lessons": ["rhcsa-partitions", "rhcsa-filesystems"],
         "solution": [
           "lsblk -f /dev/vdc",
           "sudo parted -s /dev/vdc rm 2",
@@ -323,6 +330,7 @@
         "area": "storage",
         "text": "Make a volume group {group} from two new partitions of about 1 GiB, one on /dev/vdb and one on /dev/vdc. In it, make a logical volume {volume} of at least 1500 MiB and at most 1600 MiB. Put an XFS file system on it. It must be mounted on /srv/{volume} at every start, by UUID, and with the option that keeps access times from being written (noatime).",
         "checks": ["volume-1", "volume-2", "volume-3", "volume-4", "volume-5"],
+        "lessons": ["rhcsa-volumes", "rhcsa-filesystems"],
         "solution": [
           "sudo parted -s /dev/vdb mkpart maps 1501MiB 2525MiB set 2 lvm on",
           "sudo parted -s /dev/vdc mkpart maps 2400MiB 3424MiB set 4 lvm on",
@@ -341,6 +349,7 @@
         "area": "files",
         "text": "The file system on /srv/work is too small. Give it, and the logical volume it is on, exactly {more} MiB more than they have now. Its files must stay.",
         "checks": ["extend-1", "extend-2", "extend-3"],
+        "lessons": ["rhcsa-volumes"],
         "solution": [
           "sudo lvextend -r -L +{more}M /dev/vgwork/work"
         ]
@@ -350,6 +359,7 @@
         "area": "storage",
         "text": "The volume group vgwork has free space. In it, make a logical volume named paging of {swap} MiB, and have servera use it as swap, in addition to the swap it already has, now and after every start.",
         "checks": ["swap-1", "swap-2"],
+        "lessons": ["rhcsa-swap", "rhcsa-volumes"],
         "solution": [
           "sudo lvcreate -y -n paging -L {swap}M vgwork",
           "sudo mkswap /dev/vgwork/paging",
@@ -363,6 +373,7 @@
         "area": "files",
         "text": "servera mounts a share of serverb on /mnt/oldplans. It is no longer used. Unmount it and make sure that it does not come back. Instead, have serverb:/shares/{share} mounted on /srv/{share} at every start, read-only.",
         "checks": ["nfs-1", "nfs-2", "nfs-3"],
+        "lessons": ["rhcsa-nfs"],
         "solution": [
           "sudo umount /mnt/oldplans",
           "sudo sed -i '/oldplans/d' /etc/fstab",
@@ -377,6 +388,7 @@
         "area": "files",
         "text": "serverb shares /shares/policies and /shares/requests. With autofs, they must appear on servera as soon as somebody uses these paths: /company/{reading} for policies, read-only, and /company/{writing} for requests, where files can also be written. Do not add them to /etc/fstab. The autofs package is installed.",
         "checks": ["autofs-1", "autofs-2", "autofs-3", "autofs-4"],
+        "lessons": ["rhcsa-autofs"],
         "solution": [
           "echo '/company /etc/auto.company' | sudo tee /etc/auto.master.d/company.autofs",
           "printf '{reading} -ro serverb:/shares/policies\\n{writing} -rw serverb:/shares/requests\\n' | sudo tee /etc/auto.company",
@@ -388,6 +400,7 @@
         "area": "users",
         "text": "Rename the group drafters to {team}. It must keep its group ID and its members. Delete the group tempstaff, but no user. Then create the user {person} with the user ID {uid}, {team} as primary group, the home folder /srv/people/{person} and the password Linden-Bridge-48.",
         "checks": ["people-1", "people-2", "people-3", "people-4", "people-5", "people-6", "people-7"],
+        "lessons": ["rhcsa-users", "rhcsa-groups"],
         "solution": [
           "sudo groupmod -n {team} drafters",
           "sudo groupdel tempstaff",
@@ -401,6 +414,7 @@
         "area": "security",
         "text": "After you have created {person}: at every login, {person} must get a umask with which {person} and the primary group can do everything with new folders and can read and write new files, and all others can do nothing with either. The umask of the other users must stay as it is.",
         "checks": ["newfiles-1", "newfiles-2"],
+        "lessons": ["rhcsa-default-permissions"],
         "solution": [
           "echo 'umask 007' | sudo tee -a /srv/people/{person}/.bash_profile"
         ]
@@ -410,6 +424,7 @@
         "area": "users",
         "text": "{lapsed} cannot log in any more: the account has passed its end date, and its password is too old. {lapsed} must be able to log in again with the same password, Amber-Valley-39. The account must have no end date. The password must count as changed today and be valid for {days} days.",
         "checks": ["lapsed-1", "lapsed-2"],
+        "lessons": ["rhcsa-users"],
         "solution": [
           "sudo chage -E -1 -M {days} -d $(date +%F) {lapsed}"
         ]
@@ -419,6 +434,7 @@
         "area": "users",
         "text": "With sudo, and after typing their own password, {operator} may run exactly this command as root: /usr/bin/systemctl restart {unit}.service. {operator} may run nothing else as root.",
         "checks": ["sudo-1", "sudo-2", "sudo-3", "sudo-4"],
+        "lessons": ["rhcsa-sudo"],
         "solution": [
           "echo '{operator} ALL=(root) /usr/bin/systemctl restart {unit}.service' | sudo tee /etc/sudoers.d/{operator}",
           "sudo chmod 0440 /etc/sudoers.d/{operator}",
@@ -430,6 +446,7 @@
         "area": "security",
         "text": "The user {operator} on servera has an SSH key pair without a passphrase in /home/{operator}/.ssh, the files id_ed25519 and id_ed25519.pub. With this key pair, {operator} must be able to log in to student@serverb without typing a password. That does not work yet. Make it work, and keep this key pair. {operator}'s password on servera is Walnut-Tower-52, and student's password on serverb is student.",
         "checks": ["key-1", "key-2"],
+        "lessons": ["rhcsa-ssh-keys"],
         "solution": [
           "su - {operator}",
           "Walnut-Tower-52",
@@ -445,6 +462,7 @@
         "area": "files",
         "text": "{reader} and {operator} are members of the group judges. Members of judges must be able to read the file /srv/results/2026/totals.txt, but they get \"Permission denied\". Find every reason and fix it. Users who are not in judges must not be able to read the file, and only root may change it or add files to the folders /srv/results and /srv/results/2026.",
         "checks": ["blocked-1", "blocked-2"],
+        "lessons": ["rhcsa-permissions"],
         "solution": [
           "sudo namei -l /srv/results/2026/totals.txt",
           "sudo chmod 755 /srv/results",
@@ -457,6 +475,7 @@
         "area": "tools",
         "text": "Move the folder /opt/plans to /srv/plans, with everything in it. Programs still use the old path, so /opt/plans must then be a symbolic link that leads to /srv/plans. /srv/plans/2026/index.txt must be a second name for the file /srv/plans/index.txt, not a copy and not a symbolic link. The files must keep their owners and permissions, except these two, which both belong to root. budget.txt gets the group archive: root can read and write it, members of archive can only read it, and others have no access. publish.sh keeps the group root: root can read, change and run it, and everybody else can read and run it but not change it.",
         "checks": ["plans-1", "plans-2", "plans-3", "plans-4", "plans-5"],
+        "lessons": ["rhcsa-links", "rhcsa-permissions"],
         "solution": [
           "sudo mv /opt/plans /srv/plans",
           "sudo ln -s /srv/plans /opt/plans",
@@ -471,6 +490,7 @@
         "area": "tools",
         "text": "The file /srv/outbox/handover.tar.bz2 is on serverb, where student's password is student. Copy it to servera over SSH and unpack it, so that the folder handover from the archive becomes /srv/handover. Then make /root/sheets.tar.gz, a tar compressed with gzip, of the folder /srv/handover/sheets. Every name in this archive must begin with sheets/.",
         "checks": ["handover-1", "handover-2"],
+        "lessons": ["rhcsa-archives", "rhcsa-ssh"],
         "solution": [
           "scp student@serverb:/srv/outbox/handover.tar.bz2 /tmp/",
           "yes",
@@ -484,6 +504,7 @@
         "area": "tools",
         "text": "Copy every line of /srv/registry/visits.txt that holds a badge number into /root/badges.txt, in the same order, and no other lines. A badge number is two capital letters, a hyphen and exactly four digits. It does not count when another letter or digit stands directly before or after it.",
         "checks": ["badges-1"],
+        "lessons": ["rhcsa-grep", "rhcsa-redirection"],
         "solution": [
           "grep -wE '[A-Z]{2}-[0-9]{4}' /srv/registry/visits.txt | sudo tee /root/badges.txt"
         ]
@@ -493,6 +514,7 @@
         "area": "tools",
         "text": "The program /usr/local/bin/shelf-scan runs only for the user {reader}, whose password is Silver-Orchard-17. Run it as {reader}. Its normal output must replace what is in /home/{reader}/shelves.txt. Its error messages must be added to the end of /home/{reader}/scan-errors.log, after the lines that are already there. Both files must still belong to {reader}.",
         "checks": ["scan-1", "scan-2"],
+        "lessons": ["rhcsa-redirection", "rhcsa-switching-users"],
         "solution": [
           "su - {reader}",
           "Silver-Orchard-17",
@@ -505,6 +527,7 @@
         "area": "scripts",
         "text": "Write the script /usr/local/bin/linecount, which anybody can run. It takes one or more names, and a name may contain spaces. For each name, in the order given, it prints \"NAME: N\", with the name as it was given and the number of lines in that file. If a name is not a regular file, it prints \"NAME: not a file\" to standard error instead, and goes on with the next one. It ends with status 0 if every name was a file, with 1 if at least one was not, and with 2, printing nothing to standard output, if it was given no name.",
         "checks": ["linecount-1", "linecount-2", "linecount-3"],
+        "lessons": ["rhcsa-script-loops", "rhcsa-script-basics"],
         "solution": [
           "printf '%s\\n' '#!/bin/bash' '[ $# -eq 0 ] && exit 2' 'status=0' 'for name in \"$@\"; do' '  if [ -f \"$name\" ]; then' '    echo \"$name: $(wc -l < \"$name\")\"' '  else' '    echo \"$name: not a file\" >&2' '    status=1' '  fi' 'done' 'exit $status' | sudo tee /usr/local/bin/linecount",
           "sudo chmod 755 /usr/local/bin/linecount"
@@ -515,6 +538,7 @@
         "area": "scripts",
         "text": "Write the script /usr/local/bin/shellusers, which anybody can run. It takes one argument, the full path of a login shell, such as /bin/bash. It prints the names of the accounts in /etc/passwd that have exactly this login shell, one on each line and in alphabetical order, and then the line \"total: N\" with their number. It ends with status 0 if there is at least one such account. If there is none, it prints only \"total: 0\" and ends with status 1. With no argument, or with more than one, it prints nothing to standard output and ends with status 2.",
         "checks": ["shellusers-1", "shellusers-2", "shellusers-3"],
+        "lessons": ["rhcsa-script-basics", "rhcsa-script-loops"],
         "solution": [
           "printf '%s\\n' '#!/bin/bash' 'if [ $# -ne 1 ]; then' '  echo \"usage: shellusers SHELL\" >&2' '  exit 2' 'fi' 'names=$(grep \":$1\\$\" /etc/passwd | cut -d: -f1 | sort)' 'if [ -z \"$names\" ]; then' '  echo \"total: 0\"' '  exit 1' 'fi' 'echo \"$names\"' 'echo \"total: $(echo \"$names\" | wc -l)\"' | sudo tee /usr/local/bin/shellusers",
           "sudo chmod 755 /usr/local/bin/shellusers"
@@ -525,6 +549,7 @@
         "area": "deploy",
         "text": "With a systemd timer, run /usr/local/bin/{job} as root every {day}day at {time}, with a niceness of {nice}. If servera was off at that time, the program must run soon after the next start.",
         "checks": ["timer-1", "timer-2"],
+        "lessons": ["rhcsa-timers"],
         "solution": [
           "printf '[Unit]\\nDescription={job}\\n\\n[Service]\\nType=oneshot\\nNice={nice}\\nExecStart=/usr/local/bin/{job}\\n' | sudo tee /etc/systemd/system/{job}.service",
           "printf '[Unit]\\nDescription={job}\\n\\n[Timer]\\nOnCalendar={day} {time}\\nPersistent=true\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{job}.timer",
@@ -537,6 +562,7 @@
         "area": "deploy",
         "text": "With cron, run /usr/local/bin/{sweep} as the user batch at 06:45 on the 1st and on the 15th of every month, whatever day of the week that is, and at no other time. The job of batch that runs /usr/bin/find must stay.",
         "checks": ["cron-1", "cron-2"],
+        "lessons": ["rhcsa-scheduling"],
         "solution": [
           "(sudo crontab -u batch -l; echo '45 6 1,15 * * /usr/local/bin/{sweep}') | sudo crontab -u batch -"
         ]
@@ -544,10 +570,11 @@
       {
         "id": "time",
         "area": "deploy",
-        "text": "servera must take its time from the two servers {clockA} and {clockB} and from no other source. When both are good, it must prefer {clockA}. The time service must run now and after every start.",
+        "text": "{pool} is the name of a pool of time servers. Let chronyd on servera use this pool, with a limit of {most} servers, and no other source of time. This must also hold after a restart.",
         "checks": ["time-1"],
+        "lessons": ["rhcsa-time"],
         "solution": [
-          "sudo sed -i 's/^pool .*/server {clockA} iburst prefer\\nserver {clockB} iburst/' /etc/chrony.conf",
+          "sudo sed -i 's/^pool .*/pool {pool} iburst maxsources {most}/' /etc/chrony.conf",
           "sudo systemctl enable --now chronyd",
           "sudo systemctl restart chronyd"
         ]
@@ -557,6 +584,7 @@
         "area": "systems",
         "text": "One program in /usr/local/bin uses far more memory than anything else on servera. End it, make sure that it does not start again when servera starts, and write its name, without the folder, into /root/memory.txt. The user who runs it also has other scheduled work, which must stay.",
         "checks": ["memory-1", "memory-2", "memory-3"],
+        "lessons": ["rhcsa-processes", "rhcsa-scheduling"],
         "solution": [
           "ps aux --sort=-%mem | head -n 3",
           "sudo crontab -u batch -l | grep -v {hog} | sudo crontab -u batch -",
@@ -569,6 +597,7 @@
         "area": "systems",
         "text": "servera must use the tuning profile that is made for low latency on the network and accepts a higher power consumption for it. The descriptions of the profiles are on the server.",
         "checks": ["profile-1"],
+        "lessons": ["rhcsa-tuned"],
         "solution": [
           "tuned-adm list",
           "sudo systemctl enable --now tuned",
@@ -580,6 +609,7 @@
         "area": "systems",
         "text": "The service {logger} runs once at every start and logs a reference number. Write that number, and nothing else, into /root/reference.txt. Another service logs a reference number too, which is not the one that is needed. Then have the system journal kept on disk, so that it is still there after a restart, and limit it to at most {journal} MiB on disk.",
         "checks": ["logs-1", "logs-2", "logs-3"],
+        "lessons": ["rhcsa-logs"],
         "solution": [
           "sudo journalctl -u {logger}",
           "echo {code} | sudo tee /root/reference.txt",
@@ -594,6 +624,7 @@
         "area": "systems",
         "text": "servera starts into the graphical target, although it has no desktop. From now on it must start into the multi-user target. A former administrator also added the kernel option {extra}. Take this option away from every installed kernel, and leave the other options as they are. The boot menu must wait {wait} seconds.",
         "checks": ["start-1", "start-2", "start-3", "start-4"],
+        "lessons": ["rhcsa-boot-targets", "rhcsa-bootloader"],
         "solution": [
           "sudo systemctl set-default multi-user.target",
           "sudo grubby --update-kernel=ALL --remove-args={extra}",
@@ -606,6 +637,7 @@
         "area": "security",
         "text": "The web server on servera runs on port 81, but it refuses to show its page, http://localhost:81/. Repair it, so that everything in /var/www/html has the SELinux type that the policy gives it by default. The map viewer maproom needs a change to the web server too. Its documentation is in /usr/share/doc/maproom. Do what the file INSTALL there asks for. The page must be shown on both ports, now and after every start. Only programs on servera use these ports, so the firewall must not let either of them in. SELinux must stay enforcing.",
         "checks": ["web-1", "web-2", "web-3", "web-4", "web-5", "web-6"],
+        "lessons": ["rocky-web-server", "rocky-selinux"],
         "solution": [
           "cat /usr/share/doc/maproom/INSTALL",
           "sudo restorecon -Rv /var/www/html",
@@ -620,6 +652,7 @@
         "area": "security",
         "text": "The folder /srv/exchange will be shared by a Samba server. The folder and everything in it must have the SELinux type samba_share_t, and so must files that are added later. A relabel of the whole system must not change that. Also set the SELinux Boolean samba_enable_home_dirs so that Samba may share home folders, now and after every restart. SELinux must stay enforcing.",
         "checks": ["exchange-1", "exchange-2", "exchange-3", "exchange-4", "exchange-5"],
+        "lessons": ["rocky-selinux", "rhcsa-permissions"],
         "solution": [
           "sudo semanage fcontext -a -t samba_share_t '/srv/exchange(/.*)?'",
           "sudo restorecon -Rv /srv/exchange",

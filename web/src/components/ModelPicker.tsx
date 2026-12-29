@@ -79,7 +79,7 @@ export default function ModelPicker({ placement = 'below', header }: { placement
   const load = (m: Model) => run(async () => { await loadModel(m.key); await chooseModel(m.key) })
 
   return (
-    <div ref={root} className={cn('relative flex items-center', header && 'h-11 sm:h-(--masthead)')}
+    <div ref={root} className={cn('relative flex items-center', header && 'h-(--masthead)')}
       // Inside the lab partner, the first Escape closes this list and not the partner as well.
       onKeyDown={(e) => {
         if (!open || e.key !== 'Escape' || (e.target as Element).closest('.dialog-panel')) return

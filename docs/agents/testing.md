@@ -81,6 +81,11 @@ A problem's `solution` and `approaches` are played as they are. Add `<id>.play.j
 `fails` lists the check ids that must fail. `reboot: false` or `true` changes whether a case on a VM is restarted (the VM, or
 its container) before checking (fixes are, shortcuts are not). The simulator knows only simple `sed`.
 
+A mock exam has `ways` instead: `{ "task": "swap", "name": "by UUID", "passes": true, "run": ["..."] }`. Each does one task in
+another way, right or wrong, in an exam where every other task has its own solution. `{solution}` stands for the task's own.
+`RhcsaExamWaysTests` tries them on the simulator and wants at least one of each kind for every task. The page's play-through
+leaves them out.
+
 ## On a real VM
 
 Ask the owner first. Put the VM in `.play/labs.json` (not committed):

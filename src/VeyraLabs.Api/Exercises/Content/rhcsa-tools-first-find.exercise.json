@@ -16,7 +16,7 @@
     "find",
     "files"
   ],
-  "ticket": "The disk that holds /srv/projects is filling up. Find every file under /srv/projects that is bigger than 10 KiB, and save their full paths, one on each line, in /root/large-files.txt. Some folders there are closed to you, so search as the administrator, with sudo.",
+  "ticket": "The disk that holds /srv/projects is filling up. Find every file under /srv/projects that is bigger than 10 KiB, and save their full paths, one on each line, in /root/large-files.txt. /root belongs to the administrator, so writing there needs sudo.",
   "operations": [
     {
       "op": "rhcsa_tools_find",

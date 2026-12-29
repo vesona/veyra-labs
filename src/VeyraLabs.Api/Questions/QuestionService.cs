@@ -88,7 +88,10 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
         var heldBack = HeldBack();
         var openIds = open.Select(a => a.ExerciseId).ToHashSet();
 
-        var weak = Scoring.Skills(attempts, library, answers, store.LessonRuns()).Where(s => s.QuestionsRight * 2 < s.Questions || s.Resolved * 2 < s.Attempts).Select(s => s.Skill).ToHashSet();
+        var lessons = store.LessonRuns();
+        var weak = Scoring.Skills(attempts, library, answers, lessons)
+            .Concat(library.Os == OperatingSystems.Rocky ? Scoring.Skills(attempts, library, answers, lessons, Scoring.Rhcsa) : [])
+            .Where(s => s.QuestionsRight * 2 < s.Questions || s.Resolved * 2 < s.Attempts).Select(s => s.Skill).ToHashSet();
         // The latest finished attempt of each problem, and which faults it was about.
         // Only the one that is kept is filled in, so a long history costs no more than a short one.
         var worked = attempts.Where(a => a.Status == "completed" && library.Find(a.ExerciseId) is not null)
@@ -273,7 +276,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
         var q = found.Question;
         if (request.Choice != q.Answer && !q.Wrong.Contains(request.Choice))
             throw new LabException("Pick one of the answers shown.", 409);
-        double Proficiency() => Scoring.Skills(store.Attempts(), library, store.QuestionAnswers(), store.LessonRuns()).FirstOrDefault(s => s.Skill == q.Skill)?.Proficiency ?? 0;
+        double Proficiency() => Scoring.Skills(store.Attempts(), library, store.QuestionAnswers(), store.LessonRuns(), Scoring.AreaOf(q)).FirstOrDefault(s => s.Skill == q.Skill)?.Proficiency ?? 0;
         var before = Proficiency();
         var correct = request.Choice == q.Answer;
         store.AddQuestionAnswer(new(q.Id, q.Skill, q.Difficulty, correct, DateTimeOffset.UtcNow, q.Prompt, request.Choice, q.Answer, found.Source, request.Hinted));

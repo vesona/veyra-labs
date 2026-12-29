@@ -227,12 +227,12 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         return view with
         {
             SkillChanges = Scoring.SkillChanges(store.Attempts(), library, store.QuestionAnswers(), store.LessonRuns(), os).GetValueOrDefault(id) ?? [],
-            CountedUnder = os == library.Os ? null : OperatingSystems.Get(os).Name,
+            CountedUnder = os == library.Os ? null : os == Scoring.Rhcsa ? "RHCSA" : OperatingSystems.Get(os).Name,
         };
     }
 
     // An investigation or a shift counts under every system, so it is read under the chosen one.
-    private string SystemOf(string exerciseId) => library.Find(exerciseId)?.Os ?? library.Os;
+    private string SystemOf(string exerciseId) => library.Find(exerciseId) is { } found ? Scoring.AreaOf(found) : library.Os;
 
     public AttemptView[] History()
     {

@@ -11,6 +11,8 @@ public sealed record Question(string Id, string Skill, int Difficulty, string Pr
     string Explanation, string[] Ops, bool Investigation = false, string Hint = "")
 {
     public string Os { get; init; } = OperatingSystems.Linux;
+    /// <summary>Written for the RHCSA exam, which is scored apart. See Scoring.Rhcsa.</summary>
+    public bool Rhcsa { get; init; }
     /// <summary>The study day it belongs to. New questions are asked in this order; those with none come after.</summary>
     public int Day { get; init; } = int.MaxValue;
 }
@@ -37,7 +39,7 @@ public static class QuestionBank
         .. Load("questions-windows.txt").Select(q => q with { Os = OperatingSystems.Windows }),
         .. Load("questions-windows-concepts.txt").Select(q => q with { Os = OperatingSystems.Windows }),
         .. Load("questions-rocky.txt").Select(q => q with { Os = OperatingSystems.Rocky }),
-        .. Load("questions-rhcsa.txt").Select(q => q with { Os = OperatingSystems.Rocky }), .. Mine.MyContent.Questions()];
+        .. Load("questions-rhcsa.txt").Select(q => q with { Os = OperatingSystems.Rocky, Rhcsa = true }), .. Mine.MyContent.Questions()];
 
     private static Question[] Load(string name)
     {

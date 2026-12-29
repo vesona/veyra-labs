@@ -46,7 +46,7 @@ public sealed class SkillCreditTests : IDisposable
                 Id = "a", ExerciseId = problem.Id, ExerciseVersion = problem.Version, Seed = 1, Status = "completed", Resolved = true,
                 Score = 100 - 10 * problem.Hints.Length, StartedAt = DateTimeOffset.UnixEpoch, EndedAt = DateTimeOffset.UnixEpoch,
             };
-            var changes = Scoring.SkillChanges([attempt], library, os: problem.Os)["a"];
+            var changes = Scoring.SkillChanges([attempt], library, os: Scoring.AreaOf(problem))["a"];
             silent.AddRange(changes.Where(c => c.After <= c.Before).Select(c => problem.Id + " " + c.Skill));
         }
         Assert.Empty(silent);

@@ -35,8 +35,9 @@ passed on Windows.
   tablet with software graphics, not on a real one.
 - With a controller, B now closes the lab partner before it goes back a page. Not tried with a real controller.
 - **Data formats:** JSON, YAML and SQL inside jobs: `route-change-not-applied`, `cloud-scan-finding`, `support-account-record`, the lessons
-`data-formats` and `sql-records`, and five questions. Not done: a run on Windows, a real VM (all three jobs are
-simulated only), log search with regex, XML.
+  `data-formats` and `sql-records`, and five questions. Not done: a run on Windows, a real VM (all three jobs are
+  simulated only), log search with regex, XML.
+- Needs Veyra 8daf20e, which [README.md](../README.md#run-from-source) names: push Veyra first.
 
 ## Next, in order
 

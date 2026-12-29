@@ -13,7 +13,7 @@
     {
       "title": "How a switch delivers",
       "text": [
-        "Every network card has a **MAC address**. A switch reads the sender's MAC address on each frame it receives and notes which port it came in on. That list is the **MAC address table**.",
+        "A network card gets a **MAC address** from its maker. A switch reads the sender's MAC address on each frame it receives and notes which port it came in on. That list is the **MAC address table**.",
         "A frame for a known address goes out of that one port. A **broadcast**, or a frame for an address not in the table yet, is **flooded**: sent out of every other port in the same VLAN. Entries that are not heard from again expire.",
         "On your own machine, `ip neigh` shows the MAC address it has found for each neighbour on the same network. Ping the neighbour first. If its entry then says `FAILED` or `INCOMPLETE` (no answer), check that it is on and the address is right, then the cable, the port and the VLAN."
       ]
@@ -39,13 +39,13 @@
       "text": [
         "A second cable between two switches gives a spare path, and also a **loop**. Ethernet frames carry no hop limit, so a broadcast in a loop circles and multiplies until the network stops working. This is a **broadcast storm**.",
         "**Spanning tree** (STP) prevents this by blocking enough links that only one path is active. If the active one fails, a blocked one takes over.",
-        "A port waits before it forwards, about 30 seconds with classic STP's default timers. Cisco's **PortFast** skips the wait. Use it only on ports with a single end device, never towards another switch."
+        "A port waits before it forwards, about 30 seconds with classic STP's default timers. Cisco's **PortFast** skips the wait. It is meant for ports that connect to end devices, not for links to other switches."
       ]
     },
     {
       "title": "Looking at a switch",
       "text": [
-        "Commands differ between makers. On a Cisco switch, `show vlan brief` lists VLANs and their access ports, `show interfaces trunk` shows each trunk and what it allows, and `show mac address-table` shows where each address was learned.",
+        "Commands differ between makers. On a Cisco switch, `show vlan brief` lists VLANs and the ports in each, `show interfaces trunk` shows each trunk and what it allows, and `show mac address-table` shows where each address was learned.",
         "Work from the device outwards: link light, port VLAN, the trunk at each end, then the router. Change one thing, then test again."
       ]
     }

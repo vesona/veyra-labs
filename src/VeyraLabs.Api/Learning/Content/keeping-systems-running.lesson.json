@@ -19,7 +19,7 @@
     {
       "title": "Patching",
       "text": [
-        "An update closes holes that are often public by the time you read about them. Apply **security updates** quickly, the most exposed systems first.",
+        "Security updates close holes that attackers may already know about. Apply **security updates** quickly, the most exposed systems first.",
         "Try it on a test machine or a few users, then the rest in **rings**. Have a way back, and check afterwards that the service works, not only that the update installed. Software that no longer gets updates needs a plan to replace it, and to be kept apart from the rest until then."
       ]
     },

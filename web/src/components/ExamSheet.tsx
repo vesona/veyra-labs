@@ -10,7 +10,7 @@ import { Alert, Button, cn } from './ui'
 
 // The ten headings Red Hat lists the EX200 objectives under, in its order.
 const areas: Record<string, string> = {
-  tools: 'Essential tools', software: 'Software', scripts: 'Shell scripts', systems: 'Running systems', storage: 'Local storage',
+  tools: 'Essential tools', docs: 'Documentation', software: 'Software', scripts: 'Shell scripts', systems: 'Running systems', storage: 'Local storage',
   files: 'File systems', deploy: 'Deploy and maintain', network: 'Networking', users: 'Users and groups', security: 'Security',
 }
 
@@ -19,9 +19,14 @@ export default function ExamSheet({ attempt, busy, failure, handIn, again }:
   { attempt: Attempt; busy: boolean; failure: string; handIn: () => Promise<void>; again: () => void }) {
   const exam = attempt.exam!
   const running = attempt.status === 'active'
+  // Handing in happens at the foot of a long list, and the result is at the top.
+  const top = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (!running) top.current?.scrollIntoView({ block: 'nearest' })
+  }, [running])
   return (
     <>
-      <h1 className="font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
+      <h1 ref={top} className="font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
       <p className="reading mt-3 border-y border-ink py-4">{attempt.ticket}</p>
       {running ? <Running attempt={attempt} busy={busy} handIn={handIn} />
         : attempt.debrief ? <Results tasks={exam.tasks} />

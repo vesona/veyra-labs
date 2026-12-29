@@ -183,6 +183,8 @@ public static class QuestionBank
     /// </summary>
     public static Question? Recall(string attemptId, ExerciseDefinition exercise, Random random)
     {
+        // An RHCSA task or mock exam says what to set up, so nothing "was behind it" to ask about later.
+        if (exercise.Category == "RHCSA") return null;
         var broken = exercise.Operations.SelectMany(Broken).Distinct().ToArray();
         if (broken.Length == 0 && exercise.Cause.Length == 0) return null;
         // A problem that states its own cause needs nothing in the table above.

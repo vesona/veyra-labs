@@ -128,14 +128,14 @@ function Ticket({ exercise, take, remove, heading }: { exercise: Exercise; take:
         <span className="sr-only">{difficultyName(exercise.difficulty)}</span>
         {exercise.solved && <span className="font-semibold text-good">Solved · best {exercise.bestScore}</span>}
       </p>
-      <p className="label mt-6 mb-1.5">The ticket</p>
+      <p className="label mt-6 mb-1.5">{exercise.category === 'RHCSA' ? 'The task' : 'The ticket'}</p>
       <p className="reading">{exercise.ticket}</p>
       <dl className="mt-5 space-y-1 text-sm text-muted">
         <div><dt className="inline font-semibold">You will practice: </dt><dd className="inline">{exercise.skills.map(skillName).join(', ')}</dd></div>
         {exercise.prerequisites.length > 0 && <div><dt className="inline font-semibold">You should know: </dt><dd className="inline">{exercise.prerequisites.join(', ')}</dd></div>}
       </dl>
       <div className="mt-6 flex items-center justify-between gap-3">
-        <Button onClick={() => take(exercise)}>{exercise.attempts ? 'Try again' : 'Take this ticket'}</Button>
+        <Button onClick={() => take(exercise)}>{exercise.attempts ? 'Try again' : exercise.category === 'RHCSA' ? 'Take this task' : 'Take this ticket'}</Button>
         <MoreDelete title={exercise.title} action={() => remove(exercise.id)} />
       </div>
     </article>

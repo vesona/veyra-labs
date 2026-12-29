@@ -135,7 +135,8 @@ export default function DashboardPage() {
             </Block>
           )}
 
-          {prefs.todayReview && review.length > 0 && (
+          {/* The study plan lists its own blind retries. */}
+          {!studying && prefs.todayReview && review.length > 0 && (
             <Block title="Worth another look" aside={review.length > REVIEWS ? <Link to="/history" className="link text-sm">{review.length - REVIEWS} more in History</Link> : undefined}>
               <ul>
                 {review.slice(0, REVIEWS).map((a) => (

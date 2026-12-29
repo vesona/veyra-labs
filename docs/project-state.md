@@ -160,7 +160,7 @@ So a person can take over the code. Nothing the app does was meant to change.
   computer, not pushed**. 11 different repairs, no score, replaces the night shift tickets (they stay under Problems).
   It started before the final 0.6.0, so it needs merging onto `main`. The owner has not approved it. Rare long frames
   were unexplained.
-- **Network builder**: job 1 is released. Jobs 2 (visitors on their own VLAN) and 3 (a second office, with routes) are built and not released. Job 4 (find and fix faults) and three routing drills are built, not released, and not tried in a browser. Free building is not built. Do not show it as "coming soon".
+- **Network builder**: job 1 is released. Jobs 2 (visitors on their own VLAN) and 3 (a second office, with routes) are built and not released. Job 4 (find and fix faults), three routing drills and three packet capture drills are built, not released, and not tried in a browser. Free building is not built. Do not show it as "coming soon".
 - **SOC responses** work on Windows attacks only. Linux responses are not started.
 - **Network operations**: a shift that could be a fault or an attack, together with the SOC, was never asked for.
 - **Scripting** is Bash and PowerShell. Python was planned after them and is not built.

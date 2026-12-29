@@ -67,6 +67,41 @@ public class DrillTests
     }
 
     // SPOILERS: these work the routing drills out again from what the learner sees.
+    // SPOILERS: these read each capture again and reach the answer on their own.
+    [Fact]
+    public void Capture_drills_agree_with_what_the_capture_shows()
+    {
+        var byId = Drills.All.ToDictionary(k => k.Id);
+        var seen = new HashSet<string>();
+        for (var seed = 1; seed <= 1000; seed++)
+        {
+            var dns = byId["capture-dns"].Make(new Random(seed));
+            var meaning = dns.Output.Contains("NXDomain") ? 1 : dns.Output.Contains("ServFail") ? 2 : dns.Output.Contains(" 1/0/0 A ") ? 0 : 3;
+            Check(dns, meaning, Regex.Match(dns.Output, @"> (\S+)\.53: ").Groups[1].Value);
+
+            var ping = byId["capture-ping"].Make(new Random(seed));
+            var far = !ping.Output.Contains(" is-at ") ? 0 : ping.Output.Contains("echo reply") ? 2 : 1;
+            Check(ping, far, Regex.Match(ping.Output, @"who-has (\S+) tell").Groups[1].Value);
+
+            var icmp = byId["capture-icmp"].Make(new Random(seed));
+            var said = icmp.Output.Contains("udp port") ? 0 : icmp.Output.Contains("ICMP net ") ? 1 : icmp.Output.Contains("admin prohibited") ? 2 : 3;
+            Check(icmp, said, Regex.Match(icmp.Output, @" IP (\S+) > ").Groups[1].Value);
+        }
+        // Every outcome of every kind comes up.
+        Assert.Equal(11, seen.Count);
+
+        void Check(Drill drill, int meaning, string address)
+        {
+            var (first, second) = (drill.Fields[0], drill.Fields[1]);
+            seen.Add(first.Answer);
+            Assert.Equal(first.Choices![meaning], first.Answer);
+            Assert.Equal(address, second.Answer);
+            Assert.True(Drills.Matches(first, first.Answer.ToUpperInvariant()));
+            Assert.True(Drills.Matches(second, $" {address} "));
+            Assert.False(Drills.Matches(first, first.Choices[(meaning + 1) % first.Choices.Length]));
+        }
+    }
+
     [Fact]
     public void Routing_drills_agree_with_independent_working()
     {

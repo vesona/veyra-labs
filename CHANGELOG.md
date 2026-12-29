@@ -6,6 +6,7 @@
   explanations. It says plainly when a key is wrong, credit has run out or you are asking too fast.
 - A network builder job that starts broken: find the faults and fix them.
 - Three routing drills: which route is used, which gateway wins, and what ARP asks for.
+- Three packet capture drills: a name lookup, a ping that stops somewhere, and ICMP messages.
 - In the RHCSA track the AI helps in steps: it opens once you have tried, gives a nudge first, and "Show answer" shows
   the app's own tested commands. It is locked in mock exams and when you retry a task you missed. A badge says which.
 

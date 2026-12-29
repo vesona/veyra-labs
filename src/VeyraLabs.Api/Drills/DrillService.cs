@@ -26,7 +26,7 @@ public sealed partial class DrillJson : JsonSerializerContext;
 /// </summary>
 public static class Drills
 {
-    public static readonly DrillKind[] All = [.. SubnetDrills.All, .. NameDrills.All, .. TrafficDrills.All, .. RouteDrills.All];
+    public static readonly DrillKind[] All = [.. SubnetDrills.All, .. NameDrills.All, .. TrafficDrills.All, .. RouteDrills.All, .. CaptureDrills.All];
 
     public static DrillView View(string id, int seed)
     {

@@ -73,7 +73,8 @@
   "rootCause": "Nothing was broken: swap made with swapon lasts only until the restart. The line in /etc/fstab is what makes it stay.",
   "takeaways": [
     "swapon by hand is not permanent.",
-    "Use the UUID in fstab: disk names can change."
+    "Use the UUID in fstab: disk names can change.",
+    "Prove it: how do you know the swap returns after a restart? findmnt --verify, then swapoff -a, swapon -a and swapon --show."
   ],
   "cause": "Add swap space that stays",
   "solution": [

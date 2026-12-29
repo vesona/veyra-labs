@@ -93,7 +93,8 @@
   "rootCause": "The volume had room to grow in its group. A bigger volume helps only once the filesystem has grown into it.",
   "takeaways": [
     "lvextend without -r leaves df unchanged.",
-    "XFS can grow but never shrink."
+    "XFS can grow but never shrink.",
+    "Prove it: is it the filesystem that grew, or only the volume? Compare lvs with df -h /data."
   ],
   "cause": "Make a full volume larger",
   "solution": [

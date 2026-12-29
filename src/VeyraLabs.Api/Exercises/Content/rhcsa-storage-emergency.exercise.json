@@ -52,7 +52,8 @@
   "rootCause": "A line in /etc/fstab named a device that does not exist. Without nofail, the start stops there.",
   "takeaways": [
     "Test fstab with mount -a before you restart.",
-    "nofail lets a start go on when a disk is missing."
+    "nofail lets a start go on when a disk is missing.",
+    "Prove it: how do you know the next start will work before you try it? findmnt --verify and mount -a."
   ],
   "cause": "The server stops in emergency mode",
   "solution": [

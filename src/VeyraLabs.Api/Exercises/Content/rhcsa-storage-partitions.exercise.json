@@ -94,7 +94,8 @@
   "rootCause": "Nothing was broken: a new disk needs a partition table before it can hold partitions.",
   "takeaways": [
     "fdisk changes nothing until you press w.",
-    "The partition type is a label for people and tools. It does not format anything."
+    "The partition type is a label for people and tools. It does not format anything.",
+    "Prove it: how do you know the disk now has what was asked? lsblk -o NAME,SIZE,PARTTYPENAME /dev/vdb and parted /dev/vdb print."
   ],
   "cause": "Partition a new disk",
   "solution": [

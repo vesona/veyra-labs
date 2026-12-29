@@ -94,7 +94,8 @@
   "rootCause": "A volume can only take space its group has. Adding a disk to the group gives it more.",
   "takeaways": [
     "vgextend first, lvextend second.",
-    "The data stays where it is while the volume grows."
+    "The data stays where it is while the volume grows.",
+    "Prove it: where is the new space? vgs shows the group, lvs the volume, df -h the filesystem."
   ],
   "cause": "No room left in the volume group",
   "solution": [

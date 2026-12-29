@@ -119,7 +119,8 @@
   "rootCause": "Storage is stacked: filesystem, logical volume, group, physical volume, partition. It comes apart from the top.",
   "takeaways": [
     "Take the fstab line out before the volume goes, or the next start stops.",
-    "Check with lsblk which disk you are about to change."
+    "Check with lsblk which disk you are about to change.",
+    "Prove it: how do you know nothing is left behind? lsblk, vgs, pvs and findmnt --verify."
   ],
   "cause": "An old volume still holding a disk",
   "solution": [

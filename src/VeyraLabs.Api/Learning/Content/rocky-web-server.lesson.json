@@ -21,13 +21,19 @@
     {
       "title": "Names and places",
       "text": [
-        "On Rocky Linux the Apache web server is called **httpd**: the package, the service and the program. Install it with `sudo dnf install httpd`. Its main settings are in `/etc/httpd/conf/httpd.conf`, and every `.conf` file in `/etc/httpd/conf.d/` is read as well. Your own changes are easiest to find in a new file there. Pages go in `/var/www/html`."
+        "On Rocky Linux the Apache web server is called **httpd**: the package, the service and the program. Install it with `sudo dnf install httpd`. Its main settings are in `/etc/httpd/conf/httpd.conf`, and every `.conf` file in `/etc/httpd/conf.d/` is read as well. Your own changes are easiest to find in a new file there. Pages go in `/var/www/html`.",
+        "`DocumentRoot` names the folder that is served, and `Listen` the port. A second `Listen` line adds a port; to move to another, change the line that is there. Apache refuses every folder it has not been told to allow, so a new `DocumentRoot` also needs a `<Directory>` block. Folders under `/var/www` are allowed already."
       ],
       "walk": [
         {
           "command": "sudo grep -n '^Listen\\|^DocumentRoot\\|^ErrorLog\\|^IncludeOptional' /etc/httpd/conf/httpd.conf",
           "output": "47:Listen 80\n124:DocumentRoot \"/var/www/html\"\n187:ErrorLog \"logs/error_log\"\n358:IncludeOptional conf.d/*.conf",
           "note": "The port, the folder of pages, the error log and the extra files. `logs/` is under /etc/httpd and leads to /var/log/httpd."
+        },
+        {
+          "command": "cat /etc/httpd/conf.d/pages.conf",
+          "output": "DocumentRoot \"/srv/pages\"\n<Directory \"/srv/pages\">\n    Require all granted\n</Directory>",
+          "note": "The files in `conf.d` are read last, so this `DocumentRoot` replaces the shipped one. Without the block the answer is 403, and the error log says `client denied by server configuration`."
         }
       ]
     },

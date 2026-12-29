@@ -37,7 +37,8 @@
       "title": "Your own rules",
       "text": [
         "Put new rules in a file of their own under `/etc/sudoers.d/`, edited with `sudo visudo -f /etc/sudoers.d/NAME`. `visudo` checks the syntax before saving. **Never edit these files with a plain editor**: one typo can cost you your sudo rights.",
-        "sudo **skips** files in that folder whose name has a dot or ends in `~`, so `helpdesk.conf` does nothing. Commands need full paths, which `command -v NAME` shows. Separate several with commas. Add `NOPASSWD:` before the commands to stop the password question. When two rules match, the later one wins."
+        "sudo **skips** files in that folder whose name has a dot or ends in `~`, so `helpdesk.conf` does nothing. Commands need full paths, which `command -v NAME` shows. Separate several with commas. Add `NOPASSWD:` before the commands to stop the password question. When two rules match, the later one wins.",
+        "A rules file should belong to root with mode `0440`. On Rocky 10 a new file made with `visudo -f` can come out as `0640`, and one made with `tee` as `0644`. `visudo -c` without a file name checks the mode of each file as well as the syntax. Correct it with `chmod`."
       ],
       "walk": [
         {
@@ -49,6 +50,16 @@
           "command": "sudo cat /etc/sudoers.d/sales\nsudo visudo -cf /etc/sudoers.d/sales",
           "output": "%sales ALL=(ALL) NOPASSWD: /usr/bin/dnf\n/etc/sudoers.d/sales: parsed OK",
           "note": "A group rule without a password. `-c` checks, `-f` names the file."
+        },
+        {
+          "command": "sudo visudo -c",
+          "output": "/etc/sudoers.d/support: bad permissions, should be mode 0440\n/etc/sudoers: parsed OK\n/etc/sudoers.d/student: parsed OK",
+          "note": "This new file was made with `tee`."
+        },
+        {
+          "command": "sudo chmod 0440 /etc/sudoers.d/support\nsudo visudo -c",
+          "output": "/etc/sudoers: parsed OK\n/etc/sudoers.d/student: parsed OK\n/etc/sudoers.d/support: parsed OK",
+          "note": "The rule itself did not change."
         }
       ]
     },

@@ -131,7 +131,8 @@
       "title": "Repeats and choices with -E",
       "text": [
         "`grep -E` turns on **extended** regex: `+` one or more, `?` zero or one, `{2}` exactly two, `{1,3}` one to three, `a|b` either one, `( )` grouping.",
-        "Without `-E` those are basic regex, where braces must be written `\\{2\\}` to count, and a bare `+` or `|` is just that character. Using `-E` is easier to read."
+        "Without `-E` those are basic regex, where braces must be written `\\{2\\}` to count, and a bare `+` or `|` is just that character. Using `-E` is easier to read.",
+        "Logs are often written in columns, and a plain `grep` finds the word in any of them. To test one column, describe the ones before it from the start of the line. `[^ ]+ ` is one column: characters that are not spaces, then a space."
       ],
       "walk": [
         {
@@ -153,6 +154,16 @@
           "command": "grep -E \"[0-9]{1,3}(\\.[0-9]{1,3}){3}\" access.log | head -n 2",
           "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-01 09:20 ben LOGIN failed from 10.0.0.12",
           "note": "Four groups of digits with dots: the shape of an IPv4 address."
+        },
+        {
+          "command": "grep web events.log",
+          "output": "09:14 backup started by web\n09:15 web started\n09:16 db slow answer to web\n09:20 web stopped",
+          "note": "The word anywhere in the line."
+        },
+        {
+          "command": "grep -E '^[^ ]+ web ' events.log",
+          "output": "09:15 web started\n09:20 web stopped",
+          "note": "One column first, then `web`. The spaces matter: they keep each word in its own column."
         }
       ]
     },

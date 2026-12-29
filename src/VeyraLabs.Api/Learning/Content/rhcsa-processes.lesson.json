@@ -15,7 +15,8 @@
       "title": "Seeing what runs",
       "text": [
         "A **process** is a running program with a number, the **PID**. `ps aux` lists all of them once. `ps -eo pid,user,ni,%cpu,%mem,comm` picks columns, and `--sort=-%cpu` or `--sort=-%mem` puts the hungriest first (the minus means descending).",
-        "`top` shows the same live. Inside it, `P` sorts by CPU, `M` by memory, `k` kills, `r` renices and `q` quits. `pgrep -u NAME -l` or `pgrep -l PATTERN` finds PIDs by user or name."
+        "`top` shows the same live. Inside it, `P` sorts by CPU, `M` by memory, `k` kills, `r` renices and `q` quits. `pgrep -u NAME -l` or `pgrep -l PATTERN` finds PIDs by user or name.",
+        "`pgrep` looks at the short process name only, and that name holds 15 characters. A script may run under the name of the program that reads it, such as `bash` or `python3`. `-f` searches the whole command line instead, and `-a` prints it. `pkill` accepts `-f` and `-u NAME` too."
       ],
       "walk": [
         {
@@ -27,6 +28,16 @@
           "command": "ps aux --sort=-%mem | head -3",
           "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         133  0.1  0.2 127388 42000 ?        Ssl  17:31   0:00 /usr/bin/python3 -sP /usr/sbin/firewalld --nofork --nopid\nroot         200  0.1  0.1 256620 27988 ?        Ssl  17:31   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P",
           "note": "Sorted by memory. `RSS` is the memory really in use, in KiB."
+        },
+        {
+          "command": "pgrep -l collect; echo $?",
+          "output": "1",
+          "note": "A script called `collect.py` is running, but its process is named `python3`."
+        },
+        {
+          "command": "pgrep -af collect",
+          "output": "7743 sudo -u student python3 /home/student/collect.py\n7754 python3 /home/student/collect.py",
+          "note": "Two matches: the script, and the `sudo` that started it. Read the list before you send a signal."
         }
       ]
     },
@@ -48,7 +59,7 @@
       "title": "Stopping processes",
       "text": [
         "`kill PID` sends a **signal**, a short message to a process. The default is `TERM` (15), which asks it to stop and lets it tidy up. `kill -9` (`KILL`) ends it at once and cannot be caught, so use it only when `TERM` fails. `HUP` (1) often means reread your settings. `STOP` pauses and `CONT` resumes. `kill -l` lists them. `USR1` and `USR2` have no fixed meaning: each program decides what they do, and its manual or its first lines say so.",
-        "`pkill NAME` and `killall NAME` signal by name. Check with `pgrep -l` first, because a short pattern can match more than you meant. A service should be stopped with `systemctl stop`, or systemd may start it again.",
+        "`pkill NAME` and `killall NAME` signal by name; another signal goes in front, as in `pkill -HUP NAME`. Check with `pgrep -l` first, because a short pattern can match more than you meant. A service should be stopped with `systemctl stop`, or systemd may start it again.",
         "If a process is back after a restart, something starts it. Look in two places: a service (`systemctl status PID` names the unit) and a user's scheduled jobs (`sudo crontab -u NAME -l`, where `@reboot` means at every start). `sudo crontab -u NAME -e` edits them; remove only the line in question. Scheduling has its own lesson later."
       ],
       "walk": [

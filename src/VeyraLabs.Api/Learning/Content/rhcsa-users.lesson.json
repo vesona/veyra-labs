@@ -29,7 +29,8 @@
       "title": "Creating and changing users",
       "text": [
         "`sudo useradd NAME` creates the account, a group of the same name and a home folder filled from `/etc/skel` (the starter files). Options set the rest: `-u` the UID, `-c` a comment, `-s` the shell, `-g` the primary group, `-G` extra groups. A shell of `/sbin/nologin` is for an account that must not log in. `-r` makes a system account, for a service: its UID is below 1000 and it gets no home folder.",
-        "`usermod` changes an account that exists, with mostly the same letters: `usermod -s /sbin/nologin NAME`, or `usermod -c \"New comment\" NAME`. `-l NEWNAME` renames the login, and `-d /new/path -m` moves the home folder. `man useradd` and `useradd --help` list the options. `sudo` is how you run these as root; it has its own lesson."
+        "`usermod` changes an account that exists, with mostly the same letters: `usermod -s /sbin/nologin NAME`, or `usermod -c \"New comment\" NAME`. `-l NEWNAME` renames the login, and `-d /new/path -m` moves the home folder. `man useradd` and `useradd --help` list the options. `sudo` is how you run these as root; it has its own lesson.",
+        "`usermod -u` gives a new UID. Files in the home folder follow it, but files elsewhere keep the old number. `sudo find / -nouser` lists files whose number no longer has an account. `usermod` refuses to change the UID or the login name while that user still has a process running."
       ],
       "walk": [
         {

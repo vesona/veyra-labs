@@ -21,7 +21,8 @@
     {
       "title": "One time, with at",
       "text": [
-        "Give `at` a time such as `23:00`, `now + 2 hours` or `teatime tomorrow`. Type the commands, then press `Ctrl+D`, or pipe them in. `atq` lists waiting jobs, `at -c N` shows what job N will run, and `atrm N` removes it."
+        "Give `at` a time such as `23:00`, `now + 2 hours` or `teatime tomorrow`. Type the commands, then press `Ctrl+D`, or pipe them in. `atq` lists waiting jobs, `at -c N` shows what job N will run, and `atrm N` removes it.",
+        "A job belongs to the user who queued it and runs as that user. Root can queue one for somebody else with `sudo -u NAME at TIME`. `sudo atq` shows everybody's jobs."
       ],
       "walk": [
         {
@@ -43,6 +44,11 @@
           "command": "cat /home/student/at.log",
           "output": "Tue Dec 29 18:36:00 UTC 2026",
           "note": "Job 1 ran."
+        },
+        {
+          "command": "echo id | sudo -u student at 02:15\nsudo atq",
+          "output": "warning: commands will be executed using /bin/sh\njob 1 at Wed Dec 30 02:15:00 2026\n1\tWed Dec 30 02:15:00 2026 a student",
+          "note": "02:15 had passed today, so `at` chose tomorrow."
         }
       ]
     },
@@ -88,7 +94,7 @@
       "title": "System jobs and who may schedule",
       "text": [
         "`/etc/crontab` and files in `/etc/cron.d` have a sixth field, the **user name**, before the command. A script dropped into `/etc/cron.hourly`, `cron.daily`, `cron.weekly` or `cron.monthly` must be executable. **anacron** runs the daily and longer ones, so a machine that was off catches up.",
-        "If `/etc/cron.allow` exists, only the users listed may use `crontab`. Otherwise those listed in `/etc/cron.deny` may not. If neither file exists, only root may. root is always allowed. `at.allow` and `at.deny` work the same way for `at`."
+        "If `/etc/cron.allow` exists, only the users listed there, one name on each line, may use `crontab`. Otherwise those listed in `/etc/cron.deny` may not. If neither file exists, only root may. root is always allowed. `at.allow` and `at.deny` work the same way for `at`."
       ],
       "walk": [
         {

@@ -87,7 +87,8 @@
       "title": "Using what a command prints",
       "text": [
         "`$(command)` is **command substitution**: the shell runs the command and puts its output in its place. Store it in a variable, put it inside a string, or loop over it.",
-        "A `for` loop splits that output at spaces and line ends, so use it for single words such as user names. Cut the output down first with tools like `grep` and `cut`. `wc -l < file` prints just the number, without the file name."
+        "A `for` loop splits that output at spaces and line ends, so use it for single words such as user names. Cut the output down first with tools like `grep` and `cut`. `wc -l < file` prints just the number, without the file name.",
+        "A script that writes a report usually has to start it afresh on each run. Put the commands between `{` and `}` and redirect the whole group with one `>`. `stat -c %s FILE` prints a file's size in bytes, handy in a test."
       ],
       "walk": [
         {
@@ -104,6 +105,16 @@
           "command": "for u in $(grep 'bash$' /etc/passwd | cut -d: -f1); do echo \"$u has a bash shell\"; done",
           "output": "root has a bash shell\nstudent has a bash shell",
           "note": "Accounts whose line ends in `bash`."
+        },
+        {
+          "command": "cat status.sh",
+          "output": "#!/bin/bash\n{\n    echo \"taken: $(date +%F)\"\n    echo \"logged in: $(who | wc -l)\"\n} > /tmp/status.txt",
+          "note": "Both lines go into the file, and the next run replaces them."
+        },
+        {
+          "command": "bash status.sh; bash status.sh; cat /tmp/status.txt",
+          "output": "taken: 2026-12-29\nlogged in: 0",
+          "note": "Run twice, still two lines."
         }
       ]
     },
@@ -111,7 +122,9 @@
       "title": "while: line by line",
       "text": [
         "`while command; do ... done` repeats as long as the command succeeds. `read` fails at the end of input, so `while read -r line; do ... done < file` handles a file one line at a time. `IFS=:` before `read` splits each line at colons into several variables.",
-        "With `command | while read`, the loop runs in a separate copy of the shell, and variables set inside are lost afterward. `until` is the reverse of `while`: it repeats until the command succeeds. A loop whose condition never changes runs forever; stop it with Ctrl+C."
+        "With `command | while read`, the loop runs in a separate copy of the shell, and variables set inside are lost afterward. `until` is the reverse of `while`: it repeats until the command succeeds. A loop whose condition never changes runs forever; stop it with Ctrl+C.",
+        "Lists written by people often hold blank lines and comments. Filter them out with `grep` before the loop sees them.",
+        "A loop ends with the status of its last round, so an early failure is forgotten. Set a variable before the loop, change it when something is wrong, and end the script with `exit` and that variable."
       ],
       "walk": [
         {
@@ -138,6 +151,16 @@
           "command": "n=0; while read -r x; do n=$((n+1)); done < staff.txt; echo $n",
           "output": "3",
           "note": "Redirecting the file keeps the count."
+        },
+        {
+          "command": "cat folders.sh",
+          "output": "#!/bin/bash\nbad=0\nfor folder in $(grep -Ev '^\\s*(#|$)' \"$1\"); do\n    if [ ! -d \"$folder\" ]; then\n        echo \"no folder $folder\"\n        bad=1\n    fi\ndone\nexit $bad",
+          "note": "It checks each folder named in a list."
+        },
+        {
+          "command": "bash folders.sh folders.txt; echo $?",
+          "output": "no folder /srv/none\n1",
+          "note": "The last folder in the list exists, and the script still reports the failure."
         }
       ]
     }

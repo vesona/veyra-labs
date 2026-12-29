@@ -81,7 +81,7 @@
         "[ -d \"$1\" ] || exit 1",
         "rm -rf \"$2/backup-$3\"",
         "cp -a \"$1\" \"$2/backup-$3\"",
-        "find \"$2\" -maxdepth 1 -type d -name 'backup-????-??-??' | sort -r | tail -n +4 | while IFS= read -r old; do rm -rf \"$old\"; done"
+        "find \"$2\" -maxdepth 1 -type d -name 'backup-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' | sort -r | tail -n +4 | while IFS= read -r old; do rm -rf \"$old\"; done"
       ]
     },
     {
@@ -92,7 +92,7 @@
         "rm -rf \"$2/backup-$3\"",
         "mkdir -p \"$2/backup-$3\"",
         "cp -r \"$1/.\" \"$2/backup-$3\"",
-        "find \"$2\" -maxdepth 1 -name 'backup-????-??-??' | sort | head -n -3 | xargs -r -d '\\n' rm -rf"
+        "find \"$2\" -maxdepth 1 -name 'backup-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' | sort | head -n -3 | xargs -r -d '\\n' rm -rf"
       ]
     }
   ],

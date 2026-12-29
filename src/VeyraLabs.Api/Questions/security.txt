@@ -152,7 +152,7 @@ e The passphrase decrypts the local file. The server only sees the key being use
 + StrictModes refuses files that others could tamper with
 - Public keys expire daily
 - Key sign-in also asks for the account password first
-- Key sign-in needs a password too
+- sshd only reads key files that belong to root
 h Someone other than the owner could change what is there.
 e sshd checks ownership and modes before trusting the file.
 = sec-password-off 2

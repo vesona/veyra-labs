@@ -9,8 +9,8 @@ spec:
     operatorAddress: { value: "{{ bindings.attacker.address }}" }
     persistenceAction:
       choice: task
-      evidence: { expectation: e-discovery-processes, select: last }
-      explanation: "The session created a scheduled task using schtasks.exe and attempted to clear ExampleLog using wevtutil.exe."
+      evidence: { expectation: e-scheduled-task, select: first }
+      explanation: "The session ran schtasks.exe with /create, for a task that runs every day. It also ran wevtutil.exe to clear ExampleLog."
   timeline:
     include: [initial-access, discovery]
     granularity: step

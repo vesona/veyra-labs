@@ -170,7 +170,7 @@ e For a setting that takes one value, the last one read wins, and drop-ins are r
 = unit-reload 1 unit
 ? You edited a unit file. What must happen before a restart uses the new settings?
 + sudo systemctl daemon-reload
-- sudo systemctl enable name
+- sudo systemctl reload name
 - A reboot of the server
 - Nothing, a restart always reads the file again
 h systemd keeps its own copy of what it has read.
@@ -202,7 +202,7 @@ e status shows whether it runs, why it stopped and its last log lines.
 = daemon-reload 2
 ? You edited a unit file. What makes systemd read the change?
 + systemctl daemon-reload
-- systemctl enable <name>
+- systemctl reload <name>
 - journalctl --flush
 - systemctl status <name>
 h It is systemd itself that has the old copy.
@@ -270,7 +270,7 @@ e A clean stop is left alone; a crash or error exit is restarted.
 - The user who may start it
 - The units that must start first
 h Read it as "what to execute".
-e ExecStart is the program and its arguments, given with a full path.
+e ExecStart is the program and its arguments. A full path is the usual, clearest form.
 = after-requires 3
 ? What does After=network.target do on its own?
 + Orders this unit after that one, without requiring it
@@ -442,7 +442,7 @@ e Check that auditing or logging for that event was on before reading anything i
 - The list of file systems, and their options, in /etc/fstab
 - The service log rotation settings
 h Something decides whether the hosts file is read at all.
-e The hosts line of /etc/nsswitch.conf lists the sources to ask. Without files, /etc/hosts is skipped.
+e The hosts line of /etc/nsswitch.conf lists the sources to ask. Without files, programs do not read /etc/hosts themselves, though systemd-resolved may still answer from it.
 = hosts-order 1 hosts
 ? On most Linux servers, what is consulted before DNS for a host name?
 + /etc/hosts
@@ -1104,7 +1104,7 @@ e Containment limits damage while evidence is preserved.
 ? A detection rule fires on an administrator's commands. What decides whether it is an incident?
 + Whether the person, time and purpose are accounted for
 - Whether the command was typed at a terminal or run by a scheduled script
-- Whether the command was run from a terminal, and typed by a person
+- Whether the command finished well or ended with an error
 - How many characters the command has, and which switches it was given
 h An alert is a question, not a verdict.
 e Context and confirmation answer it.
@@ -1227,12 +1227,12 @@ h It puts the busiest first.
 e top, or htop, refreshes and sorts by usage.
 = load 3
 ? What does a load average of 4 on a two core machine suggest?
-+ More work is waiting than the two cores can run
++ Tasks are waiting for a processor or for the disk
 - The disk the machine runs from is 4 percent full
 - Four different users are signed in at this moment
 - The machine is sitting idle for half of the time
 h Compare the number with the number of cores.
-e Load above the number of cores means processes are waiting, for the processor or for the disk.
+e The load counts running tasks and tasks that wait for the disk. Two cores run two tasks at once, so about two of the four are waiting.
 = zombie 3
 ? What is a zombie process?
 + A finished process its parent has not yet collected
@@ -1316,7 +1316,7 @@ e df reports filesystems; du measures directories.
 - ls -l /var/log
 - wc -c /var/log
 h It stands for disk usage.
-e -s summarizes and -h prints readable units. ls shows only the directory entry's size.
+e -s gives one total and -h prints readable units. ls -l lists files one by one and does not add up what is in subfolders.
 = inodes 3
 ? Writes fail with No space left, yet df shows free space. What else do you check?
 + Whether the inodes have run out, with df -i
@@ -1565,12 +1565,12 @@ h The lower level package tool can search by file.
 e dpkg -S searches the installed packages' file lists.
 = apt-remove 2
 ? How does apt purge differ from apt remove?
-+ Purge also deletes the system settings
++ Purge also deletes the package's settings
 - Purge keeps the settings for next time
 - Remove also deletes the users' own files
 - They do the same thing, and purge is the older name
 h One is more thorough.
-e remove leaves configuration files behind.
+e remove leaves the package's configuration files behind. Neither one touches files in home folders.
 = unattended 2
 ? Why apply security updates promptly?
 + Published flaws are soon attacked

@@ -7,12 +7,12 @@ spec:
   scoring: { pointsDefault: 10, hintCostDefault: 2 }
   questions:
     - id: q-compromised-account
-      prompt: Which account was signed in to from outside?
+      prompt: Which account was signed in to from outside during the night?
       answer: { type: account, ref: compromisedAccount, accept: [samAccountName, downLevelLogonName, userPrincipalName] }
       hints:
         - { level: 1, text: Look for a successful logon type 10 event from an external address. }
     - id: q-operator-address
-      prompt: From which external IP address did the session come?
+      prompt: From which external IP address did that night session come?
       answer: { type: ipAddress, ref: operatorAddress }
     - id: q-ticket-count
       prompt: For how many different service accounts were tickets requested with encryption type 0x17?

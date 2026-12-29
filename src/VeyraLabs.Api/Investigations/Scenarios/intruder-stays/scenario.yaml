@@ -128,6 +128,12 @@ spec:
       host: "binding:target"
       match: { eventId: 1, fields: { OriginalFileName: { in: [whoami.exe, quser.exe, net.exe, net1.exe, ipconfig.exe, schtasks.exe, wevtutil.exe] } } }
       count: { gte: 6 }
+    - id: e-scheduled-task
+      step: discovery
+      source: windows.sysmon
+      host: "binding:target"
+      match: { eventId: 1, fields: { OriginalFileName: schtasks.exe } }
+      count: { eq: 1 }
   detections:
     - id: d-discovery-burst
       title: Several discovery utilities started from one session within minutes

@@ -20,7 +20,7 @@ spec:
   narrative:
     briefing: >-
       A review of the DNS records shows the remote desktop server asking for one unfamiliar name again and again,
-      day and night. Find out what is asking, when it started and how it got there.
+      for hours. Find out what is asking, when it started and how it got there.
     background: >-
       The office server's remote desktop port could be reached from the internet. Between 01:00 and 04:00 local
       time, someone outside who had the IT administrator's password signed in. They looked around, installed a

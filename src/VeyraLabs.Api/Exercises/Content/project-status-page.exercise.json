@@ -45,7 +45,7 @@
   ],
   "rootCause": "One way: copy the page to /srv/www, create a system account, and write status-page.service with User= set to it and ExecStart= running python3 -m http.server bound to 127.0.0.1 on port {port} with --directory /srv/www. Then daemon-reload and enable --now.",
   "takeaways": [
-    "systemd only sees a new or edited unit after daemon-reload.",
+    "After you edit a unit, run daemon-reload. Until then systemd keeps using the old version.",
     "start runs a service now; enable runs it at every boot. They are separate.",
     "A service that only reads files needs an account that can read them and nothing else."
   ]

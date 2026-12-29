@@ -160,8 +160,8 @@
       "solution": [
         "param([string] $Csv, [int] $Limit)",
         "$count = @{}",
-        "foreach ($row in Import-Csv -LiteralPath $Csv) {",
-        "    if ($row.Result -eq 'Failure') { $count[$row.User.ToLower()]++ }",
+        "Import-Csv -LiteralPath $Csv | ForEach-Object {",
+        "    if ($_.Result -eq 'Failure') { $count[$_.User.ToLower()]++ }",
         "}",
         "$count.GetEnumerator() | Where-Object Value -ge $Limit |",
         "    Sort-Object @{ Expression = 'Value'; Descending = $true }, Key |",

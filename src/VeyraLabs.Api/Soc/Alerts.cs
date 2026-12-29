@@ -152,7 +152,7 @@ public static class DetectionRules
 
         // A new service: intruders leave one to get back in, and administrators install them every week.
         foreach (var installed in events.Where(e => e.EventId == 7045 && e.Source == "windows.system"))
-            Raise("new-service", "New service installed", "A service was registered that starts with Windows.", "Medium", installed,
+            Raise("new-service", "New service installed", "A new service was registered on the computer.", "Medium", installed,
                 $"{Value(installed, "ServiceName")} was installed, running {Value(installed, "ImagePath")}.",
                 new(7045, "ServiceName=" + Value(installed, "ServiceName")), [installed]);
 

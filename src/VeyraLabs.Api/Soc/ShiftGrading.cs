@@ -70,7 +70,8 @@ public static class ShiftGrading
 
         if (facts.Real.Length == 0) return results;
         var work = shift.Work.GetValueOrDefault(of.Id) ?? new CaseWork([], "", "", "");
-        var hosts = facts.Real.Select(a => a.Host).Distinct().ToArray();
+        // A DNS record is written by the network sensor, which is not the computer that asked.
+        var hosts = facts.Real.Where(a => a.Rule != "regular-lookups").Select(a => a.Host).Distinct().ToArray();
 
         void Field(string id, string prompt, string type, string[] answers, string given)
         {

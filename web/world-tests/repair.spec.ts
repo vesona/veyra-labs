@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test'
 import { run, type Mode } from '../src/cases/warehouse/cli'
 import { unmet } from '../src/builder/job'
 import { repair as job } from '../src/builder/jobRepair'
-import { configureSwitch, connect, LAN, linkAt, reach, siteOf, unplug, WAN, type Wired } from '../src/site/wired'
+import { books, known } from '../src/screens/manuals'
+import { addressOf, configureSwitch, connect, LAN, linkAt, reach, siteOf, unplug, WAN, type Wired } from '../src/site/wired'
 
 const cli = (w: Wired, ...lines: string[]) => {
   let site = siteOf(w, 'switch'), mode: Mode = { at: 'exec' }
@@ -64,4 +65,19 @@ test('nothing on the way says what was changed', () => {
   for (let layout = 0; layout < job.layouts; layout++) {
     for (const fault of unmet(job, job.start(layout), last)) expect(fault.says).not.toMatch(/trunk|VLAN|shutdown|port \d/i)
   }
+})
+
+test('a computer on a port that is off has no link, so no address at all', () => {
+  const w = job.start(0)
+  expect(addressOf(w, 'pc2')).toBeUndefined()
+  expect(reach(w, 'pc2', 'printer')).toBeUndefined()
+  expect(reach(w, 'printer', 'pc2')).toBeUndefined()
+  expect(addressOf(port(w, 2, 'no shutdown'), 'pc2')!.ip).toMatch(/^192\.168\.1\./)
+})
+
+test('the switch knows both ways to save, and names no makers this office has none of', () => {
+  expect(known(books.switch, 'copy running-config startup-config', true)).toBe(true)
+  expect(known(books.switch, 'copy run start', true)).toBe(true)
+  const { out } = run(siteOf(job.start(0), 'switch'), { at: 'exec' }, 'show mac address-table')
+  expect(out.join('\n')).not.toContain('Makers')
 })

@@ -162,6 +162,7 @@ export const books: Record<string, Command[]> = {
     cmd('no shutdown', 'Turns the chosen port on.'),
     cmd('description <text>', 'Labels the port.', 'description PACKING'),
     cmd('write memory', 'Saves the running configuration, so it survives a restart.'),
+    cmd('copy running-config startup-config', 'Does the same as write memory.'),
     cmd('reload', 'Restarts the switch. Unsaved changes are lost.'),
     cmd('end', 'Leaves configuration.'),
     cmd('exit', 'Goes back one level.'),

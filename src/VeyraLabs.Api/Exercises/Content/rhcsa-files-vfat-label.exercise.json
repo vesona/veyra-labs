@@ -78,7 +78,7 @@
   "rootCause": "Nothing was broken: a label is a name you choose that fstab can use instead of a device.",
   "takeaways": [
     "The label option differs: mkfs.vfat -n, mkfs.xfs -L, mkfs.ext4 -L.",
-    "Prove it: how do you know it is mounted by its label? lsblk -f, grep LABEL /etc/fstab, mount -a."
+    "Prove it: how do you know it is mounted by its label? lsblk -f, grep LABEL /etc/fstab, mount -a. After editing /etc/fstab, run systemctl daemon-reload."
   ],
   "cause": "A VFAT partition mounted by label",
   "solution": [

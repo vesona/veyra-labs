@@ -12,7 +12,7 @@ public sealed class RhcsaToolsTests
     // The storage area has "files" tasks too, which its own tests cover.
     private static bool Mine(string id) => (id.StartsWith("rhcsa-tools-", StringComparison.Ordinal) || id.StartsWith("rhcsa-scripts-", StringComparison.Ordinal)
         || id.StartsWith("rhcsa-files-", StringComparison.Ordinal) || id.StartsWith("rhcsa-security-ssh-", StringComparison.Ordinal))
-        && Library.Find(id)!.Operations.All(o => o.Op.StartsWith("rhcsa_tools_", StringComparison.Ordinal));
+        && Library.Find(id)!.Operations.All(o => o.Op == "rhcsa_server" || o.Op.StartsWith("rhcsa_tools_", StringComparison.Ordinal));
 
     public static TheoryData<string> Tasks() => [.. Library.All.Where(d => Mine(d.Id)).Select(d => d.Id)];
 

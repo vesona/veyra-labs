@@ -120,7 +120,7 @@
   "takeaways": [
     "Take the fstab line out before the volume goes, or the next start stops.",
     "Check with lsblk which disk you are about to change.",
-    "Prove it: how do you know nothing is left behind? lsblk, vgs, pvs and findmnt --verify."
+    "Prove it: how do you know nothing is left behind? lsblk, vgs, pvs and findmnt --verify. After editing /etc/fstab, run systemctl daemon-reload."
   ],
   "cause": "An old volume still holding a disk",
   "solution": [

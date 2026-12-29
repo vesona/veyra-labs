@@ -12,7 +12,7 @@
     "Basic Linux commands"
   ],
   "skills": [
-    "scripts"
+    "shell scripts"
   ],
   "ticket": "A script is a file of commands that runs as one program. 1: create the file /usr/local/bin/greet. Its first line says which program reads it: #!/bin/bash. 2: make it print \"Hello, \" and then the word it was given, so that \"greet student\" prints \"Hello, student\". 3: make the file executable, which means it can be run as a program.",
   "operations": [

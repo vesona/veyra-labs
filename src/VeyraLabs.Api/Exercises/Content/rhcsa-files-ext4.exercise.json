@@ -76,7 +76,7 @@
   "rootCause": "Nothing was broken: the same path as for XFS, with another filesystem.",
   "takeaways": [
     "A volume's device name is stable, so fstab may use it as well as the UUID.",
-    "Prove it: how do you know it will be there after a restart? findmnt --verify, mount -a, then df -h."
+    "Prove it: how do you know it will be there after a restart? findmnt --verify, mount -a, then df -h. After editing /etc/fstab, run systemctl daemon-reload."
   ],
   "cause": "An ext4 volume for logs",
   "solution": [

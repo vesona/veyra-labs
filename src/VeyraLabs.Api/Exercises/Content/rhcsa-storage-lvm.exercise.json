@@ -86,7 +86,7 @@
   "takeaways": [
     "-l is extents and -L is size. Mixing them up is the classic mistake.",
     "Always test fstab with mount -a.",
-    "Prove it: how do you know the size and the mount are right? vgdisplay, lvdisplay, findmnt --verify, mount -a, then findmnt."
+    "Prove it: how do you know the size and the mount are right? vgdisplay, lvdisplay, findmnt --verify, mount -a, then findmnt. After editing /etc/fstab, run systemctl daemon-reload."
   ],
   "cause": "A new volume group and volume",
   "solution": [

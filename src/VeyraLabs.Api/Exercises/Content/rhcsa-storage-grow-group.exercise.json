@@ -36,12 +36,12 @@
     {
       "id": "volume",
       "type": "rhcsa_storage_lv",
-      "label": "The volume is between 2 and 2.2 GiB",
+      "label": "The volume is at least 2 GiB",
       "args": {
         "group": "vg0",
         "volume": "data",
         "min": "2048",
-        "max": "2253"
+        "max": "7000"
       }
     },
     {

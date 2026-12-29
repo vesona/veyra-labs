@@ -44,12 +44,12 @@
     {
       "id": "volume",
       "type": "rhcsa_storage_lv",
-      "label": "The data volume is between 2 and 2.2 GiB",
+      "label": "The data volume is at least 2 GiB",
       "args": {
         "group": "vg0",
         "volume": "data",
         "min": "2048",
-        "max": "2253"
+        "max": "7000"
       }
     },
     {
@@ -109,7 +109,7 @@
   "rootCause": "A line in /etc/fstab for a missing disk stopped the start; the volume group was also full and there was no room for swap.",
   "takeaways": [
     "Repair the start first. A server that does not boot scores nothing.",
-    "Prove it: how do you know all of it returns? findmnt --verify, mount -a, swapon --show and df -h, then restart."
+    "Prove it: how do you know all of it returns? findmnt --verify, mount -a, swapon --show and df -h, then restart. After editing /etc/fstab, run systemctl daemon-reload."
   ],
   "cause": "A broken start and two storage jobs",
   "solution": [

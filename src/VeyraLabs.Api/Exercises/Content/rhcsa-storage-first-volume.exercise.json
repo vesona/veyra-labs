@@ -63,7 +63,7 @@
   "rootCause": "Nothing was broken: this is the path every storage task follows.",
   "takeaways": [
     "A mount made by hand is gone after a restart; /etc/fstab is what stays.",
-    "Prove it: how do you know each layer is there and will return? pvs, vgs, lvs, then findmnt --verify and mount -a."
+    "Prove it: how do you know each layer is there and will return? pvs, vgs, lvs, then findmnt --verify and mount -a. After editing /etc/fstab, run systemctl daemon-reload."
   ],
   "cause": "A first volume from an empty disk",
   "solution": [

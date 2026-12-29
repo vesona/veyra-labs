@@ -53,7 +53,7 @@
   "takeaways": [
     "Test fstab with mount -a before you restart.",
     "nofail lets a start go on when a disk is missing.",
-    "Prove it: how do you know the next start will work before you try it? findmnt --verify and mount -a."
+    "Prove it: how do you know the next start will work before you try it? findmnt --verify and mount -a. After editing /etc/fstab, run systemctl daemon-reload."
   ],
   "cause": "The server stops in emergency mode",
   "solution": [

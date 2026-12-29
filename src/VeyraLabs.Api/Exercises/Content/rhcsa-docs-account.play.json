@@ -9,5 +9,13 @@
         "sudo useradd -c {comment} -s /sbin/nologin {user}"
       ]
     }
+  ],
+  "fix": [
+    {
+      "name": "the other name of the shell",
+      "run": [
+        "sudo useradd -c {comment} -s /usr/sbin/nologin -e {expires} {user}"
+      ]
+    }
   ]
 }

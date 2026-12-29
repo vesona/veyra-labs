@@ -9,6 +9,25 @@
         "sudo mkdir -p /etc/systemd/journald.conf.d",
         "echo 'SystemMaxUse={mib}M' | sudo tee /etc/systemd/journald.conf.d/size.conf"
       ]
+    },
+    {
+      "name": "a higher limit",
+      "fails": [
+        "limit"
+      ],
+      "run": [
+        "sudo mkdir -p /etc/systemd/journald.conf.d",
+        "printf '[Journal]\\nSystemMaxUse=1G\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "a lower limit",
+      "run": [
+        "sudo mkdir -p /etc/systemd/journald.conf.d",
+        "printf '[Journal]\\nSystemMaxUse=100M\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf"
+      ]
     }
   ]
 }

@@ -12,7 +12,7 @@ type Item = { id: string; kind: 'Read' | 'Do' | 'Sit'; title: string; to: string
 
 /** The topics of the track, in the order of the exam objectives. The second part of a task's id names its topic. */
 const TOPICS: [string, string][] = [
-  ['tools', 'Essential tools'], ['scripts', 'Shell scripts'], ['systems', 'Running systems and boot'], ['storage', 'Storage'],
+  ['tools', 'Essential tools'], ['docs', 'Documentation'], ['scripts', 'Shell scripts'], ['systems', 'Running systems and boot'], ['storage', 'Storage'],
   ['files', 'File systems'], ['software', 'Software'], ['deploy', 'Deploy and maintain'], ['network', 'Networking'],
   ['users', 'Users and groups'], ['security', 'Security and SELinux'],
 ]

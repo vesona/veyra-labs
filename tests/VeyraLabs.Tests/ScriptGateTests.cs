@@ -54,6 +54,16 @@ public sealed class ScriptGateTests : IDisposable
     }
 
     [Fact]
+    public void A_code_from_before_the_app_was_started_again_does_not_work()
+    {
+        var path = Path.Combine(_folder, "script-code.txt");
+        var before = new ScriptKey(path).Read();
+        var key = new ScriptKey(path).Renewed();
+        Assert.False(key.Matches(before));
+        Assert.True(key.Matches(File.ReadAllText(path)));
+    }
+
+    [Fact]
     public async Task A_script_changed_by_someone_without_the_code_is_not_graded()
     {
         var store = new Store(Path.Combine(_folder, "test.db"));

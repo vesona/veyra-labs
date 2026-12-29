@@ -183,7 +183,7 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
           <p><b>PowerShell runs on this computer, as you.</b> A script can read, change or delete anything you can. Run, Check progress and Submit all run it in a new temporary folder, which does not protect your other files.</p>
           {!file.unlocked && (
             <>
-              <label htmlFor="script-code" className="mt-2 block">Paste the code from <span className="font-mono break-all select-all">{file.codeFile}</span>. Only your account can read that file, and you paste it once.</label>
+              <label htmlFor="script-code" className="mt-2 block">Paste the code from <span className="font-mono break-all select-all">{file.codeFile}</span>. Only your account can read that file. The code is new each time Veyra Labs starts.</label>
               <input id="script-code" value={code} onChange={(e) => setCode(e.target.value)} spellCheck={false} autoComplete="off" autoCapitalize="off" className="mt-1 max-w-sm font-mono text-sm" />
             </>
           )}

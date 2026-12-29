@@ -50,5 +50,6 @@ Veyra Labs is a single-user tool for your own computer.
 - A change record and the app's list of what changed are sent to a server that is not on this computer only after
   you tick the box beside the button, the same rule as the lab partner's screen text.
 - A PowerShell script task runs your script on your computer, as you. It can change anything you can, so read it first.
-  It is off until you allow it, and needs a code from a file that only your account can read.
+  It is off until you allow it, and needs a code from a file that only your account can read. The code is
+  new each time the app starts.
 - The setup script gives whoever holds the lab key root access to that VM. Read it before you run it.

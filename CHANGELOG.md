@@ -8,6 +8,7 @@
   the app's own tested commands. It is locked in mock exams and when you retry a task you missed. A badge says which.
 - On Linux, another account on the computer can no longer sign in with the address your browser is opened with.
 - Your browser's sign-in works only from your own account on the computer, even if another account gets hold of it.
+- The code for PowerShell tasks is new each time the app starts, so you paste it again.
 - Settings says how your AI key is saved, beside every box for one. A key you remove is wiped from the file too.
 - "Delete data" now lists the copy of your work made before an update. New copies leave out the AI settings.
 

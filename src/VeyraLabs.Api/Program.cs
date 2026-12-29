@@ -171,11 +171,11 @@ app.Services.GetRequiredService<ExerciseLibrary>().Chosen = () => settings.Chose
 app.Services.GetRequiredService<AttemptService>().CloseOrphans();
 // A mock exam closes the AI to every part of the app, not only the lab partner.
 app.Services.GetRequiredService<AiClient>().Closed = app.Services.GetRequiredService<AttemptService>().AiClosedBecause;
-// Running a script on this computer needs a code from a file in the data folder (ScriptKey), and stays off when the
-// app listens to anything but this computer.
+// Running a script on this computer needs a code from a file in the data folder (ScriptKey), new at each start. It
+// stays off when the app listens to anything but this computer.
 if ((builder.Configuration["Urls"] ?? "http://localhost:5180").Split(';', StringSplitOptions.RemoveEmptyEntries)
     .All(url => Uri.TryCreate(url, UriKind.Absolute, out var address) && address.IsLoopback))
-    app.Services.GetRequiredService<AttemptService>().Key = new ScriptKey(Path.Combine(dataDirectory, "script-code.txt"));
+    app.Services.GetRequiredService<AttemptService>().Key = new ScriptKey(Path.Combine(dataDirectory, "script-code.txt")).Renewed();
 
 app.UseLocalGuard(signIn);
 

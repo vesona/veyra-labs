@@ -17,6 +17,10 @@ public static class PlaceJobs
     public static readonly PlaceJob[] All =
     [
         new("noc-shift", 3, ["networking"]) { Scored = true },
+        new("noc-flapping", 1, ["networking"]) { Scored = true },
+        new("noc-blackhole", 1, ["networking"]) { Scored = true },
+        new("noc-newname", 1, ["networking"]) { Scored = true },
+        new("noc-dark", 1, ["networking", "incident-response"]) { Scored = true },
         new("network-first", 1, ["networking"]),
         new("network-visitors", 2, ["networking"]),
         new("network-offices", 2, ["networking"]),

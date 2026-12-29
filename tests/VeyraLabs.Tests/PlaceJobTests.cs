@@ -60,6 +60,25 @@ public sealed class PlaceJobTests : IDisposable
         Assert.True(Networking(10) < best);
     }
 
+    [Theory]
+    [InlineData("noc-flapping")]
+    [InlineData("noc-blackhole")]
+    [InlineData("noc-newname")]
+    [InlineData("noc-dark")]
+    public void Each_incident_counts_for_networking_once_it_is_passed(string job)
+    {
+        var store = new Store(Path.Combine(_directory, "db.sqlite"));
+        var library = new ExerciseLibrary { Chosen = () => "windows" };
+        double Networking(int score)
+        {
+            PlaceJobs.Solved(store, job, score);
+            return Scoring.Skills([], library, lessons: store.LessonRuns()).Single(s => s.Skill == "networking").Proficiency;
+        }
+
+        Assert.Equal(0, Networking(40));
+        Assert.True(Networking(90) > 0);
+    }
+
     [Fact]
     public void A_job_marked_as_a_problem_is_not_counted_here()
     {

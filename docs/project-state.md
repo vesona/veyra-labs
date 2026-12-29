@@ -13,6 +13,12 @@ after-job reviews and simpler menus ([CHANGELOG.md](../CHANGELOG.md)). The app h
 Windows Server and Rocky Linux. At 0.6.3, 839 app tests, 1173 engine tests, 96 browser tests and 169 rules tests
 passed on Windows.
 
+## Not released yet: NOC incidents
+
+Four decision incidents on the Network operations page (`web/src/noc/incidents`), tested by their rules only
+(`web/world-tests/noc-incidents.spec.ts`). A passed one counts toward the networking skill on the Progress page (`noc-*` in
+`PlaceJobs.cs`). Sources for the facts are in `web/src/noc/incidents/sources.json`.
+
 ## What 0.6.4 added
 
 - **Change records:** after a job, four boxes and a good example. With a model, up to three questions and the list of

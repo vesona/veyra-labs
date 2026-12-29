@@ -5,13 +5,13 @@
   "skill": "name-resolution",
   "difficulty": 2,
   "minutes": 13,
-  "summary": "The hosts file is asked before DNS, so one stale line can send a program to the wrong machine.",
+  "summary": "The hosts file is usually asked before DNS, so one stale line can send a program to the wrong machine.",
   "after": [],
   "parts": [
     {
       "title": "What a name lookup is",
       "text": [
-        "Machines connect to **addresses**. A name has to be turned into one first, and that is a step of its own which can fail on its own. **DNS** is the shared system for it: your machine asks a **resolver**, which finds the answer and remembers it for a while, the record's **TTL**.",
+        "Machines connect to **addresses**. A name has to be turned into one first, and that is a step of its own which can fail on its own. **DNS** is the shared system for it: your machine asks a **resolver**, which finds the answer and may remember it for up to the record's **TTL** (time to live).",
         "So after a change in DNS, some machines keep the old answer until that time has passed."
       ]
     },
@@ -24,7 +24,7 @@
         {
           "command": "getent hosts db.example.internal",
           "output": "192.0.2.50      db.example.internal",
-          "note": "`getent` looks the name up the same way an ordinary program would. This is the address a program gets."
+          "note": "`getent` follows the same lookup order as ordinary programs, so here it shows the address they get."
         },
         {
           "command": "grep db.example.internal /etc/hosts",

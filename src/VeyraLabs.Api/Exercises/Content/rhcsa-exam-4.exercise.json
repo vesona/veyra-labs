@@ -606,7 +606,7 @@
       {
         "id": "logs",
         "area": "systems",
-        "text": "The service {logger} runs once at every start and logs a reference number. Write that number, and nothing else, into /root/reference.txt. Another service logs a reference number too, which is not the one that is needed. Then have the system journal kept on disk, so that it is still there after a restart, and set its limit on disk to exactly {journal} MiB.",
+        "text": "The service {logger} runs once at every start and logs a reference number. Write that number, and nothing else, into /root/reference.txt. Another service logs a reference number too, which is not the one that is needed. Then have the system journal kept on disk, so that it is still there after a restart, and limit it to at most {journal} MiB on disk.",
         "checks": ["logs-1", "logs-2", "logs-3"],
         "lessons": ["rhcsa-logs"],
         "solution": [

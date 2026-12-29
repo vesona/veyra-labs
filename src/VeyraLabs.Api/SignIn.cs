@@ -32,10 +32,11 @@ public sealed class SignIn(string dataDirectory)
     private static string Cookie(HttpContext context) => $"veyralabs-{context.Request.Host.Port ?? 80}";
 
     public bool Allows(HttpContext context) => context.Request.Cookies[Cookie(context)] is { } kept
-        && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(kept), Encoding.UTF8.GetBytes(CookieValue()));
+        && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(kept), Encoding.UTF8.GetBytes(CookieValue(context)));
 
-    // Made from the code, so the browser never holds the code itself, which also signs tickets.
-    private string CookieValue() => Sign("cookie:1");
+    // Made from the code, so the browser never holds the code itself, which also signs tickets. It belongs to the account
+    // that signed in: a browser gives it to anything on localhost, and another account must not be able to use it.
+    private string CookieValue(HttpContext context) => Sign("cookie:1" + CallerAccount.Of(context));
 
     /// <summary>
     /// The address to open in a browser. The ticket in it lasts two minutes and works once. It is signed with the code,
@@ -64,7 +65,7 @@ public sealed class SignIn(string dataDirectory)
 
     private string Sign(string text) => Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(_code.Read()), Encoding.UTF8.GetBytes(text)));
 
-    private void Remember(HttpContext context) => context.Response.Cookies.Append(Cookie(context), CookieValue(), new CookieOptions
+    private void Remember(HttpContext context) => context.Response.Cookies.Append(Cookie(context), CookieValue(context), new CookieOptions
     {
         HttpOnly = true, SameSite = SameSiteMode.Strict, Path = "/", MaxAge = TimeSpan.FromDays(365),
     });
@@ -79,7 +80,7 @@ public sealed class SignIn(string dataDirectory)
         {
             if (ticket is null) return Results.Json(new SignInState(Allows(context), _code.Path), SignInJson.Default.SignInState);
             // Another account that saw the ticket is turned away before it is used up, so it still works for its owner.
-            if (CallerAccount.IsMine(context.Connection) && Redeem(ticket)) Remember(context);
+            if (CallerAccount.MayUseTicket(context) && Redeem(ticket)) Remember(context);
             return Results.Redirect("/");
         });
         app.MapPost("/api/signin", (HttpContext context, SignInRequest request) =>

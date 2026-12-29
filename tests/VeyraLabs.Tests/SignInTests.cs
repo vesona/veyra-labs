@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using VeyraLabs.Api;
@@ -70,6 +72,45 @@ public sealed class CallerAccountTests
         var caller = IPAddress.Parse(address);
         var app = caller.Equals(IPAddress.IPv6Loopback) ? caller : IPAddress.Loopback;
         Assert.Equal(user, CallerAccount.Owner(Connections, new(caller, port), new(app, 5180)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task This_accounts_own_connection_is_recognized_and_a_cookie_of_another_account_is_not_taken(bool plainIPv4)
+    {
+        var folder = Directory.CreateTempSubdirectory("veyralabs-account-").FullName;
+        var signIn = new SignIn(folder);
+        signIn.Ready();
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var app = builder.Build();
+        app.MapGet("/who", (HttpContext context) => CallerAccount.Of(context) == CallerAccount.Mine ? "mine" : "another");
+        app.MapGet("/in", (HttpContext context) => signIn.Allows(context) ? "in" : "out");
+        // Stands in for a caller of another account, which a test cannot be.
+        app.MapGet("/other", (HttpContext context) =>
+        {
+            context.Features.Get<Microsoft.AspNetCore.Connections.Features.IConnectionItemsFeature>()!.Items[typeof(CallerAccount)] = "1001";
+            return signIn.Allows(context) ? "in" : "out";
+        });
+        signIn.Map(app);
+        await app.StartAsync();
+        var address = app.Urls.Single();
+
+        // A program's usual socket reaches an IPv4 address in the longer IPv6 form. A browser's does not.
+        using var handler = new SocketsHttpHandler();
+        if (plainIPv4) handler.ConnectCallback = async (to, cancel) =>
+        {
+            var socket = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.InterNetwork, System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Tcp);
+            await socket.ConnectAsync(to.DnsEndPoint, cancel);
+            return new System.Net.Sockets.NetworkStream(socket, ownsSocket: true);
+        };
+        using var http = new HttpClient(handler) { BaseAddress = new Uri(address) };
+        Assert.Equal("mine", await http.GetStringAsync("/who"));
+        Assert.Equal("out", await http.GetStringAsync("/in"));
+        (await http.PostAsJsonAsync("/api/signin", new SignInRequest(File.ReadAllText(Path.Combine(folder, "sign-in-code.txt"))))).EnsureSuccessStatusCode();
+        Assert.Equal("in", await http.GetStringAsync("/in"));
+        Assert.Equal("out", await http.GetStringAsync("/other"));
     }
 
     [Fact]

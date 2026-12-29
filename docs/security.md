@@ -6,8 +6,12 @@ Veyra Labs is a single-user tool for your own computer.
 - A browser signs in once with a code from a file in the data folder, which only your account can read. Opening the
   app signs your browser in by itself. This keeps other accounts on the computer out. It is not protection against
   programs already running as you.
+- What your browser keeps after signing in works only from your own account. The app asks Windows or Linux whose
+  program is calling, so it is no use to another account that gets hold of it.
 - On Linux, other accounts can see the address your browser is opened with. The app accepts it only from your own
   account (or root). If Linux does not say who is asking, the browser asks for the code instead.
+- While the app is closed, another account could put its own page at the same address. Start Veyra Labs and let it open
+  the page, and close any tab that you loaded while it was closed.
 - To sign every browser out, close the app and delete `sign-in-code.txt` in the data folder.
 - Lab VMs should be disposable: the lab user has passwordless sudo, and exercises deliberately break things.
 - Use **NAT** while installing a VM and **Host-only** for exercises. Avoid Bridged, which puts the VM on your

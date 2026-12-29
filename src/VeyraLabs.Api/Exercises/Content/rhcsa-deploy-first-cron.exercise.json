@@ -88,7 +88,10 @@
     "Prove it: how do you know it will run after a restart? sudo crontab -u USER -l, and systemctl is-enabled crond."
   ],
   "solution": [
-    "(sudo crontab -u {user} -l; echo '30 22 * * * /usr/local/bin/{name}') | sudo crontab -u {user} -"
+    "sudo crontab -u {user} -l > /tmp/jobs",
+    "echo '30 22 * * * /usr/local/bin/{name}' >> /tmp/jobs",
+    "sudo crontab -u {user} /tmp/jobs",
+    "sudo crontab -u {user} -l"
   ],
   "cause": "A first scheduled job"
 }

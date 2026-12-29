@@ -14,7 +14,7 @@ trap 'rm -rf "$stage"' EXIT
 dotnet publish "$repo/src/VeyraLabs.Api" -c Release -p:SingleFile=true -p:DebugType=none -p:StripSymbols=true \
   "-p:PathMap=$(dirname "$repo")/=/src/" -o "$stage/publish"
 mkdir "$stage/$name"
-cp "$stage/publish/VeyraLabs.Api" "$repo/LICENSE" "$repo/THIRD-PARTY-NOTICES.md" "$stage/$name/"
+cp "$stage/publish/VeyraLabs.Api" "$repo/LICENSE" "$repo/THIRD-PARTY-NOTICES.md" "$stage/publish/THIRD-PARTY-MANUALS.txt" "$stage/$name/"
 chmod 755 "$stage/$name/VeyraLabs.Api"
 # A neutral owner, so the archive does not carry the builder's user name.
 tar -C "$stage" --owner=veyra:1000 --group=veyra:1000 -czf "$out/$name-linux-x64.tar.gz" "$name"

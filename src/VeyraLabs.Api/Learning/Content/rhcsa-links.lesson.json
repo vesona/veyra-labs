@@ -29,7 +29,8 @@
       "title": "Hard links",
       "text": [
         "A hard link is simply another name for the same inode. Neither name is the original. The number after the permissions is the **link count**: how many names the inode has. The data is freed when the last name is removed.",
-        "Limits: a hard link cannot cross to another filesystem, and you cannot make one for a folder."
+        "Limits: a hard link cannot cross to another filesystem, and you cannot make one for a folder.",
+        "Some programs save by writing a new file and giving it the old name. `sed -i` does this, so afterwards the two names are two separate files. Check with `ls -li`, and make the link again if you need it."
       ],
       "walk": [
         {

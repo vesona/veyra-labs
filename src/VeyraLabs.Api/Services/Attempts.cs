@@ -62,6 +62,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
     public string? CountedUnder { get; init; }
     /// <summary>Set for a timed mock exam: its clock and tasks.</summary>
     public ExamView? Exam { get; init; }
+    /// <summary>A task missed last time, done again without hints, walkthrough or AI.</summary>
+    public bool BlindRetry { get; init; }
 }
 
 /// <summary>Whether a simulated server does what its ticket asks right now. No labels, which would give the cause away.</summary>

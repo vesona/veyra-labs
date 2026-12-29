@@ -104,7 +104,11 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
       {step(e.difficulty)}
     </li>
   )
-  const topics = TOPICS.map(([area, name]) => ({ name, list: tasks.filter((e) => e.id.split('-')[1] === area).sort((a, b) => a.difficulty - b.difficulty) }))
+  // Within a step the tasks follow the plan, so a topic never offers one before its lesson's turn. Tasks outside the plan come last.
+  const planned = track.days.flatMap((day) => day.tasks ?? [])
+  const turn = (id: string) => planned.includes(id) ? planned.indexOf(id) : planned.length
+  const topics = TOPICS.map(([area, name]) => ({ name, list: tasks.filter((e) => e.id.split('-')[1] === area)
+    .sort((a, b) => a.difficulty - b.difficulty || turn(a.id) - turn(b.id)) }))
     .filter((t) => t.list.length > 0)
 
   return (

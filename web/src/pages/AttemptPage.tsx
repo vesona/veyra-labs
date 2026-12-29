@@ -223,7 +223,8 @@ export default function AttemptPage() {
             {attempt.debrief.layers && <LayerReview review={attempt.debrief.layers} />}
             {attempt.debrief.note && <NoteFeedback note={attempt.debrief.note} />}
             {attempt.explanation && <ExplanationReview attempt={attempt} onReviewed={(review) => setData({ ...attempt, review })} />}
-            {attempt.status === 'completed' && <ChangeRecord attempt={attempt.id} />}
+            {/* An RHCSA task is a job from an exam list, with nobody to hand a change over to. */}
+            {attempt.status === 'completed' && !attempt.exerciseId.startsWith('rhcsa-') && <ChangeRecord attempt={attempt.id} />}
             <TutorChat attempt={attempt} onAnswered={reload} />
           </>
         )}
@@ -233,7 +234,7 @@ export default function AttemptPage() {
             onRan={reload} onTakeOver={() => takeOver(true)} onFinished={(next) => { setData(next); setGraded(true) }} />
         )}
 
-        {active && !walking && !project && !attempt.labId && (
+        {active && !walking && !project && !attempt.labId && !attempt.blindRetry && (
           <p className="mt-4 text-sm">
             {walked ? <><button type="button" className="link cursor-pointer" onClick={() => takeOver(false)}>Back to the walkthrough</button><span className="text-muted"> · this attempt counts as practice</span></>
               : <ConfirmButton size="sm" variant="ghost" title="Walk through this problem?" confirm="Walk me through it" action={walk}
@@ -259,20 +260,20 @@ export default function AttemptPage() {
               </Saved>
             </Step>
 
-            <Step number={2} title={project ? 'Build it' : rhcsa ? 'Do the task' : 'Investigate and repair'} help={project?.script === 'powershell' ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. A hint is there if you stall.`}>
+            <Step number={2} title={project ? 'Build it' : rhcsa ? 'Do the task' : 'Investigate and repair'} help={project?.script === 'powershell' ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. ${attempt.blindRetry ? 'You missed this one last time, so it comes without hints. Use man pages and --help.' : 'A hint is there if you stall.'}`}>
                 {attempt.hints.map((h) => (
                   <p key={h.level} className="unroll note mb-2 reading-face whitespace-pre-line [--note:var(--accent)]">
                     <b className="font-sans text-sm text-accent">Hint {h.level}.</b> {h.text}
                   </p>
                 ))}
-              <div className="flex flex-wrap items-center gap-3">
+              {!attempt.blindRetry && <div className="flex flex-wrap items-center gap-3">
                 <Button size="sm" variant="secondary" disabled={!!busy || (guessFirst(attempt) && !attempt.hypothesis) || attempt.hints.length >= attempt.hintCount}
                   onClick={() => act('hint', 'hints')}>
                   {/* The last hint of an RHCSA task is the app's tested answer. */}
                   {rhcsa && !attempt.exam && attempt.hints.length === attempt.hintCount - 1 ? 'Show answer' : 'Get a hint'}
                 </Button>
                 <span className="text-sm text-muted">{guessFirst(attempt) && !attempt.hypothesis ? `Save your ${project || attempt.job ? 'plan' : 'hypothesis'} in step 1 to unlock hints.` : `${attempt.hints.length} of ${attempt.hintCount} used · −10 points each`}</span>
-              </div>
+              </div>}
             </Step>
 
             <Step number={3} title={project ? 'Explain and submit' : attempt.job ? 'Check your work' : attempt.ticketNote ? 'Write the ticket note and check' : 'Explain and check'} htmlFor="explanation" help={project ? 'Say what you built and why it is set up that way.' : attempt.job ? 'Look once more, then press the button. A note is optional.' : attempt.ticketNote ? 'For the next person: who it stopped, what they saw, what you found, what you changed and how you know it works.' : 'Explain the cause and what you changed.'} last>
@@ -316,6 +317,7 @@ export default function AttemptPage() {
                   <Button variant="secondary" disabled={!!busy} onClick={() => replay(attempt.seed)}>Replay this one</Button>
                 </>
               )}
+              {!from && attempt.exerciseId.startsWith('rhcsa-') && <Button asChild variant="ghost"><Link to="/">Back to the study plan</Link></Button>}
               <Button asChild variant="ghost"><Link to={from?.path ?? (project ? '/projects' : '/problems')}>Back to {from?.name ?? (project ? 'projects' : 'problems')}</Link></Button>
             </div>
           )}

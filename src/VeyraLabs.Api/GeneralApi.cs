@@ -15,8 +15,9 @@ public static class GeneralApi
 {
     public static void MapGeneral(this RouteGroupBuilder api)
     {
-        api.MapGet("/dashboard", (Store store, ExerciseLibrary library, QuestionService questions) =>
-            Scoring.Dashboard(store.Attempts(), library, DateTimeOffset.UtcNow, store.QuestionAnswers(), store.LessonRuns(), questions.Due().Due));
+        api.MapGet("/dashboard", (Store store, ExerciseLibrary library, QuestionService questions, AttemptService attempts) =>
+            Scoring.Dashboard(store.Attempts(), library, DateTimeOffset.UtcNow, store.QuestionAnswers(), store.LessonRuns(), questions.Due().Due,
+                library.Os == "rocky" ? attempts.Track(DateTimeOffset.Now).Days : null));
         api.MapGet("/systems", (ExerciseLibrary library) => new SystemChoice(library.Os,
             OperatingSystems.Ids.Where(library.HasContent).ToArray()));
         api.MapGet("/exercises", (AttemptService attempts) => attempts.Exercises());

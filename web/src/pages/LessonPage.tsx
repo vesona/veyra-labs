@@ -130,7 +130,7 @@ function Lesson({ id }: { id: string }) {
           <div className="space-y-3">{part.text.map((text) => <p key={text} className="reading">{formatted(text)}</p>)}</div>
           {part.figure && <Figure name={part.figure} />}
           {/* The first lesson says this in its own text. */}
-          {lesson.id !== 'first-commands' && part.walk && i === lesson.parts.findIndex((other) => other.walk) && <p className="mt-4 text-sm text-muted">Commands are typed in a terminal, such as the one beside a problem. The $ only marks where you type, so leave it out.</p>}
+          {lesson.id !== 'first-commands' && part.walk && i === lesson.parts.findIndex((other) => other.walk) && <p className="mt-4 text-sm text-muted">Commands are typed in a terminal, such as the one beside a problem. The $ only marks where you type, so leave it out.{lesson.id.startsWith('rhcsa-') && lesson.practice[0] && <> To try them as you read, open <a href={`/problems?start=${lesson.practice[0].id}`} target="_blank" rel="noreferrer" className="link">{lesson.practice[0].title}</a> in another tab and use its terminal.</>}</p>}
           {part.walk && <Walk steps={part.walk} />}
           {part.demo && <Demo name={part.demo} />}
           <Button size="sm" variant="ghost" className="mt-3 px-0" onClick={() => askPartner(`In "${lesson.title}", explain "${part.title}" another way, with an example.`)}>
@@ -156,6 +156,7 @@ function Lesson({ id }: { id: string }) {
         {lesson.drills && <p><Link to="/problems?view=networking" className="link">Networking drills</Link> <span className="text-sm text-muted">New numbers every time</span></p>}
         {lesson.builder && <p><Link to="/builder" className="link">Network builder</Link> <span className="text-sm text-muted">Build a network yourself and test it</span></p>}
         <p className="mt-3"><Link to={`/problems?view=questions&topic=${lesson.skill}`} className="link">Questions on {skillName(lesson.skill)}</Link></p>
+        {lesson.id.startsWith('rhcsa-') && <p className="mt-3"><Link to="/" className="link">Back to the study plan</Link></p>}
         {lesson.following && (
           <Button asChild variant="secondary" className="mt-4 h-auto max-w-full py-1.5 whitespace-normal"><Link to={`/learn/${lesson.following.id}`}>Next lesson: {lesson.following.title}</Link></Button>
         )}

@@ -14,6 +14,8 @@ export type ExamTask = { id: string; area: string; text: string; passed: boolean
 export type Attempt = {
   /** A timed mock exam: its clock and tasks. */
   exam?: { minutes: number; endsAt: string; tasks: ExamTask[] } | null
+  /** A task missed last time, done again without hints, walkthrough or AI. */
+  blindRetry?: boolean
   id: string; exerciseId: string; title: string; difficulty: number; ticket: string; seed: number
   environment: string; labId: string | null; status: 'preparing' | 'active' | 'paused' | 'completed' | 'abandoned' | 'failed' | 'walked'
   startedAt: string; endedAt: string | null; hypothesis: string; explanation: string
@@ -35,7 +37,7 @@ export type Exercise = {
   prerequisites: string[]; attempts: number; solved: boolean; bestScore: number | null; custom: boolean; tools: string[]; skills: string[]
 }
 export type Skill = { skill: string; proficiency: number; attempts: number; resolved: number; hints: number; lastPracticed: string | null; questions: number; questionsRight: number; solved: number; work: number; known: number; bank: number; ceiling: number; read: number; lessons: number }
-export type PathStep = { kind: 'lesson' | 'problem' | 'review'; id: string; title: string; why: string; minutes: number }
+export type PathStep = { kind: 'lesson' | 'problem' | 'exam' | 'review'; id: string; title: string; why: string; minutes: number }
 export type Dashboard = {
   xp: number; level: number; xpIntoLevel: number; xpForLevel: number; resolved: number; completed: number
   streakDays: number; daysPracticed: number; time: { short: PathStep | null; long: PathStep | null } | null; minutesPracticed: number; path: { step: PathStep; instead: PathStep | null } | null; skills: Skill[]

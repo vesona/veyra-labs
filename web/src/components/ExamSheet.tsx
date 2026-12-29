@@ -31,7 +31,7 @@ export default function ExamSheet({ attempt, busy, failure, handIn, again }:
         {!running && (
           <div className="flex flex-wrap gap-2">
             <Button disabled={busy} onClick={again}>Take it again</Button>
-            <Button asChild variant="ghost"><Link to="/problems">Back to problems</Link></Button>
+            <Button asChild variant="ghost"><Link to="/">Back to the study plan</Link></Button>
           </div>
         )}
       </div>

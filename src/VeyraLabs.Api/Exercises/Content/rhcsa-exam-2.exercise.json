@@ -929,7 +929,7 @@
         "solution": [
           "sudo parted -s /dev/{diska} mkpart lvm 1MiB 1537MiB set 1 lvm on",
           "sudo vgcreate -s {pe}M {vg} /dev/{diska}1",
-          "sudo lvcreate -n {lv} -l {count} {vg}",
+          "sudo lvcreate -y -n {lv} -l {count} {vg}",
           "sudo mkfs.xfs -L {label} /dev/{vg}/{lv}",
           "sudo mkdir -p /srv/{dir}",
           "echo 'LABEL={label} /srv/{dir} xfs defaults 0 0' | sudo tee -a /etc/fstab",

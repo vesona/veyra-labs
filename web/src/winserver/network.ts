@@ -240,6 +240,8 @@ export const networkCmdlets: Cmdlet[] = [
     run(call) {
       const s = scope(call)
       const ip = inScope(call, s, text(call.named.ipaddress), 'IPAddress')
+      // Windows Server 2008 R2 on refuses this, also for an address the subnet holds: https://learn.microsoft.com/troubleshoot/windows-server/networking/cant-add-dhcp-reservation
+      if (num(ip) < num(s.start) || num(ip) > num(s.end)) call.fail(`Failed to add reservation ${ip}: it is outside the range of scope ${s.id}, ${s.start} to ${s.end}.`)
       const clientId = text(call.named.clientid).toLowerCase().replace(/[:.]/g, '-')
       if (!/^([0-9a-f]{2}-){5}[0-9a-f]{2}$/.test(clientId)) call.fail('-ClientId is the hardware address, for example 00-1A-4B-00-00-50.')
       if (s.reservations.some((r) => r.ip === ip || r.clientId === clientId)) call.fail('The address or the client already has a reservation.')

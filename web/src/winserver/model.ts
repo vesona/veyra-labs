@@ -27,7 +27,8 @@ export type Share = { path: string; access: Acl; abe: boolean }
 /** `inherit` means the folder also takes its parent's entries. `acl` holds its own. */
 export type Folder = { inherit: boolean; acl: Acl }
 export type GpoValue = { key: string; name: string; type: string; value: string }
-export type Gpo = { comment?: string; links: string[]; values: GpoValue[] }
+/** `linked` numbers each link as it is made, by place: a place's links keep the order they were added in. */
+export type Gpo = { comment?: string; links: string[]; linked?: Record<string, number>; values: GpoValue[] }
 export type BackupPolicy = { systemState: boolean; bareMetal: boolean; files: string[]; target?: string; times: string[] }
 export type Backup = { systemState: boolean; files: string[]; target: string }
 
@@ -80,7 +81,7 @@ export function company(): Server {
       group('GG-Warehouse', 'Global', ['omar.haddad']),
       group('GG-HR', 'Global', ['lucy.evans', 'marek.nowak']),
     ],
-    ous: [ou('Staff'), staff('Accounts'), staff('Warehouse'), staff('HR'), ou('Groups'), ou('Servers'), ou('Workstations'), ou('Leavers')],
+    ous: [ou('Staff'), staff('Accounts'), staff('Warehouse'), staff('HR'), ou('Groups'), ou('Servers'), ou('Workstations'), ou('Leavers'), ou('Domain Controllers')],
     computers: [{ name: 'DC01', ou: ou('Domain Controllers') }, { name: 'APP01', ou: ou('Servers') }, { name: 'PC-ACC-01', ou: ou('Workstations') }],
     lockout: { threshold: 0, duration: 30, window: 30 },
     minPasswordLength: 7,
@@ -162,13 +163,22 @@ export const isIp = (ip = '') => /^\d{1,3}(\.\d{1,3}){3}$/.test(ip) && ip.split(
 export const leasable = (scope: DhcpScope, ip: string) =>
   num(ip) >= num(scope.start) && num(ip) <= num(scope.end) && !scope.exclusions.some(([a, b]) => num(ip) >= num(a) && num(ip) <= num(b)) && !scope.reservations.some((r) => r.ip === ip)
 
-/** The settings a computer in this unit gets from policies linked there or above it. The closest wins. */
-export function policyFor(s: Server, unit: string): GpoValue[] {
+/** The GPOs linked to one place, in link order: the first is link order 1. A new link goes last. */
+export const linkedTo = (s: Server, at: string): string[] =>
+  Object.keys(s.gpos).filter((n) => s.gpos[n].links.includes(at)).sort((a, b) => (s.gpos[a].linked?.[at] ?? 0) - (s.gpos[b].linked?.[at] ?? 0))
+
+/** A unit, the units around it and the domain, the closest first. */
+export function chainOf(unit: string): string[] {
   const chain: string[] = []
-  for (let at = unit; at; at = at === ROOT ? '' : at.slice(at.indexOf(',') + 1)) chain.unshift(at)
+  for (let at = unit; at; at = at === ROOT ? '' : at.slice(at.indexOf(',') + 1)) chain.push(at)
+  return chain
+}
+
+/** The settings a computer in this unit gets from policies linked there or above it. The closest place wins, and in one place link order 1. */
+export function policyFor(s: Server, unit: string): GpoValue[] {
   const found = new Map<string, GpoValue>()
-  for (const at of chain) for (const gpo of Object.values(s.gpos)) {
-    if (gpo.links.some((l) => l.toLowerCase() === at.toLowerCase())) for (const v of gpo.values) found.set(`${v.key}|${v.name}`.toLowerCase(), v)
-  }
+  // Applied from the weakest to the strongest, so that each overwrites what came before.
+  const weakestFirst = chainOf(unit).flatMap((at) => linkedTo(s, at)).reverse()
+  for (const name of weakestFirst) for (const v of s.gpos[name].values) found.set(`${v.key}|${v.name}`.toLowerCase(), v)
   return [...found.values()]
 }

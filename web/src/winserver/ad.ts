@@ -60,7 +60,7 @@ const boolean = (value: Value) => value === true || text(value).toLowerCase() ==
 /** Whether a password meets the usual domain rules: long enough and of three kinds, without the person's name. */
 export function strength(password: string, length: number, name: string): 'strong' | 'weak' {
   const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^a-zA-Z0-9]/].filter((k) => k.test(password)).length
-  return password.length >= Math.max(length, 8) && kinds >= 3 && !name.toLowerCase().split(/[\s.]+/).some((part) => part.length > 2 && password.toLowerCase().includes(part)) ? 'strong' : 'weak'
+  return password.length >= Math.max(length, 6) && kinds >= 3 && !name.toLowerCase().split(/[\s.]+/).some((part) => part.length > 2 && password.toLowerCase().includes(part)) ? 'strong' : 'weak'
 }
 
 const secure = (call: Call, value: Value): string => {
@@ -111,7 +111,8 @@ export const adCmdlets: Cmdlet[] = [
       if (call.server.users.some((u) => u.name.toLowerCase() === name.toLowerCase() && u.ou === where)) call.fail('An attempt was made to add an object to the directory with a name that is already in use')
       if (sam.length > 20 || /["/\\[\]:;|=,+*?<>@]/.test(sam)) call.fail('The name provided is not a properly formed account name')
       const password = 'accountpassword' in call.named ? strength(secure(call, call.named.accountpassword), call.server.minPasswordLength, name) : undefined
-      const user: User = { id: `u-${call.server.next++}`, sam, name, ou: where, upn: `${sam}@${DOMAIN}`, enabled: false, mustChange: false, locked: false }
+      // New-ADUser leaves the user principal name empty unless -UserPrincipalName gives one.
+      const user: User = { id: `u-${call.server.next++}`, sam, name, ou: where, enabled: false, mustChange: false, locked: false }
       describe(user, call.named)
       if (password === 'strong') user.password = password
       // An account is only enabled when it has a password that was accepted.

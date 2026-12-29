@@ -111,13 +111,13 @@ const share: Job = {
     task('The share HR points at D:\\Shares\\HR', (s) => !!hrShare(s), 'There is no share with this name on this folder.'),
     task('The HR team can read and change files', (s) => ['lucy.evans', 'marek.nowak'].every((u) => { const r = can(s, u); return r === 'change' || r === 'full' }), 'Somebody in HR cannot change files over the network. Both the share and the folder must allow it.'),
     task('Nobody else gets in over the network', (s) => !!hrShare(s) && ['nina.cole', 'omar.haddad'].every((u) => !can(s, u)), 'People outside HR can open the share.', true),
-    task('Nobody else gets in at the server either', (s) => !!folder(s) && Object.keys(folderAcl(s, folder(s)!)).every((who) => ['SYSTEM', 'Administrators', 'DL-HR-Modify'].includes(who)), 'The folder itself still lets others in. Anyone signed in at the server does not pass through the share’s list.', true),
+    task('Nobody else gets in at the server either', (s) => !!folder(s) && Object.keys(folderAcl(s, folder(s)!)).every((who) => ['SYSTEM', 'Administrators', 'Domain Admins', 'DL-HR-Modify'].includes(who)), 'The folder itself still lets others in. Anyone signed in at the server does not pass through the share’s list.', true),
     task('Permission is given through DL-HR-Modify', (s) => {
       const g = findGroup(s, 'DL-HR-Modify'), path = folder(s)
       return !!g && !!path && g.scope === 'DomainLocal' && g.members.includes('GG-HR') && ['change', 'full'].includes(folderAcl(s, path)['DL-HR-Modify']) &&
         Object.keys(hrShare(s)?.access ?? {}).every((who) => !['GG-HR', 'lucy.evans', 'marek.nowak'].includes(who))
     }, 'The company rule is not met: a domain local group DL-HR-Modify, holding GG-HR, has the permission on the folder.'),
-    task('Administrators keep full control', (s) => !!folder(s) && folderAcl(s, folder(s)!).Administrators === 'full', 'Administrators cannot manage the folder any more.', true),
+    task('Administrators keep full control', (s) => !!folder(s) && ['Administrators', 'Domain Admins'].some((who) => folderAcl(s, folder(s)!)[who] === 'full'), 'Administrators cannot manage the folder any more.', true),
     noNewAdmins,
   ],
 }
@@ -140,6 +140,7 @@ const dhcp: Job = {
     'Look at the scope the office already has, and its options.',
     'Addresses that are in use by hand must never be handed out. There is more than one way to leave them out.',
     'A scope is named by its network address: -ScopeId 192.168.30.0. A reservation ties -ClientId to -IPAddress.',
+    'A reservation must lie between the scope’s start and end, even if no other computer may be given that address.',
   ],
   start: company,
   tasks: [
@@ -147,7 +148,7 @@ const dhcp: Job = {
     task('It hands out .110 to .199', (s) => !!floor(s) && Array.from({ length: 90 }, (_, i) => `192.168.30.${110 + i}`).every((ip) => leasable(floor(s)!, ip)), 'Part of the range that computers may have is not handed out.'),
     task('It hands out nothing else', (s) => !!floor(s) && Array.from({ length: 254 }, (_, i) => `192.168.30.${i + 1}`).filter((ip) => num(ip) < num('192.168.30.110') || num(ip) > num('192.168.30.199')).every((ip) => !leasable(floor(s)!, ip)), 'The server could give a computer an address that is already in use or outside what was agreed.', true),
     task('Clients get the router, DNS server and domain name', (s) => floor(s)?.router === '192.168.30.1' && !!floor(s)?.dns?.includes('192.168.10.10') && floor(s)?.domain === DOMAIN, 'Computers would get an address but could not leave the floor or find names.'),
-    task('The printer always gets .50', (s) => !!floor(s)?.reservations.some((r) => r.ip === '192.168.30.50' && r.clientId === PRINTER), 'Nothing ties the printer’s hardware address to 192.168.30.50.'),
+    task('The printer always gets .50', (s) => !!floor(s)?.reservations.some((r) => r.ip === '192.168.30.50' && r.clientId === PRINTER && num(r.ip) >= num(floor(s)!.start)), 'Nothing ties the printer’s hardware address to 192.168.30.50.'),
     task('The office scope still works', (s) => { const office = s.scopes.find((x) => x.id === '192.168.10.0'); return !!office?.active && office.router === '192.168.10.1' && leasable(office, '192.168.10.150') }, 'The office’s scope was changed. People there may now get no address.', true),
   ],
 }
@@ -185,11 +186,13 @@ const dns: Job = {
 }
 
 const WINDOWS_UPDATE = 'hklm\\software\\policies\\microsoft\\windows\\windowsupdate\\au'
-const setting = (s: Server, unit: string, key: string, name: string) => policyFor(s, unit).find((v) => v.key.toLowerCase() === key && v.name.toLowerCase() === name.toLowerCase())?.value
-const updatesAt = (s: Server, unit: string) => setting(s, unit, WINDOWS_UPDATE, 'AUOptions') === '4' && setting(s, unit, WINDOWS_UPDATE, 'ScheduledInstallDay') === '0' &&
-  setting(s, unit, WINDOWS_UPDATE, 'ScheduledInstallTime') === '3' && setting(s, unit, WINDOWS_UPDATE, 'NoAutoUpdate') !== '1'
+const setting = (s: Server, unit: string, key: string, name: string) => policyFor(s, unit).find((v) => v.key.toLowerCase() === key && v.name.toLowerCase() === name.toLowerCase())
+/** A number Windows will read: the same digits stored as another type are ignored. */
+const dword = (s: Server, unit: string, key: string, name: string) => { const found = setting(s, unit, key, name); return found?.type.toLowerCase() === 'dword' ? found.value : undefined }
+const updatesAt = (s: Server, unit: string) => dword(s, unit, WINDOWS_UPDATE, 'AUOptions') === '4' && dword(s, unit, WINDOWS_UPDATE, 'ScheduledInstallDay') === '0' &&
+  dword(s, unit, WINDOWS_UPDATE, 'ScheduledInstallTime') === '3' && dword(s, unit, WINDOWS_UPDATE, 'NoAutoUpdate') !== '1'
 // The value and its key: https://learn.microsoft.com/troubleshoot/windows-server/remote/troubleshoot-unexpected-rds-session-locks-or-disconnections
-const locksAfter = (s: Server, unit: string) => Number(setting(s, unit, 'hklm\\software\\microsoft\\windows\\currentversion\\policies\\system', 'InactivityTimeoutSecs') ?? 0)
+const locksAfter = (s: Server, unit: string) => Number(dword(s, unit, 'hklm\\software\\microsoft\\windows\\currentversion\\policies\\system', 'InactivityTimeoutSecs') ?? 0)
 const policies: Job = {
   id: 'policy',
   title: 'What the auditor asked for',
@@ -211,7 +214,7 @@ const policies: Job = {
     task('Accounts lock after 5 wrong passwords, for 15 minutes', (s) => s.lockout.threshold === 5 && s.lockout.duration === 15 && s.lockout.window === 15, 'The domain’s lockout rule is not what the audit asked for.'),
     task('Workstations lock after 10 minutes', (s) => locksAfter(s, ou('Workstations')) === 600, 'No policy that reaches the Workstations unit locks an idle computer after 600 seconds.'),
     task('Servers install updates every day at 03:00', (s) => updatesAt(s, ou('Servers')), 'No policy that reaches the Servers unit sets every value the update timetable needs.'),
-    task('Workstations are not on the servers’ timetable', (s) => setting(s, ou('Workstations'), WINDOWS_UPDATE, 'ScheduledInstallTime') !== '3', 'The timetable also reaches the workstations, which are switched off at night.', true),
+    task('Workstations are not on the servers’ timetable', (s) => dword(s, ou('Workstations'), WINDOWS_UPDATE, 'ScheduledInstallTime') !== '3', 'The timetable also reaches the workstations, which are switched off at night.', true),
     task('Domain controllers are not on it either', (s) => !updatesAt(s, `OU=Domain Controllers,${ROOT}`), 'The only domain controller would now restart for updates on the servers’ timetable. Link the policy where it is meant to apply.', true),
   ],
 }

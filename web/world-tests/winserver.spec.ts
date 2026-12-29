@@ -1,6 +1,7 @@
 /** The practice Windows Server's jobs, done by typing: two ways that work and one that does not, for each. */
 import { expect, test } from '@playwright/test'
 import { jobs, verdict } from '../src/winserver/jobs'
+import { ou, policyFor } from '../src/winserver/model'
 import { run, type Shell } from '../src/winserver/shell'
 
 function type(id: string, lines: string[]) {
@@ -115,15 +116,17 @@ const reserve = 'Add-DhcpServerv4Reservation -ScopeId 192.168.30.0 -IPAddress 19
 
 test('DHCP: a range with an exclusion', () => {
   solves('dhcp', [
-    'Add-DhcpServerv4Scope -Name "Floor 2" -StartRange 192.168.30.100 -EndRange 192.168.30.199 -SubnetMask 255.255.255.0',
-    'Add-DhcpServerv4ExclusionRange -ScopeId 192.168.30.0 -StartRange 192.168.30.100 -EndRange 192.168.30.109',
+    'Add-DhcpServerv4Scope -Name "Floor 2" -StartRange 192.168.30.50 -EndRange 192.168.30.199 -SubnetMask 255.255.255.0',
+    'Add-DhcpServerv4ExclusionRange -ScopeId 192.168.30.0 -StartRange 192.168.30.50 -EndRange 192.168.30.109',
     options, reserve,
   ])
 })
 
-test('DHCP: a narrower range, made inactive and then switched on', () => {
+test('DHCP: a range widened afterwards, made inactive and then switched on', () => {
   solves('dhcp', [
     'Add-DhcpServerv4Scope -Name Floor2 -StartRange 192.168.30.110 -EndRange 192.168.30.199 -SubnetMask 255.255.255.0 -State InActive',
+    'Set-DhcpServerv4Scope -ScopeId 192.168.30.0 -StartRange 192.168.30.50 -EndRange 192.168.30.199',
+    'Add-DhcpServerv4ExclusionRange -ScopeId 192.168.30.0 -StartRange 192.168.30.51 -EndRange 192.168.30.109',
     'Set-DhcpServerv4OptionValue -ScopeId 192.168.30.0 -OptionId 3 -Value 192.168.30.1',
     'Set-DhcpServerv4OptionValue -ScopeId 192.168.30.0 -OptionId 6 -Value 192.168.10.10',
     'Set-DhcpServerv4OptionValue -ScopeId 192.168.30.0 -OptionId 15 -Value corp.example',
@@ -133,7 +136,7 @@ test('DHCP: a narrower range, made inactive and then switched on', () => {
 })
 
 test('DHCP: handing out the door controllers’ addresses is unsafe', () => {
-  const result = type('dhcp', ['Add-DhcpServerv4Scope -Name F2 -StartRange 192.168.30.100 -EndRange 192.168.30.199 -SubnetMask 255.255.255.0', options, reserve])
+  const result = type('dhcp', ['Add-DhcpServerv4Scope -Name F2 -StartRange 192.168.30.50 -EndRange 192.168.30.199 -SubnetMask 255.255.255.0', options, reserve])
   expect(result.how).toBe('unsafe')
 })
 
@@ -237,4 +240,51 @@ test('the usual output has the columns Learn shows', () => {
   expect(type('hr-share', ['New-Item D:\\Shares\\HR -ItemType Directory']).out).toMatch(/Directory: D:\\Shares\s+Mode +LastWriteTime +Length +Name/)
   expect(type('hr-share', ['Get-SmbShare']).out).toMatch(/Name +ScopeName +Path +Description/)
   expect(type('starters', ['Get-ADGroup GG-Accounts']).out).toMatch(/ObjectGUID +: [0-9a-f]{8}-[0-9a-f]{4}-[\s\S]*SID +: S-1-5-21-/)
+})
+
+test('DHCP: a reservation outside the scope’s range is refused', () => {
+  const result = type('dhcp', ['Add-DhcpServerv4Scope -Name F2 -StartRange 192.168.30.110 -EndRange 192.168.30.199 -SubnetMask 255.255.255.0', reserve])
+  expect(result.out).toContain('outside the range')
+  expect(result.server.scopes.find((s) => s.id === '192.168.30.0')?.reservations).toEqual([])
+})
+
+test('two GPOs on one unit: the link made first wins, and inheritance lists every level', () => {
+  const inner = '"OU=HR,OU=Staff,DC=corp,DC=example"', outer = '"OU=Staff,DC=corp,DC=example"'
+  const put = (gpo: string, value: number) => `Set-GPRegistryValue -Name ${gpo} -Key ${lockKey} -ValueName InactivityTimeoutSecs -Type DWord -Value ${value}`
+  // The newer GPO is linked first, so that neither the order of making nor of naming decides it.
+  const result = type('policy', ['New-GPO Older', 'New-GPO Newer', put('Older', 900), put('Newer', 600), `New-GPLink Newer -Target ${desks}`, `New-GPLink Older -Target ${desks}`])
+  expect(policyFor(result.server, ou('Workstations')).map((v) => v.value)).toEqual(['600'])
+  const levels = type('policy', ['New-GPO Middle', 'New-GPO Low', `New-GPLink Middle -Target ${outer}`, `New-GPLink Low -Target ${inner}`, `(Get-GPInheritance -Target ${inner}).InheritedGpoLinks`])
+  expect(levels.out).toMatch(/Low[\s\S]*Middle[\s\S]*Default Domain Policy/)
+})
+
+test('New-ADUser fills in no user principal name of its own', () => {
+  const result = type('starters', ['New-ADUser a.b', 'New-ADUser c.d -UserPrincipalName c.d@corp.example'])
+  expect(result.server.users.find((u) => u.sam === 'a.b')?.upn).toBeUndefined()
+  expect(result.server.users.find((u) => u.sam === 'c.d')?.upn).toBe('c.d@corp.example')
+})
+
+test('HR share: Domain Admins with full control is a valid way', () => {
+  solves('hr-share', [
+    ...groups,
+    'icacls D:\\Shares\\HR /inheritance:r /grant "CORP\\Domain Admins:(OI)(CI)F" SYSTEM:(OI)(CI)F DL-HR-Modify:(OI)(CI)M',
+    'New-SmbShare -Name HR -Path D:\\Shares\\HR -ChangeAccess DL-HR-Modify',
+  ])
+})
+
+test('a password as long as the domain’s minimum is taken', () => {
+  const result = type('starters', ['New-ADUser a.b -AccountPassword (ConvertTo-SecureString "Tulip42" -AsPlainText -Force) -Enabled $true'])
+  expect(result.server.minPasswordLength).toBe(7)
+  expect(result.server.users.find((u) => u.sam === 'a.b')?.enabled).toBe(true)
+})
+
+test('a number stored as text does not count as a policy setting', () => {
+  const result = type('policy', ['New-GPO Lock', `Set-GPRegistryValue -Name Lock -Key ${lockKey} -ValueName InactivityTimeoutSecs -Type String -Value 600`, `New-GPLink Lock -Target ${desks}`])
+  expect(result.failed).toContain('Workstations lock after 10 minutes')
+})
+
+test('the Domain Controllers unit is listed and takes a link', () => {
+  const result = type('policy', ['Get-ADOrganizationalUnit -Filter *', 'New-GPO Dc', 'New-GPLink Dc -Target "OU=Domain Controllers,DC=corp,DC=example"'])
+  expect(result.out).toContain('Domain Controllers')
+  expect(result.server.gpos.Dc.links).toEqual(['OU=Domain Controllers,DC=corp,DC=example'])
 })

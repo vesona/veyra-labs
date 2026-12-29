@@ -9,10 +9,10 @@ public sealed class RhcsaToolsTests
 {
     private static readonly ExerciseLibrary Library = new() { Chosen = () => "rocky" };
 
-    private static bool Mine(string id) => id.StartsWith("rhcsa-tools-", StringComparison.Ordinal) || id.StartsWith("rhcsa-scripts-", StringComparison.Ordinal)
-        // The disk tasks under files are the storage area's, and RhcsaTests runs them.
-        || id.StartsWith("rhcsa-files-", StringComparison.Ordinal) && id is not ("rhcsa-files-ext4" or "rhcsa-files-vfat-label" or "rhcsa-files-grow-ext4")
-        || id.StartsWith("rhcsa-security-ssh-", StringComparison.Ordinal);
+    // The storage area has "files" tasks too, which its own tests cover.
+    private static bool Mine(string id) => (id.StartsWith("rhcsa-tools-", StringComparison.Ordinal) || id.StartsWith("rhcsa-scripts-", StringComparison.Ordinal)
+        || id.StartsWith("rhcsa-files-", StringComparison.Ordinal) || id.StartsWith("rhcsa-security-ssh-", StringComparison.Ordinal))
+        && Library.Find(id)!.Operations.All(o => o.Op.StartsWith("rhcsa_tools_", StringComparison.Ordinal));
 
     public static TheoryData<string> Tasks() => [.. Library.All.Where(d => Mine(d.Id)).Select(d => d.Id)];
 

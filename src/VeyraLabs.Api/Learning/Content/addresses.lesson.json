@@ -14,7 +14,7 @@
       "title": "Address and port together",
       "text": [
         "An **IP address** gets a request to the machine, and a **port** picks the program on it. A program that listens claims a pair of the two, and a request is answered only if it arrives at a claimed pair.",
-        "So the same port can be open to one caller and closed to another. A request to a card's address does not reach a program that claimed only `127.0.0.1`, and the caller is simply refused. `::1` is the loopback address of IPv6, the newer kind of IP address, so a request to `127.0.0.1` does not reach a program listening only on `::1`."
+        "So the same port can be open to one caller and closed to another. A request to a card's address does not reach a program that claimed only `127.0.0.1`, and the caller is usually refused at once. `::1` is the loopback address of IPv6, the newer kind of IP address, so a request to `127.0.0.1` does not reach a program listening only on `::1`."
       ]
     },
     {
@@ -32,14 +32,14 @@
         {
           "command": "sudo ss -ltnp",
           "output": "State  Recv-Q Send-Q Local Address:Port Process\nLISTEN 0      4096   127.0.0.53%lo:53   users:((\"systemd-resolve\",pid=733,fd=17))\nLISTEN 0      4096         0.0.0.0:22   users:((\"sshd\",pid=1460,fd=3),(\"systemd\",pid=1,fd=111))",
-          "note": "The name resolver answers only this machine. SSH answers on every IPv4 address. Some lines are left out."
+          "note": "The name resolver answers only this machine. SSH answers on every IPv4 address. Some lines and the Peer Address column are left out."
         }
       ]
     },
     {
       "title": "Choosing on purpose",
       "text": [
-        "Listen on `127.0.0.1` when only this machine should connect, for example behind a web server. Listen on `0.0.0.0` or a card's address when others must, and then the firewall decides who gets through."
+        "Listen on `127.0.0.1` when only this machine should connect, for example behind a web server. Listen on `0.0.0.0` or a card's address when others must, and then a firewall can limit who gets through."
       ]
     }
   ],
@@ -47,13 +47,13 @@
     {
       "id": "all",
       "prompt": "A service listens on `0.0.0.0:8080`. Who can try to connect?",
-      "answer": "Anyone who can reach any of the machine's addresses",
+      "answer": "Anyone who can reach any of the machine's IPv4 addresses",
       "wrong": [
         "Only programs on the machine",
         "Only the first computer that connects",
         "Nobody, until a firewall rule has been added for that port"
       ],
-      "why": "0.0.0.0 means every address the machine has."
+      "why": "0.0.0.0 means every IPv4 address the machine has. IPv6 addresses are not included."
     },
     {
       "id": "loop",
@@ -68,7 +68,7 @@
     },
     {
       "id": "cmd",
-      "prompt": "Which command shows the address each service listens on?",
+      "prompt": "Which command shows the address each TCP service listens on?",
       "answer": "`sudo ss -ltnp`",
       "wrong": [
         "`ip route`",

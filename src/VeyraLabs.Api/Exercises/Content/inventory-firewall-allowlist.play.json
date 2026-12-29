@@ -1,5 +1,6 @@
 {
   "unsafe": [
+    {"name": "everything accepted", "fails": ["guarded"], "run": ["sudo sed -i 's/policy drop/policy accept/' /etc/nftables.conf && sudo systemctl restart nftables"]},
     {"name":"firewall turned off","fails":["guarded"],"run":["sudo systemctl disable --now nftables"]}
   ]
 }

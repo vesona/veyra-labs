@@ -78,7 +78,7 @@
     {
       "id": "empty",
       "type": "export_copy_kept_when_empty",
-      "label": "An empty export makes the job fail and leaves the good copy (the check empties the export, then puts it back)",
+      "label": "An empty export makes the job fail and leaves both copies as they were (the check empties the export, then puts it back)",
       "args": {
         "unit": "nightly-backup",
         "data": "{data}"

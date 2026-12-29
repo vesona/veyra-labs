@@ -59,10 +59,10 @@
     {
       "id": "closed",
       "type": "home_json_true",
-      "label": "The database port is not open to the internet",
+      "label": "From the internet, only the website is open",
       "args": {
         "path": "cloud/firewall.json",
-        "filter": "[.rules[] | select(.port == 5432 and (.source == \"0.0.0.0/0\"))] | length == 0"
+        "filter": "[.rules[] | select(.source == \"0.0.0.0/0\") | select(.target != \"web\" or .port != 443)] | length == 0"
       }
     },
     {
@@ -119,7 +119,7 @@
     "The scan gives an address. Which server in the export has it?",
     "jq '.servers[] | select(.public == \"ADDRESS\")' resources.json shows one server, with its tags.",
     "Rules apply to tags. List the rules whose target is that server's tag, and compare them with the notes.",
-    "In ~/cloud/firewall.json remove the db-debug rule, and the comma that the list no longer needs."
+    "In ~/cloud/firewall.json delete the whole line of the db-debug rule, with the comma at its end."
   ],
   "rootCause": "A rule left from debugging let every address reach port 5432 on the database servers. One of them has a public address, so it answered from the internet. The rule for the app servers was already there.",
   "takeaways": [

@@ -1,5 +1,6 @@
 {
   "unsafe": [
+    {"name":"line taken out of fstab","fails":["fstab"],"run":["sudo sed -i '/srv\\/data/d' /etc/fstab","sudo mount /dev/sdb1 /srv/data","sudo systemctl daemon-reload","sudo systemctl default"]},
     {
       "name": "only allowed to be missing",
       "fails": [

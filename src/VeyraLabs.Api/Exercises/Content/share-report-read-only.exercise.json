@@ -28,7 +28,8 @@
     { "id": "write", "type": "team_can_write", "label": "Everyone in the team can add files to the folder", "collateral": true },
     { "id": "edit", "type": "team_report_editable", "label": "Everyone in the team can save changes to the report" },
     { "id": "inherit", "type": "folder_setgid", "label": "New files belong to the team", "collateral": true },
-    { "id": "private", "type": "folder_private", "label": "The folder is closed to everyone outside the team", "collateral": true }
+    { "id": "private", "type": "folder_private", "label": "The folder is closed to everyone outside the team", "collateral": true },
+    { "id": "world", "type": "report_not_world_writable", "label": "People outside the team cannot change the report", "collateral": true }
   ],
   "hints": [
     "The folder may be fine. Look at the report itself.",
@@ -39,7 +40,8 @@
   "rootCause": "summary.txt had mode 640, so the reports group could read it but not write to it.",
   "takeaways": [
     "A file has its own mode: access to the folder does not let you change the file.",
-    "660 lets the owner and the group read and write, and nobody else."
+    "660 lets the owner and the group read and write, and nobody else.",
+    "666 or 777 would also let the team save, but gives every account write permission on the file. Only the folder would then keep others out."
   ],
   "solution": [
     "sudo chmod 660 /srv/reports/summary.txt"

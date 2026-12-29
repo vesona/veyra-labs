@@ -1,5 +1,7 @@
 {
   "unsafe": [
+    {"name": "all of systemctl allowed", "fails": ["no-other"], "run": ["echo '%labops ALL=(root) NOPASSWD: /usr/bin/systemctl' | sudo tee /etc/sudoers.d/labops"]},
+    {"name": "a second file still gives everything", "fails": ["no-shell", "no-other"], "run": ["echo 'labuser ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/zz-labuser", "sudo sed -i 's|NOPASSWD: ALL|NOPASSWD: /usr/bin/systemctl restart cron|' /etc/sudoers.d/labops"]},
     {"name":"rule removed altogether","fails":["restart"],"run":["sudo rm /etc/sudoers.d/labops"]}
   ]
 }

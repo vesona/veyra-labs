@@ -33,7 +33,7 @@
   ],
   "hints": [
     "A scheduled job in systemd has two units: what runs, and what decides when.",
-    "systemctl list-timers shows what is scheduled. Ask about veyra-backup.timer.",
+    "systemctl status veyra-backup.timer shows whether the timer is running and whether it starts at boot. Plain systemctl list-timers leaves out a stopped timer.",
     "The timer is neither running nor enabled.",
     "sudo systemctl enable --now veyra-backup.timer"
   ],

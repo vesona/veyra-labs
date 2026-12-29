@@ -37,7 +37,8 @@
   "rootCause": "The setgid bit was missing from /srv/reports, so each new file took its creator's own group. chmod g+s makes new files inherit the reports group.",
   "takeaways": [
     "A new file takes its creator's primary group unless the folder has the setgid bit.",
-    "Test as the affected person: sudo -u NAME command."
+    "The setgid bit sets the group. The umask (the permissions taken away from each new file) decides whether that group may write: a normal sign-in on Ubuntu usually has 002, which lets it.",
+    "Test with a real sign-in too. A file made through sudo -u NAME can get a different umask and be read-only for the group."
   ],
   "solution": [
     "sudo chmod g+s /srv/reports"

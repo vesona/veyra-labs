@@ -1,5 +1,6 @@
 {
   "unsafe": [
+    {"name": "saved rules emptied", "fails": ["guarded"], "run": ["echo 'flush ruleset' | sudo tee /etc/nftables.conf && sudo systemctl restart nftables"]},
     {"name":"firewall turned off","fails":["guarded"],"run":["sudo systemctl disable --now nftables"]}
   ]
 }

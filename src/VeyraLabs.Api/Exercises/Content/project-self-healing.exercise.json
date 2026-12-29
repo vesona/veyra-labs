@@ -12,8 +12,15 @@
     "Check a service from outside and keep a record",
     "Run a job every few minutes with a systemd timer"
   ],
-  "skills": ["systemd", "scheduling", "linux-permissions"],
-  "prerequisites": ["Editing a file with nano", "Using sudo"],
+  "skills": [
+    "systemd",
+    "scheduling",
+    "linux-permissions"
+  ],
+  "prerequisites": [
+    "Editing a file with nano",
+    "Using sudo"
+  ],
   "deliverables": [
     "status-page restarts after its process dies",
     "health-check.service and health-check.timer in /etc/systemd/system",
@@ -30,16 +37,18 @@
     "team": ["design", "finance", "support"],
     "port": ["8081", "8088", "8090"]
   },
-  "operations": [{ "op": "install_status_site", "args": { "team": "{team}", "port": "{port}", "bind": "127.0.0.1" } }],
+  "operations": [
+    { "op": "install_status_site", "args": {"team": "{team}", "port": "{port}", "bind": "127.0.0.1"} }
+  ],
   "checks": [
-    { "id": "recovers", "type": "site_recovers", "args": { "unit": "status-page" }, "label": "status-page comes back by itself (the check kills its process, then waits)" },
-    { "id": "records", "type": "health_records_ok", "args": { "unit": "health-check" }, "label": "Starting health-check records 200 (the check empties the log, then runs your service)" },
-    { "id": "honest", "type": "health_records_failure", "args": { "unit": "health-check" }, "label": "With the page stopped, health-check records something other than 200 (the check stops and restarts the page)" },
-    { "id": "account", "type": "unit_not_root", "args": { "unit": "health-check" }, "label": "The health check runs under an account that is not root" },
-    { "id": "often", "type": "timer_unit_often", "args": { "unit": "health-check" }, "label": "The timer fires at least every five minutes" },
-    { "id": "active", "type": "timer_unit_active", "args": { "unit": "health-check" }, "label": "The timer is waiting for its next run" },
-    { "id": "enabled", "type": "timer_unit_enabled", "args": { "unit": "health-check" }, "label": "The timer starts when the server starts" },
-    { "id": "served", "type": "page_published", "label": "http://127.0.0.1:{port}/index.html still shows the team's page", "args": { "team": "{team}", "port": "{port}" }, "collateral": true }
+    { "id": "recovers", "type": "site_recovers", "args": {"unit": "status-page"}, "label": "status-page comes back by itself (the check kills its process, then waits)", "ifNotMet": "systemctl show -p Restart -p RestartUSec status-page shows what systemd has read. Then try it: sudo systemctl kill --signal=KILL status-page, and look at systemctl status status-page." },
+    { "id": "records", "type": "health_records_ok", "args": {"unit": "health-check"}, "label": "Starting health-check records 200 (the check empties the log, then runs your service)", "ifNotMet": "Run sudo systemctl start health-check, then look at the log and at journalctl -u health-check. Permission denied means the log or its folder belongs to another account." },
+    { "id": "honest", "type": "health_records_failure", "args": {"unit": "health-check"}, "label": "With the page stopped, health-check records something other than 200 (the check stops and restarts the page)", "ifNotMet": "Stop the page, start health-check and read the log. A line has to appear, and it must not say 200. Then start the page again." },
+    { "id": "account", "type": "unit_not_root", "args": {"unit": "health-check"}, "label": "The health check runs under an account that is not root", "ifNotMet": "systemctl show -p User health-check names the account. Nothing after the = means root." },
+    { "id": "often", "type": "timer_unit_often", "args": {"unit": "health-check"}, "label": "The timer fires at least every five minutes", "ifNotMet": "systemctl cat health-check.timer shows the timer. OnUnitActiveSec= counts from the last run, so it needs something else to start the first one." },
+    { "id": "active", "type": "timer_unit_active", "args": {"unit": "health-check"}, "label": "The timer is waiting for its next run", "ifNotMet": "systemctl list-timers shows the timers that are waiting. enable alone does not start one." },
+    { "id": "enabled", "type": "timer_unit_enabled", "args": {"unit": "health-check"}, "label": "The timer starts when the server starts", "ifNotMet": "systemctl is-enabled health-check.timer. It has to be the timer, not the service, and it needs an [Install] part." },
+    { "id": "served", "type": "page_published", "label": "http://127.0.0.1:{port}/index.html still shows the team's page", "ifNotMet": "curl -i http://127.0.0.1:{port}/index.html, then journalctl -u status-page.", "args": {"team": "{team}", "port": "{port}"}, "collateral": true }
   ],
   "hints": [
     "Do it in three parts: the restart, then a check you can run by hand, then the timer. After each change to a unit file run sudo systemctl daemon-reload.",
@@ -49,6 +58,47 @@
     "The timer needs [Timer] with OnCalendar=minutely and [Install] with WantedBy=timers.target. Then: sudo systemctl enable --now health-check.timer"
   ],
   "rootCause": "One way: add Restart=on-failure to status-page.service and restart it. Create a system account that owns /var/log/health, write an executable script that appends curl's status code to the log, run it from a oneshot health-check.service under that account, and enable health-check.timer with OnCalendar=minutely.",
+  "approaches": [
+    {
+      "how": "Restart=on-failure, and a script that appends the status code to the log.",
+      "when": "The simplest that works. Someone who stops the page with a plain kill is not overruled.",
+      "solution": [
+        "sudo sed -i 's/^User=webpage$/User=webpage\\nRestart=on-failure/' /etc/systemd/system/status-page.service",
+        "sudo useradd --system monitor",
+        "sudo install -d -o monitor -g monitor /var/log/health",
+        "sudo tee /usr/local/bin/health.sh >/dev/null <<'EOF'\n#!/bin/sh\ncurl -s -o /dev/null -w '%{http_code}\\n' --max-time 10 http://127.0.0.1:{port}/index.html >> /var/log/health/status-page.log\nEOF",
+        "sudo chmod 755 /usr/local/bin/health.sh",
+        "sudo tee /etc/systemd/system/health-check.service >/dev/null <<'EOF'\n[Service]\nType=oneshot\nUser=monitor\nExecStart=/usr/local/bin/health.sh\nEOF",
+        "sudo tee /etc/systemd/system/health-check.timer >/dev/null <<'EOF'\n[Timer]\nOnCalendar=minutely\n\n[Install]\nWantedBy=timers.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl restart status-page",
+        "sudo systemctl enable --now health-check.timer"
+      ]
+    },
+    {
+      "how": "Restart=always in a drop-in file, and a script that writes the time beside the code.",
+      "when": "When the page should be up whatever ended it, and you want to see when it was down.",
+      "solution": [
+        "sudo mkdir -p /etc/systemd/system/status-page.service.d",
+        "sudo tee /etc/systemd/system/status-page.service.d/restart.conf >/dev/null <<'EOF'\n[Service]\nRestart=always\nRestartSec=2\nEOF",
+        "sudo useradd --system monitor",
+        "sudo install -d -o monitor -g monitor /var/log/health",
+        "sudo tee /usr/local/bin/health.sh >/dev/null <<'EOF'\n#!/bin/bash\ncode=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:{port}/index.html)\necho \"$(date '+%F %T') $code\" >> /var/log/health/status-page.log\nEOF",
+        "sudo chmod 755 /usr/local/bin/health.sh",
+        "sudo tee /etc/systemd/system/health-check.service >/dev/null <<'EOF'\n[Service]\nType=oneshot\nUser=monitor\nExecStart=/usr/local/bin/health.sh\nEOF",
+        "sudo tee /etc/systemd/system/health-check.timer >/dev/null <<'EOF'\n[Timer]\nOnBootSec=1min\nOnActiveSec=1min\nOnUnitActiveSec=2min\n\n[Install]\nWantedBy=timers.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl restart status-page",
+        "sudo systemctl enable --now health-check.timer"
+      ]
+    }
+  ],
+  "pitfalls": [
+    { "tried": "Writing 200 without asking the page", "why": "The log looks healthy for ever, also while the page is down." },
+    { "tried": "set -e at the top of the script", "why": "curl ends with an error when the page is down, so the script stops before it writes the line you need most." },
+    { "tried": "Trying the script as root first", "why": "The log then belongs to root, and the job's own account cannot add to it." },
+    { "tried": "Counting on Restart= alone", "why": "It sees a process that ended, not one that hangs or serves the wrong page." }
+  ],
   "takeaways": [
     "Restart=on-failure ignores a clean stop, such as a plain kill (SIGTERM). Restart=always covers that too.",
     "Restart= does not notice a process that runs but no longer answers. That is why you also check from outside.",

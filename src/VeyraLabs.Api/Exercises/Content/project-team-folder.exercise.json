@@ -31,100 +31,22 @@
     "The private notes are readable by the team only, wherever a copy of them is"
   ],
   "variables": {
-    "team": [
-      "design",
-      "finance",
-      "support"
-    ]
+    "team": ["design", "finance", "support"]
   },
   "operations": [
-    {
-      "op": "install_team"
-    },
-    {
-      "op": "install_team_files",
-      "args": {
-        "team": "{team}"
-      }
-    }
+    { "op": "install_team" },
+    { "op": "install_team_files", "args": {"team": "{team}"} }
   ],
   "checks": [
-    {
-      "id": "maria",
-      "type": "user_in_group",
-      "label": "maria belongs to the {team} group",
-      "args": {
-        "user": "maria",
-        "team": "{team}"
-      }
-    },
-    {
-      "id": "sam",
-      "type": "user_in_group",
-      "label": "sam belongs to the {team} group",
-      "args": {
-        "user": "sam",
-        "team": "{team}"
-      }
-    },
-    {
-      "id": "priya",
-      "type": "user_not_in_group",
-      "label": "priya is not in the {team} group",
-      "args": {
-        "user": "priya",
-        "team": "{team}"
-      }
-    },
-    {
-      "id": "folder",
-      "type": "team_folder",
-      "label": "/srv/teams/{team} belongs to the group, its members have full access and others have none",
-      "args": {
-        "team": "{team}"
-      }
-    },
-    {
-      "id": "inherit",
-      "type": "team_folder_setgid",
-      "label": "Files made in the folder belong to the {team} group",
-      "args": {
-        "team": "{team}"
-      }
-    },
-    {
-      "id": "add",
-      "type": "user_can_add",
-      "label": "maria can add files to the folder",
-      "args": {
-        "user": "maria",
-        "team": "{team}"
-      }
-    },
-    {
-      "id": "notes",
-      "type": "team_notes",
-      "label": "The notes are in the folder and both members can change them",
-      "args": {
-        "team": "{team}"
-      }
-    },
-    {
-      "id": "notes-private",
-      "type": "team_notes_private",
-      "label": "Nobody outside the team can read the notes, in either place",
-      "args": {
-        "team": "{team}"
-      }
-    },
-    {
-      "id": "published",
-      "type": "team_published",
-      "label": "Others can read the published summary, and only the team can change it or add files",
-      "args": {
-        "team": "{team}"
-      }
-    }
+    { "id": "maria", "type": "user_in_group", "label": "maria belongs to the {team} group", "ifNotMet": "id maria lists the groups maria belongs to.", "args": {"user": "maria", "team": "{team}"} },
+    { "id": "sam", "type": "user_in_group", "label": "sam belongs to the {team} group", "ifNotMet": "id sam lists the groups sam belongs to.", "args": {"user": "sam", "team": "{team}"} },
+    { "id": "priya", "type": "user_not_in_group", "label": "priya is not in the {team} group", "ifNotMet": "The group has to exist, and id priya must not list it.", "args": {"user": "priya", "team": "{team}"} },
+    { "id": "folder", "type": "team_folder", "label": "/srv/teams/{team} belongs to the group, its members have full access and others have none", "ifNotMet": "ls -ld /srv/teams/{team} shows the group and the mode. The group needs rwx and everyone else nothing.", "args": {"team": "{team}"} },
+    { "id": "inherit", "type": "team_folder_setgid", "label": "Files made in the folder belong to the {team} group", "ifNotMet": "In ls -ld /srv/teams/{team}, the group's part should read rws. The s makes new files take the folder's group.", "args": {"team": "{team}"} },
+    { "id": "add", "type": "user_can_add", "label": "maria can add files to the folder", "ifNotMet": "Try it: sudo -u maria touch /srv/teams/{team}/test. If that is refused, look at the mode of each folder on the way there.", "args": {"user": "maria", "team": "{team}"} },
+    { "id": "notes", "type": "team_notes", "label": "The notes are in the folder and both members can change them", "ifNotMet": "Look at the file with ls -l, not only at the folder. A file that was moved keeps the owner, group and mode it had.", "args": {"team": "{team}"} },
+    { "id": "notes-private", "type": "team_notes_private", "label": "Nobody outside the team can read the notes, wherever a copy is", "ifNotMet": "Look as someone outside the team: sudo -u priya grep -rl 'team notes' /srv /tmp lists the copies priya can read.", "args": {"team": "{team}"} },
+    { "id": "published", "type": "team_published", "label": "Others can read the published summary, and only the team can change it or add files", "ifNotMet": "Everyone must be able to read the summary. Members must be able to write to the file and to its folder, and nobody else to either.", "args": {"team": "{team}"} }
   ],
   "hints": [
     "Work in this order: the group, its members, the folders, then the files. Check as someone else: sudo -u priya cat on a file says whether they can read it.",
@@ -133,6 +55,48 @@
     "The two folders differ in one digit of their mode: what everyone else may do."
   ],
   "rootCause": "One way: create the group, add maria and sam, and make /srv/teams/{team} with the group and mode 2770, and /srv/published/{team} with the group and mode 2775. Move both files in, then give each to the group: mode 660 for the notes and 664 for the summary.",
+  "approaches": [
+    {
+      "how": "Make each folder with its group and mode in one command, and put the files in with install.",
+      "when": "Short, and no folder or file is ever open for a moment.",
+      "solution": [
+        "sudo groupadd {team}",
+        "sudo gpasswd -M maria,sam {team}",
+        "sudo install -d -g {team} -m 2770 /srv/teams/{team}",
+        "sudo install -d -g {team} -m 2775 /srv/published/{team}",
+        "sudo install -g {team} -m 660 /srv/incoming/{team}-notes.txt /srv/teams/{team}/notes.txt",
+        "sudo install -g {team} -m 664 /srv/incoming/{team}-summary.txt /srv/published/{team}/summary.txt",
+        "sudo rm /srv/incoming/{team}-notes.txt"
+      ]
+    },
+    {
+      "how": "Use mkdir, chgrp and chmod one after another, then move the files and correct their group and mode.",
+      "when": "Easier to follow, and you can check each step with ls -l.",
+      "solution": [
+        "sudo groupadd {team}",
+        "sudo usermod -aG {team} maria",
+        "sudo usermod -aG {team} sam",
+        "sudo mkdir -p /srv/teams/{team} /srv/published/{team}",
+        "sudo chgrp {team} /srv/teams/{team} /srv/published/{team}",
+        "sudo chmod 2770 /srv/teams/{team}",
+        "sudo chmod 2775 /srv/published/{team}",
+        "sudo mv /srv/incoming/{team}-notes.txt /srv/teams/{team}/notes.txt",
+        "sudo mv /srv/incoming/{team}-summary.txt /srv/published/{team}/summary.txt",
+        "sudo chgrp {team} /srv/teams/{team}/notes.txt /srv/published/{team}/summary.txt",
+        "sudo chmod 660 /srv/teams/{team}/notes.txt",
+        "sudo chmod 664 /srv/published/{team}/summary.txt"
+      ]
+    },
+    {
+      "how": "Add a default ACL with setfacl -d on top of either.",
+      "when": "When people's umask leaves new files closed to the group. Setgid sets a new file's group, not its mode."
+    }
+  ],
+  "pitfalls": [
+    { "tried": "chmod 777 on the folder", "why": "The team can work, but so can every other account and every service on the server." },
+    { "tried": "Moving the notes in and stopping there", "why": "mv keeps the owner, group and mode, so the team can open the folder but not change the file." },
+    { "tried": "usermod -G without -a", "why": "It works for someone in no other group. For anyone else, it takes their other extra groups away." }
+  ],
   "takeaways": [
     "Access for a team is managed by membership, so a joiner or leaver is one command.",
     "The setgid bit on a folder makes new files take its group. It does nothing to files moved in.",

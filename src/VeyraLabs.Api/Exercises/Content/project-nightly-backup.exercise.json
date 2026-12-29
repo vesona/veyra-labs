@@ -34,104 +34,79 @@
     "Only the job's account, its group and root can get into /var/backups/{data}"
   ],
   "variables": {
-    "data": [
-      "orders",
-      "invoices",
-      "customers"
-    ]
+    "data": ["orders", "invoices", "customers"]
   },
   "operations": [
-    {
-      "op": "install_data_export",
-      "args": {
-        "data": "{data}"
-      }
-    }
+    { "op": "install_data_export", "args": {"data": "{data}"} }
   ],
   "checks": [
-    {
-      "id": "script",
-      "type": "script_executable",
-      "label": "/usr/local/bin/backup-{data}.sh exists and can be run",
-      "args": {
-        "data": "{data}"
-      }
-    },
-    {
-      "id": "copies",
-      "type": "unit_copies",
-      "label": "Starting nightly-backup makes a fresh copy (the check removes the old copy, then runs your service)",
-      "args": {
-        "unit": "nightly-backup",
-        "data": "{data}"
-      }
-    },
-    {
-      "id": "previous",
-      "type": "export_copy_previous",
-      "label": "The copy from the run before is kept (the check marks a copy, then runs your service)",
-      "args": {
-        "unit": "nightly-backup",
-        "data": "{data}"
-      }
-    },
-    {
-      "id": "empty",
-      "type": "export_copy_kept_when_empty",
-      "label": "An empty export makes the job fail and leaves both copies as they were (the check empties the export, then puts it back)",
-      "args": {
-        "unit": "nightly-backup",
-        "data": "{data}"
-      }
-    },
-    {
-      "id": "private",
-      "type": "export_copy_private",
-      "label": "Other accounts cannot get into the backup folder",
-      "args": {
-        "data": "{data}"
-      }
-    },
-    {
-      "id": "account",
-      "type": "unit_not_root",
-      "label": "The service runs under an account that is not root",
-      "args": {
-        "unit": "nightly-backup"
-      }
-    },
-    {
-      "id": "daily",
-      "type": "timer_unit_daily",
-      "label": "The timer runs every day",
-      "args": {
-        "unit": "nightly-backup"
-      }
-    },
-    {
-      "id": "active",
-      "type": "timer_unit_active",
-      "label": "The timer is waiting for its next run",
-      "args": {
-        "unit": "nightly-backup"
-      }
-    },
-    {
-      "id": "enabled",
-      "type": "timer_unit_enabled",
-      "label": "The timer starts when the server starts",
-      "args": {
-        "unit": "nightly-backup"
-      }
-    }
+    { "id": "script", "type": "script_executable", "label": "/usr/local/bin/backup-{data}.sh exists and can be run", "ifNotMet": "ls -l /usr/local/bin/backup-{data}.sh shows whether the file is there and has an x in its mode.", "args": {"data": "{data}"} },
+    { "id": "copies", "type": "unit_copies", "label": "Starting nightly-backup makes a fresh copy (the check spoils the old copy, then runs your service)", "ifNotMet": "Run sudo systemctl start nightly-backup, then journalctl -u nightly-backup -n 20. Permission denied means the job's account may not write there, or the file already in the folder belongs to someone else.", "args": {"unit": "nightly-backup", "data": "{data}"} },
+    { "id": "previous", "type": "export_copy_previous", "label": "The copy from the run before is kept (the check marks a copy, then runs your service)", "ifNotMet": "Run the job twice and look in /var/backups/{data} with ls -l. The older copy has to be set aside before the new one is written.", "args": {"unit": "nightly-backup", "data": "{data}"} },
+    { "id": "empty", "type": "export_copy_kept_when_empty", "label": "An empty export makes the job fail and leaves both copies as they were (the check empties the export, then puts it back)", "ifNotMet": "The job has to end with an error before it touches either copy, and the service has to show as failed. Read your script from the top and ask what each line does when the export is empty.", "args": {"unit": "nightly-backup", "data": "{data}"} },
+    { "id": "private", "type": "export_copy_private", "label": "Other accounts cannot get into the backup folder", "ifNotMet": "ls -ld /var/backups/{data}: the last three letters say what everyone else may do there.", "args": {"data": "{data}"} },
+    { "id": "account", "type": "unit_not_root", "label": "The service runs under an account that is not root", "ifNotMet": "systemctl show -p User nightly-backup names the account. Nothing after the = means root.", "args": {"unit": "nightly-backup"} },
+    { "id": "daily", "type": "timer_unit_daily", "label": "The timer runs every day", "ifNotMet": "systemctl cat nightly-backup.timer shows the timer. After you edit it, systemd reads it again at sudo systemctl daemon-reload.", "args": {"unit": "nightly-backup"} },
+    { "id": "active", "type": "timer_unit_active", "label": "The timer is waiting for its next run", "ifNotMet": "systemctl list-timers shows the timers that are waiting. enable alone does not start one.", "args": {"unit": "nightly-backup"} },
+    { "id": "enabled", "type": "timer_unit_enabled", "label": "The timer starts when the server starts", "ifNotMet": "systemctl is-enabled nightly-backup.timer. It has to be the timer, not the service, and it needs an [Install] part.", "args": {"unit": "nightly-backup"} }
   ],
   "hints": [
-    "Get the script working by hand before involving systemd. Then try it on the bad day: what does it do when the export is empty?",
+    "Get the script working by hand before involving systemd, as the account the job will use: sudo -u ACCOUNT /usr/local/bin/backup-{data}.sh. Run as root, it leaves files that account cannot replace. Then think of the bad day: what does it do when the export is empty?",
     "A script that ends with a non-zero code makes a oneshot service show as failed. help test lists what a test can ask about a file.",
     "Look at the order: decide whether the export is usable first, move the old copy aside second, copy last.",
     "The service needs [Service] with Type=oneshot, User= and ExecStart=. The timer needs [Timer] with OnCalendar= and [Install] with WantedBy=timers.target."
   ],
   "rootCause": "One way: a system account owns /var/backups/{data} with mode 750. The script stops with an error when the export is empty ([ -s ] tests for that), otherwise copies the current backup to {data}.previous.csv and then the export over the backup. A oneshot service runs it as that account, and an enabled timer with OnCalendar=daily starts the service.",
+  "approaches": [
+    {
+      "how": "Test the export first in the script, then keep the older copy, then copy.",
+      "when": "Enough for a small file, and easy to read a year later.",
+      "solution": [
+        "sudo useradd --system archiver",
+        "sudo install -d -o archiver -g archiver -m 750 /var/backups/{data}",
+        "sudo tee /usr/local/bin/backup-{data}.sh >/dev/null <<'EOF'\n#!/bin/sh\nset -e\nif [ ! -s /srv/data/{data}.csv ]; then\n  echo \"The export is empty, so the old copy stays.\" >&2\n  exit 1\nfi\nif [ -f /var/backups/{data}/{data}.csv ]; then cp /var/backups/{data}/{data}.csv /var/backups/{data}/{data}.previous.csv; fi\ncp /srv/data/{data}.csv /var/backups/{data}/{data}.csv\nEOF",
+        "sudo chmod 755 /usr/local/bin/backup-{data}.sh",
+        "sudo tee /etc/systemd/system/nightly-backup.service >/dev/null <<'EOF'\n[Service]\nType=oneshot\nUser=archiver\nExecStart=/usr/local/bin/backup-{data}.sh\nEOF",
+        "sudo tee /etc/systemd/system/nightly-backup.timer >/dev/null <<'EOF'\n[Timer]\nOnCalendar=daily\n\n[Install]\nWantedBy=timers.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now nightly-backup.timer"
+      ]
+    },
+    {
+      "how": "Write the new copy under another name, and rename it with mv once it is complete.",
+      "when": "For big files. The current copy is never half written, even if the disk fills up or the power fails.",
+      "solution": [
+        "sudo useradd --system archiver",
+        "sudo install -d -o archiver -g archiver -m 750 /var/backups/{data}",
+        "sudo tee /usr/local/bin/backup-{data}.sh >/dev/null <<'EOF'\n#!/bin/sh\nset -e\nif [ ! -s /srv/data/{data}.csv ]; then\n  echo \"The export is empty, so the old copy stays.\" >&2\n  exit 1\nfi\nif [ -f /var/backups/{data}/{data}.csv ]; then cp /var/backups/{data}/{data}.csv /var/backups/{data}/{data}.previous.csv; fi\ncp /srv/data/{data}.csv /var/backups/{data}/{data}.new\nmv /var/backups/{data}/{data}.new /var/backups/{data}/{data}.csv\nEOF",
+        "sudo chmod 755 /usr/local/bin/backup-{data}.sh",
+        "sudo tee /etc/systemd/system/nightly-backup.service >/dev/null <<'EOF'\n[Service]\nType=oneshot\nUser=archiver\nExecStart=/usr/local/bin/backup-{data}.sh\nEOF",
+        "sudo tee /etc/systemd/system/nightly-backup.timer >/dev/null <<'EOF'\n[Timer]\nOnCalendar=daily\n\n[Install]\nWantedBy=timers.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now nightly-backup.timer"
+      ]
+    },
+    {
+      "how": "Let systemd look first, with ExecStartPre= and the test command. The script then only copies.",
+      "when": "When several jobs need the same guard, or the script is not yours to change.",
+      "solution": [
+        "sudo useradd --system archiver",
+        "sudo install -d -o archiver -g archiver -m 750 /var/backups/{data}",
+        "sudo tee /usr/local/bin/backup-{data}.sh >/dev/null <<'EOF'\n#!/bin/sh\nset -e\nif [ -f /var/backups/{data}/{data}.csv ]; then cp /var/backups/{data}/{data}.csv /var/backups/{data}/{data}.previous.csv; fi\ncp /srv/data/{data}.csv /var/backups/{data}/{data}.csv\nEOF",
+        "sudo chmod 755 /usr/local/bin/backup-{data}.sh",
+        "sudo tee /etc/systemd/system/nightly-backup.service >/dev/null <<'EOF'\n[Service]\nType=oneshot\nUser=archiver\nExecStartPre=/usr/bin/test -s /srv/data/{data}.csv\nExecStart=/usr/local/bin/backup-{data}.sh\nEOF",
+        "sudo tee /etc/systemd/system/nightly-backup.timer >/dev/null <<'EOF'\n[Timer]\nOnCalendar=daily\n\n[Install]\nWantedBy=timers.target\nEOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now nightly-backup.timer"
+      ]
+    }
+  ],
+  "pitfalls": [
+    { "tried": "exit 0 when the export is empty", "why": "The good copy survives, but the job looks finished, so nobody hears that the import broke." },
+    { "tried": "Setting the older copy aside before testing the export", "why": "On a bad night the job still replaces the older copy, so you lose one of your two." },
+    { "tried": "ConditionFileNotEmpty= in the unit", "why": "systemd then skips the job without an error. That suits a job with nothing to do, not one that must raise an alarm." },
+    { "tried": "Enabling the service instead of the timer", "why": "The timer is what starts the job every night. The service only says what to run." }
+  ],
   "takeaways": [
     "A job that copies whatever it finds will one day copy nothing over your only backup.",
     "Fail loudly: a failed unit is seen, a quiet empty file is not.",

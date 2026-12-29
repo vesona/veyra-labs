@@ -2,6 +2,7 @@
 
 ## Not released yet
 
+- Project reviews now show other ways to do the job and explain why common tries fall short.
 - Anthropic is now reached through Claude's own API, for better answers from the lab partner, the reviews and the
   explanations. It says plainly when a key is wrong, credit has run out or you are asking too fast.
 - In the RHCSA track the AI helps in steps: it opens once you have tried, gives a nudge first, and "Show answer" shows

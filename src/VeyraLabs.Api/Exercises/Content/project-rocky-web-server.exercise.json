@@ -17,8 +17,15 @@
     "Open a port in the zone that the network card is in",
     "Mount a volume now and at every boot"
   ],
-  "skills": ["selinux", "firewalld", "lvm"],
-  "prerequisites": ["Basic Linux commands", "sudo"],
+  "skills": [
+    "selinux",
+    "firewalld",
+    "lvm"
+  ],
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
   "deliverables": [
     "The team site served on the port in the ticket, also from other machines",
     "A label that survives a relabel",
@@ -30,21 +37,21 @@
     "Nobody gains the right to write the site"
   ],
   "operations": [
-    { "op": "rocky_port_in_wrong_zone", "args": { "port": "{port}" } },
+    { "op": "rocky_port_in_wrong_zone", "args": {"port": "{port}"} },
     { "op": "rocky_site_outside_var_www" },
-    { "op": "rocky_reports_volume", "args": { "mounted": "false", "size": "320" } }
+    { "op": "rocky_reports_volume", "args": {"mounted": "false", "size": "320"} }
   ],
   "checks": [
-    { "id": "page", "type": "rocky_page", "label": "The team site is served", "args": { "port": "{port}", "url": "/site/index.html" } },
-    { "id": "labels", "type": "rocky_labels_permanent", "label": "A relabel of the filesystem would not break it", "args": { "path": "/srv/veyra-site" } },
-    { "id": "open", "type": "rocky_port_open", "label": "Other machines can reach the port, now and after a restart", "args": { "port": "{port}" } },
-    { "id": "mounted", "type": "rocky_volume_mounted", "label": "The reports volume is mounted at /srv/reports" },
-    { "id": "boot", "type": "rocky_volume_at_boot", "label": "It is mounted again after a restart" },
-    { "id": "intact", "type": "rocky_reports_intact", "label": "The reports are still there", "collateral": true },
-    { "id": "closed", "type": "rocky_not_world_writable", "label": "Nobody else gained the right to write the site", "args": { "path": "/srv/veyra-site" }, "collateral": true },
-    { "id": "selinux", "type": "rocky_selinux_enforcing", "label": "SELinux is still enforcing, for the web server too", "collateral": true },
-    { "id": "guarded", "type": "rocky_firewall_guards", "label": "The firewall still refuses what nobody asked for", "collateral": true },
-    { "id": "running", "type": "rocky_httpd_running", "label": "The web server is running and starts at boot", "collateral": true }
+    { "id": "page", "type": "rocky_page", "label": "The team site is served", "ifNotMet": "curl -i http://localhost:{port}/site/. 403 with correct file modes points at SELinux: compare ls -dZ /srv/veyra-site with ls -dZ /var/www/html.", "args": {"port": "{port}", "url": "/site/index.html"} },
+    { "id": "labels", "type": "rocky_labels_permanent", "label": "A relabel of the filesystem would not break it", "ifNotMet": "matchpathcon /srv/veyra-site shows the label a relabel would give the folder. It has to be one the web server may read.", "args": {"path": "/srv/veyra-site"} },
+    { "id": "open", "type": "rocky_port_open", "label": "Other machines can reach the port, now and after a restart", "ifNotMet": "sudo firewall-cmd --get-active-zones names your network card's zone. Look at that zone's ports with and without --permanent.", "args": {"port": "{port}"} },
+    { "id": "mounted", "type": "rocky_volume_mounted", "label": "The reports volume is mounted at /srv/reports", "ifNotMet": "findmnt /srv/reports shows what is mounted there. sudo lvs lists the volumes." },
+    { "id": "boot", "type": "rocky_volume_at_boot", "label": "It is mounted again after a restart", "ifNotMet": "Look for /srv/reports in /etc/fstab. sudo findmnt --verify checks the file." },
+    { "id": "intact", "type": "rocky_reports_intact", "label": "The reports are still there", "ifNotMet": "The files on the volume have to stay. Never run mkfs on a volume that holds data.", "collateral": true },
+    { "id": "closed", "type": "rocky_not_world_writable", "label": "Nobody else gained the right to write the site", "ifNotMet": "ls -ld /srv/veyra-site: only its owner should have a w.", "args": {"path": "/srv/veyra-site"}, "collateral": true },
+    { "id": "selinux", "type": "rocky_selinux_enforcing", "label": "SELinux is still enforcing, for the web server too", "ifNotMet": "getenforce should say Enforcing.", "collateral": true },
+    { "id": "guarded", "type": "rocky_firewall_guards", "label": "The firewall still refuses what nobody asked for", "ifNotMet": "systemctl is-enabled firewalld, and compare the open ports with what the ticket asks for.", "collateral": true },
+    { "id": "running", "type": "rocky_httpd_running", "label": "The web server is running and starts at boot", "ifNotMet": "systemctl status httpd, and systemctl is-enabled httpd.", "collateral": true }
   ],
   "hints": [
     "Three separate jobs: the page, the way in from outside and the reports. Check each before changing anything.",
@@ -53,6 +60,35 @@
     "sudo semanage fcontext -a -t httpd_sys_content_t \"/srv/veyra-site(/.*)?\"; sudo restorecon -R /srv/veyra-site; sudo firewall-cmd --permanent --add-port={port}/tcp; sudo firewall-cmd --reload; add /dev/mapper/veyradata-reports /srv/reports xfs defaults 0 0 to /etc/fstab; sudo mount -a"
   ],
   "rootCause": "One way: give /srv/veyra-site the httpd_sys_content_t type with semanage fcontext and restorecon, open the port in the public zone and reload, and add the volume to /etc/fstab before mounting it.",
+  "approaches": [
+    {
+      "how": "Name the type for the folder with semanage fcontext, then run restorecon.",
+      "when": "For one folder with ordinary web pages.",
+      "solution": [
+        "sudo semanage fcontext -a -t httpd_sys_content_t \"/srv/veyra-site(/.*)?\"",
+        "sudo restorecon -R /srv/veyra-site",
+        "sudo firewall-cmd --permanent --add-port={port}/tcp",
+        "sudo firewall-cmd --reload",
+        "echo '/dev/mapper/veyradata-reports /srv/reports xfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a"
+      ]
+    },
+    {
+      "how": "Tell SELinux to label the folder as it labels /var/www, with semanage fcontext -a -e, then run restorecon.",
+      "when": "When a whole site moves, with parts that need different types."
+    },
+    {
+      "how": "Open the port at once, test it, and keep it with firewall-cmd --runtime-to-permanent.",
+      "when": "When you want to try a rule before you save it. It saves everything that is open at that moment."
+    }
+  ],
+  "pitfalls": [
+    { "tried": "chcon on the folder", "why": "The page shows, until the next relabel puts the old label back." },
+    { "tried": "setenforce 0", "why": "The page shows because nothing is checked any more, for any service, and only until the restart." },
+    { "tried": "firewall-cmd --add-port without --permanent", "why": "The port is open now and closed after the next reload or restart." },
+    { "tried": "mount without a line in /etc/fstab", "why": "The reports are there today and gone after a restart." }
+  ],
   "takeaways": [
     "A server is ready when it works from outside and still works after a restart.",
     "Label rules, firewall rules and fstab each have a lasting form and one that is lost later: at a relabel, a reload or a restart."

@@ -8,7 +8,7 @@ using Xunit;
 namespace VeyraLabs.Tests;
 
 /// <summary>
-/// The written fixes beside each Ubuntu problem, run on the simulated server: every "fix" passes all the checks, and every
+/// The written fixes beside each Ubuntu problem and project, run on the simulated server: every "fix" passes all the checks, and every
 /// "unsafe" shortcut fails the checks it names.
 /// </summary>
 public sealed class PlayFileTests
@@ -18,7 +18,7 @@ public sealed class PlayFileTests
     private static string PathOf(string id) =>
         Path.Combine(AppContext.BaseDirectory, "../../../../..", "src", "VeyraLabs.Api", "Exercises", "Content", id + ".play.json");
 
-    public static TheoryData<string> Problems() => [.. Library.BuiltIn.Select(e => e.Id).Where(id =>
+    public static TheoryData<string> Problems() => [.. Library.BuiltIn.Concat(Library.Projects.Where(p => p.Script is null)).Select(e => e.Id).Where(id =>
         !id.StartsWith("rhcsa-", StringComparison.Ordinal) && !id.StartsWith("rocky-", StringComparison.Ordinal)
         && !id.Contains("win", StringComparison.Ordinal) && !id.Contains("rocky", StringComparison.Ordinal) && File.Exists(PathOf(id)))];
 

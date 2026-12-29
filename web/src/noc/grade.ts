@@ -48,7 +48,7 @@ export function grade(shift: Shift): { results: Result[]; score: number; lost: n
     { name: 'People told', of: 20, points: teams.length || wrong.length ? part((told.length - wrong.length) / Math.max(1, teams.length), 20) : 20, ok: told.length === teams.length && !wrong.length,
       detail: wrong.length ? `${[...new Set(wrong)].join(', ')}: told it was fixed while something was still wrong.`
         : told.length < teams.length ? `Not told about their trouble: ${teams.filter((t) => !told.includes(t)).join(', ')}. Send an update once a team has noticed something.` : teams.length ? 'Everyone affected heard from you.' : 'Nobody was without anything long enough to need telling.' },
-    { name: 'Left safe', of: 10, points: unsafe.length ? 0 : 10, ok: !unsafe.length, detail: unsafe.join(' ') || 'The networks are kept separate, the switches are saved and no site is still on its backup line.' },
+    { name: 'Left safe', of: 10, points: unsafe.length ? 0 : 10, ok: !unsafe.length, detail: unsafe.join(' ') || 'The networks are kept separate, the switches are saved and no site was left on its backup line without need.' },
     { name: 'Handed to the right owner', of: 10, points: unreported.length ? 0 : 10, ok: !unreported.length,
       detail: unreported.length ? 'The provider was never told about their fault.' : 'The provider was told about their own fault.' },
   ]

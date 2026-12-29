@@ -53,9 +53,6 @@
       }
     },
     {
-      "op": "rhcsa_software_offline"
-    },
-    {
       "op": "rhcsa_software_broken_repo",
       "args": {
         "at": "/mnt/disc"
@@ -174,6 +171,9 @@
     },
     {
       "op": "rhcsa_tools_redirect"
+    },
+    {
+      "op": "rhcsa_software_offline"
     },
     {
       "op": "rhcsa_systems_lock_root"

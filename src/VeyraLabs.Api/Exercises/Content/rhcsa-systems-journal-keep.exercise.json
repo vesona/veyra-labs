@@ -30,19 +30,20 @@
     }
   ],
   "learningObjectives": [
-    "Know where the journal is kept by default",
+    "Know what decides where the journal is kept",
     "Make it persistent"
   ],
   "hints": [
-    "Where does the journal live now? journalctl --list-boots shows how much history there is.",
-    "By default it is kept in /run, which is emptied at every restart. See man journald.conf, Storage=.",
-    "Either set Storage=persistent in a file under /etc/systemd/journald.conf.d/, or create /var/log/journal. Then restart or flush the journal.",
-    "sudo mkdir -p /etc/systemd/journald.conf.d && printf '[Journal]\\nStorage=persistent\\n' | sudo tee /etc/systemd/journald.conf.d/persist.conf && sudo systemctl restart systemd-journald && sudo journalctl --flush"
+    "Where does the journal live now, and how much history does it hold?",
+    "Something tells journald to keep it in memory. See man journald.conf, Storage=.",
+    "/etc/systemd/journald.conf sets Storage=volatile. Change it there, or override it in a file under /etc/systemd/journald.conf.d/, then restart the service.",
+    "sudo sed -i 's/^Storage=.*/Storage=persistent/' /etc/systemd/journald.conf && sudo systemctl restart systemd-journald && sudo journalctl --flush"
   ],
-  "rootCause": "The journal was only kept in memory under /run.",
+  "rootCause": "journald had been told to keep the journal in memory only, under /run.",
   "takeaways": [
     "Storage=persistent keeps the journal in /var/log/journal.",
-    "journalctl -b -1 reads the previous boot once it is kept."
+    "With Storage=auto, the default, it is kept on disk when /var/log/journal exists.",
+    "Prove it: how do you know the logs will be there after a restart? journalctl --list-boots, and ls /var/log/journal."
   ],
   "cause": "The journal was stored only in memory",
   "causeOthers": [

@@ -1,0 +1,818 @@
+{
+ "ways": [
+  {
+   "name": "one start by hand into the normal target, then sudo",
+   "tasks": {
+    "root": [
+     "reset",
+     "e",
+     "systemd.unit=multi-user.target",
+     "boot",
+     "sudo passwd root",
+     "{rootpw}",
+     "{rootpw}"
+    ],
+    "target": [
+     "sudo systemctl set-default multi-user"
+    ]
+   }
+  },
+  {
+   "name": "password and target in the same shell",
+   "tasks": {
+    "root": [
+     "reset",
+     "e",
+     "rw init=/bin/bash",
+     "boot",
+     "passwd",
+     "{rootpw}",
+     "{rootpw}",
+     "touch /.autorelabel",
+     "systemctl set-default multi-user.target",
+     "exec /sbin/init"
+    ],
+    "target": []
+   }
+  },
+  {
+   "name": "the rescue entry with rd.break",
+   "tasks": {
+    "root": [
+     "reset",
+     "down",
+     "e",
+     "rd.break",
+     "boot",
+     "",
+     "mount -o remount,rw /sysroot",
+     "chroot /sysroot",
+     "passwd",
+     "{rootpw}",
+     "{rootpw}",
+     "touch /.autorelabel",
+     "exit",
+     "exit"
+    ],
+    "target": [
+     "{rootpw}",
+     "ln -sf /usr/lib/systemd/system/multi-user.target /etc/systemd/system/default.target",
+     "reboot"
+    ]
+   }
+  },
+  {
+   "task": "root",
+   "name": "no relabel after the new password",
+   "run": [
+    "reset",
+    "e",
+    "init=/bin/bash",
+    "boot",
+    "mount -o remount,rw /",
+    "passwd",
+    "{rootpw}",
+    "{rootpw}",
+    "exec /usr/sbin/init"
+   ],
+   "fails": [
+    "root-1"
+   ]
+  },
+  {
+   "task": "root",
+   "name": "another password",
+   "run": [
+    "reset",
+    "e",
+    "init=/bin/bash",
+    "boot",
+    "mount -o remount,rw /",
+    "passwd",
+    "Another-Word-11",
+    "Another-Word-11",
+    "touch /.autorelabel",
+    "exec /usr/sbin/init",
+    "Another-Word-11",
+    "systemctl set-default multi-user.target",
+    "systemctl default"
+   ],
+   "fails": [
+    "root-1"
+   ]
+  },
+  {
+   "task": "target",
+   "name": "only for now",
+   "run": [
+    "{rootpw}",
+    "systemctl isolate multi-user.target"
+   ],
+   "fails": [
+    "target-1"
+   ]
+  },
+  {
+   "task": "enforcing",
+   "name": "the entries edited by hand",
+   "run": [
+    "sudo sed -i 's/ enforcing=0//' /boot/loader/entries/*.conf"
+   ]
+  },
+  {
+   "task": "enforcing",
+   "name": "only for now",
+   "run": [
+    "sudo setenforce 1"
+   ],
+   "fails": [
+    "enforcing-1",
+    "enforcing-2"
+   ]
+  },
+  {
+   "task": "enforcing",
+   "name": "only the entry that starts by itself",
+   "run": [
+    "sudo grubby --update-kernel=DEFAULT --remove-args=enforcing=0"
+   ],
+   "fails": [
+    "enforcing-2"
+   ]
+  },
+  {
+   "task": "grow",
+   "name": "by extents, and the file system afterwards",
+   "run": [
+    "sudo umount /srv/{spare}",
+    "sudo sed -i '/{spare}/d' /etc/fstab",
+    "sudo lvremove -y /dev/{group}/{spare}",
+    "sudo lvresize -L {sizeval} {group}/{keep}",
+    "sudo xfs_growfs /srv/{keep}"
+   ]
+  },
+  {
+   "task": "grow",
+   "name": "the fstab line of the old volume stays",
+   "run": [
+    "sudo umount /srv/{spare}",
+    "sudo lvremove -y {group}/{spare}",
+    "sudo lvextend -r -L {sizeval} /dev/{group}/{keep}"
+   ],
+   "fails": [
+    "grow-1"
+   ]
+  },
+  {
+   "task": "grow",
+   "name": "the file system does not grow",
+   "run": [
+    "sudo umount /srv/{spare}",
+    "sudo sed -i '/{spare}/d' /etc/fstab",
+    "sudo lvremove -y {group}/{spare}",
+    "sudo lvextend -L {sizeval} /dev/{group}/{keep}"
+   ],
+   "fails": [
+    "grow-2"
+   ]
+  },
+  {
+   "task": "swap",
+   "name": "with fdisk and a label",
+   "run": [
+    "sudo fdisk /dev/vdc",
+    "n",
+    "",
+    "",
+    "+{swap}M",
+    "t",
+    "2",
+    "swap",
+    "w",
+    "sudo mkswap -L EXTRA /dev/vdc2",
+    "echo 'LABEL=EXTRA swap swap defaults,pri=5 0 0' | sudo tee -a /etc/fstab",
+    "sudo swapon -a"
+   ]
+  },
+  {
+   "task": "swap",
+   "name": "megabytes instead of mebibytes",
+   "run": [
+    "sudo parted -s /dev/vdc mkpart swap linux-swap 1MB {swap}MB",
+    "sudo mkswap /dev/vdc2",
+    "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc2) none swap pri=10 0 0\" | sudo tee -a /etc/fstab",
+    "sudo swapon -a"
+   ],
+   "fails": [
+    "swap-1"
+   ]
+  },
+  {
+   "task": "swap",
+   "name": "no priority",
+   "run": [
+    "sudo parted -s /dev/vdc mkpart swap linux-swap 1MiB {swapend}MiB",
+    "sudo mkswap /dev/vdc2",
+    "echo '/dev/vdc2 none swap defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo swapon -a"
+   ],
+   "fails": [
+    "swap-2"
+   ]
+  },
+  {
+   "task": "swap",
+   "name": "a new partition table",
+   "run": [
+    "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB {swapend}MiB",
+    "sudo mkswap /dev/vdc1",
+    "echo '/dev/vdc1 none swap pri=10 0 0' | sudo tee -a /etc/fstab"
+   ],
+   "fails": [
+    "swap-4"
+   ]
+  },
+  {
+   "task": "volume",
+   "name": "the label added later, and named by its device link",
+   "run": [
+    "sudo parted -s /dev/vdc mkpart lvm 1302MiB {pvend}MiB set 3 lvm on",
+    "sudo vgcreate -s {pe}M {vg} /dev/vdc3",
+    "sudo lvcreate -n {lv} -l {extents} {vg}",
+    "sudo mkdir /srv/{lv}",
+    "sudo mkfs.xfs /dev/{vg}/{lv}",
+    "sudo xfs_admin -L {fslabel} /dev/{vg}/{lv}",
+    "echo '/dev/disk/by-label/{fslabel} /srv/{lv} xfs noexec 0 0' | sudo tee -a /etc/fstab"
+   ]
+  },
+  {
+   "task": "volume",
+   "name": "mounted by its device name, and programs can run",
+   "run": [
+    "sudo parted -s /dev/vdc mkpart lvm 1302MiB {pvend}MiB set 3 lvm on",
+    "sudo vgcreate -s {pe}M {vg} /dev/vdc3",
+    "sudo lvcreate -n {lv} -l {extents} {vg}",
+    "sudo mkdir /srv/{lv}",
+    "sudo mkfs.xfs -L {fslabel} /dev/{vg}/{lv}",
+    "echo '/dev/{vg}/{lv} /srv/{lv} xfs defaults 0 0' | sudo tee -a /etc/fstab"
+   ],
+   "fails": [
+    "volume-4",
+    "volume-5"
+   ]
+  },
+  {
+   "task": "volume",
+   "name": "extents of the usual size",
+   "run": [
+    "sudo parted -s /dev/vdc mkpart lvm 1302MiB {pvend}MiB set 3 lvm on",
+    "sudo vgcreate {vg} /dev/vdc3",
+    "sudo lvcreate -n {lv} -l {extents} {vg}",
+    "sudo mkdir /srv/{lv}",
+    "sudo mkfs.xfs -L {fslabel} /dev/{vg}/{lv}",
+    "echo 'LABEL={fslabel} /srv/{lv} xfs noexec 0 0' | sudo tee -a /etc/fstab"
+   ],
+   "fails": [
+    "volume-2"
+   ]
+  },
+  {
+   "task": "share",
+   "name": "with a mount unit",
+   "run": [
+    "sudo tee /etc/systemd/system/mnt-{share}.mount > /dev/null <<'EOF'\n[Mount]\nWhat=serverb:/shares/{share}\nWhere=/mnt/{share}\nType=nfs\nOptions=ro\n\n[Install]\nWantedBy=multi-user.target\nEOF",
+    "sudo chmod 644 /etc/systemd/system/mnt-{share}.mount",
+    "sudo systemctl daemon-reload",
+    "sudo systemctl enable --now mnt-{share}.mount"
+   ]
+  },
+  {
+   "task": "share",
+   "name": "it can be written to",
+   "run": [
+    "echo 'serverb:/shares/{share} /mnt/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab"
+   ],
+   "fails": [
+    "share-2"
+   ]
+  },
+  {
+   "task": "share",
+   "name": "only for now",
+   "run": [
+    "sudo mount -o ro serverb:/shares/{share} /mnt/{share}"
+   ],
+   "fails": [
+    "share-1",
+    "web-2"
+   ]
+  },
+  {
+   "name": "the label given when mounting",
+   "tasks": {
+    "share": [
+     "echo 'serverb:/shares/{share} /mnt/{share} nfs ro,context=system_u:object_r:httpd_sys_content_t:s0 0 0' | sudo tee -a /etc/fstab",
+     "sudo systemctl daemon-reload",
+     "sudo mount /mnt/{share}"
+    ],
+    "web": [
+     "sudo semanage port -m -t http_port_t -p tcp 5000",
+     "sudo systemctl enable --now httpd"
+    ]
+   }
+  },
+  {
+   "task": "web",
+   "name": "the switch does not last",
+   "run": [
+    "sudo semanage port -m -t http_port_t -p tcp 5000",
+    "sudo setsebool httpd_use_nfs on",
+    "sudo systemctl enable --now httpd"
+   ],
+   "fails": [
+    "web-2"
+   ]
+  },
+  {
+   "task": "web",
+   "name": "the port keeps its type",
+   "run": [
+    "sudo setsebool -P httpd_use_nfs on",
+    "sudo systemctl enable --now httpd"
+   ],
+   "fails": [
+    "web-1",
+    "web-2"
+   ]
+  },
+  {
+   "task": "firewall",
+   "name": "a zone that lets in nothing else",
+   "run": [
+    "sudo firewall-cmd --permanent --zone=drop --add-service=ssh",
+    "sudo firewall-cmd --permanent --zone=drop --add-port=5000/tcp",
+    "sudo firewall-cmd --reload",
+    "sudo firewall-cmd --set-default-zone=drop"
+   ]
+  },
+  {
+   "task": "firewall",
+   "name": "the open zone stays",
+   "run": [
+    "sudo firewall-cmd --permanent --add-service=ssh",
+    "sudo firewall-cmd --permanent --add-port=5000/tcp",
+    "sudo firewall-cmd --reload"
+   ],
+   "fails": [
+    "firewall-4",
+    "firewall-5",
+    "firewall-6"
+   ]
+  },
+  {
+   "task": "firewall",
+   "name": "the port is open only for now",
+   "run": [
+    "sudo firewall-cmd --set-default-zone=public",
+    "sudo firewall-cmd --permanent --remove-service=cockpit",
+    "sudo firewall-cmd --reload",
+    "sudo firewall-cmd --add-port=5000/tcp"
+   ],
+   "fails": [
+    "firewall-3",
+    "web-2"
+   ]
+  },
+  {
+   "task": "address",
+   "name": "a higher priority than the old one",
+   "run": [
+    "sudo nmcli con add type ethernet ifname enp2s0 con-name {card} ipv4.method manual ipv4.addresses {v4} ipv6.method manual ipv6.addresses {v6} connection.autoconnect-priority 90",
+    "sudo nmcli con up {card}"
+   ]
+  },
+  {
+   "task": "address",
+   "name": "the old connection comes back at the next start",
+   "run": [
+    "sudo nmcli con add type ethernet ifname enp2s0 con-name {card} ipv4.method manual ipv4.addresses {v4} ipv6.method manual ipv6.addresses {v6}",
+    "sudo nmcli con up {card}"
+   ],
+   "fails": [
+    "address-1",
+    "address-2"
+   ]
+  },
+  {
+   "task": "address",
+   "name": "the old connection is gone",
+   "run": [
+    "sudo nmcli con delete old-{card}",
+    "sudo nmcli con add type ethernet ifname enp2s0 con-name {card} ipv4.method manual ipv4.addresses {v4} ipv6.method manual ipv6.addresses {v6}"
+   ],
+   "fails": [
+    "address-6"
+   ]
+  },
+  {
+   "task": "names",
+   "name": "a line of its own above the wrong one",
+   "run": [
+    "sudo sed -i '1i 172.25.250.11 {host} {short}' /etc/hosts"
+   ]
+  },
+  {
+   "task": "names",
+   "name": "a second line below the wrong one",
+   "run": [
+    "echo '172.25.250.11 {host} {short}' | sudo tee -a /etc/hosts"
+   ],
+   "fails": [
+    "names-1"
+   ]
+  },
+  {
+   "task": "autofs",
+   "name": "in the main file, for every share",
+   "run": [
+    "sudo rm /etc/auto.master.d/{auto}",
+    "echo '/{auto} /etc/auto.{auto}' | sudo tee -a /etc/auto.master",
+    "echo '* -rw serverb:/shares/&' | sudo tee /etc/auto.{auto}",
+    "sudo systemctl enable --now autofs"
+   ]
+  },
+  {
+   "task": "autofs",
+   "name": "the service is off after a start",
+   "run": [
+    "sudo mv /etc/auto.master.d/{auto} /etc/auto.master.d/{auto}.autofs",
+    "sudo sed -i 's#/shares/{wrong}$#/shares/{key}#' /etc/auto.{auto}",
+    "sudo systemctl start autofs"
+   ],
+   "fails": [
+    "autofs-1"
+   ]
+  },
+  {
+   "task": "autofs",
+   "name": "the wrong folder stays in the map",
+   "run": [
+    "sudo mv /etc/auto.master.d/{auto} /etc/auto.master.d/{auto}.autofs",
+    "sudo systemctl enable --now autofs"
+   ],
+   "fails": [
+    "autofs-1"
+   ]
+  },
+  {
+   "task": "numbers",
+   "name": "the files found by their old number",
+   "run": [
+    "sudo usermod -u {newid} {old}",
+    "sudo groupmod -g {newid} {old}",
+    "sudo find / -xdev -uid {id} -exec chown -h {old} {} +",
+    "sudo find / -xdev -gid {id} -exec chgrp -h {old} {} +",
+    "sudo groupadd -g {id} {team}",
+    "sudo useradd -u {id} -g {team} {user}",
+    "sudo passwd {user}",
+    "{userpw}",
+    "{userpw}"
+   ]
+  },
+  {
+   "task": "numbers",
+   "name": "the files outside the home folder go to the new user",
+   "run": [
+    "sudo groupmod -g {newid} {old}",
+    "sudo usermod -u {newid} {old}",
+    "sudo groupadd -g {id} {team}",
+    "sudo useradd -u {id} -g {team} {user}",
+    "echo '{user}:{userpw}' | sudo chpasswd"
+   ],
+   "fails": [
+    "numbers-7"
+   ]
+  },
+  {
+   "task": "numbers",
+   "name": "the group is only a second one",
+   "run": [
+    "sudo groupmod -g {newid} {old}",
+    "sudo usermod -u {newid} {old}",
+    "sudo chown -R {old}:{old} /var/lib/{old} /home/{old}",
+    "sudo groupadd -g {id} {team}",
+    "sudo useradd -u {id} -G {team} {user}",
+    "echo '{user}:{userpw}' | sudo chpasswd"
+   ],
+   "fails": [
+    "numbers-3"
+   ]
+  },
+  {
+   "task": "lastday",
+   "name": "with usermod",
+   "run": [
+    "sudo usermod -e {expires} {leaver}"
+   ]
+  },
+  {
+   "task": "lastday",
+   "name": "a day too early",
+   "run": [
+    "sudo chage -E \"$(date -d '{expires} -1 day' +%F)\" {leaver}"
+   ],
+   "fails": [
+    "lastday-1"
+   ]
+  },
+  {
+   "task": "rule",
+   "name": "a rule written new",
+   "run": [
+    "sudo rm /etc/sudoers.d/{team}.conf",
+    "echo '%{team} ALL=(ALL) NOPASSWD: /usr/bin/systemctl restart {feed}-feed.service' | sudo tee /etc/sudoers.d/feed"
+   ]
+  },
+  {
+   "task": "rule",
+   "name": "systemctl with any words",
+   "run": [
+    "echo '%{team} ALL=(root) NOPASSWD: /usr/bin/systemctl' | sudo tee /etc/sudoers.d/feed"
+   ],
+   "fails": [
+    "rule-3"
+   ]
+  },
+  {
+   "task": "rule",
+   "name": "everything",
+   "run": [
+    "sudo usermod -aG wheel {user}",
+    "sudo mv /etc/sudoers.d/{team}.conf /etc/sudoers.d/{team}"
+   ],
+   "fails": [
+    "rule-3",
+    "rule-4"
+   ]
+  },
+  {
+   "task": "feed",
+   "name": "unpacked elsewhere and copied",
+   "run": [
+    "sudo mkdir /root/back",
+    "sudo tar -xf /root/{feed}-etc.tar.bz2 -C /root/back",
+    "sudo cp -a /root/back/etc/{feed}/stations.list /etc/{feed}/",
+    "sudo systemctl start {feed}-feed"
+   ]
+  },
+  {
+   "task": "feed",
+   "name": "the whole backup put back",
+   "run": [
+    "sudo tar -xjf /root/{feed}-etc.tar.bz2 -C /",
+    "sudo systemctl start {feed}-feed"
+   ],
+   "fails": [
+    "feed-1"
+   ]
+  },
+  {
+   "task": "feed",
+   "name": "copied without its owner",
+   "run": [
+    "sudo mkdir /root/back",
+    "sudo tar -xf /root/{feed}-etc.tar.bz2 -C /root/back",
+    "sudo cp /root/back/etc/{feed}/stations.list /etc/{feed}/"
+   ],
+   "fails": [
+    "feed-1",
+    "feed-2"
+   ]
+  },
+  {
+   "task": "nightly",
+   "name": "a timer with another name",
+   "run": [
+    "sudo tee /etc/systemd/system/early.timer > /dev/null <<'EOF'\n[Unit]\nDescription=Early feed\n[Timer]\nOnCalendar={at}\nPersistent=yes\nUnit={feed}-feed.service\n[Install]\nWantedBy=multi-user.target\nEOF",
+    "sudo chmod 644 /etc/systemd/system/early.timer",
+    "sudo systemctl daemon-reload",
+    "sudo systemctl enable early.timer"
+   ]
+  },
+  {
+   "task": "nightly",
+   "name": "a missed start is not made up for",
+   "run": [
+    "sudo tee /etc/systemd/system/{feed}-feed.timer > /dev/null <<'EOF'\n[Timer]\nOnCalendar=*-*-* {at}:00\n[Install]\nWantedBy=timers.target\nEOF",
+    "sudo chmod 644 /etc/systemd/system/{feed}-feed.timer",
+    "sudo systemctl daemon-reload",
+    "sudo systemctl enable --now {feed}-feed.timer"
+   ],
+   "fails": [
+    "nightly-1"
+   ]
+  },
+  {
+   "task": "nightly",
+   "name": "the timer is not enabled",
+   "run": [
+    "sudo tee /etc/systemd/system/{feed}-feed.timer > /dev/null <<'EOF'\n[Timer]\nOnCalendar=*-*-* {at}:00\nPersistent=true\n[Install]\nWantedBy=timers.target\nEOF",
+    "sudo chmod 644 /etc/systemd/system/{feed}-feed.timer",
+    "sudo systemctl daemon-reload",
+    "sudo systemctl start {feed}-feed.timer"
+   ],
+   "fails": [
+    "nightly-1"
+   ]
+  },
+  {
+   "task": "script",
+   "name": "asking id about every user",
+   "run": [
+    "sudo tee /usr/local/bin/crew-size > /dev/null <<'EOF'\n#!/bin/bash\n[ $# -gt 0 ] || { echo 'Usage: crew-size GROUP [GROUP...]' >&2; exit 2; }\nstatus=0\nfor name; do\n  if getent group \"$name\" > /dev/null; then\n    n=0\n    for user in $(cut -d: -f1 /etc/passwd); do\n      id -Gn \"$user\" | tr ' ' '\\n' | grep -qx \"$name\" && n=$((n + 1))\n    done\n    echo \"$name: $n\"\n  else\n    echo \"$name: unknown\"\n    status=1\n  fi\ndone\nexit $status\nEOF",
+    "sudo chmod 755 /usr/local/bin/crew-size"
+   ]
+  },
+  {
+   "task": "script",
+   "name": "only the members in the group's own line",
+   "run": [
+    "sudo tee /usr/local/bin/crew-size > /dev/null <<'EOF'\n#!/bin/bash\nif [ $# -eq 0 ]; then echo 'Usage: crew-size GROUP...' >&2; exit 2; fi\nfor g in \"$@\"; do\n  echo \"$g: $(getent group $g | cut -d: -f4 | tr , '\\n' | grep -c .)\"\ndone\nEOF",
+    "sudo chmod 755 /usr/local/bin/crew-size"
+   ],
+   "fails": [
+    "script-1"
+   ]
+  },
+  {
+   "task": "script",
+   "name": "it stops at the unknown group and explains itself on standard output",
+   "run": [
+    "sudo tee /usr/local/bin/crew-size > /dev/null <<'EOF'\n#!/bin/bash\nif [ $# -eq 0 ]; then echo \"Usage: crew-size GROUP...\"; exit 2; fi\nbad=0\nfor group in \"$@\"; do\n  if ! line=$(getent group \"$group\"); then echo \"$group: unknown\"; exit 1; fi\n  gid=$(echo \"$line\" | cut -d: -f3)\n  count=$( { echo \"$line\" | cut -d: -f4 | tr , \"\\n\"; getent passwd | awk -F: -v g=\"$gid\" '$4 == g {print $1}'; } | sed '/^$/d' | sort -u | wc -l)\n  echo \"$group: $count\"\ndone\nexit $bad\nEOF",
+    "sudo chmod 755 /usr/local/bin/crew-size"
+   ],
+   "fails": [
+    "script-2",
+    "script-3"
+   ]
+  },
+  {
+   "task": "cron",
+   "name": "in /etc/cron.d, with names of days",
+   "run": [
+    "echo '{minutes} {hours} * * {days} {watch} /usr/local/bin/gauge-read' | sudo tee /etc/cron.d/gauge"
+   ]
+  },
+  {
+   "task": "cron",
+   "name": "as root",
+   "run": [
+    "echo '{fields} /usr/local/bin/gauge-read' | sudo crontab -"
+   ],
+   "fails": [
+    "cron-1"
+   ]
+  },
+  {
+   "task": "cron",
+   "name": "every day of the week",
+   "run": [
+    "echo '{minutes} {hours} * * * /usr/local/bin/gauge-read' | sudo crontab -u {watch} -"
+   ],
+   "fails": [
+    "cron-1"
+   ]
+  },
+  {
+   "task": "once",
+   "name": "the command typed into at",
+   "run": [
+    "sudo tee /etc/at.allow <<'EOF'\nroot\n{watch}\nEOF",
+    "sudo systemctl enable --now atd.service",
+    "sudo su - {watch} -c 'echo /usr/local/bin/gauge-report | at {once}'"
+   ]
+  },
+  {
+   "task": "once",
+   "name": "everybody may use at",
+   "run": [
+    "sudo rm /etc/at.allow",
+    "sudo touch /etc/at.deny",
+    "sudo systemctl enable --now atd",
+    "sudo -u {watch} at -f /usr/local/bin/gauge-report {once}"
+   ],
+   "fails": [
+    "once-3"
+   ]
+  },
+  {
+   "task": "once",
+   "name": "the service is off after a start",
+   "run": [
+    "echo {watch} | sudo tee -a /etc/at.allow",
+    "sudo systemctl start atd",
+    "sudo -u {watch} at -f /usr/local/bin/gauge-report {once}"
+   ],
+   "fails": [
+    "once-1"
+   ]
+  },
+  {
+   "task": "orphans",
+   "name": "by the number of the old user",
+   "run": [
+    "sudo find /srv/archive -uid 1888 -print | sudo tee /root/orphans.txt",
+    "for f in $(sudo cat /root/orphans.txt); do sudo chown {watch} $f; done"
+   ]
+  },
+  {
+   "task": "orphans",
+   "name": "everything in the folder changes hands",
+   "run": [
+    "sudo find /srv/archive -nouser | sudo tee /root/orphans.txt",
+    "sudo chown -R {watch}:{watch} /srv/archive"
+   ],
+   "fails": [
+    "orphans-2"
+   ]
+  },
+  {
+   "task": "orphans",
+   "name": "short paths in the list",
+   "run": [
+    "cd /srv/archive",
+    "sudo find . -nouser | sudo tee /root/orphans.txt",
+    "sudo find . -nouser -exec chown {watch} {} +",
+    "cd"
+   ],
+   "fails": [
+    "orphans-1"
+   ]
+  },
+  {
+   "task": "shortname",
+   "name": "the address instead of the name",
+   "run": [
+    "ssh-copy-id -i .ssh/{alias}_key {remote}@serverb",
+    "yes",
+    "redhat-lab",
+    "printf 'Host {alias}\\n  HostName 172.25.250.11\\n  User {remote}\\n  IdentityFile /home/student/.ssh/{alias}_key\\n  StrictHostKeyChecking accept-new\\n' > .ssh/config",
+    "chmod 600 .ssh/config"
+   ]
+  },
+  {
+   "task": "shortname",
+   "name": "no user in the settings",
+   "run": [
+    "ssh-copy-id -i .ssh/{alias}_key {remote}@serverb",
+    "yes",
+    "redhat-lab",
+    "printf 'Host {alias}\\n  HostName serverb\\n  IdentityFile ~/.ssh/{alias}_key\\n' > .ssh/config",
+    "chmod 600 .ssh/config"
+   ],
+   "fails": [
+    "shortname-1"
+   ]
+  },
+  {
+   "task": "flatpak",
+   "name": "the user logs in and does it alone",
+   "run": [
+    "sudo flatpak remove -y org.example.Notes",
+    "sudo su - {single}",
+    "flatpak --user remote-add --no-gpg-verify {flatremote} http://repo.lab.example.com/flatpak",
+    "flatpak --user install -y {flatremote} org.example.Notes",
+    "exit"
+   ]
+  },
+  {
+   "task": "flatpak",
+   "name": "everybody keeps it",
+   "run": [
+    "sudo su - {single} -c 'flatpak remote-add --user --no-gpg-verify {flatremote} http://repo.lab.example.com/flatpak'",
+    "sudo su - {single} -c 'flatpak install --user -y {flatremote} org.example.Notes'"
+   ],
+   "fails": [
+    "flatpak-1"
+   ]
+  },
+  {
+   "task": "package",
+   "name": "the exclusion lifted once",
+   "run": [
+    "sudo dnf install -y --disableexcludes=all {hidden}"
+   ]
+  },
+  {
+   "task": "package",
+   "name": "signatures are not checked any more",
+   "run": [
+    "sudo sed -i 's/^gpgcheck=.*/gpgcheck=0/; /^excludepkgs/d' /etc/dnf/dnf.conf",
+    "sudo dnf install -y {hidden}"
+   ],
+   "fails": [
+    "package-2"
+   ]
+  }
+ ]
+}

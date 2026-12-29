@@ -28,7 +28,9 @@
       "op": "set_user_expired",
       "args": {
         "user": "labuser",
-        "expired": "true"
+        "expired": "true",
+        "daysAgo": "7",
+        "refused": "true"
       }
     },
     {
@@ -55,7 +57,7 @@
   "hints": [
     "Start with what {who} saw on the screen, not with what anybody thinks it means.",
     "Signing in can be refused for reasons other than the password. Look at each part of the account, and at what {who} needs after signing in.",
-    "sudo chage -l labuser shows the account's dates, and id labuser shows its groups.",
+    "sudo chage -l labuser shows the account's dates, id labuser shows its groups, and sudo journalctl -u ssh shows what the server recorded.",
     "sudo chage -E -1 labuser, then sudo usermod -aG labops labuser"
   ],
   "rootCause": "The account had an end date for a contract that has since been extended, and it had been taken out of the team's group. Nothing about it needed an intruder.",
@@ -153,14 +155,14 @@
         {
           "id": "last",
           "text": "When did you last get in?",
-          "answer": "Friday afternoon. I locked my laptop and went home.",
+          "answer": "Just over a week ago. Then I had a few days off.",
           "words": [
             "when",
             "last",
             "worked",
             "since"
           ],
-          "learned": "It worked on Friday."
+          "learned": "It last worked just over a week ago."
         },
         {
           "id": "mail",
@@ -369,6 +371,6 @@
         "tip": "Say how you know from their side, not only that your command ran."
       }
     ],
-    "example": "{who} (labuser) could not sign in: \"account has expired\". The account still had the old contract's end date and was out of the labops group. Contract extension confirmed by {boss}. Removed the end date and added labops back. {who} signed in and opened the team files. Nothing I looked at pointed to a break-in; I did not review sign-in logs for other accounts, and left their passwords as they were."
+    "example": "{who} (labuser) could not sign in: \"account has expired\". The account still had the old contract's end date and was out of the labops group. Contract extension confirmed by {boss}. Removed the end date and added labops back. {who} signed in and opened the team files. Nothing I looked at pointed to a break-in; The server log shows the sign-in refused for the expired account. I did not review other accounts, and left their passwords as they were."
   }
 }

@@ -16,7 +16,7 @@
       "title": "Why this matters",
       "text": [
         "Something that starts by itself keeps running after a restart. That is what you want for a backup agent, and what an intruder wants for their program. Knowing the places lets you explain slow sign-ins, strange windows and things that come back.",
-        "**Services** start with the computer, before anyone signs in. **Scheduled tasks** start on a trigger. **Run** keys and the **Startup** folder start programs when a user signs in."
+        "**Services** can start with the computer, before anyone signs in. **Scheduled tasks** start on a trigger. **Run** keys and the **Startup** folder start programs when a user signs in."
       ]
     },
     {

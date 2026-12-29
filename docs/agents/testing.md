@@ -130,9 +130,11 @@ one list for each area, all in the same format (`SourceListTests` checks it):
 }
 ```
 
-- `for` is a kind and an id: `lesson/`, `problem/`, `project/`, `question/`, or `job/` with an id from `PlaceJobs.cs`.
+- `for` is a kind and an id: `lesson/`, `problem/`, `project/`, `question/`, `drill/`, `investigation/`, `alert/` (a rule in
+  `Soc/Alerts.cs`), `response/`, or `job/` with an id from `PlaceJobs.cs`. It can be `null` for something about the whole list.
 - `how` is one of `read` (in the page named), `run` (on a real system, which the note names), `worked out`, `advice`
-  (working advice, which no source settles) and `not checked`. `source` is a web address or `null`.
+  (working advice, which no source settles) and `not checked`. `source` is a web address or `null`; more pages for
+  the same claim go in `"also": []`.
 - One entry to a line. `"spoilers": true` at the top marks a list that gives answers away.
 - The lists are public. Write "the test computer", and nothing else about whose it was.
 

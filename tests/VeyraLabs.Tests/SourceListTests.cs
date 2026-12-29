@@ -1,4 +1,6 @@
 using System.Text.Json;
+using VeyraLabs.Api.Drills;
+using VeyraLabs.Api.Investigations;
 using VeyraLabs.Api.Learning;
 using VeyraLabs.Api.Questions;
 using Xunit;
@@ -29,13 +31,16 @@ public class SourceListTests
             if (!Exists(Text(claim, "for"))) wrong.Add($"{Text(claim, "for")} does not exist: {text}");
             if (!Ways.Contains(Text(claim, "how"))) wrong.Add($"{Text(claim, "how")} is not a way of checking: {text}");
             if (Text(claim, "how") == "read" && Text(claim, "source") is null && Text(claim, "note") is null) wrong.Add($"Read, but not where: {text}");
-            if (Text(claim, "source") is { } source && !source.StartsWith("https://", StringComparison.Ordinal)) wrong.Add($"Not a web address: {source}");
+            string?[] pages = [Text(claim, "source"), .. claim.TryGetProperty("also", out var also) ? also.EnumerateArray().Select(a => a.GetString()) : []];
+            wrong.AddRange(pages.Where(p => p?.StartsWith("https://", StringComparison.Ordinal) == false).Select(p => $"Not a web address: {p}"));
         }
         foreach (var part in new[] { "changes", "unchecked" })
             if (list.TryGetProperty(part, out var entries))
                 wrong.AddRange(entries.EnumerateArray().Select(e => Text(e, "for")).Where(f => f is not null && !Exists(f)).Select(f => $"{f} does not exist, in {part}"));
         Assert.Empty(wrong);
     }
+
+    private static string AlertRules => File.ReadAllText(Path.Combine(Repository(), "src/VeyraLabs.Api/Soc/Alerts.cs"));
 
     private static string? Text(JsonElement entry, string name) =>
         entry.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } text ? text : null;
@@ -50,6 +55,12 @@ public class SourceListTests
             "problem" or "project" => File.Exists(Path.Combine(Repository(), "src/VeyraLabs.Api/Exercises/Content", $"{id}.exercise.json")),
             "question" => QuestionBank.All.Any(q => q.Id == id || q.Id == "bank." + id),
             "job" => PlaceJobs.All.Any(j => j.Id == id),
+            "drill" => Drills.All.Any(d => d.Id == id),
+            "investigation" => InvestigationKind.All.Any(k => k.Id == id),
+            // A rule that raises alerts in a shift.
+            "alert" => AlertRules.Contains($"\"{id}\"", StringComparison.Ordinal),
+            // What can be done about an attack in a shift, and the lines its grading has.
+            "response" => id is "isolate" or "block" or "reset" or "end" or "kept" or "stopped" or "collateral",
             _ => false,
         };
     }

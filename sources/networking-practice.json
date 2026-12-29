@@ -1,0 +1,18 @@
+{
+  "checked": "2026-12-29",
+  "spoilers": true,
+  "claims": [
+    {"for": "drill/route-longest", "claim": "Of the routes that cover an address, the longest prefix is used", "how": "read", "source": "https://www.rfc-editor.org/rfc/rfc1812", "note": "Section 5.2.4.3"},
+    {"for": "drill/route-metric", "claim": "Of two routes to the same place, the lower metric is preferred", "how": "read", "source": "https://man7.org/linux/man-pages/man8/ip-route.8.html"},
+    {"for": "drill/route-arp", "claim": "A host asks for the hardware address of the target itself on its own network, and of the gateway otherwise", "how": "read", "source": "https://www.rfc-editor.org/rfc/rfc1122", "note": "Section 3.3.1.1; ARP itself is RFC 826"},
+    {"for": "drill/capture-dns", "claim": "The layout of tcpdump lines for DNS questions and answers, NXDomain and ServFail", "how": "read", "source": "https://github.com/the-tcpdump-group/tcpdump/blob/tcpdump-4.99/print-domain.c", "note": "The meaning of the codes: RFC 1035, section 4.1.1"},
+    {"for": "drill/capture-ping", "claim": "The layout of tcpdump lines for ARP questions and answers", "how": "read", "source": "https://github.com/the-tcpdump-group/tcpdump/blob/tcpdump-4.99/print-arp.c"},
+    {"for": "drill/capture-icmp", "claim": "The layout and meaning of unreachable and time exceeded messages", "how": "read", "source": "https://github.com/the-tcpdump-group/tcpdump/blob/tcpdump-4.99/print-icmp.c", "note": "The meaning: RFC 792, and RFC 1812 section 5.2.7.1"},
+    {"for": "job/network-repair", "claim": "A 169.254 address means that nothing answered the request for one", "how": "read", "source": "https://www.rfc-editor.org/rfc/rfc3927"},
+    {"for": "job/network-repair", "claim": "switchport mode trunk and switchport access vlan are the commands of a Cisco Catalyst switch", "how": "read", "source": null, "note": "Cisco's Catalyst VLAN trunk guides and command references"}
+  ],
+  "changes": [],
+  "unchecked": [
+    {"for": "job/network-repair", "what": "No official Cisco page was found for show vlan brief, show interfaces status or write memory."}
+  ]
+}

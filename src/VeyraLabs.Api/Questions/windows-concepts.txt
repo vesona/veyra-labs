@@ -95,14 +95,14 @@ e Inheritable entries on a folder pass to the files and folders created inside i
 h The letter starts the word.
 e (I) marks an inherited entry.
 
-= win-perm-both 2
-? A share allows Read and the folder allows Modify. What can a user do over the network?
-+ Read only
-- Modify
-- Nothing
-- Full control
-h Both lists apply.
-e Over the network the more restrictive of share and NTFS permissions applies.
+= win-perm-groups 2
+? One group gives a user Read on a folder and another gives them Modify. There is no deny entry. What can they do at the server?
++ Modify, because allowed permissions add up
+- Read only, because the stricter entry wins
+- Only what the group listed first allows
+- Nothing, until the two entries agree
+h This is one permission list, not a share and a folder.
+e On NTFS, what each of a user's groups allows is added together. The "more restrictive wins" rule is for a share combined with NTFS.
 
 # windows-services
 = win-c-localsystem 2
@@ -176,9 +176,9 @@ e An at-startup trigger runs without a sign-in. Run keys and logon scripts wait 
 = win-c-task-principal 2
 ? A task works when run by hand but fails on schedule. What is a likely place to look?
 + The account it runs as and that account's access
-- The screen resolution
-- The order of files in the folder
-- The machine's host name
+- The screen resolution of whoever set the task up
+- The order in which the task's files sit in the folder
+- The host name the machine had when it was installed
 h Running by hand and running on a schedule may not be the same identity.
 e A script you run yourself uses your rights. A task runs as its principal, which may lack them.
 = win-c-run-once 2

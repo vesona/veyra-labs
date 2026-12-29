@@ -677,14 +677,14 @@ e Those ranges are not routed on the public internet.
 - 1024
 h 32 bits in all, 24 of them fixed.
 e 8 bits remain, giving 256 addresses, of which 254 can usually be given to hosts.
-= bind-all 3
-? `ss` shows a program listening on `0.0.0.0:8080`. Which connections can reach it?
-+ Connections on every IPv4 address of the machine
-- Connections from the machine itself, and no others
-- No connections until a real address is set, either by hand or by DHCP
-- Only connections made to its IPv6 addresses, never to IPv4 ones
-h Compare it with the loopback address.
-e 0.0.0.0 means all local IPv4 addresses, so a firewall decides who gets through.
+= bind-one 3
+? A server has the addresses `10.0.0.5` and `192.168.1.5`. `ss` shows a program listening on `10.0.0.5:8080`. A client connects to `192.168.1.5:8080`. What happens?
++ It is refused, as nothing listens on that address
+- It works, as both addresses belong to this server
+- It works if the firewall allows port 8080
+- The program moves to the address that was asked for
+h The listening line names one address, not the whole machine.
+e A program that listens on one address takes connections to that address only. `0.0.0.0` would take them on every IPv4 address.
 = ufw 2
 ? On Ubuntu, which command shows the simple firewall's rules?
 + sudo ufw status
@@ -1021,9 +1021,9 @@ e Phones, mounted shares and saved passwords keep retrying the old password.
 = mfa 1 !
 ? Why does multi-factor authentication help when a password is stolen?
 + The password alone is no longer enough to sign in
-- It makes passwords longer
-- It encrypts the disk
-- It stops phishing emails arriving
+- It forces the stolen password to be longer than before
+- It encrypts the disk where the password was stored
+- It stops the phishing messages from reaching the inbox
 h The word factor is the clue.
 e A second kind of proof is needed. It reduces the risk, though not to zero.
 = hashing 2
@@ -1151,9 +1151,9 @@ e Restoring without fixing the cause invites a repeat.
 = facts 2 !
 ? What belongs in an incident report's findings?
 + What the evidence shows, with what is inference marked as such
-- The most dramatic explanation
-- Only conclusions, with no evidence
-- Guesses about the attacker's motives as fact
+- The most likely story, written as settled so that it reads clearly
+- Only the conclusions, with the evidence left out to keep it short
+- Your view of what the attacker wanted, set out as part of the record
 h A reader must be able to check you.
 e Separate observation from interpretation.
 
@@ -1268,9 +1268,9 @@ e Nice runs from -20 to 19; higher means less urgent.
 = background 1
 ? What does adding & to the end of a command do?
 + Runs it in the background so the shell is free
-- Runs it with the rights of root
-- Runs it again each time it ends
-- Hides the errors that it prints
+- Runs it with the rights of the root user
+- Runs it again each time that it finishes
+- Hides whatever errors the command prints
 h You get your prompt back.
 e The job runs while you carry on; jobs lists it.
 = lsof-port 3 value
@@ -1294,9 +1294,9 @@ e A unit with Restart= starts a fresh process each time. A new id means a new pr
 = sc-high-load-idle-cpu 3
 ? The load average is 8 on a 2-processor server, but the processors are mostly idle. What is the most likely cause?
 + Many processes are waiting for slow disk or network storage
-- The processors are too fast
-- Too many users are signed in but idle
-- The load average counts open files
+- The processors run too fast for the load figure to keep up
+- Many users are signed in and each adds one to the load figure
+- The load figure counts open files, and there are many of them
 h Linux counts more than running processes in the load.
 e A process stuck waiting for the disk raises the load without using the processor. ps shows it in state D. Idle sign-ins and open files add nothing.
 
@@ -1412,9 +1412,9 @@ e A pipe connects one program's output to the next one's input.
 = redirect 1
 ? What is the difference between > and >> ?
 + > replaces the file, >> adds to its end
-- > adds, >> replaces
-- >> writes errors only
-- There is none
+- > adds to the end of the file, >> replaces it
+- > writes normal output, >> writes errors only
+- > asks before replacing, >> replaces at once
 h Two arrows do the gentler thing.
 e Be careful with >: it empties the file first.
 = stderr 2

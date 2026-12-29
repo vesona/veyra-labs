@@ -84,9 +84,9 @@
       "prompt": "`dpkg -S` finds no package for a program in `/usr/bin`. What does that tell you?",
       "answer": "No package lists that path, so find out where it came from",
       "wrong": [
-        "It is certainly a piece of malware",
-        "It is a part of the Linux kernel",
-        "The package lists are out of date"
+        "The program is certainly malware and should be deleted at once",
+        "The program is a built-in part of the Linux kernel itself",
+        "The package lists are out of date, so apt update will name it"
       ],
       "why": "It may have been copied in, or be a link a package made. `readlink -f` shows where a link leads."
     },

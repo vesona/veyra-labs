@@ -179,7 +179,7 @@ if [ "$ID" = ubuntu ]; then
     t "ports: ss -ltnp shows address and program" 'ss -ltnp' '127.0.0.1:8080.*python3'
     t "ports: 200 locally" 'curl -si http://127.0.0.1:8080/ | head -1' '200'
     t "ports: nothing on 80 is refused" 'curl -sS http://127.0.0.1:80/' 'Could not connect|refused'
-    t "addresses: loopback service not reachable on the card" 'curl -sS --max-time 5 http://10.0.2.15:8080/' 'Could not connect|refused'
+    t "addresses, question bind-one: a service on one address is not reachable on another" 'curl -sS --max-time 5 http://10.0.2.15:8080/' 'Could not connect|refused'
     t "addresses: 0.0.0.0 answers on every address" 'curl -so /dev/null -w "%{http_code}" http://10.0.2.15:8081/' '200'
     t "question curl -f fails on 404" 'curl -so /dev/null http://127.0.0.1:8080/no; echo $?; curl -sfo /dev/null http://127.0.0.1:8080/no; echo $?' '^0.22'
     t "firewalls: a drop rule times out" 'nft add table inet f; nft add chain inet f input "{ type filter hook input priority 0; }"; nft add rule inet f input tcp dport 8081 drop; curl -sS --max-time 3 http://127.0.0.1:8081/; nft list ruleset' 'timed out.*dport 8081 drop'

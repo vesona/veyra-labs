@@ -77,10 +77,15 @@
     "Tell the policy what this folder is for (semanage fcontext), then apply it (restorecon).",
     "sudo semanage fcontext -a -t httpd_sys_content_t \"/srv/veyra-site(/.*)?\" && sudo restorecon -Rv /srv/veyra-site"
   ],
-  "rootCause": "Files under /srv have a general label that the web server is not allowed to read.",
+  "rootCause": "SELinux gives every file a label, and the web server may read only certain ones. The policy did not know /srv/veyra-site as web content, so its files had a general label. The ordinary permissions were fine, which is why they showed nothing wrong.",
+  "approaches": [
+    { "how": "Record a rule for this folder, then apply it.", "when": "When the folder holds web pages of one kind.", "solution": ["sudo semanage fcontext -a -t httpd_sys_content_t \"/srv/veyra-site(/.*)?\"", "sudo restorecon -Rv /srv/veyra-site"] },
+    { "how": "Tell SELinux to label the folder the same way as /var/www.", "when": "When the folder should follow all the usual web rules, such as a cgi-bin inside it.", "solution": ["sudo semanage fcontext -a -e /var/www /srv/veyra-site", "sudo restorecon -Rv /srv/veyra-site"] }
+  ],
   "takeaways": [
-    "semanage fcontext records the rule, restorecon applies it.",
-    "chcon changes a label now, and the next relabel undoes it."
+    "A 403 with good file permissions on Rocky points to SELinux. sudo ausearch -m avc -ts recent shows the refusal.",
+    "ls -Z shows labels. Compare the folder that fails with one that works, such as /var/www/html.",
+    "semanage fcontext records the rule and restorecon applies it. chcon alone is undone by the next relabel."
   ],
   "cause": "The files of a site outside /var/www had a label the web server may not read",
   "causeOthers": [

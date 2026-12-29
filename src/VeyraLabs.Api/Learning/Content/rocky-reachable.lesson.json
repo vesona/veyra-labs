@@ -59,18 +59,18 @@
     {
       "id": "zone",
       "prompt": "A port is opened in a zone that no card or source is in. What is the effect on connections?",
-      "answer": "None",
+      "answer": "Connections are treated as before",
       "wrong": [
-        "It opens the port for all",
-        "It blocks every port",
-        "It opens it until reboot"
+        "The port opens in every zone",
+        "The default zone is closed",
+        "It stays open until a reboot"
       ],
       "why": "Only the zone the traffic is sorted into applies."
     },
     {
       "id": "local2",
       "prompt": "Why is a page that loads with `curl http://localhost/` not proof that others can reach it?",
-      "answer": "It never passes through what the firewall lets in",
+      "answer": "A local request skips the rules that outside callers meet",
       "wrong": [
         "`curl` can show a saved copy of the page from earlier",
         "Other machines are always served by a different web server program",

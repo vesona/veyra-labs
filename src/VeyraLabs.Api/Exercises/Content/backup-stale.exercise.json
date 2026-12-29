@@ -38,10 +38,15 @@
     "Read the script line by line: which file does it copy? Compare that name with the current file.",
     "sudo sed -i 's/-old//' /opt/veyralab/backup/backup.sh, then sudo systemctl start veyra-backup.service"
   ],
-  "rootCause": "backup.sh copied {data}-old.csv instead of {data}.csv, so every successful run saved out-of-date figures.",
+  "rootCause": "backup.sh copied {data}-old.csv, an old file beside the current one, instead of {data}.csv. The copy itself worked, so the job reported success every night. Success only says the commands ran without an error.",
+  "approaches": [
+    { "how": "Change the file name in the script with sed, then run the job once.", "when": "When the change is this small and exact.", "solution": ["sudo sed -i 's/-old//' /opt/veyralab/backup/backup.sh && sudo systemctl start veyra-backup.service"] },
+    { "how": "Open the script in nano, correct the name, save and start the job.", "when": "When you want to read the whole script before you change it." }
+  ],
   "takeaways": [
     "A successful job proves it ran, not that it saved the right thing.",
-    "cmp FILE1 FILE2 tells you whether a copy matches."
+    "cmp FILE1 FILE2 prints nothing when two files match, so it can check a copy against its source.",
+    "Restore a backup now and then and look inside. A wrong file, an empty one or an old one only shows there."
   ],
   "solution": [
     "sudo sed -i 's/-old//' /opt/veyralab/backup/backup.sh && sudo systemctl start veyra-backup.service"

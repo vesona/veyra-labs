@@ -34,7 +34,7 @@ h Think about restorecon.
 e chcon changes the file only. semanage fcontext changes what the policy expects, so relabeling keeps it.
 = rocky-port-label 2
 ? A service moved to a new port gets "Permission denied" at start, even as root. What is a likely cause?
-+ SELinux has no label for that port and service
++ SELinux does not let it use that port
 - Ports above 1024 cannot be used by services
 - The firewall is switched off on that server
 - The disk that holds the logs is full
@@ -308,9 +308,9 @@ e xfs_growfs enlarges a mounted XFS filesystem. mkfs.xfs makes a new, empty one.
 = rocky-fstab-test 2
 ? How do you test a new /etc/fstab line before rebooting?
 + Run mount -a, or findmnt --verify
-- Run dnf update
-- Reboot and see
-- Delete the line
+- Run dnf upgrade and then systemctl daemon-reload
+- Restart the server and watch whether it comes back
+- Run lsblk -f and check that the new line shows there
 h Something that reads fstab now, while you can still fix it.
 e mount -a mounts what fstab lists and reports errors. A broken line can stop a boot.
 = rocky-lv-pvcreate 1

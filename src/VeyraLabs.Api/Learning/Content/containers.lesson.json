@@ -15,7 +15,7 @@
       "title": "Images and containers",
       "text": [
         "An **image** is a packaged program with the files it needs. A **container** is one running (or stopped) copy of an image. It sees its own files and network, while sharing the host's kernel, which makes it far lighter than a virtual machine.",
-        "`docker run` creates a container and starts it. `-d` leaves it running in the background and `--name` names it. Using docker takes root or the `docker` group, and membership of that group is as powerful as root."
+        "`docker run` creates a container and starts it. `-d` leaves it running in the background and `--name` names it. Using docker normally takes root or the `docker` group, and membership of that group is as powerful as root."
       ],
       "walk": [
         {

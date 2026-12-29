@@ -14,7 +14,7 @@
         "answer"
       ],
       "run": [
-        "journalctl -t {name} -p err -n 1 -o cat | grep -oE '[0-9]+$' | sudo tee /root/{file}"
+        "sudo journalctl -t {name} -p err -n 1 -o cat | grep -oE '[0-9]+$' | sudo tee /root/{file}"
       ]
     },
     {
@@ -23,7 +23,7 @@
         "answer"
       ],
       "run": [
-        "journalctl -t {name} -p err --since yesterday --until today -o cat | grep -oE '[0-9]+$' | sudo tee /root/{file}"
+        "sudo journalctl -t {name} -p err --since yesterday --until today -o cat | grep -oE '[0-9]+$' | sudo tee /root/{file}"
       ]
     }
   ]

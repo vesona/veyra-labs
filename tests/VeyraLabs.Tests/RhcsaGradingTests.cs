@@ -50,8 +50,8 @@ public sealed class RhcsaGradingTests
             "sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT={seconds}/' /etc/default/grub",
             "sudo grub2-mkconfig -o /etc/grub2.cfg", "sudo grubby --update-kernel=ALL --args=audit=1"]),
         ["N6 relabel file made from inside the root folder"] = new("systems-root-password", [
-            "reboot", "e", "rd.break", "boot", "", "mount -o remount,rw /sysroot", "chroot /sysroot",
-            "passwd", "{password}", "{password}", "cd /", "touch .autorelabel", "exit", "exit"]),
+            "reboot", "e", "init=/bin/bash", "boot", "mount -o remount,rw /",
+            "passwd", "{password}", "{password}", "cd /", "touch .autorelabel", "exec /usr/sbin/init"]),
         ["A1 at with -f"] = new("deploy-at", ["sudo systemctl enable --now atd", "sudo at -f /usr/local/bin/{name} 23:00"]),
         ["A1 at reading the script"] = new("deploy-at", ["sudo systemctl enable --now atd", "sudo at 23:00 < /usr/local/bin/{name}"]),
         ["A5 login stopped by the shell"] = new("users-leavers", ["sudo usermod -s /sbin/nologin julia", "sudo userdel -r marco"]),

@@ -59,7 +59,7 @@ public sealed class AddedSocCaseTests : IDisposable
             foreach (var alert in mine) decisions[alert.Id] = new(facts.Real.Contains(alert) ? "escalate" : "close", "Checked.");
             if (facts.Real.Length > 0)
                 work[one.Id] = new([.. facts.Real.Select(a => new Pin(a.Records[0], ""))],
-                    facts.Addresses.FirstOrDefault() ?? "", facts.Accounts.FirstOrDefault() ?? "", facts.Real[0].Host);
+                    facts.Addresses.FirstOrDefault() ?? "", facts.Accounts.FirstOrDefault() ?? "", facts.Hosts.FirstOrDefault() ?? "");
         }
         var view = await Send<ShiftView>(HttpMethod.Put, $"/api/soc/shifts/{attempt.Id}", new ShiftWork(decisions, work));
 
@@ -120,6 +120,9 @@ public sealed class AddedSocCaseTests : IDisposable
         var (block, alerts) = await Play("locked-out-from-outside", seed, "block");
         Assert.Contains(alerts, a => a.Rule == "repeated-lockouts");
         Assert.True(block.Card.Resolved);
+        // The report names the computer that was guessed at, not the domain controller that wrote the lockout.
+        var lockout = alerts.First(a => a.Rule == "repeated-lockouts");
+        Assert.DoesNotContain(block.Questions!, q => q.Prompt.EndsWith("the computer affected", StringComparison.Ordinal) && q.Answer == lockout.Host);
         // Cutting the server off stops it too, and costs the people who work on it.
         var (isolate, _) = await Play("locked-out-from-outside", seed, "isolate-server");
         Assert.All(isolate.Questions!.Where(q => q.Prompt.EndsWith("was the attack stopped?", StringComparison.Ordinal)), q => Assert.True(q.Correct, q.Prompt));

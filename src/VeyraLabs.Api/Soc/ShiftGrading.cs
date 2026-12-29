@@ -12,6 +12,10 @@ public sealed class CaseFacts
     public string[] Addresses { get; }
     public string[] Accounts { get; }
     public SocAlert[] Real { get; }
+    /// <summary>Wrong passwords the intruder typed.</summary>
+    public LogEvent[] Guesses { get; }
+    /// <summary>The computers the intruder reached or tried to reach.</summary>
+    public string[] Hosts { get; }
 
     public CaseFacts(InvestigationKind kind, CaseFile file, LogEvent[] events, SocAlert[] alerts)
     {
@@ -30,6 +34,12 @@ public sealed class CaseFacts
         Real = marked is not null
             ? [.. alerts.Where(a => a.Records.Any(marked.Contains))]
             : [.. alerts.Where(a => a.Records.Select(byId.GetValueOrDefault).OfType<LogEvent>().Any(Intruders))];
+
+        // The network sensor writes a DNS record, and the domain controller a ticket request (4769) and a lockout (4740).
+        // None of them is the computer the intruder was at. For a lockout, the wrong passwords (4625) name it.
+        Guesses = [.. events.Where(e => e.EventId == 4625 && DetectionRules.Value(e, "IpAddress") is { } ip && Addresses.Any(a => Matches("ipAddress", a, ip)))];
+        Hosts = [.. Real.Where(a => a.Rule is not ("regular-lookups" or "ticket-burst"))
+            .SelectMany(a => a.Rule == "repeated-lockouts" && Guesses.Length > 0 ? Guesses.Select(e => e.Host) : [a.Host]).Distinct()];
     }
 
     private bool Intruders(LogEvent e) =>
@@ -77,14 +87,12 @@ public static class ShiftGrading
 
         if (facts.Real.Length == 0) return results;
         var work = shift.Work.GetValueOrDefault(of.Id) ?? new CaseWork([], "", "", "");
-        // The network sensor writes a DNS record and the domain controller a ticket request (4769). Neither is the computer that asked.
-        var hosts = facts.Real.Where(a => a.Rule is not ("regular-lookups" or "ticket-burst")).Select(a => a.Host).Distinct().ToArray();
 
         void Field(string id, string prompt, string type, string[] answers, string given)
         {
             if (answers.Length == 0) return;
-            // The first record of a real alert that names each answer, so the answer can be checked.
-            var records = facts.Real.SelectMany(a => a.Records).Distinct().Select(byId.GetValueOrDefault).OfType<LogEvent>().ToList();
+            // The first record of a real alert, or wrong password, that names each answer, so the answer can be checked.
+            var records = facts.Real.SelectMany(a => a.Records).Distinct().Select(byId.GetValueOrDefault).OfType<LogEvent>().Concat(facts.Guesses).ToList();
             var proof = answers.Select(a => records.FirstOrDefault(e => type == "host" ? CaseFacts.Matches(type, a, e.Host)
                 : e.Fields.Any(f => CaseFacts.Matches(type, a, f.Value)))).OfType<LogEvent>().Distinct().Take(5).ToArray();
             results.Add(new($"{of.Id}-{id}", $"Report on {file.Organization}: {prompt}", answers.Any(a => CaseFacts.Matches(type, a, given)),
@@ -92,7 +100,7 @@ public static class ShiftGrading
         }
         Field("address", "the intruder's address", "ipAddress", facts.Addresses, work.Address);
         Field("account", "the account the intruder used", "account", facts.Accounts, work.Account);
-        Field("host", "the computer affected", "host", hosts, work.Host);
+        Field("host", "the computer affected", "host", facts.Hosts, work.Host);
 
         var pinned = work.Timeline.Select(p => p.Record).ToHashSet();
         foreach (var alert in facts.Real)

@@ -37,7 +37,7 @@ public sealed class TicketTests
         Assert.False((await http.GetAsync(address)).Headers.Contains("Set-Cookie"));
 
         var forged = $"{DateTimeOffset.UtcNow.AddMinutes(2).ToUnixTimeSeconds()}.1";
-        Assert.False((await http.GetAsync($"/api/signin?ticket={forged}.{second.Proof("ticket:" + forged)}")).Headers.Contains("Set-Cookie"));
+        Assert.False((await http.GetAsync($"/api/signin?ticket={forged}.{second.OldProof("ticket:" + forged)}")).Headers.Contains("Set-Cookie"));
     }
 }
 

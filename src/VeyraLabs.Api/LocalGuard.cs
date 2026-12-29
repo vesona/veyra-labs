@@ -24,7 +24,10 @@ public static class LocalGuard
                 return;
             }
             if (signIn is not null && request.Path == "/api/running" && request.Headers["X-Nonce"] is [{ Length: <= 64 } nonce])
-                context.Response.Headers["X-Proof"] = signIn.Proof(nonce);
+            {
+                context.Response.Headers["X-Proof"] = signIn.OldProof(nonce);
+                context.Response.Headers[SecondCopy.ProofHeader] = signIn.Proof(nonce, context.Connection.LocalPort);
+            }
             // The pages themselves hold nothing private. /api/running is what a second start asks before it can sign in.
             if (signIn is not null && (request.Path.StartsWithSegments("/api") || request.Path.StartsWithSegments("/hubs"))
                 && !request.Path.StartsWithSegments("/api/signin") && !request.Path.StartsWithSegments("/api/running") && !signIn.Allows(context))

@@ -13,12 +13,14 @@ namespace VeyraLabs.Api;
 /// </summary>
 public static class SecondCopy
 {
+    public const string ProofHeader = "X-Proof-Port";
+
     /// <summary>True when the address is taken, after saying by what. Only addresses on this computer are looked at.</summary>
     /// <param name="prove">
-    /// What the running copy must answer to a random question before it is opened in the browser. Another account can
-    /// put its own program on the port, and a browser would give it what it keeps for this address.
+    /// What the running copy must answer to a random question, for this port, before it is opened in the browser. Another
+    /// account can put its own program on the port, and a browser would give it what it keeps for this address.
     /// </param>
-    public static async Task<bool> StopsHereAsync(string urls, Action<string> say, Action<string>? open, Func<string, string>? prove = null)
+    public static async Task<bool> StopsHereAsync(string urls, Action<string> say, Action<string>? open, Func<string, int, string>? prove = null)
     {
         if (!Uri.TryCreate(urls.Split(';')[0], UriKind.Absolute, out var url) || url.Host is not ("localhost" or "127.0.0.1") || Free(url.Port))
             return false;
@@ -59,7 +61,7 @@ public static class SecondCopy
     }
 
     /// <summary>The version of the Veyra Labs that answers there, or null when something else does, or nothing.</summary>
-    internal static async Task<(string Version, bool Proved)?> RunningVersionAsync(string address, Func<string, string>? prove)
+    internal static async Task<(string Version, bool Proved)?> RunningVersionAsync(string address, Func<string, int, string>? prove)
     {
         using var client = new HttpClient(new SocketsHttpHandler { UseProxy = false }) { Timeout = TimeSpan.FromSeconds(3) };
         var nonce = Guid.NewGuid().ToString("n");
@@ -74,7 +76,7 @@ public static class SecondCopy
                 using var answer = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
                 if (answer.RootElement.ValueKind == JsonValueKind.Object && answer.RootElement.TryGetProperty("current", out var current))
                     return current.GetString() is { } version
-                        ? (version, prove is null || response.Headers.TryGetValues("X-Proof", out var proof) && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(proof.First()), Encoding.UTF8.GetBytes(prove(nonce))))
+                        ? (version, prove is null || response.Headers.TryGetValues(ProofHeader, out var proof) && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(proof.First()), Encoding.UTF8.GetBytes(prove(nonce, new Uri(address).Port))))
                         : null;
             }
             catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException)

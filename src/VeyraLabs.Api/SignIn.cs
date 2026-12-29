@@ -72,7 +72,12 @@ public sealed class SignIn(string dataDirectory)
 
     /// <summary>Lets a second start of the app check that what answers on the port can read the code too.</summary>
     // Anyone may ask for this, so what it signs must never pass for a ticket.
-    public string Proof(string nonce) => Sign("proof:" + nonce);
+    // The port is part of it, or a program on the usual port could fetch the answer from the real app on another one.
+    // It starts unlike the old one, which signs whatever it is asked and could otherwise be made to say this.
+    public string Proof(string nonce, int port) => Sign($"proof for port {port}:{nonce}");
+
+    /// <summary>What copies up to 0.6.5 ask for, which they do while updating to this one.</summary>
+    public string OldProof(string nonce) => Sign("proof:" + nonce);
 
     public void Map(WebApplication app)
     {

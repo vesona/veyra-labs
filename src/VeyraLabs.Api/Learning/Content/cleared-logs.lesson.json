@@ -15,7 +15,7 @@
       "title": "Event 1102",
       "text": [
         "Emptying the Security log writes **1102** into the new, empty log, whatever the audit settings. It names the account and its **logon id**, which leads back to the sign-in (4624) with the same id.",
-        "The command line is often `wevtutil cl Security`, visible in forwarded 4688 records (the local copy is erased with the log) or in event 1 from Sysmon, which has its own log ( an optional logging feature of Windows 11 and Server 2025, a separate download before that)."
+        "The command line is often `wevtutil cl Security`, visible in forwarded 4688 records (the local copy is erased with the log) or in event 1 from Sysmon, which has its own log. Sysmon is an optional logging feature of Windows 11 and Server 2025, and a separate download before that."
       ]
     },
     {

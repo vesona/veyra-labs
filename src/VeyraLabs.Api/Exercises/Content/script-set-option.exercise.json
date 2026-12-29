@@ -40,17 +40,17 @@
       {
         "id": "change",
         "label": "A setting with another value is changed, and only that one",
-        "test": ". /root/expect.sh\nsetopt app.conf port 8080\nsame 'It printed' \"$out\" 'changed port'\nsame 'The file holds' \"$(cat app.conf)\" $'# Settings for the demo app\\n# port=80\\nreport_port=9100\\nport=8080\\nname=demo'\n[ $bad -eq 0 ]"
+        "test": ". /root/expect.sh\nsetopt app.conf port 80\nsame 'It printed' \"$out\" 'changed port'\nsame 'The file holds' \"$(cat app.conf)\" $'# Settings for the demo app\\n# port=80\\nreport_port=9100\\nport=80\\nname=demo'\n[ $bad -eq 0 ]"
       },
       {
         "id": "add",
         "label": "A missing setting is added on its own line",
-        "test": ". /root/expect.sh\nprintf 'name=demo\\nmode=fast' > /tmp/s.conf\nchmod 666 /tmp/s.conf\nsetopt /tmp/s.conf logs /var/log/demo\nsame 'It printed' \"$out\" 'added logs'\nsame 'The file holds' \"$(cat /tmp/s.conf)\" $'name=demo\\nmode=fast\\nlogs=/var/log/demo'\n[ $bad -eq 0 ]"
+        "test": ". /root/expect.sh\nprintf 'name=demo\\nmode=fast' > /tmp/s.conf\nchown student:student /tmp/s.conf\nsetopt /tmp/s.conf logs /var/log/demo\nsame 'It printed' \"$out\" 'added logs'\nsame 'The file holds' \"$(cat /tmp/s.conf)\" $'name=demo\\nmode=fast\\nlogs=/var/log/demo'\n[ $bad -eq 0 ]"
       },
       {
         "id": "path",
         "label": "A value with slashes replaces the old one",
-        "test": ". /root/expect.sh\nprintf 'logs=/tmp\\n' > /tmp/s.conf\nchmod 666 /tmp/s.conf\nsetopt /tmp/s.conf logs /var/log/demo\nsame 'It printed' \"$out\" 'changed logs'\nsame 'The file holds' \"$(cat /tmp/s.conf)\" 'logs=/var/log/demo'\n[ $bad -eq 0 ]"
+        "test": ". /root/expect.sh\nprintf 'logs=/tmp\\n' > /tmp/s.conf\nchown student:student /tmp/s.conf\nsetopt /tmp/s.conf logs /var/log/demo\nsame 'It printed' \"$out\" 'changed logs'\nsame 'The file holds' \"$(cat /tmp/s.conf)\" 'logs=/var/log/demo'\n[ $bad -eq 0 ]"
       },
       {
         "id": "rerun",

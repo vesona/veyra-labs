@@ -15,7 +15,7 @@
   "skills": [
     "selinux"
   ],
-  "ticket": "Put SELinux on this server into {mode} mode. It must be in that mode now and after every restart.",
+  "ticket": "Put SELinux (the extra protection that limits what programs may do) on this server into {mode} mode. It must be in that mode now and after every restart.",
   "variables": {
     "mode": [
       "enforcing",

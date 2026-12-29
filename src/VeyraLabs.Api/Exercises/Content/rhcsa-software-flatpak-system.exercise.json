@@ -69,7 +69,7 @@
     "Install a Flatpak app for the whole system"
   ],
   "hints": [
-    "Flatpak is a package of its own and starts with no remotes.",
+    "Flatpak is a second way to install apps. It is a package of its own and starts with no remotes (places to get apps from).",
     "Look at flatpak remote-add and flatpak install.",
     "An unsigned repository needs --no-gpg-verify. System-wide changes need sudo.",
     "sudo flatpak remote-add --no-gpg-verify lab http://repo.lab.example.com/flatpak, then sudo flatpak install lab org.example.Notes"

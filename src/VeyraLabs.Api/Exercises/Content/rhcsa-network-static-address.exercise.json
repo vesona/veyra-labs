@@ -15,7 +15,7 @@
   "skills": [
     "networking"
   ],
-  "ticket": "The second network card, enp2s0, is not set up. Make a connection called {name} for it with the address 192.168.50.{host}/24, the gateway 192.168.50.1 and the DNS server 192.168.50.1. It must come up by itself at every start. Do not change the card you are connected through (enp1s0).",
+  "ticket": "The second network card, enp2s0, is not set up. Make a connection (the saved settings of a network card) called {name} for it with the address 192.168.50.{host}/24, the gateway 192.168.50.1 and the DNS server 192.168.50.1. It must come up by itself at every start. Do not change the card you are connected through (enp1s0).",
   "variables": {
     "name": [
       "storage-net",

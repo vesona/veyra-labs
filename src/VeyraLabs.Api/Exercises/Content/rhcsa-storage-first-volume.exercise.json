@@ -55,7 +55,7 @@
     "The layers of LVM, from disk to mounted folder"
   ],
   "hints": [
-    "The layers go: physical volume, volume group, logical volume, filesystem, mount. Each step has its own command.",
+    "A physical volume is a disk handed to LVM. A volume group is a pool made of them, and a logical volume is a piece of that pool. Then come the filesystem and the mount.",
     "The commands start with pv, vg and lv. man lvm lists them.",
     "pvcreate, vgcreate, lvcreate -n -L, mkfs.xfs, mkdir, then a line in /etc/fstab.",
     "sudo pvcreate /dev/vdc; sudo vgcreate vgfirst /dev/vdc; sudo lvcreate -n notes -L 400M vgfirst; sudo mkfs.xfs /dev/vgfirst/notes; sudo mkdir /mnt/notes; add '/dev/vgfirst/notes /mnt/notes xfs defaults 0 0' to /etc/fstab; sudo mount -a"

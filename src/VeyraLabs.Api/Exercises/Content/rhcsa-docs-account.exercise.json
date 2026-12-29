@@ -53,7 +53,7 @@
     "Read a command's own help for an option you do not remember"
   ],
   "hints": [
-    "Most commands list their options when asked for help.",
+    "Most commands list their options when you run them with --help.",
     "Ask the command that creates accounts for its help, and read down the list.",
     "Three options of useradd: the comment, the shell and the expiry date.",
     "sudo useradd -c {comment} -s /sbin/nologin -e {expires} {user}"

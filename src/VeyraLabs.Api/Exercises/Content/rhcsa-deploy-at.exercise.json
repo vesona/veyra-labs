@@ -55,7 +55,7 @@
     "Make sure the job service runs"
   ],
   "hints": [
-    "For something that runs once, cron is the wrong tool.",
+    "cron is for jobs that repeat. Another tool is made for jobs that run only once.",
     "at takes a time and reads the commands to run. Its service is atd.",
     "Enable and start atd, then give the command to at through a pipe, as root. atq lists what is waiting.",
     "sudo systemctl enable --now atd && echo /usr/local/bin/{name} | sudo at 23:00"

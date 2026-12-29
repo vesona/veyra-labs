@@ -16,7 +16,7 @@
     "boot-process",
     "systemd"
   ],
-  "ticket": "This server starts into the graphical target, but nobody uses a desktop on it. Make it start into the multi-user target from now on.",
+  "ticket": "This server starts into the graphical target (a target is the set of services a server starts), but nobody uses a desktop on it. Make it start into the multi-user target from now on.",
   "operations": [
     {
       "op": "rhcsa_systems_target",
@@ -48,7 +48,7 @@
     "What a machine starts into is called its default target.",
     "systemctl can show it and change it.",
     "get-default shows it; set-default changes what the next start does. isolate only changes now.",
-    "sudo systemctl set-default, then the name of the target for a server without a graphical desktop."
+    "sudo systemctl set-default multi-user.target"
   ],
   "rootCause": "The default target was graphical.",
   "takeaways": [

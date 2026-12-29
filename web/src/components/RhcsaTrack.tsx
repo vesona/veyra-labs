@@ -179,19 +179,21 @@ function Topic({ name, list, marks }: { name: string; list: Exercise[]; marks: M
         <b>{name}</b>
         {next && <span className="block text-sm text-muted">Next: <Link to={taskLink(next.id)} className="link">{next.title}</Link></span>}
       </span>
-      <span className="order-last col-span-2 flex flex-wrap gap-1" role="list" aria-label={`${name}, tasks by step`}>
+      <ul className="order-last col-span-2 flex flex-wrap gap-1" aria-label={`${name}, tasks by step`}>
         {list.map((e) => {
           const mark = marks.get(e.id) ?? (e.solved ? 'help' : undefined)
           const state = mark ? SQUARES[mark].says : 'not solved'
           return (
-            <Link key={e.id} role="listitem" to={taskLink(e.id)} title={`Step ${e.difficulty} of 4: ${e.title}, ${state}`}
-              aria-label={`Step ${e.difficulty}: ${e.title}, ${state}`}
-              className={cn('grid h-6 w-6 place-items-center border text-xs', mark ? SQUARES[mark].look : 'border-rule text-muted')}>
-              {e.difficulty}
-            </Link>
+            <li key={e.id}>
+              <Link to={taskLink(e.id)} title={`Step ${e.difficulty} of 4: ${e.title}, ${state}`}
+                aria-label={`Step ${e.difficulty}: ${e.title}, ${state}`}
+                className={cn('grid h-6 w-6 place-items-center border text-xs', mark ? SQUARES[mark].look : 'border-rule text-muted')}>
+                {e.difficulty}
+              </Link>
+            </li>
           )
         })}
-      </span>
+      </ul>
       <span className="text-right text-sm text-muted tabular-nums">{solved} of {list.length}</span>
     </li>
   )

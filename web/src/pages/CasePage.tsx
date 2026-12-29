@@ -296,7 +296,7 @@ function Room({ story }: { story: Case }) {
         <h1 className="font-serif text-lg font-semibold">{story.title}</h1>
         {done
           ? <p className="text-sm font-semibold text-good">Job done, and it is safe.</p>
-          : <p className="text-sm text-muted">{story.questions.length ? `${found.length} of ${clues} clues read` : 'P shows the job on your phone'}</p>}
+          : <p className="text-sm text-muted">{story.questions.length ? `${found.length} of ${clues} clues read` : `${fingers() ? 'The Phone button' : keyName('p')} shows the job${fingers() ? '' : ' on your phone'}`}</p>}
       </Corner>}
       {!open && !ending && incoming.length > seen && <Notice key={incoming.length} from={incoming[incoming.length - 1].from} text={incoming[incoming.length - 1].text} open={() => setOpen('phone')} />}
       {ending === 'shown' && !open && (

@@ -39,7 +39,8 @@
       "type": "handbook_private",
       "label": "People outside the team cannot read it",
       "collateral": true
-    }
+    },
+    { "id": "unwritable", "type": "handbook_unwritable", "label": "The guide is still read-only for the team and owned by root", "collateral": true }
   ],
   "hints": [
     "The file's own permissions are only part of it. Look at the folders above it: ls -ld /srv/handbook /srv/handbook/guides.",

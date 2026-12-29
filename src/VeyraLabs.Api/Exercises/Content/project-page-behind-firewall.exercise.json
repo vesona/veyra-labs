@@ -72,6 +72,7 @@
         "port": "{port}"
       }
     },
+    { "id": "folder", "type": "page_from_folder", "label": "The page served is the copy in /srv/www (the check adds a line to it for a moment)", "args": { "port": "{port}" } },
     { "id": "private", "type": "listens_locally", "label": "The port answers on 127.0.0.1 only", "args": { "port": "{port}" } },
     {
       "id": "active",

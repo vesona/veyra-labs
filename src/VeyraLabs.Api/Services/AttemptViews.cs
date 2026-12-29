@@ -47,6 +47,7 @@ public sealed partial class AttemptService
         {
             WritingOptional = a.WritingOptional,
             Job = definition?.WritingOptional == true,
+            Exam = ExamOf(a, exercise, Shown(a.ResultJson) is { Asking: false } done ? done : null),
             TicketNote = definition?.AsksForNote == true,
             Project = exercise is { Project: true }
                 ? new(exercise.Deliverables, exercise.Constraints, exercise.Checks.Select(c => c.Label).ToArray(), exercise.Script is { } script ? script.Language ?? "bash" : null,

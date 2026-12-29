@@ -224,6 +224,7 @@ public sealed partial class Walkthroughs(AttemptService attempts, TerminalRegist
         plan = WalkPlan.For(exercise);
         return attempt.Status != "active" ? "This attempt is no longer active."
             : attempt.LabId is not null ? "Walkthroughs run on the simulated server only, for now."
+            : exercise.Exam is not null ? "A mock exam has no walkthrough."
             : exercise.Project ? "A project is yours to design, so it has no walkthrough."
             : plan.Length == 0 ? "This problem has no tested solution to play."
             : "";

@@ -114,6 +114,8 @@ public sealed class TerminalHub(TerminalRegistry terminals, AttemptService attem
             var labId = free ? attemptId[4..] : store.FindAttempt(attemptId)?.LabId;
             await terminals.OpenAsync(Context.ConnectionId, target,
                 Clamp(columns, 20, 500), Clamp(rows, 5, 200), Context.ConnectionAborted, labId, free ? "" : attemptId);
+            // A mock exam's terminal stops listening when its time is up, so late work cannot count.
+            Context.Items["ends"] = free ? null : attempts.ExamEnds(attemptId);
             // Read once for each terminal, not on every key.
             if (terminals.Get(Context.ConnectionId) is Veyra.Labs.Simulated.SimTerminal simulated)
             {
@@ -124,7 +126,11 @@ public sealed class TerminalHub(TerminalRegistry terminals, AttemptService attem
         catch (LabException e) { throw new HubException(e.Message); }
     }
 
-    public void Input(string data) => terminals.Get(Context.ConnectionId)?.Write(data);
+    public void Input(string data)
+    {
+        if (Context.Items.TryGetValue("ends", out var ends) && ends is DateTimeOffset end && DateTimeOffset.UtcNow > end) return;
+        terminals.Get(Context.ConnectionId)?.Write(data);
+    }
 
     public void Resize(int columns, int rows) => terminals.Get(Context.ConnectionId)?.Resize(Clamp(columns, 20, 500), Clamp(rows, 5, 200));
 

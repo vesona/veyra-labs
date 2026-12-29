@@ -66,6 +66,8 @@ public sealed record ExerciseDefinition
     public bool WritingOptional { get; init; }
     /// <summary>A scripting task: the learner writes a script, and its cases are the requirements.</summary>
     public ScriptTask? Script { get; init; }
+    /// <summary>A timed mock exam: many tasks on one server, with no help until it is handed in. See ExamSpec.</summary>
+    public ExamSpec? Exam { get; init; }
 }
 
 /// <summary>
@@ -176,6 +178,8 @@ public sealed partial class ExerciseLibrary
             var def = JsonSerializer.Deserialize(ExerciseBases.Expand(json), DefinitionJson.Default.ExerciseDefinition)
                       ?? throw new InvalidDataException("Empty exercise definition.");
             // A scripting task is checked case by case, so its cases are its checks.
+            // An exam's solution is written task by task.
+            if (def.Exam is { } exam && def.Solution.Length == 0) def = def with { Solution = [.. exam.Tasks.SelectMany(t => t.Solution)] };
             return def.Script is null ? def
                 : def with { Checks = [.. def.Script.Cases.Select(c => new CheckSpec { Id = c.Id, Type = ScriptCheck, Label = c.Label })] };
         }
@@ -281,6 +285,10 @@ public sealed partial class ExerciseLibrary
             Interview = def.Interview is not { } talk ? null : new(FillPerson(talk.User), FillPerson(talk.Manager)),
             TicketNote = def.TicketNote is not { } note ? null : new(note.Points.Select(p => p with { Words = p.Words.Select(Fill).ToArray() }).ToArray(), Fill(note.Example)),
             RootCause = Fill(def.RootCause),
+            Exam = def.Exam is not { } paper ? null : paper with
+            {
+                Tasks = [.. paper.Tasks.Select(t => t with { Text = Fill(t.Text), Solution = [.. t.Solution.Select(Fill)] })],
+            },
             Hints = def.Hints.Select(Fill).ToArray(),
             Solution = def.Solution.Select(Fill).ToArray(),
             Approaches = def.Approaches.Select(a => new Approach(Fill(a.How), Fill(a.When), a.Solution?.Select(Fill).ToArray())).ToArray(),
@@ -302,7 +310,8 @@ public sealed partial class ExerciseLibrary
         Require(def.Difficulty is >= 1 and <= 4, "difficulty must be 1 to 4.");
         Require(def.Operations.Length > 0 || def.Script is not null, "needs at least one operation.");
         Require(def.Checks.Any(c => !c.Collateral), "needs at least one success condition.");
-        Require(def.Hints.Length > 0, "needs a hint ladder.");
+        Require(def.Exam is null ? def.Hints.Length > 0 : def.Hints.Length == 0, "needs a hint ladder, and an exam has none.");
+        if (def.Exam is { } exam) ExamSpec.Validate(def, exam, Require);
         Require(def.Skills.Length > 0, "needs at least one skill.");
         Require(!def.Project || def.Deliverables.Length > 0, "a project needs deliverables.");
         Require(def.Variables.Values.All(v => v.Length > 0), "a variable has no values.");

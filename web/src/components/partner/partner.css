@@ -6,6 +6,8 @@
 body:has(.partner:not([data-hidden])) .partner-room:not(:has(main[data-fill])) { padding-right: max(var(--partner-space, 0px), var(--partner-gutter)); }
 
 .partner[data-hidden] { visibility: hidden; }
+/* A mock exam has no help. */
+body:has([data-exam-running]) .partner { visibility: hidden; }
 .partner {
   position: fixed; z-index: 35; overflow: hidden; contain: layout paint;
   background: var(--surface); color: var(--ink); border-left: 3px solid var(--accent);

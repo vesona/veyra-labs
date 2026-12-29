@@ -143,6 +143,7 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
         if (attempt.Status != "active") throw new LabException("This attempt is no longer active.", 409);
         var exercise = attempts.Exercise(attempt);
         if (exercise.Project) throw new LabException("A project has its brief instead.", 409);
+        if (exercise.Exam is not null) throw new LabException("There is nobody to ask during a mock exam.", 409);
         var (user, manager, answers) = Of(exercise, attempt.Seed);
         var everyone = request.Person == "user" ? user : request.Person == "manager" ? manager
             : throw new LabException("There is nobody of that name.", 404);

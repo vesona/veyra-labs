@@ -52,6 +52,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
 
     public async Task<Prepared> PrepareAsync(HelperRequest request, CancellationToken cancel)
     {
+        attempts.RefuseDuringExam();
         var mode = request.Mode == "stuck" ? "stuck" : "ask";
         var question = (request.Question ?? "").Trim();
         if (question.Length is 0 or > MaximumQuestion) throw new LabException($"Ask a question of up to {MaximumQuestion} characters.");

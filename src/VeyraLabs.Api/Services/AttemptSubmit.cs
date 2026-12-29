@@ -79,7 +79,8 @@ public sealed partial class AttemptService
             Judgment = exercise.Judgment,
             Approaches = exercise.Approaches,
             // A script has no list of commands to show.
-            Solution = exercise.Script is null ? exercise.Solution : [],
+            // An exam's solution is shown task by task.
+            Solution = exercise.Script is null && exercise.Exam is null ? exercise.Solution : [],
             // A walkthrough's note would only repeat what the app just did.
             Note = walked ? null : TicketNotes.Of(exercise, writeUp, People.Heard(store.Events(id))),
             Layers = walked || !exercise.Layers ? null : NetworkLayers.Of(steps),

@@ -60,6 +60,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
     public bool Job { get; init; }
     /// <summary>The system this problem's skills count under, when it is not the one chosen.</summary>
     public string? CountedUnder { get; init; }
+    /// <summary>Set for a timed mock exam: its clock and tasks.</summary>
+    public ExamView? Exam { get; init; }
 }
 
 /// <summary>Whether a simulated server does what its ticket asks right now. No labels, which would give the cause away.</summary>

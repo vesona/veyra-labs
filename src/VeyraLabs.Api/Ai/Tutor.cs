@@ -83,6 +83,7 @@ public sealed class Tutor(AiClient ai, Store store, AttemptService attempts, Exe
     {
         var text = (question ?? "").Trim();
         if (text.Length is 0 or > 2000) throw new LabException("Ask a question of up to 2000 characters.");
+        attempts.RefuseDuringExam();
         var attempt = Finished(attemptId);
         var settings = Settings;
         var model = await ai.ResolveModelAsync(settings, cancel);

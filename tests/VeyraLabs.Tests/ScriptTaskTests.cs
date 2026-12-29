@@ -47,6 +47,10 @@ public sealed class ScriptTaskTests
     [InlineData("script-safe-cleanup", "[ -d \"$1\" ] || exit 2\nfind \"$1\" \\( -name '*.tmp' -o -name '*.bak' \\) -print -exec rm -rf {} +\n", "old")]
     // Moving straight in replaces reports with the same name.
     [InlineData("script-collect-reports", "mkdir -p \"$2\"\nfind \"$1\" -name \"*.csv\" -exec mv {} \"$2\" \\;\n", "clash")]
+    // Any line that mentions ERROR is counted.
+    [InlineData("script-error-summary", "[ -d \"$1\" ] || exit 2\nr=$(cat \"$1\"/*.log 2>/dev/null | grep ERROR | awk '{print $3}' | sort | uniq -c | sort -k1,1nr -k2,2 | awk '{print $2, $1}')\necho \"${r:-no errors}\"\n", "count")]
+    // uniq without sorting first.
+    [InlineData("script-error-summary", "r=$(cat \"$1\"/*.log 2>/dev/null | awk '$4==\"ERROR\"{print $3}' | uniq -c | sort -k1,1nr -k2,2 | awk '{print $2, $1}')\necho \"${r:-no errors}\"\n", "count")]
     public void Grading_looks_at_what_the_script_does(string id, string script, string failing)
     {
         var graded = Grade(ExerciseLibrary.Instantiate(Library.Find(id)!, 1), script);
@@ -69,6 +73,8 @@ public sealed class ScriptTaskTests
     [InlineData("script-safe-cleanup", "dir=$1\n[[ -n $dir && -d $dir ]] || exit 2\ncd -- \"$dir\" || exit 2\nshopt -s globstar nullglob dotglob\nfor f in **/*.tmp **/*.bak; do\n  [[ -f $f ]] || continue\n  printf \"%s\\n\" \"$f\"\n  [[ $2 == --dry-run ]] || rm -f -- \"$f\"\ndone\nexit 0\n")]
     // A glob, and a counter for names that are taken.
     [InlineData("script-collect-reports", "[ -d \"$1\" ] || exit 1\nmkdir -p \"$2\"\nshopt -s globstar nullglob\nfor f in \"$1\"/**/*.csv; do\n  b=${f##*/}; t=\"$2/$b\"; i=0\n  while [[ -e $t ]]; do ((i++)); t=\"$2/${b%.csv}-$i.csv\"; done\n  mv \"$f\" \"$t\"\ndone\n")]
+    // awk counts, sort orders.
+    [InlineData("script-error-summary", "cd -- \"$1\" 2>/dev/null || exit 2\nawk '$4 == \"ERROR\" { n[$3]++ } END { for (s in n) print s, n[s] }' *.log /dev/null 2>/dev/null | sort -k2,2nr -k1,1 > /tmp/r.$$\nif [ -s /tmp/r.$$ ]; then cat /tmp/r.$$; else echo \"no errors\"; fi\nrm -f /tmp/r.$$\n")]
     public void Another_way_of_reporting_is_as_good(string id, string script)
     {
         var graded = Grade(ExerciseLibrary.Instantiate(Library.Find(id)!, 1), script);

@@ -1,0 +1,100 @@
+{
+  "id": "script-error-summary",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Which service is failing?",
+  "category": "Scripting",
+  "difficulty": 2,
+  "estimatedMinutes": 25,
+  "ticket": "Several services write logs into one folder. Write errors.sh to count the errors for each service, so we know where to look first.",
+  "learningObjectives": [
+    "Read several log files at once",
+    "Count by a column",
+    "Cope with empty files and empty results"
+  ],
+  "skills": [
+    "linux-files"
+  ],
+  "prerequisites": [
+    "Reading a log file",
+    "Pipes"
+  ],
+  "deliverables": [
+    "errors.sh FOLDER prints SERVICE COUNT for each service with errors in the .log files"
+  ],
+  "constraints": [
+    "Each line is: date time service level message",
+    "Count a line when its level is ERROR",
+    "Most errors first, then by service name",
+    "If there are no errors, print: no errors",
+    "A folder that is not there ends with exit code 2"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "file": "/home/student/errors.sh",
+    "starter": "#!/bin/bash\n",
+    "command": "bash errors.sh logs",
+    "setup": "mkdir -p /home/student/logs\ncat > /home/student/logs/monday.log <<'LOG'\n2026-03-10 02:11:04 billing ERROR card gateway timed out\n2026-03-10 02:11:04 search INFO request finished\n2026-03-10 02:11:04 mail ERROR relay refused\n2026-03-10 02:11:04 search ERROR index is locked\n2026-03-10 02:11:04 billing INFO last ERROR cleared\nLOG\ncat > /home/student/logs/tuesday.log <<'LOG'\n2026-03-10 02:11:04 billing ERROR card gateway timed out\n2026-03-10 02:11:04 search WARN request finished\n2026-03-10 02:11:04 search ERROR index is locked\n2026-03-10 02:11:04 billing ERROR card gateway timed out\n2026-03-10 02:11:04 portal INFO request finished\nLOG\n: > /home/student/logs/wednesday.log\ncat > /home/student/logs/README.txt <<'LOG'\n2026-03-10 02:11:04 portal ERROR an example line\nLOG\nchown -R student:student /home/student\ncat > /root/errors.sh <<'HELP'\n# expect FOLDER LINES: runs the script as the student and compares what it prints.\nexpect() {\n    cd /home/student\n    out=$(sudo -u student bash errors.sh \"$1\" 2>/tmp/script.err)\n    code=$?\n    out=$(printf '%s\\n' \"$out\" | tr '\\t' ' ' | sed 's/  */ /g; s/^ //; s/ $//')\n    [ \"$out\" = \"$2\" ] || printf 'It printed:\\n%s\\nExpected:\\n%s\\n' \"$out\" \"$2\"\n    [ $code -eq 0 ] || echo \"It exited with $code. Expected 0.\"\n    [ \"$out\" = \"$2\" ] && [ $code -eq 0 ]\n}\nHELP\n",
+    "cases": [
+      {
+        "id": "count",
+        "label": "Errors are counted across the logs, most first",
+        "test": ". /root/errors.sh\nexpect logs $'billing 3\\nsearch 2\\nmail 1'\n"
+      },
+      {
+        "id": "ties",
+        "label": "Equal counts go by service name",
+        "test": ". /root/errors.sh\nmkdir /tmp/ties\ncat > /tmp/ties/a.log <<'LOG'\n2026-03-10 02:11:04 web ERROR request finished\n2026-03-10 02:11:04 dns ERROR request finished\n2026-03-10 02:11:04 api ERROR request finished\n2026-03-10 02:11:04 web INFO request finished\nLOG\nexpect /tmp/ties $'api 1\\ndns 1\\nweb 1'\n"
+      },
+      {
+        "id": "none",
+        "label": "Empty files and no errors are handled",
+        "test": ". /root/errors.sh\nmkdir /tmp/quiet /tmp/bare; : > /tmp/quiet/a.log\ncat > /tmp/quiet/b.log <<'LOG'\n2026-03-10 02:11:04 web INFO no ERROR today\nLOG\nexpect /tmp/quiet 'no errors' && expect /tmp/bare 'no errors'\n"
+      },
+      {
+        "id": "space",
+        "label": "Names with spaces and a missing last newline work",
+        "test": ". /root/errors.sh\nmkdir '/tmp/old logs'\nprintf '%s\\n%s' '2026-03-10 02:11:04 web ERROR request finished' '2026-03-10 02:11:04 web ERROR request finished' > '/tmp/old logs/web server.log'\nexpect '/tmp/old logs' 'web 2'\n"
+      },
+      {
+        "id": "missing",
+        "label": "A missing folder ends with 2",
+        "test": "cd /home/student\nout=$(sudo -u student bash errors.sh nowhere 2>/tmp/script.err); code=$?\n[ $code -eq 2 ] || { echo \"It exited with $code. Expected 2.\"; exit 1; }\n[ -z \"$out\" ] || { echo \"It printed: $out\"; exit 1; }\n"
+      }
+    ],
+    "solution": "#!/bin/bash\n[ -d \"$1\" ] || { echo \"no such folder: $1\" >&2; exit 2; }\nresult=$(find \"$1\" -maxdepth 1 -type f -name '*.log' -exec awk '$4 == \"ERROR\" { print $3 }' {} \\; |\n    sort | uniq -c | sort -k1,1nr -k2,2 | awk '{ print $2, $1 }')\necho \"${result:-no errors}\"\n"
+  },
+  "hints": [
+    "With spaces between the columns, awk's $3 is the service and $4 is the level.",
+    "sort | uniq -c counts equal lines that are next to each other.",
+    "sort -k1,1nr -k2,2 puts the biggest count first and breaks ties by name.",
+    "Keep the result in a variable. ${result:-no errors} gives the message when it is empty."
+  ],
+  "rootCause": "One way:\n\n#!/bin/bash\n[ -d \"$1\" ] || { echo \"no such folder: $1\" >&2; exit 2; }\nresult=$(find \"$1\" -maxdepth 1 -type f -name '*.log' -exec awk '$4 == \"ERROR\" { print $3 }' {} \\; |\n    sort | uniq -c | sort -k1,1nr -k2,2 | awk '{ print $2, $1 }')\necho \"${result:-no errors}\"",
+  "approaches": [
+    {
+      "how": "Read each file in Bash and count in an array.",
+      "when": "When the script has to do more with each line.",
+      "solution": [
+        "[ -d \"$1\" ] || exit 2",
+        "declare -A count",
+        "for file in \"$1\"/*.log; do",
+        "    [ -f \"$file\" ] || continue",
+        "    while read -r day time service level rest || [ -n \"$service\" ]; do",
+        "        [ \"$level\" = ERROR ] && count[$service]=$((${count[$service]:-0} + 1))",
+        "    done < \"$file\"",
+        "done",
+        "[ ${#count[@]} -eq 0 ] && { echo \"no errors\"; exit 0; }",
+        "for service in \"${!count[@]}\"; do echo \"$service ${count[$service]}\"; done | sort -k2,2nr -k1,1"
+      ]
+    }
+  ],
+  "takeaways": [
+    "The word ERROR in a message is not an error line.",
+    "Test with an empty file.",
+    "Say so when there is nothing to report."
+  ]
+}

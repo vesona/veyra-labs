@@ -43,8 +43,9 @@
     {
       "id": "timer",
       "type": "rhcsa_system_timer",
-      "label": "An enabled timer runs {name} every {every} minutes",
+      "label": "An enabled timer runs {name} as root every {every} minutes",
       "args": {
+        "user": "root",
         "path": "/usr/local/bin/{name}",
         "minutes": "{every}"
       },

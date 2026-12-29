@@ -89,10 +89,21 @@ public sealed class RhcsaGradingTests
             "sudo systemctl enable --now autofs"]),
         ["first-firewall: in force first, then saved"] = new("network-firewall-first", ["sudo firewall-cmd --add-service=http", "sudo firewall-cmd --runtime-to-permanent"]),
         // Near misses (12-29): these were refused.
+        ["a timer counted from the start"] = new("deploy-timer", [Solution,
+            "sudo sed -i 's#^OnCalendar=.*#OnBootSec=1min\\nOnUnitActiveSec={every}min#' /etc/systemd/system/{name}.timer", "sudo systemctl daemon-reload", "sudo systemctl restart {name}.timer"]),
+        ["one time server given with pool"] = new("docs-time-source", ["sudo sed -i 's/^pool .*/pool {server} iburst/' /etc/chrony.conf", "sudo systemctl restart chronyd"]),
         ["swap on a logical volume"] = new("storage-swap", ["sudo vgcreate vgswap /dev/{disk}", "sudo lvcreate -n more -L {mib}M vgswap", "sudo mkswap /dev/vgswap/more",
             "echo '/dev/vgswap/more none swap defaults 0 0' | sudo tee -a /etc/fstab", "sudo swapon -a"]),
         ["autofs map with -fstype=nfs"] = new("network-autofs-direct", ["echo '/- /etc/auto.data' | sudo tee -a /etc/auto.master",
             "echo '/data/{share} -fstype=nfs,rw serverb:/shares/{share}' | sudo tee /etc/auto.data", "sudo systemctl enable --now autofs"]),
+        ["a script that uses HOSTNAME and ls"] = new("scripts-sysreport", [
+            "printf '#!/bin/bash\\necho \"host: $HOSTNAME\" > /root/sysreport.txt\\necho \"shells: $(grep -c bash$ /etc/passwd)\" >> /root/sysreport.txt\\necho \"confs: $(ls -d /etc/*.conf | wc -l)\" >> /root/sysreport.txt\\n' | sudo tee /usr/local/bin/sysreport",
+            "sudo chmod +x /usr/local/bin/sysreport"]),
+        ["a key with its own file name, named in the ssh settings"] = new("security-ssh-keys", ["ssh-keygen -N \"\" -f ~/.ssh/jobkey", "ssh-copy-id -i ~/.ssh/jobkey.pub student@serverb", "yes", "student",
+            "printf 'Host serverb\\n  IdentityFile ~/.ssh/jobkey\\n' > ~/.ssh/config", "chmod 600 ~/.ssh/config"]),
+        ["a signal sent with systemctl kill"] = new("systems-signal", ["sudo systemctl kill -s USR1 {name}"]),
+        ["copies made with cp -t"] = new("tools-find-files", ["sudo mkdir /root/mlopez-files", "sudo find /srv/projects -user mlopez -type f -exec cp -a -t /root/mlopez-files {} +",
+            "sudo find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt", "sudo find /srv/projects -name '*.tmp' -type f -mtime +30 -delete"]),
         ["umask in /etc/bashrc"] = new("users-shared-umask", ["echo 'umask {mask}' | sudo tee -a /etc/bashrc"]),
         ["a sudo rule file with mode 0644"] = new("users-sudo-group", ["sudo groupadd {group}", "sudo gpasswd -a {who} {group}", "echo '%{group} ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/{group}"]),
     };
@@ -138,6 +149,10 @@ public sealed class RhcsaGradingTests
             "sudo mkdir -p /remote/{share}", "echo 'serverb:/shares/{share} /remote/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"], "auto"),
         ["first-firewall: the other zone"] = new("network-firewall-first", ["sudo firewall-cmd --permanent --zone=dmz --add-service=http", "sudo firewall-cmd --reload"], "web"),
         // Near misses (12-29): these passed.
+        ["the timer runs the script as another user"] = new("deploy-timer", [Solution, "sudo sed -i 's/^Type=oneshot/&\\nUser=student/' /etc/systemd/system/{name}.service", "sudo systemctl daemon-reload"], "timer"),
+        ["OnCalendar outside [Timer]"] = new("deploy-timer", [Solution, "sudo sed -i '/^.Timer.$/d' /etc/systemd/system/{name}.timer", "sudo systemctl daemon-reload", "sudo systemctl restart {name}.timer"], "timer"),
+        ["the journal limit in KiB"] = new("docs-journal-size", ["sudo mkdir -p /etc/systemd/journald.conf.d", "printf '[Journal]\\nSystemMaxUse={mib}K\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf"], "limit"),
+        ["an existing account changed as well"] = new("docs-password-policy", [Solution, "sudo chage -M {days} student"], "kept"),
         ["ext4 volume on the wrong disk"] = new("files-ext4", ["sudo vgcreate {group} /dev/vdb", "sudo lvcreate -n {volume} -L {mib}M {group}", "sudo mkfs.ext4 /dev/{group}/{volume}",
             "sudo mkdir -p /srv/{folder}", "echo '/dev/{group}/{volume} /srv/{folder} ext4 defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"], "size"),
         ["first volume on the wrong disk"] = new("storage-first-volume", ["sudo vgcreate {group} /dev/vdb", "sudo lvcreate -n {volume} -L {mib}M {group}"], "group"),
@@ -161,9 +176,18 @@ public sealed class RhcsaGradingTests
         ["/etc/hosts replaced instead of added to"] = new("network-hostname", ["sudo hostnamectl set-hostname {name}.lab.example", "echo '172.25.250.11 files.lab.example' | sudo tee /etc/hosts"], "hosts"),
         ["everything let in"] = new("network-firewall-ports", ["sudo firewall-cmd --set-default-zone=trusted"], "narrow"),
         ["everything let in, first task"] = new("network-firewall-first", ["sudo firewall-cmd --set-default-zone=trusted"], "narrow"),
+        ["a name found inside another name"] = new("scripts-check-users", [
+            "printf '#!/bin/bash\\nfor n in $(cat \"$1\"); do\\n  if grep -q \"$n\" /etc/passwd; then echo \"$n: present\"; else echo \"$n: missing\"; fi\\ndone\\n' | sudo tee /usr/local/bin/check-users",
+            "sudo chmod +x /usr/local/bin/check-users"], "users"),
+        ["the whole context instead of the type"] = new("security-selinux-contexts", [Solution, "ls -dZ /var/www/html > /home/student/folder-type.txt"], "folder"),
         ["one command more than asked"] = new("users-sudo-commands", ["echo '{who} ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd, /usr/bin/vim' | sudo tee /etc/sudoers.d/{who}"], "only"),
         ["the new developer may edit files as root"] = new("software-new-developer", [Solution, "echo '{who} ALL=(ALL) NOPASSWD: /usr/sbin/tuned-adm, /usr/bin/vi' | sudo tee /etc/sudoers.d/{who}"], "only"),
+        ["the contractor's password locked, a key still works"] = new("systems-contractor-cleanup", ["sudo usermod -L {user}"], "closed"),
         ["the old owner's password locked, a key still works"] = new("users-handover", ["sudo usermod -L {old}"], "closed"),
+        ["the whole process list as the answer"] = new("systems-cpu-hog", ["ps aux | sudo tee /root/hog.txt", "sudo systemctl disable --now {name}"], "named"),
+        ["ordinary messages left in"] = new("systems-journal-errors", ["sudo journalctl -u {name} | grep -v finished | sudo tee /root/errors.txt"], "only"),
+        ["Nice= without [Service]"] = new("systems-priority", ["sudo mkdir -p /etc/systemd/system/{name}.service.d", "echo 'Nice={nice}' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf",
+            "sudo systemctl daemon-reload", "sudo systemctl restart {name}"], "nice"),
         ["umask in each home that exists today"] = new("users-shared-umask", ["for u in omar student; do echo 'umask {mask}' | sudo tee -a /home/$u/.bashrc; done", "echo 'umask {mask}' | sudo tee -a /root/.bashrc"], "later"),
     };
 

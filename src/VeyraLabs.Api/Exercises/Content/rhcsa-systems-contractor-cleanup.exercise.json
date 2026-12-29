@@ -94,8 +94,9 @@
     {
       "id": "closed",
       "type": "rhcsa_combined_no_login",
-      "label": "Nobody can log in as {user}",
+      "label": "Nobody can log in as {user}, not even with an SSH key",
       "args": {
+        "key": "yes",
         "user": "{user}"
       },
       "ifNotMet": "`sudo passwd -S` and `sudo chage -l` show whether the account can still be used. A locked password alone does not stop a key sign-in."

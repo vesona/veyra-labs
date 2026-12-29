@@ -51,8 +51,8 @@
     },
     {
       "id": "named",
-      "type": "rhcsa_system_file_has",
-      "label": "/root/hog.txt names the program", "ifNotMet": "`sudo cat /root/hog.txt`. It should hold the program's name as `ps` shows it.",
+      "type": "rhcsa_system_file_names",
+      "label": "/root/hog.txt holds one line that names the program", "ifNotMet": "`sudo cat /root/hog.txt`. It should hold only the program's name, as `ps` shows it, not a whole list.",
       "args": {
         "path": "/root/hog.txt",
         "text": "{name}"

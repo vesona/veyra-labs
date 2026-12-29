@@ -54,7 +54,7 @@
       "label": "/root/errors.txt leaves out the ordinary messages", "ifNotMet": "Ordinary messages are in your file too. `journalctl` can show only one priority and worse.",
       "args": {
         "path": "/root/errors.txt",
-        "text": "finished"
+        "text": "finished,starting,connected"
       }
     }
   ],

@@ -6,7 +6,7 @@
   "difficulty": 3,
   "estimatedMinutes": 20,
   "simulated": true,
-  "ticket": "Nobody on this server can reach the file server at 10.20.0.10, noticed {when}. The internet still works from here. The network notes are in network.txt in your home folder. Get the file server answering, also after a restart. The checks read what netplan would set at the next start.",
+  "ticket": "Nobody on this server has been able to reach the file server at 10.20.0.10 since {when}. The internet still works from here. The network notes are in network.txt in your home folder. Get the file server answering, also after a restart. The checks read what netplan would set at the next start.",
   "learningObjectives": [
     "Read a route table and predict where a packet goes",
     "Add a route that survives a restart"
@@ -20,7 +20,7 @@
   "variables": {
     "when": [
       "this morning",
-      "since last night"
+      "last night"
     ]
   },
   "operations": [

@@ -6,7 +6,7 @@
   "difficulty": 3,
   "estimatedMinutes": 25,
   "simulated": true,
-  "ticket": "One file server, 10.20.0.10, has not answered this server, noticed {when}. The other one, 10.20.0.11, on the same network answers. The network notes are in network.txt. Get 10.20.0.10 answering, also after a restart. The checks read what netplan would set at the next start.",
+  "ticket": "One file server, 10.20.0.10, has not answered this server since {when}. The other one, 10.20.0.11, on the same network answers. The network notes are in network.txt. Get 10.20.0.10 answering, also after a restart. The checks read what netplan would set at the next start.",
   "learningObjectives": [
     "Choose between routes by the longest prefix",
     "Remove a route that no longer belongs"
@@ -20,7 +20,7 @@
   "variables": {
     "when": [
       "this morning",
-      "since last night"
+      "last night"
     ]
   },
   "operations": [

@@ -150,19 +150,21 @@ export function finish(shift: Shift, claim: 'done' | 'back', text: string): Shif
 
 const CAUSE: Record<Snag, (c: Change) => string> = {
   none: () => 'Nothing was waiting to go wrong tonight.',
-  secured: (c) => `Port ${c.kind === 'move' ? c.to : ''} still had port security on, and remembered a device that used to be there.`,
-  badport: (c) => `Port ${c.kind === 'move' ? c.to : ''} is faulty: much of what goes through it has to be sent again.`,
-  'unsaved-1': (c) => `Somebody had put a port right on ${SITES[c.site].switch} and not saved it, so a restart would undo it.`,
-  'unsaved-2': (c) => `Somebody had put a port right on ${SITES[c.site].switch} and not saved it, so a restart would undo it.`,
+  secured: (c) => `Port ${c.kind === 'move' ? c.to : ''} still had port security on, and remembered a device that used to be there. show port-security, run before the move, lists it.`,
+  badport: (c) => `Port ${c.kind === 'move' ? c.to : ''} is faulty: much of what goes through it has to be sent again. show interfaces counters counts its errors.`,
+  'unsaved-1': (c) => unsavedCause(c),
+  'unsaved-2': (c) => unsavedCause(c),
 }
+const unsavedCause = (c: Change) => `Somebody had put a port right on ${SITES[c.site].switch} and not saved it, so a restart would undo it. Comparing show running-config with show startup-config before the restart shows it.`
 
 export function gradeNight(shift: Shift): { results: Result[]; score: number; causes: string[] } {
   const night = shift.night!, c = changeOf(night), site = shift.company.sites[c.site]
   const red = failing(shift.company), exposed = safety(shift.company).filter((w) => w.includes('visitors'))
   const back = asBefore(site, night.before) && saved(site)
   const ended = night.claim === 'done' ? done(shift) : back
+  // A night left alone is not scored, and each line says so.
   const row = (name: string, of: number, ok: boolean, yes: string, no: string): Result =>
-    ({ name, of, ok: night.touched && ok, points: night.touched && ok ? of : 0, detail: !night.touched ? '' : ok ? yes : no })
+    ({ name, of, ok: night.touched && ok, points: night.touched && ok ? of : 0, detail: !night.touched ? 'Not scored.' : ok ? yes : no })
   const results = [
     row('Left working', 40, !red.length && !exposed.length, 'Everything people need works.', [...red.map((r) => `${r.title} is ${state(r, shift.company)}.`), ...exposed].join(' ')),
     row(night.claim === 'done' ? 'Change finished' : 'Put back as it was', 25, ended,

@@ -64,15 +64,15 @@
         "test": ". /root/expect.sh\nmv site 'my site'\nmv backups 'old copies'\nbackup 'my site' 'old copies' 2026-03-10\nsame 'The new backup holds' \"$(files 'old copies/backup-2026-03-10')\" \"$(files 'my site')\"\nsame 'It holds' \"$(ls 'old copies' | grep -c '^backup-2')\" 3\n[ $bad -eq 0 ]"
       }
     ],
-    "solution": "if [ ! -d \"$1\" ]; then\n    echo \"no such folder: $1\" >&2\n    exit 1\nfi\nmkdir -p \"$2\"\nrm -rf \"$2/backup-$3\"\ncp -r \"$1\" \"$2/backup-$3\"\n# Dates written as YYYY-MM-DD sort oldest first.\nall=(\"$2\"/backup-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])\nfor ((i = 0; i < ${#all[@]} - 3; i++)); do\n    rm -rf \"${all[i]}\"\ndone\n"
+    "solution": "if [ ! -d \"$1\" ]; then\n    echo \"no such folder: $1\" >&2\n    exit 1\nfi\nrm -rf \"$2/backup-$3\"\nmkdir -p \"$2/backup-$3\"\ncp -r \"$1/.\" \"$2/backup-$3\" || exit 1\n# Dates written as YYYY-MM-DD sort oldest first.\nall=(\"$2\"/backup-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])\nfor ((i = 0; i < ${#all[@]} - 3; i++)); do\n    rm -rf \"${all[i]}\"\ndone\n"
   },
   "hints": [
     "Check that the source exists before anything else.",
     "cp -r into a folder that already exists puts a copy inside it. Remove today's copy first.",
-    "A pattern like \"$2\"/backup-[0-9]* lists the dated backups oldest first, because of how the dates are written.",
+    "A pattern like \"$2\"/backup-[0-9]* lists the dated backups oldest first, because of how the dates are written. Spell out the whole date, so that no other name fits.",
     "Put the matches in an array, all=(...). ${#all[@]} is how many there are, and all of them but the last three can go."
   ],
-  "rootCause": "One way:\n\nif [ ! -d \"$1\" ]; then\n    echo \"no such folder: $1\" >&2\n    exit 1\nfi\nmkdir -p \"$2\"\nrm -rf \"$2/backup-$3\"\ncp -r \"$1\" \"$2/backup-$3\"\n# Dates written as YYYY-MM-DD sort oldest first.\nall=(\"$2\"/backup-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])\nfor ((i = 0; i < ${#all[@]} - 3; i++)); do\n    rm -rf \"${all[i]}\"\ndone",
+  "rootCause": "One way:\n\nif [ ! -d \"$1\" ]; then\n    echo \"no such folder: $1\" >&2\n    exit 1\nfi\nrm -rf \"$2/backup-$3\"\nmkdir -p \"$2/backup-$3\"\ncp -r \"$1/.\" \"$2/backup-$3\" || exit 1\n# Dates written as YYYY-MM-DD sort oldest first.\nall=(\"$2\"/backup-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])\nfor ((i = 0; i < ${#all[@]} - 3; i++)); do\n    rm -rf \"${all[i]}\"\ndone",
   "approaches": [
     {
       "how": "List the backups with find, newest first, and remove from the fourth on.",
@@ -80,7 +80,8 @@
       "solution": [
         "[ -d \"$1\" ] || exit 1",
         "rm -rf \"$2/backup-$3\"",
-        "cp -a \"$1\" \"$2/backup-$3\"",
+        "mkdir -p \"$2/backup-$3\"",
+        "cp -a \"$1/.\" \"$2/backup-$3\" || exit 1",
         "find \"$2\" -maxdepth 1 -type d -name 'backup-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' | sort -r | tail -n +4 | while IFS= read -r old; do rm -rf \"$old\"; done"
       ]
     },
@@ -91,7 +92,7 @@
         "[ -d \"$1\" ] || exit 1",
         "rm -rf \"$2/backup-$3\"",
         "mkdir -p \"$2/backup-$3\"",
-        "cp -r \"$1/.\" \"$2/backup-$3\"",
+        "cp -r \"$1/.\" \"$2/backup-$3\" || exit 1",
         "find \"$2\" -maxdepth 1 -name 'backup-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' | sort | head -n -3 | xargs -r -d '\\n' rm -rf"
       ]
     }

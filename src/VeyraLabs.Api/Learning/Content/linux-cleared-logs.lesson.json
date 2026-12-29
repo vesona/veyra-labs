@@ -27,7 +27,7 @@
     {
       "title": "What survives",
       "text": [
-        "Logs already forwarded to a remote **log collector** cannot be erased from the server that sent them. Compare what the server still holds with what the collector received before the gap.",
+        "Clearing a server's logs does not touch the copies it already forwarded to a remote **log collector**. Compare what the server still holds with what the collector received before the gap.",
         "Check the login history too. Sign-in history is kept apart from the text logs, so it may survive if only they were cleared. On Ubuntu 26.04, `last` (from the `wtmpdb` package) reads `/var/log/wtmp.db`, and there is no `lastb`. On Rocky Linux, `last` reads `/var/log/wtmp` and `lastb` reads `/var/log/btmp`."
       ]
     }
@@ -64,7 +64,7 @@
         "Only the password attempts that had failed",
         "Only the rotated files still on that server"
       ],
-      "why": "Copies on a separate collector are out of reach of the compromised server."
+      "why": "Emptying the file on the server does not touch the copies on a separate collector."
     },
     {
       "id": "separate",

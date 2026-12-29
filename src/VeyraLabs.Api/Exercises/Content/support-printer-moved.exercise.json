@@ -108,7 +108,7 @@
   ],
   "rootCause": "The printer asked DHCP for an address and was given a new one. The queue still sent jobs to the old one. A reservation keeps the address from changing again.",
   "takeaways": [
-    "A job that stays in the queue has not reached the printer.",
+    "A job that stays in the queue has usually not reached the printer.",
     "A device that others must find needs an address that does not change."
   ],
   "cause": "The printer got a new address and the queue kept the old one",

@@ -14,11 +14,13 @@ public sealed partial class RhcsaVariantTests
     private static readonly ExerciseLibrary Library = new();
 
     // Changes a check does not see. The journal takes a smaller limit on purpose. These three storage tasks name a
-    // disk, but their checks do not ask which disk was used.
+    // disk, but their checks do not ask which disk was used. The journal task asks for a number; the program and the
+    // time only say where it is.
     private static readonly (string, string)[] NotGraded =
     [
         ("rhcsa-docs-journal-size", "mib"), ("rhcsa-files-ext4", "disk"), ("rhcsa-storage-lvm", "disk"),
         ("rhcsa-storage-first-volume", "disk"),
+        ("rhcsa-systems-journal-window", "name"), ("rhcsa-systems-journal-window", "from|to|at"),
     ];
 
     public static TheoryData<string> Varied() => [.. Library.BuiltIn

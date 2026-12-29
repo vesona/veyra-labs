@@ -1,0 +1,126 @@
+{
+  "id": "rhcsa-network-ipv6-gateway",
+  "os": "rocky",
+  "version": 1,
+  "title": "An IPv6 address from the network plan",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking"
+  ],
+  "ticket": "The network plan writes IPv6 addresses in full. For the card enp2s0 it says: address fd00:0050:0000:0000:0000:0000:0000:00{host}, prefix length 64, gateway fd00:0050:0000:0000:0000:0000:0000:0001. The gateway also answers DNS questions. Put all of this into the connection {name}, set by hand, so that it is there after every restart. The IPv4 address of the card must stay.",
+  "variables": {
+    "name": [
+      "lab-net",
+      "store-net",
+      "office-net"
+    ],
+    "host": [
+      "20",
+      "35",
+      "47"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    },
+    {
+      "op": "rhcsa_network_profile",
+      "args": {
+        "name": "{name}",
+        "device": "enp2s0",
+        "address": "192.168.50.{host}/24"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "v6",
+      "type": "rhcsa_network_address",
+      "label": "enp2s0 has the IPv6 address of the plan, with prefix length 64",
+      "ifNotMet": "nmcli connection show with the profile name lists its settings, and ip -br addr shows what the card has now. A change to a profile takes effect with nmcli connection up.",
+      "args": {
+        "device": "enp2s0",
+        "address": "fd00:50::{host}/64"
+      }
+    },
+    {
+      "id": "byhand",
+      "type": "rhcsa_network_static",
+      "label": "IPv6 is set by hand",
+      "ifNotMet": "IPv6 has its own method. With auto, the card also waits for an address from the network.",
+      "args": {
+        "device": "enp2s0",
+        "family": "ipv6"
+      }
+    },
+    {
+      "id": "gateway",
+      "type": "rhcsa_network_gateway",
+      "label": "The IPv6 gateway is the one of the plan",
+      "ifNotMet": "ip -6 route shows the IPv6 gateway in use; ip route shows only IPv4.",
+      "args": {
+        "device": "enp2s0",
+        "gateway": "fd00:50::1"
+      }
+    },
+    {
+      "id": "dns",
+      "type": "rhcsa_network_dns",
+      "label": "The server asks the gateway for names",
+      "ifNotMet": "cat /etc/resolv.conf shows the DNS servers in use.",
+      "args": {
+        "server": "fd00:50::1"
+      }
+    },
+    {
+      "id": "v4",
+      "type": "rhcsa_network_address",
+      "label": "It still has 192.168.50.{host}/24",
+      "ifNotMet": "nmcli connection show with the profile name lists its settings, and ip -br addr shows what the card has now. A change to a profile takes effect with nmcli connection up.",
+      "args": {
+        "device": "enp2s0",
+        "address": "192.168.50.{host}/24"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server did not come up on its own. Look at the last thing you changed.",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Read an IPv6 address that is written in full",
+    "Set the IPv6 gateway and DNS server of a connection"
+  ],
+  "hints": [
+    "Everything belongs into the connection that exists. A second connection on the same card would only get in the way.",
+    "In an IPv6 address you may leave out the zeros in front of a group, and write one run of zero groups as ::. Both forms mean the same address.",
+    "The settings are ipv6.addresses, ipv6.gateway, ipv6.dns and ipv6.method. nmcli takes several of them in one command.",
+    "sudo nmcli connection modify {name} ipv6.method manual ipv6.addresses fd00:50::{host}/64 ipv6.gateway fd00:50::1 ipv6.dns fd00:50::1; sudo nmcli connection up {name}"
+  ],
+  "rootCause": "Nothing was broken: the connection had no IPv6 settings yet.",
+  "takeaways": [
+    "The short form fd00:50::1 and the full form name the same address. The tools show the short one.",
+    "ip -6 route shows IPv6 routes, ip route only IPv4.",
+    "Prove it: how do you know the plan is in place after a restart? ip -br address, ip -6 route and cat /etc/resolv.conf, compared with the plan."
+  ],
+  "cause": "A connection without IPv6 settings",
+  "solution": [
+    "sudo nmcli connection modify {name} ipv6.method manual ipv6.addresses fd00:50::{host}/64 ipv6.gateway fd00:50::1 ipv6.dns fd00:50::1",
+    "sudo nmcli connection up {name}",
+    "ip -6 route",
+    "cat /etc/resolv.conf"
+  ]
+}

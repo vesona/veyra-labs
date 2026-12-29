@@ -213,6 +213,7 @@
     "rhcsa-network-static-address",
     "rhcsa-network-hostname",
     "rhcsa-network-first-ipv6",
+    "rhcsa-network-ipv6-gateway",
     "rhcsa-network-dual-stack",
     "rhcsa-network-firewall-first",
     "rhcsa-network-firewall-ports",

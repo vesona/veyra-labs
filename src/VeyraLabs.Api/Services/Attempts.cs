@@ -315,10 +315,12 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         // The account files are only written when a command starts, so an empty one runs before and after. Otherwise the
         // first command would seem to make them, and a new user would be listed one command late.
         var shell = new SimCommands(lab.Machine) { Interactive = false };
-        shell.Run("true");
+        // Never at the boot menu or in a recovery shell: there the empty command would be read as what the learner typed.
+        void Sync() { if (!lab.Machine.Recovering) shell.Run("true"); }
+        Sync();
         var before = lab.Machine.Export();
         work();
-        shell.Run("true");
+        Sync();
         var changes = JobSteps.Changes(before, lab.Machine.Export());
         string[] repaired = [], broke = [];
         if (changes.Length > 0)

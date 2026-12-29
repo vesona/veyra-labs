@@ -8,7 +8,10 @@ import { Fold } from './disclosure'
 import { Block, Button, Loading, cn } from './ui'
 
 type PlanDay = { title: string; lessons?: string[]; tasks?: string[]; exam?: string; note?: string }
-type Pace = { left: number; available: number | null; state: '' | 'shorter' | 'short' | 'passed'; starts: string | null }
+type Pace = {
+  left: number; available: number | null; state: '' | 'shorter' | 'short' | 'late' | 'today' | 'passed'
+  starts: string | null; needs: number | null; dayHours: number
+}
 type Track = { days: PlanDay[]; retries: string[]; due: string[]; marks: { id: string; mark: 'help' | 'alone' | 'later' }[]; weak: string[]; pace: Pace }
 /** One thing on a day's list: read, do or take. */
 type Item = { id: string; kind: 'Read' | 'Do' | 'Take'; title: string; to: string; done: boolean; level?: number }
@@ -30,18 +33,24 @@ const taskLink = (id: string) => `/problems?start=${id}`
 /** A date as the learner reads it, from year-month-day. */
 const dayName = (date: string) => new Date(`${date}T12:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
 
-/** What the learner's dates and hours mean for the plan, said plainly. Nothing when there is nothing to say. */
-function paceText({ left, available, state, starts }: Pace) {
+/** What the learner's dates and time mean for the plan, said plainly. Nothing when there is nothing to say. */
+function paceText({ left, available, state, starts, needs, dayHours }: Pace) {
   const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
   if (state === 'passed') return 'Your exam date has passed. Change it to fit the plan to a new one.'
+  if (state === 'today') return 'Your exam is today. Good luck.'
+  if (state === 'late') return 'Your start date is on or after your exam date. Change one of them.'
+  if (left === 0) return null
   const begin = starts ? `Your plan starts on ${dayName(starts)}. ` : ''
-  if (available === null) return begin || null
-  if (state === 'short') return `${begin}This does not fit. Even shortened, ${days(left)} of the plan are left, and your time before the exam holds ${available}. Move the exam, add hours, or expect to miss topics.`
-  if (state === 'shorter') return `${begin}The plan is shortened to fit: ${days(left)} left, with some extra tasks left out. Every exam objective stays in.`
-  return `${begin}${days(left)} of the plan left. Your time before the exam holds ${days(available)}.`
+  // With a pace of their own, a learner's day and a plan day are not the same thing.
+  const size = needs === null ? '' : `A plan day is about ${dayHours} hours of study. `
+  if (available === null) return needs === null ? begin || null : `${begin}${size}At your pace, the ${days(left)} left take about ${days(needs)}.`
+  const room = available === 0 ? 'less than one' : `${available}`
+  if (state === 'short') return `${begin}${size}This does not fit. Even shortened, ${days(left)} of the plan are left, and before your exam you have time for ${room}. Move the exam or add study time, or you will miss topics. A mock exam now shows what to work on first.`
+  if (state === 'shorter') return `${begin}${size}The plan is shortened to fit: ${days(left)} left, with extra tasks left out where needed. Every exam objective stays in.`
+  return `${begin}${size}${days(left)} of the plan left. Before your exam you have time for ${room}.`
 }
 
-/** The learner's own dates and hours. They are settings, shown here where they matter. */
+/** The learner's own dates and study time. They are settings, shown here where they matter. */
 function Dates({ saved }: { saved: () => void }) {
   const { prefs, set, saved: written } = usePrefs()
   const change = (patch: Partial<typeof prefs>) => {
@@ -50,12 +59,14 @@ function Dates({ saved }: { saved: () => void }) {
     setTimeout(() => void written().then(saved), 0)
   }
   return (
-    <Fold id="study-dates" title={prefs.examDate ? `Exam on ${dayName(prefs.examDate)}` : 'Set your exam date and hours'} titleClassName="text-sm">
+    <Fold id="study-dates" title={prefs.examDate ? `Exam on ${dayName(prefs.examDate)}` : 'Set your exam date and study time'} titleClassName="text-sm">
       <div className="flex flex-wrap gap-x-5 gap-y-2 py-2 text-sm">
         <label className="flex flex-col">Start date<input type="date" value={prefs.studyStart} onChange={(e) => change({ studyStart: e.target.value })} /></label>
         <label className="flex flex-col">Exam date, if you have one<input type="date" value={prefs.examDate} onChange={(e) => change({ examDate: e.target.value })} /></label>
         <label className="flex flex-col">Hours a day<input type="number" min={0} max={16} step={0.5} className="w-24" value={prefs.studyHours || ''}
           onChange={(e) => change({ studyHours: Math.min(16, Math.max(0, Math.round(Number(e.target.value) * 2) / 2)) })} /></label>
+        <label className="flex flex-col">Days a week<input type="number" min={1} max={7} step={1} className="w-24" value={prefs.studyDays}
+          onChange={(e) => change({ studyDays: Math.min(7, Math.max(1, Math.round(Number(e.target.value)) || 7)) })} /></label>
       </div>
     </Fold>
   )
@@ -109,7 +120,7 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
         <h2 id="plan-title" className="mt-2 font-serif text-3xl leading-tight font-semibold">
           {today?.title ?? (track.days.length ? 'Every day of the plan is done' : 'The study plan is not written yet')}
         </h2>
-        {pace && <p className={cn('mt-2 text-sm', track.pace.state === 'short' ? 'note [--note:var(--warn)]' : 'text-muted')} role="status">{pace}</p>}
+        {pace && <p className={cn('mt-2 text-sm', track.pace.state === 'short' || track.pace.state === 'late' ? 'note [--note:var(--warn)]' : 'text-muted')} role="status">{pace}</p>}
         <div className="mt-1"><Dates saved={reload} /></div>
         {today?.note && <p className="reading mt-3">{today.note}</p>}
         {!today && !track.days.length && <p className="mt-3 text-muted">All the tasks are listed by topic below.</p>}

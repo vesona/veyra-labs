@@ -12,6 +12,8 @@ public sealed class ExamTests(AppFactory factory) : IClassFixture<AppFactory>
     public async Task Nothing_helps_while_an_exam_runs_and_the_result_is_told_by_task()
     {
         var client = factory.CreateClient();
+        var chosen = await client.PutAsJsonAsync("/api/preferences", new { system = "rocky" });
+        Assert.True(chosen.IsSuccessStatusCode, await chosen.Content.ReadAsStringAsync());
         var started = await Post(client, "/api/attempts", new { exerciseId = "rhcsa-exam-1" });
         var id = started.GetProperty("id").GetString();
         Assert.Equal(0, started.GetProperty("hintCount").GetInt32());
@@ -27,6 +29,12 @@ public sealed class ExamTests(AppFactory factory) : IClassFixture<AppFactory>
         var results = done.GetProperty("exam").GetProperty("tasks").EnumerateArray().ToArray();
         Assert.All(results, t => Assert.False(t.GetProperty("passed").GetBoolean()));
         Assert.All(results, t => Assert.NotEqual(0, t.GetProperty("solution").GetArrayLength()));
+
+        // The areas it found weak reach Today, three at a time, one practice task each.
+        var track = JsonDocument.Parse(await client.GetStringAsync("/api/rhcsa")).RootElement;
+        var weak = track.GetProperty("weak").EnumerateArray().Select(t => t.GetString()!.Split('-')[1]).ToArray();
+        var missed = results.Select(t => t.GetProperty("area").GetString()!).Distinct().ToArray();
+        Assert.Equal(missed.Take(3), weak);
     }
 
     private static async Task<JsonElement> Post(HttpClient client, string path, object body)

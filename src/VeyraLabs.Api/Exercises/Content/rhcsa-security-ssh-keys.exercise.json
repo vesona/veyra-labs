@@ -1,0 +1,63 @@
+{
+  "id": "rhcsa-security-ssh-keys",
+  "os": "rocky",
+  "version": 1,
+  "title": "Log in to serverb with a key",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "ssh"
+  ],
+  "skills": [
+    "ssh",
+    "keys"
+  ],
+  "ticket": "A job on servera has to reach the second server without anyone typing. Set things up so that student on servera logs in to student@serverb with a key, asking for no password and no passphrase. student's password on serverb is student.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_plain"
+    }
+  ],
+  "checks": [
+    {
+      "id": "login",
+      "type": "rhcsa_tools_key_login",
+      "label": "ssh from student on servera to serverb needs nothing typed",
+      "args": {
+        "user": "student",
+        "host": "serverb"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Make an SSH key pair",
+    "Install a public key on another server"
+  ],
+  "hints": [
+    "A key pair has a private half that stays here and a public half that goes to the other server.",
+    "ssh-keygen makes the pair. ssh-copy-id puts the public key on the server.",
+    "Press Enter at the passphrase questions, then copy the key while you can still log in with the password.",
+    "ssh-keygen ; ssh-copy-id student@serverb ; ssh student@serverb"
+  ],
+  "rootCause": "The server trusts a key once its public half is in ~/.ssh/authorized_keys.",
+  "takeaways": [
+    "Never copy the private key to the server.",
+    "~/.ssh must be 700 and authorized_keys 600, or sshd ignores them."
+  ],
+  "cause": "serverb did not yet trust any key of student",
+  "causeOthers": [
+    "serverb's SSH service was stopped",
+    "Password logins were disabled on serverb",
+    "servera could not resolve serverb"
+  ],
+  "solution": [
+    "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519",
+    "ssh-copy-id student@serverb",
+    "yes",
+    "student"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "rhcsa-tools-find-files",
+  "os": "rocky",
+  "version": 1,
+  "title": "Tidy up after a colleague leaves",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands"
+  ],
+  "skills": [
+    "find",
+    "files"
+  ],
+  "ticket": "mlopez has left. On servera: 1) copy every file under /srv/projects that belongs to mlopez into /root/mlopez-files, keeping owner, permissions and times, and leave the originals. 2) Save the full path of every file under /srv/projects bigger than 10 KiB in /root/large-files.txt. 3) Delete the files there ending in .tmp that have not changed for more than 30 days. Keep the newer ones.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_find"
+    }
+  ],
+  "checks": [
+    {
+      "id": "copies",
+      "type": "rhcsa_tools_owned_copies",
+      "label": "/root/mlopez-files holds true copies of mlopez's files"
+    },
+    {
+      "id": "large",
+      "type": "rhcsa_tools_large_list",
+      "label": "large-files.txt lists exactly the big files"
+    },
+    {
+      "id": "old",
+      "type": "rhcsa_tools_old_tmp",
+      "label": "Only the old .tmp files are gone"
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_tools_projects_kept",
+      "label": "The other files are still in place",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Select files by owner, size and age",
+    "Act on what find finds"
+  ],
+  "hints": [
+    "One command can search by owner, size, name and age. Work as root.",
+    "find has -user, -size, -name, -mtime and -exec. + means more than, so think about which way round.",
+    "-size +10k is bigger than 10 KiB. -mtime +30 is changed more than 30 days ago. cp -p keeps owner, mode and time. Always run find without -delete first.",
+    "sudo mkdir /root/mlopez-files; sudo find /srv/projects -type f -user mlopez -exec cp -p {} /root/mlopez-files/ \\;  then  -size +10k  and  -name \"*.tmp\" -mtime +30 -delete"
+  ],
+  "rootCause": "find selects files by any mix of properties and can then copy, list or delete them.",
+  "takeaways": [
+    "Run find with no action first to see what it would touch.",
+    "cp -p (or -a) keeps the owner only when run as root."
+  ],
+  "cause": "Files had to be picked by owner, size and age, not by name",
+  "causeOthers": [
+    "The projects folder was on a read-only disk",
+    "mlopez's account still held the files open",
+    "The files were hidden with a leading dot"
+  ],
+  "solution": [
+    "sudo mkdir /root/mlopez-files",
+    "sudo find /srv/projects -type f -user mlopez -exec cp -p {} /root/mlopez-files/ \\;",
+    "sudo find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt",
+    "sudo find /srv/projects -type f -name \"*.tmp\" -mtime +30 -delete"
+  ]
+}

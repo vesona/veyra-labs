@@ -1,0 +1,69 @@
+{
+  "id": "rhcsa-security-ssh-root",
+  "os": "rocky",
+  "version": 1,
+  "title": "No more root logins over SSH",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "ssh",
+    "sudo"
+  ],
+  "skills": [
+    "ssh",
+    "sshd"
+  ],
+  "ticket": "Security wants root to be unable to log in to serverb over SSH by any method, while student still can. Make the change in a file under /etc/ssh/sshd_config.d on serverb, have the running service use it, and make sure it stays after a restart. student's password on serverb is student.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_plain"
+    }
+  ],
+  "checks": [
+    {
+      "id": "root",
+      "type": "rhcsa_tools_root_ssh_off",
+      "label": "serverb refuses root over SSH, also after a restart"
+    },
+    {
+      "id": "student",
+      "type": "rhcsa_tools_student_ssh",
+      "label": "student can still log in",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Change the SSH server with a drop-in file",
+    "Test a configuration before applying it"
+  ],
+  "hints": [
+    "The work is on serverb, so log in there first. Do not stop the SSH service.",
+    "The setting is PermitRootLogin, and sshd must be told to read its configuration again.",
+    "For each setting sshd keeps the first value it reads, so a low number at the start of the file name helps. sshd -t tests, sshd -T shows what is in effect.",
+    "ssh student@serverb ; echo \"PermitRootLogin no\" | sudo tee /etc/ssh/sshd_config.d/01-no-root.conf ; sudo sshd -t ; sudo systemctl reload sshd"
+  ],
+  "rootCause": "By default root may log in with a key; only PermitRootLogin no closes that too.",
+  "takeaways": [
+    "Run sshd -t before reloading.",
+    "Keep your session open until a new login has been tested."
+  ],
+  "cause": "The SSH server still allowed root to log in with a key",
+  "causeOthers": [
+    "The firewall let everyone reach port 22",
+    "root's password was too short",
+    "student was in the sudo group"
+  ],
+  "solution": [
+    "ssh student@serverb",
+    "yes",
+    "student",
+    "echo \"PermitRootLogin no\" | sudo tee /etc/ssh/sshd_config.d/01-no-root.conf",
+    "sudo sshd -t",
+    "sudo systemctl reload sshd",
+    "exit"
+  ]
+}

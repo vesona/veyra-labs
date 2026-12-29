@@ -1,0 +1,78 @@
+{
+  "id": "rhcsa-tools-archives",
+  "os": "rocky",
+  "version": 1,
+  "title": "Back up, and bring one file back",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands"
+  ],
+  "skills": [
+    "tar",
+    "compression"
+  ],
+  "ticket": "On servera: make /root/backup/webapp.tar.bz2, a bzip2 compressed tar of /srv/webapp, and /root/backup/ssh-config.tar.gz, a gzip compressed tar of /etc/ssh. Then restore only the file settings.ini from /root/old-release.tar.xz somewhere under /root/restore.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_archive"
+    }
+  ],
+  "checks": [
+    {
+      "id": "web",
+      "type": "rhcsa_tools_archive_holds",
+      "label": "webapp.tar.bz2 is a bzip2 tar of the whole folder",
+      "args": {
+        "path": "/root/backup/webapp.tar.bz2",
+        "kind": "bzip2",
+        "source": "/srv/webapp"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_tools_archive_holds",
+      "label": "ssh-config.tar.gz is a gzip tar of /etc/ssh",
+      "args": {
+        "path": "/root/backup/ssh-config.tar.gz",
+        "kind": "gzip",
+        "source": "/etc/ssh"
+      }
+    },
+    {
+      "id": "restore",
+      "type": "rhcsa_tools_restored",
+      "label": "settings.ini is back under /root/restore"
+    }
+  ],
+  "learningObjectives": [
+    "Create gzip and bzip2 archives",
+    "List an archive and extract one member"
+  ],
+  "hints": [
+    "One program makes, lists and unpacks archives. The compression is one more letter.",
+    "tar -c creates, -t lists, -x extracts, -f names the archive. -z is gzip, -j bzip2, -J xz.",
+    "List the old archive with tar -tf to learn the exact name of the member, then give that name when extracting. -C chooses where.",
+    "sudo tar -cjf ... /srv/webapp ; sudo tar -czf ... /etc/ssh ; sudo tar -xf /root/old-release.tar.xz -C /root/restore release/conf/settings.ini"
+  ],
+  "rootCause": "Each compressor has its own tar letter, and a single member can be extracted by its name.",
+  "takeaways": [
+    "The letter must match the file name you promise: .gz with -z, .bz2 with -j, .xz with -J.",
+    "Check a backup with tar -t before trusting it."
+  ],
+  "cause": "An archive had to be made with the right compression and read by member name",
+  "causeOthers": [
+    "The old archive was damaged",
+    "tar cannot read files under /etc",
+    "There was no space left for the backups"
+  ],
+  "solution": [
+    "sudo mkdir /root/backup /root/restore",
+    "sudo tar -cjf /root/backup/webapp.tar.bz2 /srv/webapp",
+    "sudo tar -czf /root/backup/ssh-config.tar.gz /etc/ssh",
+    "sudo tar -xf /root/old-release.tar.xz -C /root/restore release/conf/settings.ini"
+  ]
+}

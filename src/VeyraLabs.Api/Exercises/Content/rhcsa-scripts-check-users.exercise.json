@@ -1,0 +1,56 @@
+{
+  "id": "rhcsa-scripts-check-users",
+  "os": "rocky",
+  "version": 1,
+  "title": "Check a list of accounts",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands"
+  ],
+  "skills": [
+    "shell scripts",
+    "loops"
+  ],
+  "ticket": "Write /usr/local/bin/check-users. It takes a file with one user name per line and prints, for each name in order, \"NAME: present\" or \"NAME: missing\". /root/names.txt is an example, but any such file must work.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_names"
+    }
+  ],
+  "checks": [
+    {
+      "id": "users",
+      "type": "rhcsa_tools_users_checked",
+      "label": "It reports every name in the file given"
+    }
+  ],
+  "learningObjectives": [
+    "Loop over the lines of a file",
+    "Branch on the exit status of a command"
+  ],
+  "hints": [
+    "A loop handles one name at a time. The file name arrives as $1.",
+    "Use for name in $(cat \"$1\") or while read name ... done < \"$1\".",
+    "id NAME succeeds only for an existing user, and if can test a command directly. Send its output to /dev/null.",
+    "for n in $(cat \"$1\"); do if id \"$n\" &>/dev/null; then echo \"$n: present\"; else echo \"$n: missing\"; fi; done"
+  ],
+  "rootCause": "A loop over the file with a test of each name does the job for any list.",
+  "takeaways": [
+    "if tests a command's exit status; no brackets are needed for that.",
+    "Do not write names from the example into the script."
+  ],
+  "cause": "A script needed to loop over input and test each item",
+  "causeOthers": [
+    "The names file had Windows line endings",
+    "id only works for root",
+    "The shell cannot read files line by line"
+  ],
+  "solution": [
+    "printf '#!/bin/bash\\nfor n in $(cat \"$1\"); do\\n  if id \"$n\" &>/dev/null; then echo \"$n: present\"; else echo \"$n: missing\"; fi\\ndone\\n' | sudo tee /usr/local/bin/check-users",
+    "sudo chmod +x /usr/local/bin/check-users"
+  ]
+}

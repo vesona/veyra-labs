@@ -1,0 +1,79 @@
+{
+  "id": "rhcsa-deploy-at",
+  "os": "rocky",
+  "version": 1,
+  "title": "Once, tonight",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "at",
+    "scheduling"
+  ],
+  "ticket": "The script /usr/local/bin/{name} has to run one time only, at 23:00, as root. Schedule it. The service that runs one-time jobs has been switched off.",
+  "variables": {
+    "name": [
+      "month-close",
+      "stock-count",
+      "archive-mail"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_system_script",
+      "args": {
+        "name": "{name}"
+      }
+    },
+    {
+      "op": "rhcsa_system_stopped",
+      "args": {
+        "unit": "atd.service"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "queued",
+      "type": "rhcsa_system_at",
+      "label": "{name} is queued for 23:00 and the job service will run it",
+      "args": {
+        "user": "root",
+        "time": "23:00",
+        "path": "/usr/local/bin/{name}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Schedule a one-time job",
+    "Make sure the job service runs"
+  ],
+  "hints": [
+    "For something that runs once, cron is the wrong tool.",
+    "at takes a time and reads the commands to run. Its service is atd.",
+    "Enable and start atd, then give the command to at through a pipe, as root. atq lists what is waiting.",
+    "sudo systemctl enable --now atd && echo /usr/local/bin/{name} | sudo at 23:00"
+  ],
+  "rootCause": "Nothing was scheduled, and the atd service was disabled.",
+  "takeaways": [
+    "at TIME runs commands once; atq lists them and atrm removes one.",
+    "Jobs wait until atd runs."
+  ],
+  "cause": "Nothing was queued and the one-time job service was off",
+  "causeOthers": [
+    "The script was not allowed to run as root",
+    "The job had been queued for the wrong day",
+    "The server clock was set to another time zone"
+  ],
+  "solution": [
+    "sudo systemctl enable --now atd",
+    "echo /usr/local/bin/{name} | sudo at 23:00",
+    "sudo atq"
+  ]
+}

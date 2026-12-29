@@ -1,0 +1,70 @@
+{
+  "id": "rhcsa-systems-tuned",
+  "os": "rocky",
+  "version": 1,
+  "title": "The wrong tuning profile",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "tuned",
+    "systemd"
+  ],
+  "ticket": "Someone changed the tuning of servera. Put it on the profile that the system itself recommends, and make sure that profile is in use after a restart.",
+  "operations": [
+    {
+      "op": "rhcsa_system_tuned",
+      "args": {
+        "profile": "powersave"
+      }
+    },
+    {
+      "op": "rhcsa_system_stopped",
+      "args": {
+        "unit": "tuned.service"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "profile",
+      "type": "rhcsa_system_tuned",
+      "label": "The recommended profile is in use after a restart",
+      "args": {
+        "profile": "virtual-guest"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Pick and apply a tuned profile",
+    "Check that the tuning service starts at boot"
+  ],
+  "hints": [
+    "The tool is tuned-adm. Is its service running?",
+    "systemctl status tuned. A profile is only applied while that service runs.",
+    "Enable and start tuned, ask tuned-adm recommend, then apply what it says with tuned-adm profile.",
+    "sudo systemctl enable --now tuned && sudo tuned-adm profile $(tuned-adm recommend)"
+  ],
+  "rootCause": "The profile had been changed to powersave and the tuned service was disabled.",
+  "takeaways": [
+    "tuned-adm recommend names the profile that suits the machine.",
+    "The choice is applied at boot only if tuned is enabled."
+  ],
+  "cause": "The profile was changed and the tuning service was switched off",
+  "causeOthers": [
+    "The server was running on battery and lowered its own speed",
+    "A custom profile file had a mistake in it",
+    "Another service was overwriting the kernel settings"
+  ],
+  "solution": [
+    "sudo systemctl enable --now tuned",
+    "sudo tuned-adm profile virtual-guest",
+    "tuned-adm active"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "rhcsa-systems-renice",
+  "os": "rocky",
+  "version": 1,
+  "title": "Slow it down without stopping it",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "processes",
+    "priority"
+  ],
+  "ticket": "{name} is in the middle of a long run and must not be restarted. Lower its priority to a niceness of {nice} now. Then save the output of a command that shows the new niceness of that process to /root/priority.txt.",
+  "variables": {
+    "name": [
+      "night-audit",
+      "thumb-maker",
+      "log-squash"
+    ],
+    "nice": [
+      "7",
+      "12",
+      "15"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_system_program",
+      "args": {
+        "name": "{name}",
+        "kind": "cpu"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "report",
+      "type": "rhcsa_system_nice_report",
+      "label": "/root/priority.txt shows {name} at niceness {nice}",
+      "args": {
+        "path": "/root/priority.txt",
+        "name": "{name}",
+        "nice": "{nice}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Change the priority of a running process",
+    "Show a process's niceness"
+  ],
+  "hints": [
+    "There is a command for changing the priority of something that already runs.",
+    "Find the process number with pgrep -f {name}. renice takes a niceness and a process number.",
+    "After renice, ps can show the niceness column: ps -o pid,ni,cmd -p NUMBER.",
+    "sudo renice -n {nice} -p $(pgrep -f /usr/local/bin/{name}) && ps -o pid,ni,cmd -p $(pgrep -f /usr/local/bin/{name}) | sudo tee /root/priority.txt"
+  ],
+  "rootCause": "The job ran at the normal priority and competed with everything else.",
+  "takeaways": [
+    "renice -n VALUE -p PID sets the niceness to that value.",
+    "ps -o pid,ni,cmd shows it."
+  ],
+  "cause": "The job ran with the same priority as everything else",
+  "causeOthers": [
+    "The job had been given a negative niceness",
+    "The job was stopped and waiting to be continued",
+    "The job was limited by a CPU quota in its unit"
+  ],
+  "solution": [
+    "sudo renice -n {nice} -p $(pgrep -f /usr/local/bin/{name})",
+    "ps -o pid,ni,cmd -p $(pgrep -f /usr/local/bin/{name}) | sudo tee /root/priority.txt"
+  ]
+}

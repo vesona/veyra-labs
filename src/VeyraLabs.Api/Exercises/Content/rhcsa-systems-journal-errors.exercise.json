@@ -1,0 +1,85 @@
+{
+  "id": "rhcsa-systems-journal-errors",
+  "os": "rocky",
+  "version": 1,
+  "title": "What went wrong in the night",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "journal",
+    "log-analysis"
+  ],
+  "ticket": "The {name} job reports that something failed. Save the error messages it logged to /root/errors.txt. Only errors, not the ordinary progress messages.",
+  "variables": {
+    "name": [
+      "order-sync",
+      "price-feed",
+      "stock-import"
+    ],
+    "code": [
+      "E4127",
+      "E7731",
+      "E2950"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_system_errors",
+      "args": {
+        "name": "{name}",
+        "code": "{code}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "found",
+      "type": "rhcsa_system_file_has",
+      "label": "/root/errors.txt holds the error the job logged",
+      "args": {
+        "path": "/root/errors.txt",
+        "text": "{code}"
+      }
+    },
+    {
+      "id": "only",
+      "type": "rhcsa_system_file_lacks",
+      "label": "/root/errors.txt leaves out the ordinary messages",
+      "args": {
+        "path": "/root/errors.txt",
+        "text": "finished"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Filter the journal by unit and by priority",
+    "Save the result to a file"
+  ],
+  "hints": [
+    "The journal can be narrowed by who wrote a line and by how serious it is.",
+    "journalctl -u {name} shows one unit. Look in man journalctl for priorities.",
+    "-p err shows errors and anything worse. Send the output into the file.",
+    "sudo journalctl -u {name} -p err | sudo tee /root/errors.txt"
+  ],
+  "rootCause": "The job logged an error among its ordinary messages.",
+  "takeaways": [
+    "journalctl -p err filters by priority.",
+    "-u and -p can be used together."
+  ],
+  "cause": "The job logged an error because a price list was locked",
+  "causeOthers": [
+    "The job could not reach the order database at all",
+    "The service file pointed to a program that was missing",
+    "The job ran out of disk space while writing"
+  ],
+  "solution": [
+    "sudo journalctl -u {name} -p err | sudo tee /root/errors.txt"
+  ]
+}

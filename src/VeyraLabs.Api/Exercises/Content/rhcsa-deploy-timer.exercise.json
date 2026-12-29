@@ -1,0 +1,75 @@
+{
+  "id": "rhcsa-deploy-timer",
+  "os": "rocky",
+  "version": 1,
+  "title": "Every ten minutes, with a timer",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "systemd",
+    "timers",
+    "scheduling"
+  ],
+  "ticket": "Run /usr/local/bin/{name} as root every 10 minutes. Use a systemd timer, not cron, and make sure it keeps running after a restart.",
+  "variables": {
+    "name": [
+      "health-ping",
+      "temp-sweep",
+      "quota-check"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_system_script",
+      "args": {
+        "name": "{name}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "timer",
+      "type": "rhcsa_system_timer",
+      "label": "An enabled timer runs {name} every 10 minutes",
+      "args": {
+        "path": "/usr/local/bin/{name}",
+        "minutes": "10"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Write a service and the timer that starts it",
+    "Enable a timer"
+  ],
+  "hints": [
+    "A timer does not run a command itself. What does it start?",
+    "Two files in /etc/systemd/system with the same name: {name}.service and {name}.timer.",
+    "The service is Type=oneshot with ExecStart. The timer has OnCalendar=*:0/10 under [Timer] and WantedBy=timers.target under [Install]. Enable the timer, not the service.",
+    "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service; printf '[Timer]\\nOnCalendar=*:0/10\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer; sudo systemctl daemon-reload; sudo systemctl enable --now {name}.timer"
+  ],
+  "rootCause": "There was no unit to start the script.",
+  "takeaways": [
+    "NAME.timer starts NAME.service.",
+    "Enable and start the timer. systemctl list-timers shows when it runs next."
+  ],
+  "cause": "No timer or service existed for the script",
+  "causeOthers": [
+    "The timer existed but had never been enabled",
+    "The calendar line was written in cron's format",
+    "The script could not be run because of its mode"
+  ],
+  "solution": [
+    "printf '[Unit]\\nDescription={name}\\n\\n[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service",
+    "printf '[Unit]\\nDescription=Run {name} every 10 minutes\\n\\n[Timer]\\nOnCalendar=*:0/10\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+    "sudo systemctl daemon-reload",
+    "sudo systemctl enable --now {name}.timer",
+    "systemctl list-timers"
+  ]
+}

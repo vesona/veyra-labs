@@ -1,0 +1,84 @@
+{
+  "id": "rhcsa-systems-priority",
+  "os": "rocky",
+  "version": 1,
+  "title": "Let the others go first",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "processes",
+    "priority",
+    "systemd"
+  ],
+  "ticket": "The {name} service does heavy work that is not urgent. It should always run with a niceness of 10, also after the server restarts. It must keep running.",
+  "variables": {
+    "name": [
+      "video-encode",
+      "report-build",
+      "index-search"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_system_program",
+      "args": {
+        "name": "{name}",
+        "kind": "cpu"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "nice",
+      "type": "rhcsa_system_nice",
+      "label": "{name} runs with niceness 10 after a restart",
+      "args": {
+        "name": "{name}",
+        "nice": "10"
+      }
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_system_unit_on",
+      "label": "{name} is running and starts at boot",
+      "args": {
+        "unit": "{name}.service"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Change a process's scheduling priority",
+    "Make the priority part of a service"
+  ],
+  "hints": [
+    "renice changes a running process. What happens to that change at the next restart?",
+    "The priority has to be part of the service. A unit can say which niceness it starts with.",
+    "Add Nice=10 under [Service], in a drop-in folder /etc/systemd/system/{name}.service.d/. Then reload systemd and restart the service.",
+    "sudo mkdir -p /etc/systemd/system/{name}.service.d && printf '[Service]\\nNice=10\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf && sudo systemctl daemon-reload && sudo systemctl restart {name}"
+  ],
+  "rootCause": "The service started with the normal priority because nothing in its unit said otherwise.",
+  "takeaways": [
+    "renice lasts only as long as the process.",
+    "Nice= in a unit sets the priority at every start."
+  ],
+  "cause": "The unit set no priority, so every start used the normal one",
+  "causeOthers": [
+    "The service ran as root and so ignored renice",
+    "A second copy of the service ran at high priority",
+    "The scheduler was switched to a real-time policy"
+  ],
+  "solution": [
+    "sudo mkdir -p /etc/systemd/system/{name}.service.d",
+    "printf '[Service]\\nNice=10\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf",
+    "sudo systemctl daemon-reload",
+    "sudo systemctl restart {name}"
+  ]
+}

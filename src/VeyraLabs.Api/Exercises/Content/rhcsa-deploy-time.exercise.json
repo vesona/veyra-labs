@@ -1,0 +1,86 @@
+{
+  "id": "rhcsa-deploy-time",
+  "os": "rocky",
+  "version": 1,
+  "title": "Set the clock straight",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "time",
+    "chrony"
+  ],
+  "ticket": "servera must take its time from {server} and from no other time server, and its time zone must be {zone}. Both must still be true after a restart.",
+  "variables": {
+    "server": [
+      "time.example.com",
+      "ntp1.example.com",
+      "classroom.example.com"
+    ],
+    "zone": [
+      "Europe/Lisbon",
+      "America/Toronto",
+      "Asia/Tokyo"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_system_stopped",
+      "args": {
+        "unit": "chronyd.service"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "source",
+      "type": "rhcsa_system_chrony",
+      "label": "The time service starts at boot and uses only {server}",
+      "args": {
+        "server": "{server}"
+      }
+    },
+    {
+      "id": "zone",
+      "type": "rhcsa_system_timezone",
+      "label": "The time zone is {zone}",
+      "args": {
+        "zone": "{zone}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Configure chrony as a time client",
+    "Set the time zone"
+  ],
+  "hints": [
+    "One part is the time service and its file, the other is one command.",
+    "The file is /etc/chrony.conf and the service is chronyd. For the zone, look at timedatectl.",
+    "Replace the pool line with: server {server} iburst. Then enable and restart chronyd. Check with chronyc sources.",
+    "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf && sudo systemctl enable chronyd && sudo systemctl restart chronyd && sudo timedatectl set-timezone {zone}"
+  ],
+  "rootCause": "The time service was disabled and still pointed at the public pool.",
+  "takeaways": [
+    "chronyd reads /etc/chrony.conf when it starts, so restart it after a change.",
+    "timedatectl set-timezone sets the zone."
+  ],
+  "cause": "The time service was disabled and pointed at the public pool",
+  "causeOthers": [
+    "The firewall blocked the port that time servers use",
+    "The hardware clock of the server had stopped",
+    "Two time services were running and fighting each other"
+  ],
+  "solution": [
+    "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf",
+    "sudo systemctl enable chronyd",
+    "sudo systemctl restart chronyd",
+    "sudo timedatectl set-timezone {zone}",
+    "chronyc sources"
+  ]
+}

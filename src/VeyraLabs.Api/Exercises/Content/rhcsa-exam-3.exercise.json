@@ -161,6 +161,18 @@
       }
     },
     {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/shares/{docs}"
+      }
+    },
+    {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/shares/{drop}"
+      }
+    },
+    {
       "op": "rhcsa_software_lab",
       "args": {
         "at": "/mnt/disc",
@@ -199,18 +211,6 @@
         "device": "enp2s0",
         "address": "192.168.50.200/24",
         "up": "yes"
-      }
-    },
-    {
-      "op": "rhcsa_network_export",
-      "args": {
-        "path": "/shares/{docs}"
-      }
-    },
-    {
-      "op": "rhcsa_network_export",
-      "args": {
-        "path": "/shares/{drop}"
       }
     },
     {

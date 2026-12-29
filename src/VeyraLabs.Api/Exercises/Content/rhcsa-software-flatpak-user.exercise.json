@@ -19,8 +19,15 @@
   ],
   "ticket": "The user student wants the app org.example.{app}, and nobody else should get it. Give student a remote of their own named {remote} for http://repo.lab.example.com/flatpak, which is not signed, and install the app for student only.",
   "variables": {
-    "remote": ["personal", "mine", "own"],
-    "app": ["Calculator", "Notes"]
+    "remote": [
+      "personal",
+      "mine",
+      "own"
+    ],
+    "app": [
+      "Calculator",
+      "Notes"
+    ]
   },
   "operations": [
     {
@@ -47,7 +54,8 @@
         "url": "http://repo.lab.example.com/flatpak",
         "scope": "user",
         "user": "student"
-      }
+      },
+      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
     },
     {
       "id": "app",
@@ -57,7 +65,8 @@
         "app": "org.example.{app}",
         "scope": "user",
         "user": "student"
-      }
+      },
+      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
     },
     {
       "id": "system",
@@ -67,7 +76,8 @@
         "app": "org.example.{app}",
         "scope": "system"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
     },
     {
       "id": "noremote",
@@ -77,7 +87,8 @@
         "name": "{remote}",
         "scope": "system"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
     }
   ],
   "learningObjectives": [

@@ -19,7 +19,11 @@
   ],
   "ticket": "servera has no internet. A copy of the installation media is in /mnt/disc, with a BaseOS folder and an AppStream folder. Set up both as repositories that are still there after a restart, with signature checking on. The signing key is /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10. Then install {first} and {second}.",
   "variables": {
-    "first|second": ["zsh|wget", "tree|wget", "nmap-ncat|zsh"]
+    "first|second": [
+      "zsh|wget",
+      "tree|wget",
+      "nmap-ncat|zsh"
+    ]
   },
   "operations": [
     {
@@ -40,6 +44,7 @@
       "id": "baseos",
       "type": "rhcsa_software_repo",
       "label": "A repository for BaseOS works and checks signatures",
+      "ifNotMet": "dnf repolist shows the repositories that are on, and sudo dnf clean all followed by sudo dnf makecache reads them again. Each section needs a baseurl that dnf can read, gpgcheck=1 and a gpgkey. A local folder starts with file:///. dnf config-manager --add-repo writes no key line.",
       "args": {
         "url": "file:///mnt/disc/BaseOS",
         "gpg": "yes"
@@ -49,6 +54,7 @@
       "id": "appstream",
       "type": "rhcsa_software_repo",
       "label": "A repository for AppStream works and checks signatures",
+      "ifNotMet": "dnf repolist shows the repositories that are on, and sudo dnf clean all followed by sudo dnf makecache reads them again. Each section needs a baseurl that dnf can read, gpgcheck=1 and a gpgkey. A local folder starts with file:///. dnf config-manager --add-repo writes no key line.",
       "args": {
         "url": "file:///mnt/disc/AppStream",
         "gpg": "yes"
@@ -60,7 +66,8 @@
       "label": "{first} is installed",
       "args": {
         "name": "{first}"
-      }
+      },
+      "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped."
     },
     {
       "id": "wget",
@@ -68,12 +75,14 @@
       "label": "{second} is installed",
       "args": {
         "name": "{second}"
-      }
+      },
+      "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped."
     },
     {
       "id": "global",
       "type": "rhcsa_software_gpg_global",
       "label": "Signature checking is still on for the whole system",
+      "ifNotMet": "/etc/dnf/dnf.conf and every .repo file should keep checking signatures. A gpgcheck=0 line turns it off.",
       "args": {},
       "collateral": true
     }

@@ -39,7 +39,7 @@
     {
       "id": "auto",
       "type": "rhcsa_network_automounted",
-      "label": "/data/{share} mounts itself when used, after a restart",
+      "label": "/data/{share} mounts itself when used, after a restart", "ifNotMet": "Use the path, for example with ls, then look at findmnt. systemctl status autofs and sudo journalctl -u autofs show what the service did, and systemctl is-enabled autofs whether it starts at boot. The file in /etc/auto.master.d must end in .autofs, and it is read when autofs restarts. The master map line for a direct map starts with /-.",
       "args": {
         "target": "/data/{share}",
         "source": "serverb:/shares/{share}"
@@ -48,7 +48,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own. Check the lines in /etc/fstab with sudo findmnt --verify.",
       "collateral": true
     }
   ],

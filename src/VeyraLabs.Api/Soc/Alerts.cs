@@ -251,7 +251,9 @@ public static class DetectionRules
             raise("approval-refused", "Sign-in approval refused again and again",
                 $"One account where the password was right and the second step was not passed, {RefusedApprovals} or more times.", "High",
                 who.First(), $"{who.Key}: {who.Count()} times, first from {Value(who.First(), "IpAddress")}.",
-                new(null, "UserPrincipalName=" + who.Key), who);
+                new(null, "UserPrincipalName=" + who.Key),
+                [.. who, .. events.Where(e => e.Source == CloudCases.SignIn && Value(e, "ResultType") == "0"
+                    && Value(e, "UserPrincipalName") == who.Key && Value(e, "IpAddress") == Value(who.First(), "IpAddress") && At(e) > At(who.First()))]);
         }
 
         foreach (var from in events.Where(e => e.Source == CloudCases.SignIn && Value(e, "ResultType") is not "0").GroupBy(e => Value(e, "IpAddress")!))

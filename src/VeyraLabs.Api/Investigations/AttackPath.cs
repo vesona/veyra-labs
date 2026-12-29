@@ -157,7 +157,7 @@ public static class AttackPaths
             var accounts = events.Select(e => DetectionRules.Value(e, "UserPrincipalName")).Distinct(StringComparer.OrdinalIgnoreCase).Count();
             return stage switch
             {
-                "guess" when accounts > 3 => ("Tried passwords on many accounts", $"Failed sign-ins against {accounts} accounts from {Of("IpAddress")}.", "T1110.003"),
+                "guess" when accounts > 3 => ("Tried passwords on many accounts", $"Failed sign-ins from {Of("IpAddress")}, against {accounts} accounts in all.", "T1110.003"),
                 "guess" => ("Had the password, not the second step",
                     $"The password for {Of("UserPrincipalName")} was accepted from {Of("IpAddress")}, and the second step was not passed.", "T1621"),
                 "signin" => ("Signed in", $"A sign-in worked for {Of("UserPrincipalName")} from {Of("IpAddress")}.", "T1078.004"),

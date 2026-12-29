@@ -23,6 +23,7 @@ public static partial class CloudCases
     private static readonly string[] Trades = ["Supplies", "Design", "Lettings", "Catering", "Joinery", "Print"];
     private static readonly string[] First = ["Amara", "Bruno", "Celia", "Dario", "Elin", "Farid", "Greta", "Hamid", "Ines", "Jonas", "Kaia", "Luca", "Mira", "Nils", "Oona", "Pavel", "Rosa", "Sami", "Tova", "Uri"];
     private static readonly string[] Last = ["Ashby", "Bellamy", "Corrin", "Delacroix", "Ekholm", "Fairweather", "Gallo", "Hartnell", "Ibarra", "Jessop", "Kestner", "Lowry", "Marchetti", "Norcott", "Okafor", "Penrose"];
+    private static readonly string[] Apps = ["Teams", "Outlook", "SharePoint Online", "OneDrive"];
     private static readonly string[] Subjects = ["Monday's rota", "Order update", "Delivery times", "Site visit", "Holiday request", "Price list", "Minutes", "Parking", "Stock count", "New starter"];
 
     private static string? Resource(string id) => typeof(CloudCases).Assembly.GetManifestResourceNames()
@@ -77,7 +78,8 @@ public static partial class CloudCases
         string Fill(string text) => Placeholder().Replace(text, m => values.TryGetValue(m.Groups[1].Value, out var v) ? v : throw new InvalidDataException($"{kind.Id}: unknown {m.Value}"));
 
         var made = new List<Made>();
-        void SignedIn(DateTimeOffset at, string upn, string ip, string city, string device, int result, string session, string? step = null, bool bad = false)
+        void SignedIn(DateTimeOffset at, string upn, string ip, string city, string device, int result, string session, string? step = null, bool bad = false,
+            string app = "Office 365")
         {
             var (text, mfa) = result switch
             {
@@ -89,7 +91,7 @@ public static partial class CloudCases
             };
             var fields = new List<LogField>
             {
-                new("UserPrincipalName", upn), new("IpAddress", ip), new("Location", city), new("AppDisplayName", "Office 365"),
+                new("UserPrincipalName", upn), new("IpAddress", ip), new("Location", city), new("AppDisplayName", app),
                 new("DeviceName", device.StartsWith("LT-", StringComparison.Ordinal) ? device : ""),
                 new("Client", device.StartsWith("LT-", StringComparison.Ordinal) ? "Outlook, Windows, company laptop" : device),
                 new("ResultType", result.ToString(CultureInfo.InvariantCulture)), new("ResultDescription", text), new("MfaResult", mfa),
@@ -117,8 +119,11 @@ public static partial class CloudCases
                 // Now and then somebody types their password wrong first.
                 if (random.Next(12) == 0) SignedIn(morning.AddSeconds(-random.Next(20, 90)), p.Upn, office, officeCity, p.Device, 50126, p.Session);
                 SignedIn(morning, p.Upn, office, officeCity, p.Device, 0, p.Session);
+                // The other apps ask again through the day, in the same session.
+                for (var i = random.Next(5, 11); i > 0; i--)
+                    SignedIn(start.AddDays(day).AddSeconds(random.Next(9 * 3600, 18 * 3600)), p.Upn, office, officeCity, p.Device, 0, p.Session, app: Pick(Apps));
                 if (random.Next(3) == 0) SignedIn(start.AddDays(day).AddMinutes(random.Next(18 * 60, 22 * 60)), p.Upn, p.Home, p.HomeCity, p.Device, 0, p.Session + "h");
-                for (var i = random.Next(12, 22); i > 0; i--)
+                for (var i = random.Next(32, 52); i > 0; i--)
                 {
                     var at = start.AddDays(day).AddSeconds(random.Next(8 * 3600, 18 * 3600));
                     var other = Pick(people);

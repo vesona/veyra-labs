@@ -53,14 +53,14 @@ public static class ResponseGrading
     /// <summary>Which of the learner's actions took this record away.</summary>
     private static string Cause(LogEvent e, string person, ResponseAction[] actions)
     {
+        if (e.Source == CloudCases.Mail && actions.Any(a => a.Kind == ResponseAction.Rule && a.Target == DetectionRules.Value(e, "RuleId")))
+            return "you removed a rule they use for their work";
         if (actions.Any(a => a.Kind == ResponseAction.Reset && a.Target.Equals(person, StringComparison.OrdinalIgnoreCase)))
             return "their password was reset";
         if (actions.FirstOrDefault(a => a.Kind == ResponseAction.Block && CaseReplay.Outside(e).Contains(a.Target)) is { } block)
             return $"you blocked {block.Target}, the address they work from";
         if (actions.FirstOrDefault(a => a.Kind == ResponseAction.Isolate && a.Target == e.Host) is { } isolate)
             return $"you cut {isolate.Target} off the network";
-        if (e.Source == CloudCases.Mail && actions.Any(a => a.Kind == ResponseAction.Rule && a.Target == DetectionRules.Value(e, "RuleId")))
-            return "you removed a rule they use for their work";
         return "one of your actions cut off what they needed";
     }
 

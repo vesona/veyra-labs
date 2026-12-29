@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using SQLitePCL;
 
@@ -17,9 +18,15 @@ public sealed class SandboxDatabase : IDisposable
     private const int MostRows = 2_000;
     private const int LongestValue = 100_000;
     private const int MostPages = 1_000;
+    // Steps say little about big values: one command could take gigabytes, or half a minute, within them.
+    private const long MostMemory = 64_000_000;
+    private static readonly TimeSpan LongestRun = TimeSpan.FromSeconds(5);
 
     private readonly sqlite3 _db;
     private int _steps;
+    private long _started;
+    private long _memoryBefore;
+    private bool _readingBack;
 
     public SandboxDatabase()
     {
@@ -28,9 +35,24 @@ public sealed class SandboxDatabase : IDisposable
         raw.sqlite3_limit(_db, raw.SQLITE_LIMIT_LENGTH, LongestValue);
         raw.sqlite3_limit(_db, raw.SQLITE_LIMIT_SQL_LENGTH, LongestValue);
         raw.sqlite3_limit(_db, raw.SQLITE_LIMIT_ATTACHED, 0);
+        // Ubuntu's sqlite3 reads "text" in double quotes as a text when no column has that name. So does this one.
+        // SQLITE_DBCONFIG_DQS_DML and _DDL.
+        raw.sqlite3_db_config(_db, 1013, 1, out _);
+        raw.sqlite3_db_config(_db, 1014, 1, out _);
         Check(raw.sqlite3_exec(_db, $"PRAGMA temp_store=MEMORY; PRAGMA max_page_count={MostPages}; PRAGMA foreign_keys=ON;"));
         raw.sqlite3_set_authorizer(_db, Allow, null);
-        raw.sqlite3_progress_handler(_db, StepsBetweenCounts, _ => (_steps += StepsBetweenCounts) > MostSteps ? 1 : 0, null);
+        raw.sqlite3_progress_handler(_db, StepsBetweenCounts, _ => TooMuch() ? 1 : 0, null);
+        Restart();
+    }
+
+    private bool TooMuch() => !_readingBack && ((_steps += StepsBetweenCounts) > MostSteps
+        || Stopwatch.GetElapsedTime(_started) > LongestRun || raw.sqlite3_memory_used() - _memoryBefore > MostMemory);
+
+    private void Restart()
+    {
+        _steps = 0;
+        _started = Stopwatch.GetTimestamp();
+        _memoryBefore = raw.sqlite3_memory_used();
     }
 
     public void Dispose() => _db.Dispose();
@@ -43,6 +65,8 @@ public sealed class SandboxDatabase : IDisposable
     private static int Allow(object user, int action, utf8z first, utf8z second, utf8z database, utf8z trigger) => action switch
     {
         raw.SQLITE_ATTACH or raw.SQLITE_DETACH => raw.SQLITE_DENY,
+        // A virtual table could not be written back into the file.
+        raw.SQLITE_CREATE_VTABLE => raw.SQLITE_DENY,
         // Reading what a table looks like is allowed. Changing how SQLite behaves is not.
         raw.SQLITE_PRAGMA => first.utf8_to_string() is "table_info" or "table_xinfo" or "index_list" or "index_info" or "foreign_key_list"
             ? raw.SQLITE_OK : raw.SQLITE_DENY,
@@ -54,12 +78,15 @@ public sealed class SandboxDatabase : IDisposable
     public SqlProblem? Load(string script)
     {
         SqlProblem? problem = null;
+        // A stored table may come before the one it points to, so the links are checked from after loading.
+        raw.sqlite3_db_config(_db, raw.SQLITE_DBCONFIG_ENABLE_FKEY, 0, out _);
         foreach (var statement in Statements(script))
         {
             problem = statement.Problem ?? Read(statement.Prepared!).Problem;
             if (problem is not null) break;
         }
-        _steps = 0;
+        raw.sqlite3_db_config(_db, raw.SQLITE_DBCONFIG_ENABLE_FKEY, 1, out _);
+        Restart();
         return problem;
     }
 
@@ -92,7 +119,7 @@ public sealed class SandboxDatabase : IDisposable
             int result;
             while ((result = raw.sqlite3_step(statement)) == raw.SQLITE_ROW)
             {
-                if (rows.Count == MostRows) return (null, new("the simulated server shows at most 2000 rows; add LIMIT", 1, true));
+                if (rows.Count == MostRows && !_readingBack) return (null, new("the simulated server shows at most 2000 rows; add LIMIT", 1, true));
                 rows.Add([.. columns.Select((_, i) => raw.sqlite3_column_text(statement, i).utf8_to_string() ?? "")]);
             }
             return result == raw.SQLITE_DONE ? (new(columns, rows), null) : (null, Problem(result, whileRunning: true));
@@ -102,22 +129,25 @@ public sealed class SandboxDatabase : IDisposable
     private SqlProblem Problem(int code, bool whileRunning)
     {
         var message = code == raw.SQLITE_INTERRUPT
-            ? "the simulated server stopped a query that ran too long"
+            ? "the simulated server stopped a query that ran too long or grew too big"
             : raw.sqlite3_errmsg(_db).utf8_to_string();
         return new(message, code, whileRunning);
     }
 
     public void Rollback()
     {
-        _steps = 0;
+        Restart();
         if (raw.sqlite3_get_autocommit(_db) == 0) raw.sqlite3_exec(_db, "ROLLBACK");
     }
 
     private IReadOnlyList<IReadOnlyList<string>> Rows(string sql)
     {
-        _steps = 0;
+        // The app's own reading of the whole database, which the page limit already keeps small.
+        _readingBack = true;
         var statement = Statements(sql).First();
-        return Read(statement.Prepared!).Table?.Rows ?? throw new InvalidOperationException("The database could not be read back.");
+        var rows = Read(statement.Prepared!).Table?.Rows;
+        _readingBack = false;
+        return rows ?? throw new InvalidOperationException("The database could not be read back.");
     }
 
     /// <summary>The SQL that builds this database again: tables with their rows, then what hangs on them.</summary>
@@ -125,7 +155,8 @@ public sealed class SandboxDatabase : IDisposable
     {
         var script = new StringBuilder();
         var things = Rows("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type <> 'table', rowid");
-        foreach (var thing in things.Where(t => t[0] == "table"))
+        // Tables named sqlite_ are SQLite's own and it makes them again itself.
+        foreach (var thing in things.Where(t => t[0] == "table" && !t[1].StartsWith("sqlite_", StringComparison.Ordinal)))
         {
             var table = Quoted(thing[1]);
             script.Append(thing[2]).Append(";\n");
@@ -134,6 +165,13 @@ public sealed class SandboxDatabase : IDisposable
             var values = string.Join(" || ',' || ", columns.Select(c => $"quote({c})"));
             foreach (var row in Rows($"SELECT {values} FROM {table}"))
                 script.Append($"INSERT INTO {table} VALUES({row[0]});\n");
+        }
+        // The last numbers given out by AUTOINCREMENT, so that none is given twice.
+        if (things.Any(t => t[1] == "sqlite_sequence"))
+        {
+            script.Append("DELETE FROM sqlite_sequence;\n");
+            foreach (var row in Rows("SELECT quote(name) || ',' || quote(seq) FROM sqlite_sequence"))
+                script.Append($"INSERT INTO sqlite_sequence VALUES({row[0]});\n");
         }
         foreach (var thing in things.Where(t => t[0] != "table")) script.Append(thing[2]).Append(";\n");
         return script.ToString();

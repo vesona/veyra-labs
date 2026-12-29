@@ -7,8 +7,13 @@ using VeyraLabs.Api.Services;
 
 namespace VeyraLabs.Api.Learning;
 
-/// <summary>A command in a guided walk-through, what it prints and what to notice.</summary>
-public sealed record WalkStep(string Command, string Output, string Note);
+/// <summary>A command in a guided walk-through, what it prints and what to notice. Where names the program that takes
+/// the keys, such as "In vim", when it is not typed at the prompt.</summary>
+public sealed record WalkStep(string Command, string Output, string Note, string? Where = null)
+{
+    /// <summary>The line as it is typed, for the search and the lab partner.</summary>
+    public string Typed() => Where is null ? $"$ {Command}" : $"{Where}: {Command}";
+}
 /// <summary>One idea of a lesson. <c>Demo</c> names an interactive model in the web app, <c>Figure</c> a drawing (<c>Figures.tsx</c>).</summary>
 public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = null, string? Demo = null, string? Figure = null);
 public sealed record LessonCheck(string Id, string Prompt, string Answer, string[] Wrong, string Why);
@@ -163,7 +168,7 @@ public sealed class LessonService(Store store, ExerciseLibrary library)
     /// <summary>The lesson as plain text, for the lab partner to teach from. The check's answers are left out.</summary>
     public static string Text(Lesson lesson) => string.Join("\n\n", lesson.Parts.Select(p =>
         $"{p.Title}\n{string.Join('\n', p.Text)}" +
-        string.Concat((p.Walk ?? []).Select(w => $"\n$ {w.Command}\n{w.Output}"))).Prepend($"{lesson.Title}: {lesson.Summary}"));
+        string.Concat((p.Walk ?? []).Select(w => $"\n{w.Typed()}\n{w.Output}"))).Prepend($"{lesson.Title}: {lesson.Summary}"));
 }
 
 public static class LessonApi

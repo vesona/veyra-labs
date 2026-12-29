@@ -131,6 +131,7 @@
     "sudo usermod -l {new} -d /home/{new} -m -u {uid} -aG docs {old}"
   ],
   "rootCause": "The account still had its old name, home and ID.",
+  "lessons": ["rhcsa-users", "rhcsa-groups"],
   "takeaways": [
     "-G without -a replaces all supplementary groups.",
     "-d without -m changes the path but leaves the files where they were.",

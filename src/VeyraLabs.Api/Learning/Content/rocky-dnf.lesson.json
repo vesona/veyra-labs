@@ -157,10 +157,5 @@
       "why": "`provides` searches repositories for a file. `rpm -qf` and `rpm -ql` know installed packages alone, and `search` reads names and summaries."
     }
   ],
-  "practice": [
-    "rocky-repo",
-    "rhcsa-software-install-remove",
-    "rhcsa-software-group",
-    "rhcsa-software-update"
-  ]
+  "practice": ["rhcsa-software-install-remove", "rhcsa-software-group", "rhcsa-software-update", "rocky-repo"]
 }

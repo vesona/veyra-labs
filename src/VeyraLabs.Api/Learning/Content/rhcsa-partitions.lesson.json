@@ -41,6 +41,7 @@
           "note": "Note the warning about MBR at the top, and how g replaces it."
         },
         {
+          "where": "In fdisk",
           "command": "t",
           "output": "Command (m for help): t\nPartition number (1,2, default 2): 2\nPartition type or alias (type L to list all): swap\n\nChanged type of partition 'Linux filesystem' to 'Linux swap'.\n\nCommand (m for help): p\nDisk /dev/vdb: 5 GiB, 5368709120 bytes, 10485760 sectors\nUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: gpt\nDisk identifier: 9F9BA449-94DF-424F-854A-CC4069D16763\n\nDevice       Start     End Sectors  Size Type\n/dev/vdb1     2048 2099199 2097152    1G Linux filesystem\n/dev/vdb2  2099200 3123199 1024000  500M Linux swap\n\nCommand (m for help): w\nThe partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.",
           "note": "Before this, `n` was used once more to make partition 2 of `+500M`. Read the p listing before w. The type is a label for people and tools, such as swap or lvm. It does not format anything."

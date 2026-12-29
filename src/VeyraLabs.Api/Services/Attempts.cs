@@ -23,6 +23,7 @@ public sealed record Debrief(ScoreCard Card, string RootCause, string[] Learning
     QuestionResult[]? Questions = null)
 {
     public string[] Takeaways { get; init; } = [];
+    public string[] Lessons { get; init; } = [];
     public Approach[] Approaches { get; init; } = [];
     public Judgment[] Judgment { get; init; } = [];
     public CauseResult? Cause { get; init; }

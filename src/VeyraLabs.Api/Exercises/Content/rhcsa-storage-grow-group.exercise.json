@@ -104,6 +104,7 @@
     "sudo vgextend vg0 /dev/vdc; sudo lvextend -r -L {size} /dev/vg0/data"
   ],
   "rootCause": "A volume can only take space its group has. Adding a disk to the group gives it more.",
+  "lessons": ["rocky-lvm", "rhcsa-volumes"],
   "takeaways": [
     "vgextend first, lvextend second.",
     "The data stays where it is while the volume grows.",

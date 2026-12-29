@@ -98,6 +98,7 @@
     "sudo usermod -U {user}; sudo chage -E -1 {user}; sudo usermod -s /bin/bash {user}"
   ],
   "rootCause": "The password was locked, the account had expired and the login shell was nologin.",
+  "lessons": ["rhcsa-users"],
   "takeaways": [
     "passwd -S shows L for a locked password; chage -l shows the account end date; getent passwd shows the shell.",
     "Each must be fixed separately.",

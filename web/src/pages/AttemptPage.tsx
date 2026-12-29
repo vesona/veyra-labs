@@ -94,6 +94,7 @@ export default function AttemptPage() {
   }
   const active = attempt.status === 'active'
   const from = openedFrom(attempt.id)
+  const back = from ?? (attempt.project ? { path: '/projects', name: 'projects' } : attempt.exerciseId.startsWith('rhcsa-') ? { path: '/', name: 'the study plan' } : { path: '/problems', name: 'problems' })
   const host = from?.server ?? [...jobs, ...rockyJobs].find((j) => j.id === attempt.exerciseId)?.server
   // Simulated servers can be rebuilt at once; a real VM goes through restore and approval first.
   const replay = async (seed: number | null) => {
@@ -207,7 +208,7 @@ export default function AttemptPage() {
             {attempt.debrief.cause && <CauseMarked result={attempt.debrief.cause} />}
             <OtherWays attempt={attempt} />
             {!!attempt.debrief.judgment?.length && <Judgment calls={attempt.debrief.judgment} />}
-            <RelatedLessons exerciseId={attempt.exerciseId} />
+            <RelatedLessons exerciseId={attempt.exerciseId} also={attempt.debrief.lessons} />
             {attempt.explanation && (
               <>
                 <h3 className="mt-6 font-serif text-lg font-semibold">{!attempt.ticketNote ? 'Your explanation' : attempt.debrief.note ? 'What you wrote' : 'Your ticket note'}</h3>
@@ -317,8 +318,7 @@ export default function AttemptPage() {
                   <Button variant="secondary" disabled={!!busy} onClick={() => replay(attempt.seed)}>Replay this one</Button>
                 </>
               )}
-              {!from && attempt.exerciseId.startsWith('rhcsa-') && <Button asChild variant="ghost"><Link to="/">Back to the study plan</Link></Button>}
-              <Button asChild variant="ghost"><Link to={from?.path ?? (project ? '/projects' : '/problems')}>Back to {from?.name ?? (project ? 'projects' : 'problems')}</Link></Button>
+              <Button asChild variant="ghost"><Link to={back.path}>Back to {back.name}</Link></Button>
             </div>
           )}
         </div>

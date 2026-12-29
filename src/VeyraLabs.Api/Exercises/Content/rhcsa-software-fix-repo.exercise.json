@@ -90,6 +90,7 @@
     "BaseOS has a capital O and S, the key is baseurl in small letters, AppStream must be enabled, and its gpgkey must name a file that exists."
   ],
   "rootCause": "The file had a folder name in the wrong case, a misspelled key, a disabled section and a key file that does not exist.",
+  "lessons": ["rhcsa-repositories"],
   "takeaways": [
     "Paths and repository options are case sensitive.",
     "Fix one error, run dnf makecache again, and repeat.",

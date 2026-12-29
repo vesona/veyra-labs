@@ -44,6 +44,8 @@ public sealed record ExerciseDefinition
     public required string RootCause { get; init; }
     /// <summary>What is worth remembering, shown only after submission.</summary>
     public string[] Takeaways { get; init; } = [];
+    /// <summary>Lessons to read after a miss, for a task that no lesson lists as its own practice.</summary>
+    public string[] Lessons { get; init; } = [];
     /// <summary>A file in Exercises/Bases that supplies what problems of a kind share. See ExerciseBases.</summary>
     public string? Extends { get; init; }
     /// <summary>Commands that solve it, so one test can prove every problem starts broken and can be fixed.</summary>

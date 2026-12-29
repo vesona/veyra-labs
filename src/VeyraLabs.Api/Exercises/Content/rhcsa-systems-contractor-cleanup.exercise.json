@@ -191,6 +191,7 @@
     "sudo crontab -r -u {user}; sudo atq and atrm; sudo pkill -9 -u {user}; sudo usermod -L -e 1 {user}; sudo gpasswd -d {user} deploy; sudo rm /etc/sudoers.d/{user}"
   ],
   "rootCause": "{user} still had a program started at boot, a waiting job, a group and a sudo rule.",
+  "lessons": ["rhcsa-processes", "rhcsa-scheduling", "rhcsa-sudo", "rhcsa-users"],
   "takeaways": [
     "Locking a password stops neither running programs nor scheduled jobs.",
     "gpasswd -d takes away one group; usermod -G without -a replaces the whole list.",

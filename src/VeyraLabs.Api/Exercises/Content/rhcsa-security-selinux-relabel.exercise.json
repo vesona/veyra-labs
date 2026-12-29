@@ -88,6 +88,7 @@
     "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?' then sudo restorecon -Rv /srv/{site}"
   ],
   "rootCause": "The files had the right label without a rule for the path, so a relabel would undo it.",
+  "lessons": ["rocky-selinux"],
   "takeaways": [
     "matchpathcon and restorecon -n show what a relabel would give.",
     "Prove it: restorecon -Rnv /srv/{site} reports nothing, and semanage fcontext -l -C lists your rule."

@@ -142,6 +142,7 @@
     "sudo systemctl enable --now crond; sudo chmod 755 /usr/local/bin/sales-report; sudo chown {user} /var/log/sales; sudo crontab -u {user} -e and make the time {minute} {hour}."
   ],
   "rootCause": "The cron service was disabled, the time fields were swapped, the script was not executable and {user} could not write the log folder.",
+  "lessons": ["rhcsa-scheduling", "rhcsa-permissions"],
   "takeaways": [
     "The five fields are minute, hour, day of month, month, day of week.",
     "Run a job's command as its own user before you trust the schedule.",

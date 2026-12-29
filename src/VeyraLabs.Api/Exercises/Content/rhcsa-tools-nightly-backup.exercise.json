@@ -107,6 +107,7 @@
     "useradd -r -s /sbin/nologin {account}; chown and chmod 700 the folder; the script runs tar -czf and echo; write both units, systemctl daemon-reload, systemctl enable --now backup-web.timer."
   ],
   "rootCause": "There was no account, folder, script or unit for the backup.",
+  "lessons": ["rhcsa-script-basics", "rhcsa-archives", "rhcsa-timers"],
   "takeaways": [
     "A service without User= runs as root.",
     "What a service writes to standard output is kept in the journal; journalctl -u shows it.",

@@ -75,6 +75,7 @@
     "ssh {user}@serverb chmod 600 .ssh/authorized_keys"
   ],
   "rootCause": "authorized_keys could be changed by anyone, so sshd did not trust it.",
+  "lessons": ["rhcsa-ssh-keys"],
   "takeaways": [
     "~/.ssh is 700 and authorized_keys 600; the home folder must not be writable by others.",
     "Prove it: how do you know the key is used now? ssh -o BatchMode=yes {user}@serverb id."

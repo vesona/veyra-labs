@@ -45,6 +45,7 @@
     "Open /opt/reports (755) and the script (755), give db.conf to group reporter with 640, and give /var/lib/reports to reporter."
   ],
   "rootCause": "A closed folder, a script without execute permission, a private config and an output folder owned by root each stopped the run.",
+  "lessons": ["rhcsa-permissions"],
   "takeaways": [
     "Fix the cause with owner and group before widening the bits for others.",
     "chmod 777 is never the answer.",

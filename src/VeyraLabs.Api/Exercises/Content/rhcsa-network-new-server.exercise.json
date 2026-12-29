@@ -137,6 +137,7 @@
     "nmcli for 1; hostnamectl for 2; Listen {port}, semanage port -a -t http_port_t -p tcp {port}, restart httpd and firewall-cmd for 3; /etc/fstab for 4"
   ],
   "rootCause": "Nothing was broken: the server was not finished.",
+  "lessons": ["rhcsa-addresses", "rhcsa-hostnames", "rocky-selinux-ports", "rocky-firewalld", "rhcsa-nfs"],
   "takeaways": [
     "Port changes need the service, SELinux and the firewall to agree.",
     "Prove it: how do you know all four survive? reboot, then check each one again."

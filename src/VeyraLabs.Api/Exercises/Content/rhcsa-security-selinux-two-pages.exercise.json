@@ -155,6 +155,7 @@
     "Enable and start httpd, restorecon the web folder, make {second} readable, label {sshport} for ssh, restart sshd and open the port permanently."
   ],
   "rootCause": "The web server was not enabled, both pages had a wrong label, one also had no read permission, and the SSH port had neither a label nor a firewall rule.",
+  "lessons": ["rocky-denials", "rocky-selinux", "rocky-selinux-ports", "rocky-web-server"],
   "takeaways": [
     "A 403 can be a label, a permission or both.",
     "Prove it: restart, then test each of the three again."

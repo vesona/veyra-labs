@@ -59,11 +59,13 @@
           "note": "An empty screen, with this line at the bottom. `[New]` means the file does not exist yet: check the path if you expected it to."
         },
         {
+          "where": "In vim",
           "command": "i",
           "output": "-- INSERT --                                                  0,1           All",
           "note": "Now what you type goes into the file."
         },
         {
+          "where": "In vim",
           "command": ":wq",
           "output": "[student@servera ~]$",
           "note": "After typing two lines and pressing Esc, `:wq` writes the file and quits."
@@ -79,6 +81,7 @@
       ],
       "walk": [
         {
+          "where": "In vim",
           "command": ":q",
           "output": "E37: No write since last change (add ! to override)",
           "note": "vim refuses to lose your changes by accident. Save with `:wq` or drop them with `:q!`."
@@ -93,17 +96,20 @@
       ],
       "walk": [
         {
+          "where": "In vim",
           "command": ":set number",
           "output": "  1 host=alpha\n  2 port=9000\n  3 # backup settings\n  4 port_backup=9001\n  5 user=demo\n:set number                                                   1,1           All",
           "note": "Line numbers on the left."
         },
         {
+          "where": "In vim",
           "command": ":%s/9000/9100/g",
           "output": "  1 host=alpha\n  2 port=9100\n  3 # backup settings\n  4 port_backup=9001\n  5 user=demo\n:%s/9000/9100/g                                               2,1           All",
           "note": "Every `9000` became `9100`. Check the result: a short pattern can hit more than you meant."
         },
         {
-          "command": "dd\nu",
+          "where": "In vim",
+          "command": "dd, then u",
           "output": "  1 host=alpha\n  2 port=9100\n  3 # backup settings\n  4 port_backup=9001\n  5 user=demo\n1 more line; before #2  1 second ago                          5,1           All",
           "note": "With the cursor on line 5, `dd` deletes it and `u` brings it back."
         }
@@ -136,6 +142,7 @@
           "note": "Opened as an ordinary user. `[readonly]` warns you now, before you type."
         },
         {
+          "where": "In vim",
           "command": ":w",
           "output": "E45: 'readonly' option is set (add ! to override)",
           "note": "The save is refused. Leave with `:q!` and open it again with `sudo`."

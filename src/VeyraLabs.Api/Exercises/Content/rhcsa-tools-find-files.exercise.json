@@ -55,6 +55,7 @@
     "sudo mkdir /root/mlopez-files ; sudo find /srv/projects -type f -user mlopez -exec cp -p {} /root/mlopez-files/ \\; ; sudo find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt ; sudo find /srv/projects -type f -name \"*.tmp\" -mtime +30 -delete"
   ],
   "rootCause": "find selects files by any mix of properties and can then copy, list or delete them.",
+  "lessons": ["rhcsa-files"],
   "takeaways": [
     "Run find with no action first to see what it would touch.",
     "cp -p (or -a) keeps the owner only when run as root.",

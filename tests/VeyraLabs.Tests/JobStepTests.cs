@@ -116,4 +116,21 @@ public sealed class JobStepTests : IDisposable
 
         Assert.Empty(_store.Steps(id));
     }
+
+    [Fact]
+    public async Task On_a_Rocky_server_the_changes_are_told_in_words()
+    {
+        var id = await Start("rhcsa-users-new-colleague");
+        await Type(id, "sudo useradd probe", "sudo systemctl stop chronyd", "sudo firewall-cmd --add-service=http", "sudo setenforce 0",
+            "sudo swapoff -a", "sudo kill -9 99999", "sudo nmcli con down enp1s0", "sudo mkdir -p /srv/a/b", "sudo hostnamectl set-hostname probe.lab.example",
+            "sudo tuned-adm profile powersave", "sudo sysctl -w vm.swappiness=5", "echo true | at now + 1 hour", "sudo setsebool httpd_enable_homedirs on");
+        var steps = (await Submit(id)).Steps;
+
+        Assert.Equal("New user probe", steps[0].Changes[0]);
+        Assert.Contains("New folder /home/probe", steps[0].Changes);
+        Assert.Contains("chronyd.service stopped", steps[1].Changes);
+        Assert.Contains("The running firewall changed", steps[2].Changes);
+        Assert.Equal(["The running SELinux settings changed"], steps[3].Changes);
+        Assert.DoesNotContain(steps.SelectMany(s => s.Changes), c => c.Contains("veyra", StringComparison.Ordinal));
+    }
 }

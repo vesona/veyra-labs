@@ -216,6 +216,7 @@
     "After the repository and packages: groupadd -g {gid} {group}; useradd -u {uid} -G {group} -s /bin/zsh {who}; chpasswd; chage -d 0 {who}; mkdir, chgrp and chmod 2770; a one-line file in /etc/sudoers.d."
   ],
   "rootCause": "The repository file had several mistakes, and nothing for {who} had been set up.",
+  "lessons": ["rhcsa-repositories", "rhcsa-users", "rhcsa-special-permissions", "rhcsa-sudo"],
   "takeaways": [
     "Set the password before forcing a change with chage -d 0.",
     "A sudo rule should name the one command that is needed, with its full path.",

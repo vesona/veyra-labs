@@ -177,7 +177,7 @@ public sealed partial class ProgressTransfer(Store store, ExerciseLibrary librar
                 Require(r.Card is not null && All(r.Card.Checks, 200, c => Text(c.Id, 200) && Text(c.Label, 1000))
                         && All(r.Card.Breakdown, 50, b => Text(b.Label, 500)) && Text(r.RootCause)
                         && All(r.LearningObjectives, 50, s => Text(s, 1000)) && All(r.Skills, 30, Named)
-                        && (r.Takeaways is null || All(r.Takeaways, 50, s => Text(s, 1000))), "a result that cannot be read");
+                        && (r.Takeaways is null || All(r.Takeaways, 50, s => Text(s, 1000))) && (r.Lessons is null || All(r.Lessons, 50, Named)), "a result that cannot be read");
             if (a.Review is { } v)
                 Require(Text(v.Verdict, 200) && Text(v.Strengths) && Text(v.Gaps) && Text(v.NextStep) && Text(v.Model, 300), "a review that cannot be read");
         }

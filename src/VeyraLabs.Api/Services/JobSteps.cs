@@ -30,17 +30,6 @@ public static class JobSteps
             if (before.Units?.GetValueOrDefault(name) is { } was)
                 Service(said, name, (was.Active, was.Enabled, was.Failed), (unit.Active, unit.Enabled, unit.Failed));
 
-        foreach (var (path, file) in after.Files)
-        {
-            if (Ignored(path)) continue;
-            var kind = file.IsDirectory ? "folder" : "file";
-            if (!before.Files.TryGetValue(path, out var was)) { said.Add($"New {kind} {path}"); continue; }
-            if (was.Content != file.Content || was.Link != file.Link) said.Add($"Changed {path}");
-            if (was.Mode != file.Mode) said.Add($"Permissions of {path}: {Mode(was.Mode)} to {Mode(file.Mode)}");
-            if (was.Owner != file.Owner || was.Group != file.Group) said.Add($"Owner of {path}: {was.Owner}:{was.Group} to {file.Owner}:{file.Group}");
-        }
-        said.AddRange(before.Files.Keys.Where(p => !after.Files.ContainsKey(p) && !Ignored(p)).Select(p => $"Removed {p}"));
-
         var (had, has) = (Users(before), Users(after));
         said.AddRange(has.Except(had).Select(u => $"New user {u}"));
         said.AddRange(had.Except(has).Select(u => $"Removed the user {u}"));
@@ -53,13 +42,54 @@ public static class JobSteps
             || (after.AccountExpiry ?? []).Any(a => before.AccountExpiry?.GetValueOrDefault(a.Key) != a.Value))
             said.Add("Changed when an account expires");
 
+        said.AddRange(Kept(before, after));
+        bool New(string folder) => after.Files.TryGetValue(folder, out var f) && f.IsDirectory && !before.Files.ContainsKey(folder);
+        foreach (var (path, file) in after.Files)
+        {
+            if (Ignored(path)) continue;
+            var kind = file.IsDirectory ? "folder" : "file";
+            if (!before.Files.TryGetValue(path, out var was))
+            {
+                // What comes with a new folder is not listed again.
+                if (path.LastIndexOf('/') is var end && (end <= 0 || !New(path[..end]))) said.Add($"New {kind} {path}");
+                continue;
+            }
+            if (was.Content != file.Content || was.Link != file.Link) said.Add($"Changed {path}");
+            if (was.Mode != file.Mode) said.Add($"Permissions of {path}: {Mode(was.Mode)} to {Mode(file.Mode)}");
+            if (was.Owner != file.Owner || was.Group != file.Group) said.Add($"Owner of {path}: {was.Owner}:{was.Group} to {file.Owner}:{file.Group}");
+        }
+        said.AddRange(before.Files.Keys.Where(p => !after.Files.ContainsKey(p) && !Ignored(p)).Select(p => $"Removed {p}"));
+
         // A copy of a whole folder would otherwise fill the review.
         return said.Count <= Listed ? [.. said] : [.. said.Take(Listed), $"and {said.Count - Listed} more changes"];
     }
 
     // The account files are rewritten from the lists compared above, so they would only say the same thing again.
     private static bool Ignored(string path) => path.StartsWith("/var/log/", StringComparison.Ordinal)
-        || path is "/etc/passwd" or "/etc/group" or "/etc/shadow";
+        || path is "/run/selinux" or "/run/sysctl" || path.StartsWith("/run/selinux/", StringComparison.Ordinal) || path.StartsWith("/run/sysctl/", StringComparison.Ordinal)
+        || path.StartsWith("/run/veyra/", StringComparison.Ordinal) || path.StartsWith("/var/lib/veyralab/", StringComparison.Ordinal)
+        || path is "/etc/passwd" or "/etc/group" or "/etc/shadow" or "/etc/gshadow" or "/etc/subuid" or "/etc/subgid";
+
+    private const string ActiveUnits = "/run/veyra/active/";
+
+    // The practice server notes its running state in files of its own. These are the ones worth telling, in words.
+    private static readonly (string Path, string Says)[] Notes =
+    [
+        ("/run/veyra/mounts", "What is mounted changed"), ("/run/veyra/nfs/", "What is mounted changed"), ("/run/veyra/swaps", "The swap in use changed"),
+        ("/run/veyra/firewalld", "The running firewall changed"), ("/run/veyra/net/", "The running network settings changed"),
+        ("/run/selinux/", "The running SELinux settings changed"), ("/run/sysctl/", "The running kernel settings changed"),
+        ("/run/veyra/tuned", "The tuning profile changed"), ("/run/veyra/proc/", "The running programs changed"), ("/var/lib/veyralab/disks", "The disks changed"),
+    ];
+
+    private static IEnumerable<string> Kept(SimState before, SimState after)
+    {
+        var changed = after.Files.Keys.Union(before.Files.Keys)
+            .Where(p => before.Files.GetValueOrDefault(p)?.Content != after.Files.GetValueOrDefault(p)?.Content).ToArray();
+        foreach (var path in changed.Where(p => p.StartsWith(ActiveUnits, StringComparison.Ordinal)))
+            if (before.Files.ContainsKey(path) != after.Files.ContainsKey(path))
+                yield return $"{path[ActiveUnits.Length..]} {(after.Files.ContainsKey(path) ? "started" : "stopped")}";
+        foreach (var says in Notes.Where(n => changed.Any(p => p.StartsWith(n.Path, StringComparison.Ordinal))).Select(n => n.Says).Distinct()) yield return says;
+    }
 
     private static string[] Users(SimState state) => state.Files.TryGetValue("/etc/passwd", out var file)
         ? [.. file.Content.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split(':')[0])] : [];

@@ -151,5 +151,5 @@
       "why": "The line matches only a filesystem that really carries that label."
     }
   ],
-  "practice": ["rocky-volume-boot", "rocky-volume-full", "rhcsa-files-vfat-label"]
+  "practice": ["rhcsa-files-vfat-label", "rocky-volume-boot", "rocky-volume-full"]
 }

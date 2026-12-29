@@ -208,6 +208,7 @@
     "sudo usermod -aG releases {new}; sudo chgrp releases /srv/releases /srv/releases/release.log; sudo chmod 2770 /srv/releases; sudo chmod g+w /srv/releases/release.log; then move the line with crontab -u and lock {old} with usermod -L -e 1."
   ],
   "rootCause": "The job, its files and its permissions all still belonged to {old}.",
+  "lessons": ["rhcsa-groups", "rhcsa-special-permissions", "rhcsa-scheduling"],
   "takeaways": [
     "usermod -G without -a replaces every supplementary group.",
     "A job that moves to another account needs that account to have access to what it reads and writes.",

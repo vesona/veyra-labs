@@ -150,9 +150,9 @@
       "prompt": "A script needs the `semanage` command, which is not installed. How do you find the package?",
       "answer": "dnf provides '*/semanage'",
       "wrong": [
-        "dnf list '*/semanage'",
+        "dnf search semanage",
         "rpm -qf semanage",
-        "dnf info '*/semanage'"
+        "rpm -ql semanage"
       ],
       "why": "provides searches repositories for a file. rpm -qf only knows files already installed."
     }

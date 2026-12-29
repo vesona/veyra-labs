@@ -153,7 +153,7 @@
     {
       "id": "forder",
       "prompt": "`tar -cfz site.tar.gz site` does not do what was meant. Why?",
-      "answer": "`f` takes the next word as the name, so it wants a file `z`",
+      "answer": "`f` takes the next word as the name, so the archive is `z`",
       "wrong": [
         "`z` has to be typed before `c`, otherwise the archive is created but stays empty",
         "A folder cannot be archived and compressed by `tar` in one and the same step",

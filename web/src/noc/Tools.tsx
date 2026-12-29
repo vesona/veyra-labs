@@ -15,6 +15,8 @@ export type Terminal = { mode: Mode; lines: string[] }
 /** `show interfaces counters`, cut short as on the real thing. The counting is the desk's, so it is answered here. */
 const COUNTERS = /^sh(ow?)?\s+int(e|er|erf|erfa|erfac|erface|erfaces)?\s+cou(n|nt|nte|nter|nters)?$/i
 
+const COUNTERS_PAGE = { use: 'show interfaces counters', does: 'Lists what each port is carrying now and how many errors it has had in the last five minutes.' }
+
 export function SwitchConsole({ id, company, terminal, show, change }: { id: SiteId; company: Company; terminal?: Terminal; show: (next: Terminal) => void; change: (next: Site) => void }) {
   const name = SITES[id].switch, site = company.sites[id]
   const now = terminal ?? { mode: { at: 'exec' }, lines: [`${name}, a simulated switch. Type ? for the commands.`] }
@@ -27,7 +29,7 @@ export function SwitchConsole({ id, company, terminal, show, change }: { id: Sit
   }
   return (
     <div>
-      <Computer book="switch" prompt={prompt(now.mode, name)} lines={now.lines} send={(line) => {
+      <Computer book="switch" more={[COUNTERS_PAGE]} prompt={prompt(now.mode, name)} lines={now.lines} send={(line) => {
         const next = answer(line)
         if (next.site !== site) change(next.site)
         show({ mode: next.mode, lines: [...now.lines, `${prompt(now.mode, name)} ${line}`, ...next.out].slice(-300) })

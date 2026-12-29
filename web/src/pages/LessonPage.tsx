@@ -127,7 +127,8 @@ function Lesson({ id }: { id: string }) {
       {lesson.parts.map((part, i) => (
         <Section key={part.title} title={part.title}>
           <div className="space-y-3">{part.text.map((text) => <p key={text} className="reading">{formatted(text)}</p>)}</div>
-          {part.walk && i === lesson.parts.findIndex((other) => other.walk) && <p className="mt-4 text-sm text-muted">Commands are typed in a terminal, such as the one beside a problem. The $ only marks where you type, so leave it out.</p>}
+          {/* The first lesson says this in its own text. */}
+          {lesson.id !== 'first-commands' && part.walk && i === lesson.parts.findIndex((other) => other.walk) && <p className="mt-4 text-sm text-muted">Commands are typed in a terminal, such as the one beside a problem. The $ only marks where you type, so leave it out.</p>}
           {part.walk && <Walk steps={part.walk} />}
           {part.demo && <Demo name={part.demo} />}
           <Button size="sm" variant="ghost" className="mt-3 px-0" onClick={() => askPartner(`In "${lesson.title}", explain "${part.title}" another way, with an example.`)}>

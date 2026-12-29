@@ -51,6 +51,12 @@
   .os-linux[data-dock='panel'] .lx-spaces > button:not(.lx-all), .os-linux[data-dock='panel'] .os-taskbar .os-leave kbd, .os-linux[data-dock='panel'] .os-running .os-task-name { display: none; }
   .os-linux[data-dock='panel'] .os-taskbar .os-tasks button.os-running { width: var(--dock); flex: 0 1 var(--dock); justify-content: center; padding: 0; }
 }
+/* On a phone the bar's programs stay a size that can be pressed, and scroll along it past the clock's place. */
+@media (max-width: 600px) {
+  .os-linux[data-dock='panel'] .os-tasks > button { --dock: 30px; }
+  .os-linux[data-dock='panel'] .os-tasks { overflow-x: auto; scrollbar-width: none; }
+  .os-linux[data-dock='panel'] .os-taskbar .lx-clock, .os-linux[data-dock='panel'] .os-taskbar .lx-spaces, .os-linux[data-dock='panel'] .os-taskbar .lx-leave kbd { display: none; }
+}
 
 /* Tiles: square, close and lettered like a terminal. The front window is marked by a line, not a shadow. */
 .os.os-linux[data-style='tiles'] { --round: 2px; --small: 2px; font-family: 'JetBrains Mono Variable', ui-monospace, monospace; }

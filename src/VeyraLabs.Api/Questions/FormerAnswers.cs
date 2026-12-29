@@ -68,5 +68,6 @@ public static class FormerAnswers
         ("bank.win-new-disk", "Initialise it and create a partition"),
         ("bank.load", "More work is waiting than the two cores can run"),
         ("bank.apt-remove", "Purge also deletes the system settings"),
+        ("bank.rocky-lv-shrink", "XFS cannot be made smaller"),
     ];
 }

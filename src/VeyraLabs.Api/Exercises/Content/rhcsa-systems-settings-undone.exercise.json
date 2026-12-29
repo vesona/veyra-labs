@@ -1,0 +1,144 @@
+{
+  "id": "rhcsa-systems-settings-undone",
+  "os": "rocky",
+  "version": 1,
+  "title": "The restart undid the server",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 25,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "systemd",
+    "boot-process",
+    "selinux"
+  ],
+  "ticket": "Since the last maintenance this server is not as it was. Put all of it right so that it stays right after a restart: it starts into the multi-user target; SELinux is enforcing; the boot menu waits {seconds} seconds; the system journal is kept across restarts; and time comes from ntp.example.com and no other source.",
+  "variables": {
+    "seconds": [
+      "5",
+      "8",
+      "10"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_systems_target",
+      "args": {
+        "target": "graphical.target"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_mode",
+      "args": {
+        "now": "permissive",
+        "boot": "permissive"
+      }
+    },
+    {
+      "op": "rhcsa_systems_kernel_arg",
+      "args": {
+        "arg": "enforcing=0"
+      }
+    },
+    {
+      "op": "rhcsa_systems_grub",
+      "args": {
+        "timeout": "0"
+      }
+    },
+    {
+      "op": "rhcsa_system_volatile_journal"
+    },
+    {
+      "op": "rhcsa_system_stopped",
+      "args": {
+        "unit": "chronyd.service"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "target",
+      "type": "rhcsa_systems_default_target",
+      "label": "The multi-user target is the default",
+      "args": {
+        "target": "multi-user.target"
+      },
+      "ifNotMet": "systemctl get-default names the target of the next start."
+    },
+    {
+      "id": "selinux",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing, now and after a restart",
+      "args": {
+        "mode": "enforcing"
+      },
+      "ifNotMet": "Restart and run getenforce. If the config file says enforcing and it is still Permissive, read /proc/cmdline."
+    },
+    {
+      "id": "grub",
+      "type": "rhcsa_systems_grub_timeout",
+      "label": "The boot menu waits {seconds} seconds",
+      "args": {
+        "seconds": "{seconds}"
+      },
+      "ifNotMet": "Look for timeout in /boot/grub2/grub.cfg. A change in /etc/default/grub counts only after that file is made again."
+    },
+    {
+      "id": "journal",
+      "type": "rhcsa_system_journal_persistent",
+      "label": "The journal is kept on disk",
+      "ifNotMet": "journalctl --list-boots should show more than one start. The journal is kept in /var/log/journal."
+    },
+    {
+      "id": "time",
+      "type": "rhcsa_system_chrony",
+      "label": "Time comes from ntp.example.com alone",
+      "args": {
+        "server": "ntp.example.com"
+      },
+      "ifNotMet": "chronyc sources should list ntp.example.com and nothing else, also after a restart."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Check a whole list of boot-time settings and prove each one survives a restart"
+  ],
+  "hints": [
+    "Make a list from the ticket and check the present state of each line before changing anything.",
+    "For each setting there is what runs now and what is read at the next start. Both matter.",
+    "The kernel line, the boot menu and SELinux each have their own tool or file.",
+    "systemctl set-default, /etc/selinux/config, grubby --remove-args, /etc/default/grub with grub2-mkconfig, journald Storage=persistent, /etc/chrony.conf."
+  ],
+  "rootCause": "Several settings had been changed, some only visible after a restart.",
+  "takeaways": [
+    "SELinux has two places that can switch it off at boot: the config file and the kernel line.",
+    "Prove it: how do you know it all stays? Restart, then systemctl get-default, getenforce, cat /proc/cmdline, grep timeout /boot/grub2/grub.cfg, ls /var/log/journal and chronyc sources."
+  ],
+  "cause": "Settings changed for maintenance and never put back",
+  "solution": [
+    "sudo systemctl set-default multi-user.target",
+    "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
+    "sudo setenforce 1",
+    "sudo grubby --update-kernel=ALL --remove-args=enforcing=0",
+    "sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT={seconds}/' /etc/default/grub",
+    "sudo grub2-mkconfig -o /boot/grub2/grub.cfg",
+    "sudo mkdir -p /etc/systemd/journald.conf.d",
+    "printf '[Journal]\\nStorage=persistent\\n' | sudo tee /etc/systemd/journald.conf.d/keep.conf",
+    "sudo systemctl restart systemd-journald",
+    "sudo journalctl --flush",
+    "sudo sed -i 's/^pool .*/server ntp.example.com iburst/' /etc/chrony.conf",
+    "sudo systemctl enable --now chronyd",
+    "sudo systemctl restart chronyd"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "unsafe": [
+    {
+      "name": "port open to everyone",
+      "fails": [
+        "closed"
+      ],
+      "run": [
+        "sudo firewall-cmd --permanent --add-port={port}/tcp",
+        "sudo firewall-cmd --reload"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "a zone for the network, an indirect map",
+      "run": [
+        "sudo nmcli connection add con-name reports ifname enp2s0 type ethernet ip4 192.168.50.{host}/24 ip6 fd00:50::{host}/64",
+        "sudo nmcli connection modify reports ipv4.method manual ipv6.method manual",
+        "sudo nmcli connection up reports",
+        "echo '192.168.50.{host} reports.lab.example reports' | sudo tee -a /etc/hosts",
+        "sudo firewall-cmd --permanent --zone=internal --add-source=192.168.50.0/24",
+        "sudo firewall-cmd --permanent --zone=internal --add-port={port}/tcp",
+        "sudo firewall-cmd --reload",
+        "echo '/mnt /etc/auto.mnt' | sudo tee /etc/auto.master.d/mnt.autofs",
+        "echo 'reports -rw serverb:/shares/reports' | sudo tee /etc/auto.mnt",
+        "sudo systemctl enable --now autofs"
+      ]
+    }
+  ]
+}

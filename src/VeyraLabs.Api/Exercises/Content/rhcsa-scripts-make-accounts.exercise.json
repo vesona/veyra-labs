@@ -1,0 +1,86 @@
+{
+  "id": "rhcsa-scripts-make-accounts",
+  "os": "rocky",
+  "version": 1,
+  "title": "Make accounts from a list",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 30,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "shell scripts",
+    "loops",
+    "users-groups"
+  ],
+  "ticket": "Write the script /usr/local/bin/make-accounts, which root runs with the name of a file. Each line of the file is USER:GROUP. For each line in order: when the user exists, change nothing about that user and print \"USER: exists\". Otherwise create the user with that group as a supplementary group, create the group first if it is missing, and print \"USER: created\". Print nothing else on standard output. Without a file name it prints \"usage: make-accounts FILE\" on standard error only and exits with 2. Then run it on /root/people.txt. Any such file must work.",
+  "operations": [
+    {
+      "op": "rhcsa_broken_people"
+    }
+  ],
+  "checks": [
+    {
+      "id": "made",
+      "type": "rhcsa_broken_accounts_made",
+      "label": "It works on a list it has not seen, also the second time",
+      "ifNotMet": "Make a list with a new user, a new group and an existing user, and run the script on it twice. Compare each line it prints with the ticket."
+    },
+    {
+      "id": "usage",
+      "type": "rhcsa_broken_accounts_usage",
+      "label": "Without a file it prints the usage line and exits with 2",
+      "ifNotMet": "Run it with no file and 2>/dev/null: nothing should show. Then echo $? should print 2."
+    },
+    {
+      "id": "editors",
+      "type": "rhcsa_accounts_member",
+      "label": "petra from the list is in editors",
+      "args": {
+        "user": "petra",
+        "group": "editors"
+      },
+      "ifNotMet": "id petra. Run the script on /root/people.txt once it works."
+    },
+    {
+      "id": "printing",
+      "type": "rhcsa_accounts_member",
+      "label": "milan from the list is in printing",
+      "args": {
+        "user": "milan",
+        "group": "printing"
+      },
+      "ifNotMet": "id milan. Run the script on /root/people.txt once it works."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Read fields from each line of a file, test before acting, and report what was done"
+  ],
+  "hints": [
+    "Write the loop first and only print the two parts of each line. Add the rest when that works.",
+    "read can split a line into two names when IFS holds the character between them.",
+    "id tells whether a user exists and getent group does the same for a group. Both can be the test of an if.",
+    "$# -eq 0 with exit 2; while IFS=: read -r name group; do ... done < \"$1\"; groupadd, then useradd -G."
+  ],
+  "rootCause": "Nothing was broken: a script had to be written.",
+  "takeaways": [
+    "A script that is run twice should do no harm the second time.",
+    "Prove it: run it on a list of your own twice, and once with no file, followed by echo $?."
+  ],
+  "cause": "The same accounts typed by hand again and again",
+  "solution": [
+    "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"usage: make-accounts FILE\" >&2; exit 2; fi\\nwhile IFS=: read -r name group; do\\n  if id \"$name\" &>/dev/null; then echo \"$name: exists\"; continue; fi\\n  getent group \"$group\" >/dev/null || groupadd \"$group\"\\n  useradd -G \"$group\" \"$name\"\\n  echo \"$name: created\"\\ndone < \"$1\"\\n' | sudo tee /usr/local/bin/make-accounts",
+    "sudo chmod 755 /usr/local/bin/make-accounts",
+    "sudo make-accounts /root/people.txt"
+  ]
+}

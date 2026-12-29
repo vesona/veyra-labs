@@ -48,7 +48,7 @@ public sealed class RhcsaToolsTests
     private static ExerciseDefinition TaskNamed(string id) => ExerciseLibrary.Instantiate(Library.Find(id)!, 0);
 
     [Fact]
-    public void The_area_has_its_tasks() => Assert.Equal(21, Tasks().Count);
+    public void The_area_has_its_tasks() => Assert.Equal(23, Tasks().Count);
 
     [Theory]
     [MemberData(nameof(Tasks))]

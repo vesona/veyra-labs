@@ -1,0 +1,109 @@
+{
+  "id": "rhcsa-deploy-broken-backup",
+  "os": "rocky",
+  "version": 1,
+  "title": "The web backup has never run",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 30,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "systemd timers",
+    "systemd",
+    "linux-permissions",
+    "log-analysis"
+  ],
+  "ticket": "/usr/local/bin/backup-web should put /srv/webapp into /var/backups/web/web.tar.gz once a day, run as the account webbackup by backup-web.service, and report web-backup-complete to the system journal. It never has. Find and fix every reason: the service must work when started, a timer must run it once a day, also after a restart, and the folder /var/backups/web must belong to webbackup with no other account but root able to enter it. Keep the service running as webbackup.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_archive"
+    },
+    {
+      "op": "rhcsa_broken_backup",
+      "args": {
+        "user": "webbackup",
+        "source": "/srv/webapp",
+        "folder": "/var/backups/web",
+        "script": "/usr/local/bin/backup-web"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "private",
+      "type": "rhcsa_combined_private",
+      "label": "The backup folder is webbackup's alone",
+      "args": {
+        "path": "/var/backups/web",
+        "owner": "webbackup"
+      },
+      "ifNotMet": "ls -ld /var/backups/web: webbackup owns it, and group and others have no access."
+    },
+    {
+      "id": "backup",
+      "type": "rhcsa_combined_backup",
+      "label": "The service makes the archive as webbackup",
+      "args": {
+        "archive": "/var/backups/web/web.tar.gz",
+        "unit": "backup-web.service",
+        "user": "webbackup",
+        "source": "/srv/webapp"
+      },
+      "ifNotMet": "Start the service, then read systemctl status backup-web and journalctl -u backup-web. Fix the reason and start it again."
+    },
+    {
+      "id": "logged",
+      "type": "rhcsa_combined_logs",
+      "label": "The run is reported to the journal",
+      "args": {
+        "unit": "backup-web.service",
+        "text": "web-backup-complete"
+      },
+      "ifNotMet": "journalctl -t backup-web shows the line. It comes only when the whole script has run."
+    },
+    {
+      "id": "daily",
+      "type": "rhcsa_combined_daily",
+      "label": "A timer runs it once a day, also after a restart",
+      "args": {
+        "path": "/usr/local/bin/backup-web"
+      },
+      "ifNotMet": "systemctl list-timers should name it, with the next time. is-enabled tells about the next start."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Follow a failing scheduled job through every layer"
+  ],
+  "hints": [
+    "Start the service by hand and read what it says.",
+    "Fix one reason, try again, and read the next message.",
+    "A unit can name the wrong file, a script can lack a permission, a folder can be closed to the account, and a timer can be off.",
+    "Correct ExecStart and daemon-reload, chmod +x, chown and chmod 700 on the folder, systemctl enable --now backup-web.timer."
+  ],
+  "rootCause": "The service named a file that does not exist, the script was not executable, the folder belonged to root and the timer was never enabled.",
+  "takeaways": [
+    "systemctl status and journalctl -u name the next fault each time.",
+    "Prove it: systemctl start backup-web, tar -tzf the archive, systemctl list-timers, then restart."
+  ],
+  "cause": "Four separate faults in one backup job",
+  "solution": [
+    "sudo sed -i 's/backup_web/backup-web/' /etc/systemd/system/backup-web.service",
+    "sudo chmod 755 /usr/local/bin/backup-web",
+    "sudo chown webbackup: /var/backups/web",
+    "sudo chmod 700 /var/backups/web",
+    "sudo systemctl daemon-reload",
+    "sudo systemctl start backup-web.service",
+    "sudo systemctl enable --now backup-web.timer"
+  ]
+}

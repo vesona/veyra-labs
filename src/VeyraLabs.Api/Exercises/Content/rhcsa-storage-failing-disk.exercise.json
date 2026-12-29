@@ -1,0 +1,158 @@
+{
+  "id": "rhcsa-storage-failing-disk",
+  "os": "rocky",
+  "version": 1,
+  "title": "A disk has to come out",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 30,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "storage",
+    "lvm",
+    "swap"
+  ],
+  "ticket": "The disk /dev/vdb reports errors and will be taken out. The volume data in the group vg0 is on it, mounted on /data and in use. The disk /dev/vdc is empty and yours to use. 1) The group vg0 goes on using /dev/vdc, and /dev/vdb is no longer a physical volume. 2) The volume data is between {low} and {high} MiB, and its file system uses that space. 3) A new logical volume swap of {swap} MiB in vg0 is used as swap. Nothing on /data may be lost, and all of it must hold after a restart.",
+  "variables": {
+    "low|high|size": [
+      "1000|1100|1040",
+      "1200|1300|1240",
+      "1400|1500|1440"
+    ],
+    "swap|least|most": [
+      "512|500|540",
+      "768|750|790",
+      "256|245|270"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "1024",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "600",
+        "fs": "xfs",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "out",
+      "type": "rhcsa_storage_no_pv",
+      "label": "/dev/vdb is out of LVM",
+      "args": {
+        "disk": "vdb"
+      },
+      "ifNotMet": "sudo pvs lists the disks LVM still uses. pvremove works only when the disk is out of the group."
+    },
+    {
+      "id": "size",
+      "type": "rhcsa_storage_lv",
+      "label": "data is between {low} and {high} MiB",
+      "args": {
+        "group": "vg0",
+        "volume": "data",
+        "min": "{low}",
+        "max": "{high}"
+      },
+      "ifNotMet": "sudo lvs --units m shows the size in MiB."
+    },
+    {
+      "id": "space",
+      "type": "rhcsa_storage_fs_size",
+      "label": "The file system uses the space",
+      "args": {
+        "folder": "/data",
+        "min": "{low}"
+      },
+      "ifNotMet": "df -h /data shows what the file system uses."
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "data is mounted on /data",
+      "args": {
+        "folder": "/data",
+        "fs": "xfs",
+        "device": "vg0/data"
+      },
+      "ifNotMet": "findmnt /data after a restart."
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_storage_file",
+      "label": "The files in /data are there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "ifNotMet": "ls /data with the volume mounted."
+    },
+    {
+      "id": "volume",
+      "type": "rhcsa_storage_lv",
+      "label": "The logical volume swap is {swap} MiB",
+      "args": {
+        "group": "vg0",
+        "volume": "swap",
+        "min": "{least}",
+        "max": "{most}"
+      },
+      "ifNotMet": "sudo lvs --units m vg0 shows every volume of the group."
+    },
+    {
+      "id": "swap",
+      "type": "rhcsa_storage_swap",
+      "label": "The new swap is in use after a restart",
+      "args": {
+        "min": "{least}",
+        "max": "{most}"
+      },
+      "ifNotMet": "swapon --show after a restart. The swap needs its own line in /etc/fstab."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Take a disk out of a volume group without stopping what is on it"
+  ],
+  "hints": [
+    "Nothing has to be unmounted or copied by hand. LVM can move a volume between disks while it is used.",
+    "The group needs the new disk before anything can move to it.",
+    "Once the old disk holds nothing, take it out of the group, and only then remove its LVM label. Then do the sizes and the swap.",
+    "vgextend, pvmove, vgreduce, pvremove; lvextend -r; lvcreate, mkswap, a line in /etc/fstab and swapon -a."
+  ],
+  "rootCause": "Nothing was broken yet: a disk had to be emptied while in use.",
+  "takeaways": [
+    "pvmove works while the file system is mounted. man pvmove has examples.",
+    "Swap can live on a logical volume, just as on a partition.",
+    "Prove it: pvs, lvs, df -h /data and swapon --show, then restart and look again."
+  ],
+  "cause": "A failing disk under a volume in use",
+  "solution": [
+    "sudo vgextend vg0 /dev/vdc",
+    "sudo pvmove /dev/vdb1",
+    "sudo vgreduce vg0 /dev/vdb1",
+    "sudo pvremove /dev/vdb1",
+    "sudo lvextend -r -L {size}M /dev/vg0/data",
+    "sudo lvcreate -y -n swap -L {swap}M vg0",
+    "sudo mkswap /dev/vg0/swap",
+    "echo '/dev/vg0/swap none swap defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
+    "sudo swapon -a"
+  ]
+}

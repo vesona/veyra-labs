@@ -1,0 +1,16 @@
+{
+  "unsafe": [
+    {
+      "name": "volume removed, fstab line left",
+      "fails": [
+        "unmounted",
+        "boots"
+      ],
+      "run": [
+        "sudo umount /scratch",
+        "sudo lvremove -y /dev/vgold/scratch",
+        "sudo vgremove vgold"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "id": "rhcsa-deploy-collect-report",
+  "os": "rocky",
+  "version": 1,
+  "title": "Fetch a report from serverb every morning",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 30,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "ssh",
+    "scheduling",
+    "users",
+    "shell scripts"
+  ],
+  "ticket": "Create the user collector. It must sign in to reports@serverb with a key, with no password or passphrase asked; the password of reports on serverb is redhat-lab. Write /usr/local/bin/collect-report: each run adds the content of /home/reports/daily.txt on serverb to the end of /home/collector/inbox.log. Run it once yourself, and have it run from collector's crontab at {clock} every day.",
+  "variables": {
+    "clock|hour|minute": [
+      "06:15|6|15",
+      "05:40|5|40",
+      "22:10|22|10"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_network_remote_user",
+      "args": {
+        "user": "reports"
+      }
+    },
+    {
+      "op": "rhcsa_network_remote_file",
+      "args": {
+        "path": "/home/reports/daily.txt",
+        "text": "daily-total-ok"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "key",
+      "type": "rhcsa_network_key_login",
+      "label": "collector signs in to serverb with a key",
+      "args": {
+        "user": "collector",
+        "to": "reports"
+      },
+      "ifNotMet": "As collector, ssh reports@serverb true must return without asking anything."
+    },
+    {
+      "id": "cron",
+      "type": "rhcsa_system_cron",
+      "label": "collector runs the script at {clock} every day",
+      "args": {
+        "user": "collector",
+        "path": "/usr/local/bin/collect-report",
+        "minute": "{minute}",
+        "hour": "{hour}",
+        "days": "0-6"
+      },
+      "ifNotMet": "sudo crontab -l -u collector. The order is minute, hour, day, month, weekday."
+    },
+    {
+      "id": "runs",
+      "type": "rhcsa_combined_cron_runs",
+      "label": "The scheduled command adds to the log",
+      "args": {
+        "user": "collector",
+        "path": "/usr/local/bin/collect-report",
+        "file": "/home/collector/inbox.log"
+      },
+      "ifNotMet": "Run the script as collector twice. The log must grow each time, so the script has to add, not replace."
+    },
+    {
+      "id": "content",
+      "type": "rhcsa_system_file_has",
+      "label": "The report has been fetched",
+      "args": {
+        "path": "/home/collector/inbox.log",
+        "text": "daily-total-ok"
+      },
+      "ifNotMet": "cat /home/collector/inbox.log. Run the script once by hand if it is empty."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Join key sign-in, a script and a schedule, and test as the account that will run it"
+  ],
+  "hints": [
+    "Make the account and its key first; test the sign-in as collector.",
+    "A scheduled job cannot answer a password question.",
+    "Run the script as collector, not as yourself or root.",
+    "useradd; as collector ssh-keygen and ssh-copy-id; a script using ssh reports@serverb cat ... >> log, chmod 755; crontab -u collector."
+  ],
+  "rootCause": "Nothing was broken: a set of linked jobs.",
+  "takeaways": [
+    "Test a scheduled job as the account that runs it, with nothing typed.",
+    "Prove it: sudo -u collector /usr/local/bin/collect-report, then crontab -l -u collector."
+  ],
+  "cause": "A report must arrive by itself",
+  "solution": [
+    "sudo useradd collector",
+    "sudo su - collector",
+    "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519",
+    "ssh-copy-id reports@serverb",
+    "yes",
+    "redhat-lab",
+    "exit",
+    "printf '#!/bin/bash\\nssh reports@serverb cat /home/reports/daily.txt >> /home/collector/inbox.log\\n' | sudo tee /usr/local/bin/collect-report",
+    "sudo chmod 755 /usr/local/bin/collect-report",
+    "sudo -u collector /usr/local/bin/collect-report",
+    "echo '{minute} {hour} * * * /usr/local/bin/collect-report' | sudo crontab -u collector -"
+  ]
+}

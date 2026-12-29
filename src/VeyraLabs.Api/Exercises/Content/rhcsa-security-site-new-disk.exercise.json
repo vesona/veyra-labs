@@ -1,0 +1,159 @@
+{
+  "id": "rhcsa-security-site-new-disk",
+  "os": "rocky",
+  "version": 1,
+  "title": "Move the website to its own volume",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 35,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "lvm",
+    "selinux",
+    "firewalld",
+    "web-server"
+  ],
+  "ticket": "The website gets its own disk space and port. 1) On /dev/vdb create the volume group vgweb and in it the logical volume web of 500 MiB with XFS, mounted on /srv/site after every restart. 2) httpd serves /srv/site on port {port} and starts at boot. 3) /srv/site/team.html holds the line veyra-ok and http://localhost:{port}/team.html shows it. 4) Other machines can reach port {port}. SELinux stays enforcing, the labels must survive a relabel, and nothing is writable by everyone.",
+  "variables": {
+    "port": [
+      "8484",
+      "8585",
+      "8787"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_selinux_web",
+      "args": {
+        "root": "/var/www/html",
+        "port": "80"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "volume",
+      "type": "rhcsa_storage_lv",
+      "label": "web is 500 MiB in vgweb",
+      "args": {
+        "group": "vgweb",
+        "volume": "web",
+        "min": "480",
+        "max": "540"
+      },
+      "ifNotMet": "sudo lvs --units m vgweb shows the size in MiB."
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "XFS is mounted on /srv/site after a restart",
+      "args": {
+        "folder": "/srv/site",
+        "fs": "xfs",
+        "device": "vgweb/web"
+      },
+      "ifNotMet": "findmnt /srv/site after a restart."
+    },
+    {
+      "id": "file",
+      "type": "rhcsa_system_file_has",
+      "label": "team.html is in /srv/site",
+      "args": {
+        "path": "/srv/site/team.html",
+        "text": "veyra-ok"
+      },
+      "ifNotMet": "cat /srv/site/team.html with the volume mounted."
+    },
+    {
+      "id": "page",
+      "type": "rhcsa_selinux_page",
+      "label": "The page is served on port {port} and survives a relabel",
+      "args": {
+        "root": "/srv/site",
+        "port": "{port}",
+        "page": "team.html"
+      },
+      "ifNotMet": "curl -v the address. Refused: does httpd listen there? 403: look at ls -Z and the Directory block. Then run restorecon -R and try again."
+    },
+    {
+      "id": "unit",
+      "type": "rhcsa_selinux_unit",
+      "label": "httpd runs and starts at boot",
+      "args": {
+        "unit": "httpd"
+      },
+      "ifNotMet": "systemctl status httpd and journalctl -u httpd say why it did not start, or that it is not enabled."
+    },
+    {
+      "id": "firewall",
+      "type": "rhcsa_selinux_firewall",
+      "label": "The firewall lets port {port} in",
+      "args": {
+        "port": "{port}"
+      },
+      "ifNotMet": "Compare firewall-cmd --list-ports with and without --permanent."
+    },
+    {
+      "id": "selinux",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing",
+      "args": {
+        "mode": "enforcing"
+      },
+      "ifNotMet": "getenforce shows now, /etc/selinux/config decides the next start."
+    },
+    {
+      "id": "closed",
+      "type": "rhcsa_selinux_closed",
+      "label": "Nothing is writable by everyone",
+      "args": {
+        "root": "/srv/site"
+      },
+      "ifNotMet": "sudo find /srv/site -perm -o+w lists what everyone can write to."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Carry a service onto new storage, with its labels, port and firewall"
+  ],
+  "hints": [
+    "Build the volume and mount it before putting files there.",
+    "A new folder and a new port are both unknown to SELinux.",
+    "httpd also has to be told which folder and port to use.",
+    "Listen and DocumentRoot in httpd's configuration with a Directory block; semanage fcontext and restorecon; semanage port; firewall-cmd --permanent --add-port."
+  ],
+  "rootCause": "Nothing was broken: a move that touches storage, the web server, SELinux and the firewall.",
+  "takeaways": [
+    "chcon changes a label until the next relabel; semanage fcontext records the rule.",
+    "Prove it: restart, then findmnt /srv/site, curl the page, ls -Z /srv/site and firewall-cmd --list-ports."
+  ],
+  "cause": "A website moving to new storage",
+  "solution": [
+    "sudo vgcreate vgweb /dev/vdb",
+    "sudo lvcreate -n web -L 500M vgweb",
+    "sudo mkfs.xfs /dev/vgweb/web",
+    "sudo mkdir -p /srv/site",
+    "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgweb/web) /srv/site xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+    "sudo mount -a",
+    "echo veyra-ok | sudo tee /srv/site/team.html",
+    "printf 'DocumentRoot \"/srv/site\"\\n<Directory \"/srv/site\">\\n    Require all granted\\n</Directory>\\n' | sudo tee /etc/httpd/conf.d/site.conf",
+    "sudo sed -i 's/^Listen .*/Listen {port}/' /etc/httpd/conf/httpd.conf",
+    "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/site(/.*)?'",
+    "sudo restorecon -Rv /srv/site",
+    "sudo semanage port -a -t http_port_t -p tcp {port}",
+    "sudo systemctl enable httpd",
+    "sudo systemctl restart httpd",
+    "sudo firewall-cmd --permanent --add-port={port}/tcp",
+    "sudo firewall-cmd --reload"
+  ]
+}

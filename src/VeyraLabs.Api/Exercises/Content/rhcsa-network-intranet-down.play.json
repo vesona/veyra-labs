@@ -1,0 +1,29 @@
+{
+  "unsafe": [
+    {
+      "name": "firewall switched off",
+      "fails": [
+        "firewall"
+      ],
+      "run": [
+        "sudo systemctl disable --now firewalld"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "the name corrected, the port opened",
+      "run": [
+        "sudo sed -i 's/^172.25.250.{wrong} serverb/172.25.250.11 serverb/' /etc/hosts",
+        "sudo rm /etc/systemd/system/httpd.service",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now httpd",
+        "sudo firewall-cmd --add-port=80/tcp",
+        "sudo firewall-cmd --runtime-to-permanent",
+        "sudo mkdir -p /mnt/{place}",
+        "echo '172.25.250.11:/shares/archive /mnt/{place} nfs _netdev 0 0' | sudo tee -a /etc/fstab",
+        "sudo mount /mnt/{place}"
+      ]
+    }
+  ]
+}

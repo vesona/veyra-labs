@@ -1,0 +1,32 @@
+{
+  "unsafe": [
+    {
+      "name": "started again, not enabled",
+      "fails": [
+        "httpd",
+        "page",
+        "address",
+        "mounted",
+        "boolean"
+      ],
+      "run": [
+        "sudo systemctl restart httpd",
+        "sudo firewall-cmd --add-port={port}/tcp",
+        "sudo setsebool httpd_can_network_connect on"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "other ways to save",
+      "run": [
+        "sudo systemctl enable --now httpd",
+        "sudo firewall-cmd --runtime-to-permanent",
+        "sudo nmcli connection add type ethernet ifname enp2s0 con-name second ipv4.addresses 192.168.50.{host}/24 ipv4.method manual",
+        "sudo nmcli connection up second",
+        "echo '/dev/vg0/data /data xfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo setsebool -P httpd_can_network_connect=1"
+      ]
+    }
+  ]
+}

@@ -41,6 +41,10 @@ public sealed class ScriptTaskTests
     // "commit -a" leaves new files out.
     [InlineData("script-record-changes", "cd \"$1\" || exit 1\n[ -d .git ] || { git init -b main; git add -A; }\ngit commit -am \"$2\" > /dev/null && echo recorded\n", "change")]
     [InlineData("script-top-addresses", "grep 'Failed password' \"$1\" | sed 's/.* from //; s/ .*//' | uniq -c | sort -k1,1nr -k2,2 | head -n 3\n", "apart")]
+    // The list is split at spaces.
+    [InlineData("script-safe-cleanup", "[ -d \"$1\" ] || exit 2\nfor f in $(find \"$1\" -type f \\( -name '*.tmp' -o -name '*.bak' \\)); do echo \"$f\"; [ \"$2\" = --dry-run ] || rm -f $f; done\n", "spaces")]
+    // rm -rf takes folders with matching names too.
+    [InlineData("script-safe-cleanup", "[ -d \"$1\" ] || exit 2\nfind \"$1\" \\( -name '*.tmp' -o -name '*.bak' \\) -print -exec rm -rf {} +\n", "old")]
     public void Grading_looks_at_what_the_script_does(string id, string script, string failing)
     {
         var graded = Grade(ExerciseLibrary.Instantiate(Library.Find(id)!, 1), script);
@@ -59,6 +63,8 @@ public sealed class ScriptTaskTests
     [InlineData("script-top-addresses", "grep 'Failed password' \"$1\" | rev | cut -d' ' -f4 | rev | sort -s | uniq -c | sort -k1,1nr -k2,2 | head -n 3\n")]
     // A tab between the two columns.
     [InlineData("script-top-addresses", "awk '/Failed password/ { for (i = 1; i < NF; i++) if ($i == \"from\") a = $(i + 1); n[a]++ } END { for (a in n) print n[a] \"\\t\" a }' \"$1\" | sort -k1,1nr -k2,2 | head -n 3\n")]
+    // A glob instead of find.
+    [InlineData("script-safe-cleanup", "dir=$1\n[[ -n $dir && -d $dir ]] || exit 2\ncd -- \"$dir\" || exit 2\nshopt -s globstar nullglob dotglob\nfor f in **/*.tmp **/*.bak; do\n  [[ -f $f ]] || continue\n  printf \"%s\\n\" \"$f\"\n  [[ $2 == --dry-run ]] || rm -f -- \"$f\"\ndone\nexit 0\n")]
     public void Another_way_of_reporting_is_as_good(string id, string script)
     {
         var graded = Grade(ExerciseLibrary.Instantiate(Library.Find(id)!, 1), script);

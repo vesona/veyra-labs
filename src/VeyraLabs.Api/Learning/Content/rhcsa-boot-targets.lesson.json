@@ -1,0 +1,162 @@
+{
+  "id": "rhcsa-boot-targets",
+  "os": "rocky",
+  "order": 224,
+  "title": "Boot, shut down and choose a target",
+  "skill": "systemd",
+  "difficulty": 2,
+  "minutes": 15,
+  "summary": "Restart and power off cleanly, switch targets now, and set the one used at boot.",
+  "after": [
+    "rhcsa-services"
+  ],
+  "parts": [
+    {
+      "title": "Shut down and reboot",
+      "text": [
+        "A clean shutdown stops services and unmounts filesystems, so data reaches the disk. Do not pull the power or reset a virtual machine as a habit.",
+        "`systemctl reboot` restarts. `systemctl poweroff` turns the machine off. `systemctl halt` stops the system but may leave the power on. All three need `sudo` or root.",
+        "`shutdown` can also wait. `shutdown -r +10 'message'` reboots in 10 minutes, `shutdown -h 22:30` powers off at that time, and `shutdown -c` cancels. `shutdown -h now` powers off at once. With no time at all, `shutdown` waits one minute."
+      ],
+      "walk": [
+        {
+          "command": "sudo shutdown +15 Maintenance",
+          "output": "Shutdown scheduled for Tue 2026-12-29 18:28:28 UTC, use 'shutdown -c' to cancel.",
+          "note": "Signed-in users are warned. Nothing happens until that time."
+        },
+        {
+          "command": "sudo shutdown -c",
+          "output": "",
+          "note": "The plan is cancelled."
+        },
+        {
+          "command": "shutdown --show",
+          "output": "No scheduled shutdown.",
+          "note": "Ask whether one is still waiting."
+        }
+      ]
+    },
+    {
+      "title": "What a target is",
+      "text": [
+        "**systemd** is the first program that runs, and it starts everything else. A **unit** is one thing it manages, such as a service. A **target** is a unit that groups other units, so it describes a state the machine can be in.",
+        "`multi-user.target` is a normal server: network and services, sign-in on a text screen. `graphical.target` is that plus a graphical sign-in screen. `rescue.target` is a single-user repair state: basic setup and local filesystems, without the usual network services. `emergency.target` is smaller still: little more than a shell, for when rescue cannot start.",
+        "`systemctl list-dependencies multi-user.target` shows what a target pulls in. `man systemd.special` describes the built-in targets."
+      ],
+      "walk": [
+        {
+          "command": "systemctl list-units --type=target",
+          "output": "  UNIT                     LOAD   ACTIVE SUB    DESCRIPTION\n  basic.target             loaded active active Basic System\n  getty.target             loaded active active Login Prompts\n  local-fs.target          loaded active active Local File Systems\n  multi-user.target        loaded active active Multi-User System\n  network.target           loaded active active Network\n  swap.target              loaded active active Swaps\n  sysinit.target           loaded active active System Initialization",
+          "note": "Several targets are active at once, because targets build on each other. This list is shortened."
+        }
+      ]
+    },
+    {
+      "title": "The default target",
+      "text": [
+        "The **default target** is the one reached at boot. `systemctl get-default` shows it. `systemctl set-default` changes it by pointing a link called `default.target` at another target.",
+        "`set-default` changes the next boot and leaves the running system as it is. This is the persistent setting that an exam task about \"boot into\" a target asks for."
+      ],
+      "walk": [
+        {
+          "command": "systemctl get-default",
+          "output": "multi-user.target",
+          "note": "This machine boots to a text sign-in."
+        },
+        {
+          "command": "sudo systemctl set-default graphical.target",
+          "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/graphical.target'.",
+          "note": "The link now points at the other target. A graphical screen also needs the desktop packages installed."
+        },
+        {
+          "command": "sudo systemctl set-default multi-user.target",
+          "output": "Removed '/etc/systemd/system/default.target'.\nCreated symlink '/etc/systemd/system/default.target' → '/usr/lib/systemd/system/multi-user.target'.",
+          "note": "Back again."
+        },
+        {
+          "command": "systemctl get-default",
+          "output": "multi-user.target",
+          "note": "Always read it back."
+        }
+      ]
+    },
+    {
+      "title": "Switch now, or for one boot",
+      "text": [
+        "`systemctl isolate rescue.target` switches the running system now: it starts what the target needs and stops the rest. The change is gone at the next boot. Isolating rescue over SSH cuts your own connection, so do it from the console. `systemctl default` goes back to the default target.",
+        "Only targets that allow it can be isolated. Others are refused.",
+        "To pick a target for one boot, edit the GRUB menu entry and add `systemd.unit=rescue.target` to the end of the `linux` line. The lesson \"Recover a system that will not let you in\" shows how to edit that line. Rescue and emergency mode ask for the root password. If the root account is locked, you get `Cannot open access to console, the root account is locked.` and no shell."
+      ],
+      "walk": [
+        {
+          "command": "sudo systemctl isolate network.target",
+          "output": "Failed to start network.target: Operation refused, unit network.target may be requested by dependency only (it is configured to refuse manual start/stop).\nSee system logs and 'systemctl status network.target' for details.",
+          "note": "A target that is only a milestone cannot be isolated."
+        },
+        {
+          "command": "systemctl show -p AllowIsolate rescue.target",
+          "output": "AllowIsolate=yes",
+          "note": "This one can."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "persist",
+      "prompt": "A task says the server must boot into the text sign-in from now on. It currently boots to a graphical screen. What do you run?",
+      "answer": "systemctl set-default multi-user.target",
+      "wrong": [
+        "systemctl isolate multi-user.target",
+        "systemctl enable multi-user.service",
+        "systemctl start multi-user.target --now"
+      ],
+      "why": "`set-default` is what survives a reboot. `isolate` switches the running system and is forgotten."
+    },
+    {
+      "id": "isolate",
+      "prompt": "You ran `systemctl isolate multi-user.target` and the desktop went away. After a reboot the desktop is back. Why?",
+      "answer": "isolate changes the running system, not the boot setting",
+      "wrong": [
+        "isolate is undone whenever an administrator signs out",
+        "The desktop packages reinstalled themselves at boot",
+        "multi-user.target includes the graphical sign-in"
+      ],
+      "why": "The default target was still graphical. Change it with `set-default`."
+    },
+    {
+      "id": "cancel",
+      "prompt": "A reboot was scheduled with `shutdown -r +30`. The plan changes and the server must stay up. What do you run?",
+      "answer": "shutdown -c",
+      "wrong": [
+        "shutdown -h 0",
+        "systemctl stop reboot",
+        "shutdown -r never"
+      ],
+      "why": "`-c` cancels a waiting shutdown. `-h 0` would power off at once."
+    },
+    {
+      "id": "once",
+      "prompt": "A server must start in rescue mode once, for a repair, and boot normally afterwards. What is the clean way?",
+      "answer": "Add systemd.unit=rescue.target to the kernel line in GRUB",
+      "wrong": [
+        "Run systemctl set-default rescue.target and leave it",
+        "Delete the default.target link and then restart it",
+        "Run systemctl mask multi-user.target before restart"
+      ],
+      "why": "An edit in the GRUB editor lasts for that one boot."
+    },
+    {
+      "id": "locked",
+      "prompt": "You boot with `systemd.unit=rescue.target` and read `Cannot open access to console, the root account is locked.` What does it mean?",
+      "answer": "Rescue mode wants a root password that works",
+      "wrong": [
+        "The disk holding root is mounted read-only",
+        "SELinux has refused to start the rescue shell",
+        "The kernel line was typed with a wrong target"
+      ],
+      "why": "Rescue signs you in as root. To get in without the password, use `rd.break`."
+    }
+  ],
+  "practice": []
+}

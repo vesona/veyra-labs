@@ -1,0 +1,178 @@
+{
+  "id": "rhcsa-addresses",
+  "os": "rocky",
+  "order": 235,
+  "title": "IPv4 and IPv6 addresses with nmcli",
+  "skill": "networking",
+  "difficulty": 2,
+  "minutes": 20,
+  "summary": "Read addresses, set static IPv4 and IPv6 with NetworkManager, and make them last.",
+  "after": [
+    "rhcsa-services"
+  ],
+  "parts": [
+    {
+      "title": "IPv4 in short",
+      "text": [
+        "An **IPv4 address** is four numbers from 0 to 255, such as `192.0.2.10`. The **prefix length** after the slash says how many bits name the network. In `192.0.2.10/24` the first three numbers are the network, which is the same as the mask `255.255.255.0`.",
+        "Machines on the same network talk directly. Traffic for anywhere else goes to the **gateway** (the router), which must itself be inside your network. A **DNS server** turns names into addresses. `127.0.0.1` is this machine itself."
+      ]
+    },
+    {
+      "title": "IPv6 in short",
+      "text": [
+        "An **IPv6 address** is eight groups of hexadecimal digits separated by colons. Leading zeros in a group may be left out, and one run of all-zero groups may be written `::`. So `2001:0db8:0010:0000:0000:0000:0000:0010` is `2001:db8:10::10`. The usual prefix length is `/64`.",
+        "An address starting `fe80:` is **link-local**: each interface makes one, and it works only on that one cable or segment. `::1` is this machine itself. A machine can hold several IPv4 and IPv6 addresses at once."
+      ]
+    },
+    {
+      "title": "Read what you have",
+      "text": [
+        "An **interface** is a network card as the system sees it, such as `enp0s3`. **NetworkManager** is the service that configures it. It keeps settings in **connection profiles**. A device is the hardware. A connection is a saved set of settings that can be applied to it.",
+        "Look first: `nmcli device status`, `nmcli connection show`, `ip -br addr`, `ip route` and `ip -6 route`."
+      ],
+      "walk": [
+        {
+          "command": "nmcli device status",
+          "output": "DEVICE  TYPE      STATE                   CONNECTION         \nenp0s2  ethernet  connected               cloud-init enp0s2  \nenp0s3  ethernet  connected               Wired connection 1 \nlo      loopback  connected (externally)  lo                 ",
+          "note": "Which profile each device uses now."
+        },
+        {
+          "command": "ip -br addr",
+          "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128 \nenp0s2           UP             10.0.2.15/24 fec0::5054:ff:feaa:1/64 fe80::5054:ff:feaa:1/64 \nenp0s3           UP             10.0.3.15/24 fd00:3::5054:ff:feaa:2/64 fe80::5054:ff:feaa:2/64 ",
+          "note": "The addresses in use. These came automatically (DHCP and router messages)."
+        }
+      ]
+    },
+    {
+      "title": "Set static addresses",
+      "text": [
+        "`nmcli connection add` makes a new profile and `nmcli connection modify` changes one. `method manual` means you supply the address. `method auto` means it is learned from the network. The same settings exist under `ipv4.` and `ipv6.`.",
+        "Changing a profile does not change the running interface. Apply it with `nmcli connection up NAME`. Be careful over SSH: activating a profile with a new address on the card you came in through drops your session.",
+        "If a device already has a profile, you can modify that one instead of adding another. With two profiles for one card, check which one is active."
+      ],
+      "walk": [
+        {
+          "command": "sudo nmcli connection add type ethernet con-name lab-net ifname enp0s3 ipv4.method manual ipv4.addresses 192.0.2.10/24 ipv4.gateway 192.0.2.1 ipv4.dns 192.0.2.53 ipv6.method manual ipv6.addresses 2001:db8:10::10/64 ipv6.gateway 2001:db8:10::1 ipv6.dns 2001:db8:10::53",
+          "output": "Connection 'lab-net' (4ce410f9-13e6-4c83-964c-078e7962184c) successfully added.",
+          "note": "Saved. The addresses here are made-up examples."
+        },
+        {
+          "command": "sudo nmcli connection up lab-net",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/5)",
+          "note": "Now in use."
+        },
+        {
+          "command": "ip -br addr show enp0s3",
+          "output": "enp0s3           UP             192.0.2.10/24 2001:db8:10::10/64 fe80::5054:ff:feaa:2/64 ",
+          "note": "Both families are set. The link-local address is added by itself."
+        },
+        {
+          "command": "ip -6 route",
+          "output": "2001:db8:10::/64 dev enp0s3 proto kernel metric 101 pref medium\nfe80::/64 dev enp0s2 proto kernel metric 1024 pref medium\nfe80::/64 dev enp0s3 proto kernel metric 1024 pref medium\nfec0::/64 dev enp0s2 proto ra metric 100 pref medium\ndefault via fe80::2 dev enp0s2 proto ra metric 100 pref medium\ndefault via 2001:db8:10::1 dev enp0s3 proto static metric 101 pref medium",
+          "note": "`default via` shows the gateway. Use `ip route` for IPv4."
+        }
+      ]
+    },
+    {
+      "title": "Change, add, remove",
+      "text": [
+        "A plain value replaces the list. `+ipv4.addresses` adds one item and `-ipv4.addresses` removes one. An empty value `\"\"` clears a setting. Tab completion and `man nm-settings-nmcli` give the property names. `nmtui` is a text menu that does the same job."
+      ],
+      "walk": [
+        {
+          "command": "sudo nmcli con mod lab-net +ipv4.addresses 192.0.2.11/24",
+          "output": "",
+          "note": "A second address is saved."
+        },
+        {
+          "command": "ip -br -4 addr show enp0s3",
+          "output": "enp0s3           UP             192.0.2.10/24 ",
+          "note": "Not there yet: the profile was not activated again."
+        },
+        {
+          "command": "sudo nmcli con up lab-net",
+          "output": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/6)",
+          "note": ""
+        },
+        {
+          "command": "ip -br -4 addr show enp0s3",
+          "output": "enp0s3           UP             192.0.2.10/24 192.0.2.11/24 ",
+          "note": "Now both are present."
+        }
+      ]
+    },
+    {
+      "title": "Will it survive a reboot?",
+      "text": [
+        "`nmcli` writes each profile to a **keyfile** in `/etc/NetworkManager/system-connections`, readable by root. The old `ifcfg-` files under `/etc/sysconfig/network-scripts` are gone on Rocky 10. If you edit a keyfile by hand, run `nmcli connection reload` and then `nmcli connection up`.",
+        "An address added with `ip addr add` lasts until a reboot, so it does not count. Check that `connection.autoconnect` is `yes` and that `NetworkManager` is enabled. Then reboot and look again."
+      ],
+      "walk": [
+        {
+          "command": "nmcli -f ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns,ipv6.method,ipv6.addresses,connection.autoconnect connection show lab-net",
+          "output": "ipv4.method:                            manual\nipv4.addresses:                         192.0.2.10/24\nipv4.gateway:                           192.0.2.1\nipv4.dns:                               192.0.2.53\nipv6.method:                            manual\nipv6.addresses:                         2001:db8:10::10/64\nconnection.autoconnect:                 yes",
+          "note": "The saved settings, read back."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "up",
+      "prompt": "You changed `ipv4.addresses` with `nmcli con mod`, but `ip addr` still shows the old address. What now?",
+      "answer": "Run nmcli connection up on that profile",
+      "wrong": [
+        "Run systemctl daemon-reload first",
+        "Delete the interface and add it again",
+        "Edit /etc/resolv.conf to match"
+      ],
+      "why": "`modify` saves the profile. `up` applies it."
+    },
+    {
+      "id": "persist",
+      "prompt": "A task asks for a second IPv4 address that is still there after a reboot. Which approach meets it?",
+      "answer": "nmcli con mod with +ipv4.addresses, then con up",
+      "wrong": [
+        "ip addr add on the interface, then ping it",
+        "ifconfig alias typed in at the command line",
+        "an ifcfg file in the network-scripts directory"
+      ],
+      "why": "Only a saved profile is applied at boot. Rocky 10 does not read ifcfg files."
+    },
+    {
+      "id": "plus",
+      "prompt": "A profile has `192.0.2.20/24`. You run `nmcli con mod web ipv4.addresses 192.0.2.30/24`. What does it hold now?",
+      "answer": "The .30 address alone",
+      "wrong": [
+        "Both, with .20 listed first",
+        "The .20 address until the next reboot",
+        "Both, with .30 used for new traffic only"
+      ],
+      "why": "Without `+` the value replaces the list."
+    },
+    {
+      "id": "gateway",
+      "prompt": "A server reaches machines on its own network and nothing beyond it. Its address and prefix are right. What do you check first?",
+      "answer": "Whether ip route shows a default gateway",
+      "wrong": [
+        "Whether the hostname has a domain in it",
+        "Whether the interface has a link-local address",
+        "Whether sshd is enabled to start at boot"
+      ],
+      "why": "Traffic for other networks goes to the default gateway."
+    },
+    {
+      "id": "v6",
+      "prompt": "Which is a correct short form of `2001:0db8:0000:0000:00a0:0000:0000:0005`?",
+      "answer": "2001:db8::a0:0:0:5",
+      "wrong": [
+        "2001:db8::a0::5",
+        "2001:db8::a:0:0:5",
+        "21:db8::a0:0:0:5"
+      ],
+      "why": "`::` may be used once. Leading zeros can go, trailing zeros in a group cannot."
+    }
+  ],
+  "practice": []
+}

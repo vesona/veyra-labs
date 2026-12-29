@@ -1,0 +1,154 @@
+{
+  "id": "rhcsa-ssh-keys",
+  "os": "rocky",
+  "order": 240,
+  "title": "Sign in with SSH keys",
+  "skill": "authentication",
+  "difficulty": 2,
+  "minutes": 15,
+  "summary": "Make a key pair, install the public half, and find out why a key is refused.",
+  "after": [
+    "rhcsa-ssh"
+  ],
+  "parts": [
+    {
+      "title": "A pair of keys",
+      "text": [
+        "A **key pair** is two files. The **private key** stays on your machine and is never copied or shared. The **public key** ends in `.pub` and goes on each server, in the account you want to sign in to, in `~/.ssh/authorized_keys`. The server asks you to prove you hold the private half.",
+        "A **passphrase** encrypts the private key file. It protects a stolen file. An empty one suits an unattended job, or a task that asks to sign in without any prompt."
+      ],
+      "walk": [
+        {
+          "command": "ssh-keygen -t ed25519",
+          "output": "Generating public/private ed25519 key pair.\nEnter file in which to save the key (/home/student/.ssh/id_ed25519): \nEnter passphrase for \"/home/student/.ssh/id_ed25519\" (empty for no passphrase): \nEnter same passphrase again: \nYour identification has been saved in /home/student/.ssh/id_ed25519\nYour public key has been saved in /home/student/.ssh/id_ed25519.pub",
+          "note": "Enter three times accepts the default name and no passphrase. Run it as the user who will sign in, not with sudo."
+        }
+      ]
+    },
+    {
+      "title": "Install the public key",
+      "text": [
+        "`ssh-copy-id user@host` appends your public key to that account's `authorized_keys` and sets the permissions. It needs password sign-in to work at that moment. `-i file.pub` picks a key.",
+        "Then test. It should not ask for the account's password."
+      ],
+      "walk": [
+        {
+          "command": "ssh-copy-id student@serverb",
+          "output": "/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: \"/home/student/.ssh/id_ed25519.pub\"\n/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed\n/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys\nstudent@serverb's password: \n\nNumber of key(s) added: 1",
+          "note": "The password is asked this one time."
+        },
+        {
+          "command": "ssh student@serverb hostname",
+          "output": "serverb",
+          "note": "No prompt."
+        }
+      ]
+    },
+    {
+      "title": "Other key names and the agent",
+      "text": [
+        "`ssh` tries default names such as `id_ed25519`. For another name use `ssh -i ~/.ssh/work_key user@host`, or add `IdentityFile` to `~/.ssh/config`. An **agent** holds unlocked keys in memory, so you type a passphrase once per session."
+      ],
+      "walk": [
+        {
+          "command": "eval $(ssh-agent)",
+          "output": "Agent pid 634",
+          "note": "Start an agent for this shell."
+        },
+        {
+          "command": "ssh-add ~/.ssh/work_key",
+          "output": "Enter passphrase for /home/student/.ssh/work_key: \nIdentity added: /home/student/.ssh/work_key (student@servera)",
+          "note": "Unlock the key once."
+        },
+        {
+          "command": "ssh-add -l",
+          "output": "256 SHA256:S0FfdXR27EziolJyFhgEZ+D3hIuSFESX1GLex+WitvI student@servera (ED25519)",
+          "note": "What the agent holds."
+        }
+      ]
+    },
+    {
+      "title": "When the key is refused",
+      "text": [
+        "`sshd` ignores a key if others could tamper with it. The home folder must not be writable by group or others. `~/.ssh` should be `700` and `authorized_keys` `600`, owned by that user. **SELinux** also needs the label `ssh_home_t`: check with `ls -Z` and fix with `restorecon -R -v ~/.ssh`.",
+        "`ssh -v` shows on your side which keys are offered. The server's reason is in its journal."
+      ],
+      "walk": [
+        {
+          "command": "sudo journalctl -n 20 --no-pager | grep -i refused",
+          "output": "Dec 29 18:33:07 web1.example.com sshd-session[2139]: Authentication refused: bad ownership or modes for file /home/maria/.ssh/authorized_keys\nDec 29 18:33:09 web1.example.com sshd-session[2153]: Authentication refused: bad ownership or modes for directory /home/maria",
+          "note": "The server says which path is too open."
+        },
+        {
+          "command": "sudo restorecon -Rv /home/maria/.ssh",
+          "output": "Relabeled /home/maria/.ssh from unconfined_u:object_r:admin_home_t:s0 to unconfined_u:object_r:ssh_home_t:s0\nRelabeled /home/maria/.ssh/authorized_keys from unconfined_u:object_r:admin_home_t:s0 to unconfined_u:object_r:ssh_home_t:s0",
+          "note": "A wrong label also blocks a key, even with correct permissions."
+        }
+      ]
+    },
+    {
+      "title": "Turning passwords off",
+      "text": [
+        "Once keys work, a server can set `PasswordAuthentication no` in a drop-in file under `/etc/ssh/sshd_config.d`, then `sshd -t` and reload. Test a second connection with the key before you close the first one. Otherwise a mistake locks you out. The lesson \"Remote shells and secure file transfer\" covers the server settings."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "which",
+      "prompt": "You want to sign in from `alpha` to `beta` with a key. Which file goes to `beta`?",
+      "answer": "The .pub file, into authorized_keys",
+      "wrong": [
+        "The private key, into authorized_keys",
+        "The private key, into known_hosts",
+        "The .pub file, into known_hosts"
+      ],
+      "why": "The private key never leaves your machine. `known_hosts` holds server identities."
+    },
+    {
+      "id": "perm",
+      "prompt": "A key sign-in falls back to a password. The server log says `bad ownership or modes for directory /home/lee`. What fixes it?",
+      "answer": "Remove group and other write from /home/lee",
+      "wrong": [
+        "Generate a new key pair with a longer passphrase",
+        "Add lee to the wheel group and reload the sshd service",
+        "Make authorized_keys readable and writable by everyone"
+      ],
+      "why": "`sshd` refuses keys under a folder that others can write."
+    },
+    {
+      "id": "sudo",
+      "prompt": "As `student` you ran `sudo ssh-keygen` and then `ssh-copy-id`. No key is found. Why?",
+      "answer": "The pair was made in the home folder of root",
+      "wrong": [
+        "sudo makes a public key and no more",
+        "Keys made with sudo expire at logout",
+        "ssh-copy-id refuses to send keys made by root"
+      ],
+      "why": "Run `ssh-keygen` as the user who signs in."
+    },
+    {
+      "id": "label",
+      "prompt": "Permissions on `.ssh` are correct, the key is in place, and it is still refused after the folder was moved there with `mv`. What next?",
+      "answer": "Check ls -Z and run restorecon on .ssh",
+      "wrong": [
+        "Set SELinux to disabled and restart it",
+        "Copy the private key over to the server",
+        "Delete known_hosts on the client machine"
+      ],
+      "why": "A moved file keeps its old SELinux label."
+    },
+    {
+      "id": "agent",
+      "prompt": "A key has a passphrase and you are tired of typing it on each connection. What is the right fix?",
+      "answer": "Load the key into ssh-agent with ssh-add",
+      "wrong": [
+        "Email the private key to yourself as backup",
+        "Store the passphrase in authorized_keys",
+        "Set PasswordAuthentication to no on it"
+      ],
+      "why": "The agent keeps the unlocked key for the session."
+    }
+  ],
+  "practice": []
+}

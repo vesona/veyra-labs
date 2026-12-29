@@ -1,0 +1,232 @@
+{
+  "id": "rhcsa-redirection",
+  "os": "rocky",
+  "order": 205,
+  "title": "Redirection and pipes",
+  "skill": "shell",
+  "difficulty": 2,
+  "minutes": 17,
+  "summary": "Send output and errors to files, feed input from files and join commands together.",
+  "after": [
+    "rhcsa-editing"
+  ],
+  "parts": [
+    {
+      "title": "Three streams",
+      "text": [
+        "Every command has three channels. **Standard input** (number 0) is what it reads, by default your keyboard. **Standard output** (1) carries results. **Standard error** (2) carries error messages. Both outputs reach your screen, so they look like one thing until you separate them.",
+        "**Redirection** tells the shell to point a channel somewhere else, usually at a file. The shell does this before the command starts."
+      ],
+      "walk": [
+        {
+          "command": "ls /etc/hosts /nothing",
+          "output": "ls: cannot access '/nothing': No such file or directory\n/etc/hosts",
+          "note": "One error (channel 2) and one result (channel 1)."
+        }
+      ]
+    },
+    {
+      "title": "Send output to a file",
+      "text": [
+        "`> file` writes standard output to the file and **empties it first**. `>> file` adds to the end. `2>` and `2>>` do the same for errors.",
+        "A single `>` in the wrong place destroys a configuration file. When you add a line to an existing file, use `>>` and read the file afterwards. `set -o noclobber` makes the shell refuse to overwrite with `>`, and `>|` forces it."
+      ],
+      "walk": [
+        {
+          "command": "ls /etc/hosts /nothing > out.txt",
+          "output": "ls: cannot access '/nothing': No such file or directory",
+          "note": "The result went into the file. The error still shows."
+        },
+        {
+          "command": "cat out.txt",
+          "output": "/etc/hosts",
+          "note": "Only standard output is in it."
+        },
+        {
+          "command": "ls /etc/hosts /nothing 2> err.txt",
+          "output": "/etc/hosts",
+          "note": "The other way round."
+        },
+        {
+          "command": "echo one > log.txt; echo two >> log.txt; cat log.txt",
+          "output": "one\ntwo",
+          "note": "`;` runs commands one after another. `>>` kept the first line."
+        },
+        {
+          "command": "echo three > log.txt; cat log.txt",
+          "output": "three",
+          "note": "`>` replaced it all."
+        }
+      ]
+    },
+    {
+      "title": "Both outputs together",
+      "text": [
+        "`> file 2>&1` sends output to the file, then sends errors to the same place as output. `&> file` is the short bash form, and `&>>` appends.",
+        "Order matters, because the shell reads redirections from left to right. In `2>&1 > file`, errors are pointed at the screen (where output points at that moment) before output moves to the file."
+      ],
+      "walk": [
+        {
+          "command": "ls /etc/hosts /nothing > all.txt 2>&1; cat all.txt",
+          "output": "ls: cannot access '/nothing': No such file or directory\n/etc/hosts",
+          "note": "Both lines are in the file."
+        },
+        {
+          "command": "ls /etc/hosts /nothing 2>&1 > wrong.txt",
+          "output": "ls: cannot access '/nothing': No such file or directory",
+          "note": "Wrong order: the error still reaches the screen."
+        },
+        {
+          "command": "ls /etc/hosts /nothing &> both.txt; wc -l both.txt",
+          "output": "2 both.txt",
+          "note": "The short form caught both."
+        }
+      ]
+    },
+    {
+      "title": "Throw away, and read from a file",
+      "text": [
+        "`/dev/null` is a device that swallows whatever is written to it. `2>/dev/null` hides errors. Use it to tidy a search, not to hide a problem you are trying to solve.",
+        "`< file` feeds a file to standard input. A **here document**, `<<EOF`, feeds the lines you type until a line that is just `EOF`. It is a quick way to write a short file."
+      ],
+      "walk": [
+        {
+          "command": "find /etc -name \"*.conf\" 2>/dev/null | wc -l",
+          "output": "105",
+          "note": "Count of matches, without the `Permission denied` noise."
+        },
+        {
+          "command": "tr a-z A-Z < log.txt",
+          "output": "THREE",
+          "note": "`tr` reads only standard input, so the file is redirected into it."
+        },
+        {
+          "command": "cat > hosts.list <<EOF\nalpha\nbeta\nEOF\ncat hosts.list",
+          "output": "alpha\nbeta",
+          "note": "The shell showed `>` while waiting for more lines."
+        }
+      ]
+    },
+    {
+      "title": "Pipes",
+      "text": [
+        "`a | b` sends the standard output of `a` to the standard input of `b`. Error messages do not go through the pipe unless you add `2>&1` before it. Chains of small tools answer questions: `sort`, `uniq -c` (count repeated neighbors, so sort first), `wc -l`, `head`, `tail`, `cut -d: -f7` (the 7th field, split at `:`), `grep`.",
+        "`tee` copies its input to a file and also passes it on, so you see the output and keep it."
+      ],
+      "walk": [
+        {
+          "command": "cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn",
+          "output": "     15 /usr/sbin/nologin\n      6 /sbin/nologin\n      2 /bin/bash\n      1 /sbin/shutdown\n      1 /sbin/halt\n      1 /bin/sync",
+          "note": "How many accounts use each login shell. `sort -rn` sorts by number, largest first."
+        },
+        {
+          "command": "ls /nothing | wc -l",
+          "output": "ls: cannot access '/nothing': No such file or directory\n0",
+          "note": "The error skipped the pipe, so `wc` counted nothing."
+        },
+        {
+          "command": "ls /nothing 2>&1 | wc -l",
+          "output": "1",
+          "note": "Now the error line went through."
+        },
+        {
+          "command": "echo \"Today is $(date +%F)\"",
+          "output": "Today is 2026-12-29",
+          "note": "`$(command)` is different: it puts a command's output into the line itself."
+        }
+      ]
+    },
+    {
+      "title": "Redirection and sudo",
+      "text": [
+        "The shell opens the file **before** the command starts, with your own rights. So `sudo echo x > /etc/file` runs `echo` as root but writes as you, and fails. Let `tee` open the file as root: `echo x | sudo tee /etc/file`. Use `sudo tee -a` to append."
+      ],
+      "walk": [
+        {
+          "command": "sudo echo hi > /etc/demo-note",
+          "output": "-bash: /etc/demo-note: Permission denied",
+          "note": "The message comes from bash, not from `sudo`."
+        },
+        {
+          "command": "echo hi | sudo tee /etc/demo-note",
+          "output": "hi",
+          "note": "`tee` ran as root and wrote the file."
+        },
+        {
+          "command": "echo more | sudo tee -a /etc/demo-note\ncat /etc/demo-note",
+          "output": "more\nhi\nmore",
+          "note": "`-a` added a line and kept the first."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "append",
+      "prompt": "A task says to add the line `maxusers=5` to a settings file and keep what is there. Which command is safe?",
+      "answer": "`echo maxusers=5 >> app.conf`",
+      "wrong": [
+        "`echo maxusers=5 > app.conf`",
+        "`echo maxusers=5 | app.conf`",
+        "`echo maxusers=5 < app.conf`"
+      ],
+      "why": "`>>` appends. A single `>` would leave the file with that one line."
+    },
+    {
+      "id": "errors",
+      "prompt": "You run `find / -name hosts > found.txt` and `Permission denied` lines still fill the screen. Why?",
+      "answer": "`>` moves standard output, and errors use channel 2",
+      "wrong": [
+        "`>` writes to the file after the screen has had a copy",
+        "`find` refuses to let its messages go into a file",
+        "The file `found.txt` became full after a few lines"
+      ],
+      "why": "Add `2>/dev/null` or `2> errors.txt` to deal with the errors."
+    },
+    {
+      "id": "order",
+      "prompt": "A script's output and errors must both end up in `run.log`. Which line does it?",
+      "answer": "`./job.sh > run.log 2>&1`",
+      "wrong": [
+        "`./job.sh 2>&1 > run.log`",
+        "`./job.sh 2> run.log > 1`",
+        "`./job.sh > run.log > 2`"
+      ],
+      "why": "First point output at the file, then point errors where output goes."
+    },
+    {
+      "id": "teeq",
+      "prompt": "`sudo echo 10.0.0.9 db >> /etc/hosts` answers `Permission denied`. What works?",
+      "answer": "`echo 10.0.0.9 db | sudo tee -a /etc/hosts`",
+      "wrong": [
+        "`sudo echo 10.0.0.9 db | tee -a /etc/hosts`",
+        "`echo 10.0.0.9 db | sudo tee /etc/hosts`",
+        "`sudo echo 10.0.0.9 db 2>&1 >> /etc/hosts`"
+      ],
+      "why": "`tee` must be the part that runs as root, and `-a` keeps the existing lines."
+    },
+    {
+      "id": "uniq",
+      "prompt": "`cut -d: -f7 users.txt | uniq -c` shows the same shell on several lines. What is missing?",
+      "answer": "A `sort` before `uniq`",
+      "wrong": [
+        "A `sort` after `uniq`",
+        "A `-d` option on `wc`",
+        "A second `cut` command"
+      ],
+      "why": "`uniq` compares neighboring lines, so equal lines must be next to each other."
+    },
+    {
+      "id": "heredoc",
+      "prompt": "After typing `cat > list.txt <<END` the prompt is `>`. How do you finish the file?",
+      "answer": "Type `END` alone on a new line",
+      "wrong": [
+        "Press Enter twice in a row",
+        "Type `:wq` and then press Enter",
+        "Press `Ctrl+C` to save the lines"
+      ],
+      "why": "The word after `<<` marks the end. `Ctrl+C` would abort."
+    }
+  ],
+  "practice": []
+}

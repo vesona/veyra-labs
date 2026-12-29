@@ -1,0 +1,200 @@
+{
+  "id": "rhcsa-links",
+  "os": "rocky",
+  "order": 207,
+  "title": "Hard links and soft links",
+  "skill": "shell",
+  "difficulty": 2,
+  "minutes": 15,
+  "summary": "Two ways to give a file a second name, how they differ and how they break.",
+  "after": [
+    "rhcsa-grep"
+  ],
+  "parts": [
+    {
+      "title": "Names and inodes",
+      "text": [
+        "A filesystem stores a file as an **inode**: a numbered record holding the owner, permissions, times and where the data is. A file name is an entry in a folder that points at an inode number. `ls -i` shows the number.",
+        "A **link** is a second way to reach a file. There are two kinds: **hard links** and **symbolic links** (soft links, symlinks)."
+      ],
+      "walk": [
+        {
+          "command": "echo \"version 1\" > report.txt\nln report.txt hard.txt\nln -s report.txt soft.txt\nls -li",
+          "output": "total 8\n958931 -rw-r--r-- 2 student student 10 Dec 29 17:43 hard.txt\n958931 -rw-r--r-- 2 student student 10 Dec 29 17:43 report.txt\n959072 lrwxrwxrwx 1 student student 10 Dec 29 17:43 soft.txt -> report.txt",
+          "note": "`ln target linkname` makes a hard link, `ln -s` a soft one. `hard.txt` and `report.txt` share one inode. The soft link has its own, starts with `l` and shows where it points."
+        }
+      ]
+    },
+    {
+      "title": "Hard links",
+      "text": [
+        "A hard link is simply another name for the same inode. Neither name is the original. The number after the permissions is the **link count**: how many names the inode has. The data is freed when the last name is removed.",
+        "Limits: a hard link cannot cross to another filesystem, and you cannot make one for a folder."
+      ],
+      "walk": [
+        {
+          "command": "echo \"version 2\" >> report.txt; cat hard.txt",
+          "output": "version 1\nversion 2",
+          "note": "A change through one name is seen through the other."
+        },
+        {
+          "command": "rm report.txt\ncat hard.txt",
+          "output": "version 1\nversion 2",
+          "note": "The data survives under the remaining name."
+        },
+        {
+          "command": "mkdir data\nln data hard-data",
+          "output": "ln: data: hard link not allowed for directory",
+          "note": "Folders cannot be hard linked."
+        },
+        {
+          "command": "ln hard.txt /dev/shm/x",
+          "output": "ln: failed to create hard link '/dev/shm/x' => 'hard.txt': Invalid cross-device link",
+          "note": "`/dev/shm` is another filesystem. `df path` shows which filesystem a path is on."
+        }
+      ]
+    },
+    {
+      "title": "Soft links",
+      "text": [
+        "A soft link is a tiny file that stores a **path**. Opening it follows the path. It may point at a folder or at another filesystem, and it may point at nothing.",
+        "If the target is deleted or renamed, the link is left **broken** (dangling). If a new file appears at that path, the link works again and shows the new content."
+      ],
+      "walk": [
+        {
+          "command": "cat soft.txt",
+          "output": "cat: soft.txt: No such file or directory",
+          "note": "`report.txt` is gone, so the link leads nowhere."
+        },
+        {
+          "command": "echo new > report.txt; cat soft.txt",
+          "output": "new",
+          "note": "A new file at the same path, and the link finds it."
+        },
+        {
+          "command": "ln -s app.log app.log.link\nfile soft.txt app.log.link",
+          "output": "soft.txt:     symbolic link to report.txt\napp.log.link: broken symbolic link to app.log",
+          "note": "A second link was made to a file that does not exist. `file` tells you when a link is broken. `find . -xtype l` lists the broken ones."
+        }
+      ]
+    },
+    {
+      "title": "Relative paths are the trap",
+      "text": [
+        "A relative target is read from the **folder that holds the link**, not from where you stood when you made it. An absolute target (starting with `/`) works from anywhere but breaks if the whole tree is moved.",
+        "Check a new link with `ls -l`, then open something through it. `readlink -f` prints the final real path."
+      ],
+      "walk": [
+        {
+          "command": "mkdir app; ln -s data/ app/current\nls app/current/",
+          "output": "ls: cannot access 'app/current/': No such file or directory",
+          "note": "The link means `app/data`, which does not exist. The command raised no error when it was made."
+        },
+        {
+          "command": "rm app/current; ln -s ../data app/current; ls -ld app/current",
+          "output": "lrwxrwxrwx 1 student student 7 Dec 29 17:43 app/current -> ../data",
+          "note": "From inside `app`, `../data` is right."
+        },
+        {
+          "command": "readlink -f app/current",
+          "output": "/home/student/links/data",
+          "note": "Where it really leads."
+        }
+      ]
+    },
+    {
+      "title": "Change, remove and copy links",
+      "text": [
+        "Remove a link with `rm linkname`, without a trailing `/`. The target stays. To point an existing link to a folder somewhere else, use `ln -sfn newtarget linkname`. Without `-n`, `ln` treats a link to a folder as a folder and puts the new link inside it.",
+        "`cp` follows a soft link and copies the content. `cp -a` copies the link itself.",
+        "The system uses soft links everywhere. `systemctl enable` creates them (the services lesson), and `/etc` has several."
+      ],
+      "walk": [
+        {
+          "command": "ln -s /home/student/links/data abs-data\nln -sfn data abs-data; ls -l abs-data",
+          "output": "lrwxrwxrwx 1 student student 4 Dec 29 17:43 abs-data -> data",
+          "note": "The first command made a link with an absolute target. The second repointed it to the relative `data`."
+        },
+        {
+          "command": "ls -l /etc/system-release",
+          "output": "lrwxrwxrwx 1 root root 13 Nov 10 00:00 /etc/system-release -> rocky-release",
+          "note": "The same file under a second name."
+        },
+        {
+          "command": "cp -a soft.txt copy-link; ls -l copy-link\ncp soft.txt copy-file; ls -l copy-file",
+          "output": "lrwxrwxrwx 1 student student 10 Dec 29 17:43 copy-link -> report.txt\n-rw-r--r-- 1 student student 4 Dec 29 17:44 copy-file",
+          "note": "The first is a link, the second a plain file."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "delete",
+      "prompt": "A file `a` has a hard link `b` and a soft link `c` that points to `a`. You run `rm a`. What still shows the content?",
+      "answer": "`b`, but not `c`",
+      "wrong": [
+        "`c`, but not `b`",
+        "Both `b` and `c`",
+        "Neither of them"
+      ],
+      "why": "`b` is another name for the same data. `c` stored the path `a`, which is gone."
+    },
+    {
+      "id": "cross",
+      "prompt": "You need a second name in `/home` for a folder that is on another disk. What can do it?",
+      "answer": "A soft link made with `ln -s`",
+      "wrong": [
+        "A hard link made with `ln`",
+        "A hard link made with `ln -d`",
+        "A copy made with `cp -a`"
+      ],
+      "why": "Soft links can point at folders and across filesystems. A copy is not a second name."
+    },
+    {
+      "id": "relative",
+      "prompt": "From your home folder you run `ln -s notes.txt docs/n`, where `notes.txt` is in your home. Opening `docs/n` fails. Why?",
+      "answer": "The target is looked up inside `docs`",
+      "wrong": [
+        "Soft links can point at folders but not at text files",
+        "The link was made without `sudo`, so it can't be followed",
+        "`ln -s` takes the link name first, so they are swapped"
+      ],
+      "why": "A relative target starts from the link's own folder. Use `../notes.txt` or an absolute path."
+    },
+    {
+      "id": "count",
+      "prompt": "`ls -l` shows `2` after the permissions of a plain file. What does it mean?",
+      "answer": "The inode has two names, so one is a hard link",
+      "wrong": [
+        "Two soft links somewhere point at this file",
+        "The file has been changed two times since creation",
+        "Two users have the file open at this moment"
+      ],
+      "why": "The link count counts hard links. Soft links are not counted. `find -samefile` locates the other names."
+    },
+    {
+      "id": "same",
+      "prompt": "How can you tell whether two names are hard links of one file?",
+      "answer": "`ls -li` shows the same inode number",
+      "wrong": [
+        "`ls -l` shows the same size and time",
+        "`file` reports both as symbolic links",
+        "`cat` prints the same text for both"
+      ],
+      "why": "Equal content can be two copies. The same inode on one filesystem means one file."
+    },
+    {
+      "id": "order",
+      "prompt": "You want `/srv/web` to be a soft link that leads to the existing folder `/data/site`. Which command is right?",
+      "answer": "`ln -s /data/site /srv/web`",
+      "wrong": [
+        "`ln -s /srv/web /data/site`",
+        "`ln /data/site /srv/web`",
+        "`cp -s /srv/web /data/site`"
+      ],
+      "why": "The order is target first, then the link's name. Without `-s` it would try a hard link to a folder and fail."
+    }
+  ],
+  "practice": []
+}

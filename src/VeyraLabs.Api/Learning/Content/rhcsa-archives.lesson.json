@@ -1,0 +1,199 @@
+{
+  "id": "rhcsa-archives",
+  "os": "rocky",
+  "order": 208,
+  "title": "Archive and compress: tar, gzip, bzip2",
+  "skill": "shell",
+  "difficulty": 2,
+  "minutes": 18,
+  "summary": "Pack folders into one file, shrink it, look inside and unpack it where you mean to.",
+  "after": [
+    "rhcsa-links"
+  ],
+  "parts": [
+    {
+      "title": "Two different jobs",
+      "text": [
+        "**Archiving** puts many files and folders into one file, keeping names and permissions. That is `tar`. **Compressing** makes one file smaller. That is `gzip`, `bzip2` or `xz`. `tar` can do both in one command.",
+        "The usual names: `.tar` (not compressed), `.tar.gz` or `.tgz` (gzip), `.tar.bz2` (bzip2), `.tar.xz` (xz). The name is only a habit: `file name` tells you what it really is."
+      ],
+      "walk": [
+        {
+          "command": "tar -czvf site.tar.gz site",
+          "output": "site/\nsite/data.txt\nsite/index.html\nsite/css/\nsite/css/main.css",
+          "note": "Create a gzip compressed archive of the folder `site` and name each item as it goes in."
+        }
+      ]
+    },
+    {
+      "title": "The tar options",
+      "text": [
+        "Choose one action: `-c` create, `-t` list, `-x` extract. Then: `-f file` names the archive (put `f` last in a group, because the file name must follow it), `-v` show names. Compression: `-z` gzip, `-j` bzip2, `-J` xz. `-a` picks by the file name's ending.",
+        "`man tar` and `tar --help` list them. Forgetting which letter is bzip2 is common, so learn to search there."
+      ],
+      "walk": [
+        {
+          "command": "tar -cf site.tar site; tar -cjf site.tar.bz2 site; tar -cJf site.tar.xz site\nls -l site.tar*",
+          "output": "-rw-r--r-- 1 student student 20480 Dec 29 17:45 site.tar\n-rw-r--r-- 1 student student  2634 Dec 29 17:45 site.tar.bz2\n-rw-r--r-- 1 student student  4573 Dec 29 17:45 site.tar.gz\n-rw-r--r-- 1 student student  1276 Dec 29 17:45 site.tar.xz",
+          "note": "The same folder, four ways. Sizes vary with the data."
+        },
+        {
+          "command": "file site.tar site.tar.gz site.tar.bz2 site.tar.xz",
+          "output": "site.tar:     POSIX tar archive (GNU)\nsite.tar.gz:  gzip compressed data, from Unix, original size modulo 2^32 20480\nsite.tar.bz2: bzip2 compressed data, block size = 900k\nsite.tar.xz:  XZ compressed data, checksum CRC64",
+          "note": "`file` reads the content, not the name."
+        }
+      ]
+    },
+    {
+      "title": "Look, then extract",
+      "text": [
+        "List first with `-t`, so you know what will appear and where. Extract with `-x`. It lands in the current folder, or in the folder given to `-C`, which must exist. You may name single items to extract, written exactly as `-t` shows them.",
+        "When reading, GNU `tar` detects the compression itself, so `tar -xf` works for all. A wrong letter such as `-z` on a bzip2 file fails."
+      ],
+      "walk": [
+        {
+          "command": "tar -tvzf site.tar.gz",
+          "output": "drwxr-xr-x student/student   0 2026-12-29 17:44 site/\n-rw-r--r-- student/student 8893 2026-12-29 17:44 site/data.txt\n-rw-r--r-- student/student   14 2026-12-29 17:44 site/index.html\ndrwxr-xr-x student/student    0 2026-12-29 17:44 site/css/\n-rw-r--r-- student/student    7 2026-12-29 17:44 site/css/main.css",
+          "note": "Nothing is written to disk."
+        },
+        {
+          "command": "mkdir restore; tar -xzf site.tar.gz -C restore\ntree restore",
+          "output": "restore\n└── site\n    ├── css\n    │   └── main.css\n    ├── data.txt\n    └── index.html\n\n3 directories, 3 files",
+          "note": "Extracted into `restore`."
+        },
+        {
+          "command": "tar -xzf site.tar.gz -C missing",
+          "output": "tar: missing: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now",
+          "note": "Make the folder first."
+        },
+        {
+          "command": "tar -xzf site.tar.bz2",
+          "output": "\ngzip: stdin: not in gzip format\ntar: Child returned status 1\ntar: Error is not recoverable: exiting now",
+          "note": "`-z` asked for gzip, but this is bzip2."
+        }
+      ]
+    },
+    {
+      "title": "Paths, permissions and root",
+      "text": [
+        "`tar` removes the leading `/` from names, so extracting cannot silently overwrite the real system files. `-C dir name` changes into `dir` first and stores short paths.",
+        "Files you cannot read are not archived, so back up system files with `sudo`. When root extracts, owners and permissions are restored. SELinux labels are kept only if you add `--selinux` both when creating and extracting. Otherwise check them with `ls -Z` and use `restorecon`."
+      ],
+      "walk": [
+        {
+          "command": "tar -czf etc.tar.gz /etc/hosts\ntar -tf etc.tar.gz",
+          "output": "tar: Removing leading `/' from member names\netc/hosts",
+          "note": "A warning, not an error. The stored name is relative."
+        },
+        {
+          "command": "sudo tar -cjf /root/etc-ssh.tar.bz2 -C /etc ssh; sudo tar -tjf /root/etc-ssh.tar.bz2 | head -n 4",
+          "output": "ssh/\nssh/sshd_config\nssh/moduli\nssh/sshd_config.d/",
+          "note": "Names start at `ssh/`."
+        },
+        {
+          "command": "tar -czf bad.tar.gz /etc/shadow",
+          "output": "tar: Removing leading `/' from member names\ntar: /etc/shadow: Cannot open: Permission denied\ntar: Exiting with failure status due to previous errors",
+          "note": "An archive was made, but it is missing the file. Read the messages."
+        }
+      ]
+    },
+    {
+      "title": "gzip, bzip2 and xz on single files",
+      "text": [
+        "`gzip file` replaces `file` with `file.gz`. `bzip2` makes `.bz2` and `xz` makes `.xz`. Undo with `gunzip`, `bunzip2` and `unxz`. `-k` keeps the original. `zcat`, `bzcat` and `xzcat` print the content without unpacking the file on disk.",
+        "They work on one file, not a folder: use `tar` for folders. As a rule of thumb `gzip` is quickest, while `bzip2` and `xz` usually squeeze harder."
+      ],
+      "walk": [
+        {
+          "command": "cp site/data.txt d.txt; ls -l d.txt; gzip d.txt; ls -l d.txt*",
+          "output": "-rw-r--r-- 1 student student 8893 Dec 29 17:44 d.txt\n-rw-r--r-- 1 student student 4224 Dec 29 17:44 d.txt.gz",
+          "note": "The original is gone and a smaller `.gz` took its place."
+        },
+        {
+          "command": "zcat d.txt.gz | head -n 3",
+          "output": "1\n2\n3",
+          "note": "Read it while packed."
+        },
+        {
+          "command": "gunzip d.txt.gz; bzip2 d.txt; ls -l d.txt*",
+          "output": "-rw-r--r-- 1 student student 2140 Dec 29 17:44 d.txt.bz2",
+          "note": "Unpacked, then packed with bzip2."
+        },
+        {
+          "command": "gzip site",
+          "output": "gzip: site is a directory -- ignored",
+          "note": "Folders need `tar`."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "list",
+      "prompt": "You were given `backup.tar.gz` and want to see what is in it without writing files. Which command?",
+      "answer": "`tar -tzf backup.tar.gz`",
+      "wrong": [
+        "`tar -xzf backup.tar.gz`",
+        "`tar -czf backup.tar.gz`",
+        "`gzip -d backup.tar.gz`"
+      ],
+      "why": "`t` lists. `x` extracts, `c` would create over your file and `gzip -d` removes the compression."
+    },
+    {
+      "id": "bzip",
+      "prompt": "A task asks for a bzip2 compressed archive of `/etc` named `/root/etc.tar.bz2`. Which command fits?",
+      "answer": "`sudo tar -cjf /root/etc.tar.bz2 /etc`",
+      "wrong": [
+        "`sudo tar -czf /root/etc.tar.bz2 /etc`",
+        "`sudo tar -cJf /root/etc.tar.bz2 /etc`",
+        "`sudo bzip2 /etc > /root/etc.tar.bz2`"
+      ],
+      "why": "`j` is bzip2. `z` is gzip and `J` is xz, whatever the name says. `bzip2` alone does not pack folders."
+    },
+    {
+      "id": "forder",
+      "prompt": "`tar -cfz site.tar.gz site` does not do what was meant. Why?",
+      "answer": "`f` takes the next word as the name, so it wants a file `z`",
+      "wrong": [
+        "`z` has to be typed before `c`, otherwise the archive is created but stays empty",
+        "A folder cannot be archived and compressed by `tar` in one and the same step",
+        "The archive name has to be written after the folder, as the last word of the line"
+      ],
+      "why": "Everything right after `f` is read as the archive name. Write `-czf`."
+    },
+    {
+      "id": "where",
+      "prompt": "You need the content of an archive to land in `/srv/restore`. What do you add to `tar -xf data.tar`?",
+      "answer": "`-C /srv/restore`",
+      "wrong": [
+        "`-f /srv/restore`",
+        "`-t /srv/restore`",
+        "`-c /srv/restore`"
+      ],
+      "why": "`-C` changes into that folder before extracting. It has to exist."
+    },
+    {
+      "id": "slash",
+      "prompt": "`tar` prints `Removing leading '/' from member names`. What should you make of it?",
+      "answer": "Paths are stored relative, which is normal",
+      "wrong": [
+        "The archive failed and has to be made again",
+        "The files were moved out of their old folders",
+        "The top folder was left out of the archive"
+      ],
+      "why": "It protects against overwriting system files on extraction."
+    },
+    {
+      "id": "keep",
+      "prompt": "You want to compress `app.log` and keep the original as well. Which does that?",
+      "answer": "`gzip -k app.log`",
+      "wrong": [
+        "`gzip app.log`",
+        "`gunzip app.log`",
+        "`gzip -d app.log`"
+      ],
+      "why": "`-k` keeps the input file. Plain `gzip` replaces it."
+    }
+  ],
+  "practice": []
+}

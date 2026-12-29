@@ -1,0 +1,115 @@
+{
+  "id": "rhcsa-switching-users",
+  "os": "rocky",
+  "order": 211,
+  "title": "Logging in and switching users",
+  "skill": "users-groups",
+  "difficulty": 1,
+  "minutes": 11,
+  "summary": "Log in at a console or over SSH, become another user with su, and know who you are.",
+  "after": [
+    "rhcsa-groups"
+  ],
+  "parts": [
+    {
+      "title": "Getting a shell",
+      "text": [
+        "A server usually runs the **multi-user target**: text mode with networking and many users, without a desktop. You log in with a name and a password at the console, or from another machine with `ssh user@host`. SSH has its own lesson.",
+        "A machine's console offers several **virtual terminals**. On a physical keyboard Ctrl+Alt+F2 to F6 move between them, so a second user can log in. `exit` or Ctrl+D ends the shell you are in.",
+        "The prompt ends in `$` for an ordinary user and `#` for root. `whoami` prints your name, `id` adds your groups, and `who` lists who is logged in."
+      ]
+    },
+    {
+      "title": "su and the difference a dash makes",
+      "text": [
+        "`su NAME` starts a shell as another user and asks for **that user's** password. With no name it means root. Root can switch to anyone without a password.",
+        "`su - NAME` (the same as `su -l`) gives a **login shell**: the user's own environment and home folder, as if they had just logged in. Plain `su NAME` keeps much of your environment and leaves you in the same folder. Use the dash unless you have a reason not to. `su - NAME -c 'COMMAND'` runs one command and comes back."
+      ],
+      "walk": [
+        {
+          "command": "sudo su - omar -c 'whoami; pwd'",
+          "output": "omar\n/home/omar",
+          "note": "With the dash you start in the user's home."
+        },
+        {
+          "command": "cd /tmp\nsudo su omar -c 'whoami; pwd'",
+          "output": "omar\n/tmp",
+          "note": "Without it you stay where you were."
+        }
+      ]
+    },
+    {
+      "title": "When switching fails",
+      "text": [
+        "An account whose shell is `/sbin/nologin` cannot open a session, even for root using `su`. That is intended for service accounts. To run one command as such a user, use `sudo -u NAME COMMAND`.",
+        "A wrong password, or an account with no password set, gives `Authentication failure`. An expired account says so. An administrator-forced change makes you pick a new password before the shell opens."
+      ],
+      "walk": [
+        {
+          "command": "sudo su - backupbot",
+          "output": "su: warning: cannot change directory to /home/backupbot: No such file or directory\nThis account is currently not available.",
+          "note": "The shell is `/sbin/nologin`, and there is no home folder."
+        },
+        {
+          "command": "su - omar -c id",
+          "output": "Password: su: Authentication failure",
+          "note": "The password given did not match."
+        }
+      ]
+    },
+    {
+      "title": "Checking a user's access",
+      "text": [
+        "Switching is the best way to test your work. After you set up a user, a group or a folder, become that user and try the thing: `su - NAME`, then `id`, then the command. Testing as root proves little, because root passes most permission checks.",
+        "Stack depth matters: every `su` opens a shell inside the last one. Type `exit` to go back instead of running `su` again."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "dash",
+      "prompt": "After `su maria`, a script of Maria's is not found and you are still in your own folder. What should you have run?",
+      "answer": "su - maria",
+      "wrong": [
+        "su maria -p",
+        "exit maria",
+        "id maria"
+      ],
+      "why": "The dash gives her login environment and starts in her home."
+    },
+    {
+      "id": "whosepw",
+      "prompt": "You run `su - ben` from your own ordinary account. Which password is it asking for?",
+      "answer": "Ben's password",
+      "wrong": [
+        "Your own password",
+        "The password of root",
+        "A password of the wheel group"
+      ],
+      "why": "`su` authenticates the target user. `sudo` asks for yours."
+    },
+    {
+      "id": "nologin",
+      "prompt": "`su - mailsvc` prints \"This account is currently not available.\" What does this tell you?",
+      "answer": "Its shell is set to refuse logins",
+      "wrong": [
+        "Its password has expired today",
+        "It has been deleted from the system",
+        "Its group has no members listed"
+      ],
+      "why": "`/sbin/nologin` prints that line. Check with `getent passwd mailsvc`."
+    },
+    {
+      "id": "test",
+      "prompt": "You gave the group `audit` access to a folder. What is the most convincing test?",
+      "answer": "Log in as a member and open the folder",
+      "wrong": [
+        "Run ls on the folder while you are root",
+        "Read the group line in /etc/group again",
+        "Check that the command printed no error"
+      ],
+      "why": "Root is not limited by ordinary permissions, so only a member's session proves access."
+    }
+  ],
+  "practice": []
+}

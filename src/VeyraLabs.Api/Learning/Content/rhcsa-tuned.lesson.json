@@ -1,0 +1,141 @@
+{
+  "id": "rhcsa-tuned",
+  "os": "rocky",
+  "order": 218,
+  "title": "Tuning profiles with TuneD",
+  "skill": "processes",
+  "difficulty": 1,
+  "minutes": 10,
+  "summary": "Pick a tuning profile for the machine's job and make sure it stays after a reboot.",
+  "after": [
+    "rhcsa-services"
+  ],
+  "parts": [
+    {
+      "title": "What TuneD is",
+      "text": [
+        "**TuneD** is a service that applies a set of performance and power settings, called a **profile**, in one step: kernel values, disk and CPU settings and more. You choose the profile that matches what the machine does, instead of changing each value by hand.",
+        "The package is `tuned` and the control command is `tuned-adm`. The service must be running and enabled, or nothing is applied after a reboot."
+      ],
+      "walk": [
+        {
+          "command": "sudo systemctl enable --now tuned\nsystemctl is-active tuned",
+          "output": "active",
+          "note": "Install it first with `dnf install tuned` if it is missing."
+        }
+      ]
+    },
+    {
+      "title": "Looking before choosing",
+      "text": [
+        "`tuned-adm list` shows the profiles and the current one. `tuned-adm active` shows only the current one. `tuned-adm recommend` suggests one, based mainly on whether this is a virtual machine. `tuned-adm profile_info` describes a profile."
+      ],
+      "walk": [
+        {
+          "command": "tuned-adm list",
+          "output": "Available profiles:\n- balanced                    - General non-specialized tuned profile\n- powersave                   - Optimize for low power consumption\n- throughput-performance      - Broadly applicable tuning that provides excellent performance across a variety of common server workloads\n- virtual-guest               - Optimize for running inside a virtual guest\n- virtual-host                - Optimize for running KVM guests\nCurrent active profile: virtual-guest",
+          "note": "Trimmed. The full list is longer."
+        },
+        {
+          "command": "tuned-adm recommend",
+          "output": "virtual-guest",
+          "note": "This machine is a virtual machine."
+        }
+      ]
+    },
+    {
+      "title": "Switching and checking",
+      "text": [
+        "`sudo tuned-adm profile NAME` switches. `sudo tuned-adm off` unloads tuning. `sudo tuned-adm auto_profile` goes back to the recommended one. The choice is saved in `/etc/tuned/active_profile` and applied again when the service starts.",
+        "`tuned-adm verify` compares the running settings with the profile. On a virtual machine it can fail because some hardware setting does not exist there; `--ignore-missing` skips those, and `/var/log/tuned/tuned.log` says what failed."
+      ],
+      "walk": [
+        {
+          "command": "sudo tuned-adm profile throughput-performance\ntuned-adm active",
+          "output": "Current active profile: throughput-performance",
+          "note": "The switch prints nothing; ask to confirm."
+        },
+        {
+          "command": "sudo tuned-adm off\ntuned-adm active",
+          "output": "No current active profile.",
+          "note": "Tuning removed."
+        },
+        {
+          "command": "sudo tuned-adm auto_profile\ntuned-adm active\ntuned-adm profile_mode",
+          "output": "Current active profile: virtual-guest\nProfile selection mode: auto",
+          "note": "Back to the recommendation."
+        },
+        {
+          "command": "sudo tuned-adm verify --ignore-missing",
+          "output": "Verification succeeded, current system settings match the preset profile.\nSee TuneD log file ('/var/log/tuned/tuned.log') for details.",
+          "note": "Plain `verify` had failed here on a CPU setting that the virtual machine lacks."
+        }
+      ]
+    },
+    {
+      "title": "What is inside a profile",
+      "text": [
+        "Shipped profiles are in `/usr/lib/tuned/profiles/`, one folder each, with a `tuned.conf`. `include=` builds on another profile. Your own go in `/etc/tuned/profiles/NAME/tuned.conf`, which wins over a shipped one of the same name. Do not edit the shipped files, because an update can replace them."
+      ],
+      "walk": [
+        {
+          "command": "cat /usr/lib/tuned/profiles/virtual-guest/tuned.conf",
+          "output": "[main]\nsummary=Optimize for running inside a virtual guest\ninclude=throughput-performance\n\n[vm]\ndirty_bytes = 30%\n\n[sysctl]\nvm.swappiness = 30",
+          "note": "Trimmed of comments."
+        },
+        {
+          "command": "sysctl vm.swappiness",
+          "output": "vm.swappiness = 30",
+          "note": "The value from the profile is live."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "suggest",
+      "prompt": "You do not know which profile suits a new server. Which command suggests one?",
+      "answer": "tuned-adm recommend",
+      "wrong": [
+        "tuned-adm active",
+        "tuned-adm verify",
+        "tuned-adm off"
+      ],
+      "why": "`recommend` proposes. `active` only reports what is set."
+    },
+    {
+      "id": "boot",
+      "prompt": "The right profile is active now, but after a reboot no tuning applies. What should you check?",
+      "answer": "That the tuned service is enabled",
+      "wrong": [
+        "That the profile was verified once",
+        "That top shows the tuned process",
+        "That the list command was run as root"
+      ],
+      "why": "The service applies the saved profile when it starts. An unenabled service does not start at boot."
+    },
+    {
+      "id": "own",
+      "prompt": "You want to change one value of a shipped profile and keep it through updates. What do you do?",
+      "answer": "Make a profile under /etc/tuned/profiles that includes it",
+      "wrong": [
+        "Edit the tuned.conf file below /usr/lib/tuned/profiles",
+        "Run sysctl once after each boot to set the value",
+        "Turn tuning off and hope the default value is right"
+      ],
+      "why": "Your profile can use `include=` and override the value. Shipped files can be replaced by updates."
+    },
+    {
+      "id": "latency",
+      "prompt": "A task says to use the profile that favours throughput for server work. Which command applies it?",
+      "answer": "tuned-adm profile throughput-performance",
+      "wrong": [
+        "tuned-adm recommend throughput-performance",
+        "systemctl enable throughput-performance",
+        "tuned-adm verify throughput-performance"
+      ],
+      "why": "`profile` switches to the named profile."
+    }
+  ],
+  "practice": []
+}

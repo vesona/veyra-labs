@@ -1,0 +1,134 @@
+{
+  "id": "rhcsa-sudo",
+  "os": "rocky",
+  "order": 212,
+  "title": "Running commands as root with sudo",
+  "skill": "users-groups",
+  "difficulty": 2,
+  "minutes": 16,
+  "summary": "Give a user or group exactly the administrator rights they need, and check the rules.",
+  "after": [
+    "rhcsa-switching-users",
+    "rhcsa-editing"
+  ],
+  "parts": [
+    {
+      "title": "What sudo does",
+      "text": [
+        "`sudo COMMAND` runs one command as root. It asks for **your own** password, checks a list of rules, and writes a record of what you ran. Nobody needs to share the root password. The password is remembered for a few minutes.",
+        "`sudo -i` opens a root login shell. `sudo -u NAME COMMAND` runs as another user. `sudo -l` lists what you may run, and `sudo -l -U NAME` (as root) lists it for someone else."
+      ]
+    },
+    {
+      "title": "The wheel group",
+      "text": [
+        "On Rocky, members of the group `wheel` may run any command. That comes from one line in `/etc/sudoers`. So the simplest way to make an administrator is `usermod -aG wheel NAME`. The user must log in again before it counts.",
+        "A rule reads: who, on which hosts, as which user, which commands. `%` marks a group. In `%wheel ALL=(ALL) ALL` the group `wheel`, on all hosts, may act as anyone and run anything."
+      ],
+      "walk": [
+        {
+          "command": "sudo grep -E '^(root|%wheel|# %wheel|@includedir)' /etc/sudoers",
+          "output": "root\tALL=(ALL) \tALL\n%wheel\tALL=(ALL)\tALL\n# %wheel\tALL=(ALL)\tNOPASSWD: ALL\n@includedir /etc/sudoers.d",
+          "note": "The line starting with `#` is a comment, not in force. The last line reads more rules from a folder."
+        }
+      ]
+    },
+    {
+      "title": "Your own rules",
+      "text": [
+        "Put new rules in a file of their own under `/etc/sudoers.d/`, edited with `sudo visudo -f /etc/sudoers.d/NAME`. `visudo` checks the syntax before saving. **Never edit these files with a plain editor**: one typo can stop sudo from working for everyone.",
+        "sudo **skips** files in that folder whose name has a dot or ends in `~`, so `helpdesk.conf` does nothing. Commands need full paths, which `command -v NAME` shows. Separate several with commas. Add `NOPASSWD:` before the commands to stop the password question. When two rules match, the later one wins."
+      ],
+      "walk": [
+        {
+          "command": "sudo cat /etc/sudoers.d/omar",
+          "output": "omar ALL=(root) /usr/bin/systemctl restart chronyd, /usr/bin/tail /var/log/messages",
+          "note": "Two exact commands, as root. Listing arguments limits the command to those arguments."
+        },
+        {
+          "command": "sudo cat /etc/sudoers.d/sales\nsudo visudo -cf /etc/sudoers.d/sales",
+          "output": "%sales ALL=(ALL) NOPASSWD: /usr/bin/dnf\n/etc/sudoers.d/sales: parsed OK",
+          "note": "A group rule without a password. `-c` checks, `-f` names the file."
+        }
+      ]
+    },
+    {
+      "title": "Verify and troubleshoot",
+      "text": [
+        "Check the syntax with `visudo -c`, list the result with `sudo -l -U NAME`, then log in as that user and try one allowed and one forbidden command. The rules are files, so they survive a reboot.",
+        "A refusal names its reason. It is also logged, in `journalctl _COMM=sudo` and `/var/log/secure`.",
+        "Think before allowing a program that can start a shell or edit files, such as an editor. Running it as root gives away much more than the task."
+      ],
+      "walk": [
+        {
+          "command": "sudo visudo -cf /tmp/bad",
+          "output": "/tmp/bad:1:15: syntax error\nomar ALL=(ALL NOPASSWD: ALL\n              ^~~~~~~~~",
+          "note": "A missing bracket, caught before it could do harm."
+        },
+        {
+          "command": "sudo cat /etc/shadow",
+          "output": "[sudo] password for omar: Sorry, user omar is not allowed to execute '/bin/cat /etc/shadow' as root on servera.",
+          "note": "Run by omar, whose rule does not include `cat`."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "visudo",
+      "prompt": "You need to add a sudo rule for a team. Which way of editing protects you from locking yourself out?",
+      "answer": "visudo -f /etc/sudoers.d/team",
+      "wrong": [
+        "vi /etc/sudoers.d/team",
+        "echo 'rule' >> /etc/sudoers.d/team",
+        "nano /etc/sudoers.team"
+      ],
+      "why": "`visudo` refuses to install a file with a syntax error without telling you."
+    },
+    {
+      "id": "dot",
+      "prompt": "The rule in `/etc/sudoers.d/ops.rules` passes `visudo -cf` but has no effect. What is the reason?",
+      "answer": "sudo skips file names that contain a dot",
+      "wrong": [
+        "The file must be owned by the ops group",
+        "The rule applies only after a reboot",
+        "Files there must begin with a number"
+      ],
+      "why": "The include of that folder ignores names with a dot or a trailing `~`."
+    },
+    {
+      "id": "whose",
+      "prompt": "A user in `wheel` types `sudo dnf update` and is asked for a password. Which one?",
+      "answer": "Their own",
+      "wrong": [
+        "The one of root",
+        "The one for wheel",
+        "A separate sudo one"
+      ],
+      "why": "sudo checks that it is really you, then applies the rules."
+    },
+    {
+      "id": "narrow",
+      "prompt": "The help desk must restart one service as root and nothing else. Which choice fits?",
+      "answer": "A sudoers.d rule naming that exact systemctl command",
+      "wrong": [
+        "Membership of wheel, with a written note about what to run",
+        "The root password, shared with the whole help desk on paper",
+        "A rule allowing /usr/bin/vim so they can edit the unit file"
+      ],
+      "why": "Name the command with its arguments. The other choices give far more than the job."
+    },
+    {
+      "id": "relog",
+      "prompt": "You ran `usermod -aG wheel tess`. In her open terminal `sudo -i` is still refused. What is the next step?",
+      "answer": "Have her log out and back in",
+      "wrong": [
+        "Run visudo and add wheel again",
+        "Restart the sshd service once",
+        "Set a new password for root"
+      ],
+      "why": "Her session still has the old list of groups."
+    }
+  ],
+  "practice": []
+}

@@ -1,0 +1,159 @@
+{
+  "id": "rhcsa-bootloader",
+  "os": "rocky",
+  "order": 226,
+  "title": "Change the bootloader settings",
+  "skill": "systemd",
+  "difficulty": 2,
+  "minutes": 15,
+  "summary": "Kernel options with grubby, menu settings in /etc/default/grub, and checking that both took.",
+  "after": [
+    "rhcsa-boot-targets"
+  ],
+  "parts": [
+    {
+      "title": "Where the settings live",
+      "text": [
+        "**GRUB** shows the boot menu and passes options to the kernel. On Rocky 10 each menu entry is a small file in `/boot/loader/entries`. Its `options` line is the kernel command line.",
+        "The menu's own behaviour, such as how long it waits, comes from `/etc/default/grub`. The file GRUB reads, `/boot/grub2/grub.cfg`, is generated from it. Do not edit `grub.cfg` by hand."
+      ],
+      "walk": [
+        {
+          "command": "sudo ls /boot/loader/entries",
+          "output": "2b0900a9f58d432492c00280c610a441-0-rescue.conf\n2b0900a9f58d432492c00280c610a441-6.12.0-264.16.1.el10_3.x86_64.conf",
+          "note": "One normal entry and one rescue entry."
+        }
+      ]
+    },
+    {
+      "title": "Look before you change",
+      "text": [
+        "`grubby` reads and edits the entries. `--info=DEFAULT` shows the entry that boots by default, `--info=ALL` shows each one. `cat /proc/cmdline` shows the options of the kernel that is running now."
+      ],
+      "walk": [
+        {
+          "command": "sudo grubby --default-kernel",
+          "output": "/boot/vmlinuz-6.12.0-264.16.1.el10_3.x86_64",
+          "note": "The kernel that boots unless you choose another."
+        },
+        {
+          "command": "sudo grubby --info=DEFAULT",
+          "output": "index=0\nkernel=\"/boot/vmlinuz-6.12.0-264.16.1.el10_3.x86_64\"\nargs=\"ro console=ttyS0,115200n8 no_timer_check crashkernel=1G-4G:192M,4G-64G:256M,64G-:512M\"\nroot=\"/dev/mapper/rocky-lvroot\"\ninitrd=\"/boot/initramfs-6.12.0-264.16.1.el10_3.x86_64.img\"\ntitle=\"Rocky Linux (6.12.0-264.16.1.el10_3.x86_64) 10.3 (Red Quartz)\"\nid=\"2b0900a9f58d432492c00280c610a441-6.12.0-264.16.1.el10_3.x86_64\"",
+          "note": "`args` are the options you can add to or remove from."
+        }
+      ]
+    },
+    {
+      "title": "Add and remove kernel options",
+      "text": [
+        "`grubby --update-kernel=ALL --args=\"name=value\"` adds an option to each entry. `--remove-args=\"name\"` takes it away. `ALL` also records the option for kernels installed later. `DEFAULT` changes one entry and leaves the others.",
+        "The change takes effect at the next boot, so `/proc/cmdline` does not change until you reboot. Verify with `grubby --info=ALL` now and `cat /proc/cmdline` after the restart.",
+        "To choose which kernel boots, use `grubby --set-default=/boot/vmlinuz-...` with a path shown by `--info=ALL`."
+      ],
+      "walk": [
+        {
+          "command": "sudo grubby --update-kernel=ALL --args=panic=30",
+          "output": "",
+          "note": "No output means success. `panic=30` restarts 30 seconds after a kernel crash."
+        },
+        {
+          "command": "sudo grubby --info=DEFAULT | grep args",
+          "output": "args=\"ro console=ttyS0,115200n8 no_timer_check crashkernel=1G-4G:192M,4G-64G:256M,64G-:512M panic=30\"",
+          "note": "Written to the entry."
+        },
+        {
+          "command": "cat /proc/cmdline",
+          "output": "BOOT_IMAGE=(hd0,gpt3)/vmlinuz-6.12.0-264.16.1.el10_3.x86_64 console=ttyS0,115200n8 no_timer_check crashkernel=1G-4G:192M,4G-64G:256M,64G-:512M root=UUID=3ccf6778-d248-4096-b335-87d2906e1ce2",
+          "note": "The running kernel started before the change, so it has no `panic=30`."
+        },
+        {
+          "command": "sudo grubby --update-kernel=ALL --remove-args=panic",
+          "output": "",
+          "note": "Gone again."
+        }
+      ]
+    },
+    {
+      "title": "Menu settings and grub2-mkconfig",
+      "text": [
+        "Settings such as `GRUB_TIMEOUT=5` (seconds the menu waits) go in `/etc/default/grub`. They do nothing until you rebuild the file with `sudo grub2-mkconfig -o /boot/grub2/grub.cfg`. On Rocky 10 that path is right for BIOS and UEFI machines alike. Do not write over `/boot/efi/EFI/rocky/grub.cfg`, a short file that points to it.",
+        "Kernel options are different. `GRUB_CMDLINE_LINUX` is in the same file, but a plain `grub2-mkconfig` does not copy it into the entries. Use `grubby`, or add `--update-bls-cmdline` to `grub2-mkconfig`. That option replaces the options in the entries with the ones in the file, so anything missing from the file is dropped. `info grub` and `grub2-mkconfig --help` are the references."
+      ],
+      "walk": [
+        {
+          "command": "grep GRUB_TIMEOUT /etc/default/grub",
+          "output": "GRUB_TIMEOUT=5",
+          "note": "The setting, after editing the file."
+        },
+        {
+          "command": "sudo grub2-mkconfig -o /boot/grub2/grub.cfg",
+          "output": "Generating grub configuration file ...\nAdding boot menu entry for UEFI Firmware Settings ...\ndone",
+          "note": "Build the file GRUB reads."
+        },
+        {
+          "command": "sudo grep -m1 timeout= /boot/grub2/grub.cfg",
+          "output": "  set timeout=5",
+          "note": "The new value arrived."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "tool",
+      "prompt": "A task asks for a kernel option on every boot entry, including kernels installed later. Which command does that?",
+      "answer": "grubby --update-kernel=ALL --args",
+      "wrong": [
+        "grubby --update-kernel=DEFAULT --args",
+        "grub2-mkconfig -o /etc/default/grub",
+        "sysctl -w and then a restart"
+      ],
+      "why": "`ALL` updates each entry and records the option for new kernels."
+    },
+    {
+      "id": "timeout",
+      "prompt": "You set `GRUB_TIMEOUT=10` in `/etc/default/grub` and reboot. The menu waits as long as before. Why?",
+      "answer": "grub.cfg was not rebuilt with grub2-mkconfig",
+      "wrong": [
+        "The timeout can be changed with grubby alone",
+        "The file is read again after a second restart",
+        "GRUB ignores timeouts on virtual machines"
+      ],
+      "why": "GRUB reads the generated file, not `/etc/default/grub`."
+    },
+    {
+      "id": "cmdline",
+      "prompt": "You added an option to `GRUB_CMDLINE_LINUX` and ran plain `grub2-mkconfig -o /boot/grub2/grub.cfg`. After reboot it is missing from `/proc/cmdline`. Why?",
+      "answer": "That does not rewrite the options of the existing boot entries",
+      "wrong": [
+        "The option is applied at the second restart after a change",
+        "The kernel drops options that did not come from the editor",
+        "mkconfig writes kernel options to the rescue entry instead"
+      ],
+      "why": "Use `grubby`, or `grub2-mkconfig` with `--update-bls-cmdline`."
+    },
+    {
+      "id": "verify",
+      "prompt": "You added an option with `grubby`. Before rebooting, `cat /proc/cmdline` does not show it. What should you conclude?",
+      "answer": "Expected, since it shows how this boot started",
+      "wrong": [
+        "grubby failed and printed the error nowhere",
+        "The option must be added to /proc by hand",
+        "grub2-mkconfig must run before grubby works"
+      ],
+      "why": "Check the entry with `grubby --info` now, and `/proc/cmdline` after the restart."
+    },
+    {
+      "id": "edit",
+      "prompt": "A colleague wants to change the menu by editing `/boot/grub2/grub.cfg` directly. What is the problem?",
+      "answer": "The next rebuild writes over the change",
+      "wrong": [
+        "GRUB refuses a hand-edited file",
+        "The file is a link to the kernel",
+        "That file is used by the rescue entry alone"
+      ],
+      "why": "It is generated. Change the source settings and rebuild."
+    }
+  ],
+  "practice": []
+}

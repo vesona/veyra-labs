@@ -1,0 +1,127 @@
+{
+  "id": "rhcsa-filesystems",
+  "os": "rocky",
+  "order": 228,
+  "title": "XFS, ext4 and VFAT",
+  "skill": "disk-space",
+  "difficulty": 2,
+  "minutes": 18,
+  "summary": "Make a filesystem, label it, mount it, use it and unmount it.",
+  "after": [
+    "rhcsa-partitions"
+  ],
+  "parts": [
+    {
+      "title": "Three filesystems",
+      "text": [
+        "A **filesystem** is the structure that lets a partition or volume hold files and folders. The exam names three. **XFS** is the Rocky default: it can grow but not shrink. **ext4** is the older Linux standard and can grow and shrink. **VFAT** (FAT32) is read by nearly every system, so it is used for USB sticks and the EFI boot partition. It has no Linux owners or permissions.",
+        "Making a filesystem erases what was there. Check the device with `lsblk -f` first. `blkid` also shows the type, label and UUID."
+      ]
+    },
+    {
+      "title": "Making and labelling",
+      "text": [
+        "`mkfs.xfs`, `mkfs.ext4` and `mkfs.vfat` do the work. A **label** is a short name you choose. A **UUID** is a long identifier made for you. The label option is `-L` for XFS and ext4, but `-n` for VFAT. XFS labels hold 12 characters, ext4 16, and VFAT 11.",
+        "`mkfs.xfs` refuses to overwrite an existing filesystem unless you add `-f`, and `mkfs.ext4` asks first in a terminal. `mkfs.vfat` overwrote an ext4 filesystem on our test disk without asking. To rename later, unmount first and use `xfs_admin -L name device`, `e2label device name` or `fatlabel device name`."
+      ],
+      "walk": [
+        {
+          "command": "sudo mkfs.xfs -L reports /dev/vdc1\nsudo mkfs.ext4 -L archive /dev/vdc2\nsudo mkfs.vfat -n TRANSFER /dev/vdc3\nlsblk -f /dev/vdc",
+          "output": "NAME   FSTYPE FSVER LABEL    UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdc                                                                              \n├─vdc1 xfs          reports  37d43a4a-8874-47f2-93fd-9d91633590d0                \n├─vdc2 ext4   1.0   archive  a7889485-b2f8-4763-9bb5-4ce5111e6fc4                \n└─vdc3 vfat   FAT32 TRANSFER 0756-D11B                                           ",
+          "note": "Output of lsblk only; the mkfs lines print their own details. A VFAT UUID is short."
+        },
+        {
+          "command": "sudo mkfs.xfs /dev/vdc1",
+          "output": "mkfs.xfs: /dev/vdc1 appears to contain an existing filesystem (xfs).\nmkfs.xfs: Use the -f option to force overwrite.",
+          "note": "A safety net. Stop and check the device before reaching for -f."
+        }
+      ]
+    },
+    {
+      "title": "Mounting and using",
+      "text": [
+        "`mount device folder` attaches a filesystem, and the folder must exist. Check with `findmnt folder` and `df -hT`. `umount folder` (one n) detaches it. `-o ro` mounts read-only, and `mount -o remount,rw folder` changes options in place. A hand mount is gone after a reboot; the lesson \"Disks that are there after a reboot\" covers `/etc/fstab`.",
+        "A new filesystem's top folder belongs to root. For XFS and ext4, give people access with `chown` or `chmod` after mounting, so the change is stored on the filesystem. VFAT cannot store owners, so set them as mount options, such as `-o uid=1000,gid=1000`."
+      ],
+      "walk": [
+        {
+          "command": "sudo mount /dev/vdc3 /mnt/transfer\nfindmnt /mnt/transfer\ntouch /mnt/transfer/a",
+          "output": "TARGET        SOURCE    FSTYPE OPTIONS\n/mnt/transfer /dev/vdc3 vfat   rw,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro\ntouch: cannot touch '/mnt/transfer/a': Permission denied",
+          "note": "With fmask and dmask 0022 and no uid option, only root can write."
+        }
+      ]
+    },
+    {
+      "title": "When umount says busy",
+      "text": [
+        "A filesystem cannot be detached while something uses it: an open file, or a shell whose current folder is inside it. `cd` out, then try again. `sudo fuser -vm folder` or `sudo lsof folder` names the programs holding it.",
+        "For a damaged filesystem, check it unmounted: `xfs_repair` for XFS and `fsck.ext4` for ext4. `xfs_repair -n` only looks and changes nothing."
+      ],
+      "walk": [
+        {
+          "command": "cd /mnt/reports\nsudo umount /mnt/reports",
+          "output": "umount: /mnt/reports: target is busy.",
+          "note": "The shell you are typing in is the user of the filesystem."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "shrink",
+      "prompt": "A task says the filesystem must be able to shrink later. Which type do you make?",
+      "answer": "ext4",
+      "wrong": [
+        "XFS",
+        "vfat",
+        "swap"
+      ],
+      "why": "ext4 can shrink while unmounted. XFS only grows."
+    },
+    {
+      "id": "vfatlabel",
+      "prompt": "You must label a new VFAT filesystem STICK as you create it. Which command does that?",
+      "answer": "mkfs.vfat -n STICK /dev/sdc1",
+      "wrong": [
+        "mkfs.vfat -L STICK /dev/sdc1",
+        "mkfs.vfat -l STICK /dev/sdc1",
+        "mkfs.vfat -U STICK /dev/sdc1"
+      ],
+      "why": "mkfs.vfat uses -n for the name. mkfs.xfs and mkfs.ext4 use -L."
+    },
+    {
+      "id": "busy",
+      "prompt": "`umount /data` answers `target is busy`. Which step finds the cause?",
+      "answer": "Run `sudo fuser -vm /data` to see who holds it",
+      "wrong": [
+        "Run `mkfs.xfs -f` on the device to reset it",
+        "Delete the files in /data and then retry it",
+        "Remove the /data folder with `rmdir` first"
+      ],
+      "why": "fuser lists the processes using the filesystem. Often it is your own shell."
+    },
+    {
+      "id": "owner",
+      "prompt": "You mounted a new XFS filesystem on /srv/team. Its group gets Permission denied when saving. What fits?",
+      "answer": "Set group and mode on the mounted folder",
+      "wrong": [
+        "Set group and mode before it is mounted",
+        "Reformat it as vfat so anyone can write",
+        "Add the group to the label of the disk"
+      ],
+      "why": "The new filesystem's root folder replaces the old folder's permissions while mounted."
+    },
+    {
+      "id": "force",
+      "prompt": "`mkfs.xfs /dev/sdb1` stops and suggests -f. What should you do first?",
+      "answer": "Check with lsblk -f what is on the device",
+      "wrong": [
+        "Add -f at once, since it is just a warning",
+        "Mount the device and then run mkfs again",
+        "Restart so the old signature is cleared"
+      ],
+      "why": "The warning means data may be there. -f destroys it."
+    }
+  ],
+  "practice": []
+}

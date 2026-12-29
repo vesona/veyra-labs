@@ -1,0 +1,215 @@
+{
+  "id": "rhcsa-editing",
+  "os": "rocky",
+  "order": 204,
+  "title": "Read and edit text files: less, vim and nano",
+  "skill": "shell",
+  "difficulty": 1,
+  "minutes": 20,
+  "summary": "Look inside files and change them. Survive vim: modes, saving, quitting, searching and undo.",
+  "after": [
+    "rhcsa-files"
+  ],
+  "parts": [
+    {
+      "title": "Look before you edit",
+      "text": [
+        "Linux settings are plain text files. `cat` prints a whole file, `less` shows it a screen at a time (`/` searches, `q` quits), `head` and `tail` show the start or end (10 lines, or `-n` lines). `tail -f` keeps showing new lines of a growing log until `Ctrl+C`. `wc -l` counts lines.",
+        "Do not `cat` a huge or unknown file. `file name` tells you what it is first."
+      ],
+      "walk": [
+        {
+          "command": "cat -n app.conf",
+          "output": "     1  host=alpha\n     2  port=9000\n     3  # backup settings\n     4  port_backup=9001\n     5  user=demo",
+          "note": "`-n` numbers the lines. A line starting with `#` is usually a **comment**, ignored by the program."
+        },
+        {
+          "command": "head -n 2 app.conf",
+          "output": "host=alpha\nport=9000",
+          "note": "The first two lines."
+        },
+        {
+          "command": "tail -n 2 app.conf",
+          "output": "port_backup=9001\nuser=demo",
+          "note": "The last two."
+        },
+        {
+          "command": "wc -l /etc/services",
+          "output": "11607 /etc/services",
+          "note": "Too long to `cat`. Use `less`."
+        },
+        {
+          "command": "file app.conf /etc",
+          "output": "app.conf: ASCII text\n/etc:     directory",
+          "note": "Text can be edited. A program file should not be."
+        }
+      ]
+    },
+    {
+      "title": "vim: it has modes",
+      "text": [
+        "`vim` is the editor to know. `vi` is always there, even on a minimal install, as a smaller version of it. Start it with `vim filename`.",
+        "vim opens in **normal mode**, where keys are commands, not text. Press `i` to enter **insert mode** and type. The bottom line shows `-- INSERT --`. Press **Esc** to go back to normal mode. Then `:` starts a command at the bottom line.",
+        "Lost? Press **Esc**, then type `:q!` and Enter to leave without saving. `vimtutor` is a half hour practice course that comes with `vim`: do it more than once."
+      ],
+      "walk": [
+        {
+          "command": "vim new.txt",
+          "output": "\"new.txt\" [New]                                               0,0-1         All",
+          "note": "An empty screen, with this line at the bottom. `[New]` means the file does not exist yet: check the path if you expected it to."
+        },
+        {
+          "command": "i",
+          "output": "-- INSERT --                                                  0,1           All",
+          "note": "Now what you type goes into the file."
+        },
+        {
+          "command": ":wq",
+          "output": "[student@servera ~]$",
+          "note": "After typing two lines and pressing Esc, `:wq` writes the file and quits."
+        }
+      ]
+    },
+    {
+      "title": "Save, quit and move",
+      "text": [
+        "Saving and leaving: `:w` save, `:q` quit, `:wq` or `ZZ` save and quit, `:q!` quit and drop changes.",
+        "Ways into insert mode: `i` before the cursor, `a` after it, `A` at the end of the line, `I` at the start, `o` new line below, `O` new line above.",
+        "Moving in normal mode: arrows or `h j k l`, `0` start of line, `$` end of line, `gg` first line, `G` last line, `:12` line 12."
+      ],
+      "walk": [
+        {
+          "command": ":q",
+          "output": "E37: No write since last change (add ! to override)",
+          "note": "vim refuses to lose your changes by accident. Save with `:wq` or drop them with `:q!`."
+        }
+      ]
+    },
+    {
+      "title": "Change, search and undo",
+      "text": [
+        "In normal mode: `x` deletes a character, `dw` a word, `dd` a line, `yy` copies a line (yank), `p` pastes below. A number repeats: `3dd`. `u` undoes, `Ctrl+r` redoes.",
+        "`/word` then Enter searches forward, `n` goes to the next match. `:%s/old/new/g` replaces in the whole file. Add `c` at the end (`gc`) to confirm each one. `:set number` shows line numbers, which helps when an error message names a line."
+      ],
+      "walk": [
+        {
+          "command": ":set number",
+          "output": "  1 host=alpha\n  2 port=9000\n  3 # backup settings\n  4 port_backup=9001\n  5 user=demo\n:set number                                                   1,1           All",
+          "note": "Line numbers on the left."
+        },
+        {
+          "command": ":%s/9000/9100/g",
+          "output": "  1 host=alpha\n  2 port=9100\n  3 # backup settings\n  4 port_backup=9001\n  5 user=demo\n:%s/9000/9100/g                                               2,1           All",
+          "note": "Every `9000` became `9100`. Check the result: a short pattern can hit more than you meant."
+        },
+        {
+          "command": "u",
+          "output": "  1 host=alpha\n  2 port=9100\n  3 # backup settings\n  4 port_backup=9001\n  5 user=demo\n1 more line; before #2  1 second ago                          5,1           All",
+          "note": "Here `u` brought back line 5 after `dd` removed it."
+        }
+      ]
+    },
+    {
+      "title": "nano, the simple one",
+      "text": [
+        "`nano file` has no modes: you just type. The bottom lines list the keys, with `^` for `Ctrl`. `Ctrl+O` then Enter saves, `Ctrl+X` leaves, `Ctrl+W` searches, `Ctrl+K` cuts a line and `Ctrl+U` pastes it. Use whichever editor you are quick with, but be able to leave vim, because other tools may open it."
+      ],
+      "walk": [
+        {
+          "command": "nano app.conf",
+          "output": "  GNU nano 8.1                        app.conf\nhost=alpha\nport=9000\n# backup settings\nport_backup=9001\nuser=demo\n\n                                [ Read 5 lines ]\n^G Help      ^O Write Out ^F Where Is  ^K Cut       ^T Execute   ^C Location\n^X Exit      ^R Read File ^\\ Replace   ^U Paste     ^J Justify   ^/ Go To Line",
+          "note": "The key list is the built-in help."
+        }
+      ]
+    },
+    {
+      "title": "System files and warnings",
+      "text": [
+        "Files under `/etc` belong to root. Opened without `sudo`, vim marks them `[readonly]`. Use `sudo vim /etc/name`, or `sudoedit /etc/name`, which edits a temporary copy with your own editor. Copy an important file first: `sudo cp file file.bak`.",
+        "`E325: ATTENTION` means a **swap file** exists: the file is open elsewhere, or an earlier edit died. Check that nobody else is editing. After a crash, `vim -r file` recovers, then delete the `.file.swp`.",
+        "Saving is not applying. Most services read their file when they start, so reload or restart the service, then check that the change works."
+      ],
+      "walk": [
+        {
+          "command": "vim /etc/hosts",
+          "output": "127.0.0.1       localhost\n172.17.0.3      servera\n\"/etc/hosts\" [readonly] 2L, 39B                               1,1           All",
+          "note": "Opened as an ordinary user. `[readonly]` warns you now, before you type."
+        },
+        {
+          "command": ":w",
+          "output": "E45: 'readonly' option is set (add ! to override)",
+          "note": "The save is refused. Leave with `:q!` and open it again with `sudo`."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "stuck",
+      "prompt": "You opened a file in `vim`, typed some keys by mistake and want to leave with the file unchanged. What do you type?",
+      "answer": "Esc, then `:q!` and Enter",
+      "wrong": [
+        "Esc, then `:wq` and Enter",
+        "`Ctrl+X`, then `n` and Enter",
+        "Esc, then `:q` and Enter"
+      ],
+      "why": "`:q!` drops changes. `:wq` would save the mistake, and `:q` refuses while changes exist."
+    },
+    {
+      "id": "modes",
+      "prompt": "In `vim` you type `port=80` right after opening the file, and odd things happen. Why?",
+      "answer": "You were in normal mode, where letters are commands",
+      "wrong": [
+        "The file was opened as read only, so keys are ignored",
+        "vim needs `:set edit` before it takes any text",
+        "The `=` sign starts a search that moves the cursor"
+      ],
+      "why": "Press `i` first. If damage was done, press Esc and `u`, or leave with `:q!`."
+    },
+    {
+      "id": "replace",
+      "prompt": "A file has `test` in many lines and each must become `prod`. Which does it in `vim`?",
+      "answer": "`:%s/test/prod/g`",
+      "wrong": [
+        "`:s/test/prod/once`",
+        "`/test/prod/globally`",
+        "`:%replace test prod`"
+      ],
+      "why": "`%` means the whole file and `g` every match on a line. `:s` alone changes the first match on one line."
+    },
+    {
+      "id": "denied",
+      "prompt": "`vim /etc/chrony.conf` shows `[readonly]` at the bottom. What is the right next step?",
+      "answer": "Quit with `:q` and open the file again with `sudo`",
+      "wrong": [
+        "Save with `:w!` to push the change through",
+        "Copy the file to `/tmp`, edit it there and stop",
+        "Run `chmod 777` on the file and edit it again"
+      ],
+      "why": "The file belongs to root. Loosening permissions on system files creates a new problem."
+    },
+    {
+      "id": "follow",
+      "prompt": "You want to watch new lines appear in a log while you test a service. Which command?",
+      "answer": "`tail -f`",
+      "wrong": [
+        "`head -f`",
+        "`cat -n`",
+        "`less -n 1`"
+      ],
+      "why": "`tail -f` stays open and prints lines as they are added. `Ctrl+C` stops it."
+    },
+    {
+      "id": "apply",
+      "prompt": "You saved a new port number in a service's file, but the service still answers on the old one. What is the usual reason?",
+      "answer": "It has not been restarted or reloaded since the edit",
+      "wrong": [
+        "The editor keeps changes in memory until you sign out",
+        "Files in `/etc` take effect after about an hour",
+        "The old number stays until the file is renamed"
+      ],
+      "why": "Programs normally read their settings at start. Apply, then verify."
+    }
+  ],
+  "practice": []
+}

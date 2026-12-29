@@ -1,14 +1,14 @@
 {
   "id": "rocky-web-server",
   "os": "rocky",
-  "order": 210,
+  "order": 250,
   "title": "The web server on Rocky Linux",
   "skill": "web-server",
   "difficulty": 1,
-  "minutes": 12,
-  "summary": "Where Apache keeps its settings, how to test them and how to see what it listens on.",
+  "minutes": 15,
+  "summary": "Install Apache, test its settings, make it start at boot and reach it through the firewall and SELinux.",
   "after": [
-    "rocky-selinux"
+    "rocky-selinux-ports"
   ],
   "parts": [
     {
@@ -21,39 +21,85 @@
     {
       "title": "Names and places",
       "text": [
-        "On Rocky Linux the Apache web server is called **httpd**: the package, the service and the program. Its main settings are in `/etc/httpd/conf/httpd.conf`, and every `.conf` file in `/etc/httpd/conf.d/` is read as well."
+        "On Rocky Linux the Apache web server is called **httpd**: the package, the service and the program. Install it with `sudo dnf install httpd`. Its main settings are in `/etc/httpd/conf/httpd.conf`, and every `.conf` file in `/etc/httpd/conf.d/` is read as well. Your own changes are easiest to find in a new file there. Pages go in `/var/www/html`."
       ],
       "walk": [
         {
-          "command": "sudo grep -n '^Listen\\|^DocumentRoot\\|^ErrorLog' /etc/httpd/conf/httpd.conf",
-          "output": "47:Listen 80\n124:DocumentRoot \"/var/www/html\"\n187:ErrorLog \"logs/error_log\"",
-          "note": "The port, the folder of pages and the error log, which is under /etc/httpd/logs and so in /var/log/httpd."
+          "command": "sudo grep -n '^Listen\\|^DocumentRoot\\|^ErrorLog\\|^IncludeOptional' /etc/httpd/conf/httpd.conf",
+          "output": "47:Listen 80\n124:DocumentRoot \"/var/www/html\"\n187:ErrorLog \"logs/error_log\"\n358:IncludeOptional conf.d/*.conf",
+          "note": "The port, the folder of pages, the error log and the extra files. `logs/` is under /etc/httpd and leads to /var/log/httpd."
         }
       ]
     },
     {
       "title": "Test before you restart",
       "text": [
-        "`httpd -t` reads the settings and reports mistakes without touching the running server. A warning about the server name is not an error: the last line is what counts."
+        "`httpd -t` reads the settings and reports mistakes without touching the running server; `apachectl configtest` does the same. A warning about the server name is not an error: the last line is what counts. After a change, `systemctl restart httpd`, or `reload` to reread the settings without stopping."
       ],
       "walk": [
         {
           "command": "sudo httpd -t",
-          "output": "Syntax OK",
-          "note": "Safe to restart."
+          "output": "AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using ::1. Set the 'ServerName' directive globally to suppress this message\nSyntax OK",
+          "note": "A warning, then Syntax OK. Safe to restart."
         }
       ]
     },
     {
       "title": "Running, enabled and listening",
       "text": [
-        "Three separate questions. Is it running now, will it start at boot, and on which port is it listening? `systemctl enable --now httpd` answers the first two."
+        "Three separate questions. Is it running now, will it start at boot, and on which port is it listening? `systemctl enable --now httpd` answers the first two. If it fails to start, read `systemctl status httpd` and `journalctl -u httpd`."
       ],
       "walk": [
         {
+          "command": "sudo systemctl enable --now httpd",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/httpd.service' → '/usr/lib/systemd/system/httpd.service'.",
+          "note": "The link is what starts it at boot."
+        },
+        {
+          "command": "systemctl is-enabled httpd",
+          "output": "enabled",
+          "note": "Checked, not assumed."
+        },
+        {
           "command": "sudo ss -tlnp | grep httpd",
-          "output": "LISTEN 0      511                *:80              *:*    users:((\"httpd\",pid=2351,fd=4),(\"httpd\",pid=2350,fd=4),(\"httpd\",pid=2349,fd=4),(\"httpd\",pid=2343,fd=4))",
+          "output": "LISTEN 0      511                *:80              *:*    users:((\"httpd\",pid=16961,fd=4),(\"httpd\",pid=16960,fd=4),(\"httpd\",pid=16957,fd=4),(\"httpd\",pid=16864,fd=4))",
           "note": "Listening on port 80 on every address."
+        }
+      ]
+    },
+    {
+      "title": "Firewall and SELinux",
+      "text": [
+        "A running server can still be unreachable from other machines. Open the service or port in firewalld with `--permanent`, then `--reload`, because a permanent rule is not active until then. Zones are covered in the firewalld lesson."
+      ],
+      "walk": [
+        {
+          "command": "sudo firewall-cmd --permanent --add-service=http",
+          "output": "success",
+          "note": "Saved, not yet active."
+        },
+        {
+          "command": "sudo firewall-cmd --list-services",
+          "output": "cockpit dhcpv6-client ssh",
+          "note": "http is missing from the running rules."
+        },
+        {
+          "command": "sudo firewall-cmd --reload\nsudo firewall-cmd --list-services",
+          "output": "success\ncockpit dhcpv6-client http ssh",
+          "note": "Now it is active, and saved for the next boot."
+        }
+      ]
+    },
+    {
+      "title": "Checking from the outside in",
+      "text": [
+        "Test with `curl http://localhost/`, then from another machine. On a fresh install with no `index.html`, Rocky shows its test page with status 403, which is expected. Otherwise a 403 points at file permissions (the `apache` user needs `x` on each folder of the path) or at SELinux: the type must be web content, and a port other than the usual ones needs a label."
+      ],
+      "walk": [
+        {
+          "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/",
+          "output": "403",
+          "note": "A new install without a page of its own."
         }
       ]
     }
@@ -113,6 +159,17 @@
         "The amount of free memory on the server"
       ],
       "why": "Virtual hosts match the requested name."
+    },
+    {
+      "id": "outside",
+      "prompt": "`curl http://localhost/` works on the server, but other machines get no answer. What do you check first?",
+      "answer": "Whether firewalld lets HTTP in",
+      "wrong": [
+        "Whether `httpd -t` reports Syntax OK",
+        "Whether the page has the web content type",
+        "Whether the service was started with sudo"
+      ],
+      "why": "The server answers locally, so the block is on the way in."
     }
   ],
   "practice": [

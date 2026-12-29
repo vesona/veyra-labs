@@ -1,104 +1,159 @@
 {
   "id": "rocky-reachable",
   "os": "rocky",
-  "order": 211,
+  "order": 238,
   "title": "It works here but not from outside",
   "skill": "firewalld",
   "difficulty": 2,
-  "minutes": 12,
-  "summary": "Check the program, the address it listens on and the zone, in that order.",
+  "minutes": 15,
+  "summary": "Check the program, the address, the firewall zone and SELinux, then prove it survives a reboot.",
   "after": [
     "rocky-firewalld"
   ],
   "parts": [
     {
-      "title": "Refused or silent",
+      "title": "How it fails tells you where to look",
       "text": [
-        "How a connection fails tells you where to look. **Connection refused** at once usually means the packet got in and nothing listens there. **No route to host** at once, from a machine you can otherwise reach, is often firewalld rejecting the port. **Silence** until a timeout means packets are being dropped or cannot get there. An error page means the program itself answered."
+        "**Connection refused** at once usually means the packet got in and nothing listens there. **No route to host** at once, from a machine you can otherwise ping, is often firewalld rejecting the port. **Silence** until a timeout means packets are being dropped or cannot get there. `curl -v` shows which of these you have. Without `-v` the message can be just `Could not connect to server`."
+      ],
+      "walk": [
+        {
+          "command": "curl -v -sS -m 5 http://198.51.100.1:7095/",
+          "output": "*   Trying 198.51.100.1:7095...\n* connect to 198.51.100.1 port 7095 from 198.51.100.2 port 46354 failed: Connection refused\n* Failed to connect to 198.51.100.1 port 7095 after 20 ms: Could not connect to server\n* closing connection #0\ncurl: (7) Failed to connect to 198.51.100.1 port 7095 after 20 ms: Could not connect to server",
+          "note": "Port open in the firewall, no program."
+        },
+        {
+          "command": "curl -v -sS -m 5 http://198.51.100.1:7080/",
+          "output": "*   Trying 198.51.100.1:7080...\n* connect to 198.51.100.1 port 7080 from 198.51.100.2 port 47220 failed: No route to host\n* Failed to connect to 198.51.100.1 port 7080 after 20 ms: Could not connect to server\n* closing connection #0\ncurl: (7) Failed to connect to 198.51.100.1 port 7080 after 20 ms: Could not connect to server",
+          "note": "A program listens, the firewall says no."
+        }
       ]
     },
     {
       "title": "Start at the program",
       "text": [
-        "A request from the server to itself does not pass the firewall's zone rules in the way a request from another machine does. So a page that loads with `curl http://localhost/` can still be unreachable for everyone else.",
-        "First check that the program answers locally. Then check with `ss -tln` that it listens on an address others can use: `127.0.0.1` means only this machine."
+        "Is the service running (`systemctl status`), and does it answer on the machine itself? Then check `sudo ss -tlnp`: the port, the program and the address. `0.0.0.0` or `*` accepts from anywhere. `127.0.0.1` means this machine only, and no firewall rule will change that.",
+        "A test on the server does not pass through the zone rules as an outside request does. `curl http://localhost/` working proves the program, not the path to it."
+      ],
+      "walk": [
+        {
+          "command": "sudo ss -tlnp \"( sport = :7080 or sport = :7090 )\"",
+          "output": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                              \nLISTEN 0      5            0.0.0.0:7080      0.0.0.0:*    users:((\"python3\",pid=24928,fd=3))\nLISTEN 0      5          127.0.0.1:7090      0.0.0.0:*    users:((\"python3\",pid=24929,fd=3))",
+          "note": "7080 can be reached from outside, 7090 cannot."
+        }
       ]
     },
     {
-      "title": "Which zone applies",
+      "title": "Then the firewall",
       "text": [
-        "A rule helps only if it is in the zone that the traffic is sorted into. Ask which zones are in use before you add anything."
+        "Ask which zone the traffic is sorted into with `--get-active-zones`, and add the rule there, with `--permanent` and then `--reload`."
       ],
       "walk": [
         {
           "command": "sudo firewall-cmd --get-active-zones",
-          "output": "public (default)\n  interfaces: ens160",
-          "note": "The network card is in public, so public's rules decide."
+          "output": "public (default)\n  interfaces: enp0s2 enp0s3",
+          "note": "Both cards are in public, so public's rules decide."
+        }
+      ]
+    },
+    {
+      "title": "A service that will not start on a new port",
+      "text": [
+        "**SELinux** allows some services to use only ports with the right label. A web server moved to an unusual port fails to start with `Permission denied`. That is not the firewall. The lesson about SELinux ports shows how to add the label."
+      ],
+      "walk": [
+        {
+          "command": "sudo journalctl -u httpd -n 6 --no-pager",
+          "output": "Dec 29 19:20:05 web1.example.com httpd[25229]: (13)Permission denied: AH00072: make_sock: could not bind to address 0.0.0.0:7085\nDec 29 19:20:05 web1.example.com httpd[25229]: no listening sockets available, shutting down\nDec 29 19:20:05 web1.example.com httpd[25229]: AH00015: Unable to open logs\nDec 29 19:20:05 web1.example.com systemd[1]: httpd.service: Main process exited, code=exited, status=1/FAILURE\nDec 29 19:20:05 web1.example.com systemd[1]: httpd.service: Failed with result 'exit-code'.\nDec 29 19:20:05 web1.example.com systemd[1]: Failed to start httpd.service - The Apache HTTP Server.",
+          "note": "The program could not open its port."
         }
       ]
     },
     {
       "title": "Now and after a restart",
       "text": [
-        "Add the rule with `--permanent`, then `--reload`. A port opened in another zone, or only in the running firewall, is the usual reason a fix does not work or does not last."
+        "Two things must survive a reboot: the service (`systemctl enable`) and the firewall rule (`--permanent`). Running is not the same as enabled. Reboot, then test again from the other machine."
+      ],
+      "walk": [
+        {
+          "command": "systemctl is-active httpd",
+          "output": "active",
+          "note": "Running now."
+        },
+        {
+          "command": "systemctl is-enabled httpd",
+          "output": "disabled",
+          "note": "It would not come back after a reboot."
+        }
       ]
     }
   ],
   "checks": [
     {
       "id": "local",
-      "prompt": "curl to localhost works on the server, but other machines cannot connect. What do you check next?",
-      "answer": "What it listens on and which zone the firewall uses",
+      "prompt": "`curl http://localhost/` works on the server, but other machines cannot connect. What do you check next?",
+      "answer": "What it listens on and what the zone allows",
       "wrong": [
-        "Whether the page has the right title, and whether it loads quickly",
-        "Whether dnf has updates waiting for the web server package",
-        "Whether the disk has a label"
+        "Whether the page has the right title and loads fast",
+        "Whether dnf has updates for the server package",
+        "Whether the disk holding the page has a label"
       ],
-      "why": "The local test skips the part that differs for others."
+      "why": "The local test skips the parts that differ for others."
     },
     {
       "id": "zone",
-      "prompt": "A port is opened in a zone that no card or source is in. What is the effect on connections?",
+      "prompt": "A port is opened in a zone that holds no card or source. What is the effect on connections?",
       "answer": "Connections are treated as before",
       "wrong": [
-        "The port opens in every zone",
-        "The default zone is closed",
-        "It stays open until a reboot"
+        "The port opens in each other zone",
+        "The default zone is switched off",
+        "It stays open until the next boot"
       ],
       "why": "Only the zone the traffic is sorted into applies."
     },
     {
       "id": "local2",
       "prompt": "Why is a page that loads with `curl http://localhost/` not proof that others can reach it?",
-      "answer": "A local request skips the rules that outside callers meet",
+      "answer": "A local request skips rules outside callers meet",
       "wrong": [
-        "`curl` can show a saved copy of the page from earlier",
-        "Other machines are always served by a different web server program",
-        "`localhost` only works while you are signed in"
+        "curl can show a saved copy of the page from before",
+        "Other machines are served by another web program",
+        "localhost works just while somebody is signed in"
       ],
-      "why": "Test from the outside, or check the listening address and the zone."
+      "why": "Test from outside, or check the listening address and the zone."
     },
     {
       "id": "where2",
-      "prompt": "`ss -tln` shows the program listening on `127.0.0.1:8080`. Would opening port 8080 in the firewall be enough?",
-      "answer": "No, it only listens for the server itself",
+      "prompt": "`ss -tln` shows a program on `127.0.0.1:8080`. Is opening port 8080 in the firewall enough?",
+      "answer": "No, it listens for this machine alone",
       "wrong": [
-        "Yes, the firewall forwards what arrives to 127.0.0.1",
-        "Yes, after a reload",
-        "No, because port 8080 can never be opened to others"
+        "Yes, the firewall forwards it to 127.0.0.1",
+        "Yes, once the firewall has been reloaded",
+        "No, port 8080 is reserved for root users"
       ],
       "why": "The program has to listen on an address others can use."
     },
     {
       "id": "how4",
-      "prompt": "A connection from another machine waits a long time and then times out. What does that suggest?",
+      "prompt": "A connection from another machine waits and then times out. What does that suggest?",
       "answer": "Packets are being dropped on the way",
       "wrong": [
         "The program answered and then said no",
-        "The page asked for does not exist",
+        "The page that was asked for is missing",
         "The password that was typed is wrong"
       ],
       "why": "A refusal or an error page would have come back at once."
+    },
+    {
+      "id": "boot",
+      "prompt": "The site works. After a reboot it does not, though the firewall rule is listed. What was probably missed?",
+      "answer": "systemctl enable for the web service",
+      "wrong": [
+        "a second --reload after the reboot",
+        "chmod 777 on the document folder",
+        "setenforce 0 in /etc/rc.local"
+      ],
+      "why": "A started service is not thereby an enabled one."
     }
   ],
   "practice": [

@@ -1,0 +1,134 @@
+{
+  "id": "rhcsa-services",
+  "os": "rocky",
+  "order": 216,
+  "title": "Services: start now, start at boot",
+  "skill": "systemd",
+  "difficulty": 2,
+  "minutes": 17,
+  "summary": "Use systemctl to check, start, stop and enable services, and read why one failed.",
+  "after": [
+    "rhcsa-sudo"
+  ],
+  "parts": [
+    {
+      "title": "Units and states",
+      "text": [
+        "A **service** is a program that runs in the background. **systemd** is the first process on the system, and it starts and watches the others. Each thing it manages is a **unit**; a service is a unit ending in `.service`. `systemctl` is the command you use to control it.",
+        "`systemctl status NAME` shows whether it is loaded, whether it starts at boot, whether it runs now, its main process number and its last log lines. Press `q` to leave the viewer. `is-active` and `is-enabled` give one-word answers."
+      ],
+      "walk": [
+        {
+          "command": "systemctl status ticker",
+          "output": "● ticker.service - Ticker demo service\n     Loaded: loaded (/usr/local/lib/systemd/system/ticker.service; enabled; preset: disabled)\n     Active: active (running) since Tue 2026-12-29 17:34:12 UTC; 2s ago\n   Main PID: 2525 (ticker.sh)\n\nDec 29 17:34:12 servera systemd[1]: Started ticker.service - Ticker demo service.\nDec 29 17:34:12 servera ticker.sh[2525]: tick",
+          "note": "A made-up service, trimmed. `enabled` is about boot, `active` is about now."
+        }
+      ]
+    },
+    {
+      "title": "Now and at boot are separate",
+      "text": [
+        "`start`, `stop` and `restart` act **now**. `enable` and `disable` act on **boot** by making or removing a link. Neither does the other. `enable --now` does both, and so does `disable --now`. `reload` asks a service to reread its settings without stopping, if it supports that; `reload-or-restart` falls back to a restart.",
+        "**The exam trap:** a service you only started is stopped again after a reboot, and you lose the points. Check both words before you move on. For a network service also open the firewall, which the firewalld lessons cover."
+      ],
+      "walk": [
+        {
+          "command": "sudo systemctl enable --now ticker",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/ticker.service' → '/usr/local/lib/systemd/system/ticker.service'.",
+          "note": "Enabling makes a link that the boot process follows. `--now` also started it."
+        },
+        {
+          "command": "sudo systemctl stop ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker",
+          "output": "inactive\nenabled",
+          "note": "Stopped now, and still due to start at the next boot."
+        }
+      ]
+    },
+    {
+      "title": "Finding services and masking",
+      "text": [
+        "`systemctl list-units --type=service` shows what is loaded and running. `list-unit-files --type=service` shows every installed one with its boot setting. `systemctl --failed` lists what broke. A state of `static` means the unit has no boot setting of its own: something else starts it.",
+        "`mask NAME` links a unit to `/dev/null` so nothing can start it, not even by hand. `unmask` undoes it. Mask does not stop a running service; stop it too."
+      ],
+      "walk": [
+        {
+          "command": "sudo systemctl mask ticker\nsudo systemctl stop ticker\nsudo systemctl start ticker",
+          "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nFailed to start ticker.service: Unit ticker.service is masked.",
+          "note": "Stronger than disable."
+        }
+      ]
+    },
+    {
+      "title": "When a service will not start",
+      "text": [
+        "Run `systemctl status NAME`, then `journalctl -u NAME` for the whole story. Read the first error, not the last summary line. A bad path, a typo in a config file, a port already taken and SELinux are common causes.",
+        "After you edit a unit file, run `sudo systemctl daemon-reload` so systemd reads it again, then restart. `systemctl cat NAME` shows the file in use, and `systemctl edit NAME` adds your own override without touching the package's file."
+      ],
+      "walk": [
+        {
+          "command": "sudo systemctl daemon-reload\nsudo systemctl restart ticker\nsystemctl status ticker",
+          "output": "× ticker.service - Ticker demo service\n     Active: failed (Result: exit-code) since Tue 2026-12-29 17:33:52 UTC; 994ms ago\n    Process: 2325 ExecStart=/usr/local/bin/tickr.sh (code=exited, status=203/EXEC)\n\nDec 29 17:33:52 servera (tickr.sh)[2325]: ticker.service: Unable to locate executable '/usr/local/bin/tickr.sh': No such file or directory",
+          "note": "Trimmed. The unit names a file that does not exist: `203/EXEC`."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "reboot",
+      "prompt": "A web service works, but after a reboot it is down. `systemctl is-enabled` says `disabled`. What was missed?",
+      "answer": "It was started but not enabled",
+      "wrong": [
+        "It was enabled but not started",
+        "It was masked before the reboot",
+        "It needed a daemon-reload first"
+      ],
+      "why": "`systemctl enable --now` does both steps at once."
+    },
+    {
+      "id": "mask",
+      "prompt": "A service must not be started by anyone, not even as a dependency. Which command does that, once it is stopped?",
+      "answer": "systemctl mask NAME",
+      "wrong": [
+        "systemctl disable NAME",
+        "systemctl reload NAME",
+        "systemctl is-active NAME"
+      ],
+      "why": "Disable only removes the boot link. A masked unit refuses to start."
+    },
+    {
+      "id": "reload",
+      "prompt": "You edited a `.service` file and restarting still runs the old command, with a warning. What should you run?",
+      "answer": "systemctl daemon-reload",
+      "wrong": [
+        "systemctl reload-or-restart NAME",
+        "systemctl enable --now NAME",
+        "systemctl unmask NAME"
+      ],
+      "why": "`daemon-reload` makes systemd read unit files again. `reload` is for the service's own settings."
+    },
+    {
+      "id": "why",
+      "prompt": "A service shows `failed`. Where do you find the program's own error message?",
+      "answer": "journalctl -u NAME",
+      "wrong": [
+        "systemctl list-units",
+        "cat /etc/fstab",
+        "systemctl get-default"
+      ],
+      "why": "The journal keeps what the service printed. `-u` limits it to one unit."
+    },
+    {
+      "id": "stopped",
+      "prompt": "`systemctl stop NAME` was run on an enabled service. What happens at the next boot?",
+      "answer": "It starts again",
+      "wrong": [
+        "It stays stopped",
+        "It becomes masked",
+        "It gets disabled"
+      ],
+      "why": "Stop acts on the present. The boot setting did not change."
+    }
+  ],
+  "practice": []
+}

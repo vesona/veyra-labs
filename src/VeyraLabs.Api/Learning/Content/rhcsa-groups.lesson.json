@@ -1,0 +1,127 @@
+{
+  "id": "rhcsa-groups",
+  "os": "rocky",
+  "order": 210,
+  "title": "Groups and group membership",
+  "skill": "users-groups",
+  "difficulty": 1,
+  "minutes": 12,
+  "summary": "Primary and extra groups, and how to add members without losing the others.",
+  "after": [
+    "rhcsa-users"
+  ],
+  "parts": [
+    {
+      "title": "Why groups exist",
+      "text": [
+        "A **group** is a named set of users with its own number, the **GID**. You give a file or a right to the group once, and membership decides who gets it.",
+        "Each user has one **primary group**, stored in `/etc/passwd`. New files they make belong to it. Rocky gives every new user a private primary group of the same name. A user can also have **supplementary** (extra) groups, listed in `/etc/group` as `name:x:GID:members`."
+      ]
+    },
+    {
+      "title": "Creating, renaming and deleting",
+      "text": [
+        "`sudo groupadd NAME` creates a group, and `-g` picks the GID. `groupmod -n NEW OLD` renames it, and `groupmod -g` changes its number. `groupdel NAME` deletes it. `getent group NAME` shows the line.",
+        "You cannot delete a group while it is somebody's primary group. Change or remove that user first."
+      ],
+      "walk": [
+        {
+          "command": "sudo groupadd -g 3100 sales\nsudo groupadd design\ngetent group sales design",
+          "output": "sales:x:3100:\ndesign:x:3101:",
+          "note": "No members yet, so the last field is empty."
+        },
+        {
+          "command": "sudo groupdel omar",
+          "output": "groupdel: cannot remove the primary group of user 'omar'",
+          "note": "The group is protected while a user depends on it."
+        }
+      ]
+    },
+    {
+      "title": "Adding and removing members",
+      "text": [
+        "`sudo usermod -aG GROUP USER` **adds** an extra group. `-G` means extra groups and `-a` means append. `gpasswd -a USER GROUP` adds one member too, and `gpasswd -d USER GROUP` removes one.",
+        "**The classic trap:** `usermod -G GROUP USER` without `-a` replaces the whole list of extra groups with what you typed. If the user was in `wheel` (the administrators group on Rocky), they lose it."
+      ],
+      "walk": [
+        {
+          "command": "sudo usermod -aG sales maria\nid maria",
+          "output": "uid=1000(maria) gid=1000(maria) groups=1000(maria),3100(sales)",
+          "note": "Primary group first, then the extra one."
+        },
+        {
+          "command": "sudo usermod -G design maria\nid maria",
+          "output": "uid=1000(maria) gid=1000(maria) groups=1000(maria),3101(design)",
+          "note": "Without `-a`, `sales` is gone."
+        },
+        {
+          "command": "sudo usermod -aG sales maria\nsudo gpasswd -d maria design\ngetent group sales",
+          "output": "Removing user maria from group design\nsales:x:3100:maria",
+          "note": "Put back, then one membership removed cleanly."
+        }
+      ]
+    },
+    {
+      "title": "Primary group and when it takes effect",
+      "text": [
+        "`usermod -g GROUP USER` (small g) changes the **primary** group. `useradd -g` sets it at creation, and `useradd -G a,b` adds extra groups, with commas and no spaces.",
+        "Membership is read at login. A user who is already logged in keeps the old list until they log out and in again. `id USER` shows what the files say; plain `id` shows what your current session really has. `newgrp GROUP` starts a new shell with that group as primary.",
+        "All of these changes are written to files, so they survive a reboot."
+      ],
+      "walk": [
+        {
+          "command": "sudo useradd -g sales lee\nid lee",
+          "output": "uid=2352(lee) gid=3100(sales) groups=3100(sales)",
+          "note": "No private group: `sales` is the primary one."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "append",
+      "prompt": "Dana is in `wheel`. After `usermod -G qa dana`, she can no longer use sudo. What went wrong?",
+      "answer": "Without -a, the list of extra groups was replaced",
+      "wrong": [
+        "The qa group has a rule that blocks sudo for members",
+        "Changing groups locks the password until a reboot",
+        "Sudo works only with the primary group of a user"
+      ],
+      "why": "`-G` sets the list. `-aG` adds to it. Put `wheel` back with `usermod -aG wheel dana`."
+    },
+    {
+      "id": "session",
+      "prompt": "You added a logged-in user to a group, yet they still get \"Permission denied\" on the group's files. What should they do first?",
+      "answer": "Log out and log in again",
+      "wrong": [
+        "Restart the server now",
+        "Delete the group and remake it",
+        "Change the file to mode 777"
+      ],
+      "why": "A session keeps the groups it had at login."
+    },
+    {
+      "id": "delgroup",
+      "prompt": "`groupdel web` answers that it cannot remove the primary group of a user. What is needed before it can be deleted?",
+      "answer": "Give that user a different primary group",
+      "wrong": [
+        "Empty the member list for it in /etc/group",
+        "Remove the files that the group still owns",
+        "Lock that user's password before trying"
+      ],
+      "why": "A user's primary group must exist. Use `usermod -g` or remove the user."
+    },
+    {
+      "id": "primary",
+      "prompt": "Every new file that Raj creates should belong to the group `lab`. Which command sets that up?",
+      "answer": "usermod -g lab raj",
+      "wrong": [
+        "usermod -aG lab raj",
+        "groupmod -n lab raj",
+        "gpasswd -d raj lab"
+      ],
+      "why": "New files take the primary group, which small `-g` sets."
+    }
+  ],
+  "practice": []
+}

@@ -1,0 +1,142 @@
+{
+  "id": "rhcsa-nfs",
+  "os": "rocky",
+  "order": 233,
+  "title": "NFS network filesystems",
+  "skill": "disk-space",
+  "difficulty": 2,
+  "minutes": 16,
+  "summary": "Mount a folder shared by another server, by hand and at boot, and unmount it.",
+  "after": [
+    "rocky-mounts"
+  ],
+  "parts": [
+    {
+      "title": "A folder from another machine",
+      "text": [
+        "**NFS** (Network File System) lets a server share folders that other machines mount like local ones. The server **exports** a folder; you, the **client**, mount `server:/path`. The client needs the `nfs-utils` package. Rocky 10 tries NFS version 4.2 first.",
+        "The exam asks you to mount and unmount. The server is usually set up for you, and you are told its name and the exported path."
+      ]
+    },
+    {
+      "title": "Finding what is shared",
+      "text": [
+        "`showmount -e server` asks for the export list. It talks to an older helper service, which an NFS version 4 only server or a firewall may not offer, so no answer does not prove there is no share. With NFS 4 you can also mount the server's top, `server:/`, and look around."
+      ],
+      "walk": [
+        {
+          "command": "showmount -e localhost",
+          "output": "Export list for localhost:\n/srv/nfs-demo/home     localhost\n/srv/nfs-demo/projects localhost",
+          "note": "These examples use a machine that exports to itself. The second column says who may mount."
+        }
+      ]
+    },
+    {
+      "title": "Mounting and unmounting",
+      "text": [
+        "Make a mount point, then `sudo mount -t nfs server:/path /mnt/name`. The `-t nfs` part may be left out when the source has the `server:/` form. `findmnt` or `df -hT` confirm it, and the type shows as `nfs4`. `sudo umount /mnt/name` detaches it.",
+        "**Root is squashed** by default: files that root creates on the share belong to `nobody`, not to root. So `sudo` does not give you more rights there. Ordinary users are matched by number (UID), so the same name with a different UID is a different user."
+      ],
+      "walk": [
+        {
+          "command": "sudo mount -t nfs localhost:/srv/nfs-demo/projects /mnt/projects\nfindmnt /mnt/projects",
+          "output": "TARGET        SOURCE                           FSTYPE OPTIONS\n/mnt/projects localhost:/srv/nfs-demo/projects nfs4   rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=none,proto=tcp6,timeo=600,retrans=2,sec=sys,clientaddr=::1,local_lock=none,addr=::1",
+          "note": "hard means requests are retried until the server answers."
+        },
+        {
+          "command": "touch /mnt/projects/mine\nsudo touch /mnt/projects/byroot\nls -l /mnt/projects",
+          "output": "total 4\n-rw-r--r--. 1 nobody  nobody   0 Dec 29 17:46 byroot\n-rw-r--r--. 1 student student  0 Dec 29 17:46 mine\n-rw-r--r--. 1 root    root    15 Dec 29 17:45 plan.txt",
+          "note": "byroot was made with sudo and belongs to nobody. This export folder lets anyone write."
+        },
+        {
+          "command": "sudo mount -t nfs localhost:/srv/nfs-demo/nothing /mnt/projects",
+          "output": "mount.nfs: access denied by server while mounting localhost:/srv/nfs-demo/nothing",
+          "note": "A wrong path reads like a refusal. Check the spelling against the export list."
+        }
+      ]
+    },
+    {
+      "title": "Keeping it after a reboot",
+      "text": [
+        "Add a line to `/etc/fstab`: `server:/path`, the mount point, `nfs`, options, `0 0`. `defaults` works. `_netdev` says the mount needs the network; systemd already knows that for the `nfs` type, so it is optional. `nofail` lets the boot continue if the server is down.",
+        "Then `sudo systemctl daemon-reload`, `sudo mount -a` and `findmnt`. If the share should be mounted only when someone uses it, use autofs instead, not both."
+      ],
+      "walk": [
+        {
+          "command": "tail -1 /etc/fstab",
+          "output": "localhost:/srv/nfs-demo/projects /mnt/projects nfs _netdev 0 0",
+          "note": "The source takes the place of a device or UUID."
+        },
+        {
+          "command": "sudo mount -a\nsudo findmnt --verify",
+          "output": "Success, no errors or warnings detected",
+          "note": "findmnt printed this after mount -a had mounted the share. mount -a itself is silent."
+        }
+      ]
+    },
+    {
+      "title": "When it does not work",
+      "text": [
+        "`Connection refused` or a long hang points at the server's service or a firewall. NFS 4 uses TCP port 2049, and `firewall-cmd --add-service=nfs` on the server opens it. `access denied by server` points at the path or the export list. `nfsstat -m` shows the options a mounted share is using. `man 5 nfs` lists them."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "form",
+      "prompt": "Server files.example.com exports /exports/docs. Which command mounts it on /mnt/docs?",
+      "answer": "mount -t nfs files.example.com:/exports/docs /mnt/docs",
+      "wrong": [
+        "mount -t nfs /mnt/docs files.example.com:/exports/docs",
+        "mount -t nfs files.example.com/exports/docs /mnt/docs",
+        "mount -t nfs files.example.com /exports/docs:/mnt/docs"
+      ],
+      "why": "The source is server, colon, path. The mount point comes last."
+    },
+    {
+      "id": "fstab",
+      "prompt": "You mounted an NFS share by hand. It must still be there after a restart, always mounted. What do you do?",
+      "answer": "Add a line for it to /etc/fstab",
+      "wrong": [
+        "Run exportfs -ra on your own machine",
+        "Enable the nfs-server service on it",
+        "Add the server's name to /etc/hosts"
+      ],
+      "why": "fstab is read at boot. exportfs and nfs-server belong to the server side."
+    },
+    {
+      "id": "squash",
+      "prompt": "A file you created with sudo on an NFS share is owned by nobody. Why?",
+      "answer": "The server squashes root to nobody",
+      "wrong": [
+        "Your root password has expired",
+        "The share is mounted read-only",
+        "SELinux renamed the file's owner"
+      ],
+      "why": "Root squash is the default, so a client's root has no special rights on the server."
+    },
+    {
+      "id": "boot",
+      "prompt": "A server must still boot when the NFS server is down. Which fstab option helps?",
+      "answer": "nofail",
+      "wrong": [
+        "noexec",
+        "hard",
+        "exec"
+      ],
+      "why": "nofail lets boot go on without the mount. hard is about retrying requests."
+    },
+    {
+      "id": "probe",
+      "prompt": "`showmount -e nas` gets no answer, but the share is said to exist. What is a sound next step?",
+      "answer": "Try mounting nas:/ and list what is inside",
+      "wrong": [
+        "Decide that the server exports no folders",
+        "Run exportfs -v on your own client machine",
+        "Install a second NFS client package first"
+      ],
+      "why": "NFS 4 does not need the helper that showmount talks to."
+    }
+  ],
+  "practice": []
+}

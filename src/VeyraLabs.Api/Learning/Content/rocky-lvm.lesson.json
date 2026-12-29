@@ -1,19 +1,22 @@
 {
   "id": "rocky-lvm",
   "os": "rocky",
-  "order": 204,
-  "title": "LVM and XFS",
+  "order": 232,
+  "title": "Extending logical volumes",
   "skill": "lvm",
   "difficulty": 2,
-  "minutes": 10,
-  "summary": "How space is shared out, grown and mounted at boot.",
-  "after": [],
+  "minutes": 16,
+  "summary": "Grow a volume and the filesystem or swap on it, and keep it mounted at boot.",
+  "after": [
+    "rhcsa-volumes",
+    "rocky-mounts"
+  ],
   "parts": [
     {
       "title": "Three layers",
       "text": [
         "**LVM** (Logical Volume Manager) lets you share out disk space. A **physical volume** is a disk or partition given to LVM. Physical volumes are pooled into a **volume group**, and **logical volumes** are cut from the pool. A filesystem sits on a logical volume.",
-        "So a filesystem can be full while its volume group still has room."
+        "So a filesystem can be full while its volume group still has room. Creating and removing the layers is covered in \"Creating and removing LVM volumes\"."
       ],
       "walk": [
         {
@@ -24,17 +27,48 @@
       ]
     },
     {
-      "title": "Growing",
+      "title": "Growing the volume and filesystem together",
       "text": [
-        "`lvextend -r -L 900M /dev/veyradata/reports` grows the volume and then the filesystem on it, while it stays mounted. Without `-r`, grow an XFS filesystem afterwards with `xfs_growfs` and its mount point.",
-        "XFS can grow but cannot shrink."
+        "`lvextend -r -L +512M /dev/vg/lv` grows the volume and then the filesystem on it, while it stays mounted. `-r` calls the right tool for XFS or ext4. With `+` the size is added. Without it, `-L 900M` is the new total. `-l +50%FREE` adds half of the free space.",
+        "If the group is too small, add a disk first with `vgextend`."
+      ],
+      "walk": [
+        {
+          "command": "sudo lvextend -r -L +256M /dev/lessonvg/logs",
+          "output": "  File system ext4 found on lessonvg/logs mounted at /srv/logs.\n  Size of logical volume lessonvg/logs changed from 1.00 GiB (256 extents) to 1.25 GiB (320 extents).\n  Extending file system ext4 to 1.25 GiB (1342177280 bytes) on lessonvg/logs...\nresize2fs /dev/lessonvg/logs\nresize2fs 1.47.1 (20-May-2024)\nFilesystem at /dev/lessonvg/logs is mounted on /srv/logs; on-line resizing required\nold_desc_blocks = 1, new_desc_blocks = 1\nThe filesystem on /dev/lessonvg/logs is now 327680 (4k) blocks long.\n\nresize2fs done\n  Extended file system ext4 on lessonvg/logs.\n  Logical volume lessonvg/logs successfully resized.",
+          "note": "One command did both layers."
+        },
+        {
+          "command": "sudo lvextend -L 900M /dev/lessonvg/media",
+          "output": "  New size given (225 extents) not larger than existing size (448 extents).",
+          "note": "No plus sign, so 900M was read as the total."
+        }
       ]
     },
     {
-      "title": "Mounting at boot",
+      "title": "In two steps, per filesystem",
       "text": [
-        "`/etc/fstab` lists what to mount at boot: device, folder, type, options and two numbers, both 0 for XFS.",
-        "After editing it, run `sudo systemctl daemon-reload` and `sudo mount -a`, so a mistake shows now and not at the next boot."
+        "Without `-r`, only the volume grows and `df` shows the old size. Then grow the filesystem. **XFS**: `xfs_growfs` and the mount point, while mounted. **ext4**: `resize2fs` and the device, mounted or not (unmounted, it asks for `e2fsck -f` first). **VFAT** cannot be grown this way: `lvextend -r` refuses it. **Swap** has no filesystem: `swapoff`, `lvextend`, `mkswap`, `swapon`.",
+        "XFS can grow but cannot shrink."
+      ],
+      "walk": [
+        {
+          "command": "sudo lvextend -L +256M /dev/lessonvg/media\ndf -h /srv/media",
+          "output": "  Size of logical volume lessonvg/media changed from 1.50 GiB (384 extents) to 1.75 GiB (448 extents).\n  Logical volume lessonvg/media successfully resized.\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  1.5G   61M  1.4G   5% /srv/media",
+          "note": "The volume grew. df still shows 1.5G."
+        },
+        {
+          "command": "sudo xfs_growfs /srv/media\ndf -h /srv/media",
+          "output": "data blocks changed from 393216 to 458752\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  1.7G   66M  1.7G   4% /srv/media",
+          "note": "xfs_growfs prints details of the filesystem first. Now df agrees."
+        }
+      ]
+    },
+    {
+      "title": "Check, and mounting at boot",
+      "text": [
+        "Verify with `lvs` for the volume and `df -h` for the filesystem. Growing changes no device name or UUID, so an existing fstab line keeps working.",
+        "A new volume needs its own line in `/etc/fstab`. `/dev/vg/lv` is a stable name. Then run `sudo systemctl daemon-reload` and `sudo mount -a`, so a mistake shows now and not at the next boot."
       ]
     }
   ],
@@ -82,6 +116,28 @@
         "`mount`"
       ],
       "why": "`vgs` lists each volume group with its free space."
+    },
+    {
+      "id": "plus",
+      "prompt": "A 2G volume must grow by 1G. Which command does it, filesystem included?",
+      "answer": "lvextend -r -L +1G /dev/vg/lv",
+      "wrong": [
+        "lvextend -r -L 1G /dev/vg/lv",
+        "lvextend -L +1G /dev/vg/lv",
+        "xfs_growfs -L +1G /dev/vg/lv"
+      ],
+      "why": "+1G adds to the current size, and -r grows the filesystem."
+    },
+    {
+      "id": "ext",
+      "prompt": "You ran `lvextend` without -r on an ext4 volume. Which command finishes the job?",
+      "answer": "resize2fs on the volume's device",
+      "wrong": [
+        "xfs_growfs on the volume's mount",
+        "mkfs.ext4 on the volume's device",
+        "mount -o remount on the mount"
+      ],
+      "why": "resize2fs grows ext filesystems. xfs_growfs is for XFS, and mkfs would erase the data."
     }
   ],
   "practice": [

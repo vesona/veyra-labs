@@ -1,0 +1,253 @@
+{
+  "id": "rhcsa-grep",
+  "os": "rocky",
+  "order": 206,
+  "title": "Search text with grep and regular expressions",
+  "skill": "shell",
+  "difficulty": 2,
+  "minutes": 20,
+  "summary": "Find the lines that matter, and describe patterns instead of fixed words.",
+  "after": [
+    "rhcsa-redirection"
+  ],
+  "parts": [
+    {
+      "title": "grep basics",
+      "text": [
+        "`grep pattern file` prints the lines that contain the pattern. Useful options: `-i` ignore case, `-v` lines that do **not** match, `-n` line numbers, `-c` count of matching lines, `-w` whole words, `-r` search a folder tree, `-l` names of files that match, `-o` print just the matching part, `-A 2` and `-B 2` lines after and before.",
+        "Capitals count unless you say `-i`. Save results with `>`: `grep pattern file > result.txt`."
+      ],
+      "walk": [
+        {
+          "command": "grep failed access.log",
+          "output": "2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:06 ben login failed from 10.0.0.12",
+          "note": "Lines with `failed`."
+        },
+        {
+          "command": "grep -ci login access.log",
+          "output": "4",
+          "note": "Count, ignoring case."
+        },
+        {
+          "command": "grep -v ok access.log",
+          "output": "2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:06 ben login failed from 10.0.0.12",
+          "note": "Everything without `ok`."
+        },
+        {
+          "command": "grep -n carla access.log",
+          "output": "3:2026-12-02 11:05 carla login ok from 192.168.50.9",
+          "note": "With the line number."
+        },
+        {
+          "command": "grep -A1 carla access.log",
+          "output": "2026-12-02 11:05 carla login ok from 192.168.50.9\n2026-12-02 11:06 ben login failed from 10.0.0.12",
+          "note": "The match and one line after it."
+        }
+      ]
+    },
+    {
+      "title": "Exit status and many files",
+      "text": [
+        "`grep` exits with `0` when it found a line, `1` when it found none and `2` on an error. `-q` prints nothing and leaves just that answer, which scripts use.",
+        "With `-r`, each line is prefixed with the file it came from. Reading files that belong to root needs `sudo`."
+      ],
+      "walk": [
+        {
+          "command": "grep -q anna access.log; echo $?",
+          "output": "0",
+          "note": "Found."
+        },
+        {
+          "command": "grep -q zoe access.log; echo $?",
+          "output": "1",
+          "note": "Not found."
+        },
+        {
+          "command": "grep -l student /etc/passwd /etc/hosts /etc/group",
+          "output": "/etc/passwd\n/etc/group",
+          "note": "Which of these files mention `student`."
+        }
+      ]
+    },
+    {
+      "title": "Regular expressions: position and any character",
+      "text": [
+        "A **regular expression** (regex) is a pattern that describes text. `^` means the start of a line and `$` the end. `.` is any single character. To mean a real dot, write `\\.`.",
+        "Always quote the pattern with `' '` or `\" \"`, so the shell does not treat `*`, `$` or `|` as its own. A regex is **not** a file wildcard: in a wildcard `*` means any characters, in a regex it means zero or more of the thing before it."
+      ],
+      "walk": [
+        {
+          "command": "cat words.txt",
+          "output": "cat\ncot\ncoat\nct\ncart\nscatter\nc.t\ncaat",
+          "note": "The test file."
+        },
+        {
+          "command": "grep \"c.t\" words.txt",
+          "output": "cat\ncot\nscatter\nc.t",
+          "note": "`c`, one character, `t`. It can sit inside a longer word such as `scatter`."
+        },
+        {
+          "command": "grep \"c\\.t\" words.txt",
+          "output": "c.t",
+          "note": "A real dot."
+        },
+        {
+          "command": "grep \"^cat$\" words.txt",
+          "output": "cat",
+          "note": "The whole line is exactly `cat`."
+        },
+        {
+          "command": "grep \"ca*t\" words.txt",
+          "output": "cat\nct\nscatter\ncaat",
+          "note": "`a*` is zero or more `a`, so `ct` matches too."
+        }
+      ]
+    },
+    {
+      "title": "Sets of characters",
+      "text": [
+        "`[ao]` is one character from the list, `[0-9]` one digit, `[^a]` one character that is **not** `a`. Named classes work inside brackets: `[[:digit:]]`, `[[:alpha:]]`, `[[:upper:]]`, `[[:space:]]`.",
+        "`\\<` and `\\>` mark the start and end of a word. `man 7 regex` and `man grep` describe the syntax: open them when unsure."
+      ],
+      "walk": [
+        {
+          "command": "grep \"c[ao]t\" words.txt",
+          "output": "cat\ncot\nscatter",
+          "note": "`a` or `o` between `c` and `t`."
+        },
+        {
+          "command": "grep \"c[^a]t\" words.txt",
+          "output": "cot\nc.t",
+          "note": "Any single character except `a`."
+        },
+        {
+          "command": "grep \"\\<ben\\>\" access.log | wc -l",
+          "output": "2",
+          "note": "`ben` as a word of its own."
+        }
+      ]
+    },
+    {
+      "title": "Repeats and choices with -E",
+      "text": [
+        "`grep -E` turns on **extended** regex: `+` one or more, `?` zero or one, `{2}` exactly two, `{1,3}` one to three, `a|b` either one, `( )` grouping.",
+        "Without `-E` those are basic regex, where braces must be written `\\{2\\}` to count, and a bare `+` or `|` is just that character. Using `-E` is easier to read."
+      ],
+      "walk": [
+        {
+          "command": "grep -E \"ca+t\" words.txt",
+          "output": "cat\nscatter\ncaat",
+          "note": "One or more `a`, so `ct` is out."
+        },
+        {
+          "command": "grep -E \"ca{2}t\" words.txt",
+          "output": "caat",
+          "note": "Exactly two."
+        },
+        {
+          "command": "grep -E \"c(a|o)+t\" words.txt",
+          "output": "cat\ncot\ncoat\nscatter\ncaat",
+          "note": "A group that repeats."
+        },
+        {
+          "command": "grep -E \"[0-9]{1,3}(\\.[0-9]{1,3}){3}\" access.log | head -n 2",
+          "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-01 09:20 ben LOGIN failed from 10.0.0.12",
+          "note": "Four groups of digits with dots: the shape of an IPv4 address."
+        }
+      ]
+    },
+    {
+      "title": "Real settings files",
+      "text": [
+        "A common job is to see the lines that are actually in force, without comments and blank lines. `^#` matches a comment at the start and `^$` an empty line. `\\s*` allows leading spaces (a GNU extension).",
+        "Watch for comments: a setting after `#` is switched off, even though `grep` finds it."
+      ],
+      "walk": [
+        {
+          "command": "cat demo.conf",
+          "output": "# demo service settings\n\nlisten=8080\n#debug=true\nname=demo\n  # indented note\ntimeout=30",
+          "note": "A made-up file."
+        },
+        {
+          "command": "grep -v \"^#\" demo.conf",
+          "output": "\nlisten=8080\nname=demo\n  # indented note\ntimeout=30",
+          "note": "Still a blank line and an indented comment."
+        },
+        {
+          "command": "grep -Ev \"^\\s*(#|$)\" demo.conf",
+          "output": "listen=8080\nname=demo\ntimeout=30",
+          "note": "Only the settings remain."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "start",
+      "prompt": "A file lists users, one per line, such as `root:x:0:0:...`. You want the line for `root` and not lines that merely mention it. Which pattern?",
+      "answer": "`grep '^root:' file`",
+      "wrong": [
+        "`grep 'root$' file`",
+        "`grep -v 'root' file`",
+        "`grep 'root*' file`"
+      ],
+      "why": "`^` ties the match to the start of the line, and `:` ends the name."
+    },
+    {
+      "id": "blank",
+      "prompt": "You want a settings file without its comment lines and empty lines. Which command does that?",
+      "answer": "`grep -Ev '^(#|$)' app.conf`",
+      "wrong": [
+        "`grep -E '^(#|$)' app.conf`",
+        "`grep -v '#$' app.conf`",
+        "`grep -c '^#' app.conf`"
+      ],
+      "why": "`-v` keeps what does not match: lines that start with `#` or are empty are dropped."
+    },
+    {
+      "id": "star",
+      "prompt": "What lines does `grep 'ab*c' words` match?",
+      "answer": "Lines with `a`, any number of `b` (also none), then `c`",
+      "wrong": [
+        "Lines with `ab`, followed by any characters at all, and then a `c` later on",
+        "Lines with `a`, then at least one `b` or several of them, followed by a `c`",
+        "Lines that begin with the letters `ab` and also end with the letter `c` itself"
+      ],
+      "why": "In a regex `*` repeats the item before it, zero or more times. It is not a file wildcard."
+    },
+    {
+      "id": "dot",
+      "prompt": "`grep '10.1' hosts.txt` also prints a line with `1071`. Why?",
+      "answer": "The `.` matches any character",
+      "wrong": [
+        "`grep` ignores dots in numbers",
+        "The quotes turn the dot off",
+        "`1` matches a longer number"
+      ],
+      "why": "Write `'10\\.1'` to mean a real dot."
+    },
+    {
+      "id": "script",
+      "prompt": "A script needs to know whether `access.log` mentions `zoe`, without printing anything. What should it use?",
+      "answer": "`grep -q zoe access.log` and check the exit status",
+      "wrong": [
+        "`grep -c zoe access.log` and check the file afterward",
+        "`grep -v zoe access.log` and count the blank lines",
+        "`grep -l zoe access.log` and read the first line"
+      ],
+      "why": "`-q` is silent and exits `0` on a match, `1` on none."
+    },
+    {
+      "id": "recurse",
+      "prompt": "You know a setting called `MaxSessions` is somewhere under `/etc/ssh`, but not in which file. What do you run?",
+      "answer": "`sudo grep -r MaxSessions /etc/ssh`",
+      "wrong": [
+        "`sudo grep MaxSessions /etc/ssh`",
+        "`sudo grep -w /etc/ssh MaxSessions`",
+        "`sudo find /etc/ssh MaxSessions`"
+      ],
+      "why": "`-r` searches every file in the tree. Without it `grep` cannot read a folder."
+    }
+  ],
+  "practice": []
+}

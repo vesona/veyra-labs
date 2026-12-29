@@ -1,0 +1,154 @@
+{
+  "id": "rhcsa-users",
+  "os": "rocky",
+  "order": 209,
+  "title": "User accounts and password aging",
+  "skill": "users-groups",
+  "difficulty": 2,
+  "minutes": 18,
+  "summary": "Create, change and delete local users, set passwords, and control when they expire.",
+  "after": [
+    "rhcsa-first-commands"
+  ],
+  "parts": [
+    {
+      "title": "What an account is",
+      "text": [
+        "A **user account** is a name plus a number, the **UID**. The system checks the number, not the name. UID 0 is `root`, the administrator. Services run as system accounts with numbers below 1000. People get 1000 and up.",
+        "`/etc/passwd` holds one line per account: name, `x`, UID, primary group number, comment, home folder and login shell. Everyone can read it. The password **hash** (a scrambled form that can be checked but not read back) lives in `/etc/shadow`, which only root can read. `getent passwd NAME` prints one account's line, and `id NAME` shows its numbers and groups."
+      ],
+      "walk": [
+        {
+          "command": "id root",
+          "output": "uid=0(root) gid=0(root) groups=0(root)",
+          "note": "The administrator is UID 0."
+        }
+      ]
+    },
+    {
+      "title": "Creating and changing users",
+      "text": [
+        "`sudo useradd NAME` creates the account, a group of the same name and a home folder filled from `/etc/skel` (the starter files). Options set the rest: `-u` the UID, `-c` a comment, `-s` the shell, `-g` the primary group, `-G` extra groups. A shell of `/sbin/nologin` is for an account that must not log in.",
+        "`usermod` changes an account that exists, with mostly the same letters: `usermod -s /sbin/nologin NAME`, or `usermod -c \"New comment\" NAME`. `-l NEWNAME` renames the login, and `-d /new/path -m` moves the home folder. `man useradd` and `useradd --help` list the options. `sudo` is how you run these as root; it has its own lesson."
+      ],
+      "walk": [
+        {
+          "command": "sudo useradd -c \"Maria Lopez\" maria\ngrep maria /etc/passwd /etc/shadow",
+          "output": "/etc/passwd:maria:x:1000:1000:Maria Lopez:/home/maria:/bin/bash\n/etc/shadow:maria:!:20816:0:99999:7:::",
+          "note": "The `!` in shadow means there is no usable password yet. A new account cannot log in with a password until you set one."
+        },
+        {
+          "command": "sudo useradd -u 2350 -s /sbin/nologin -M backupbot\ngetent passwd backupbot",
+          "output": "backupbot:x:2350:2350::/home/backupbot:/sbin/nologin",
+          "note": "A chosen UID, no login shell, and `-M` so no home folder is made."
+        }
+      ]
+    },
+    {
+      "title": "Passwords and deleting",
+      "text": [
+        "`sudo passwd NAME` sets a password and asks twice. Plain `passwd` changes your own. In a script or a quick exam step you can pipe it: `echo 'NAME:PASSWORD' | sudo chpasswd`. The password then stays in your shell history. `passwd -S NAME` shows the state: `P` has a password, `L` is locked, `NP` has none.",
+        "`usermod -L NAME` (or `passwd -l`) **locks the password**, and `-U` unlocks it. An SSH key still lets a locked user in. To shut the account fully, also expire it: `usermod -L -e 1 NAME`.",
+        "`userdel NAME` removes the account but **keeps the home folder**. `userdel -r NAME` removes the home folder and mail spool too. A leftover folder shows only a number as owner, and the next new user can be given that number and inherit the files."
+      ],
+      "walk": [
+        {
+          "command": "sudo useradd temp1\nsudo userdel temp1\nls -ld /home/temp1",
+          "output": "drwx------ 2 2351 2351 4096 Dec 29 17:32 /home/temp1",
+          "note": "The account is gone. The folder stayed, owned by a bare number."
+        }
+      ]
+    },
+    {
+      "title": "Password aging with chage",
+      "text": [
+        "**Aging** is the set of rules for when a password must change. `sudo chage -l NAME` shows them. `-M` sets the maximum days a password is valid, `-m` the minimum days between changes, `-W` the days of warning, `-I` how many days after expiry the account is locked, `-E` the date the whole account ends (`-E -1` removes it), and `-d 0` forces a change at the next login.",
+        "Two things expire and they differ. An expired **password** asks the user to pick a new one. An expired **account** refuses the login. To check, log in as the user from an ordinary account; `su` run by root can skip these checks. `date -d '+90 days' +%F` works out a date for `-E`."
+      ],
+      "walk": [
+        {
+          "command": "sudo chage -M 60 -m 2 -W 10 maria\nsudo chage -l maria",
+          "output": "Last password change\t\t\t\t\t: Dec 29, 2026\nPassword expires\t\t\t\t\t: Feb 27, 2027\nPassword inactive\t\t\t\t\t: never\nAccount expires\t\t\t\t\t\t: never\nMinimum number of days between password change\t\t: 2\nMaximum number of days between password change\t\t: 60\nNumber of days of warning before password expires\t: 10",
+          "note": "These values are stored in the account's `/etc/shadow` line."
+        },
+        {
+          "command": "sudo chage -E 2027-06-30 maria\nsudo chage -d 0 maria\nsudo chage -l maria",
+          "output": "Last password change\t\t\t\t\t: password must be changed\nPassword expires\t\t\t\t\t: password must be changed\nPassword inactive\t\t\t\t\t: password must be changed\nAccount expires\t\t\t\t\t\t: Jun 30, 2027",
+          "note": "Trimmed. The account has an end date and the password must change at the next login."
+        }
+      ]
+    },
+    {
+      "title": "Defaults for new users",
+      "text": [
+        "`/etc/login.defs` holds defaults that `useradd` copies into new accounts: `PASS_MAX_DAYS`, `PASS_MIN_DAYS`, `PASS_WARN_AGE`, `UID_MIN`, `HOME_MODE` and `UMASK`. `useradd -D` shows others, such as the shell, kept in `/etc/default/useradd`.",
+        "**The trap:** editing `login.defs` does not touch accounts that already exist. Use `chage` for those. A task that says \"new users\" means edit the file. A task that names a user means run `chage` on that user. Either change is saved on disk, so it lasts through a reboot."
+      ],
+      "walk": [
+        {
+          "command": "grep '^PASS_MAX' /etc/login.defs\nsudo useradd rita\nsudo chage -l rita | grep Maximum\nsudo chage -l ben | grep Maximum",
+          "output": "PASS_MAX_DAYS\t45\nMaximum number of days between password change\t\t: 45\nMaximum number of days between password change\t\t: 99999",
+          "note": "The file was edited to 45. `rita`, made afterwards, got it. `ben`, made before, did not."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "aging-old",
+      "prompt": "`PASS_MAX_DAYS` was set to 30 in `/etc/login.defs`, but `chage -l` still shows 99999 for an existing user. What do you do?",
+      "answer": "Run chage -M 30 on that user",
+      "wrong": [
+        "Reboot so that the file is read",
+        "Run useradd -D to load it",
+        "Delete and remake the user"
+      ],
+      "why": "The file supplies values when an account is created. `chage` changes an account that exists."
+    },
+    {
+      "id": "force",
+      "prompt": "A new starter must pick their own password the first time they log in. You have set a temporary one. Which command forces that?",
+      "answer": "chage -d 0 NAME",
+      "wrong": [
+        "chage -E 0 NAME",
+        "chage -M 0 NAME",
+        "passwd -l NAME"
+      ],
+      "why": "Setting the last change date to 0 makes the system ask for a new password. `-E` ends the account instead."
+    },
+    {
+      "id": "leftover",
+      "prompt": "You removed a user with `userdel`. A later new user can read the old user's files. Why?",
+      "answer": "The home folder stayed and the UID was reused",
+      "wrong": [
+        "The account was only locked, so it still works",
+        "The new user was copied from the old password line",
+        "Files of deleted users become readable by the public"
+      ],
+      "why": "Ownership is stored as a number. Use `userdel -r`, or deal with the files yourself."
+    },
+    {
+      "id": "lockssh",
+      "prompt": "An account must be unusable right away, including logins with an SSH key. Which change does that?",
+      "answer": "usermod -L -e 1 NAME",
+      "wrong": [
+        "passwd -S --keep-tokens NAME",
+        "usermod -L NAME",
+        "chage -W 0 NAME"
+      ],
+      "why": "`-L` locks only the password. Expiring the account as well stops key logins."
+    },
+    {
+      "id": "newlogin",
+      "prompt": "Right after `useradd kim`, Kim cannot log in with any password. What is the most likely reason?",
+      "answer": "No password has been set yet",
+      "wrong": [
+        "The home folder has not been filled yet",
+        "Her UID is too high for a login prompt",
+        "The shell is set to /bin/bash for her"
+      ],
+      "why": "A new account has `!` in `/etc/shadow`. Set a password with `passwd kim`."
+    }
+  ],
+  "practice": []
+}

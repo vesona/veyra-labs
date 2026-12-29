@@ -1,0 +1,234 @@
+{
+  "id": "rhcsa-first-commands",
+  "os": "rocky",
+  "order": 201,
+  "title": "Your first commands on Rocky Linux",
+  "skill": "shell",
+  "difficulty": 1,
+  "minutes": 18,
+  "summary": "Start from zero: what the shell is, how to read the prompt, how a command is built and how to move around.",
+  "after": [],
+  "parts": [
+    {
+      "title": "The shell and the prompt",
+      "text": [
+        "Rocky Linux is a free operating system built to behave like Red Hat Enterprise Linux (RHEL), the system the RHCSA exam is about. You control a server mostly by typing. The program that reads what you type and runs it is the **shell**. On Rocky the usual shell is **bash**.",
+        "You reach a shell by signing in at the machine's own screen, by opening the Terminal program on a graphical desktop, or from another computer with `ssh student@servera` (the SSH lesson covers that). When the shell is ready it shows a **prompt**, such as `[student@servera ~]$`. It reads: the account `student`, on the machine `servera`, in the folder `~` (your own folder). Type after it and press Enter.",
+        "A `$` at the end means an ordinary account. A `#` means you are **root**, the administrator account that may change anything. In these lessons you type the command, not the prompt. `exit` or `Ctrl+D` signs out of the shell."
+      ],
+      "walk": [
+        {
+          "command": "whoami",
+          "output": "student",
+          "note": "The account you are using."
+        },
+        {
+          "command": "hostname",
+          "output": "servera",
+          "note": "The name of the machine. Check it before you change anything, so you work on the right one."
+        },
+        {
+          "command": "id",
+          "output": "uid=1000(student) gid=1000(student) groups=1000(student),10(wheel)",
+          "note": "Your user number, main group and other groups. `wheel` is the group that is allowed to use `sudo`."
+        }
+      ]
+    },
+    {
+      "title": "How a command is built",
+      "text": [
+        "Most commands have the shape `name options arguments`. The **name** says which program to run. **Options** change how it behaves and start with `-`. **Arguments** say what to work on, usually a file or folder. Spaces separate the parts.",
+        "Short options can be joined: `-l -a` is the same as `-la`. Long options start with two dashes, such as `--all`. Capital letters matter everywhere: `ls`, `Ls` and `-A` against `-a` are all different things.",
+        "An error message is information. Read it: it usually names the word it did not understand."
+      ],
+      "walk": [
+        {
+          "command": "ls",
+          "output": "Documents  projects  todo.txt",
+          "note": "`ls` lists what is in the folder you are in."
+        },
+        {
+          "command": "ls -l",
+          "output": "total 12\ndrwxr-xr-x 2 student student 4096 Dec 29 17:32 Documents\ndrwxr-xr-x 2 student student 4096 Dec 29 17:32 projects\n-rw-r--r-- 1 student student   26 Dec 29 17:32 todo.txt",
+          "note": "`-l` is the long form, one item per line. The first letter is `d` for a folder (directory) and `-` for a plain file. Then come permissions, a link count, owner, group, size in bytes, time of last change and name. On a real server a dot follows the permissions (`drwxr-xr-x.`): it means the item has an SELinux label, covered later."
+        },
+        {
+          "command": "ls -a",
+          "output": ".  ..  .bash_logout  .bash_profile  .bashrc  Documents  projects  todo.txt",
+          "note": "`-a` shows all entries. Names that start with a dot are **hidden** otherwise. `.` is this folder and `..` is the one above."
+        },
+        {
+          "command": "ls -lh /etc/services",
+          "output": "-rw-r--r-- 1 root root 686K Nov 29  2023 /etc/services",
+          "note": "`-h` prints sizes people can read. The argument picks what to list."
+        },
+        {
+          "command": "Ls",
+          "output": "-bash: Ls: command not found",
+          "note": "The shell found no program with that exact name. Check spelling and capital letters."
+        }
+      ]
+    },
+    {
+      "title": "Paths and moving around",
+      "text": [
+        "Files live in folders, also called **directories**, arranged as one tree that starts at `/`. A **path** is the route to a file. An **absolute path** starts with `/` and means the same from anywhere, such as `/var/log`. A **relative path** starts from the folder you are in, such as `Documents`.",
+        "`pwd` prints where you are. `cd` changes folder. `cd ..` goes up one level, `cd` alone or `cd ~` goes home, and `cd -` goes back to the folder you were in before. Your home folder is `/home/student`. The home of root is `/root`, which is not the same as `/`."
+      ],
+      "walk": [
+        {
+          "command": "pwd",
+          "output": "/home/student",
+          "note": "Where you are now."
+        },
+        {
+          "command": "cd /var/log\npwd",
+          "output": "/var/log",
+          "note": "An absolute path. The prompt changes to show `log`, the last part of the path."
+        },
+        {
+          "command": "cd ..\npwd",
+          "output": "/var",
+          "note": "One level up."
+        },
+        {
+          "command": "cd -",
+          "output": "/var",
+          "note": "After going home with `cd`, this jumps back to the previous folder and prints it."
+        },
+        {
+          "command": "cd documents",
+          "output": "-bash: cd: documents: No such file or directory",
+          "note": "The folder is called `Documents`. Lower case is a different name."
+        }
+      ]
+    },
+    {
+      "title": "Spaces, quotes and exit status",
+      "text": [
+        "The shell splits your line at spaces. A file called `my notes.txt` must be quoted, or the shell hands the command two names. Double quotes keep the words together. Single quotes do the same and also switch off every special character.",
+        "Every command leaves a number behind called its **exit status**. `0` means success and anything else means failure. `echo $?` prints the status of the command just before it. Scripts use this to decide what to do."
+      ],
+      "walk": [
+        {
+          "command": "cat my notes.txt",
+          "output": "cat: my: No such file or directory\ncat: notes.txt: No such file or directory",
+          "note": "`cat` shows a file. Without quotes it looked for two files."
+        },
+        {
+          "command": "cat \"my notes.txt\"",
+          "output": "a note",
+          "note": "With quotes it is one name."
+        },
+        {
+          "command": "ls /nothing",
+          "output": "ls: cannot access '/nothing': No such file or directory",
+          "note": "A command that fails."
+        },
+        {
+          "command": "echo $?",
+          "output": "2",
+          "note": "Run right after the failure. Run `echo $?` a second time and it prints `0`, because it now reports on the first `echo`."
+        }
+      ]
+    },
+    {
+      "title": "Typing less and stopping things",
+      "text": [
+        "Press **Tab** to finish a command or file name that you have started. Press it twice to list the choices when more than one fits. It saves typing and proves the name exists.",
+        "The **up arrow** brings back earlier commands. `Ctrl+R` searches back through them: type a few letters. `history` lists them. `Ctrl+A` jumps to the start of the line, `Ctrl+E` to the end and `Ctrl+L` clears the screen.",
+        "`Ctrl+C` stops a command that is still running, or throws away a half typed line. If the prompt changes to `>`, the shell is waiting for you to close a quote: press `Ctrl+C` and type again."
+      ],
+      "walk": [
+        {
+          "command": "ls /etc/host*",
+          "output": "/etc/host.conf  /etc/hostname  /etc/hosts",
+          "note": "`*` stands for any characters. The files lesson explains these patterns."
+        }
+      ]
+    },
+    {
+      "title": "Acting as the administrator",
+      "text": [
+        "`sudo` in front of a command runs that one command as root, if your account is allowed. It asks for **your** password, and nothing shows on the screen while you type it. That is normal. The sudo lesson covers who is allowed and how.",
+        "Root is not protected from mistakes. Stay an ordinary user and add `sudo` only to the commands that need it. Before pressing Enter on such a command, read it again and check the prompt for the machine name."
+      ],
+      "walk": [
+        {
+          "command": "sudo whoami",
+          "output": "root",
+          "note": "The same command, run as root. The first time, `sudo` also prints a short warning and asks for your password."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "prompt",
+      "prompt": "A terminal shows `[maria@web2 log]#`. What should you take from it before typing?",
+      "answer": "You are root on web2, inside a folder named log",
+      "wrong": [
+        "You are maria, reading the log of a second web server",
+        "The account is web2 on a machine that is called maria",
+        "You are root on a machine whose name is log"
+      ],
+      "why": "The `#` marks root, even though the name part shows how the session started. The last word is the current folder."
+    },
+    {
+      "id": "notfound",
+      "prompt": "You type `LS -L` and the answer is `command not found`. What went wrong?",
+      "answer": "Capital letters make it a different name",
+      "wrong": [
+        "The `ls` program has been removed from disk",
+        "Listing files needs `sudo` in front of it",
+        "The options must be typed before the name"
+      ],
+      "why": "Names and options are case sensitive. `ls -l` works."
+    },
+    {
+      "id": "quote",
+      "prompt": "You run `rm old report.txt` to delete one file named `old report.txt`. What happens?",
+      "answer": "`rm` is given two separate names, `old` and `report.txt`",
+      "wrong": [
+        "`rm` deletes the one file, as the space is part of its name",
+        "The shell stops and asks which file was meant",
+        "`rm` deletes the folder that the file is in"
+      ],
+      "why": "The shell splits at spaces. Quote the name: `rm \"old report.txt\"`."
+    },
+    {
+      "id": "back",
+      "prompt": "You work in `/etc/ssh`, run `cd /var/log`, and want to return to where you were. What is quickest?",
+      "answer": "`cd -`",
+      "wrong": [
+        "`cd ..`",
+        "`cd ~`",
+        "`cd /`"
+      ],
+      "why": "`cd -` returns to the previous folder. `cd ..` goes up, which would be `/var`."
+    },
+    {
+      "id": "status",
+      "prompt": "A command printed nothing at all. You want to know whether it worked. What do you run next?",
+      "answer": "`echo $?`, where `0` means that it succeeded",
+      "wrong": [
+        "`echo $?`, where `1` means success",
+        "`history`, which marks commands that failed",
+        "`pwd`, which shows the last error message"
+      ],
+      "why": "Many commands say nothing on success. The exit status tells you for certain."
+    },
+    {
+      "id": "relative",
+      "prompt": "You are in `/var` and run `cd log`. Where do you end up, and why?",
+      "answer": "`/var/log`, since the path starts from here",
+      "wrong": [
+        "`/log`, since `cd` starts at the top of the tree",
+        "`/home/student/log`, as `cd` starts at home",
+        "Nowhere, because a `/` must come first"
+      ],
+      "why": "A path without a leading `/` is relative to the current folder."
+    }
+  ],
+  "practice": []
+}

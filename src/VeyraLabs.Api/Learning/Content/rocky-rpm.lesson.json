@@ -1,11 +1,11 @@
 {
   "id": "rocky-rpm",
   "os": "rocky",
-  "order": 207,
+  "order": 221,
   "title": "Asking the package database",
   "skill": "dnf",
   "difficulty": 1,
-  "minutes": 11,
+  "minutes": 15,
   "summary": "Find which package owns a file, what a package installed and what has changed since.",
   "after": [
     "rocky-dnf"
@@ -15,6 +15,24 @@
       "title": "A package and its record",
       "text": [
         "An **rpm** file is one package. When it is installed, its name, version, files, sizes, permissions and checksums are written to a database on the machine. `dnf` fetches packages and resolves what they need; `rpm` answers questions from that database."
+      ]
+    },
+    {
+      "title": "Asking about installed packages",
+      "text": [
+        "`rpm -q name` says whether a package is installed and which version. `rpm -qa` lists them all. `rpm -qi` describes one, `-ql` lists its files, `-qc` its configuration files and `-qd` its documentation. `rpm -qR` lists what it requires. This is a quick way to find where a service keeps its settings."
+      ],
+      "walk": [
+        {
+          "command": "rpm -qc openssh-server",
+          "output": "/etc/pam.d/sshd\n/etc/ssh/sshd_config\n/etc/ssh/sshd_config.d/40-redhat-crypto-policies.conf\n/etc/ssh/sshd_config.d/50-redhat.conf\n/etc/sysconfig/sshd",
+          "note": "The files you would edit."
+        },
+        {
+          "command": "rpm -qd tree",
+          "output": "/usr/share/doc/tree/README\n/usr/share/man/man1/tree.1.gz",
+          "note": "Documentation that came with the package."
+        }
       ]
     },
     {
@@ -31,29 +49,39 @@
       ]
     },
     {
-      "title": "Has it been changed?",
+      "title": "Package files",
       "text": [
-        "`rpm -V` compares installed files with what the package recorded. No output means no difference. A letter **c** marks a configuration file, which is expected to be edited.",
-        "A `?` means that the check could not read the file, and \"missing (Permission denied)\" means the same for a whole file: run it with sudo before believing either."
+        "Add `-p` to ask about an `.rpm` file that is not installed: `rpm -qpi`, `-qpl`, `-qp --requires`. `dnf download name` fetches one. `rpm -K file.rpm` checks its signature. `rpm -ivh` installs, `-Uvh` upgrades and `-e` removes, but none of them fetches dependencies. Use `sudo dnf install ./file.rpm` instead when you can."
       ],
       "walk": [
         {
-          "command": "rpm -V openssh-server",
-          "output": "..?......  c /etc/ssh/sshd_config\nmissing   c /etc/ssh/sshd_config.d/40-redhat-crypto-policies.conf (Permission denied)\nmissing   c /etc/ssh/sshd_config.d/50-redhat.conf (Permission denied)\n..?......  c /etc/sysconfig/sshd",
-          "note": "Run without sudo: these are files it may not read, not damage."
+          "command": "rpm -K tree-2.1.0-8.el10.x86_64.rpm",
+          "output": "tree-2.1.0-8.el10.x86_64.rpm: digests signatures OK",
+          "note": "The file is intact and signed with a key this system trusts."
+        },
+        {
+          "command": "sudo rpm -ivh tree-2.1.0-8.el10.x86_64.rpm",
+          "output": "Verifying...                          ########################################\nPreparing...                          ########################################\nUpdating / installing...\ntree-2.1.0-8.el10                     ########################################",
+          "note": "-i install, -v verbose, -h the row of hash marks."
         }
       ]
     },
     {
-      "title": "Where packages come from",
+      "title": "Has it been changed?",
       "text": [
-        "dnf installs from repositories described in files under `/etc/yum.repos.d/`. `dnf repolist` shows the enabled ones, and `dnf history` shows what was done and by which command."
+        "`rpm -V name` compares installed files with what the package recorded. No output means no difference. In the line of symbols, `S` is size, `5` is content (checksum), `T` is time and `M` is mode (permissions). A letter **c** marks a configuration file, which is expected to be edited, and **d** a documentation file.",
+        "`sudo dnf reinstall name` puts back missing or damaged program files. In our test it also put back a mode changed by hand on a program file. Configuration files that you edited are normally kept. A `?` means the check could not read the file, and \"missing (Permission denied)\" means the same: run it with sudo before believing either."
       ],
       "walk": [
         {
-          "command": "dnf repolist",
-          "output": "repo id                         repo name\nappstream                       Rocky Linux 10 - AppStream\nbaseos                          Rocky Linux 10 - BaseOS\nextras                          Rocky Linux 10 - Extras",
-          "note": "The three enabled on a new Rocky Linux 10 server."
+          "command": "sudo rpm -V openssh-server\nsudo rpm -V tree",
+          "output": "S.5....T.  c /etc/ssh/sshd_config\n.M.......  d /usr/share/doc/tree/README",
+          "note": "A line was added to the settings file, and the mode of the README was changed."
+        },
+        {
+          "command": "rpm -V openssh-server",
+          "output": "..?......  c /etc/ssh/sshd_config\nmissing   c /etc/ssh/sshd_config.d/40-redhat-crypto-policies.conf (Permission denied)\nmissing   c /etc/ssh/sshd_config.d/50-redhat.conf (Permission denied)\n..?......  c /etc/sysconfig/sshd",
+          "note": "Run without sudo: these are files it may not read, not damage."
         }
       ]
     }
@@ -113,6 +141,17 @@
         "By checking how long the server has run"
       ],
       "why": "The record holds what each file looked like when installed."
+    },
+    {
+      "id": "pfile",
+      "prompt": "You have a downloaded file app.rpm, not yet installed. Which command lists what it would put on disk?",
+      "answer": "rpm -qpl app.rpm",
+      "wrong": [
+        "rpm -ql app.rpm",
+        "rpm -qf app.rpm",
+        "rpm -Vp app"
+      ],
+      "why": "-p reads the package file itself. Without it rpm looks in the installed database."
     }
   ],
   "practice": [

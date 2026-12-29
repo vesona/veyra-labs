@@ -1,7 +1,7 @@
 {
   "id": "support-vague-report",
   "extends": "inventory",
-  "version": 1,
+  "version": 2,
   "title": "\"The computer is broken\"",
   "category": "Support",
   "difficulty": 2,
@@ -179,6 +179,15 @@
             "install",
             "did you"
           ]
+        },
+        {
+          "id": "try",
+          "text": "Can you try the stock page again now?",
+          "answer": "Counts are back. I can see the ten o'clock lorry. Thank you.",
+          "notYet": [{ "check": "health", "answer": "Just tried it. \"database unreachable\", same as before." }],
+          "words": ["try it", "try again", "try the", "working now", "works now", "refresh"],
+          "learned": "Lena tried the stock page herself, and it works.",
+          "key": true
         }
       ]
     },

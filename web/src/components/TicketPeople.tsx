@@ -4,7 +4,7 @@ import { useRemembered } from '../lib/remember'
 import { Fold } from './disclosure'
 import { Alert, Button } from './ui'
 
-type Person = { id: 'user' | 'manager'; name: string; role: string; questions: { id: string; text: string }[]; asked: { question: string; answer: string; learned?: string }[] }
+type Person = { id: 'user' | 'manager'; name: string; role: string; questions: { id: string; text: string; again?: boolean }[]; asked: { question: string; answer: string; learned?: string }[] }
 
 /** The people behind the ticket. Their answers are written with the problem; a model only matches typed questions to them. */
 export default function TicketPeople({ attempt, startOpen }: { attempt: string; startOpen?: boolean }) {
@@ -12,7 +12,7 @@ export default function TicketPeople({ attempt, startOpen }: { attempt: string; 
   const [latest, setLatest] = useState<Person[]>()
   const people = latest ?? data
   if (!people?.length) return null
-  const known = people.flatMap((p) => p.asked.map((a) => a.learned).filter(Boolean))
+  const known = [...new Set(people.flatMap((p) => p.asked.map((a) => a.learned).filter(Boolean)))]
   // Where asking is the job the panel starts open, so it has its own remembered state.
   return (
     <Fold id={startOpen ? 'ticket-people-note' : 'ticket-people'} defaultOpen={startOpen} title="Ask the people behind the ticket">
@@ -48,7 +48,7 @@ function One({ person, attempt, answered }: { person: Person; attempt: string; a
     event.preventDefault()
     if (text.trim()) void ask({ text })
   }
-  const unasked = person.questions.filter((q) => !person.asked.some((a) => a.question === q.text))
+  const unasked = person.questions.filter((q) => q.again || !person.asked.some((a) => a.question === q.text))
 
   return (
     <div className="mt-4">

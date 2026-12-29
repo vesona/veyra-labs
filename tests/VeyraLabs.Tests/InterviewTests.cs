@@ -18,7 +18,11 @@ public class InterviewTests
         {
             var questions = Questions(problem);
             Assert.Equal(questions.Length, questions.Select(q => q.Id).Distinct().Count());
-            Assert.Equal(questions.Length, questions.Select(q => q.Answer).Distinct().Count()); // answers tell which were asked
+            var answers = questions.SelectMany(q => q.NotYet.Select(n => n.Answer).Append(q.Answer)).ToArray();
+            Assert.Equal(answers.Length, answers.Distinct().Count()); // answers tell which were asked
+            // Trying it can only report what is graded, or "it works" could be heard on a server that is still broken.
+            var graded = problem.Checks.Where(c => !c.Collateral).Select(c => c.Id).ToHashSet();
+            Assert.All(questions.SelectMany(q => q.NotYet), n => Assert.Contains(n.Check, graded));
             Assert.All(questions, q => Assert.NotEmpty(q.Words));
             Assert.All(questions.Where(q => q.After is not null), q => Assert.Contains(questions, other => other.Id == q.After && other.After is null));
             Assert.All(questions.Where(q => q.Key), q => Assert.NotEqual("", q.Learned));
@@ -40,6 +44,20 @@ public class InterviewTests
         var port = problem.Checks.First(c => c.Id == "health").Args["port"];
         Assert.Contains($"127.0.0.1:{port}/health", Questions(problem).First(q => q.Id == "screen").Answer);
         Assert.DoesNotContain('{', string.Concat(Questions(problem).Select(q => q.Answer + q.Learned)) + problem.TicketNote!.Example);
+    }
+
+    [Fact]
+    public void No_braces_are_left_in_what_is_said()
+    {
+        foreach (var written in Scripted)
+        {
+            var problem = ExerciseLibrary.Instantiate(written, 7);
+            var people = new[] { problem.Interview!.User, problem.Interview.Manager };
+            var said = people.SelectMany(p => p.Questions.SelectMany(q => q.NotYet.Select(n => n.Answer).Append(q.Answer).Append(q.Text).Append(q.Learned))
+                .Append(p.Name).Append(p.Unknown)).Append(problem.Ticket).Append(problem.TicketNote!.Example)
+                .Concat(problem.TicketNote.Points.SelectMany(p => p.Words));
+            Assert.All(said, text => Assert.DoesNotContain('{', text));
+        }
     }
 
     [Theory]

@@ -15,6 +15,8 @@ public sealed record PersonQuestion(string Id, string Text)
 {
     /// <summary>Words that point at it when typed. Only a problem's own questions carry them.</summary>
     [JsonIgnore] public string[] Words { get; init; } = [];
+    /// <summary>Stays on offer after it was asked, because the answer can change.</summary>
+    public bool Again { get; init; }
 }
 public sealed record PersonAsked(string Question, string Answer, string Learned = "");
 /// <summary><c>Id</c> is "user" or "manager".</summary>
@@ -99,7 +101,7 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
     private static (Person, Person, Dictionary<string, string>) FromProblem(Interview interview)
     {
         static Person Show(string id, ScriptedPerson person) => new(id, person.Name, person.Role,
-            person.Questions.Select(q => new PersonQuestion(q.Id, q.Text) { Words = q.Words }).ToArray(), []);
+            person.Questions.Select(q => new PersonQuestion(q.Id, q.Text) { Words = q.Words, Again = q.NotYet.Length > 0 }).ToArray(), []);
         return (Show("user", interview.User), Show("manager", interview.Manager),
             interview.AllQuestions().ToDictionary(q => q.Id, q => q.Answer));
     }
@@ -152,9 +154,18 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
         if (text.Length is 0 or > MaximumQuestion) throw new LabException($"Ask in up to {MaximumQuestion} characters.");
         question ??= await MatchTypedAsync(person, text, cancel);
 
-        var answer = question is null ? NoAnswer(exercise, person) : answers[question.Id];
+        var answer = question is null ? NoAnswer(exercise, person)
+            : question.Again ? await TriedAsync(id, exercise, attempt.Seed, question.Id) : answers[question.Id];
         store.AddEvent(id, AskedPrefix + person.Name, $"{text}\n{answer}");
         return List(id);
+    }
+
+    /// <summary>What somebody says after trying it: the server is checked now, so their answer follows what was done.</summary>
+    private async Task<string> TriedAsync(string id, ExerciseDefinition exercise, int seed, string question)
+    {
+        var written = ExerciseLibrary.Instantiate(exercise, seed).Interview!.AllQuestions().Single(q => q.Id == question);
+        var failing = await attempts.FailingAsync(id, written.NotYet.Select(n => n.Check).ToArray());
+        return written.NotYet.FirstOrDefault(n => failing.Contains(n.Check))?.Answer ?? written.Answer;
     }
 
     private static string NoAnswer(ExerciseDefinition exercise, Person person) => exercise.Interview is not { } interview ? Unknown

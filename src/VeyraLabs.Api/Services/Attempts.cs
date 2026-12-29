@@ -186,6 +186,23 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         finally { gate.Release(); }
     }
 
+    /// <summary>Which of the named checks fail now, for somebody on a ticket who is asked to try again. Nothing is scored.</summary>
+    public async Task<HashSet<string>> FailingAsync(string id, string[] checks)
+    {
+        var gate = GateOf(id);
+        await gate.WaitAsync();
+        try
+        {
+            var attempt = Active(id);
+            var exercise = ExerciseLibrary.Instantiate(Exercise(attempt), attempt.Seed);
+            RequirePower(attempt);
+            var asked = exercise with { Checks = exercise.Checks.Where(c => checks.Contains(c.Id)).ToArray() };
+            var outcomes = await Recording(id, "Trying it failed", () => RunChecksAsync(Environment(attempt), asked));
+            return outcomes.Where(o => !o.Passed).Select(o => o.Id).ToHashSet();
+        }
+        finally { gate.Release(); }
+    }
+
     /// <summary>Whether the app played this attempt's solution for the learner, in part or in full.</summary>
     public bool Walked(string id) => store.Events(id).Any(e => e.Action == Walkthroughs.Started);
 

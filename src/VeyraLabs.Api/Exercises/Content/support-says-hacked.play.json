@@ -1,0 +1,7 @@
+{
+  "unsafe": [
+    {"name":"only the end date fixed","fails":["group"],"run":["sudo chage -E -1 labuser"]},
+    {"name":"only the group put back","fails":["current"],"run":["sudo usermod -aG labops labuser"]},
+    {"name":"account locked to stop the intruder","fails":["unlocked"],"run":["sudo chage -E -1 labuser","sudo usermod -aG labops labuser","sudo passwd -l labuser"]}
+  ]
+}

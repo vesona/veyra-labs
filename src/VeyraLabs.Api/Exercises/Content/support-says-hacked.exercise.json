@@ -1,0 +1,374 @@
+{
+  "id": "support-says-hacked",
+  "extends": "account",
+  "version": 1,
+  "title": "\"We've been hacked\"",
+  "category": "Support",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "ticket": "{boss}, the office manager, writes: \"URGENT. We have been hacked. {who} can't get into the server, and if they have {who}'s account they have everything. Reset all the passwords NOW.\" {who} signs in as labuser. Find out what really happened, get {who} working again, and write the note on the ticket.",
+  "variables": {
+    "boss": [
+      "Martin Reyes",
+      "Helen Brandt",
+      "Omar Said"
+    ]
+  },
+  "learningObjectives": [
+    "Tell what somebody saw from what they concluded",
+    "Get to the person it happened to",
+    "Check every part of an account before closing the ticket"
+  ],
+  "skills": [
+    "support",
+    "users-groups"
+  ],
+  "operations": [
+    {
+      "op": "set_user_expired",
+      "args": {
+        "user": "labuser",
+        "expired": "true"
+      }
+    },
+    {
+      "op": "set_lab_user_group",
+      "args": {
+        "user": "labuser",
+        "group": "labops",
+        "member": "false"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "current",
+      "type": "user_not_expired",
+      "label": "{who} can sign in again"
+    },
+    {
+      "id": "group",
+      "type": "lab_user_in_group",
+      "label": "{who} has the team's access back"
+    }
+  ],
+  "hints": [
+    "Start with what {who} saw on the screen, not with what anybody thinks it means.",
+    "Signing in can be refused for reasons other than the password. Look at each part of the account, and at what {who} needs after signing in.",
+    "sudo chage -l labuser shows the account's dates, and id labuser shows its groups.",
+    "sudo chage -E -1 labuser, then sudo usermod -aG labops labuser"
+  ],
+  "rootCause": "The account had an end date for a contract that has since been extended, and it had been taken out of the team's group. Nothing about it needed an intruder.",
+  "takeaways": [
+    "Ask what was seen before you act on what was concluded.",
+    "Changing every password is disruptive and would not have let this person in. Do it when something points to it.",
+    "An account can be refused sign-in and still have a correct password."
+  ],
+  "cause": "The account had passed its end date and lost its team group",
+  "causeOthers": [
+    "The password was locked after too many wrong attempts",
+    "The login shell had been changed and the password reset",
+    "The home folder had been moved and its owner changed"
+  ],
+  "solution": [
+    "sudo chage -E -1 labuser",
+    "sudo usermod -aG labops labuser"
+  ],
+  "approaches": [
+    {
+      "how": "Remove the end date with chage -E -1.",
+      "when": "When nobody can say yet when the work ends. Ask again, and put a date on it when they can."
+    },
+    {
+      "how": "Set the new end date instead: sudo chage -E 2035-06-30 labuser, with the real date.",
+      "when": "When the new contract has an end. The account then closes by itself on that day.",
+      "solution": [
+        "sudo chage -E 2035-06-30 labuser",
+        "sudo usermod -aG labops labuser"
+      ]
+    }
+  ],
+  "judgment": [
+    {
+      "question": "Before closing, what do you tell the manager about a break-in?",
+      "best": "What you found, and what you did not check",
+      "others": [
+        "That the server is certainly safe to use",
+        "That you will reset all passwords to be safe",
+        "That the cause does not matter now it works"
+      ],
+      "why": "An explanation for one refused sign-in is not proof about everything else. Say what you know and where it stops."
+    }
+  ],
+  "interview": {
+    "user": {
+      "name": "{who}",
+      "role": "records contractor",
+      "unknown": "Sorry, I'm not technical, and now I'm worried. What do you need from me?",
+      "questions": [
+        {
+          "id": "saw",
+          "text": "What exactly happened when you tried to sign in?",
+          "answer": "I typed my password, it thought for a second, and then it said my account has expired and to contact the administrator. Then the window closed.",
+          "words": [
+            "happen",
+            "exactly",
+            "screen",
+            "say",
+            "message",
+            "error",
+            "see",
+            "sign in"
+          ],
+          "learned": "{who} saw a message saying the account has expired.",
+          "key": true
+        },
+        {
+          "id": "password",
+          "text": "Did it say your password was wrong?",
+          "answer": "No, it never said that. It was something about the account.",
+          "words": [
+            "password",
+            "wrong",
+            "rejected",
+            "typed"
+          ],
+          "learned": "The password was not refused as wrong."
+        },
+        {
+          "id": "why",
+          "text": "What makes you think somebody got in?",
+          "answer": "I don't, really. I said it wouldn't let me in, and by the time it reached the corridor we had been hacked.",
+          "words": [
+            "hack",
+            "got in",
+            "somebody",
+            "think",
+            "strange",
+            "suspicious"
+          ],
+          "learned": "{who} saw nothing that points to a break-in.",
+          "key": true
+        },
+        {
+          "id": "last",
+          "text": "When did you last get in?",
+          "answer": "Friday afternoon. I locked my laptop and went home.",
+          "words": [
+            "when",
+            "last",
+            "worked",
+            "since"
+          ],
+          "learned": "It worked on Friday."
+        },
+        {
+          "id": "mail",
+          "text": "Have you had any odd emails or sign-in prompts?",
+          "answer": "Only the one about the car park. Nothing asking for a password.",
+          "words": [
+            "email",
+            "mail",
+            "link",
+            "prompt",
+            "phish",
+            "code"
+          ],
+          "learned": "No suspicious email or prompt reported."
+        },
+        {
+          "id": "needs",
+          "text": "What do you need to do once you're in?",
+          "answer": "Pull the quarter's figures out of the operations team's files. I'm with that team until the audit is done.",
+          "words": [
+            "need",
+            "once",
+            "do you do",
+            "work",
+            "files",
+            "access"
+          ],
+          "learned": "{who} also needs the operations team's files (the group labops).",
+          "key": true
+        },
+        {
+          "id": "try",
+          "text": "Can you try signing in now, and open the team's files?",
+          "answer": "I'm in, and the team files open. Thank you. One of us had better tell {boss}.",
+          "notYet": [
+            {
+              "check": "current",
+              "answer": "Just tried. Same message, my account has expired."
+            },
+            {
+              "check": "group",
+              "answer": "I'm in! But the team folder says \"Permission denied\"."
+            }
+          ],
+          "words": [
+            "try it",
+            "try again",
+            "try signing",
+            "try now",
+            "working now",
+            "works now"
+          ],
+          "learned": "{who} signed in and opened the team's files.",
+          "key": true
+        }
+      ]
+    },
+    "manager": {
+      "name": "{boss}",
+      "role": "office manager",
+      "unknown": "I don't do computers, I do deadlines. What do you need to know?",
+      "questions": [
+        {
+          "id": "seen",
+          "text": "Did you see anything that looks like a break-in?",
+          "answer": "Me? No. {who} couldn't get in, and there was that thing on the news.",
+          "words": [
+            "see",
+            "saw",
+            "break",
+            "hack",
+            "evidence",
+            "anything"
+          ],
+          "learned": "{boss} saw nothing that points to a break-in.",
+          "key": true
+        },
+        {
+          "id": "contract",
+          "text": "Has anything changed about {who}'s job or contract?",
+          "answer": "Their contract was due to end last week. We extended it, and HR sent the paperwork round on Thursday. I didn't think the server would care.",
+          "words": [
+            "change",
+            "contract",
+            "job",
+            "hr",
+            "end",
+            "leaving",
+            "role"
+          ],
+          "learned": "The contract had an end date, and it has been extended.",
+          "key": true
+        },
+        {
+          "id": "access",
+          "text": "What should {who} be able to get to?",
+          "answer": "The operations team's files, same as before. Nothing more than that.",
+          "words": [
+            "access",
+            "able",
+            "get to",
+            "allowed",
+            "team",
+            "files"
+          ],
+          "learned": "{who} belongs with the operations team, and nothing more.",
+          "key": true
+        },
+        {
+          "id": "hold",
+          "text": "Can we leave the other passwords alone while I look?",
+          "answer": "Ten minutes. Then I want to know whether to worry.",
+          "words": [
+            "password",
+            "reset",
+            "leave",
+            "hold",
+            "wait",
+            "everyone"
+          ],
+          "learned": "{boss} will wait ten minutes for what you find."
+        },
+        {
+          "id": "urgent",
+          "text": "What is the deadline?",
+          "answer": "The accountant wants the figures at noon.",
+          "words": [
+            "urgent",
+            "deadline",
+            "when",
+            "soon",
+            "time"
+          ],
+          "learned": "The figures are due at noon."
+        }
+      ]
+    }
+  },
+  "ticketNote": {
+    "points": [
+      {
+        "label": "Who it stopped",
+        "words": [
+          "{who}",
+          "labuser",
+          "contractor"
+        ],
+        "tip": "Name the person and the account, so the next person can match the two."
+      },
+      {
+        "label": "What they saw",
+        "words": [
+          "expired"
+        ],
+        "tip": "Copy what the screen said. It is a fact; the first guess was not."
+      },
+      {
+        "label": "What you found",
+        "words": [
+          "expiry",
+          "expire date",
+          "expiry date",
+          "end date",
+          "labops",
+          "group",
+          "chage"
+        ],
+        "tip": "Say which settings on the account were wrong."
+      },
+      {
+        "label": "What you changed",
+        "words": [
+          "changed",
+          "removed",
+          "added",
+          "set ",
+          "cleared",
+          "extended",
+          "usermod",
+          "gpasswd",
+          "chage -e"
+        ],
+        "tip": "Say what you changed and to what, so it can be undone."
+      },
+      {
+        "label": "About the break-in",
+        "words": [
+          "hack",
+          "break-in",
+          "intrusion",
+          "compromise",
+          "breach"
+        ],
+        "tip": "Say plainly whether anything pointed to one. That is the question the manager asked."
+      },
+      {
+        "label": "How you know it works",
+        "words": [
+          "confirmed",
+          "tested",
+          "signed in",
+          "tried",
+          "checked",
+          "verified"
+        ],
+        "tip": "Say how you know from their side, not only that your command ran."
+      }
+    ],
+    "example": "{who} (labuser) could not sign in: \"account has expired\". The account still had the old contract's end date and was out of the labops group. Contract extension confirmed by {boss}. Removed the end date and added labops back. {who} signed in and opened the team files. Nothing I looked at pointed to a break-in; I did not review sign-in logs for other accounts, and left their passwords as they were."
+  }
+}

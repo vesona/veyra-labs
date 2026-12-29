@@ -265,7 +265,13 @@ public sealed partial class ExerciseLibrary
         string Fill(string text) => Placeholder().Replace(text, m => values.GetValueOrDefault(m.Groups[1].Value, m.Value));
         ScriptedPerson FillPerson(ScriptedPerson person) => person with
         {
-            Questions = person.Questions.Select(q => q with { Answer = Fill(q.Answer), Learned = Fill(q.Learned) }).ToArray(),
+            Name = Fill(person.Name),
+            Unknown = Fill(person.Unknown),
+            Questions = person.Questions.Select(q => q with
+            {
+                Text = Fill(q.Text), Answer = Fill(q.Answer), Learned = Fill(q.Learned),
+                NotYet = q.NotYet.Select(n => n with { Answer = Fill(n.Answer) }).ToArray(),
+            }).ToArray(),
         };
         Dictionary<string, string> FillArgs(Dictionary<string, string> args) => args.ToDictionary(a => a.Key, a => Fill(a.Value));
 
@@ -273,7 +279,7 @@ public sealed partial class ExerciseLibrary
         {
             Ticket = Fill(def.Ticket),
             Interview = def.Interview is not { } talk ? null : new(FillPerson(talk.User), FillPerson(talk.Manager)),
-            TicketNote = def.TicketNote is not { } note ? null : note with { Example = Fill(note.Example) },
+            TicketNote = def.TicketNote is not { } note ? null : new(note.Points.Select(p => p with { Words = p.Words.Select(Fill).ToArray() }).ToArray(), Fill(note.Example)),
             RootCause = Fill(def.RootCause),
             Hints = def.Hints.Select(Fill).ToArray(),
             Solution = def.Solution.Select(Fill).ToArray(),

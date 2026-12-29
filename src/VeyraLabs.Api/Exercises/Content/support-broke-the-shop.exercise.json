@@ -1,0 +1,339 @@
+{
+  "id": "support-broke-the-shop",
+  "version": 1,
+  "title": "\"I think I broke the shop\"",
+  "category": "Support",
+  "difficulty": 2,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "ticket": "A message from Noor, in her first week at the shop, sent at {time}: \"I am so sorry, I think I broke the shop. I kept pressing the button.\" Find out what happened, get it working, and write the note on the ticket.",
+  "variables": {
+    "time": [
+      "10:40",
+      "11:15",
+      "14:05"
+    ]
+  },
+  "learningObjectives": [
+    "Get facts from somebody who is blaming themselves",
+    "Look past what was done last to what was already wrong",
+    "Fix a full filesystem without losing what must be kept"
+  ],
+  "skills": [
+    "support",
+    "log-analysis",
+    "systemd"
+  ],
+  "prerequisites": [
+    "Using sudo"
+  ],
+  "operations": [
+    {
+      "op": "install_session_store"
+    }
+  ],
+  "checks": [
+    {
+      "id": "checkout",
+      "type": "shop_checkout_runs",
+      "label": "An order goes through"
+    },
+    {
+      "id": "inodes",
+      "type": "shop_has_inodes",
+      "label": "Orders keep going through, not only the next one"
+    },
+    {
+      "id": "settings",
+      "type": "shop_settings_kept",
+      "label": "The shop's settings are unchanged",
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Ask what the screen said, word for word. Then find where the server says the same thing.",
+    "A disk can refuse new files while it still has free space. df has more than one way of counting.",
+    "df -i counts files. ls /var/lib/shop/sessions shows what used them all.",
+    "sudo find /var/lib/shop/sessions -name 'sess_*' -delete"
+  ],
+  "rootCause": "Old session files had used every inode of the shop's filesystem, so no new file could be made and no order could be saved. It had been building up for a long time, and Noor was the one at the till when it ran out.",
+  "takeaways": [
+    "The last thing somebody did is where you start looking, not proof of the cause.",
+    "Somebody who feels blamed tells you less. Thank them, and ask what they saw.",
+    "A filesystem can run out of inodes while it has plenty of space: check df -i as well as df -h."
+  ],
+  "cause": "Old files had used every inode, so no new order could be saved",
+  "causeOthers": [
+    "Pressing the button repeatedly had locked the order database",
+    "The checkout service had been stopped by a restart that morning",
+    "The shop's settings file had been saved with the wrong values"
+  ],
+  "solution": [
+    "sudo find /var/lib/shop/sessions -name 'sess_*' -delete"
+  ],
+  "interview": {
+    "user": {
+      "name": "Noor Haddad",
+      "role": "sales assistant, first week",
+      "unknown": "I don't know, sorry. I only started on Monday. What should I look at?",
+      "questions": [
+        {
+          "id": "doing",
+          "text": "That's all right. What were you doing when it happened?",
+          "answer": "A customer was paying for a lamp. I pressed Place order, it didn't work, so I pressed it again. Maybe eight times.",
+          "words": [
+            "doing",
+            "happen",
+            "walk me",
+            "before",
+            "when you"
+          ],
+          "learned": "Noor was placing an order. Pressing again changed nothing.",
+          "key": true
+        },
+        {
+          "id": "screen",
+          "text": "What did it say on the screen?",
+          "answer": "\"Sorry, your order could not be completed.\" And in small grey letters under that, \"No space left on device\".",
+          "words": [
+            "screen",
+            "say",
+            "message",
+            "error",
+            "read",
+            "see",
+            "exact"
+          ],
+          "learned": "The till shows: No space left on device.",
+          "key": true
+        },
+        {
+          "id": "earlier",
+          "text": "Did any orders go through today?",
+          "answer": "The first ones, yes. Then it stopped, and it was me at the till.",
+          "words": [
+            "earlier",
+            "today",
+            "go through",
+            "worked",
+            "orders",
+            "first"
+          ],
+          "learned": "Orders went through earlier today."
+        },
+        {
+          "id": "others",
+          "text": "Is it only your till?",
+          "answer": "Jo tried on the other one and got the same. So it isn't just my hands?",
+          "words": [
+            "only",
+            "other",
+            "till",
+            "anyone",
+            "else",
+            "everyone"
+          ],
+          "learned": "Both tills fail the same way, so it is not how one person used it.",
+          "key": true
+        },
+        {
+          "id": "changed",
+          "text": "Did you change any settings or install anything?",
+          "answer": "No! I don't even know where those are.",
+          "words": [
+            "change",
+            "setting",
+            "install",
+            "click",
+            "download"
+          ],
+          "learned": "Noor changed no settings."
+        },
+        {
+          "id": "waiting",
+          "text": "Thanks, that helps. Is anyone waiting?",
+          "answer": "Three people, and Ben is writing their orders down on paper.",
+          "words": [
+            "waiting",
+            "queue",
+            "customer",
+            "thank"
+          ],
+          "learned": "Orders are being taken on paper."
+        },
+        {
+          "id": "try",
+          "text": "Could you try one order now?",
+          "answer": "It went through, and so did the next one. Oh, thank goodness.",
+          "notYet": [
+            {
+              "check": "checkout",
+              "answer": "I just tried. Same grey words."
+            },
+            {
+              "check": "inodes",
+              "answer": "One went through! Then the next one stopped with the same words."
+            }
+          ],
+          "words": [
+            "try it",
+            "try again",
+            "try one",
+            "try an",
+            "working now",
+            "works now"
+          ],
+          "learned": "Noor placed two orders, and both went through.",
+          "key": true
+        }
+      ]
+    },
+    "manager": {
+      "name": "Ben Okafor",
+      "role": "shop manager",
+      "unknown": "That one's for you, I'm afraid. I just need the tills back.",
+      "questions": [
+        {
+          "id": "seen",
+          "text": "What does your monitoring show?",
+          "answer": "The shop's disk is nearly empty. That's why the message makes no sense to me.",
+          "words": [
+            "monitor",
+            "disk",
+            "space",
+            "show",
+            "dashboard",
+            "alert"
+          ],
+          "learned": "Monitoring shows the shop's disk nearly empty of data.",
+          "key": true
+        },
+        {
+          "id": "server",
+          "text": "Has anything changed on the server lately?",
+          "answer": "Nothing anybody has told me. It has run untouched since the spring.",
+          "words": [
+            "change",
+            "update",
+            "new",
+            "lately",
+            "recent"
+          ],
+          "learned": "Nobody knows of a change. It has run for months."
+        },
+        {
+          "id": "keep",
+          "text": "Is there anything on there I must not lose?",
+          "answer": "The shop's settings. Tax and currency live in there, and if they go, every receipt is wrong.",
+          "words": [
+            "keep",
+            "lose",
+            "delete",
+            "careful",
+            "must not",
+            "important"
+          ],
+          "learned": "The shop's settings must stay as they are.",
+          "key": true
+        },
+        {
+          "id": "cost",
+          "text": "What happens if this takes a while?",
+          "answer": "Card payments can't be taken, and somebody types in every paper order tonight.",
+          "words": [
+            "cost",
+            "urgent",
+            "deadline",
+            "matter",
+            "long",
+            "while"
+          ],
+          "learned": "Card payments are stopped until it works."
+        },
+        {
+          "id": "noor",
+          "text": "Is Noor all right to carry on?",
+          "answer": "She's shaken. If it wasn't something she did, please tell her.",
+          "words": [
+            "noor",
+            "she",
+            "her",
+            "all right",
+            "okay",
+            "fault",
+            "blame"
+          ],
+          "learned": "Ben asks you to tell Noor if it was not her doing.",
+          "key": true
+        }
+      ]
+    }
+  },
+  "ticketNote": {
+    "points": [
+      {
+        "label": "What it stopped",
+        "words": [
+          "till",
+          "order",
+          "customer",
+          "shop"
+        ],
+        "tip": "Say what people could not do, so the next person knows how much it matters."
+      },
+      {
+        "label": "What they saw",
+        "words": [
+          "no space",
+          "could not be completed"
+        ],
+        "tip": "Copy the message exactly. It is what someone will search for when it happens again."
+      },
+      {
+        "label": "What you found",
+        "words": [
+          "inode",
+          "session"
+        ],
+        "tip": "Say what had run out and what used it."
+      },
+      {
+        "label": "What you changed",
+        "words": [
+          "deleted",
+          "removed",
+          "cleared",
+          "cleaned"
+        ],
+        "tip": "Say what you deleted, and what you left alone."
+      },
+      {
+        "label": "How you know it works",
+        "words": [
+          "confirmed",
+          "tested",
+          "went through",
+          "checked",
+          "verified",
+          "placed"
+        ],
+        "tip": "Say how you know from the till, not only that your command ran."
+      },
+      {
+        "label": "What is still to do",
+        "words": [
+          "again",
+          "expire",
+          "timer",
+          "clean-up",
+          "cleanup",
+          "follow up",
+          "follow-up",
+          "schedule"
+        ],
+        "tip": "The cause of the pile is still there. Write down who should look at it."
+      }
+    ],
+    "example": "Both tills stopped taking orders: \"No space left on device\". The shop's filesystem had free space but no free inodes, all used by old session files. Deleted the old session files and left settings.ini alone. Noor placed two orders and both went through. It was not caused by anything she pressed. Follow up: nothing expires old sessions, so this will happen again until something does."
+  }
+}

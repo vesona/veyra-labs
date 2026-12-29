@@ -27,6 +27,10 @@ passed on Windows.
 
 ## For 0.6.5, not released
 
+- **Support calls:** two more (`support-says-hacked`, `support-broke-the-shop`) beside `support-vague-report`, and on
+  all three the person can be asked to try it, with an answer that follows the server. Tried on the simulated server
+  only, by no real beginner, and not on a real VM. The expired-account message is from Red Hat's documentation of
+  Linux-PAM and was not run.
 - **Touch controls** in the 3D places: a stick, drag to look, tap or Use, and terminal keys. Tried only as an emulated
   tablet with software graphics, not on a real one.
 - With a controller, B now closes the lab partner before it goes back a page. Not tried with a real controller.

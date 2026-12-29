@@ -48,7 +48,7 @@ public static class LabPicker
         ("firewall", "firewall"), ("zone", "firewall"), ("dns", "network"), ("database", "network"), ("hosts", "network"),
         ("address", "network"), ("port", "network"), ("remoting", "network"), ("web", "web"), ("proxy", "web"), ("page", "web"),
         ("site", "web"), ("upload", "web"), ("repo", "packages"), ("boot", "boot"), ("reboot", "boot"), ("rival", "boot"),
-        ("exposed", "security"), ("open", "security"), ("audit", "security"), ("everything", "security"),
+        ("exposed", "security"), ("open", "security"), ("audit", "security"), ("everything", "security"), ("hacked", "accounts"), ("shop", "disk"),
     ];
 
     private static readonly Dictionary<string, string> FromSkill = new()

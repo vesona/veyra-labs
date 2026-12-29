@@ -25,7 +25,14 @@ public sealed record ScriptedQuestion(string Id, string Text, string Answer)
     public string Learned { get; init; } = "";
     /// <summary>A question worth asking: named after the job when it was not asked.</summary>
     public bool Key { get; init; }
+    /// <summary>
+    /// For asking somebody to try it: what they say while a check still fails, the first failing one in this order.
+    /// <c>Answer</c> is what they say once all of these pass. It can be asked again and again.
+    /// </summary>
+    public NotYet[] NotYet { get; init; } = [];
 }
+
+public sealed record NotYet(string Check, string Answer);
 
 /// <summary>
 /// What a good ticket note holds. After the job the learner's note is compared by looking for words, never by a model,

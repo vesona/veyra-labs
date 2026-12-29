@@ -40,9 +40,12 @@ plays it through the app. Add wrong fixes that must be refused to `<id>.play.jso
 - `approaches`, only for more than one sound fix: `[{ "how": "", "when": "", "solution": [""] }]`. Each is tested.
 - `judgment`, for difficulty 4: `[{ "question": "", "best": "", "others": [""], "why": "" }]`. Asked after submitting,
   unscored: order of work, risk, what to tell the user. See `inventory-port-and-firewall.exercise.json`.
-- `interview` and `ticketNote`, for a problem that is about asking: `support-vague-report.exercise.json` is the example.
+- `interview` and `ticketNote`, for a problem that is about asking: `support-vague-report.exercise.json` is the example,
+  and `support-says-hacked` and `support-broke-the-shop` are two different kinds of caller.
   `interview` writes what the two people say: each question has `id`, `text`, `answer`, `words` (to match it when typed)
   and may have `after` (a follow-up), `learned` (kept under "What you know") and `key` (named afterwards if not asked).
+  A question that asks somebody to try it takes `notYet`: what they say while a check still fails, first failing one
+  wins, and `answer` is what they say once all pass. It checks the server, so it can be asked again.
   Include questions that lead nowhere. `ticketNote` lists what a note holds (`label`, `words`, `tip`) and an `example`.
   The feedback only looks for those words, so keep them specific.
 - `layers: true`, for a network fault: after the job the learner sees which of name, way, listening, firewall and

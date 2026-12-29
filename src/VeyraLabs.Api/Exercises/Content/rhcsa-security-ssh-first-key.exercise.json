@@ -1,0 +1,60 @@
+{
+  "id": "rhcsa-security-ssh-first-key",
+  "os": "rocky",
+  "version": 1,
+  "title": "Your first SSH key",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "ssh"
+  ],
+  "skills": [
+    "ssh",
+    "keys"
+  ],
+  "ticket": "SSH lets you log in to another machine. A key can replace the password: it is a pair of files, a private one that stays on servera and a public one that goes to serverb. Let student on servera log in to student@serverb with a key and no passphrase. 1: make the key pair. 2: copy the public key to serverb. 3: log in to check, then type exit. student's password on serverb is student.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_plain",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "login",
+      "type": "rhcsa_tools_key_login",
+      "label": "ssh from student on servera to serverb needs nothing typed",
+      "args": {
+        "user": "student",
+        "host": "serverb"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Make an SSH key pair",
+    "Put a public key on another machine"
+  ],
+  "hints": [
+    "Run these as student, without sudo: the key belongs to the person who logs in.",
+    "One command makes the key pair and another copies the public half to a server.",
+    "ssh-keygen makes the pair; press Enter at each question. ssh-copy-id takes user@machine.",
+    "ssh-keygen ; ssh-copy-id student@serverb ; ssh student@serverb ; exit"
+  ],
+  "rootCause": "serverb did not yet hold a key of student.",
+  "takeaways": [
+    "The public key ends in .pub. Never copy the other one away.",
+    "The first time, ssh asks whether you trust the machine: answer yes.",
+    "Prove it: how do you know no password is needed? ssh -o BatchMode=yes student@serverb true, then echo $? shows 0."
+  ],
+  "solution": [
+    "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519",
+    "ssh-copy-id student@serverb",
+    "yes",
+    "student"
+  ],
+  "cause": "A first SSH key"
+}

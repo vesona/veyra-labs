@@ -1,0 +1,97 @@
+{
+  "id": "rhcsa-deploy-first-cron",
+  "os": "rocky",
+  "version": 1,
+  "title": "Your first scheduled job",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "cron",
+    "scheduling"
+  ],
+  "ticket": "cron runs commands on a timetable. Each user has a table of jobs, called a crontab, and each line is five time fields and then a command. Make the script /usr/local/bin/{name} run as {user} every day at 22:30. Keep the job that {user} already has. 1: look at the table. 2: add your line. 3: look again.",
+  "variables": {
+    "user": [
+      "lina",
+      "marek"
+    ],
+    "name": [
+      "usage-report",
+      "stock-export"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_system_user",
+      "args": {
+        "name": "{user}"
+      }
+    },
+    {
+      "op": "rhcsa_system_crontab",
+      "args": {
+        "user": "{user}"
+      }
+    },
+    {
+      "op": "rhcsa_system_script",
+      "args": {
+        "name": "{name}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "job",
+      "type": "rhcsa_system_cron",
+      "label": "The script runs as {user} every day at 22:30",
+      "args": {
+        "user": "{user}",
+        "path": "/usr/local/bin/{name}",
+        "minute": "30",
+        "hour": "22",
+        "days": "0-6"
+      }
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_system_cron_line",
+      "label": "{user}'s cleanup job is still there",
+      "args": {
+        "user": "{user}",
+        "path": "/usr/bin/find"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Read a user's crontab",
+    "Add a daily job"
+  ],
+  "hints": [
+    "The five time fields are, in order: minute, hour, day of the month, month and day of the week. A star means every one.",
+    "The command is crontab. It can list or edit the table of another user when you run it with sudo.",
+    "sudo crontab -u {user} -l lists the table and -e edits it. For 22:30 every day the minute is 30, the hour is 22 and the other three are stars.",
+    "Run sudo crontab -u {user} -e, add the line 30 22 * * * /usr/local/bin/{name}, save, then run sudo crontab -u {user} -l"
+  ],
+  "rootCause": "The script had no line in the user's crontab.",
+  "takeaways": [
+    "The order is minute, hour, day of month, month, day of week.",
+    "crontab -e edits the whole table, so leave the other lines alone.",
+    "Prove it: how do you know it will run after a restart? sudo crontab -u USER -l, and systemctl is-enabled crond."
+  ],
+  "solution": [
+    "sudo crontab -u {user} -l > /tmp/jobs",
+    "echo '30 22 * * * /usr/local/bin/{name}' >> /tmp/jobs",
+    "sudo crontab -u {user} /tmp/jobs",
+    "sudo crontab -u {user} -l"
+  ],
+  "cause": "A first scheduled job"
+}

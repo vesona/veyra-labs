@@ -1,0 +1,60 @@
+{
+  "id": "rhcsa-tools-first-archive",
+  "os": "rocky",
+  "version": 1,
+  "title": "Your first backup archive",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "tar",
+    "compression"
+  ],
+  "ticket": "An archive is one file that holds many files, and compression makes it smaller. 1: make the folder /root/backup. 2: put all of /srv/webapp into the archive /root/backup/first.tar.gz, compressed with gzip. 3: list what is inside it to check your work.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_archive",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "web",
+      "type": "rhcsa_tools_archive_holds",
+      "label": "first.tar.gz is a gzip tar of the whole folder",
+      "args": {
+        "path": "/root/backup/first.tar.gz",
+        "kind": "gzip",
+        "source": "/srv/webapp"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Make a compressed archive",
+    "List what an archive holds"
+  ],
+  "hints": [
+    "One program makes, lists and unpacks archives. /root belongs to the administrator, so you need sudo.",
+    "The program is tar. Its options say what to do, which compression to use and the file name.",
+    "tar -c creates, -z uses gzip, -f names the archive, and -t lists what is inside.",
+    "sudo mkdir /root/backup ; sudo tar -czf /root/backup/first.tar.gz /srv/webapp ; sudo tar -tf /root/backup/first.tar.gz"
+  ],
+  "rootCause": "Nothing was broken: the folder had no backup yet.",
+  "takeaways": [
+    "-f must be followed by the archive's name.",
+    "The .tar.gz ending is a promise: use -z so that it is true.",
+    "Prove it: how do you know the backup can be used? sudo tar -tf lists it, and file shows its compression."
+  ],
+  "solution": [
+    "sudo mkdir /root/backup",
+    "sudo tar -czf /root/backup/first.tar.gz /srv/webapp",
+    "sudo tar -tf /root/backup/first.tar.gz"
+  ],
+  "cause": "A first archive"
+}

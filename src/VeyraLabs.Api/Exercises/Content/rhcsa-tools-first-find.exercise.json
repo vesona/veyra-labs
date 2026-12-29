@@ -1,0 +1,59 @@
+{
+  "id": "rhcsa-tools-first-find",
+  "os": "rocky",
+  "version": 1,
+  "title": "Find the big files",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "find",
+    "files"
+  ],
+  "ticket": "The disk that holds /srv/projects is filling up. Find every file under /srv/projects that is bigger than 10 KiB, and save their full paths, one on each line, in /root/large-files.txt. Some folders there are closed to you, so search as the administrator, with sudo.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_find",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "list",
+      "type": "rhcsa_tools_large_list",
+      "label": "large-files.txt lists exactly the big files"
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_tools_projects_kept",
+      "label": "The project files are still there",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Search a folder for files by size",
+    "Save the result in a file that only root may write"
+  ],
+  "hints": [
+    "There is a command that searches a folder and everything below it.",
+    "The command is find: first the folder, then what a file must be. It can test the type and the size.",
+    "-type f means files only, and -size +10k means bigger than 10 KiB. To write into /root, send the output to sudo tee.",
+    "sudo find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt"
+  ],
+  "rootCause": "Nothing was broken: the job was to find files by their size.",
+  "takeaways": [
+    "+10k means more than 10 KiB, -10k means less.",
+    "sudo does not apply to > , so use sudo tee to write a protected file.",
+    "Prove it: how do you know the list is right? Run sudo find with -exec ls -lh {} + and compare the sizes."
+  ],
+  "solution": [
+    "sudo find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt"
+  ],
+  "cause": "Finding files by size"
+}

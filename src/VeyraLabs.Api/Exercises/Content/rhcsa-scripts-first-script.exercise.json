@@ -1,0 +1,67 @@
+{
+  "id": "rhcsa-scripts-first-script",
+  "os": "rocky",
+  "version": 1,
+  "title": "Your first script",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands"
+  ],
+  "skills": [
+    "scripts"
+  ],
+  "ticket": "A script is a file of commands that runs as one program. 1: create the file /usr/local/bin/greet. Its first line says which program reads it: #!/bin/bash. 2: make it print \"Hello, \" and then the word it was given, so that \"greet student\" prints \"Hello, student\". 3: make the file executable, which means it can be run as a program.",
+  "operations": [
+    {
+      "op": "rhcsa_server",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "student",
+      "type": "rhcsa_first_script",
+      "label": "greet student prints \"Hello, student\"",
+      "args": {
+        "path": "/usr/local/bin/greet",
+        "arg": "student",
+        "says": "Hello,+student"
+      }
+    },
+    {
+      "id": "team",
+      "type": "rhcsa_first_script",
+      "label": "It greets any other word too",
+      "args": {
+        "path": "/usr/local/bin/greet",
+        "arg": "team",
+        "says": "Hello,+team"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Write a script that uses the word it was given",
+    "Make a script executable"
+  ],
+  "hints": [
+    "Inside a script, the first word typed after its name is called $1.",
+    "echo prints text. A file in /usr/local/bin needs sudo to edit. chmod changes whether a file can be run.",
+    "Put two lines in the file: #!/bin/bash and then echo with \"Hello, $1\" in double quotes. Then chmod +x the file.",
+    "printf '#!/bin/bash\\necho \"Hello, $1\"\\n' | sudo tee /usr/local/bin/greet ; sudo chmod +x /usr/local/bin/greet ; greet student"
+  ],
+  "rootCause": "Nothing was broken: a script is commands in a file that may be run.",
+  "takeaways": [
+    "$1 is the first argument, $2 the second.",
+    "Double quotes let $1 be replaced; single quotes keep it as typed.",
+    "Prove it: how do you know it runs as a command? ls -l shows an x in its permissions, and greet with two different words shows both."
+  ],
+  "solution": [
+    "printf '#!/bin/bash\\necho \"Hello, $1\"\\n' | sudo tee /usr/local/bin/greet",
+    "sudo chmod +x /usr/local/bin/greet"
+  ],
+  "cause": "A first script"
+}

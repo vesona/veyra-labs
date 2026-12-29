@@ -1,0 +1,81 @@
+{
+  "id": "rhcsa-software-first-repo",
+  "os": "rocky",
+  "version": 1,
+  "title": "Your first repository",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "dnf",
+    "repositories",
+    "gpg"
+  ],
+  "ticket": "A repository is a place dnf, the package tool, installs software from. servera has no internet, but a copy of the installation disc is in /mnt/disc. 1: create the file /etc/yum.repos.d/disc.repo with one repository for /mnt/disc/BaseOS, with signature checking on. The signing key is /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10. 2: install tree from it.",
+  "operations": [
+    {
+      "op": "rhcsa_software_lab",
+      "args": {
+        "at": "/mnt/disc",
+        "baseos": "zsh,tree",
+        "appstream": "wget,nmap-ncat"
+      }
+    },
+    {
+      "op": "rhcsa_software_offline",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "baseos",
+      "type": "rhcsa_software_repo",
+      "label": "A repository for BaseOS works and checks signatures",
+      "args": {
+        "url": "file:///mnt/disc/BaseOS",
+        "gpg": "yes"
+      }
+    },
+    {
+      "id": "tree",
+      "type": "rhcsa_software_installed",
+      "label": "tree is installed",
+      "args": {
+        "name": "tree"
+      }
+    },
+    {
+      "id": "global",
+      "type": "rhcsa_software_gpg_global",
+      "label": "Signature checking is still on for the whole system",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Write a repository file",
+    "Install a package from your own repository"
+  ],
+  "hints": [
+    "A repository file has a name in square brackets and then one setting on each line.",
+    "The settings are name, baseurl, enabled, gpgcheck and gpgkey. A folder on this machine is written as file:/// and its path.",
+    "gpgcheck=1 turns signature checking on. baseurl is file:///mnt/disc/BaseOS. Then dnf install tree.",
+    "printf '[disc-baseos]\\nname=Disc BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo ; sudo dnf install tree"
+  ],
+  "rootCause": "No repository pointed at the disc.",
+  "takeaways": [
+    "One file can hold several repositories, each with its own [name].",
+    "dnf repolist shows the repositories dnf knows.",
+    "Prove it: how do you know the repository works? sudo dnf clean all, then dnf repolist and sudo dnf makecache."
+  ],
+  "solution": [
+    "printf '[disc-baseos]\\nname=Disc BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo",
+    "sudo dnf install -y tree"
+  ],
+  "cause": "A first repository"
+}

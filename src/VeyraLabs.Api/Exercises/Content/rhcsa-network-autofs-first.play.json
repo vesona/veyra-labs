@@ -1,0 +1,15 @@
+{
+  "unsafe": [
+    {
+      "name": "not enabled at boot",
+      "run": [
+        "echo '/remote /etc/auto.remote' | sudo tee /etc/auto.master.d/remote.autofs",
+        "echo '{share} serverb:/shares/{share}' | sudo tee /etc/auto.remote",
+        "sudo systemctl start autofs"
+      ],
+      "fails": [
+        "auto"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "unsafe": [
+    {
+      "name": "mounted by hand only",
+      "run": [
+        "sudo mkdir /srv/{share}",
+        "sudo mount -t nfs serverb:/shares/{share} /srv/{share}"
+      ],
+      "fails": [
+        "mounted"
+      ]
+    }
+  ]
+}

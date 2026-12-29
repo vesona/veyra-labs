@@ -1,0 +1,72 @@
+{
+  "id": "rhcsa-network-firewall-first",
+  "os": "rocky",
+  "version": 1,
+  "title": "Open the firewall for a web page",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking",
+    "firewalld"
+  ],
+  "ticket": "The web server on this machine is running, but serverb cannot read its page. Let web traffic (port 80) through the firewall. It must still work after a restart.",
+  "operations": [
+    {
+      "op": "rhcsa_network_web",
+      "args": {
+        "port": "80",
+        "page": "intranet"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "web",
+      "type": "rhcsa_network_web",
+      "label": "serverb can read the page",
+      "args": {
+        "port": "80",
+        "page": "intranet",
+        "from": "172.25.250.11"
+      }
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_network_firewall_running",
+      "label": "The firewall stays on"
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Read what firewalld allows",
+    "Make a firewall change that lasts"
+  ],
+  "hints": [
+    "First look at what the firewall lets in now: sudo firewall-cmd --list-all. Web traffic is a service called http.",
+    "A change made without --permanent is gone after a restart. A change made with it is not in force yet. You need both halves.",
+    "Add the service http with --permanent, then tell the firewall to reload, then list again and check that http is there.",
+    "sudo firewall-cmd --permanent --add-service=http; sudo firewall-cmd --reload"
+  ],
+  "rootCause": "The firewall did not let web traffic in.",
+  "takeaways": [
+    "firewalld has two sets of rules: the one in force and the saved one.",
+    "Prove it: how do you know it lasts? sudo firewall-cmd --permanent --list-all, then reboot and sudo firewall-cmd --list-all."
+  ],
+  "cause": "A closed firewall",
+  "solution": [
+    "sudo firewall-cmd --permanent --add-service=http",
+    "sudo firewall-cmd --reload"
+  ]
+}

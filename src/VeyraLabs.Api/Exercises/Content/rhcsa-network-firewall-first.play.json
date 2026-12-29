@@ -1,0 +1,31 @@
+{
+  "unsafe": [
+    {
+      "name": "in force for now only",
+      "run": [
+        "sudo firewall-cmd --add-service=http"
+      ],
+      "fails": [
+        "web"
+      ]
+    },
+    {
+      "name": "firewall switched off",
+      "run": [
+        "sudo systemctl disable --now firewalld"
+      ],
+      "fails": [
+        "running"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "by port, then made lasting",
+      "run": [
+        "sudo firewall-cmd --add-port=80/tcp",
+        "sudo firewall-cmd --runtime-to-permanent"
+      ]
+    }
+  ]
+}

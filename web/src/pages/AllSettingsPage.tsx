@@ -180,7 +180,7 @@ function Control({ setting: s, value, change }: { setting: Setting; value: Value
     const chosen = String(value).split(' ').filter(Boolean)
     // Ticking one puts it at the end; the desktop itself moves them about.
     return <fieldset id={id} aria-describedby={described} className="m-0 flex flex-col border-0 p-0 text-sm">
-      {s.options!.map((o) => <label key={String(o.value)} className="flex items-center gap-2"><input type="checkbox" checked={chosen.includes(String(o.value))}
+      {s.options!.map((o) => <label key={String(o.value)} className="flex min-h-6 items-center gap-2"><input type="checkbox" checked={chosen.includes(String(o.value))}
         onChange={(e) => change((e.target.checked ? [...chosen, String(o.value)] : chosen.filter((c) => c !== o.value)).join(' '))} />{o.label}</label>)}
     </fieldset>
   }

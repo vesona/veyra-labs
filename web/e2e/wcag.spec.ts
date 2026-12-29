@@ -1,4 +1,4 @@
-// Pages and working screens are checked against the WCAG 2.1 A and AA rules a program can decide, in both themes.
+// Pages and working screens are checked against the WCAG 2.2 A and AA rules a program can decide, in both themes.
 // Its name sorts last on purpose: the files share one database, and the others expect to start from an empty one.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
@@ -51,7 +51,7 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
 async function violations(page: Page, name: string) {
   // Lets the page's own data arrive. A page that keeps asking for something is checked after three seconds.
   await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {})
-  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   return result.violations.flatMap((v) => v.nodes.slice(0, 4)
     .map((n) => `${name}: ${v.id} (${v.nodes.length}) ${n.target.join(' ')} ${n.any[0]?.message ?? n.all[0]?.message ?? ''}`))
 }
@@ -60,6 +60,8 @@ async function violations(page: Page, name: string) {
 // done one look at a time, so two never start the same work at once.
 test('no accessibility violations, light and dark at 1280px and light at 390px', async ({ browser, baseURL, request }) => {
   test.setTimeout(240_000)
+  // The app is dark until told otherwise, so without this the light looks would be checked in dark.
+  await request.patch('/api/preferences', { data: { theme: 'system' } })
   // Every page asks which models there are. With none listening that takes two seconds or more and requests queue
   // behind each other, so the page never went quiet. Ask once and give every page that same answer.
   const models = await (await request.get('/api/ai/models')).text()
@@ -87,4 +89,33 @@ test('no accessibility violations, light and dark at 1280px and light at 390px',
     await page.context().close()
   }
   expect(found.sort()).toEqual([])
+})
+
+// The study plan, a mock exam and its result need Rocky Linux chosen, so they come last.
+test('no accessibility violations in the RHCSA screens', async ({ browser, baseURL, request }) => {
+  test.setTimeout(120_000)
+  await request.patch('/api/preferences', { data: { theme: 'system', system: 'rocky' } })
+  const exam = await (await request.post('/api/attempts', { data: { exerciseId: 'rhcsa-exam-1' } })).json() as { id: string }
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 800 }, colorScheme: 'light', reducedMotion: 'reduce' })
+  const page = await context.newPage(), found: string[] = []
+  const both = async (name: string) => {
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      found.push(...await violations(page, `${colorScheme} ${name}`))
+    }
+  }
+  await page.goto('/')
+  await page.getByText('Set your exam date and hours').click()
+  await both('study plan')
+  await page.goto(`/attempts/${exam.id}`)
+  await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+  await both('mock exam')
+  await page.getByRole('button', { name: 'Hand in' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Hand in' }).click()
+  await expect(page.getByRole('heading', { name: /tasks passed/ })).toBeVisible({ timeout: 40_000 })
+  // The button that was pressed is gone, so the keyboard starts again at the result.
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+  await both('mock exam result')
+  await context.close()
+  expect(found).toEqual([])
 })

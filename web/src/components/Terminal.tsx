@@ -190,7 +190,9 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
         setStatus('connected')
         // In a desktop window it takes the keyboard only if the window already has it, so it never jumps in front.
         const window = host.current?.closest('[data-window]')
-        if (!window || window.contains(document.activeElement)) term.focus()
+        // Below the edge of a small or zoomed screen it does not take it either: typing would go where nobody can see.
+        const seen = (host.current?.getBoundingClientRect().top ?? 0) < innerHeight
+        if (window ? window.contains(document.activeElement) : seen) term.focus()
       })
       .catch((error: Error) => {
         if (disposed) return
@@ -220,7 +222,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
         {message && <span role="alert" className="min-w-0 text-[#cf5f45]">{message}</span>}
         {/* Keyboard keys: fingers get their own row under the screen. */}
         {!fingers() && (short || machine ? <span className="ml-auto"><Hint about="the list of keys">Ctrl+C copies a selection, Ctrl+V pastes, and Ctrl+Shift+F then Shift+Tab leaves the terminal.</Hint></span>
-          : <span className="ml-auto hidden sm:inline">Ctrl+C copies a selection · Ctrl+V pastes<span className="hidden lg:inline"> · To leave: Ctrl+Shift+F, then Shift+Tab</span></span>)}
+          : <span className="ml-auto"><span className="hidden lg:inline">Ctrl+C copies a selection · Ctrl+V pastes · </span>To leave: Ctrl+Shift+F, then Shift+Tab</span>)}
         <span className="sr-only">Tab is used by the shell. To leave the terminal press Control Shift F, then Shift Tab.</span>
         <Button size="sm" variant="ghost" className={cn('text-inherit hover:text-inherit max-sm:ml-auto', fingers() && 'ml-auto')} aria-expanded={finding}
           title="Find in the terminal (Ctrl+Shift+F)" onClick={() => (finding ? closeFind() : setFinding(true))}>

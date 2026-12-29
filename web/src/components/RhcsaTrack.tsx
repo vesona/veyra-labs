@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { post, useApi, type Attempt, type Exercise } from '../lib/api'
 import type { LessonList } from '../lib/lessons'
@@ -44,6 +45,19 @@ function paceText({ left, available, state, starts, needs, dayHours }: Pace) {
   return `${begin}${size}${days(left)} of the plan left. Before your exam you have time for ${room}.`
 }
 
+/** A date box. While a year is being typed it passes through years such as 0002, which are not sent on. */
+function DateBox({ value, change }: { value: string; change: (date: string) => void }) {
+  const [typed, setTyped] = useState(value)
+  useEffect(() => setTyped(value), [value])
+  return (
+    <input type="date" value={typed} onChange={(e) => {
+      const date = e.target.value
+      setTyped(date)
+      if (!date || date >= '2000') change(date)
+    }} />
+  )
+}
+
 /** The learner's own dates and study time. They are settings, shown here where they matter. */
 function Dates({ saved }: { saved: () => void }) {
   const { prefs, set, saved: written } = usePrefs()
@@ -55,8 +69,8 @@ function Dates({ saved }: { saved: () => void }) {
   return (
     <Fold id="study-dates" title={prefs.examDate ? `Exam on ${dayName(prefs.examDate)}` : 'Set your exam date and study time'} titleClassName="text-sm">
       <div className="flex flex-wrap gap-x-5 gap-y-2 py-2 text-sm">
-        <label className="flex flex-col">Start date<input type="date" value={prefs.studyStart} onChange={(e) => change({ studyStart: e.target.value })} /></label>
-        <label className="flex flex-col">Exam date, if you have one<input type="date" value={prefs.examDate} onChange={(e) => change({ examDate: e.target.value })} /></label>
+        <label className="flex flex-col">Start date<DateBox value={prefs.studyStart} change={(studyStart) => change({ studyStart })} /></label>
+        <label className="flex flex-col">Exam date, if you have one<DateBox value={prefs.examDate} change={(examDate) => change({ examDate })} /></label>
         <label className="flex flex-col">Hours a day<input type="number" min={0} max={16} step={0.5} className="w-24" value={prefs.studyHours || ''}
           onChange={(e) => change({ studyHours: Math.min(16, Math.max(0, Math.round(Number(e.target.value) * 2) / 2)) })} /></label>
         <label className="flex flex-col">Days a week<input type="number" min={1} max={7} step={1} className="w-24" value={prefs.studyDays}
@@ -189,19 +203,21 @@ function Topic({ name, list, marks }: { name: string; list: Exercise[]; marks: M
         <b>{name}</b>
         {next && <span className="block text-sm text-muted">Next: <Link to={taskLink(next.id)} className="link">{next.title}</Link></span>}
       </span>
-      <span className="order-last col-span-2 flex flex-wrap gap-1" role="list" aria-label={`${name}, tasks by step`}>
+      <ul className="order-last col-span-2 flex flex-wrap gap-1" aria-label={`${name}, tasks by step`}>
         {list.map((e) => {
           const mark = marks.get(e.id) ?? (e.solved ? 'help' : undefined)
           const state = mark ? SQUARES[mark].says : 'not solved'
           return (
-            <Link key={e.id} role="listitem" to={taskLink(e.id)} title={`Step ${e.difficulty} of 4: ${e.title}, ${state}`}
-              aria-label={`Step ${e.difficulty}: ${e.title}, ${state}`}
-              className={cn('grid h-6 w-6 place-items-center border text-xs', mark ? SQUARES[mark].look : 'border-rule text-muted')}>
-              {e.difficulty}
-            </Link>
+            <li key={e.id}>
+              <Link to={taskLink(e.id)} title={`Step ${e.difficulty} of 4: ${e.title}, ${state}`}
+                aria-label={`Step ${e.difficulty}: ${e.title}, ${state}`}
+                className={cn('grid h-6 w-6 place-items-center border text-xs', mark ? SQUARES[mark].look : 'border-rule text-muted')}>
+                {e.difficulty}
+              </Link>
+            </li>
           )
         })}
-      </span>
+      </ul>
       <span className="text-right text-sm text-muted tabular-nums">{solved} of {list.length}</span>
     </li>
   )

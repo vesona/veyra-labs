@@ -63,7 +63,7 @@ export function ShiftReport({ title, job, results, summary, timeline, stopped, w
     <div data-pad-screen style={desk ? undefined : green} className={`${desk ? 'bg-black/60' : 'night-hud bg-[#101722]/95'} absolute inset-0 z-40 flex justify-center overflow-y-auto p-4 sm:p-8`} data-lenis-prevent>
       <section aria-label="Shift report" className="h-max w-full max-w-4xl rounded-lg border border-line bg-surface shadow-2xl">
         <header className="flex items-center justify-between rounded-t-lg bg-sunk px-4 py-2 text-sm font-semibold">
-          <span>Shift report</span><button type="button" onClick={close} aria-label="Close the report" className="cursor-pointer px-2">✕</button>
+          <span>Shift report</span><button type="button" onClick={close} onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'nearest' })} aria-label="Close the report" className="cursor-pointer px-2">✕</button>
         </header>
         <div className="flex flex-col gap-3 p-5 sm:p-7">
           <h2 className="font-serif text-2xl font-semibold">{title}</h2>

@@ -331,7 +331,7 @@ function Room({ story }: { story: Case }) {
       {open === 'brief' && (
         <Sheet label="The call" title={story.title}>
           <p>{story.brief}</p>
-          <p className="text-sm">{Object.values(cases).filter((c) => c !== story).map((c) => <Link key={c.title} to={`/case/${c.exercise?.id ?? c.id}`} className="link block">Also at {place.name.toLowerCase()}: {c.title}</Link>)}</p>
+          <p className="text-sm">{Object.values(cases).filter((c) => c !== story).map((c) => <Link key={c.title} to={`/case/${c.exercise?.id ?? c.id}`} className="link block py-0.5">Also at {place.name.toLowerCase()}: {c.title}</Link>)}</p>
           <p className="text-sm text-muted">If something gets an outline when you look at it, you can read or use it. You can talk to people too, and {fingers() ? 'the Phone button' : keyName('p')} opens your phone. {story.questions.length ? `Read at least ${story.enough} things, then say what you think is wrong in the notebook.` : 'The work is done at the server and on the laptop.'}</p>
           <Button onClick={() => setOpen(undefined)}>Go in</Button>
         </Sheet>

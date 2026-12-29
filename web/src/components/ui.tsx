@@ -7,7 +7,7 @@ import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { clsx, type ClassValue } from 'clsx'
 import { Search, X } from 'lucide-react'
-import { Fragment, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Fragment, useRef, type ComponentProps, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { difficultyName } from '../lib/api'
 import { Chevron, useRemembered } from './disclosure'
@@ -31,7 +31,7 @@ const button = cva(
 )
 
 export function Button({ className, variant, size, asChild, ...props }:
-  ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof button> & { asChild?: boolean }) {
+  ComponentProps<'button'> & VariantProps<typeof button> & { asChild?: boolean }) {
   const Component = asChild ? Slot : 'button'
   return <Component className={cn(button({ variant, size }), className)} {...props} />
 }

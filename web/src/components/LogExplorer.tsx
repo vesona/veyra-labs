@@ -189,12 +189,12 @@ function Row({ event, marked, open, toggle, addTerm, around, jump, actions, lead
               <button type="button" className="link ml-3 cursor-pointer" onClick={() => around(event)}>Show what else {event.host} logged then</button>
             </p>
             {lead?.(event)}
-            <dl className="mt-1 grid grid-cols-[minmax(7rem,12rem)_minmax(0,1fr)] gap-x-3 font-mono text-xs leading-5">
+            <dl className="mt-1 grid grid-cols-[minmax(7rem,12rem)_minmax(0,1fr)] gap-x-3 font-mono text-xs leading-6">
               {event.fields.map((f) => (
                 <Fragment key={f.name}>
                   <dt className="truncate text-muted">{f.name}</dt>
                   <dd className="break-all">
-                    {f.value ? <button type="button" className="cursor-pointer text-left hover:underline" title="Search for this value" onClick={() => addTerm(f.name, f.value)}>{f.value}</button> : '–'}
+                    {f.value ? <button type="button" className="min-w-6 cursor-pointer text-left hover:underline" title="Search for this value" onClick={() => addTerm(f.name, f.value)}>{f.value}</button> : '–'}
                   </dd>
                 </Fragment>
               ))}

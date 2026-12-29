@@ -60,9 +60,6 @@
       }
     },
     {
-      "op": "rhcsa_software_offline"
-    },
-    {
       "op": "rhcsa_software_flatpak_lab",
       "args": {
         "at": "web"
@@ -106,7 +103,7 @@
       "op": "rhcsa_selinux_web",
       "args": {
         "root": "/var/www/html",
-        "port": "80"
+        "port": "8008"
       }
     },
     {
@@ -130,6 +127,9 @@
     },
     {
       "op": "rhcsa_tools_archive"
+    },
+    {
+      "op": "rhcsa_software_offline"
     }
   ],
   "checks": [
@@ -229,7 +229,8 @@
       "label": "The file system is about 512 MiB",
       "args": {
         "folder": "/mnt/transfer",
-        "min": "480"
+        "min": "480",
+        "max": "560"
       }
     },
     {
@@ -336,6 +337,25 @@
     },
     {
       "id": "sudo-4",
+      "type": "rhcsa_accounts_sudo",
+      "label": "research may not add accounts",
+      "args": {
+        "user": "dana",
+        "command": "/usr/sbin/useradd",
+        "allowed": "no"
+      }
+    },
+    {
+      "id": "sudo-5",
+      "type": "rhcsa_accounts_sudo_group",
+      "label": "The rule is the group's",
+      "args": {
+        "group": "research",
+        "command": "/usr/bin/systemctl"
+      }
+    },
+    {
+      "id": "sudo-6",
       "type": "rhcsa_accounts_sudoers",
       "label": "The sudo rules are valid"
     },
@@ -513,47 +533,12 @@
     },
     {
       "id": "grep-1",
-      "type": "rhcsa_system_file_has",
-      "label": "The nologin accounts are listed",
+      "type": "rhcsa_tools_lines_ending",
+      "label": "Exactly the nologin lines are listed",
       "args": {
         "path": "/root/nologin.txt",
-        "text": ":/sbin/nologin"
-      }
-    },
-    {
-      "id": "grep-2",
-      "type": "rhcsa_system_file_lacks",
-      "label": "No other accounts are listed",
-      "args": {
-        "path": "/root/nologin.txt",
-        "text": ":/bin/bash"
-      }
-    },
-    {
-      "id": "grep-3",
-      "type": "rhcsa_system_file_has",
-      "label": "chrony is listed",
-      "args": {
-        "path": "/root/nologin.txt",
-        "text": "chrony:x:"
-      }
-    },
-    {
-      "id": "grep-4",
-      "type": "rhcsa_system_file_has",
-      "label": "polkitd is listed",
-      "args": {
-        "path": "/root/nologin.txt",
-        "text": "polkitd:x:"
-      }
-    },
-    {
-      "id": "grep-5",
-      "type": "rhcsa_system_file_has",
-      "label": "systemd-oom is listed",
-      "args": {
-        "path": "/root/nologin.txt",
-        "text": "systemd-oom:x:"
+        "source": "/etc/passwd",
+        "ending": ":/sbin/nologin"
       }
     },
     {
@@ -580,7 +565,7 @@
       "label": "status.html is served",
       "args": {
         "root": "/var/www/html",
-        "port": "80",
+        "port": "8008",
         "page": "status.html"
       }
     },
@@ -595,9 +580,9 @@
     {
       "id": "page-3",
       "type": "rhcsa_selinux_firewall",
-      "label": "The firewall lets web traffic in",
+      "label": "The firewall lets port 8008 in",
       "args": {
-        "port": "80"
+        "port": "8008"
       }
     },
     {
@@ -832,7 +817,9 @@
           "sudo-1",
           "sudo-2",
           "sudo-3",
-          "sudo-4"
+          "sudo-4",
+          "sudo-5",
+          "sudo-6"
         ],
         "solution": [
           "echo '%research ALL=(root) NOPASSWD: /usr/bin/systemctl' | sudo tee /etc/sudoers.d/research",
@@ -974,11 +961,7 @@
         "area": "tools",
         "text": "Save every line of /etc/passwd whose login shell is /sbin/nologin into /root/nologin.txt, and no others.",
         "checks": [
-          "grep-1",
-          "grep-2",
-          "grep-3",
-          "grep-4",
-          "grep-5"
+          "grep-1"
         ],
         "solution": [
           "grep ':/sbin/nologin$' /etc/passwd | sudo tee /root/nologin.txt"
@@ -1000,7 +983,7 @@
       {
         "id": "page",
         "area": "security",
-        "text": "The web server on servera refuses to show /status.html. Make it serve that page, without switching off any protection. Other machines must be able to reach the web server.",
+        "text": "The web server on servera, which listens on port 8008, refuses to show /status.html. Make it serve that page, without switching off any protection. Other machines must be able to reach the web server.",
         "checks": [
           "page-1",
           "page-2",
@@ -1009,7 +992,7 @@
         ],
         "solution": [
           "sudo restorecon -v /var/www/html/status.html",
-          "sudo firewall-cmd --permanent --add-service=http",
+          "sudo firewall-cmd --permanent --add-port=8008/tcp",
           "sudo firewall-cmd --reload"
         ]
       },

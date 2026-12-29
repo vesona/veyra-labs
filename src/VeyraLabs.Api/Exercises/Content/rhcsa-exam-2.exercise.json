@@ -94,9 +94,6 @@
       }
     },
     {
-      "op": "rhcsa_software_offline"
-    },
-    {
       "op": "rhcsa_software_flatpak_lab",
       "args": {
         "at": "web"
@@ -188,6 +185,9 @@
     },
     {
       "op": "rhcsa_tools_docs"
+    },
+    {
+      "op": "rhcsa_software_offline"
     }
   ],
   "checks": [

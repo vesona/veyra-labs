@@ -67,7 +67,7 @@
         "A program is leaking memory",
         "The disk is full"
       ],
-      "why": "Cache counts as used, but much of it can be reclaimed."
+      "why": "Cache fills memory that would otherwise sit idle, and much of it can be reclaimed."
     },
     {
       "id": "second-read",

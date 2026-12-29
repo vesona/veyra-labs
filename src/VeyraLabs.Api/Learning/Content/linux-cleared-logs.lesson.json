@@ -14,14 +14,14 @@
       "title": "Signs of tampering",
       "text": [
         "In plain text logs such as `/var/log/auth.log` (Ubuntu) or `/var/log/secure` (Rocky Linux), an emptied file is blank, or starts much later than it should, with no rotation to explain it. Rotated copies stay unless the intruder removes them too. A deleted file is missing until the logging service creates it again.",
-        "In the journal, watch for sudden time gaps or missing boots. If Forward Secure Sealing (FSS), which seals the journal so that later changes show, was set up with `journalctl --setup-keys`, `journalctl --verify --verify-key=KEY` can check whether the journal file was altered. Without FSS, `journalctl --verify` checks only internal consistency, not whether entries are genuine."
+        "In the journal, watch for sudden time gaps or missing boots. The oldest entries go first when it reaches its size limit, so missing old boots can be normal. Forward Secure Sealing (FSS) seals the journal so that later changes show. Where it was set up beforehand with `journalctl --setup-keys`, `journalctl --verify --verify-key=KEY` can check whether a journal file was altered. Rocky Linux 10 is built without it. Without FSS, `journalctl --verify` checks only internal consistency, not whether entries are genuine."
       ]
     },
     {
       "title": "How normal rotation looks different",
       "text": [
         "`logrotate` routinely rotates logs on a schedule or by size. You will see numbered or dated files alongside the current log, such as `auth.log.1` and `auth.log.2.gz` on Ubuntu, or `secure-YYYYMMDD` on Rocky Linux.",
-        "A normal active log starts right after the last timestamp of the previous rotated file. Missing rotated files, a mid-day drop to zero bytes, or a broken timeline with no rotation job point to tampering."
+        "A normal active log starts right after the last timestamp of the previous rotated file. The oldest files are deleted on purpose. A recent rotated file that is gone, a log emptied when no rotation was due, or a gap nobody can explain suggests tampering."
       ]
     },
     {
@@ -36,7 +36,7 @@
     {
       "id": "rotation",
       "prompt": "Which observation looks like normal `logrotate` behavior rather than tampering?",
-      "answer": "Older rotated files end where the current log starts",
+      "answer": "The newest rotated file ends where the current log starts",
       "wrong": [
         "`auth.log` is empty and there are no rotated copies",
         "The `secure` file vanishes in the middle of the day",

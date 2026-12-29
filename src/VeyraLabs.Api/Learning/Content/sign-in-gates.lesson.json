@@ -13,7 +13,7 @@
     {
       "title": "Who is asking the questions",
       "text": [
-        "Signing in is checked in steps by **PAM**, the part of Linux that programs such as `login`, `su` and `ssh` call. It asks separate questions: is the proof right, may this account be used today, and how the session is set up.",
+        "Signing in is checked in steps by **PAM**, the part of Linux that programs such as `login`, `su` and the SSH server call. It asks separate questions: is the proof right, may this account be used today, and how the session is set up.",
         "Each answer is kept in a different place: password hashes and expiry dates in `/etc/shadow`, the home folder and shell in `/etc/passwd`. So fixing one of them cannot fix another, and the server's sign-in log often says which step refused."
       ]
     },

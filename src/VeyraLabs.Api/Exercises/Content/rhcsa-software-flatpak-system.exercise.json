@@ -76,7 +76,7 @@
   ],
   "rootCause": "Flatpak was not installed and had no remote.",
   "takeaways": [
-    "Without --user, flatpak works on the whole system.",
+    "Without --user, remote-add and install work on the whole system.",
     "flatpak remotes and flatpak list show what you set up.",
     "Prove it: how do you know everyone gets it, not only you? flatpak remotes --system and flatpak list --system --app."
   ],

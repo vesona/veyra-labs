@@ -108,7 +108,7 @@ public sealed class RhcsaGradingTests
             "sudo groupadd sysops", "sudo usermod -aG sysops rafael", "echo '%sysops ALL=(ALL) NOPASSWD: ALL' | sudo tee -a /etc/sudoers"], "sudoers"),
         ["A3 a rule for one member instead of the group"] = new("users-sudo-group", [
             "sudo groupadd sysops", "sudo usermod -aG sysops rafael", "echo 'rafael ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/sysops",
-            "sudo chmod 0440 /etc/sudoers.d/sysops"], "sudo"),
+            "sudo chmod 0440 /etc/sudoers.d/sysops"], "everyone"),
         ["A4 every package updated"] = new("software-update", ["sudo dnf update -y"]),
         ["SE1 the site served from a copy elsewhere"] = new("security-selinux-docroot", [
             "sudo cp /srv/{site}/index.html /var/www/html/index.html", "sudo rm /etc/httpd/conf.d/veyra-site.conf",

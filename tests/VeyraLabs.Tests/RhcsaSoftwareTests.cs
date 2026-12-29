@@ -55,7 +55,7 @@ public sealed class RhcsaSoftwareTests
     [InlineData("local-repo", "sudo dnf config-manager --add-repo file:///mnt/disc/BaseOS|sudo dnf config-manager --add-repo file:///mnt/disc/AppStream|sudo rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10|sudo yum install zsh wget -y")]
     [InlineData("web-repo", "sudo dnf config-manager --add-repo http://repo.lab.example.com/rocky/BaseOS|sudo dnf config-manager --add-repo http://repo.lab.example.com/rocky/AppStream|sudo rpm --import http://repo.lab.example.com/RPM-GPG-KEY-Rocky-10|sudo dnf install -y tmux bind-utils")]
     [InlineData("local-rpm", "sudo rpm -ivh /opt/packages/*.rpm")]
-    [InlineData("update", "sudo dnf upgrade -y")]
+    [InlineData("update", "sudo dnf upgrade -y expat")]
     [InlineData("group", "sudo dnf install -y @\"Security Tools\"")]
     [InlineData("flatpak-system", "sudo dnf install flatpak -y|sudo flatpak remote-add --if-not-exists lab http://repo.lab.example.com/flatpak/lab.flatpakrepo|sudo flatpak install -y org.example.Notes")]
     [InlineData("flatpak-cleanup", "sudo flatpak remote-delete --force oldapps|sudo flatpak uninstall -y --all")]

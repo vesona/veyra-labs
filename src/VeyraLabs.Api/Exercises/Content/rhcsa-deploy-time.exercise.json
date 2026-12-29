@@ -62,13 +62,14 @@
   "hints": [
     "One part is the time service and its file, the other is one command.",
     "The file is /etc/chrony.conf and the service is chronyd. For the zone, look at timedatectl.",
-    "Replace the pool line with: server {server} iburst. Then enable and restart chronyd. Check with chronyc sources.",
-    "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf && sudo systemctl enable chronyd && sudo systemctl restart chronyd && sudo timedatectl set-timezone {zone}"
+    "Replace the pool line with: server {server} iburst. Comment out the sourcedir line too, so that DHCP cannot add a server. Then enable and restart chronyd. Check with chronyc sources.",
+    "sudo sed -i -e 's/^pool .*/server {server} iburst/' -e 's/^sourcedir/#sourcedir/' /etc/chrony.conf && sudo systemctl enable chronyd && sudo systemctl restart chronyd && sudo timedatectl set-timezone {zone}"
   ],
   "rootCause": "The time service was disabled and still pointed at the public pool.",
   "takeaways": [
     "chronyd reads /etc/chrony.conf when it starts, so restart it after a change.",
     "timedatectl set-timezone sets the zone.",
+    "The line sourcedir /run/chrony-dhcp lets DHCP add time servers. When only one source is allowed, comment it out.",
     "Prove it: how do you know both survive a restart? systemctl is-enabled chronyd, chronyc sources, timedatectl."
   ],
   "cause": "The time service was disabled and pointed at the public pool",
@@ -78,7 +79,7 @@
     "Two time services were running and fighting each other"
   ],
   "solution": [
-    "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf",
+    "sudo sed -i -e 's/^pool .*/server {server} iburst/' -e 's/^sourcedir/#sourcedir/' /etc/chrony.conf",
     "sudo systemctl enable chronyd",
     "sudo systemctl restart chronyd",
     "sudo timedatectl set-timezone {zone}",

@@ -71,7 +71,7 @@
   "hints": [
     "First the package that gives you Flatpak, then the remote, then the app.",
     "dnf installs the package. Then look at flatpak remote-add and flatpak install.",
-    "Without --user, flatpak works on the whole system, so use sudo. An unsigned remote needs --no-gpg-verify.",
+    "Without --user, remote-add and install work on the whole system, so use sudo. An unsigned remote needs --no-gpg-verify.",
     "sudo dnf install flatpak ; sudo flatpak remote-add --no-gpg-verify lab http://repo.lab.example.com/flatpak ; sudo flatpak install lab org.example.Calculator"
   ],
   "rootCause": "Flatpak was not installed and had no remote.",

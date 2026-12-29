@@ -64,7 +64,7 @@
   "takeaways": [
     "at TIME runs commands once; atq lists them and atrm removes one.",
     "Jobs wait until atd runs.",
-    "Prove it: how do you know the job will run? atq, at -c with its number, and systemctl is-enabled --now atd or systemctl status atd."
+    "Prove it: how do you know the job will run? atq, at -c with its number, and systemctl is-enabled atd and systemctl is-active atd."
   ],
   "cause": "Nothing was queued and the one-time job service was off",
   "causeOthers": [

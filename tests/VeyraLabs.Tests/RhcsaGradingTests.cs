@@ -1,0 +1,190 @@
+using VeyraLabs.Api.Exercises;
+using Xunit;
+
+namespace VeyraLabs.Tests;
+
+/// <summary>
+/// Faults that grading once had, kept so they cannot come back: a good way of doing a task that was refused,
+/// or a wrong or temporary result that passed. HOLDS ANSWERS. To add one, add a line to the lists below.
+/// The names start with the fault's number in the grading review.
+/// </summary>
+public sealed class RhcsaGradingTests
+{
+    private static readonly ExerciseLibrary Library = new();
+
+    /// <summary>One way of doing a task. "{solution}" stands for the task's own solution, one command per line.</summary>
+    private sealed record Way(string Task, string[] Run, params string[] MustFail);
+
+    private const string Solution = "{solution}";
+
+    private const string SystemSwapLine = "sudo sed -i '/^UUID=5b9e/d' /etc/fstab";
+
+    /// <summary>Good ways. Every check must pass.</summary>
+    private static readonly Dictionary<string, Way> Good = new()
+    {
+        ["S3 fstab names a label by its /dev/disk link"] = new("files-vfat-label", [Solution,
+            "sudo sed -i 's#^LABEL={label}#/dev/disk/by-label/{label}#' /etc/fstab"]),
+        ["S3 swap by PARTUUID"] = new("storage-swap", [
+            "sudo parted -s /dev/vdb mklabel gpt mkpart swap linux-swap 1MiB {end}MiB", "sudo mkswap /dev/vdb1",
+            "echo \"PARTUUID=$(sudo blkid -s PARTUUID -o value /dev/vdb1) none swap defaults 0 0\" | sudo tee -a /etc/fstab", "sudo swapon -a"]),
+        ["S3 swap by PARTLABEL"] = new("storage-swap", [
+            "sudo parted -s /dev/vdb mklabel gpt mkpart swap linux-swap 1MiB {end}MiB", "sudo mkswap /dev/vdb1",
+            "echo 'PARTLABEL=swap none swap defaults 0 0' | sudo tee -a /etc/fstab", "sudo swapon -a"]),
+        ["S5 msftdata flag on a VFAT partition"] = new("files-vfat-label", [
+            "sudo parted -s /dev/vdb mklabel gpt mkpart files 1MiB 513MiB set 1 msftdata on", "sudo mkfs.vfat -n {label} /dev/vdb1",
+            "sudo mkdir /mnt/{folder}", "echo 'LABEL={label} /mnt/{folder} vfat defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"]),
+        ["S5 label set with fatlabel"] = new("files-vfat-label", [
+            "sudo parted -s /dev/vdb mklabel gpt mkpart files 1MiB 513MiB", "sudo mkfs.vfat /dev/vdb1", "sudo fatlabel /dev/vdb1 {label}",
+            "sudo mkdir /mnt/{folder}", "echo 'LABEL={label} /mnt/{folder} vfat defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"]),
+        ["S2 several real fstab options"] = new("files-vfat-label", [Solution,
+            "sudo sed -i 's# vfat defaults # vfat defaults,nofail,noatime #' /etc/fstab"]),
+        ["N2 short nmcli property names"] = new("network-static-address", [
+            "sudo nmcli con add con-name {name} ifname enp2s0 type ethernet ipv4.meth manual ipv4.address 192.168.50.{host}/24 ipv4.gate 192.168.50.1 ipv4.dns 192.168.50.1",
+            "sudo nmcli con up {name}"]),
+        ["N3 device connected before the profile was made"] = new("network-static-address", ["sudo nmcli device connect enp2s0", Solution]),
+        ["N4 NFS by a systemd mount unit"] = new("network-nfs-mount", [
+            "sudo mkdir /mnt/{share}",
+            "printf '[Mount]\\nWhat=serverb:/shares/{share}\\nWhere=/mnt/{share}\\nType=nfs\\n\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/mnt-{share}.mount",
+            "sudo systemctl daemon-reload", "sudo systemctl enable --now mnt-{share}.mount"]),
+        ["N5 grub2-mkconfig through the link in /etc"] = new("systems-bootloader", [
+            "sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT={seconds}/' /etc/default/grub",
+            "sudo grub2-mkconfig -o /etc/grub2.cfg", "sudo grubby --update-kernel=ALL --args=audit=1"]),
+        ["N6 relabel file made from inside the root folder"] = new("systems-root-password", [
+            "reboot", "e", "rd.break", "boot", "", "mount -o remount,rw /sysroot", "chroot /sysroot",
+            "passwd", "{password}", "{password}", "cd /", "touch .autorelabel", "exit", "exit"]),
+        ["A1 at with -f"] = new("deploy-at", ["sudo systemctl enable --now atd", "sudo at -f /usr/local/bin/{name} 23:00"]),
+        ["A1 at reading the script"] = new("deploy-at", ["sudo systemctl enable --now atd", "sudo at 23:00 < /usr/local/bin/{name}"]),
+        ["A5 login stopped by the shell"] = new("users-leavers", ["sudo usermod -s /sbin/nologin julia", "sudo userdel -r marco"]),
+        ["A6 report without the command column"] = new("systems-renice", [
+            "sudo renice -n {nice} -p $(pgrep -f /usr/local/bin/{name})",
+            "ps -o pid,ni -p $(pgrep -f /usr/local/bin/{name}) | sudo tee /root/priority.txt"]),
+        ["A7 root kept out with AllowUsers"] = new("security-ssh-root", [
+            "ssh student@serverb", "yes", "student", "echo 'AllowUsers student' | sudo tee /etc/ssh/sshd_config.d/01-no-root.conf",
+            "sudo sshd -t", "sudo systemctl reload sshd", "exit"]),
+        ["M1 the other path of nologin"] = new("docs-account", ["sudo useradd -c {comment} -s /usr/sbin/nologin -e {expires} {user}"]),
+        ["SE2 semanage letters written together"] = new("security-selinux-web-broken", [
+            "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config", "sudo setenforce 1",
+            "sudo semanage port -at http_port_t -p tcp {port}", "sudo semanage fcontext -at httpd_sys_content_t '/srv/{site}(/.*)?'",
+            "sudo restorecon -Rv /srv/{site}", "sudo systemctl enable --now httpd",
+            "sudo firewall-cmd --permanent --add-port={port}/tcp", "sudo firewall-cmd --reload"]),
+    };
+
+    /// <summary>Wrong, incomplete or temporary results. Something must fail, and every check named here.</summary>
+    private static readonly Dictionary<string, Way> Bad = new()
+    {
+        ["S2 misspelt defaults"] = new("files-vfat-label", [Solution, "sudo sed -i 's# vfat defaults # vfat defualts #' /etc/fstab"]),
+        ["S2 default without the s on an NFS line"] = new("network-nfs-mount", [Solution, "sudo sed -i 's# nfs defaults # nfs default #' /etc/fstab"]),
+        ["S4 the server's own swap dropped from fstab"] = new("storage-swap", [Solution, SystemSwapLine], "swap"),
+        ["S4 swap on the wrong disk"] = new("storage-swap", [
+            "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB {end}MiB", "sudo mkswap /dev/vdc1",
+            "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc1) none swap defaults 0 0\" | sudo tee -a /etc/fstab", "sudo swapon -a"], "swap"),
+        ["N1 SELinux left permissive"] = new("network-new-server", [Solution,
+            "sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config", "sudo setenforce 0"]),
+        ["A2 one command still asks for a password"] = new("users-sudo-commands", [
+            "echo 'theo ALL=(root) NOPASSWD: /usr/sbin/useradd, PASSWD: /usr/bin/passwd' | sudo tee /etc/sudoers.d/theo",
+            "sudo chmod 0440 /etc/sudoers.d/theo"], "passwd"),
+        ["A3 the rule added to sudoers itself"] = new("users-sudo-group", [
+            "sudo groupadd sysops", "sudo usermod -aG sysops rafael", "echo '%sysops ALL=(ALL) NOPASSWD: ALL' | sudo tee -a /etc/sudoers"], "sudoers"),
+        ["A3 a rule for one member instead of the group"] = new("users-sudo-group", [
+            "sudo groupadd sysops", "sudo usermod -aG sysops rafael", "echo 'rafael ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/sysops",
+            "sudo chmod 0440 /etc/sudoers.d/sysops"], "sudo"),
+        ["A4 every package updated"] = new("software-update", ["sudo dnf update -y"]),
+        ["SE1 the site served from a copy elsewhere"] = new("security-selinux-docroot", [
+            "sudo cp /srv/{site}/index.html /var/www/html/index.html", "sudo rm /etc/httpd/conf.d/veyra-site.conf",
+            "sudo restorecon -R /var/www/html", "sudo systemctl restart httpd"], "page"),
+    };
+
+    /// <summary>A mock exam with one task done this way and every other task done by its own solution.</summary>
+    private sealed record ExamWay(int Exam, string Task, bool Passes, string[] Run);
+
+    private static readonly Dictionary<string, ExamWay> Exams = new()
+    {
+        ["E2 VFAT twice the size asked"] = new(1, "vfat", false, [
+            "sudo parted -s /dev/vdb mkpart transfer fat32 2817MiB 3841MiB", "sudo mkfs.vfat -n TRANSFER /dev/vdb3", "sudo mkdir -p /mnt/transfer",
+            "echo 'LABEL=TRANSFER /mnt/transfer vfat defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"]),
+        ["E2 swap on the wrong disk"] = new(1, "swap", false, [
+            "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB 769MiB", "sudo mkswap /dev/vdc1",
+            "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc1) none swap defaults 0 0\" | sudo tee -a /etc/fstab", "sudo swapon -a"]),
+        ["E3 only some of the lines asked for"] = new(1, "grep", false, [
+            "grep -E '^(chrony|polkitd|systemd-oom):' /etc/passwd | sudo tee /root/nologin.txt"]),
+        ["E4 the whole archive restored"] = new(1, "archive", false, [
+            "sudo mkdir -p /root/backup /root/restore", "sudo tar -cjf /root/backup/webapp.tar.bz2 /srv/webapp",
+            "sudo tar -xf /root/old-release.tar.xz -C /root/restore"]),
+        ["E5 a second command as root"] = new(1, "sudo", false, [
+            "echo '%research ALL=(root) NOPASSWD: /usr/bin/systemctl, /usr/sbin/useradd' | sudo tee /etc/sudoers.d/research",
+            "sudo chmod 0440 /etc/sudoers.d/research"]),
+        ["E5 rules for the members instead of the group"] = new(1, "sudo", false, [
+            "printf 'dana ALL=(root) NOPASSWD: /usr/bin/systemctl\\neli ALL=(root) NOPASSWD: /usr/bin/systemctl\\n' | sudo tee /etc/sudoers.d/research",
+            "sudo chmod 0440 /etc/sudoers.d/research"]),
+        ["N2 short nmcli property names in an exam"] = new(1, "link2", true, [
+            "sudo nmcli con add con-name lab-net ifname enp2s0 type ethernet ipv4.meth manual ipv4.address 192.168.50.31/24 ipv4.dns 192.168.50.1",
+            "sudo nmcli con up lab-net"]),
+        ["A1 at with -f in an exam"] = new(2, "at", true, ["sudo systemctl enable --now atd", "sudo at -f /usr/local/bin/once-cleanup 22:30"]),
+        ["A5 login stopped by the shell in an exam"] = new(2, "temp", true, ["sudo chage -E 2027-06-30 kofi", "sudo usermod -s /sbin/nologin tomas"]),
+    };
+
+    public static TheoryData<string> GoodWays() => [.. Good.Keys];
+
+    public static TheoryData<string> BadWays() => [.. Bad.Keys];
+
+    public static TheoryData<string> ExamWays() => [.. Exams.Keys];
+
+    [Theory]
+    [MemberData(nameof(GoodWays))]
+    public async Task A_good_way_is_accepted(string name)
+    {
+        var failing = await Run(Good[name]);
+        Assert.True(failing.Count == 0, "refused: " + string.Join(", ", failing));
+    }
+
+    [Theory]
+    [MemberData(nameof(BadWays))]
+    public async Task A_wrong_result_is_not_accepted(string name)
+    {
+        var failing = await Run(Bad[name]);
+        Assert.True(failing.Count > 0, "passed");
+        Assert.All(Bad[name].MustFail, check => Assert.Contains(check, failing));
+    }
+
+    [Theory]
+    [MemberData(nameof(ExamWays))]
+    public async Task An_exam_task_is_graded_fairly(string name)
+    {
+        var way = Exams[name];
+        var exercise = Ready("rhcsa-exam-" + way.Exam, out _);
+        var tasks = exercise.Exam!.Tasks;
+        Assert.Contains(tasks, t => t.Id == way.Task);
+        var failing = await RhcsaTests.Failing(exercise, [.. tasks.SelectMany(t => t.Id == way.Task ? way.Run : t.Solution)]);
+        var own = failing.Where(c => c.StartsWith(way.Task + "-", StringComparison.Ordinal) || c == "boots").ToList();
+        Assert.True(way.Passes == (own.Count == 0), way.Passes ? "refused: " + string.Join(", ", own) : "passed");
+    }
+
+    /// <summary>A ticket that asks for one value or a range has to say so, when the check refuses anything outside it.</summary>
+    [Theory]
+    [InlineData("S1", "rhcsa-storage-grow-group", "2.2")]
+    [InlineData("S1", "rhcsa-storage-rescue", "2.2")]
+    [InlineData("M2", "rhcsa-docs-journal-size", "exactly")]
+    [InlineData("N1", "rhcsa-network-new-server", "enforcing")]
+    public void The_ticket_states_what_is_graded(string fault, string id, string words)
+    {
+        var ticket = Ready(id, out _).Ticket;
+        Assert.True(ticket.Contains(words, StringComparison.OrdinalIgnoreCase), $"{fault}: the ticket does not say \"{words}\"");
+    }
+
+    private static ExerciseDefinition Ready(string id, out Dictionary<string, string> values)
+    {
+        var definition = Library.Find(id);
+        Assert.True(definition is not null, "no such task: " + id);
+        // The first value of each variable. Variables with several values are lists that go together.
+        var picked = definition with { Variables = definition.Variables.ToDictionary(v => v.Key, v => new[] { v.Value[0] }) };
+        values = picked.Variables.ToDictionary(v => v.Key, v => v.Value[0]);
+        return ExerciseLibrary.Instantiate(picked, 0);
+    }
+
+    private static Task<List<string>> Run(Way way)
+    {
+        var exercise = Ready("rhcsa-" + way.Task, out var values);
+        string Filled(string line) => values.Aggregate(line, (text, v) => text.Replace("{" + v.Key + "}", v.Value));
+        return RhcsaTests.Failing(exercise, [.. way.Run.SelectMany(l => l == Solution ? exercise.Solution : [Filled(l)])]);
+    }
+}

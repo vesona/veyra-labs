@@ -43,7 +43,7 @@ public sealed class RhcsaTests
         }
     }
 
-    private static async Task<List<string>> Failing(ExerciseDefinition exercise, string[] lines)
+    internal static async Task<List<string>> Failing(ExerciseDefinition exercise, string[] lines)
     {
         var lab = new SimulatedLab();
         foreach (var step in exercise.Operations) lab.Machine.Apply(step);

@@ -117,9 +117,21 @@
       "label": "Port {port} is open to 192.168.50.0/24",
       "args": {
         "port": "{port}",
+        "device": "enp2s0",
         "from": "192.168.50.11"
       },
       "ifNotMet": "firewall-cmd --permanent --list-all, and the same for any other zone you used."
+    },
+    {
+      "id": "openall",
+      "type": "rhcsa_network_firewall_open",
+      "label": "It is open to all of that network",
+      "args": {
+        "port": "{port}",
+        "device": "enp2s0",
+        "from": "192.168.50.200"
+      },
+      "ifNotMet": "Check the source address and its mask: every address in 192.168.50.0/24 has to be let in."
     },
     {
       "id": "closed",
@@ -130,6 +142,17 @@
         "from": "172.25.250.11"
       },
       "ifNotMet": "The port is open to more than one network. Look for it in the port list of the default zone."
+    },
+    {
+      "id": "closednear",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "Port {port} is closed to the network next to it",
+      "args": {
+        "port": "{port}",
+        "device": "enp2s0",
+        "from": "192.168.51.11"
+      },
+      "ifNotMet": "Check the source address and its mask: 192.168.51.11 must not be let in."
     },
     {
       "id": "automount",

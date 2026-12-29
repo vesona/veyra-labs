@@ -12,9 +12,10 @@
   ],
   "fix": [
     {
-      "name": "the name corrected, the port opened",
+      "name": "a new line for the name, the port opened",
       "run": [
-        "sudo sed -i 's/^172.25.250.{wrong} serverb/172.25.250.11 serverb/' /etc/hosts",
+        "sudo sed -i '/^172.25.250.{wrong} serverb/d' /etc/hosts",
+        "echo '172.25.250.11 serverb' | sudo tee -a /etc/hosts",
         "sudo rm /etc/systemd/system/httpd.service",
         "sudo systemctl daemon-reload",
         "sudo systemctl enable --now httpd",

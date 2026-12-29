@@ -22,7 +22,7 @@
       "run": [
         "printf '#!/bin/bash\\nif [ -z \"$1\" ]; then\\n  echo \"usage: make-accounts FILE\" >&2\\n  exit 2\\nfi\\nfor line in $(cat \"$1\"); do\\n  user=$(echo \"$line\" | cut -d: -f1)\\n  group=$(echo \"$line\" | cut -d: -f2)\\n  if ! id \"$user\" > /dev/null 2>&1; then\\n    groupadd -f \"$group\"\\n    useradd -G \"$group\" \"$user\"\\n    echo \"$user: created\"\\n  else\\n    echo \"$user: exists\"\\n  fi\\ndone\\n' | sudo tee /usr/local/bin/make-accounts",
         "sudo chmod +x /usr/local/bin/make-accounts",
-        "sudo make-accounts /root/people.txt"
+        "sudo /usr/local/bin/make-accounts /root/people.txt"
       ]
     }
   ]

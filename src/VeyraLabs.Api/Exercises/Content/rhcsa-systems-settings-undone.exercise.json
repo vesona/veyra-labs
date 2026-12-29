@@ -101,7 +101,7 @@
       "args": {
         "server": "ntp.example.com"
       },
-      "ifNotMet": "chronyc sources should list ntp.example.com and nothing else, also after a restart."
+      "ifNotMet": "/etc/chrony.conf should have one server or pool line left, for ntp.example.com. chronyd reads it only when it starts, and must be enabled."
     },
     {
       "id": "boots",
@@ -123,7 +123,7 @@
   "rootCause": "Several settings had been changed, some only visible after a restart.",
   "takeaways": [
     "SELinux has two places that can switch it off at boot: the config file and the kernel line.",
-    "Prove it: how do you know it all stays? Restart, then systemctl get-default, getenforce, cat /proc/cmdline, grep timeout /boot/grub2/grub.cfg, ls /var/log/journal and chronyc sources."
+    "Prove it: how do you know it all stays? Restart, then systemctl get-default, getenforce, cat /proc/cmdline, grep timeout /boot/grub2/grub.cfg, ls /var/log/journal, and the server and pool lines of /etc/chrony.conf."
   ],
   "cause": "Settings changed for maintenance and never put back",
   "solution": [

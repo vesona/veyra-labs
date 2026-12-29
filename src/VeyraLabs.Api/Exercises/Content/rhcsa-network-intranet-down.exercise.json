@@ -17,7 +17,7 @@
     "firewalld",
     "name-resolution"
   ],
-  "ticket": "After a change, several things fail. Fix them so that they hold after a restart: the name serverb leads to 172.25.250.11 on this server; the web server httpd runs, starts at boot and serverb can fetch its page from http://servera/; the firewall stays on; and the folder /shares/archive on serverb is mounted on /mnt/{place}.",
+  "ticket": "After a change, several things fail. Fix them so that they hold after a restart: the name serverb leads to 172.25.250.11 on this server; the web server httpd runs, starts at boot and serverb can fetch its page from http://servera/; the firewall stays on; and the folder /shares/archive on serverb is mounted on /mnt/{place} from /etc/fstab.",
   "variables": {
     "wrong": [
       "99",
@@ -128,7 +128,7 @@
   ],
   "cause": "Four faults between two servers",
   "solution": [
-    "sudo sed -i '/^172.25.250.{wrong} serverb/d' /etc/hosts",
+    "sudo sed -i 's/^172.25.250.{wrong} serverb/172.25.250.11 serverb/' /etc/hosts",
     "sudo systemctl unmask httpd",
     "sudo systemctl enable --now httpd",
     "sudo firewall-cmd --permanent --add-service=http",

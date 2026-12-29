@@ -27,7 +27,7 @@
       "id": "made",
       "type": "rhcsa_broken_accounts_made",
       "label": "It works on a list it has not seen, also the second time",
-      "ifNotMet": "Make a list with a new user, a new group and an existing user, and run the script on it twice. Compare each line it prints with the ticket."
+      "ifNotMet": "The new group must be an extra one, not the first group of the user. Make a list with a new user, a new group and an existing user, and run the script on it twice. Compare each line it prints with the ticket."
     },
     {
       "id": "usage",
@@ -81,6 +81,6 @@
   "solution": [
     "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"usage: make-accounts FILE\" >&2; exit 2; fi\\nwhile IFS=: read -r name group; do\\n  if id \"$name\" &>/dev/null; then echo \"$name: exists\"; continue; fi\\n  getent group \"$group\" >/dev/null || groupadd \"$group\"\\n  useradd -G \"$group\" \"$name\"\\n  echo \"$name: created\"\\ndone < \"$1\"\\n' | sudo tee /usr/local/bin/make-accounts",
     "sudo chmod 755 /usr/local/bin/make-accounts",
-    "sudo make-accounts /root/people.txt"
+    "sudo /usr/local/bin/make-accounts /root/people.txt"
   ]
 }

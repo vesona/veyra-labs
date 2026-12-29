@@ -17,7 +17,7 @@
     "linux-permissions",
     "log-analysis"
   ],
-  "ticket": "/usr/local/bin/backup-web should put /srv/webapp into /var/backups/web/web.tar.gz once a day, run as the account webbackup by backup-web.service, and report web-backup-complete to the system journal. It never has. Find and fix every reason: the service must work when started, a timer must run it once a day, also after a restart, and the folder /var/backups/web must belong to webbackup with no other account but root able to enter it. Keep the service running as webbackup.",
+  "ticket": "/usr/local/bin/backup-web should put /srv/webapp into /var/backups/web/web.tar.gz once a day, run as the account webbackup by backup-web.service, and report web-backup-complete to the system journal. It never has. Find and fix every reason: the service must work when started, a timer must run it once a day, also after a restart, and the folder /var/backups/web must belong to webbackup, with no access at all for group and others. Keep the service running as webbackup.",
   "operations": [
     {
       "op": "rhcsa_tools_archive"
@@ -63,7 +63,7 @@
         "unit": "backup-web.service",
         "text": "web-backup-complete"
       },
-      "ifNotMet": "journalctl -t backup-web shows the line. It comes only when the whole script has run."
+      "ifNotMet": "journalctl -t backup-web shows the line. The script writes it last, after the archive is made."
     },
     {
       "id": "daily",

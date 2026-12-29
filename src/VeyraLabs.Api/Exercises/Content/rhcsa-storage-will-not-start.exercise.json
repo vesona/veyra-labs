@@ -16,7 +16,7 @@
     "storage",
     "filesystems"
   ],
-  "ticket": "Someone edited /etc/fstab, and now the server restarts into emergency mode. You are on its console as root. The files in /data (volume data in group vg0) and in /srv/logs (volume logs in group vglogs) are both needed. Get the server to start normally with both volumes mounted there after every restart, /data listed by UUID. Nothing on either volume may be lost.",
+  "ticket": "After a colleague's change the server restarts into emergency mode. You are on its console as root. The files in /data (volume data in group vg0) and in /srv/logs (volume logs in group vglogs) are both needed. Get the server to start normally with both volumes mounted there after every restart, /data by its UUID. Nothing on either volume may be lost.",
   "operations": [
     {
       "op": "rhcsa_storage_volume",

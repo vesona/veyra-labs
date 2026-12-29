@@ -17,7 +17,7 @@
     "users",
     "shell scripts"
   ],
-  "ticket": "Create the user collector. It must sign in to reports@serverb with a key, with no password or passphrase asked; the password of reports on serverb is redhat-lab. Write /usr/local/bin/collect-report: each run adds the content of /home/reports/daily.txt on serverb to the end of /home/collector/inbox.log. Run it once yourself, and have it run from collector's crontab at {clock} every day.",
+  "ticket": "Create the user collector. It must sign in to reports@serverb with a key, with no password or passphrase asked; the password of reports on serverb is redhat-lab. Write /usr/local/bin/collect-report: each run adds the content of /home/reports/daily.txt on serverb to the end of /home/collector/inbox.log. Run it once as collector, and have it run from collector's crontab at {clock} every day.",
   "variables": {
     "clock|hour|minute": [
       "06:15|6|15",
@@ -65,6 +65,16 @@
       "ifNotMet": "sudo crontab -l -u collector. The order is minute, hour, day, month, weekday."
     },
     {
+      "id": "content",
+      "type": "rhcsa_system_file_has",
+      "label": "The report has been fetched",
+      "args": {
+        "path": "/home/collector/inbox.log",
+        "text": "daily-total-ok"
+      },
+      "ifNotMet": "cat /home/collector/inbox.log. Run the script once by hand if it is empty."
+    },
+    {
       "id": "runs",
       "type": "rhcsa_combined_cron_runs",
       "label": "The scheduled command adds to the log",
@@ -74,16 +84,6 @@
         "file": "/home/collector/inbox.log"
       },
       "ifNotMet": "Run the script as collector twice. The log must grow each time, so the script has to add, not replace."
-    },
-    {
-      "id": "content",
-      "type": "rhcsa_system_file_has",
-      "label": "The report has been fetched",
-      "args": {
-        "path": "/home/collector/inbox.log",
-        "text": "daily-total-ok"
-      },
-      "ifNotMet": "cat /home/collector/inbox.log. Run the script once by hand if it is empty."
     },
     {
       "id": "boots",

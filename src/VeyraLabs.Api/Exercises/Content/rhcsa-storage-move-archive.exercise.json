@@ -17,7 +17,7 @@
     "filesystems",
     "tar"
   ],
-  "ticket": "The scratch space on /dev/vdb is no longer needed. 1) Remove /scratch: its mount, its line in /etc/fstab, the logical volume and the volume group vgold. 2) Use the space on /dev/vdb for a volume group vgarch with a logical volume archive of {size} MiB, XFS with the label ARCHIVE, mounted on /srv/archive by that label. 3) Put a bzip2 compressed tar of /srv/webapp in /srv/archive/webapp.tar.bz2. 4) Add 256 MiB of swap on /dev/vdc. All of it must hold after a restart.",
+  "ticket": "The scratch space on /dev/vdb is no longer needed. 1) Remove /scratch: its mount, its line in /etc/fstab, the logical volume and the volume group vgold. 2) Use the space on /dev/vdb for a volume group vgarch with a logical volume archive of {size} MiB, XFS with the label ARCHIVE, mounted on /srv/archive by that label. 3) Put a bzip2 compressed tar of /srv/webapp in /srv/archive/webapp.tar.bz2. 4) Add a swap partition of 256 MiB on /dev/vdc. All of it must hold after a restart.",
   "variables": {
     "size|low|high": [
       "600|580|620",
@@ -65,8 +65,9 @@
     {
       "id": "volume",
       "type": "rhcsa_storage_lv",
-      "label": "archive is {size} MiB in vgarch",
+      "label": "archive is {size} MiB in vgarch on /dev/vdb",
       "args": {
+        "disk": "vdb",
         "group": "vgarch",
         "volume": "archive",
         "min": "{low}",
@@ -101,8 +102,9 @@
     {
       "id": "swap",
       "type": "rhcsa_storage_swap",
-      "label": "256 MiB of new swap is in use",
+      "label": "256 MiB of swap on /dev/vdc is in use",
       "args": {
+        "on": "vdc",
         "min": "245",
         "max": "270"
       },

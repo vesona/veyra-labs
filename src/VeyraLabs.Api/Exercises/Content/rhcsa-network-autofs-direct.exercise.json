@@ -1,0 +1,75 @@
+{
+  "id": "rhcsa-network-autofs-direct",
+  "os": "rocky",
+  "version": 1,
+  "title": "Mount a share only when it is used",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 20,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking",
+    "filesystems"
+  ],
+  "ticket": "serverb shares /shares/{share}. Set up autofs so that it appears on /data/{share} when somebody uses that path, also after a restart. Do not add it to /etc/fstab. The autofs package is installed.",
+  "variables": {
+    "share": [
+      "projects",
+      "media",
+      "reports"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/shares/{share}"
+      }
+    },
+    {
+      "op": "rhcsa_network_autofs_installed"
+    }
+  ],
+  "checks": [
+    {
+      "id": "auto",
+      "type": "rhcsa_network_automounted",
+      "label": "/data/{share} mounts itself when used, after a restart",
+      "args": {
+        "target": "/data/{share}",
+        "source": "serverb:/shares/{share}"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Write a direct autofs map"
+  ],
+  "hints": [
+    "autofs reads a master map that says which folders it watches, and a map that says what goes there.",
+    "A map for a full path is a direct map, and the master map names it with /-.",
+    "Files ending .autofs in /etc/auto.master.d are part of the master map. The service must be enabled.",
+    "echo '/- /etc/auto.data' | sudo tee /etc/auto.master.d/data.autofs; echo '/data/{share} -rw serverb:/shares/{share}' | sudo tee /etc/auto.data; sudo systemctl enable --now autofs"
+  ],
+  "rootCause": "Nothing was broken.",
+  "takeaways": [
+    "autofs makes the folder of a direct map itself.",
+    "Prove it: how do you know it mounts on use? ls /data/{share}, then findmnt /data/{share}; reboot and do it again."
+  ],
+  "cause": "A direct map",
+  "solution": [
+    "echo '/- /etc/auto.data' | sudo tee /etc/auto.master.d/data.autofs",
+    "echo '/data/{share} -rw serverb:/shares/{share}' | sudo tee /etc/auto.data",
+    "sudo systemctl enable --now autofs"
+  ]
+}

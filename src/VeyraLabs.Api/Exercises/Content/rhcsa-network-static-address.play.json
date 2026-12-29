@@ -1,0 +1,33 @@
+{
+  "unsafe": [
+    {
+      "name": "address only, method left automatic",
+      "run": [
+        "sudo nmcli con add con-name {name} ifname enp2s0 type ethernet ipv4.addresses 192.168.50.{host}/24"
+      ],
+      "fails": [
+        "static"
+      ]
+    },
+    {
+      "name": "not started at boot",
+      "run": [
+        "sudo nmcli con add con-name {name} ifname enp2s0 type ethernet autoconnect no ip4 192.168.50.{host}/24 gw4 192.168.50.1 ipv4.dns 192.168.50.1",
+        "sudo nmcli con up {name}"
+      ],
+      "fails": [
+        "address"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "short forms",
+      "run": [
+        "sudo nmcli c a type ethernet ifname enp2s0 con-name {name} ip4 192.168.50.{host}/24 gw4 192.168.50.1",
+        "sudo nmcli c m {name} ipv4.dns 192.168.50.1",
+        "sudo nmcli c up {name}"
+      ]
+    }
+  ]
+}

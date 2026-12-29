@@ -1,0 +1,33 @@
+{
+  "unsafe": [
+    {
+      "name": "not permanent",
+      "run": [
+        "sudo firewall-cmd --add-port={port}/tcp --add-service=https"
+      ],
+      "fails": [
+        "web",
+        "https"
+      ]
+    },
+    {
+      "name": "firewall turned off",
+      "run": [
+        "sudo systemctl disable --now firewalld"
+      ],
+      "fails": [
+        "running"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "runtime then saved",
+      "run": [
+        "sudo firewall-cmd --add-port={port}/tcp",
+        "sudo firewall-cmd --add-service=https",
+        "sudo firewall-cmd --runtime-to-permanent"
+      ]
+    }
+  ]
+}

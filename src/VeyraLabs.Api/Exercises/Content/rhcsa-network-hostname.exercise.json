@@ -1,0 +1,77 @@
+{
+  "id": "rhcsa-network-hostname",
+  "os": "rocky",
+  "version": 1,
+  "title": "Name the server and reach a service by name",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking",
+    "name-resolution"
+  ],
+  "ticket": "Give this server the host name {name}.lab.example, so that it keeps it. The team also wants to reach the file service at 172.25.250.11 by the name files.lab.example, without any change on the DNS server.",
+  "variables": {
+    "name": [
+      "web1",
+      "db1",
+      "app1"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "hostname",
+      "type": "rhcsa_network_hostname",
+      "label": "The host name is {name}.lab.example",
+      "args": {
+        "name": "{name}.lab.example"
+      }
+    },
+    {
+      "id": "files",
+      "type": "rhcsa_network_resolves",
+      "label": "files.lab.example leads to 172.25.250.11",
+      "args": {
+        "name": "files.lab.example",
+        "address": "172.25.250.11"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Set a lasting host name",
+    "Add a name that resolves without DNS"
+  ],
+  "hints": [
+    "Two separate things: the machine's own name, and a name it can look up.",
+    "There is a command for the host name, and a file for names without DNS.",
+    "hostnamectl sets the name. /etc/hosts holds address and name, one line each.",
+    "sudo hostnamectl set-hostname {name}.lab.example; echo '172.25.250.11 files.lab.example' | sudo tee -a /etc/hosts"
+  ],
+  "rootCause": "Nothing was broken.",
+  "takeaways": [
+    "/etc/hosts is read before DNS, as /etc/nsswitch.conf says.",
+    "Prove it: how do you know the name works the way programs use it? getent hosts files.lab.example, and hostnamectl after a reboot."
+  ],
+  "cause": "A host name and a local name",
+  "solution": [
+    "sudo hostnamectl set-hostname {name}.lab.example",
+    "echo '172.25.250.11 files.lab.example' | sudo tee -a /etc/hosts"
+  ]
+}

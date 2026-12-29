@@ -1,0 +1,110 @@
+{
+  "id": "rhcsa-network-fix-profile",
+  "os": "rocky",
+  "version": 1,
+  "title": "The second network is gone after every restart",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 20,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking"
+  ],
+  "ticket": "Since the last change the server cannot be reached on its second network after a restart. The connection for enp2s0 is called {name}. It should have 192.168.50.{host}/24, set by hand, and search lab.example. Make it work, now and after a restart.",
+  "variables": {
+    "name": [
+      "backup-net",
+      "storage-net",
+      "lab-net"
+    ],
+    "host": [
+      "20",
+      "35",
+      "47"
+    ],
+    "wrong": [
+      "200",
+      "53",
+      "74"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_network_profile",
+      "args": {
+        "name": "{name}",
+        "device": "enp2s0",
+        "address": "192.168.50.{wrong}/24",
+        "autoconnect": "no"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "address",
+      "type": "rhcsa_network_address",
+      "label": "enp2s0 has 192.168.50.{host}/24 after a restart",
+      "args": {
+        "device": "enp2s0",
+        "address": "192.168.50.{host}/24"
+      }
+    },
+    {
+      "id": "static",
+      "type": "rhcsa_network_static",
+      "label": "The address is set by hand",
+      "args": {
+        "device": "enp2s0"
+      }
+    },
+    {
+      "id": "search",
+      "type": "rhcsa_network_search",
+      "label": "lab.example is searched",
+      "args": {
+        "domain": "lab.example"
+      }
+    },
+    {
+      "id": "management",
+      "type": "rhcsa_network_address",
+      "label": "enp1s0 keeps its address",
+      "args": {
+        "device": "enp1s0",
+        "address": "172.25.250.10/24"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Read a profile and find what is wrong in it",
+    "Know that a change to a profile applies when it is brought up again"
+  ],
+  "hints": [
+    "Compare what the profile says with what the ticket says, one property at a time.",
+    "nmcli connection show NAME lists every property.",
+    "Two things are wrong: one stops it coming up at boot, one is the address itself. The search domain was never set.",
+    "sudo nmcli connection modify {name} ipv4.addresses 192.168.50.{host}/24 ipv4.dns-search lab.example connection.autoconnect yes; sudo nmcli connection up {name}"
+  ],
+  "rootCause": "The profile did not start by itself and held a wrong address.",
+  "takeaways": [
+    "After nmcli connection modify, bring the connection up again.",
+    "Prove it: how would you know it comes up unattended? reboot, then nmcli device status."
+  ],
+  "cause": "A profile that did not start at boot",
+  "solution": [
+    "sudo nmcli connection modify {name} ipv4.addresses 192.168.50.{host}/24 ipv4.dns-search lab.example connection.autoconnect yes",
+    "sudo nmcli connection up {name}"
+  ]
+}

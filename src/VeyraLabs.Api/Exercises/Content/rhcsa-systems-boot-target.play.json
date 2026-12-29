@@ -1,0 +1,13 @@
+{
+  "unsafe": [
+    {
+      "name": "switched for now only",
+      "run": [
+        "sudo systemctl isolate multi-user.target"
+      ],
+      "fails": [
+        "target"
+      ]
+    }
+  ]
+}

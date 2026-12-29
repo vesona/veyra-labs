@@ -154,7 +154,7 @@ public static class AttackPaths
         };
         static (string, string, string) Linux(string stage, LogEvent[] events)
         {
-            string[] Of(string field) => [.. events.Select(e => DetectionRules.Value(e, field)).OfType<string>().Distinct(StringComparer.Ordinal)];
+            string[] Of(string field) => [.. events.Where(e => e.Source.StartsWith("linux.", StringComparison.Ordinal)).Select(e => DetectionRules.Value(e, field)).OfType<string>().Distinct(StringComparer.Ordinal)];
             var users = string.Join(", ", Of("User").Take(3));
             var from = string.Join(", ", Of("IpAddress").Take(3));
             return stage switch

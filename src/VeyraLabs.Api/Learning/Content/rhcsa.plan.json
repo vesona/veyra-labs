@@ -1,4 +1,5 @@
 {
+ "hours": 5,
  "days": [
   {
    "title": "The shell, help and files",
@@ -48,22 +49,37 @@
     "rhcsa-users-password-aging",
     "rhcsa-users-project-team",
     "rhcsa-users-leavers",
-    "rhcsa-users-sudo-commands"
+    "rhcsa-users-sudo-commands",
+    "rhcsa-users-defaults",
+    "rhcsa-docs-password-policy"
+   ],
+   "extra": [
+    "rhcsa-users-leavers",
+    "rhcsa-users-defaults",
+    "rhcsa-docs-password-policy"
    ]
   },
   {
-   "title": "Permissions",
+   "title": "Permissions and first scripts",
    "note": "Prove each result as the user who needs it, not as root.",
+   "joins": true,
    "lessons": [
     "rhcsa-permissions",
     "rhcsa-default-permissions",
-    "rhcsa-special-permissions"
+    "rhcsa-special-permissions",
+    "rhcsa-script-basics"
    ],
    "tasks": [
     "rhcsa-users-private-files",
     "rhcsa-files-first-shared-folder",
     "rhcsa-files-team-folder",
     "rhcsa-users-shared-umask",
+    "rhcsa-users-contractor",
+    "rhcsa-scripts-first-script",
+    "rhcsa-scripts-path-type",
+    "rhcsa-scripts-check-users"
+   ],
+   "extra": [
     "rhcsa-users-contractor"
    ]
   },
@@ -85,43 +101,63 @@
     "rhcsa-systems-journal-errors",
     "rhcsa-systems-journal-keep",
     "rhcsa-docs-journal-size"
+   ],
+   "extra": [
+    "rhcsa-systems-signal",
+    "rhcsa-systems-stubborn",
+    "rhcsa-systems-priority",
+    "rhcsa-docs-journal-size"
    ]
   },
   {
-   "title": "Boot and recovery",
-   "note": "Do the root password reset on the real Rocky VM too, more than once.",
+   "title": "Boot, recovery and script loops",
+   "note": "Do the root password reset on a real Rocky machine too, more than once.",
    "lessons": [
     "rhcsa-boot-targets",
     "rhcsa-boot-recovery",
-    "rhcsa-bootloader"
+    "rhcsa-bootloader",
+    "rhcsa-script-loops"
    ],
    "tasks": [
     "rhcsa-systems-boot-target",
     "rhcsa-systems-root-password",
-    "rhcsa-systems-bootloader"
+    "rhcsa-systems-bootloader",
+    "rhcsa-scripts-sysreport"
    ]
   },
   {
-   "title": "Disks and file systems",
+   "title": "Disks, file systems and scheduled jobs",
    "note": "First reset the root password again, without notes.",
    "lessons": [
     "rhcsa-partitions",
     "rhcsa-filesystems",
-    "rocky-mounts"
+    "rocky-mounts",
+    "rhcsa-scheduling",
+    "rhcsa-timers"
    ],
    "tasks": [
     "rhcsa-storage-partitions",
     "rhcsa-files-vfat-label",
-    "rhcsa-files-ext4"
+    "rhcsa-files-ext4",
+    "rhcsa-deploy-first-cron",
+    "rhcsa-deploy-at",
+    "rhcsa-deploy-cron",
+    "rhcsa-deploy-cron-access",
+    "rhcsa-deploy-timer"
+   ],
+   "extra": [
+    "rhcsa-deploy-cron-access"
    ]
   },
   {
-   "title": "Logical volumes and swap",
+   "title": "Logical volumes, swap and time",
    "note": "Restart and check your mounts before you finish.",
+   "joins": true,
    "lessons": [
     "rhcsa-volumes",
     "rocky-lvm",
-    "rhcsa-swap"
+    "rhcsa-swap",
+    "rhcsa-time"
    ],
    "tasks": [
     "rhcsa-storage-first-volume",
@@ -129,7 +165,14 @@
     "rhcsa-storage-extend",
     "rhcsa-files-grow-ext4",
     "rhcsa-storage-swap",
-    "rhcsa-storage-remove"
+    "rhcsa-storage-remove",
+    "rhcsa-deploy-time",
+    "rhcsa-docs-time-source"
+   ],
+   "extra": [
+    "rhcsa-files-grow-ext4",
+    "rhcsa-storage-remove",
+    "rhcsa-docs-time-source"
    ]
   },
   {
@@ -150,12 +193,41 @@
    ]
   },
   {
-   "title": "Software and Flatpak",
+   "title": "Networking, firewall and SSH",
+   "note": "Use man nmcli-examples instead of memory.",
+   "lessons": [
+    "rhcsa-addresses",
+    "rhcsa-hostnames",
+    "rocky-firewalld",
+    "rocky-reachable",
+    "rhcsa-ssh",
+    "rhcsa-ssh-keys"
+   ],
+   "tasks": [
+    "rhcsa-network-static-address",
+    "rhcsa-network-hostname",
+    "rhcsa-network-dual-stack",
+    "rhcsa-network-firewall-first",
+    "rhcsa-network-firewall-ports",
+    "rhcsa-network-firewall-source",
+    "rhcsa-security-ssh-first-key",
+    "rhcsa-security-ssh-keys",
+    "rhcsa-security-ssh-copy",
+    "rhcsa-security-ssh-root"
+   ],
+   "extra": [
+    "rhcsa-security-ssh-copy"
+   ]
+  },
+  {
+   "title": "Software, Flatpak, NFS and autofs",
    "lessons": [
     "rocky-dnf",
     "rocky-rpm",
     "rhcsa-repositories",
-    "rhcsa-flatpak"
+    "rhcsa-flatpak",
+    "rhcsa-nfs",
+    "rhcsa-autofs"
    ],
    "tasks": [
     "rhcsa-software-first-repo",
@@ -170,67 +242,18 @@
     "rhcsa-software-first-flatpak",
     "rhcsa-software-flatpak-system",
     "rhcsa-software-flatpak-user",
-    "rhcsa-software-flatpak-cleanup"
-   ]
-  },
-  {
-   "title": "Networking and firewall",
-   "note": "Use man nmcli-examples instead of memory.",
-   "lessons": [
-    "rhcsa-addresses",
-    "rhcsa-hostnames",
-    "rocky-firewalld",
-    "rocky-reachable"
-   ],
-   "tasks": [
-    "rhcsa-network-static-address",
-    "rhcsa-network-hostname",
-    "rhcsa-network-dual-stack",
-    "rhcsa-network-firewall-ports",
-    "rhcsa-network-firewall-source"
-   ]
-  },
-  {
-   "title": "SSH, NFS and autofs",
-   "lessons": [
-    "rhcsa-ssh",
-    "rhcsa-ssh-keys",
-    "rhcsa-nfs",
-    "rhcsa-autofs"
-   ],
-   "tasks": [
-    "rhcsa-security-ssh-first-key",
-    "rhcsa-security-ssh-keys",
-    "rhcsa-security-ssh-copy",
-    "rhcsa-security-ssh-root",
+    "rhcsa-software-flatpak-cleanup",
+    "rhcsa-network-nfs-first",
     "rhcsa-network-nfs-mount",
+    "rhcsa-network-autofs-first",
     "rhcsa-network-autofs-direct",
     "rhcsa-network-autofs-home"
-   ]
-  },
-  {
-   "title": "Scheduling, time and scripts",
-   "lessons": [
-    "rhcsa-scheduling",
-    "rhcsa-timers",
-    "rhcsa-time",
-    "rhcsa-script-basics",
-    "rhcsa-script-loops"
    ],
-   "tasks": [
-    "rhcsa-deploy-first-cron",
-    "rhcsa-deploy-at",
-    "rhcsa-deploy-cron",
-    "rhcsa-deploy-cron-access",
-    "rhcsa-deploy-timer",
-    "rhcsa-deploy-time",
-    "rhcsa-docs-time-source",
-    "rhcsa-scripts-first-script",
-    "rhcsa-scripts-path-type",
-    "rhcsa-scripts-check-users",
-    "rhcsa-scripts-sysreport",
-    "rhcsa-users-defaults",
-    "rhcsa-docs-password-policy"
+   "extra": [
+    "rhcsa-software-group",
+    "rhcsa-software-find-command",
+    "rhcsa-software-local-rpm",
+    "rhcsa-software-flatpak-cleanup"
    ]
   },
   {
@@ -250,8 +273,8 @@
    "exam": "rhcsa-exam-1"
   },
   {
-   "title": "Broken systems",
-   "note": "Harder than usual on purpose. Find the cause before you change anything.",
+   "title": "Second mock exam and broken systems",
+   "note": "Do the mock exam first. In the tasks, find the cause before you change anything.",
    "tasks": [
     "rhcsa-storage-rescue",
     "rhcsa-security-selinux-relabel",
@@ -260,11 +283,17 @@
     "rhcsa-network-fix-profile",
     "rhcsa-network-ssh-broken",
     "rhcsa-network-new-server"
-   ]
+   ],
+   "extra": [
+    "rhcsa-security-selinux-web-broken",
+    "rhcsa-security-selinux-two-pages",
+    "rhcsa-network-new-server"
+   ],
+   "exam": "rhcsa-exam-2"
   },
   {
-   "title": "Combined tasks",
-   "note": "Do mock exam 2 first, then these tasks.",
+   "title": "Third mock exam and combined tasks",
+   "note": "Do the mock exam first. Stop the new tasks when you are tired.",
    "tasks": [
     "rhcsa-users-cannot-log-in",
     "rhcsa-users-handover",
@@ -276,11 +305,20 @@
     "rhcsa-software-fix-repo",
     "rhcsa-software-new-developer"
    ],
-   "exam": "rhcsa-exam-2"
+   "extra": [
+    "rhcsa-users-handover",
+    "rhcsa-users-rename",
+    "rhcsa-deploy-broken-report",
+    "rhcsa-tools-nightly-backup",
+    "rhcsa-systems-contractor-cleanup",
+    "rhcsa-software-new-developer"
+   ],
+   "exam": "rhcsa-exam-3"
   },
   {
-   "title": "Last mock exam and weak spots",
-   "note": "Do mock exam 3 early. Then redo only what you missed, stop early and sleep.",
+   "title": "Weak spots",
+   "note": "A light day. Redo only what you missed, then rest.",
+   "joins": true,
    "lessons": [
     "rhcsa-boot-recovery",
     "rhcsa-exam-habits"
@@ -289,8 +327,7 @@
     "rhcsa-systems-root-password",
     "rhcsa-storage-lvm",
     "rhcsa-security-selinux-web-port"
-   ],
-   "exam": "rhcsa-exam-3"
+   ]
   }
  ]
 }

@@ -1,0 +1,117 @@
+apiVersion: veyra/v1
+kind: Scenario
+metadata:
+  id: veyra.core/domain-admin-for-a-reason
+  version: 1.0.0
+  title: A domain administrator added by IT
+  summary: >-
+    The administrator signs in from their own workstation and adds a colleague to Domain Admins. Benign look-alike of
+    persistence.
+  tags: [persistence, benign, false-positive, windows, active-directory]
+spec:
+  family: benign-false-positives
+  benignTwin: "exempt:benign-false-positive-family"
+  difficulty:
+    base: 2
+    factors: [sensorPosture]
+  objectives:
+    - Decide whether a new domain administrator is persistence or ordinary administration.
+    - Tie the group change to the session and computer that made it.
+  narrative:
+    briefing: >-
+      A rule reported a new member of Domain Admins. Work out who was added, who did it, from which computer, and
+      whether it needs an incident response.
+    background: >-
+      Nothing here was an attack. In the morning the IT administrator signed in from their own computer, gave a
+      colleague administrator rights to cover for them, and signed out.
+  attack:
+    version: "18"
+  compatibility:
+    blueprints: [veyra.core/small-business]
+    sensorPostures:
+      supported: [windows-default, baseline-recommended, verbose-lab]
+      recommended: baseline-recommended
+  bindings:
+    member:
+      select: account
+      where:
+        kind: User
+        enabled: true
+        administrator: false
+        owner: { exists: true }
+      pick: { count: 1 }
+    admin:
+      select: account
+      where: { administrator: true }
+      pick: { count: 1 }
+    source:
+      select: host
+      where: { role: Workstation, owner: "binding:admin" }
+      pick: { count: 1 }
+    target:
+      select: host
+      where: { roles: { contains: RemoteDesktopHost } }
+      pick: { count: 1 }
+  timeline:
+    - id: session
+      activity: benign.remote-session.rdp
+      actor: "binding:admin"
+      at: { day: 1, local: { between: ["09:30", "11:30"] } }
+      with:
+        target: "binding:target"
+        credential: "binding:admin"
+        source: "binding:source"
+        sessionLength: { dist: uniform, min: PT35M, max: PT60M }
+    - id: discovery
+      activity: benign.discovery.commands
+      actor: "binding:admin"
+      at:
+        after: "step:session"
+        delay: { dist: uniform, min: PT30S, max: PT90S }
+      within: "step:session"
+      with:
+        target: "binding:target"
+        account: "binding:admin"
+        shell: cmd
+        commands:
+          - { tool: hostname }
+          - { tool: net, args: "group \"Domain Admins\" /domain" }
+        thinkTime: { dist: lognormal, median: PT25S, sigma: 0.6 }
+    - id: add-admin
+      activity: benign.identity.domain-admin
+      actor: "binding:admin"
+      at:
+        after: "step:discovery"
+        delay: { dist: uniform, min: PT40S, max: PT3M }
+      within: "step:session"
+      with:
+        target: "binding:target"
+        account: "binding:admin"
+        member: "binding:member"
+  expectations:
+    - id: e-internal-logon
+      step: session
+      source: windows.security
+      host: "binding:target"
+      match: { eventId: 4624, fields: { LogonType: "10", IpAddress: "{{ bindings.source.address }}" } }
+      count: { eq: 1 }
+      required: true
+    - id: e-discovery-processes
+      step: discovery
+      source: windows.sysmon
+      host: "binding:target"
+      match: { eventId: 1, fields: { OriginalFileName: { in: [ipconfig.exe, ping.exe, nltestrk.exe, whoami.exe, net.exe, net1.exe, sysinfo.exe] } } }
+      count: { gte: 2 }
+    - id: e-group-add
+      step: add-admin
+      source: windows.security
+      host: { role: DomainController }
+      match: { eventId: 4728, fields: { TargetUserName: "Domain Admins" } }
+      count: { eq: 1 }
+      required: true
+  detections:
+  tests:
+    - blueprint: veyra.core/small-business
+      seeds: [101, 202]
+      window: P5D
+      postures: [windows-default, baseline-recommended]

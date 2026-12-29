@@ -1,0 +1,31 @@
+apiVersion: veyra/v1
+kind: QuestionSet
+metadata:
+  id: veyra.core/domain-admin-for-a-reason/questions
+  scenario: veyra.core/domain-admin-for-a-reason
+spec:
+  scoring: { pointsDefault: 10, hintCostDefault: 2 }
+  questions:
+    - id: q-added-account
+      prompt: Which account was added to Domain Admins?
+      answer: { type: account, ref: addedAccount, accept: [samAccountName, downLevelLogonName, userPrincipalName] }
+      hints:
+        - { level: 1, text: "Event 4728 on the domain controller. MemberName says who was added." }
+    - id: q-account
+      prompt: Which account was signed in when the member was added?
+      answer: { type: account, ref: administrator }
+    - id: q-source-host
+      prompt: Which workstation did that session come from?
+      answer: { type: host, ref: sourceHost }
+      hints:
+        - { level: 1, text: Look at the source address of the logon type 10 before the group changed. }
+    - id: q-verdict
+      prompt: Should this be escalated, and what in the records decides it?
+      answer:
+        type: singleChoice
+        ref: verdict
+        options:
+          - { id: y, text: "Yes: the session that did it came from an address outside the company" }
+          - { id: r, text: "Yes: it was done with an administrator account, as an intruder would want" }
+          - { id: n, text: "No: the session that did it came from the administrator's own workstation" }
+          - { id: p, text: "No: the person added already works here, and nothing failed" }

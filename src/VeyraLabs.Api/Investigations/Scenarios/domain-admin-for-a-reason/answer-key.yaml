@@ -1,0 +1,19 @@
+apiVersion: veyra/v1
+kind: AnswerKey
+metadata:
+  id: veyra.core/domain-admin-for-a-reason/answer-key
+  scenario: veyra.core/domain-admin-for-a-reason
+spec:
+  answers:
+    addedAccount: { account: "binding:member" }
+    administrator: { account: "binding:admin" }
+    sourceHost: { value: "{{ bindings.source.name }}" }
+    verdict:
+      choice: n
+      evidence: { expectation: e-internal-logon, select: first }
+      explanation: "The session came from {{ bindings.source.name }}, the administrator's own computer, in working hours. That shows which computer was used, not that the change was approved. Close it once the administrator confirms it, and agree when the rights come off."
+  timeline:
+    include: [session, discovery, add-admin]
+    granularity: step
+  instructorNotes: >-
+    The same alert as a real takeover. The computer and hour of the session that made the change decide it.

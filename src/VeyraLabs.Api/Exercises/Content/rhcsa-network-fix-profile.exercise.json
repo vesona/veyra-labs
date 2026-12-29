@@ -15,7 +15,7 @@
   "skills": [
     "networking"
   ],
-  "ticket": "Since the last change the server cannot be reached on its second network after a restart. The connection for enp2s0 is called {name}. It should have 192.168.50.{host}/24, set by hand, and search lab.example. Make it work, now and after a restart.",
+  "ticket": "Since the last change the server cannot be reached on its second network after a restart. The connection for enp2s0 is called {name}. It should have 192.168.50.{host}/24 and no other IPv4 address, set by hand, and search lab.example. Make it work, now and after a restart.",
   "variables": {
     "name": [
       "backup-net",
@@ -55,6 +55,26 @@
       }
     },
     {
+      "id": "only",
+      "type": "rhcsa_network_only_address",
+      "label": "enp2s0 has no other IPv4 address",
+      "args": {
+        "device": "enp2s0",
+        "address": "192.168.50.{host}/24"
+      },
+      "ifNotMet": "ip -br addr shows every address of the card. In nmcli connection modify, a + before a setting adds a value and keeps the old one."
+    },
+    {
+      "id": "profile",
+      "type": "rhcsa_network_connection",
+      "label": "enp2s0 uses the connection {name} after a restart",
+      "args": {
+        "device": "enp2s0",
+        "name": "{name}"
+      },
+      "ifNotMet": "nmcli connection show lists the profiles and the card each one is used on. The ticket asks for the existing one to work."
+    },
+    {
       "id": "static",
       "type": "rhcsa_network_static",
       "label": "The address is set by hand", "ifNotMet": "`ipv4.method` must be manual.",
@@ -65,8 +85,9 @@
     {
       "id": "search",
       "type": "rhcsa_network_search",
-      "label": "lab.example is searched", "ifNotMet": "`cat /etc/resolv.conf` shows the search line. It comes from the `ipv4.dns-search` setting of a profile.",
+      "label": "The connection of enp2s0 searches lab.example", "ifNotMet": "`nmcli connection show` with the name of the profile lists its DNS settings. Another card may search the domain already; this one has a search setting of its own.",
       "args": {
+        "device": "enp2s0",
         "domain": "lab.example"
       }
     },

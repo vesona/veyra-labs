@@ -43,6 +43,16 @@
       "label": "The firewall stays on", "ifNotMet": "`systemctl status firewalld` shows whether it runs and whether it starts at boot."
     },
     {
+      "id": "narrow",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "Other ports are still closed",
+      "args": {
+        "port": "3306"
+      },
+      "collateral": true,
+      "ifNotMet": "More was opened than the ticket asks. firewall-cmd --get-active-zones and --list-all show the zone in use and what it lets in."
+    },
+    {
       "id": "boots",
       "type": "rhcsa_systems_boots",
       "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check `/etc/fstab` and the last thing you changed.",

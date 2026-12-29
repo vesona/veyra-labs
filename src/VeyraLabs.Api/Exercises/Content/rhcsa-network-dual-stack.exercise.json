@@ -84,8 +84,9 @@
     {
       "id": "search",
       "type": "rhcsa_network_search",
-      "label": "lab.example is searched", "ifNotMet": "`cat /etc/resolv.conf` shows the search line. It comes from the `ipv4.dns-search` setting of a profile.",
+      "label": "The connection of enp2s0 searches lab.example", "ifNotMet": "`nmcli connection show` with the name of your profile lists its DNS settings. Another card may search the domain already; this one has a search setting of its own.",
       "args": {
+        "device": "enp2s0",
         "domain": "lab.example"
       }
     },

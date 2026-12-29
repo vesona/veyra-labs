@@ -91,6 +91,8 @@ public sealed class RhcsaGradingTests
         // Near misses (12-29): these were refused.
         ["swap on a logical volume"] = new("storage-swap", ["sudo vgcreate vgswap /dev/{disk}", "sudo lvcreate -n more -L {mib}M vgswap", "sudo mkswap /dev/vgswap/more",
             "echo '/dev/vgswap/more none swap defaults 0 0' | sudo tee -a /etc/fstab", "sudo swapon -a"]),
+        ["autofs map with -fstype=nfs"] = new("network-autofs-direct", ["echo '/- /etc/auto.data' | sudo tee -a /etc/auto.master",
+            "echo '/data/{share} -fstype=nfs,rw serverb:/shares/{share}' | sudo tee /etc/auto.data", "sudo systemctl enable --now autofs"]),
     };
 
     /// <summary>Wrong, incomplete or temporary results. Something must fail, and every check named here.</summary>
@@ -143,6 +145,20 @@ public sealed class RhcsaGradingTests
         ["2 GiB added instead of reached"] = new("storage-grow-group", ["sudo vgextend vg0 /dev/vdc", "sudo lvextend -r -L +{size} /dev/vg0/data"], "volume"),
         ["the other disk partitioned too"] = new("storage-partitions", [Solution, "printf 'g\\nn\\n\\n\\n+100M\\nw\\n' | sudo fdisk /dev/{other}"], "other"),
         ["a third partition"] = new("storage-partitions", [Solution, "printf 'n\\n\\n\\n+100M\\nw\\n' | sudo fdisk /dev/{disk}"], "two"),
+        ["home folders that cannot be written to"] = new("network-autofs-home", ["echo '/rhome /etc/auto.rhome' | sudo tee /etc/auto.master.d/rhome.autofs",
+            "echo '* -ro serverb:/export/home/&' | sudo tee /etc/auto.rhome", "sudo systemctl enable --now autofs"], "one", "two", "later"),
+        ["no search domain on the new card"] = new("network-dual-stack", [Solution, "sudo nmcli con mod dual ipv4.dns-search \"\"", "sudo nmcli con up dual"], "search"),
+        ["the right address beside the wrong one"] = new("network-fix-profile", ["sudo nmcli con mod {name} +ipv4.addresses 192.168.50.{host}/24 ipv4.dns-search lab.example connection.autoconnect yes",
+            "sudo nmcli con up {name}"], "only"),
+        ["no search domain on the repaired card"] = new("network-fix-profile", ["sudo nmcli con mod {name} ipv4.addresses 192.168.50.{host}/24 connection.autoconnect yes", "sudo nmcli con up {name}"], "search"),
+        ["a second profile instead of the repaired one"] = new("network-fix-profile", [
+            "sudo nmcli con add con-name new ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{host}/24 ipv4.dns-search lab.example", "sudo nmcli con up new"], "profile"),
+        ["a profile file that others may read"] = new("network-static-address", [
+            "printf '[connection]\\nid={name}\\ntype=ethernet\\ninterface-name=enp2s0\\n\\n[ipv4]\\nmethod=manual\\naddress1=192.168.50.{host}/24,192.168.50.1\\ndns=192.168.50.1;\\n' | sudo tee /etc/NetworkManager/system-connections/{name}.nmconnection",
+            "sudo chmod 644 /etc/NetworkManager/system-connections/{name}.nmconnection", "sudo nmcli con reload"], "address"),
+        ["/etc/hosts replaced instead of added to"] = new("network-hostname", ["sudo hostnamectl set-hostname {name}.lab.example", "echo '172.25.250.11 files.lab.example' | sudo tee /etc/hosts"], "hosts"),
+        ["everything let in"] = new("network-firewall-ports", ["sudo firewall-cmd --set-default-zone=trusted"], "narrow"),
+        ["everything let in, first task"] = new("network-firewall-first", ["sudo firewall-cmd --set-default-zone=trusted"], "narrow"),
     };
 
     /// <summary>A mock exam with one task done this way and every other task done by its own solution.</summary>

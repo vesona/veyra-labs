@@ -48,6 +48,17 @@
       }
     },
     {
+      "id": "hosts",
+      "type": "rhcsa_network_local_has",
+      "label": "The lines /etc/hosts already had are still there",
+      "args": {
+        "path": "/etc/hosts",
+        "text": "localhost"
+      },
+      "collateral": true,
+      "ifNotMet": "cat /etc/hosts. The lines for localhost are gone. tee without -a replaces a whole file."
+    },
+    {
       "id": "boots",
       "type": "rhcsa_systems_boots",
       "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check `/etc/fstab` and the last thing you changed.",

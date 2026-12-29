@@ -34,7 +34,7 @@
       "op": "install_home_file",
       "args": {
         "path": "vpn/client.log",
-        "text": "18:02:11 internet: reachable\n18:02:12 vpn-old.veyra.internal: answered on UDP 500\n18:02:12 certificate received, issued to vpn.veyra.internal, valid, trusted issuer\n18:02:12 error 13801: the name in the certificate does not match the server name in this profile\n"
+        "text": "18:02:11 internet: reachable\n18:02:12 vpn-old.veyra.internal: answered on UDP 500\n18:02:12 certificate received, issued to vpn.veyra.internal, valid, trusted issuer\n18:02:12 error 13801: IKE authentication credentials are unacceptable\n18:02:12 detail: the server name in this profile is not a name on the certificate\n"
       }
     },
     {

@@ -101,10 +101,10 @@
     "Call the number in the directory, not the one on the request. Then unlock only the account that passed.",
     "In ~/helpdesk/accounts.json set locked to false and mustChangePassword to true for rlindqvist only."
   ],
-  "rootCause": "Rosa had locked their own account and proved who they were at the desk. The phone request came from a number that is not Owen Marsh's, and asked to move sign-in codes to it: whoever held that phone would have had the account.",
+  "rootCause": "Rosa had locked their own account and proved who they were at the desk. The phone request came from a number that is not Owen Marsh's, and asked to move sign-in codes to it: whoever held that phone could have got into the account.",
   "takeaways": [
     "Hurry and rank are not proof. A real director can wait two minutes for a call back.",
-    "Moving sign-in codes to a new phone hands over the account, so it needs the same check as a password.",
+    "Moving sign-in codes to a new phone can hand over the account, so it needs the same check as a password.",
     "Report a failed check even when you are not sure. Others may get the same call."
   ],
   "cause": "One person had locked their account; the other request was not from the account's owner",

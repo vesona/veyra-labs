@@ -48,7 +48,7 @@
       "op": "install_home_file",
       "args": {
         "path": "slow/it-rules.txt",
-        "text": "Software on company laptops\n\nSecureShield is the only antivirus. Two real-time antivirus programs\ncheck each other's work and slow the computer badly.\nCompanyBackup must always run.\nCleaners and boosters are not allowed.\n"
+        "text": "Software on company laptops\n\nSecureShield is the only antivirus. Two real-time antivirus programs\ncan get in each other's way and slow the computer.\nCompanyBackup must always run.\nCleaners and boosters are not allowed.\n"
       }
     }
   ],

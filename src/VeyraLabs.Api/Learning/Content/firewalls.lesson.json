@@ -32,7 +32,7 @@
     {
       "title": "The default decides",
       "text": [
-        "A **chain** is a list of firewall rules. A chain that filters traffic as it arrives or leaves has a **policy**: what happens to a packet no rule decides. With `policy accept` you list what to block. With `policy drop` you list what to allow. Each port that others must reach has to be accepted. You usually also accept `lo` (the machine talking to itself) and `established,related` (replies on connections already open)."
+        "A **chain** is a list of firewall rules. A chain that filters traffic as it arrives or leaves has a **policy**: what happens to a packet no rule decides. With `policy accept` you list what to block. With `policy drop` you list what to allow. Each port that others must reach has to be accepted. You usually also accept `lo` (the machine talking to itself) and `established,related` (traffic on connections already open, and new traffic linked to them, such as some error messages)."
       ]
     },
     {

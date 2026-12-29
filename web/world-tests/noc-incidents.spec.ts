@@ -99,7 +99,7 @@ test.describe('the warehouse goes dark', () => {
     expect(play('dark', 'look', ['declare', 'major'], ['tell', 'time'], 'paper', 'wall', 'services', 'port', ['back', 'open'], all, 'ack').score).toBe(100)
   })
   test('plug in blind, call it minor and leave a thin note', () => {
-    const wrong = play('dark', 'wall', ['declare', 'minor'], ['tell', 'vague'], ['handover', 'what'], 'ack')
+    const wrong = play('dark', ['tell', 'vague'], 'wall', ['declare', 'minor'], ['handover', 'what'], 'ack')
     expect(wrong.score).toBeLessThan(25)
     expect(wrong.run.facts.acked).toBe(false)
   })
@@ -129,4 +129,36 @@ test('blackhole: the first row is scored on the time people lost', () => {
   const back = play('blackhole', 'backup', 'main', ['size', '1472'], ['provider', 'sizes'], 'wait:60')
   expect(back.run.lost).toBeGreaterThan(210)
   expect(back.results[0].points).toBe(15)
+})
+
+test.describe('what a blind play found', () => {
+  const said = (run: Run) => run.log.map((l) => l.text).join('\n')
+
+  test('blackhole: word that it works, before Theo chases, is enough', () => {
+    const fixed: [string, ...string[]][] = [['size', '1472'], ['clamp', '1360']]
+    expect(play('blackhole', ...fixed, ['tell', 'works']).results[4].ok).toBe(true)
+    expect(play('blackhole', ...fixed, 'wait:21', ['tell', 'works']).results[4].ok).toBe(false)
+    expect(play('blackhole', ['tell', 'restart'], ...fixed, ['tell', 'works']).results[4].ok).toBe(false)
+  })
+  test('blackhole: taking the limit off again says so', () => {
+    const { run } = play('blackhole', ['clamp', '1360'], ['clamp', '1460'])
+    expect(run.log.at(-1)!.text).toContain('is gone')
+    expect(play('blackhole', ['clamp', '1360'], 'server').run.log.at(-1)!.text).toContain('works as before')
+  })
+  test('newname: nslookup does not read the hosts file', () => {
+    expect(play('newname', 'hosts', 'lookup').run.log.at(-1)!.text).toContain('Non-existent domain')
+    expect(play('newname', 'resolver', 'hosts', 'lookup').run.log.at(-1)!.text).toContain('nslookup answers')
+  })
+  test('dark: nobody says it is down once it is back', () => {
+    const { run } = play('dark', 'wall', 'wait:20')
+    expect(said(run)).not.toContain('cannot see the warehouse')
+    expect(said(run)).not.toContain('standing about')
+    expect(said(run)).toContain('no labels are coming out')
+    expect(act(incident('dark'), run, 'tell', ['time'])).toBe(run)
+  })
+  test('dark: Sam does not take over a fault nobody has looked at', () => {
+    const note: [string, ...string[]] = ['handover', 'what', 'done', 'open', 'who', 'next']
+    expect(play('dark', note, 'ack').run.facts.acked).toBe(false)
+    expect(play('dark', 'look', note, 'ack').run.facts.acked).toBe(true)
+  })
 })

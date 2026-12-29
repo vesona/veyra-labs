@@ -42,7 +42,7 @@ export const newName: Incident<NewName> = {
   start: { resolverFlushed: false, pcsFlushed: false, hosts: false, again: 0, looked: false, saidTrue: false, restarted: false, note: [], workingAt: 0 },
   events: [
     { at: NEEDED, run: (f, now) => ({ said: canBook(f, now) ? undefined : 'Dana: “13:05. Booking is open and none of us can reach it. Drivers are queueing on the phone.”' }) },
-    { at: (f) => EXPIRES + f.again, run: (f, now) => ({ said: 'The saved “no such name” answers have run out.', facts: { workingAt: f.workingAt || now } }) },
+    { at: (f) => EXPIRES + f.again, run: (f, now) => ({ said: f.workingAt && !f.again && !f.hosts ? undefined : 'The saved “no such name” answers have run out.', facts: { workingAt: f.workingAt || now } }) },
   ],
   board: (f, now) => [
     { name: 'Record on the DNS server', tone: 'good', note: 'bookings.kestrel.lan → 192.168.10.11' },
@@ -53,13 +53,13 @@ export const newName: Incident<NewName> = {
   hurting: (f, now) => now < NEEDED || canBook(f, now) ? 0 : 6,
   acts: [
     { id: 'record', group: 'Look', label: 'Look up the record on the zone’s own DNS server', minutes: 1, run: () => ({ said: 'The record is there and correct. Added 12:55.' }) },
-    { id: 'lookup', group: 'Look', label: 'Ask for the name from an office PC', minutes: 1, run: (f, now) => ({ said: byName(f, now) ? 'nslookup answers 192.168.10.11.' : f.resolverFlushed ? 'nslookup answers 192.168.10.11, but the browser still says not found: the PC kept the old answer itself.' : 'nslookup: “Non-existent domain.” The office’s resolver, a DNS forwarder on the router that PCs ask, answers from what it kept.' }) },
+    { id: 'lookup', group: 'Look', label: 'Ask for the name from an office PC', minutes: 1, run: (f, now) => ({ said: byName({ ...f, hosts: false }, now) ? 'nslookup answers 192.168.10.11.' : f.hosts && !f.resolverFlushed ? 'The browser opens the page. nslookup still says “Non-existent domain”: it asks the resolver and does not read the hosts file.' : f.hosts ? 'nslookup answers 192.168.10.11, and the browser opens the page.' : f.resolverFlushed ? 'nslookup answers 192.168.10.11, but the browser still says not found: the PC kept the old answer itself.' : 'nslookup: “Non-existent domain.” The office’s resolver, a DNS forwarder on the router that PCs ask, answers from what it kept.' }) },
     { id: 'soa', group: 'Look', label: 'Read the zone’s start of authority (SOA)', minutes: 1, run: () => ({ facts: { looked: true }, said: 'SOA TTL 3600, MINIMUM 1800. A “no such name” answer is kept for the lower of the two: 30 minutes. The first people asked at 12:50.' }) },
     { id: 'resolver', group: 'Change', label: 'Clear the cache on the office’s DNS resolver', minutes: 2, run: (f, now) => ({ facts: mark(f, { resolverFlushed: true }, now), said: 'The resolver has forgotten. PCs that asked may still hold their own copy.' }) },
     { id: 'pcs', group: 'Change', label: 'Have each PC clear its cache (ipconfig /flushdns)', minutes: 5, run: (f, now) => ({ facts: f.resolverFlushed ? mark(f, { pcsFlushed: true }, now) : {}, said: f.resolverFlushed ? 'Done on every PC. They ask again and get the address.' : 'Done, but each PC asked the resolver again and got the same “no such name” back.' }) },
     { id: 'hosts', group: 'Change', label: 'Write the address into each PC’s hosts file', minutes: 8, show: (f) => !f.hosts, run: (f, now) => ({ facts: mark(f, { hosts: true }, now), said: 'The name opens on every PC. These lines will stay until somebody removes them.' }) },
     { id: 'readd', group: 'Change', label: 'Delete the record and add it again', minutes: 3, run: (f) => ({ facts: { again: f.again + 8, resolverFlushed: false, pcsFlushed: false }, said: 'Done. Anyone who asked while it was gone has now kept a new “no such name”.' }) },
-    { id: 'web', group: 'Change', label: 'Restart the booking server', minutes: 4, run: () => ({ facts: { restarted: true }, said: 'It restarted. The name is still not found: the server was never asked.' }) },
+    { id: 'web', group: 'Change', label: 'Restart the booking server', minutes: 4, run: (f, now) => ({ facts: { restarted: true }, said: byName(f, now) ? 'It restarted. Nobody could book while it did.' : 'It restarted. The name is still not found: the server was never asked.' }) },
     {
       id: 'tell', group: 'People', label: 'Send word to the staff and Dana', minutes: 2,
       choices: [

@@ -9,6 +9,7 @@ export type Dark = {
   power: boolean
   /** The services were checked after the power came back. */
   checked: boolean
+  /** Both sites were told, truthfully, that it works again. */
   saidBack: boolean
   portSaved: boolean
   portFixed: boolean
@@ -33,8 +34,8 @@ export const dark: Incident<Dark> = {
   length: 40,
   start: { safe: false, power: false, checked: false, saidBack: false, portSaved: false, portFixed: false, paper: false, declaredAt: 0, handover: [], acked: false },
   events: [
-    { at: 9, run: (f) => ({ said: f.declaredAt ? undefined : 'Theo: “The head office cannot see the warehouse at all. Is anyone on this?”' }) },
-    { at: 18, run: (f) => ({ said: f.told ? undefined : 'Dana: “Has anyone got news? I have six people standing about.”' }) },
+    { at: 9, run: (f) => ({ said: f.declaredAt || f.told || f.power ? undefined : 'Theo: “The head office cannot see the warehouse at all. Is anyone on this?”' }) },
+    { at: 18, run: (f) => ({ said: f.told || labels(f) ? undefined : f.power ? 'Dana: “The scanners are back, but no labels are coming out.”' : 'Dana: “Has anyone got news? I have six people standing about.”' }) },
     { at: 25, run: (f) => ({ said: f.acked ? 'It is 17:00. Sam has it.' : 'It is 17:00. Sam has sat down and is waiting for your handover.' }) },
   ],
   board: (f) => [
@@ -57,7 +58,7 @@ export const dark: Incident<Dark> = {
       run: (_, now, [kind]) => ({ facts: { declared: kind as Dark['declared'], declaredAt: now }, said: kind === 'major' ? 'Priya: “Agreed, major. You fix, I will deal with the managers.”' : 'Priya: “Normal queue, then. Call me if it grows.”' }),
     },
     {
-      id: 'tell', group: 'People', label: 'Send an update to both sites', minutes: 2, show: (f) => !labels(f),
+      id: 'tell', group: 'People', label: 'Send an update to both sites', minutes: 2, show: (f) => !f.power,
       choices: [
         { id: 'time', text: '“The warehouse network is down. We are on it. Next update at the time I give, fixed or not.”' },
         { id: 'vague', text: '“We are aware of a network problem affecting some users and are looking into it.”' },
@@ -84,6 +85,8 @@ export const dark: Incident<Dark> = {
       run: (_, __, picked) => ({ facts: { handover: picked, acked: false }, said: `Sent to Sam (${picked.length} of 5 points). Sending it is not the same as Sam having it.` }),
     },
     { id: 'ack', group: 'People', label: 'Ask Sam to say it back', minutes: 2, show: (f) => !f.acked, run: (f) => !f.handover.length ? { said: 'Sam: “Say what back? I have nothing from you yet.”' }
+      // Nobody can hand over a cause they have not looked for.
+      : !f.safe && !f.power ? { said: 'Sam: “What failed? Nobody has looked at the cabinet yet.”' }
       : complete(f) ? { facts: { acked: true }, said: 'Sam repeats the fault, what is done, the battery unit, the next update and the owner. “I have it.”' }
         : { said: 'Sam: “I cannot take this yet. There are gaps: what is open, who has been told, or what happens next.”' } },
   ],

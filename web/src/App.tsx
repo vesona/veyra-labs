@@ -57,6 +57,7 @@ const DataCenterPage = lazy(() => import('./pages/DataCenterPage'))
 const OperationsPage = lazy(() => import('./pages/OperationsPage'))
 const NocPage = lazy(() => import('./pages/NocPage'))
 const BuilderPage = lazy(() => import('./pages/BuilderPage'))
+const WinServerPage = lazy(() => import('./winserver/WinServerPage'))
 
 export default function App() {
   const location = useLocation()
@@ -134,6 +135,7 @@ export default function App() {
           <Route path="/rooms" element={<Navigate to="/learn" replace />} />
           <Route path="/rooms/:id" element={<RoomsPage />} />
           <Route path="/problems" element={<ProblemsPage />} />
+          <Route path="/winserver/:id" element={<WinServerPage />} />
           <Route path="/ask" element={<AskPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/create" element={<CreatePage />} />

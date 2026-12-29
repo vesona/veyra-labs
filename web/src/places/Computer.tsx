@@ -44,7 +44,7 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
 
   const say = (line: string, out: string[]) => setNotes((had) => [...had.slice(-100), { after: lines.length, lines: [`${prompt} ${line}`, ...out] }])
 
-  const look = name === 'server' || name === 'domain' || name === 'clinic' ? 'term-windows' : name === 'switch' || name === 'small-switch' ? 'term-switch' : 'term-appliance'
+  const look = name === 'server' || name === 'domain' || name === 'clinic' || name === 'winserver' ? 'term-windows' : name === 'switch' || name === 'small-switch' ? 'term-switch' : 'term-appliance'
 
   const manual = (topic: string) => {
     if (!topic) return ['Commands here. Type man and a command for more.', ...book.map((c) => `  ${c.use}`), '  man <command>   history   clear']

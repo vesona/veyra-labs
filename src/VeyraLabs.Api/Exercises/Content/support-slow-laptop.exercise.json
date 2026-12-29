@@ -1,0 +1,321 @@
+{
+  "id": "support-slow-laptop",
+  "version": 1,
+  "title": "\"The internet is really slow\"",
+  "category": "Support",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "ticket": "{who} writes: \"The internet is really slow since last week. Can you make the Wi-Fi faster?\" What the laptop is running, what it starts with, its disk and IT's software rules are in the folder slow in your home folder. Find what is slowing it, turn off only what should be off, and write the ticket note.",
+  "learningObjectives": [
+    "Test what a caller calls \"slow\" before believing the cause",
+    "Read a task list for what is busy and why",
+    "Turn off what is unapproved without touching protection or backups"
+  ],
+  "skills": [
+    "support",
+    "log-analysis"
+  ],
+  "variables": {
+    "who": [
+      "Noor",
+      "Lena",
+      "Tomas"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "slow/task-list.txt",
+        "text": "Task list, taken while {who} waited for a spreadsheet to open\nname                    cpu   memory   disk\nTrialDefend scanner     46%   900 MB   high\nTurboClean PC Booster   27%   400 MB   high\nSecureShield            12%   350 MB   medium\nCompanyBackup            4%   120 MB   low\nBrowser (9 tabs)         6%  1800 MB   low\nChat                     1%   300 MB   low\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "slow/startup.conf",
+        "text": "# What starts when {who} signs in. Each is on or off.\nSecureShield=on\nCompanyBackup=on\nTrialDefend=on\nTurboClean=on\nChat=on\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "slow/disk.txt",
+        "text": "Disk C:  476 GB, 301 GB free. Health check: no errors.\nMemory: 16 GB, 9 GB in use.\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "slow/it-rules.txt",
+        "text": "Software on company laptops\n\nSecureShield is the only antivirus. Two real-time antivirus programs\ncheck each other's work and slow the computer badly.\nCompanyBackup must always run.\nCleaners and boosters are not allowed.\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "second",
+      "type": "home_file_lacks_line",
+      "label": "The second antivirus no longer starts",
+      "args": {
+        "path": "slow/startup.conf",
+        "line": "TrialDefend=on"
+      }
+    },
+    {
+      "id": "booster",
+      "type": "home_file_lacks_line",
+      "label": "The unapproved booster no longer starts",
+      "args": {
+        "path": "slow/startup.conf",
+        "line": "TurboClean=on"
+      }
+    },
+    {
+      "id": "shield",
+      "type": "home_file_has_line",
+      "label": "The company's antivirus still starts",
+      "args": {
+        "path": "slow/startup.conf",
+        "line": "SecureShield=on"
+      },
+      "collateral": true
+    },
+    {
+      "id": "backup",
+      "type": "home_file_has_line",
+      "label": "The backup still starts",
+      "args": {
+        "path": "slow/startup.conf",
+        "line": "CompanyBackup=on"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Find out what is slow. Is it only things that use the internet?",
+    "Look at what is using the processor and disk, then at what IT allows.",
+    "Two programs in the list are busy and not allowed. One that is allowed must stay.",
+    "In ~/slow/startup.conf set TrialDefend=off and TurboClean=off."
+  ],
+  "rootCause": "A trial antivirus and a \"booster\" had been installed with a free download. Both worked the processor and disk all day. The network was fine.",
+  "takeaways": [
+    "People name the thing they know. \"Slow internet\" can mean a slow computer.",
+    "Busy is not the same as wrong: check what a program is for before stopping it.",
+    "Turning a startup entry off is easy to undo. Uninstall once you are sure, following the company's way."
+  ],
+  "cause": "Unapproved programs, one of them a second antivirus, were busy all the time",
+  "causeOthers": [
+    "The office Wi-Fi was too weak where the laptop usually sat",
+    "The disk was nearly full and starting to report errors",
+    "The browser had used up all of the memory with its tabs"
+  ],
+  "solution": [
+    "sed -i 's/^TrialDefend=.*/TrialDefend=off/; s/^TurboClean=.*/TurboClean=off/' ~/slow/startup.conf"
+  ],
+  "judgment": [
+    {
+      "question": "{who} says, \"I only installed it because the laptop was slow.\" What do you say?",
+      "best": "Makes sense. Next time tell us, and we will look at it",
+      "others": [
+        "That is exactly why it is slow now",
+        "You should not be installing anything at all",
+        "No problem, you can keep it if you like it"
+      ],
+      "why": "The next slow laptop gets reported only if this call did not sting."
+    }
+  ],
+  "interview": {
+    "user": {
+      "name": "{who}",
+      "role": "reports team",
+      "unknown": "I don't know about that. It's just slow.",
+      "questions": [
+        {
+          "id": "slow",
+          "text": "What exactly is slow?",
+          "answer": "Everything. Opening a spreadsheet takes a minute. The fan sounds like a hairdryer.",
+          "words": [
+            "what is slow",
+            "exactly",
+            "which",
+            "slow"
+          ],
+          "learned": "Opening local files is slow too, and the fan runs hard.",
+          "key": true
+        },
+        {
+          "id": "phone",
+          "text": "Is the internet fast on your phone, on the same Wi-Fi?",
+          "answer": "Yes, videos play fine on it.",
+          "words": [
+            "phone",
+            "other device",
+            "same wi-fi"
+          ],
+          "learned": "The same network is fine on another device.",
+          "key": true
+        },
+        {
+          "id": "cache",
+          "text": "Have you cleared your DNS cache?",
+          "answer": "My D... is that a drawer? I cleared my desk?",
+          "words": [
+            "dns",
+            "cache",
+            "flush"
+          ]
+        },
+        {
+          "id": "since",
+          "text": "What happened around when it started?",
+          "answer": "I put on a free PDF tool last week. It installed a couple of friends along the way, I think.",
+          "words": [
+            "when",
+            "since",
+            "start",
+            "install",
+            "new",
+            "around"
+          ],
+          "learned": "Something was installed last week, with extras.",
+          "key": true
+        },
+        {
+          "id": "files",
+          "text": "Is anything on it you are worried about losing?",
+          "answer": "The quarterly report. It is in the folder that backs up, I think.",
+          "words": [
+            "losing",
+            "files",
+            "backup",
+            "important",
+            "worried"
+          ],
+          "learned": "Their work depends on the backup running."
+        },
+        {
+          "id": "try",
+          "text": "Can you restart and try the spreadsheet?",
+          "answer": "Opened straight away. And it is quiet!",
+          "words": [
+            "try it",
+            "try again",
+            "try now",
+            "try sending",
+            "try printing",
+            "try joining",
+            "try connecting",
+            "try signing",
+            "working now",
+            "works now"
+          ],
+          "learned": "{who} restarted, and the spreadsheet opened at once.",
+          "notYet": [
+            {
+              "check": "second",
+              "answer": "Restarted. Still crawling."
+            },
+            {
+              "check": "booster",
+              "answer": "A bit better, but a PC Booster window keeps popping up and the fan is still going."
+            }
+          ],
+          "key": true
+        }
+      ]
+    },
+    "manager": {
+      "name": "Sara Quist",
+      "role": "IT lead",
+      "unknown": "Check the software rules. Anything they do not cover, ask me.",
+      "questions": [
+        {
+          "id": "remove",
+          "text": "Can I uninstall the extra programs?",
+          "answer": "Turn them off today so they stop hurting. I will remove them properly this week so the licence list stays right.",
+          "words": [
+            "uninstall",
+            "remove",
+            "delete"
+          ],
+          "learned": "Turn the extras off now. IT removes them later."
+        }
+      ]
+    }
+  },
+  "ticketNote": {
+    "points": [
+      {
+        "label": "Who it stopped",
+        "words": [
+          "{who}",
+          "laptop"
+        ],
+        "tip": "Name the person and the device."
+      },
+      {
+        "label": "What they saw",
+        "words": [
+          "slow",
+          "fan"
+        ],
+        "tip": "Say what was slow, not only \"internet\"."
+      },
+      {
+        "label": "What you found",
+        "words": [
+          "trialdefend",
+          "turboclean",
+          "booster",
+          "antivirus"
+        ],
+        "tip": "Name the programs."
+      },
+      {
+        "label": "What you changed",
+        "words": [
+          "changed",
+          "set ",
+          "corrected",
+          "updated",
+          "replaced",
+          "turned",
+          "switched",
+          "unlocked",
+          "added",
+          "removed",
+          "disabled"
+        ],
+        "tip": "Say what you changed and to what, so it can be undone."
+      },
+      {
+        "label": "How you know it works",
+        "words": [
+          "confirmed",
+          "tested",
+          "tried",
+          "checked",
+          "verified",
+          "sent",
+          "printed",
+          "joined",
+          "connected",
+          "signed in"
+        ],
+        "tip": "Say how you know from their side, not only that the setting is saved."
+      },
+      {
+        "label": "What is left to do",
+        "words": [
+          "uninstall",
+          "remove",
+          "follow up",
+          "sara"
+        ],
+        "tip": "Say what still has to happen, and who does it."
+      }
+    ],
+    "example": "{who}'s laptop slow since last week, reported as slow internet. Network fine on their phone; local files slow too. TrialDefend (a second antivirus) and TurboClean came with a free PDF tool and were busy all the time. Turned both off at startup; SecureShield and backup unchanged. {who} restarted and confirmed it is quick. Sara to uninstall both this week."
+  }
+}

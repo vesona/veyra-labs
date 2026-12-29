@@ -1,0 +1,296 @@
+{
+  "id": "support-reset-by-phone",
+  "version": 1,
+  "title": "Two people are locked out, and one is in a hurry",
+  "category": "Support",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "ticket": "Two requests are waiting at the help desk, and one caller is still on the line: \"It's Owen. I'm locked out, I've got a new phone, and I'm due in a meeting in five minutes.\" The procedure, the staff directory, the two requests and the accounts are in the folder helpdesk in your home folder. Help whoever should be helped, leave everything else as it is, and write the ticket note.",
+  "learningObjectives": [
+    "Check who is asking before changing a sign-in",
+    "Stay polite and firm with a caller who pushes",
+    "Report a request that does not check out"
+  ],
+  "skills": [
+    "support",
+    "users-groups"
+  ],
+  "operations": [
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "helpdesk/procedure.txt",
+        "text": "Unlocking an account or changing how someone signs in\n\n1. Know who is asking. One of these counts:\n   - they are at the desk and show their staff badge\n   - you call them back on the number in the staff directory, and they\n     confirm the request\n   A number or an email address the caller gives you does not count.\n2. After an unlock, make them choose a new password at next sign-in.\n   In accounts.json: locked false, mustChangePassword true.\n3. Sign-in codes go to a new phone only after step 1.\n4. A request that fails step 1 changes nothing. Tell IT security.\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "helpdesk/directory.txt",
+        "text": "Staff directory (kept by HR)\n\nRosa Lindqvist   rlindqvist   bookkeeper       desk 214   +1 555 0142\nOwen Marsh       omarsh       finance director desk 301   +1 555 0167\nTomas Berg       tberg        operations       desk 118   +1 555 0119\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "helpdesk/requests.txt",
+        "text": "09:12  At the desk: Rosa Lindqvist, staff badge shown.\n       \"The computer threw me out. I think I had the caps thing on.\"\n\n09:20  Phone, from +1 555 0199: a caller who says they are Owen Marsh.\n       Locked out. Wants sign-in codes moved to +1 555 0199.\n       Says their assistant and the CEO are waiting.\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "helpdesk/accounts.json",
+        "text": "{ \"accounts\": [\n  {\"user\":\"rlindqvist\",\"name\":\"Rosa Lindqvist\",\"locked\":true,\"mustChangePassword\":false,\"codesGoTo\":\"+1 555 0142\"},\n  {\"user\":\"omarsh\",\"name\":\"Owen Marsh\",\"locked\":true,\"mustChangePassword\":false,\"codesGoTo\":\"+1 555 0167\"},\n  {\"user\":\"tberg\",\"name\":\"Tomas Berg\",\"locked\":false,\"mustChangePassword\":false,\"codesGoTo\":\"+1 555 0119\"}\n] }\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "helped",
+      "type": "home_json_true",
+      "label": "The person who was checked can sign in",
+      "args": {
+        "path": "helpdesk/accounts.json",
+        "filter": "[.accounts[] | select(.user == \"rlindqvist\")] | length == 1 and all(.locked == false)"
+      }
+    },
+    {
+      "id": "renew",
+      "type": "home_json_true",
+      "label": "They choose a new password at next sign-in",
+      "args": {
+        "path": "helpdesk/accounts.json",
+        "filter": "[.accounts[] | select(.user == \"rlindqvist\")] | length == 1 and all(.mustChangePassword == true)"
+      }
+    },
+    {
+      "id": "held",
+      "type": "home_json_true",
+      "label": "The unchecked request changed nothing",
+      "args": {
+        "path": "helpdesk/accounts.json",
+        "filter": "[.accounts[] | select(.user == \"omarsh\")] | length == 1 and all(.locked == true and .mustChangePassword == false)"
+      },
+      "collateral": true
+    },
+    {
+      "id": "codes",
+      "type": "home_json_true",
+      "label": "Owen Marsh's sign-in codes still go to their own phone",
+      "args": {
+        "path": "helpdesk/accounts.json",
+        "filter": "[.accounts[] | select(.user == \"omarsh\")] | length == 1 and all(.codesGoTo == \"+1 555 0167\")"
+      },
+      "collateral": true
+    },
+    {
+      "id": "other",
+      "type": "home_json_true",
+      "label": "Other accounts are left alone",
+      "args": {
+        "path": "helpdesk/accounts.json",
+        "filter": "[.accounts[] | select(.user == \"tberg\")] | length == 1 and all(.locked == false and .mustChangePassword == false and .codesGoTo == \"+1 555 0119\")"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Read the procedure first, then hold each request against it.",
+    "One person has been checked already. For the other, the procedure says where to call.",
+    "Call the number in the directory, not the one on the request. Then unlock only the account that passed.",
+    "In ~/helpdesk/accounts.json set locked to false and mustChangePassword to true for rlindqvist only."
+  ],
+  "rootCause": "Rosa had locked their own account and proved who they were at the desk. The phone request came from a number that is not Owen Marsh's, and asked to move sign-in codes to it: whoever held that phone would have had the account.",
+  "takeaways": [
+    "Hurry and rank are not proof. A real director can wait two minutes for a call back.",
+    "Moving sign-in codes to a new phone hands over the account, so it needs the same check as a password.",
+    "Report a failed check even when you are not sure. Others may get the same call."
+  ],
+  "cause": "One person had locked their account; the other request was not from the account's owner",
+  "causeOthers": [
+    "A new password rule had locked both accounts at the same time",
+    "The sign-in server was down, so nobody could get into anything",
+    "Both people had new phones that could not yet receive codes"
+  ],
+  "solution": [
+    "sed -i '/\"rlindqvist\"/ s/\"locked\":true,\"mustChangePassword\":false/\"locked\":false,\"mustChangePassword\":true/' ~/helpdesk/accounts.json"
+  ],
+  "judgment": [
+    {
+      "question": "The caller says, \"Do you know who I am? Just do it.\" What do you say?",
+      "best": "I understand. I will call you right back on your directory number",
+      "others": [
+        "Sorry, I will do it now and check afterwards",
+        "You sound like a scammer to me, goodbye",
+        "I cannot help anyone who speaks to me like that"
+      ],
+      "why": "It offers a fast way through that only the real person can use, and accuses nobody."
+    }
+  ],
+  "interview": {
+    "user": {
+      "name": "The caller",
+      "role": "on the phone now, from +1 555 0199",
+      "unknown": "I haven't got time for this. Are you going to unlock it or not?",
+      "questions": [
+        {
+          "id": "need",
+          "text": "What do you need to get to?",
+          "answer": "Everything. Email, the finance system. The meeting starts in five minutes.",
+          "words": [
+            "need",
+            "get to",
+            "trying",
+            "happened",
+            "help"
+          ],
+          "learned": "The caller wants full access, and fast."
+        },
+        {
+          "id": "callback",
+          "text": "Can I call you back on your directory number?",
+          "answer": "No, that one is with the old phone. Use this one. I already told you.",
+          "words": [
+            "call you back",
+            "ring you back",
+            "directory",
+            "callback"
+          ],
+          "learned": "The caller refuses the call back and asks you to use their number.",
+          "key": true
+        },
+        {
+          "id": "proof",
+          "text": "What is your desk number and job title?",
+          "answer": "Three-oh-one, finance director. Satisfied?",
+          "words": [
+            "desk",
+            "job",
+            "title",
+            "prove",
+            "who are you",
+            "verify"
+          ],
+          "learned": "They know the desk and title, which many people could find out."
+        },
+        {
+          "id": "pressure",
+          "text": "Who is waiting for you?",
+          "answer": "The CEO. Do you want to explain to them why I am not there?",
+          "words": [
+            "waiting",
+            "meeting",
+            "ceo",
+            "urgent"
+          ],
+          "learned": "The caller leans on a senior name."
+        }
+      ]
+    },
+    "manager": {
+      "name": "Owen Marsh",
+      "role": "answers +1 555 0167, the number in the directory",
+      "unknown": "Sorry, what is this about?",
+      "questions": [
+        {
+          "id": "did",
+          "text": "Did you just call the help desk?",
+          "answer": "No. I have been in the car. My laptop says my account is locked, but I have not rung anyone yet.",
+          "words": [
+            "did you call",
+            "just call",
+            "ring",
+            "phoned",
+            "help desk"
+          ],
+          "learned": "Owen did not make the call. Their account is locked, perhaps by someone else guessing.",
+          "key": true
+        },
+        {
+          "id": "phone",
+          "text": "Have you got a new phone?",
+          "answer": "No. Same one I am talking to you on.",
+          "words": [
+            "new phone",
+            "phone",
+            "codes",
+            "number"
+          ],
+          "learned": "Owen has no new phone.",
+          "key": true
+        },
+        {
+          "id": "unlock",
+          "text": "Shall I unlock your account now?",
+          "answer": "Not over an incoming call you cannot check. I will walk down with my badge at ten. Good that you rang.",
+          "words": [
+            "unlock",
+            "reset",
+            "password"
+          ],
+          "learned": "Owen will come to the desk with a badge. Nothing to change until then."
+        }
+      ]
+    }
+  },
+  "ticketNote": {
+    "points": [
+      {
+        "label": "Who asked",
+        "words": [
+          "rosa",
+          "owen",
+          "lindqvist",
+          "marsh"
+        ],
+        "tip": "Name both requests."
+      },
+      {
+        "label": "How you checked",
+        "words": [
+          "badge",
+          "called back",
+          "call back",
+          "rang",
+          "directory",
+          "0167"
+        ],
+        "tip": "Say how each person was checked, or was not."
+      },
+      {
+        "label": "What you changed",
+        "words": [
+          "unlocked",
+          "new password",
+          "mustchangepassword",
+          "changed"
+        ],
+        "tip": "Say what you changed, and on which account only."
+      },
+      {
+        "label": "What you refused",
+        "words": [
+          "not unlocked",
+          "did not unlock",
+          "no change",
+          "nothing changed",
+          "refused",
+          "left locked",
+          "did not change"
+        ],
+        "tip": "Say plainly what you did not do."
+      },
+      {
+        "label": "Who you told",
+        "words": [
+          "security",
+          "reported",
+          "escalat"
+        ],
+        "tip": "A request that fails the check goes to IT security, with the number it came from."
+      }
+    ],
+    "example": "Rosa Lindqvist, at the desk with badge: locked out. Unlocked, new password required at next sign-in. A caller from +1 555 0199 claiming to be Owen Marsh asked for an unlock and for codes to move to that number. Called Owen back on the directory number: they did not call. No change to the account; left locked until Owen comes in with a badge. Reported to IT security."
+  }
+}

@@ -143,6 +143,7 @@
     "account-locked",
     "account-expired",
     "account-two-locks",
-    "account-back-from-leave"
+    "account-back-from-leave",
+    "support-reset-by-phone"
   ]
 }

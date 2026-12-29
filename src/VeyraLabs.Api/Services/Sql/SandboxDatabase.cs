@@ -35,7 +35,7 @@ public sealed class SandboxDatabase : IDisposable
         raw.sqlite3_limit(_db, raw.SQLITE_LIMIT_LENGTH, LongestValue);
         raw.sqlite3_limit(_db, raw.SQLITE_LIMIT_SQL_LENGTH, LongestValue);
         raw.sqlite3_limit(_db, raw.SQLITE_LIMIT_ATTACHED, 0);
-        // The sqlite3 program reads "text" in double quotes as a text when no column has that name. So does this one.
+        // Ubuntu's sqlite3 reads "text" in double quotes as a text when no column has that name. So does this one.
         // SQLITE_DBCONFIG_DQS_DML and _DDL.
         raw.sqlite3_db_config(_db, 1013, 1, out _);
         raw.sqlite3_db_config(_db, 1014, 1, out _);

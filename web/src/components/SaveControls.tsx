@@ -10,7 +10,7 @@ export default function SaveControls({ attempt, onChanged, size = 'md' }: { atte
     <>
       {attempt.status === 'active' && (
         <ConfirmButton size={size} title={`Save this ${kindName(attempt)}?`} confirm="Save"
-          description={`Veyra Labs shuts ${attempt.environment} down, snapshots its disk and starts it again. Files and the practice service are kept; anything else still running in the VM stops.${attempt.savedAt ? ' The earlier save of this ${kindName(attempt)} is replaced.' : ''}`}
+          description={`Veyra Labs shuts ${attempt.environment} down, takes a snapshot of its disk and starts it again. Files and the practice service are kept; anything else still running in the VM stops.${attempt.savedAt ? ` The earlier save of this ${kindName(attempt)} is replaced.` : ''}`}
           action={call('save')}>
           Save progress
         </ConfirmButton>
@@ -18,7 +18,7 @@ export default function SaveControls({ attempt, onChanged, size = 'md' }: { atte
       {open && attempt.savedAt && (
         <ConfirmButton size={size} variant={attempt.status === 'paused' ? 'primary' : 'ghost'} confirm="Load it"
           title={attempt.status === 'paused' ? `Resume this ${kindName(attempt)}?` : 'Go back to your last save?'}
-          description={`${attempt.environment} reverts to the copy saved ${when(attempt.savedAt)}. Anything on the VM that is not saved is lost.`}
+          description={`${attempt.environment} goes back to the copy saved ${when(attempt.savedAt)}. Anything on the VM that is not saved is lost.`}
           action={call('resume')}>
           {attempt.status === 'paused' ? 'Resume' : 'Back to last save'}
         </ConfirmButton>

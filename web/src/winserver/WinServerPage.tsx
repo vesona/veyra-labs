@@ -68,7 +68,7 @@ function Desk({ job }: { job: Job }) {
               <ul className="flex flex-col gap-1">
                 {job.tasks.map((t) => {
                   const ok = t.ok(server)
-                  return <li key={t.name} className={ok ? 'text-muted' : 'text-warn'}>{ok ? '✓' : '✗'} {t.name}{!ok && <span className="block pl-4 text-muted">{t.why}</span>}</li>
+                  return <li key={t.name} className={ok ? 'text-muted' : 'text-warn'}><span aria-hidden>{ok ? '✓' : '✗'}</span><span className="sr-only">{ok ? 'Done:' : 'Not done:'}</span> {t.name}{!ok && <span className="block pl-4 text-muted">{t.why}</span>}</li>
                 })}
               </ul>
             </div>

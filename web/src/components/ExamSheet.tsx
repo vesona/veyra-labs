@@ -1,9 +1,8 @@
 import { Check, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { useApi, type Attempt, type ExamTask } from '../lib/api'
+import { type Attempt, type ExamTask } from '../lib/api'
 import { useRemembered } from '../lib/remember'
-import type { LessonList } from '../lib/lessons'
 import { TOPICS, topicName } from '../lib/rhcsa'
 import ConfirmButton from './ConfirmButton'
 import { Fold } from './disclosure'
@@ -86,7 +85,6 @@ function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; h
 }
 
 function Results({ tasks }: { tasks: ExamTask[] }) {
-  const lessons = useApi<LessonList>('/api/lessons').data?.lessons ?? []
   const passed = tasks.filter((t) => t.passed).length
   const byArea = TOPICS.map(([area, name]) => ({ area, name, all: tasks.filter((t) => t.area === area) })).filter((a) => a.all.length > 0)
   return (
@@ -124,7 +122,7 @@ function Results({ tasks }: { tasks: ExamTask[] }) {
               )}
               {!task.passed && task.lessons.length > 0 && (
                 <p className="mt-1 text-sm"><span className="font-semibold">Read again:</span>{' '}
-                  {lessons.filter((l) => task.lessons.includes(l.id)).map((l, n) => <span key={l.id}>{n > 0 && ', '}<Link to={`/learn/${l.id}`} className="link">{l.title}</Link></span>)}
+                  {task.lessons.map((l, n) => <span key={l.id}>{n > 0 && ', '}<Link to={`/learn/${l.id}`} className="link">{l.title}</Link></span>)}
                 </p>
               )}
               <Fold id={`exam.solution.${task.id}`} title="One way to do it" titleClassName="text-sm">

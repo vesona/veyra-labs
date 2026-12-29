@@ -62,6 +62,11 @@
       ],
       "walk": [
         {
+          "command": "mkdir logs\ntouch logs/app.log logs/db.log \"logs/old report.log\"",
+          "output": "",
+          "note": "Three files to loop over. One name has a space."
+        },
+        {
           "command": "for f in logs/*.log; do echo \"found: $f\"; done",
           "output": "found: logs/app.log\nfound: logs/db.log\nfound: logs/old report.log",
           "note": "One round per file."
@@ -75,6 +80,11 @@
           "command": "cat sizes.sh",
           "output": "#!/bin/bash\ntotal=0\nfor f in \"$@\"; do\n    if [ ! -f \"$f\" ]; then\n        echo \"skipping $f\" >&2\n        continue\n    fi\n    lines=$(wc -l < \"$f\")\n    echo \"$f: $lines\"\n    total=$((total + lines))\ndone\necho \"total: $total\"",
           "note": "`$(( ))` does arithmetic with whole numbers."
+        },
+        {
+          "command": "printf 'maria:ops\\nli:dev\\nsam:ops\\n' > staff.txt",
+          "output": "",
+          "note": "A small file to try it on. Each line holds a name and a team."
         },
         {
           "command": "bash sizes.sh staff.txt /nothing /etc/hosts",
@@ -121,10 +131,9 @@
     {
       "title": "while: line by line",
       "text": [
-        "`while command; do ... done` repeats as long as the command succeeds. `read` fails at the end of input, so `while read -r line; do ... done < file` handles a file one line at a time. `IFS=:` before `read` splits each line at colons into several variables.",
-        "With `command | while read`, the loop runs in a separate copy of the shell, and variables set inside are lost afterward. `until` is the reverse of `while`: it repeats until the command succeeds. A loop whose condition never changes runs forever; stop it with Ctrl+C.",
-        "Lists written by people often hold blank lines and comments. Filter them out with `grep` before the loop sees them.",
-        "A loop ends with the status of its last round, so an early failure is forgotten. Set a variable before the loop, change it when something is wrong, and end the script with `exit` and that variable."
+        "`while command; do ... done` repeats as long as the command succeeds. `read` fails at the end of input, so `while read -r line; do ... done < file` handles a file one line at a time. `-r` leaves backslashes alone. `IFS=:` before `read` splits each line at `:`, and `read name team` puts the first piece in `name` and the rest in `team`.",
+        "`until` is the reverse of `while`: it repeats until the command succeeds. A loop whose condition never changes runs forever; stop it with Ctrl+C.",
+        "Lists written by people often hold blank lines and comments. Filter them out with `grep` before the loop sees them."
       ],
       "walk": [
         {
@@ -135,13 +144,22 @@
         {
           "command": "bash readfile.sh staff.txt",
           "output": "maria works in ops\nli works in dev\nsam works in ops",
-          "note": "The file holds lines such as `maria:ops`."
+          "note": "`staff.txt` is the file made above, with lines such as `maria:ops`."
         },
         {
           "command": "count=1; while [ $count -le 3 ]; do echo \"try $count\"; count=$((count + 1)); done",
           "output": "try 1\ntry 2\ntry 3",
           "note": "The counter must change inside the loop."
-        },
+        }
+      ]
+    },
+    {
+      "title": "Two surprises: lost values and lost failures",
+      "text": [
+        "With `command | while read`, the loop runs in a separate copy of the shell, and variables set inside are lost afterward. Feed the loop from a file with `<` when you need the values later.",
+        "A loop ends with the status of its last round, so an early failure is forgotten. Set a variable before the loop, change it when something is wrong, and end the script with `exit` and that variable."
+      ],
+      "walk": [
         {
           "command": "n=0; printf 'a\\nb\\n' | while read -r x; do n=$((n+1)); done; echo $n",
           "output": "0",

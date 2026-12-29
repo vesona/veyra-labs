@@ -16,7 +16,9 @@
       "text": [
         "Programs ask for a mode when they create something: usually `666` for a file and `777` for a folder. The **umask** is the set of bits that gets removed from that. It takes away and never adds, so a new plain file is not executable whatever the umask.",
         "With `022`, files become `644` and folders `755`. With `027`, `640` and `750`. With `077`, `600` and `700`. Think of it bit by bit: remove what the mask names. It is not arithmetic, so `666` with mask `027` is `640`, not `639`.",
-        "`umask` prints the value (four digits, the first is for special bits) and `umask -S` shows it as what stays allowed."
+        "Mask `027` on a new file: the owner's `rw-` loses nothing, the group's `rw-` loses `w`, and others lose everything. What is left is `rw-r-----`, or `640`.",
+        "`umask` prints the value (four digits, the first is for special bits) and `umask -S` shows it as what stays allowed.",
+        "The examples use `ana` and `ben` from the permissions lesson. `sudo useradd ana` makes a user if you do not have one."
       ],
       "walk": [
         {
@@ -58,7 +60,7 @@
     {
       "title": "The system-wide default in login.defs",
       "text": [
-        "At login, a module called `pam_umask` sets the starting umask from the `UMASK` line in `/etc/login.defs`. Changing that line changes the default for later logins. `man pam_umask` and `man login.defs` describe it.",
+        "At login, a small sign-in helper called `pam_umask` sets the starting umask from the `UMASK` line in `/etc/login.defs`. Changing that line changes the default for later logins. `man pam_umask` and `man login.defs` describe it.",
         "`useradd` uses `HOME_MODE` for new home folders, and `UMASK` only if `HOME_MODE` is unset. Rocky ships `HOME_MODE 0700`, so home folders stay private whatever you choose for `UMASK`."
       ],
       "walk": [

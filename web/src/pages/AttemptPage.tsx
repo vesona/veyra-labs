@@ -199,7 +199,7 @@ export default function AttemptPage() {
               {card.checks.map((c, i) => (
                 <li key={c.id} style={{ animationDelay: `${100 + i * 60}ms` }} className="fade-in flex gap-2.5 border-b border-line py-2">
                   {c.passed ? <Check size={18} strokeWidth={3} aria-hidden className="mt-0.5 shrink-0 text-good" /> : <X size={18} strokeWidth={3} aria-hidden className="mt-0.5 shrink-0 text-bad" />}
-                  <span className="min-w-0">{c.label}<span className="sr-only">{c.passed ? ': passed' : ': failed'}</span>{c.collateral && <span className="text-muted"> · must still hold</span>}
+                  <span className="min-w-0">{c.label}<span className="sr-only">{c.passed ? ': passed' : ': failed'}</span>{(c.collateral || c.metAtStart) && <span className="text-muted"> · must still hold</span>}
                     {!c.passed && c.detail && <span className={`mt-1 block text-sm whitespace-pre-wrap break-words text-muted ${c.detail.includes('\n') ? 'font-mono' : ''}`}><KeepOptions text={c.detail} /></span>}
                   </span>
                 </li>

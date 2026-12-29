@@ -30,7 +30,7 @@
         {
           "command": "id",
           "output": "uid=1000(student) gid=1000(student) groups=1000(student),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023",
-          "note": "Your user number, main group and other groups. `wheel` is the group that is allowed to use `sudo`. The last part, `context`, belongs to SELinux and is covered later."
+          "note": "Your user number, main group and other groups. `wheel` is the group whose members may act as administrator with `sudo`, shown at the end of this lesson. The last part, `context`, belongs to SELinux and is covered later."
         }
       ]
     },

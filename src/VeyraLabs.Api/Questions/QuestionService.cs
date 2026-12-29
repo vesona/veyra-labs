@@ -170,7 +170,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     {
         if (attempt.ResultJson.Length == 0) return false;
         var card = JsonSerializer.Deserialize(attempt.ResultJson, AppJson.Default.Debrief)?.Card;
-        return card?.Checks.Any(c => c.Collateral && !c.Passed) == true;
+        return card?.Checks.Any(c => !c.Earns && !c.Passed) == true;
     }
 
     private static IEnumerable<Candidate> InCategory(IEnumerable<Candidate> pool, string category) => category switch

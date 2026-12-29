@@ -19,6 +19,11 @@
       ],
       "walk": [
         {
+          "command": "cat > access.log <<'EOF'\n2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:05 carla login ok from 192.168.50.9\n2026-12-02 11:06 ben login failed from 10.0.0.12\nEOF",
+          "output": "",
+          "note": "Make this small log first. The examples search it, so you can check each answer yourself."
+        },
+        {
           "command": "grep failed access.log",
           "output": "2026-12-01 09:20 ben LOGIN failed from 10.0.0.12\n2026-12-02 11:06 ben login failed from 10.0.0.12",
           "note": "Lines with `failed`."
@@ -76,6 +81,11 @@
         "Always quote the pattern, so the shell does not treat `*` or `|` as its own. Single quotes `' '` are the safe habit: inside `\" \"` the shell still replaces `$` and a name or number, so `grep \"$5\" file` searches for nothing and prints every line. A regex is **not** a file wildcard: in a wildcard `*` means any characters, in a regex it means zero or more of the thing before it."
       ],
       "walk": [
+        {
+          "command": "printf '%s\\n' cat cot coat ct cart scatter c.t caat > words.txt",
+          "output": "",
+          "note": "Make a file with one word on each line."
+        },
         {
           "command": "cat words.txt",
           "output": "cat\ncot\ncoat\nct\ncart\nscatter\nc.t\ncaat",
@@ -171,6 +181,7 @@
       "title": "Real settings files",
       "text": [
         "A common job is to see the lines that are actually in force, without comments and blank lines. `^#` matches a comment at the start and `^$` an empty line. `\\s*` allows leading spaces (a GNU extension).",
+        "The last example below uses `^\\s*(#|$)`. Read it piece by piece. `^` is the start of the line. `\\s*` is any number of spaces, also none. `(#|$)` is a `#` or the end of the line. `-v` then drops every line that fits.",
         "Watch for comments: a setting after `#` is switched off, even though `grep` finds it."
       ],
       "walk": [

@@ -30,6 +30,7 @@ public sealed class ExamTests(AppFactory factory) : IClassFixture<AppFactory>
         var done = await Post(client, $"/api/attempts/{id}/submit", new { text = "" });
         var results = done.GetProperty("exam").GetProperty("tasks").EnumerateArray().ToArray();
         Assert.All(results, t => Assert.False(t.GetProperty("passed").GetBoolean()));
+        Assert.Equal(0, done.GetProperty("debrief").GetProperty("card").GetProperty("score").GetInt32());
         Assert.All(results, t => Assert.NotEqual(0, t.GetProperty("solution").GetArrayLength()));
         Assert.All(results, t => Assert.NotEqual("", t.GetProperty("lessons")[0].GetProperty("title").GetString()));
 

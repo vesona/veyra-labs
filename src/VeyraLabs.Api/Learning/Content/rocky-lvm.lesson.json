@@ -15,8 +15,8 @@
     {
       "title": "Three layers",
       "text": [
-        "**LVM** (Logical Volume Manager) lets you share out disk space. A **physical volume** is a disk or partition given to LVM. Physical volumes are pooled into a **volume group**, and **logical volumes** are cut from the pool. A filesystem sits on a logical volume.",
-        "So a filesystem can be full while its volume group still has room. Creating and removing the layers is covered in \"Creating and removing LVM volumes\"."
+        "A quick reminder from \"Creating and removing LVM volumes\": disks are pooled into a **volume group**, and **logical volumes** are cut from that pool. A filesystem sits on a logical volume.",
+        "So a filesystem can be full while its volume group still has room. The sizes here do not continue from the last lesson."
       ],
       "walk": [
         {

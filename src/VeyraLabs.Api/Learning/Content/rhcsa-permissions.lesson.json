@@ -20,9 +20,14 @@
       ],
       "walk": [
         {
+          "command": "sudo -i\nmkdir -p /srv/demo/archive\ncd /srv/demo\nprintf '#!/bin/bash\\necho hello\\n' > hello.sh\necho 'plan text' > plan.txt",
+          "output": "",
+          "note": "Make a practice folder in a root shell. Then the examples below can be typed as they are."
+        },
+        {
           "command": "ls -l",
           "output": "total 8\ndrwxr-xr-x. 2 root root  6 Dec 29 17:33 archive\n-rw-r--r--. 1 root root 23 Dec 29 17:33 hello.sh\n-rw-r--r--. 1 root root 10 Dec 29 17:33 plan.txt",
-          "note": "A folder and two files. `hello.sh` has no `x` yet. The examples here run in a root shell, so that `su NAME` can test as other users."
+          "note": "A folder and two files. `hello.sh` has no `x` yet. The examples here run in a root shell (`sudo -i`), so that `su NAME` can test as other users without a password."
         }
       ]
     },
@@ -31,6 +36,7 @@
       "text": [
         "**Symbolic** form: who (`u`, `g`, `o`, `a` for all), then `+` add, `-` remove or `=` set exactly, then the rights. `chmod g+w,o-r FILE` changes only what you name.",
         "**Octal** form gives all nine bits as three digits, adding `r`=4, `w`=2, `x`=1 for each set. `640` is `rw-r-----`, `755` is `rwxr-xr-x`, `700` is private to the owner. `stat -c '%a %A' FILE` shows both forms.",
+        "Work out `640` one digit at a time. 6 is 4+2, so `rw-`. 4 is `r--`. 0 is `---`. Together that is `rw-r-----`.",
         "`chmod -R` changes a whole tree. A capital `X` adds execute only to folders and to files that someone can already execute, so ordinary files do not become programs.",
         "`X` leaves the `x` on a file that already has one. To give folders one mode and files another, whatever they had before, let `find` pick them: `find FOLDER -type f -exec chmod 600 {} \\;`, then the same with `-type d` and the mode for folders."
       ],
@@ -46,6 +52,11 @@
           "note": "`o=` cleared others, then two bits were added."
         },
         {
+          "command": "mkdir -p tree/sub\ntouch tree/sub/f",
+          "output": "",
+          "note": "A small tree: one folder with one file."
+        },
+        {
           "command": "chmod -R u=rwX,g=rX,o= tree\nls -lR tree",
           "output": "tree:\ntotal 0\ndrwxr-x---. 2 root root 15 Dec 29 17:33 sub\n\ntree/sub:\ntotal 0\n-rw-r-----. 1 root root 0 Dec 29 17:33 f",
           "note": "The folder got `x`, the file did not."
@@ -55,9 +66,15 @@
     {
       "title": "chown and chgrp",
       "text": [
-        "`chown USER FILE` changes the owner, `chown USER:GROUP` both, `chown :GROUP` or `chgrp GROUP` only the group. `-R` works down a tree. Only root can give a file away. An owner may change the mode, and may change the group to one they belong to."
+        "`chown USER FILE` changes the owner, `chown USER:GROUP` both, `chown :GROUP` or `chgrp GROUP` only the group. `-R` works down a tree. Only root can give a file away. An owner may change the mode, and may change the group to one they belong to.",
+        "From here on, the examples use two people, `ana` and `ben`, who are both in the group `garden`. Make them first if you want to type along."
       ],
       "walk": [
+        {
+          "command": "groupadd garden\nuseradd -G garden ana\nuseradd -G garden ben",
+          "output": "",
+          "note": "In a root shell. If a user or the group exists already, skip that line."
+        },
         {
           "command": "sudo chown ben:garden plan.txt\nsudo chown :ana plan.txt\nls -l plan.txt",
           "output": "-rw-rw-r--. 1 ben ana 10 Dec 29 17:33 plan.txt",
@@ -78,6 +95,11 @@
       ],
       "walk": [
         {
+          "command": "mkdir box\necho hi > box/note",
+          "output": "",
+          "note": "A folder with one file in it."
+        },
+        {
           "command": "chmod 744 box\nsu ana -c 'ls /srv/demo/box'\nsu ana -c 'cat /srv/demo/box/note'",
           "output": "note\ncat: /srv/demo/box/note: Permission denied",
           "note": "`r` on the folder lists names; without `x` the file is out of reach."
@@ -92,10 +114,18 @@
     {
       "title": "Diagnosing \"Permission denied\"",
       "text": [
-        "Work in this order. Who is asking (`id NAME`)? What does each folder on the way allow (`namei -l PATH` shows them all)? Which of the three sets applies to that person? Then change the smallest thing: usually one group or one bit. `chmod 777` is not a fix.",
-        "If the bits look right, look further. `lsattr` shows file **attributes**: `i` (immutable) blocks changes and deletion even for root, and `chattr -i` clears it. A `+` after the mode means an extra access list; `getfacl` shows it. A `.` means an SELinux label, and SELinux can refuse access that the bits allow; the SELinux lessons cover that."
+        "Work in this order:",
+        "1. Who is asking? `id NAME` shows the groups.",
+        "2. What does each folder on the way allow? `namei -l PATH` shows them all.",
+        "3. Which of the three sets applies to that person?",
+        "4. Change the smallest thing: usually one group or one bit. `chmod 777` is not a fix."
       ],
       "walk": [
+        {
+          "command": "mkdir -p /srv/reports/june\necho total > /srv/reports/june/sum.txt\nchown -R root:garden /srv/reports\nchmod 640 /srv/reports/june/sum.txt\nchmod 750 /srv/reports/june\nchmod 700 /srv/reports",
+          "output": "",
+          "note": "A path that is broken on purpose, to practice on."
+        },
         {
           "command": "su ana -c 'cat /srv/reports/june/sum.txt'\nnamei -l /srv/reports/june/sum.txt",
           "output": "cat: /srv/reports/june/sum.txt: Permission denied\nf: /srv/reports/june/sum.txt\ndrwxr-xr-x root root   /\ndrwxr-xr-x root root   srv\ndrwx------ root garden reports\ndrwxr-x--- root garden june\n-rw-r----- root garden sum.txt",
@@ -105,6 +135,19 @@
           "command": "sudo chmod g+x /srv/reports\nsu ana -c 'cat /srv/reports/june/sum.txt'",
           "output": "total",
           "note": "One bit on one folder."
+        }
+      ]
+    },
+    {
+      "title": "When the bits look right",
+      "text": [
+        "Sometimes the mode allows it and the answer is still no. `lsattr` shows file **attributes**: `i` (immutable) blocks changes and deletion even for root, and `chattr -i` clears it. A `+` after the mode means an extra access list; `getfacl` shows it. A `.` means an SELinux label, and SELinux can refuse access that the bits allow; the SELinux lessons cover that."
+      ],
+      "walk": [
+        {
+          "command": "touch locked\nchattr +i locked",
+          "output": "",
+          "note": "Make a file that nobody can remove. Undo it afterwards with `chattr -i locked`."
         },
         {
           "command": "rm -f locked\nlsattr locked",

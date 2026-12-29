@@ -53,7 +53,7 @@
       "title": "Sections: one name, several pages",
       "text": [
         "The manual is split into numbered **sections**. The three you need most: **1** user commands, **5** file formats and configuration files, **8** administration commands. `man man` lists them all.",
-        "Some names exist in more than one. `man passwd` opens the command from section 1. `man 5 passwd` explains the file `/etc/passwd`. When a task is about writing a configuration file, look in section 5: `man 5 fstab`, `man 5 crontab`. A small installation can lack some pages, such as `man 5 passwd`: `sudo dnf install man-pages` adds them."
+        "Some names exist in more than one. `man passwd` opens the command from section 1. `man 5 passwd` explains the file `/etc/passwd`. When a task is about writing a configuration file, look in section 5: `man 5 fstab`, `man 5 crontab`. Software on Rocky comes in **packages**. A package is one bundle with a program, its manual and its settings files, and `dnf` installs it. A small installation can lack some pages, such as `man 5 passwd`: `sudo dnf install man-pages` adds them."
       ],
       "walk": [
         {

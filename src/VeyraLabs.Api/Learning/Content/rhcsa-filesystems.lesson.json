@@ -45,9 +45,9 @@
       ],
       "walk": [
         {
-          "command": "sudo mount /dev/vdc3 /mnt/transfer\nfindmnt /mnt/transfer\ntouch /mnt/transfer/a",
+          "command": "sudo mkdir -p /mnt/transfer\nsudo mount /dev/vdc3 /mnt/transfer\nfindmnt /mnt/transfer\ntouch /mnt/transfer/a",
           "output": "TARGET        SOURCE    FSTYPE OPTIONS\n/mnt/transfer /dev/vdc3 vfat   rw,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro\ntouch: cannot touch '/mnt/transfer/a': Permission denied",
-          "note": "With fmask and dmask 0022 and no uid option, only root can write."
+          "note": "`fmask` and `dmask` are a umask for files and for folders. With both at 0022 and no uid option, only root can write."
         }
       ]
     },

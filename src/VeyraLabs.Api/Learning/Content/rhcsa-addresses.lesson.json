@@ -14,7 +14,7 @@
     {
       "title": "IPv4 in short",
       "text": [
-        "An **IPv4 address** is four numbers from 0 to 255, such as `192.0.2.10`. The **prefix length** after the slash says how many bits name the network. In `192.0.2.10/24` the first three numbers are the network, which is the same as the mask `255.255.255.0`.",
+        "An **IPv4 address** is four numbers from 0 to 255, such as `192.0.2.10`. The **prefix length** after the slash says how many bits name the network. Each of the four numbers is 8 bits. So `/24` covers the first three numbers, and `/16` the first two. In `192.0.2.10/24` the first three numbers are the network, which is the same as the mask `255.255.255.0`.",
         "Machines on the same network talk directly. Traffic for anywhere else goes to the **gateway** (the router), which must itself be inside your network. A **DNS server** turns names into addresses. `127.0.0.1` is this machine itself."
       ]
     },
@@ -40,7 +40,7 @@
         {
           "command": "ip -br addr",
           "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128 \nenp0s2           UP             10.0.2.15/24 fec0::5054:ff:feaa:1/64 fe80::5054:ff:feaa:1/64 \nenp0s3           UP             10.0.3.15/24 fd00:3::5054:ff:feaa:2/64 fe80::5054:ff:feaa:2/64 ",
-          "note": "The addresses in use. These came automatically (DHCP and router messages)."
+          "note": "The addresses in use. These came automatically. **DHCP** is how a network gives a machine its address, gateway and DNS servers. For IPv6, messages from the router can do it."
         }
       ]
     },
@@ -48,10 +48,21 @@
       "title": "Set static addresses",
       "text": [
         "`nmcli connection add` makes a new profile and `nmcli connection modify` changes one. `method manual` means you supply the address. `method auto` means it is learned from the network. The same settings exist under `ipv4.` and `ipv6.`.",
+        "`con-name` is the name you give the profile. `ifname` is the network card. `ipv4.addresses` is the address with its prefix. `ipv4.gateway` is the way out. `ipv4.dns` is the server that answers names. The settings under `ipv6.` mean the same.",
         "Changing a profile does not change the running interface. Apply it with `nmcli connection up NAME`. Be careful over SSH: activating a profile with a new address on the card you came in through drops your session.",
-        "If a device already has a profile, you can modify that one instead of adding another. With two profiles for one card, check which one is active."
+        "If a device already has a profile, you can modify that one instead of adding another. With two profiles for one card, only one can be active. At boot the one with the higher `connection.autoconnect-priority` wins, and if they are equal, the one used most recently. To be certain, stop the old one from starting: `sudo nmcli connection modify \"OLD NAME\" connection.autoconnect no`."
       ],
       "walk": [
+        {
+          "command": "sudo nmcli connection add type ethernet con-name small-net ifname enp0s3 ipv4.method manual ipv4.addresses 192.0.2.10/24 ipv4.gateway 192.0.2.1 ipv4.dns 192.0.2.53",
+          "output": "Connection 'small-net' (c4f72f59-de94-4794-be07-35ff67776998) successfully added.",
+          "note": "IPv4 only. Read it in pairs: the name of a setting, then its value."
+        },
+        {
+          "command": "sudo nmcli connection delete small-net",
+          "output": "Connection 'small-net' (c4f72f59-de94-4794-be07-35ff67776998) successfully deleted.",
+          "note": "Removed again, so the card has one profile. The next one sets IPv4 and IPv6 together."
+        },
         {
           "command": "sudo nmcli connection add type ethernet con-name lab-net ifname enp0s3 ipv4.method manual ipv4.addresses 192.0.2.10/24 ipv4.gateway 192.0.2.1 ipv4.dns 192.0.2.53 ipv6.method manual ipv6.addresses 2001:db8:10::10/64 ipv6.gateway 2001:db8:10::1 ipv6.dns 2001:db8:10::53",
           "output": "Connection 'lab-net' (4ce410f9-13e6-4c83-964c-078e7962184c) successfully added.",
@@ -77,6 +88,7 @@
     {
       "title": "Change, add, remove",
       "text": [
+        "`con mod` is short for `connection modify`: nmcli accepts shortened words. Put quotes around a profile name with spaces.",
         "A plain value replaces the list. `+ipv4.addresses` adds one item and `-ipv4.addresses` removes one. An empty value `\"\"` clears a setting. Tab completion and `man nm-settings-nmcli` give the property names. `nmtui` is a text menu that does the same job."
       ],
       "walk": [

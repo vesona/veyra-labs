@@ -48,7 +48,12 @@
       "title": "Writing the line",
       "text": [
         "An fstab line has six fields: what to mount, the mount point, the filesystem type, the options, and two numbers. Write what to mount as `UUID=...` or `LABEL=...`, without quotes. The first number is for an old backup tool and is 0. The second sets the order of boot checks: 0 for none, 1 for `/`, 2 for others; XFS uses 0.",
-        "`defaults` is the usual option. `ro` mounts read-only, `noexec` blocks running programs, and `nofail` lets the boot go on if the device is missing. Make the mount point with `mkdir` first. To copy a UUID into the file without typing it, run `sudo blkid -s UUID -o value /dev/vdc1 | sudo tee -a /etc/fstab` and then edit that line. A plain `>>` after `sudo blkid` fails, because your own shell opens the file. Never use `tee` without `-a`, or `>`, which wipe the file."
+        "`defaults` is the usual option. `ro` mounts read-only, `noexec` blocks running programs, and `nofail` lets the boot go on if the device is missing.",
+        "To write a line without typing the UUID by hand:",
+        "1. Make the mount point: `sudo mkdir -p /srv/reports`.",
+        "2. Add the UUID to the end of the file: `sudo blkid -s UUID -o value /dev/vdc1 | sudo tee -a /etc/fstab`.",
+        "3. Open the file with `sudo vim /etc/fstab` and write the rest of the line around it.",
+        "**Append, never overwrite.** Without `-a`, `tee` wipes the file, and so does `>`. A plain `>>` after `sudo blkid` fails, because your own shell opens the file."
       ],
       "walk": [
         {

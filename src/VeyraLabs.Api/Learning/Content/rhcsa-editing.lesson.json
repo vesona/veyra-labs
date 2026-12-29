@@ -12,6 +12,21 @@
   ],
   "parts": [
     {
+      "title": "nano, the simple one",
+      "text": [
+        "`nano file` has no modes: you just type. The bottom lines list the keys, with `^` for `Ctrl`. `Ctrl+O` then Enter saves, `Ctrl+X` leaves, `Ctrl+W` searches, `Ctrl+K` cuts a line and `Ctrl+U` pastes it.",
+        "Make the practice file for this lesson first. Type `nano app.conf`, type the five lines of the example, save and leave. If `nano` is not found, `sudo dnf install nano` adds it.",
+        "Use whichever editor you are quick with, but learn to leave `vim` too, which comes next. Other tools may open it."
+      ],
+      "walk": [
+        {
+          "command": "nano app.conf",
+          "output": "  GNU nano 8.1                        app.conf\nhost=alpha\nport=9000\n# backup settings\nport_backup=9001\nuser=demo\n\n                                [ Read 5 lines ]\n^G Help      ^O Write Out ^F Where Is  ^K Cut       ^T Execute   ^C Location\n^X Exit      ^R Read File ^\\ Replace   ^U Paste     ^J Justify   ^/ Go To Line",
+          "note": "The file opened again after saving it. The key list at the bottom is the built-in help."
+        }
+      ]
+    },
+    {
       "title": "Look before you edit",
       "text": [
         "Linux settings are plain text files. `cat` prints a whole file, `less` shows it a screen at a time (`/` searches, `q` quits), `head` and `tail` show the start or end (10 lines, or `-n` lines). `tail -f` keeps showing new lines of a growing log until `Ctrl+C`. `wc -l` counts lines.",
@@ -112,19 +127,6 @@
           "command": "dd, then u",
           "output": "  1 host=alpha\n  2 port=9100\n  3 # backup settings\n  4 port_backup=9001\n  5 user=demo\n1 more line; before #2  1 second ago                          5,1           All",
           "note": "With the cursor on line 5, `dd` deletes it and `u` brings it back."
-        }
-      ]
-    },
-    {
-      "title": "nano, the simple one",
-      "text": [
-        "`nano file` has no modes: you just type. The bottom lines list the keys, with `^` for `Ctrl`. `Ctrl+O` then Enter saves, `Ctrl+X` leaves, `Ctrl+W` searches, `Ctrl+K` cuts a line and `Ctrl+U` pastes it. Use whichever editor you are quick with, but be able to leave vim, because other tools may open it."
-      ],
-      "walk": [
-        {
-          "command": "nano app.conf",
-          "output": "  GNU nano 8.1                        app.conf\nhost=alpha\nport=9000\n# backup settings\nport_backup=9001\nuser=demo\n\n                                [ Read 5 lines ]\n^G Help      ^O Write Out ^F Where Is  ^K Cut       ^T Execute   ^C Location\n^X Exit      ^R Read File ^\\ Replace   ^U Paste     ^J Justify   ^/ Go To Line",
-          "note": "The key list is the built-in help."
         }
       ]
     },

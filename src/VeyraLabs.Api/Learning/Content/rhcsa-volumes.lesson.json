@@ -83,7 +83,7 @@
         {
           "command": "sudo umount /srv/logs\nsudo lvremove /dev/lessonvg/logs",
           "output": "Do you really want to remove active logical volume lessonvg/logs? [y/n]: y\n  Logical volume \"logs\" successfully removed.",
-          "note": "-y answers for you, so read the name before using it."
+          "note": "-y answers for you, so read the name before using it. Between these examples `logs` was given a filesystem and mounted at `/srv/logs`."
         }
       ]
     }

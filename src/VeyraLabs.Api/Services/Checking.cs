@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using Veyra.Labs.Environments;
+using Veyra.Labs.Simulated;
 using VeyraLabs.Api.Exercises;
 
 namespace VeyraLabs.Api.Services;
@@ -6,7 +8,14 @@ namespace VeyraLabs.Api.Services;
 // Checking and scoring a problem, kept apart from the app's storage so that the browser demo (demo/) runs the same code.
 
 /// <param name="Detail">What differed, when the check can say.</param>
-public sealed record CheckOutcome(string Id, string Label, bool Passed, bool Collateral, string Detail = "");
+public sealed record CheckOutcome(string Id, string Label, bool Passed, bool Collateral, string Detail = "")
+{
+    /// <summary>A success condition that was already met before the learner did anything. It must still hold, but earns no points.</summary>
+    public bool MetAtStart { get; init; }
+
+    /// <summary>Whether meeting it takes work, so that it earns points.</summary>
+    [JsonIgnore] public bool Earns => !Collateral && !MetAtStart;
+}
 public sealed record ScoreLine(string Label, int Points);
 public sealed record ScoreCard(bool Resolved, int Score, int Xp, CheckOutcome[] Checks, ScoreLine[] Breakdown);
 
@@ -21,12 +30,13 @@ public static partial class Scoring
 
     public static ScoreCard Score(int difficulty, CheckOutcome[] checks, int hints, bool solvedBefore, bool project = false, int causeCost = 0)
     {
-        var required = checks.Where(c => !c.Collateral).ToArray();
-        var passed = required.Count(c => c.Passed);
-        var broken = checks.Count(c => c.Collateral && !c.Passed);
-        var resolved = passed == required.Length;
+        var goals = checks.Where(c => c.Earns).ToArray();
+        var passed = goals.Count(c => c.Passed);
+        var broken = checks.Count(c => !c.Earns && !c.Passed);
+        // Something the ticket asks for that was already there is still asked for.
+        var resolved = checks.All(c => c.Passed || c.Collateral);
 
-        var breakdown = new List<ScoreLine> { new($"Success conditions met: {passed} of {required.Length}", (int)Math.Round(100.0 * passed / required.Length)) };
+        var breakdown = new List<ScoreLine> { new($"Success conditions met: {passed} of {goals.Length}", (int)Math.Round(100.0 * passed / goals.Length)) };
         if (broken > 0) breakdown.Add(new($"New problems introduced: {broken}", -CollateralPenalty * broken));
         if (hints > 0) breakdown.Add(new($"Hints used: {hints}", -HintPenalty * hints));
         if (causeCost > 0) breakdown.Add(new("Cause not named", -causeCost));
@@ -67,5 +77,23 @@ public static class LabChecks
             var passed = probes[i].Passes(outputs[i]);
             return new CheckOutcome(check.Id, check.Label, passed, check.Collateral, passed ? "" : check.IfNotMet ?? "");
         }).ToArray();
+    }
+
+    /// <summary>A simulated server as the learner first finds it.</summary>
+    public static SimulatedLab FreshServer(ExerciseDefinition exercise)
+    {
+        var fresh = new SimulatedLab();
+        foreach (var step in exercise.Operations) fresh.Machine.Apply(step);
+        return fresh;
+    }
+
+    /// <summary>Marks the success conditions that an untouched server already meets, so that only work earns points.</summary>
+    public static async Task<CheckOutcome[]> MarkMetAtStartAsync(ILabCatalog catalog, ExerciseDefinition exercise, CheckOutcome[] outcomes)
+    {
+        var untouched = await RunAsync(FreshServer(exercise), catalog, exercise);
+        // A server that needs no work at all is graded by every condition.
+        if (untouched.All(c => c.Passed || c.Collateral)) return outcomes;
+        var met = untouched.Where(c => c.Passed && !c.Collateral).Select(c => c.Id).ToHashSet();
+        return [.. outcomes.Select(c => c with { MetAtStart = met.Contains(c.Id) })];
     }
 }

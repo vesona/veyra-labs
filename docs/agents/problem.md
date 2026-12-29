@@ -103,8 +103,9 @@ plays every problem. Commands never come from a model.
 
 - The simulator knows a limited set of commands (`sed` takes `s/a/b/` and `/a/d`). It cannot tell you how Linux really
   behaves: a new kind of fault also needs a run on a real lab VM, which needs the owner's permission.
-- A check that already passes on the broken server must be `"collateral": true`. The base's `running` and `health`
-  checks are not, so restate the one your fault leaves passing, as `running` is above.
+- A check that already passes on the broken server must be `"collateral": true`. If the ticket asks for it as well, leave
+  the mark out: it is then still needed to solve the problem, and a simulated server gives no points for it. The base's
+  `running` and `health` checks are not marked, so restate the one your fault leaves passing, as `running` is above.
 - A check must accept every sound fix, not only the one in `solution`.
 - A new operation or check is code in Veyra. A new first operation also needs its skills and tools in
   `Exercises/Families.cs`.

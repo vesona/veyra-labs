@@ -37,6 +37,9 @@
   <ItemGroup>
     <Compile Include="$(Api)/Exercises/Definitions.cs" Link="App/Definitions.cs" />
     <Compile Include="$(Api)/Exercises/ExerciseBases.cs" Link="App/ExerciseBases.cs" />
+    <Compile Include="$(Api)/Exercises/Exams.cs" Link="App/Exams.cs" />
+    <Compile Include="$(Api)/Exercises/Interview.cs" Link="App/Interview.cs" />
+    <Compile Include="$(Api)/Services/TicketFeedback.cs" Link="App/TicketFeedback.cs" />
     <Compile Include="$(Api)/Services/Checking.cs" Link="App/Checking.cs" />
     <EmbeddedResource Include="$(Api)/Exercises/Content/share-new-starter.exercise.json" LogicalName="share-new-starter.exercise.json" />
     <EmbeddedResource Include="$(Api)/Exercises/Content/inventory-offline.exercise.json" LogicalName="inventory-offline.exercise.json" />

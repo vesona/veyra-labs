@@ -72,8 +72,11 @@ public static partial class Scoring
             Content(library, os).Values.Sum(i => i.Points), LessonLibrary.For(os).Length);
     }
 
-    /// <summary>Points as a score out of 100, to one decimal and rounded down, so 100 is only ever everything.</summary>
-    private static double OutOf(double points, int total) => Math.Floor(1000 * points / total + 1e-9) / 10;
+    /// <summary>
+    /// Points as a score out of 100, rounded down, so 100 is only ever everything. Two decimals, because one easy problem
+    /// solved with every hint is less than a tenth of all there is to do on Rocky Linux.
+    /// </summary>
+    private static double OutOf(double points, int total) => Math.Floor(10000 * points / total + 1e-9) / 100;
 
     /// <summary>The score across all skills, each item counted once.</summary>
     public static double Overall(IEnumerable<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<QuestionAnswer>? answers = null,

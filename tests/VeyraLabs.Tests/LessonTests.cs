@@ -86,7 +86,7 @@ public sealed class LessonTests : IDisposable
         LessonRun Run(int right, int minute) => new(lesson.Id, right, total, new DateTimeOffset(2026, 1, 1, 0, minute, 0, TimeSpan.Zero));
         SkillState After(params LessonRun[] runs) => Scoring.Skills([], library, null, runs).Single();
         var points = Scoring.Totals(library).Points;
-        double OutOf(double p) => Math.Floor(1000 * p / points + 1e-9) / 10;
+        double OutOf(double p) => Math.Floor(10000 * p / points + 1e-9) / 100;
 
         Assert.Equal(OutOf(Scoring.LessonPoints), After(Run(total, 1)).Proficiency);
         Assert.Equal(OutOf(Scoring.LessonPoints), After(Run(total, 1), Run(0, 2), Run(total, 3)).Proficiency);

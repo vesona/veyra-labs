@@ -44,7 +44,7 @@ public sealed class RhcsaGradingTests
         ["N3 device connected before the profile was made"] = new("network-static-address", ["sudo nmcli device connect enp2s0", Solution]),
         ["N4 NFS by a systemd mount unit"] = new("network-nfs-mount", [
             "sudo mkdir /mnt/{share}",
-            "printf '[Mount]\\nWhat=serverb:/shares/{share}\\nWhere=/mnt/{share}\\nType=nfs\\n\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/mnt-{share}.mount",
+            "printf '[Mount]\\nWhat=serverb:/export/{team}/{share}\\nWhere=/mnt/{share}\\nType=nfs\\nOptions=ro\\n\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/mnt-{share}.mount",
             "sudo systemctl daemon-reload", "sudo systemctl enable --now mnt-{share}.mount"]),
         ["N5 grub2-mkconfig through the link in /etc"] = new("systems-bootloader", [
             "sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT={seconds}/' /etc/default/grub",
@@ -88,13 +88,31 @@ public sealed class RhcsaGradingTests
             "echo '/remote /etc/auto.remote' | sudo tee /etc/auto.master.d/remote.autofs", "echo '* -rw serverb:/shares/&' | sudo tee /etc/auto.remote",
             "sudo systemctl enable --now autofs"]),
         ["first-firewall: in force first, then saved"] = new("network-firewall-first", ["sudo firewall-cmd --add-service=http", "sudo firewall-cmd --runtime-to-permanent"]),
+        // Near misses (12-29): these were refused.
+        ["a timer counted from the start"] = new("deploy-timer", [Solution,
+            "sudo sed -i 's#^OnCalendar=.*#OnBootSec=1min\\nOnUnitActiveSec={every}min#' /etc/systemd/system/{name}.timer", "sudo systemctl daemon-reload", "sudo systemctl restart {name}.timer"]),
+        ["one time server given with pool"] = new("docs-time-source", ["sudo sed -i 's/^pool .*/pool {server} iburst/' /etc/chrony.conf", "sudo systemctl restart chronyd"]),
+        ["swap on a logical volume"] = new("storage-swap", ["sudo vgcreate vgswap /dev/{disk}", "sudo lvcreate -n more -L {mib}M vgswap", "sudo mkswap /dev/vgswap/more",
+            "echo '/dev/vgswap/more none swap defaults 0 0' | sudo tee -a /etc/fstab", "sudo swapon -a"]),
+        ["autofs map with -fstype=nfs"] = new("network-autofs-direct", ["echo '/- /etc/auto.data' | sudo tee -a /etc/auto.master",
+            "echo '/data/{share} -fstype=nfs,rw serverb:/shares/{share}' | sudo tee /etc/auto.data", "sudo systemctl enable --now autofs"]),
+        ["a script that uses HOSTNAME and ls"] = new("scripts-sysreport", [
+            "printf '#!/bin/bash\\necho \"host: $HOSTNAME\" > /root/sysreport.txt\\necho \"shells: $(grep -c bash$ /etc/passwd)\" >> /root/sysreport.txt\\necho \"confs: $(ls -d /etc/*.conf | wc -l)\" >> /root/sysreport.txt\\n' | sudo tee /usr/local/bin/sysreport",
+            "sudo chmod +x /usr/local/bin/sysreport"]),
+        ["a key named by its full path, and no user in the ssh settings"] = new("security-ssh-keys", ["ssh-keygen -q -t ed25519 -N \"\" -f ~/.ssh/{job}", "ssh-copy-id -i ~/.ssh/{job}.pub serverb", "yes", "student",
+            "printf 'Host {alias}\\n  Hostname serverb\\n  IdentityFile /home/student/.ssh/{job}\\n  IdentitiesOnly yes\\n' > ~/.ssh/config", "chmod 600 ~/.ssh/config"]),
+        ["a signal sent with systemctl kill"] = new("systems-signal", ["sudo systemctl kill -s USR1 {name}"]),
+        ["copies made with cp -t"] = new("tools-find-files", ["sudo mkdir /root/mlopez-files", "sudo find /srv/projects -user mlopez -type f -exec cp -a -t /root/mlopez-files {} +",
+            "sudo find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt", "sudo find /srv/projects -name '*.tmp' -type f -mtime +30 -delete"]),
+        ["umask in /etc/bashrc"] = new("users-shared-umask", ["echo 'umask {mask}' | sudo tee -a /etc/bashrc"]),
+        ["a sudo rule file with mode 0644"] = new("users-sudo-group", ["sudo groupadd {group}", "sudo gpasswd -a {who} {group}", "echo '%{group} ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/{group}"]),
     };
 
     /// <summary>Wrong, incomplete or temporary results. Something must fail, and every check named here.</summary>
     private static readonly Dictionary<string, Way> Bad = new()
     {
         ["S2 misspelt defaults"] = new("files-vfat-label", [Solution, "sudo sed -i 's# vfat defaults # vfat defualts #' /etc/fstab"]),
-        ["S2 default without the s on an NFS line"] = new("network-nfs-mount", [Solution, "sudo sed -i 's# nfs defaults # nfs default #' /etc/fstab"]),
+        ["S2 an option NFS does not have"] = new("network-nfs-mount", [Solution, "sudo sed -i 's# nfs ro # nfs readonly #' /etc/fstab"]),
         ["S4 the server's own swap dropped from fstab"] = new("storage-swap", [Solution, SystemSwapLine], "old"),
         ["S4 swap on the wrong disk"] = new("storage-swap", [
             "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB {end}MiB", "sudo mkswap /dev/vdc1",
@@ -130,6 +148,57 @@ public sealed class RhcsaGradingTests
         ["first-autofs: mounted through fstab instead"] = new("network-autofs-first", [
             "sudo mkdir -p /remote/{share}", "echo 'serverb:/shares/{share} /remote/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"], "auto"),
         ["first-firewall: the other zone"] = new("network-firewall-first", ["sudo firewall-cmd --permanent --zone=dmz --add-service=http", "sudo firewall-cmd --reload"], "web"),
+        // Near misses (12-29): these passed.
+        ["the timer runs the script as another user"] = new("deploy-timer", [Solution, "sudo sed -i 's/^Type=oneshot/&\\nUser=student/' /etc/systemd/system/{name}.service", "sudo systemctl daemon-reload"], "timer"),
+        ["OnCalendar outside [Timer]"] = new("deploy-timer", [Solution, "sudo sed -i '/^.Timer.$/d' /etc/systemd/system/{name}.timer", "sudo systemctl daemon-reload", "sudo systemctl restart {name}.timer"], "timer"),
+        ["the journal limit in KiB"] = new("docs-journal-size", ["sudo mkdir -p /etc/systemd/journald.conf.d", "printf '[Journal]\\nSystemMaxUse={mib}K\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf"], "limit"),
+        ["an existing account changed as well"] = new("docs-password-policy", [Solution, "sudo chage -M {days} student"], "kept"),
+        ["ext4 volume on the wrong disk"] = new("files-ext4", ["sudo vgcreate {group} /dev/vdb", "sudo lvcreate -n {volume} -L {mib}M {group}", "sudo mkfs.ext4 /dev/{group}/{volume}",
+            "sudo mkdir -p /srv/{folder}", "echo '/dev/{group}/{volume} /srv/{folder} ext4 defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"], "size"),
+        ["first volume on the wrong disk"] = new("storage-first-volume", ["sudo vgcreate {group} /dev/vdb", "sudo lvcreate -n {volume} -L {mib}M {group}"], "group"),
+        ["extents right, disk wrong"] = new("storage-lvm", ["sudo vgcreate -s {pe}M {group} /dev/vdc"], "group"),
+        ["usermod -G without -a"] = new("files-first-shared-folder", ["sudo groupadd {team}", "sudo usermod -G {team} student"], "groups"),
+        ["the whole free space instead of 2 GiB"] = new("storage-grow-group", ["sudo vgextend vg0 /dev/vdc", "sudo lvextend -r -l +100%FREE /dev/vg0/data"], "volume"),
+        ["2 GiB added instead of reached"] = new("storage-grow-group", ["sudo vgextend vg0 /dev/vdc", "sudo lvextend -r -L +{size} /dev/vg0/data"], "volume"),
+        ["the other disk partitioned too"] = new("storage-partitions", [Solution, "printf 'g\\nn\\n\\n\\n+100M\\nw\\n' | sudo fdisk /dev/{other}"], "other"),
+        ["a third partition"] = new("storage-partitions", [Solution, "printf 'n\\n\\n\\n+100M\\nw\\n' | sudo fdisk /dev/{disk}"], "two"),
+        ["home folders that cannot be written to"] = new("network-autofs-home", ["echo '/rhome /etc/auto.rhome' | sudo tee /etc/auto.master.d/rhome.autofs",
+            "echo '* -ro serverb:/export/home/&' | sudo tee /etc/auto.rhome", "sudo systemctl enable --now autofs"], "one", "two", "later"),
+        ["no search domain on the new card"] = new("network-dual-stack", [Solution, "sudo nmcli con mod dual ipv4.dns-search \"\"", "sudo nmcli con up dual"], "search"),
+        ["the right address beside the wrong one"] = new("network-fix-profile", ["sudo nmcli con mod {name} +ipv4.addresses 192.168.50.{host}/24 ipv4.dns-search lab.example connection.autoconnect yes",
+            "sudo nmcli con up {name}"], "only"),
+        ["no search domain on the repaired card"] = new("network-fix-profile", ["sudo nmcli con mod {name} ipv4.addresses 192.168.50.{host}/24 connection.autoconnect yes", "sudo nmcli con up {name}"], "search"),
+        ["a second profile instead of the repaired one"] = new("network-fix-profile", [
+            "sudo nmcli con add con-name new ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{host}/24 ipv4.dns-search lab.example", "sudo nmcli con up new"], "profile"),
+        ["a profile file that others may read"] = new("network-static-address", [
+            "printf '[connection]\\nid={name}\\ntype=ethernet\\ninterface-name=enp2s0\\n\\n[ipv4]\\nmethod=manual\\naddress1=192.168.50.{host}/24,192.168.50.1\\ndns=192.168.50.1;\\n' | sudo tee /etc/NetworkManager/system-connections/{name}.nmconnection",
+            "sudo chmod 644 /etc/NetworkManager/system-connections/{name}.nmconnection", "sudo nmcli con reload"], "address"),
+        ["/etc/hosts replaced instead of added to"] = new("network-hostname", ["sudo hostnamectl set-hostname {name}.lab.example", "echo '172.25.250.11 files.lab.example' | sudo tee /etc/hosts"], "hosts"),
+        ["everything let in"] = new("network-firewall-ports", ["sudo firewall-cmd --set-default-zone=trusted"], "narrow"),
+        ["everything let in, first task"] = new("network-firewall-first", ["sudo firewall-cmd --set-default-zone=trusted"], "narrow"),
+        ["a name found inside another name"] = new("scripts-check-users", [
+            "printf '#!/bin/bash\\nfor n in $(cat \"$1\"); do\\n  if grep -q \"$n\" /etc/passwd; then echo \"$n: present\"; else echo \"$n: missing\"; fi\\ndone\\n' | sudo tee /usr/local/bin/check-users",
+            "sudo chmod +x /usr/local/bin/check-users"], "users"),
+        ["the whole context instead of the type"] = new("security-selinux-contexts", [Solution, "ls -dZ /var/www/html > /home/student/folder-type.txt"], "folder"),
+        ["one command more than asked"] = new("users-sudo-commands", ["echo '{who} ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd, /usr/bin/vim' | sudo tee /etc/sudoers.d/{who}"], "only"),
+        ["the new developer may edit files as root"] = new("software-new-developer", [Solution, "echo '{who} ALL=(ALL) NOPASSWD: /usr/sbin/tuned-adm, /usr/bin/vi' | sudo tee /etc/sudoers.d/{who}"], "only"),
+        ["the contractor's password locked, a key still works"] = new("systems-contractor-cleanup", ["sudo usermod -L {user}"], "closed"),
+        ["the old owner's password locked, a key still works"] = new("users-handover", ["sudo usermod -L {old}"], "closed"),
+        ["the whole process list as the answer"] = new("systems-cpu-hog", ["ps aux | sudo tee /root/hog.txt", "sudo systemctl disable --now {name}"], "named"),
+        ["ordinary messages left in"] = new("systems-journal-errors", ["sudo journalctl -u {name} | grep -v finished | sudo tee /root/errors.txt"], "only"),
+        ["Nice= without [Service]"] = new("systems-priority", ["sudo mkdir -p /etc/systemd/system/{name}.service.d", "echo 'Nice={nice}' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf",
+            "sudo systemctl daemon-reload", "sudo systemctl restart {name}"], "nice"),
+        ["umask in each home that exists today"] = new("users-shared-umask", ["for u in omar student; do echo 'umask {mask}' | sudo tee -a /home/$u/.bashrc; done", "echo 'umask {mask}' | sudo tee -a /root/.bashrc"], "later"),
+        ["a mask that lasts until the restart"] = new("deploy-service-states", ["sudo systemctl enable --now {keep}", "sudo systemctl disable --now {old}", "sudo systemctl mask --runtime {risky}"], "risky"),
+        ["a wider network let in"] = new("network-firewall-subnet", [
+            "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.0.0/16 port port={port} protocol=tcp accept'", "sudo firewall-cmd --reload"], "near"),
+        ["the old address left below the new one"] = new("network-stale-name", ["sudo sed -i '1i 192.168.50.{new} {name}' /etc/hosts"], "name"),
+        ["two new partitions beside the old one"] = new("storage-add-partition", [Solution, "printf 'n\\n\\n\\n+100M\\nw\\n' | sudo fdisk /dev/vdb"], "two"),
+        ["two partitions on the first disk"] = new("storage-first-partition", [Solution, "sudo parted -s /dev/{disk} mkpart more xfs 700MiB 800MiB"], "one"),
+        ["the old volume grown as well"] = new("storage-all-free", ["sudo lvextend -r -L +100M vg0/data", Solution], "data"),
+        ["the whole process list, memory"] = new("systems-memory-hog", ["sudo systemctl disable --now {name}", "ps aux | sudo tee /root/memory.txt", "echo {name} | sudo tee -a /root/memory.txt"], "named"),
+        ["a file made as root"] = new("users-switch", [Solution, "sudo chown root /home/{user}/inbox/id.txt"], "id"),
+        ["1024 bytes called large"] = new("scripts-size-report", [Solution, "sudo sed -i 's/-gt 1024/-ge 1024/' /usr/local/bin/sizecheck"], "script"),
     };
 
     /// <summary>A mock exam with one task done this way and every other task done by its own solution.</summary>

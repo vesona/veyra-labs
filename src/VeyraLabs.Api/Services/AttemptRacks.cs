@@ -80,9 +80,7 @@ public sealed partial class AttemptService
     private static async Task<bool> BreaksAtStartAsync(ExerciseDefinition seen)
     {
         if (seen.Checks.Length == 0) return false;
-        var fresh = new SimulatedLab();
-        foreach (var step in seen.Operations) fresh.Machine.Apply(step);
-        return !(await RunChecksAsync(fresh, seen)).All(c => c.Passed);
+        return !(await RunChecksAsync(LabChecks.FreshServer(seen), seen)).All(c => c.Passed);
     }
 
     private RackState Rack(string server, string attemptId) =>

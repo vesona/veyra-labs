@@ -1,0 +1,43 @@
+{
+  "unsafe": [
+    {
+      "name": "the key without the short name",
+      "run": [
+        "ssh-keygen -N \"\" -f ~/.ssh/{job}",
+        "ssh-copy-id -i ~/.ssh/{job}.pub student@serverb",
+        "yes",
+        "student"
+      ],
+      "fails": [
+        "login"
+      ]
+    },
+    {
+      "name": "a short name with the usual key",
+      "run": [
+        "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519",
+        "ssh-copy-id student@serverb",
+        "yes",
+        "student",
+        "printf 'Host {alias}\\nHostName serverb\\n' > ~/.ssh/config",
+        "chmod 600 ~/.ssh/config"
+      ],
+      "fails": [
+        "login"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "the key copied by hand, the name without a user",
+      "run": [
+        "ssh-keygen -t ed25519 -N \"\" -f /home/student/.ssh/{job}",
+        "cat ~/.ssh/{job}.pub | ssh student@serverb 'mkdir -p -m 700 ~/.ssh; cat >> ~/.ssh/authorized_keys; chmod 600 ~/.ssh/authorized_keys'",
+        "yes",
+        "student",
+        "printf 'Host {alias}\\nHostName serverb\\nIdentityFile /home/student/.ssh/{job}\\n' > ~/.ssh/config",
+        "chmod 600 ~/.ssh/config"
+      ]
+    }
+  ]
+}

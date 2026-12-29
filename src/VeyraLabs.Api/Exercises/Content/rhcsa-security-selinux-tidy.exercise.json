@@ -47,6 +47,7 @@
       "id": "switch",
       "type": "rhcsa_selinux_boolean",
       "label": "The web server may not connect wherever it likes",
+      "ifNotMet": "`semanage boolean -l` shows each switch twice: as it is now, and as it will be after a restart.",
       "args": {
         "name": "httpd_can_network_connect",
         "value": "off"
@@ -56,6 +57,7 @@
       "id": "port",
       "type": "rhcsa_depth_no_port_label",
       "label": "Port {port} is no longer a web port",
+      "ifNotMet": "`sudo semanage port -l` shows which ports carry which label.",
       "args": {
         "type": "http_port_t",
         "port": "{port}"
@@ -65,6 +67,7 @@
       "id": "web",
       "type": "rhcsa_depth_port_label",
       "label": "Port 80 is still a web port",
+      "ifNotMet": "`sudo semanage port -l` shows which ports carry which label. A label that was needed is gone.",
       "args": {
         "type": "http_port_t",
         "port": "80"
@@ -75,6 +78,7 @@
       "id": "enforcing",
       "type": "rhcsa_selinux_mode",
       "label": "SELinux is enforcing, now and after a restart",
+      "ifNotMet": "`getenforce` shows the mode now, and `/etc/selinux/config` decides it at the next start.",
       "args": {
         "mode": "enforcing"
       },

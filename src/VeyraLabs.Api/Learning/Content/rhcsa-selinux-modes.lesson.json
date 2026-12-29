@@ -76,7 +76,7 @@
         {
           "command": "sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config\nsestatus | grep -i mode",
           "output": "Current mode:                   enforcing\nMode from config file:          permissive",
-          "note": "The file changed. The running system did not. An editor such as `vim` does the same job as `sed`."
+          "note": "The file changed. The running system did not. An editor such as `vim` does the same job as `sed`, which the lesson on `grep` explains."
         }
       ]
     },
@@ -170,7 +170,7 @@
         "The program's package is damaged and needs reinstalling",
         "The firewall treats the two modes in different ways"
       ],
-      "why": "Only SELinux changed between the two tries. Fix the label, port or boolean, then stay in enforcing."
+      "why": "Only SELinux changed between the two tries. Find what it refused, fix that, and stay in enforcing."
     }
   ],
   "practice": ["rhcsa-security-selinux-mode", "rhcsa-security-selinux-contexts"]

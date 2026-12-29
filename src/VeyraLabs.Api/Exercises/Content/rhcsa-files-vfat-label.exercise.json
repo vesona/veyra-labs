@@ -83,7 +83,7 @@
   ],
   "hints": [
     "Partition first, then make the filesystem on the partition, not on the disk.",
-    "`mkfs.vfat -n` sets the label.",
+    "`parted` or `fdisk` makes the partition. `mkfs.vfat --help` shows the option that sets a label.",
     "In fstab, the first field can be `LABEL=NAME`.",
     "sudo parted -s /dev/{disk} mklabel gpt mkpart files 1MiB {end}MiB; sudo mkfs.vfat -n {label} /dev/{disk}1; sudo mkdir /mnt/{folder}; add LABEL={label} /mnt/{folder} vfat defaults 0 0 to /etc/fstab; sudo mount -a."
   ],

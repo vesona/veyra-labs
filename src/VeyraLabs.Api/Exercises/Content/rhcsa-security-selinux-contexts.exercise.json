@@ -15,7 +15,7 @@
   "skills": [
     "selinux"
   ],
-  "ticket": "SELinux gives every file and running program a label, called a context. An auditor wants two facts about the web server. Write the SELinux type of the folder /var/www/html into /home/student/folder-type.txt, and the SELinux type the running web server process has into /home/student/process-type.txt. The type is the part of a context that ends in _t.",
+  "ticket": "SELinux gives every file and running program a label, called a context. An auditor wants two facts about the web server. Write the SELinux type of the folder /var/www/html into /home/student/folder-type.txt, and the SELinux type the running web server process has into /home/student/process-type.txt. The type is the part of a context that ends in _t. Write only that word in each file.",
   "operations": [
     {
       "op": "rhcsa_selinux_web",
@@ -29,7 +29,7 @@
     {
       "id": "folder",
       "type": "rhcsa_selinux_answer",
-      "label": "folder-type.txt holds the type of /var/www/html", "ifNotMet": "`ls -dZ` shows the folder itself, not its contents. A context is user:role:type:level.",
+      "label": "folder-type.txt holds the type of /var/www/html", "ifNotMet": "`ls -dZ` shows the folder itself, not its contents. A context is user:role:type:level, and the file should hold the type only.",
       "args": {
         "file": "/home/student/folder-type.txt",
         "of": "/var/www/html"

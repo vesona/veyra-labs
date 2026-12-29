@@ -50,7 +50,7 @@
       "title": "Repositories",
       "text": [
         "`dnf` installs packages from **repositories**. Each is described in a `.repo` file in `/etc/yum.repos.d`: an id in brackets, a `baseurl` or mirror list, `enabled`, and `gpgcheck`.",
-        "`gpgcheck=1` makes dnf verify that a package was signed by a key you trust. Leave it on. Writing these files is the next lesson but one, \"Setting up repositories\"."
+        "The publisher **signs** a package with a private key. With `gpgcheck=1`, dnf checks that with the matching public key: who made it, and that nobody changed it. Leave it on. Writing these files is the next lesson but one, \"Setting up repositories\"."
       ],
       "walk": [
         {

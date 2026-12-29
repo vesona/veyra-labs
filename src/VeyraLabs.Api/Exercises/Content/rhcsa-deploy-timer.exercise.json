@@ -43,8 +43,9 @@
     {
       "id": "timer",
       "type": "rhcsa_system_timer",
-      "label": "An enabled timer runs {name} every {every} minutes",
+      "label": "An enabled timer runs {name} as root every {every} minutes",
       "args": {
+        "user": "root",
         "path": "/usr/local/bin/{name}",
         "minutes": "{every}"
       },
@@ -58,7 +59,7 @@
   "hints": [
     "A timer does not run a command itself. What does it start?",
     "Two files in `/etc/systemd/system` with the same name: `{name}.service` and `{name}.timer`.",
-    "The service is `Type=oneshot` (it runs once and stops) with ExecStart. The timer has `OnCalendar=*:0/{every}` under [Timer] and `WantedBy=timers.target` under [Install]. Enable the timer, not the service.",
+    "The service needs a [Service] section with ExecStart. The timer needs a time that repeats (`man systemd.time` shows how to write it) and an [Install] section, so that it can start with the server. Enable the timer, not the service.",
     "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service; printf '[Timer]\\nOnCalendar=*:0/{every}\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer; sudo systemctl daemon-reload; sudo systemctl enable --now {name}.timer"
   ],
   "rootCause": "There was no unit to start the script.",

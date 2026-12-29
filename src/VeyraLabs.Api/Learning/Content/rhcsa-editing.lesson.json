@@ -12,6 +12,21 @@
   ],
   "parts": [
     {
+      "title": "nano, the simple one",
+      "text": [
+        "`nano file` has no modes: you just type. The bottom lines list the keys, with `^` for `Ctrl`. `Ctrl+O` then Enter saves, `Ctrl+X` leaves, `Ctrl+W` searches, `Ctrl+K` cuts a line and `Ctrl+U` pastes it.",
+        "Make the practice file for this lesson first. Type `nano app.conf`, type the five lines of the example, save and leave. If `nano` is not found, `sudo dnf install nano` adds it.",
+        "Use whichever editor you are quick with, but learn to leave `vim` too, which comes next. Other tools may open it."
+      ],
+      "walk": [
+        {
+          "command": "nano app.conf",
+          "output": "  GNU nano 8.1                        app.conf\nhost=alpha\nport=9000\n# backup settings\nport_backup=9001\nuser=demo\n\n                                [ Read 5 lines ]\n^G Help      ^O Write Out ^F Where Is  ^K Cut       ^T Execute   ^C Location\n^X Exit      ^R Read File ^\\ Replace   ^U Paste     ^J Justify   ^/ Go To Line",
+          "note": "The file opened again after saving it. The key list at the bottom is the built-in help."
+        }
+      ]
+    },
+    {
       "title": "Look before you edit",
       "text": [
         "Linux settings are plain text files. `cat` prints a whole file, `less` shows it a screen at a time (`/` searches, `q` quits), `head` and `tail` show the start or end (10 lines, or `-n` lines). `tail -f` keeps showing new lines of a growing log until `Ctrl+C`. `wc -l` counts lines.",
@@ -116,19 +131,6 @@
       ]
     },
     {
-      "title": "nano, the simple one",
-      "text": [
-        "`nano file` has no modes: you just type. The bottom lines list the keys, with `^` for `Ctrl`. `Ctrl+O` then Enter saves, `Ctrl+X` leaves, `Ctrl+W` searches, `Ctrl+K` cuts a line and `Ctrl+U` pastes it. Use whichever editor you are quick with, but be able to leave vim, because other tools may open it."
-      ],
-      "walk": [
-        {
-          "command": "nano app.conf",
-          "output": "  GNU nano 8.1                        app.conf\nhost=alpha\nport=9000\n# backup settings\nport_backup=9001\nuser=demo\n\n                                [ Read 5 lines ]\n^G Help      ^O Write Out ^F Where Is  ^K Cut       ^T Execute   ^C Location\n^X Exit      ^R Read File ^\\ Replace   ^U Paste     ^J Justify   ^/ Go To Line",
-          "note": "The key list is the built-in help."
-        }
-      ]
-    },
-    {
       "title": "System files and warnings",
       "text": [
         "Files under `/etc` belong to root. Opened without `sudo`, vim marks them `[readonly]`. Use `sudo vim /etc/name`, or `sudoedit /etc/name`, which edits a temporary copy with your own editor. Copy an important file first: `sudo cp file file.bak`.",
@@ -138,7 +140,7 @@
       "walk": [
         {
           "command": "vim /etc/hosts",
-          "output": "127.0.0.1       localhost\n172.17.0.3      servera\n\"/etc/hosts\" [readonly] 2L, 39B                               1,1           All",
+          "output": "# Loopback entries; do not change.\n# For historical reasons, localhost precedes localhost.localdomain:\n127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4\n::1         localhost localhost.localdomain localhost6 localhost6.localdomain6\n# See hosts(5) for proper format and other examples:\n# 192.168.1.10 foo.example.org foo\n# 192.168.1.13 bar.example.org bar\n\"/etc/hosts\" [readonly] 7L, 384B                              1,1           All",
           "note": "Opened as an ordinary user. `[readonly]` warns you now, before you type."
         },
         {

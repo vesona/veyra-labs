@@ -40,7 +40,7 @@
   ],
   "hints": [
     "Run it as that user and read the first error. Fix it, then run it again.",
-    "`su - reporter -c /opt/reports/collect.sh` shows the errors. `namei -l` shows the permissions of every folder on a path.",
+    "`sudo -u reporter /opt/reports/collect.sh` runs it as that user and shows the first error. `namei -l` shows the permissions of every folder on a path.",
     "A user needs x on every folder on the way, r and x on a script, r on a file it reads and w on the folder it writes into.",
     "Open /opt/reports (755) and the script (755), give db.conf to group reporter with 640, and give /var/lib/reports to reporter."
   ],

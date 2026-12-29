@@ -132,8 +132,8 @@
   ],
   "hints": [
     "Take the four jobs one at a time and check each before the next.",
-    "The web server listens on 80 now. Change that first, then watch whether it starts.",
-    "If a service will not start on an unusual port, read the journal: SELinux knows which ports each service may use. Then the firewall.",
+    "The tools are `nmcli`, `hostnamectl`, the web server's own configuration in `/etc/httpd/conf`, and `/etc/fstab`. After changing the port, watch whether the web server starts.",
+    "If a service will not start on an unusual port, read the journal: SELinux knows which ports each service may use. `semanage port` lists and adds them. Then open the port with `firewall-cmd`, for good.",
     "nmcli for 1; hostnamectl for 2; Listen {port}, semanage port -a -t http_port_t -p tcp {port}, restart httpd and firewall-cmd for 3; /etc/fstab for 4"
   ],
   "rootCause": "Nothing was broken: the server was not finished.",

@@ -34,6 +34,7 @@
       "id": "group",
       "type": "rhcsa_depth_no_group_installed",
       "label": "The Security Tools group is not installed",
+      "ifNotMet": "`dnf group list --installed` shows the groups dnf still counts as installed.",
       "args": {
         "name": "Security-Tools"
       }
@@ -42,6 +43,7 @@
       "id": "package",
       "type": "rhcsa_software_absent",
       "label": "Its package scap-security-guide is gone",
+      "ifNotMet": "`rpm -q` with the package name says whether it is still installed.",
       "args": {
         "name": "scap-security-guide"
       }
@@ -50,6 +52,7 @@
       "id": "ssh",
       "type": "rhcsa_software_installed",
       "label": "The SSH server is still installed",
+      "ifNotMet": "`rpm -q` with the package name says whether it is installed.",
       "args": {
         "name": "openssh-server"
       },

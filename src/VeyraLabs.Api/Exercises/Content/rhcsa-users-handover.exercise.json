@@ -18,7 +18,7 @@
     "permissions",
     "cron"
   ],
-  "ticket": "{old} has moved to another team and {new} takes over the release report. Make sure that: {new} is also in the group releases and loses no other group; the folder /srv/releases belongs to root and the group releases, members can create files in it that belong to releases, and others cannot get in; the script /usr/local/bin/release-report, which {old}'s crontab runs at {at} Monday to Friday, runs as {new} at those times instead and keeps adding to /srv/releases/release.log without losing its history; {old} cannot log in, but the account stays.",
+  "ticket": "{old} has moved to another team and {new} takes over the release report. 1) Add {new} to the group releases, without taking away any other group. 2) The folder /srv/releases must belong to root and the group releases. Members can create files in it, those files belong to releases, and others cannot get in. 3) {old}'s crontab runs /usr/local/bin/release-report at {at}, Monday to Friday. Move that job to {new}. It must keep adding to /srv/releases/release.log, and the old lines must stay. 4) Nobody may log in as {old}, not even with an SSH key, but the account stays.",
   "variables": {
     "old": [
       "priya",
@@ -180,8 +180,9 @@
     {
       "id": "closed",
       "type": "rhcsa_combined_no_login",
-      "label": "{old} cannot log in",
+      "label": "{old} cannot log in, not even with an SSH key",
       "args": {
+        "key": "yes",
         "user": "{old}"
       },
       "ifNotMet": "`sudo passwd -S` and `sudo chage -l` show whether the account can still be used. A locked password alone does not stop a key sign-in."
@@ -204,7 +205,7 @@
   "hints": [
     "Work through the ticket one point at a time, and check what {new} has now before you change it.",
     "A job moved to another account runs with that account's rights. Can {new} write everything the script writes?",
-    "Add the group rather than replacing the list, set the setgid bit on the folder, give the group write access to `release.log`, move the `crontab` line and lock {old}.",
+    "`usermod` can add a group without replacing the list, and can lock {old}. The folder needs the setgid bit, `release.log` needs write access for the group, and `crontab -u` moves the job.",
     "sudo usermod -aG releases {new}; sudo chgrp releases /srv/releases /srv/releases/release.log; sudo chmod 2770 /srv/releases; sudo chmod g+w /srv/releases/release.log; then move the line with crontab -u and lock {old} with usermod -L -e 1."
   ],
   "rootCause": "The job, its files and its permissions all still belonged to {old}.",

@@ -19,7 +19,7 @@
     "user accounts",
     "sudo"
   ],
-  "ticket": "{user}'s contract has ended, but their program {program} is still using the processor. Keep their account and home folder for the audit. Make sure that: nobody can log in as {user}; nothing of theirs is running or scheduled, now or after a restart; they are no longer in the group deploy but stay in developers; and they have no sudo rights left.",
+  "ticket": "{user}'s contract has ended, but their program {program} is still using the processor. Keep their account and home folder for the audit. Make sure that: nobody can log in as {user}, not even with an SSH key; nothing of theirs is running or scheduled, now or after a restart; they are no longer in the group deploy but stay in developers; and they have no sudo rights left.",
   "variables": {
     "user": [
       "rowan",
@@ -94,8 +94,9 @@
     {
       "id": "closed",
       "type": "rhcsa_combined_no_login",
-      "label": "Nobody can log in as {user}",
+      "label": "Nobody can log in as {user}, not even with an SSH key",
       "args": {
+        "key": "yes",
         "user": "{user}"
       },
       "ifNotMet": "`sudo passwd -S` and `sudo chage -l` show whether the account can still be used. A locked password alone does not stop a key sign-in."
@@ -186,8 +187,8 @@
   ],
   "hints": [
     "Make a list first: what is {user} running, what will start later, and what may that account do?",
-    "There is more than one way to schedule work. Look at the processes, both kinds of scheduled job, the groups and the files in `/etc/sudoers.d`.",
-    "Remove the `crontab` and the waiting one-time job, end the processes, lock and expire the account, take it out of deploy only, and remove the sudo rule.",
+    "There is more than one way to schedule work. Look with `ps -u {user}`, `crontab -l -u {user}`, `atq`, `id {user}` and `sudo -l -U {user}`.",
+    "`crontab`, `atrm` and `pkill` end the jobs and the processes. `usermod` can lock and expire the account, and `gpasswd` takes it out of one group. The sudo rule is a file in `/etc/sudoers.d`.",
     "sudo crontab -r -u {user}; sudo atq and atrm; sudo pkill -9 -u {user}; sudo usermod -L -e 1 {user}; sudo gpasswd -d {user} deploy; sudo rm /etc/sudoers.d/{user}"
   ],
   "rootCause": "{user} still had a program started at boot, a waiting job, a group and a sudo rule.",

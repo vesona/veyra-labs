@@ -50,6 +50,7 @@
       "id": "moved",
       "type": "rhcsa_depth_group_on",
       "label": "vg0 is only on vdc",
+      "ifNotMet": "`sudo pvs` shows which disks a group uses.",
       "args": {
         "group": "vg0",
         "disk": "vdc"
@@ -59,6 +60,7 @@
       "id": "clean",
       "type": "rhcsa_storage_no_pv",
       "label": "vdb is no longer used by LVM",
+      "ifNotMet": "`sudo pvs` lists every disk and partition LVM still knows, also those in no group.",
       "args": {
         "disk": "vdb"
       }
@@ -67,6 +69,7 @@
       "id": "size",
       "type": "rhcsa_storage_lv",
       "label": "The volume data kept its size",
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo lvs` shows each logical volume and its size.",
       "args": {
         "group": "vg0",
         "volume": "data",
@@ -79,6 +82,7 @@
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "/data is mounted after a restart",
+      "ifNotMet": "If the server did not start, look at the last check first. `findmnt` shows what is mounted where, and `lsblk -f` the UUID and label of each file system. Compare them with the line in `/etc/fstab`.",
       "args": {
         "folder": "/data",
         "fs": "{fs}",
@@ -90,6 +94,7 @@
       "id": "file",
       "type": "rhcsa_storage_file",
       "label": "The files on /data are still there",
+      "ifNotMet": "A file that was there before is missing. `ls /data` shows what is left.",
       "args": {
         "folder": "/data",
         "file": "report.txt"
@@ -100,6 +105,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. `sudo findmnt --verify` checks `/etc/fstab`.",
       "collateral": true
     }
   ],

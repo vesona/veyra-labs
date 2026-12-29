@@ -1,0 +1,184 @@
+{
+  "id": "rhcsa-systems-only-until-restart",
+  "os": "rocky",
+  "version": 1,
+  "title": "It works until the next restart",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 30,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "systemd",
+    "networking",
+    "firewalld",
+    "selinux",
+    "storage"
+  ],
+  "lessons": [
+    "rhcsa-services",
+    "rocky-mounts",
+    "rhcsa-addresses",
+    "rocky-firewalld",
+    "rocky-selinux"
+  ],
+  "ticket": "This server does everything it should, but whoever set it up only changed the running system. It restarts tonight. Make sure that all of this is still so afterwards: httpd serves its page to serverb on port {port}; the network card enp2s0 has the address 192.168.50.{host}/24; the volume data in the group vg0 is mounted on /data from /etc/fstab, with its files; the firewall is on; and SELinux, which stays enforcing, lets httpd open network connections of its own (httpd_can_network_connect).",
+  "variables": {
+    "port": [
+      "8008",
+      "8443",
+      "9000"
+    ],
+    "host": [
+      "20",
+      "35",
+      "48"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "1024",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "600",
+        "fs": "xfs",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    },
+    {
+      "op": "rhcsa_network_web",
+      "args": {
+        "port": "{port}",
+        "page": "status"
+      }
+    },
+    {
+      "op": "rhcsa_broken_runtime",
+      "args": {
+        "port": "{port}",
+        "address": "192.168.50.{host}/24",
+        "boolean": "httpd_can_network_connect",
+        "folder": "/data"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "httpd",
+      "type": "rhcsa_selinux_unit",
+      "label": "httpd runs after a restart",
+      "args": {
+        "unit": "httpd"
+      },
+      "ifNotMet": "systemctl is-enabled httpd tells about the next start."
+    },
+    {
+      "id": "page",
+      "type": "rhcsa_network_web",
+      "label": "serverb can fetch the page on port {port}",
+      "args": {
+        "port": "{port}",
+        "page": "status"
+      },
+      "ifNotMet": "Restart, then use curl on serverb. Compare firewall-cmd --list-ports with and without --permanent."
+    },
+    {
+      "id": "address",
+      "type": "rhcsa_network_address",
+      "label": "enp2s0 has 192.168.50.{host}/24",
+      "args": {
+        "device": "enp2s0",
+        "address": "192.168.50.{host}/24"
+      },
+      "ifNotMet": "ip a shows the address now. nmcli con show tells whether a saved connection holds it."
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "The volume is mounted on /data",
+      "args": {
+        "folder": "/data",
+        "fs": "xfs",
+        "device": "vg0/data"
+      },
+      "ifNotMet": "findmnt --fstab /data shows what the next start will mount."
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_storage_file",
+      "label": "The files in /data are there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "collateral": true,
+      "ifNotMet": "ls /data with the volume mounted."
+    },
+    {
+      "id": "firewall",
+      "type": "rhcsa_network_firewall_running",
+      "label": "The firewall is running",
+      "collateral": true,
+      "ifNotMet": "firewall-cmd --state should say running, also after a restart."
+    },
+    {
+      "id": "boolean",
+      "type": "rhcsa_selinux_boolean",
+      "label": "SELinux lets httpd open connections",
+      "args": {
+        "name": "httpd_can_network_connect",
+        "value": "on"
+      },
+      "ifNotMet": "sudo semanage boolean -l shows two words for each switch: now, and after a restart."
+    },
+    {
+      "id": "selinux",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing",
+      "args": {
+        "mode": "enforcing"
+      },
+      "collateral": true,
+      "ifNotMet": "getenforce shows now, /etc/selinux/config decides the next start."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Tell what is running now from what will be there after a restart, and make the two the same"
+  ],
+  "hints": [
+    "Looking at what works now tells you nothing here. For each item, look at what the next start will read.",
+    "Services, firewall rules, addresses, mounts and SELinux switches each keep their saved state in a different place.",
+    "Compare the two sides: is-active with is-enabled, the firewall with and without --permanent, ip with nmcli, findmnt with /etc/fstab.",
+    "systemctl enable; firewall-cmd --permanent --add-port; a connection made with nmcli; a line in /etc/fstab; setsebool -P."
+  ],
+  "rootCause": "Every part had been set on the running system only.",
+  "takeaways": [
+    "Working now and working after a restart are two different things. The exam counts the second.",
+    "Prove it: restart, then curl from serverb, ip a, findmnt /data and getsebool httpd_can_network_connect."
+  ],
+  "cause": "Changes that were never saved",
+  "solution": [
+    "sudo systemctl enable httpd",
+    "sudo firewall-cmd --permanent --add-port={port}/tcp",
+    "sudo nmcli connection add con-name spare ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{host}/24",
+    "sudo nmcli connection up spare",
+    "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vg0/data) /data xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
+    "sudo mount -a",
+    "sudo setsebool -P httpd_can_network_connect on"
+  ]
+}

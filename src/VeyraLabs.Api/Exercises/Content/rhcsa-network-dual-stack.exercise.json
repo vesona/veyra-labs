@@ -84,8 +84,9 @@
     {
       "id": "search",
       "type": "rhcsa_network_search",
-      "label": "lab.example is searched", "ifNotMet": "`cat /etc/resolv.conf` shows the search line. It comes from the `ipv4.dns-search` setting of a profile.",
+      "label": "The connection of enp2s0 searches lab.example", "ifNotMet": "`nmcli connection show` with the name of your profile lists its DNS settings. Another card may search the domain already; this one has a search setting of its own.",
       "args": {
+        "device": "enp2s0",
         "domain": "lab.example"
       }
     },
@@ -112,8 +113,8 @@
   ],
   "hints": [
     "One profile holds both address families.",
-    "IPv6 has its own method, addresses and gateway.",
-    "The properties are the ipv4 ones with ipv6 in front.",
+    "`nmcli connection` makes and changes profiles. IPv6 has its own method, addresses and gateway. `man nmcli-examples` shows a profile with both families.",
+    "The settings are method, addresses, gateway, dns and dns-search, with ipv4. or ipv6. in front. The method manual means set by hand. Bring the connection up afterwards.",
     "sudo nmcli connection add con-name dual ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{host}/24 ipv4.dns 192.168.50.1 ipv4.dns-search lab.example ipv6.method manual ipv6.addresses fd00:50::{host}/64 ipv6.gateway fd00:50::1; sudo nmcli connection up dual"
   ],
   "rootCause": "Nothing was broken: the card had no profile.",

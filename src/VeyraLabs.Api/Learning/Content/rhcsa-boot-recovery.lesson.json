@@ -32,13 +32,17 @@
       "title": "The method that works on any entry: init=/bin/bash",
       "text": [
         "Add `init=/bin/bash` to the end of the `linux` line and press `Ctrl+x`. The kernel then starts a shell in place of systemd. No password is asked, even when root is locked.",
-        "The root filesystem is read-only at first. Remount it for writing (`rw`), set the password, ask for a relabel (the next part says why), then carry on the boot with `exec /usr/sbin/init`. Do not type `reboot` in this shell: there is no systemd to answer."
+        "Type these four lines, in this order:",
+        "1. `mount -o remount,rw /` makes the disk writable. It is read-only at first.",
+        "2. `passwd root` sets the new password.",
+        "3. `touch /.autorelabel` asks SELinux to repair its labels at the next boot. Without it the new password is refused. The part on SELinux below says why.",
+        "4. `exec /usr/sbin/init` carries on the boot. Do not type `reboot` in this shell: there is no systemd to answer."
       ],
       "walk": [
         {
-          "command": "mount -o remount,rw /\npasswd root",
+          "command": "mount -o remount,rw /\npasswd root\ntouch /.autorelabel\nexec /usr/sbin/init",
           "output": "New password: \nRetype new password: \npasswd: password updated successfully",
-          "note": "Make `/` writable, then set the password. Nothing shows while you type."
+          "note": "All four lines together. Nothing shows while you type the password. The messages of the boot that follows are left out here."
         }
       ]
     },
@@ -48,7 +52,7 @@
         "The **initramfs** is a small temporary system in memory that finds and mounts your real disk. `rd.break` stops it just before it hands over.",
         "Choose the entry with `0-rescue` in its name, press `e`, add `rd.break` to the `linux` line and boot. Press Enter at `Press Enter for maintenance`. No password is asked, whether root is locked or not.",
         "A trap: on the normal entry of an installed system, `rd.break` asks `Give root password for maintenance`, even if root was locked after the installation. That is no help when the password is lost. Use the rescue entry, or `init=/bin/bash`.",
-        "Your real root filesystem is mounted at `/sysroot`, read-only (`ro`). Remount it, then use `chroot` to treat it as `/` so that `passwd` changes your real system. When you finish, type `exit` twice."
+        "Your real root filesystem is mounted at `/sysroot`, read-only (`ro`). Remount it, then use `chroot` to treat it as `/` so that `passwd` changes your real system. Then type `touch /.autorelabel`, as in the first method, and `exit` twice."
       ],
       "walk": [
         {
@@ -101,6 +105,7 @@
     {
       "title": "A bad line in /etc/fstab",
       "text": [
+        "`/etc/fstab` is the list of disks to attach at every boot. Each line names a disk, often by its **UUID** (a long identifier stored on it), and the folder where its files appear. The lesson \"Disks that are there after a reboot\" explains the lines. For now, know that one bad line can stop the boot, and how to get back in.",
         "If a filesystem in `/etc/fstab` cannot be mounted, the boot stops in **emergency mode** and asks for the root password. (If you do not know it, reset it first as above.)",
         "Check whether `/` can be written with `findmnt /`. If it says `ro`, run `mount -o remount,rw /`. Fix or remove the line, run `systemctl daemon-reload`, check with `findmnt --verify` and `mount -a`, then `systemctl reboot`. `journalctl -xb` shows which mount failed.",
         "Before you remove a line, find out which part of it is wrong. `lsblk -f` shows the filesystems that exist, with their type and UUID. If the disk is there and the line has the wrong UUID or type, correct the line. If the disk is really gone, take the line out or put `#` in front of it."

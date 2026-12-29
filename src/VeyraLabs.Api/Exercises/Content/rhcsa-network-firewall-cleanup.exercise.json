@@ -40,6 +40,7 @@
       "id": "ftp",
       "type": "rhcsa_network_firewall_closed",
       "label": "ftp is closed",
+      "ifNotMet": "`sudo firewall-cmd --list-all` shows what is open now, and with `--permanent` what will be open after a restart. Compare both with the ticket.",
       "args": {
         "port": "21"
       }
@@ -48,6 +49,7 @@
       "id": "old",
       "type": "rhcsa_network_firewall_closed",
       "label": "Port 8081 is closed",
+      "ifNotMet": "`sudo firewall-cmd --list-all` shows what is open now, and with `--permanent` what will be open after a restart. Compare both with the ticket.",
       "args": {
         "port": "8081"
       }
@@ -56,6 +58,7 @@
       "id": "new",
       "type": "rhcsa_network_firewall_open",
       "label": "Port {port} is open",
+      "ifNotMet": "`sudo firewall-cmd --list-all` shows what is open now, and with `--permanent` what will be open after a restart. Check the number, the protocol and the addresses that are let in.",
       "args": {
         "port": "{port}"
       }
@@ -64,6 +67,7 @@
       "id": "ssh",
       "type": "rhcsa_network_firewall_open",
       "label": "SSH is still allowed in",
+      "ifNotMet": "`sudo firewall-cmd --list-all` shows what is open now, and with `--permanent` what will be open after a restart. Check the number, the protocol and the addresses that are let in.",
       "args": {
         "port": "22"
       },
@@ -73,12 +77,14 @@
       "id": "running",
       "type": "rhcsa_network_firewall_running",
       "label": "firewalld is on, now and at boot",
+      "ifNotMet": "`systemctl status firewalld` shows whether the firewall runs and starts at boot.",
       "collateral": true
     },
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. Look at what you wrote in the settings that are read at boot.",
       "collateral": true
     }
   ],

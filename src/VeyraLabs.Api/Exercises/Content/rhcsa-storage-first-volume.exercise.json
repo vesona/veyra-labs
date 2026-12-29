@@ -42,14 +42,15 @@
     {
       "id": "group",
       "type": "rhcsa_storage_lv",
-      "label": "{group} holds a {mib} MiB volume called {volume}",
+      "label": "{group} on /dev/{disk} holds a {mib} MiB volume called {volume}",
       "args": {
+        "disk": "{disk}",
         "group": "{group}",
         "volume": "{volume}",
         "min": "{mib}",
         "max": "{max}"
       },
-      "ifNotMet": "If the server did not start, look at the last check first. `sudo lvs` shows each logical volume and its size, and `sudo vgs` shows its group and the free space. `-L` takes a size and small `-l` counts extents."
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo lvs` shows each logical volume and its size, and `sudo vgs` shows its group and the free space. `sudo pvs` shows which disk a group uses. `-L` takes a size and small `-l` counts extents."
     },
     {
       "id": "mounted",

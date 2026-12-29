@@ -56,6 +56,7 @@
       "id": "old",
       "type": "rhcsa_storage_no_mount",
       "label": "/mnt/{old} is not mounted and not in /etc/fstab",
+      "ifNotMet": "`findmnt` shows what is mounted now, and `/etc/fstab` what will be mounted at the next start.",
       "args": {
         "folder": "/mnt/{old}"
       }
@@ -64,6 +65,7 @@
       "id": "new",
       "type": "rhcsa_network_mounted",
       "label": "serverb:/shares/{new} is mounted on /mnt/{new} after a restart",
+      "ifNotMet": "`findmnt` shows where the folder comes from. `sudo mount -a` tries the lines of `/etc/fstab` without a restart.",
       "args": {
         "target": "/mnt/{new}",
         "source": "serverb:/shares/{new}"
@@ -73,6 +75,7 @@
       "id": "readonly",
       "type": "rhcsa_depth_mount_option",
       "label": "/mnt/{new} is read-only",
+      "ifNotMet": "`findmnt` lists the options of each mount. They begin with rw or ro.",
       "args": {
         "target": "/mnt/{new}",
         "option": "ro"
@@ -82,6 +85,7 @@
       "id": "boots",
       "type": "rhcsa_systems_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. Look at what you wrote in the settings that are read at boot.",
       "collateral": true
     }
   ],

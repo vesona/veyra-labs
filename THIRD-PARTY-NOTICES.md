@@ -25,7 +25,7 @@ Some of the night office's footsteps, switches and knocks (`web/public/night/sfx
 [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [Interface Sounds](https://kenney.nl/assets/interface-sounds)
 by Kenney (www.kenney.nl), renamed and otherwise unchanged.
 
-### Rocky Linux 10 manual pages (GPL, LGPL, BSD, MIT, ISC and others)
+### Rocky Linux 10 manual pages (GPL, LGPL, BSD, MIT, ISC, MPL 2.0, Apache 2.0 and others)
 
 The RHCSA practice server shows real manual pages, `--help` texts and a few `/usr/share/doc` files of Rocky Linux 10
 packages. **Each keeps the license of its package; they are not under the MIT License.** `THIRD-PARTY-MANUALS.txt`,

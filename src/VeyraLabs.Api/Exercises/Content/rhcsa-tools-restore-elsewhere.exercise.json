@@ -75,6 +75,7 @@
       "id": "page",
       "type": "rhcsa_depth_content",
       "label": "page.html is back, with its owner and mode",
+      "ifNotMet": "`ls -lR /srv/restore` shows what was unpacked, with owners and modes. `sudo tar -tvf` shows them as they are in the backup.",
       "args": {
         "path": "/srv/restore/{site}/page.html",
         "text": "welcome",
@@ -86,6 +87,7 @@
       "id": "list",
       "type": "rhcsa_depth_content",
       "label": "data/list.csv is back, with its owner and mode",
+      "ifNotMet": "`ls -lR /srv/restore` shows what was unpacked, with owners and modes. `sudo tar -tvf` shows them as they are in the backup.",
       "args": {
         "path": "/srv/restore/{site}/data/list.csv",
         "text": "one-two-three",
@@ -97,6 +99,7 @@
       "id": "backup",
       "type": "rhcsa_depth_packed",
       "label": "The backup is still there",
+      "ifNotMet": "The backup is gone or has changed. It was only to be read.",
       "args": {
         "path": "/root/{site}-backup.tar.gz",
         "tool": "gzip"

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-export type Check = { id: string; label: string; passed: boolean; collateral: boolean; detail?: string }
+export type Check = { id: string; label: string; passed: boolean; collateral: boolean; metAtStart?: boolean; detail?: string }
 export type ScoreCard = { resolved: boolean; score: number; xp: number; checks: Check[]; breakdown: { label: string; points: number }[] }
 export type Debrief = { asking?: boolean; cause?: { chosen: string; answer: string; right: boolean } | null; card: ScoreCard; rootCause: string; learningObjectives: string[]; skills: string[]; questions?: import('./investigation').QuestionResult[] | null; takeaways?: string[]; lessons?: string[]; judgment?: { question: string; best: string; others: string[]; why: string }[]; note?: { points: { label: string; found: boolean; tip: string }[]; example: string; missed: { id: string; text: string; learned?: string }[] } | null; approaches?: { how: string; when: string; solution?: string[] | null }[]; pitfalls?: { tried: string; why: string }[]; steps?: JobStep[]; looked?: number; solution?: string[]; layers?: { layers: { layer: string; question: string; when: 'before' | 'after' | 'never' }[]; before: number } | null }
 /** One command that changed a simulated server, and what it caused. */

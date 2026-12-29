@@ -46,12 +46,12 @@
       "walk": [
         {
           "command": "sudo usermod -aG sales maria\nid maria",
-          "output": "uid=1000(maria) gid=1000(maria) groups=1000(maria),3100(sales)",
+          "output": "uid=1001(maria) gid=1001(maria) groups=1001(maria),3100(sales)",
           "note": "Primary group first, then the extra one."
         },
         {
           "command": "sudo usermod -G design maria\nid maria",
-          "output": "uid=1000(maria) gid=1000(maria) groups=1000(maria),3101(design)",
+          "output": "uid=1001(maria) gid=1001(maria) groups=1001(maria),3101(design)",
           "note": "Without `-a`, `sales` is gone."
         },
         {

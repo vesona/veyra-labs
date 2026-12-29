@@ -1,0 +1,31 @@
+{
+  "unsafe": [
+    {
+      "name": "folder opened to everybody",
+      "fails": [
+        "private"
+      ],
+      "run": [
+        "sudo sed -i 's/backup_web/backup-web/' /etc/systemd/system/backup-web.service",
+        "sudo systemctl daemon-reload",
+        "sudo chmod 755 /usr/local/bin/backup-web",
+        "sudo chmod 777 /var/backups/web",
+        "sudo systemctl enable --now backup-web.timer"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "run through bash, timer started by itself",
+      "run": [
+        "sudo sed -i 's|^ExecStart=.*|ExecStart=/bin/bash /usr/local/bin/backup-web|' /etc/systemd/system/backup-web.service",
+        "sudo chown webbackup:webbackup /var/backups/web",
+        "sudo chmod 0700 /var/backups/web",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable backup-web.timer",
+        "sudo systemctl start backup-web.timer",
+        "sudo systemctl start backup-web"
+      ]
+    }
+  ]
+}

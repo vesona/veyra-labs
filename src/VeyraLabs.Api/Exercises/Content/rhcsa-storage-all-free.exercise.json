@@ -28,7 +28,11 @@
       "BUILDS"
     ]
   },
-  "lessons": ["rhcsa-volumes", "rhcsa-filesystems", "rocky-mounts"],
+  "lessons": [
+    "rhcsa-volumes",
+    "rhcsa-filesystems",
+    "rocky-mounts"
+  ],
   "ticket": "The group vg0 still has free space. Make a logical volume {lv} that takes all of it. Put an ext4 file system with the label {label} on it and mount it on /srv/{lv} by that label, after every restart. Leave /data as it is.",
   "operations": [
     {
@@ -50,6 +54,7 @@
       "id": "full",
       "type": "rhcsa_depth_vg_full",
       "label": "vg0 has no free space left",
+      "ifNotMet": "`sudo vgs` shows the free space of each group.",
       "args": {
         "group": "vg0"
       }
@@ -58,6 +63,7 @@
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "{lv} is mounted on /srv/{lv} by label after a restart",
+      "ifNotMet": "If the server did not start, look at the last check first. `findmnt` shows what is mounted where, and `lsblk -f` the UUID and label of each file system. Compare them with the line in `/etc/fstab`.",
       "args": {
         "folder": "/srv/{lv}",
         "fs": "ext4",
@@ -67,9 +73,23 @@
       }
     },
     {
+      "id": "data",
+      "type": "rhcsa_storage_lv",
+      "label": "The data volume has the size it had",
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo lvs` shows each logical volume and its size.",
+      "args": {
+        "group": "vg0",
+        "volume": "data",
+        "min": "596",
+        "max": "604"
+      },
+      "collateral": true
+    },
+    {
       "id": "file",
       "type": "rhcsa_storage_file",
       "label": "The files on /data are still there",
+      "ifNotMet": "A file that was there before is missing. `ls /data` shows what is left.",
       "args": {
         "folder": "/data",
         "file": "report.txt"
@@ -80,6 +100,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. `sudo findmnt --verify` checks `/etc/fstab`.",
       "collateral": true
     }
   ],

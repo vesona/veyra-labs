@@ -39,7 +39,7 @@
       ],
       "walk": [
         {
-          "command": "sudo mount -t nfs localhost:/srv/nfs-demo/projects /mnt/projects\nfindmnt /mnt/projects",
+          "command": "sudo mkdir -p /mnt/projects\nsudo mount -t nfs localhost:/srv/nfs-demo/projects /mnt/projects\nfindmnt /mnt/projects",
           "output": "TARGET        SOURCE                           FSTYPE OPTIONS\n/mnt/projects localhost:/srv/nfs-demo/projects nfs4   rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=none,proto=tcp6,timeo=600,retrans=2,sec=sys,clientaddr=::1,local_lock=none,addr=::1",
           "note": "hard means requests are retried until the server answers."
         },

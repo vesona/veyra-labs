@@ -68,6 +68,7 @@
       "id": "keep",
       "type": "rhcsa_system_unit_on",
       "label": "{keep} is running and starts at boot",
+      "ifNotMet": "`systemctl status` shows whether the service runs and whether it is enabled. It needs both.",
       "args": {
         "unit": "{keep}.service"
       }
@@ -76,6 +77,7 @@
       "id": "old",
       "type": "rhcsa_system_unit_off",
       "label": "{old} is stopped and does not start at boot",
+      "ifNotMet": "`systemctl status` shows whether the service runs and whether it is enabled. It must be neither.",
       "args": {
         "unit": "{old}.service"
       }
@@ -84,6 +86,7 @@
       "id": "risky",
       "type": "rhcsa_depth_unit_masked",
       "label": "{risky} cannot be started, not even by hand",
+      "ifNotMet": "A disabled service can still be started by hand. `systemctl is-enabled` shows the state of the unit file after a restart.",
       "args": {
         "unit": "{risky}.service"
       }
@@ -92,6 +95,7 @@
       "id": "boots",
       "type": "rhcsa_systems_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. Look at what you wrote in the settings that are read at boot.",
       "collateral": true
     }
   ],
@@ -102,7 +106,7 @@
   "hints": [
     "Running now and starting at boot are two separate settings.",
     "`systemctl` has one word for each: start, stop, enable and disable. Another one blocks a unit completely. Read `man systemctl`.",
-    "enable `--now` and disable `--now` change both settings at once. mask makes a unit impossible to start.",
+    "`systemctl enable --now` and `systemctl disable --now` change both settings at once. `mask` makes a unit impossible to start.",
     "sudo systemctl enable --now {keep}; sudo systemctl disable --now {old}; sudo systemctl mask {risky}"
   ],
   "rootCause": "One service was not enabled, a retired one still ran, and a third could still be started.",

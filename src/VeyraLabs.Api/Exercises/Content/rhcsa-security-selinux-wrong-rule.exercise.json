@@ -50,6 +50,7 @@
       "id": "page",
       "type": "rhcsa_selinux_page",
       "label": "http://localhost/ shows the page, also after a relabel",
+      "ifNotMet": "`ls -Z` shows the label a file has, and `matchpathcon` the label the rules give it. A label set by hand is lost at a relabel.",
       "args": {
         "root": "/srv/{site}",
         "port": "80"
@@ -59,6 +60,7 @@
       "id": "enforcing",
       "type": "rhcsa_selinux_mode",
       "label": "SELinux is enforcing, now and after a restart",
+      "ifNotMet": "`getenforce` shows the mode now, and `/etc/selinux/config` decides it at the next start.",
       "args": {
         "mode": "enforcing"
       },
@@ -68,6 +70,7 @@
       "id": "running",
       "type": "rhcsa_selinux_unit",
       "label": "The web server is running and starts at boot",
+      "ifNotMet": "`systemctl status httpd` shows whether the web server runs and starts at boot.",
       "args": {
         "unit": "httpd"
       },
@@ -77,6 +80,7 @@
       "id": "closed",
       "type": "rhcsa_selinux_closed",
       "label": "Nothing in /srv/{site} can be changed by everybody",
+      "ifNotMet": "`ls -lR` shows files or folders that everybody may write to. The page does not need that.",
       "args": {
         "root": "/srv/{site}"
       },

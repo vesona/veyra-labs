@@ -92,9 +92,9 @@
     "Unlock, extend and fix an account"
   ],
   "hints": [
-    "An account can be refused for more than one reason. Check the password state, the dates and the shell.",
+    "An account can be refused for more than one reason. Look at everything the server keeps about {user}, not only at the password.",
     "`getent passwd {user}`, `sudo passwd -S {user}` and `sudo chage -l {user}` each show part of the answer.",
-    "A locked password, an expired account and a login shell of `nologin` are three separate problems.",
+    "Each of those three commands shows a problem. `usermod` and `chage` can put them right: read their `--help`.",
     "sudo usermod -U {user}; sudo chage -E -1 {user}; sudo usermod -s /bin/bash {user}"
   ],
   "rootCause": "The password was locked, the account had expired and the login shell was `nologin`.",

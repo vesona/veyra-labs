@@ -20,7 +20,7 @@
         {
           "command": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/menu.html",
           "output": "403",
-          "note": "Refused."
+          "note": "Refused. `-s` hides the progress, `-o /dev/null` throws the page away, and `-w '%{http_code}\\n'` prints only the status number."
         },
         {
           "command": "sudo tail -n 1 /var/log/httpd/error_log",
@@ -37,7 +37,7 @@
     {
       "title": "What SELinux says",
       "text": [
-        "Most refusals are written to `/var/log/audit/audit.log` as **AVC** lines. `sudo ausearch -m avc -ts recent` shows those of the last 10 minutes; `-ts today` looks further back, and `-c httpd` keeps one program. A few are silenced by the policy: `sudo semodule -DB` shows those too, and `sudo semodule -B` silences them again.",
+        "Most refusals are written to `/var/log/audit/audit.log` as **AVC** lines. `sudo ausearch -m avc -ts recent` shows those of the last 10 minutes; `-ts today` looks further back, and `-c httpd` keeps one program.",
         "Read **comm** (the program), **path** (what it wanted), **scontext** (who asked), **tcontext** (the label of the thing) and the action in braces. `permissive=0` means it was really refused."
       ],
       "walk": [
@@ -52,7 +52,7 @@
       "title": "Advice from setroubleshoot",
       "text": [
         "With the package `setroubleshoot-server` installed, a plain message also appears in the journal. It ends with a `sealert -l` command that gives a full report with suggested fixes, ranked by confidence. It can take some seconds to appear. `sudo sealert -a /var/log/audit/audit.log` analyzes the whole log.",
-        "Treat the suggestions as advice. Here `restorecon` ranks first, and that is right. Turning on a boolean or building a custom module with `audit2allow` would open more than is needed. `audit2why` explains a line in the same way and needs the same care."
+        "Treat the suggestions as advice. Here `restorecon` ranks first, and that is right. Turning on a boolean would open more than is needed."
       ],
       "walk": [
         {
@@ -101,6 +101,13 @@
           "output": "Lunch menu",
           "note": "The page is served."
         }
+      ]
+    },
+    {
+      "title": "Not needed for most problems",
+      "text": [
+        "Some refusals are silenced by the policy. If something is refused and the log shows nothing, `sudo semodule -DB` shows those too, and `sudo semodule -B` silences them again.",
+        "`audit2why` explains an AVC line in words. `audit2allow` can build a rule of your own from it. Such a rule often opens more than is needed, so look for a label, a port or a boolean first."
       ]
     }
   ],

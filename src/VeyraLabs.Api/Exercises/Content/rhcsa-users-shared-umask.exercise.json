@@ -56,6 +56,15 @@
         "user": "root",
         "value": "0{mask}"
       }
+    },
+    {
+      "id": "later",
+      "type": "rhcsa_accounts_umask_new",
+      "label": "An account created later starts with umask 0{mask} too",
+      "args": {
+        "value": "0{mask}"
+      },
+      "ifNotMet": "Settings in the home folders of today's users do not reach the next one. Look for a place that every login reads."
     }
   ],
   "learningObjectives": [

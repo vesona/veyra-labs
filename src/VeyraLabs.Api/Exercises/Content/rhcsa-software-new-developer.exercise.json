@@ -196,6 +196,17 @@
       "ifNotMet": "`sudo -l -U {who}` should list only the one command."
     },
     {
+      "id": "only",
+      "type": "rhcsa_accounts_sudo_only",
+      "label": "The rule gives {who} no other command",
+      "args": {
+        "user": "{who}",
+        "commands": "/usr/sbin/tuned-adm"
+      },
+      "ifNotMet": "`sudo -l -U {who}` lists every command {who} may run. Compare the list with the ticket.",
+      "collateral": true
+    },
+    {
       "id": "sudoers",
       "type": "rhcsa_accounts_sudoers",
       "label": "The sudo rules have no mistakes and safe file permissions",

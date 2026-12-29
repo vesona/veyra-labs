@@ -61,8 +61,8 @@
   ],
   "hints": [
     "SELinux has ready-made switches for common needs. Each has a name and a short description.",
-    "List the switches with their descriptions and look for the ones about httpd.",
-    "`semanage boolean -l` lists them with a short description each (the full ones need selinux-policy-devel). `setsebool` changes one, and one of its options makes the change permanent.",
+    "`semanage boolean -l` lists the switches with their descriptions. Look for the ones about httpd.",
+    "Pick the switch that allows only what was asked, not the one for every connection. `setsebool` changes it, and one of its options makes the change permanent.",
     "sudo setsebool -P {switch} on"
   ],
   "rootCause": "SELinux Booleans turn parts of the policy on and off. This one was off.",

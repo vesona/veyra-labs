@@ -1,0 +1,206 @@
+{
+  "id": "rhcsa-network-reports-link",
+  "os": "rocky",
+  "version": 1,
+  "title": "Connect the server to the reports network",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 35,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "networking",
+    "firewalld",
+    "name-resolution"
+  ],
+  "lessons": [
+    "rhcsa-addresses",
+    "rhcsa-hostnames",
+    "rocky-firewalld",
+    "rhcsa-autofs"
+  ],
+  "ticket": "Set this up so that it holds after a restart. 1) A connection called reports on enp2s0 with 192.168.50.{host}/24 and fd00:50::{host}/64, both set by hand. Leave enp1s0 as it is. 2) The name reports.lab.example leads to 192.168.50.{host}. 3) TCP port {port} accepts connections from 192.168.50.0/24 and from no other network. 4) The folder /shares/reports on serverb appears at /mnt/reports when it is used, through autofs, which is installed, with no line for it in /etc/fstab.",
+  "variables": {
+    "host": [
+      "60",
+      "70",
+      "80"
+    ],
+    "port": [
+      "8080",
+      "8181",
+      "9191"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/shares/reports"
+      }
+    },
+    {
+      "op": "rhcsa_network_autofs_installed"
+    }
+  ],
+  "checks": [
+    {
+      "id": "four",
+      "type": "rhcsa_network_address",
+      "label": "enp2s0 has the IPv4 address",
+      "args": {
+        "device": "enp2s0",
+        "address": "192.168.50.{host}/24"
+      },
+      "ifNotMet": "ip -4 a show enp2s0 after a restart."
+    },
+    {
+      "id": "six",
+      "type": "rhcsa_network_address",
+      "label": "enp2s0 has the IPv6 address",
+      "args": {
+        "device": "enp2s0",
+        "address": "fd00:50::{host}/64"
+      },
+      "ifNotMet": "ip -6 a show enp2s0 after a restart."
+    },
+    {
+      "id": "static4",
+      "type": "rhcsa_network_static",
+      "label": "IPv4 is set by hand",
+      "args": {
+        "device": "enp2s0"
+      },
+      "ifNotMet": "nmcli -f ipv4 con show reports: the method should be manual."
+    },
+    {
+      "id": "static6",
+      "type": "rhcsa_network_static",
+      "label": "IPv6 is set by hand",
+      "args": {
+        "device": "enp2s0",
+        "family": "ipv6"
+      },
+      "ifNotMet": "nmcli -f ipv6 con show reports: the method should be manual."
+    },
+    {
+      "id": "name",
+      "type": "rhcsa_network_connection",
+      "label": "The connection is called reports",
+      "args": {
+        "device": "enp2s0",
+        "name": "reports"
+      },
+      "ifNotMet": "nmcli con show --active lists the connection on enp2s0."
+    },
+    {
+      "id": "first",
+      "type": "rhcsa_network_address",
+      "label": "The first card is unchanged",
+      "args": {
+        "device": "enp1s0",
+        "address": "172.25.250.10/24"
+      },
+      "collateral": true,
+      "ifNotMet": "ip a show enp1s0. If it changed, bring its own connection up again."
+    },
+    {
+      "id": "resolves",
+      "type": "rhcsa_network_resolves",
+      "label": "reports.lab.example leads to 192.168.50.{host}",
+      "args": {
+        "name": "reports.lab.example",
+        "address": "192.168.50.{host}"
+      },
+      "ifNotMet": "getent hosts reports.lab.example shows what this server really uses."
+    },
+    {
+      "id": "open",
+      "type": "rhcsa_network_firewall_open",
+      "label": "Port {port} is open to 192.168.50.0/24",
+      "args": {
+        "port": "{port}",
+        "device": "enp2s0",
+        "from": "192.168.50.11"
+      },
+      "ifNotMet": "firewall-cmd --permanent --list-all, and the same for any other zone you used."
+    },
+    {
+      "id": "openall",
+      "type": "rhcsa_network_firewall_open",
+      "label": "It is open to all of that network",
+      "args": {
+        "port": "{port}",
+        "device": "enp2s0",
+        "from": "192.168.50.200"
+      },
+      "ifNotMet": "Check the source address and its mask: every address in 192.168.50.0/24 has to be let in."
+    },
+    {
+      "id": "closed",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "Port {port} is closed to other networks",
+      "args": {
+        "port": "{port}",
+        "from": "172.25.250.11"
+      },
+      "ifNotMet": "The port is open to more than one network. Look for it in the port list of the default zone."
+    },
+    {
+      "id": "closednear",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "Port {port} is closed to the network next to it",
+      "args": {
+        "port": "{port}",
+        "device": "enp2s0",
+        "from": "192.168.51.11"
+      },
+      "ifNotMet": "Check the source address and its mask: 192.168.51.11 must not be let in."
+    },
+    {
+      "id": "automount",
+      "type": "rhcsa_network_automounted",
+      "label": "The share appears when used",
+      "args": {
+        "target": "/mnt/reports",
+        "source": "serverb:/shares/reports"
+      },
+      "ifNotMet": "ls /mnt/reports, then findmnt /mnt/reports. autofs must be enabled, with no line in /etc/fstab."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Set up a second network with names, a restricted port and a share on demand"
+  ],
+  "hints": [
+    "Do the parts in order and test each before the next.",
+    "A port opened in the default zone is open to everyone.",
+    "For a folder on demand, autofs needs a master entry and a map.",
+    "nmcli con add; /etc/hosts; a rich rule or a zone with a source; a direct map (/-) in /etc/auto.master.d and systemctl enable --now autofs."
+  ],
+  "rootCause": "Nothing was broken: a set of linked jobs.",
+  "takeaways": [
+    "A rule that names a source lets in only that source.",
+    "Prove it: restart, then ip a, getent hosts reports.lab.example, firewall-cmd --list-all and ls /mnt/reports."
+  ],
+  "cause": "A server joining a second network",
+  "solution": [
+    "sudo nmcli connection add con-name reports ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{host}/24 ipv6.method manual ipv6.addresses fd00:50::{host}/64",
+    "sudo nmcli connection up reports",
+    "echo '192.168.50.{host} reports.lab.example' | sudo tee -a /etc/hosts",
+    "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.50.0/24 port port={port} protocol=tcp accept'",
+    "sudo firewall-cmd --reload",
+    "echo '/- /etc/auto.reports' | sudo tee /etc/auto.master.d/reports.autofs",
+    "echo '/mnt/reports -rw serverb:/shares/reports' | sudo tee /etc/auto.reports",
+    "sudo systemctl enable --now autofs"
+  ]
+}

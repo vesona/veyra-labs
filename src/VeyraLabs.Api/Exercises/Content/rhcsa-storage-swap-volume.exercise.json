@@ -50,6 +50,7 @@
       "id": "size",
       "type": "rhcsa_storage_lv",
       "label": "The volume {lv} is {mib} MiB",
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo lvs` shows each logical volume and its size.",
       "args": {
         "group": "vg0",
         "volume": "{lv}",
@@ -61,6 +62,7 @@
       "id": "swap",
       "type": "rhcsa_depth_swap_volume",
       "label": "{lv} is in use as swap after a restart",
+      "ifNotMet": "If the server did not start, look at the last check first. `swapon --show` lists the swap in use. After a restart only what `/etc/fstab` names comes back.",
       "args": {
         "group": "vg0",
         "volume": "{lv}"
@@ -70,12 +72,14 @@
       "id": "old",
       "type": "rhcsa_storage_swap_kept",
       "label": "The swap it already had is still in use",
+      "ifNotMet": "`swapon --show` lists the swap in use. The swap that was there before is missing.",
       "collateral": true
     },
     {
       "id": "file",
       "type": "rhcsa_storage_file",
       "label": "The files on /data are still there",
+      "ifNotMet": "A file that was there before is missing. `ls /data` shows what is left.",
       "args": {
         "folder": "/data",
         "file": "report.txt"
@@ -86,6 +90,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. `sudo findmnt --verify` checks `/etc/fstab`.",
       "collateral": true
     }
   ],

@@ -67,6 +67,11 @@
           "note": "The same command again. Now `backup` exists, so the copy lands **inside** it. This surprises people."
         },
         {
+          "command": "touch a.txt b.txt",
+          "output": "",
+          "note": "Two files to practice on."
+        },
+        {
           "command": "cp -i a.txt b.txt",
           "output": "cp: overwrite 'b.txt'? n",
           "note": "Answer `n` to keep the old file."
@@ -92,6 +97,11 @@
           "note": "It needs `-r`."
         },
         {
+          "command": "touch /tmp/copyme.txt /tmp/moveme.txt",
+          "output": "",
+          "note": "Two files that start in `/tmp`."
+        },
+        {
           "command": "cp /tmp/copyme.txt .\nmv /tmp/moveme.txt .\nls -Z copyme.txt moveme.txt",
           "output": "unconfined_u:object_r:user_home_t:s0 copyme.txt\n unconfined_u:object_r:user_tmp_t:s0 moveme.txt",
           "note": "Run on a server with SELinux, in a home folder. The moved file still says `user_tmp_t`."
@@ -105,6 +115,11 @@
         "`*` does not match names that start with a dot, so `cp -r dir/* new/` leaves hidden files behind. `cp -a dir/. new/` takes everything. Put quotes around a pattern when the command itself should receive it, as with `find`."
       ],
       "walk": [
+        {
+          "command": "mkdir ~/glob\ntouch ~/glob/{db1.log,readme.md,web1.log,web2.log,web10.log,Web3.log}",
+          "output": "",
+          "note": "Make the practice files first. The braces give `touch` six names at once."
+        },
         {
           "command": "cd ~/glob\nls",
           "output": "db1.log  readme.md  web10.log  web1.log  web2.log  Web3.log",
@@ -135,7 +150,7 @@
     {
       "title": "Search with find",
       "text": [
-        "`find where tests` walks a folder and everything below it. Useful tests: `-name` (quoted pattern, `-iname` ignores case), `-type f` or `-type d`, `-user`, `-size +2M` (bigger than), `-mtime -1` (changed in the last day). `-exec command {} \\;` runs a command on each match, where `{}` is the name found. `-delete`, written last, removes each match, so run the same line without it first. `man find` has many examples.",
+        "`find where tests` walks a folder and everything below it. Useful tests: `-name` (quoted pattern, `-iname` ignores case), `-type f` or `-type d`, `-user`, `-size +2M` (bigger than), `-mtime -1` (changed in the last day). `-exec command {} \\;` runs a command on each match, where `{}` is the name found. `\\;` marks the end of the command: the `\\` stops the shell from using the `;` itself. `-delete`, written last, removes each match, so run the same line without it first. `man find` has many examples.",
         "As an ordinary user you will see `Permission denied` for folders you may not read. Use `sudo`, or throw the errors away with `2>/dev/null`.",
         "Numbers in a test work the same way each time: `+` means more than and `-` means less than. A size takes a unit, `k`, `M` or `G`. Days are counted whole, so `-mtime +7` finds files last changed 8 or more days ago. Sizes are rounded up to the unit, so `-size -1M` finds only empty files: write `-size -1024k` instead.",
         "`find` goes down into every folder it meets. `-maxdepth 1`, written right after the folder, keeps it to that folder alone. Each result starts with the folder you typed, so type a full path when you need full paths back."

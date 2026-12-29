@@ -29,6 +29,8 @@ public sealed partial class AttemptService
             // Another server being down is never graded.
             if (attempt.LabId is null && Environment(attempt) is SimulatedLab own) own.Machine.CutOffFrom = null;
             var outcomes = await Recording(id, "Checking the work failed", () => RunChecksAsync(Environment(attempt), exercise, codeGiven: true));
+            if (attempt.LabId is null && exercise.Script is null)
+                outcomes = await LabChecks.MarkMetAtStartAsync(OperatingSystems.Get(exercise.Os).Catalog, exercise, outcomes);
             // After a restart the work shown before it still counts for the score, never for whether the server works now.
             string[] kept = Consequences.ServerOf(exercise.Id) is { } rackName && Rack(rackName, id) is { Returned: true } returned
                 ? returned.Kept : [];
@@ -54,8 +56,8 @@ public sealed partial class AttemptService
                 ResultJson = JsonSerializer.Serialize(debrief, AppJson.Default.Debrief),
             });
             store.DeleteSteps(id);
-            var required = card.Checks.Where(c => !c.Collateral).ToArray();
-            store.AddEvent(id, "Submitted for checking", $"{required.Count(c => c.Passed)} of {required.Length} conditions met. " +
+            var goals = card.Checks.Where(c => c.Earns).ToArray();
+            store.AddEvent(id, "Submitted for checking", $"{goals.Count(c => c.Passed)} of {goals.Length} conditions met. " +
                 (walked ? "Walked through, so it counts as practice." : $"Score {card.Score}, {card.Xp} XP."));
             if (attempt.Box.Length > 0) await DiscardBoxAsync(attempt);
             // Closed with the cause still there: what only looked fixed comes back.

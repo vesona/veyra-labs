@@ -48,6 +48,17 @@
       }
     },
     {
+      "id": "hosts",
+      "type": "rhcsa_network_local_has",
+      "label": "The lines /etc/hosts already had are still there",
+      "args": {
+        "path": "/etc/hosts",
+        "text": "localhost"
+      },
+      "collateral": true,
+      "ifNotMet": "`cat /etc/hosts`. The lines for localhost are gone. `tee` without `-a` replaces a whole file."
+    },
+    {
       "id": "boots",
       "type": "rhcsa_systems_boots",
       "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check `/etc/fstab` and the last thing you changed.",
@@ -60,7 +71,7 @@
   ],
   "hints": [
     "Two separate things: the machine's own name, and a name it can look up.",
-    "There is a command for the host name, and a file for names without DNS.",
+    "`hostnamectl` is the command for the host name. Names without DNS are in a file: read `man 5 hosts`.",
     "`hostnamectl` sets the name. `/etc/hosts` holds address and name, one line each.",
     "sudo hostnamectl set-hostname {name}.lab.example; echo '172.25.250.11 files.lab.example' | sudo tee -a /etc/hosts"
   ],

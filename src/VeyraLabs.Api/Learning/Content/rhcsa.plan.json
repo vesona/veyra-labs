@@ -69,13 +69,15 @@
     "rhcsa-users-defaults",
     "rhcsa-docs-password-policy",
     "rhcsa-users-switch",
-    "rhcsa-users-group-changes"
+    "rhcsa-users-group-changes",
+    "rhcsa-users-rename"
    ],
    "extra": [
     "rhcsa-users-defaults",
     "rhcsa-docs-password-policy",
     "rhcsa-users-switch",
-    "rhcsa-users-group-changes"
+    "rhcsa-users-group-changes",
+    "rhcsa-users-rename"
    ]
   },
   {
@@ -97,11 +99,15 @@
     "rhcsa-users-contractor",
     "rhcsa-scripts-first-script",
     "rhcsa-scripts-path-type",
-    "rhcsa-files-tree-permissions"
+    "rhcsa-files-tree-permissions",
+    "rhcsa-users-cannot-log-in",
+    "rhcsa-files-report-permissions"
    ],
    "extra": [
     "rhcsa-users-contractor",
-    "rhcsa-files-tree-permissions"
+    "rhcsa-files-tree-permissions",
+    "rhcsa-users-cannot-log-in",
+    "rhcsa-files-report-permissions"
    ]
   },
   {
@@ -127,7 +133,8 @@
     "rhcsa-deploy-service-states",
     "rhcsa-systems-memory-hog",
     "rhcsa-systems-tuned-choose",
-    "rhcsa-systems-log-files"
+    "rhcsa-systems-log-files",
+    "rhcsa-systems-earlier-start"
    ],
    "extra": [
     "rhcsa-systems-signal",
@@ -137,7 +144,8 @@
     "rhcsa-deploy-service-states",
     "rhcsa-systems-memory-hog",
     "rhcsa-systems-tuned-choose",
-    "rhcsa-systems-log-files"
+    "rhcsa-systems-log-files",
+    "rhcsa-systems-earlier-start"
    ]
   },
   {
@@ -195,7 +203,11 @@
     "rhcsa-storage-relabel",
     "rhcsa-deploy-cron-patterns",
     "rhcsa-deploy-at-queue",
-    "rhcsa-deploy-timer-calendar"
+    "rhcsa-deploy-timer-calendar",
+    "rhcsa-tools-nightly-backup",
+    "rhcsa-deploy-broken-report",
+    "rhcsa-users-handover",
+    "rhcsa-systems-contractor-cleanup"
    ],
    "extra": [
     "rhcsa-deploy-cron-access",
@@ -203,7 +215,11 @@
     "rhcsa-storage-relabel",
     "rhcsa-deploy-cron-patterns",
     "rhcsa-deploy-at-queue",
-    "rhcsa-deploy-timer-calendar"
+    "rhcsa-deploy-timer-calendar",
+    "rhcsa-tools-nightly-backup",
+    "rhcsa-deploy-broken-report",
+    "rhcsa-users-handover",
+    "rhcsa-systems-contractor-cleanup"
    ]
   },
   {
@@ -230,7 +246,8 @@
     "rhcsa-storage-swap-volume",
     "rhcsa-storage-all-free",
     "rhcsa-storage-reuse-space",
-    "rhcsa-storage-replace-disk"
+    "rhcsa-storage-replace-disk",
+    "rhcsa-storage-rescue"
    ],
    "extra": [
     "rhcsa-files-grow-ext4",
@@ -238,7 +255,8 @@
     "rhcsa-storage-swap-volume",
     "rhcsa-storage-all-free",
     "rhcsa-storage-reuse-space",
-    "rhcsa-storage-replace-disk"
+    "rhcsa-storage-replace-disk",
+    "rhcsa-storage-rescue"
    ]
   },
   {
@@ -257,11 +275,13 @@
     "rhcsa-security-selinux-boolean",
     "rhcsa-security-selinux-ssh-port",
     "rhcsa-security-selinux-tidy",
-    "rhcsa-security-selinux-wrong-rule"
+    "rhcsa-security-selinux-wrong-rule",
+    "rhcsa-security-selinux-relabel"
    ],
    "extra": [
     "rhcsa-security-selinux-tidy",
-    "rhcsa-security-selinux-wrong-rule"
+    "rhcsa-security-selinux-wrong-rule",
+    "rhcsa-security-selinux-relabel"
    ]
   },
   {
@@ -293,14 +313,18 @@
     "rhcsa-network-back-to-dhcp",
     "rhcsa-network-stale-name",
     "rhcsa-network-firewall-cleanup",
-    "rhcsa-network-firewall-subnet"
+    "rhcsa-network-firewall-subnet",
+    "rhcsa-network-fix-profile",
+    "rhcsa-network-ssh-broken"
    ],
    "extra": [
     "rhcsa-network-second-address",
     "rhcsa-network-back-to-dhcp",
     "rhcsa-network-stale-name",
     "rhcsa-network-firewall-cleanup",
-    "rhcsa-network-firewall-subnet"
+    "rhcsa-network-firewall-subnet",
+    "rhcsa-network-fix-profile",
+    "rhcsa-network-ssh-broken"
    ]
   },
   {
@@ -334,8 +358,11 @@
     "rhcsa-network-autofs-home",
     "rhcsa-software-undo-group",
     "rhcsa-software-retire-repo",
+    "rhcsa-software-flatpak-update",
     "rhcsa-network-nfs-replace",
-    "rhcsa-network-autofs-not-fstab"
+    "rhcsa-network-autofs-not-fstab",
+    "rhcsa-software-fix-repo",
+    "rhcsa-software-new-developer"
    ],
    "extra": [
     "rhcsa-software-group",
@@ -343,8 +370,11 @@
     "rhcsa-software-local-rpm",
     "rhcsa-software-undo-group",
     "rhcsa-software-retire-repo",
+    "rhcsa-software-flatpak-update",
     "rhcsa-network-nfs-replace",
-    "rhcsa-network-autofs-not-fstab"
+    "rhcsa-network-autofs-not-fstab",
+    "rhcsa-software-fix-repo",
+    "rhcsa-software-new-developer"
    ]
   },
   {
@@ -359,25 +389,32 @@
     "rhcsa-security-selinux-docroot",
     "rhcsa-security-selinux-web-port",
     "rhcsa-storage-grow-group",
-    "rhcsa-storage-emergency"
+    "rhcsa-storage-emergency",
+    "rhcsa-security-selinux-web-broken",
+    "rhcsa-security-selinux-two-pages"
    ],
-   "exam": "rhcsa-exam-1"
+   "exam": "rhcsa-exam-1",
+   "extra": [
+    "rhcsa-security-selinux-web-broken",
+    "rhcsa-security-selinux-two-pages"
+   ]
   },
   {
    "title": "Second mock exam and broken systems",
    "note": "Do the mock exam first. In the tasks, find the cause before you change anything.",
    "tasks": [
-    "rhcsa-storage-rescue",
-    "rhcsa-security-selinux-relabel",
-    "rhcsa-security-selinux-web-broken",
-    "rhcsa-security-selinux-two-pages",
-    "rhcsa-network-fix-profile",
-    "rhcsa-network-ssh-broken",
+    "rhcsa-systems-settings-undone",
+    "rhcsa-storage-missing-data",
+    "rhcsa-storage-will-not-start",
+    "rhcsa-deploy-broken-backup",
+    "rhcsa-network-intranet-down",
+    "rhcsa-systems-only-until-restart",
+    "rhcsa-systems-locked-out",
     "rhcsa-network-new-server"
    ],
    "extra": [
-    "rhcsa-security-selinux-web-broken",
-    "rhcsa-security-selinux-two-pages",
+    "rhcsa-deploy-broken-backup",
+    "rhcsa-network-intranet-down",
     "rhcsa-network-new-server"
    ],
    "exam": "rhcsa-exam-2"
@@ -386,23 +423,18 @@
    "title": "Third mock exam and combined tasks",
    "note": "Do the mock exam first. Stop the new tasks when you are tired.",
    "tasks": [
-    "rhcsa-users-cannot-log-in",
-    "rhcsa-users-handover",
-    "rhcsa-users-rename",
-    "rhcsa-files-report-permissions",
-    "rhcsa-deploy-broken-report",
-    "rhcsa-tools-nightly-backup",
-    "rhcsa-systems-contractor-cleanup",
-    "rhcsa-software-fix-repo",
-    "rhcsa-software-new-developer"
+    "rhcsa-storage-team-space",
+    "rhcsa-storage-move-archive",
+    "rhcsa-storage-failing-disk",
+    "rhcsa-scripts-make-accounts",
+    "rhcsa-deploy-collect-report",
+    "rhcsa-security-site-new-disk",
+    "rhcsa-network-reports-link"
    ],
    "extra": [
-    "rhcsa-users-handover",
-    "rhcsa-users-rename",
-    "rhcsa-deploy-broken-report",
-    "rhcsa-tools-nightly-backup",
-    "rhcsa-systems-contractor-cleanup",
-    "rhcsa-software-new-developer"
+    "rhcsa-storage-move-archive",
+    "rhcsa-scripts-make-accounts",
+    "rhcsa-deploy-collect-report"
    ],
    "exam": "rhcsa-exam-3"
   },

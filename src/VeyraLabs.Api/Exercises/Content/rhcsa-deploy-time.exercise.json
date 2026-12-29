@@ -62,7 +62,7 @@
   "hints": [
     "One part is the time service and its file, the other is one command.",
     "The file is `/etc/chrony.conf` and the service is chronyd. For the zone, look at `timedatectl`.",
-    "Replace the pool line with: server {server} iburst. Comment out the sourcedir line too, so that DHCP cannot add a server. Then enable and restart chronyd. Check with `chronyc sources`.",
+    "The pool line names other servers. The sourcedir line lets DHCP add more. Neither may stay in effect. A server line takes the option iburst for a quick start. Then enable and restart chronyd, and check with `chronyc sources`.",
     "sudo sed -i -e 's/^pool .*/server {server} iburst/' -e 's/^sourcedir/#sourcedir/' /etc/chrony.conf && sudo systemctl enable chronyd && sudo systemctl restart chronyd && sudo timedatectl set-timezone {zone}"
   ],
   "rootCause": "The time service was disabled and still pointed at the public pool.",

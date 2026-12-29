@@ -47,6 +47,7 @@
       "id": "line",
       "type": "rhcsa_system_file_has",
       "label": "refused.txt has the refusal of {name}",
+      "ifNotMet": "The refusal is not in your file. rsyslog sorts messages into several files under `/var/log`.",
       "args": {
         "path": "/root/refused.txt",
         "text": "ticket={code}"
@@ -56,6 +57,7 @@
       "id": "accepted",
       "type": "rhcsa_system_file_lacks",
       "label": "It has no accepted sign-ins",
+      "ifNotMet": "Lines are in the file that do not belong there. Read it with `sudo cat`, and compare each line with the ticket.",
       "args": {
         "path": "/root/refused.txt",
         "text": "accepted"
@@ -65,6 +67,7 @@
       "id": "other",
       "type": "rhcsa_system_file_lacks",
       "label": "It has nothing from other programs",
+      "ifNotMet": "Lines are in the file that do not belong there. Read it with `sudo cat`, and compare each line with the ticket.",
       "args": {
         "path": "/root/refused.txt",
         "text": "other-app"

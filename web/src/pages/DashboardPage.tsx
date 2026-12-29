@@ -199,7 +199,7 @@ export default function DashboardPage() {
             {data.skills.length === 0 && <p className="text-muted">Skills appear after you check your first problem.</p>}
             <ul>
               {data.skills.slice(0, 5).map((s) => (
-                <li key={s.skill} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_2rem] items-center gap-4 py-2">
+                <li key={s.skill} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_3rem] items-center gap-4 py-2">
                   <span>{skillName(s.skill)}</span>
                   <Mastery value={s.proficiency} label={skillName(s.skill)} />
                   <span className="text-right text-muted tabular-nums">{s.proficiency}</span>

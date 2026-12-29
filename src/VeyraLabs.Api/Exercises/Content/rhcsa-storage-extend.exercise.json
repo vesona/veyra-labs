@@ -99,7 +99,7 @@
   "hints": [
     "`vgs` shows whether the group has free space. `df -h` shows what the filesystem has.",
     "Growing is two steps: the volume, then the filesystem inside it. One option does both.",
-    "`lvextend` with `-r` grows the filesystem too. `-L {size}` sets the size, `-L +400M` adds to it.",
+    "`lvextend -r` grows the filesystem too. After `-L`, a plain size is the new total and a size with + is added to what is there.",
     "sudo lvextend -r -L {size} /dev/vg0/data"
   ],
   "rootCause": "The volume had room to grow in its group. A bigger volume helps only once the filesystem has grown into it.",

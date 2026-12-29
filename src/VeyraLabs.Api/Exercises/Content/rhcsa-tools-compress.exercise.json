@@ -78,6 +78,7 @@
       "id": "gz",
       "type": "rhcsa_depth_content",
       "label": "stock.txt is unpacked",
+      "ifNotMet": "`ls -l /srv/drop` shows what is there. Look into the unpacked file with `cat`.",
       "args": {
         "path": "/srv/drop/stock.txt",
         "text": "{stock}"
@@ -87,6 +88,7 @@
       "id": "bz2",
       "type": "rhcsa_depth_content",
       "label": "staff.txt is unpacked",
+      "ifNotMet": "`ls -l /srv/drop` shows what is there. Look into the unpacked file with `cat`.",
       "args": {
         "path": "/srv/drop/staff.txt",
         "text": "{staff}"
@@ -96,6 +98,7 @@
       "id": "xz",
       "type": "rhcsa_depth_packed",
       "label": "notes.txt.xz holds the notes",
+      "ifNotMet": "`file /srv/drop/notes.txt.xz` shows how a file is really packed, whatever its name says.",
       "args": {
         "path": "/srv/drop/notes.txt.xz",
         "tool": "xz",

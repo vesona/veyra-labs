@@ -16,7 +16,7 @@
     "documentation",
     "systems"
   ],
-  "ticket": "The disk of servera is small. Keep the system journal on disk no larger than {mib} MiB. Find the setting in the server's manual pages and make it permanent. This is graded after a restart, as in the exam.",
+  "ticket": "The disk of servera is small. Set the limit of the system journal on disk to exactly {mib} MiB. Find the setting in the server's manual pages and make it permanent. This is graded after a restart, as in the exam.",
   "variables": {
     "mib": [
       "200",

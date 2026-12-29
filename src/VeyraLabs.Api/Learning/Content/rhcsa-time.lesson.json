@@ -46,7 +46,7 @@
       "title": "Choose a time server",
       "text": [
         "The configuration is `/etc/chrony.conf`. A `server` line names one server. A `pool` line names a group behind one name. `iburst` sends several requests at the start, so the first answer comes quickly.",
-        "A task usually names the server. Add a `server NAME iburst` line and comment out the `pool` line with `#`. Extra servers from DHCP arrive through the `sourcedir /run/chrony-dhcp` line. The file is read when the service starts, so run `sudo systemctl restart chronyd`. Make sure it is enabled: `systemctl enable --now chronyd`."
+        "A task usually names the server. Add a `server NAME iburst` line and comment out the `pool` line with `#`. **DHCP** is how a network gives a machine its address, gateway and DNS servers automatically. Time servers from DHCP arrive through the `sourcedir /run/chrony-dhcp` line: if a task allows no other source, comment out that line too. The file is read when the service starts, so run `sudo systemctl restart chronyd`. Make sure it is enabled: `systemctl enable --now chronyd`."
       ],
       "walk": [
         {

@@ -155,7 +155,7 @@
         "SELinux has refused to start the rescue shell",
         "The kernel line was typed with a wrong target"
       ],
-      "why": "Rescue signs you in as root. To get in without the password, use `rd.break`."
+      "why": "Rescue mode signs you in as root, so it needs root's password. The next lesson shows how to get in without it."
     }
   ],
   "practice": ["rhcsa-systems-boot-target", "rhcsa-systems-rescue-once"]

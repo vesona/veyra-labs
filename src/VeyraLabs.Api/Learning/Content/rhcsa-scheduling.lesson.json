@@ -21,7 +21,7 @@
     {
       "title": "One time, with at",
       "text": [
-        "Give `at` a time such as `23:00`, `now + 2 hours` or `teatime tomorrow`. Type the commands, then press `Ctrl+D`, or pipe them in. `atq` lists waiting jobs, `at -c N` shows what job N will run, and `atrm N` removes it.",
+        "Give `at` a time such as `23:00`, `now + 2 hours` or `teatime tomorrow` (`teatime` is 16:00). Type the commands, then press `Ctrl+D`, or pipe them in. `atq` lists waiting jobs, `at -c N` shows what job N will run, and `atrm N` removes it.",
         "A job belongs to the user who queued it and runs as that user. Root can queue one for somebody else with `sudo -u NAME at TIME`. `sudo atq` shows everybody's jobs."
       ],
       "walk": [
@@ -55,10 +55,15 @@
     {
       "title": "The five fields of cron",
       "text": [
-        "`crontab -e` edits your own table, `crontab -l` lists it, `crontab -r` removes all of it. Root can use `-u name` for another user. A line is five time fields and a command: **minute**, **hour**, **day of month**, **month**, **day of week** (0 and 7 are Sunday).",
+        "`crontab -e` edits your own table, `crontab -l` lists it, `crontab -r` removes all of it. Root can use `-u name` for another user. `crontab -e` opens the table in an editor, usually `vi`. When you save and leave, cron picks up the new table by itself. A line is five time fields and a command: **minute**, **hour**, **day of month**, **month**, **day of week** (0 and 7 are Sunday).",
         "`*` means every value. `1-5` is a range, `1,15` a list and `*/15` every 15th. `30 2 * * 1-5` is 02:30 Monday to Friday. A star in the minute field with a fixed hour runs 60 times in that hour. If both day fields are restricted, the job runs when **either** matches. `@reboot` and `@daily` replace all five fields."
       ],
       "walk": [
+        {
+          "command": "cat /etc/crontab",
+          "output": "SHELL=/bin/bash\nPATH=/sbin:/bin:/usr/sbin:/usr/bin\nMAILTO=root\n\n# For details see man 4 crontabs\n\n# Example of job definition:\n# .---------------- minute (0 - 59)\n# |  .------------- hour (0 - 23)\n# |  |  .---------- day of month (1 - 31)\n# |  |  |  .------- month (1 - 12) OR jan,feb,mar,apr ...\n# |  |  |  |  .---- day of week (0 - 6) (Sunday=0 or 7) OR sun,mon,tue,wed,thu,fri,sat\n# |  |  |  |  |\n# *  *  *  *  * user-name  command to be executed",
+          "note": "Rocky keeps this drawing of the five fields on every machine, so you can look it up. The `user-name` belongs to this file only: leave it out in your own table."
+        },
         {
           "command": "crontab -l",
           "output": "*/15 * * * * /usr/bin/date >> /home/student/cron.log\n30 2 * * 1-5 /usr/local/bin/report.sh",
@@ -67,7 +72,7 @@
         {
           "command": "crontab - <<< \"bad line\"",
           "output": "\"-\":1: bad minute\nInvalid crontab file, can't install.",
-          "note": "A broken table is refused."
+          "note": "A broken table is refused. `<<<` hands the quoted text to the command as its input."
         }
       ]
     },
@@ -75,7 +80,7 @@
       "title": "Cron is not your shell",
       "text": [
         "A cron job starts with a short `PATH` and without your shell settings. Use full paths, and redirect output to a file if you want to read it. A `%` in the command means a new line to cron, so write `\\%`.",
-        "Without a mail server, output is written to the journal. `journalctl -u crond` or `/var/log/cron` shows what ran and when."
+        "Without a mail server, output is written to the journal. `sudo journalctl -t CROND` or `sudo cat /var/log/cron` shows what ran and when."
       ],
       "walk": [
         {

@@ -40,6 +40,7 @@
       "id": "arg",
       "type": "rhcsa_systems_no_kernel_arg",
       "label": "No kernel starts with {arg}",
+      "ifNotMet": "`sudo grubby --info=ALL` shows the options of every installed kernel.",
       "args": {
         "arg": "{arg}"
       }
@@ -48,6 +49,7 @@
       "id": "boots",
       "type": "rhcsa_systems_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. Look at what you wrote in the settings that are read at boot.",
       "collateral": true
     }
   ],

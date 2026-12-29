@@ -30,7 +30,7 @@
         {
           "command": "id",
           "output": "uid=1000(student) gid=1000(student) groups=1000(student),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023",
-          "note": "Your user number, main group and other groups. `wheel` is the group that is allowed to use `sudo`. The last part, `context`, belongs to SELinux and is covered later."
+          "note": "Your user number, main group and other groups. `wheel` is the group whose members may act as administrator with `sudo`, shown at the end of this lesson. The last part, `context`, belongs to SELinux and is covered later."
         }
       ]
     },
@@ -49,8 +49,8 @@
         },
         {
           "command": "ls -l",
-          "output": "total 12\ndrwxr-xr-x 2 student student 4096 Dec 29 17:32 Documents\ndrwxr-xr-x 2 student student 4096 Dec 29 17:32 projects\n-rw-r--r-- 1 student student   26 Dec 29 17:32 todo.txt",
-          "note": "`-l` is the long form, one item per line. The first letter is `d` for a folder (directory) and `-` for a plain file. Then come permissions, a link count, owner, group, size in bytes, time of last change and name. On a real server a dot follows the permissions (`drwxr-xr-x.`): it means the item has an SELinux label, covered later."
+          "output": "total 4\ndrwxr-xr-x. 2 student student  6 Dec 29 17:32 Documents\ndrwxr-xr-x. 2 student student  6 Dec 29 17:32 projects\n-rw-r--r--. 1 student student 26 Dec 29 17:32 todo.txt",
+          "note": "`-l` is the long form, one item per line. The first letter is `d` for a folder (directory) and `-` for a plain file. Then come permissions, a link count, owner, group, size in bytes, time of last change and name. The dot after the permissions (`drwxr-xr-x.`) means the item has an SELinux label, covered later."
         },
         {
           "command": "ls -a",
@@ -59,7 +59,7 @@
         },
         {
           "command": "ls -lh /etc/services",
-          "output": "-rw-r--r-- 1 root root 686K Nov 29  2023 /etc/services",
+          "output": "-rw-r--r--. 1 root root 686K Nov 29  2023 /etc/services",
           "note": "`-h` prints sizes people can read. The argument picks what to list."
         },
         {
@@ -168,8 +168,8 @@
       "prompt": "A terminal shows `[root@web2 log]#`. What should you take from it before typing?",
       "answer": "You are root on web2, inside a folder named log",
       "wrong": [
-        "You are maria, reading the log of a second web server",
-        "The account is web2 on a machine that is called maria",
+        "You are an ordinary user on web2 who is reading a log",
+        "The account is web2 on a machine that is called root",
         "You are root on a machine whose name is log"
       ],
       "why": "The name is the current account, `#` marks root, and the last word is the current folder."

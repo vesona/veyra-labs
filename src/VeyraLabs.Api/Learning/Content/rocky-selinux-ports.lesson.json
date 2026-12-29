@@ -14,6 +14,7 @@
     {
       "title": "Ports have types too",
       "text": [
+        "A **port** is a number that says which program on a machine a connection is for: 80 for web pages, 22 for SSH.",
         "SELinux labels network ports as well as files. A web server that SELinux restricts may only listen on ports of certain types, such as **http_port_t**. If you move it to a port whose type it may not use, the start fails with \"Permission denied\", even though the web server starts as root.",
         "`semanage port -l` lists each type with its ports. `http_port_t` is the main web type but not the only one: 8080, for example, is already allowed through another. Some entries are ranges such as `10001-10010`, which a search for one number will not find."
       ],
@@ -48,7 +49,7 @@
       "text": [
         "`semanage port -a -t TYPE -p tcp PORT` adds a port to a type. The change is stored and stays after a reboot. Restart the service afterward.",
         "Check first with `semanage port -l | grep -w PORT`. On Rocky 10, `-a` for a port that is already defined does not stop: it prints `already defined, modifying instead` and takes the port away from its old type. `-m` changes a defined port on purpose. `-d` removes a change you made; a port that comes with the policy cannot be deleted.",
-        "The firewall is a separate matter: SELinux decides what the program may listen on, firewalld decides who can reach it. SSH moved to a new port needs `ssh_port_t` in the same way. To let other machines in, open the port too: `sudo firewall-cmd --permanent --add-port=PORT/tcp`, then `sudo firewall-cmd --reload`. The firewall has its own lesson next.",
+        "The firewall is a separate matter: SELinux decides what the program may listen on, firewalld decides who can reach it. SSH moved to a new port needs `ssh_port_t` in the same way. To let other machines in, open the port too: `sudo firewall-cmd --permanent --add-port=PORT/tcp`, then `sudo firewall-cmd --reload`. The firewalld lesson covers this.",
         "Afterwards, check that the program really took the port. `sudo ss -tlnp` lists each port that something listens on, with the program's name."
       ],
       "walk": [

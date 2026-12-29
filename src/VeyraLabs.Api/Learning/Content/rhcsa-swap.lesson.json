@@ -48,13 +48,18 @@
       "title": "Swap in a file or a logical volume",
       "text": [
         "A swap file needs no free partition. Either fill it with `dd`, then `chmod 600`, `mkswap` and `swapon`. Or run `mkswap --file --size 1G /swapfile`, which makes and formats the file, then `swapon`. A file readable by others is a risk, and mkswap warns about it. `man swapon` warns against files made with `fallocate` on some filesystems, and names `dd` as the portable way.",
-        "For a logical volume, make it with `lvcreate`, then `mkswap` and `swapon`. To make swap on it larger: `swapoff`, `lvextend`, `mkswap` again, `swapon`. The new mkswap makes a **new UUID**, so update fstab if it uses the UUID. Look in `cat /proc/cmdline` too: if `resume=` names the old UUID, change it with `grubby`. Or keep the old UUID with `mkswap --uuid`."
+        "For a logical volume, make it with `lvcreate`, then `mkswap` and `swapon`. To make swap on it larger: `swapoff`, `lvextend`, `mkswap` again, `swapon`. The new mkswap makes a **new UUID**, so update fstab if it uses the UUID. Look in `cat /proc/cmdline` too: `resume=` names the swap area the machine wakes up from after hibernation. If it holds the old UUID, change it with `grubby`. Or keep the old UUID with `mkswap --uuid`."
       ],
       "walk": [
         {
           "command": "sudo dd if=/dev/zero of=/swapfile.demo bs=1M count=256 status=none\nsudo mkswap /swapfile.demo",
           "output": "mkswap: /swapfile.demo: insecure permissions 0644, fix with: chmod 0600 /swapfile.demo\nSetting up swapspace version 1, size = 256 MiB (268431360 bytes)\nno label, UUID=ca32b5c4-2c9d-46d1-b6a9-b822d4b985e8",
-          "note": "count times bs is the size: 256 blocks of 1 MiB. Fix the mode before swapon."
+          "note": "`if=` is where `dd` reads from, and `/dev/zero` gives endless zeros. `of=` is the file to write. count times bs is the size: 256 blocks of 1 MiB. Fix the mode before swapon."
+        },
+        {
+          "command": "sudo chmod 0600 /swapfile.demo\nsudo swapon /swapfile.demo",
+          "output": "",
+          "note": "Now only root can read the file, and the kernel uses it. No output means both worked."
         }
       ]
     },
@@ -79,7 +84,7 @@
     {
       "title": "Priority and removal",
       "text": [
-        "**Priority** decides which swap is used first: a higher number wins. Set it with `swapon -p 5` or with `pri=5` in the options field of fstab. To remove swap, run `swapoff`, delete the fstab line, then delete the partition, volume or file.",
+        "**Priority** decides which swap is used first: a higher number wins. Set it with `swapon -p 5` or with `pri=5` in the options field of fstab. To remove swap, run `swapoff`, delete the fstab line, then delete the partition, volume or file. If `cat /proc/cmdline` shows `resume=` naming that swap, remove it too, with `sudo grubby --update-kernel=ALL --remove-args=\"resume=UUID=...\"`.",
         "Before you remove swap, look in `cat /proc/cmdline`. If `resume=` names it, remove that option with `sudo grubby --update-kernel=ALL --remove-args=\"resume=UUID=...\"`, or the next boot may wait for a device that is gone."
       ]
     }

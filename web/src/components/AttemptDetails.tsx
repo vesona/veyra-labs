@@ -35,7 +35,7 @@ export default function AttemptDetails({ attempt: a }: { attempt: Attempt }) {
                 {card.checks.map((c) => (
                   <li key={c.id} className="flex gap-2 py-0.5">
                     {c.passed ? <Check size={15} strokeWidth={3} aria-label="Passed" className="mt-0.5 shrink-0 text-good" /> : <X size={15} strokeWidth={3} aria-label="Failed" className="mt-0.5 shrink-0 text-bad" />}
-                    <span>{c.label}{c.collateral && <span className="text-muted"> · checks you did not break anything else</span>}</span>
+                    <span>{c.label}{(c.collateral || c.metAtStart) && <span className="text-muted"> · checks you did not break anything else</span>}</span>
                   </li>
                 ))}
               </ul>

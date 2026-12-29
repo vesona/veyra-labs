@@ -93,8 +93,11 @@ public static partial class Scoring
                 + (os == OperatingSystems.Rocky ? Content(library, Rhcsa).Values.Sum(i => i.Points) : 0), LessonLibrary.For(os).Length);
     }
 
-    /// <summary>Points as a score out of 100, to one decimal and rounded down, so 100 is only ever everything.</summary>
-    private static double OutOf(double points, int total) => Math.Floor(1000 * points / total + 1e-9) / 10;
+    /// <summary>
+    /// Points as a score out of 100, rounded down, so 100 is only ever everything. Two decimals, because one easy problem
+    /// solved with every hint can be less than a tenth of a point.
+    /// </summary>
+    private static double OutOf(double points, int total) => Math.Floor(10000 * points / total + 1e-9) / 100;
 
     /// <summary>The score across all skills, each item counted once.</summary>
     public static double Overall(IEnumerable<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<QuestionAnswer>? answers = null,

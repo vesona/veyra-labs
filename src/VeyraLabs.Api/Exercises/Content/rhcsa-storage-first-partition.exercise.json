@@ -51,6 +51,16 @@
       }
     },
     {
+      "id": "one",
+      "type": "rhcsa_storage_partition_count",
+      "label": "/dev/{disk} has one partition",
+      "args": {
+        "disk": "{disk}",
+        "count": "1"
+      },
+      "ifNotMet": "`lsblk /dev/{disk}` lists the partitions. The ticket asks for one."
+    },
+    {
       "id": "table",
       "type": "rhcsa_storage_gpt",
       "label": "The partition table is GPT",
@@ -86,7 +96,7 @@
   "hints": [
     "Each step builds on the one before: table, partition, filesystem, folder, mount.",
     "parted or `fdisk` makes the table and the partition. The command that makes a filesystem starts with `mkfs`. The file that lists the mounts is `/etc/fstab`.",
-    "Start the partition at 1MiB and end it at {end}MiB. `mkfs.xfs` goes on the partition, `/dev/{disk}1`, not on the disk. `blkid` shows the UUID. The fstab line has six fields: what, where, type, options, 0, 0.",
+    "In parted, start at 1MiB and end at {end}MiB. In fdisk, answer the Last sector question with +{mib}M. The filesystem goes on the partition, `/dev/{disk}1`, not on the disk. `blkid` shows the UUID for the fstab line: what, where, type, options, 0, 0.",
     "sudo parted -s /dev/{disk} mklabel gpt mkpart data xfs 1MiB {end}MiB; sudo mkfs.xfs /dev/{disk}1; sudo mkdir /{folder}; add UUID=NUMBER /{folder} xfs defaults 0 0 to /etc/fstab, with the number from sudo blkid /dev/{disk}1; sudo systemctl daemon-reload; sudo mount -a"
   ],
   "rootCause": "Nothing was broken: this is the way from an empty disk to a folder you can use.",

@@ -17,7 +17,7 @@
     "lvm",
     "boot-process"
   ],
-  "ticket": "The server restarts into emergency mode, and you are on its console as root. Get it to start normally; the disk for /{where} has not arrived yet, and the server must start without it. Then: /data (volume data in group vg0) needs to be about 2 GiB, between 2 and 2.2 GiB, and the server needs {swap} MiB of new swap. The disk /dev/vdc is empty and yours to use. Nothing on /data may be lost. This is graded after a restart, as in the exam.",
+  "ticket": "The server restarts into emergency mode, and you are on its console as root. Get it to start normally. The disk for /{where} has not arrived yet, and the server must start without it. Then: /data (volume data in group vg0) needs to be about 2 GiB, between 2 and 2.2 GiB, and the server needs {swap} MiB of new swap. The disk /dev/vdc is empty and yours to use. Nothing on /data may be lost. This is graded after a restart, as in the exam.",
   "variables": {
     "swap|low|high|end": [
       "512|500|540|2049",
@@ -121,7 +121,7 @@
   "hints": [
     "Start with what stops the boot; nothing else counts until the server starts.",
     "`journalctl -xb` and `findmnt --verify` show what the start waits for. If `/` is read-only, run `mount -o remount,rw /` first.",
-    "After the repair: split `/dev/vdc` in two, one part for the volume group and one for swap.",
+    "After the repair, `vgextend` gives the group more space and `lvextend -r` grows /data. Swap can go on a partition of /dev/vdc or on a logical volume: `mkswap` prepares it and `/etc/fstab` keeps it.",
     "Remove the /{where} line; partition vdc (1.5 GiB and {swap} MiB); vgextend vg0 /dev/vdc1; lvextend -r -L 2G /dev/vg0/data; mkswap /dev/vdc2; add it to /etc/fstab."
   ],
   "rootCause": "A line in `/etc/fstab` for a missing disk stopped the start; the volume group was also full and there was no room for swap.",

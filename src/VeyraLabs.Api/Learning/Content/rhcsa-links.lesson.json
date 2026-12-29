@@ -14,13 +14,13 @@
     {
       "title": "Names and inodes", "figure": "links",
       "text": [
-        "A filesystem stores a file as an **inode**: a numbered record holding the owner, permissions, times and where the data is. A file name is an entry in a folder that points at an inode number. `ls -i` shows the number.",
+        "A **filesystem** is the structure that keeps files on a disk. One machine can have several. It stores a file as an **inode**: a numbered record holding the owner, permissions, times and where the data is. A file name is an entry in a folder that points at an inode number. `ls -i` shows the number.",
         "A **link** is a second way to reach a file. There are two kinds: **hard links** and **symbolic links** (soft links, symlinks)."
       ],
       "walk": [
         {
           "command": "echo \"version 1\" > report.txt\nln report.txt hard.txt\nln -s report.txt soft.txt\nls -li",
-          "output": "total 8\n958931 -rw-r--r-- 2 student student 10 Dec 29 17:43 hard.txt\n958931 -rw-r--r-- 2 student student 10 Dec 29 17:43 report.txt\n959072 lrwxrwxrwx 1 student student 10 Dec 29 17:43 soft.txt -> report.txt",
+          "output": "total 8\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 hard.txt\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 report.txt\n959072 lrwxrwxrwx. 1 student student 10 Dec 29 17:43 soft.txt -> report.txt",
           "note": "`ln target linkname` makes a hard link, `ln -s` a soft one. `hard.txt` and `report.txt` share one inode. The soft link has its own, starts with `l` and shows where it points."
         }
       ]
@@ -29,7 +29,7 @@
       "title": "Hard links",
       "text": [
         "A hard link is simply another name for the same inode. Neither name is the original. The number after the permissions is the **link count**: how many names the inode has. The data is freed when the last name is removed and no program has the file open any more. `find folder -samefile name` lists all names of one file.",
-        "Limits: a hard link cannot cross to another filesystem, and you cannot make one for a folder. An ordinary user can also be refused a hard link to somebody else's file (`Operation not permitted`). Use `sudo`, or a soft link.",
+        "Limits: inode numbers count only inside one filesystem, so a hard link cannot point into another one, and you cannot make one for a folder. An ordinary user can also be refused a hard link to somebody else's file (`Operation not permitted`). Use `sudo`, or a soft link.",
         "Some programs save by writing a new file and giving it the old name. `sed -i` does this, so afterwards the two names are two separate files. Check with `ls -li`, and make the link again if you need it."
       ],
       "walk": [
@@ -93,7 +93,7 @@
         },
         {
           "command": "rm app/current; ln -s ../data app/current; ls -ld app/current",
-          "output": "lrwxrwxrwx 1 student student 7 Dec 29 17:43 app/current -> ../data",
+          "output": "lrwxrwxrwx. 1 student student 7 Dec 29 17:43 app/current -> ../data",
           "note": "From inside `app`, `../data` is right."
         },
         {
@@ -106,24 +106,24 @@
     {
       "title": "Change, remove and copy links",
       "text": [
-        "Remove a link with `rm linkname`, without a trailing `/`. The target stays. To point an existing link to a folder somewhere else, use `ln -sfn newtarget linkname`. Without `-n`, `ln` treats a link to a folder as a folder and puts the new link inside it. If the name is already a **real** folder, the link always lands inside it, without an error. Check with `ls -ld linkname`.",
+        "Remove a link with `rm linkname`, without a trailing `/`. The target stays. To point an existing link to a folder somewhere else, use `ln -sfn newtarget linkname`. `-f` replaces a link that is already there. Without `-n`, `ln` treats a link to a folder as a folder and puts the new link inside it. If the name is already a **real** folder, the link always lands inside it, without an error. Check with `ls -ld linkname`.",
         "Plain `cp` of a soft link to a file copies the content. `cp -r` and `cp -a` copy a link as a link.",
         "The system uses soft links everywhere. `systemctl enable` creates them (the services lesson), and `/etc` has several."
       ],
       "walk": [
         {
           "command": "ln -s /home/student/links/data abs-data\nln -sfn data abs-data; ls -l abs-data",
-          "output": "lrwxrwxrwx 1 student student 4 Dec 29 17:43 abs-data -> data",
+          "output": "lrwxrwxrwx. 1 student student 4 Dec 29 17:43 abs-data -> data",
           "note": "The first command made a link with an absolute target. The second repointed it to the relative `data`."
         },
         {
           "command": "ls -l /etc/system-release",
-          "output": "lrwxrwxrwx 1 root root 13 Nov 10 00:00 /etc/system-release -> rocky-release",
+          "output": "lrwxrwxrwx. 1 root root 13 Nov 10 00:00 /etc/system-release -> rocky-release",
           "note": "The same file under a second name."
         },
         {
           "command": "cp -a soft.txt copy-link; ls -l copy-link\ncp soft.txt copy-file; ls -l copy-file",
-          "output": "lrwxrwxrwx 1 student student 10 Dec 29 17:43 copy-link -> report.txt\n-rw-r--r-- 1 student student 4 Dec 29 17:44 copy-file",
+          "output": "lrwxrwxrwx. 1 student student 10 Dec 29 17:43 copy-link -> report.txt\n-rw-r--r--. 1 student student 4 Dec 29 17:44 copy-file",
           "note": "The first is a link, the second a plain file."
         }
       ]

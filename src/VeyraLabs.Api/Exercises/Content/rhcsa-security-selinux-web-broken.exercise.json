@@ -101,7 +101,7 @@
   "hints": [
     "Turn the protection back on first, then fix what it then refuses, one thing at a time.",
     "Think of each layer: the service, the port, the files, the firewall.",
-    "After each change, try again and read the newest refusal in the audit log.",
+    "After each change, try again and read the newest refusal with `ausearch -m avc -ts recent`. `semanage` handles ports and folder rules, `restorecon` applies the rules, and `firewall-cmd` opens the port.",
     "Set enforcing now and in the config, label port {port} for http, add a file context rule for /srv/{site} and restorecon, enable and start httpd, open {port}/tcp permanently."
   ],
   "rootCause": "SELinux was permissive, the service was off, the port and the files had no web labels and the firewall was closed.",

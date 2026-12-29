@@ -35,6 +35,7 @@
       "id": "off",
       "type": "rhcsa_depth_repo_off",
       "label": "legacy-tools is switched off and still in its file",
+      "ifNotMet": "`dnf repolist --all` shows each repository and whether it is on. Its file and its section must still be there.",
       "args": {
         "path": "/etc/yum.repos.d/legacy.repo",
         "id": "legacy-tools"
@@ -44,6 +45,7 @@
       "id": "tree",
       "type": "rhcsa_software_installed",
       "label": "tree is installed",
+      "ifNotMet": "`rpm -q` with the package name says whether it is installed.",
       "args": {
         "name": "tree"
       }

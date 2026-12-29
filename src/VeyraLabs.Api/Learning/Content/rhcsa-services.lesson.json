@@ -48,13 +48,14 @@
       "title": "Finding services and masking",
       "text": [
         "`systemctl list-units --type=service` shows what is loaded and running. `list-unit-files --type=service` shows every installed one with its boot setting. `systemctl --failed` lists what broke. A state of `static` means the unit has no boot setting of its own: something else starts it.",
-        "`mask NAME` links a unit to `/dev/null` so nothing can start it, not even by hand. `unmask` undoes it. Mask does not stop a running service; stop it too."
+        "`mask NAME` links a unit to `/dev/null` so nothing can start it, not even by hand. `unmask` undoes it. Mask does not stop a running service; stop it too.",
+        "Masking works for units that came with a package. It is refused for a unit file you wrote yourself in `/etc/systemd/system`, because the link would need that same name: `Failed to mask unit: File '/etc/systemd/system/ticker.service' already exists`. Use `disable --now` for those."
       ],
       "walk": [
         {
           "command": "sudo systemctl mask ticker\nsudo systemctl stop ticker\nsudo systemctl start ticker",
           "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nFailed to start ticker.service: Unit ticker.service is masked.",
-          "note": "Stronger than disable."
+          "note": "Stronger than disable. It works here because the file of `ticker` is in `/usr/local/lib/systemd/system`, so the name is still free in `/etc/systemd/system`."
         }
       ]
     },
@@ -88,7 +89,7 @@
         {
           "command": "systemctl cat ticker",
           "output": "# /etc/systemd/system/ticker.service\n[Unit]\nDescription=Ticker\n[Service]\nExecStart=/usr/local/bin/ticker.sh\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system/ticker.service.d/override.conf\n[Service]\nRestart=on-failure",
-          "note": "The unit first, then the drop-in. `Restart=on-failure` starts the program again when it crashes."
+          "note": "The unit first, then the drop-in. `Restart=on-failure` starts the program again when it crashes. Here the unit of `ticker` was written by hand in `/etc/systemd/system`, not in the folder used above."
         }
       ]
     },

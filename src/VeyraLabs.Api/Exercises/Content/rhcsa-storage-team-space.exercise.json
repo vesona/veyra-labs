@@ -1,0 +1,203 @@
+{
+  "id": "rhcsa-storage-team-space",
+  "os": "rocky",
+  "version": 1,
+  "title": "Set up working space for a team",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 30,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "lvm",
+    "filesystems",
+    "users-groups",
+    "scheduling"
+  ],
+  "lessons": [
+    "rhcsa-volumes",
+    "rhcsa-groups",
+    "rhcsa-special-permissions",
+    "rhcsa-scheduling"
+  ],
+  "ticket": "Set this up, and make it hold after a restart. 1) On /dev/vdc create a volume group vgteam with 16 MiB extents, and in it a logical volume work of {count} extents with XFS, mounted on /srv/team by its UUID. 2) Create the group {group} with the group ID {gid} and the users {one} and {two} as members. {one}'s password must be changed every {days} days at the latest. 3) /srv/team belongs to root and {group}, members can create files there that belong to {group}, and others cannot get in. 4) {one}'s crontab runs /usr/local/bin/team-note at 07:00 Monday to Friday.",
+  "variables": {
+    "one": [
+      "lena",
+      "maja"
+    ],
+    "two": [
+      "omar",
+      "tariq"
+    ],
+    "group": [
+      "design",
+      "layout",
+      "media"
+    ],
+    "gid": [
+      "4700",
+      "4810",
+      "4920"
+    ],
+    "count": [
+      "40",
+      "30",
+      "50"
+    ],
+    "days": [
+      "60",
+      "45",
+      "90"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_system_script",
+      "args": {
+        "name": "team-note"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "vg",
+      "type": "rhcsa_storage_vg",
+      "label": "vgteam is on /dev/vdc and has 16 MiB extents",
+      "args": {
+        "disk": "vdc",
+        "group": "vgteam",
+        "extent": "16"
+      },
+      "ifNotMet": "sudo vgdisplay vgteam shows the PE Size. It is chosen when the group is made."
+    },
+    {
+      "id": "lv",
+      "type": "rhcsa_storage_lv_extents",
+      "label": "work is {count} extents",
+      "args": {
+        "group": "vgteam",
+        "volume": "work",
+        "extents": "{count}"
+      },
+      "ifNotMet": "sudo lvdisplay shows Current LE, the number of extents."
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "XFS is mounted on /srv/team by UUID",
+      "args": {
+        "folder": "/srv/team",
+        "fs": "xfs",
+        "device": "vgteam/work",
+        "by": "uuid"
+      },
+      "ifNotMet": "findmnt /srv/team after a restart, and findmnt --fstab /srv/team for the line. It should begin with UUID=."
+    },
+    {
+      "id": "group",
+      "type": "rhcsa_accounts_group",
+      "label": "{group} has group ID {gid}",
+      "args": {
+        "name": "{group}",
+        "gid": "{gid}"
+      },
+      "ifNotMet": "getent group {group} shows the number."
+    },
+    {
+      "id": "one",
+      "type": "rhcsa_accounts_member",
+      "label": "{one} is in {group}",
+      "args": {
+        "user": "{one}",
+        "group": "{group}"
+      },
+      "ifNotMet": "id {one} lists the groups."
+    },
+    {
+      "id": "two",
+      "type": "rhcsa_accounts_member",
+      "label": "{two} is in {group}",
+      "args": {
+        "user": "{two}",
+        "group": "{group}"
+      },
+      "ifNotMet": "id {two} lists the groups."
+    },
+    {
+      "id": "aging",
+      "type": "rhcsa_accounts_aging",
+      "label": "{one}'s password lasts {days} days at most",
+      "args": {
+        "user": "{one}",
+        "field": "max",
+        "value": "{days}"
+      },
+      "ifNotMet": "sudo chage -l {one} shows the maximum number of days."
+    },
+    {
+      "id": "folder",
+      "type": "rhcsa_combined_group_folder",
+      "label": "The folder works for the team only",
+      "args": {
+        "path": "/srv/team",
+        "group": "{group}",
+        "member": "{two}"
+      },
+      "ifNotMet": "ls -ld /srv/team while the volume is mounted: root, {group}, the s for the group, and nothing for others."
+    },
+    {
+      "id": "cron",
+      "type": "rhcsa_system_cron",
+      "label": "{one} runs team-note at 07:00 on weekdays",
+      "args": {
+        "user": "{one}",
+        "path": "/usr/local/bin/team-note",
+        "minute": "0",
+        "hour": "7",
+        "days": "1-5"
+      },
+      "ifNotMet": "sudo crontab -l -u {one}. The order is minute, hour, day, month, weekday."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Join storage, accounts, permissions and scheduling in one job"
+  ],
+  "hints": [
+    "Read all four parts first and see which depend on others.",
+    "The folder needs the volume and the group to exist before its permissions make sense.",
+    "Set the permissions after mounting, on the mounted file system.",
+    "vgcreate -s, lvcreate -l, mkfs.xfs, /etc/fstab; groupadd -g, useradd -G, chage -M; chgrp and chmod 2770; crontab -u {one} -e."
+  ],
+  "rootCause": "Nothing was broken: a set of linked jobs.",
+  "takeaways": [
+    "An order that works: storage, accounts, permissions, schedule.",
+    "Prove it: restart, then findmnt /srv/team, id {one}, chage -l {one}, ls -ld /srv/team and crontab -l -u {one}."
+  ],
+  "cause": "A new team needs space",
+  "solution": [
+    "sudo vgcreate -s 16M vgteam /dev/vdc",
+    "sudo lvcreate -n work -l {count} vgteam",
+    "sudo mkfs.xfs /dev/vgteam/work",
+    "sudo mkdir -p /srv/team",
+    "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgteam/work) /srv/team xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+    "sudo mount -a",
+    "sudo groupadd -g {gid} {group}",
+    "sudo useradd -G {group} {one}",
+    "sudo useradd -G {group} {two}",
+    "sudo chage -M {days} {one}",
+    "sudo chgrp {group} /srv/team",
+    "sudo chmod 2770 /srv/team",
+    "echo '0 7 * * 1-5 /usr/local/bin/team-note' | sudo crontab -u {one} -"
+  ]
+}

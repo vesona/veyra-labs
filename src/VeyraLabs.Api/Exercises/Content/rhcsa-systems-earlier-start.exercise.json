@@ -1,0 +1,130 @@
+{
+  "id": "rhcsa-systems-earlier-start",
+  "os": "rocky",
+  "version": 1,
+  "title": "The night before the restart",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "journal",
+    "log-analysis"
+  ],
+  "lessons": [
+    "rhcsa-logs"
+  ],
+  "variables": {
+    "name": [
+      "order-sync",
+      "price-feed",
+      "stock-import"
+    ],
+    "last": [
+      "E4127",
+      "E7731",
+      "E2950"
+    ],
+    "older": [
+      "E1180",
+      "E6402",
+      "E5533"
+    ],
+    "now": [
+      "E9016",
+      "E3874",
+      "E8261"
+    ],
+    "file": [
+      "before.txt",
+      "last-start.txt",
+      "night.txt"
+    ]
+  },
+  "ticket": "servera has been started again since the {name} job last ran at night. Save the errors that {name} logged during the start before the one that is running now to /root/{file}. No ordinary messages, and no errors from any other start.",
+  "operations": [
+    {
+      "op": "rhcsa_system_errors",
+      "args": {
+        "name": "{name}",
+        "code": "{now}"
+      }
+    },
+    {
+      "op": "rhcsa_depth_earlier_starts",
+      "args": {
+        "name": "{name}",
+        "older": "{older}",
+        "last": "{last}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "found",
+      "type": "rhcsa_system_file_has",
+      "label": "/root/{file} holds the error from the start before this one",
+      "args": {
+        "path": "/root/{file}",
+        "text": "{last}"
+      }
+    },
+    {
+      "id": "now",
+      "type": "rhcsa_system_file_lacks",
+      "label": "/root/{file} leaves out the error from the start that is running now",
+      "args": {
+        "path": "/root/{file}",
+        "text": "{now}"
+      }
+    },
+    {
+      "id": "older",
+      "type": "rhcsa_system_file_lacks",
+      "label": "/root/{file} leaves out errors from older starts",
+      "args": {
+        "path": "/root/{file}",
+        "text": "{older}"
+      }
+    },
+    {
+      "id": "only",
+      "type": "rhcsa_system_file_lacks",
+      "label": "/root/{file} leaves out the ordinary messages",
+      "args": {
+        "path": "/root/{file}",
+        "text": "finished"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Read the journal of an earlier start",
+    "Combine start, unit and priority"
+  ],
+  "hints": [
+    "The journal keeps the messages of each start apart, as long as it is kept on disk.",
+    "`journalctl` can list the starts it knows, and it can show just one of them. Look in `man journalctl` for boot.",
+    "`journalctl --list-boots` numbers them: 0 is the start that is running, -1 the one before. `-b` takes that number, and works together with `-u` and `-p`.",
+    "sudo journalctl -b -1 -u {name} -p err | sudo tee /root/{file}"
+  ],
+  "rootCause": "The error was logged before the last restart.",
+  "takeaways": [
+    "If you restart servera yourself, every number moves on by one. Look at the list again.",
+    "This only works when the journal is kept on disk. In memory, everything before the restart is gone.",
+    "Prove it: how do you know it is the right start? Compare the time in your file with `journalctl --list-boots`."
+  ],
+  "cause": "The error was logged during the start before this one",
+  "causeOthers": [
+    "The journal was kept in memory only",
+    "The job had not run at all",
+    "The job had written to a file of its own"
+  ],
+  "solution": [
+    "sudo journalctl -b -1 -u {name} -p err | sudo tee /root/{file}"
+  ]
+}

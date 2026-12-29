@@ -19,7 +19,7 @@
     "permissions",
     "logs"
   ],
-  "ticket": "Set up a daily backup of /srv/webapp. Create the account {account} with a shell that refuses logins, and the folder /var/backups/{store}, which belongs to {account} and which no other account but root can enter. Write the script /usr/local/bin/backup-web: it puts a gzip compressed tar of /srv/webapp into /var/backups/{store}/web.tar.gz and then reports the line {marker} to the system journal. A service backup-web.service runs the script as {account}, and a timer backup-web.timer runs that service once a day, also after a restart.",
+  "ticket": "Set up a daily backup of /srv/webapp. Create the account {account} with a shell that refuses logins, and the folder /var/backups/{store}. The folder belongs to {account}, and only {account} and root can enter it. Write the script /usr/local/bin/backup-web: it puts a gzip compressed tar of /srv/webapp into /var/backups/{store}/web.tar.gz and then writes the line {marker} to the system journal. A service backup-web.service runs the script as {account}, and a timer backup-web.timer runs that service once a day, also after a restart.",
   "variables": {
     "account": [
       "webbackup",

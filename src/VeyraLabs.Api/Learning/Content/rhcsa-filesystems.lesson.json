@@ -28,7 +28,7 @@
         {
           "command": "sudo mkfs.xfs -L reports /dev/vdc1\nsudo mkfs.ext4 -L archive /dev/vdc2\nsudo mkfs.vfat -n TRANSFER /dev/vdc3\nlsblk -f /dev/vdc",
           "output": "NAME   FSTYPE FSVER LABEL    UUID                                 FSAVAIL FSUSE% MOUNTPOINTS\nvdc                                                                              \n├─vdc1 xfs          reports  37d43a4a-8874-47f2-93fd-9d91633590d0                \n├─vdc2 ext4   1.0   archive  a7889485-b2f8-4763-9bb5-4ce5111e6fc4                \n└─vdc3 vfat   FAT32 TRANSFER 0756-D11B                                           ",
-          "note": "Output of lsblk only; the mkfs lines print their own details. A VFAT UUID is short."
+          "note": "Output of lsblk only; the mkfs lines print their own details. Here `/dev/vdc` had three partitions made first. A VFAT UUID is short."
         },
         {
           "command": "sudo mkfs.xfs /dev/vdc1",
@@ -45,16 +45,16 @@
       ],
       "walk": [
         {
-          "command": "sudo mount /dev/vdc3 /mnt/transfer\nfindmnt /mnt/transfer\ntouch /mnt/transfer/a",
+          "command": "sudo mkdir -p /mnt/transfer\nsudo mount /dev/vdc3 /mnt/transfer\nfindmnt /mnt/transfer\ntouch /mnt/transfer/a",
           "output": "TARGET        SOURCE    FSTYPE OPTIONS\n/mnt/transfer /dev/vdc3 vfat   rw,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro\ntouch: cannot touch '/mnt/transfer/a': Permission denied",
-          "note": "With fmask and dmask 0022 and no uid option, only root can write."
+          "note": "`fmask` and `dmask` are a umask for files and for folders. With both at 0022 and no uid option, only root can write."
         }
       ]
     },
     {
       "title": "When umount says busy",
       "text": [
-        "A filesystem cannot be detached while something uses it: an open file, or a shell whose current folder is inside it. `cd` out, then try again. `sudo fuser -vm folder` or `sudo lsof folder` names the programs holding it.",
+        "A filesystem cannot be detached while something uses it: an open file, or a shell whose current folder is inside it. `cd` out, then try again. `sudo fuser -vm folder` or `sudo lsof folder` names the programs holding it (`sudo dnf install lsof` if it is missing).",
         "For a damaged filesystem, check it unmounted: `xfs_repair` for XFS and `fsck.ext4` for ext4. `xfs_repair -n` only looks and changes nothing."
       ],
       "walk": [

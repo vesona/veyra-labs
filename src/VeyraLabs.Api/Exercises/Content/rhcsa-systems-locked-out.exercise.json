@@ -1,0 +1,142 @@
+{
+  "id": "rhcsa-systems-locked-out",
+  "os": "rocky",
+  "version": 1,
+  "title": "Locked out, and more is wrong",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 30,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "boot-process",
+    "systemd",
+    "selinux",
+    "sudo"
+  ],
+  "lessons": [
+    "rhcsa-boot-recovery",
+    "rhcsa-sudo",
+    "rhcsa-boot-targets",
+    "rhcsa-selinux-modes"
+  ],
+  "ticket": "Nobody knows the root password of this server, and your account can no longer use sudo. You have the console. Restart it, get in from the boot menu, and set the root password to {password}. Then make sure that: student may run every command with sudo without a password; the server starts into the multi-user target; and SELinux is enforcing. All of it must hold after another restart.",
+  "variables": {
+    "password": [
+      "Granite-Falcon-62",
+      "Cedar-Lantern-48",
+      "Copper-Meadow-75"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_systems_target",
+      "args": {
+        "target": "graphical.target"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_mode",
+      "args": {
+        "now": "permissive",
+        "boot": "permissive"
+      }
+    },
+    {
+      "op": "rhcsa_systems_lock_root"
+    }
+  ],
+  "checks": [
+    {
+      "id": "password",
+      "type": "rhcsa_systems_root_password",
+      "label": "root can sign in with the new password, with SELinux enforcing",
+      "args": {
+        "password": "{password}"
+      },
+      "ifNotMet": "Sign in with su - after a restart. If the password is right and still refused, the files need new SELinux labels."
+    },
+    {
+      "id": "sudo",
+      "type": "rhcsa_accounts_sudo",
+      "label": "student may use sudo without a password",
+      "args": {
+        "user": "student",
+        "command": "/usr/bin/bash",
+        "nopasswd": "yes"
+      },
+      "ifNotMet": "Run sudo -k and then sudo -l as student. It should list every command, with NOPASSWD."
+    },
+    {
+      "id": "sudoers",
+      "type": "rhcsa_accounts_sudoers",
+      "label": "The sudo rules are valid",
+      "collateral": true,
+      "ifNotMet": "visudo -c, as root, names the file and line that sudo cannot read."
+    },
+    {
+      "id": "target",
+      "type": "rhcsa_systems_default_target",
+      "label": "The multi-user target is the default",
+      "args": {
+        "target": "multi-user.target"
+      },
+      "ifNotMet": "systemctl get-default names the target of the next start."
+    },
+    {
+      "id": "selinux",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing",
+      "args": {
+        "mode": "enforcing"
+      },
+      "ifNotMet": "getenforce shows now, /etc/selinux/config decides the next start."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Get back into a server and then find what else was changed"
+  ],
+  "hints": [
+    "Get in first; everything else needs root.",
+    "At the boot menu you can change how this one start goes. Remember what SELinux needs after a password change there.",
+    "After signing in as root, look at sudo's rules, the default target and the SELinux settings.",
+    "reboot, e, init=/bin/bash, mount -o remount,rw /, passwd, touch /.autorelabel, exec /usr/sbin/init; then a file in /etc/sudoers.d, systemctl set-default and /etc/selinux/config."
+  ],
+  "rootCause": "The root password was unknown, sudo was taken away, and the default target and SELinux mode had been changed.",
+  "takeaways": [
+    "Getting in is only the first step. Check what else was changed before you call it done.",
+    "Prove it: restart, then su -, sudo -l, systemctl get-default and getenforce."
+  ],
+  "cause": "A lost root password with other changes behind it",
+  "solution": [
+    "reboot",
+    "e",
+    "init=/bin/bash",
+    "boot",
+    "mount -o remount,rw /",
+    "passwd",
+    "{password}",
+    "{password}",
+    "touch /.autorelabel",
+    "exec /usr/sbin/init",
+    "su -",
+    "{password}",
+    "echo 'student ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/student",
+    "chmod 0440 /etc/sudoers.d/student",
+    "visudo -c",
+    "systemctl set-default multi-user.target",
+    "sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
+    "setenforce 1",
+    "exit"
+  ]
+}

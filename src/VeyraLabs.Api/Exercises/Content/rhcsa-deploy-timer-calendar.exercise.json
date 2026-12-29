@@ -43,6 +43,7 @@
       "id": "timer",
       "type": "rhcsa_depth_timer_days",
       "label": "A timer runs {name} at {time} on weekdays and catches up on a missed run",
+      "ifNotMet": "`systemctl list-timers` shows the next run, and `systemd-analyze calendar` explains a time you wrote. `man 5 systemd.timer` says what happens to a run that was missed. The timer itself must be enabled.",
       "args": {
         "path": "/usr/local/bin/{name}",
         "time": "{time}",
@@ -57,7 +58,7 @@
   "hints": [
     "You need two unit files: one says what to run, the other says when.",
     "Read `man systemd.timer` for the setting that catches up, and `man systemd.time` for how to write days and times.",
-    "OnCalendar takes days as Mon..Fri followed by a time. `Persistent=true` makes up for a missed run. `systemd-analyze calendar` tests an expression.",
+    "OnCalendar takes days as Mon..Fri followed by a time, and `systemd-analyze calendar` tests it. `Persistent=true` makes up for a missed run. The timer also needs an [Install] section with `WantedBy=timers.target`.",
     "Put ExecStart=/usr/local/bin/{name} in {name}.service, and OnCalendar=Mon..Fri {time} with Persistent=true in {name}.timer. Then sudo systemctl daemon-reload; sudo systemctl enable --now {name}.timer"
   ],
   "rootCause": "The job had no timer.",

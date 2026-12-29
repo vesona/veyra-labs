@@ -29,6 +29,7 @@
       "id": "script",
       "type": "rhcsa_depth_script_copy",
       "label": "keep-configs copies the .conf files and prints how many",
+      "ifNotMet": "Try the script on a folder that holds other files too, and on a folder that does not exist. It must print one number and nothing else.",
       "args": {
         "path": "/usr/local/bin/keep-configs"
       }

@@ -69,7 +69,7 @@
   "hints": [
     "Niceness is how much a program gives way to others: a higher number means lower priority. A change to a running process is one thing. What happens to it at the next restart?",
     "The priority has to be part of the service. A unit can say which niceness it starts with.",
-    "Add `Nice={nice}` under [Service], in a drop-in folder `/etc/systemd/system/{name}.service.d/`. Then reload systemd and restart the service.",
+    "`sudo systemctl edit {name}` opens a small file with settings added to the unit. Niceness belongs under [Service]. A running service uses it only after a restart.",
     "sudo mkdir -p /etc/systemd/system/{name}.service.d && printf '[Service]\\nNice={nice}\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf && sudo systemctl daemon-reload && sudo systemctl restart {name}"
   ],
   "rootCause": "The service started with the normal priority because nothing in its unit said otherwise.",

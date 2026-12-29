@@ -45,6 +45,7 @@
       "id": "results",
       "type": "rhcsa_depth_lines_are",
       "label": "results.txt holds only the results",
+      "ifNotMet": "Read the file with `sudo cat`. A program writes its results and its warnings to two different streams.",
       "args": {
         "path": "/root/results.txt",
         "lines": "shelf+1+counted,shelf+2+counted,shelf+3+counted"
@@ -54,6 +55,7 @@
       "id": "warnings",
       "type": "rhcsa_depth_lines_are",
       "label": "warnings.txt holds only the warnings",
+      "ifNotMet": "Read the file with `sudo cat`. A program writes its results and its warnings to two different streams.",
       "args": {
         "path": "/root/warnings.txt",
         "lines": "warning:+shelf+1+has+no+label,warning:+shelf+2+has+no+label,warning:+shelf+3+has+no+label"
@@ -63,6 +65,7 @@
       "id": "added",
       "type": "rhcsa_depth_line",
       "label": "The log has the new results",
+      "ifNotMet": "Read the log with `sudo cat`. It should hold the older run, and after it the results and the warnings of the new one.",
       "args": {
         "path": "/root/{name}.log",
         "text": "shelf+3+counted"
@@ -72,6 +75,7 @@
       "id": "both",
       "type": "rhcsa_depth_line",
       "label": "The log has the new warnings",
+      "ifNotMet": "Read the log with `sudo cat`. It should hold the older run, and after it the results and the warnings of the new one.",
       "args": {
         "path": "/root/{name}.log",
         "text": "warning:+shelf+3+has+no+label"
@@ -81,6 +85,7 @@
       "id": "older",
       "type": "rhcsa_depth_line",
       "label": "The older run is still in the log",
+      "ifNotMet": "Read the log with `sudo cat`. It should hold the older run, and after it the results and the warnings of the new one.",
       "args": {
         "path": "/root/{name}.log",
         "text": "shelf+9+counted"

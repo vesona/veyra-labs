@@ -23,7 +23,9 @@
       "6379"
     ]
   },
-  "lessons": ["rocky-firewalld"],
+  "lessons": [
+    "rocky-firewalld"
+  ],
   "ticket": "A program on servera will use TCP port {port}. Only the network 192.168.50.0/24 may reach it. Everybody else must be kept out. SSH must keep working for everyone, and all of it must hold after a restart.",
   "operations": [
     {
@@ -35,6 +37,7 @@
       "id": "inside",
       "type": "rhcsa_network_firewall_open",
       "label": "192.168.50.0/24 can reach port {port}",
+      "ifNotMet": "`sudo firewall-cmd --list-all` shows what is open now, and with `--permanent` what will be open after a restart. Check the number, the protocol and the addresses that are let in.",
       "args": {
         "port": "{port}",
         "from": "192.168.50.77"
@@ -44,6 +47,7 @@
       "id": "outside",
       "type": "rhcsa_network_firewall_closed",
       "label": "Other networks cannot reach port {port}",
+      "ifNotMet": "`sudo firewall-cmd --list-all` shows what is open now, and with `--permanent` what will be open after a restart. Compare both with the ticket.",
       "args": {
         "port": "{port}",
         "from": "172.25.250.11"
@@ -51,9 +55,21 @@
       "collateral": true
     },
     {
+      "id": "near",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "A network with a similar address cannot reach port {port}",
+      "args": {
+        "port": "{port}",
+        "from": "192.168.60.77"
+      },
+      "collateral": true,
+      "ifNotMet": "More addresses are let in than the ticket names. Compare the prefix length in your rule with the one in the ticket."
+    },
+    {
       "id": "sshin",
       "type": "rhcsa_network_firewall_open",
       "label": "SSH works from 192.168.50.0/24",
+      "ifNotMet": "`sudo firewall-cmd --list-all` shows what is open now, and with `--permanent` what will be open after a restart. Check the number, the protocol and the addresses that are let in.",
       "args": {
         "port": "22",
         "from": "192.168.50.77"
@@ -64,6 +80,7 @@
       "id": "ssh",
       "type": "rhcsa_network_firewall_open",
       "label": "SSH works from elsewhere",
+      "ifNotMet": "`sudo firewall-cmd --list-all` shows what is open now, and with `--permanent` what will be open after a restart. Check the number, the protocol and the addresses that are let in.",
       "args": {
         "port": "22",
         "from": "172.25.250.11"
@@ -74,12 +91,14 @@
       "id": "running",
       "type": "rhcsa_network_firewall_running",
       "label": "firewalld is on, now and at boot",
+      "ifNotMet": "`systemctl status firewalld` shows whether the firewall runs and starts at boot.",
       "collateral": true
     },
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. Look at what you wrote in the settings that are read at boot.",
       "collateral": true
     }
   ],

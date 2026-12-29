@@ -163,7 +163,7 @@ public sealed class QuestionTests : IDisposable
             new(q.Id, q.Skill, q.Difficulty, correct, DateTimeOffset.UtcNow, q.Prompt, "", q.Answer, "built-in", hinted);
         SkillState After(params QuestionAnswer[] answers) => Scoring.Skills([], library, answers).Single();
         var points = Scoring.Totals(library).Points;
-        double OutOf(double earned) => Math.Floor(1000 * earned / points + 1e-9) / 10;
+        double OutOf(double earned) => Math.Floor(10000 * earned / points + 1e-9) / 100;
 
         var all = After([.. bank.Select(q => Answered(q, true))]);
         // Everything in one topic is still only that topic's share of the whole.

@@ -73,6 +73,7 @@
       "id": "group",
       "type": "rhcsa_accounts_group",
       "label": "The group {new} has the group ID 3500",
+      "ifNotMet": "`getent group` with the name shows the group and its number.",
       "args": {
         "name": "{new}",
         "gid": "3500"
@@ -82,6 +83,7 @@
       "id": "renamed",
       "type": "rhcsa_depth_no_group",
       "label": "There is no group {old} any more",
+      "ifNotMet": "`getent group` with the name still shows the group.",
       "args": {
         "name": "{old}"
       }
@@ -90,6 +92,7 @@
       "id": "temp",
       "type": "rhcsa_depth_no_group",
       "label": "The group {temp} is gone",
+      "ifNotMet": "`getent group` with the name still shows the group.",
       "args": {
         "name": "{temp}"
       }
@@ -98,6 +101,7 @@
       "id": "member",
       "type": "rhcsa_accounts_member",
       "label": "{user} is in {new}",
+      "ifNotMet": "`id {user}` shows every group of the account.",
       "args": {
         "user": "{user}",
         "group": "{new}"
@@ -107,6 +111,7 @@
       "id": "finance",
       "type": "rhcsa_accounts_member",
       "label": "{user} is not in finance",
+      "ifNotMet": "`id {user}` shows every group of the account.",
       "args": {
         "user": "{user}",
         "group": "finance",
@@ -117,6 +122,7 @@
       "id": "kept",
       "type": "rhcsa_accounts_account",
       "label": "The account {user} is still there",
+      "ifNotMet": "`getent passwd {user}` shows nothing. The account itself was to stay.",
       "args": {
         "name": "{user}"
       },
@@ -129,7 +135,7 @@
   ],
   "hints": [
     "Change the group that exists. Do not make a second one.",
-    "There is one command to change a group, one to delete it, and one to manage its members.",
+    "Look at `groupmod --help`, `groupdel --help` and `gpasswd --help`.",
     "`groupmod` has options for a new name and a new ID. `gpasswd -d` takes one user out of one group.",
     "sudo groupmod -n {new} -g 3500 {old}; sudo groupdel {temp}; sudo gpasswd -d {user} finance"
   ],

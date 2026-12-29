@@ -51,8 +51,8 @@
     },
     {
       "id": "named",
-      "type": "rhcsa_system_file_has",
-      "label": "/root/hog.txt names the program", "ifNotMet": "`sudo cat /root/hog.txt`. It should hold the program's name as `ps` shows it.",
+      "type": "rhcsa_system_file_names",
+      "label": "/root/hog.txt holds one line that names the program", "ifNotMet": "`sudo cat /root/hog.txt`. It should hold only the program's name, as `ps` shows it, not a whole list.",
       "args": {
         "path": "/root/hog.txt",
         "text": "{name}"
@@ -75,7 +75,7 @@
   "hints": [
     "Which program is at the top when the list is sorted by processor use?",
     "top, or `ps aux --sort=-%cpu | head`, shows it. Then find out what starts it: `systemctl status NAME`.",
-    "It is a service called {name}. Killing the process is not enough, because it starts again at boot. Disable the service.",
+    "Killing the process is not enough, because its service starts it again at boot. One systemctl command can stop a service and keep it from starting.",
     "sudo systemctl disable --now {name} && echo {name} | sudo tee /root/hog.txt"
   ],
   "rootCause": "A service called {name} ran an endless loop and was enabled, so it started at every boot.",

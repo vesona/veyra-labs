@@ -23,7 +23,7 @@
       "title": "su and the difference a dash makes",
       "text": [
         "`su NAME` starts a shell as another user and asks for **that user's** password. With no name it means root. If root has no password, `su -` always fails: use `sudo -i` instead. Root can switch to anyone without a password, which is what `sudo su - NAME` makes use of.",
-        "`su - NAME` (the same as `su -l`) gives a **login shell**: the user's own environment and home folder, as if they had just logged in. Plain `su NAME` keeps much of your environment and leaves you in the same folder. Use the dash unless you have a reason not to. `su - NAME -c 'COMMAND'` runs one command and comes back."
+        "`su - NAME` (the same as `su -l`) gives a **login shell**: the user's own home folder and **environment** (settings the shell carries, such as `PATH`, the list of folders it searches for programs), as if they had just logged in. Plain `su NAME` keeps much of your environment and leaves you in the same folder. Use the dash unless you have a reason not to. `su - NAME -c 'COMMAND'` runs one command and comes back."
       ],
       "walk": [
         {
@@ -52,7 +52,7 @@
         },
         {
           "command": "su - omar -c id",
-          "output": "Password: su: Authentication failure",
+          "output": "Password: \nsu: Authentication failure",
           "note": "The password given did not match."
         }
       ]
@@ -61,7 +61,7 @@
       "title": "Checking a user's access",
       "text": [
         "Switching is the best way to test your work. After you set up a user, a group or a folder, become that user and try the thing: `su - NAME`, then `id`, then the command. To prove that somebody can really log in, run `su - NAME` from an ordinary account, or `ssh NAME@localhost`, and type the password. Testing as root proves little, because root passes most permission checks.",
-        "Stack depth matters: every `su` opens a shell inside the last one. Type `exit` to go back instead of running `su` again."
+        "Each `su` opens a new shell inside the last one. Type `exit` to go back instead of running `su` again."
       ]
     }
   ],

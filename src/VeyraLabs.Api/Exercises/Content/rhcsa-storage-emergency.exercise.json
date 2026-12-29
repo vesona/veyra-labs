@@ -16,7 +16,7 @@
     "storage",
     "boot-process"
   ],
-  "ticket": "After the last change, the server restarts into emergency mode and nobody can reach it. You are on its console as root. Make it start normally again. The folder /{folder} is not needed until its disk arrives.",
+  "ticket": "After the last change, the server restarts into emergency mode and nobody can reach it. You are on its console as root. The disk for /{folder} has not arrived yet. Make the server start normally without it.",
   "variables": {
     "folder": [
       "archive",

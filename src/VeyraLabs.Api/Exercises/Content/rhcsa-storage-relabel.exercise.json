@@ -44,6 +44,7 @@
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "/data is mounted by the label {label} after a restart",
+      "ifNotMet": "If the server did not start, look at the last check first. `findmnt` shows what is mounted where, and `lsblk -f` the UUID and label of each file system. Compare them with the line in `/etc/fstab`.",
       "args": {
         "folder": "/data",
         "fs": "xfs",
@@ -56,6 +57,7 @@
       "id": "file",
       "type": "rhcsa_storage_file",
       "label": "The files on /data are still there",
+      "ifNotMet": "A file that was there before is missing. `ls /data` shows what is left.",
       "args": {
         "folder": "/data",
         "file": "report.txt"
@@ -66,6 +68,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. `sudo findmnt --verify` checks `/etc/fstab`.",
       "collateral": true
     }
   ],
@@ -74,7 +77,7 @@
   ],
   "hints": [
     "A label can be written on a file system that already holds data, without formatting it.",
-    "Each file system has its own tool for this. For XFS it must not be mounted while you do it.",
+    "Each filesystem has its own tool for this. For XFS read `man xfs_admin`. The filesystem must not be mounted while you do it.",
     "Unmount `/data`, set the label with `xfs_admin -L`, change the first field of the line in `/etc/fstab` to `LABEL=`, then `mount -a`.",
     "sudo umount /data; sudo xfs_admin -L {label} /dev/vg0/data; in /etc/fstab write LABEL={label} for /data; sudo mount -a"
   ],

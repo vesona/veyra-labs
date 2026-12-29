@@ -1,0 +1,25 @@
+{
+  "fix": [
+    {
+      "name": "groups added afterwards",
+      "run": [
+        "sudo pvcreate /dev/vdc",
+        "sudo vgcreate --physicalextentsize 16M vgteam /dev/vdc",
+        "sudo lvcreate --extents {count} --name work vgteam",
+        "sudo mkfs -t xfs /dev/vgteam/work",
+        "sudo mkdir -p /srv/team",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgteam/work) /srv/team xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo mount /srv/team",
+        "sudo groupadd --gid {gid} {group}",
+        "sudo useradd {one}",
+        "sudo useradd {two}",
+        "sudo usermod -aG {group} {one}",
+        "sudo gpasswd -a {two} {group}",
+        "sudo passwd -x {days} {one}",
+        "sudo chown :{group} /srv/team",
+        "sudo chmod g+ws,o= /srv/team",
+        "echo '00 07 * * mon-fri /usr/local/bin/team-note' | sudo crontab -u {one} -"
+      ]
+    }
+  ]
+}

@@ -26,12 +26,12 @@
     {
       "id": "sent",
       "type": "rhcsa_tools_sent_reports",
-      "label": "serverb has the reports with their times"
+      "label": "serverb has the reports with their times", "ifNotMet": "Look on serverb with ssh student@serverb ls -l reports. The folder's contents belong directly in reports, with the old times. scp needs an option to keep times and another for folders."
     },
     {
       "id": "fetched",
       "type": "rhcsa_tools_fetched",
-      "label": "inventory.txt is in incoming"
+      "label": "inventory.txt is in incoming", "ifNotMet": "ls -l ~/incoming shows what arrived."
     }
   ],
   "learningObjectives": [

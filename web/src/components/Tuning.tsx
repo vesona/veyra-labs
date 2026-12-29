@@ -26,8 +26,8 @@ export default function Tuning() {
     <>
       <Section title="Rule tuning" aside="No VM needed.">
         <p className="reading">
-          A detection rule that never misses is usually unbearable to work with. Change a rule, run it over several days of
-          logs, and find settings that meet the goal. Any settings that do are right.
+          A detection rule that never misses often raises too many false alarms. Change a rule, run it on several days of
+          logs, and find settings that meet the goal. Any settings that meet it are right.
         </p>
         <p className="mt-2 text-sm text-muted">New to this? <Link to="/learn/tuning-rules" className="link">Read the short lesson.</Link></p>
         {!data.available && <p className="note mt-3 text-sm [--note:var(--warn)]">This needs Veyra, which this copy of Veyra Labs was built without.</p>}

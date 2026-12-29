@@ -141,7 +141,8 @@ public sealed class LessonService(Store store, ExerciseLibrary library)
             .ToArray();
         var checks = lesson.Checks.Select(c => new CheckQuestion(c.Id, c.Prompt,
             c.Wrong.Append(c.Answer).OrderBy(_ => Random.Shared.Next()).ToArray())).ToArray();
-        var course = LessonLibrary.For(lesson.Os);
+        // A lesson of the RHCSA plan leads to the next one of its day. After the last one come the day's tasks.
+        var course = RhcsaStudy.Plan.Days.FirstOrDefault(d => d.Lessons?.Contains(id) == true)?.Lessons!.Select(Get).ToArray() ?? LessonLibrary.For(lesson.Os);
         var index = Array.IndexOf(course, lesson);
         return new(lesson.Id, lesson.Title, lesson.Skill, lesson.Difficulty, lesson.Minutes, lesson.Summary, lesson.Parts, checks, practice,
             lesson.After.Select(a => new LessonLink(a, Get(a).Title)).ToArray(),

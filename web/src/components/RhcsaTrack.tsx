@@ -82,11 +82,12 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
       const l = lessons.lessons.find((x) => x.id === id)
       return l ? [{ id, kind: 'Read', title: l.title, to: `/learn/${id}`, done: l.completed }] : []
     }),
+    // A mock exam comes before the day's tasks, while the learner is fresh.
+    ...all.filter((e) => e.id === day.exam).map((e): Item => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
     ...(day.tasks ?? []).flatMap((id): Item[] => {
       const e = tasks.find((x) => x.id === id), open = openAttempt(id)
       return e ? [{ id, kind: 'Do', title: e.title, to: open ? `/attempts/${open.id}` : taskLink(id), done: e.solved, level: e.difficulty }] : []
     }),
-    ...all.filter((e) => e.id === day.exam).map((e): Item => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
   ]
   // The plan goes by what is done, not by the calendar: the day is the first one with something left.
   const days = track.days.map(itemsOf)

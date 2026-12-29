@@ -263,7 +263,7 @@
   },
   {
    "title": "First mock exam",
-   "note": "Take the exam first, then read what you missed and do those topics again.",
+   "note": "Read these three, then take the exam. After it, do the topics you missed again.",
    "lessons": [
     "rhcsa-exam-habits",
     "rocky-web-server",

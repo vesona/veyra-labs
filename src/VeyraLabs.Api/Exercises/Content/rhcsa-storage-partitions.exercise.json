@@ -40,7 +40,7 @@
       "args": {
         "disk": "{disk}"
       },
-      "ifNotMet": "sudo parted /dev/vdb print shows the table type on the Partition Table line. msdos means the old MBR format. On an empty disk fdisk starts that format unless you press g first."
+      "ifNotMet": "sudo parted /dev/{disk} print shows the table type on the Partition Table line. msdos means the old MBR format. On an empty disk fdisk starts that format unless you press g first."
     },
     {
       "id": "data",
@@ -52,7 +52,7 @@
         "min": "{min}",
         "max": "{max}"
       },
-      "ifNotMet": "sudo parted /dev/vdb print lists each partition with its size. lsblk /dev/vdb shows the same in GiB."
+      "ifNotMet": "sudo parted /dev/{disk} print lists each partition with its size. lsblk /dev/{disk} shows the same in GiB."
     },
     {
       "id": "swap",
@@ -64,7 +64,7 @@
         "min": "500",
         "max": "520"
       },
-      "ifNotMet": "sudo parted /dev/vdb print shows the size and whether the partition is marked as swap. A new partition gets the Linux filesystem type until you change it."
+      "ifNotMet": "sudo parted /dev/{disk} print shows the size and whether the partition is marked as swap. A new partition gets the Linux filesystem type until you change it."
     },
     {
       "id": "boots",

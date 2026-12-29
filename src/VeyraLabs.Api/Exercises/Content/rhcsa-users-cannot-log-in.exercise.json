@@ -84,7 +84,7 @@
         "owner": "{user}"
       },
       "collateral": true,
-      "ifNotMet": "ls -la on his home folder shows what is there."
+      "ifNotMet": "sudo ls -la /home/{user} shows what is there."
     }
   ],
   "learningObjectives": [
@@ -101,7 +101,7 @@
   "takeaways": [
     "passwd -S shows L for a locked password; chage -l shows the account end date; getent passwd shows the shell.",
     "Each must be fixed separately.",
-    "Prove it: how do you know he can get in, and not only that one fault is gone? su - {user} from an ordinary account, then passwd -S, chage -l and getent passwd."
+    "Prove it: how do you know {user} can get in, and not only that one fault is gone? su - {user} from an ordinary account, then passwd -S, chage -l and getent passwd."
   ],
   "cause": "Locked password, expired account and no login shell",
   "causeOthers": [

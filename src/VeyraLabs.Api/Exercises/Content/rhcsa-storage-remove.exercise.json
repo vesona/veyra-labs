@@ -60,7 +60,7 @@
       "args": {
         "folder": "/{where}"
       },
-      "ifNotMet": "If the server did not start, look at the last check first. findmnt /scratch and grep scratch /etc/fstab show what is left."
+      "ifNotMet": "If the server did not start, look at the last check first. findmnt /{where} and grep {where} /etc/fstab show what is left."
     },
     {
       "id": "group",

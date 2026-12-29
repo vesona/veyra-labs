@@ -154,7 +154,7 @@
         "path": "/usr/local/bin/release-report",
         "file": "/srv/releases/release.log"
       },
-      "ifNotMet": "Run the script as daniel and read the error. ls -l shows who may write the log."
+      "ifNotMet": "Run the script as {new} and read the error. ls -l shows who may write the log."
     },
     {
       "id": "history",
@@ -175,7 +175,7 @@
         "user": "{old}",
         "path": "/usr/local/bin/release-report"
       },
-      "ifNotMet": "sudo crontab -u priya -l should no longer list the report."
+      "ifNotMet": "sudo crontab -u {old} -l should no longer list the report."
     },
     {
       "id": "closed",

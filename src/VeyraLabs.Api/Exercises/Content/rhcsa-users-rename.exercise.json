@@ -77,12 +77,12 @@
       "args": {
         "user": "{old}"
       },
-      "ifNotMet": "getent passwd pat should print nothing."
+      "ifNotMet": "getent passwd {old} should print nothing."
     },
     {
       "id": "files",
       "type": "rhcsa_accounts_file",
-      "label": "Her files moved with her",
+      "label": "The files moved to the new home folder",
       "args": {
         "path": "/home/{new}/budget.txt",
         "owner": "{new}"
@@ -92,7 +92,7 @@
     {
       "id": "docs",
       "type": "rhcsa_accounts_member",
-      "label": "She is in docs",
+      "label": "{new} is in docs",
       "args": {
         "user": "{new}",
         "group": "docs"
@@ -102,7 +102,7 @@
     {
       "id": "finance",
       "type": "rhcsa_accounts_member",
-      "label": "She is still in finance",
+      "label": "{new} is still in finance",
       "args": {
         "user": "{new}",
         "group": "finance"
@@ -112,7 +112,7 @@
     {
       "id": "password",
       "type": "rhcsa_accounts_password",
-      "label": "Her password is unchanged",
+      "label": "The password is unchanged",
       "args": {
         "user": "{new}",
         "password": "Amber-Field-42"

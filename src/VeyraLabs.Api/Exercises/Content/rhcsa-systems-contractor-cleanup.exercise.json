@@ -107,7 +107,7 @@
       "args": {
         "name": "{program}"
       },
-      "ifNotMet": "ps -u rowan shows what runs. If it comes back, something starts it: a service or a scheduled job."
+      "ifNotMet": "ps -u {user} shows what runs. If it comes back, something starts it: a service or a scheduled job."
     },
     {
       "id": "scheduled",
@@ -116,7 +116,7 @@
       "args": {
         "user": "{user}"
       },
-      "ifNotMet": "There are two ways to schedule: sudo crontab -u rowan -l and sudo atq."
+      "ifNotMet": "There are two ways to schedule: sudo crontab -u {user} -l and sudo atq."
     },
     {
       "id": "deploy",
@@ -149,7 +149,7 @@
         "command": "/usr/bin/systemctl",
         "allowed": "no"
       },
-      "ifNotMet": "sudo -l -U rowan shows what is left. Rules can name a user or a group."
+      "ifNotMet": "sudo -l -U {user} shows what is left. Rules can name a user or a group."
     },
     {
       "id": "account",
@@ -164,12 +164,12 @@
     {
       "id": "files",
       "type": "rhcsa_accounts_file",
-      "label": "His files are still there",
+      "label": "The files in /home/{user} are still there",
       "args": {
         "path": "/home/{user}/notes.txt"
       },
       "collateral": true,
-      "ifNotMet": "ls -la on his home folder shows what is there."
+      "ifNotMet": "sudo ls -la /home/{user} shows what is there."
     },
     {
       "id": "sudoers",
@@ -185,16 +185,16 @@
     "Take away one group and keep the others"
   ],
   "hints": [
-    "Make a list first: what is {user} running, what will start later, and what may he do?",
-    "There is more than one way to schedule work. Look at his processes, both kinds of scheduled job, his groups and the files in /etc/sudoers.d.",
-    "Remove his crontab and his waiting one-time job, end his processes, lock and expire the account, take him out of deploy only, and remove his sudo rule.",
+    "Make a list first: what is {user} running, what will start later, and what may that account do?",
+    "There is more than one way to schedule work. Look at the processes, both kinds of scheduled job, the groups and the files in /etc/sudoers.d.",
+    "Remove the crontab and the waiting one-time job, end the processes, lock and expire the account, take it out of deploy only, and remove the sudo rule.",
     "sudo crontab -r -u {user}; sudo atq and atrm; sudo pkill -9 -u {user}; sudo usermod -L -e 1 {user}; sudo gpasswd -d {user} deploy; sudo rm /etc/sudoers.d/{user}"
   ],
   "rootCause": "{user} still had a program started at boot, a waiting job, a group and a sudo rule.",
   "takeaways": [
     "Locking a password stops neither running programs nor scheduled jobs.",
     "gpasswd -d takes away one group; usermod -G without -a replaces the whole list.",
-    "Prove it: how do you know nothing of his comes back? pgrep -u {user} after a restart, sudo crontab -u {user} -l, sudo atq, id {user} and sudo -l -U {user}."
+    "Prove it: how do you know that nothing comes back? pgrep -u {user} after a restart, sudo crontab -u {user} -l, sudo atq, id {user} and sudo -l -U {user}."
   ],
   "cause": "The account was left with work and rights of its own",
   "causeOthers": [

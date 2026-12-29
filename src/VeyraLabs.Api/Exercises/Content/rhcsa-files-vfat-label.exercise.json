@@ -54,7 +54,7 @@
         "min": "{min}",
         "max": "{max}"
       },
-      "ifNotMet": "sudo parted /dev/vdb print shows the partitions and their sizes. If the server did not start, look at the last check first."
+      "ifNotMet": "sudo parted /dev/{disk} print shows the partitions and their sizes. If the server did not start, look at the last check first."
     },
     {
       "id": "mounted",

@@ -86,7 +86,7 @@
         "hour": "{hour}",
         "days": "0-6"
       },
-      "ifNotMet": "sudo crontab -u mara -l shows the line, with minute before hour. systemctl is-enabled and is-active show the scheduler."
+      "ifNotMet": "sudo crontab -u {user} -l shows the line, with minute before hour. systemctl is-enabled and is-active show the scheduler."
     },
     {
       "id": "runs",
@@ -97,7 +97,7 @@
         "path": "/usr/local/bin/sales-report",
         "file": "/var/log/sales/report.log"
       },
-      "ifNotMet": "Run the command from the table as mara and read the error. ls -l on the script and the log folder shows what she may do."
+      "ifNotMet": "Run the command from the table as {user} and read the error. ls -l on the script and the log folder shows what that account may do."
     },
     {
       "id": "folder",

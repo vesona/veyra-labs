@@ -61,7 +61,7 @@
         "fs": "ext4",
         "device": "{group}/{volume}"
       },
-      "ifNotMet": "sudo blkid shows the filesystem on the volume. Check the type in the /etc/fstab line, then run sudo mount -a and findmnt /srv/logs."
+      "ifNotMet": "sudo blkid shows the filesystem on the volume. Check the type in the /etc/fstab line, then run sudo mount -a and findmnt /srv/{folder}."
     },
     {
       "id": "boots",

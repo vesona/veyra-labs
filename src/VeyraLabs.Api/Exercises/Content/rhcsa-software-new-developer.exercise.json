@@ -144,7 +144,7 @@
         "user": "{who}",
         "password": "{password}"
       },
-      "ifNotMet": "su - noa asks for the password, so you can try it."
+      "ifNotMet": "su - {who} asks for the password, so you can try it."
     },
     {
       "id": "change",
@@ -175,7 +175,7 @@
         "command": "/usr/sbin/tuned-adm",
         "nopasswd": "yes"
       },
-      "ifNotMet": "sudo -l -U noa lists what noa may run."
+      "ifNotMet": "sudo -l -U {who} lists what {who} may run."
     },
     {
       "id": "shellroot",
@@ -186,7 +186,7 @@
         "command": "/usr/bin/bash",
         "allowed": "no"
       },
-      "ifNotMet": "sudo -l -U noa should list only the one command."
+      "ifNotMet": "sudo -l -U {who} should list only the one command."
     },
     {
       "id": "sudoers",

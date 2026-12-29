@@ -2,7 +2,7 @@
  * The jobs on the practice server. Each starts from the company in working order with a few things changed, and is
  * graded on the state it is left in, so any way of getting there passes. A `safety` check is one that a shortcut fails.
  */
-import { DOMAIN, ROOT, access, company, findGroup, findUser, folderAcl, group, leasable, memberOf, num, ou, person, policyFor, type Server } from './model'
+import { DOMAIN, PASSED_ON, ROOT, access, company, findGroup, findUser, folderAcl, group, leasable, memberOf, num, ou, person, policyFor, reachOf, type Server } from './model'
 import { resolve } from './network'
 
 export type Task = { name: string; ok: (s: Server) => boolean; why: string; safety?: boolean }
@@ -110,6 +110,10 @@ const share: Job = {
   tasks: [
     task('The share HR points at D:\\Shares\\HR', (s) => !!hrShare(s), 'There is no share with this name on this folder.'),
     task('The HR team can read and change files', (s) => ['lucy.evans', 'marek.nowak'].every((u) => { const r = can(s, u); return r === 'change' || r === 'full' }), 'Somebody in HR cannot change files over the network. Both the share and the folder must allow it.'),
+    task('What is put in the folder can be changed too', (s) => {
+      const path = folder(s), it = path ? s.folders[path] : undefined
+      return !!it && (!it.acl['DL-HR-Modify'] || reachOf(it, 'DL-HR-Modify') === PASSED_ON)
+    }, 'The entry for DL-HR-Modify counts for the folder alone. Files and folders made inside do not get it. icacls shows (OI)(CI) on an entry that is passed on.'),
     task('Nobody else gets in over the network', (s) => !!hrShare(s) && ['nina.cole', 'omar.haddad'].every((u) => !can(s, u)), 'People outside HR can open the share.', true),
     task('Nobody else gets in at the server either', (s) => !!folder(s) && Object.keys(folderAcl(s, folder(s)!)).every((who) => ['SYSTEM', 'Administrators', 'Domain Admins', 'DL-HR-Modify'].includes(who)), 'The folder itself still lets others in. Anyone signed in at the server does not pass through the share’s list.', true),
     task('Permission is given through DL-HR-Modify', (s) => {

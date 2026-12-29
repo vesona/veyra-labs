@@ -303,3 +303,16 @@ test('the Domain Controllers unit is listed and takes a link', () => {
   expect(result.out).toContain('Domain Controllers')
   expect(result.server.gpos.Dc.links).toEqual(['OU=Domain Controllers,DC=corp,DC=example'])
 })
+
+test('HR share: an entry for the folder alone does not reach the files inside', () => {
+  const lines = (entry: string) => [
+    ...groups,
+    `icacls D:\\Shares\\HR /inheritance:r /grant ${entry} "Administrators:(OI)(CI)F"`,
+    'New-SmbShare HR D:\\Shares\\HR -ChangeAccess DL-HR-Modify',
+  ]
+  const alone = type('hr-share', [...lines('DL-HR-Modify:M'), 'icacls D:\\Shares\\HR'])
+  expect(alone.failed).toEqual(['What is put in the folder can be changed too'])
+  expect(alone.out).toContain('CORP\\DL-HR-Modify:(M)')
+  // Granting it again, passed on this time, is enough.
+  solves('hr-share', [...lines('DL-HR-Modify:M'), 'icacls D:\\Shares\\HR /grant DL-HR-Modify:(OI)(CI)M'])
+})

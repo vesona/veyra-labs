@@ -24,8 +24,13 @@ export type DhcpScope = {
 export type Right = 'read' | 'change' | 'full'
 export type Acl = Record<string, Right>
 export type Share = { path: string; access: Acl; abe: boolean }
-/** `inherit` means the folder also takes its parent's entries. `acl` holds its own. */
-export type Folder = { inherit: boolean; acl: Acl }
+/**
+ * `inherit` means the folder also takes its parent's entries. `acl` holds its own. An entry normally passes to files and
+ * folders inside; `reach` holds the icacls flags of the ones given with other flags, and is empty for this folder only.
+ */
+export type Folder = { inherit: boolean; acl: Acl; reach?: Record<string, string> }
+/** The icacls flags of an entry that passes to files (OI) and to folders (CI) inside. */
+export const PASSED_ON = '(OI)(CI)'
 export type GpoValue = { key: string; name: string; type: string; value: string }
 /** `linked` numbers each link as it is made, by place: a place's links keep the order they were added in. */
 export type Gpo = { comment?: string; links: string[]; linked?: Record<string, number>; values: GpoValue[] }
@@ -138,12 +143,16 @@ export const parentOf = (path: string) => {
   return cut.length < 3 ? `${path.slice(0, 2)}\\` : cut
 }
 
+/** The icacls flags of one of a folder's entries. */
+export const reachOf = (folder: Folder, who: string) => folder.reach?.[who] ?? PASSED_ON
+
 /** A folder's entries, with those it takes from above. */
 export function folderAcl(s: Server, path: string): Acl {
   const folder = s.folders[path]
   if (!folder) return {}
   if (!folder.inherit || parentOf(path) === path) return folder.acl
-  const above = folderAcl(s, parentOf(path))
+  const parent = s.folders[parentOf(path)]
+  const above = Object.fromEntries(Object.entries(folderAcl(s, parentOf(path))).filter(([who]) => !parent?.acl[who] || reachOf(parent, who).includes('(CI)')))
   return Object.fromEntries([...new Set([...Object.keys(above), ...Object.keys(folder.acl)])].map((who) => [who, best([above[who], folder.acl[who]])!]))
 }
 

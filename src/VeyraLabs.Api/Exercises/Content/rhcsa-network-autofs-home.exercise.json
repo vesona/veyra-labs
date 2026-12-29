@@ -1,0 +1,119 @@
+{
+  "id": "rhcsa-network-autofs-home",
+  "os": "rocky",
+  "version": 1,
+  "title": "Home folders that come from serverb",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 25,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking",
+    "filesystems"
+  ],
+  "ticket": "The users {one} and {two} have their home folders on serverb, under /export/home, but their home here is /rhome/{one} and /rhome/{two}. Set up autofs so that each home folder appears under /rhome when it is used, also after a restart. One entry must serve both users and any added later. The autofs package is installed, and serverb already shares /export/home.",
+  "variables": {
+    "one": [
+      "remoteuser1",
+      "intern1",
+      "auditor1"
+    ],
+    "two": [
+      "remoteuser2",
+      "intern2",
+      "auditor2"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/export/home"
+      }
+    },
+    {
+      "op": "rhcsa_network_remote_home",
+      "args": {
+        "user": "{one}",
+        "base": "/export/home"
+      }
+    },
+    {
+      "op": "rhcsa_network_remote_home",
+      "args": {
+        "user": "{two}",
+        "base": "/export/home"
+      }
+    },
+    {
+      "op": "rhcsa_network_remote_home",
+      "args": {
+        "user": "newstarter",
+        "base": "/export/home"
+      }
+    },
+    {
+      "op": "rhcsa_network_autofs_installed"
+    }
+  ],
+  "checks": [
+    {
+      "id": "one",
+      "type": "rhcsa_network_automounted",
+      "label": "/rhome/{one} mounts itself when used",
+      "args": {
+        "target": "/rhome/{one}",
+        "source": "serverb:/export/home/{one}"
+      }
+    },
+    {
+      "id": "two",
+      "type": "rhcsa_network_automounted",
+      "label": "/rhome/{two} mounts itself when used",
+      "args": {
+        "target": "/rhome/{two}",
+        "source": "serverb:/export/home/{two}"
+      }
+    },
+    {
+      "id": "later",
+      "type": "rhcsa_network_automounted",
+      "label": "A user the ticket does not name gets a home too",
+      "args": {
+        "target": "/rhome/newstarter",
+        "source": "serverb:/export/home/newstarter"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Write an indirect wildcard map"
+  ],
+  "hints": [
+    "One line can serve every name under a folder.",
+    "An indirect map watches a folder; its keys are the names inside.",
+    "A star stands for any name, and an ampersand in the source is replaced by it.",
+    "echo '/rhome /etc/auto.rhome' | sudo tee /etc/auto.master.d/rhome.autofs; echo '* -rw serverb:/export/home/&' | sudo tee /etc/auto.rhome; sudo systemctl enable --now autofs"
+  ],
+  "rootCause": "Nothing was broken.",
+  "takeaways": [
+    "With an indirect map, ls /rhome shows only what is mounted already.",
+    "Prove it: how do you know any user will work? ls /rhome/{one}, ls /rhome/{two}, findmnt -t nfs4."
+  ],
+  "cause": "A wildcard map",
+  "solution": [
+    "echo '/rhome /etc/auto.rhome' | sudo tee /etc/auto.master.d/rhome.autofs",
+    "echo '* -rw serverb:/export/home/&' | sudo tee /etc/auto.rhome",
+    "sudo systemctl enable --now autofs"
+  ]
+}

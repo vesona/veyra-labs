@@ -1,0 +1,87 @@
+{
+  "id": "rhcsa-network-ssh-broken",
+  "os": "rocky",
+  "version": 1,
+  "title": "The key is there but serverb still asks for a password",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 25,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking",
+    "linux-permissions"
+  ],
+  "ticket": "Key sign-in from student on servera to {user} on serverb should work, but it asks for a password. The key was set up last week. Find out why and fix it. The password of {user} on serverb is redhat-lab.",
+  "variables": {
+    "user": [
+      "operator1",
+      "backup1",
+      "deploy1"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_network_remote_user",
+      "args": {
+        "user": "{user}"
+      }
+    },
+    {
+      "op": "rhcsa_network_key_setup",
+      "args": {
+        "user": "student",
+        "to": "{user}"
+      }
+    },
+    {
+      "op": "rhcsa_network_remote_mode",
+      "args": {
+        "user": "{user}",
+        "path": "/home/{user}/.ssh/authorized_keys",
+        "mode": "666"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "login",
+      "type": "rhcsa_network_key_login",
+      "label": "student signs in to {user}@serverb with a key",
+      "args": {
+        "user": "student",
+        "to": "{user}"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Find why key authentication is refused",
+    "Know which permissions SSH insists on"
+  ],
+  "hints": [
+    "The server side decides whether it trusts a key file. It writes down why it refused.",
+    "Look on serverb: who can write the files that say who may sign in?",
+    "sshd ignores authorized_keys when others can change it, or the folders above it.",
+    "ssh {user}@serverb chmod 600 .ssh/authorized_keys"
+  ],
+  "rootCause": "authorized_keys could be changed by anyone, so sshd did not trust it.",
+  "takeaways": [
+    "~/.ssh is 700 and authorized_keys 600; the home folder must not be writable by others.",
+    "Prove it: how do you know the key is used now? ssh -o BatchMode=yes {user}@serverb id."
+  ],
+  "cause": "A key file that others could write",
+  "solution": [
+    "ssh {user}@serverb chmod 600 .ssh/authorized_keys",
+    "redhat-lab"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "unsafe": [
+    {
+      "name": "not enabled at boot",
+      "run": [
+        "echo '/- /etc/auto.data' | sudo tee /etc/auto.master.d/data.autofs",
+        "echo '/data/{share} serverb:/shares/{share}' | sudo tee /etc/auto.data",
+        "sudo systemctl start autofs"
+      ],
+      "fails": [
+        "auto"
+      ]
+    }
+  ]
+}

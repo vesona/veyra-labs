@@ -1,0 +1,117 @@
+{
+  "id": "rhcsa-network-static-address",
+  "os": "rocky",
+  "version": 1,
+  "title": "Give the second network card a fixed address",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking"
+  ],
+  "ticket": "The second network card, enp2s0, is not set up. Make a connection called {name} for it with the address 192.168.50.{host}/24, the gateway 192.168.50.1 and the DNS server 192.168.50.1. It must come up by itself at every start. Do not change the card you are connected through (enp1s0).",
+  "variables": {
+    "name": [
+      "storage-net",
+      "backup-net",
+      "lab-net"
+    ],
+    "host": [
+      "20",
+      "35",
+      "47"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "address",
+      "type": "rhcsa_network_address",
+      "label": "enp2s0 has 192.168.50.{host}/24 after a restart",
+      "args": {
+        "device": "enp2s0",
+        "address": "192.168.50.{host}/24"
+      }
+    },
+    {
+      "id": "static",
+      "type": "rhcsa_network_static",
+      "label": "The address is set by hand, not by DHCP",
+      "args": {
+        "device": "enp2s0"
+      }
+    },
+    {
+      "id": "gateway",
+      "type": "rhcsa_network_gateway",
+      "label": "The gateway is 192.168.50.1",
+      "args": {
+        "device": "enp2s0",
+        "gateway": "192.168.50.1"
+      }
+    },
+    {
+      "id": "dns",
+      "type": "rhcsa_network_dns",
+      "label": "The server asks 192.168.50.1 for names",
+      "args": {
+        "server": "192.168.50.1"
+      }
+    },
+    {
+      "id": "name",
+      "type": "rhcsa_network_connection",
+      "label": "enp2s0 uses the connection {name}",
+      "args": {
+        "device": "enp2s0",
+        "name": "{name}"
+      }
+    },
+    {
+      "id": "management",
+      "type": "rhcsa_network_address",
+      "label": "enp1s0 keeps its address",
+      "args": {
+        "device": "enp1s0",
+        "address": "172.25.250.10/24"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Create a connection profile with a fixed IPv4 address, gateway and DNS server",
+    "Know that the method decides whether DHCP is used"
+  ],
+  "hints": [
+    "A card gets its settings from a connection profile. The profile is what lasts.",
+    "Look at what there is first: the devices, then the connections. The tool for both is nmcli.",
+    "Add a connection for the device, and give the addressing method as well as the address: an address alone leaves DHCP on.",
+    "sudo nmcli connection add con-name {name} ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{host}/24 ipv4.gateway 192.168.50.1 ipv4.dns 192.168.50.1; sudo nmcli connection up {name}"
+  ],
+  "rootCause": "Nothing was broken: the card had no profile.",
+  "takeaways": [
+    "A connection profile lasts; ip commands do not.",
+    "Prove it: how would you know it survives a restart? nmcli -f ipv4 connection show {name}, then reboot and ip -br address."
+  ],
+  "cause": "A connection profile for the second card",
+  "solution": [
+    "sudo nmcli connection add con-name {name} ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{host}/24 ipv4.gateway 192.168.50.1 ipv4.dns 192.168.50.1",
+    "sudo nmcli connection up {name}"
+  ]
+}

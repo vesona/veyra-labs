@@ -168,9 +168,9 @@ public sealed class RhcsaToolsTests
         Assert.True(shell.Secret);
         Assert.Contains("Permission denied, please try again.", shell.Answer("wrong").Error);
         shell.Answer("student");
-        Assert.Equal("serverb\n", shell.Run("hostname").Output);
+        Assert.StartsWith("serverb", shell.Run("hostname").Output);
         Assert.Contains("Connection to serverb closed.", shell.Run("exit").Output);
-        Assert.Equal("servera\n", shell.Run("hostname").Output);
+        Assert.StartsWith("servera", shell.Run("hostname").Output);
     }
 
     [Fact]

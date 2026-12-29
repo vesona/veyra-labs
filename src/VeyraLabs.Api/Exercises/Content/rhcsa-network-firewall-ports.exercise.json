@@ -1,0 +1,96 @@
+{
+  "id": "rhcsa-network-firewall-ports",
+  "os": "rocky",
+  "version": 1,
+  "title": "Let the web traffic in",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking",
+    "firewalld"
+  ],
+  "ticket": "A web server runs here on port {port}, but the other machine cannot reach it. Open it in the firewall so that it stays open. Also open the https service. SSH must keep working, and the firewall must stay on.",
+  "variables": {
+    "port": [
+      "8080",
+      "8008",
+      "8443"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_network_web",
+      "args": {
+        "port": "{port}",
+        "page": "intranet"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "web",
+      "type": "rhcsa_network_web",
+      "label": "serverb can read the page on port {port}",
+      "args": {
+        "port": "{port}",
+        "page": "intranet"
+      }
+    },
+    {
+      "id": "https",
+      "type": "rhcsa_network_firewall_open",
+      "label": "https is allowed in",
+      "args": {
+        "port": "443"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_network_firewall_open",
+      "label": "SSH is still allowed in",
+      "args": {
+        "port": "22"
+      },
+      "collateral": true
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_network_firewall_running",
+      "label": "firewalld is on, now and at boot",
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Open a port and a service permanently",
+    "Know the difference between runtime and permanent rules"
+  ],
+  "hints": [
+    "Try the page from the other machine first, so you know what failure looks like.",
+    "firewalld keeps two sets of rules: the ones in force and the ones it loads at start.",
+    "A rule added without the permanent flag is gone after a restart, and a permanent one is not in force until a reload.",
+    "sudo firewall-cmd --permanent --add-port={port}/tcp --add-service=https; sudo firewall-cmd --reload"
+  ],
+  "rootCause": "The firewall let only SSH and a few services in.",
+  "takeaways": [
+    "firewall-cmd --list-all shows what is in force; add --permanent to see what will load.",
+    "Prove it: how do you know the rule survives? firewall-cmd --reload, firewall-cmd --list-all, curl from serverb."
+  ],
+  "cause": "A port that was not open",
+  "solution": [
+    "sudo firewall-cmd --permanent --add-port={port}/tcp --add-service=https",
+    "sudo firewall-cmd --reload"
+  ]
+}

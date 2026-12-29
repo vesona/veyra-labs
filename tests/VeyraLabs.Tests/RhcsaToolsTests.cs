@@ -94,7 +94,8 @@ public sealed class RhcsaToolsTests
             "cd /root/restore", "tar xvf /root/old-release.tar.xz release/conf/settings.ini", "exit"] },
         { "rhcsa-files-links", ["sudo rm /opt/shop/current", "cd /opt/shop", "sudo ln -s ../../srv/data/releases/2027.01 current", "sudo ln /srv/data/prices.csv /root/prices-keep.csv", "cd", "ln -s /srv/data shop-data"] },
         { "rhcsa-files-team-folder", ["sudo -i", "groupadd editors", "gpasswd -a amira editors", "gpasswd -a bogdan editors", "mkdir /srv/editors", "chown :editors /srv/editors", "chmod u=rwx,g=rwxs,o=,+t /srv/editors", "exit"] },
-        { "rhcsa-security-ssh-keys", ["ssh-keygen -t rsa -b 4096", "", "", "", "ssh-copy-id serverb", "yes", "student"] },
+        { "rhcsa-security-ssh-keys", ["ssh-keygen -t rsa -b 4096", "/home/student/.ssh/backup", "", "", "ssh-copy-id -i .ssh/backup serverb", "yes", "student",
+            "printf 'Host vault\\nHostname serverb\\nIdentityFile ~/.ssh/backup\\n' > .ssh/config"] },
         { "rhcsa-security-ssh-copy", ["rsync -a /srv/reports/ serverb:reports/", "yes", "student", "rsync -av serverb:/srv/stock/inventory.txt incoming/", "student"] },
         { "rhcsa-security-ssh-root", ["ssh root@localhost", "yes", "redhat", "redhat", "redhat"] },
         { "rhcsa-tools-nightly-backup", ["sudo -i", "useradd -s /sbin/nologin webbackup", "mkdir -p /var/backups/web", "chown webbackup /var/backups/web", "chmod 700 /var/backups/web",
@@ -133,7 +134,8 @@ public sealed class RhcsaToolsTests
         { "rhcsa-files-team-folder", "sticky", ["sudo groupadd editors", "sudo mkdir /srv/editors", "sudo chgrp editors /srv/editors", "sudo chmod 2770 /srv/editors", "sudo usermod -aG editors amira", "sudo usermod -aG editors bogdan"] },
         { "rhcsa-files-report-permissions", "safe", ["sudo chmod -R 777 /opt/reports /etc/reports /var/lib/reports"] },
         // A passphrase means something still has to be typed.
-        { "rhcsa-security-ssh-keys", "login", ["ssh-keygen -f .ssh/id_ed25519 -N secretphrase", "ssh-copy-id serverb", "yes", "student"] },
+        { "rhcsa-security-ssh-keys", "login", ["ssh-keygen -f .ssh/backup -N secretphrase", "ssh-copy-id -i .ssh/backup serverb", "yes", "student",
+            "printf 'Host vault\\nHostname serverb\\nIdentityFile ~/.ssh/backup\\n' > .ssh/config"] },
         { "rhcsa-security-ssh-copy", "sent", ["scp -r /srv/reports serverb:/home/student/", "yes", "student"] },
         // The default is not enough: root could still log in with a key.
         { "rhcsa-security-ssh-root", "root", ["ssh serverb", "yes", "student", "echo 'PermitRootLogin prohibit-password' | sudo tee /etc/ssh/sshd_config.d/01-r.conf", "sudo systemctl reload sshd", "exit"] },

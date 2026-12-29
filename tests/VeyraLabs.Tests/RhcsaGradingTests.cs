@@ -44,7 +44,7 @@ public sealed class RhcsaGradingTests
         ["N3 device connected before the profile was made"] = new("network-static-address", ["sudo nmcli device connect enp2s0", Solution]),
         ["N4 NFS by a systemd mount unit"] = new("network-nfs-mount", [
             "sudo mkdir /mnt/{share}",
-            "printf '[Mount]\\nWhat=serverb:/shares/{share}\\nWhere=/mnt/{share}\\nType=nfs\\n\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/mnt-{share}.mount",
+            "printf '[Mount]\\nWhat=serverb:/export/{team}/{share}\\nWhere=/mnt/{share}\\nType=nfs\\nOptions=ro\\n\\n[Install]\\nWantedBy=multi-user.target\\n' | sudo tee /etc/systemd/system/mnt-{share}.mount",
             "sudo systemctl daemon-reload", "sudo systemctl enable --now mnt-{share}.mount"]),
         ["N5 grub2-mkconfig through the link in /etc"] = new("systems-bootloader", [
             "sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT={seconds}/' /etc/default/grub",
@@ -112,7 +112,7 @@ public sealed class RhcsaGradingTests
     private static readonly Dictionary<string, Way> Bad = new()
     {
         ["S2 misspelt defaults"] = new("files-vfat-label", [Solution, "sudo sed -i 's# vfat defaults # vfat defualts #' /etc/fstab"]),
-        ["S2 default without the s on an NFS line"] = new("network-nfs-mount", [Solution, "sudo sed -i 's# nfs defaults # nfs default #' /etc/fstab"]),
+        ["S2 an option NFS does not have"] = new("network-nfs-mount", [Solution, "sudo sed -i 's# nfs ro # nfs readonly #' /etc/fstab"]),
         ["S4 the server's own swap dropped from fstab"] = new("storage-swap", [Solution, SystemSwapLine], "old"),
         ["S4 swap on the wrong disk"] = new("storage-swap", [
             "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB {end}MiB", "sudo mkswap /dev/vdc1",

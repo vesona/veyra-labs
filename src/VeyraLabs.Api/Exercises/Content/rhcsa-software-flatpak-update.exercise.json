@@ -111,15 +111,15 @@
   ],
   "hints": [
     "Updating without a name updates everything. That is too much here.",
-    "First see what is installed and what has something newer. flatpak list shows the first, and flatpak remote-ls has an option for the second.",
-    "flatpak remote-ls --updates shows what could be updated. flatpak update takes the full ID of one app. The apps belong to the whole system.",
+    "First see what is installed and what has something newer. `flatpak list` shows the first, and `flatpak remote-ls` has an option for the second.",
+    "`flatpak remote-ls --updates` shows what could be updated. `flatpak update` takes the full ID of one app. The apps belong to the whole system.",
     "sudo flatpak update org.example.{app}"
   ],
   "rootCause": "Both apps had a newer version in the repository.",
   "takeaways": [
-    "dnf does not update Flatpak apps. They have their own command.",
-    "flatpak mask holds an app back for good, so that a later update of everything skips it.",
-    "Prove it: how do you know only one was updated? flatpak remote-ls --updates still lists {held}, and no longer lists {app}."
+    "`dnf` does not update Flatpak apps. They have their own command.",
+    "`flatpak mask` holds an app back for good, so that a later update of everything skips it.",
+    "Prove it: how do you know only one was updated? `flatpak remote-ls --updates` still lists {held}, and no longer lists {app}."
   ],
   "cause": "The app was behind its repository",
   "causeOthers": [

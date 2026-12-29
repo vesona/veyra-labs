@@ -2,7 +2,7 @@
   "id": "rhcsa-network-nfs-mount",
   "os": "rocky",
   "version": 1,
-  "title": "Use a shared folder from serverb",
+  "title": "Find a share and mount it read-only",
   "category": "RHCSA",
   "difficulty": 2,
   "estimatedMinutes": 15,
@@ -16,19 +16,25 @@
     "networking",
     "filesystems"
   ],
-  "ticket": "serverb shares the folder /shares/{share} over NFS. Mount it on /mnt/{share} so that it is there after every restart.",
+  "ticket": "serverb shares a folder with {share} in its name over NFS. Find its full path. Mount it on /mnt/{share} so that it is there after every restart, and so that nobody on servera can change the files in it.",
   "variables": {
     "share": [
       "projects",
       "media",
       "reports"
+    ],
+    "team": [
+      "sales",
+      "press",
+      "audit"
     ]
   },
   "operations": [
     {
       "op": "rhcsa_network_export",
       "args": {
-        "path": "/shares/{share}"
+        "path": "/export/{team}/{share}",
+        "listed": "yes"
       }
     }
   ],
@@ -36,37 +42,53 @@
     {
       "id": "mounted",
       "type": "rhcsa_network_mounted",
-      "label": "serverb:/shares/{share} is mounted on /mnt/{share} after a restart", "ifNotMet": "`findmnt` with the folder shows what is mounted there now. In `/etc/fstab` the source is server:/path, then the folder and the type nfs. Test with `sudo mount -a`.",
+      "label": "The share from serverb is mounted on /mnt/{share} after a restart",
+      "ifNotMet": "findmnt with the folder shows what is mounted there now. In `/etc/fstab` the source is server:/path, with the whole path as serverb lists it, then the folder and the type nfs. Test with `sudo mount -a`.",
       "args": {
         "target": "/mnt/{share}",
-        "source": "serverb:/shares/{share}"
+        "source": "serverb:/export/{team}/{share}"
+      }
+    },
+    {
+      "id": "readonly",
+      "type": "rhcsa_depth_mount_option",
+      "label": "Nobody can change files on /mnt/{share} from here",
+      "ifNotMet": "`findmnt /mnt/{share}` shows the options in use. The option goes in the fourth field of the line in `/etc/fstab`. A share that is mounted already keeps its old options until you unmount it.",
+      "args": {
+        "target": "/mnt/{share}",
+        "option": "ro"
       }
     },
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own. Check the lines in `/etc/fstab` with `sudo findmnt --verify`.",
+      "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server did not come up on its own. Check the lines in `/etc/fstab` with `sudo findmnt --verify`.",
       "collateral": true
     }
   ],
   "learningObjectives": [
-    "Mount an NFS share at boot"
+    "Find what a server shares",
+    "Mount an NFS share at boot",
+    "Mount it read-only"
   ],
   "hints": [
-    "NFS shares a folder over the network. Mounting it by hand does not last past a restart.",
-    "`/etc/fstab` lists what is mounted at boot, and it takes network shares too. Read `man nfs` for how a share is written.",
-    "In `/etc/fstab` the source is server:/path and the type is nfs.",
-    "sudo mkdir /mnt/{share}; echo 'serverb:/shares/{share} /mnt/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab; sudo mount -a"
+    "Ask serverb what it shares. The program for that comes with nfs-utils.",
+    "`showmount -e` lists the shares of a server. `/etc/fstab` takes network shares too, and its fourth field holds the options.",
+    "In `/etc/fstab` the source is server:/path and the type is nfs. The option ro makes a mount read-only.",
+    "showmount -e serverb ; sudo mkdir /mnt/{share} ; add \"serverb:/export/{team}/{share} /mnt/{share} nfs ro 0 0\" to /etc/fstab ; sudo mount -a"
   ],
   "rootCause": "Nothing was broken.",
   "takeaways": [
+    "ro on this side protects the files from this machine only. serverb decides what other machines may do.",
     "Test an fstab line with `mount -a` before you restart.",
-    "Prove it: how do you know it mounts at boot? `findmnt --verify`, `mount -a`, `findmnt /mnt/{share}`, then reboot."
+    "Prove it: how do you know it is read-only? `findmnt /mnt/{share}` shows ro, and `sudo touch /mnt/{share}/x` fails."
   ],
-  "cause": "A share mounted at boot",
+  "cause": "A share mounted at boot, read-only",
   "solution": [
+    "showmount -e serverb",
     "sudo mkdir /mnt/{share}",
-    "echo 'serverb:/shares/{share} /mnt/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab",
+    "echo 'serverb:/export/{team}/{share} /mnt/{share} nfs ro 0 0' | sudo tee -a /etc/fstab",
     "sudo mount -a"
   ]
 }

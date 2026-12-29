@@ -105,15 +105,15 @@
   ],
   "hints": [
     "The journal keeps the messages of each start apart, as long as it is kept on disk.",
-    "journalctl can list the starts it knows, and it can show just one of them. Look in man journalctl for boot.",
-    "journalctl --list-boots numbers them: 0 is the start that is running, -1 the one before. -b takes that number, and works together with -u and -p.",
+    "`journalctl` can list the starts it knows, and it can show just one of them. Look in `man journalctl` for boot.",
+    "`journalctl --list-boots` numbers them: 0 is the start that is running, -1 the one before. `-b` takes that number, and works together with `-u` and `-p`.",
     "sudo journalctl -b -1 -u {name} -p err | sudo tee /root/{file}"
   ],
   "rootCause": "The error was logged before the last restart.",
   "takeaways": [
     "If you restart servera yourself, every number moves on by one. Look at the list again.",
     "This only works when the journal is kept on disk. In memory, everything before the restart is gone.",
-    "Prove it: how do you know it is the right start? Compare the time in your file with journalctl --list-boots."
+    "Prove it: how do you know it is the right start? Compare the time in your file with `journalctl --list-boots`."
   ],
   "cause": "The error was logged during the start before this one",
   "causeOthers": [

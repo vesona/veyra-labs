@@ -16,7 +16,7 @@
     "links",
     "files"
   ],
-  "ticket": "A link is a second way to reach a file. A soft (symbolic) link points to a path. A hard link is another name for the same data. 1: in student's home folder, make a soft link called {link} that leads to /srv/data. 2: make /root/{keep} a hard link to /srv/data/prices.csv.",
+  "ticket": "A link is a second way to reach a file. A soft (symbolic) link points to a path. A hard link is another name for the same data. 1: in student's home folder, make a soft link called {link} that leads to /srv/data. 2: make /root/{keep} a hard link to /srv/data/prices.csv. /root belongs to the administrator, so step 2 needs sudo.",
   "variables": {
     "link": ["shop-data", "store-data", "shop-files"],
     "keep": ["prices-keep.csv", "prices-safe.csv", "prices-hold.csv"]

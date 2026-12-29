@@ -16,7 +16,7 @@
     "tar",
     "compression"
   ],
-  "ticket": "An archive is one file that holds many files, and compression makes it smaller. 1: make the folder /root/backup. 2: put all of /srv/webapp into the archive /root/backup/{stem}.{ext}, compressed with {kind}. 3: list what is inside it to check your work.",
+  "ticket": "An archive is one file that holds many files, and compression makes it smaller. 1: make the folder /root/backup. 2: put all of /srv/webapp into the archive /root/backup/{stem}.{ext}, compressed with {kind}. 3: list what is inside it to check your work. /root belongs to the administrator, so each step needs sudo.",
   "variables": {
     "stem": ["first", "webapp-copy", "site"],
     "kind|ext|flag": ["gzip|tar.gz|z", "bzip2|tar.bz2|j", "xz|tar.xz|J"]

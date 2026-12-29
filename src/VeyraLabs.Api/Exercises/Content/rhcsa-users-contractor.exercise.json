@@ -16,7 +16,7 @@
     "password aging",
     "user accounts"
   ],
-  "ticket": "Create an account {who} for a contractor. The first password is {password}, and a new one has to be chosen at the first login. The account must stop working on {date}.",
+  "ticket": "Create an account {who} for a contractor. The first password is {password}, and a new one has to be chosen at the first login. The account's expiry date is {date}.",
   "variables": {
     "who": [
       "lena",

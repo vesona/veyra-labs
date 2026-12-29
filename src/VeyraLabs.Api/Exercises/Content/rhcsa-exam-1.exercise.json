@@ -628,7 +628,8 @@
       "type": "rhcsa_docs_journal_size",
       "label": "It takes 300 MiB at most",
       "args": {
-        "mib": "300"
+        "mib": "300",
+        "most": "yes"
       }
     },
     {

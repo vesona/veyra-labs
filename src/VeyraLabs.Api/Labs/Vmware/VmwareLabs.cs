@@ -39,7 +39,7 @@ public sealed partial class VmwareLabs(IVmrun vmrun, ISshConnector ssh, Store st
         vmxPath = Path.GetFullPath(vmxPath);
         var address = RequireHostOnly(host);
         if (store.Labs().Any(l => SameFile(l.VmxPath, vmxPath)))
-            throw new LabException("This VM is already registered. To register it again, Forget it first.", 409);
+            throw new LabException("This VM is already registered. To register it again, choose Forget first.", 409);
 
         using var connection = await ssh.ConnectAsync(new SshTarget(address, port, user, keyPath, null), cancel);
         var machineId = await guest.ProveIdentityAsync(connection, inspection, cancel);
@@ -208,7 +208,7 @@ public sealed partial class VmwareLabs(IVmrun vmrun, ISshConnector ssh, Store st
         var guest = Guest(lab.Os);
         using var task = Activity.Begin("Checking the VM and its snapshot.");
         if (!(await ListSnapshotsAsync(lab.VmxPath, cancel)).Contains(Snapshot))
-            throw new LabException($"No '{Snapshot}' snapshot. Create a recovery snapshot before preparing an exercise.");
+            throw new LabException($"No '{Snapshot}' snapshot. Create the baseline snapshot in Settings first.");
         using var connection = await ConnectVerifiedAsync(lab, cancel);
         changing?.Invoke(); // from here on the VM may differ from its snapshot
         Activity.Step("Setting up the exercise on the VM.");
@@ -232,13 +232,13 @@ public sealed partial class VmwareLabs(IVmrun vmrun, ISshConnector ssh, Store st
     {
         var inspection = VmxInspector.Inspect(vmxPath, os);
         var failed = inspection.Findings.Where(f => !f.Passed).Select(f => $"{f.Label}: {f.Detail}").ToArray();
-        return failed.Length == 0 ? inspection : throw new LabException("Unsafe VM configuration. " + string.Join(" ", failed));
+        return failed.Length == 0 ? inspection : throw new LabException("This VM is not safe to use yet. " + string.Join(" ", failed));
     }
 
     private string RequireHostOnly(string host)
     {
         if (!IPAddress.TryParse(host, out var address) || !onHostOnlyNetwork(address))
-            throw new LabException("The address must be an IP inside this computer's VMware host-only (VMnet1) network.");
+            throw new LabException("Use the VM's IP address on VMware's host-only network (VMnet1) on this computer.");
         return address.ToString();
     }
 

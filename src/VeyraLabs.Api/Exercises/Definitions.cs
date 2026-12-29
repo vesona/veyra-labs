@@ -63,7 +63,9 @@ public sealed record ExerciseDefinition
     /// <summary>A network fault: afterwards, say which of the five steps were looked at. See NetworkLayers.</summary>
     public bool Layers { get; init; }
     /// <summary>A first task with nothing to diagnose: no written guess or explanation is asked for.</summary>
-    public bool WritingOptional { get; init; }
+    // An RHCSA task says what to set up, as the exam does, so there is no cause to guess or explain.
+    public bool WritingOptional { get => writingOptional || Category == "RHCSA"; init => writingOptional = value; }
+    private readonly bool writingOptional;
     /// <summary>A scripting task: the learner writes a script, and its cases are the requirements.</summary>
     public ScriptTask? Script { get; init; }
     /// <summary>A timed mock exam: many tasks on one server, with no help until it is handed in. See ExamSpec.</summary>

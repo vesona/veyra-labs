@@ -186,6 +186,12 @@ public sealed class RhcsaGradingTests
         ["flatpak: the old remote taken away as well"] = new(1, "flatpak", false, [Solution, "sudo flatpak remote-delete --force oldapps"]),
         ["journal: in the main file, with a smaller limit"] = new(1, "journal", true, [
             "printf '[Journal]\\nStorage=persistent\\nSystemMaxUse=250M\\n' | sudo tee /etc/systemd/journald.conf", "sudo systemctl restart systemd-journald"]),
+        ["rescue: gone there with systemctl, every state listed"] = new(1, "rescue", true, [
+            "sudo systemctl isolate rescue.target", "Linen-Harbor-46", "systemctl list-units -t service > /root/repair-services.txt", "systemctl default"]),
+        ["rescue: the list of a normal start"] = new(1, "rescue", false, ["sudo systemctl list-units --type=service --state=running | sudo tee /root/repair-services.txt"]),
+        ["rescue: saved as the default"] = new(1, "rescue", false, [
+            "sudo systemctl set-default rescue.target", "sudo systemctl reboot", "boot", "Linen-Harbor-46",
+            "systemctl list-units --type=service --state=running > /root/repair-services.txt", "exit"]),
         ["journal: kept, but without a limit"] = new(1, "journal", false, ["echo 'Storage=persistent' | sudo tee -a /etc/systemd/journald.conf", "sudo systemctl restart systemd-journald"]),
         ["boolean: everything allowed"] = new(1, "boolean", false, [Solution, "sudo setsebool -P httpd_can_network_connect on"]),
         ["boolean: only until a restart"] = new(1, "boolean", false, ["sudo setsebool httpd_use_nfs on"]),

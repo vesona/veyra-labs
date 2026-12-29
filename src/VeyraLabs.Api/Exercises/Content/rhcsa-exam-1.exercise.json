@@ -47,6 +47,8 @@
     "baseid|appsid": ["local-base|local-apps", "media-base|media-apps", "disc-system|disc-extra"],
     "addbase|addapp": ["dos2unix|whois", "words|lftp"],
     "need|switch": ["read its pages from NFS mounts|httpd_use_nfs", "show pages from the home folders of users|httpd_enable_homedirs", "read its pages from Windows shares|httpd_use_cifs"],
+    "rescuelist": ["repair-services.txt", "small-start.txt", "rescue-running.txt"],
+    "consolepass": ["Linen-Harbor-46", "Maple-Signal-82", "Granite-Lark-19"],
     "lister": ["grouplist", "whoisin", "teamlist"]
   },
   "operations": [
@@ -200,6 +202,12 @@
       "args": {
         "name": "kim",
         "groups": "pilots"
+      }
+    },
+    {
+      "op": "rhcsa_cover_console",
+      "args": {
+        "password": "{consolepass}"
       }
     },
     {
@@ -647,6 +655,24 @@
       "label": "{profile} is in use",
       "args": {
         "profile": "{profile}"
+      }
+    },
+    {
+      "id": "rescue-1",
+      "type": "rhcsa_mock_units_saved",
+      "label": "/root/{rescuelist} lists what ran in rescue mode",
+      "args": {
+        "path": "/root/{rescuelist}",
+        "has": "rescue.service",
+        "lacks": "sshd.service,crond.service"
+      }
+    },
+    {
+      "id": "rescue-2",
+      "type": "rhcsa_systems_default_target",
+      "label": "Every normal start still goes to multi-user.target",
+      "args": {
+        "target": "multi-user.target"
       }
     },
     {
@@ -1166,6 +1192,28 @@
           "echo {runaway} | sudo tee /root/runaway.txt",
           "sudo systemctl enable --now tuned",
           "sudo tuned-adm profile {profile}"
+        ]
+      },
+      {
+        "id": "rescue",
+        "area": "systems",
+        "text": "Which services run when servera is in rescue mode? Start it in rescue mode once and save the list of running services that systemctl prints there in /root/{rescuelist}. You are at the console, and the root password is {consolepass}. Every later start must go as before.",
+        "lessons": [
+          "rhcsa-boot-targets",
+          "rhcsa-services"
+        ],
+        "checks": [
+          "rescue-1",
+          "rescue-2"
+        ],
+        "solution": [
+          "sudo systemctl reboot",
+          "e",
+          "systemd.unit=rescue.target",
+          "boot",
+          "{consolepass}",
+          "systemctl list-units --type=service --state=running > /root/{rescuelist}",
+          "exit"
         ]
       },
       {

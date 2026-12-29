@@ -310,6 +310,7 @@
     "rhcsa-security-ssh-keys",
     "rhcsa-security-ssh-copy",
     "rhcsa-security-ssh-root",
+    "rhcsa-security-ssh-no-password",
     "rhcsa-security-ssh-keys-only",
     "rhcsa-network-second-address",
     "rhcsa-network-back-to-dhcp",

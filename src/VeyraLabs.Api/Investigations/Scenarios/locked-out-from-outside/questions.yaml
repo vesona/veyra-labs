@@ -1,0 +1,28 @@
+apiVersion: veyra/v1
+kind: QuestionSet
+metadata:
+  id: veyra.core/locked-out-from-outside/questions
+  scenario: veyra.core/locked-out-from-outside
+spec:
+  scoring: { pointsDefault: 10, hintCostDefault: 2 }
+  questions:
+    - id: q-locked-account
+      prompt: Which account was locked out?
+      answer: { type: account, ref: lockedAccount, accept: [samAccountName, downLevelLogonName, userPrincipalName] }
+      hints:
+        - { level: 1, text: A lockout is event 4740 on the domain controller. }
+    - id: q-attacker-address
+      prompt: Which external IP address sent the wrong passwords?
+      answer: { type: ipAddress, ref: attackerAddress }
+      hints:
+        - { level: 1, text: Filter the failed logons (4625) for that account and group them by IpAddress. }
+    - id: q-response
+      prompt: What deals with the cause?
+      answer:
+        type: singleChoice
+        ref: cause
+        options:
+          - { id: u, text: Unlock the account each time it locks }
+          - { id: p, text: Find an old password saved on the owner's phone }
+          - { id: c, text: "Block that address now, and close the port to the internet" }
+          - { id: w, text: Raise the lockout limit so the account stops locking }

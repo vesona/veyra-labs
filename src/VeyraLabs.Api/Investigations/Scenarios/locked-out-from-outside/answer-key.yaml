@@ -1,0 +1,18 @@
+apiVersion: veyra/v1
+kind: AnswerKey
+metadata:
+  id: veyra.core/locked-out-from-outside/answer-key
+  scenario: veyra.core/locked-out-from-outside
+spec:
+  answers:
+    lockedAccount: { account: "binding:victim" }
+    attackerAddress: { value: "{{ bindings.attacker.address }}" }
+    cause:
+      choice: c
+      evidence: { expectation: e-guess-failures, select: first }
+      explanation: "The wrong passwords come from {{ bindings.attacker.address }}, outside the company. Unlocking only gives it more tries. Blocking stops this address, and closing the port stops the next one. No sign-in from it worked in these records."
+  timeline:
+    include: [guessing]
+    granularity: step
+  instructorNotes: >-
+    The same alert as a phone with an old password. Where the failures come from decides which it is.

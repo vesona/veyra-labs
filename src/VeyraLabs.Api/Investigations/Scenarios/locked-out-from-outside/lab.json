@@ -1,0 +1,19 @@
+{
+  "opens": "repeated-lockouts",
+  "id": "locked-out-from-outside",
+  "responds": true,
+  "title": "Locked again",
+  "teaser": "One account keeps locking this evening. Where do the wrong passwords come from?",
+  "difficulty": 2,
+  "minutes": 20,
+  "skills": [
+    "log-analysis",
+    "authentication",
+    "incident-response"
+  ],
+  "employees": 8,
+  "days": 3,
+  "intruder": [
+    "q-attacker-address"
+  ]
+}

@@ -27,6 +27,7 @@ public sealed class CaseReplay
     private readonly DateTimeOffset[] _time;
     private readonly string?[] _session;
     private readonly string?[] _from;
+    private readonly string?[] _through;
     private readonly string?[] _step;
     private readonly Dictionary<string, CaseStep> _steps;
     private readonly Dictionary<string, string> _hostOfAddress = [];
@@ -40,7 +41,7 @@ public sealed class CaseReplay
         _steps = (file.Steps ?? []).ToDictionary(s => s.Id);
         _step = [.. events.Select(e => file.RecordSteps?.GetValueOrDefault(e.Id))];
         _session = Sessions();
-        _from = Connections();
+        (_from, _through) = Connections();
         FindAddresses();
     }
 
@@ -109,15 +110,17 @@ public sealed class CaseReplay
 
     /// <summary>
     /// The outside address behind each record that does not name one: what a computer writes about a connection while
-    /// it is being made, or while a password is checked, belongs to the logon or connection nearest to it in time.
+    /// it is being made, or while a password is checked, belongs to the logon or connection nearest to it in time. So
+    /// does the computer that was asked: cut it off and the domain controller is never asked to check anything.
     /// </summary>
-    private string?[] Connections()
+    private (string?[] From, string?[] Through) Connections()
     {
         var from = new string?[_events.Length];
+        var through = new string?[_events.Length];
         for (var i = 0; i < _events.Length; i++)
         {
             var e = _events[i];
-            if (e.EventId is not (261 or 1149 or 4776)) continue;
+            if (e.EventId is not (261 or 1149 or 4740 or 4776)) continue;
             var person = Person(e);
             var nearest = TimeSpan.FromSeconds(10);
             // Outwards from the record, both ways, until too long before or after.
@@ -129,10 +132,11 @@ public sealed class CaseReplay
                     if (person is not null && Person(other) is { } named && !string.Equals(named, person, StringComparison.OrdinalIgnoreCase)) continue;
                     nearest = (_time[j] - _time[i]).Duration();
                     from[i] = Outside(other).FirstOrDefault();
+                    through[i] = from[i] is null ? null : other.Host;
                     break;
                 }
         }
-        return from;
+        return (from, through);
     }
 
     /// <summary>Which computer has which address inside: the same name lookup seen on the wire and on the computer.</summary>
@@ -189,7 +193,7 @@ public sealed class CaseReplay
                 var network = e.Source.StartsWith("firewall", StringComparison.Ordinal) || e.Source.StartsWith("dns", StringComparison.Ordinal)
                     || SignIn(e) && from is not null || e.EventId is 4769 or 22;
                 return from is not null && addresses.Contains(from) || Plain(Value(e, "destinationAddress")) is { } to && addresses.Contains(to)
-                    || network && e.Host == action.Target;
+                    || network && e.Host == action.Target || _through[i] == action.Target;
             }
 
             // A step that can no longer begin takes with it everything that needed it.

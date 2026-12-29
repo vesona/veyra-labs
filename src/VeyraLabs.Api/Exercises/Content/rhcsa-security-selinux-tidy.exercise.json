@@ -23,7 +23,7 @@
     ]
   },
   "lessons": ["rocky-selinux-ports", "rocky-selinux"],
-  "ticket": "An old application is gone, but what was allowed for it is still allowed. The web server must no longer be able to make any network connection it likes, and TCP port {port} must no longer count as a web port. Keep SELinux enforcing. Both changes must survive a restart.",
+  "ticket": "An old application is gone, but what was allowed for it is still allowed. Stop the web server from connecting to any address it likes. TCP port {port} must no longer count as a web port. Keep SELinux enforcing. Both changes must survive a restart.",
   "operations": [
     {
       "op": "rhcsa_server"

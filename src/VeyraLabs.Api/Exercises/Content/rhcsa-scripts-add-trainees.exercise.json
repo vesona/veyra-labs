@@ -18,7 +18,7 @@
     "conditions"
   ],
   "lessons": ["rhcsa-script-loops", "rhcsa-script-basics", "rhcsa-groups"],
-  "ticket": "Write the script /usr/local/bin/add-trainees and make it executable. It is given a file with one user name per line. It creates every account that does not exist yet and makes each listed user a member of the group trainees. Running it again with the same file must succeed. Run with no argument, it must exit with a status other than 0.",
+  "ticket": "Write the script /usr/local/bin/add-trainees and make it executable. It is given a file with one user name per line. It creates every account that does not exist yet and makes each listed user a member of the group trainees, which already exists. Running it again with the same file must succeed. Run with no argument, it must exit with a status other than 0.",
   "operations": [
     {
       "op": "rhcsa_accounts_group",

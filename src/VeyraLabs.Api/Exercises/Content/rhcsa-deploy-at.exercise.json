@@ -16,7 +16,7 @@
     "at",
     "scheduling"
   ],
-  "ticket": "The script /usr/local/bin/{name} has to run one time only, at {time}, as root. Schedule it. The service that runs one-time jobs has been switched off.",
+  "ticket": "The script /usr/local/bin/{name} has to run one time only, at {time}, as root. Schedule it. The service that runs one-time jobs is switched off. Start it, and make it start at every boot.",
   "variables": {
     "name": [
       "month-close",

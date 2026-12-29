@@ -34,7 +34,7 @@
     ]
   },
   "lessons": ["rhcsa-partitions", "rhcsa-filesystems", "rocky-mounts"],
-  "ticket": "/dev/vdb already carries /data, and there is free space behind it. Add one partition of {mib} MiB in that space, put an {fs} file system on it, and mount it on /srv/{name} by UUID, after every restart. /data must not be harmed.",
+  "ticket": "/dev/vdb already carries /data, and there is free space behind it. Add one partition of {mib} MiB in that space, format it as {fs}, and mount it on /srv/{name} by UUID, after every restart. /data must not be harmed.",
   "operations": [
     {
       "op": "rhcsa_storage_volume",

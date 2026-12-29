@@ -15,7 +15,7 @@
   "skills": [
     "networking"
   ],
-  "ticket": "The network plan writes IPv6 addresses in full. For the card enp2s0 it says: address fd00:0050:0000:0000:0000:0000:0000:00{host}, prefix length 64, gateway fd00:0050:0000:0000:0000:0000:0000:0001. The gateway also answers DNS questions. Put all of this into the connection {name}, set by hand, so that it is there after every restart. The IPv4 address of the card must stay.",
+  "ticket": "The network plan writes IPv6 addresses in full. For the card enp2s0 it says: address fd00:0050:0000:0000:0000:0000:0000:00{host}, prefix length 64, gateway fd00:0050:0000:0000:0000:0000:0000:0001. Use the gateway as the DNS server too. Put all of this into the connection {name}, set by hand, so that it is there after every restart. The IPv4 address of the card must stay.",
   "variables": {
     "name": [
       "lab-net",

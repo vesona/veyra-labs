@@ -441,8 +441,7 @@
       "type": "rhcsa_accounts_sudoers",
       "label": "The sudo rules are valid, and /etc/sudoers is unchanged",
       "args": {
-        "main": "unchanged",
-        "mode": "any"
+        "main": "unchanged"
       }
     },
     {
@@ -629,7 +628,8 @@
       "type": "rhcsa_docs_journal_size",
       "label": "It takes 300 MiB at most",
       "args": {
-        "mib": "300"
+        "mib": "300",
+        "most": "yes"
       }
     },
     {

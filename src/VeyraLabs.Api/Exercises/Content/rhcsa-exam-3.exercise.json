@@ -439,10 +439,7 @@
     {
       "id": "root-3",
       "type": "rhcsa_accounts_sudoers",
-      "label": "The sudo rules are valid",
-      "args": {
-        "mode": "any"
-      }
+      "label": "The sudo rules are valid"
     },
     {
       "id": "grow-1",
@@ -555,10 +552,7 @@
     {
       "id": "ops-4",
       "type": "rhcsa_accounts_sudoers",
-      "label": "The sudo rules are valid",
-      "args": {
-        "mode": "any"
-      }
+      "label": "The sudo rules are valid"
     },
     {
       "id": "umask-1",

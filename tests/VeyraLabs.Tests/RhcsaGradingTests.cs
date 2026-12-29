@@ -295,8 +295,8 @@ public sealed class RhcsaGradingTests
             "sudo cp -a /scratch /srv/reports/old", "sudo umount /scratch", "sudo sed -i '/ \\/scratch /d' /etc/fstab", "sudo vgremove -y vgold", "sudo pvremove /dev/vdb1"]),
         ["remove: the physical volume left behind"] = new(2, "remove", false, [
             "sudo cp -a /scratch /srv/reports/old", "sudo umount /scratch", "sudo sed -i '/ \\/scratch /d' /etc/fstab", "sudo vgremove -y vgold"]),
-        ["remove: the partition with fdisk, without pvremove"] = new(2, "remove", true, [
-            "sudo cp -a /scratch /srv/reports/old", "sudo umount /scratch", "sudo sed -i '/ \\/scratch /d' /etc/fstab", "sudo vgremove -y vgold", "printf 'd\\nw\\n' | sudo fdisk /dev/vdb"]),
+        ["remove: the label wiped, the partition with fdisk"] = new(2, "remove", true, [
+            "sudo cp -a /scratch /srv/reports/old", "sudo umount /scratch", "sudo sed -i '/ \\/scratch /d' /etc/fstab", "sudo vgremove -y vgold", "sudo wipefs -a /dev/vdb1", "printf 'd\\nw\\n' | sudo fdisk /dev/vdb"]),
         ["defaults: the accounts that were there changed too"] = new(2, "defaults", false, [Solution, "sudo chage -M 90 student"]),
         ["swap: by its UUID, in extents"] = new(2, "swap", true, [
             "sudo lvcreate -l 24 -n s1 vgapp", "sudo mkswap -L extra /dev/vgapp/s1", "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgapp/s1) swap swap defaults 0 0\" | sudo tee -a /etc/fstab", "sudo swapon -a"]),

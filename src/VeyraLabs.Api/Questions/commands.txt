@@ -166,13 +166,13 @@ e --resolve gives curl an address for a name and port. --proxy names a go-betwee
 
 # networking
 = tldr-ip-brief 1
-? Which command gives a short, one line per interface list of addresses?
+? Which command gives a short, one line per interface list of IP addresses?
 + ip -br address
 - ip -br link
 - ip route
 - ip neighbor
 h One option shortens the output, and the object decides which layer you see.
-e ip -br address lists addresses briefly. link shows the link layer, route the routes and neighbor nearby machines.
+e ip -br address lists IP addresses briefly. link shows the link layer with hardware addresses, route the routes and neighbor nearby machines.
 = tldr-ss-filter-port 2 value
 ? Which command shows TCP sockets listening on local port 8080?
 + ss -lt src :8080
@@ -224,7 +224,7 @@ e -r creates a system account. -m creates a home directory and -s sets a shell.
 - sudo usermod -l sam
 - sudo userdel -r sam
 h Capital and small letters mean different things here.
-e -L locks and -U unlocks. -l renames an account, and userdel removes it. A locked password does not block key sign-in.
+e -L locks and -U unlocks. -l renames an account, and userdel removes it. With UsePAM on, as on Ubuntu, a key can still sign in.
 = tldr-keygen-remove-host 2
 ? A server was rebuilt and ssh warns that its key changed. Once you know why, which command forgets the old key?
 + ssh-keygen -R server
@@ -354,7 +354,7 @@ e apt search looks through names and descriptions. show describes one known pack
 - find /etc -type f -perm -1
 - find /etc -type f -size -1
 h The sign before the number says whether you mean newer or older.
-e -mtime -1 means modified less than a day ago. +1 means longer ago than that.
+e -mtime -1 means modified less than a day ago. +1 means at least two days ago.
 = tldr-tar-list 2
 ? Before extracting an archive you were sent, which command only lists what is in it?
 + tar tvf unknown.tar

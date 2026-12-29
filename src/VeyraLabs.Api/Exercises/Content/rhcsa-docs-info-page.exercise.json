@@ -1,0 +1,78 @@
+{
+  "id": "rhcsa-docs-info-page",
+  "os": "rocky",
+  "version": 1,
+  "title": "Ask the info pages",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "documentation"
+  ],
+  "ticket": "A colleague works on a server without info and needs the info page of {program}. Save the info page of {program}, not its man page, in the file /home/student/{program}-info.txt. Then read it and find the option that {does}. Save only that option, written as you would type it, in /home/student/option.txt.",
+  "variables": {
+    "program|does|options|first|long": [
+      "ls|sorts the list by file size, the largest first|-S,--sort=size|-S|--sort=size",
+      "df|lists inodes in place of blocks|-i,--inodes|-i|--inodes",
+      "du|shows only one total for each folder you name|-s,--summarize|-s|--summarize"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    },
+    {
+      "op": "rhcsa_cover_info"
+    }
+  ],
+  "checks": [
+    {
+      "id": "page",
+      "type": "rhcsa_cover_info_page",
+      "label": "The info page of {program} is in `{program}-info.txt`",
+      "ifNotMet": "The first line of an info page names its file and its node. A man page starts with the name of the command in capitals. Both programs can write into a file with `>`.",
+      "args": {
+        "path": "/home/student/{program}-info.txt",
+        "name": "{program}"
+      }
+    },
+    {
+      "id": "option",
+      "type": "rhcsa_cover_one_of",
+      "label": "`option.txt` holds the right option",
+      "ifNotMet": "Search the page for a word from the ticket. The file should hold one option with its dashes and nothing else.",
+      "args": {
+        "path": "/home/student/option.txt",
+        "texts": "{options}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Open and search an info page",
+    "Save a page of documentation as text"
+  ],
+  "hints": [
+    "Some programs have a second, longer manual next to the man page. Another command opens it.",
+    "`info {program}` opens the page. On the screen you move with Space and the arrow keys, search with / and leave with q.",
+    "When the output of `info` goes into a file, it writes the page as plain text. `grep -i` finds a word in that file.",
+    "info {program} > ~/{program}-info.txt ; grep -n -i WORD ~/{program}-info.txt ; echo OPTION > ~/option.txt"
+  ],
+  "rootCause": "Nothing was broken: the answer was in the documentation.",
+  "takeaways": [
+    "`info` holds the full manual of many GNU tools. For most other programs it shows the man page.",
+    "`man`, `info` and `/usr/share/doc` are on the server itself, so they work without the internet.",
+    "Prove it: how do you know it is the info page? Its first line starts with File: and names a node."
+  ],
+  "cause": "The answer was in the info pages",
+  "solution": [
+    "info {program} > ~/{program}-info.txt",
+    "grep -n -e '-' ~/{program}-info.txt | head",
+    "echo {first} > ~/option.txt"
+  ]
+}

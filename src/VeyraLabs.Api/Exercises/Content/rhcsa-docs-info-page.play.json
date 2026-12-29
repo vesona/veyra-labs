@@ -1,0 +1,40 @@
+{
+  "fix": [
+    {
+      "name": "info writes the file itself",
+      "run": [
+        "info -o {program}-info.txt {program}",
+        "echo {first} > option.txt"
+      ]
+    },
+    {
+      "name": "by the full name of the node",
+      "run": [
+        "info coreutils '{program} invocation' > {program}-info.txt",
+        "echo {long} > option.txt"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "the man page",
+      "fails": [
+        "page"
+      ],
+      "run": [
+        "man {program} > {program}-info.txt",
+        "echo {first} > option.txt"
+      ]
+    },
+    {
+      "name": "another option",
+      "fails": [
+        "option"
+      ],
+      "run": [
+        "info {program} > {program}-info.txt",
+        "echo -- -h > option.txt"
+      ]
+    }
+  ]
+}

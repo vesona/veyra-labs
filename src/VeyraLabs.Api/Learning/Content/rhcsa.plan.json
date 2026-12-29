@@ -12,6 +12,7 @@
    ],
    "tasks": [
     "rhcsa-docs-account",
+    "rhcsa-docs-info-page",
     "rhcsa-tools-docs",
     "rhcsa-tools-edit-config",
     "rhcsa-tools-file-tree"
@@ -159,6 +160,7 @@
    ],
    "tasks": [
     "rhcsa-systems-boot-target",
+    "rhcsa-systems-planned-restart",
     "rhcsa-systems-rescue-once",
     "rhcsa-systems-root-password",
     "rhcsa-systems-bootloader",

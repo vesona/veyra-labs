@@ -18,6 +18,8 @@ public sealed partial class RhcsaVariantTests
     private static readonly (string, string)[] NotGraded =
     [
         ("rhcsa-exam-4", "logger"),
+        // What people are told is gone with the plan when the server restarts.
+        ("rhcsa-systems-planned-restart", "message"),
         ("rhcsa-systems-journal-window", "name"), ("rhcsa-systems-journal-window", "from|to|at"),
     ];
 

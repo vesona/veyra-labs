@@ -174,7 +174,7 @@
     "sudo fdisk /dev/vdc",
     "n",
     "",
-    "",
+    "2048",
     "+{swap}M",
     "t",
     "2",
@@ -229,6 +229,27 @@
     "sudo mkfs.xfs /dev/{vg}/{lv}",
     "sudo xfs_admin -L {fslabel} /dev/{vg}/{lv}",
     "echo '/dev/disk/by-label/{fslabel} /srv/{lv} xfs noexec 0 0' | sudo tee -a /etc/fstab"
+   ]
+  },
+  {
+   "task": "volume",
+   "name": "with fdisk, in the space that it offers",
+   "passes": true,
+   "run": [
+    "sudo fdisk /dev/vdc",
+    "n",
+    "",
+    "",
+    "+{pv}M",
+    "t",
+    "3",
+    "lvm",
+    "w",
+    "sudo vgcreate -s {pe}M {vg} /dev/vdc3",
+    "sudo lvcreate -n {lv} -l {extents} {vg}",
+    "sudo mkdir /srv/{lv}",
+    "sudo mkfs.xfs -L {fslabel} /dev/{vg}/{lv}",
+    "echo 'LABEL={fslabel} /srv/{lv} xfs noexec 0 0' | sudo tee -a /etc/fstab"
    ]
   },
   {

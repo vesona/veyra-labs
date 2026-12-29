@@ -137,7 +137,7 @@
     { "id": "firewall-9", "type": "rhcsa_network_firewall_running", "label": "The firewall stays on" },
     { "id": "partition-1", "type": "rhcsa_exam4_no_label", "label": "{old} is gone", "args": { "disk": "vdc", "label": "{old}" } },
     { "id": "partition-2", "type": "rhcsa_storage_partition", "label": "The new partition has the size asked for", "args": { "disk": "vdc", "type": "linux", "min": "{size}00", "max": "{size}50" } },
-    { "id": "partition-3", "type": "rhcsa_storage_mounted", "label": "ext4 labelled {label} is on /srv/maps/new, by label", "args": { "folder": "/srv/maps/new", "fs": "ext4", "on": "vdc", "by": "label", "label": "{label}" } },
+    { "id": "partition-3", "type": "rhcsa_storage_mounted", "label": "VFAT labelled {label} is on /srv/maps/new, by label", "args": { "folder": "/srv/maps/new", "fs": "vfat", "on": "vdc", "by": "label", "label": "{label}" } },
     { "id": "partition-4", "type": "rhcsa_storage_file", "label": "The first partition is untouched", "args": { "folder": "/srv/maps/north", "file": "north.txt" } },
     { "id": "partition-5", "type": "rhcsa_storage_file", "label": "The last partition is untouched", "args": { "folder": "/srv/maps/south", "file": "south.txt" } },
     { "id": "volume-1", "type": "rhcsa_exam4_group_on", "label": "{group} is on both disks", "args": { "group": "{group}", "one": "vdb", "two": "vdc" } },
@@ -172,7 +172,6 @@
     { "id": "sudo-2", "type": "rhcsa_accounts_sudo", "label": "{operator} may not stop it", "args": { "user": "{operator}", "command": "/usr/bin/systemctl+stop+{unit}.service", "allowed": "no" } },
     { "id": "sudo-3", "type": "rhcsa_accounts_sudo", "label": "{operator} may not restart another service", "args": { "user": "{operator}", "command": "/usr/bin/systemctl+restart+sshd.service", "allowed": "no" } },
     { "id": "sudo-4", "type": "rhcsa_accounts_sudo", "label": "{operator} gets no root shell", "args": { "user": "{operator}", "command": "/usr/bin/bash", "allowed": "no" } },
-    { "id": "sudo-5", "type": "rhcsa_accounts_sudoers", "label": "The sudo rules are valid" },
     { "id": "key-1", "type": "rhcsa_network_key_login", "label": "{operator} logs in to serverb with a key", "args": { "user": "{operator}", "to": "student" } },
     { "id": "key-2", "type": "rhcsa_exam4_key_kept", "label": "It is the key pair that was there", "args": { "user": "{operator}" } },
     { "id": "blocked-1", "type": "rhcsa_exam4_results_read", "label": "Members of judges can read the file", "args": { "one": "{reader}", "two": "{operator}" } },
@@ -301,16 +300,16 @@
       {
         "id": "partition",
         "area": "storage",
-        "text": "One partition on /dev/vdc holds a file system with the label {old}. It is no longer needed: delete that partition, and leave the others on the disk as they are. Then make a new partition on /dev/vdc of at least {size}00 MiB and at most {size}50 MiB. Put an ext4 file system with the label {label} on it, and have it mounted by its label on /srv/maps/new at every start.",
+        "text": "One partition on /dev/vdc holds a file system with the label {old}. It is no longer needed: delete that partition, and leave the others on the disk as they are. Then make a new partition on /dev/vdc of at least {size}00 MiB and at most {size}50 MiB. Put a VFAT file system with the label {label} on it, and have it mounted by its label on /srv/maps/new at every start.",
         "checks": ["partition-1", "partition-2", "partition-3", "partition-4", "partition-5"],
         "solution": [
           "lsblk -f /dev/vdc",
           "sudo parted -s /dev/vdc rm 2",
-          "sudo parted -s /dev/vdc mkpart new ext4 401MiB $((401+{size}00))MiB",
+          "sudo parted -s /dev/vdc mkpart new fat32 401MiB $((401+{size}00))MiB",
           "sudo udevadm settle",
-          "sudo mkfs.ext4 -F -L {label} /dev/vdc2",
+          "sudo mkfs.vfat -n {label} /dev/vdc2",
           "sudo mkdir -p /srv/maps/new",
-          "echo 'LABEL={label} /srv/maps/new ext4 defaults 0 0' | sudo tee -a /etc/fstab",
+          "echo 'LABEL={label} /srv/maps/new vfat defaults 0 0' | sudo tee -a /etc/fstab",
           "sudo systemctl daemon-reload",
           "sudo mount -a"
         ]
@@ -415,7 +414,7 @@
         "id": "sudo",
         "area": "users",
         "text": "With sudo, and after typing their own password, {operator} may run exactly this command as root: /usr/bin/systemctl restart {unit}.service. {operator} may run nothing else as root.",
-        "checks": ["sudo-1", "sudo-2", "sudo-3", "sudo-4", "sudo-5"],
+        "checks": ["sudo-1", "sudo-2", "sudo-3", "sudo-4"],
         "solution": [
           "echo '{operator} ALL=(root) /usr/bin/systemctl restart {unit}.service' | sudo tee /etc/sudoers.d/{operator}",
           "sudo chmod 0440 /etc/sudoers.d/{operator}",

@@ -77,8 +77,9 @@ public sealed class RhcsaExamWaysTests
             var lines = exam.Exam!.Tasks.SelectMany(task => way.Tasks?.GetValueOrDefault(task.Id)
                 ?? (way.Task == task.Id ? way.Run!.SelectMany(line => line == "{solution}" ? task.Solution : [line]) : task.Solution));
             var failing = await RhcsaTests.Failing(exam, RhcsaTests.Fill(exam, [.. lines]));
-            var own = exam.Exam.Tasks.FirstOrDefault(task => task.Id == way.Task)?.Checks ?? [];
-            if (way.Passes ? failing.Count > 0 : !own.Any(failing.Contains))
+            // What must fail is a check of the task itself, or one that says that something else was damaged.
+            var own = exam.Checks.Where(check => check.Collateral || exam.Exam.Tasks.Any(task => task.Id == way.Task && task.Checks.Contains(check.Id)));
+            if (way.Passes ? failing.Count > 0 : !own.Any(check => failing.Contains(check.Id)))
                 misjudged.Add($"{way.Task} \"{way.Name}\" {(way.Passes ? "is refused by " + string.Join(' ', failing) : "passes")}");
         });
         Assert.Empty(misjudged);

@@ -986,7 +986,7 @@
    {
     "id": "root",
     "area": "systems",
-    "text": "Nobody knows the root password of servera, and the server no longer gets as far as a login. Start here, at its boot menu. Set the root password to {rootpw}.",
+    "text": "Nobody knows the root password of servera, and its start stops before the login prompt. Begin here, at the boot menu. Set the root password to {rootpw}.",
     "checks": [
      "root-1"
     ],
@@ -1009,7 +1009,7 @@
    {
     "id": "target",
     "area": "systems",
-    "text": "servera must start into text mode with all its services by itself, without anybody at the console.",
+    "text": "At every start, servera must reach the multi-user target by itself, with nobody at the console.",
     "checks": [
      "target-1"
     ],
@@ -1042,7 +1042,7 @@
    {
     "id": "grow",
     "area": "files",
-    "text": "/srv/{keep} is too small. Make it {size}, with its files kept. From {sizemin} to {sizemax} MiB is close enough. Its volume group has no room left, but nothing on /srv/{spare} is needed any more. Use no other disk.",
+    "text": "/srv/{keep} is too small. Make its logical volume {size} and let the file system fill it. The files on it stay. From {sizemin} to {sizemax} MiB is close enough. The volume group has no room left, but nothing on /srv/{spare} is needed any more. Use no other disk or partition for this.",
     "checks": [
      "grow-1",
      "grow-2",
@@ -1063,7 +1063,7 @@
    {
     "id": "swap",
     "area": "storage",
-    "text": "Add {swap} MiB of swap in a new partition on /dev/vdc. From {swapmin} to {swapmax} MiB is close enough. servera must fill it before the swap that it already has, which stays. The partition already on /dev/vdc holds data: leave it as it is, here and in the next task.",
+    "text": "Add {swap} MiB of swap in a new partition on /dev/vdc. From {swapmin} to {swapmax} MiB is close enough. servera must use the new swap first. The swap that it already has stays in use. The partition already on /dev/vdc holds data: leave it as it is, here and in the next task.",
     "checks": [
      "swap-1",
      "swap-2",
@@ -1084,7 +1084,7 @@
    {
     "id": "volume",
     "area": "storage",
-    "text": "Make another new partition on /dev/vdc, of {pv} MiB. It becomes the only member of a volume group named {vg} with physical extents of {pe} MiB. In it goes a logical volume named {lv} of exactly {extents} extents, with an XFS file system labelled {fslabel}. It is mounted by that label on /srv/{lv} at every start, and no program on it can be run.",
+    "text": "Make another new partition on /dev/vdc, of {pv} MiB. From {pvmin} to {pvmax} MiB is close enough. It becomes the only member of a volume group named {vg} with physical extents of {pe} MiB. In that group, make a logical volume named {lv} of exactly {extents} extents, with an XFS file system labelled {fslabel}. It must be mounted by that label on /srv/{lv} at every start, in such a way that no program on it can be run.",
     "checks": [
      "volume-1",
      "volume-2",
@@ -1111,7 +1111,7 @@
    {
     "id": "share",
     "area": "files",
-    "text": "serverb shares the folder /shares/{share}. Mount it on /mnt/{share} at every start, for reading only.",
+    "text": "serverb shares the folder /shares/{share}. Mount it read-only on /mnt/{share} at every start.",
     "checks": [
      "share-1",
      "share-2"
@@ -1128,7 +1128,7 @@
    {
     "id": "web",
     "area": "security",
-    "text": "Apache on servera is meant to show the pages in /mnt/{share} on TCP port 5000. Its configuration is finished, but the service does not start. After every start of servera, serverb must get the page from http://servera:5000/. SELinux stays enforcing.",
+    "text": "Apache on servera is meant to show the pages in /mnt/{share} on TCP port 5000. Its settings in /etc/httpd are right and stay as they are, but the service does not start. After every start of servera, serverb must get the page from http://servera:5000/. SELinux stays enforcing.",
     "checks": [
      "web-1",
      "web-2",
@@ -1146,7 +1146,7 @@
    {
     "id": "firewall",
     "area": "security",
-    "text": "The firewall of servera lets everything in. From other machines, only SSH and TCP port 5000 may be reached.",
+    "text": "The firewall of servera lets everything in. It must be on after every start, and other machines may reach only SSH and TCP port 5000. Answers to ping do not matter.",
     "checks": [
      "firewall-1",
      "firewall-2",
@@ -1165,7 +1165,7 @@
    {
     "id": "address",
     "area": "network",
-    "text": "The network card enp2s0 needs a new connection named {card} with the fixed addresses {v4} and {v6}, and no gateway. {card} must be the one in use after every start. Keep the connection old-{card} with its address, because it is needed again next year.",
+    "text": "The network card enp2s0 needs a new connection named {card} with the fixed addresses {v4} and {v6}, and no gateway. {card} must be the one in use after every start. Keep the connection old-{card} and its address for next year. You may change its other settings.",
     "checks": [
      "address-1",
      "address-2",
@@ -1186,7 +1186,7 @@
    {
     "id": "names",
     "area": "network",
-    "text": "On servera, the name {host} must lead to serverb, which has the address 172.25.250.11. So must the short name {short}. The name tides.harbor.example keeps the address that it has.",
+    "text": "On servera, the name {host} must lead to serverb, which has the address 172.25.250.11. The short name {short} must lead there too. The name tides.harbor.example keeps the address that it has.",
     "checks": [
      "names-1",
      "names-2",
@@ -1203,7 +1203,7 @@
    {
     "id": "autofs",
     "area": "files",
-    "text": "Somebody began to set up autofs and left it unfinished. After every start, opening /{auto}/{key} must show the files that serverb shares as /shares/{key}. They must not be mounted before that.",
+    "text": "Somebody began to set up autofs and left it unfinished. Finish it. After every start, opening /{auto}/{key} must show the files that serverb shares as /shares/{key}. The share must not be mounted before somebody opens that folder.",
     "checks": [
      "autofs-1"
     ],
@@ -1219,7 +1219,7 @@
    {
     "id": "numbers",
     "area": "users",
-    "text": "Create the group {team} with the group ID {id}, and the user {user} with the user ID {id}, {team} as primary group and the password {userpw}. The account {old} has both numbers now. Give it the user ID and the group ID {newid} instead. Everything in its home folder and in /var/lib/{old} must still belong to it and to its group.",
+    "text": "Create the group {team} with the group ID {id}, and the user {user} with the user ID {id}, {team} as primary group and the password {userpw}. The user {old} and its group {old} both have that number now. Change both to {newid}. Everything in the home folder of {old} and in /var/lib/{old} must still belong to that user and that group.",
     "checks": [
      "numbers-1",
      "numbers-2",
@@ -1246,7 +1246,7 @@
    {
     "id": "lastday",
     "area": "users",
-    "text": "{leaver} works here until {lastday}. On that day {leaver} can still log in, but from the next day on the account must refuse it. The password stays as it is.",
+    "text": "{leaver} works here until {lastday}. On that day {leaver} can still log in, but not from the next day on. The password stays as it is.",
     "checks": [
      "lastday-1",
      "lastday-2"
@@ -1278,7 +1278,7 @@
    {
     "id": "feed",
     "area": "tools",
-    "text": "The service {feed}-feed.service fails when it is started. Find out why and make it work. /root/{feed}-etc.tar.bz2 is an old backup of /etc/{feed}. Whatever is in /etc/{feed} now is newer and must stay as it is. A file that you bring back keeps its owner and its permissions.",
+    "text": "The service {feed}-feed.service fails when it is started. Find out why and put it right, so that it runs without an error. /root/{feed}-etc.tar.bz2 is an old backup of /etc/{feed}. Whatever is in /etc/{feed} now is newer and must stay as it is. A file that you bring back keeps its owner and its permissions.",
     "checks": [
      "feed-1",
      "feed-2"
@@ -1296,7 +1296,7 @@
    {
     "id": "nightly",
     "area": "deploy",
-    "text": "systemd must start {feed}-feed.service every day at {at}. If servera was off at that time, the service must be started as soon as servera is up again.",
+    "text": "systemd must start {feed}-feed.service every day at {at}. If servera was off at that time, the service must be started soon after the next start of servera.",
     "checks": [
      "nightly-1"
     ],
@@ -1313,7 +1313,7 @@
    {
     "id": "script",
     "area": "scripts",
-    "text": "Write the script /usr/local/bin/crew-size for all users. It takes one or more group names. For each one, in the order given, it prints the name and the number of users in that group, such as \"games: 4\". A user whose primary group it is counts too, and nobody counts twice. For a group that does not exist it prints \"games: unknown\" and goes on with the next one, but its exit status is then 1. Without any name it prints a line that starts with \"Usage:\" to standard error, nothing to standard output, and its exit status is 2.",
+    "text": "Write the script /usr/local/bin/crew-size for all users. It takes one or more group names. For each one, in the order given, it prints a line with the name and the number of accounts in that group, such as \"games: 4\". An account whose primary group it is counts too, and none counts twice. For a group that does not exist it prints \"games: unknown\" and goes on with the next one. At the end its exit status is 1 if any of the groups did not exist, and 0 if not. Without any name it prints a line that starts with \"Usage:\" to standard error, nothing to standard output, and its exit status is 2.",
     "checks": [
      "script-1",
      "script-2",
@@ -1331,7 +1331,7 @@
    {
     "id": "cron",
     "area": "deploy",
-    "text": "cron must run /usr/local/bin/gauge-read as {watch}, {times}. Those are the first and the last time of each day.",
+    "text": "Use cron to run /usr/local/bin/gauge-read as {watch}, {times}. Those are the first and the last time of each day.",
     "checks": [
      "cron-1"
     ],
@@ -1345,7 +1345,7 @@
    {
     "id": "once",
     "area": "deploy",
-    "text": "at must run /usr/local/bin/gauge-report once as {watch}, the next time it is {once}. For now only root may use at. From now on {watch} may use it too, but no other user.",
+    "text": "Use at to run /usr/local/bin/gauge-report once as {watch}, the next time it is {once}. Until now only root may use at. From now on root and {watch} may use it, and nobody else.",
     "checks": [
      "once-1",
      "once-2",
@@ -1363,7 +1363,7 @@
    {
     "id": "orphans",
     "area": "tools",
-    "text": "Some files in /srv/archive and the folders in it belong to a user who no longer exists. Write their full paths to /root/orphans.txt, one on each line. Then make {watch} their owner and change nothing else about them.",
+    "text": "Some files below /srv/archive, at any depth, belong to a user who no longer exists. Write their full paths to /root/orphans.txt, one on each line. Then make {watch} their owner and change nothing else about them.",
     "checks": [
      "orphans-1",
      "orphans-2"
@@ -1379,7 +1379,7 @@
    {
     "id": "shortname",
     "area": "security",
-    "text": "When student types \"ssh {alias}\" on servera, that must open a session as {remote} on serverb without a question. Use the key pair {alias}_key, which is in the folder /home/student/.ssh. serverb does not know the key yet. The password of {remote} there is redhat-lab.",
+    "text": "When student types \"ssh {alias}\" on servera, that must open a session as {remote} on serverb without a question. Use the key pair {alias}_key, which is in the folder /home/student/.ssh. serverb does not know the key yet, so add it there. The key has no passphrase. The password of {remote} there is redhat-lab.",
     "checks": [
      "shortname-1"
     ],
@@ -1398,7 +1398,7 @@
    {
     "id": "flatpak",
     "area": "software",
-    "text": "The app org.example.Notes is installed for everybody. From now on only {single} may have it. Remove it for everybody and install it for {single} alone, from a remote named {flatremote} that only {single} has. Its address is http://repo.lab.example.com/flatpak, and it is not signed.",
+    "text": "The app org.example.Notes is installed for everybody. From now on only {single} is to have it. Remove it for everybody and install it for {single} alone, from a remote named {flatremote} that only {single} has. Its address is http://repo.lab.example.com/flatpak, and it is not signed.",
     "checks": [
      "flatpak-1",
      "flatpak-2",
@@ -1416,7 +1416,7 @@
    {
     "id": "package",
     "area": "software",
-    "text": "Install the package {hidden}. The repositories for it are set up and in order. dnf must go on checking the signatures of packages.",
+    "text": "Install the package named {hidden}. dnf does not find it at the moment, although its repositories are set up and in order. dnf must go on checking the signatures of packages.",
     "checks": [
      "package-1",
      "package-2"

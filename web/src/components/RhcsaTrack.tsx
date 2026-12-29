@@ -4,6 +4,7 @@ import { post, useApi, type Attempt, type Exercise } from '../lib/api'
 import type { LessonList } from '../lib/lessons'
 import ConfirmButton from './ConfirmButton'
 import { usePrefs } from '../lib/prefs'
+import { TOPICS } from '../lib/rhcsa'
 import { Fold } from './disclosure'
 import { Block, Button, Loading, cn } from './ui'
 
@@ -15,13 +16,6 @@ type Pace = {
 type Track = { days: PlanDay[]; retries: string[]; due: string[]; marks: { id: string; mark: 'help' | 'alone' | 'later' }[]; weak: string[]; pace: Pace }
 /** One thing on a day's list: read, do or take. */
 type Item = { id: string; kind: 'Read' | 'Do' | 'Take'; title: string; to: string; done: boolean; level?: number }
-
-/** The topics of the track, in the order of the exam objectives. The second part of a task's id names its topic. */
-const TOPICS: [string, string][] = [
-  ['tools', 'Essential tools'], ['docs', 'Documentation'], ['scripts', 'Shell scripts'], ['systems', 'Running systems and boot'], ['storage', 'Storage'],
-  ['files', 'File systems'], ['software', 'Software'], ['deploy', 'Deploy and maintain'], ['network', 'Networking'],
-  ['users', 'Users and groups'], ['security', 'Security and SELinux'],
-]
 
 /** What the difficulty of an RHCSA task means: its step within the topic. */
 const STEPS = ['Guided', 'On your own', 'Exam level', 'Beyond the exam']

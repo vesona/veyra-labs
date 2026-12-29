@@ -3,7 +3,8 @@
     {
       "name": "not permanent",
       "run": [
-        "sudo firewall-cmd --add-port={port}/tcp --add-service=https"
+        "sudo firewall-cmd --add-port={port}/tcp",
+        "sudo firewall-cmd --add-service=https"
       ],
       "fails": [
         "web",

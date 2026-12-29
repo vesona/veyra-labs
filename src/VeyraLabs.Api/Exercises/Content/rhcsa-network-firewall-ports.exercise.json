@@ -81,7 +81,7 @@
     "Try the page from the other machine first, so you know what failure looks like.",
     "firewalld keeps two sets of rules: the ones in force and the ones it loads at start.",
     "A rule added without the permanent flag is gone after a restart, and a permanent one is not in force until a reload.",
-    "sudo firewall-cmd --permanent --add-port={port}/tcp --add-service=https; sudo firewall-cmd --reload"
+    "sudo firewall-cmd --permanent --add-port={port}/tcp; sudo firewall-cmd --permanent --add-service=https; sudo firewall-cmd --reload (one kind of rule in each command)"
   ],
   "rootCause": "The firewall let only SSH and a few services in.",
   "takeaways": [
@@ -90,7 +90,8 @@
   ],
   "cause": "A port that was not open",
   "solution": [
-    "sudo firewall-cmd --permanent --add-port={port}/tcp --add-service=https",
+    "sudo firewall-cmd --permanent --add-port={port}/tcp",
+    "sudo firewall-cmd --permanent --add-service=https",
     "sudo firewall-cmd --reload"
   ]
 }

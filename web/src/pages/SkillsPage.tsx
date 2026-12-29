@@ -45,7 +45,7 @@ export default function SkillsPage() {
             <h3 className="font-serif text-lg font-semibold">Overall</h3>
             <span className="text-muted">Level <b className="text-ink tabular-nums">{data.level}</b> · <span className="tabular-nums">{data.xp}</span> XP</span>
           </div>
-          <p className="mt-1 text-sm text-muted">XP from the work you hand in, in every area, so new content never lowers it.</p>
+          <p className="mt-1 text-sm text-muted">You earn XP for the work you hand in, in every area. New content never lowers it.</p>
         </div>
         <ul>
           {data.areas.map((a) => (

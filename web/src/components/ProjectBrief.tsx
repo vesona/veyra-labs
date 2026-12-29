@@ -2,7 +2,7 @@ import { Check, Circle, Loader2, X } from 'lucide-react'
 import { useState } from 'react'
 import { post, type Attempt, type Check as Outcome } from '../lib/api'
 import { openScript } from '../lib/scriptEditor'
-import { Alert, Button } from './ui'
+import { Alert, Button, KeepOptions, cn } from './ui'
 
 /** What a project asks for. The learner can have the server checked against it as often as they like. */
 export default function ProjectBrief({ attempt, checkable, readOnly }: {
@@ -47,7 +47,7 @@ export default function ProjectBrief({ attempt, checkable, readOnly }: {
                     : outcome.passed ? <Check size={18} strokeWidth={3} aria-hidden className="pop mt-0.5 shrink-0 text-good" />
                     : <X size={18} strokeWidth={3} aria-hidden className="mt-0.5 shrink-0 text-bad" />}
                   <span className="min-w-0">{label}<span className="sr-only">{outcome ? outcome.passed ? ': met' : ': not met' : ''}</span>
-                    {outcome && !outcome.passed && outcome.detail && <span className="mt-1 block font-mono text-sm whitespace-pre-wrap break-words text-muted">{outcome.detail}</span>}
+                    {outcome && !outcome.passed && outcome.detail && <span className={cn('mt-1 block text-sm whitespace-pre-wrap break-words text-muted', outcome.detail.includes('\n') && 'font-mono')}><KeepOptions text={outcome.detail} /></span>}
                   </span>
                 </li>
               )

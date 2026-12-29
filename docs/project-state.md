@@ -121,6 +121,7 @@ Doubtful or not proven, left as written:
   little, a try-it question graded on the files, one question about how to treat the caller, and note feedback.
 - Two new tickets: checking who is asking before an account change, and a laptop reported as something else.
 - The files are practice records: nothing sends mail, prints, joins Wi-Fi or changes a real account.
+- After a test play: line checks ignore capitals and can forbid a contrary line. Needs Veyra 436772c.
 - **Proposed, not built:** printers and Wi-Fi the learner can really try on a simulated user's PC. It needs a print
   queue with a spooler and a device that answers, and a wireless adapter with networks to join. That is a large new
   system.

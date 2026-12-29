@@ -1,0 +1,33 @@
+{
+  "checked": "2026-12-29",
+  "spoilers": true,
+  "claims": [
+    {"for":"problem/support-mail-outgoing","claim":"Mail is submitted on port 587 with STARTTLS, and IMAP uses 993 with TLS.","how":"not checked","source":"https://support.microsoft.com/en-us/office/pop-imap-and-smtp-settings-for-outlook-com-d088b986-291d-42b8-9564-9c414e2aa040","note":"The Outlook.com page was fetched and agrees, but was not confirmed read in full."},
+    {"for":"problem/support-printer-moved","claim":"A DHCP reservation keeps a device on the same address.","how":"read","source":"https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/dhcp-deploy-wps"},
+    {"for":"problem/support-printer-moved","claim":"RAW printing uses TCP port 9100.","how":"not checked","source":"https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/standard-port-monitor-for-tcpip","note":"Only a search summary of the page was seen."},
+    {"for":"problem/support-vpn-certificate","claim":"Error 13801 means IKE authentication credentials are unacceptable; a name mismatch is one cause.","how":"not checked","source":"https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/troubleshoot-always-on-vpn","note":"Only a search summary of the page was seen."},
+    {"for":"problem/support-wifi-sign-in","claim":"Without a server certificate check, a Wi-Fi client can join a rogue network.","how":"not checked","source":"https://learn.microsoft.com/en-us/windows-server/networking/technologies/extensible-authentication-protocol/network-access","note":"Only a search summary of the page was seen."},
+    {"for":"problem/support-slow-laptop","claim":"Two antivirus products running at once can cause performance problems.","how":"read","source":"https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-antivirus-compatibility","note":"The page ties this to some setups, so the ticket says can."},
+    {"for":"problem/support-slow-laptop","claim":"A startup app can be turned off without uninstalling it.","how":"not checked","source":"https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows","note":"Only a search summary of the page was seen."},
+    {"for":"problem/support-reset-by-phone","claim":"Attackers phone help desks posing as staff to get passwords and MFA reset.","how":"read","source":"https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a"},
+    {"for":"problem/support-reset-by-phone","claim":"A reset password is temporary and is changed at the next sign-in.","how":"not checked","source":"https://learn.microsoft.com/en-us/entra/fundamentals/users-reset-password-azure-portal","note":"Only a search summary of the page was seen."},
+    {"for":"problem/support-reset-by-phone","claim":"Verify a caller by calling back on the number in the directory, or by staff badge.","how":"advice","source":"Common help desk practice","note":"The CISA advisory does not spell this out."},
+    {"for":"problem/support-reset-by-phone","claim":"Treat a caller politely and refuse in a way only the real person can get past.","how":"advice","source":"Judgment"},
+    {"for":"problem/support-mail-outgoing","claim":"The untouched ticket fails, right answers pass and the listed wrong answers fail on the simulated server.","how":"run","source":"Targeted harness on the simulated server, 12-29"},
+    {"for":"problem/support-printer-moved","claim":"The untouched ticket fails, right answers pass and the listed wrong answers fail on the simulated server.","how":"run","source":"Targeted harness on the simulated server, 12-29"},
+    {"for":"problem/support-wifi-sign-in","claim":"The untouched ticket fails, right answers pass and the listed wrong answers fail on the simulated server.","how":"run","source":"Targeted harness on the simulated server, 12-29"},
+    {"for":"problem/support-vpn-certificate","claim":"The untouched ticket fails, right answers pass and the listed wrong answers fail on the simulated server.","how":"run","source":"Targeted harness on the simulated server, 12-29"},
+    {"for":"problem/support-slow-laptop","claim":"The untouched ticket fails, right answers pass and the listed wrong answers fail on the simulated server.","how":"run","source":"Targeted harness on the simulated server, 12-29"},
+    {"for":"problem/support-reset-by-phone","claim":"The untouched ticket fails, right answers pass and the listed wrong answers fail on the simulated server.","how":"run","source":"Targeted harness on the simulated server, 12-29"}
+  ],
+  "changes": [
+    "VPN log wording matched to the real meaning of error 13801.",
+    "Antivirus and sign-in code claims softened.",
+    "Line checks ignore capitals where the programs would."
+  ],
+  "unchecked": [
+    "Port 25 is for server-to-server mail only; in the ticket it is an invented company rule.",
+    "IKEv2 uses UDP 500; from general knowledge.",
+    "The tickets were not played in the app window after these fixes, or tried by a beginner."
+  ]
+}

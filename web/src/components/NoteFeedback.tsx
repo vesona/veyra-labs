@@ -9,7 +9,7 @@ export default function NoteFeedback({ note }: { note: NonNullable<Debrief['note
       <ul className="mt-2 space-y-2">
         {note.points.map((p) => (
           <li key={p.label}>
-            <span className="font-semibold">{p.label}:</span> {p.found ? 'it looks like your note says this.' : <>not found. <span className="text-muted">{p.tip}</span></>}
+            <span className="font-semibold">{p.label}:</span> {p.found ? 'it looks like your note says this.' : <>could not spot this in your note. <span className="text-muted">{p.tip}</span></>}
           </li>
         ))}
       </ul>

@@ -12,7 +12,7 @@
     {
       "name": "added the colleague's file at the end",
       "fails": [
-        "checked",
+        "certificate",
         "old",
         "shared"
       ],

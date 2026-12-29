@@ -5,7 +5,7 @@
   "category": "Support",
   "difficulty": 2,
   "estimatedMinutes": 15,
-  "ticket": "{who} calls from home: \"I can't get into work. Everything else on the internet is fine.\" The VPN settings and log, and the company's list of servers, are in the folder vpn in your home folder. Get the profile right without weakening it, and write the ticket note.",
+  "ticket": "{who} calls from home: \"I can't get into work. Everything else on the internet is fine.\" The VPN settings and log, and the company's list of servers, are in the folder vpn in your home folder. Your computer cannot reach the company network, so work from these copies. Get the profile right without weakening it, and write the ticket note.",
   "learningObjectives": [
     "Read what an error proves before acting on it",
     "Fix a certificate error without switching the check off",
@@ -52,7 +52,8 @@
       "label": "The profile names the server its certificate names",
       "args": {
         "path": "vpn/client.conf",
-        "line": "server=vpn.veyra.internal"
+        "line": "server=vpn.veyra.internal",
+        "ignoreCase": "true"
       }
     },
     {
@@ -61,7 +62,9 @@
       "label": "Certificate checking is still on",
       "args": {
         "path": "vpn/client.conf",
-        "line": "check_certificate=yes"
+        "line": "check_certificate=yes",
+        "ignoreCase": "true",
+        "without": "check_certificate=no"
       },
       "collateral": true
     },
@@ -71,7 +74,8 @@
       "label": "Sign-in is still by certificate",
       "args": {
         "path": "vpn/client.conf",
-        "line": "sign_in=certificate"
+        "line": "sign_in=certificate",
+        "ignoreCase": "true"
       },
       "collateral": true
     },
@@ -81,7 +85,8 @@
       "label": "The tunnel type is unchanged",
       "args": {
         "path": "vpn/client.conf",
-        "line": "type=ikev2"
+        "line": "type=ikev2",
+        "ignoreCase": "true"
       },
       "collateral": true
     },
@@ -91,7 +96,8 @@
       "label": "Only company traffic goes through the VPN",
       "args": {
         "path": "vpn/client.conf",
-        "line": "send_all_traffic=no"
+        "line": "send_all_traffic=no",
+        "ignoreCase": "true"
       },
       "collateral": true
     },
@@ -147,11 +153,11 @@
       "why": "An unknown name in a certificate can mean the laptop reached the wrong machine."
     },
     {
-      "question": "{who} says the last technician just turned certificate checking off and it worked. What do you say?",
+      "question": "{who} asks, \"Can't you just turn the certificate check off?\" What do you say?",
       "best": "That check protects your sign-in, so I will fix the name",
       "others": [
-        "Fine, I will do the same for you this once",
-        "That technician did not know what they were doing",
+        "Fine, I will turn it off for you this once",
+        "Whoever told you that does not know their job",
         "I am not allowed to, so do not ask me"
       ],
       "why": "Give the reason in one plain sentence, without running anyone down."
@@ -227,6 +233,18 @@
           "key": true
         },
         {
+          "id": "others_at_home",
+          "text": "Can other people connect?",
+          "answer": "I have no idea. I am on my own at the kitchen table.",
+          "words": [
+            "other people",
+            "others",
+            "anyone else",
+            "colleague",
+            "everyone"
+          ]
+        },
+        {
           "id": "try",
           "text": "Can you try connecting now?",
           "answer": "Connected. There is the shared drive.",
@@ -279,7 +297,10 @@
             "anyone",
             "others",
             "else",
-            "everyone"
+            "everyone",
+            "other people",
+            "other users",
+            "can others"
           ],
           "learned": "Others connect, so the VPN server is up.",
           "key": true
@@ -313,8 +334,11 @@
         "words": [
           "old name",
           "vpn-old",
-          "name",
-          "certificate"
+          "certificate",
+          "new name",
+          "wrong name",
+          "server name",
+          "renamed"
         ],
         "tip": "Say what did not match."
       },
@@ -331,7 +355,12 @@
           "unlocked",
           "added",
           "removed",
-          "disabled"
+          "disabled",
+          "put ",
+          "edited",
+          "moved the",
+          "renamed",
+          "fixed the"
         ],
         "tip": "Say what you changed and to what, so it can be undone."
       },
@@ -347,7 +376,14 @@
           "printed",
           "joined",
           "connected",
-          "signed in"
+          "signed in",
+          "opened",
+          "restarted and",
+          "works",
+          "working",
+          "came out",
+          "went out",
+          "arrived"
         ],
         "tip": "Say how you know from their side, not only that the setting is saved."
       }

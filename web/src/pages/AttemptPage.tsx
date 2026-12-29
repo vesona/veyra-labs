@@ -183,7 +183,7 @@ export default function AttemptPage() {
               </div>
               <Score value={card.score} fresh={graded} />
             </div>
-            {card.resolved && <Recovered checks={card.checks} fresh={graded} project={!!project} />}
+            {card.resolved && <Recovered checks={card.checks} fresh={graded} project={!!project} support={attempt.exerciseId.startsWith('support-')} />}
             {card.resolved ? <NextStepAfter current={attempt.exerciseId} /> : (
               <p className="note mt-6 [--note:var(--warn)]">
                 The crosses below show what is still wrong. {attempt.exerciseId.startsWith('rhcsa-') ? 'Read what the task was' : attempt.job ? 'Read what the job was' : 'Read what was wrong'}, then{' '}

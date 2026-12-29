@@ -44,6 +44,8 @@ export type Dashboard = {
   achievements: { id: string; title: string; description: string; earned: boolean }[]
   totals: { problems: number; projects: number; investigations: number; questions: number; points: number; lessons: number }
   overall: number
+  areas: { id: string; name: string; score: number }[]
+  rhcsaSkills: Skill[]
   next: { exerciseId: string; title: string; reason: string } | null
 }
 export type Lab = { id: string; name: string; vmxPath: string; host: string; port: number; user: string; fingerprint: string; os: string }

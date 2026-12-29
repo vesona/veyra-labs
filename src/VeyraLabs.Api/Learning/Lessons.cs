@@ -152,7 +152,7 @@ public sealed class LessonService(Store store, ExerciseLibrary library)
             throw new LabException("Answer every question with one of the choices shown.");
         var answers = lesson.Checks.Zip(request.Choices).Select(p => new CheckedAnswer(p.Second == p.First.Answer, p.First.Answer, p.First.Why)).ToArray();
 
-        double Proficiency() => Scoring.Skills(store.Attempts(), library, store.QuestionAnswers(), store.LessonRuns())
+        double Proficiency() => Scoring.Skills(store.Attempts(), library, store.QuestionAnswers(), store.LessonRuns(), Scoring.AreaOf(lesson))
             .FirstOrDefault(s => s.Skill == lesson.Skill)?.Proficiency ?? 0;
         var before = Proficiency();
         var right = answers.Count(a => a.Correct);

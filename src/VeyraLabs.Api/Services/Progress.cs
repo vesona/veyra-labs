@@ -12,6 +12,8 @@ public sealed record SkillState(string Skill, double Proficiency, int Attempts, 
     int Read = 0, int Lessons = 0);
 /// <summary>How much there is to do in all.</summary>
 public sealed record ContentTotals(int Problems, int Projects, int Investigations, int Questions, int Points, int Lessons);
+/// <summary>How much of one area is done, from 0 to 100: a system, or the RHCSA exam practice.</summary>
+public sealed record AreaScore(string Id, string Name, double Score);
 public sealed record SkillChange(string Skill, double Before, double After);
 public sealed record Achievement(string Id, string Title, string Description, bool Earned);
 public sealed record Recommendation(string ExerciseId, string Title, string Reason);
@@ -21,12 +23,27 @@ public sealed record Dashboard(int Xp, int Level, int XpIntoLevel, int XpForLeve
     /// <summary>Days with anything practiced, however far apart.</summary>
     public int DaysPracticed { get; init; }
     public TimeChoices? Time { get; init; }
+    /// <summary>One score for each area with content. Level and XP are what adds them all up.</summary>
+    public AreaScore[] Areas { get; init; } = [];
+    public SkillState[] RhcsaSkills { get; init; } = [];
 }
 
 /// <summary>Every number the learner sees comes from these rules, so it can be explained and tested.</summary>
 public static partial class Scoring
 {
     public const int FullShift = 4;
+
+    /// <summary>
+    /// The RHCSA exam practice has a score of its own. It runs on Rocky Linux, and counting it there would have lowered
+    /// that score for everyone who had one before it arrived.
+    /// </summary>
+    public const string Rhcsa = "rhcsa";
+
+    public static string AreaOf(ExerciseDefinition exercise) => exercise.Category == "RHCSA" ? Rhcsa : exercise.Os;
+    public static string AreaOf(Lesson lesson) => IsRhcsaLesson(lesson.Id) ? Rhcsa : lesson.Os;
+    public static string AreaOf(Question question) => question.Rhcsa ? Rhcsa : question.Os;
+    private static bool IsRhcsaLesson(string id) => id.StartsWith("rhcsa-", StringComparison.Ordinal);
+    private static readonly HashSet<string> RhcsaQuestions = QuestionBank.All.Where(q => q.Rhcsa).Select(q => q.Id).ToHashSet();
 
     /// <summary>
     /// What share of a shift's points and XP a shift of this size is worth. The attempt's version is 100 plus its number
@@ -42,7 +59,7 @@ public static partial class Scoring
     /// left out of both sides.
     /// </summary>
     public static SkillState[] Skills(IEnumerable<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<QuestionAnswer>? answers = null,
-        IEnumerable<LessonRun>? lessons = null) => Replay(attempts, library, answers, lessons).Skills;
+        IEnumerable<LessonRun>? lessons = null, string? area = null) => Replay(attempts, library, answers, lessons, area).Skills;
 
     public const int PointsPerLevel = 5;
     /// <summary>For passing a lesson's check first time. Passing it on a later go is worth half.</summary>
@@ -50,14 +67,17 @@ public static partial class Scoring
 
     private sealed record Item(string[] Skills, int Points);
 
-    /// <summary>Everything of one system that counts toward a skill, keyed by exercise id or bank question id.</summary>
-    private static Dictionary<string, Item> Content(ExerciseLibrary library, string os)
+    /// <summary>Everything of one area that counts toward a skill, keyed by exercise id or bank question id.</summary>
+    private static Dictionary<string, Item> Content(ExerciseLibrary library, string area)
     {
         var items = new Dictionary<string, Item>();
-        foreach (var e in library.Offering.Where(e => e.Os == os)) items[e.Id] = new(e.Skills, e.Difficulty * PointsPerLevel);
+        var os = area == Rhcsa ? OperatingSystems.Rocky : area;
+        foreach (var e in library.Offering.Where(e => AreaOf(e) == area)) items[e.Id] = new(e.Skills, e.Difficulty * PointsPerLevel);
+        foreach (var q in QuestionBank.All.Where(q => AreaOf(q) == area)) items[q.Id] = new([q.Skill], 1);
+        foreach (var l in LessonLibrary.For(os).Where(l => AreaOf(l) == area)) items["lesson." + l.Id] = new([l.Skill], LessonPoints);
+        // Investigations, shifts and jobs in the places belong to the systems.
+        if (area == Rhcsa) return items;
         foreach (var k in InvestigationKind.All.Append(InvestigationKind.Shift)) items[k.ExerciseId] = new(k.Skills, k.Difficulty * PointsPerLevel);
-        foreach (var q in QuestionBank.All.Where(q => q.Os == os)) items[q.Id] = new([q.Skill], 1);
-        foreach (var l in LessonLibrary.For(os)) items["lesson." + l.Id] = new([l.Skill], LessonPoints);
         foreach (var j in PlaceJobs.All.Where(j => j.Os is null || j.Os == os))
             items[PlaceJobs.Prefix + j.Id] = new(j.Skills, j.Difficulty * PointsPerLevel);
         if (os == OperatingSystems.Linux)
@@ -69,7 +89,8 @@ public static partial class Scoring
     {
         var os = library.Os; // read once: it comes from the database
         return new(library.All.Count, library.Projects.Count, InvestigationKind.All.Length, QuestionBank.All.Count(q => q.Os == os),
-            Content(library, os).Values.Sum(i => i.Points), LessonLibrary.For(os).Length);
+            Content(library, os).Values.Sum(i => i.Points)
+                + (os == OperatingSystems.Rocky ? Content(library, Rhcsa).Values.Sum(i => i.Points) : 0), LessonLibrary.For(os).Length);
     }
 
     /// <summary>Points as a score out of 100, to one decimal and rounded down, so 100 is only ever everything.</summary>
@@ -101,7 +122,9 @@ public static partial class Scoring
     private static (SkillState[] Skills, Dictionary<string, SkillChange[]> Changes, double Overall) Replay(IEnumerable<AttemptRecord> attempts, ExerciseLibrary library,
         IEnumerable<QuestionAnswer>? answers, IEnumerable<LessonRun>? lessons, string? os = null)
     {
-        var content = Content(library, os ?? library.Os);
+        var area = os ?? library.Os;
+        var rhcsa = area == Rhcsa;
+        var content = Content(library, area);
         var everything = content.Values.Sum(i => i.Points);
         var earned = new Dictionary<string, double>(); // by item, so nothing counts twice
         var changes = new Dictionary<string, SkillChange[]>();
@@ -133,6 +156,7 @@ public static partial class Scoring
             while (checks.TryPeek(out var run) && run.At <= until)
             {
                 checks.Dequeue();
+                if (IsRhcsaLesson(run.LessonId) != rhcsa) continue;
                 // A solved place job is kept with the lesson results.
                 var job = run.LessonId.StartsWith(PlaceJobs.Prefix, StringComparison.Ordinal);
                 var id = job ? PlaceJobs.Counts(run.LessonId[PlaceJobs.Prefix.Length..]) : "lesson." + run.LessonId;
@@ -163,6 +187,8 @@ public static partial class Scoring
             while (asked.TryPeek(out var answer) && answer.At <= until)
             {
                 asked.Dequeue();
+                if (RhcsaQuestions.Contains(Originals.GetValueOrDefault((answer.Skill, answer.Answer)) ?? answer.QuestionId) != rhcsa
+                    && RhcsaQuestions.Contains(answer.QuestionId) != rhcsa) continue;
                 // Another system's question is in the history but not in the score of the one being shown.
                 if (answer.Source == "drill")
                 {
@@ -193,6 +219,7 @@ public static partial class Scoring
         {
             Answered(attempt.EndedAt ?? DateTimeOffset.MinValue);
             Checked(attempt.EndedAt ?? DateTimeOffset.MinValue);
+            if ((library.Find(attempt.ExerciseId) is { } done && AreaOf(done) == Rhcsa) != rhcsa) continue;
             // Server problems and investigations feed the same skills.
             var skills = InvestigationKind.Find(attempt.ExerciseId)?.Skills ?? library.Find(attempt.ExerciseId)?.Skills ?? [];
             var before = skills.Select(Score).ToArray();
@@ -275,10 +302,18 @@ public static partial class Scoring
             next = new(review.Id, review.Title, "Everything is solved. This is the one you practiced longest ago.");
 
         var replay = Replay(attempts, library, answers, lessons);
+        var exam = Replay(attempts, library, answers, lessons, Rhcsa);
+        var areas = OperatingSystems.Ids.Where(library.HasContent)
+            .Select(id => new AreaScore(id, OperatingSystems.Get(id).Name,
+                id == library.Os ? replay.Overall : Replay(attempts, library, answers, lessons, id).Overall))
+            .ToList();
+        if (Content(library, Rhcsa).Count > 0) areas.Add(new(Rhcsa, "RHCSA", exam.Overall));
         return new Dashboard(xp, level, xp - floor, 100 * level * level - floor, solvedIds.Count, completed.Count, streak, minutes,
             replay.Skills, achievements, next, Totals(library),
             replay.Overall, LearningPath.Next(attempts, library, lessons ?? []))
         {
+            Areas = [.. areas],
+            RhcsaSkills = exam.Skills,
             DaysPracticed = days.Concat((answers ?? []).Select(a => a.At.ToLocalTime().Date))
                 .Concat((lessons ?? []).Select(l => l.At.ToLocalTime().Date)).Distinct().Count(),
             Time = LearningPath.ForTime(attempts, library, lessons ?? [], due),

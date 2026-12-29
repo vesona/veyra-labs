@@ -211,6 +211,7 @@
    "tasks": [
     "rhcsa-network-static-address",
     "rhcsa-network-hostname",
+    "rhcsa-network-first-ipv6",
     "rhcsa-network-dual-stack",
     "rhcsa-network-firewall-first",
     "rhcsa-network-firewall-ports",
@@ -218,7 +219,8 @@
     "rhcsa-security-ssh-first-key",
     "rhcsa-security-ssh-keys",
     "rhcsa-security-ssh-copy",
-    "rhcsa-security-ssh-root"
+     "rhcsa-security-ssh-root",
+     "rhcsa-security-ssh-keys-only"
    ]
   },
   {

@@ -53,7 +53,7 @@
       "title": "Why a journal can vanish",
       "text": [
         "journald can keep its data in memory, in `/run/log/journal`, which a reboot clears, or on disk, in `/var/log/journal`. The setting is `Storage=`. Its default, `auto`, uses the disk only if `/var/log/journal` exists.",
-        "Red Hat documents the RHEL journal as not persistent by default. Some Rocky images already have `/var/log/journal`, so **look before you assume**: `ls -d /var/log/journal`. The shipped settings file is `/usr/lib/systemd/journald.conf`; do not edit it."
+        "Red Hat documents the RHEL journal as not persistent by default. Rocky 10.3 cloud images already have `/var/log/journal`, so their logs are kept. **Look before you assume**: `ls -d /var/log/journal`. The shipped settings file is `/usr/lib/systemd/journald.conf`; do not edit it."
       ],
       "walk": [
         {
@@ -150,5 +150,5 @@
       "why": "`-f` keeps printing new lines until you press Ctrl+C."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-systems-journal-keep", "rhcsa-systems-journal-errors", "rhcsa-docs-journal-size"]
 }

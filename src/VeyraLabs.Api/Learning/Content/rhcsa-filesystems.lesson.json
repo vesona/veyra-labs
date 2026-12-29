@@ -123,5 +123,5 @@
       "why": "The warning means data may be there. -f destroys it."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-files-vfat-label", "rhcsa-files-ext4"]
 }

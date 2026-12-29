@@ -193,5 +193,5 @@
       "why": "The pager is `less`: `/` searches, `n` repeats, `q` quits."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-docs-account", "rhcsa-tools-docs"]
 }

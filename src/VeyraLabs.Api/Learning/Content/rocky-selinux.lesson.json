@@ -182,11 +182,5 @@
       "why": "`-n` changes nothing and `-v` prints what differs."
     }
   ],
-  "practice": [
-    "rocky-moved-page",
-    "rocky-team-site",
-    "rocky-web-port",
-    "rocky-proxy",
-    "rocky-upload"
-  ]
+  "practice": ["rocky-moved-page", "rocky-team-site", "rocky-web-port", "rocky-proxy", "rocky-upload", "rhcsa-security-selinux-restore", "rhcsa-security-selinux-docroot", "rhcsa-security-selinux-relabel"]
 }

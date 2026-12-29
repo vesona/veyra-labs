@@ -161,5 +161,5 @@
       "why": "`atd` is what runs at jobs."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-deploy-at", "rhcsa-deploy-cron", "rhcsa-deploy-cron-access"]
 }

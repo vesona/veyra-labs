@@ -162,5 +162,5 @@
       "why": "For sshd the first value read wins."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-security-ssh-copy", "rhcsa-security-ssh-root"]
 }

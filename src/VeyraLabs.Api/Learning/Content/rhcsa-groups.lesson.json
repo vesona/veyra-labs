@@ -123,5 +123,5 @@
       "why": "New files take the primary group, which small `-g` sets."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-users-project-team", "rhcsa-users-rename"]
 }

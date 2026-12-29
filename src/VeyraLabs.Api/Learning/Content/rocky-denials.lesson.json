@@ -172,8 +172,5 @@
       "why": "Permissive only showed that SELinux is involved. The refusal in the log says what to fix."
     }
   ],
-  "practice": [
-    "rocky-moved-page",
-    "rocky-team-site"
-  ]
+  "practice": ["rocky-moved-page", "rocky-team-site", "rhcsa-security-selinux-restore", "rhcsa-security-selinux-web-broken"]
 }

@@ -128,5 +128,5 @@
       "why": "`touch` asks for 666. The mask only removes bits."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-users-shared-umask", "rhcsa-users-private-files"]
 }

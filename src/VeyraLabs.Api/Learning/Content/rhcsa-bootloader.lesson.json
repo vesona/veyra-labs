@@ -155,5 +155,5 @@
       "why": "It is generated. Change the source settings and rebuild."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-systems-bootloader"]
 }

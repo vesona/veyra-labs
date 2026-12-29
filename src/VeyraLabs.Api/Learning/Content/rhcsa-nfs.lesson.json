@@ -138,5 +138,5 @@
       "why": "NFS 4 does not need the helper that showmount talks to."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-network-nfs-mount"]
 }

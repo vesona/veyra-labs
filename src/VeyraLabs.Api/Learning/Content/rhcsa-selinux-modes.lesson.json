@@ -172,5 +172,5 @@
       "why": "Only SELinux changed between the two tries. Fix the label, port or boolean, then stay in enforcing."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-security-selinux-mode", "rhcsa-security-selinux-contexts"]
 }

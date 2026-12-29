@@ -158,5 +158,5 @@
       "why": "Rescue signs you in as root. To get in without the password, use `rd.break`."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-systems-boot-target"]
 }

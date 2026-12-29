@@ -140,8 +140,5 @@
       "why": "resize2fs grows ext filesystems. xfs_growfs is for XFS, and mkfs would erase the data."
     }
   ],
-  "practice": [
-    "rocky-volume-full",
-    "rocky-volume-boot"
-  ]
+  "practice": ["rocky-volume-full", "rocky-volume-boot", "rhcsa-storage-extend", "rhcsa-storage-grow-group", "rhcsa-files-grow-ext4"]
 }

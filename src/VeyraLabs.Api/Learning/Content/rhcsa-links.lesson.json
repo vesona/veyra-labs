@@ -196,5 +196,5 @@
       "why": "The order is target first, then the link's name. Without `-s` it would try a hard link to a folder and fail."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-files-links"]
 }

@@ -249,5 +249,5 @@
       "why": "`-r` searches every file in the tree. Without it `grep` cannot read a folder."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-tools-grep-logs"]
 }

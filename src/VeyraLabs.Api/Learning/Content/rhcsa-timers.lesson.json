@@ -134,5 +134,5 @@
       "why": "Weekday, then date, then time. `systemd-analyze calendar` confirms it."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-deploy-timer"]
 }

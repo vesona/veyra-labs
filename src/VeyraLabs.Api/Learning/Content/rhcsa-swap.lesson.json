@@ -140,5 +140,5 @@
       "why": "Swap can hold passwords from memory. Only root should read it."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-storage-swap"]
 }

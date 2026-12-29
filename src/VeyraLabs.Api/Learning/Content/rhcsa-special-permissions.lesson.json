@@ -133,5 +133,5 @@
       "why": "The program runs with its owner's rights and limits what the caller can change."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-files-team-folder"]
 }

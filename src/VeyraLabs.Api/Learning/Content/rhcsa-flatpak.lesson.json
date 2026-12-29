@@ -138,5 +138,5 @@
       "why": "The name comes first, then the location."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-software-flatpak-system", "rhcsa-software-flatpak-user", "rhcsa-software-flatpak-cleanup"]
 }

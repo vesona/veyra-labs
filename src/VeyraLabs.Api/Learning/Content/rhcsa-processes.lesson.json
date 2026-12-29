@@ -160,5 +160,5 @@
       "why": "`available` estimates what programs can still get."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-systems-cpu-hog", "rhcsa-systems-renice", "rhcsa-systems-signal", "rhcsa-systems-stubborn", "rhcsa-systems-priority"]
 }

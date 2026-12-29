@@ -132,5 +132,5 @@
       "why": "systemd waits for every filesystem in fstab. A missing one fails the boot unless it has nofail."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-storage-partitions"]
 }

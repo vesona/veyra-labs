@@ -195,5 +195,5 @@
       "why": "`-k` keeps the input file. Plain `gzip` replaces it."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-tools-archives"]
 }

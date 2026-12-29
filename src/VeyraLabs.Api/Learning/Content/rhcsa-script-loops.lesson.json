@@ -209,5 +209,5 @@
       "why": "`$(( ))` calculates. `$n+1` only glues text together, and `$( )` would run a command called n."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-scripts-check-users", "rhcsa-scripts-sysreport"]
 }

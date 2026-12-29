@@ -230,5 +230,5 @@
       "why": "A path without a leading `/` is relative to the current folder."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-tools-redirect"]
 }

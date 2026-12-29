@@ -157,7 +157,5 @@
       "why": "provides searches repositories for a file. rpm -qf only knows files already installed."
     }
   ],
-  "practice": [
-    "rocky-repo"
-  ]
+  "practice": ["rocky-repo", "rhcsa-software-install-remove", "rhcsa-software-group", "rhcsa-software-update"]
 }

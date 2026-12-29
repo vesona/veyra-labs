@@ -160,5 +160,5 @@
       "why": "`files` comes before `dns` in nsswitch.conf."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-network-hostname"]
 }

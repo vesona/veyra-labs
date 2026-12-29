@@ -159,5 +159,5 @@
       "why": "The last `console=` decides where the shell appears."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-systems-root-password", "rhcsa-storage-emergency"]
 }

@@ -154,7 +154,5 @@
       "why": "-p reads the package file itself. Without it rpm looks in the installed database."
     }
   ],
-  "practice": [
-    "rocky-repo"
-  ]
+  "practice": ["rocky-repo", "rhcsa-software-queries", "rhcsa-software-find-command", "rhcsa-software-local-rpm"]
 }

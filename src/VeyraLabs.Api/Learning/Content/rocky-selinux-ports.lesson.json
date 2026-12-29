@@ -189,8 +189,5 @@
       "why": "The first value is current, the second is saved. `setsebool -P` sets both."
     }
   ],
-  "practice": [
-    "rocky-web-port",
-    "rocky-proxy"
-  ]
+  "practice": ["rocky-web-port", "rocky-proxy", "rhcsa-security-selinux-ssh-port", "rhcsa-security-selinux-boolean", "rhcsa-security-selinux-web-port"]
 }

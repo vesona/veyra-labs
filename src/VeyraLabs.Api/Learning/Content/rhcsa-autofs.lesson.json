@@ -129,5 +129,5 @@
       "why": "automount -m dumps the loaded maps."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-network-autofs-direct", "rhcsa-network-autofs-home"]
 }

@@ -228,5 +228,5 @@
       "why": "The word after `<<` marks the end. `Ctrl+C` would abort."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-tools-redirect"]
 }

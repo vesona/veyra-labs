@@ -130,5 +130,5 @@
       "why": "Her session still has the old list of groups."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-users-sudo-group", "rhcsa-users-sudo-commands"]
 }

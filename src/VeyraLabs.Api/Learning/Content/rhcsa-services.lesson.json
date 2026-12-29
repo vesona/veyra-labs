@@ -130,5 +130,5 @@
       "why": "Stop acts on the present. The boot setting did not change."
     }
   ],
-  "practice": []
+  "practice": ["rhcsa-systems-journal-errors", "rhcsa-deploy-broken-report"]
 }

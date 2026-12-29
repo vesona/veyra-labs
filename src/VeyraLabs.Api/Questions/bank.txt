@@ -138,7 +138,7 @@ e namei follows the path and lists each component with its owner and mode.
 + Any local user can change what the program does
 - It takes up more space on the disk than it needs
 - Root can no longer open the file or change it
-- The program will refuse to read its own settings
+- Other users can no longer start the program
 h Think about who the last digit applies to.
 e Whoever can edit a program's settings can often steer what it does with its privileges.
 = stat-mode 1 access
@@ -248,7 +248,7 @@ e Not every service supports reload. daemon-reload is the one that rereads unit 
 h It is a filter on systemctl's unit list.
 e It is a quick look at what is wrong after a boot.
 = cat-unit 2
-? Which command shows the unit file systemd is using, including any overrides?
+? Which command prints a unit's file from disk, together with any overrides?
 + systemctl cat <name>
 - systemctl show-file <name>
 - cat /var/log/<name>
@@ -550,13 +550,13 @@ e A PTR record gives the name for an address.
 h Nothing answers at all, not even to refuse.
 e A dropped packet gets no reply, so the client waits. sudo nft list ruleset shows the rules.
 = firewall-boot 2 firewall
-? Where must a firewall change be written so that it survives a restart on this server?
+? An Ubuntu server does not use ufw, and loads its own rule file at boot. Where must a firewall change be written to survive a restart?
 + /etc/nftables.conf
 - /etc/hosts
 - /etc/services
 - The unit file of the blocked service
 h nft itself changes only what is in force now.
-e The nftables service loads /etc/nftables.conf at boot.
+e On Ubuntu, the nftables service loads /etc/nftables.conf at boot when it is enabled. The other files list names and ports, or describe a service.
 = firewall-default 3 firewall
 ? With a chain policy of drop, what does a new service need before anyone can reach it?
 + An accept rule for its port
@@ -667,8 +667,8 @@ e 5xx are server errors; 404 means the thing asked for was not found.
 - 8.8.8.8
 - 172.200.1.1
 - 100.200.10.1
-h Private ranges start with 10, 172.16 to 172.31, or 192.168.
-e Those ranges are not routed on the public internet.
+h Three blocks are set aside for use inside an organization.
+e The private ranges are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. They are not routed on the public internet.
 = cidr 3
 ? How many addresses does a /24 network contain?
 + 256
@@ -778,7 +778,7 @@ e A new file takes its creator's primary group unless the directory says otherwi
 + New files in it take the directory's group
 - Only the person who owns a file may delete it from that directory
 - Files in it run as root
-- Users who are added to its group later get the files as well
+- Every member of its group gets a copy of each file
 h It is about which group new things belong to.
 e It keeps files in a shared folder belonging to the team.
 = new-session 2 member
@@ -831,12 +831,12 @@ h The option is short for list.
 e sudo -l lists your allowed commands.
 = visudo 2
 ? Why edit sudo rules with visudo?
-+ It checks the syntax, so a typo cannot lock you out
++ It checks the syntax before it saves the rules
 - It is the only editor that root is allowed to run
 - It encrypts the rules so other users cannot read them
 - It makes the rules apply to you without needing root
-h Consider what a broken rules file would do.
-e A syntax error in sudoers can stop sudo working altogether.
+h Consider what a small typing mistake could do to your own access.
+e sudo skips a rule it cannot read. If that rule gave you your rights, you lose them.
 = lock-account 2 !
 ? Which command locks a local account's password?
 + sudo passwd -l <user>
@@ -897,21 +897,21 @@ e crontab shows cron jobs only.
 h Think about a machine that was off at the scheduled time.
 e It covers runs missed while the machine was off.
 = test-job 2 timer,script,owner
-? You repaired a nightly job run by a timer. How do you prove it now works?
+? You repaired a nightly job run by a timer. How do you prove that it works without waiting for the night?
 + Start its service by hand and read the result
-- Wait until the timer fires tonight and look in the morning
+- Read the result of the last run in the log
 - Check that the timer is enabled
 - Run the script as root
 h Run it the way the timer will.
 e Starting the service uses the same user and settings. Running as root hides permission faults.
 = job-user 2 owner,script
-? A job works when root runs the script but fails from its service. What differs most often?
+? A job works when root runs its script, but fails from its service. Which difference can explain it?
 + The account it runs as, and what that may access
 - The version of the kernel the service was built for
 - The color and prompt settings of the root shell
 - The network card the service sends its traffic on
 h Compare who is running it in each case.
-e A service with User= has that user's permissions only.
+e A service with User= has that user's permissions only. Both runs use the same kernel and network card, and prompt settings only change how a shell looks.
 = timer-pair 2 timer
 ? A timer named report.timer starts which unit by default?
 + report.service
@@ -983,7 +983,7 @@ e It prints the normalized form and the next elapse.
 - 200
 - -1
 h Failure can have many numbers; success has one.
-e Zero means success, and systemd treats anything else as a failure.
+e Zero means success. Unless a unit says otherwise, systemd treats any other status as a failure.
 = backup-verify 2
 ? What is the only sure sign that a backup is good?
 + Restoring from it and checking the data
@@ -995,11 +995,11 @@ e A backup that has never been restored is only hoped to work.
 = backup-separate 2
 ? Why keep a copy of backups on another machine or storage?
 + So one failure or attack cannot take both
-- So each backup, and each restore, finishes a good deal faster
-- So file permissions no longer matter for the data that was copied
-- So the files can be compressed to a smaller size, and be checked
+- So nobody has to test whether a restore works
+- So the copied data no longer needs protection from other people
+- So the files can be compressed to a smaller size
 h Think about what a single disk failure would take.
-e A copy on the same disk shares its fate.
+e A copy on the same disk shares its fate. Every copy still needs protection and test restores, and files can be compressed anywhere.
 
 # authentication
 = spray 2 !
@@ -1014,10 +1014,10 @@ e Spreading attempts across accounts keeps each below its limit.
 ? An account keeps locking soon after its password was changed. What is a common cause?
 + A device or saved session still using the old password
 - The new password being too long
-- The server's clock showing the right time
+- Signing in correctly many times in a row
 - Too few accounts on the system
 h Something may not know about the change.
-e Phones, mounted shares and saved passwords keep retrying the old password.
+e Phones, mapped drives and saved passwords keep retrying the old password. Each failed try counts toward the lockout limit. Correct sign-ins, password length and the number of accounts do not.
 = mfa 1 !
 ? Why does multi-factor authentication help when a password is stolen?
 + The password alone is no longer enough to sign in
@@ -1086,10 +1086,10 @@ e A few minutes of skew is enough for tickets to be rejected.
 ? Why avoid using an administrator account for everyday work?
 + A mistake or malware then has far more power
 - Administrator accounts cannot use email
-- It uses more memory
+- An administrator account cannot run ordinary programs
 - The system does not keep any logs of what administrators do
 h Think about what runs with your rights.
-e Whatever you run inherits your privileges.
+e Whatever you run can use your privileges. Administrators can read email and run ordinary programs, and their actions can be logged like any others.
 
 # incident-response
 = contain 2 !
@@ -1111,11 +1111,11 @@ e Context and confirmation answer it.
 = preserve 2 !
 ? Why copy logs off a suspect machine early?
 + They may be overwritten or tampered with later
-- It makes the machine faster
-- Copying them off ends the attack that is in progress
+- Copied logs need no record of who handled them
+- Copying them off stops the attack in progress
 - Logs cannot be read on the machine
 h Think about what can happen to them while you work.
-e Rotation or an attacker can remove evidence.
+e Rotation or an attacker can remove evidence. Copying does not stop an attack, and evidence needs a record of who handled it.
 = order-volatile 3 !
 ? Which evidence is usually lost first if a machine is switched off?
 + What is held in memory
@@ -1144,18 +1144,18 @@ e A missed attack is a false negative.
 ? What should happen before a cleaned system returns to use?
 + Close the way in and change the exposed passwords and keys
 - Delete all the logs so the system starts with a clean record
-- Keep the incident from users until the next planned update
+- Restore the newest backup, even if it was made during the attack
 - Switch off monitoring, so that the system is not flagged a second time
 h Ask what would let it happen again.
-e Restoring without fixing the cause invites a repeat.
+e Restoring without fixing the cause invites a repeat. Use a clean backup, keep the logs as evidence, and watch the system more closely than before.
 = facts 2 !
 ? What belongs in an incident report's findings?
 + What the evidence shows, with what is inference marked as such
-- The most likely story, written as settled so that it reads clearly
+- The most likely story, with other possible explanations left out
 - Only the conclusions, with the evidence left out to keep it short
-- Your view of what the attacker wanted, set out as part of the record
+- Your opinion of what the attacker wanted, recorded as evidence
 h A reader must be able to check you.
-e Separate observation from interpretation.
+e Separate observation from interpretation. If the evidence fits more than one explanation, say so.
 
 = sc-unknown-service 2
 ? A server you look after has a new service nobody remembers installing. It is running now. What do you do first?
@@ -1173,7 +1173,7 @@ e Deleting and reinstalling destroy the evidence of how it got there. A restart 
 - Whether the name ends in .com or another ending
 - Whether the DNS server answered the request fast
 h A rhythm only shows that something is on a timer.
-e Updaters and monitoring tools call home on a timer too. The name’s length and ending prove nothing, and the server’s speed says nothing about the sender. The program and its history do.
+e Updaters and monitoring tools call home on a timer too. The name's length and ending can raise suspicion but do not settle it, and the server's speed says nothing about the sender. The program and its history do.
 
 = sc-contain-account 3
 ? You are sure an attacker is using one person’s password on a server you look after right now. What is the best first containment step?
@@ -1232,7 +1232,7 @@ e top, or htop, refreshes and sorts by usage.
 - Four different users are signed in at this moment
 - The machine is sitting idle for half of the time
 h Compare the number with the number of cores.
-e The load counts running tasks and tasks that wait for the disk. Two cores run two tasks at once, so about two of the four are waiting.
+e The load counts running tasks and tasks that wait for the disk. Two cores run two tasks at once, so at least two of the four are waiting.
 = zombie 3
 ? What is a zombie process?
 + A finished process its parent has not yet collected
@@ -1353,7 +1353,7 @@ e lsblk shows devices, sizes and mount points.
 ? What is logrotate for?
 + Keeping logs from growing without limit
 - Encrypting old logs, so that only administrators can read them
-- Sending each day's logs to the people who need them
+- Collecting the logs of many servers in one place
 - Sorting logs by priority
 h Think about what happens to a log over months.
 e It renames, compresses and removes old logs on a schedule.
@@ -1574,11 +1574,11 @@ e remove leaves the package's configuration files behind. Neither one touches fi
 = unattended 2
 ? Why apply security updates promptly?
 + Published flaws are soon attacked
-- Old packages fill up the disk
-- apt stops working after a month
-- Old packages reset user passwords
+- Security updates are mostly there to add new features
+- apt upgrade removes any package that is out of date
+- User passwords expire when packages get old
 h A published fix also tells others where the flaw was.
-e Delay leaves a known way in.
+e Some flaws are attacked within days of being published, so delay leaves a known way in. Security updates rarely add features, and package age does not affect passwords.
 = signed 3
 ? Why does apt check repository signatures?
 + To know packages are genuine and unaltered
@@ -1590,11 +1590,11 @@ e A bad or missing signature is a warning not to install.
 = snapshot-before 2
 ? What is sensible before a large upgrade on an important server?
 + Take a tested backup or snapshot
-- Delete the old logs, to free as much space as you can
-- Turn the firewall off until it is done
-- Remove all users
+- Plan to be away, as it asks no questions
+- Skip the release notes to save time
+- Leave the updates for the current release for later
 h Plan the way back first.
-e If the upgrade fails you can return to a known state.
+e If the upgrade fails you can return to a known state. Read the release notes, install the current updates first, and stay to answer questions.
 = which-version 1
 ? Which command shows the installed and candidate versions of a package?
 + apt policy <name>
@@ -1605,7 +1605,7 @@ h It shows apt's decision about a package.
 e apt policy lists installed, candidate and where each comes from.
 
 = sc-held-back 2
-? An upgrade reports that a package is "kept back". What does that usually mean?
+? An upgrade reports that a package is "kept back". What is one common reason?
 + It needs a change that plain upgrade will not make
 - The copy of the package on your disk is damaged
 - The package has already been removed for you

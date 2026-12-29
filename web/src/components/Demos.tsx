@@ -130,7 +130,7 @@ function Ports() {
     away && !allowed ? ['Times out', 'The firewall drops packets from other machines without answering.']
       : !running ? ['Connection refused', 'Nothing is listening, because the service is stopped.']
         : asked !== port ? ['Connection refused', `Nothing listens on ${asked}; the service is on ${port}.`]
-          : away && listen === '127.0.0.1' ? ['Connection refused', 'The service listens on loopback only, which other machines cannot reach.']
+          : away && listen === '127.0.0.1' ? ['Connection refused', 'The service listens only on loopback (a machine’s address for itself), so other machines cannot reach it.']
             : ['200 OK', 'The request reached the service.']
   return (
     <Frame verdict={<p><b className={result === '200 OK' ? 'text-good' : 'text-bad'}>{result}.</b> {why}</p>}>

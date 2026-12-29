@@ -14,15 +14,15 @@ public sealed partial class LinuxGuest : IGuest
         async Task<SshResult> Run(string command) => await connection.RunAsync(command, cancel);
 
         // Any distribution will do, but the exercises are built on systemd services, timers and the journal.
-        if ((await Run("test -d /run/systemd/system")).ExitCode != 0) throw new LabException("The guest must be Linux running systemd.");
+        if ((await Run("test -d /run/systemd/system")).ExitCode != 0) throw new LabException("The VM must run a Linux that uses systemd.");
         var macs = (await Run("cat /sys/class/net/*/address")).Output.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         if (!macs.Any(m => vm.MacAddresses.Contains(m.ToLowerInvariant())))
             throw new LabException("The machine at this address does not have the selected VM's network adapter. Check the IP address and .vmx file.");
         if ((await Run($"test -f {VmwareLabs.Marker}")).ExitCode != 0)
-            throw new LabException($"The guest has not been marked as a lab ({VmwareLabs.Marker} is missing). Run the lab setup script inside the VM.");
-        if ((await Run("sudo -n true")).ExitCode != 0) throw new LabException("The lab user needs passwordless sudo. Run the lab setup script inside the VM.");
+            throw new LabException($"This VM is not set up as a lab yet ({VmwareLabs.Marker} is missing). Run the lab setup script inside the VM.");
+        if ((await Run("sudo -n true")).ExitCode != 0) throw new LabException("The lab user must be able to use sudo without a password. Run the lab setup script inside the VM.");
         var id = (await Run("cat /etc/machine-id")).Output.Trim();
-        return id.Length > 0 ? id : throw new LabException("The guest has no machine id.");
+        return id.Length > 0 ? id : throw new LabException("The VM has no machine ID, so it cannot be registered.");
     }
 
     public Task ShutDownAsync(ISshConnection connection, CancellationToken cancel) => connection.RunAsync("sudo -n systemctl poweroff", cancel);

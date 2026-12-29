@@ -30,7 +30,7 @@ export default function AttackPath({ attemptId, fresh, found }: {
           {!path.attack && (
             <>
               <p className="reading mt-1">
-                A false alarm: the record holds no intruder here, so there is nothing to connect. What looked suspicious was ordinary activity.
+                A false alarm: the logs show no intruder here, so there is nothing to connect. What looked suspicious was ordinary activity.
               </p>
               {path.settled.length > 0 && (
                 <Fold id={`path.${attemptId}.${at}`} title="The records that settle it" titleClassName="text-sm">

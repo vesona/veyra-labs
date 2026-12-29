@@ -9,7 +9,7 @@ export default function RestoreButton({ attempt, onRestored }: { attempt: Attemp
     : ' This problem has no saved copy, so it ends here. Cancel and save it first to keep it.'
   return (
     <ConfirmButton variant="danger" title={`Restore ${attempt.environment}?`} confirm="Revert the VM"
-      description={`The VM reverts to its baseline snapshot. Everything changed on it since then is lost, and problems open in containers on it end.${lost}`}
+      description={`The VM goes back to its baseline snapshot, its saved clean state. You lose every change made since then, and problems open in containers on it end.${lost}`}
       action={async () => onRestored(await post<Attempt>(`/api/attempts/${attempt.id}/restore`, { confirmed: true }))}>
       <RotateCcw size={16} /> Restore VM
     </ConfirmButton>

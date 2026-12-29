@@ -138,7 +138,7 @@ function Lesson({ id }: { id: string }) {
         </Section>
       ))}
 
-      <Section title="Check yourself" aside={`Passing first time adds ${lesson.points} points, a later go half`}>
+      <Section title="Check yourself" aside={`Pass on your first try to get ${lesson.points} points, or on a later try to get half`}>
         <KnowledgeCheck key={go} lesson={lesson} again={() => { setGo(go + 1); reload() }} />
       </Section>
 

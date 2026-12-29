@@ -56,7 +56,7 @@ function recommend(models: Model[], { ram, gpus }: Machine) {
   const model = fits ?? chat[chat.length - 1]
   const others = loaded.filter((m) => m.key !== model.key).map((m) => m.name).join(' and ')
   const reason = fits
-    ? `It is the largest of your models that fits entirely in ${where}${others ? ` once ${others} is unloaded` : ''}: it needs about ${gb(needs(model))} of the ${gb(room)} available. Larger models usually give more reliable structured answers, which Create and grading depend on.`
+    ? `It is the largest of your models that fits entirely in ${where}${others ? ` once ${others} is unloaded` : ''}: it needs about ${gb(needs(model))} of the ${gb(room)} available. Larger models usually give more reliable answers, which making problems and grading need.`
     : `None of your models fits entirely in ${where}. This is the smallest, at about ${gb(needs(model))}, so it will slow things down the least.`
   return { model, reason }
 }

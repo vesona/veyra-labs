@@ -15,7 +15,7 @@ export default function NightPanel({ shift, clock, set }: { shift: Shift; clock:
       <p className="mb-3 text-muted">{c.why} The window closes at {clock(WINDOW)}.</p>
       <ol className="mb-3 list-decimal pl-5">{c.steps.map((s) => <li key={s} className="py-0.5">{s}</li>)}</ol>
       <p className="mb-2">{c.goal}</p>
-      <p className="mb-4 text-muted">If it will not come right in time, put things back as they were. That is a good end too.</p>
+      <p className="mb-4 text-muted">If you cannot get it working in time, put things back as they were. That is a good result too.</p>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" size="sm" disabled={over} onClick={() => set(saveCopy(shift))}>Save a copy of the configuration</Button>
         <Button variant="secondary" size="sm" disabled={over} onClick={() => set(runChecks(shift))}>Run the checks</Button>

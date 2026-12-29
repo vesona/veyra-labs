@@ -7,7 +7,7 @@ export default function LayerReview({ review }: { review: NonNullable<Debrief['l
   return (
     <section id="layer-review" className="mt-6">
       <h3 className="font-serif text-lg font-semibold">How you narrowed it down</h3>
-      <p className="text-sm text-muted">Before your first change you had looked at {review.before} of {review.layers.length} steps. This sees your commands, not what you made of them.</p>
+      <p className="text-sm text-muted">Before your first change you had looked at {review.before} of {review.layers.length} steps. This sees your commands, not what you learned from them.</p>
       <ol className="mt-2 list-decimal space-y-1 pl-5">
         {review.layers.map((l) => (
           <li key={l.layer}>

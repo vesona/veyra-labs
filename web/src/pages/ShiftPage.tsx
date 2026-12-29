@@ -182,8 +182,8 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
         <h1 className="mt-3 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
         {active && open === shift.alerts.length && (
           <p className="mt-3 border-y border-ink py-2 text-sm">
-            You look after {shift.cases.length} companies. Start with any alert: read the logs, then escalate it or close it as a
-            false alarm. For a company you escalate, fill in its report and add the records that show the attack to its
+            You look after {shift.cases.length} companies. Start with any alert: read the logs, then escalate it (report it as a real attack)
+            or close it as a false alarm. For a company you escalate, fill in its report and add the records that show the attack to its
             timeline. {response && 'You can also act, to stop an attack before it goes further. '}All of it is made up.
           </p>
         )}

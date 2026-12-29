@@ -51,7 +51,7 @@ export default function NocPage() {
           <Button onClick={begin}>Start the shift</Button>
         </Section>
         <Section title="Change night" aside="One planned change, after hours.">
-          <p className="reading">Nobody is there to complain, so run the checks yourself. Make the change, or put it back if it will not come right.</p>
+          <p className="reading">Nobody is there to complain, so run the checks yourself. Make the change. If you cannot get it to work, undo it.</p>
           <p className="mt-2 mb-4 text-sm text-muted">Running the checks takes time on the clock too.</p>
           <Button variant="secondary" onClick={() => setShift(startNight(seed()))}>Start a change night</Button>
         </Section>
@@ -125,7 +125,7 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
           <Button size="sm" onClick={again}>New shift</Button>
         </> : night ? <>
           <Button variant="secondary" size="sm" onClick={() => setTool('handover')}>Finish the night</Button>
-          {shift.minute > WINDOW && <p className="w-full text-right text-sm text-warn">The window closed at {clock(WINDOW)}. Leave things working, one way or the other.</p>}
+          {shift.minute > WINDOW && <p className="w-full text-right text-sm text-warn">The window closed at {clock(WINDOW)}. Leave things working, with the change either finished or undone.</p>}
         </> : <>
           <Button variant="secondary" size="sm" onClick={() => setShift(wait(shift))}>Wait</Button>
           <Button variant="secondary" size="sm" disabled={early} aria-describedby={early ? 'locked' : undefined} onClick={() => setTool('handover')}>Hand over the shift</Button>

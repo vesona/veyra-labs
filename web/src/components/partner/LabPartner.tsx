@@ -8,6 +8,7 @@ import { Badge, Button } from '../ui'
 import { deskPartner, onAskPartner } from '../../lib/labContext'
 import { usePicked } from './usePicked'
 import { whereAmI } from './where'
+import { useModels } from '../../lib/models'
 import { usePrefs } from '../../lib/prefs'
 import { morph, rectFor, saveLayout, loadLayout, pageSpace, clampFloat, DOCK_LIMITS, type Mode, type Layout, viewport } from './geometry'
 import './partner.css'
@@ -43,6 +44,7 @@ export default function LabPartner() {
   // The window width the surface was last placed for.
   const placedFor = useRef(0)
   const [tip, setTip] = useState(() => localStorage.getItem(TIP) !== 'seen')
+  const aiReady = useModels()?.ready
   const { picked, take, forget } = usePicked(surface)
 
   const still = () => prefs.reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -263,8 +265,8 @@ export default function LabPartner() {
           <MessageCircleQuestion size={15} aria-hidden /> Ask about this
         </button>
       )}
-      {/* Shown until dismissed, only beside reading and where the margin has room for it. */}
-      {!isOpen && tip && first === 'learn' && window.innerWidth >= 1600 && (
+      {/* Shown until dismissed, once an AI model is ready, only beside reading and where the margin has room for it. */}
+      {!isOpen && tip && aiReady && first === 'learn' && window.innerWidth >= 1600 && (
         <div className="partner-tip appear" role="note">
           <p><b>Tip:</b> {HIGHLIGHTING}</p>
           <Button size="sm" variant="secondary" className="mt-2" onClick={dismissTip}>Got it</Button>

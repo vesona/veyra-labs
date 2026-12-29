@@ -12,12 +12,12 @@ spec:
       hints:
         - { level: 1, text: A lockout is event 4740 on the domain controller. }
     - id: q-attacker-address
-      prompt: Which external IP address sent the wrong passwords?
+      prompt: Which IP address sent the wrong passwords?
       answer: { type: ipAddress, ref: attackerAddress }
       hints:
         - { level: 1, text: Filter the failed logons (4625) for that account and group them by IpAddress. }
     - id: q-response
-      prompt: What deals with the cause?
+      prompt: What stops this at its source?
       answer:
         type: singleChoice
         ref: cause

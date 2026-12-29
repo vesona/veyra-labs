@@ -182,7 +182,7 @@ public static class DetectionRules
         // Several discovery commands from one user within ten minutes. Sysmon where it is deployed, else the Security log.
         var sysmon = events.Where(e => e.Source.Contains("sysmon", StringComparison.Ordinal) && e.EventId == 1).ToList();
         var started = sysmon.Count > 0 ? sysmon : events.Where(e => e.EventId == 4688).ToList();
-        foreach (var who in started.Where(IsDiscovery).GroupBy(e => (e.Host, User: AccountOf(e) ?? "")))
+        foreach (var who in started.Where(e => IsDiscovery(e) && !IsSecondHalf(e) && !Adds(e)).GroupBy(e => (e.Host, User: AccountOf(e) ?? "")))
         {
             var burst = new List<LogEvent>();
             var reported = false;
@@ -240,6 +240,15 @@ public static class DetectionRules
         if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name = name[..^4];
         return Discovery.Contains(name, StringComparer.OrdinalIgnoreCase);
     }
+
+    // net.exe hands its work to net1.exe: one command, two processes.
+    private static bool IsSecondHalf(LogEvent e) =>
+        Program(e).Equals("net1.exe", StringComparison.OrdinalIgnoreCase)
+        && (Value(e, "ParentImage") ?? Value(e, "ParentProcessName"))?.EndsWith(@"\net.exe", StringComparison.OrdinalIgnoreCase) == true;
+
+    // Putting someone into Domain Admins lists nothing, and raises an alert of its own.
+    private static bool Adds(LogEvent e) => Value(e, "CommandLine") is { } line && line.Contains("Domain Admins", StringComparison.OrdinalIgnoreCase)
+        && line.Contains(" /add", StringComparison.OrdinalIgnoreCase);
 
     private static DateTimeOffset At(LogEvent e) => DateTimeOffset.Parse(e.Time, CultureInfo.InvariantCulture);
 }

@@ -1,0 +1,133 @@
+{
+  "id": "rhcsa-storage-remove",
+  "os": "rocky",
+  "version": 1,
+  "title": "Take an old volume apart",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage",
+    "lvm"
+  ],
+  "ticket": "The /scratch volume is no longer used. Remove its logical volume, its volume group vgold, the physical volume and the partition on /dev/vdc, so that the whole disk is free again. /data must keep working. This is graded after a restart, as in the exam.",
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "1024",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "800",
+        "fs": "xfs",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    },
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdc",
+        "pvmib": "1024",
+        "group": "vgold",
+        "volume": "old",
+        "mib": "500",
+        "fs": "xfs",
+        "folder": "/scratch",
+        "file": "notes.txt"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "folder",
+      "type": "rhcsa_storage_no_mount",
+      "label": "/scratch is not mounted and not in /etc/fstab",
+      "args": {
+        "folder": "/scratch"
+      }
+    },
+    {
+      "id": "group",
+      "type": "rhcsa_storage_no_vg",
+      "label": "The volume group vgold is gone",
+      "args": {
+        "group": "vgold"
+      }
+    },
+    {
+      "id": "pv",
+      "type": "rhcsa_storage_no_pv",
+      "label": "There is no physical volume on /dev/vdc",
+      "args": {
+        "disk": "vdc"
+      }
+    },
+    {
+      "id": "partition",
+      "type": "rhcsa_storage_no_partition",
+      "label": "/dev/vdc has no partitions",
+      "args": {
+        "disk": "vdc"
+      }
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_storage_file",
+      "label": "The files on /data are still there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "collateral": true
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "/data is still mounted after a restart",
+      "args": {
+        "folder": "/data",
+        "fs": "xfs",
+        "device": "vg0/data"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Remove logical volumes, volume groups and physical volumes",
+    "Delete a partition on a GPT disk"
+  ],
+  "hints": [
+    "Work from the top down: what uses the volume, then the volume, then what is under it.",
+    "Something in /etc/fstab still points at this volume.",
+    "umount, then lvremove, vgremove and pvremove, then delete the partition with parted or fdisk.",
+    "sudo umount /scratch; remove its line from /etc/fstab; sudo vgremove -y vgold; sudo pvremove /dev/vdc1; sudo parted -s /dev/vdc rm 1"
+  ],
+  "rootCause": "Storage is stacked: filesystem, logical volume, group, physical volume, partition. It comes apart from the top.",
+  "takeaways": [
+    "Take the fstab line out before the volume goes, or the next start stops.",
+    "Check with lsblk which disk you are about to change."
+  ],
+  "cause": "An old volume still holding a disk",
+  "solution": [
+    "sudo umount /scratch",
+    "sudo sed -i '/scratch/d' /etc/fstab",
+    "sudo lvremove -y /dev/vgold/old",
+    "sudo vgremove vgold",
+    "sudo pvremove /dev/vdc1",
+    "sudo parted -s /dev/vdc rm 1"
+  ]
+}

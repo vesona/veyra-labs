@@ -31,7 +31,7 @@
     {
       "id": "account",
       "type": "rhcsa_docs_account",
-      "label": "{user} has the comment, the shell and the end date", "ifNotMet": "Look at what you made: getent passwd {user} shows the comment and the shell, sudo chage -l {user} shows the end date. Compare each with the ticket. An account that already exists is changed with usermod.",
+      "label": "{user} has the comment, the shell and the end date", "ifNotMet": "Look at what you made: `getent passwd {user}` shows the comment and the shell, `sudo chage -l {user}` shows the end date. Compare each with the ticket. An account that already exists is changed with `usermod`.",
       "args": {
         "user": "{user}",
         "comment": "{comment}",
@@ -44,15 +44,15 @@
     "Read a command's own help for an option you do not remember"
   ],
   "hints": [
-    "Most commands list their options when you run them with --help.",
+    "Most commands list their options when you run them with `--help`.",
     "Ask the command that creates accounts for its help, and read down the list.",
-    "Three options of useradd: the comment, the shell and the expiry date. If you already made the account without them, usermod changes it and takes the same three.",
+    "Three options of `useradd`: the comment, the shell and the expiry date. If you already made the account without them, `usermod` changes it and takes the same three.",
     "sudo useradd -c {comment} -s /sbin/nologin -e {expires} {user}"
   ],
   "rootCause": "Nothing was broken: the job was to find the exact words on the machine and use them.",
   "takeaways": [
-    "--help is the quickest way to an option: it fits on a screen or two.",
-    "Prove it: how do you know the account ends on that day? sudo chage -l {user}, and getent passwd {user}."
+    "`--help` is the quickest way to an option: it fits on a screen or two.",
+    "Prove it: how do you know the account ends on that day? `sudo chage -l {user}`, and `getent passwd {user}`."
   ],
   "cause": "Look it up: an account that ends on a date",
   "solution": [

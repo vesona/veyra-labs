@@ -183,8 +183,5 @@
       "why": "Then the port is open for that traffic and stays closed in `public`."
     }
   ],
-  "practice": [
-    "rocky-zone",
-    "rhcsa-network-firewall-ports"
-  ]
+  "practice": ["rhcsa-network-firewall-first", "rhcsa-network-firewall-ports", "rocky-zone"]
 }

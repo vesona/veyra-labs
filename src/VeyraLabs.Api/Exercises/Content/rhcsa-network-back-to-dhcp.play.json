@@ -1,0 +1,34 @@
+{
+  "unsafe": [
+    {
+      "name": "the old address left in",
+      "fails": [
+        "dhcp"
+      ],
+      "run": [
+        "sudo nmcli con mod {name} ipv4.method auto",
+        "sudo nmcli con up {name}"
+      ]
+    },
+    {
+      "name": "a second connection",
+      "fails": [
+        "connection"
+      ],
+      "run": [
+        "sudo nmcli con del {name}",
+        "sudo nmcli con add type ethernet ifname enp2s0 con-name fresh"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "one change at a time",
+      "run": [
+        "sudo nmcli con mod {name} ipv4.method auto",
+        "sudo nmcli con mod {name} -ipv4.addresses 192.168.50.{host}/24",
+        "sudo nmcli con up {name}"
+      ]
+    }
+  ]
+}

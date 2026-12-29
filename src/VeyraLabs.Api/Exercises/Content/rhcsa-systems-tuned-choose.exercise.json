@@ -1,0 +1,70 @@
+{
+  "id": "rhcsa-systems-tuned-choose",
+  "os": "rocky",
+  "version": 1,
+  "title": "Set the profile that was asked for",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 6,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "tuned"
+  ],
+  "variables": {
+    "profile": [
+      "throughput-performance",
+      "powersave",
+      "virtual-guest"
+    ]
+  },
+  "lessons": ["rhcsa-tuned"],
+  "ticket": "servera must use the tuning profile {profile}. It is to stay in use after a restart.",
+  "operations": [
+    {
+      "op": "rhcsa_system_tuned",
+      "args": {
+        "profile": "balanced"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "profile",
+      "type": "rhcsa_system_tuned",
+      "label": "{profile} is in use after a restart",
+      "ifNotMet": "`tuned-adm active` shows the profile in use. The service `tuned` must start at boot to keep it.",
+      "args": {
+        "profile": "{profile}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Switch the tuning profile"
+  ],
+  "hints": [
+    "A tuning service keeps one profile active.",
+    "`tuned-adm` lists the profiles and switches between them.",
+    "`tuned-adm list`, `tuned-adm active` and `tuned-adm profile NAME`.",
+    "sudo tuned-adm profile {profile}"
+  ],
+  "rootCause": "The server ran a different profile.",
+  "takeaways": [
+    "`tuned-adm recommend` suggests a profile. A task may ask for another one, so read the task.",
+    "The tuned service must be enabled, or the profile is not applied after a restart.",
+    "Prove it: how do you know it will still be active? `tuned-adm active` and `systemctl is-enabled tuned`."
+  ],
+  "cause": "The wrong tuning profile was active",
+  "causeOthers": [
+    "The service was masked",
+    "The kernel was old",
+    "The server had no processor left"
+  ],
+  "solution": [
+    "sudo tuned-adm profile {profile}"
+  ]
+}

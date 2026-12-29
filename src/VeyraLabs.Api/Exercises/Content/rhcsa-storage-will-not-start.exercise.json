@@ -1,0 +1,148 @@
+{
+  "id": "rhcsa-storage-will-not-start",
+  "os": "rocky",
+  "version": 1,
+  "title": "Two disks that are needed, and no start",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 20,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "boot-process",
+    "storage",
+    "filesystems"
+  ],
+  "lessons": [
+    "rhcsa-boot-recovery",
+    "rocky-mounts"
+  ],
+  "ticket": "After a colleague's change the server restarts into emergency mode. You are on its console as root. The files in /data (volume data in group vg0) and in /srv/logs (volume logs in group vglogs) are both needed. Get the server to start normally with both volumes mounted there after every restart, /data by its UUID. Nothing on either volume may be lost.",
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "1024",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "600",
+        "fs": "xfs",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    },
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdc",
+        "pvmib": "1024",
+        "group": "vglogs",
+        "volume": "logs",
+        "mib": "400",
+        "fs": "ext4",
+        "folder": "/srv/logs",
+        "file": "old.log"
+      }
+    },
+    {
+      "op": "rhcsa_broken_fstab_line",
+      "args": {
+        "folder": "/data",
+        "spec": "UUID=7c1d2e90-55ab-4e0f-9c3d-2b6a81f4e0d7",
+        "fs": "xfs",
+        "options": "defaults"
+      }
+    },
+    {
+      "op": "rhcsa_broken_fstab_line",
+      "args": {
+        "folder": "/srv/logs",
+        "spec": "/dev/mapper/vglogs-logs",
+        "fs": "xfs",
+        "options": "defaults"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "data",
+      "type": "rhcsa_storage_mounted",
+      "label": "/data is mounted by UUID",
+      "args": {
+        "folder": "/data",
+        "fs": "xfs",
+        "device": "vg0/data",
+        "by": "uuid"
+      },
+      "ifNotMet": "findmnt --fstab /data shows the line. Compare its UUID with lsblk -f."
+    },
+    {
+      "id": "logs",
+      "type": "rhcsa_storage_mounted",
+      "label": "/srv/logs is mounted",
+      "args": {
+        "folder": "/srv/logs",
+        "fs": "ext4",
+        "device": "vglogs/logs"
+      },
+      "ifNotMet": "Compare the type in the line with lsblk -f. mount -a says what is wrong."
+    },
+    {
+      "id": "datakept",
+      "type": "rhcsa_storage_file",
+      "label": "The files in /data are there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "collateral": true,
+      "ifNotMet": "ls /data with the volume mounted."
+    },
+    {
+      "id": "logskept",
+      "type": "rhcsa_storage_file",
+      "label": "The files in /srv/logs are there",
+      "args": {
+        "folder": "/srv/logs",
+        "file": "old.log"
+      },
+      "collateral": true,
+      "ifNotMet": "ls /srv/logs with the volume mounted."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Bring back a server whose mount table is wrong, without giving up what it mounts"
+  ],
+  "hints": [
+    "The server says what it was waiting for. There may be more than one thing.",
+    "Taking a line out would let it start, but both volumes are needed. Compare each line with what is really on the disks.",
+    "lsblk -f shows the real type and UUID of each volume. Check the whole file before you restart, not one line.",
+    "Correct the UUID of /data and the type of /srv/logs in /etc/fstab, then systemctl daemon-reload, findmnt --verify, mount -a and systemctl reboot."
+  ],
+  "rootCause": "One line named a UUID that does not exist and another named the wrong file system type.",
+  "takeaways": [
+    "After the first fault is gone, look for the next before you restart. findmnt --verify checks every line.",
+    "nofail would hide the fault: the server starts, but the files are missing.",
+    "Prove it: findmnt --verify, mount -a, findmnt /data /srv/logs, then restart."
+  ],
+  "cause": "Two wrong lines in /etc/fstab",
+  "solution": [
+    "sed -i \"s|^UUID=[^ ]* /data |UUID=$(blkid -s UUID -o value /dev/vg0/data) /data |\" /etc/fstab",
+    "sed -i 's|/srv/logs xfs|/srv/logs ext4|' /etc/fstab",
+    "systemctl daemon-reload",
+    "findmnt --verify",
+    "mount -a",
+    "systemctl reboot"
+  ]
+}

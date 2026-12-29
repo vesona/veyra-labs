@@ -4,15 +4,10 @@ import { Link } from 'react-router'
 import { useApi, type Attempt, type ExamTask } from '../lib/api'
 import { useRemembered } from '../lib/remember'
 import type { LessonList } from '../lib/lessons'
+import { TOPICS, topicName } from '../lib/rhcsa'
 import ConfirmButton from './ConfirmButton'
 import { Fold } from './disclosure'
 import { Alert, Button, cn } from './ui'
-
-// The ten headings Red Hat lists the EX200 objectives under, in its order.
-const areas: Record<string, string> = {
-  tools: 'Essential tools', docs: 'Documentation', software: 'Software', scripts: 'Shell scripts', systems: 'Running systems', storage: 'Local storage',
-  files: 'File systems', deploy: 'Deploy and maintain', network: 'Networking', users: 'Users and groups', security: 'Security',
-}
 
 /** The worksheet of a timed mock exam: the clock and the tasks while it runs, then what passed. */
 export default function ExamSheet({ attempt, busy, failure, handIn, again }:
@@ -36,7 +31,7 @@ export default function ExamSheet({ attempt, busy, failure, handIn, again }:
         {!running && (
           <div className="flex flex-wrap gap-2">
             <Button disabled={busy} onClick={again}>Take it again</Button>
-            <Button asChild variant="ghost"><Link to="/problems">Back to problems</Link></Button>
+            <Button asChild variant="ghost"><Link to="/">Back to the study plan</Link></Button>
           </div>
         )}
       </div>
@@ -93,7 +88,7 @@ function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; h
 function Results({ tasks }: { tasks: ExamTask[] }) {
   const lessons = useApi<LessonList>('/api/lessons').data?.lessons ?? []
   const passed = tasks.filter((t) => t.passed).length
-  const byArea = Object.keys(areas).map((area) => ({ area, all: tasks.filter((t) => t.area === area) })).filter((a) => a.all.length > 0)
+  const byArea = TOPICS.map(([area, name]) => ({ area, name, all: tasks.filter((t) => t.area === area) })).filter((a) => a.all.length > 0)
   return (
     <div className="fade-in">
       <h2 className={cn('mt-6 font-serif text-xl font-semibold', passed === tasks.length ? 'text-good' : 'text-warn')}>
@@ -103,11 +98,11 @@ function Results({ tasks }: { tasks: ExamTask[] }) {
 
       <h3 className="label mt-6 border-b border-line pb-1">By area</h3>
       <ul>
-        {byArea.map(({ area, all }) => {
+        {byArea.map(({ area, name, all }) => {
           const good = all.filter((t) => t.passed).length
           return (
             <li key={area} className="flex justify-between gap-3 border-b border-line py-1.5">
-              <span>{areas[area]}</span><span className={cn('tabular-nums', good < all.length && 'text-bad')}>{good} of {all.length}</span>
+              <span>{name}</span><span className={cn('tabular-nums', good < all.length && 'text-bad')}>{good} of {all.length}</span>
             </li>
           )
         })}
@@ -119,9 +114,14 @@ function Results({ tasks }: { tasks: ExamTask[] }) {
           <li key={task.id} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-b border-line py-3">
             {task.passed ? <Check size={18} strokeWidth={3} aria-label="Passed" className="mt-0.5 text-good" /> : <X size={18} strokeWidth={3} aria-label="Failed" className="mt-0.5 text-bad" />}
             <div className="min-w-0">
-              <p className="label">Task {i + 1} · {areas[task.area]}</p>
+              <p className="label">Task {i + 1} · {topicName(task.area)}</p>
               <p className="reading whitespace-pre-line">{task.text}</p>
-              {task.failed.length > 0 && <ul className="mt-1 list-disc pl-5 text-sm text-bad">{task.failed.map((label) => <li key={label}>{label}</li>)}</ul>}
+              {task.failed.length > 0 && (
+                <div className="mt-1 text-sm text-bad">
+                  <p>Not true after the restart:</p>
+                  <ul className="list-disc pl-5">{task.failed.map((label) => <li key={label}>{label}</li>)}</ul>
+                </div>
+              )}
               {!task.passed && task.lessons.length > 0 && (
                 <p className="mt-1 text-sm"><span className="font-semibold">Read again:</span>{' '}
                   {lessons.filter((l) => task.lessons.includes(l.id)).map((l, n) => <span key={l.id}>{n > 0 && ', '}<Link to={`/learn/${l.id}`} className="link">{l.title}</Link></span>)}

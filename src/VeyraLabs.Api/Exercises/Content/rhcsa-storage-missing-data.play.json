@@ -1,0 +1,37 @@
+{
+  "unsafe": [
+    {
+      "name": "mounted by hand only",
+      "fails": [
+        "mounted"
+      ],
+      "run": [
+        "sudo mount /dev/vg0/data /data"
+      ]
+    },
+    {
+      "name": "formatted again",
+      "fails": [
+        "kept"
+      ],
+      "run": [
+        "sudo mkfs.xfs -f /dev/vg0/data",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vg0/data) /data xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo mount -a"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "grown first, listed last",
+      "run": [
+        "sudo mount /dev/vg0/data /data",
+        "sudo lvextend -L {size}M /dev/vg0/data",
+        "sudo xfs_growfs /data",
+        "sudo chown root:{group} /data",
+        "sudo chmod u=rwx,g=rwxs,o= /data",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vg0/data) /data xfs defaults 0 2\" | sudo tee -a /etc/fstab"
+      ]
+    }
+  ]
+}

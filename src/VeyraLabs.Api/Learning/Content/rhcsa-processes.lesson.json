@@ -15,18 +15,29 @@
       "title": "Seeing what runs",
       "text": [
         "A **process** is a running program with a number, the **PID**. `ps aux` lists all of them once. `ps -eo pid,user,ni,%cpu,%mem,comm` picks columns, and `--sort=-%cpu` or `--sort=-%mem` puts the hungriest first (the minus means descending).",
-        "`top` shows the same live. Inside it, `P` sorts by CPU, `M` by memory, `k` kills, `r` renices and `q` quits. `pgrep -u NAME -l` or `pgrep -l PATTERN` finds PIDs by user or name."
+        "`top` shows the same live. Inside it, `P` sorts by CPU, `M` by memory, `k` kills, `r` renices and `q` quits. `pgrep -u NAME -l` or `pgrep -l PATTERN` finds PIDs by user or name.",
+        "`pgrep` looks at the short process name only, and that name holds 15 characters. A script may run under the name of the program that reads it, such as `bash` or `python3`. `-f` searches the whole command line instead, and `-a` prints it. `pkill` accepts `-f` and `-u NAME` too."
       ],
       "walk": [
         {
           "command": "ps -eo pid,ppid,user,ni,pri,%cpu,%mem,comm --sort=-%cpu | head -3",
           "output": "    PID    PPID USER      NI PRI %CPU %MEM COMMAND\n   2392       1 nina       0  19 97.2  0.0 sha1sum\n      1       0 root       0  19  1.2  0.0 systemd",
-          "note": "One program is taking almost a whole CPU."
+          "note": "One program is taking almost a whole CPU. Your own `ps` can show up near the top too; ignore that line."
         },
         {
           "command": "ps aux --sort=-%mem | head -3",
           "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         133  0.1  0.2 127388 42000 ?        Ssl  17:31   0:00 /usr/bin/python3 -sP /usr/sbin/firewalld --nofork --nopid\nroot         200  0.1  0.1 256620 27988 ?        Ssl  17:31   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P",
           "note": "Sorted by memory. `RSS` is the memory really in use, in KiB."
+        },
+        {
+          "command": "pgrep -l collect; echo $?",
+          "output": "1",
+          "note": "A script called `collect.py` is running, but its process is named `python3`."
+        },
+        {
+          "command": "pgrep -af collect",
+          "output": "7743 sudo -u student python3 /home/student/collect.py\n7754 python3 /home/student/collect.py",
+          "note": "Two matches: the script, and the `sudo` that started it. Read the list before you send a signal."
         }
       ]
     },
@@ -47,20 +58,20 @@
     {
       "title": "Stopping processes",
       "text": [
-        "`kill PID` sends a **signal**, a short message to a process. The default is `TERM` (15), which asks it to stop and lets it tidy up. `kill -9` (`KILL`) ends it at once and cannot be caught, so use it only when `TERM` fails. `HUP` (1) often means reread your settings. `STOP` pauses and `CONT` resumes. `kill -l` lists them.",
-        "`pkill NAME` and `killall NAME` signal by name. Check with `pgrep -l` first, because a short pattern can match more than you meant. A service should be stopped with `systemctl stop`, or systemd may start it again.",
+        "`kill PID` sends a **signal**, a short message to a process. The default is `TERM` (15), which asks it to stop and lets it tidy up. `kill -9` (`KILL`) ends it at once and cannot be caught, so use it only when `TERM` fails. `HUP` (1) often means reread your settings. `STOP` pauses and `CONT` resumes. `kill -l` lists them. `USR1` and `USR2` have no fixed meaning: each program decides what they do, and its manual or its first lines say so.",
+        "`pkill NAME` and `killall NAME` signal by name; another signal goes in front, as in `pkill -HUP NAME`. Check with `pgrep -l` first, because a short pattern can match more than you meant. A service should be stopped with `systemctl stop`, or systemd may start it again.",
         "If a process is back after a restart, something starts it. Look in two places: a service (`systemctl status PID` names the unit) and a user's scheduled jobs (`sudo crontab -u NAME -l`, where `@reboot` means at every start). `sudo crontab -u NAME -e` edits them; remove only the line in question. Scheduling has its own lesson later."
       ],
       "walk": [
         {
           "command": "sudo kill -STOP 2392; ps -o pid,stat,comm -p 2392\nsudo kill -CONT 2392; ps -o pid,stat,comm -p 2392",
-          "output": "    PID STAT COMMAND\n   2392 TN   sha1sum\n    PID STAT COMMAND\n   2392 RN   sha1sum",
-          "note": "`T` is stopped, `R` is running, `N` marks a raised nice value."
+          "output": "    PID STAT COMMAND\n   2392 T    sha1sum\n    PID STAT COMMAND\n   2392 R    sha1sum",
+          "note": "`T` is stopped, `R` is running. An `N` after the letter would mark a raised nice value. `sudo` is needed because the process belongs to another user."
         },
         {
-          "command": "sudo pkill sha1sum\npgrep sha1sum; echo $?",
-          "output": "1",
-          "note": "`pgrep` found nothing, so it printed nothing and returned 1."
+          "command": "sleep 600 &\npkill -u student sleep\npgrep -u student sleep; echo $?",
+          "output": "[1] 2400\n[1]+  Terminated              sleep 600\n1",
+          "note": "A throwaway `sleep`, ended by name. `pgrep` then found nothing, so it printed nothing and returned 1."
         }
       ]
     },
@@ -68,7 +79,7 @@
       "title": "nice and renice",
       "text": [
         "The **nice value** tells the scheduler how willing a process is to give way, from `-20` (highest priority) to `19` (lowest). The default is 0. It matters only when processes compete for CPU.",
-        "`nice -n 10 COMMAND` starts a program with that value. `renice -n 5 -p PID` changes a running one, and `renice -n 5 -u NAME` all of a user's. Ordinary users may only raise the number of their own processes. Root can lower it. In `top`, `NI` is the nice value and `PR` is 20 plus it.",
+        "`nice -n 10 COMMAND` starts a program with that value. `renice -n 5 -p PID` changes a running one, and `renice -n 5 -u NAME` all of a user's. Ordinary users may only raise the number of their own processes. Root can lower it. In `top`, `NI` is the nice value and `PR` is 20 plus it. The `PRI` column of `ps` is counted the other way: a nicer process shows a smaller number.",
         "A nice value lasts as long as the process. To make it permanent for a service, set `Nice=` in the unit."
       ],
       "walk": [
@@ -83,7 +94,7 @@
           "note": "Changed while running."
         },
         {
-          "command": "su nina -c 'renice -n 0 -p 2392'",
+          "command": "sudo -u nina renice -n 0 -p 2392",
           "output": "renice: failed to set priority for 2392 (process ID): Permission denied",
           "note": "The owner cannot take priority back."
         }
@@ -118,7 +129,7 @@
     },
     {
       "id": "first",
-      "prompt": "A runaway script ignores nothing yet and you want it to close its files properly. What do you send first?",
+      "prompt": "A script has run away and you want it to close its files properly. What do you send first?",
       "answer": "TERM with plain kill",
       "wrong": [
         "KILL with kill -9",

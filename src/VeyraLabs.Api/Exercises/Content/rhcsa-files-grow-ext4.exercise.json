@@ -51,7 +51,7 @@
         "min": "{low}",
         "max": "{high}"
       },
-      "ifNotMet": "If the server did not start, look at the last check first. sudo lvs shows each logical volume and its size, and sudo vgs shows its group and the free space."
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo lvs` shows each logical volume and its size, and `sudo vgs` shows its group and the free space."
     },
     {
       "id": "filesystem",
@@ -61,13 +61,13 @@
         "folder": "/data",
         "min": "{low}"
       },
-      "ifNotMet": "df -h /data shows the size of the filesystem, which is separate from the size of the volume. lsblk -f shows the filesystem type, and each type has its own tool."
+      "ifNotMet": "`df -h /data` shows the size of the filesystem, which is separate from the size of the volume. `lsblk -f` shows the filesystem type, and each type has its own tool."
     },
     {
       "id": "kept",
       "type": "rhcsa_storage_file",
       "label": "The files that were there are still there",
-      "ifNotMet": "If the server did not start, look at the last check first. Files are missing from /data. Making a new filesystem erases what was there.",
+      "ifNotMet": "If the server did not start, look at the last check first. Files are missing from `/data`. Making a new filesystem erases what was there.",
       "args": {
         "folder": "/data",
         "file": "report.txt"
@@ -78,7 +78,7 @@
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "The volume is still mounted on /data after a restart",
-      "ifNotMet": "findmnt with the folder shows what is mounted there now. A hand mount is gone after a restart: compare with /etc/fstab, then test with sudo mount -a.",
+      "ifNotMet": "`findmnt` with the folder shows what is mounted there now. A hand mount is gone after a restart: compare with `/etc/fstab`, then test with `sudo mount -a`.",
       "args": {
         "folder": "/data",
         "fs": "ext4",
@@ -90,7 +90,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
-      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check every line in /etc/fstab: its device must still exist. sudo findmnt --verify finds bad lines.",
+      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check every line in `/etc/fstab`: its device must still exist. `sudo findmnt --verify` finds bad lines.",
       "collateral": true
     }
   ],
@@ -100,13 +100,13 @@
   "hints": [
     "A volume and the filesystem in it have separate sizes.",
     "Check the filesystem type first: the tool that grows it depends on the type.",
-    "lvextend can grow the filesystem in the same step. man lvextend, look for resize.",
+    "`lvextend` can grow the filesystem in the same step. `man lvextend`, look for resize.",
     "sudo lvextend -r -L {size} /dev/vg0/data"
   ],
   "rootCause": "Making a volume larger does not by itself make the filesystem larger.",
   "takeaways": [
-    "ext4 grows with resize2fs, XFS with xfs_growfs; lvextend -r picks the right one.",
-    "Prove it: did the filesystem grow, or only the volume? Compare lvs with df -h /data."
+    "ext4 grows with `resize2fs`, XFS with `xfs_growfs`; `lvextend -r` picks the right one.",
+    "Prove it: did the filesystem grow, or only the volume? Compare `lvs` with `df -h /data`."
   ],
   "cause": "A full ext4 volume",
   "solution": [

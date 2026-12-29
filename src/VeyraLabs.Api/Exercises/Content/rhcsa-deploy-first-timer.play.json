@@ -1,0 +1,36 @@
+{
+  "fix": [
+    {
+      "name": "counted from the start of the server",
+      "run": [
+        "printf '[Timer]\\nOnBootSec=1min\\nOnUnitActiveSec={minutes}min\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now {name}.timer"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "started, not enabled",
+      "fails": [
+        "timer"
+      ],
+      "run": [
+        "printf '[Timer]\\nOnCalendar={cal}\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl start {name}.timer"
+      ]
+    },
+    {
+      "name": "no [Install] part",
+      "fails": [
+        "timer"
+      ],
+      "run": [
+        "printf '[Timer]\\nOnCalendar={cal}\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now {name}.timer"
+      ]
+    }
+  ]
+}

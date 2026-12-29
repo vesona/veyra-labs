@@ -1,0 +1,146 @@
+{
+  "id": "rhcsa-network-intranet-down",
+  "os": "rocky",
+  "version": 1,
+  "title": "serverb cannot use this server any more",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 30,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "networking",
+    "systemd",
+    "firewalld",
+    "name-resolution"
+  ],
+  "lessons": [
+    "rocky-web-server",
+    "rocky-firewalld",
+    "rhcsa-hostnames",
+    "rhcsa-nfs"
+  ],
+  "ticket": "After a change, several things fail. Fix them so that they hold after a restart: the name serverb leads to 172.25.250.11 on this server; the web server httpd runs, starts at boot and serverb can fetch its page from http://servera/; the firewall stays on; and the folder /shares/archive on serverb is mounted on /mnt/{place} from /etc/fstab.",
+  "variables": {
+    "wrong": [
+      "99",
+      "77",
+      "45"
+    ],
+    "place": [
+      "archive",
+      "records",
+      "old-files"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_network_web",
+      "args": {
+        "port": "80",
+        "page": "status"
+      }
+    },
+    {
+      "op": "rhcsa_broken_mask",
+      "args": {
+        "unit": "httpd.service"
+      }
+    },
+    {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/shares/archive"
+      }
+    },
+    {
+      "op": "rhcsa_network_hosts",
+      "args": {
+        "address": "172.25.250.{wrong}",
+        "name": "serverb"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "name",
+      "type": "rhcsa_network_resolves",
+      "label": "serverb leads to 172.25.250.11",
+      "args": {
+        "name": "serverb",
+        "address": "172.25.250.11"
+      },
+      "ifNotMet": "getent hosts serverb shows what this server really uses. Look at every place that can answer."
+    },
+    {
+      "id": "httpd",
+      "type": "rhcsa_selinux_unit",
+      "label": "httpd runs and starts at boot",
+      "args": {
+        "unit": "httpd"
+      },
+      "ifNotMet": "systemctl status httpd: read both the state now and the word in brackets about the next start."
+    },
+    {
+      "id": "page",
+      "type": "rhcsa_network_web",
+      "label": "serverb can fetch the page",
+      "args": {
+        "port": "80",
+        "page": "status"
+      },
+      "ifNotMet": "Ask from serverb, not from here: ssh to it and use curl. Then compare the firewall with and without --permanent."
+    },
+    {
+      "id": "firewall",
+      "type": "rhcsa_network_firewall_running",
+      "label": "The firewall is running",
+      "ifNotMet": "firewall-cmd --state should say running, also after a restart."
+    },
+    {
+      "id": "share",
+      "type": "rhcsa_network_mounted",
+      "label": "serverb:/shares/archive is mounted on /mnt/{place}",
+      "args": {
+        "target": "/mnt/{place}",
+        "source": "serverb:/shares/archive"
+      },
+      "ifNotMet": "findmnt /mnt/{place} after a restart. The line in /etc/fstab needs the type nfs."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Narrow a network fault down one layer at a time"
+  ],
+  "hints": [
+    "Test each thing in the ticket on its own and read the exact error.",
+    "Ask: does the name lead to the right place, is the service running, and is the way in open?",
+    "A local file can overrule what the name server says, and a unit can be blocked from starting.",
+    "getent hosts serverb and /etc/hosts; systemctl unmask and enable --now httpd; firewall-cmd --permanent --add-service=http and --reload; an nfs line in /etc/fstab."
+  ],
+  "rootCause": "A wrong line in /etc/hosts, a masked web server, a closed firewall and a share that was never listed.",
+  "takeaways": [
+    "curl on the server itself does not prove the firewall lets others in.",
+    "Prove it: getent hosts serverb, systemctl is-enabled httpd, curl from serverb, findmnt /mnt/{place}, then restart."
+  ],
+  "cause": "Four faults between two servers",
+  "solution": [
+    "sudo sed -i 's/^172.25.250.{wrong} serverb/172.25.250.11 serverb/' /etc/hosts",
+    "sudo systemctl unmask httpd",
+    "sudo systemctl enable --now httpd",
+    "sudo firewall-cmd --permanent --add-service=http",
+    "sudo firewall-cmd --reload",
+    "sudo mkdir -p /mnt/{place}",
+    "echo 'serverb:/shares/archive /mnt/{place} nfs defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo mount -a"
+  ]
+}

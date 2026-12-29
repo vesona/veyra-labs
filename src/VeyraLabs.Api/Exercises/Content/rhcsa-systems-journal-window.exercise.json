@@ -1,0 +1,91 @@
+{
+  "id": "rhcsa-systems-journal-window",
+  "os": "rocky",
+  "version": 1,
+  "title": "What failed yesterday?",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "logs",
+    "journal"
+  ],
+  "ticket": "The program {name} writes to the system journal, and it has reported several errors. The team asks about one of them: the error between {from} and {to} yesterday. Find it, and save only its error number in /root/{file}.",
+  "variables": {
+    "name": [
+      "payroll-sync",
+      "stock-feed",
+      "mail-export"
+    ],
+    "from|to|at": [
+      "13:00|14:00|13:25",
+      "15:00|16:00|15:40",
+      "10:00|11:00|10:05"
+    ],
+    "code|early|late|last": [
+      "4107|4113|4171|4110",
+      "5230|5203|5032|5320",
+      "2618|2681|2168|2611"
+    ],
+    "file": [
+      "error-number.txt",
+      "yesterday.txt",
+      "answer.txt"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    },
+    {
+      "op": "rhcsa_cover_journal",
+      "args": {
+        "name": "{name}",
+        "at": "{at}",
+        "code": "{code}",
+        "early": "{early}",
+        "late": "{late}",
+        "last": "{last}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "answer",
+      "type": "rhcsa_cover_answer",
+      "label": "/root/{file} holds the right error number",
+      "ifNotMet": "The journal holds more than one error of {name}. Compare the date and the time of the line you took with the ticket. The file should hold the number and nothing else.",
+      "args": {
+        "path": "/root/{file}",
+        "text": "{code}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Ask the journal for one program and one period",
+    "Tell one error from others that look like it"
+  ],
+  "hints": [
+    "The journal holds the lines of every program for days. Narrow it down before you read.",
+    "`journalctl` can filter by program, by time and by priority, all in one command. With sudo it also shows what other programs of the system wrote.",
+    "`-t` takes the name a program logs under. `--since` and `--until` take a date with a time, written \"YYYY-MM-DD HH:MM\", and also words like yesterday and today.",
+    "sudo journalctl -t {name} --since yesterday --until today shows yesterday's lines. Take the number from the line between {from} and {to}: echo NUMBER | sudo tee /root/{file}"
+  ],
+  "rootCause": "Nothing had to be repaired: the answer was one line in a long journal.",
+  "takeaways": [
+    "Filters add up: a line has to pass all of them.",
+    "`--since` and `--until` understand yesterday, today, \"1 hour ago\" and a full date with a time.",
+    "Prove it: how do you know it is the right line? Read its time, and check that no other error of the program falls in the same hour."
+  ],
+  "cause": "One line in the journal",
+  "solution": [
+    "sudo journalctl -t {name} --since \"$(date -d yesterday +%F) {from}\" --until \"$(date -d yesterday +%F) {to}\"",
+    "echo {code} | sudo tee /root/{file}"
+  ]
+}

@@ -21,7 +21,7 @@
     {
       "title": "An indirect map", "figure": "autofs",
       "text": [
-        "A master line is `/parent /etc/auto.name`. Each map line is `key [-options] server:/path`, and the folder appears as `/parent/key`. The keys do not show in `ls /parent` until they are used. Go to the full path and it mounts.",
+        "A master line is `/parent /etc/auto.name`. Each map line is `key [-options] server:/path`, and the folder appears as `/parent/key`. autofs makes the parent folder itself. The keys do not show in `ls /parent` until they are used. Go to the full path and it mounts.",
         "`--timeout=60` after the map name unmounts after 60 idle seconds; the default in `/etc/autofs.conf` here is 300. After a change to the master map, run `sudo systemctl restart autofs`."
       ],
       "walk": [
@@ -68,7 +68,7 @@
       "title": "Checking and fixing",
       "text": [
         "Test by using the path, then `findmnt`. If it fails, check `systemctl status autofs`, `sudo journalctl -u autofs` and `sudo automount -m`, which shows the maps autofs loaded. Look for a typo in the master line, the key, the server path, or a map name that does not match its file.",
-        "Do not also list the share in `/etc/fstab`. When the server is the client itself, autofs may bind-mount the folder instead of using NFS. The `nobind` option stops that. You will not normally need it for a remote server."
+        "Do not also list the share in `/etc/fstab`. If it was mounted from there before, unmount it and remove that line before you start autofs. When the server is the client itself, autofs may bind-mount the folder instead of using NFS. The `nobind` option stops that. You will not normally need it for a remote server."
       ]
     }
   ],
@@ -129,5 +129,5 @@
       "why": "automount -m dumps the loaded maps."
     }
   ],
-  "practice": ["rhcsa-network-autofs-direct", "rhcsa-network-autofs-home"]
+  "practice": ["rhcsa-network-autofs-first", "rhcsa-network-autofs-direct", "rhcsa-network-autofs-home"]
 }

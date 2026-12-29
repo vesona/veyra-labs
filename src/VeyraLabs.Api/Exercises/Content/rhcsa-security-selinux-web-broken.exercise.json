@@ -55,7 +55,7 @@
     {
       "id": "page",
       "type": "rhcsa_selinux_page",
-      "label": "http://localhost:{port}/ shows the page, also after a relabel", "ifNotMet": "Ask for the page with curl. If it fails, check the service, then sudo ausearch -m avc -ts recent, then ls -lZ on the file and its folders. A label set by hand is lost at a relabel: restorecon -n -v shows what a relabel would change.",
+      "label": "http://localhost:{port}/ shows the page, also after a relabel", "ifNotMet": "Ask for the page with `curl`. If it fails, check the service, then `sudo ausearch -m avc -ts recent`, then `ls -lZ` on the file and its folders. A label set by hand is lost at a relabel: `restorecon -n -v` shows what a relabel would change.",
       "args": {
         "root": "/srv/{site}",
         "port": "{port}"
@@ -64,7 +64,7 @@
     {
       "id": "running",
       "type": "rhcsa_selinux_unit",
-      "label": "The web server is running and starts at boot", "ifNotMet": "systemctl status httpd shows whether it runs and starts at boot, and journalctl -u httpd why it did not start.",
+      "label": "The web server is running and starts at boot", "ifNotMet": "`systemctl status httpd` shows whether it runs and starts at boot, and `journalctl -u httpd` why it did not start.",
       "args": {
         "unit": "httpd"
       }
@@ -72,7 +72,7 @@
     {
       "id": "firewall",
       "type": "rhcsa_selinux_firewall",
-      "label": "The firewall lets port {port} in", "ifNotMet": "sudo firewall-cmd --list-ports shows what is open now. A rule without --permanent is lost at the next start, and a permanent one needs --reload.",
+      "label": "The firewall lets port {port} in", "ifNotMet": "`sudo firewall-cmd --list-ports` shows what is open now. A rule without `--permanent` is lost at the next start, and a permanent one needs `--reload`.",
       "args": {
         "port": "{port}"
       }
@@ -80,7 +80,7 @@
     {
       "id": "enforcing",
       "type": "rhcsa_selinux_mode",
-      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "getenforce shows the mode now, and the SELINUX= line in /etc/selinux/config decides it at the next start.",
+      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "`getenforce` shows the mode now, and the `SELINUX=` line in `/etc/selinux/config` decides it at the next start.",
       "args": {
         "mode": "enforcing"
       }
@@ -88,7 +88,7 @@
     {
       "id": "closed",
       "type": "rhcsa_selinux_closed",
-      "label": "Nothing in /srv/{site} can be changed by everybody", "ifNotMet": "Something here can be written by everybody. ls -l shows the permissions.",
+      "label": "Nothing in /srv/{site} can be changed by everybody", "ifNotMet": "Something here can be written by everybody. `ls -l` shows the permissions.",
       "args": {
         "root": "/srv/{site}"
       },
@@ -101,13 +101,14 @@
   "hints": [
     "Turn the protection back on first, then fix what it then refuses, one thing at a time.",
     "Think of each layer: the service, the port, the files, the firewall.",
-    "After each change, try again and read the newest refusal in the audit log.",
+    "After each change, try again and read the newest refusal with `ausearch -m avc -ts recent`. `semanage` handles ports and folder rules, `restorecon` applies the rules, and `firewall-cmd` opens the port.",
     "Set enforcing now and in the config, label port {port} for http, add a file context rule for /srv/{site} and restorecon, enable and start httpd, open {port}/tcp permanently."
   ],
   "rootCause": "SELinux was permissive, the service was off, the port and the files had no web labels and the firewall was closed.",
+  "lessons": ["rhcsa-selinux-modes", "rocky-selinux", "rocky-selinux-ports", "rocky-web-server", "rocky-firewalld"],
   "takeaways": [
     "When something was 'fixed' by switching protection off, expect more than one fault behind it.",
-    "Prove it: restart, then check getenforce, systemctl is-enabled httpd, curl and the permanent firewall rules."
+    "Prove it: restart, then check `getenforce`, `systemctl is-enabled httpd`, `curl` and the permanent firewall rules."
   ],
   "cause": "Several things were wrong at once",
   "solution": [

@@ -41,6 +41,28 @@ public class LearningPathTests
     }
 
     [Fact]
+    public void On_Rocky_Linux_the_study_plan_is_followed_to_its_end_in_order()
+    {
+        var library = new ExerciseLibrary { Chosen = () => "rocky" };
+        List<AttemptRecord> attempts = [];
+        List<LessonRun> runs = [];
+        List<string> offered = [];
+        var plan = RhcsaStudy.Plan.Days;
+        var wanted = plan.SelectMany(d => (d.Lessons ?? []).Concat(library.Find(d.Exam ?? "") is { ComingSoon: false } ? [d.Exam!] : []).Concat(d.Tasks ?? [])).Distinct().ToArray();
+
+        while (offered.Count < wanted.Length)
+        {
+            var step = LearningPath.Next(attempts, library, runs)!.Step;
+            Assert.StartsWith("Next in your study plan, day ", step.Why);
+            offered.Add(step.Id);
+            if (step.Kind == "lesson") runs.Add(Passed(step.Id));
+            else attempts.Add(Attempt(step.Id, resolved: step.Kind == "problem"));
+        }
+
+        Assert.Equal(wanted, offered);
+    }
+
+    [Fact]
     public void A_failed_problem_comes_back_behind_its_unread_lesson()
     {
         var library = new ExerciseLibrary();

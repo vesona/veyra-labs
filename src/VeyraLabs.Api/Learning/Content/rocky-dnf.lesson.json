@@ -20,7 +20,8 @@
       "title": "Finding and installing",
       "text": [
         "`dnf search word` looks in names and summaries. `dnf info name` describes a package. `dnf provides '*/name'` finds which package supplies a file or command you are missing. `sudo dnf install name` installs, `remove` takes away, and `upgrade` updates one package or, with no name, everything. `-y` answers yes. `dnf list --installed` and `dnf check-upgrade` show what you have and what is newer.",
-        "`sudo dnf install ./file.rpm` installs a file from disk and still fetches its dependencies. Put the `./` so dnf reads it as a file."
+        "`sudo dnf install ./file.rpm` installs a file from disk and still fetches its dependencies. Put the `./` so dnf reads it as a file.",
+        "Without a repository to fetch from, dnf can use only the files you name. Give it a package and what it needs in one command, for example with `./*.rpm`."
       ],
       "walk": [
         {
@@ -32,6 +33,16 @@
           "command": "sudo dnf upgrade -y curl",
           "output": "Upgraded:\n  curl-8.12.1-9.el10_3.x86_64       libcurl-minimal-8.12.1-9.el10_3.x86_64      \n\nComplete!",
           "note": "The last lines. dnf also upgraded the library curl needs."
+        },
+        {
+          "command": "sudo dnf --disablerepo='*' install -y ./tcpdump*.rpm",
+          "output": "Error: \n Problem: conflicting requests\n  - nothing provides libpcap.so.1()(64bit) needed by tcpdump-14:4.99.4-10.el10.x86_64 from @commandline",
+          "note": "With every repository off, one file is not enough. The message names what is missing."
+        },
+        {
+          "command": "sudo dnf --disablerepo='*' install -y ./*.rpm",
+          "output": "Installed:\n  libibverbs-1:61.0-2.el10_2.x86_64     libpcap-14:1.10.4-7.el10_3.2.x86_64    \n  tcpdump-14:4.99.4-10.el10.x86_64     \n\nComplete!",
+          "note": "The last lines. The two libraries were in the same folder."
         }
       ]
     },
@@ -52,7 +63,7 @@
     {
       "title": "Groups",
       "text": [
-        "A **package group** is a named set for a job. `dnf group list` shows them, `dnf group info \"System Tools\"` shows what is inside, and `sudo dnf group install \"System Tools\"` installs its default members."
+        "A **package group** is a named set for a job. `dnf group list` shows them, `dnf group info \"System Tools\"` shows what is inside, and `sudo dnf group install \"System Tools\"` installs its default members. `sudo dnf group remove \"System Tools\"` removes the packages that came with the group. Read the list before you agree."
       ],
       "walk": [
         {
@@ -157,10 +168,5 @@
       "why": "`provides` searches repositories for a file. `rpm -qf` and `rpm -ql` know installed packages alone, and `search` reads names and summaries."
     }
   ],
-  "practice": [
-    "rocky-repo",
-    "rhcsa-software-install-remove",
-    "rhcsa-software-group",
-    "rhcsa-software-update"
-  ]
+  "practice": ["rhcsa-software-install-remove", "rhcsa-software-group", "rhcsa-software-update", "rocky-repo"]
 }

@@ -4,6 +4,7 @@ import { post, useApi, type Attempt, type Exercise } from '../lib/api'
 import type { LessonList } from '../lib/lessons'
 import ConfirmButton from './ConfirmButton'
 import { usePrefs } from '../lib/prefs'
+import { TOPICS } from '../lib/rhcsa'
 import { Fold } from './disclosure'
 import { Block, Button, Loading, cn } from './ui'
 
@@ -15,13 +16,6 @@ type Pace = {
 type Track = { days: PlanDay[]; retries: string[]; due: string[]; marks: { id: string; mark: 'help' | 'alone' | 'later' }[]; weak: string[]; pace: Pace }
 /** One thing on a day's list: read, do or take. */
 type Item = { id: string; kind: 'Read' | 'Do' | 'Take'; title: string; to: string; done: boolean; level?: number }
-
-/** The topics of the track, in the order of the exam objectives. The second part of a task's id names its topic. */
-const TOPICS: [string, string][] = [
-  ['tools', 'Essential tools'], ['docs', 'Documentation'], ['scripts', 'Shell scripts'], ['systems', 'Running systems and boot'], ['storage', 'Storage'],
-  ['files', 'File systems'], ['software', 'Software'], ['deploy', 'Deploy and maintain'], ['network', 'Networking'],
-  ['users', 'Users and groups'], ['security', 'Security and SELinux'],
-]
 
 /** What the difficulty of an RHCSA task means: its step within the topic. */
 const STEPS = ['Guided', 'On your own', 'Exam level', 'Beyond the exam']
@@ -88,11 +82,12 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
       const l = lessons.lessons.find((x) => x.id === id)
       return l ? [{ id, kind: 'Read', title: l.title, to: `/learn/${id}`, done: l.completed }] : []
     }),
+    // A mock exam comes before the day's tasks, while the learner is fresh.
+    ...all.filter((e) => e.id === day.exam && !e.comingSoon).map((e): Item => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
     ...(day.tasks ?? []).flatMap((id): Item[] => {
       const e = tasks.find((x) => x.id === id), open = openAttempt(id)
       return e ? [{ id, kind: 'Do', title: e.title, to: open ? `/attempts/${open.id}` : taskLink(id), done: e.solved, level: e.difficulty }] : []
     }),
-    ...all.filter((e) => e.id === day.exam).map((e): Item => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
   ]
   // The plan goes by what is done, not by the calendar: the day is the first one with something left.
   const days = track.days.map(itemsOf)
@@ -110,7 +105,11 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
       {step(e.difficulty)}
     </li>
   )
-  const topics = TOPICS.map(([area, name]) => ({ name, list: tasks.filter((e) => e.id.split('-')[1] === area).sort((a, b) => a.difficulty - b.difficulty) }))
+  // Within a step the tasks follow the plan, so a topic never offers one before its lesson's turn. Tasks outside the plan come last.
+  const planned = track.days.flatMap((day) => day.tasks ?? [])
+  const turn = (id: string) => planned.includes(id) ? planned.indexOf(id) : planned.length
+  const topics = TOPICS.map(([area, name]) => ({ name, list: tasks.filter((e) => e.id.split('-')[1] === area)
+    .sort((a, b) => a.difficulty - b.difficulty || turn(a.id) - turn(b.id)) }))
     .filter((t) => t.list.length > 0)
 
   return (
@@ -229,9 +228,9 @@ function Exams({ list, sat, open }: { list: Exercise[]; sat: (id: string) => Att
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
                 <span>
                   <b>{e.title}</b>
-                  <span className="block text-sm text-muted">{running ? 'In progress, the clock is running' : result ? `Best: ${result.passed} of ${result.of} tasks` : 'Not taken yet'}</span>
+                  <span className="block text-sm text-muted">{running ? 'In progress, the clock is running' : result ? `Best: ${result.passed} of ${result.of} tasks` : e.comingSoon ? 'Coming soon. Its tasks are still being checked.' : 'Not taken yet'}</span>
                 </span>
-                {running ? <Button asChild size="sm"><Link to={`/attempts/${running.id}`}>Go back to it</Link></Button> : (
+                {running ? <Button asChild size="sm"><Link to={`/attempts/${running.id}`}>Go back to it</Link></Button> : !e.comingSoon && (
                   <ConfirmButton size="sm" title={`Start ${e.title}?`} description="The clock starts at once and does not stop. There are no hints and no AI until it ends."
                     confirm="Start the clock" action={() => start(e.id)}>{result ? 'Take it again' : 'Start'}</ConfirmButton>
                 )}

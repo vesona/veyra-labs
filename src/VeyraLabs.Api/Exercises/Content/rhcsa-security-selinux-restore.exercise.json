@@ -44,7 +44,7 @@
     {
       "id": "page",
       "type": "rhcsa_selinux_page",
-      "label": "http://localhost/{page} shows the page, also after a relabel", "ifNotMet": "Ask for the page with curl, then look at sudo ausearch -m avc -ts recent. ls -Z shows this file beside its neighbours, and matchpathcon shows the label the path should have.",
+      "label": "http://localhost/{page} shows the page, also after a relabel", "ifNotMet": "Ask for the page with `curl`, then look at `sudo ausearch -m avc -ts recent`. `ls -Z` shows this file beside its neighbours, and `matchpathcon` shows the label the path should have.",
       "args": {
         "root": "/var/www/html",
         "port": "80",
@@ -54,7 +54,7 @@
     {
       "id": "enforcing",
       "type": "rhcsa_selinux_mode",
-      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "getenforce shows the mode now, and the SELINUX= line in /etc/selinux/config decides it at the next start.",
+      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "`getenforce` shows the mode now, and the `SELINUX=` line in `/etc/selinux/config` decides it at the next start.",
       "args": {
         "mode": "enforcing"
       },
@@ -63,7 +63,7 @@
     {
       "id": "running",
       "type": "rhcsa_selinux_unit",
-      "label": "The web server is running and starts at boot", "ifNotMet": "systemctl status httpd shows whether it runs and whether it is enabled.",
+      "label": "The web server is running and starts at boot", "ifNotMet": "`systemctl status httpd` shows whether it runs and whether it is enabled.",
       "args": {
         "unit": "httpd"
       },
@@ -72,7 +72,7 @@
     {
       "id": "closed",
       "type": "rhcsa_selinux_closed",
-      "label": "Nothing in /var/www/html can be changed by everybody", "ifNotMet": "Something in /var/www/html can be written by everybody. ls -l shows the permissions. Opening them wider does not help against SELinux.",
+      "label": "Nothing in /var/www/html can be changed by everybody", "ifNotMet": "Something in `/var/www/html` can be written by everybody. `ls -l` shows the permissions. Opening them wider does not help against SELinux.",
       "args": {
         "root": "/var/www/html"
       },
@@ -86,13 +86,13 @@
   "hints": [
     "The file permissions allow reading. Something else refuses, and it writes down what it refused.",
     "Compare the label of this file with the labels of the files around it.",
-    "sudo ausearch -m avc -ts recent shows the refusal and ls -Z shows the labels. One tool puts back the label a path should have.",
+    "`sudo ausearch -m avc -ts recent` shows the refusal and `ls -Z` shows the labels. `restorecon` puts back the label a path should have.",
     "sudo restorecon -v /var/www/html/{page}"
   ],
   "rootCause": "The page was made elsewhere and moved in. A moved file keeps its label, and the web server may not read that one.",
   "takeaways": [
     "A copy gets the label of where it lands. A moved file keeps its own.",
-    "Prove it: would it still work after a relabel? restorecon -Rnv /var/www/html should report nothing."
+    "Prove it: would it still work after a relabel? `restorecon -Rnv /var/www/html` should report nothing."
   ],
   "cause": "A moved file kept the label of the place it came from",
   "solution": [

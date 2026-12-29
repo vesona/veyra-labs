@@ -1,0 +1,159 @@
+{
+  "id": "rhcsa-storage-move-archive",
+  "os": "rocky",
+  "version": 1,
+  "title": "Reuse a disk for an archive",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 30,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "storage",
+    "lvm",
+    "filesystems",
+    "tar"
+  ],
+  "lessons": [
+    "rhcsa-volumes",
+    "rocky-mounts",
+    "rhcsa-archives",
+    "rhcsa-swap"
+  ],
+  "ticket": "The scratch space on /dev/vdb is no longer needed. 1) Remove /scratch: its mount, its line in /etc/fstab, the logical volume and the volume group vgold. 2) Use the space on /dev/vdb for a volume group vgarch with a logical volume archive of {size} MiB, XFS with the label ARCHIVE, mounted on /srv/archive by that label. 3) Put a bzip2 compressed tar of /srv/webapp in /srv/archive/webapp.tar.bz2. 4) Add a swap partition of 256 MiB on /dev/vdc. All of it must hold after a restart.",
+  "variables": {
+    "size|low|high": [
+      "600|580|620",
+      "700|680|720",
+      "500|480|520"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "1024",
+        "group": "vgold",
+        "volume": "scratch",
+        "mib": "700",
+        "fs": "xfs",
+        "folder": "/scratch",
+        "file": "tmp.txt"
+      }
+    },
+    {
+      "op": "rhcsa_tools_archive"
+    }
+  ],
+  "checks": [
+    {
+      "id": "unmounted",
+      "type": "rhcsa_storage_no_mount",
+      "label": "/scratch is not mounted or listed",
+      "args": {
+        "folder": "/scratch"
+      },
+      "ifNotMet": "findmnt /scratch and grep scratch /etc/fstab should both find nothing."
+    },
+    {
+      "id": "gone",
+      "type": "rhcsa_storage_no_vg",
+      "label": "vgold is gone",
+      "args": {
+        "group": "vgold"
+      },
+      "ifNotMet": "sudo vgs lists the groups that are left."
+    },
+    {
+      "id": "volume",
+      "type": "rhcsa_storage_lv",
+      "label": "archive is {size} MiB in vgarch on /dev/vdb",
+      "args": {
+        "disk": "vdb",
+        "group": "vgarch",
+        "volume": "archive",
+        "min": "{low}",
+        "max": "{high}"
+      },
+      "ifNotMet": "sudo lvs --units m vgarch shows the size in MiB."
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "XFS labelled ARCHIVE is on /srv/archive, by label",
+      "args": {
+        "folder": "/srv/archive",
+        "fs": "xfs",
+        "device": "vgarch/archive",
+        "by": "label",
+        "label": "ARCHIVE"
+      },
+      "ifNotMet": "findmnt --fstab /srv/archive shows the line. It should begin with LABEL=. lsblk -f shows the label."
+    },
+    {
+      "id": "tar",
+      "type": "rhcsa_tools_archive_holds",
+      "label": "The bzip2 archive holds /srv/webapp",
+      "args": {
+        "path": "/srv/archive/webapp.tar.bz2",
+        "kind": "bzip2",
+        "source": "/srv/webapp"
+      },
+      "ifNotMet": "file names the compression, and tar -tjf lists what is inside."
+    },
+    {
+      "id": "swap",
+      "type": "rhcsa_storage_swap",
+      "label": "256 MiB of swap on /dev/vdc is in use",
+      "args": {
+        "on": "vdc",
+        "min": "245",
+        "max": "270"
+      },
+      "ifNotMet": "swapon --show after a restart. The swap needs its own line in /etc/fstab."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Take storage apart in the right order and build it again"
+  ],
+  "hints": [
+    "Removing goes in the opposite order to creating.",
+    "Unmount and take the line out of /etc/fstab before the volume goes, or the next start waits for it.",
+    "After vgremove the physical volume can be given to the new group.",
+    "umount, edit fstab, lvremove, vgremove; vgcreate, lvcreate, mkfs.xfs -L, LABEL= line; tar -cjf; parted, mkswap, fstab."
+  ],
+  "rootCause": "Nothing was broken: a disk given a new purpose.",
+  "takeaways": [
+    "A line left in /etc/fstab for something that is gone stops the next start.",
+    "Prove it: findmnt --verify, restart, then lsblk -f, swapon --show and tar -tjf the archive."
+  ],
+  "cause": "Old storage to be reused",
+  "solution": [
+    "sudo umount /scratch",
+    "sudo sed -i '\\| /scratch |d' /etc/fstab",
+    "sudo lvremove -y /dev/vgold/scratch",
+    "sudo vgremove vgold",
+    "sudo vgcreate vgarch /dev/vdb1",
+    "sudo lvcreate -y -n archive -L {size}M vgarch",
+    "sudo mkfs.xfs -f -L ARCHIVE /dev/vgarch/archive",
+    "sudo mkdir -p /srv/archive",
+    "echo 'LABEL=ARCHIVE /srv/archive xfs defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo mount -a",
+    "sudo tar -cjf /srv/archive/webapp.tar.bz2 /srv/webapp",
+    "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB 257MiB",
+    "sudo mkswap /dev/vdc1",
+    "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc1) none swap defaults 0 0\" | sudo tee -a /etc/fstab",
+    "sudo swapon -a"
+  ]
+}

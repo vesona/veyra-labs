@@ -31,7 +31,7 @@
     {
       "id": "web",
       "type": "rhcsa_tools_archive_holds",
-      "label": "{stem}.{ext} is a {kind} tar of the whole folder", "ifNotMet": "sudo file on the archive shows how it is compressed, and sudo tar -tf lists what is in it. Check the path, the name and that all of /srv/webapp is inside.",
+      "label": "{stem}.{ext} is a {kind} tar of the whole folder", "ifNotMet": "`sudo file` on the archive shows how it is compressed, and `sudo tar -tf` lists what is in it. Check the path, the name and that all of `/srv/webapp` is inside.",
       "args": {
         "path": "/root/backup/{stem}.{ext}",
         "kind": "{kind}",
@@ -44,16 +44,16 @@
     "List what an archive holds"
   ],
   "hints": [
-    "One program makes, lists and unpacks archives. /root belongs to the administrator, so you need sudo.",
+    "One program makes, lists and unpacks archives. `/root` belongs to the administrator, so you need sudo.",
     "The program is tar. Its options say what to do, which compression to use and the file name.",
-    "tar -c creates, -z uses {kind}, -f names the archive, and -t lists what is inside.",
+    "`tar -c` creates, `-{flag}` uses {kind}, `-f` names the archive, and `-t` lists what is inside.",
     "sudo mkdir /root/backup ; sudo tar -c{flag}f /root/backup/{stem}.{ext} /srv/webapp ; sudo tar -tf /root/backup/{stem}.{ext}"
   ],
   "rootCause": "Nothing was broken: the folder had no backup yet.",
   "takeaways": [
-    "-f must be followed by the archive's name.",
-    "The .tar.gz ending is a promise: use -z so that it is true.",
-    "Prove it: how do you know the backup can be used? sudo tar -tf lists it, and file shows its compression."
+    "`-f` must be followed by the archive's name.",
+    "The `.tar.gz` ending is a promise: use `-z` so that it is true.",
+    "Prove it: how do you know the backup can be used? `sudo tar -tf` lists it, and file shows its compression."
   ],
   "solution": [
     "sudo mkdir /root/backup",

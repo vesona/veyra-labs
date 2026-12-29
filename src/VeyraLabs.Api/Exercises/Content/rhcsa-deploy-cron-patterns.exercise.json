@@ -1,0 +1,131 @@
+{
+  "id": "rhcsa-deploy-cron-patterns",
+  "os": "rocky",
+  "version": 1,
+  "title": "Two awkward timetables",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 14,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "cron",
+    "scheduling"
+  ],
+  "variables": {
+    "user": [
+      "nora",
+      "felix",
+      "petra"
+    ],
+    "often": [
+      "poll-orders",
+      "poll-sensors",
+      "poll-queue"
+    ],
+    "monthly": [
+      "month-report",
+      "month-archive",
+      "month-invoice"
+    ]
+  },
+  "lessons": ["rhcsa-scheduling"],
+  "ticket": "Add two jobs to the crontab of {user}. /usr/local/bin/{often} runs every 10 minutes from 09:00 to 17:50, Monday to Friday. /usr/local/bin/{monthly} runs at 04:30 on the first day of every month. Keep the job that is already there.",
+  "operations": [
+    {
+      "op": "rhcsa_system_user",
+      "args": {
+        "name": "{user}"
+      }
+    },
+    {
+      "op": "rhcsa_system_script",
+      "args": {
+        "name": "{often}"
+      }
+    },
+    {
+      "op": "rhcsa_system_script",
+      "args": {
+        "name": "{monthly}"
+      }
+    },
+    {
+      "op": "rhcsa_system_crontab",
+      "args": {
+        "user": "{user}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "often",
+      "type": "rhcsa_depth_schedule",
+      "label": "{often} runs every 10 minutes in working hours",
+      "ifNotMet": "`sudo crontab -u {user} -l` shows the table. Compare each of the five fields with the ticket, and look at the first and the last run they give.",
+      "args": {
+        "user": "{user}",
+        "path": "/usr/local/bin/{often}",
+        "minute": "0,10,20,30,40,50",
+        "hour": "9-17",
+        "dom": "x",
+        "month": "x",
+        "dow": "1-5"
+      }
+    },
+    {
+      "id": "monthly",
+      "type": "rhcsa_depth_schedule",
+      "label": "{monthly} runs at 04:30 on the first of each month",
+      "ifNotMet": "`sudo crontab -u {user} -l` shows the table. Compare each of the five fields with the ticket, and look at the first and the last run they give.",
+      "args": {
+        "user": "{user}",
+        "path": "/usr/local/bin/{monthly}",
+        "minute": "30",
+        "hour": "4",
+        "dom": "1",
+        "month": "x",
+        "dow": "x"
+      }
+    },
+    {
+      "id": "old",
+      "type": "rhcsa_system_cron_line",
+      "label": "The old cleanup job is still there",
+      "ifNotMet": "An old job is gone. Giving `crontab` a file or `-` replaces the whole table.",
+      "args": {
+        "user": "{user}",
+        "path": "/usr/bin/find"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Write schedules with steps, ranges and dates"
+  ],
+  "hints": [
+    "A `crontab` line has five time fields: minute, hour, day of the month, month and day of the week.",
+    "Read `man 5 crontab` for steps and ranges. Edit the table of another user with an option of the `crontab` command.",
+    "*/10 means every tenth value, 9-17 is a range, and 1-5 in the last field is Monday to Friday.",
+    "sudo crontab -u {user} -e, then add \"*/10 9-17 * * 1-5 /usr/local/bin/{often}\" and \"30 4 1 * * /usr/local/bin/{monthly}\""
+  ],
+  "rootCause": "The two jobs had not been scheduled.",
+  "takeaways": [
+    "If you fill in both the day of the month and the day of the week, the job runs when either one matches.",
+    "`crontab -r` removes the whole table. It sits next to `-e` on the keyboard.",
+    "Prove it: how do you know both lines are stored and cron is on? `sudo crontab -u <user> -l` and `systemctl is-enabled crond`."
+  ],
+  "cause": "The jobs were missing from the crontab",
+  "causeOthers": [
+    "The scripts were not executable",
+    "The cron service was removed",
+    "The user was not allowed to use cron"
+  ],
+  "solution": [
+    "printf '%s\\n' '15 4 * * 0 /usr/bin/find /tmp -name \"*.tmp\" -delete' '*/10 9-17 * * 1-5 /usr/local/bin/{often}' '30 4 1 * * /usr/local/bin/{monthly}' | sudo crontab -u {user} -"
+  ]
+}

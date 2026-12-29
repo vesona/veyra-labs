@@ -25,7 +25,7 @@
     {
       "id": "report",
       "type": "rhcsa_tools_sys_report",
-      "label": "The report is right, also after the system has changed", "ifNotMet": "Run the script twice, then sudo cat /root/sysreport.txt. There must be exactly three lines, each worked out at the time it runs, and each run replaces the old file."
+      "label": "The report is right, also after the system has changed", "ifNotMet": "Run the script twice, then `sudo cat /root/sysreport.txt`. There must be exactly three lines, each worked out at the time it runs, and each run replaces the old file."
     }
   ],
   "learningObjectives": [
@@ -34,14 +34,14 @@
   ],
   "hints": [
     "Each line is some fixed text followed by the result of a command.",
-    "$(command) is replaced by what the command prints.",
-    "hostname gives the name, grep -c counts matching lines, find /etc -maxdepth 1 lists what is directly there. Use > for the first line and >> for the rest.",
+    "`$(command)` is replaced by what the command prints.",
+    "hostname gives the name, `grep -c` counts matching lines, `find /etc -maxdepth 1` lists what is directly there. Use > for the first line and >> for the rest.",
     "echo \"host: $(hostname)\" > /root/sysreport.txt ; echo \"shells: $(grep -c \"bash$\" /etc/passwd)\" >> /root/sysreport.txt ; echo \"confs: $(find /etc -maxdepth 1 -name \"*.conf\" ! -type d | wc -l)\" >> /root/sysreport.txt"
   ],
   "rootCause": "Command substitution puts live values into the report.",
   "takeaways": [
     "Never write today's numbers into a script that must run again.",
-    "Prove it: how do you know nothing is written in by hand? Add a .conf file in /etc, run the script again, and compare."
+    "Prove it: how do you know nothing is written in by hand? Add a .conf file in `/etc`, run the script again, and compare."
   ],
   "cause": "A script needed to use what commands print",
   "causeOthers": [

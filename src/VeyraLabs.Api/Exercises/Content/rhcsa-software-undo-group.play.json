@@ -1,0 +1,10 @@
+{
+  "fix": [
+    {
+      "name": "undo the transaction",
+      "run": [
+        "sudo dnf history undo -y last"
+      ]
+    }
+  ]
+}

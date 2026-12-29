@@ -1,0 +1,63 @@
+{
+  "fix": [
+    {
+      "name": "switched the running system",
+      "run": [
+        "sudo systemctl isolate rescue.target",
+        "{password}",
+        "systemctl list-units --type target > /root/{file}",
+        "systemctl default"
+      ]
+    },
+    {
+      "name": "the short word, then a restart",
+      "run": [
+        "sudo reboot",
+        "e",
+        "rescue",
+        "boot",
+        "{password}",
+        "systemctl list-units --type=target > /root/{file}",
+        "systemctl reboot",
+        ""
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "the list of a normal start",
+      "fails": [
+        "list"
+      ],
+      "run": [
+        "systemctl list-units --type=target | sudo tee /root/{file}"
+      ]
+    },
+    {
+      "name": "made rescue the default",
+      "fails": [
+        "default"
+      ],
+      "run": [
+        "sudo systemctl set-default rescue.target",
+        "sudo systemctl reboot",
+        "{password}",
+        "systemctl list-units --type=target > /root/{file}",
+        "exit"
+      ]
+    },
+    {
+      "name": "saved the option for every start",
+      "fails": [
+        "options"
+      ],
+      "run": [
+        "sudo grubby --update-kernel=ALL --args=systemd.unit=rescue.target",
+        "sudo systemctl reboot",
+        "{password}",
+        "systemctl list-units --type=target > /root/{file}",
+        "exit"
+      ]
+    }
+  ]
+}

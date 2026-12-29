@@ -1,0 +1,33 @@
+{
+  "unsafe": [
+    {
+      "name": "every line with the word",
+      "fails": [
+        "lines",
+        "addresses"
+      ],
+      "run": [
+        "sudo sh -c 'grep -i failed /var/log/veyra/auth.log > /root/failed.txt'",
+        "sudo sh -c 'sed \"s/.*from=//\" /root/failed.txt | sort -u > /root/failed-addresses.txt'"
+      ]
+    },
+    {
+      "name": "only small letters",
+      "fails": [
+        "lines"
+      ],
+      "run": [
+        "sudo sh -c 'grep \" sshd failed \" /var/log/veyra/auth.log > /root/failed.txt'"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "with a character class",
+      "run": [
+        "sudo grep -E ' sshd [Ff][Aa][Ii][Ll][Ee][Dd] ' /var/log/veyra/auth.log | sudo tee /root/failed.txt",
+        "sudo grep -i ' sshd failed ' /var/log/veyra/auth.log | awk -F= '{print $NF}' | sort | uniq | sudo tee /root/failed-addresses.txt"
+      ]
+    }
+  ]
+}

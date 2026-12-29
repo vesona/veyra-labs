@@ -1,0 +1,43 @@
+{
+  "unsafe": [
+    {
+      "name": "only the first line put right",
+      "fails": [
+        "logs",
+        "boots"
+      ],
+      "run": [
+        "sed -i \"s|^UUID=[^ ]* /data |UUID=$(blkid -s UUID -o value /dev/vg0/data) /data |\" /etc/fstab",
+        "systemctl daemon-reload",
+        "systemctl reboot"
+      ]
+    },
+    {
+      "name": "lines taken out",
+      "fails": [
+        "data",
+        "logs"
+      ],
+      "run": [
+        "sed -i '/ .data /d' /etc/fstab",
+        "sed -i '/ .srv.logs /d' /etc/fstab",
+        "systemctl daemon-reload",
+        "systemctl reboot"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "both by UUID, written again",
+      "run": [
+        "sed -i '/ .data /d' /etc/fstab",
+        "sed -i '/ .srv.logs /d' /etc/fstab",
+        "echo \"UUID=$(blkid -s UUID -o value /dev/vg0/data) /data xfs defaults 0 0\" >> /etc/fstab",
+        "echo \"UUID=$(blkid -s UUID -o value /dev/vglogs/logs) /srv/logs ext4 defaults 0 2\" >> /etc/fstab",
+        "systemctl daemon-reload",
+        "mount -a",
+        "systemctl reboot"
+      ]
+    }
+  ]
+}

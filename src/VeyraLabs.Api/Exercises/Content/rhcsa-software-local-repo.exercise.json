@@ -44,7 +44,7 @@
       "id": "baseos",
       "type": "rhcsa_software_repo",
       "label": "A repository for BaseOS works and checks signatures",
-      "ifNotMet": "dnf repolist shows the repositories that are on, and sudo dnf clean all followed by sudo dnf makecache reads them again. Each section needs a baseurl that dnf can read, gpgcheck=1 and a gpgkey. A local folder starts with file:///. dnf config-manager --add-repo writes no key line.",
+      "ifNotMet": "`dnf repolist` shows the repositories that are on, and `sudo dnf clean all` followed by `sudo dnf makecache` reads them again. Each section needs a baseurl that `dnf` can read, `gpgcheck=1` and a gpgkey. A local folder starts with `file:///`. `dnf config-manager --add-repo` writes no key line.",
       "args": {
         "url": "file:///mnt/disc/BaseOS",
         "gpg": "yes"
@@ -54,7 +54,7 @@
       "id": "appstream",
       "type": "rhcsa_software_repo",
       "label": "A repository for AppStream works and checks signatures",
-      "ifNotMet": "dnf repolist shows the repositories that are on, and sudo dnf clean all followed by sudo dnf makecache reads them again. Each section needs a baseurl that dnf can read, gpgcheck=1 and a gpgkey. A local folder starts with file:///. dnf config-manager --add-repo writes no key line.",
+      "ifNotMet": "`dnf repolist` shows the repositories that are on, and `sudo dnf clean all` followed by `sudo dnf makecache` reads them again. Each section needs a baseurl that `dnf` can read, `gpgcheck=1` and a gpgkey. A local folder starts with `file:///`. `dnf config-manager --add-repo` writes no key line.",
       "args": {
         "url": "file:///mnt/disc/AppStream",
         "gpg": "yes"
@@ -67,7 +67,7 @@
       "args": {
         "name": "{first}"
       },
-      "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped."
+      "ifNotMet": "`rpm -q` with the package name says whether it is installed. Read the last lines of what `dnf` printed for the reason it stopped."
     },
     {
       "id": "wget",
@@ -76,13 +76,13 @@
       "args": {
         "name": "{second}"
       },
-      "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped."
+      "ifNotMet": "`rpm -q` with the package name says whether it is installed. Read the last lines of what `dnf` printed for the reason it stopped."
     },
     {
       "id": "global",
       "type": "rhcsa_software_gpg_global",
       "label": "Signature checking is still on for the whole system",
-      "ifNotMet": "/etc/dnf/dnf.conf and every .repo file should keep checking signatures. A gpgcheck=0 line turns it off.",
+      "ifNotMet": "`/etc/dnf/dnf.conf` and every .repo file should keep checking signatures. A `gpgcheck=0` line turns it off.",
       "args": {},
       "collateral": true
     }
@@ -93,15 +93,15 @@
   ],
   "hints": [
     "The package tool learns about repositories from files in one folder.",
-    "Each file in /etc/yum.repos.d ends in .repo and has one section per repository.",
-    "A section needs [id], name, baseurl, enabled, gpgcheck and gpgkey. A local folder starts with file:///.",
+    "Each file in `/etc/yum.repos.d` ends in .repo and has one section per repository.",
+    "A section needs [id], name, baseurl, enabled, gpgcheck and gpgkey. A local folder starts with `file:///`.",
     "Make /etc/yum.repos.d/disc.repo with two sections whose baseurl values are file:///mnt/disc/BaseOS and file:///mnt/disc/AppStream."
   ],
-  "rootCause": "No repository pointed at the media, so dnf had nowhere to get packages.",
+  "rootCause": "No repository pointed at the media, so `dnf` had nowhere to get packages.",
   "takeaways": [
     "baseurl is the folder that holds repodata.",
-    "Test a new repository with dnf clean all and dnf makecache.",
-    "Prove it: how do you know it will work next week? run dnf clean all, then dnf repolist and dnf makecache. They read the configuration afresh and fetch from each enabled repository."
+    "Test a new repository with `dnf clean all` and `dnf makecache`.",
+    "Prove it: how do you know it will work next week? run `dnf clean all`, then `dnf repolist` and `dnf makecache`. They read the configuration afresh and fetch from each enabled repository."
   ],
   "cause": "No repository was configured for this server",
   "causeOthers": [

@@ -1,0 +1,32 @@
+{
+  "unsafe": [
+    {
+      "name": "an hour too long, and a lost job",
+      "fails": [
+        "often",
+        "old"
+      ],
+      "run": [
+        "printf '%s\\n' '*/10 9-18 * * 1-5 /usr/local/bin/{often}' '30 4 1 * * /usr/local/bin/{monthly}' | sudo crontab -u {user} -"
+      ]
+    },
+    {
+      "name": "in the wrong table",
+      "fails": [
+        "often",
+        "monthly"
+      ],
+      "run": [
+        "printf '%s\\n' '*/10 9-17 * * 1-5 /usr/local/bin/{often}' '30 4 1 * * /usr/local/bin/{monthly}' | crontab -"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "values written out",
+      "run": [
+        "printf '%s\\n' '15 4 * * 0 /usr/bin/find /tmp -name \"*.tmp\" -delete' '0,10,20,30,40,50 9-17 * * mon-fri /usr/local/bin/{often}' '30 4 1 * * /usr/local/bin/{monthly}' | sudo crontab -u {user} -"
+      ]
+    }
+  ]
+}

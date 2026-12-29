@@ -30,7 +30,7 @@
     {
       "id": "allowed",
       "type": "rhcsa_network_web",
-      "label": "serverb can read the page", "ifNotMet": "firewall-cmd --list-all shows what is open now, and with --permanent what is saved. A saved rule needs --reload, and an unsaved one is gone after a restart. firewall-cmd --get-active-zones shows which zone a source is sorted into, and that zone's rules alone apply to it.",
+      "label": "serverb can read the page", "ifNotMet": "`firewall-cmd --list-all` shows what is open now, and with `--permanent` what is saved. A saved rule needs `--reload`, and an unsaved one is gone after a restart. `firewall-cmd --get-active-zones` shows which zone a source is sorted into, and that zone's rules alone apply to it.",
       "args": {
         "port": "80",
         "page": "reports",
@@ -40,7 +40,7 @@
     {
       "id": "others",
       "type": "rhcsa_network_firewall_closed",
-      "label": "Another machine on the network cannot", "ifNotMet": "Some zone or rule still lets every address reach the web server. Read firewall-cmd --list-all, and --list-all-zones for the rest.",
+      "label": "Another machine on the network cannot", "ifNotMet": "Some zone or rule still lets every address reach the web server. Read `firewall-cmd --list-all`, and `--list-all-zones` for the rest.",
       "args": {
         "port": "80",
         "from": "172.25.250.99"
@@ -49,7 +49,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_network_firewall_open",
-      "label": "SSH still works for others", "ifNotMet": "firewall-cmd --list-all shows what is open now, and with --permanent what is saved. A saved rule needs --reload, and an unsaved one is gone after a restart.",
+      "label": "SSH still works for others", "ifNotMet": "`firewall-cmd --list-all` shows what is open now, and with `--permanent` what is saved. A saved rule needs `--reload`, and an unsaved one is gone after a restart.",
       "args": {
         "port": "22",
         "from": "172.25.250.99"
@@ -59,13 +59,13 @@
     {
       "id": "running",
       "type": "rhcsa_network_firewall_running",
-      "label": "firewalld is on, now and at boot", "ifNotMet": "systemctl status firewalld shows whether it runs and whether it starts at boot.",
+      "label": "firewalld is on, now and at boot", "ifNotMet": "`systemctl status firewalld` shows whether it runs and whether it starts at boot.",
       "collateral": true
     },
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check /etc/fstab and the last thing you changed.",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check `/etc/fstab` and the last thing you changed.",
       "collateral": true
     }
   ],
@@ -74,14 +74,14 @@
   ],
   "hints": [
     "Opening the service for the whole zone would let everybody in.",
-    "firewalld can limit a rule to where the connection comes from.",
+    "`firewall-cmd` can limit a rule to where the connection comes from. Read `man firewalld.richlanguage`, or look at zones in `man firewall-cmd`.",
     "Either a rich rule with a source address, or a source bound to a zone of its own that allows the service.",
     "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=172.25.250.11 service name=http accept'; sudo firewall-cmd --reload"
   ],
   "rootCause": "The web server was closed to everyone; it needed to be open to one machine only.",
   "takeaways": [
     "A zone with a source takes that source\u2019s traffic over from the interface\u2019s zone.",
-    "Prove it: how do you know only serverb gets in? firewall-cmd --list-all after a reload; there must be no plain http service in the zone."
+    "Prove it: how do you know only serverb gets in? `firewall-cmd --list-all` after a reload; there must be no plain http service in the zone."
   ],
   "cause": "A rule limited by source",
   "solution": [

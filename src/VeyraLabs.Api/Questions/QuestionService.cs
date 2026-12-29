@@ -199,7 +199,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
     /// <summary>Whether a question would give away a problem or case that is open, for any system.</summary>
     public Func<Question, bool> HeldBack()
     {
-        var open = store.Attempts().Where(a => a.Status is "active" or "paused" or "preparing").ToArray();
+        var open = store.OpenAttempts();
         var problems = open.Select(a => library.Find(a.ExerciseId) is { } found ? ExerciseLibrary.Instantiate(found, a.Seed) : null)
             .OfType<ExerciseDefinition>().ToArray();
         var ops = problems.SelectMany(QuestionBank.FaultOps).ToHashSet();

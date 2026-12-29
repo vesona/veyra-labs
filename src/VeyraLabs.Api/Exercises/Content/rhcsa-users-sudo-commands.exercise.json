@@ -32,7 +32,7 @@
     {
       "id": "useradd",
       "type": "rhcsa_accounts_sudo",
-      "label": "{who} may run useradd with sudo without a password", "ifNotMet": "sudo -l -U {who} lists what {who} may run, and whether a password is asked. Commands in a rule need their full path, which command -v shows.",
+      "label": "{who} may run useradd with sudo without a password", "ifNotMet": "`sudo -l -U {who}` lists what {who} may run, and whether a password is asked. Commands in a rule need their full path, which `command -v` shows.",
       "args": {
         "user": "{who}",
         "command": "/usr/sbin/useradd",
@@ -42,7 +42,7 @@
     {
       "id": "passwd",
       "type": "rhcsa_accounts_sudo",
-      "label": "{who} may run passwd with sudo without a password", "ifNotMet": "sudo -l -U {who} lists what {who} may run, and whether a password is asked. Commands in a rule need their full path, which command -v shows.",
+      "label": "{who} may run passwd with sudo without a password", "ifNotMet": "`sudo -l -U {who}` lists what {who} may run, and whether a password is asked. Commands in a rule need their full path, which `command -v` shows.",
       "args": {
         "user": "{who}",
         "command": "/usr/bin/passwd",
@@ -52,7 +52,7 @@
     {
       "id": "shell",
       "type": "rhcsa_accounts_sudo",
-      "label": "The rule does not let {who} start a root shell", "ifNotMet": "sudo -l -U {who} shows the rule is wider than the two commands.",
+      "label": "The rule does not let {who} start a root shell", "ifNotMet": "`sudo -l -U {who}` shows the rule is wider than the two commands.",
       "args": {
         "user": "{who}",
         "command": "/usr/bin/bash",
@@ -63,7 +63,7 @@
     {
       "id": "visudo",
       "type": "rhcsa_accounts_sudo",
-      "label": "The rule does not let {who} run visudo", "ifNotMet": "sudo -l -U {who} shows the rule is wider than the two commands.",
+      "label": "The rule does not let {who} run visudo", "ifNotMet": "`sudo -l -U {who}` shows the rule is wider than the two commands.",
       "args": {
         "user": "{who}",
         "command": "/usr/sbin/visudo",
@@ -72,9 +72,20 @@
       "collateral": true
     },
     {
+      "id": "only",
+      "type": "rhcsa_accounts_sudo_only",
+      "label": "The rule gives {who} no other command",
+      "args": {
+        "user": "{who}",
+        "commands": "/usr/sbin/useradd,/usr/bin/passwd"
+      },
+      "collateral": true,
+      "ifNotMet": "`sudo -l -U {who}` lists every command {who} may run. Compare the list with the ticket."
+    },
+    {
       "id": "usermod",
       "type": "rhcsa_accounts_sudo",
-      "label": "The rule does not let {who} run usermod", "ifNotMet": "sudo -l -U {who} shows the rule is wider than the two commands.",
+      "label": "The rule does not let {who} run usermod", "ifNotMet": "`sudo -l -U {who}` shows the rule is wider than the two commands.",
       "args": {
         "user": "{who}",
         "command": "/usr/sbin/usermod",
@@ -85,7 +96,7 @@
     {
       "id": "sudoers",
       "type": "rhcsa_accounts_sudoers",
-      "label": "The sudo rules have no mistakes and safe file permissions", "ifNotMet": "sudo visudo -c checks the syntax of every rules file.",
+      "label": "The sudo rules have no mistakes and safe file permissions", "ifNotMet": "`sudo visudo -c` checks the syntax of every rules file.",
       "collateral": true
     }
   ],
@@ -94,16 +105,16 @@
   ],
   "hints": [
     "A sudo rule can list single commands instead of ALL.",
-    "Write a rule in a new file under /etc/sudoers.d. Commands need their full path, separated by commas.",
-    "The shape is: user ALL=(root) NOPASSWD: /full/path/one, /full/path/two",
-    "Put {who} ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd in /etc/sudoers.d/{who} with mode 0440, then visudo -c."
+    "Write a rule in a new file under `/etc/sudoers.d`. Commands need their full path, separated by commas.",
+    "The shape is: `user ALL=(root) NOPASSWD: /full/path/one, /full/path/two`",
+    "Put {who} ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd in /etc/sudoers.d/{who} with mode 0440, then sudo visudo -c."
   ],
   "rootCause": "{who} had no sudo rule.",
   "takeaways": [
     "List full paths, separated by commas.",
     "Give only what the job needs; being able to run a shell or edit sudoers is full root.",
-    "Prove it: how do you know the rule lists these commands and no others? sudo -l -U {who}, then visudo -c.",
-    "These two commands amount to full root: passwd can set root's password, and useradd -o -u 0 makes a second UID 0 account. On a real server give them only to someone you would trust with root."
+    "Prove it: how do you know the rule lists these commands and no others? `sudo -l -U {who}`, then `sudo visudo -c`.",
+    "These two commands amount to full root: `passwd` can set root's password, and `useradd -o -u 0` makes a second UID 0 account. On a real server give them only to someone you would trust with root."
   ],
   "cause": "There was no rule for the helpdesk user",
   "causeOthers": [
@@ -113,6 +124,7 @@
   ],
   "solution": [
     "echo '{who} ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd' | sudo tee /etc/sudoers.d/{who}",
-    "sudo chmod 0440 /etc/sudoers.d/{who}"
+    "sudo chmod 0440 /etc/sudoers.d/{who}",
+    "sudo visudo -c"
   ]
 }

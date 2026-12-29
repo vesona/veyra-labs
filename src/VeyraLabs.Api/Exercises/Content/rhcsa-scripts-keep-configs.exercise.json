@@ -1,0 +1,64 @@
+{
+  "id": "rhcsa-scripts-keep-configs",
+  "os": "rocky",
+  "version": 1,
+  "title": "A script that collects settings files",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 18,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "shell scripts",
+    "loops",
+    "command substitution"
+  ],
+  "lessons": ["rhcsa-script-loops", "rhcsa-script-basics"],
+  "ticket": "Write the script /usr/local/bin/keep-configs and make it executable. It is run as keep-configs SOURCE TARGET. It copies every file in the folder SOURCE whose name ends in .conf into the folder TARGET, which it creates if needed, and prints only the number of files copied. If SOURCE is not a folder, it exits with a status other than 0.",
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "script",
+      "type": "rhcsa_depth_script_copy",
+      "label": "keep-configs copies the .conf files and prints how many",
+      "ifNotMet": "Try the script on a folder that holds other files too, and on a folder that does not exist. It must print one number and nothing else.",
+      "args": {
+        "path": "/usr/local/bin/keep-configs"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Use arguments as folders",
+    "Count in a loop"
+  ],
+  "hints": [
+    "The two folders come from the command line.",
+    "Test the first argument, make the second, then copy one file at a time while counting.",
+    "`[ -d \"$1\" ]` tests for a folder, `mkdir -p` creates one, and `$((n+1))` adds to a number.",
+    "[ -d \"$1\" ] || exit 1; mkdir -p \"$2\"; n=0; for f in \"$1\"/*.conf; do cp \"$f\" \"$2\"/; n=$((n+1)); done; echo $n"
+  ],
+  "rootCause": "Copying by hand is easy to get wrong.",
+  "takeaways": [
+    "`$1` and `$2` are the first and second argument.",
+    "If no file matches a pattern, bash keeps the pattern itself. Test that the file exists.",
+    "Prove it: how do you know the number is true? Compare it with `ls` of the target folder."
+  ],
+  "cause": "The script did not exist",
+  "causeOthers": [
+    "The source folder was missing",
+    "cp was not allowed",
+    "The files were empty"
+  ],
+  "solution": [
+    "printf '#!/bin/bash\\n[ -d \"$1\" ] || exit 1\\nmkdir -p \"$2\"\\nn=0\\nfor f in \"$1\"/*.conf; do\\n  [ -f \"$f\" ] || continue\\n  cp \"$f\" \"$2\"/\\n  n=$((n+1))\\ndone\\necho $n\\n' | sudo tee /usr/local/bin/keep-configs",
+    "sudo chmod +x /usr/local/bin/keep-configs"
+  ]
+}

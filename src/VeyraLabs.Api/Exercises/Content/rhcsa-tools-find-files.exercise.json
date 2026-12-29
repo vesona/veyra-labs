@@ -25,12 +25,12 @@
     {
       "id": "copies",
       "type": "rhcsa_tools_owned_copies",
-      "label": "/root/mlopez-files holds true copies of mlopez's files", "ifNotMet": "ls -l the copies beside the originals: owner, permissions and time must match, and the originals stay. cp loses the owner and time unless you ask it to keep them."
+      "label": "/root/mlopez-files holds true copies of mlopez's files", "ifNotMet": "`ls -l` the copies beside the originals: owner, permissions and time must match, and the originals stay. `cp` loses the owner and time unless you ask it to keep them."
     },
     {
       "id": "large",
       "type": "rhcsa_tools_large_list",
-      "label": "large-files.txt lists exactly the big files", "ifNotMet": "cat the list and check the sizes with ls -lh. Check what your size test means: more than, less than or exactly."
+      "label": "large-files.txt lists exactly the big files", "ifNotMet": "`cat` the list and check the sizes with `ls -lh`. Check what your size test means: more than, less than or exactly."
     },
     {
       "id": "old",
@@ -50,17 +50,18 @@
   ],
   "hints": [
     "One command can search by owner, size, name and age. Work as root.",
-    "find has -user, -size, -name, -mtime and -exec. + means more than, so think about which way round.",
-    "-size +10k is bigger than 10 KiB. -mtime +30 is changed more than 30 days ago. cp -p keeps owner, mode and time. Always run find without -delete first.",
+    "`find` has `-user`, `-size`, `-name`, `-mtime` and `-exec`. + means more than, so think about which way round.",
+    "`-size +10k` is bigger than 10 KiB. `-mtime +30` is changed more than 30 days ago. `cp -p` keeps owner, mode and time. Always run `find` without `-delete` first.",
     "sudo mkdir /root/mlopez-files ; sudo find /srv/projects -type f -user mlopez -exec cp -p {} /root/mlopez-files/ \\; ; sudo find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt ; sudo find /srv/projects -type f -name \"*.tmp\" -mtime +30 -delete"
   ],
   "rootCause": "find selects files by any mix of properties and can then copy, list or delete them.",
+  "lessons": ["rhcsa-files"],
   "takeaways": [
-    "Run find with no action first to see what it would touch.",
-    "cp -p (or -a) keeps the owner only when run as root.",
-    "Prove it: how do you know only the right files were touched? Run each find again without the action, and ls -l the copies beside the originals."
+    "Run `find` with no action first to see what it would touch.",
+    "`cp -p` (or `-a`) keeps the owner only when run as root.",
+    "Prove it: how do you know only the right files were touched? Run each find again without the action, and `ls -l` the copies beside the originals."
   ],
-  "cause": "Files had to be picked by owner, size and age, not by name",
+  "cause": "Files had to be picked by owner, size, age and name ending",
   "causeOthers": [
     "The projects folder was on a read-only disk",
     "mlopez's account still held the files open",

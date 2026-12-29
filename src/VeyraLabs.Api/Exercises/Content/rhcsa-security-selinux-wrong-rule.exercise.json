@@ -1,0 +1,115 @@
+{
+  "id": "rhcsa-security-selinux-wrong-rule",
+  "os": "rocky",
+  "version": 1,
+  "title": "restorecon makes it worse",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 14,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "selinux"
+  ],
+  "variables": {
+    "site": [
+      "news",
+      "shop",
+      "wiki"
+    ],
+    "type": [
+      "user_home_t",
+      "var_log_t",
+      "tmp_t"
+    ]
+  },
+  "lessons": ["rocky-selinux"],
+  "ticket": "The page at http://localhost/ on servera is refused. The files are in /srv/{site}. Somebody already ran restorecon, and it did not help. Make the page work so that it also survives a relabel of the whole system. SELinux stays enforcing.",
+  "operations": [
+    {
+      "op": "rhcsa_selinux_web",
+      "args": {
+        "root": "/srv/{site}",
+        "port": "80"
+      }
+    },
+    {
+      "op": "rhcsa_depth_context_rule",
+      "args": {
+        "type": "{type}",
+        "path": "/srv/{site}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "page",
+      "type": "rhcsa_selinux_page",
+      "label": "http://localhost/ shows the page, also after a relabel",
+      "ifNotMet": "`ls -Z` shows the label a file has, and `matchpathcon` the label the rules give it. A label set by hand is lost at a relabel.",
+      "args": {
+        "root": "/srv/{site}",
+        "port": "80"
+      }
+    },
+    {
+      "id": "enforcing",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing, now and after a restart",
+      "ifNotMet": "`getenforce` shows the mode now, and `/etc/selinux/config` decides it at the next start.",
+      "args": {
+        "mode": "enforcing"
+      },
+      "collateral": true
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_selinux_unit",
+      "label": "The web server is running and starts at boot",
+      "ifNotMet": "`systemctl status httpd` shows whether the web server runs and starts at boot.",
+      "args": {
+        "unit": "httpd"
+      },
+      "collateral": true
+    },
+    {
+      "id": "closed",
+      "type": "rhcsa_selinux_closed",
+      "label": "Nothing in /srv/{site} can be changed by everybody",
+      "ifNotMet": "`ls -lR` shows files or folders that everybody may write to. The page does not need that.",
+      "args": {
+        "root": "/srv/{site}"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Find and correct a wrong label rule"
+  ],
+  "hints": [
+    "`restorecon` sets the labels that the rules ask for. Look at the rules.",
+    "`semanage fcontext -l -C` lists the rules that were added on this server. `matchpathcon` shows what a path should get.",
+    "`semanage fcontext -m` changes a rule that exists, and `-d` deletes one. Then `restorecon` applies it.",
+    "sudo semanage fcontext -m -t httpd_sys_content_t '/srv/{site}(/.*)?'; sudo restorecon -Rv /srv/{site}"
+  ],
+  "rootCause": "A wrong rule gave the files a label that the web server may not read.",
+  "takeaways": [
+    "`chcon` would work until the next relabel. A rule lasts.",
+    "Adding a rule that already exists fails with `-a`. Use `-m` to change it.",
+    "Prove it: how do you know it lasts? Run `restorecon -Rv` again. It must change nothing, and `curl` must still show the page."
+  ],
+  "cause": "The label rule for the folder was wrong",
+  "causeOthers": [
+    "The permissions were too tight",
+    "The web server was stopped",
+    "The firewall blocked the page"
+  ],
+  "solution": [
+    "sudo semanage fcontext -m -t httpd_sys_content_t '/srv/{site}(/.*)?'",
+    "sudo restorecon -Rv /srv/{site}"
+  ]
+}

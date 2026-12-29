@@ -86,7 +86,7 @@
         "hour": "{hour}",
         "days": "0-6"
       },
-      "ifNotMet": "sudo crontab -u {user} -l shows the line, with minute before hour. systemctl is-enabled and is-active show the scheduler."
+      "ifNotMet": "`sudo crontab -u {user} -l` shows the line, with minute before hour. `systemctl is-enabled` and is-active show the scheduler."
     },
     {
       "id": "runs",
@@ -97,13 +97,13 @@
         "path": "/usr/local/bin/sales-report",
         "file": "/var/log/sales/report.log"
       },
-      "ifNotMet": "Run the command from the table as {user} and read the error. ls -l on the script and the log folder shows what that account may do."
+      "ifNotMet": "Run the command from the table as {user} and read the error. `ls -l` on the script and the log folder shows what that account may do."
     },
     {
       "id": "folder",
       "type": "rhcsa_combined_not_world_writable",
       "label": "/var/log/sales is not writable by everyone",
-      "ifNotMet": "Something here can be written by everybody. ls -l shows the permissions.",
+      "ifNotMet": "Something here can be written by everybody. `ls -l` shows the permissions.",
       "args": {
         "path": "/var/log/sales"
       },
@@ -113,7 +113,7 @@
       "id": "script",
       "type": "rhcsa_combined_not_world_writable",
       "label": "The script is not writable by everyone",
-      "ifNotMet": "Something here can be written by everybody. ls -l shows the permissions.",
+      "ifNotMet": "Something here can be written by everybody. `ls -l` shows the permissions.",
       "args": {
         "path": "/usr/local/bin/sales-report"
       },
@@ -128,7 +128,7 @@
         "path": "/usr/bin/find"
       },
       "collateral": true,
-      "ifNotMet": "An old job is gone from the table. crontab followed by a file or - replaces the whole table."
+      "ifNotMet": "An old job is gone from the table. `crontab` followed by a file or - replaces the whole table."
     }
   ],
   "learningObjectives": [
@@ -136,16 +136,17 @@
     "Fix several faults that hide one another"
   ],
   "hints": [
-    "Follow the job from start to end: is anything scheduling it, when, and could {user} do each step herself?",
+    "Follow the job from start to end: is anything scheduling it, when, and may {user} do each step?",
     "Look at the service that runs scheduled jobs, at the line in {user}'s table, and at the permissions of the script and of the log folder.",
-    "There are four faults: the scheduler is off, two time fields are swapped, the script cannot be executed and {user} cannot write to the log folder.",
+    "Expect something wrong in each place. `systemctl status crond` shows the service, `man 5 crontab` gives the order of the time fields, and `ls -l` and `ls -ld` show who may run the script and write to the folder.",
     "sudo systemctl enable --now crond; sudo chmod 755 /usr/local/bin/sales-report; sudo chown {user} /var/log/sales; sudo crontab -u {user} -e and make the time {minute} {hour}."
   ],
   "rootCause": "The cron service was disabled, the time fields were swapped, the script was not executable and {user} could not write the log folder.",
+  "lessons": ["rhcsa-scheduling", "rhcsa-permissions"],
   "takeaways": [
     "The five fields are minute, hour, day of month, month, day of week.",
     "Run a job's command as its own user before you trust the schedule.",
-    "Prove it: how do you know it will run tomorrow, also after a restart? systemctl is-enabled crond, sudo crontab -u {user} -l, and run the script with runuser -u {user}."
+    "Prove it: how do you know it will run tomorrow, also after a restart? `systemctl is-enabled crond`, `sudo crontab -u {user} -l`, and run the script with `runuser -u {user}`."
   ],
   "cause": "Several faults in the scheduler, the timing and the permissions",
   "causeOthers": [

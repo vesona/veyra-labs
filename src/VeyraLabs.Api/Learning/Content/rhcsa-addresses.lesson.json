@@ -174,5 +174,5 @@
       "why": "`::` may be used once. Leading zeros can go, trailing zeros in a group cannot."
     }
   ],
-  "practice": ["rhcsa-network-static-address", "rhcsa-network-dual-stack"]
+  "practice": ["rhcsa-network-static-address", "rhcsa-network-first-ipv6", "rhcsa-network-ipv6-gateway", "rhcsa-network-dual-stack"]
 }

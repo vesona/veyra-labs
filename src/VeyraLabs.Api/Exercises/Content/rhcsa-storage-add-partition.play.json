@@ -1,0 +1,29 @@
+{
+  "unsafe": [
+    {
+      "name": "by device name",
+      "fails": [
+        "mounted"
+      ],
+      "run": [
+        "printf 'n\\n\\n\\n+{mib}M\\nw\\n' | sudo fdisk /dev/vdb",
+        "sudo mkfs.{fs} /dev/vdb2",
+        "sudo mkdir -p /srv/{name}",
+        "echo '/dev/vdb2 /srv/{name} {fs} defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo mount -a"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "with parted",
+      "run": [
+        "sudo parted -s /dev/vdb mkpart extra {fs} 1025MiB $((1025+{mib}))MiB",
+        "sudo mkfs.{fs} /dev/vdb2",
+        "sudo mkdir -p /srv/{name}",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdb2) /srv/{name} {fs} defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo mount /srv/{name}"
+      ]
+    }
+  ]
+}

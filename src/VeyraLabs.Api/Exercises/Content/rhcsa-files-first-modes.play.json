@@ -1,0 +1,39 @@
+{
+  "fix": [
+    {
+      "name": "owner and group apart, from the folder",
+      "run": [
+        "cd /srv/{team}",
+        "sudo chgrp {team} {plan} {tool}",
+        "sudo chown {user} {plan} {tool}",
+        "sudo chmod 0{planmode} {plan}",
+        "sudo chmod 0{toolmode} {tool}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "only the owner",
+      "fails": [
+        "plan",
+        "tool"
+      ],
+      "run": [
+        "sudo chown {user} /srv/{team}/{plan} /srv/{team}/{tool}",
+        "sudo chmod {planmode} /srv/{team}/{plan}",
+        "sudo chmod {toolmode} /srv/{team}/{tool}"
+      ]
+    },
+    {
+      "name": "open to everyone",
+      "fails": [
+        "plan",
+        "tool"
+      ],
+      "run": [
+        "sudo chown {user}:{team} /srv/{team}/{plan} /srv/{team}/{tool}",
+        "sudo chmod 777 /srv/{team}/{plan} /srv/{team}/{tool}"
+      ]
+    }
+  ]
+}

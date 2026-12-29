@@ -31,7 +31,7 @@
       "id": "omar",
       "type": "rhcsa_accounts_umask",
       "label": "omar's login starts with umask 0{mask}",
-      "ifNotMet": "sudo su - omar -c umask shows what a new login gets. A line in a user's own file wins over the system file.",
+      "ifNotMet": "`sudo su - omar -c umask` shows what a new login gets. A line in a user's own file wins over the system file.",
       "args": {
         "user": "omar",
         "value": "0{mask}"
@@ -41,7 +41,7 @@
       "id": "student",
       "type": "rhcsa_accounts_umask",
       "label": "student's login starts with umask 0{mask}",
-      "ifNotMet": "sudo su - student -c umask shows what a new login gets. Typing umask at your prompt changes only that shell.",
+      "ifNotMet": "`sudo su - student -c umask` shows what a new login gets. Typing `umask` at your prompt changes only that shell.",
       "args": {
         "user": "student",
         "value": "0{mask}"
@@ -51,11 +51,20 @@
       "id": "root",
       "type": "rhcsa_accounts_umask",
       "label": "root's login starts with umask 0{mask}",
-      "ifNotMet": "sudo su - -c umask shows what root gets. The setting has to be in a file every login reads.",
+      "ifNotMet": "`sudo su - -c umask` shows what root gets. The setting has to be in a file every login reads.",
       "args": {
         "user": "root",
         "value": "0{mask}"
       }
+    },
+    {
+      "id": "later",
+      "type": "rhcsa_accounts_umask_new",
+      "label": "An account created later starts with umask 0{mask} too",
+      "args": {
+        "value": "0{mask}"
+      },
+      "ifNotMet": "Settings in the home folders of today's users do not reach the next one. Look for a place that every login reads."
     }
   ],
   "learningObjectives": [
@@ -63,15 +72,15 @@
   ],
   "hints": [
     "A setting for one user will not do: this has to come from a system file.",
-    "Look at /etc/login.defs, or at the scripts in /etc/profile.d that every login shell reads.",
-    "Either change the UMASK line in /etc/login.defs or add a small file in /etc/profile.d that runs umask.",
+    "Look at `/etc/login.defs`, or at the scripts in `/etc/profile.d` that every login shell reads.",
+    "Either change the UMASK line in `/etc/login.defs` or add a small file in `/etc/profile.d` that runs `umask`.",
     "echo 'umask {mask}' > /etc/profile.d/umask.sh (with sudo), or set UMASK {mask} in /etc/login.defs."
   ],
-  "rootCause": "The system default umask was 022.",
+  "rootCause": "The system default `umask` was 022.",
   "takeaways": [
-    "/etc/profile.d/*.sh is read by every login shell; UMASK in login.defs is the system default.",
-    "Test with su - user -c umask.",
-    "Prove it: how do you know new logins and new accounts get it? su - student -c umask, and the same as root and as another user."
+    "`/etc/profile.d/*.sh` is read by every login shell; UMASK in `login.defs` is the system default.",
+    "Test with `su - user -c umask`.",
+    "Prove it: how do you know new logins and new accounts get it? `su - student -c umask`, and the same as root and as another user."
   ],
   "cause": "The system default umask was 022",
   "causeOthers": [

@@ -1,0 +1,107 @@
+{
+  "id": "rhcsa-systems-rescue-once",
+  "os": "rocky",
+  "version": 1,
+  "title": "Start in rescue mode, once",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "boot-process",
+    "systemd"
+  ],
+  "ticket": "You sit at this server's own screen, and the root password is {password}. Restart the server and use the boot menu to start it in rescue mode, this one time. While it is in rescue mode, save the list of active targets that systemctl prints in /root/{file}. Then let it start normally. What it starts into by default, and its saved start options, must stay as they are.",
+  "variables": {
+    "password": [
+      "Copper-Bridge-27",
+      "Silent-Orchard-64",
+      "Velvet-Anchor-35"
+    ],
+    "file": [
+      "rescue-targets.txt",
+      "repair-targets.txt",
+      "one-boot.txt"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    },
+    {
+      "op": "rhcsa_cover_console",
+      "args": {
+        "password": "{password}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "list",
+      "type": "rhcsa_cover_rescue_list",
+      "label": "/root/{file} was made in rescue mode",
+      "ifNotMet": "The file has to show `rescue.target` as active, and `multi-user.target` must not be there. Make the list again while the server is in rescue mode.",
+      "args": {
+        "path": "/root/{file}"
+      }
+    },
+    {
+      "id": "default",
+      "type": "rhcsa_systems_default_target",
+      "label": "It still starts into multi-user.target",
+      "ifNotMet": "`systemctl get-default` shows what every start goes to. The ticket asks for one start only.",
+      "args": {
+        "target": "multi-user.target"
+      },
+      "collateral": true
+    },
+    {
+      "id": "options",
+      "type": "rhcsa_systems_no_kernel_arg",
+      "label": "No rescue option was saved for later starts",
+      "ifNotMet": "`sudo grubby --info=ALL` shows the saved options. What you type in the boot menu's editor is for one start; what `grubby` writes stays.",
+      "args": {
+        "arg": "systemd.unit=rescue.target"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server is not back to a normal start. Leave the rescue shell, or restart it.",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Pick a target for one start from the boot menu",
+    "Tell a one-time choice from a saved one"
+  ],
+  "hints": [
+    "A target can be chosen for one start, without saving anything. Where can you still change how a start goes?",
+    "The boot menu's editor changes the line that starts the kernel, for this start only.",
+    "The word to add names the unit systemd should start: `systemd.unit=` and the target. Rescue mode asks for the root password. Its shell runs commands as root, and exit goes on with the normal start.",
+    "sudo systemctl reboot; at the boot menu press e, add systemd.unit=rescue.target to the end of the linux line and press Ctrl+x (here: type systemd.unit=rescue.target, then boot); type the root password; systemctl list-units --type=target > /root/{file}; exit"
+  ],
+  "rootCause": "Nothing was broken: a line edited in the boot menu counts for one start.",
+  "takeaways": [
+    "`systemd.unit=` on the kernel line beats the default target, for that start.",
+    "`systemctl isolate rescue.target` goes to the same state without a restart. Use it at the console, because it ends SSH sessions.",
+    "Prove it: how do you know the next start is a normal one? `systemctl get-default`, and `sudo grubby --info=ALL` shows no systemd.unit."
+  ],
+  "cause": "One start in rescue mode",
+  "solution": [
+    "sudo systemctl reboot",
+    "e",
+    "systemd.unit=rescue.target",
+    "boot",
+    "{password}",
+    "systemctl list-units --type=target > /root/{file}",
+    "exit"
+  ]
+}

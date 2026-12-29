@@ -80,8 +80,7 @@ public sealed class RhcsaTutorTests(AppFactory factory) : IClassFixture<AppFacto
         Assert.Equal("AI: Debrief", await Badge(first));
 
         var attempts = factory.Services.GetRequiredService<VeyraLabs.Api.Services.AttemptService>();
-        Assert.True(attempts.NextGoIsBlind("rhcsa-storage-lvm"));
-        Assert.False(attempts.NextGoIsBlind("rhcsa-storage-swap"));
+        Assert.Equal(["rhcsa-storage-lvm"], attempts.Track(DateTimeOffset.Now).Retries);
 
         var again = await Start();
         Assert.Equal("AI: Locked (Blind Retry)", await Badge(again));

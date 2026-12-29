@@ -43,14 +43,15 @@
     {
       "id": "size",
       "type": "rhcsa_storage_lv",
-      "label": "The volume {volume} is {mib} MiB",
+      "label": "The volume {volume} on /dev/{disk} is {mib} MiB",
       "args": {
+        "disk": "{disk}",
         "group": "{group}",
         "volume": "{volume}",
         "min": "{mib}",
         "max": "{max}"
       },
-      "ifNotMet": "sudo lvs shows each logical volume, its group and its size."
+      "ifNotMet": "`sudo lvs` shows each logical volume, its group and its size. `sudo pvs` shows which disk a group uses."
     },
     {
       "id": "mounted",
@@ -61,13 +62,13 @@
         "fs": "ext4",
         "device": "{group}/{volume}"
       },
-      "ifNotMet": "sudo blkid shows the filesystem on the volume. Check the type in the /etc/fstab line, then run sudo mount -a and findmnt /srv/{folder}."
+      "ifNotMet": "`sudo blkid` shows the filesystem on the volume. Check the type in the `/etc/fstab` line, then run `sudo mount -a` and `findmnt /srv/{folder}`."
     },
     {
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
-      "ifNotMet": "The server did not come up on its own. Check the lines in /etc/fstab with sudo findmnt --verify.",
+      "ifNotMet": "The server did not come up on its own. Check the lines in `/etc/fstab` with `sudo findmnt --verify`.",
       "collateral": true
     }
   ],
@@ -76,14 +77,14 @@
   ],
   "hints": [
     "The order is: volume group, logical volume, filesystem, mount point, fstab.",
-    "vgcreate can take an empty disk directly. The lesson on logical volumes comes next; vgcreate makes the group from a disk and lvcreate cuts a volume out of it.",
-    "mkfs.ext4 makes the filesystem. The fstab type must say ext4.",
+    "`vgcreate` makes a volume group and can take an empty disk directly. `lvcreate` cuts a volume out of the group.",
+    "`mkfs.ext4` makes the filesystem. The fstab type must say ext4.",
     "sudo vgcreate {group} /dev/{disk}; sudo lvcreate -n {volume} -L {mib}M {group}; sudo mkfs.ext4 /dev/{group}/{volume}; sudo mkdir -p /srv/{folder}; add /dev/{group}/{volume} /srv/{folder} ext4 defaults 0 0 to /etc/fstab; sudo mount -a."
   ],
   "rootCause": "Nothing was broken: the same path as for XFS, with another filesystem.",
   "takeaways": [
     "A volume's device name is stable, so fstab may use it as well as the UUID.",
-    "Prove it: how do you know it will be there after a restart? findmnt --verify, mount -a, then df -h. After editing /etc/fstab, run systemctl daemon-reload."
+    "Prove it: how do you know it will be there after a restart? `findmnt --verify`, `mount -a`, then `df -h`. After editing `/etc/fstab`, run `systemctl daemon-reload`."
   ],
   "cause": "An ext4 volume for logs",
   "solution": [

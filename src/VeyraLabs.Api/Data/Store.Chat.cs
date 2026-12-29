@@ -9,6 +9,9 @@ public sealed partial class Store
         r => (Id: r.GetString(0), Message: new TutorMessage(r.GetString(1), r.GetString(2), Time(r.GetString(3)))))
         .ToLookup(m => m.Id, m => m.Message);
 
+    /// <summary>The attempts in which the tutor was asked.</summary>
+    public HashSet<string> AttemptsWithTutor() => [.. Query("SELECT DISTINCT attempt_id FROM tutor_messages", r => r.GetString(0))];
+
     public TutorMessage[] TutorMessages(string attemptId) => Query(
         "SELECT role, content, at FROM tutor_messages WHERE attempt_id=$a ORDER BY seq",
         r => new TutorMessage(r.GetString(0), r.GetString(1), Time(r.GetString(2))), ("$a", attemptId)).ToArray();

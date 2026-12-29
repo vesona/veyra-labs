@@ -16,7 +16,7 @@
     "selinux",
     "log-analysis"
   ],
-  "ticket": "The web server was told to use port {port} and has not started since. Make http://localhost:{port}/ show the page, from a server that starts at boot and can be reached from the network. Keep port {port}. SELinux stays enforcing.",
+  "ticket": "The web server was told to use port {port} and has not started since. Make http://localhost:{port}/ show the page. The web server must start at boot, and the network must be able to reach it. Keep port {port}. SELinux stays enforcing.",
   "variables": {
     "port": [
       "82",
@@ -37,7 +37,7 @@
     {
       "id": "page",
       "type": "rhcsa_selinux_page",
-      "label": "http://localhost:{port}/ shows the page", "ifNotMet": "Ask for the page with curl. If it fails, check the service, then sudo ausearch -m avc -ts recent, then ls -lZ on the file and its folders. A label set by hand is lost at a relabel: restorecon -n -v shows what a relabel would change.",
+      "label": "http://localhost:{port}/ shows the page", "ifNotMet": "Ask for the page with `curl`. If it fails, check the service, then `sudo ausearch -m avc -ts recent`, then `ls -lZ` on the file and its folders. A label set by hand is lost at a relabel: `restorecon -n -v` shows what a relabel would change.",
       "args": {
         "root": "/var/www/html",
         "port": "{port}"
@@ -46,7 +46,7 @@
     {
       "id": "running",
       "type": "rhcsa_selinux_unit",
-      "label": "The web server is running and starts at boot", "ifNotMet": "systemctl status httpd shows whether it runs and starts at boot, and journalctl -u httpd why it did not start. sudo semanage port -l shows which ports the web server may use.",
+      "label": "The web server is running and starts at boot", "ifNotMet": "`systemctl status httpd` shows whether it runs and starts at boot, and `journalctl -u httpd` why it did not start. `sudo semanage port -l` shows which ports the web server may use.",
       "args": {
         "unit": "httpd"
       }
@@ -54,7 +54,7 @@
     {
       "id": "firewall",
       "type": "rhcsa_selinux_firewall",
-      "label": "The firewall lets port {port} in", "ifNotMet": "sudo firewall-cmd --list-ports shows what is open now. A rule without --permanent is lost at the next start, and a permanent one needs --reload.",
+      "label": "The firewall lets port {port} in", "ifNotMet": "`sudo firewall-cmd --list-ports` shows what is open now. A rule without `--permanent` is lost at the next start, and a permanent one needs `--reload`.",
       "args": {
         "port": "{port}"
       }
@@ -62,7 +62,7 @@
     {
       "id": "enforcing",
       "type": "rhcsa_selinux_mode",
-      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "getenforce shows the mode now, and the SELINUX= line in /etc/selinux/config decides it at the next start.",
+      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "`getenforce` shows the mode now, and the `SELINUX=` line in `/etc/selinux/config` decides it at the next start.",
       "args": {
         "mode": "enforcing"
       },
@@ -76,13 +76,13 @@
   "hints": [
     "Start with why the service failed. Its status and the journal say what it could not do.",
     "SELinux labels ports. The web server may only listen on ports labelled for it.",
-    "semanage port -l shows which ports are for http. firewall-cmd --permanent keeps a rule.",
+    "`semanage port -l` shows which ports are for http. `firewall-cmd --permanent` keeps a rule.",
     "sudo semanage port -a -t http_port_t -p tcp {port}, start httpd, then add {port}/tcp to the firewall permanently and reload."
   ],
   "rootCause": "Port {port} had no web label, so the server could not take it. The firewall did not allow it either.",
   "takeaways": [
     "Permission denied while binding a port is often SELinux.",
-    "Prove it: restart the service, then check ss -tlnp, curl and firewall-cmd --permanent --list-all."
+    "Prove it: restart the service, then check `ss -tlnp`, `curl` and `firewall-cmd --permanent --list-all`."
   ],
   "cause": "SELinux does not allow the web server on that port",
   "solution": [

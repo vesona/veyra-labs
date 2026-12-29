@@ -53,7 +53,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
 
     // A finished attempt keeps its answer back while the same problem is open again, as a replay has the same answer.
     private bool Unsolved(AttemptView a) => a.Debrief is null
-        || store.Attempts().Any(other => other.ExerciseId == a.ExerciseId && other.Status is "preparing" or "active" or "paused");
+        || store.OpenAttempts().Any(other => other.ExerciseId == a.ExerciseId);
 
     public async Task<Prepared> PrepareAsync(HelperRequest request, CancellationToken cancel)
     {
@@ -89,7 +89,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         if (picture.Length > 0 && !(await ai.CapabilitiesAsync(settings, model, cancel)).Vision) picture = "";
         // With no attempt named, as in the office, an unsolved problem may still be on the screen.
         var somethingOpen = attempt is null && (screen.Length > 0 || request.Page == "night")
-            && store.Attempts().Any(a => a.Status is "preparing" or "active" or "paused");
+            && store.OpenAttempts().Count > 0;
 
         // A short follow-up ("and yesterday's?") is looked up together with the question before it.
         var before = question.Length < 60 ? request.History?.LastOrDefault(t => t.Role == "user")?.Content : null;

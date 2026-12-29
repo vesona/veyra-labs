@@ -16,7 +16,7 @@
     "networking",
     "firewalld"
   ],
-  "ticket": "A web server runs here on port {port}, but the other machine cannot reach it. Open it in the firewall so that it stays open. Also open the https service. SSH must keep working, and the firewall must stay on.",
+  "ticket": "A web server runs here on port {port}, but serverb cannot reach it. Open that port in the firewall, so that it is also open after a restart. Also open the https service. SSH must keep working, and the firewall must stay on.",
   "variables": {
     "port": [
       "8080",
@@ -37,7 +37,7 @@
     {
       "id": "web",
       "type": "rhcsa_network_web",
-      "label": "serverb can read the page on port {port}", "ifNotMet": "firewall-cmd --list-all shows what is open now, and with --permanent what is saved. A saved rule needs --reload, and an unsaved one is gone after a restart. A port is written with its protocol, as in 1234/tcp.",
+      "label": "serverb can read the page on port {port}", "ifNotMet": "`firewall-cmd --list-all` shows what is open now, and with `--permanent` what is saved. A saved rule needs `--reload`, and an unsaved one is gone after a restart. A port is written with its protocol, as in 1234/tcp.",
       "args": {
         "port": "{port}",
         "page": "intranet"
@@ -46,7 +46,7 @@
     {
       "id": "https",
       "type": "rhcsa_network_firewall_open",
-      "label": "https is allowed in", "ifNotMet": "firewall-cmd --list-all shows what is open now, and with --permanent what is saved. A saved rule needs --reload, and an unsaved one is gone after a restart. One command takes one kind of rule.",
+      "label": "https is allowed in", "ifNotMet": "`firewall-cmd --list-all` shows what is open now, and with `--permanent` what is saved. A saved rule needs `--reload`, and an unsaved one is gone after a restart. One command takes one kind of rule.",
       "args": {
         "port": "443"
       }
@@ -54,7 +54,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_network_firewall_open",
-      "label": "SSH is still allowed in", "ifNotMet": "firewall-cmd --list-all shows what is open now, and with --permanent what is saved. A saved rule needs --reload, and an unsaved one is gone after a restart.",
+      "label": "SSH is still allowed in", "ifNotMet": "`firewall-cmd --list-all` shows what is open now, and with `--permanent` what is saved. A saved rule needs `--reload`, and an unsaved one is gone after a restart.",
       "args": {
         "port": "22"
       },
@@ -63,13 +63,23 @@
     {
       "id": "running",
       "type": "rhcsa_network_firewall_running",
-      "label": "firewalld is on, now and at boot", "ifNotMet": "systemctl status firewalld shows whether it runs and whether it starts at boot.",
+      "label": "firewalld is on, now and at boot", "ifNotMet": "`systemctl status firewalld` shows whether it runs and whether it starts at boot.",
       "collateral": true
+    },
+    {
+      "id": "narrow",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "Other ports are still closed",
+      "args": {
+        "port": "3306"
+      },
+      "collateral": true,
+      "ifNotMet": "More was opened than the ticket asks. `firewall-cmd --get-active-zones` and `--list-all` show the zone in use and what it lets in."
     },
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check /etc/fstab and the last thing you changed.",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check `/etc/fstab` and the last thing you changed.",
       "collateral": true
     }
   ],
@@ -79,14 +89,14 @@
   ],
   "hints": [
     "Try the page from the other machine first, so you know what failure looks like.",
-    "firewalld keeps two sets of rules: the ones in force and the ones it loads at start.",
+    "`firewall-cmd` lists and changes the rules. firewalld keeps two sets: the ones in force and the ones it loads at start.",
     "A rule added without the permanent flag is gone after a restart, and a permanent one is not in force until a reload.",
     "sudo firewall-cmd --permanent --add-port={port}/tcp; sudo firewall-cmd --permanent --add-service=https; sudo firewall-cmd --reload (one kind of rule in each command)"
   ],
   "rootCause": "The firewall let only SSH and a few services in.",
   "takeaways": [
-    "firewall-cmd --list-all shows what is in force; add --permanent to see what will load.",
-    "Prove it: how do you know the rule survives? firewall-cmd --reload, firewall-cmd --list-all, curl from serverb."
+    "`firewall-cmd --list-all` shows what is in force; add `--permanent` to see what will load.",
+    "Prove it: how do you know the rule survives? `firewall-cmd --reload`, `firewall-cmd --list-all`, `curl` from serverb."
   ],
   "cause": "A port that was not open",
   "solution": [

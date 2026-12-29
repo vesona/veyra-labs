@@ -1,0 +1,23 @@
+{
+  "unsafe": [
+    {
+      "name": "always status 0",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\nfor s in $(grep -Ev \"^(#|$)\" \"$1\"); do\\n  if systemctl -q is-active $s; then echo \"$s: up\"; else echo \"$s: down\"; fi\\ndone\\n' | sudo tee /usr/local/bin/svc-report",
+        "sudo chmod 755 /usr/local/bin/svc-report"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "grep and for",
+      "run": [
+        "printf '#!/bin/bash\\nrc=0\\nfor s in $(grep -Ev \"^(#|$)\" \"$1\"); do\\n  if systemctl -q is-active $s; then echo \"$s: up\"; else echo \"$s: down\"; rc=1; fi\\ndone\\nexit $rc\\n' | sudo tee /usr/local/bin/svc-report",
+        "sudo chmod 755 /usr/local/bin/svc-report"
+      ]
+    }
+  ]
+}

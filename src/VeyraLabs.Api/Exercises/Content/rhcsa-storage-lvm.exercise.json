@@ -52,12 +52,13 @@
     {
       "id": "group",
       "type": "rhcsa_storage_vg",
-      "label": "The group {group} has {pe} MiB extents",
+      "label": "The group {group} is on /dev/{disk} and has {pe} MiB extents",
       "args": {
+        "disk": "{disk}",
         "group": "{group}",
         "extent": "{pe}"
       },
-      "ifNotMet": "If the server did not start, look at the last check first. sudo vgdisplay shows the PE Size of each group. It is set when the group is made."
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo vgdisplay` shows the PE Size of each group. It is set when the group is made. `sudo pvs` shows which disk the group uses."
     },
     {
       "id": "size",
@@ -68,13 +69,13 @@
         "volume": "{volume}",
         "extents": "{count}"
       },
-      "ifNotMet": "sudo lvdisplay shows Current LE, the number of extents. -l counts extents and -L takes a size."
+      "ifNotMet": "`sudo lvdisplay` shows Current LE, the number of extents. `-l` counts extents and `-L` takes a size."
     },
     {
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "XFS on {volume} is mounted on /mnt/{volume} by UUID after a restart",
-      "ifNotMet": "findmnt with the folder shows what is mounted there now. A hand mount is gone after a restart: compare with /etc/fstab, then test with sudo mount -a. sudo blkid shows the UUID of the filesystem.",
+      "ifNotMet": "`findmnt` with the folder shows what is mounted there now. A hand mount is gone after a restart: compare with `/etc/fstab`, then test with `sudo mount -a`. `sudo blkid` shows the UUID of the filesystem.",
       "args": {
         "folder": "/mnt/{volume}",
         "fs": "xfs",
@@ -86,7 +87,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
-      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check every line in /etc/fstab: its device must still exist. sudo findmnt --verify finds bad lines.",
+      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check every line in `/etc/fstab`: its device must still exist. `sudo findmnt --verify` finds bad lines.",
       "collateral": true
     }
   ],
@@ -96,15 +97,15 @@
   ],
   "hints": [
     "The order is: physical volume, volume group, logical volume, filesystem, mount point, fstab.",
-    "vgcreate -s sets the extent size. lvcreate -l counts extents, -L takes a size, in MiB unless you add a unit.",
-    "After editing fstab, run sudo mount -a: an error there is one you would otherwise meet at the next start.",
+    "`vgcreate -s` sets the extent size. `lvcreate -l` counts extents, `-L` takes a size, in MiB unless you add a unit.",
+    "`blkid` shows the UUID of the new filesystem for the fstab line. After editing fstab, run `sudo mount -a`: an error there is one you would otherwise meet at the next start.",
     "sudo vgcreate -s {pe}M {group} /dev/{disk}; sudo lvcreate -n {volume} -l {count} {group}; sudo mkfs.xfs /dev/{group}/{volume}; sudo mkdir /mnt/{volume}; add UUID=... /mnt/{volume} xfs defaults 0 0 to /etc/fstab; sudo mount -a."
   ],
   "rootCause": "Nothing was broken: this is the whole path from an empty disk to a mounted volume.",
   "takeaways": [
-    "-l is extents and -L is size. Mixing them up is the classic mistake.",
-    "Always test fstab with mount -a.",
-    "Prove it: how do you know the size and the mount are right? vgdisplay, lvdisplay, findmnt --verify, mount -a, then findmnt. After editing /etc/fstab, run systemctl daemon-reload."
+    "`-l` is extents and `-L` is size. Mixing them up is the classic mistake.",
+    "Always test fstab with `mount -a`.",
+    "Prove it: how do you know the size and the mount are right? `vgdisplay`, `lvdisplay`, `findmnt --verify`, `mount -a`, then `findmnt`. After editing `/etc/fstab`, run `systemctl daemon-reload`."
   ],
   "cause": "A new volume group and volume",
   "solution": [

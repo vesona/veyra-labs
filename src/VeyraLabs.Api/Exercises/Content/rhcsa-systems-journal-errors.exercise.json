@@ -51,10 +51,10 @@
     {
       "id": "only",
       "type": "rhcsa_system_file_lacks",
-      "label": "/root/errors.txt leaves out the ordinary messages", "ifNotMet": "Ordinary messages are in your file too. journalctl can show only one priority and worse.",
+      "label": "/root/errors.txt leaves out the ordinary messages", "ifNotMet": "Ordinary messages are in your file too. `journalctl` can show only one priority and worse.",
       "args": {
         "path": "/root/errors.txt",
-        "text": "finished"
+        "text": "finished,starting,connected"
       }
     }
   ],
@@ -64,15 +64,15 @@
   ],
   "hints": [
     "The journal can be narrowed by who wrote a line and by how serious it is.",
-    "journalctl -u {name} shows one unit. Look in man journalctl for priorities.",
-    "-p err shows errors and anything worse. Send the output into the file.",
+    "`journalctl -u {name}` shows one unit. Look in `man journalctl` for priorities.",
+    "`-p err` shows errors and anything worse. Send the output into the file.",
     "sudo journalctl -u {name} -p err | sudo tee /root/errors.txt"
   ],
   "rootCause": "The job logged an error among its ordinary messages.",
   "takeaways": [
-    "journalctl -p err filters by priority.",
-    "-u and -p can be used together.",
-    "Prove it: how do you know the file holds errors and nothing else? cat /root/errors.txt and compare with journalctl -p err."
+    "`journalctl -p err` filters by priority.",
+    "`-u` and `-p` can be used together.",
+    "Prove it: how do you know the file holds errors and nothing else? `cat /root/errors.txt` and compare with `journalctl -p err`."
   ],
   "cause": "The job logged an error because a price list was locked",
   "causeOthers": [

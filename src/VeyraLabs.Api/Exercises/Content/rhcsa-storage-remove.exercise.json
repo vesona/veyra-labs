@@ -60,7 +60,7 @@
       "args": {
         "folder": "/{where}"
       },
-      "ifNotMet": "If the server did not start, look at the last check first. findmnt /{where} and grep {where} /etc/fstab show what is left."
+      "ifNotMet": "If the server did not start, look at the last check first. `findmnt /{where}` and `grep {where} /etc/fstab` show what is left."
     },
     {
       "id": "group",
@@ -69,13 +69,13 @@
       "args": {
         "group": "{gone}"
       },
-      "ifNotMet": "If the server did not start, look at the last check first. sudo vgs lists the volume groups."
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo vgs` lists the volume groups."
     },
     {
       "id": "pv",
       "type": "rhcsa_storage_no_pv",
       "label": "There is no physical volume on /dev/vdc",
-      "ifNotMet": "If the server did not start, look at the last check first. sudo pvs lists the physical volumes.",
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo pvs` lists the physical volumes.",
       "args": {
         "disk": "vdc"
       }
@@ -84,7 +84,7 @@
       "id": "partition",
       "type": "rhcsa_storage_no_partition",
       "label": "/dev/vdc has no partitions",
-      "ifNotMet": "If the server did not start, look at the last check first. lsblk /dev/vdc shows whether a partition is left.",
+      "ifNotMet": "If the server did not start, look at the last check first. `lsblk /dev/vdc` shows whether a partition is left.",
       "args": {
         "disk": "vdc"
       }
@@ -93,7 +93,7 @@
       "id": "kept",
       "type": "rhcsa_storage_file",
       "label": "The files on /data are still there",
-      "ifNotMet": "If the server did not start, look at the last check first. Check that the files on /data are still there, and that you removed the right volume.",
+      "ifNotMet": "If the server did not start, look at the last check first. Check that the files on `/data` are still there, and that you removed the right volume.",
       "args": {
         "folder": "/data",
         "file": "report.txt"
@@ -104,7 +104,7 @@
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "/data is still mounted after a restart",
-      "ifNotMet": "If the server did not start, look at the last check first. findmnt /data shows whether it is mounted, and /etc/fstab needs its line.",
+      "ifNotMet": "If the server did not start, look at the last check first. `findmnt /data` shows whether it is mounted, and `/etc/fstab` needs its line.",
       "args": {
         "folder": "/data",
         "fs": "xfs",
@@ -116,7 +116,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
-      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check every line in /etc/fstab: its device must still exist. sudo findmnt --verify finds bad lines. A line for a volume you removed stops the start.",
+      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check every line in `/etc/fstab`: its device must still exist. `sudo findmnt --verify` finds bad lines. A line for a volume you removed stops the start.",
       "collateral": true
     }
   ],
@@ -126,15 +126,15 @@
   ],
   "hints": [
     "Work from the top down: what uses the volume, then the volume, then what is under it.",
-    "Something in /etc/fstab still points at this volume.",
-    "umount, then lvremove, vgremove and pvremove, then delete the partition with parted or fdisk.",
+    "Something in `/etc/fstab` still points at this volume.",
+    "`umount`, then `lvremove`, `vgremove` and `pvremove`, then delete the partition with parted or `fdisk`.",
     "sudo umount /{where}; remove its line from /etc/fstab; sudo vgremove -y {gone}; sudo pvremove /dev/vdc1; sudo parted -s /dev/vdc rm 1"
   ],
   "rootCause": "Storage is stacked: filesystem, logical volume, group, physical volume, partition. It comes apart from the top.",
   "takeaways": [
     "Take the fstab line out before the volume goes, or the next start stops.",
-    "Check with lsblk which disk you are about to change.",
-    "Prove it: how do you know nothing is left behind? lsblk, vgs, pvs and findmnt --verify. After editing /etc/fstab, run systemctl daemon-reload."
+    "Check with `lsblk` which disk you are about to change.",
+    "Prove it: how do you know nothing is left behind? `lsblk`, `vgs`, `pvs` and `findmnt --verify`. After editing `/etc/fstab`, run `systemctl daemon-reload`."
   ],
   "cause": "An old volume still holding a disk",
   "solution": [

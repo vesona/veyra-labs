@@ -5,7 +5,7 @@
   "title": "Search text with grep and regular expressions",
   "skill": "shell",
   "difficulty": 2,
-  "minutes": 20,
+  "minutes": 25,
   "summary": "Find the lines that matter, and describe patterns instead of fixed words.",
   "after": [
     "rhcsa-redirection"
@@ -73,7 +73,7 @@
       "title": "Regular expressions: position and any character",
       "text": [
         "A **regular expression** (regex) is a pattern that describes text. `^` means the start of a line and `$` the end. `.` is any single character. To mean a real dot, write `\\.`.",
-        "Always quote the pattern with `' '` or `\" \"`, so the shell does not treat `*`, `$` or `|` as its own. A regex is **not** a file wildcard: in a wildcard `*` means any characters, in a regex it means zero or more of the thing before it."
+        "Always quote the pattern, so the shell does not treat `*` or `|` as its own. Single quotes `' '` are the safe habit: inside `\" \"` the shell still replaces `$` and a name or number, so `grep \"$5\" file` searches for nothing and prints every line. A regex is **not** a file wildcard: in a wildcard `*` means any characters, in a regex it means zero or more of the thing before it."
       ],
       "walk": [
         {
@@ -92,7 +92,7 @@
           "note": "A real dot."
         },
         {
-          "command": "grep \"^cat$\" words.txt",
+          "command": "grep '^cat$' words.txt",
           "output": "cat",
           "note": "The whole line is exactly `cat`."
         },
@@ -131,7 +131,8 @@
       "title": "Repeats and choices with -E",
       "text": [
         "`grep -E` turns on **extended** regex: `+` one or more, `?` zero or one, `{2}` exactly two, `{1,3}` one to three, `a|b` either one, `( )` grouping.",
-        "Without `-E` those are basic regex, where braces must be written `\\{2\\}` to count, and a bare `+` or `|` is just that character. Using `-E` is easier to read."
+        "Without `-E` those are basic regex, where braces must be written `\\{2\\}` to count, and a bare `+` or `|` is just that character. Using `-E` is easier to read.",
+        "Logs are often written in columns, and a plain `grep` finds the word in any of them. To test one column, describe the ones before it from the start of the line. `[^ ]+ ` is one column: characters that are not spaces, then a space."
       ],
       "walk": [
         {
@@ -153,6 +154,16 @@
           "command": "grep -E \"[0-9]{1,3}(\\.[0-9]{1,3}){3}\" access.log | head -n 2",
           "output": "2026-12-01 09:14 anna login ok from 192.168.50.7\n2026-12-01 09:20 ben LOGIN failed from 10.0.0.12",
           "note": "Four groups of digits with dots: the shape of an IPv4 address."
+        },
+        {
+          "command": "grep web events.log",
+          "output": "09:14 backup started by web\n09:15 web started\n09:16 db slow answer to web\n09:20 web stopped",
+          "note": "The word anywhere in the line."
+        },
+        {
+          "command": "grep -E '^[^ ]+ web ' events.log",
+          "output": "09:15 web started\n09:20 web stopped",
+          "note": "One column first, then `web`. The spaces matter: they keep each word in its own column."
         }
       ]
     },
@@ -174,9 +185,34 @@
           "note": "Still a blank line and an indented comment."
         },
         {
-          "command": "grep -Ev \"^\\s*(#|$)\" demo.conf",
+          "command": "grep -Ev '^\\s*(#|$)' demo.conf",
           "output": "listen=8080\nname=demo\ntimeout=30",
           "note": "Only the settings remain."
+        }
+      ]
+    },
+    {
+      "title": "Change text with sed",
+      "text": [
+        "`sed` uses the same patterns to change text. `s/old/new/` replaces the first match on each line, and a `g` at the end replaces all of them. `/pattern/d` deletes the lines that match. Separate several changes with `;`.",
+        "On its own, `sed` prints the result and leaves the file alone. Look at that first, then add `-i` to write it into the file, or `-i.bak` to keep a copy of the old one too.",
+        "`vim` does the same job for one file. `sed` is handy when you change many lines, and in scripts. If the text holds slashes, such as a path, use another separator: `s|old|new|`."
+      ],
+      "walk": [
+        {
+          "command": "sed 's/^listen=.*/listen=9090/' demo.conf | grep listen\ngrep listen demo.conf",
+          "output": "listen=9090\nlisten=8080",
+          "note": "`.*` takes the rest of the line. The file itself still has the old value."
+        },
+        {
+          "command": "sed -i 's/^listen=.*/listen=9090/; /^timeout=/d' demo.conf\ncat demo.conf",
+          "output": "# demo service settings\n\nlisten=9090\n#debug=true\nname=demo\n  # indented note",
+          "note": "One line changed and one deleted, this time in the file."
+        },
+        {
+          "command": "echo 'login failed from 10.0.0.12' | sed 's/.*from //'",
+          "output": "10.0.0.12",
+          "note": "Replacing with nothing cuts a part away."
         }
       ]
     }
@@ -195,7 +231,7 @@
     },
     {
       "id": "blank",
-      "prompt": "You want a settings file without its comment lines and empty lines. Which command does that?",
+      "prompt": "You want a settings file without the lines that start with `#` and without empty lines. Which command does that?",
       "answer": "`grep -Ev '^(#|$)' app.conf`",
       "wrong": [
         "`grep -E '^(#|$)' app.conf`",

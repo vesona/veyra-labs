@@ -43,7 +43,7 @@
       "id": "baseos",
       "type": "rhcsa_software_repo",
       "label": "A repository for BaseOS works and checks signatures",
-      "ifNotMet": "dnf repolist shows the repositories that are on, and sudo dnf clean all followed by sudo dnf makecache reads them again. Each section needs a baseurl that dnf can read, gpgcheck=1 and a gpgkey. A local folder starts with file:///. dnf config-manager --add-repo writes no key line.",
+      "ifNotMet": "`dnf repolist` shows the repositories that are on, and `sudo dnf clean all` followed by `sudo dnf makecache` reads them again. Each section needs a baseurl that `dnf` can read, `gpgcheck=1` and a gpgkey. A local folder starts with `file:///`. `dnf config-manager --add-repo` writes no key line.",
       "args": {
         "url": "file:///mnt/disc/BaseOS",
         "gpg": "yes"
@@ -56,13 +56,13 @@
       "args": {
         "name": "{package}"
       },
-      "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped."
+      "ifNotMet": "`rpm -q` with the package name says whether it is installed. Read the last lines of what `dnf` printed for the reason it stopped."
     },
     {
       "id": "global",
       "type": "rhcsa_software_gpg_global",
       "label": "Signature checking is still on for the whole system",
-      "ifNotMet": "/etc/dnf/dnf.conf and every .repo file should keep checking signatures. A gpgcheck=0 line turns it off.",
+      "ifNotMet": "`/etc/dnf/dnf.conf` and every .repo file should keep checking signatures. A `gpgcheck=0` line turns it off.",
       "collateral": true
     }
   ],
@@ -72,15 +72,15 @@
   ],
   "hints": [
     "A repository file has a name in square brackets and then one setting on each line.",
-    "The settings are name, baseurl, enabled, gpgcheck and gpgkey. A folder on this machine is written as file:/// and its path.",
-    "gpgcheck=1 turns signature checking on. baseurl is file:///mnt/disc/BaseOS. Then dnf install {package}.",
+    "The settings are name, baseurl, enabled, gpgcheck and gpgkey. A folder on this machine is written as `file:///` and its path.",
+    "`gpgcheck=1` turns signature checking on. baseurl is `file:///mnt/disc/BaseOS`. Then `dnf install {package}`.",
     "printf '[disc-baseos]\\nname=Disc BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo ; sudo dnf install {package}"
   ],
   "rootCause": "No repository pointed at the disc.",
   "takeaways": [
     "One file can hold several repositories, each with its own [name].",
-    "dnf repolist shows the repositories dnf knows.",
-    "Prove it: how do you know the repository works? sudo dnf clean all, then dnf repolist and sudo dnf makecache."
+    "`dnf repolist` shows the repositories `dnf` knows.",
+    "Prove it: how do you know the repository works? `sudo dnf clean all`, then `dnf repolist` and `sudo dnf makecache`."
   ],
   "solution": [
     "printf '[disc-baseos]\\nname=Disc BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo",

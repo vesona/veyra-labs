@@ -156,5 +156,5 @@
       "why": "A started service is not thereby an enabled one."
     }
   ],
-  "practice": ["rocky-zone", "project-rocky-web-server", "rhcsa-network-firewall-source"]
+  "practice": ["rhcsa-network-firewall-source", "rocky-zone", "project-rocky-web-server"]
 }

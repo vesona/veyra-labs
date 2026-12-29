@@ -1,0 +1,107 @@
+{
+  "id": "rhcsa-network-back-to-dhcp",
+  "os": "rocky",
+  "version": 1,
+  "title": "Let the network decide again",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking"
+  ],
+  "variables": {
+    "name": [
+      "office-net",
+      "store-net",
+      "test-net"
+    ],
+    "host": [
+      "21",
+      "31",
+      "41"
+    ]
+  },
+  "lessons": ["rhcsa-addresses"],
+  "ticket": "The connection {name} gives enp2s0 a fixed address, 192.168.50.{host}. From now on enp2s0 must get its address by DHCP, and the fixed one must be gone. Change the connection that is there. It must hold after a restart.",
+  "operations": [
+    {
+      "op": "rhcsa_network_profile",
+      "args": {
+        "device": "enp2s0",
+        "name": "{name}",
+        "address": "192.168.50.{host}/24",
+        "up": "yes"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "dhcp",
+      "type": "rhcsa_depth_dhcp",
+      "label": "enp2s0 gets its address by DHCP and has no fixed one",
+      "ifNotMet": "`nmcli connection show` with the name of the connection lists its method and its addresses. A fixed address can stay beside DHCP.",
+      "args": {
+        "device": "enp2s0"
+      }
+    },
+    {
+      "id": "connection",
+      "type": "rhcsa_network_connection",
+      "label": "enp2s0 still uses the connection {name}",
+      "ifNotMet": "`nmcli connection show` lists each connection and the card it is used on. The ticket asks to change the one that is there.",
+      "args": {
+        "device": "enp2s0",
+        "name": "{name}"
+      }
+    },
+    {
+      "id": "management",
+      "type": "rhcsa_network_address",
+      "label": "enp1s0 keeps its address",
+      "ifNotMet": "`ip -br addr` shows the addresses of each card. The other card was to stay as it was.",
+      "args": {
+        "device": "enp1s0",
+        "address": "172.25.250.10/24"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. Look at what you wrote in the settings that are read at boot.",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Switch a connection from a fixed address to DHCP"
+  ],
+  "hints": [
+    "A connection has a method that says where its address comes from.",
+    "Changing the method is not enough. An address that is still written in the connection stays in use beside the new one.",
+    "`nmcli connection modify` can set `ipv4.method` to auto and empty `ipv4.addresses` with \"\" in the same command.",
+    "sudo nmcli connection modify {name} ipv4.method auto ipv4.addresses \"\"; sudo nmcli connection up {name}"
+  ],
+  "rootCause": "The connection had a fixed address.",
+  "takeaways": [
+    "With the method auto, extra addresses in the connection are added to the one from DHCP.",
+    "`ip -4 addr` marks an address from DHCP as dynamic.",
+    "Prove it: how do you know the old address is gone? `ip -4 addr show enp2s0`, and `nmcli -g ipv4.method,ipv4.addresses connection show <name>`."
+  ],
+  "cause": "The address was fixed in the connection",
+  "causeOthers": [
+    "The DHCP server was off",
+    "The card was broken",
+    "The connection did not start"
+  ],
+  "solution": [
+    "sudo nmcli connection modify {name} ipv4.method auto ipv4.addresses \"\"",
+    "sudo nmcli connection up {name}"
+  ]
+}

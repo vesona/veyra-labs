@@ -48,7 +48,7 @@
     {
       "title": "vim: it has modes",
       "text": [
-        "`vim` is the editor to know. `vi` is always there, even on a minimal install, as a smaller version of it. Start it with `vim filename`.",
+        "`vim` is the editor to know. `vi` is always there, even on a minimal install, as a smaller version of it. If `vim` is not found, use `vi`, or add it with `sudo dnf install vim-enhanced`. Start it with `vim filename`.",
         "vim opens in **normal mode**, where keys are commands, not text. Press `i` to enter **insert mode** and type. The bottom line shows `-- INSERT --`. Press **Esc** to go back to normal mode. Then `:` starts a command at the bottom line.",
         "Lost? Press **Esc**, then type `:q!` and Enter to leave without saving. `vimtutor` is a half hour practice course that comes with `vim`: do it more than once."
       ],
@@ -59,11 +59,13 @@
           "note": "An empty screen, with this line at the bottom. `[New]` means the file does not exist yet: check the path if you expected it to."
         },
         {
+          "where": "In vim",
           "command": "i",
           "output": "-- INSERT --                                                  0,1           All",
           "note": "Now what you type goes into the file."
         },
         {
+          "where": "In vim",
           "command": ":wq",
           "output": "[student@servera ~]$",
           "note": "After typing two lines and pressing Esc, `:wq` writes the file and quits."
@@ -79,6 +81,7 @@
       ],
       "walk": [
         {
+          "where": "In vim",
           "command": ":q",
           "output": "E37: No write since last change (add ! to override)",
           "note": "vim refuses to lose your changes by accident. Save with `:wq` or drop them with `:q!`."
@@ -89,21 +92,24 @@
       "title": "Change, search and undo",
       "text": [
         "In normal mode: `x` deletes a character, `dw` a word, `dd` a line, `yy` copies a line (yank), `p` pastes below. A number repeats: `3dd`. `u` undoes, `Ctrl+r` redoes.",
-        "`/word` then Enter searches forward, `n` goes to the next match. `:%s/old/new/g` replaces in the whole file. Add `c` at the end (`gc`) to confirm each one. `:set number` shows line numbers, which helps when an error message names a line."
+        "`/word` then Enter searches forward, `n` goes to the next match. `:%s/old/new/g` replaces in the whole file. Add `c` at the end (`gc`) to confirm each one. For paths, use another separator so that `/` is not special: `:%s#/old/dir#/new/dir#g`. `:set number` shows line numbers, which helps when an error message names a line."
       ],
       "walk": [
         {
+          "where": "In vim",
           "command": ":set number",
           "output": "  1 host=alpha\n  2 port=9000\n  3 # backup settings\n  4 port_backup=9001\n  5 user=demo\n:set number                                                   1,1           All",
           "note": "Line numbers on the left."
         },
         {
+          "where": "In vim",
           "command": ":%s/9000/9100/g",
           "output": "  1 host=alpha\n  2 port=9100\n  3 # backup settings\n  4 port_backup=9001\n  5 user=demo\n:%s/9000/9100/g                                               2,1           All",
           "note": "Every `9000` became `9100`. Check the result: a short pattern can hit more than you meant."
         },
         {
-          "command": "dd\nu",
+          "where": "In vim",
+          "command": "dd, then u",
           "output": "  1 host=alpha\n  2 port=9100\n  3 # backup settings\n  4 port_backup=9001\n  5 user=demo\n1 more line; before #2  1 second ago                          5,1           All",
           "note": "With the cursor on line 5, `dd` deletes it and `u` brings it back."
         }
@@ -126,16 +132,17 @@
       "title": "System files and warnings",
       "text": [
         "Files under `/etc` belong to root. Opened without `sudo`, vim marks them `[readonly]`. Use `sudo vim /etc/name`, or `sudoedit /etc/name`, which edits a temporary copy with your own editor. Copy an important file first: `sudo cp file file.bak`.",
-        "`E325: ATTENTION` means a **swap file** exists: the file is open elsewhere, or an earlier edit died. Check that nobody else is editing. After a crash, `vim -r file` recovers, then delete the `.file.swp`.",
+        "`E325: ATTENTION` means a **swap file** exists: the file is open elsewhere, or an earlier edit died. Check that nobody else is editing. Press `q` there to leave without touching anything. After a crash, open `vim -r file`, check the text and save it with `:w`. Only then quit and delete the `.file.swp`: until you save, the recovered text exists only in the editor.",
         "Saving is not applying. Most services read their file when they start, so reload or restart the service, then check that the change works."
       ],
       "walk": [
         {
           "command": "vim /etc/hosts",
-          "output": "127.0.0.1       localhost\n172.17.0.3      servera\n\"/etc/hosts\" [readonly] 2L, 39B                               1,1           All",
+          "output": "# Loopback entries; do not change.\n# For historical reasons, localhost precedes localhost.localdomain:\n127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4\n::1         localhost localhost.localdomain localhost6 localhost6.localdomain6\n# See hosts(5) for proper format and other examples:\n# 192.168.1.10 foo.example.org foo\n# 192.168.1.13 bar.example.org bar\n\"/etc/hosts\" [readonly] 7L, 384B                              1,1           All",
           "note": "Opened as an ordinary user. `[readonly]` warns you now, before you type."
         },
         {
+          "where": "In vim",
           "command": ":w",
           "output": "E45: 'readonly' option is set (add ! to override)",
           "note": "The save is refused. Leave with `:q!` and open it again with `sudo`."

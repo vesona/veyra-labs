@@ -21,7 +21,7 @@
       "walk": [
         {
           "command": "ls -l",
-          "output": "total 12\ndrwxr-xr-x 2 root root 4096 Dec 29 17:33 archive\n-rw-r--r-- 1 root root   23 Dec 29 17:33 hello.sh\n-rw-r--r-- 1 root root   10 Dec 29 17:33 plan.txt",
+          "output": "total 8\ndrwxr-xr-x. 2 root root  6 Dec 29 17:33 archive\n-rw-r--r--. 1 root root 23 Dec 29 17:33 hello.sh\n-rw-r--r--. 1 root root 10 Dec 29 17:33 plan.txt",
           "note": "A folder and two files. `hello.sh` has no `x` yet. The examples here run in a root shell, so that `su NAME` can test as other users."
         }
       ]
@@ -31,7 +31,8 @@
       "text": [
         "**Symbolic** form: who (`u`, `g`, `o`, `a` for all), then `+` add, `-` remove or `=` set exactly, then the rights. `chmod g+w,o-r FILE` changes only what you name.",
         "**Octal** form gives all nine bits as three digits, adding `r`=4, `w`=2, `x`=1 for each set. `640` is `rw-r-----`, `755` is `rwxr-xr-x`, `700` is private to the owner. `stat -c '%a %A' FILE` shows both forms.",
-        "`chmod -R` changes a whole tree. A capital `X` adds execute only to folders and to files that someone can already execute, so ordinary files do not become programs."
+        "`chmod -R` changes a whole tree. A capital `X` adds execute only to folders and to files that someone can already execute, so ordinary files do not become programs.",
+        "`X` leaves the `x` on a file that already has one. To give folders one mode and files another, whatever they had before, let `find` pick them: `find FOLDER -type f -exec chmod 600 {} \\;`, then the same with `-type d` and the mode for folders."
       ],
       "walk": [
         {
@@ -41,12 +42,12 @@
         },
         {
           "command": "chmod u=rw,g=r,o= plan.txt\nchmod g+w,o+r plan.txt\nls -l plan.txt",
-          "output": "-rw-rw-r-- 1 root root 10 Dec 29 17:33 plan.txt",
+          "output": "-rw-rw-r--. 1 root root 10 Dec 29 17:33 plan.txt",
           "note": "`o=` cleared others, then two bits were added."
         },
         {
           "command": "chmod -R u=rwX,g=rX,o= tree\nls -lR tree",
-          "output": "tree:\ntotal 4\ndrwxr-x--- 2 root root 4096 Dec 29 17:33 sub\n\ntree/sub:\ntotal 0\n-rw-r----- 1 root root 0 Dec 29 17:33 f",
+          "output": "tree:\ntotal 0\ndrwxr-x---. 2 root root 15 Dec 29 17:33 sub\n\ntree/sub:\ntotal 0\n-rw-r-----. 1 root root 0 Dec 29 17:33 f",
           "note": "The folder got `x`, the file did not."
         }
       ]
@@ -59,7 +60,7 @@
       "walk": [
         {
           "command": "sudo chown ben:garden plan.txt\nsudo chown :ana plan.txt\nls -l plan.txt",
-          "output": "-rw-r--r-- 1 ben ana 10 Dec 29 17:33 plan.txt",
+          "output": "-rw-rw-r--. 1 ben ana 10 Dec 29 17:33 plan.txt",
           "note": "The second command changed only the group."
         },
         {
@@ -107,7 +108,7 @@
         },
         {
           "command": "rm -f locked\nlsattr locked",
-          "output": "rm: cannot remove 'locked': Operation not permitted\n----i---------e------- locked",
+          "output": "rm: cannot remove 'locked': Operation not permitted\n----i----------------- locked",
           "note": "The `i` attribute, not the mode, is stopping root."
         }
       ]
@@ -170,5 +171,5 @@
       "why": "Capital `X` adds execute to folders, and to files that already have it."
     }
   ],
-  "practice": ["rhcsa-users-private-files"]
+  "practice": ["rhcsa-files-first-modes", "rhcsa-users-private-files"]
 }

@@ -1,0 +1,36 @@
+{
+  "fix": [
+    {
+      "name": "in the full form of the plan",
+      "run": [
+        "sudo nmcli connection modify {name} ipv6.addresses fd00:0050:0000:0000:0000:0000:0000:00{host}/64 ipv6.gateway fd00:0050:0000:0000:0000:0000:0000:0001 ipv6.dns fd00:0050:0000:0000:0000:0000:0000:0001 ipv6.method manual",
+        "sudo nmcli connection up {name}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "the address only",
+      "fails": [
+        "gateway",
+        "dns"
+      ],
+      "run": [
+        "sudo nmcli connection modify {name} ipv6.method manual ipv6.addresses fd00:50::{host}/64",
+        "sudo nmcli connection up {name}"
+      ]
+    },
+    {
+      "name": "only until the restart",
+      "fails": [
+        "v6",
+        "gateway",
+        "dns"
+      ],
+      "run": [
+        "sudo ip -6 address add fd00:50::{host}/64 dev enp2s0",
+        "sudo ip -6 route add default via fd00:50::1 dev enp2s0"
+      ]
+    }
+  ]
+}

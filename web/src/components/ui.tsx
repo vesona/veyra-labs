@@ -7,7 +7,7 @@ import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { clsx, type ClassValue } from 'clsx'
 import { Search, X } from 'lucide-react'
-import { useRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { Fragment, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { difficultyName } from '../lib/api'
 import { Chevron, useRemembered } from './disclosure'
@@ -192,10 +192,18 @@ function Folding({ id, shell, columns, heading, fold, children }: {
   )
 }
 
+/** A command breaks between its words. Only a word too long for a narrow column, such as a path, may break inside. */
+const Unbroken = ({ text }: { text: string }) => <>{text.split(' ').map((word, i) => (
+  <Fragment key={i}>{i > 0 && ' '}<span className={word.length < 24 ? 'whitespace-nowrap' : 'break-words'}>{word}</span></Fragment>
+))}</>
+
 /** Prose that names commands: an option such as --now is never broken across two lines. */
 export function KeepOptions({ text }: { text: string }) {
-  // Odd pieces are the options.
-  return <>{text.split(/(?<=\s)(--?[A-Za-z][\w-]*)/).map((piece, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{piece}</span> : piece))}</>
+  // Odd pieces are the commands between backticks and the options.
+  return <>{text.split(/(`[^`]+`|(?<=\s)--?[A-Za-z][\w-]*)/).map((piece, i) => (
+    i % 2 === 0 ? piece : piece.startsWith('`') ? <code key={i} className="bg-sunk px-1 font-mono text-[0.9em]"><Unbroken text={piece.slice(1, -1)} /></code>
+      : <span key={i} className="whitespace-nowrap">{piece}</span>
+  ))}</>
 }
 
 /** Under a long list that draws only its first entries. */

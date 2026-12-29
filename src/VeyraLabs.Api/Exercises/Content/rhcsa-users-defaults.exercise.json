@@ -50,7 +50,7 @@
       "id": "maxd",
       "type": "rhcsa_accounts_logindefs",
       "label": "New passwords last at most {max} days",
-      "ifNotMet": "grep PASS_ /etc/login.defs shows the defaults. Read the lines that do not start with #.",
+      "ifNotMet": "`grep PASS_ /etc/login.defs` shows the defaults. Read the lines that do not start with #.",
       "args": {
         "key": "PASS_MAX_DAYS",
         "value": "{max}"
@@ -60,7 +60,7 @@
       "id": "mind",
       "type": "rhcsa_accounts_logindefs",
       "label": "New passwords cannot be changed for {wait}",
-      "ifNotMet": "grep PASS_ /etc/login.defs shows the defaults. Read the lines that do not start with #.",
+      "ifNotMet": "`grep PASS_ /etc/login.defs` shows the defaults. Read the lines that do not start with #.",
       "args": {
         "key": "PASS_MIN_DAYS",
         "value": "{min}"
@@ -70,7 +70,7 @@
       "id": "warnd",
       "type": "rhcsa_accounts_logindefs",
       "label": "New users are warned {warn} days before",
-      "ifNotMet": "grep PASS_ /etc/login.defs shows the defaults. Read the lines that do not start with #.",
+      "ifNotMet": "`grep PASS_ /etc/login.defs` shows the defaults. Read the lines that do not start with #.",
       "args": {
         "key": "PASS_WARN_AGE",
         "value": "{warn}"
@@ -80,7 +80,7 @@
       "id": "skel",
       "type": "rhcsa_accounts_file",
       "label": "The skeleton folder has SECURITY.txt",
-      "ifNotMet": "ls -a /etc/skel shows what every new home folder starts with. Check the name, capitals included.",
+      "ifNotMet": "`ls -a /etc/skel` shows what every new home folder starts with. Check the name, capitals included.",
       "args": {
         "path": "/etc/skel/SECURITY.txt"
       }
@@ -89,7 +89,7 @@
       "id": "max",
       "type": "rhcsa_accounts_aging",
       "label": "{who} got the maximum of {max} days",
-      "ifNotMet": "sudo chage -l {who} shows what {who} really got. An account made before the change keeps the old values.",
+      "ifNotMet": "`sudo chage -l {who}` shows what {who} really got. An account made before the change keeps the old values.",
       "args": {
         "user": "{who}",
         "field": "max",
@@ -100,7 +100,7 @@
       "id": "min",
       "type": "rhcsa_accounts_aging",
       "label": "{who} got the minimum of {wait}",
-      "ifNotMet": "sudo chage -l {who} shows what {who} really got. An account made before the change keeps the old values.",
+      "ifNotMet": "`sudo chage -l {who}` shows what {who} really got. An account made before the change keeps the old values.",
       "args": {
         "user": "{who}",
         "field": "min",
@@ -111,7 +111,7 @@
       "id": "warn",
       "type": "rhcsa_accounts_aging",
       "label": "{who} got the warning of {warn} days",
-      "ifNotMet": "sudo chage -l {who} shows what {who} really got. An account made before the change keeps the old values.",
+      "ifNotMet": "`sudo chage -l {who}` shows what {who} really got. An account made before the change keeps the old values.",
       "args": {
         "user": "{who}",
         "field": "warn",
@@ -122,7 +122,7 @@
       "id": "home",
       "type": "rhcsa_accounts_file",
       "label": "{who}'s home has SECURITY.txt",
-      "ifNotMet": "sudo ls -a /home/{who}. The skeleton is copied only at the moment the account is made.",
+      "ifNotMet": "`sudo ls -a /home/{who}`. The skeleton is copied only at the moment the account is made.",
       "args": {
         "path": "/home/{who}/SECURITY.txt",
         "owner": "{who}"
@@ -147,15 +147,15 @@
   ],
   "hints": [
     "The defaults for new accounts are settings in files, not options you give each time. The order matters.",
-    "Look at /etc/login.defs for password aging, and at the folder /etc/skel.",
-    "Edit the three PASS_ settings in /etc/login.defs and put the file in /etc/skel before you create {who}.",
+    "Look at `/etc/login.defs` for password aging, and at the folder `/etc/skel`.",
+    "Edit the three PASS_ settings in `/etc/login.defs` and put the file in `/etc/skel` before you create {who}.",
     "Set PASS_MAX_DAYS {max}, PASS_MIN_DAYS {min}, PASS_WARN_AGE {warn} in /etc/login.defs; sudo touch /etc/skel/SECURITY.txt; sudo useradd {who}"
   ],
   "rootCause": "The defaults still allowed passwords that never expire.",
   "takeaways": [
-    "login.defs and /etc/skel only affect accounts made afterwards.",
-    "Use chage to change accounts that already exist.",
-    "Prove it: how do you know the next account gets the rules too? grep PASS_ /etc/login.defs, ls -a /etc/skel, then chage -l {who} and ls -a /home/{who}."
+    "`login.defs` and `/etc/skel` only affect accounts made afterwards.",
+    "Use `chage` to change accounts that already exist.",
+    "Prove it: how do you know the next account gets the rules too? `grep PASS_ /etc/login.defs`, `ls -a /etc/skel`, then `chage -l {who}` and `ls -a /home/{who}`."
   ],
   "cause": "The system defaults for new accounts had never been set",
   "causeOthers": [

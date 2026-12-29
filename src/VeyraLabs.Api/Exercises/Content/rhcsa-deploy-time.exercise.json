@@ -41,7 +41,7 @@
     {
       "id": "source",
       "type": "rhcsa_system_chrony",
-      "label": "The time service starts at boot and uses only {server}", "ifNotMet": "chronyc sources lists every server in use. grep -v '^#' /etc/chrony.conf shows the active lines: a server or pool line that stays still counts, and sourcedir can add more. The service reads the file when it restarts, and systemctl is-enabled chronyd shows whether it starts at boot.",
+      "label": "The time service starts at boot and uses only {server}", "ifNotMet": "`chronyc sources` lists every server in use. `grep -v '^#' /etc/chrony.conf` shows the active lines: a server or pool line that stays still counts, and sourcedir can add more. The service reads the file when it restarts, and `systemctl is-enabled chronyd` shows whether it starts at boot.",
       "args": {
         "server": "{server}"
       }
@@ -49,7 +49,7 @@
     {
       "id": "zone",
       "type": "rhcsa_system_timezone",
-      "label": "The time zone is {zone}", "ifNotMet": "timedatectl shows the zone in use. timedatectl list-timezones lists the full names, written Region/City.",
+      "label": "The time zone is {zone}", "ifNotMet": "`timedatectl` shows the zone in use. `timedatectl list-timezones` lists the full names, written Region/City.",
       "args": {
         "zone": "{zone}"
       }
@@ -61,16 +61,16 @@
   ],
   "hints": [
     "One part is the time service and its file, the other is one command.",
-    "The file is /etc/chrony.conf and the service is chronyd. For the zone, look at timedatectl.",
-    "Replace the pool line with: server {server} iburst. Comment out the sourcedir line too, so that DHCP cannot add a server. Then enable and restart chronyd. Check with chronyc sources.",
+    "The file is `/etc/chrony.conf` and the service is chronyd. For the zone, look at `timedatectl`.",
+    "The pool line names other servers. The sourcedir line lets DHCP add more. Neither may stay in effect. A server line takes the option iburst for a quick start. Then enable and restart chronyd, and check with `chronyc sources`.",
     "sudo sed -i -e 's/^pool .*/server {server} iburst/' -e 's/^sourcedir/#sourcedir/' /etc/chrony.conf && sudo systemctl enable chronyd && sudo systemctl restart chronyd && sudo timedatectl set-timezone {zone}"
   ],
   "rootCause": "The time service was disabled and still pointed at the public pool.",
   "takeaways": [
-    "chronyd reads /etc/chrony.conf when it starts, so restart it after a change.",
-    "timedatectl set-timezone sets the zone.",
-    "The line sourcedir /run/chrony-dhcp lets DHCP add time servers. When only one source is allowed, comment it out.",
-    "Prove it: how do you know both survive a restart? systemctl is-enabled chronyd, chronyc sources, timedatectl."
+    "chronyd reads `/etc/chrony.conf` when it starts, so restart it after a change.",
+    "`timedatectl set-timezone` sets the zone.",
+    "The line sourcedir `/run/chrony-dhcp` lets DHCP add time servers. When only one source is allowed, comment it out.",
+    "Prove it: how do you know both survive a restart? `systemctl is-enabled chronyd`, `chronyc sources`, `timedatectl`."
   ],
   "cause": "The time service was disabled and pointed at the public pool",
   "causeOthers": [

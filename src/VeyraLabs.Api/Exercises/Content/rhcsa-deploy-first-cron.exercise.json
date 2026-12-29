@@ -64,13 +64,13 @@
         "hour": "{h}",
         "days": "0-6"
       },
-      "ifNotMet": "List the table of the right user with sudo crontab -u and -l. Read the five fields from the left: minute comes first, then hour."
+      "ifNotMet": "List the table of the right user with `sudo crontab -u` and `-l`. Read the five fields from the left: minute comes first, then hour."
     },
     {
       "id": "kept",
       "type": "rhcsa_system_cron_line",
       "label": "{user}'s cleanup job is still there",
-      "ifNotMet": "An old job is gone. crontab followed by a file or - replaces the whole table. Use -e to add a line.",
+      "ifNotMet": "An old job is gone. `crontab` followed by a file or - replaces the whole table. Use `-e` to add a line.",
       "args": {
         "user": "{user}",
         "path": "/usr/bin/find"
@@ -84,15 +84,15 @@
   ],
   "hints": [
     "The five time fields are, in order: minute, hour, day of the month, month and day of the week. A star means every one.",
-    "The command is crontab. It can list or edit the table of another user when you run it with sudo.",
-    "sudo crontab -u {user} -l lists the table and -e edits it. For {at} every day the minute is {m}, the hour is {h} and the other three are stars.",
+    "The command is `crontab`. It can list or edit the table of another user when you run it with sudo.",
+    "`sudo crontab -u {user} -l` lists the table and `-e` edits it. For {at} every day the minute is {m}, the hour is {h} and the other three are stars.",
     "Run sudo crontab -u {user} -e, add the line {m} {h} * * * /usr/local/bin/{name}, save, then run sudo crontab -u {user} -l"
   ],
-  "rootCause": "The script had no line in the user's crontab.",
+  "rootCause": "The script had no line in the user's `crontab`.",
   "takeaways": [
     "The order is minute, hour, day of month, month, day of week.",
-    "crontab -e edits the whole table, so leave the other lines alone.",
-    "Prove it: how do you know it will run after a restart? sudo crontab -u USER -l, and systemctl is-enabled crond."
+    "`crontab -e` edits the whole table, so leave the other lines alone.",
+    "Prove it: how do you know it will run after a restart? `sudo crontab -u USER -l`, and `systemctl is-enabled crond`."
   ],
   "solution": [
     "sudo crontab -u {user} -l > /tmp/jobs",

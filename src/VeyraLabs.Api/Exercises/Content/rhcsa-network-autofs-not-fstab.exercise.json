@@ -1,0 +1,93 @@
+{
+  "id": "rhcsa-network-autofs-not-fstab",
+  "os": "rocky",
+  "version": 1,
+  "title": "Mount it only when it is used",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "filesystems",
+    "networking"
+  ],
+  "variables": {
+    "share": [
+      "catalog",
+      "manuals",
+      "designs"
+    ]
+  },
+  "lessons": ["rhcsa-autofs", "rhcsa-nfs"],
+  "ticket": "servera mounts serverb:/shares/{share} on /mnt/{share} at every start. Change that: it must be mounted by autofs, on the same path, only when somebody uses it. It must no longer be in /etc/fstab. autofs is not installed yet.",
+  "operations": [
+    {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/shares/{share}"
+      }
+    },
+    {
+      "op": "rhcsa_depth_old_mount",
+      "args": {
+        "source": "serverb:/shares/{share}",
+        "target": "/mnt/{share}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "auto",
+      "type": "rhcsa_network_automounted",
+      "label": "autofs mounts /mnt/{share} when it is used, after a restart",
+      "ifNotMet": "Use the path, then look at `findmnt`. `sudo journalctl -u autofs` shows what the service did. Nothing in `/etc/fstab` may mount the same folder, and autofs must start at boot.",
+      "args": {
+        "target": "/mnt/{share}",
+        "source": "serverb:/shares/{share}"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. Look at what you wrote in the settings that are read at boot.",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Replace a fixed mount with autofs",
+    "Write a direct map"
+  ],
+  "hints": [
+    "Take the old way out completely before you set up the new one.",
+    "Unmount, clean `/etc/fstab`, install the package, then write a map. A map can name a full path. Read `man auto.master` and `man 5 autofs`.",
+    "A line `/- FILE` in `/etc/auto.master.d/NAME.autofs` points to a direct map. Each line of that map starts with the full path.",
+    "sudo umount /mnt/{share}; delete its fstab line; sudo dnf install -y autofs; put \"/- /etc/auto.direct\" in /etc/auto.master.d/direct.autofs and \"/mnt/{share} -rw serverb:/shares/{share}\" in /etc/auto.direct; sudo systemctl enable --now autofs"
+  ],
+  "rootCause": "The share was mounted all the time.",
+  "takeaways": [
+    "A direct map (`/-`) leaves the rest of `/mnt` alone. An indirect map on `/mnt` would hide everything else in it.",
+    "After changing a map, run `systemctl reload autofs`.",
+    "Prove it: how do you know it is mounted on demand? Restart autofs, run `findmnt /mnt/<share>`, then `ls` the folder and run `findmnt` again."
+  ],
+  "cause": "The share was in /etc/fstab",
+  "causeOthers": [
+    "The NFS server was down",
+    "The share was read-only",
+    "The folder was missing"
+  ],
+  "solution": [
+    "sudo umount /mnt/{share}",
+    "sudo sed -i '/\\/mnt\\/{share} /d' /etc/fstab",
+    "sudo systemctl daemon-reload",
+    "sudo dnf install -y autofs",
+    "echo '/- /etc/auto.direct' | sudo tee /etc/auto.master.d/direct.autofs",
+    "echo '/mnt/{share} -rw serverb:/shares/{share}' | sudo tee /etc/auto.direct",
+    "sudo systemctl enable --now autofs"
+  ]
+}

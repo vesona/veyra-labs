@@ -51,7 +51,7 @@
     {
       "id": "login",
       "type": "rhcsa_network_key_login",
-      "label": "student signs in to {user}@serverb with a key", "ifNotMet": "Run the ssh command as student and see what it asks for. On the server side, sudo journalctl -u sshd says why a key was refused, and ls -ld shows who can write the home folder, .ssh and authorized_keys.",
+      "label": "student signs in to {user}@serverb with a key", "ifNotMet": "Run the `ssh` command as student and see what it asks for. On the server side, `sudo journalctl -u sshd` says why a key was refused, and `ls -ld` shows who can write the home folder, .ssh and authorized_keys.",
       "args": {
         "user": "student",
         "to": "{user}"
@@ -60,7 +60,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. findmnt --verify checks /etc/fstab, and journalctl -xb shows what the start waited for.",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. `findmnt --verify` checks `/etc/fstab`, and `journalctl -xb` shows what the start waited for.",
       "collateral": true
     }
   ],
@@ -70,14 +70,15 @@
   ],
   "hints": [
     "The server side decides whether it trusts a key file. It writes down why it refused.",
-    "Look on serverb: who can write the files that say who may sign in?",
+    "Sign in to serverb with the password and look at `~/.ssh` there with `ls -la`. `man sshd_config` has a setting about the files sshd is willing to trust.",
     "sshd ignores authorized_keys when others can change it, or the folders above it.",
     "ssh {user}@serverb chmod 600 .ssh/authorized_keys"
   ],
   "rootCause": "authorized_keys could be changed by anyone, so sshd did not trust it.",
+  "lessons": ["rhcsa-ssh-keys"],
   "takeaways": [
-    "~/.ssh is 700 and authorized_keys 600; the home folder must not be writable by others.",
-    "Prove it: how do you know the key is used now? ssh -o BatchMode=yes {user}@serverb id."
+    "`~/.ssh` is 700 and authorized_keys 600; the home folder must not be writable by others.",
+    "Prove it: how do you know the key is used now? `ssh -o BatchMode=yes {user}@serverb id`."
   ],
   "cause": "A key file that others could write",
   "solution": [

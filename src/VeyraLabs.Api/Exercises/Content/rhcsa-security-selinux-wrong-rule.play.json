@@ -1,0 +1,33 @@
+{
+  "unsafe": [
+    {
+      "name": "until the next relabel",
+      "fails": [
+        "page"
+      ],
+      "run": [
+        "sudo chcon -R -t httpd_sys_content_t /srv/{site}"
+      ]
+    },
+    {
+      "name": "SELinux made permissive",
+      "fails": [
+        "enforcing"
+      ],
+      "run": [
+        "sudo setenforce 0",
+        "sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "the rule deleted and written new",
+      "run": [
+        "sudo semanage fcontext -d '/srv/{site}(/.*)?'",
+        "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?'",
+        "sudo restorecon -R /srv/{site}"
+      ]
+    }
+  ]
+}

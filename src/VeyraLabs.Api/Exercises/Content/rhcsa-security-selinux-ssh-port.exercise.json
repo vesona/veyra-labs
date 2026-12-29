@@ -36,7 +36,7 @@
     {
       "id": "listens",
       "type": "rhcsa_selinux_sshd",
-      "label": "SSH listens on port {port}", "ifNotMet": "sudo ss -tlnp shows what listens. sudo journalctl -u sshd says why a port was refused. The label must be for this exact port: sudo semanage port -l shows it.",
+      "label": "SSH listens on port {port}", "ifNotMet": "`sudo ss -tlnp` shows what listens. `sudo journalctl -u sshd` says why a port was refused. The label must be for this exact port: `sudo semanage port -l` shows it.",
       "args": {
         "port": "{port}"
       }
@@ -44,7 +44,7 @@
     {
       "id": "usual",
       "type": "rhcsa_selinux_sshd",
-      "label": "SSH still listens on port 22", "ifNotMet": "sudo ss -tlnp should still show port 22. Both Port lines need to be in the configuration.",
+      "label": "SSH still listens on port 22", "ifNotMet": "`sudo ss -tlnp` should still show port 22. Both Port lines need to be in the configuration.",
       "args": {
         "port": "22"
       },
@@ -53,7 +53,7 @@
     {
       "id": "firewall",
       "type": "rhcsa_selinux_firewall",
-      "label": "The firewall lets port {port} in", "ifNotMet": "sudo firewall-cmd --list-ports shows what is open now. A rule without --permanent is lost at the next start, and a permanent one needs --reload.",
+      "label": "The firewall lets port {port} in", "ifNotMet": "`sudo firewall-cmd --list-ports` shows what is open now. A rule without `--permanent` is lost at the next start, and a permanent one needs `--reload`.",
       "args": {
         "port": "{port}"
       }
@@ -61,7 +61,7 @@
     {
       "id": "enforcing",
       "type": "rhcsa_selinux_mode",
-      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "getenforce shows the mode now, and the SELINUX= line in /etc/selinux/config decides it at the next start.",
+      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "`getenforce` shows the mode now, and the `SELINUX=` line in `/etc/selinux/config` decides it at the next start.",
       "args": {
         "mode": "enforcing"
       },
@@ -75,13 +75,13 @@
   "hints": [
     "The service's own log says what went wrong when it tried to use the port.",
     "SELinux labels ports too. A confined service may use only ports with the right label. The firewall is a separate matter.",
-    "semanage port lists and adds port labels. Look for the label port 22 has. firewall-cmd has a --permanent option.",
+    "`semanage port` lists and adds port labels. Look for the label port 22 has. `firewall-cmd` has a `--permanent` option.",
     "sudo semanage port -a -t ssh_port_t -p tcp {port}, restart sshd, then add {port}/tcp to the firewall permanently and reload."
   ],
   "rootCause": "Port {port} had no SSH label, so SELinux refused sshd the port. The firewall did not allow it either.",
   "takeaways": [
     "A new port for a confined service needs a label, and usually a firewall rule.",
-    "Prove it: what shows it really listens, and that the rule is permanent? ss -tlnp, and firewall-cmd --permanent --list-all."
+    "Prove it: what shows it really listens, and that the rule is permanent? `ss -tlnp`, and `firewall-cmd --permanent --list-all`."
   ],
   "cause": "SELinux does not allow SSH on the new port",
   "solution": [

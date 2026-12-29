@@ -29,7 +29,7 @@
     {
       "id": "current",
       "type": "rhcsa_tools_link_to",
-      "label": "/opt/shop/current leads to the newest release", "ifNotMet": "ls -l /opt/shop/current shows where it points, and ls /srv/data/releases shows what is newest. A link to a folder that already exists can end up inside it instead of replacing it.",
+      "label": "/opt/shop/current leads to the newest release", "ifNotMet": "`ls -l /opt/shop/current` shows where it points, and `ls /srv/data/releases` shows what is newest. A link to a folder that already exists can end up inside it instead of replacing it.",
       "args": {
         "path": "/opt/shop/current",
         "target": "/srv/data/releases/2027.01"
@@ -38,7 +38,7 @@
     {
       "id": "hard",
       "type": "rhcsa_tools_hard_link",
-      "label": "{keep} is a second name of prices.csv", "ifNotMet": "ls -li on both files shows their numbers. Two names of one file share a number. A copy or a soft link does not.",
+      "label": "{keep} is a second name of prices.csv", "ifNotMet": "`ls -li` on both files shows their numbers. Two names of one file share a number. A copy or a soft link does not.",
       "args": {
         "path": "/root/{keep}",
         "of": "/srv/data/prices.csv"
@@ -47,7 +47,7 @@
     {
       "id": "soft",
       "type": "rhcsa_tools_link_to",
-      "label": "{link} is a soft link to /srv/data", "ifNotMet": "ls -l in student's home shows where {link} points. The order is what exists first, then the new name.",
+      "label": "{link} is a soft link to /srv/data", "ifNotMet": "`ls -l` in student's home shows where {link} points. The order is what exists first, then the new name.",
       "args": {
         "path": "/home/student/{link}",
         "target": "/srv/data"
@@ -60,15 +60,15 @@
   ],
   "hints": [
     "There are two kinds of link. One is another name for the same data, the other is a pointer to a path.",
-    "ln makes a hard link and ln -s a symbolic one. ls -l shows where a soft link points; ls -li shows inode numbers.",
-    "The order is ln [-s] TARGET LINKNAME. To replace an existing link use ln -sfn.",
+    "`ln` makes a hard link and `ln -s` a symbolic one. `ls -l` shows where a soft link points; `ls -li` shows inode numbers.",
+    "The order is `ln [-s] TARGET LINKNAME`. To replace an existing link use `ln -sfn`.",
     "sudo ln -sfn /srv/data/releases/2027.01 /opt/shop/current ; sudo ln /srv/data/prices.csv /root/{keep} ; ln -s /srv/data ~/{link}"
   ],
   "rootCause": "The link pointed at a release that no longer exists.",
   "takeaways": [
     "A hard link survives the removal of the first name; a soft link does not.",
     "Give soft links a full path unless you mean it to be relative to the link's folder.",
-    "Prove it: how do you know which kind each link is? ls -li shows the inode numbers and where a soft link points; readlink -f follows it."
+    "Prove it: how do you know which kind each link is? `ls -li` shows the inode numbers and where a soft link points; `readlink -f` follows it."
   ],
   "cause": "A symbolic link pointed to a release folder that was not there",
   "causeOthers": [

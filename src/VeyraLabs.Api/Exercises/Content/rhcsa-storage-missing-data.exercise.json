@@ -1,0 +1,161 @@
+{
+  "id": "rhcsa-storage-missing-data",
+  "os": "rocky",
+  "version": 1,
+  "title": "The data folder has been empty since the restart",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 25,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks of each topic"
+  ],
+  "skills": [
+    "storage",
+    "lvm",
+    "filesystems",
+    "groups"
+  ],
+  "lessons": [
+    "rocky-mounts",
+    "rocky-lvm",
+    "rhcsa-special-permissions"
+  ],
+  "ticket": "/data has been empty since the last restart. Nothing was deleted: the files are on the logical volume data in the group vg0. Get them back and make sure that: the volume is mounted on /data by its UUID after every restart; the volume is between {low} and {high} MiB and its file system uses that space; members of the group {group} can create files in /data, new files belong to {group}, /data belongs to root and that group, and nobody else gets in. Nothing on the volume may be lost.",
+  "variables": {
+    "low|high|size": [
+      "880|950|920",
+      "760|830|800",
+      "820|890|860"
+    ],
+    "group": [
+      "analysts",
+      "auditors",
+      "editors"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "1024",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "600",
+        "fs": "xfs",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    },
+    {
+      "op": "rhcsa_broken_unlisted",
+      "args": {
+        "folder": "/data"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_group",
+      "args": {
+        "name": "{group}"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "ines",
+        "groups": "{group}",
+        "password": "Willow-Harbor-27"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "The volume is mounted on /data by UUID",
+      "args": {
+        "folder": "/data",
+        "fs": "xfs",
+        "device": "vg0/data",
+        "by": "uuid"
+      },
+      "ifNotMet": "findmnt /data after a restart, and findmnt --fstab /data for the line. It should begin with UUID=."
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_storage_file",
+      "label": "The files are there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "ifNotMet": "ls /data with the volume mounted. Formatting it again would remove the files."
+    },
+    {
+      "id": "size",
+      "type": "rhcsa_storage_lv",
+      "label": "The volume is between {low} and {high} MiB",
+      "args": {
+        "group": "vg0",
+        "volume": "data",
+        "min": "{low}",
+        "max": "{high}"
+      },
+      "ifNotMet": "sudo lvs shows the size. Add --units m for MiB."
+    },
+    {
+      "id": "space",
+      "type": "rhcsa_storage_fs_size",
+      "label": "The file system uses the space",
+      "args": {
+        "folder": "/data",
+        "min": "{low}"
+      },
+      "ifNotMet": "df -h /data shows what the file system uses. Growing the volume alone is not enough."
+    },
+    {
+      "id": "shared",
+      "type": "rhcsa_combined_group_folder",
+      "label": "Members of {group} can work together in /data and others cannot get in",
+      "args": {
+        "path": "/data",
+        "group": "{group}",
+        "member": "ines"
+      },
+      "ifNotMet": "ls -ld /data while the volume is mounted: owner, group, the s for the group, and nothing for others. Then try a file as ines."
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true,
+      "ifNotMet": "Restart it and watch the console. findmnt --verify finds mistakes in /etc/fstab."
+    }
+  ],
+  "learningObjectives": [
+    "Find data that is on disk but not mounted, without harming it"
+  ],
+  "hints": [
+    "Do not format anything. First find out what is on the volume.",
+    "lsblk -f, lvs and /etc/fstab show what exists and what is mounted at start.",
+    "Mount it first, then set ownership and permissions on the mounted folder.",
+    "blkid, a UUID line in /etc/fstab, mount -a, lvextend -r, chgrp and chmod 2770."
+  ],
+  "rootCause": "The line for /data was missing from /etc/fstab, so nothing mounted the volume.",
+  "takeaways": [
+    "An empty folder after a restart often means nothing is mounted there.",
+    "Permissions set on an empty mount point are hidden once the volume is mounted.",
+    "Prove it: umount /data, mount -a, findmnt /data, ls -ld /data, then restart."
+  ],
+  "cause": "A file system that was never listed for mounting",
+  "solution": [
+    "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vg0/data) /data xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
+    "sudo mount -a",
+    "sudo lvextend -r -L {size}M /dev/vg0/data",
+    "sudo chgrp {group} /data",
+    "sudo chmod 2770 /data"
+  ]
+}

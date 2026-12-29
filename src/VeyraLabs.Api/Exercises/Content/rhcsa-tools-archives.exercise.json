@@ -28,7 +28,7 @@
     {
       "id": "web",
       "type": "rhcsa_tools_archive_holds",
-      "label": "webapp.{ext} is a {kind} tar of the whole folder", "ifNotMet": "sudo file shows how it is compressed, and sudo tar -tf lists what is in it. The name's ending and the compression must match.",
+      "label": "webapp.{ext} is a {kind} tar of the whole folder", "ifNotMet": "`sudo file` shows how it is compressed, and `sudo tar -tf` lists what is in it. The name's ending and the compression must match.",
       "args": {
         "path": "/root/backup/webapp.{ext}",
         "kind": "{kind}",
@@ -38,7 +38,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_tools_archive_holds",
-      "label": "ssh-config.tar.gz is a gzip tar of /etc/ssh", "ifNotMet": "sudo file shows how it is compressed, and sudo tar -tf lists what is in it. Check which folder went in.",
+      "label": "ssh-config.tar.gz is a gzip tar of /etc/ssh", "ifNotMet": "`sudo file` shows how it is compressed, and `sudo tar -tf` lists what is in it. Check which folder went in.",
       "args": {
         "path": "/root/backup/ssh-config.tar.gz",
         "kind": "gzip",
@@ -48,7 +48,7 @@
     {
       "id": "restore",
       "type": "rhcsa_tools_restored",
-      "label": "settings.ini is back under /root/restore", "ifNotMet": "List with sudo find /root/restore. Only the one file should be there. Names are given to tar exactly as tar -t shows them, folders included."
+      "label": "settings.ini is back under /root/restore", "ifNotMet": "List with `sudo find /root/restore`. Only the one file should be there. Names are given to tar exactly as `tar -t` shows them, folders included."
     }
   ],
   "learningObjectives": [
@@ -57,15 +57,15 @@
   ],
   "hints": [
     "One program makes, lists and unpacks archives. The compression is one more letter.",
-    "tar -c creates, -t lists, -x extracts, -f names the archive. -z is gzip, -j {kind}, -J xz.",
-    "List the old archive with tar -tf to learn the exact name of the member, then give that name when extracting. -C chooses where.",
+    "`tar -c` creates, `-t` lists, `-x` extracts, `-f` names the archive. `-z` is gzip, `-j` is bzip2 and `-J` is xz.",
+    "List the old archive with `tar -tf` to learn the exact name of the member, then give that name when extracting. `-C` chooses where.",
     "sudo mkdir /root/backup /root/restore ; sudo tar -c{flag}f /root/backup/webapp.{ext} /srv/webapp ; sudo tar -czf /root/backup/ssh-config.tar.gz /etc/ssh ; sudo tar -xf /root/old-release.tar.xz -C /root/restore release/conf/settings.ini"
   ],
   "rootCause": "Each compressor has its own tar letter, and a single member can be extracted by its name.",
   "takeaways": [
-    "The letter must match the file name you promise: .gz with -z, .bz2 with -j, .xz with -J.",
-    "Check a backup with tar -t before trusting it.",
-    "Prove it: how do you know the backups can be used? tar -tf lists each one, and file shows the compression it really has."
+    "The letter must match the file name you promise: .gz with `-z`, .bz2 with `-j`, .xz with `-J`.",
+    "Check a backup with `tar -t` before trusting it.",
+    "Prove it: how do you know the backups can be used? `tar -tf` lists each one, and file shows the compression it really has."
   ],
   "cause": "An archive had to be made with the right compression and read by member name",
   "causeOthers": [

@@ -33,7 +33,7 @@
     {
       "id": "hostname",
       "type": "rhcsa_network_hostname",
-      "label": "The host name is {name}.lab.example", "ifNotMet": "hostnamectl shows the name. The full name is needed, and the older hostname command does not keep it after a restart.",
+      "label": "The host name is {name}.lab.example", "ifNotMet": "`hostnamectl` shows the name. The full name is needed, and the older hostname command does not keep it after a restart.",
       "args": {
         "name": "{name}.lab.example"
       }
@@ -41,16 +41,27 @@
     {
       "id": "files",
       "type": "rhcsa_network_resolves",
-      "label": "files.lab.example leads to 172.25.250.11", "ifNotMet": "getent hosts with the name shows what it leads to. In /etc/hosts the address comes first, then the names.",
+      "label": "files.lab.example leads to 172.25.250.11", "ifNotMet": "`getent hosts` with the name shows what it leads to. In `/etc/hosts` the address comes first, then the names.",
       "args": {
         "name": "files.lab.example",
         "address": "172.25.250.11"
       }
     },
     {
+      "id": "hosts",
+      "type": "rhcsa_network_local_has",
+      "label": "The lines /etc/hosts already had are still there",
+      "args": {
+        "path": "/etc/hosts",
+        "text": "localhost"
+      },
+      "collateral": true,
+      "ifNotMet": "`cat /etc/hosts`. The lines for localhost are gone. `tee` without `-a` replaces a whole file."
+    },
+    {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check /etc/fstab and the last thing you changed.",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check `/etc/fstab` and the last thing you changed.",
       "collateral": true
     }
   ],
@@ -60,14 +71,14 @@
   ],
   "hints": [
     "Two separate things: the machine's own name, and a name it can look up.",
-    "There is a command for the host name, and a file for names without DNS.",
-    "hostnamectl sets the name. /etc/hosts holds address and name, one line each.",
+    "`hostnamectl` is the command for the host name. Names without DNS are in a file: read `man 5 hosts`.",
+    "`hostnamectl` sets the name. `/etc/hosts` holds address and name, one line each.",
     "sudo hostnamectl set-hostname {name}.lab.example; echo '172.25.250.11 files.lab.example' | sudo tee -a /etc/hosts"
   ],
   "rootCause": "Nothing was broken.",
   "takeaways": [
-    "/etc/hosts is read before DNS, as /etc/nsswitch.conf says.",
-    "Prove it: how do you know the name works the way programs use it? getent hosts files.lab.example, and hostnamectl after a reboot."
+    "`/etc/hosts` is read before DNS, as `/etc/nsswitch.conf` says.",
+    "Prove it: how do you know the name works the way programs use it? `getent hosts files.lab.example`, and `hostnamectl` after a reboot."
   ],
   "cause": "A host name and a local name",
   "solution": [

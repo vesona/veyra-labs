@@ -1,0 +1,147 @@
+{
+  "id": "rhcsa-storage-reuse-space",
+  "os": "rocky",
+  "version": 1,
+  "title": "Give old space to somebody else",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage",
+    "lvm"
+  ],
+  "variables": {
+    "old": [
+      "scratch",
+      "staging",
+      "tempdb"
+    ],
+    "mib|min|max": [
+      "1200|1196|1208",
+      "1100|1096|1108",
+      "1300|1296|1308"
+    ]
+  },
+  "lessons": ["rhcsa-volumes", "rocky-lvm"],
+  "ticket": "The volume {old} in vg0, mounted on /{old}, is no longer needed. Delete it. Then make /data {mib} MiB large with the space that comes free. Nothing on /data may be lost, and the server must start without errors.",
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "1540",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "500",
+        "fs": "xfs",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    },
+    {
+      "op": "rhcsa_depth_volume",
+      "args": {
+        "group": "vg0",
+        "volume": "{old}",
+        "mib": "900",
+        "fs": "xfs",
+        "folder": "/{old}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "gone",
+      "type": "rhcsa_depth_no_volume",
+      "label": "The volume {old} is deleted",
+      "ifNotMet": "`sudo lvs` lists the logical volumes that are left.",
+      "args": {
+        "group": "vg0",
+        "volume": "{old}"
+      }
+    },
+    {
+      "id": "unmounted",
+      "type": "rhcsa_storage_no_mount",
+      "label": "/{old} is not mounted and not in /etc/fstab",
+      "ifNotMet": "`findmnt` shows what is mounted now, and `/etc/fstab` what will be mounted at the next start.",
+      "args": {
+        "folder": "/{old}"
+      }
+    },
+    {
+      "id": "size",
+      "type": "rhcsa_storage_lv",
+      "label": "The volume data is {mib} MiB",
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo lvs` shows each logical volume and its size.",
+      "args": {
+        "group": "vg0",
+        "volume": "data",
+        "min": "{min}",
+        "max": "{max}"
+      }
+    },
+    {
+      "id": "grown",
+      "type": "rhcsa_storage_fs_size",
+      "label": "/data itself has grown too",
+      "ifNotMet": "`df -h /data` shows the size of the file system. It does not always follow the size of the volume.",
+      "args": {
+        "folder": "/data",
+        "min": "{min}"
+      }
+    },
+    {
+      "id": "file",
+      "type": "rhcsa_storage_file",
+      "label": "The files on /data are still there",
+      "ifNotMet": "A file that was there before is missing. `ls /data` shows what is left.",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. `sudo findmnt --verify` checks `/etc/fstab`.",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Remove a volume safely",
+    "Grow a volume with freed space"
+  ],
+  "hints": [
+    "The group has no room until the old volume is gone.",
+    "Take the old one away in the right order: the mount, its line in `/etc/fstab`, then the volume. After that, grow the other.",
+    "`umount`, then `lvremove`. `lvextend -r` grows the volume and the file system on it together.",
+    "sudo umount /{old}; delete its line from /etc/fstab; sudo lvremove -y vg0/{old}; sudo lvextend -r -L {mib}M vg0/data"
+  ],
+  "rootCause": "An unused volume held the space `/data` needed.",
+  "takeaways": [
+    "A line left in `/etc/fstab` for a deleted volume can stop the next start.",
+    "`-L 1200M` sets the size, `-L +1200M` adds to it.",
+    "Prove it: how do you know the space moved? `vgs`, `lvs` and `df -h /data`, then `findmnt --verify`."
+  ],
+  "cause": "The space was held by an unused volume",
+  "causeOthers": [
+    "The disk was failing",
+    "The file system could not grow",
+    "/data was full of old files"
+  ],
+  "solution": [
+    "sudo umount /{old}",
+    "sudo sed -i '/vg0-{old} /d' /etc/fstab",
+    "sudo lvremove -y vg0/{old}",
+    "sudo lvextend -r -L {mib}M vg0/data"
+  ]
+}

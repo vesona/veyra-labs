@@ -76,6 +76,7 @@ public sealed partial class AttemptService
         return new Debrief(card, exercise.RootCause, exercise.LearningObjectives, exercise.Skills)
         {
             Takeaways = exercise.Takeaways,
+            Lessons = exercise.Lessons,
             Judgment = exercise.Judgment,
             Approaches = exercise.Approaches,
             // A script has no list of commands to show.

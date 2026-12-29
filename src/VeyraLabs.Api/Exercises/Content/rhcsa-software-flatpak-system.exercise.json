@@ -17,7 +17,7 @@
     "repositories",
     "dnf"
   ],
-  "ticket": "Staff will get some apps through Flatpak. Install flatpak on servera, add the lab's repository at http://repo.lab.example.com/flatpak as a remote named {remote} for the whole system, and install the app org.example.{app} for everyone. The lab repository is not signed.",
+  "ticket": "Staff will get some apps through Flatpak. Install flatpak on servera and add the lab's repository at http://repo.lab.example.com/flatpak as a remote named {remote} for the whole system. Then find out which app in it is {app}, and install it for everyone. The lab repository is not signed.",
   "variables": {
     "remote": [
       "lab",
@@ -42,7 +42,7 @@
       "id": "pkg",
       "type": "rhcsa_software_installed",
       "label": "flatpak is installed",
-      "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped.",
+      "ifNotMet": "`rpm -q` with the package name says whether it is installed. Read the last lines of what `dnf` printed for the reason it stopped.",
       "args": {
         "name": "flatpak"
       }
@@ -56,7 +56,7 @@
         "url": "http://repo.lab.example.com/flatpak",
         "scope": "system"
       },
-      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
+      "ifNotMet": "`flatpak remotes --show-details` and `flatpak list --app --columns=application,installation` show what exists. `--user` means your own set, and without it the whole system. A remote that is not signed needs `--no-gpg-verify`."
     },
     {
       "id": "app",
@@ -66,13 +66,13 @@
         "app": "org.example.{app}",
         "scope": "system"
       },
-      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
+      "ifNotMet": "`flatpak remotes --show-details` and `flatpak list --app --columns=application,installation` show what exists. `--user` means your own set, and without it the whole system. A remote that is not signed needs `--no-gpg-verify`."
     },
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
       "label": "The SSH server is still installed",
-      "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
+      "ifNotMet": "openssh-server was removed. Read the list `dnf` prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },
@@ -81,19 +81,20 @@
   ],
   "learningObjectives": [
     "Add a Flatpak remote",
+    "Find an app in a remote",
     "Install a Flatpak app for the whole system"
   ],
   "hints": [
     "Flatpak is a second way to install apps. It is a package of its own and starts with no remotes (places to get apps from).",
-    "Look at flatpak remote-add and flatpak install.",
-    "An unsigned repository needs --no-gpg-verify. System-wide changes need sudo.",
-    "sudo flatpak remote-add --no-gpg-verify {remote} http://repo.lab.example.com/flatpak, then sudo flatpak install {remote} org.example.{app}"
+    "Look at `flatpak remote-add`, `flatpak remote-ls` and `flatpak install`.",
+    "An unsigned repository needs `--no-gpg-verify`. System-wide changes need sudo. `remote-ls` with the name of the remote lists its apps with their full IDs.",
+    "sudo flatpak remote-add --no-gpg-verify {remote} http://repo.lab.example.com/flatpak ; flatpak remote-ls {remote} ; sudo flatpak install {remote} org.example.{app}"
   ],
   "rootCause": "Flatpak was not installed and had no remote.",
   "takeaways": [
-    "Without --user, remote-add and install work on the whole system.",
-    "flatpak remotes and flatpak list show what you set up.",
-    "Prove it: how do you know everyone gets it, not only you? flatpak remotes --system and flatpak list --system --app."
+    "Without `--user`, remote-add and install work on the whole system.",
+    "`flatpak remotes` and `flatpak list` show what you set up.",
+    "Prove it: how do you know everyone gets it, not only you? `flatpak remotes --system` and `flatpak list --system --app`."
   ],
   "cause": "Flatpak had not been set up",
   "causeOthers": [
@@ -104,6 +105,7 @@
   "solution": [
     "sudo dnf install -y flatpak",
     "sudo flatpak remote-add --no-gpg-verify {remote} http://repo.lab.example.com/flatpak",
+    "flatpak remote-ls {remote}",
     "sudo flatpak install -y {remote} org.example.{app}"
   ]
 }

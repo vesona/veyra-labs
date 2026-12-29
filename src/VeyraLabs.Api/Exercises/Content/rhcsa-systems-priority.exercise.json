@@ -45,7 +45,7 @@
       "id": "nice",
       "type": "rhcsa_system_nice",
       "label": "{name} runs with niceness {nice} after a restart",
-      "ifNotMet": "A change to the running process is lost at the next start. Put the niceness in the service's unit, reload systemd and restart the service. systemctl cat shows what is in force.",
+      "ifNotMet": "A change to the running process is lost at the next start. Put the niceness in the service's unit, reload systemd and restart the service. `systemctl cat` shows what is in force.",
       "args": {
         "name": "{name}",
         "nice": "{nice}"
@@ -55,7 +55,7 @@
       "id": "running",
       "type": "rhcsa_system_unit_on",
       "label": "{name} is running and starts at boot",
-      "ifNotMet": "The service has to run now and start at boot: systemctl status shows both.",
+      "ifNotMet": "The service has to run now and start at boot: `systemctl status` shows both.",
       "args": {
         "unit": "{name}.service"
       },
@@ -69,14 +69,14 @@
   "hints": [
     "Niceness is how much a program gives way to others: a higher number means lower priority. A change to a running process is one thing. What happens to it at the next restart?",
     "The priority has to be part of the service. A unit can say which niceness it starts with.",
-    "Add Nice={nice} under [Service], in a drop-in folder /etc/systemd/system/{name}.service.d/. Then reload systemd and restart the service.",
+    "`sudo systemctl edit {name}` opens a small file with settings added to the unit. Niceness belongs under [Service]. A running service uses it only after a restart.",
     "sudo mkdir -p /etc/systemd/system/{name}.service.d && printf '[Service]\\nNice={nice}\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf && sudo systemctl daemon-reload && sudo systemctl restart {name}"
   ],
   "rootCause": "The service started with the normal priority because nothing in its unit said otherwise.",
   "takeaways": [
-    "renice lasts only as long as the process.",
-    "Nice= in a unit sets the priority at every start.",
-    "Prove it: how do you know the priority comes back after a restart? systemctl cat shows the setting; restart the service and look with ps -o pid,ni,cmd."
+    "`renice` lasts only as long as the process.",
+    "`Nice=` in a unit sets the priority at every start.",
+    "Prove it: how do you know the priority comes back after a restart? `systemctl cat` shows the setting; restart the service and look with `ps -o pid,ni,cmd`."
   ],
   "cause": "The unit set no priority, so every start used the normal one",
   "causeOthers": [

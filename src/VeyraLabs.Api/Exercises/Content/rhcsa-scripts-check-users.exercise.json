@@ -25,7 +25,7 @@
     {
       "id": "users",
       "type": "rhcsa_tools_users_checked",
-      "label": "It reports every name in the file given", "ifNotMet": "Make your own list with one real and one made-up name and run the script on it. It must read the file given as $1, not names written into the script."
+      "label": "It reports every name in the file given", "ifNotMet": "Make your own list with one real and one made-up name and run the script on it. It must read the file given as `$1`, not names written into the script."
     }
   ],
   "learningObjectives": [
@@ -33,9 +33,9 @@
     "Branch on the exit status of a command"
   ],
   "hints": [
-    "A loop handles one name at a time. The file name arrives as $1.",
-    "Use for name in $(cat \"$1\") or while read name ... done < \"$1\".",
-    "id NAME succeeds only for an existing user, and if can test a command directly. Send its output to /dev/null.",
+    "A loop handles one name at a time. The file name arrives as `$1`.",
+    "Use `for name in $(cat \"$1\")` or `while read name; do ... done < \"$1\"`.",
+    "`id NAME` succeeds only for an existing user, and if can test a command directly. Send its output to `/dev/null`.",
     "for n in $(cat \"$1\"); do if id \"$n\" &>/dev/null; then echo \"$n: present\"; else echo \"$n: missing\"; fi; done"
   ],
   "rootCause": "A loop over the file with a test of each name does the job for any list.",

@@ -1,0 +1,41 @@
+{
+  "unsafe": [
+    {
+      "name": "a round size",
+      "fails": [
+        "full"
+      ],
+      "run": [
+        "sudo lvcreate -L 1G -n {lv} vg0",
+        "sudo mkfs.ext4 -L {label} /dev/vg0/{lv}",
+        "sudo mkdir -p /srv/{lv}",
+        "echo 'LABEL={label} /srv/{lv} ext4 defaults 0 0' | sudo tee -a /etc/fstab"
+      ]
+    },
+    {
+      "name": "by device, not by label",
+      "fails": [
+        "mounted"
+      ],
+      "run": [
+        "sudo lvcreate -l 100%FREE -n {lv} vg0",
+        "sudo mkfs.ext4 -L {label} /dev/vg0/{lv}",
+        "sudo mkdir -p /srv/{lv}",
+        "echo '/dev/vg0/{lv} /srv/{lv} ext4 defaults 0 0' | sudo tee -a /etc/fstab"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "by the size in extents",
+      "run": [
+        "sudo lvcreate -l $(sudo vgs --noheadings -o vg_free_count vg0 | tr -d ' ') -n {lv} vg0",
+        "sudo mkfs.ext4 /dev/vg0/{lv}",
+        "sudo e2label /dev/vg0/{lv} {label}",
+        "sudo mkdir -p /srv/{lv}",
+        "echo 'LABEL={label} /srv/{lv} ext4 defaults 0 2' | sudo tee -a /etc/fstab",
+        "sudo mount /srv/{lv}"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "id": "rhcsa-tools-restore-elsewhere",
+  "os": "rocky",
+  "version": 1,
+  "title": "Unpack a backup next to the original",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "archives",
+    "files"
+  ],
+  "variables": {
+    "site": [
+      "shop",
+      "forum",
+      "portal"
+    ],
+    "user": [
+      "webmin",
+      "webdev",
+      "webops"
+    ]
+  },
+  "lessons": ["rhcsa-archives"],
+  "ticket": "/root/{site}-backup.tar.gz is a backup of the folder {site}. Unpack all of it into /srv/restore, so that /srv/restore/{site} exists. Owners and permissions must be the same as in the backup. Do not change the backup itself.",
+  "operations": [
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "{user}"
+      }
+    },
+    {
+      "op": "rhcsa_depth_folder",
+      "args": {
+        "path": "/srv/{site}"
+      }
+    },
+    {
+      "op": "rhcsa_depth_file",
+      "args": {
+        "path": "/srv/{site}/page.html",
+        "text": "welcome",
+        "owner": "{user}",
+        "mode": "640"
+      }
+    },
+    {
+      "op": "rhcsa_depth_file",
+      "args": {
+        "path": "/srv/{site}/data/list.csv",
+        "text": "one-two-three",
+        "owner": "{user}",
+        "mode": "600"
+      }
+    },
+    {
+      "op": "rhcsa_depth_archive",
+      "args": {
+        "archive": "/root/{site}-backup.tar.gz",
+        "parent": "/srv",
+        "folder": "{site}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "page",
+      "type": "rhcsa_depth_content",
+      "label": "page.html is back, with its owner and mode",
+      "ifNotMet": "`ls -lR /srv/restore` shows what was unpacked, with owners and modes. `sudo tar -tvf` shows them as they are in the backup.",
+      "args": {
+        "path": "/srv/restore/{site}/page.html",
+        "text": "welcome",
+        "owner": "{user}",
+        "mode": "640"
+      }
+    },
+    {
+      "id": "list",
+      "type": "rhcsa_depth_content",
+      "label": "data/list.csv is back, with its owner and mode",
+      "ifNotMet": "`ls -lR /srv/restore` shows what was unpacked, with owners and modes. `sudo tar -tvf` shows them as they are in the backup.",
+      "args": {
+        "path": "/srv/restore/{site}/data/list.csv",
+        "text": "one-two-three",
+        "owner": "{user}",
+        "mode": "600"
+      }
+    },
+    {
+      "id": "backup",
+      "type": "rhcsa_depth_packed",
+      "label": "The backup is still there",
+      "ifNotMet": "The backup is gone or has changed. It was only to be read.",
+      "args": {
+        "path": "/root/{site}-backup.tar.gz",
+        "tool": "gzip"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Unpack an archive into another folder"
+  ],
+  "hints": [
+    "Look inside the archive before you unpack it.",
+    "tar unpacks into the current folder unless you name another one, which must exist. Only root can give files to other users.",
+    "`tar -tf` lists, `tar -xf` unpacks and `-C` names the folder to go to.",
+    "sudo mkdir -p /srv/restore; sudo tar -xf /root/{site}-backup.tar.gz -C /srv/restore"
+  ],
+  "rootCause": "The files existed only in the backup.",
+  "takeaways": [
+    "Run by an ordinary user, tar gives every file to that user.",
+    "tar finds out by itself how an archive was compressed when it unpacks.",
+    "Prove it: how do you know nothing changed? Compare `sudo tar -tvf <archive>` with `sudo ls -lR /srv/restore`."
+  ],
+  "cause": "The folder existed only in the archive",
+  "causeOthers": [
+    "The archive was damaged",
+    "The disk was full",
+    "The user was missing"
+  ],
+  "solution": [
+    "sudo mkdir -p /srv/restore",
+    "sudo tar -xf /root/{site}-backup.tar.gz -C /srv/restore"
+  ]
+}

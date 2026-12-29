@@ -31,7 +31,7 @@
     {
       "id": "soft",
       "type": "rhcsa_tools_link_to",
-      "label": "{link} is a soft link to /srv/data", "ifNotMet": "ls -l shows where a soft link points. The order is what exists first, then the new name.",
+      "label": "{link} is a soft link to /srv/data", "ifNotMet": "`ls -l` shows where a soft link points. The order is what exists first, then the new name.",
       "args": {
         "path": "/home/student/{link}",
         "target": "/srv/data"
@@ -40,7 +40,7 @@
     {
       "id": "hard",
       "type": "rhcsa_tools_hard_link",
-      "label": "{keep} is a second name of prices.csv", "ifNotMet": "ls -li on both files shows their numbers. Two names of one file share a number. A copy or a soft link does not.",
+      "label": "{keep} is a second name of prices.csv", "ifNotMet": "`ls -li` on both files shows their numbers. Two names of one file share a number. A copy or a soft link does not.",
       "args": {
         "path": "/root/{keep}",
         "of": "/srv/data/prices.csv"
@@ -53,15 +53,15 @@
   ],
   "hints": [
     "One command makes both kinds of link.",
-    "The command is ln. Without an option it makes a hard link. /root needs sudo.",
-    "The order is what exists first, then the new name. ln -s makes a soft link.",
+    "The command is `ln`. Without an option it makes a hard link. `/root` needs sudo.",
+    "The order is what exists first, then the new name. `ln -s` makes a soft link.",
     "ln -s /srv/data ~/{link} ; sudo ln /srv/data/prices.csv /root/{keep}"
   ],
   "rootCause": "Nothing was broken: the links did not exist yet.",
   "takeaways": [
-    "ln TARGET NAME: what exists comes first.",
+    "`ln TARGET NAME`: what exists comes first.",
     "A hard link cannot point to a folder; a soft link can.",
-    "Prove it: how do you know which kind each is? ls -l shows where a soft link points, and ls -li shows that hard links share a number."
+    "Prove it: how do you know which kind each is? `ls -l` shows where a soft link points, and `ls -li` shows that hard links share a number."
   ],
   "solution": [
     "ln -s /srv/data ~/{link}",

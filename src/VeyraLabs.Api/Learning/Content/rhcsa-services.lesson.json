@@ -15,7 +15,7 @@
       "title": "Units and states",
       "text": [
         "A **service** is a program that runs in the background. **systemd** is the first process on the system, and it starts and watches the others. Each thing it manages is a **unit**; a service is a unit ending in `.service`. `systemctl` is the command you use to control it.",
-        "`systemctl status NAME` shows whether it is loaded, whether it starts at boot, whether it runs now, its main process number and its last log lines. Press `q` to leave the viewer. `is-active` and `is-enabled` give one-word answers."
+        "`systemctl status NAME` shows whether it is loaded, whether it starts at boot, whether it runs now, its main process number and its last log lines. Press `q` to leave the viewer. `is-active` and `is-enabled` give one-word answers. With `--quiet` they print nothing and answer with the exit status alone, which suits scripts."
       ],
       "walk": [
         {
@@ -59,10 +59,44 @@
       ]
     },
     {
+      "title": "A service of your own",
+      "text": [
+        "Any program can become a service. Write a file ending in `.service` in `/etc/systemd/system`, run `sudo systemctl daemon-reload`, then enable and start it.",
+        "`ExecStart=` is the program, with its full path. `User=` names the account it runs as; without that line it runs as root. Give a job only the rights it needs. `WantedBy=multi-user.target` under `[Install]` is what `enable` uses: without an `[Install]` part, the service cannot be set to start with the server."
+      ],
+      "walk": [
+        {
+          "command": "systemctl cat greeter.service",
+          "output": "# /etc/systemd/system/greeter.service\n[Unit]\nDescription=Greeter\n\n[Service]\nExecStart=/usr/bin/sleep infinity\nUser=student\n\n[Install]\nWantedBy=multi-user.target",
+          "note": "`sleep` stands in for a real program here."
+        },
+        {
+          "command": "sudo systemctl daemon-reload\nsudo systemctl enable --now greeter\nps -o user,cmd -C sleep",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/greeter.service' → '/etc/systemd/system/greeter.service'.\nUSER     CMD\nstudent  /usr/bin/sleep infinity",
+          "note": "It runs as `student`, not as root."
+        }
+      ]
+    },
+    {
+      "title": "Change one setting of a service",
+      "text": [
+        "Do not edit a unit file that came with a package: an update can replace it. Add a **drop-in** instead, a small file that holds just the lines you change, under the heading they belong to, such as `[Service]`.",
+        "`sudo systemctl edit NAME` opens an editor for it. Type between the two comment lines at the top; what stands below the second one is thrown away. It is saved as `override.conf` in `/etc/systemd/system/NAME.service.d/`. You can also make that folder and a file ending in `.conf` yourself, and then run `sudo systemctl daemon-reload`.",
+        "Either way, restart the service so that it runs with the new setting. `man systemd.service` and `man systemd.exec` list the settings."
+      ],
+      "walk": [
+        {
+          "command": "systemctl cat ticker",
+          "output": "# /etc/systemd/system/ticker.service\n[Unit]\nDescription=Ticker\n[Service]\nExecStart=/usr/local/bin/ticker.sh\n[Install]\nWantedBy=multi-user.target\n\n# /etc/systemd/system/ticker.service.d/override.conf\n[Service]\nRestart=on-failure",
+          "note": "The unit first, then the drop-in. `Restart=on-failure` starts the program again when it crashes."
+        }
+      ]
+    },
+    {
       "title": "When a service will not start",
       "text": [
         "Run `systemctl status NAME`, then `journalctl -u NAME` for the whole story. Read the first error, not the last summary line. A bad path, a typo in a config file, a port already taken and SELinux are common causes.",
-        "After you edit a unit file, run `sudo systemctl daemon-reload` so systemd reads it again, then restart. `systemctl cat NAME` shows the file in use, and `systemctl edit NAME` adds your own override without touching the package's file."
+        "After you edit a unit file, run `sudo systemctl daemon-reload` so systemd reads it again, then restart. `systemctl cat NAME` shows the file in use."
       ],
       "walk": [
         {
@@ -130,5 +164,5 @@
       "why": "Stop acts on the present. The boot setting did not change."
     }
   ],
-  "practice": ["rhcsa-systems-cpu-hog", "rhcsa-systems-journal-errors"]
+  "practice": ["rhcsa-deploy-first-service", "rhcsa-systems-cpu-hog", "rhcsa-systems-journal-errors"]
 }

@@ -1,0 +1,30 @@
+{
+  "fix": [
+    {
+      "name": "cut out of the journal",
+      "run": [
+        "sudo journalctl -p err -t {name} --since \"$(date -d yesterday +%F) {from}\" --until \"$(date -d yesterday +%F) {to}\" -o cat | grep -oE '[0-9]+$' | sudo tee /root/{file}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "the newest error",
+      "fails": [
+        "answer"
+      ],
+      "run": [
+        "sudo journalctl -t {name} -p err -n 1 -o cat | grep -oE '[0-9]+$' | sudo tee /root/{file}"
+      ]
+    },
+    {
+      "name": "every error of yesterday",
+      "fails": [
+        "answer"
+      ],
+      "run": [
+        "sudo journalctl -t {name} -p err --since yesterday --until today -o cat | grep -oE '[0-9]+$' | sudo tee /root/{file}"
+      ]
+    }
+  ]
+}

@@ -4,10 +4,32 @@
       "name": "mounted by hand only",
       "run": [
         "sudo mkdir /mnt/{share}",
-        "sudo mount -t nfs serverb:/shares/{share} /mnt/{share}"
+        "sudo mount -t nfs -o ro serverb:/export/{team}/{share} /mnt/{share}"
       ],
       "fails": [
-        "mounted"
+        "mounted",
+        "readonly"
+      ]
+    },
+    {
+      "name": "files can still be changed",
+      "run": [
+        "sudo mkdir /mnt/{share}",
+        "echo 'serverb:/export/{team}/{share} /mnt/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo mount -a"
+      ],
+      "fails": [
+        "readonly"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "more options, and the type nfs4",
+      "run": [
+        "sudo mkdir -p /mnt/{share}",
+        "echo 'serverb:/export/{team}/{share} /mnt/{share} nfs4 defaults,ro,_netdev 0 0' | sudo tee -a /etc/fstab",
+        "sudo mount /mnt/{share}"
       ]
     }
   ]

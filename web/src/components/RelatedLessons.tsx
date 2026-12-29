@@ -3,9 +3,9 @@ import { useApi } from '../lib/api'
 import type { LessonList } from '../lib/lessons'
 
 /** After a problem is checked: the lessons that teach what it was about. */
-export default function RelatedLessons({ exerciseId }: { exerciseId: string }) {
+export default function RelatedLessons({ exerciseId, also = [] }: { exerciseId: string; also?: string[] }) {
   const { data } = useApi<LessonList>('/api/lessons')
-  const lessons = data?.lessons.filter((l) => l.practice.includes(exerciseId)) ?? []
+  const lessons = data?.lessons.filter((l) => l.practice.includes(exerciseId) || also.includes(l.id)) ?? []
   if (lessons.length === 0) return null
   return (
     <p className="mt-2 text-sm">

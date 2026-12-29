@@ -1,0 +1,33 @@
+{
+  "fix": [
+    {
+      "name": "a file that is read earlier",
+      "run": [
+        "echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/01-keys-only.conf",
+        "sudo systemctl restart sshd"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "a file that is read too late",
+      "fails": [
+        "off"
+      ],
+      "run": [
+        "echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/99-keys-only.conf",
+        "sudo systemctl reload sshd"
+      ]
+    },
+    {
+      "name": "keys turned off too",
+      "fails": [
+        "keys"
+      ],
+      "run": [
+        "printf 'PasswordAuthentication no\\nPubkeyAuthentication no\\n' | sudo tee /etc/ssh/sshd_config.d/01-keys-only.conf",
+        "sudo systemctl reload sshd"
+      ]
+    }
+  ]
+}

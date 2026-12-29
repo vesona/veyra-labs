@@ -27,7 +27,7 @@
         {
           "command": "flatpak remote-add --no-gpg-verify other file:///srv/flatrepo",
           "output": "error: Flatpak system operation ConfigureRemote not allowed for user",
-          "note": "An ordinary user tried to change the system set."
+          "note": "An ordinary user tried to change the system set. In a terminal, a user in `wheel` is first asked for a password; with the right one the change is made, without it you get this error."
         },
         {
           "command": "flatpak remote-add --user --no-gpg-verify mine file:///srv/flatrepo\nflatpak remotes",
@@ -138,5 +138,5 @@
       "why": "The name comes first, then the location."
     }
   ],
-  "practice": ["rhcsa-software-flatpak-system", "rhcsa-software-flatpak-user", "rhcsa-software-flatpak-cleanup"]
+  "practice": ["rhcsa-software-first-flatpak", "rhcsa-software-flatpak-system", "rhcsa-software-flatpak-user", "rhcsa-software-flatpak-cleanup"]
 }

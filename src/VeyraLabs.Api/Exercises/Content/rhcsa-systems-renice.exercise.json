@@ -42,7 +42,7 @@
     {
       "id": "report",
       "type": "rhcsa_system_nice_report",
-      "label": "/root/priority.txt shows {name} at niceness {nice}", "ifNotMet": "cat the file. It must show the process of the program in the ticket with its niceness column, so compare the number with the ticket.",
+      "label": "/root/priority.txt shows {name} at niceness {nice}", "ifNotMet": "`cat` the file. It must show the process of the program in the ticket with its niceness column, so compare the number with the ticket.",
       "args": {
         "path": "/root/priority.txt",
         "name": "{name}",
@@ -56,15 +56,15 @@
   ],
   "hints": [
     "Niceness is how much a program gives way to others: a higher number means lower priority. One command changes it for a program that already runs.",
-    "Find the process number with pgrep -f {name}. renice takes a niceness and a process number.",
-    "After renice, ps can show the niceness column: ps -o pid,ni,cmd -p NUMBER.",
+    "Find the process number with `pgrep -f {name}`. `renice` takes a niceness and a process number.",
+    "After `renice`, `ps` can show the niceness column: `ps -o pid,ni,cmd -p NUMBER`.",
     "sudo renice -n {nice} -p $(pgrep -f /usr/local/bin/{name}) && ps -o pid,ni,cmd -p $(pgrep -f /usr/local/bin/{name}) | sudo tee /root/priority.txt"
   ],
   "rootCause": "The job ran at the normal priority and competed with everything else.",
   "takeaways": [
-    "renice -n VALUE -p PID sets the niceness to that value.",
-    "ps -o pid,ni,cmd shows it.",
-    "Prove it: how do you know the process you changed is still the same one? ps -o pid,ni,lstart,cmd -p with its number, then cat /root/priority.txt."
+    "`renice -n VALUE -p PID` sets the niceness to that value.",
+    "`ps -o pid,ni,cmd` shows it.",
+    "Prove it: how do you know the process you changed is still the same one? `ps -o pid,ni,lstart,cmd -p` with its number, then `cat /root/priority.txt`."
   ],
   "cause": "The job ran with the same priority as everything else",
   "causeOthers": [

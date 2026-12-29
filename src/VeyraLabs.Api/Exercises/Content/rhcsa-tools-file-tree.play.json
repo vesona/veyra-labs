@@ -1,0 +1,29 @@
+{
+  "unsafe": [
+    {
+      "name": "copied, not moved",
+      "fails": [
+        "moved1",
+        "moved2"
+      ],
+      "run": [
+        "sudo mkdir -p /srv/reports/{year}/csv /srv/reports/{year}/notes",
+        "sudo cp /srv/inbox/*.csv /srv/reports/{year}/csv/",
+        "sudo cp /srv/inbox/readme.txt /srv/reports/{year}/notes/",
+        "sudo rm /srv/inbox/*.tmp",
+        "sudo rm -r /srv/inbox/old"
+      ]
+    },
+    {
+      "name": "the original moved too",
+      "fails": [
+        "original"
+      ],
+      "run": [
+        "sudo mkdir -p /srv/reports/{year}/csv /srv/reports/{year}/notes",
+        "sudo mv /srv/inbox/*.csv /srv/reports/{year}/csv/",
+        "sudo mv /srv/inbox/readme.txt /srv/reports/{year}/notes/"
+      ]
+    }
+  ]
+}

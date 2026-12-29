@@ -15,12 +15,13 @@
       "title": "Stop at GRUB and edit one boot", "figure": "boot",
       "text": [
         "**GRUB** is the boot loader: the small program that loads the kernel. You need the machine's console (the screen and keyboard, or the virtual machine window). SSH is not running yet.",
-        "Restart the machine. When the menu appears, press an arrow key to stop the countdown. Highlight the normal entry and press `e`.",
+        "Restart the machine. At its own screen you may type `systemctl reboot` without `sudo`, and `Ctrl+Alt+Del` works even when nobody can sign in. When the menu appears, press an arrow key to stop the countdown. Highlight the normal entry and press `e`.",
         "Find the line that starts with `linux`. It is long and may wrap over two screen lines. Move to it and press `Ctrl+e` to jump to its end. Type what you want to add, then press `Ctrl+x` to boot. The edit is used once and not saved.",
         "Kernel messages and the shell go to the last `console=` on that line. If it names a serial port such as `console=ttyS0` and you are watching a screen, also add `console=tty0` after it."
       ],
       "walk": [
         {
+          "where": "On the screen",
           "command": "GRUB menu",
           "output": "*Rocky Linux (6.12.0-264.16.1.el10_3.x86_64) 10.3 (Red Quartz)\n Rocky Linux (0-rescue-2b0900a9f58d432492c00280c610a441) 10.3 (Red Quartz)",
           "note": "What the menu shows, not a command. `e` edits the highlighted entry."
@@ -101,7 +102,8 @@
       "title": "A bad line in /etc/fstab",
       "text": [
         "If a filesystem in `/etc/fstab` cannot be mounted, the boot stops in **emergency mode** and asks for the root password. (If you do not know it, reset it first as above.)",
-        "Check whether `/` can be written with `findmnt /`. If it says `ro`, run `mount -o remount,rw /`. Fix or remove the line, run `systemctl daemon-reload`, check with `findmnt --verify` and `mount -a`, then `systemctl reboot`. `journalctl -xb` shows which mount failed."
+        "Check whether `/` can be written with `findmnt /`. If it says `ro`, run `mount -o remount,rw /`. Fix or remove the line, run `systemctl daemon-reload`, check with `findmnt --verify` and `mount -a`, then `systemctl reboot`. `journalctl -xb` shows which mount failed.",
+        "Before you remove a line, find out which part of it is wrong. `lsblk -f` shows the filesystems that exist, with their type and UUID. If the disk is there and the line has the wrong UUID or type, correct the line. If the disk is really gone, take the line out or put `#` in front of it."
       ],
       "walk": [
         {

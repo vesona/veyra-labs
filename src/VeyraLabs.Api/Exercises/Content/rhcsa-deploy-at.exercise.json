@@ -16,7 +16,7 @@
     "at",
     "scheduling"
   ],
-  "ticket": "The script /usr/local/bin/{name} has to run one time only, at {time}, as root. Schedule it. The service that runs one-time jobs has been switched off.",
+  "ticket": "The script /usr/local/bin/{name} has to run one time only, at {time}, as root. Schedule it. The service that runs one-time jobs is switched off. Start it, and make it start at every boot.",
   "variables": {
     "name": [
       "month-close",
@@ -53,7 +53,7 @@
         "time": "{time}",
         "path": "/usr/local/bin/{name}"
       },
-      "ifNotMet": "sudo atq lists each job with its time and owner, and sudo at -c with the job number shows its commands. systemctl is-enabled atd and is-active atd show whether the job service runs now and after a restart."
+      "ifNotMet": "`sudo atq` lists each job with its time and owner, and `sudo at -c` with the job number shows its commands. `systemctl is-enabled atd` and is-active atd show whether the job service runs now and after a restart."
     }
   ],
   "learningObjectives": [
@@ -63,14 +63,14 @@
   "hints": [
     "cron is for jobs that repeat. Another tool is made for jobs that run only once.",
     "at takes a time and reads the commands to run. Its service is atd.",
-    "Enable and start atd, then give the command to at through a pipe, as root. atq lists what is waiting.",
+    "Enable and start atd, then give the command to at through a pipe, as root. `atq` lists what is waiting.",
     "sudo systemctl enable --now atd && echo /usr/local/bin/{name} | sudo at {time}"
   ],
   "rootCause": "Nothing was scheduled, and the atd service was disabled.",
   "takeaways": [
-    "at TIME runs commands once; atq lists them and atrm removes one.",
+    "at TIME runs commands once; `atq` lists them and `atrm` removes one.",
     "Jobs wait until atd runs.",
-    "Prove it: how do you know the job will run? atq, at -c with its number, and systemctl is-enabled atd and systemctl is-active atd."
+    "Prove it: how do you know the job will run? `atq`, `at -c` with its number, and `systemctl is-enabled atd` and `systemctl is-active atd`."
   ],
   "cause": "Nothing was queued and the one-time job service was off",
   "causeOthers": [

@@ -59,15 +59,15 @@
   ],
   "hints": [
     "A running program can be told things without restarting it.",
-    "cat /usr/local/bin/{name} says which signal it waits for. pgrep or systemctl status finds its process.",
-    "It wants SIGUSR1. kill and pkill can send any signal, not only the one that ends a process.",
+    "`cat /usr/local/bin/{name}` says which signal it waits for. `pgrep` or `systemctl status` finds its process.",
+    "It wants SIGUSR1. kill and `pkill` can send any signal, not only the one that ends a process.",
     "sudo pkill -USR1 -f /usr/local/bin/{name}"
   ],
   "rootCause": "The program writes its report only when it receives SIGUSR1.",
   "takeaways": [
     "kill sends a signal, and not every signal ends a process.",
-    "pkill -f matches the whole command line, which helps with scripts.",
-    "Prove it: how do you know the report is new and the service never stopped? ls -l the report, and systemctl status for the time it started."
+    "`pkill -f` matches the whole command line, which helps with scripts.",
+    "Prove it: how do you know the report is new and the service never stopped? `ls -l` the report, and `systemctl status` for the time it started."
   ],
   "cause": "The report is written only when the program receives a certain signal",
   "causeOthers": [

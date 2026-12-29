@@ -14,6 +14,7 @@ public sealed record ExerciseSummary(string Id, string Title, string Category, i
 {
     /// <summary>It never asks for writing, whatever the setting says, so starting it offers no choice.</summary>
     public bool WritingOptional { get; init; }
+    public bool ComingSoon { get; init; }
 }
 
 public sealed record HintView(int Level, string Text, DateTimeOffset RequestedAt);
@@ -23,6 +24,7 @@ public sealed record Debrief(ScoreCard Card, string RootCause, string[] Learning
     QuestionResult[]? Questions = null)
 {
     public string[] Takeaways { get; init; } = [];
+    public string[] Lessons { get; init; } = [];
     public Approach[] Approaches { get; init; } = [];
     public Judgment[] Judgment { get; init; } = [];
     public CauseResult? Cause { get; init; }
@@ -62,6 +64,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
     public string? CountedUnder { get; init; }
     /// <summary>Set for a timed mock exam: its clock and tasks.</summary>
     public ExamView? Exam { get; init; }
+    /// <summary>A task missed last time, done again without hints, walkthrough or AI.</summary>
+    public bool BlindRetry { get; init; }
 }
 
 /// <summary>Whether a simulated server does what its ticket asks right now. No labels, which would give the cause away.</summary>
@@ -149,7 +153,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         // The ticket is previewed with the first variable values; each attempt gets its own.
         return library.All.Select(d => ExerciseLibrary.Instantiate(d, 0)).Select(d => new ExerciseSummary(d.Id, d.Title, d.Category,
             d.Difficulty, d.EstimatedMinutes, d.Ticket, d.Prerequisites, attempts[d.Id].Count(), attempts[d.Id].Any(a => a.Resolved),
-            attempts[d.Id].Max(a => a.Score), library.IsCustom(d.Id), Families.Tools(d), Families.Skills(d), d.Simulated) { WritingOptional = d.WritingOptional }).ToArray();
+            attempts[d.Id].Max(a => a.Score), library.IsCustom(d.Id), Families.Tools(d), Families.Skills(d), d.Simulated) { WritingOptional = d.WritingOptional, ComingSoon = d.ComingSoon }).ToArray();
     }
 
     public ProjectSummary[] Projects()

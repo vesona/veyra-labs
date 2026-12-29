@@ -15,13 +15,13 @@
       "title": "Event 1102",
       "text": [
         "Emptying the Security log writes **1102** into the new, empty log, whatever the audit settings. It names the account and its **logon id**, which leads back to the sign-in (4624) with the same id.",
-        "The command line is often `wevtutil cl Security`, visible in forwarded 4688 records (the local copy is erased with the log) or in event 1 from Sysmon, which has its own log ( an optional logging feature of Windows 11 and Server 2025, a separate download before that)."
+        "The command line is often `wevtutil cl Security`. If command lines are being recorded, it is in forwarded 4688 records (the local copy is erased with the log). If Sysmon is on, it is also in Sysmon event 1, which goes to a separate log. Sysmon is an optional logging feature of Windows 11 and Server 2025, and a separate download before that."
       ]
     },
     {
       "title": "What survives",
       "text": [
-        "Records already sent to a **log collector** cannot be removed from the server that made them. That is why organizations forward logs, and why the time of a 1102 is where to start reading, not where the evidence ends.",
+        "Clearing a server's log does not touch the records it already sent to a **log collector**. That is why organizations forward logs, and why the time of a 1102 is where to start reading, not where the evidence ends.",
         "Administrators clear logs too. Ask who, from which address, at what hour, and whether it was planned."
       ]
     }
@@ -47,7 +47,7 @@
         "Only failed sign-ins",
         "Only DNS records"
       ],
-      "why": "Copies on the collector are out of reach of the cleared server."
+      "why": "Clearing the server's log does not touch the copies on the collector."
     },
     {
       "id": "who",

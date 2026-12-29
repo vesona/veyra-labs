@@ -12,8 +12,8 @@
       "title": "Start at the computer itself",
       "text": [
         "Check the simple things first: is the cable in, or is Wi-Fi on and joined to the right network? Is flight mode off?",
-        "Then run `ipconfig /all` in a terminal. It shows each network adapter with its address, subnet mask, **gateway** (the router that leads out) and **DNS servers** (which turn names into addresses).",
-        "An address starting `169.254.` means the PC asked for an address and got no answer, so it made one up. Look at the cable, the Wi-Fi, or the service that hands out addresses (**DHCP**). `ipconfig /renew` asks again. PowerShell is the window where you type commands on Windows."
+        "Then run `ipconfig /all` in a terminal, such as PowerShell, where you type commands on Windows. It shows each network adapter with its address, subnet mask, **gateway** (the router that leads out) and **DNS servers** (which turn names into addresses).",
+        "An address starting `169.254.` means the PC asked for an address and got no answer, so it made one up. Look at the cable, the Wi-Fi, or the service that hands out addresses (**DHCP**). `ipconfig /renew` asks again."
       ]
     },
     {

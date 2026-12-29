@@ -28,13 +28,13 @@
       "title": "A returned message",
       "text": [
         "A server that cannot deliver sends a report back. Read it: it usually names the address and a reason code.",
-        "A code starting **4** means try again later, and the server does that by itself. A code starting **5** means it will not work as it is, such as an address that does not exist. Fix the cause before sending again."
+        "A code starting **4** means a temporary problem. The sending server tries again by itself, often for days. If it has given up, send the message again later. A code starting **5** means it will not work as it is, such as an address that does not exist. Fix the cause before sending again."
       ]
     },
     {
       "title": "Arriving as spam",
       "text": [
-        "A domain publishes in DNS which servers may send its mail. This record is called **SPF**. Mail from a server that is not listed may be marked as spam or refused. A new mail service that was never added to the record is a common cause. Two more records matter: **DKIM**, a signature showing the message really came through your domain, and **DMARC**, which tells receivers what to do when the checks fail. Set up all three for a new sending service."
+        "A domain publishes in DNS which servers may send its mail. This record is called **SPF**. Mail from a server that is not listed may be marked as spam or refused. A new mail service that was never added to the record is a common cause. Two more records matter: **DKIM**, a signature showing that your domain stands behind the message and that it was not changed on the way, and **DMARC**, which tells receivers what to do when the checks fail. Set up all three for a new sending service."
       ]
     },
     {

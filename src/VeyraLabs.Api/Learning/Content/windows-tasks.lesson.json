@@ -40,14 +40,14 @@
     {
       "title": "The account",
       "text": [
-        "The task has only its account's rights, on this computer and across the network. It also lacks your mapped drive letters, because those belong to the sign-in that made them, so use the full network path. A task saved with \"Do not store password\" cannot use the network at all, such as `\\\\server\\share`.",
+        "The task has only its account's rights, on this computer and across the network. When it runs outside your own sign-in, it also lacks your mapped drive letters, because those belong to the sign-in that made them, so use the full network path. A task saved with \"Do not store password\" cannot use its account on other computers, such as for `\\\\server\\share`.",
         "A task can be set to run whether or not the user is signed in, or only while they are. One that works when you watch and fails at night often differs in exactly this."
       ]
     },
     {
       "title": "Did it work?",
       "text": [
-        "`Get-ScheduledTaskInfo` shows the last run time, the last result and the next run. A result of **0** means the program ended without reporting a problem. Other numbers are error codes from Windows or from the program.",
+        "`Get-ScheduledTaskInfo` shows the last run time, the last result and the next run. A result of **0** means the program ended without reporting a problem. Other numbers come from Windows or from the program. Most are error codes, but `267009` means the task is running now, and `267011` that it has not run yet.",
         "A result of 0 is not proof. Look for what the task should have made: the file, its date and what is in it. After a change, `Start-ScheduledTask` runs it now, so you do not wait until tomorrow."
       ],
       "walk": [

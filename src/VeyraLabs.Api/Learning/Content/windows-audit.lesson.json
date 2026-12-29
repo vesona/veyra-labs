@@ -35,7 +35,7 @@
     {
       "title": "Who sets the policy",
       "text": [
-        "On a single computer you set it locally. In a domain it normally comes from **Group Policy**, which applies again at each refresh and replaces what you typed by hand. Change it where it is set.",
+        "On a single computer you set it locally. In a domain it normally comes from **Group Policy**, which is applied again from time to time and replaces what you typed by hand. Change it where it is set.",
         "Some events need more than auditing. A new process is recorded as event 4688 when process creation auditing is on, and its command line is included only with a further policy setting. Command lines can hold passwords, so think about who reads the log."
       ]
     },
@@ -98,7 +98,7 @@
     {
       "id": "domain",
       "prompt": "A local audit setting keeps changing back on a domain server. What is the likely reason?",
-      "answer": "A Group Policy sets it again at each refresh",
+      "answer": "A Group Policy keeps setting it again",
       "wrong": [
         "Local audit settings only last until the next person signs in",
         "The Security log has grown too large",

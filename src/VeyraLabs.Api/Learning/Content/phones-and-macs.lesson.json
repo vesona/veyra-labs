@@ -19,7 +19,7 @@
     {
       "title": "On a Mac",
       "text": [
-        "**System Settings** holds most controls. **Activity Monitor** shows what uses the processor and memory, **Disk Utility** checks drives, and **Console** shows logs. The Terminal is a Unix shell, so `ls`, `ping` and `ssh` work much as on Linux.",
+        "**System Settings** holds most controls. **Activity Monitor** shows what uses the processor and memory, **Disk Utility** checks drives, and **Console** shows logs. The Terminal app opens a Unix shell, so `ls`, `ping` and `ssh` work much as on Linux.",
         "Saved passwords sit in the **keychain**. **Time Machine** makes backups, and **FileVault** encrypts the disk: keep its recovery key somewhere safe."
       ]
     },

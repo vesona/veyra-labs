@@ -26,7 +26,7 @@
     {
       "title": "Connected, and still nothing",
       "text": [
-        "Check the name and the address separately. If the server answers by address and not by name, the PC is asking the wrong DNS server while the VPN is on.",
+        "Check the name and the address separately. If the server answers by address and not by name, the PC is usually asking the wrong DNS server while the VPN is on.",
         "In a **split tunnel**, only company traffic goes through the VPN. In a **full tunnel**, everything does. That explains why a home printer or the web may stop when the VPN is on."
       ]
     },
@@ -87,7 +87,7 @@
         "A DNS record that points to the printer",
         "A certificate that the printer does not trust"
       ],
-      "why": "In a full tunnel, local traffic is sent to the company too, or blocked."
+      "why": "With a full tunnel, traffic for the home network can be sent to the company too, or blocked."
     },
     {
       "id": "safe",

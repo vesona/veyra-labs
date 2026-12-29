@@ -42,7 +42,7 @@
     {
       "title": "Find what grew",
       "text": [
-        "`Get-ChildItem -Recurse -File` piped to `Sort-Object Length -Descending` lists the largest files. Also look at when they changed: what grew recently is more telling than what has always been large.",
+        "`Get-ChildItem -Recurse -File` piped to `Sort-Object Length -Descending` lists files, largest first. It leaves out hidden files. Also look at when they changed: what grew recently is more telling than what has always been large.",
         "Size says nothing about whether a file is needed. Data, audit records and backups are often the largest and the ones to keep. Ask what writes a file and who reads it."
       ]
     },

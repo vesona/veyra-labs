@@ -153,6 +153,9 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
         var question = person.Questions.FirstOrDefault(q => q.Id == request.Topic);
         var text = question?.Text ?? (request.Text ?? "").ReplaceLineEndings(" ").Trim();
         if (text.Length is 0 or > MaximumQuestion) throw new LabException($"Ask in up to {MaximumQuestion} characters.");
+        // An offered question typed as it is written is that question, whatever words it shares with others.
+        question ??= Exact(person, text);
+        if (question is null && await NowWorksAsync(id, exercise, attempt.Seed, person, text) is { } works) question = works;
         question ??= await MatchTypedAsync(person, text, cancel);
 
         var answer = question is null ? NoAnswer(exercise, person)
@@ -160,6 +163,26 @@ public sealed class People(AttemptService attempts, Store store, AiClient ai)
         store.AddEvent(id, AskedPrefix + person.Name, $"{text}\n{answer}");
         return List(id);
     }
+
+    public static PersonQuestion? Exact(Person person, string text)
+    {
+        static string Plain(string s) => new([.. s.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant)]);
+        var typed = Plain(text);
+        return typed.Length == 0 ? null : person.Questions.FirstOrDefault(q => Plain(q.Text) == typed);
+    }
+
+    /// <summary>"Is it still stuck?" after the fix: whoever can try it answers with how it is now, not how it was.</summary>
+    private async Task<PersonQuestion?> NowWorksAsync(string id, ExerciseDefinition exercise, int seed, Person person, string text)
+    {
+        if (!AsksHowItIsNow(text) || person.Questions.FirstOrDefault(q => q.Again) is not { } attempt) return null;
+        var written = ExerciseLibrary.Instantiate(exercise, seed).Interview!.AllQuestions().Single(q => q.Id == attempt.Id);
+        var failing = await attempts.FailingAsync(id, written.NotYet.Select(n => n.Check).ToArray());
+        return written.NotYet.Any(n => failing.Contains(n.Check)) ? null : attempt;
+    }
+
+    public static bool AsksHowItIsNow(string text) =>
+        text.Split([' ', ',', '.', '?', '!'], StringSplitOptions.RemoveEmptyEntries)
+            .Any(word => word.ToLowerInvariant() is "now" or "still" or "yet");
 
     /// <summary>What somebody says after trying it: the server is checked now, so their answer follows what was done.</summary>
     private async Task<string> TriedAsync(string id, ExerciseDefinition exercise, int seed, string question)

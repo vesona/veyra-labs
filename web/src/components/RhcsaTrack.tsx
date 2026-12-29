@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { post, useApi, type Attempt, type Exercise } from '../lib/api'
 import type { LessonList } from '../lib/lessons'
@@ -41,6 +42,19 @@ function paceText({ left, available, state, starts }: Pace) {
   return `${begin}The plan fits. It needs ${days(left)}, and you have time for ${available} before the exam.`
 }
 
+/** A date box. While a year is being typed it passes through years such as 0002, which are not sent on. */
+function DateBox({ value, change }: { value: string; change: (date: string) => void }) {
+  const [typed, setTyped] = useState(value)
+  useEffect(() => setTyped(value), [value])
+  return (
+    <input type="date" value={typed} onChange={(e) => {
+      const date = e.target.value
+      setTyped(date)
+      if (!date || date >= '2000') change(date)
+    }} />
+  )
+}
+
 /** The learner's own dates and hours. They are settings, shown here where they matter. */
 function Dates({ saved }: { saved: () => void }) {
   const { prefs, set, saved: written } = usePrefs()
@@ -52,8 +66,8 @@ function Dates({ saved }: { saved: () => void }) {
   return (
     <Fold id="study-dates" title={prefs.examDate ? `Exam on ${dayName(prefs.examDate)}` : 'Set your exam date and hours'} titleClassName="text-sm">
       <div className="flex flex-wrap gap-x-5 gap-y-2 py-2 text-sm">
-        <label className="flex flex-col">Start date<input type="date" value={prefs.studyStart} onChange={(e) => change({ studyStart: e.target.value })} /></label>
-        <label className="flex flex-col">Exam date, if you have one<input type="date" value={prefs.examDate} onChange={(e) => change({ examDate: e.target.value })} /></label>
+        <label className="flex flex-col">Start date<DateBox value={prefs.studyStart} change={(studyStart) => change({ studyStart })} /></label>
+        <label className="flex flex-col">Exam date, if you have one<DateBox value={prefs.examDate} change={(examDate) => change({ examDate })} /></label>
         <label className="flex flex-col">Hours a day<input type="number" min={0} max={16} step={0.5} className="w-24" value={prefs.studyHours || ''}
           onChange={(e) => change({ studyHours: Math.min(16, Math.max(0, Math.round(Number(e.target.value) * 2) / 2)) })} /></label>
       </div>

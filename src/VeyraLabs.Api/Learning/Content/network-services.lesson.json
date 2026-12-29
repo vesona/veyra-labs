@@ -28,7 +28,7 @@
     {
       "title": "One switch, several networks",
       "text": [
-        "A **switch** learns which hardware (MAC) address is on which port and sends frames for it only there. Broadcasts, and frames for addresses it has not learned yet, go to every port in that network. A **VLAN** splits one switch into separate networks, so that guests, phones and servers do not hear each other.",
+        "A **switch** learns which hardware (MAC) address is on which port and sends frames for it only there. Broadcasts, and frames for addresses it has not learned yet, go to every other port in that network. A **VLAN** splits one switch into separate networks, so that guests, phones and servers do not hear each other.",
         "A **trunk** link carries several VLANs between switches, the frames of each marked with its number (one VLAN, the native one, may be left unmarked). Traffic from one VLAN to another has to be routed, by a router or a switch that can also route."
       ]
     },

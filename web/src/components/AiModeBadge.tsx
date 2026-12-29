@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useApi } from '../lib/api'
+import { useAiReady } from '../lib/models'
 import { Badge } from './ui'
 
 type Mode = { badge: string; locked: boolean; why: string }
@@ -14,6 +15,9 @@ export default function AiModeBadge({ attemptId, always }: { attemptId: string; 
     const timer = setInterval(reload, 4000)
     return () => clearInterval(timer)
   }, [reload])
+  // With no AI set up there is nothing to unlock. An exam or a retry still says that it is worked without help.
+  const { ready } = useAiReady()
+  if (!ready && !data?.badge.match(/Exam|Retry/)) return null
   // Other problems keep the lab partner as it is, so they have nothing to announce.
   if (!data || (!always && data.badge === 'AI: Concept')) return null
   return (

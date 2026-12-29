@@ -7,7 +7,7 @@ import { Alert, Button } from './ui'
 type Person = { id: 'user' | 'manager'; name: string; role: string; questions: { id: string; text: string; again?: boolean }[]; asked: { question: string; answer: string; learned?: string }[] }
 
 /** The people behind the ticket. Their answers are written with the problem; a model only matches typed questions to them. */
-export default function TicketPeople({ attempt, startOpen, work = 'ticket' }: { attempt: string; startOpen?: boolean; work?: 'ticket' | 'task' }) {
+export default function TicketPeople({ attempt, startOpen }: { attempt: string; startOpen?: boolean }) {
   const { data } = useApi<Person[]>(`/api/attempts/${attempt}/people`)
   const [latest, setLatest] = useState<Person[]>()
   const people = latest ?? data
@@ -15,7 +15,7 @@ export default function TicketPeople({ attempt, startOpen, work = 'ticket' }: { 
   const known = [...new Set(people.flatMap((p) => p.asked.map((a) => a.learned).filter(Boolean)))]
   // Where asking is the job the panel starts open, so it has its own remembered state.
   return (
-    <Fold id={startOpen ? 'ticket-people-note' : 'ticket-people'} defaultOpen={startOpen} title={`Ask the people behind the ${work}`}>
+    <Fold id={startOpen ? 'ticket-people-note' : 'ticket-people'} defaultOpen={startOpen} title="Ask the people behind the ticket">
       {people.map((p) => <One key={p.id} person={p} attempt={attempt} answered={setLatest} />)}
       {known.length > 0 && (
         <div className="mt-5 border-t border-line pt-3">

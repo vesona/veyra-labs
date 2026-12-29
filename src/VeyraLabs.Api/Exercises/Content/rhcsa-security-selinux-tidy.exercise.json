@@ -22,6 +22,7 @@
       "9555"
     ]
   },
+  "lessons": ["rocky-selinux-ports", "rocky-selinux"],
   "ticket": "An old application is gone, but what was allowed for it is still allowed. The web server must no longer be able to make any network connection it likes, and TCP port {port} must no longer count as a web port. Keep SELinux enforcing. Both changes must survive a restart.",
   "operations": [
     {
@@ -86,15 +87,15 @@
   ],
   "hints": [
     "One of these is an on and off switch, the other is a list of ports.",
-    "getsebool -a lists the switches. semanage port lists the ports, shows your own additions with -C, and can delete them.",
-    "setsebool needs -P to last. semanage port -d takes the same type and protocol as the addition did.",
+    "`getsebool -a` lists the switches. `semanage port` lists the ports, shows your own additions with `-C`, and can delete them.",
+    "`setsebool` needs `-P` to last. `semanage port -d` takes the same type and protocol as the addition did.",
     "sudo setsebool -P httpd_can_network_connect off; sudo semanage port -d -t http_port_t -p tcp {port}"
   ],
   "rootCause": "Permissions given for an old application were never taken back.",
   "takeaways": [
-    "semanage port -l -C and semanage boolean -l -C show only what differs from the defaults.",
+    "`semanage port -l -C` and `semanage boolean -l -C` show only what differs from the defaults.",
     "Default port labels cannot be deleted, only the ones somebody added.",
-    "Prove it: how do you know both are gone for good? getsebool and semanage port -l -C, and again after a restart."
+    "Prove it: how do you know both are gone for good? `getsebool` and `semanage port -l -C`, and again after a restart."
   ],
   "cause": "Old SELinux permissions were still in place",
   "causeOthers": [

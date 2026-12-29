@@ -28,6 +28,7 @@
       "05:45"
     ]
   },
+  "lessons": ["rhcsa-timers"],
   "ticket": "Run /usr/local/bin/{name} at {time}, Monday to Friday, with a systemd timer. If the server was off at that time, the job must run once as soon as it is back. The timer must be active after every restart.",
   "operations": [
     {
@@ -55,15 +56,15 @@
   ],
   "hints": [
     "You need two unit files: one says what to run, the other says when.",
-    "Read man systemd.timer for the setting that catches up, and man systemd.time for how to write days and times.",
-    "OnCalendar takes days as Mon..Fri followed by a time. Persistent=true makes up for a missed run. systemd-analyze calendar tests an expression.",
+    "Read `man systemd.timer` for the setting that catches up, and `man systemd.time` for how to write days and times.",
+    "OnCalendar takes days as Mon..Fri followed by a time. `Persistent=true` makes up for a missed run. `systemd-analyze calendar` tests an expression.",
     "Put ExecStart=/usr/local/bin/{name} in {name}.service, and OnCalendar=Mon..Fri {time} with Persistent=true in {name}.timer. Then sudo systemctl daemon-reload; sudo systemctl enable --now {name}.timer"
   ],
   "rootCause": "The job had no timer.",
   "takeaways": [
     "Enable the timer, not the service. The service only runs when the timer starts it.",
-    "The timer needs WantedBy=timers.target in its [Install] section, or enable has nothing to do.",
-    "Prove it: how do you know when it runs next? systemctl list-timers, and systemd-analyze calendar 'Mon..Fri <time>' for the days."
+    "The timer needs `WantedBy=timers.target` in its [Install] section, or enable has nothing to do.",
+    "Prove it: how do you know when it runs next? `systemctl list-timers`, and `systemd-analyze calendar 'Mon..Fri <time>'` for the days."
   ],
   "cause": "No timer existed for the job",
   "causeOthers": [

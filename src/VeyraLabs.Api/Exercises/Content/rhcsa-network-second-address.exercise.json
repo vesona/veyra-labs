@@ -32,6 +32,7 @@
       "141"
     ]
   },
+  "lessons": ["rhcsa-addresses"],
   "ticket": "The connection {name} gives enp2s0 the address 192.168.50.{first}/24. Give it 192.168.50.{second}/24 as well, so that both work now and after every restart.",
   "operations": [
     {
@@ -86,7 +87,7 @@
   ],
   "hints": [
     "A connection can hold a list of addresses.",
-    "nmcli can add one value to a list without replacing what is there. Read man nmcli.",
+    "`nmcli` can add one value to a list without replacing what is there. Read `man nmcli`.",
     "Put a + in front of the setting name, then bring the connection up again.",
     "sudo nmcli connection modify {name} +ipv4.addresses 192.168.50.{second}/24; sudo nmcli connection up {name}"
   ],
@@ -94,7 +95,7 @@
   "takeaways": [
     "Without the +, modify replaces the whole list. With -, it takes one value out.",
     "A change to a connection takes effect when you bring it up again.",
-    "Prove it: how do you know both will come back? nmcli -g ipv4.addresses connection show <name>, then ip addr."
+    "Prove it: how do you know both will come back? `nmcli -g ipv4.addresses connection show <name>`, then `ip addr`."
   ],
   "cause": "The second address was not configured",
   "causeOthers": [

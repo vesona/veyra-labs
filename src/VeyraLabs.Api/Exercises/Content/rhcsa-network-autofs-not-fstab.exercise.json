@@ -23,6 +23,7 @@
       "designs"
     ]
   },
+  "lessons": ["rhcsa-autofs", "rhcsa-nfs"],
   "ticket": "servera mounts serverb:/shares/{share} on /mnt/{share} at every start. Change that: it must be mounted by autofs, on the same path, only when somebody uses it. It must no longer be in /etc/fstab. autofs is not installed yet.",
   "operations": [
     {
@@ -62,15 +63,15 @@
   ],
   "hints": [
     "Take the old way out completely before you set up the new one.",
-    "Unmount, clean /etc/fstab, install the package, then write a map. A map can name a full path. Read man auto.master and man 5 autofs.",
-    "A line /- FILE in /etc/auto.master.d/NAME.autofs points to a direct map. Each line of that map starts with the full path.",
+    "Unmount, clean `/etc/fstab`, install the package, then write a map. A map can name a full path. Read `man auto.master` and `man 5 autofs`.",
+    "A line `/-` FILE in `/etc/auto.master.d/NAME.autofs` points to a direct map. Each line of that map starts with the full path.",
     "sudo umount /mnt/{share}; delete its fstab line; sudo dnf install -y autofs; put \"/- /etc/auto.direct\" in /etc/auto.master.d/direct.autofs and \"/mnt/{share} -rw serverb:/shares/{share}\" in /etc/auto.direct; sudo systemctl enable --now autofs"
   ],
   "rootCause": "The share was mounted all the time.",
   "takeaways": [
-    "A direct map (/-) leaves the rest of /mnt alone. An indirect map on /mnt would hide everything else in it.",
-    "After changing a map, run systemctl reload autofs.",
-    "Prove it: how do you know it is mounted on demand? Restart autofs, run findmnt /mnt/<share>, then ls the folder and run findmnt again."
+    "A direct map (`/-`) leaves the rest of `/mnt` alone. An indirect map on `/mnt` would hide everything else in it.",
+    "After changing a map, run `systemctl reload autofs`.",
+    "Prove it: how do you know it is mounted on demand? Restart autofs, run `findmnt /mnt/<share>`, then `ls` the folder and run `findmnt` again."
   ],
   "cause": "The share was in /etc/fstab",
   "causeOthers": [

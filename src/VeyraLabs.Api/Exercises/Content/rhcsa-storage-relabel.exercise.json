@@ -22,6 +22,7 @@
       "LABDATA"
     ]
   },
+  "lessons": ["rhcsa-filesystems", "rocky-mounts"],
   "ticket": "/data is mounted by the device name. The team wants it mounted by a label instead. Give the XFS file system on it the label {label}, and make /etc/fstab use that label. Nothing on /data may be lost.",
   "operations": [
     {
@@ -74,14 +75,14 @@
   "hints": [
     "A label can be written on a file system that already holds data, without formatting it.",
     "Each file system has its own tool for this. For XFS it must not be mounted while you do it.",
-    "Unmount /data, set the label with xfs_admin -L, change the first field of the line in /etc/fstab to LABEL=, then mount -a.",
+    "Unmount `/data`, set the label with `xfs_admin -L`, change the first field of the line in `/etc/fstab` to `LABEL=`, then `mount -a`.",
     "sudo umount /data; sudo xfs_admin -L {label} /dev/vg0/data; in /etc/fstab write LABEL={label} for /data; sudo mount -a"
   ],
   "rootCause": "The file system had no label.",
   "takeaways": [
-    "Never run mkfs to set a label. It erases the files.",
-    "For ext4 the tool is e2label, and it works while mounted.",
-    "Prove it: how do you know the label is what gets mounted? lsblk -f, findmnt --verify, then umount and mount -a."
+    "Never run `mkfs` to set a label. It erases the files.",
+    "For ext4 the tool is `e2label`, and it works while mounted.",
+    "Prove it: how do you know the label is what gets mounted? `lsblk -f`, `findmnt --verify`, then `umount` and `mount -a`."
   ],
   "cause": "The file system had no label to mount by",
   "causeOthers": [

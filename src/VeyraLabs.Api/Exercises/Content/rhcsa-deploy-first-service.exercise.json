@@ -40,7 +40,7 @@
       "id": "on",
       "type": "rhcsa_system_unit_on",
       "label": "{unit} runs after a restart",
-      "ifNotMet": "systemctl status {unit} says two things: the Loaded line shows enabled or disabled, which is about the next start, and the Active line is about now.",
+      "ifNotMet": "`systemctl status {unit}` says two things: the Loaded line shows enabled or disabled, which is about the next start, and the Active line is about now.",
       "args": {
         "unit": "{unit}.service"
       }
@@ -52,14 +52,14 @@
   ],
   "hints": [
     "Running now and starting with the server are two separate settings.",
-    "One command does all of it: systemctl. It takes a verb, such as status, and the name of the service.",
+    "One command does all of it: `systemctl`. It takes a verb, such as status, and the name of the service.",
     "The verbs are status, start and enable. The last two need sudo.",
     "systemctl status {unit}; sudo systemctl start {unit}; sudo systemctl enable {unit}; systemctl status {unit}"
   ],
   "rootCause": "The service was stopped, and it was not set to start with the server.",
   "takeaways": [
-    "start is for now, enable is for the next start. enable --now does both.",
-    "Prove it: how do you know it will be there after a restart? systemctl is-active and systemctl is-enabled, each with the service's name."
+    "start is for now, enable is for the next start. enable `--now` does both.",
+    "Prove it: how do you know it will be there after a restart? `systemctl is-active` and `systemctl is-enabled`, each with the service's name."
   ],
   "cause": "A service that was off",
   "solution": [

@@ -28,6 +28,7 @@
       "clock-sync"
     ]
   },
+  "lessons": ["rhcsa-processes", "rhcsa-services"],
   "ticket": "servera is running short of memory. One program holds far more than any other. Stop it, make sure it does not come back after a restart, and write its name in /root/memory.txt. Leave the other services running.",
   "operations": [
     {
@@ -79,15 +80,15 @@
   ],
   "hints": [
     "First find out which process holds the most memory. Then find out what started it.",
-    "ps and top can both sort by memory. systemctl status with a process ID names the service it belongs to.",
-    "ps aux --sort=-%mem puts the largest first. In top, press M. A killed process comes back if its service starts it again.",
+    "`ps` and top can both sort by memory. `systemctl status` with a process ID names the service it belongs to.",
+    "`ps aux --sort=-%mem` puts the largest first. In top, press M. A killed process comes back if its service starts it again.",
     "sudo systemctl disable --now {name}; echo {name} | sudo tee /root/memory.txt"
   ],
   "rootCause": "A service kept a large amount of memory.",
   "takeaways": [
     "RES in top is the memory a process really holds. VIRT is what it has asked for.",
-    "systemd-cgtop -m shows memory for each service.",
-    "Prove it: how do you know it stays away? free -h, systemctl is-active and systemctl is-enabled."
+    "systemd-cgtop `-m` shows memory for each service.",
+    "Prove it: how do you know it stays away? `free -h`, `systemctl is-active` and `systemctl is-enabled`."
   ],
   "cause": "One service held most of the memory",
   "causeOthers": [

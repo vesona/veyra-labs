@@ -38,7 +38,7 @@
       "id": "swap",
       "type": "rhcsa_storage_swap",
       "label": "{mib} MiB of new swap is in use after a restart",
-      "ifNotMet": "swapon --show lists the swap in use. If it is there now but not after a restart, look at /etc/fstab.",
+      "ifNotMet": "`swapon --show` lists the swap in use. If it is there now but not after a restart, look at `/etc/fstab`.",
       "args": {
         "min": "{min}",
         "max": "{max}"
@@ -48,7 +48,7 @@
       "id": "private",
       "type": "rhcsa_cover_mode",
       "label": "Only root can read and write /{file}",
-      "ifNotMet": "ls -l shows the owner and the permissions. Swap can hold anything that was in memory, passwords too.",
+      "ifNotMet": "`ls -l` shows the owner and the permissions. Swap can hold anything that was in memory, passwords too.",
       "args": {
         "path": "/{file}",
         "owner": "root",
@@ -60,7 +60,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
-      "ifNotMet": "Something in /etc/fstab stops the start. findmnt --verify names the line.",
+      "ifNotMet": "Something in `/etc/fstab` stops the start. `findmnt --verify` names the line.",
       "collateral": true
     }
   ],
@@ -70,15 +70,15 @@
   ],
   "hints": [
     "Swap does not have to be a partition. A file of the right size works too.",
-    "Four steps: a file filled to its full size, permissions for root only, the swap signature, and a line in /etc/fstab.",
-    "dd or fallocate makes the file, chmod closes it, mkswap signs it. The fstab line starts with the file's path instead of a UUID.",
+    "Four steps: a file filled to its full size, permissions for root only, the swap signature, and a line in `/etc/fstab`.",
+    "dd or fallocate makes the file, `chmod` closes it, `mkswap` signs it. The fstab line starts with the file's path instead of a UUID.",
     "sudo dd if=/dev/zero of=/{file} bs=1M count={mib}; sudo chmod 600 /{file}; sudo mkswap /{file}; add /{file} none swap defaults 0 0 to /etc/fstab; sudo systemctl daemon-reload; sudo swapon -a"
   ],
   "rootCause": "Nothing was broken: a file needs the same signature and the same fstab line as a swap partition.",
   "takeaways": [
-    "A swap file is named by its path in /etc/fstab.",
-    "mkswap and swapon warn when others can read the file.",
-    "Prove it: how do you know the swap returns after a restart? swapoff the file, swapon -a, then swapon --show and ls -l on the file."
+    "A swap file is named by its path in `/etc/fstab`.",
+    "`mkswap` and `swapon` warn when others can read the file.",
+    "Prove it: how do you know the swap returns after a restart? `swapoff` the file, `swapon -a`, then `swapon --show` and `ls -l` on the file."
   ],
   "cause": "Swap in a file",
   "solution": [

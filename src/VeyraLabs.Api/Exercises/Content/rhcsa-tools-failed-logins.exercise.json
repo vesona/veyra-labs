@@ -17,6 +17,7 @@
     "regular expressions",
     "redirection"
   ],
+  "lessons": ["rhcsa-grep", "rhcsa-redirection"],
   "ticket": "/var/log/veyra/auth.log records sign-ins. Save every line where sshd reports a failed sign-in to /root/failed.txt, in the order of the log. The word failed is not always written the same way. Then save each address those lines came from, once each and sorted, to /root/failed-addresses.txt.",
   "operations": [
     {
@@ -52,15 +53,15 @@
   ],
   "hints": [
     "Read the whole log first. The word you look for also appears in lines that do not count.",
-    "Match both the program and the word, and ignore the case of letters. /root needs root to write there.",
-    "grep -i ignores case. After from= comes the address: cut it out, then sort and drop repeats.",
+    "Match both the program and the word, and ignore the case of letters. `/root` needs root to write there.",
+    "`grep -i` ignores case. After `from=` comes the address: cut it out, then sort and drop repeats.",
     "sudo sh -c 'grep -i \" sshd failed \" /var/log/veyra/auth.log > /root/failed.txt'; sudo sh -c 'sed \"s/.*from=//\" /root/failed.txt | sort -u > /root/failed-addresses.txt'"
   ],
   "rootCause": "The failures were buried among ordinary lines.",
   "takeaways": [
     "A plain search for failed also finds a user named failedover and a cron note.",
-    "sort -u sorts and removes repeats in one step.",
-    "Prove it: how do you know the list is complete and no more? Count with grep -c and read the lines you saved."
+    "`sort -u` sorts and removes repeats in one step.",
+    "Prove it: how do you know the list is complete and no more? Count with `grep -c` and read the lines you saved."
   ],
   "cause": "The log had to be filtered",
   "causeOthers": [

@@ -17,6 +17,7 @@
     "loops",
     "conditions"
   ],
+  "lessons": ["rhcsa-script-loops", "rhcsa-script-basics"],
   "ticket": "Write the script /usr/local/bin/sizecheck and make it executable. For each path given to it, in order, it prints one line \"NAME: large\" if the file is bigger than 1024 bytes, \"NAME: small\" if it is not, and \"NAME: missing\" if there is no such file. NAME is the file name without its folders. Run with no argument, it prints nothing on standard output and exits with status 1.",
   "operations": [
     {
@@ -40,14 +41,14 @@
   "hints": [
     "The script has to work for any number of paths.",
     "You need a test for no arguments, a loop over all of them, a test that the file exists, and its size.",
-    "$# counts the arguments, \"$@\" is all of them, basename drops the folders and stat -c %s gives the size.",
+    "`$#` counts the arguments, \"$@\" is all of them, basename drops the folders and `stat -c %s` gives the size.",
     "if [ $# -eq 0 ]; then exit 1; fi; for f in \"$@\"; do n=$(basename \"$f\"); if [ ! -f \"$f\" ]; then echo \"$n: missing\"; elif [ $(stat -c %s \"$f\") -gt 1024 ]; then echo \"$n: large\"; else echo \"$n: small\"; fi; done"
   ],
   "rootCause": "The job had to be a script that handles any list of files.",
   "takeaways": [
     "Keep \"$@\" and \"$f\" in quotes, or a name with a space breaks.",
     "Test your script with one file of each kind, and with none.",
-    "Prove it: how do you know the exit status is right? Run it with no argument, then echo $?."
+    "Prove it: how do you know the exit status is right? Run it with no argument, then `echo $?`."
   ],
   "cause": "The script did not exist",
   "causeOthers": [

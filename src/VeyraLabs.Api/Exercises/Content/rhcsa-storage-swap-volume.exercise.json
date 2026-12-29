@@ -28,6 +28,7 @@
       "384|380|392"
     ]
   },
+  "lessons": ["rhcsa-swap", "rhcsa-volumes"],
   "ticket": "servera needs more swap. Make a new logical volume {lv} of {mib} MiB in the group vg0 and use it as extra swap, now and after every restart. Keep the swap it already has and leave /data as it is.",
   "operations": [
     {
@@ -93,15 +94,15 @@
   ],
   "hints": [
     "A logical volume can hold swap just as a partition can.",
-    "Make the volume, write a swap signature on it, list it in /etc/fstab, then turn it on. Read man lvcreate, mkswap and fstab.",
-    "lvcreate -L sets the size and -n the name. In /etc/fstab the mount point of swap is none and the type is swap.",
+    "Make the volume, write a swap signature on it, list it in `/etc/fstab`, then turn it on. Read `man lvcreate`, `mkswap` and fstab.",
+    "`lvcreate -L` sets the size and `-n` the name. In `/etc/fstab` the mount point of swap is none and the type is swap.",
     "sudo lvcreate -L {mib}M -n {lv} vg0; sudo mkswap /dev/vg0/{lv}; add \"/dev/vg0/{lv} none swap defaults 0 0\" to /etc/fstab; sudo swapon -a"
   ],
   "rootCause": "The server had too little swap.",
   "takeaways": [
-    "swapon -a turns on what /etc/fstab lists, so it also tests the new line.",
-    "To undo it: swapoff the volume, take its line out of /etc/fstab, then lvremove.",
-    "Prove it: how do you know it will be used after a restart? swapon --show, findmnt --verify, and the line in /etc/fstab."
+    "`swapon -a` turns on what `/etc/fstab` lists, so it also tests the new line.",
+    "To undo it: `swapoff` the volume, take its line out of `/etc/fstab`, then `lvremove`.",
+    "Prove it: how do you know it will be used after a restart? `swapon --show`, `findmnt --verify`, and the line in `/etc/fstab`."
   ],
   "cause": "There was too little swap",
   "causeOthers": [

@@ -42,7 +42,7 @@
       "id": "partition",
       "type": "rhcsa_storage_partition",
       "label": "/dev/{disk} has a partition of {mib} MiB",
-      "ifNotMet": "lsblk shows the disk, its partitions and their sizes. In parted, write MiB after both numbers: MB is a smaller unit.",
+      "ifNotMet": "`lsblk` shows the disk, its partitions and their sizes. In parted, write MiB after both numbers: MB is a smaller unit.",
       "args": {
         "disk": "{disk}",
         "type": "linux",
@@ -54,7 +54,7 @@
       "id": "table",
       "type": "rhcsa_storage_gpt",
       "label": "The partition table is GPT",
-      "ifNotMet": "sudo parted /dev/{disk} print names the kind of partition table.",
+      "ifNotMet": "`sudo parted /dev/{disk} print` names the kind of partition table.",
       "args": {
         "disk": "{disk}"
       }
@@ -63,7 +63,7 @@
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "It is mounted on /{folder} by its UUID after a restart",
-      "ifNotMet": "findmnt /{folder} shows what is mounted there now. The line in /etc/fstab, starting with UUID=, brings it back after a restart.",
+      "ifNotMet": "`findmnt /{folder}` shows what is mounted there now. The line in `/etc/fstab`, starting with `UUID=`, brings it back after a restart.",
       "args": {
         "folder": "/{folder}",
         "fs": "xfs",
@@ -75,7 +75,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
-      "ifNotMet": "Something in /etc/fstab stops the start. findmnt --verify names the line.",
+      "ifNotMet": "Something in `/etc/fstab` stops the start. `findmnt --verify` names the line.",
       "collateral": true
     }
   ],
@@ -85,15 +85,15 @@
   ],
   "hints": [
     "Each step builds on the one before: table, partition, filesystem, folder, mount.",
-    "parted or fdisk makes the table and the partition. The command that makes a filesystem starts with mkfs. The file that lists the mounts is /etc/fstab.",
-    "Start the partition at 1MiB and end it at {end}MiB. mkfs.xfs goes on the partition, /dev/{disk}1, not on the disk. blkid shows the UUID. The fstab line has six fields: what, where, type, options, 0, 0.",
+    "parted or `fdisk` makes the table and the partition. The command that makes a filesystem starts with `mkfs`. The file that lists the mounts is `/etc/fstab`.",
+    "Start the partition at 1MiB and end it at {end}MiB. `mkfs.xfs` goes on the partition, `/dev/{disk}1`, not on the disk. `blkid` shows the UUID. The fstab line has six fields: what, where, type, options, 0, 0.",
     "sudo parted -s /dev/{disk} mklabel gpt mkpart data xfs 1MiB {end}MiB; sudo mkfs.xfs /dev/{disk}1; sudo mkdir /{folder}; add UUID=NUMBER /{folder} xfs defaults 0 0 to /etc/fstab, with the number from sudo blkid /dev/{disk}1; sudo systemctl daemon-reload; sudo mount -a"
   ],
   "rootCause": "Nothing was broken: this is the way from an empty disk to a folder you can use.",
   "takeaways": [
     "The filesystem goes on the partition, not on the whole disk.",
-    "A mount made by hand is gone after a restart. The line in /etc/fstab stays.",
-    "Prove it: how do you know it will return after a restart? findmnt --verify, then umount the folder, mount -a and findmnt on it."
+    "A mount made by hand is gone after a restart. The line in `/etc/fstab` stays.",
+    "Prove it: how do you know it will return after a restart? `findmnt --verify`, then `umount` the folder, `mount -a` and `findmnt` on it."
   ],
   "cause": "A first partition on an empty disk",
   "solution": [

@@ -23,6 +23,7 @@
       "6379"
     ]
   },
+  "lessons": ["rocky-firewalld"],
   "ticket": "A program on servera will use TCP port {port}. Only the network 192.168.50.0/24 may reach it. Everybody else must be kept out. SSH must keep working for everyone, and all of it must hold after a restart.",
   "operations": [
     {
@@ -87,15 +88,15 @@
   ],
   "hints": [
     "An ordinary open port lets everybody in.",
-    "There are two good ways: a rich rule that names the source, or a zone that is bound to the source. Read man firewalld.richlanguage.",
+    "There are two good ways: a rich rule that names the source, or a zone that is bound to the source. Read `man firewalld.richlanguage`.",
     "A rich rule has a family, a source address, a port with its protocol, and accept.",
     "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.50.0/24 port port={port} protocol=tcp accept'; sudo firewall-cmd --reload"
   ],
   "rootCause": "The port was closed to everybody.",
   "takeaways": [
-    "A zone with --add-source handles all traffic from that network, so SSH must be allowed in that zone too.",
+    "A zone with `--add-source` handles all traffic from that network, so SSH must be allowed in that zone too.",
     "If the port is also open in the zone itself, the rich rule limits nothing.",
-    "Prove it: how do you know nobody else gets in? firewall-cmd --list-all shows the rule, and the port is not in the ports line."
+    "Prove it: how do you know nobody else gets in? `firewall-cmd --list-all` shows the rule, and the port is not in the ports line."
   ],
   "cause": "No rule let that network in",
   "causeOthers": [

@@ -44,7 +44,7 @@
       "id": "off",
       "type": "rhcsa_cover_sshd",
       "label": "The SSH server takes no passwords",
-      "ifNotMet": "sudo sshd -T | grep -i passwordauth shows the setting that is really in force. If it is not what you wrote, another file was read first.",
+      "ifNotMet": "`sudo sshd -T | grep -i passwordauth` shows the setting that is really in force. If it is not what you wrote, another file was read first.",
       "args": {
         "setting": "passwordauthentication",
         "value": "no"
@@ -54,7 +54,7 @@
       "id": "keys",
       "type": "rhcsa_cover_sshd",
       "label": "Keys still work",
-      "ifNotMet": "sudo sshd -T | grep -i pubkey should say yes.",
+      "ifNotMet": "`sudo sshd -T | grep -i pubkey` should say yes.",
       "args": {
         "setting": "pubkeyauthentication",
         "value": "yes"
@@ -65,7 +65,7 @@
       "id": "runs",
       "type": "rhcsa_system_unit_on",
       "label": "The SSH server runs after a restart",
-      "ifNotMet": "sudo sshd -t finds mistakes in the files. A server with a mistake in them does not start.",
+      "ifNotMet": "`sudo sshd -t` finds mistakes in the files. A server with a mistake in them does not start.",
       "args": {
         "unit": "sshd.service"
       },
@@ -85,15 +85,15 @@
   ],
   "hints": [
     "A setting can be in more than one file. Which one counts?",
-    "Look in /etc/ssh/sshd_config.d as well as in /etc/ssh/sshd_config. sshd can print the settings it ends up with.",
+    "Look in `/etc/ssh/sshd_config.d` as well as in `/etc/ssh/sshd_config`. sshd can print the settings it ends up with.",
     "The setting is PasswordAuthentication. sshd keeps the first value it reads, and it reads the files in that folder in the order of their names.",
     "sudo grep -ri passwordauth /etc/ssh; sudo sed -i s/yes/no/ /etc/ssh/sshd_config.d/{file}.conf; sudo sshd -t; sudo systemctl reload sshd; sudo sshd -T | grep -i passwordauth"
   ],
-  "rootCause": "A file in sshd_config.d allowed passwords, and it was read before any later one.",
+  "rootCause": "A file in `sshd_config.d` allowed passwords, and it was read before any later one.",
   "takeaways": [
     "For most settings sshd keeps the first value it reads.",
     "Try a new sign-in with a key before you close the session you have.",
-    "Prove it: how do you know which value is in force? sudo sshd -t, then sudo sshd -T piped to grep passwordauthentication."
+    "Prove it: how do you know which value is in force? `sudo sshd -t`, then `sudo sshd -T` piped to `grep` passwordauthentication."
   ],
   "cause": "Passwords were allowed over SSH",
   "solution": [

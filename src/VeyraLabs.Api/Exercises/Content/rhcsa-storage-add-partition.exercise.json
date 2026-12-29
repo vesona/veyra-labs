@@ -33,6 +33,7 @@
       "drafts"
     ]
   },
+  "lessons": ["rhcsa-partitions", "rhcsa-filesystems", "rocky-mounts"],
   "ticket": "/dev/vdb already carries /data, and there is free space behind it. Add one partition of {mib} MiB in that space, put an {fs} file system on it, and mount it on /srv/{name} by UUID, after every restart. /data must not be harmed.",
   "operations": [
     {
@@ -107,14 +108,14 @@
   "hints": [
     "Look at the disk before you change it. It has a partition table already.",
     "Add a partition to the table that is there. Making a new table would destroy the old partition.",
-    "In fdisk, n makes a partition and w writes. p shows the table first. blkid gives the UUID.",
+    "In `fdisk`, n makes a partition and w writes. p shows the table first. `blkid` gives the UUID.",
     "sudo fdisk /dev/vdb: n, Enter, Enter, +{mib}M, w. sudo mkfs.{fs} /dev/vdb2; sudo mkdir /srv/{name}; put \"UUID=... /srv/{name} {fs} defaults 0 0\" in /etc/fstab; sudo mount -a"
   ],
   "rootCause": "The rest of the disk was not in use.",
   "takeaways": [
-    "g and o in fdisk make a new, empty table. Never use them on a disk that holds data.",
-    "If the new partition does not show up, run partprobe or udevadm settle.",
-    "Prove it: how do you know both will be there after a restart? lsblk -f, findmnt --verify, then mount -a."
+    "g and o in `fdisk` make a new, empty table. Never use them on a disk that holds data.",
+    "If the new partition does not show up, run `partprobe` or `udevadm` settle.",
+    "Prove it: how do you know both will be there after a restart? `lsblk -f`, `findmnt --verify`, then `mount -a`."
   ],
   "cause": "Free space on the disk was unused",
   "causeOthers": [

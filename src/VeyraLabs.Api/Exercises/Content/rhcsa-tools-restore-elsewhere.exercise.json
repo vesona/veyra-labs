@@ -28,6 +28,7 @@
       "webops"
     ]
   },
+  "lessons": ["rhcsa-archives"],
   "ticket": "/root/{site}-backup.tar.gz is a backup of the folder {site}. Unpack all of it into /srv/restore, so that /srv/restore/{site} exists. Owners and permissions must be the same as in the backup. Do not change the backup itself.",
   "operations": [
     {
@@ -109,14 +110,14 @@
   "hints": [
     "Look inside the archive before you unpack it.",
     "tar unpacks into the current folder unless you name another one, which must exist. Only root can give files to other users.",
-    "tar -tf lists, tar -xf unpacks and -C names the folder to go to.",
+    "`tar -tf` lists, `tar -xf` unpacks and `-C` names the folder to go to.",
     "sudo mkdir -p /srv/restore; sudo tar -xf /root/{site}-backup.tar.gz -C /srv/restore"
   ],
   "rootCause": "The files existed only in the backup.",
   "takeaways": [
     "Run by an ordinary user, tar gives every file to that user.",
     "tar finds out by itself how an archive was compressed when it unpacks.",
-    "Prove it: how do you know nothing changed? Compare sudo tar -tvf <archive> with sudo ls -lR /srv/restore."
+    "Prove it: how do you know nothing changed? Compare `sudo tar -tvf <archive>` with `sudo ls -lR /srv/restore`."
   ],
   "cause": "The folder existed only in the archive",
   "causeOthers": [

@@ -46,7 +46,7 @@
       "id": "timer",
       "type": "rhcsa_system_timer",
       "label": "A timer runs {name} every {every}, also after a restart",
-      "ifNotMet": "systemctl list-timers shows the active timers and when they run next. If yours is missing there, it was not started. If it is gone after a restart, it was not enabled: look at its [Install] part.",
+      "ifNotMet": "`systemctl list-timers` shows the active timers and when they run next. If yours is missing there, it was not started. If it is gone after a restart, it was not enabled: look at its [Install] part.",
       "args": {
         "path": "/usr/local/bin/{name}",
         "minutes": "{minutes}"
@@ -59,15 +59,15 @@
   ],
   "hints": [
     "The timer has two parts that matter: when it runs, and what turns it on at a start.",
-    "[Timer] holds an OnCalendar= line. [Install] holds WantedBy=timers.target. man systemd.timer has examples near its end.",
-    "OnCalendar={cal} means every {every}. After sudo systemctl daemon-reload, enable the .timer with --now. The .service stays as it is.",
+    "[Timer] holds an `OnCalendar=` line. [Install] holds `WantedBy=timers.target`. `man systemd.timer` has examples near its end.",
+    "`OnCalendar={cal}` means every {every}. After `sudo systemctl daemon-reload`, enable the .timer with `--now`. The .service stays as it is.",
     "printf '[Timer]\\nOnCalendar={cal}\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer; sudo systemctl daemon-reload; sudo systemctl enable --now {name}.timer; systemctl list-timers"
   ],
   "rootCause": "The job had a service, but nothing started it.",
   "takeaways": [
-    "NAME.timer starts NAME.service, because the names match.",
-    "hourly and daily are short for full times: systemd-analyze calendar daily shows which.",
-    "Prove it: how do you know the job will run after a restart? systemctl is-enabled on the timer, then systemctl list-timers."
+    "`NAME.timer` starts `NAME.service`, because the names match.",
+    "hourly and daily are short for full times: `systemd-analyze calendar` daily shows which.",
+    "Prove it: how do you know the job will run after a restart? `systemctl is-enabled` on the timer, then `systemctl list-timers`."
   ],
   "cause": "A service without a timer",
   "solution": [

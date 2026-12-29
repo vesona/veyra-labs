@@ -73,14 +73,14 @@
   ],
   "hints": [
     "The journal holds the lines of every program for days. Narrow it down before you read.",
-    "journalctl can filter by program, by time and by priority, all in one command.",
-    "-t takes the name a program logs under. --since and --until take a date with a time, such as \"2026-12-29 13:00\", and also words like yesterday and today.",
+    "`journalctl` can filter by program, by time and by priority, all in one command.",
+    "`-t` takes the name a program logs under. `--since` and `--until` take a date with a time, such as \"2026-12-29 13:00\", and also words like yesterday and today.",
     "journalctl -t {name} --since yesterday --until today shows yesterday's lines. Take the number from the line between {from} and {to}: echo NUMBER | sudo tee /root/{file}"
   ],
   "rootCause": "Nothing had to be repaired: the answer was one line in a long journal.",
   "takeaways": [
     "Filters add up: a line has to pass all of them.",
-    "--since and --until understand yesterday, today, \"1 hour ago\" and a full date with a time.",
+    "`--since` and `--until` understand yesterday, today, \"1 hour ago\" and a full date with a time.",
     "Prove it: how do you know it is the right line? Read its time, and check that no other error of the program falls in the same hour."
   ],
   "cause": "One line in the journal",

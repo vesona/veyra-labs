@@ -22,6 +22,7 @@
       "virtual-guest"
     ]
   },
+  "lessons": ["rhcsa-tuned"],
   "ticket": "servera must use the tuning profile {profile}. It is to stay in use after a restart.",
   "operations": [
     {
@@ -46,15 +47,15 @@
   ],
   "hints": [
     "A tuning service keeps one profile active.",
-    "tuned-adm lists the profiles and switches between them.",
-    "tuned-adm list, tuned-adm active and tuned-adm profile NAME.",
+    "`tuned-adm` lists the profiles and switches between them.",
+    "`tuned-adm list`, `tuned-adm active` and `tuned-adm profile NAME`.",
     "sudo tuned-adm profile {profile}"
   ],
   "rootCause": "The server ran a different profile.",
   "takeaways": [
-    "tuned-adm recommend suggests a profile. A task may ask for another one, so read the task.",
+    "`tuned-adm recommend` suggests a profile. A task may ask for another one, so read the task.",
     "The tuned service must be enabled, or the profile is not applied after a restart.",
-    "Prove it: how do you know it will still be active? tuned-adm active and systemctl is-enabled tuned."
+    "Prove it: how do you know it will still be active? `tuned-adm active` and `systemctl is-enabled tuned`."
   ],
   "cause": "The wrong tuning profile was active",
   "causeOthers": [

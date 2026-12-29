@@ -57,9 +57,9 @@
     "Go through every argument a script was given"
   ],
   "hints": [
-    "$1 is only the first word. There is a way to write all of them at once.",
+    "`$1` is only the first word. There is a way to write all of them at once.",
     "\"$@\" stands for every word the script was given. A for loop takes a list and runs its commands once for each item.",
-    "The shape is: for name in \"$@\"; do, then the command, then done. Inside the loop, $name is the current item.",
+    "The shape is: for name in \"$@\"; do, then the command, then done. Inside the loop, `$name` is the current item.",
     "printf '#!/bin/bash\\nfor name in \"$@\"; do\\n  echo \"{word} $name\"\\ndone\\n' | sudo tee /usr/local/bin/{script}; sudo chmod +x /usr/local/bin/{script}; {script} web1 web2"
   ],
   "rootCause": "Nothing was broken: a loop is how one line of work covers a whole list.",

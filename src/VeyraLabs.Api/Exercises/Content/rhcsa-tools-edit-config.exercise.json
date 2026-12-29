@@ -23,6 +23,7 @@
       "8080"
     ]
   },
+  "lessons": ["rhcsa-editing"],
   "ticket": "Change /etc/veyra-app/app.conf: port must be {port}, workers must be 8 and debug must be false. The setting legacy_mode must no longer be in effect. Add the setting owner = ops. Leave the other settings as they are.",
   "operations": [
     {
@@ -106,8 +107,8 @@
   ],
   "rootCause": "The settings file held old values.",
   "takeaways": [
-    "sed -i can make the same change in one line, which helps in scripts.",
-    "Make a copy before a big edit: cp app.conf app.conf.bak.",
+    "`sed -i` can make the same change in one line, which helps in scripts.",
+    "Make a copy before a big edit: `cp app.conf app.conf.bak`.",
     "Prove it: how do you know the file says what you meant? cat it, and check that no key appears twice."
   ],
   "cause": "The settings were out of date",

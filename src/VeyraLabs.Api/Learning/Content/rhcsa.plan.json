@@ -12,7 +12,13 @@
    ],
    "tasks": [
     "rhcsa-docs-account",
-    "rhcsa-tools-docs"
+    "rhcsa-tools-docs",
+    "rhcsa-tools-edit-config",
+    "rhcsa-tools-file-tree"
+   ],
+   "extra": [
+    "rhcsa-tools-edit-config",
+    "rhcsa-tools-file-tree"
    ]
   },
   {
@@ -32,7 +38,17 @@
     "rhcsa-tools-first-archive",
     "rhcsa-tools-archives",
     "rhcsa-tools-first-find",
-    "rhcsa-tools-find-files"
+    "rhcsa-tools-find-files",
+    "rhcsa-tools-both-streams",
+    "rhcsa-tools-failed-logins",
+    "rhcsa-tools-compress",
+    "rhcsa-tools-restore-elsewhere"
+   ],
+   "extra": [
+    "rhcsa-tools-both-streams",
+    "rhcsa-tools-failed-logins",
+    "rhcsa-tools-compress",
+    "rhcsa-tools-restore-elsewhere"
    ]
   },
   {
@@ -51,11 +67,15 @@
     "rhcsa-users-leavers",
     "rhcsa-users-sudo-commands",
     "rhcsa-users-defaults",
-    "rhcsa-docs-password-policy"
+    "rhcsa-docs-password-policy",
+    "rhcsa-users-switch",
+    "rhcsa-users-group-changes"
    ],
    "extra": [
     "rhcsa-users-defaults",
-    "rhcsa-docs-password-policy"
+    "rhcsa-docs-password-policy",
+    "rhcsa-users-switch",
+    "rhcsa-users-group-changes"
    ]
   },
   {
@@ -76,10 +96,12 @@
     "rhcsa-users-shared-umask",
     "rhcsa-users-contractor",
     "rhcsa-scripts-first-script",
-    "rhcsa-scripts-path-type"
+    "rhcsa-scripts-path-type",
+    "rhcsa-files-tree-permissions"
    ],
    "extra": [
-    "rhcsa-users-contractor"
+    "rhcsa-users-contractor",
+    "rhcsa-files-tree-permissions"
    ]
   },
   {
@@ -101,13 +123,21 @@
     "rhcsa-systems-journal-errors",
     "rhcsa-systems-journal-window",
     "rhcsa-systems-journal-keep",
-    "rhcsa-docs-journal-size"
+    "rhcsa-docs-journal-size",
+    "rhcsa-deploy-service-states",
+    "rhcsa-systems-memory-hog",
+    "rhcsa-systems-tuned-choose",
+    "rhcsa-systems-log-files"
    ],
    "extra": [
     "rhcsa-systems-signal",
     "rhcsa-systems-stubborn",
     "rhcsa-systems-priority",
-    "rhcsa-docs-journal-size"
+    "rhcsa-docs-journal-size",
+    "rhcsa-deploy-service-states",
+    "rhcsa-systems-memory-hog",
+    "rhcsa-systems-tuned-choose",
+    "rhcsa-systems-log-files"
    ]
   },
   {
@@ -126,7 +156,19 @@
     "rhcsa-systems-bootloader",
     "rhcsa-scripts-first-loop",
     "rhcsa-scripts-check-users",
-    "rhcsa-scripts-sysreport"
+    "rhcsa-scripts-sysreport",
+    "rhcsa-systems-bootloader-remove",
+    "rhcsa-scripts-size-report",
+    "rhcsa-scripts-keep-configs",
+    "rhcsa-scripts-add-trainees",
+    "rhcsa-scripts-service-report"
+   ],
+   "extra": [
+    "rhcsa-systems-bootloader-remove",
+    "rhcsa-scripts-size-report",
+    "rhcsa-scripts-keep-configs",
+    "rhcsa-scripts-add-trainees",
+    "rhcsa-scripts-service-report"
    ]
   },
   {
@@ -148,10 +190,20 @@
     "rhcsa-deploy-cron",
     "rhcsa-deploy-cron-access",
     "rhcsa-deploy-first-timer",
-    "rhcsa-deploy-timer"
+    "rhcsa-deploy-timer",
+    "rhcsa-storage-add-partition",
+    "rhcsa-storage-relabel",
+    "rhcsa-deploy-cron-patterns",
+    "rhcsa-deploy-at-queue",
+    "rhcsa-deploy-timer-calendar"
    ],
    "extra": [
-    "rhcsa-deploy-cron-access"
+    "rhcsa-deploy-cron-access",
+    "rhcsa-storage-add-partition",
+    "rhcsa-storage-relabel",
+    "rhcsa-deploy-cron-patterns",
+    "rhcsa-deploy-at-queue",
+    "rhcsa-deploy-timer-calendar"
    ]
   },
   {
@@ -174,11 +226,19 @@
     "rhcsa-storage-swap-file",
     "rhcsa-storage-remove",
     "rhcsa-deploy-time",
-    "rhcsa-docs-time-source"
+    "rhcsa-docs-time-source",
+    "rhcsa-storage-swap-volume",
+    "rhcsa-storage-all-free",
+    "rhcsa-storage-reuse-space",
+    "rhcsa-storage-replace-disk"
    ],
    "extra": [
     "rhcsa-files-grow-ext4",
-    "rhcsa-docs-time-source"
+    "rhcsa-docs-time-source",
+    "rhcsa-storage-swap-volume",
+    "rhcsa-storage-all-free",
+    "rhcsa-storage-reuse-space",
+    "rhcsa-storage-replace-disk"
    ]
   },
   {
@@ -195,7 +255,13 @@
     "rhcsa-security-selinux-contexts",
     "rhcsa-security-selinux-restore",
     "rhcsa-security-selinux-boolean",
-    "rhcsa-security-selinux-ssh-port"
+    "rhcsa-security-selinux-ssh-port",
+    "rhcsa-security-selinux-tidy",
+    "rhcsa-security-selinux-wrong-rule"
+   ],
+   "extra": [
+    "rhcsa-security-selinux-tidy",
+    "rhcsa-security-selinux-wrong-rule"
    ]
   },
   {
@@ -221,8 +287,20 @@
     "rhcsa-security-ssh-first-key",
     "rhcsa-security-ssh-keys",
     "rhcsa-security-ssh-copy",
-     "rhcsa-security-ssh-root",
-     "rhcsa-security-ssh-keys-only"
+    "rhcsa-security-ssh-root",
+    "rhcsa-security-ssh-keys-only",
+    "rhcsa-network-second-address",
+    "rhcsa-network-back-to-dhcp",
+    "rhcsa-network-stale-name",
+    "rhcsa-network-firewall-cleanup",
+    "rhcsa-network-firewall-subnet"
+   ],
+   "extra": [
+    "rhcsa-network-second-address",
+    "rhcsa-network-back-to-dhcp",
+    "rhcsa-network-stale-name",
+    "rhcsa-network-firewall-cleanup",
+    "rhcsa-network-firewall-subnet"
    ]
   },
   {
@@ -253,12 +331,20 @@
     "rhcsa-network-nfs-mount",
     "rhcsa-network-autofs-first",
     "rhcsa-network-autofs-direct",
-    "rhcsa-network-autofs-home"
+    "rhcsa-network-autofs-home",
+    "rhcsa-software-undo-group",
+    "rhcsa-software-retire-repo",
+    "rhcsa-network-nfs-replace",
+    "rhcsa-network-autofs-not-fstab"
    ],
    "extra": [
     "rhcsa-software-group",
     "rhcsa-software-find-command",
-    "rhcsa-software-local-rpm"
+    "rhcsa-software-local-rpm",
+    "rhcsa-software-undo-group",
+    "rhcsa-software-retire-repo",
+    "rhcsa-network-nfs-replace",
+    "rhcsa-network-autofs-not-fstab"
    ]
   },
   {

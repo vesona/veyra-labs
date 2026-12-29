@@ -27,6 +27,7 @@
       "41"
     ]
   },
+  "lessons": ["rhcsa-addresses"],
   "ticket": "The connection {name} gives enp2s0 a fixed address, 192.168.50.{host}. From now on enp2s0 must get its address by DHCP, and the fixed one must be gone. Change the connection that is there. It must hold after a restart.",
   "operations": [
     {
@@ -80,14 +81,14 @@
   "hints": [
     "A connection has a method that says where its address comes from.",
     "Changing the method is not enough. An address that is still written in the connection stays in use beside the new one.",
-    "nmcli connection modify can set ipv4.method to auto and empty ipv4.addresses with \"\" in the same command.",
+    "`nmcli connection modify` can set `ipv4.method` to auto and empty `ipv4.addresses` with \"\" in the same command.",
     "sudo nmcli connection modify {name} ipv4.method auto ipv4.addresses \"\"; sudo nmcli connection up {name}"
   ],
   "rootCause": "The connection had a fixed address.",
   "takeaways": [
     "With the method auto, extra addresses in the connection are added to the one from DHCP.",
-    "ip -4 addr marks an address from DHCP as dynamic.",
-    "Prove it: how do you know the old address is gone? ip -4 addr show enp2s0, and nmcli -g ipv4.method,ipv4.addresses connection show <name>."
+    "`ip -4 addr` marks an address from DHCP as dynamic.",
+    "Prove it: how do you know the old address is gone? `ip -4 addr show enp2s0`, and `nmcli -g ipv4.method,ipv4.addresses connection show <name>`."
   ],
   "cause": "The address was fixed in the connection",
   "causeOthers": [

@@ -46,7 +46,7 @@
       "id": "v6",
       "type": "rhcsa_network_address",
       "label": "enp2s0 has fd00:50::{host}/64 after a restart",
-      "ifNotMet": "nmcli connection show with the profile name lists its settings, and ip -br addr shows what the card has now. A change to a profile takes effect with nmcli connection up.",
+      "ifNotMet": "`nmcli connection show` with the profile name lists its settings, and `ip -br addr` shows what the card has now. A change to a profile takes effect with `nmcli connection up`.",
       "args": {
         "device": "enp2s0",
         "address": "fd00:50::{host}/64"
@@ -66,7 +66,7 @@
       "id": "v4",
       "type": "rhcsa_network_address",
       "label": "It still has 192.168.50.{host}/24",
-      "ifNotMet": "nmcli connection show with the profile name lists its settings, and ip -br addr shows what the card has now. A change to a profile takes effect with nmcli connection up.",
+      "ifNotMet": "`nmcli connection show` with the profile name lists its settings, and `ip -br addr` shows what the card has now. A change to a profile takes effect with `nmcli connection up`.",
       "args": {
         "device": "enp2s0",
         "address": "192.168.50.{host}/24"
@@ -87,15 +87,15 @@
   ],
   "hints": [
     "One connection holds the settings for both kinds of address.",
-    "nmcli connection modify changes a connection that exists. The IPv6 settings have the same names as the IPv4 ones, but start with ipv6.",
-    "Set ipv6.addresses and ipv6.method in one command: the method manual is refused as long as there is no address. Then bring the connection up again.",
+    "`nmcli connection modify` changes a connection that exists. The IPv6 settings have the same names as the IPv4 ones, but start with ipv6.",
+    "Set `ipv6.addresses` and `ipv6.method` in one command: the method manual is refused as long as there is no address. Then bring the connection up again.",
     "sudo nmcli connection modify {name} ipv6.addresses fd00:50::{host}/64 ipv6.method manual; sudo nmcli connection up {name}; ip -br address show enp2s0"
   ],
   "rootCause": "Nothing was broken: the connection had no IPv6 address yet.",
   "takeaways": [
     "Addresses that start with fd are for use inside your own network, like 192.168 in IPv4.",
     "The address that starts with fe80 is made by the card itself and works on its own link only.",
-    "Prove it: how do you know both addresses return after a restart? nmcli connection show with its name, then ip -br address."
+    "Prove it: how do you know both addresses return after a restart? `nmcli connection show` with its name, then `ip -br address`."
   ],
   "cause": "A connection without an IPv6 address",
   "solution": [

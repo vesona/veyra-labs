@@ -145,5 +145,5 @@
       "why": "Take the stack apart from the top. Leftover fstab lines would break the next boot."
     }
   ],
-  "practice": ["rhcsa-storage-first-volume", "rhcsa-storage-lvm", "rhcsa-storage-remove"]
+  "practice": ["rhcsa-storage-first-volume", "rhcsa-files-ext4", "rhcsa-storage-lvm", "rhcsa-storage-remove"]
 }

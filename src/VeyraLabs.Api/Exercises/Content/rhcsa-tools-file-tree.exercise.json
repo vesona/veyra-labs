@@ -23,6 +23,7 @@
       "2025"
     ]
   },
+  "lessons": ["rhcsa-files"],
   "ticket": "Tidy /srv/inbox on servera. Make the folders /srv/reports/{year}/csv and /srv/reports/{year}/notes. Move every .csv file from /srv/inbox into the csv folder. Copy /srv/inbox/readme.txt into the notes folder and keep the original. Delete the .tmp files and the folder /srv/inbox/old.",
   "operations": [
     {
@@ -164,15 +165,15 @@
   ],
   "hints": [
     "Make the folders first, then move, copy and delete.",
-    "mkdir, mv, cp and rm each have an option that matters here. A pattern such as *.csv names several files.",
-    "mkdir -p makes the parent folders too. rm -r removes a folder with its contents.",
+    "`mkdir`, `mv`, `cp` and `rm` each have an option that matters here. A pattern such as `*.csv` names several files.",
+    "`mkdir -p` makes the parent folders too. `rm -r` removes a folder with its contents.",
     "sudo mkdir -p /srv/reports/{year}/{csv,notes}; sudo mv /srv/inbox/*.csv /srv/reports/{year}/csv/; sudo cp /srv/inbox/readme.txt /srv/reports/{year}/notes/; sudo rm /srv/inbox/*.tmp; sudo rm -r /srv/inbox/old"
   ],
   "rootCause": "The inbox had never been sorted.",
   "takeaways": [
-    "Run ls with your pattern before rm with the same pattern.",
-    "cp keeps the original, mv does not.",
-    "Prove it: how do you know nothing is left behind or lost? ls -R /srv/inbox /srv/reports."
+    "Run `ls` with your pattern before `rm` with the same pattern.",
+    "`cp` keeps the original, `mv` does not.",
+    "Prove it: how do you know nothing is left behind or lost? `ls -R /srv/inbox /srv/reports`."
   ],
   "cause": "Files were in the wrong places",
   "causeOthers": [

@@ -28,6 +28,7 @@
       "BUILDS"
     ]
   },
+  "lessons": ["rhcsa-volumes", "rhcsa-filesystems", "rocky-mounts"],
   "ticket": "The group vg0 still has free space. Make a logical volume {lv} that takes all of it. Put an ext4 file system with the label {label} on it and mount it on /srv/{lv} by that label, after every restart. Leave /data as it is.",
   "operations": [
     {
@@ -88,15 +89,15 @@
   ],
   "hints": [
     "A size can be given as a share of the free space instead of a number.",
-    "Look at the -l option in man lvcreate, and at the option of mkfs.ext4 that sets a label.",
-    "lvcreate -l 100%FREE takes everything that is left. mkfs.ext4 -L sets the label, and /etc/fstab accepts LABEL=.",
+    "Look at the `-l` option in `man lvcreate`, and at the option of `mkfs.ext4` that sets a label.",
+    "`lvcreate -l 100%FREE` takes everything that is left. `mkfs.ext4 -L` sets the label, and `/etc/fstab` accepts `LABEL=`.",
     "sudo lvcreate -l 100%FREE -n {lv} vg0; sudo mkfs.ext4 -L {label} /dev/vg0/{lv}; sudo mkdir -p /srv/{lv}; add \"LABEL={label} /srv/{lv} ext4 defaults 0 0\" to /etc/fstab; sudo mount -a"
   ],
   "rootCause": "The free space was not in use.",
   "takeaways": [
-    "-L takes a size, -l takes extents or a percentage such as 100%FREE.",
-    "vgs shows the free space of a group, vgdisplay shows it in extents.",
-    "Prove it: how do you know all of it is used and will be mounted again? vgs, findmnt --verify, mount -a, then df."
+    "`-L` takes a size, `-l` takes extents or a percentage such as 100%FREE.",
+    "`vgs` shows the free space of a group, `vgdisplay` shows it in extents.",
+    "Prove it: how do you know all of it is used and will be mounted again? `vgs`, `findmnt --verify`, `mount -a`, then `df`."
   ],
   "cause": "Free space in the group was unused",
   "causeOthers": [

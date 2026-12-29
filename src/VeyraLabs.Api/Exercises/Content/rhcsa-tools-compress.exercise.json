@@ -28,6 +28,7 @@
       "mia-desk-2"
     ]
   },
+  "lessons": ["rhcsa-archives"],
   "ticket": "In /srv/drop on servera: unpack stock.txt.gz and staff.txt.bz2, so that stock.txt and staff.txt exist. Then compress notes.txt with xz, which leaves notes.txt.xz.",
   "operations": [
     {
@@ -107,14 +108,14 @@
   ],
   "hints": [
     "The end of a file name tells you which tool made it.",
-    "gzip, bzip2 and xz each come with a partner that unpacks. None of them needs tar for a single file.",
-    "gunzip, bunzip2 and xz. Each replaces the file it reads unless you ask it to keep it.",
+    "`gzip`, `bzip2` and `xz` each come with a partner that unpacks. None of them needs tar for a single file.",
+    "`gunzip`, bunzip2 and `xz`. Each replaces the file it reads unless you ask it to keep it.",
     "cd /srv/drop; sudo gunzip stock.txt.gz; sudo bunzip2 staff.txt.bz2; sudo xz notes.txt"
   ],
   "rootCause": "The files were still packed.",
   "takeaways": [
-    "zcat, bzcat and xzcat read a packed file without unpacking it.",
-    "-k keeps the input file.",
+    "`zcat`, bzcat and xzcat read a packed file without unpacking it.",
+    "`-k` keeps the input file.",
     "Prove it: how do you know the contents came through? cat the text files and xzcat the packed one."
   ],
   "cause": "The files had to be unpacked",

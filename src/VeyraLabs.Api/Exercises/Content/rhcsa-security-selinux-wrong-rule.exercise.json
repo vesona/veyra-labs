@@ -27,6 +27,7 @@
       "tmp_t"
     ]
   },
+  "lessons": ["rocky-selinux"],
   "ticket": "The page at http://localhost/ on servera is refused. The files are in /srv/{site}. Somebody already ran restorecon, and it did not help. Make the page work so that it also survives a relabel of the whole system. SELinux stays enforcing.",
   "operations": [
     {
@@ -86,16 +87,16 @@
     "Find and correct a wrong label rule"
   ],
   "hints": [
-    "restorecon sets the labels that the rules ask for. Look at the rules.",
-    "semanage fcontext -l -C lists the rules that were added on this server. matchpathcon shows what a path should get.",
-    "semanage fcontext -m changes a rule that exists, and -d deletes one. Then restorecon applies it.",
+    "`restorecon` sets the labels that the rules ask for. Look at the rules.",
+    "`semanage fcontext -l -C` lists the rules that were added on this server. `matchpathcon` shows what a path should get.",
+    "`semanage fcontext -m` changes a rule that exists, and `-d` deletes one. Then `restorecon` applies it.",
     "sudo semanage fcontext -m -t httpd_sys_content_t '/srv/{site}(/.*)?'; sudo restorecon -Rv /srv/{site}"
   ],
   "rootCause": "A wrong rule gave the files a label that the web server may not read.",
   "takeaways": [
-    "chcon would work until the next relabel. A rule lasts.",
-    "Adding a rule that already exists fails with -a. Use -m to change it.",
-    "Prove it: how do you know it lasts? Run restorecon -Rv again. It must change nothing, and curl must still show the page."
+    "`chcon` would work until the next relabel. A rule lasts.",
+    "Adding a rule that already exists fails with `-a`. Use `-m` to change it.",
+    "Prove it: how do you know it lasts? Run `restorecon -Rv` again. It must change nothing, and `curl` must still show the page."
   ],
   "cause": "The label rule for the folder was wrong",
   "causeOthers": [

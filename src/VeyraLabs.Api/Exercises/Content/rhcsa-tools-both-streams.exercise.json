@@ -23,6 +23,7 @@
       "rack-audit"
     ]
   },
+  "lessons": ["rhcsa-redirection"],
   "ticket": "Run /usr/local/bin/{name} on servera. Save its results to /root/results.txt and its warnings to /root/warnings.txt, each without the other. Then run it once more and add everything it says to the end of /root/{name}.log, which already holds an older run.",
   "operations": [
     {
@@ -93,15 +94,15 @@
   ],
   "hints": [
     "A program has two ways to speak: one for results and one for errors and warnings.",
-    "Standard output is number 1 and standard error is number 2. Each can go to its own file. Read the redirection part of man bash.",
+    "Standard output is number 1 and standard error is number 2. Each can go to its own file. Read the redirection part of `man bash`.",
     "> replaces a file, >> adds to it, 2> is for warnings, and 2>&1 sends them where the results go. Use a root shell and the full path of the program.",
     "sudo sh -c '/usr/local/bin/{name} > /root/results.txt 2> /root/warnings.txt'; sudo sh -c '/usr/local/bin/{name} >> /root/{name}.log 2>&1'"
   ],
   "rootCause": "Results and warnings came out mixed on the screen.",
   "takeaways": [
     "The order matters: >> file 2>&1 works, 2>&1 >> file leaves the warnings on the screen.",
-    "In sudo command > file, your own shell opens the file, not root. And sudo does not look for programs in /usr/local/bin.",
-    "Prove it: how do you know nothing is mixed? Read each file with sudo cat, and look at the first lines of the log."
+    "In `sudo command > file`, your own shell opens the file, not root. And sudo does not look for programs in `/usr/local/bin`.",
+    "Prove it: how do you know nothing is mixed? Read each file with `sudo cat`, and look at the first lines of the log."
   ],
   "cause": "The two kinds of output were mixed",
   "causeOthers": [

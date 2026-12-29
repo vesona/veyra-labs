@@ -33,6 +33,7 @@
       "cooks"
     ]
   },
+  "lessons": ["rhcsa-permissions"],
   "ticket": "Everything in /srv/{tree}, and the folder itself, must belong to the user {user} and the group {group}. Every folder must have the mode 750 and every file the mode 640. Do not change what the files say.",
   "operations": [
     {
@@ -137,15 +138,15 @@
   ],
   "hints": [
     "Folders and files need different modes, so one command with one number cannot do it all.",
-    "chown can change owner and group in one go, for a whole tree. find can pick only folders or only files.",
-    "find -type d and find -type f choose the kind, and -exec chmod MODE {} + runs chmod on what was found.",
+    "`chown` can change owner and group in one go, for a whole tree. find can pick only folders or only files.",
+    "`find -type d` and `find -type f` choose the kind, and `-exec chmod MODE {} +` runs `chmod` on what was found.",
     "sudo chown -R {user}:{group} /srv/{tree}; sudo find /srv/{tree} -type d -exec chmod 750 {} +; sudo find /srv/{tree} -type f -exec chmod 640 {} +"
   ],
   "rootCause": "The tree had a mix of owners and modes.",
   "takeaways": [
-    "chmod -R with an x for everything also makes ordinary files executable.",
-    "A capital X in chmod adds x to folders, and to files that already have an x somewhere.",
-    "Prove it: how do you know no file was missed? sudo find /srv/<tree> -type f ! -perm 640 must print nothing. Do the same for folders."
+    "`chmod -R` with an x for everything also makes ordinary files executable.",
+    "A capital X in `chmod` adds x to folders, and to files that already have an x somewhere.",
+    "Prove it: how do you know no file was missed? `sudo find /srv/<tree> -type` f ! `-perm 640` must print nothing. Do the same for folders."
   ],
   "cause": "Owners and modes were inconsistent",
   "causeOthers": [

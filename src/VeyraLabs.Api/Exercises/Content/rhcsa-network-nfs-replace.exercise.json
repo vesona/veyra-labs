@@ -28,6 +28,7 @@
       "designs"
     ]
   },
+  "lessons": ["rhcsa-nfs"],
   "ticket": "servera still mounts serverb:/shares/{old} on /mnt/{old}. That share is retired: unmount it and make sure it is not mounted again after a restart. Mount serverb:/shares/{new} on /mnt/{new} read-only, after every restart.",
   "operations": [
     {
@@ -90,15 +91,15 @@
   ],
   "hints": [
     "Removing a mount takes two steps: now, and at the next start.",
-    "umount handles now and /etc/fstab handles the next start. The options column of fstab can forbid writing.",
-    "Delete the old line, add one for the new share with the options ro,_netdev, then mount -a.",
+    "`umount` handles now and `/etc/fstab` handles the next start. The options column of fstab can forbid writing.",
+    "Delete the old line, add one for the new share with the options ro,_netdev, then `mount -a`.",
     "sudo umount /mnt/{old}; remove its line from /etc/fstab; sudo mkdir /mnt/{new}; add \"serverb:/shares/{new} /mnt/{new} nfs ro,_netdev 0 0\"; sudo mount -a"
   ],
   "rootCause": "The server still used the retired share.",
   "takeaways": [
-    "After editing /etc/fstab, systemctl daemon-reload makes systemd read it again.",
+    "After editing `/etc/fstab`, `systemctl daemon-reload` makes systemd read it again.",
     "_netdev tells the system to wait for the network before mounting.",
-    "Prove it: how do you know the next start will be right? findmnt --verify, umount, mount -a, then findmnt."
+    "Prove it: how do you know the next start will be right? `findmnt --verify`, `umount`, `mount -a`, then `findmnt`."
   ],
   "cause": "The old share was still configured",
   "causeOthers": [

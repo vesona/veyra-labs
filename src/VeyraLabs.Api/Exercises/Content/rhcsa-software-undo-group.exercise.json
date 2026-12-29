@@ -16,6 +16,7 @@
     "packages",
     "dnf"
   ],
+  "lessons": ["rocky-dnf"],
   "ticket": "Somebody installed the Security Tools package group on servera by mistake. Remove the group and what it brought with it. The server must keep its SSH server.",
   "operations": [
     {
@@ -59,16 +60,16 @@
     "Remove a package group"
   ],
   "hints": [
-    "dnf remembers what it installed and when.",
+    "`dnf` remembers what it installed and when.",
     "There are two ways: remove the group by its name, or undo the transaction that installed it.",
-    "dnf history lists transactions and dnf history undo reverses one. dnf group remove takes the group's name.",
+    "`dnf history` lists transactions and `dnf history undo` reverses one. `dnf group remove` takes the group's name.",
     "sudo dnf group remove \"Security Tools\""
   ],
   "rootCause": "A package group was installed by mistake.",
   "takeaways": [
-    "dnf history info NUMBER shows what a transaction changed before you undo it.",
-    "Read the list dnf shows before you answer y.",
-    "Prove it: how do you know it is gone? dnf group list --installed and rpm -q for one of its packages."
+    "`dnf history info NUMBER` shows what a transaction changed before you undo it.",
+    "Read the list `dnf` shows before you answer y.",
+    "Prove it: how do you know it is gone? `dnf group list --installed` and `rpm -q` for one of its packages."
   ],
   "cause": "A group had been installed by mistake",
   "causeOthers": [

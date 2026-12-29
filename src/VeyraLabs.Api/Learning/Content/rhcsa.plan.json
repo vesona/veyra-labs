@@ -377,7 +377,14 @@
     "rhcsa-security-selinux-two-pages",
     "rhcsa-network-fix-profile",
     "rhcsa-network-ssh-broken",
-    "rhcsa-network-new-server"
+    "rhcsa-network-new-server",
+    "rhcsa-systems-settings-undone",
+    "rhcsa-storage-missing-data",
+    "rhcsa-storage-will-not-start",
+    "rhcsa-deploy-broken-backup",
+    "rhcsa-network-intranet-down",
+    "rhcsa-systems-only-until-restart",
+    "rhcsa-systems-locked-out"
    ],
    "extra": [
     "rhcsa-security-selinux-web-broken",
@@ -398,7 +405,14 @@
     "rhcsa-tools-nightly-backup",
     "rhcsa-systems-contractor-cleanup",
     "rhcsa-software-fix-repo",
-    "rhcsa-software-new-developer"
+    "rhcsa-software-new-developer",
+    "rhcsa-storage-team-space",
+    "rhcsa-storage-move-archive",
+    "rhcsa-storage-failing-disk",
+    "rhcsa-scripts-make-accounts",
+    "rhcsa-deploy-collect-report",
+    "rhcsa-security-site-new-disk",
+    "rhcsa-network-reports-link"
    ],
    "extra": [
     "rhcsa-users-handover",

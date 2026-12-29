@@ -1,0 +1,73 @@
+{
+  "id": "rhcsa-network-nfs-first",
+  "os": "rocky",
+  "version": 1,
+  "title": "Mount your first shared folder",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking",
+    "filesystems"
+  ],
+  "ticket": "serverb shares the folder /shares/{share} over NFS. Make it appear on this machine as /srv/{share}, and make it come back by itself after a restart.",
+  "variables": {
+    "share": [
+      "docs",
+      "tools",
+      "images"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/shares/{share}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "mounted",
+      "type": "rhcsa_network_mounted",
+      "label": "/srv/{share} holds the share after a restart",
+      "args": {
+        "target": "/srv/{share}",
+        "source": "serverb:/shares/{share}"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Mount an NFS share",
+    "Keep a mount across restarts"
+  ],
+  "hints": [
+    "A mount needs a folder to sit on. Make /srv/{share} first. showmount -e serverb lists what serverb shares.",
+    "The file /etc/fstab lists what is mounted at every start. One line holds: what, where, type, options, and two zeros.",
+    "The type is nfs and the options can be defaults. After saving the line, sudo mount -a mounts everything listed, so a mistake shows now and not at the next start.",
+    "sudo mkdir /srv/{share}; echo 'serverb:/shares/{share} /srv/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab; sudo mount -a"
+  ],
+  "rootCause": "Nothing was broken.",
+  "takeaways": [
+    "mount -a tries your fstab line now, while you can still fix it.",
+    "Prove it: how do you know it comes back? reboot, then findmnt /srv/{share}."
+  ],
+  "cause": "A share to mount",
+  "solution": [
+    "sudo mkdir /srv/{share}",
+    "echo 'serverb:/shares/{share} /srv/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo mount -a"
+  ]
+}

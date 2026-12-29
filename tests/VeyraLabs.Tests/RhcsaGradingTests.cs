@@ -189,6 +189,16 @@ public sealed class RhcsaGradingTests
         ["Nice= without [Service]"] = new("systems-priority", ["sudo mkdir -p /etc/systemd/system/{name}.service.d", "echo 'Nice={nice}' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf",
             "sudo systemctl daemon-reload", "sudo systemctl restart {name}"], "nice"),
         ["umask in each home that exists today"] = new("users-shared-umask", ["for u in omar student; do echo 'umask {mask}' | sudo tee -a /home/$u/.bashrc; done", "echo 'umask {mask}' | sudo tee -a /root/.bashrc"], "later"),
+        ["a mask that lasts until the restart"] = new("deploy-service-states", ["sudo systemctl enable --now {keep}", "sudo systemctl disable --now {old}", "sudo systemctl mask --runtime {risky}"], "risky"),
+        ["a wider network let in"] = new("network-firewall-subnet", [
+            "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.0.0/16 port port={port} protocol=tcp accept'", "sudo firewall-cmd --reload"], "near"),
+        ["the old address left below the new one"] = new("network-stale-name", ["sudo sed -i '1i 192.168.50.{new} {name}' /etc/hosts"], "name"),
+        ["two new partitions beside the old one"] = new("storage-add-partition", [Solution, "printf 'n\\n\\n\\n+100M\\nw\\n' | sudo fdisk /dev/vdb"], "two"),
+        ["two partitions on the first disk"] = new("storage-first-partition", [Solution, "sudo parted -s /dev/{disk} mkpart more xfs 700MiB 800MiB"], "one"),
+        ["the old volume grown as well"] = new("storage-all-free", ["sudo lvextend -r -L +100M vg0/data", Solution], "data"),
+        ["the whole process list, memory"] = new("systems-memory-hog", ["sudo systemctl disable --now {name}", "ps aux | sudo tee /root/memory.txt", "echo {name} | sudo tee -a /root/memory.txt"], "named"),
+        ["a file made as root"] = new("users-switch", [Solution, "sudo chown root /home/{user}/inbox/id.txt"], "id"),
+        ["1024 bytes called large"] = new("scripts-size-report", [Solution, "sudo sed -i 's/-gt 1024/-ge 1024/' /usr/local/bin/sizecheck"], "script"),
     };
 
     /// <summary>A mock exam with one task done this way and every other task done by its own solution.</summary>

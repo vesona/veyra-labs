@@ -55,6 +55,7 @@
       "id": "size",
       "type": "rhcsa_storage_partition",
       "label": "vdb has a new partition of {mib} MiB",
+      "ifNotMet": "If the server did not start, look at the last check first. `lsblk /dev/vdb` shows the partitions and their sizes.",
       "args": {
         "disk": "vdb",
         "type": "linux",
@@ -63,9 +64,20 @@
       }
     },
     {
+      "id": "two",
+      "type": "rhcsa_storage_partition_count",
+      "label": "/dev/vdb has one new partition, not more",
+      "args": {
+        "disk": "vdb",
+        "count": "2"
+      },
+      "ifNotMet": "`lsblk /dev/vdb` lists the partitions. The ticket asks for one new one beside the old one."
+    },
+    {
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "/srv/{name} is mounted by UUID after a restart",
+      "ifNotMet": "If the server did not start, look at the last check first. `findmnt` shows what is mounted where, and `lsblk -f` the UUID and label of each file system. Compare them with the line in `/etc/fstab`.",
       "args": {
         "folder": "/srv/{name}",
         "fs": "{fs}",
@@ -77,6 +89,7 @@
       "id": "data",
       "type": "rhcsa_storage_mounted",
       "label": "/data is still mounted",
+      "ifNotMet": "If the server did not start, look at the last check first. `findmnt` shows what is mounted where, and `lsblk -f` the UUID and label of each file system. Compare them with the line in `/etc/fstab`.",
       "args": {
         "folder": "/data",
         "fs": "xfs",
@@ -88,6 +101,7 @@
       "id": "file",
       "type": "rhcsa_storage_file",
       "label": "The files on /data are still there",
+      "ifNotMet": "A file that was there before is missing. `ls /data` shows what is left.",
       "args": {
         "folder": "/data",
         "file": "report.txt"
@@ -98,6 +112,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. `sudo findmnt --verify` checks `/etc/fstab`.",
       "collateral": true
     }
   ],

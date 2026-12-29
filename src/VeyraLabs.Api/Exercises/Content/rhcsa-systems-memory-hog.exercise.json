@@ -28,7 +28,10 @@
       "clock-sync"
     ]
   },
-  "lessons": ["rhcsa-processes", "rhcsa-services"],
+  "lessons": [
+    "rhcsa-processes",
+    "rhcsa-services"
+  ],
   "ticket": "servera is running short of memory. One program holds far more than any other. Stop it, make sure it does not come back after a restart, and write its name in /root/memory.txt. Leave the other services running.",
   "operations": [
     {
@@ -51,23 +54,26 @@
       "id": "off",
       "type": "rhcsa_system_unit_off",
       "label": "{name} is stopped and does not start at boot",
+      "ifNotMet": "`systemctl status` shows whether the service runs and whether it is enabled. It must be neither.",
       "args": {
         "unit": "{name}.service"
       }
     },
     {
       "id": "named",
-      "type": "rhcsa_system_file_has",
+      "type": "rhcsa_system_file_names",
       "label": "/root/memory.txt names the program",
       "args": {
         "path": "/root/memory.txt",
         "text": "{name}"
-      }
+      },
+      "ifNotMet": "`sudo cat /root/memory.txt`. It should hold only the program's name, as `ps` shows it, not a whole list."
     },
     {
       "id": "other",
       "type": "rhcsa_system_unit_on",
       "label": "{busy} is still running and starts at boot",
+      "ifNotMet": "`systemctl status` shows whether the service runs and whether it is enabled. It needs both.",
       "args": {
         "unit": "{busy}.service"
       },

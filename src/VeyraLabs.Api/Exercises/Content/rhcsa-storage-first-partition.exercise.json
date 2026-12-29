@@ -51,6 +51,16 @@
       }
     },
     {
+      "id": "one",
+      "type": "rhcsa_storage_partition_count",
+      "label": "/dev/{disk} has one partition",
+      "args": {
+        "disk": "{disk}",
+        "count": "1"
+      },
+      "ifNotMet": "`lsblk /dev/{disk}` lists the partitions. The ticket asks for one."
+    },
+    {
       "id": "table",
       "type": "rhcsa_storage_gpt",
       "label": "The partition table is GPT",

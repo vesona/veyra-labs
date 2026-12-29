@@ -28,7 +28,10 @@
       "Birch-Way-33"
     ]
   },
-  "lessons": ["rhcsa-switching-users", "rhcsa-sudo"],
+  "lessons": [
+    "rhcsa-switching-users",
+    "rhcsa-sudo"
+  ],
   "ticket": "Switch to the user {user}, whose password is {password}. As that user, make the folder inbox in their home folder, a file inbox/note.txt that says ready, and a file inbox/id.txt that holds the output of the id command. Everything must belong to {user}.",
   "operations": [
     {
@@ -45,6 +48,7 @@
       "id": "folder",
       "type": "rhcsa_depth_dir",
       "label": "inbox belongs to {user}",
+      "ifNotMet": "`ls -l` in the folder shows who owns each file. `whoami` shows who you are when you make one.",
       "args": {
         "path": "/home/{user}/inbox",
         "owner": "{user}"
@@ -54,6 +58,7 @@
       "id": "note",
       "type": "rhcsa_depth_content",
       "label": "note.txt says ready and belongs to {user}",
+      "ifNotMet": "`ls -l` in the folder shows who owns each file. `whoami` shows who you are when you make one.",
       "args": {
         "path": "/home/{user}/inbox/note.txt",
         "text": "ready",
@@ -64,9 +69,11 @@
       "id": "id",
       "type": "rhcsa_system_file_has",
       "label": "id.txt was made by {user}",
+      "ifNotMet": "`ls -l` in the folder shows who owns each file. `whoami` shows who you are when you make one.",
       "args": {
         "path": "/home/{user}/inbox/id.txt",
-        "text": "uid=4200"
+        "text": "uid=4200",
+        "owner": "{user}"
       }
     }
   ],

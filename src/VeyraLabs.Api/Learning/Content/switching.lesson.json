@@ -21,7 +21,7 @@
     {
       "title": "Access ports",
       "text": [
-        "A **VLAN** is a separate network inside a switch. Broadcasts stay inside it, and traffic from one VLAN to another has to go through a router.",
+        "A **VLAN** is a separate network inside a switch. Broadcasts stay inside it, and traffic from one VLAN to another has to be routed, by a router or a switch that can route.",
         "A port for a PC, printer or server is normally an **access port**: it belongs to one VLAN, and the device does not need to know about VLANs at all.",
         "A device in the wrong VLAN has a working link light and still cannot reach its neighbours. It may get an address from the wrong network, or none."
       ]

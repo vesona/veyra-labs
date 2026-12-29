@@ -30,9 +30,9 @@ spec:
         type: singleChoice
         ref: rhythm
         options:
-          - { id: a, text: "They happen only when a person is signed in" }
-          - { id: b, text: "They repeat about every ten minutes, with nobody signed in" }
-          - { id: c, text: "They all fail with the same error" }
+          - { id: a, text: "They happen only while the remote desktop session is open" }
+          - { id: b, text: "They repeat about every ten minutes, even after the session ends" }
+          - { id: c, text: "They come in short bursts, each for a different new name" }
           - { id: d, text: "They go to the company's own file server" }
     - id: q-verdict
       prompt: Should this be escalated, and what in the records decides it?

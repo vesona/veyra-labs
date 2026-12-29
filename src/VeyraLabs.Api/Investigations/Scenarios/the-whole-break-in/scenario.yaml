@@ -23,8 +23,9 @@ spec:
       again. Trace it back to the very beginning: how someone got in, what they did and what they left.
     background: >-
       The office server's remote desktop port could be reached from the internet. Someone outside tried common
-      passwords, got into one user account, came back from a second address, looked around and installed a service
-      that calls home. In the same week the administrator did ordinary troubleshooting.
+      passwords, got into the IT administrator's account, came back from a second address, looked around and installed a
+      service. Minutes later the server began asking for the new name. In the same week the administrator did ordinary
+      troubleshooting.
   attack:
     version: "18"
   compatibility:

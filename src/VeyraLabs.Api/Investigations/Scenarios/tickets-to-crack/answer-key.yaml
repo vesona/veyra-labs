@@ -11,7 +11,7 @@ spec:
     purpose:
       choice: b
       evidence: { expectation: e-rc4-tickets, select: first }
-      explanation: "Part of each ticket is encrypted with the service account's password, and RC4 makes guessing it fast."
+      explanation: "Part of each ticket is encrypted with a key made from the service account's password, and RC4 makes guessing it fast."
   timeline:
     include: [initial-access, tickets]
     granularity: step

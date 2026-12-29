@@ -15,7 +15,7 @@ spec:
       hints:
         - { level: 1, text: Check the remote interactive logon event on the remote desktop server for the source IP address. }
     - id: q-first-command
-      prompt: What was the first command executed after the session opened?
+      prompt: What was the first command typed at the command prompt in that session?
       answer: { type: text, ref: firstCommand }
     - id: q-verdict
       prompt: Should this be escalated, and what in the records decides it?

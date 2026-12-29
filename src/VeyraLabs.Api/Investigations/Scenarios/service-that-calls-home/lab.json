@@ -3,7 +3,7 @@
   "id": "service-that-calls-home",
   "responds": true,
   "title": "The server that keeps calling out",
-  "teaser": "The same unfamiliar name keeps appearing in the DNS records, for hours. What is asking for it?",
+  "teaser": "The same unfamiliar name keeps appearing in the DNS records, for hours. What is behind it?",
   "difficulty": 4,
   "minutes": 30,
   "skills": [

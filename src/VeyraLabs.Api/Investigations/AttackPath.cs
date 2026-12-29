@@ -139,7 +139,7 @@ public static class AttackPaths
             "look" => ("Looked around",
                 "Ran commands to learn who they were, who else is on the network and what they could reach next.", Seen(events)),
             "callhome" => ("Called home",
-                $"The server kept asking for {List([.. Of("query").Union(Of("QueryName"), StringComparer.OrdinalIgnoreCase)])} at a steady interval, with nobody at the keyboard.", "T1071.004"),
+                $"The server kept asking for {List([.. Of("query").Union(Of("QueryName"), StringComparer.OrdinalIgnoreCase)])} at a steady interval, and went on after the session ended.", "T1071.004"),
             "tickets" => ("Collected tickets to crack",
                 $"Asked the domain controller for RC4 tickets to {List(Of("ServiceName"))}. Each can be guessed at offline, where nothing is logged.", "T1558.003"),
             "persist" when events.Any(e => e.EventId == 4728) => ("Made a domain administrator",
@@ -147,9 +147,10 @@ public static class AttackPaths
             "persist" when events.Any(e => e.EventId == 4720) => ("Made an account of their own",
                 $"Created a local administrator{With(" called ", List([.. events.Where(e => e.EventId == 4720).Select(e => DetectionRules.Value(e, "TargetUserName")).OfType<string>()]))}, which still works after the stolen password is changed.", "T1136.001"),
             "persist" when events.All(e => e.EventId != 7045) && events.Any(e => Line(e).Contains("schtasks", StringComparison.OrdinalIgnoreCase)) => ("Left a way back in",
-                "Created a scheduled task, so their program runs again without them.", "T1053.005"),
+                "Ran a command to add a scheduled task, which would start their program again without them.", "T1053.005"),
             "persist" => ("Left a way back in",
                 $"Installed a service{With(" called ", List(Of("ServiceName")))} that starts with Windows, so their program runs again after every restart.", "T1543.003"),
+            _ when events.All(e => e.EventId != 1102) => ("Tried to cover their tracks", "Ran a command to clear an event log, so there would be less to find afterwards.", "T1685.005"),
             _ => ("Tried to cover their tracks", "Cleared an event log, so there would be less to find afterwards.", "T1685.005"),
         };
         static (string, string, string) Linux(string stage, LogEvent[] events)

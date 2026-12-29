@@ -23,8 +23,8 @@ spec:
       determine who connected, from where, and what actions they took.
     background: >-
       An IT contractor had opened the office server's remote desktop port to the internet months earlier. Someone
-      outside with a stolen password connected between 01:00 and 04:00 local time. They looked around, added a
-      scheduled task so they would have a way back, cleared an event log and disconnected.
+      outside with a stolen password connected between 01:00 and 04:00 local time. They looked around, ran a command to
+      add a scheduled task as a way back and another to clear an event log, and disconnected.
   attack:
     version: "18"
   compatibility:

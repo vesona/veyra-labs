@@ -80,6 +80,7 @@ public sealed class RhcsaGradingTests
             "printf '[disc]\\nname=Disc\\nbaseurl=file:///mnt/disc/BaseOS/\\ngpgcheck=1\\n' | sudo tee /etc/yum.repos.d/disc.repo", "sudo dnf install -y tree"]),
         ["first-archive: stored with short paths"] = new("tools-first-archive", ["sudo mkdir -p /root/backup", "sudo tar -C /srv -czf /root/backup/first.tar.gz webapp"]),
         ["first-find: size in bytes"] = new("tools-first-find", ["sudo sh -c 'find /srv/projects -type f -size +10240c > /root/large-files.txt'"]),
+        ["first-find: searched as the learner, saved with sudo"] = new("tools-first-find", ["find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt"]),
         ["first-autofs: a direct map"] = new("network-autofs-first", [
             "echo '/- /etc/auto.direct' | sudo tee /etc/auto.master.d/direct.autofs", "echo '/remote/{share} -rw serverb:/shares/{share}' | sudo tee /etc/auto.direct",
             "sudo systemctl enable --now autofs"]),
@@ -126,7 +127,6 @@ public sealed class RhcsaGradingTests
         ["first-repo: signature checking off"] = new("software-first-repo", [
             "printf '[disc]\\nname=Disc\\nbaseurl=file:///mnt/disc/BaseOS\\ngpgcheck=0\\n' | sudo tee /etc/yum.repos.d/disc.repo", "sudo dnf install -y tree"], "baseos"),
         ["first-archive: compressed the other way"] = new("tools-first-archive", ["sudo mkdir -p /root/backup", "sudo tar -cjf /root/backup/first.tar.gz /srv/webapp"], "web"),
-        ["first-find: searched without sudo"] = new("tools-first-find", ["find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt"], "list"),
         ["first-autofs: mounted through fstab instead"] = new("network-autofs-first", [
             "sudo mkdir -p /remote/{share}", "echo 'serverb:/shares/{share} /remote/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"], "auto"),
         ["first-firewall: the other zone"] = new("network-firewall-first", ["sudo firewall-cmd --permanent --zone=dmz --add-service=http", "sudo firewall-cmd --reload"], "web"),

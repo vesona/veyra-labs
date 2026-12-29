@@ -31,7 +31,7 @@
     "warn": [
       "14",
       "10",
-      "7"
+      "12"
     ],
     "min|wait": [
       "1|1 day",
@@ -155,7 +155,7 @@
   "takeaways": [
     "`login.defs` and `/etc/skel` only affect accounts made afterwards.",
     "Use `chage` to change accounts that already exist.",
-    "Prove it: how do you know the next account gets the rules too? `grep PASS_ /etc/login.defs`, `ls -a /etc/skel`, then `chage -l {who}` and `ls -a /home/{who}`."
+    "Prove it: how do you know the next account gets the rules too? `grep PASS_ /etc/login.defs`, `ls -a /etc/skel`, then `sudo chage -l {who}` and `sudo ls -a /home/{who}`."
   ],
   "cause": "The system defaults for new accounts had never been set",
   "causeOthers": [

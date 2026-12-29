@@ -223,7 +223,7 @@ e tee copies its input to the screen and to the file. > saves it and shows nothi
 h It is short for "ignore case".
 e -i ignores case. -v inverts the match, -c counts matching lines and -w matches whole words only.
 = rocky-ex-grep-end 2
-? Which pattern matches lines that end with nologin?
+? Which pattern matches only the lines that end with nologin?
 + 'nologin$'
 - '^nologin'
 - 'nologin*'
@@ -456,7 +456,7 @@ e sudo -i runs root's login shell after checking your password. su - would ask f
 - Members of ops can sign in with no password
 - Everyone may run commands as the user ops
 h The percent sign says what kind of name follows.
-e % marks a group. ALL=(ALL) allows any command as any user on any host, and NOPASSWD removes sudo's password question. It does not change sign-in.
+e % marks a group. The first ALL means any host, (ALL) means as any user, and the last ALL means any command. NOPASSWD removes sudo's password question. It does not change sign-in.
 = rocky-ex-visudo-c 2
 ? Which command only checks the syntax of the file /etc/sudoers.d/ops?
 + visudo -cf /etc/sudoers.d/ops

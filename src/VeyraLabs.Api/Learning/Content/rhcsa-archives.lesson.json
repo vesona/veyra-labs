@@ -34,6 +34,7 @@
       "title": "The tar options",
       "text": [
         "Choose one action: `-c` create, `-t` list, `-x` extract. Then: `-f file` names the archive (put `f` last in a group, because the file name must follow it), `-v` show names. Compression: `-z` gzip, `-j` bzip2, `-J` xz. `-a` picks by the file name's ending.",
+        "`-j` runs the program `bzip2`, which a small installation may not have. `tar` then says `bzip2: command not found` and leaves an empty archive behind. Run `sudo dnf install bzip2`, make the archive again and list it with `tar -tf`.",
         "`man tar` and `tar --help` list them. Forgetting which letter is bzip2 is common, so learn to search there."
       ],
       "walk": [
@@ -82,7 +83,7 @@
       "title": "Paths, permissions and root",
       "text": [
         "`tar` removes the leading `/` from names, so files land under the folder you extract in, not straight back over the originals. **Files of the same name in that folder are replaced without a question**, so extracting in `/` does overwrite the system's own. `-C dir name` changes into `dir` first and stores short paths.",
-        "Files you cannot read are not archived, so back up system files with `sudo`. When root extracts, owners and permissions are restored. SELinux labels are kept only if you add `--selinux` both when creating and extracting. Otherwise check them with `ls -Z` and use `restorecon`."
+        "Files you cannot read are not archived, so back up system files with `sudo`. When root extracts, owners and permissions are restored. `tar` leaves SELinux labels out unless you ask for them: add `--selinux` both when creating and when extracting. Otherwise check the labels with `ls -Z` and repair them with `restorecon`."
       ],
       "walk": [
         {

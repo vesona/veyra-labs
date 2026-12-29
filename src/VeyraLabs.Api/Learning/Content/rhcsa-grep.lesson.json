@@ -54,7 +54,7 @@
       "title": "Exit status and many files",
       "text": [
         "`grep` exits with `0` when it found a line, `1` when it found none and `2` on an error. `-q` prints nothing and leaves just that answer, which scripts use.",
-        "With `-r`, each line is prefixed with the file it came from. Reading files that belong to root needs `sudo`."
+        "With `-r`, each line is prefixed with the file it came from. Files that only root may read, such as `/etc/shadow`, need `sudo`."
       ],
       "walk": [
         {

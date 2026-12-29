@@ -16,7 +16,7 @@
       "text": [
         "`nano file` has no modes: you just type. The bottom lines list the keys, with `^` for `Ctrl`. `Ctrl+O` then Enter saves, `Ctrl+X` leaves, `Ctrl+W` searches, `Ctrl+K` cuts a line and `Ctrl+U` pastes it.",
         "Make the practice file for this lesson first. Type `nano app.conf`, type the five lines of the example, save and leave. If `nano` is not found, `sudo dnf install nano` adds it.",
-        "Use whichever editor you are quick with, but learn to leave `vim` too, which comes next. Other tools may open it."
+        "Use whichever editor you are quick with, but be able to edit, save and leave in `vi` too, which comes next. Other tools may open it, and a small installation may not have `nano`. Adding `nano` needs a working repository."
       ],
       "walk": [
         {
@@ -134,7 +134,7 @@
       "title": "System files and warnings",
       "text": [
         "Files under `/etc` belong to root. Opened without `sudo`, vim marks them `[readonly]`. Use `sudo vim /etc/name`, or `sudoedit /etc/name`, which edits a temporary copy with your own editor. Copy an important file first: `sudo cp file file.bak`.",
-        "`E325: ATTENTION` means a **swap file** exists: the file is open elsewhere, or an earlier edit died. Check that nobody else is editing. Press `q` there to leave without touching anything. After a crash, open `vim -r file`, check the text and save it with `:w`. Only then quit and delete the `.file.swp`: until you save, the recovered text exists only in the editor.",
+        "`E325: ATTENTION` means a **swap file** exists: the file is open elsewhere, or an earlier edit died. Check that nobody else is editing. Press `q` there to leave without touching anything. After a crash, open `vim -r file`, check the text and save it with `:w`. Only then quit and delete `.file.swp`. Until you save, the recovered text is only in the editor and in that swap file.",
         "Saving is not applying. Most services read their file when they start, so reload or restart the service, then check that the change works."
       ],
       "walk": [

@@ -6,6 +6,7 @@ using VeyraLabs.Api;
 using VeyraLabs.Api.Ai;
 using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Exercises;
+using VeyraLabs.Api.Learning;
 using VeyraLabs.Api.Questions;
 using VeyraLabs.Api.Services;
 
@@ -35,6 +36,33 @@ public sealed class QuestionTests : IDisposable
         _app.Services.GetRequiredService<ExerciseLibrary>().Chosen = () => OperatingSystems.Rocky;
         var first = (await Set()).Questions;
         Assert.All(first, q => Assert.Equal(1, QuestionBank.All.Single(x => x.Id == q.Id).Day));
+    }
+
+    [Fact]
+    public async Task On_the_RHCSA_plan_missed_ones_come_first_then_the_day_s_new_ones_then_reviews()
+    {
+        _app.Services.GetRequiredService<ExerciseLibrary>().Chosen = () => OperatingSystems.Rocky;
+        var store = _app.Services.GetRequiredService<Store>();
+        store.AddLessonRun(new(RhcsaStudy.Plan.Days[1].Lessons![0], 4, 4, DateTimeOffset.UtcNow));
+        void Answered(Question q, bool right, int daysAgo) => store.AddQuestionAnswer(new(q.Id, q.Skill, q.Difficulty, right,
+            DateTimeOffset.UtcNow.AddDays(-daysAgo), q.Prompt, right ? q.Answer : q.Wrong[0], q.Answer, "built-in"));
+
+        var first = QuestionBank.All.Where(q => q.Day == 1).ToArray();
+        var second = QuestionBank.All.Where(q => q.Day == 2).ToArray();
+        var (missed, known, shaky) = (first[0], first[1], first[2]);
+        Answered(missed, false, 1);
+        Answered(known, true, 90);
+        Answered(known, true, 80);
+        Answered(shaky, true, 80);
+        // All but three of the first day and three of the second are answered and not yet due.
+        foreach (var q in first.Skip(6).Concat(second.Skip(3))) Answered(q, true, 0);
+
+        store.SavePreferences("{\"questionsPerSet\":15}");
+        var order = (await Set()).Questions.Select(q => q.Id).ToArray();
+        Assert.Equal(missed.Id, order[0]);
+        Assert.Equal(second.Take(3).Select(q => q.Id).Order(), order[1..4].Order());
+        Assert.Equal(first[3..6].Select(q => q.Id).Order(), order[4..7].Order());
+        Assert.Equal([shaky.Id, known.Id], order[7..9]);
     }
 
     [Fact]

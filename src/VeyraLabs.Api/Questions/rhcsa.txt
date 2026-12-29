@@ -677,7 +677,7 @@ e Every folder on the way needs x for the user. namei -l /data/team/plan.txt sho
 h A small letter and a capital differ by one ordinary bit.
 e Small s means the special bit and x are both on. Capital S means x is missing, which is usually a mistake: here the group cannot enter the folder.
 = rocky-ex-chmod-X 3
-? No file in /srv/docs is a program. What does the capital X in  chmod -R g+rX /srv/docs  do?
+? No file in /srv/docs has an execute bit. What does the capital X in  chmod -R g+rX /srv/docs  do?
 + Gives execute to folders, not to plain files
 - Gives execute to all files and folders
 - Takes execute away from files and folders
@@ -1451,7 +1451,7 @@ e mount works on the running system. A line in /etc/fstab makes it last. findmnt
 h man 5 fstab lists them as the fifth and the sixth field.
 e The fifth is for the old dump tool and stays 0. The sixth is the fsck order: 1 for the root filesystem, 2 for others, 0 for no check. XFS uses 0.
 = rocky-ex-mount-a-ok 2
-? You added a line to /etc/fstab and  mount -a  prints nothing. What does that prove?
+? You added a line to /etc/fstab and  mount -a  reports no error. What does that prove?
 + No mount that it tried has failed
 - The disk is free of errors
 - The line was not read at all
@@ -1876,7 +1876,7 @@ e A new file takes its type from the folder it is made in. mv, and cp -a, keep t
 h The change was on the file, not in the rules.
 e restorecon and a full relabel put back what the rules say. Use chcon only to try something out.
 = rocky-ex-se-lasting-mode 2
-? getenforce says Permissive. The task: enforcing now and after a restart. What do you do?
+? getenforce says Permissive, and so does the config file. The task: enforcing now and after a restart. What do you do?
 + setenforce 1, and SELINUX=enforcing in the config file
 - setenforce 1, and setsebool -P for the time after
 - SELINUX=enforcing in the config file, and nothing more
@@ -2357,13 +2357,13 @@ e dnf group install and dnf group remove work on the whole set. dnf group info N
 h It is your way back when the new one does not start.
 e Kernels are installed next to each other, up to installonly_limit in dnf.conf. The new one is used after a restart.
 = rocky-ex-rpm-file-not-installed 3
-? You need the command semanage, but it is not installed. Which question can rpm -qf NOT answer?
-+ Which package would bring semanage
-- Which package brought /etc/hosts
-- Which package brought /usr/bin/ls
-- Which package brought /etc/ssh
+? The command semanage is not installed. What does  rpm -qf /usr/sbin/semanage  give you?
++ An error, as it only knows files that are here
+- The name of the package that would bring it
+- An offer to install the package that is missing
+- The name of the repository that holds the package
 h It looks into the database of what is on this server.
-e rpm knows installed packages only. dnf provides '*/semanage' searches the repositories.
+e rpm -qf names the installed package a file belongs to. To find a package you do not have yet, dnf provides '*/semanage' searches the repositories.
 = rocky-ex-flatpak-user 2
 ? You added a Flatpak remote with --user. Who can install apps from it?
 + Only you

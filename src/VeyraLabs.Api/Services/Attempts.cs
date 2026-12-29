@@ -24,6 +24,7 @@ public sealed record Debrief(ScoreCard Card, string RootCause, string[] Learning
 {
     public string[] Takeaways { get; init; } = [];
     public Approach[] Approaches { get; init; } = [];
+    public Pitfall[] Pitfalls { get; init; } = [];
     public Judgment[] Judgment { get; init; } = [];
     public CauseResult? Cause { get; init; }
     /// <summary>Stored while the cause question waits for its answer, and never sent to a page.</summary>

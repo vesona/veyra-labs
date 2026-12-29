@@ -78,6 +78,7 @@ public sealed partial class AttemptService
             Takeaways = exercise.Takeaways,
             Judgment = exercise.Judgment,
             Approaches = exercise.Approaches,
+            Pitfalls = exercise.Pitfalls,
             // A script has no list of commands to show.
             // An exam's solution is shown task by task.
             Solution = exercise.Script is null && exercise.Exam is null ? exercise.Solution : [],

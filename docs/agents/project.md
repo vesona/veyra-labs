@@ -11,6 +11,9 @@ A project the simulator runs opens on a desktop of its own, kept as it was left.
 A Windows Server project is `win-` work too: see [windows-problem.md](windows-problem.md) for `os` and `wholeVm`. No
 simulator runs it, so it has no case in `ProjectTests`.
 
+Give it `approaches` with a full `solution` (tested, and copied by the learner, so write files with
+`sudo tee PATH >/dev/null <<'EOF'`), `pitfalls`, and `ifNotMet` on every check: see problem.md.
+
 **Also change** `tests/VeyraLabs.Tests/ProjectTests.cs`: add an `[InlineData("project-<id>")]` to
 `Each_project_starts_unmet_and_a_reference_build_meets_every_requirement`, and a `case` in `Build` that does what a
 learner would, using only simulator commands.

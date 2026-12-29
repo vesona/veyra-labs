@@ -40,7 +40,7 @@ public class SourceListTests
         Assert.Empty(wrong);
     }
 
-    private static string AlertRules => File.ReadAllText(Path.Combine(Repository(), "src/VeyraLabs.Api/Soc/Alerts.cs"));
+    private static string AlertRules => string.Concat(new[] { "Alerts.cs", "Tuning.cs" }.Select(f => File.ReadAllText(Path.Combine(Repository(), "src/VeyraLabs.Api/Soc", f))));
 
     private static string? Text(JsonElement entry, string name) =>
         entry.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } text ? text : null;
@@ -57,7 +57,7 @@ public class SourceListTests
             "job" => PlaceJobs.All.Any(j => j.Id == id),
             "drill" => Drills.All.Any(d => d.Id == id),
             "investigation" => InvestigationKind.All.Any(k => k.Id == id),
-            // A rule that raises alerts in a shift.
+            // A rule that raises alerts in a shift, or one the learner tunes.
             "alert" => AlertRules.Contains($"\"{id}\"", StringComparison.Ordinal),
             // What can be done about an attack in a shift, and the lines its grading has.
             "response" => id is "isolate" or "block" or "reset" or "end" or "kept" or "stopped" or "collateral",

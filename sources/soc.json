@@ -1,25 +1,24 @@
 {
-  "spoilers": true,
   "checked": "2026-12-29",
+  "spoilers": true,
   "claims": [
-    {"for": "job/locked-out-from-outside", "claim": "A lockout is event 4740, and it is written on domain controllers.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4740"},
-    {"for": "job/locked-out-from-outside", "claim": "Guessing at one account's password is T1110.001.", "how": "not opened for this file", "source": "https://attack.mitre.org/techniques/T1110/001/"},
-    {"for": "job/tickets-every-morning", "claim": "Ticket encryption type 0x17 in events 4768 and 4769 is RC4-HMAC.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos"},
-    {"for": "job/tickets-every-morning", "claim": "Some older or non-Windows software gets RC4 tickets by design.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/linux-accounts-cannot-get-aes-tickets"},
-    {"for": "job/tickets-every-morning", "claim": "A password sign-in shows pre-authentication type 2 in event 4768.", "how": "search summary of the page; the records still show 15", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"},
-    {"for": "job/tickets-every-morning", "claim": "Logon type 4 is a batch logon, used for work that runs without the user.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"},
-    {"for": "job/tickets-every-morning", "claim": "Event 4688 records a new process; the command line needs its own audit setting.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4688"},
-    {"for": "job/domain-admin-for-a-reason", "claim": "A member added to a global security group is event 4728.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management"}
+    {"for": "investigation/locked-out-from-outside", "claim": "Event 4740 is written each time an account is locked out.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4740"},
+    {"for": "investigation/locked-out-from-outside", "claim": "Trying passwords again and again for one account is password guessing, T1110.001.", "how": "read", "source": "https://attack.mitre.org/techniques/T1110/001/"},
+    {"for": "investigation/tickets-every-morning", "claim": "Ticket encryption type 0x17 is RC4-HMAC, in the ticket events 4768 and 4769.", "how": "read", "source": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos"},
+    {"for": "investigation/tickets-every-morning", "claim": "Service tickets with RC4 can be cracked offline, and moving to AES helps against it.", "how": "read", "source": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos"},
+    {"for": "investigation/tickets-every-morning", "claim": "Some older or non-Windows software gets RC4 tickets by design.", "how": "read", "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/linux-accounts-cannot-get-aes-tickets"},
+    {"for": "investigation/tickets-every-morning", "claim": "A password sign-in shows pre-authentication type 2 in event 4768.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"},
+    {"for": "investigation/tickets-every-morning", "claim": "Logon type 4 is a batch logon, for work that runs on behalf of a user.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"},
+    {"for": "investigation/tickets-every-morning", "claim": "Event 4688 records every new process. Its command line is empty unless a policy turns it on.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4688"},
+    {"for": "investigation/domain-admin-for-a-reason", "claim": "A member added to a global security group is event 4728.", "how": "read", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management"}
   ],
   "changes": [
-    "A scheduled run now leaves a batch logon, a ticket request and a program start before the old tool's tickets.",
-    "One command counts once in the discovery alert, and adding a domain administrator no longer counts as looking around.",
-    "Question wording no longer gives an earlier answer away.",
-    "Statements no record shows now start with 'The company later confirmed'.",
-    "The review of a false alarm names what decides it."
+    {"for": "investigation/tickets-every-morning", "was": "The records showed only the old tool's tickets.", "now": "A scheduled run leaves a batch logon, a ticket request and a program start before them.", "why": "The records have to show that a program on a timer asked, not a person.", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"},
+    {"for": "investigation/tickets-every-morning", "was": "Event 4768 showed pre-authentication type 15.", "now": "It shows type 2.", "why": "Type 15 is for smart cards, and these are password sign-ins.", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"},
+    {"for": "investigation/domain-admin-for-a-reason", "was": "One net command counted twice in the discovery alert, and adding an administrator counted as looking around.", "now": "One command counts once, and adding a member raises its own alert only.", "why": "net.exe hands its work to net1.exe, so one command starts two programs.", "source": null},
+    {"for": "investigation/locked-out-from-outside", "was": "The computer affected was the domain controller that wrote the lockout.", "now": "It is the computer the wrong passwords were sent to.", "why": "The domain controller only records the lockout.", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4740"}
   ],
   "unchecked": [
-    "That net.exe starts net1.exe for group and user commands: known behaviour, no official source found.",
-    "No page was opened in full; the claims rest on search summaries."
+    {"for": "investigation/domain-admin-for-a-reason", "what": "That net.exe starts net1.exe for user and group commands. No official page was found."}
   ]
 }

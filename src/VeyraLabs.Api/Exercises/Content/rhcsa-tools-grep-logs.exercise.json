@@ -15,7 +15,7 @@
     "grep",
     "regular expressions"
   ],
-  "ticket": "The orders team wants three things from servera. 1) Every line of /var/log/orders/app.log whose level (the third column) is ERROR or CRITICAL, in order, in errors.log in student's home folder. 2) The lines of /etc/orders/orders.conf that are neither empty nor comments, in settings.txt there. 3) The number of log lines that mention the user jdoe, written in any case, as just a number in jdoe-count.txt there.",
+  "ticket": "The orders team wants three things from servera. 1) Every line of /var/log/orders/app.log whose level (the third column) is ERROR or CRITICAL, in order, in errors.log in student's home folder. 2) The lines of /etc/orders/orders.conf that are neither empty nor comments, in settings.txt there. 3) Count the log lines that mention the user jdoe, in capital or small letters. Put only the number in jdoe-count.txt there.",
   "operations": [
     {
       "op": "rhcsa_tools_log"
@@ -52,8 +52,8 @@
   "rootCause": "A plain word search also matches messages that merely mention the word, so the pattern has to say where the word stands.",
   "takeaways": [
     "Anchor patterns with ^ and $ when position matters.",
-    "`grep -Ev \"^(#|$)\"` shows the settings that are in effect.",
-    "Prove it: how do you know nothing is missing or extra? `cat` each file and count with `wc -l` against `grep -c` on the source."
+    "`grep -Ev \"^(#|$)\"` drops empty lines and lines that start with #. If comments can be indented, use '^[[:space:]]*(#|$)'.",
+    "Prove it: how do you know nothing is missing or extra? Read the lines you left out: the same grep with -v added or taken away. A count alone repeats the mistake of the pattern."
   ],
   "cause": "A search for a word alone matched lines of the wrong level",
   "causeOthers": [

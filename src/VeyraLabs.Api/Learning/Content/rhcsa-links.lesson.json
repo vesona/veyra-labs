@@ -28,8 +28,8 @@
     {
       "title": "Hard links",
       "text": [
-        "A hard link is simply another name for the same inode. Neither name is the original. The number after the permissions is the **link count**: how many names the inode has. The data is freed when the last name is removed.",
-        "Limits: a hard link cannot cross to another filesystem, and you cannot make one for a folder.",
+        "A hard link is simply another name for the same inode. Neither name is the original. The number after the permissions is the **link count**: how many names the inode has. The data is freed when the last name is removed and no program has the file open any more. `find folder -samefile name` lists all names of one file.",
+        "Limits: a hard link cannot cross to another filesystem, and you cannot make one for a folder. An ordinary user can also be refused a hard link to somebody else's file (`Operation not permitted`). Use `sudo`, or a soft link.",
         "Some programs save by writing a new file and giving it the old name. `sed -i` does this, so afterwards the two names are two separate files. Check with `ls -li`, and make the link again if you need it."
       ],
       "walk": [
@@ -106,8 +106,8 @@
     {
       "title": "Change, remove and copy links",
       "text": [
-        "Remove a link with `rm linkname`, without a trailing `/`. The target stays. To point an existing link to a folder somewhere else, use `ln -sfn newtarget linkname`. Without `-n`, `ln` treats a link to a folder as a folder and puts the new link inside it.",
-        "`cp` follows a soft link and copies the content. `cp -a` copies the link itself.",
+        "Remove a link with `rm linkname`, without a trailing `/`. The target stays. To point an existing link to a folder somewhere else, use `ln -sfn newtarget linkname`. Without `-n`, `ln` treats a link to a folder as a folder and puts the new link inside it. If the name is already a **real** folder, the link always lands inside it, without an error. Check with `ls -ld linkname`.",
+        "Plain `cp` of a soft link to a file copies the content. `cp -r` and `cp -a` copy a link as a link.",
         "The system uses soft links everywhere. `systemctl enable` creates them (the services lesson), and `/etc` has several."
       ],
       "walk": [
@@ -166,7 +166,7 @@
     {
       "id": "count",
       "prompt": "`ls -l` shows `2` after the permissions of a plain file. What does it mean?",
-      "answer": "The inode has two names, so one is a hard link",
+      "answer": "The file has two names, both hard links to one inode",
       "wrong": [
         "Two soft links somewhere point at this file",
         "The file has been changed two times since creation",

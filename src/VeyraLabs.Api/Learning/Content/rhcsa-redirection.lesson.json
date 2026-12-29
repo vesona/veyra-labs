@@ -28,7 +28,7 @@
     {
       "title": "Send output to a file",
       "text": [
-        "`> file` writes standard output to the file and **empties it first**. `>> file` adds to the end. `2>` and `2>>` do the same for errors.",
+        "`> file` writes standard output to the file and **empties it first**. `>> file` adds to the end. `2>` and `2>>` do the same for errors. Never send output to the file the command is reading: `sort list > list` leaves it empty. Write to a new file, then rename it.",
         "A single `>` in the wrong place destroys a configuration file. When you add a line to an existing file, use `>>` and read the file afterwards. `set -o noclobber` makes the shell refuse to overwrite with `>`, and `>|` forces it."
       ],
       "walk": [
@@ -87,7 +87,7 @@
       "title": "Throw away, and read from a file",
       "text": [
         "`/dev/null` is a device that swallows whatever is written to it. `2>/dev/null` hides errors. Use it to tidy a search, not to hide a problem you are trying to solve.",
-        "`< file` feeds a file to standard input. A **here document**, `<<EOF`, feeds the lines you type until a line that is just `EOF`. It is a quick way to write a short file."
+        "`< file` feeds a file to standard input. A **here document**, `<<EOF`, feeds the lines you type until a line that is just `EOF`. It is a quick way to write a short file. The shell still fills in `$name`, `$1` and `$(...)` in those lines. When you write a script this way, quote the word, `<<'EOF'`, and the text is kept exactly."
       ],
       "walk": [
         {
@@ -139,7 +139,7 @@
     {
       "title": "Redirection and sudo",
       "text": [
-        "The shell opens the file **before** the command starts, with your own rights. So `sudo echo x > /etc/file` runs `echo` as root but writes as you, and fails. Let `tee` open the file as root: `echo x | sudo tee /etc/file`. Use `sudo tee -a` to append.",
+        "The shell opens the file **before** the command starts, with your own rights. In `sudo echo x > /etc/file` your own shell tries to open the file, is refused, and nothing runs at all. `sudo` only covers `echo`, never the `>`. Let `tee` open the file as root: `echo x | sudo tee /etc/file`. Use `sudo tee -a` to append.",
         "When a command must run as root and its results and errors go to separate files, `tee` is awkward. Hand the whole line to a root shell instead: `sudo bash -c '...'`. Everything inside the quotes, the redirections too, is then done by root."
       ],
       "walk": [

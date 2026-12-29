@@ -44,12 +44,12 @@
         {
           "command": "sudo cat /etc/sudoers.d/omar",
           "output": "omar ALL=(root) /usr/bin/systemctl restart chronyd, /usr/bin/tail /var/log/messages",
-          "note": "Two exact commands, as root. Listing arguments limits the command to those arguments."
+          "note": "Two exact commands, as root. Listing arguments limits the command to those arguments. A command listed without any allows every argument."
         },
         {
           "command": "sudo cat /etc/sudoers.d/sales\nsudo visudo -cf /etc/sudoers.d/sales",
           "output": "%sales ALL=(ALL) NOPASSWD: /usr/bin/dnf\n/etc/sudoers.d/sales: parsed OK",
-          "note": "A group rule without a password. `-c` checks, `-f` names the file."
+          "note": "A group rule without a password. `-c` checks, `-f` names the file. Whoever may install any package with `dnf` is as good as root, so give such a rule only to administrators."
         },
         {
           "command": "sudo visudo -c",

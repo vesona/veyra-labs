@@ -29,7 +29,7 @@
       "title": "Creating and changing users",
       "text": [
         "`sudo useradd NAME` creates the account, a group of the same name and a home folder filled from `/etc/skel` (the starter files). Options set the rest: `-u` the UID, `-c` a comment, `-s` the shell, `-g` the primary group, `-G` extra groups. A shell of `/sbin/nologin` is for an account that must not log in. `-r` makes a system account, for a service: its UID is below 1000 and it gets no home folder.",
-        "`usermod` changes an account that exists, with mostly the same letters: `usermod -s /sbin/nologin NAME`, or `usermod -c \"New comment\" NAME`. `-l NEWNAME` renames the login, and `-d /new/path -m` moves the home folder. `man useradd` and `useradd --help` list the options. `sudo` is how you run these as root; it has its own lesson.",
+        "`usermod` changes an account that exists, with mostly the same letters: `usermod -s /sbin/nologin NAME`, or `usermod -c \"New comment\" NAME`. One letter is a trap: `usermod -G` **replaces** all extra groups. To add one, write `usermod -aG GROUP NAME`. `-l NEWNAME` renames the login, and `-d /new/path -m` moves the home folder. `man useradd` and `useradd --help` list the options. `sudo` is how you run these as root; it has its own lesson.",
         "`usermod -u` gives a new UID. Files in the home folder follow it, but files elsewhere keep the old number. `sudo find / -nouser` lists files whose number no longer has an account. `usermod` refuses to change the UID or the login name while that user still has a process running."
       ],
       "walk": [
@@ -48,7 +48,7 @@
     {
       "title": "Passwords and deleting",
       "text": [
-        "`sudo passwd NAME` sets a password and asks twice. Plain `passwd` changes your own. In a script or a quick exam step you can pipe it: `echo 'NAME:PASSWORD' | sudo chpasswd`. The password then stays in your shell history. `passwd -S NAME` shows the state: `P` has a password, `L` is locked, `NP` has none.",
+        "`sudo passwd NAME` sets a password and asks twice. Plain `passwd` changes your own. In a script or a quick exam step you can pipe it: `echo 'NAME:PASSWORD' | sudo chpasswd`. The password then stays in your shell history. `passwd -S NAME` shows the state: `P` has a password, `L` is locked (a new account shows `L` until you set one), `NP` has an empty password.",
         "`usermod -L NAME` (or `passwd -l`) **locks the password**, and `-U` unlocks it. An SSH key still lets a locked user in. To shut the account fully, also expire it: `usermod -L -e 1 NAME`.",
         "`userdel NAME` removes the account but **keeps the home folder**. `userdel -r NAME` removes the home folder and mail spool too. A leftover folder shows only a number as owner, and the next new user can be given that number and inherit the files."
       ],

@@ -73,7 +73,7 @@
       "title": "Regular expressions: position and any character",
       "text": [
         "A **regular expression** (regex) is a pattern that describes text. `^` means the start of a line and `$` the end. `.` is any single character. To mean a real dot, write `\\.`.",
-        "Always quote the pattern with `' '` or `\" \"`, so the shell does not treat `*`, `$` or `|` as its own. A regex is **not** a file wildcard: in a wildcard `*` means any characters, in a regex it means zero or more of the thing before it."
+        "Always quote the pattern, so the shell does not treat `*` or `|` as its own. Single quotes `' '` are the safe habit: inside `\" \"` the shell still replaces `$` and a name or number, so `grep \"$5\" file` searches for nothing and prints every line. A regex is **not** a file wildcard: in a wildcard `*` means any characters, in a regex it means zero or more of the thing before it."
       ],
       "walk": [
         {
@@ -92,7 +92,7 @@
           "note": "A real dot."
         },
         {
-          "command": "grep \"^cat$\" words.txt",
+          "command": "grep '^cat$' words.txt",
           "output": "cat",
           "note": "The whole line is exactly `cat`."
         },
@@ -185,7 +185,7 @@
           "note": "Still a blank line and an indented comment."
         },
         {
-          "command": "grep -Ev \"^\\s*(#|$)\" demo.conf",
+          "command": "grep -Ev '^\\s*(#|$)' demo.conf",
           "output": "listen=8080\nname=demo\ntimeout=30",
           "note": "Only the settings remain."
         }
@@ -206,7 +206,7 @@
     },
     {
       "id": "blank",
-      "prompt": "You want a settings file without its comment lines and empty lines. Which command does that?",
+      "prompt": "You want a settings file without the lines that start with `#` and without empty lines. Which command does that?",
       "answer": "`grep -Ev '^(#|$)' app.conf`",
       "wrong": [
         "`grep -E '^(#|$)' app.conf`",

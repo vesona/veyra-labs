@@ -101,13 +101,13 @@
     "sudo rules can live in their own files, so the main file stays untouched.",
     "Files in `/etc/sudoers.d` are read by sudo. `visudo -f` edits one and checks it, and `visudo -c` checks them all.",
     "A group is written with a % before its name, and NOPASSWD: goes before the command list.",
-    "sudo groupadd {group}; sudo usermod -aG {group} {who}; put %{group} ALL=(ALL) NOPASSWD: ALL in /etc/sudoers.d/{group} and set it to mode 0440."
+    "sudo groupadd {group}; sudo usermod -aG {group} {who}; put %{group} ALL=(ALL) NOPASSWD: ALL in /etc/sudoers.d/{group} and set it to mode 0440. Then check with sudo visudo -c."
   ],
   "rootCause": "Nobody had been given admin rights through a group.",
   "takeaways": [
     "%group in sudoers means every member of the group.",
     "Drop-in files belong in `/etc/sudoers.d`, mode 0440, with no dot in the name. Check with `visudo -c`.",
-    "Prove it: how do you know the rule will be read after a restart? `visudo -c`, `ls -l /etc/sudoers.d`, and `sudo -l -U {who}`."
+    "Prove it: how do you know the rule will be read after a restart? `sudo visudo -c`, `sudo ls -l /etc/sudoers.d`, and `sudo -l -U {who}`."
   ],
   "cause": "No sudo rule existed for the team",
   "causeOthers": [
@@ -119,6 +119,7 @@
     "sudo groupadd {group}",
     "sudo usermod -aG {group} {who}",
     "echo '%{group} ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/{group}",
-    "sudo chmod 0440 /etc/sudoers.d/{group}"
+    "sudo chmod 0440 /etc/sudoers.d/{group}",
+    "sudo visudo -c"
   ]
 }

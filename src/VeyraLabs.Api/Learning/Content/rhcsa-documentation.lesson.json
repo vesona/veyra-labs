@@ -53,13 +53,13 @@
       "title": "Sections: one name, several pages",
       "text": [
         "The manual is split into numbered **sections**. The three you need most: **1** user commands, **5** file formats and configuration files, **8** administration commands. `man man` lists them all.",
-        "Some names exist in more than one. `man passwd` opens the command from section 1. `man 5 passwd` explains the file `/etc/passwd`. When a task is about writing a configuration file, look in section 5: `man 5 fstab`, `man 5 crontab`."
+        "Some names exist in more than one. `man passwd` opens the command from section 1. `man 5 passwd` explains the file `/etc/passwd`. When a task is about writing a configuration file, look in section 5: `man 5 fstab`, `man 5 crontab`. A small installation can lack some pages, such as `man 5 passwd`: `sudo dnf install man-pages` adds them."
       ],
       "walk": [
         {
           "command": "whatis passwd",
-          "output": "passwd (1)           - change user password\npasswd (5)           - password file",
-          "note": "`whatis` (the same as `man -f`) prints the one line description of each page with that name."
+          "output": "passwd (1)           - change user password\npasswd (1ossl)       - OpenSSL application commands\npasswd (5)           - password file",
+          "note": "`whatis` (the same as `man -f`) prints the one line description of each page with that name. A section can have a suffix: `1ossl` holds the pages of OpenSSL."
         },
         {
           "command": "man 5 passwd",
@@ -77,8 +77,8 @@
       "walk": [
         {
           "command": "apropos \"change user password\"",
-          "output": "chage (1)            - change user password expiry information\nlchage (1)           - Display or change user password policy\npasswd (1)           - change user password",
-          "note": "Three candidates, with the section to open."
+          "output": "chage (1)            - change user password expiry information\npasswd (1)           - change user password",
+          "note": "Two candidates, with the section to open. The list depends on the packages that are installed."
         },
         {
           "command": "man -k \"list directory\"",
@@ -90,7 +90,7 @@
     {
       "title": "info pages",
       "text": [
-        "Some GNU tools keep their longest manual in **info** format, a set of linked pages. `info ls` or `info coreutils` opens them. Keys: **Space** scrolls, **n** next node, **p** previous node, **u** up a level, **Enter** follows the menu line or link under the cursor, **l** goes back to where you were, **q** quits."
+        "Some GNU tools keep their longest manual in **info** format, a set of linked pages. `info ls` or `info coreutils` opens them. Keys: **Space** scrolls, **n** next node, **p** previous node, **u** up a level, **Enter** follows the menu line or link under the cursor, **l** goes back to where you were, **q** quits. If `info` is not found, `sudo dnf install info` adds it."
       ],
       "walk": [
         {

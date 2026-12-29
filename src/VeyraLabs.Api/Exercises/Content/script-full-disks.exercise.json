@@ -1,0 +1,225 @@
+{
+  "id": "script-full-disks",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Who do we tell about full disks?",
+  "category": "Scripting",
+  "difficulty": 3,
+  "estimatedMinutes": 25,
+  "ticket": "One file says who owns each server. Another says how full each disk is. Write Find-FullDisks.ps1 to list the full ones with their owners.",
+  "learningObjectives": [
+    "Join two CSV files",
+    "Turn text into numbers before comparing",
+    "Handle missing matches"
+  ],
+  "skills": [
+    "windows-powershell"
+  ],
+  "prerequisites": [
+    "Reading a CSV file",
+    "Hashtables"
+  ],
+  "deliverables": [
+    "Find-FullDisks.ps1 -Servers FILE -Usage FILE -Percent N prints server percent owner for disks at or over N percent"
+  ],
+  "constraints": [
+    "The first file has Name and Owner. The second has Server, UsedGB and SizeGB",
+    "The percent is a whole number, rounded down",
+    "Fullest first, then by server name, with the name in lowercase",
+    "A server with no owner gets unknown",
+    "Capitals in a server name do not matter"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "language": "powershell",
+    "file": "/home/student/Find-FullDisks.ps1",
+    "starter": "",
+    "command": "./Find-FullDisks.ps1 -Servers servers.csv -Usage usage.csv -Percent 90",
+    "setup": "",
+    "cases": [
+      {
+        "id": "list",
+        "label": "Full disks are listed with their owners",
+        "files": [
+          {
+            "path": "servers.csv",
+            "text": "Name,Owner\ndb01,priya\nweb01,sam\nfiles01,lee\napp01,\n"
+          },
+          {
+            "path": "usage.csv",
+            "text": "Server,UsedGB,SizeGB\nweb01,450,500\ndb01,95,100\nfiles01,850,1000\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Servers",
+            "servers.csv",
+            "-Usage",
+            "usage.csv",
+            "-Percent",
+            "90"
+          ]
+        ],
+        "output": "db01 95 priya\nweb01 90 sam"
+      },
+      {
+        "id": "order",
+        "label": "Percents are compared as numbers",
+        "files": [
+          {
+            "path": "servers.csv",
+            "text": "Name,Owner\ndb01,priya\nweb01,sam\nfiles01,lee\napp01,\n"
+          },
+          {
+            "path": "usage.csv",
+            "text": "Server,UsedGB,SizeGB\nweb01,9,100\nfiles01,100,100\ndb01,8,10\napp01,4,100\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Servers",
+            "servers.csv",
+            "-Usage",
+            "usage.csv",
+            "-Percent",
+            "9"
+          ]
+        ],
+        "output": "files01 100 lee\ndb01 80 priya\nweb01 9 sam"
+      },
+      {
+        "id": "owners",
+        "label": "Capitals do not matter, and a missing owner is unknown",
+        "files": [
+          {
+            "path": "servers.csv",
+            "text": "Name,Owner\ndb01,priya\nweb01,sam\nfiles01,lee\napp01,\n"
+          },
+          {
+            "path": "usage.csv",
+            "text": "Server,UsedGB,SizeGB\nDB01,99,100\nApp01,98,100\nold01,97,100\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Servers",
+            "servers.csv",
+            "-Usage",
+            "usage.csv",
+            "-Percent",
+            "90"
+          ]
+        ],
+        "output": "db01 99 priya\napp01 98 unknown\nold01 97 unknown"
+      },
+      {
+        "id": "round",
+        "label": "The percent is rounded down",
+        "files": [
+          {
+            "path": "servers.csv",
+            "text": "Name,Owner\ndb01,priya\nweb01,sam\nfiles01,lee\napp01,\n"
+          },
+          {
+            "path": "usage.csv",
+            "text": "Server,UsedGB,SizeGB\nweb01,899.9,1000\ndb01,465.5,500\nfiles01,900,1000\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Servers",
+            "servers.csv",
+            "-Usage",
+            "usage.csv",
+            "-Percent",
+            "90"
+          ]
+        ],
+        "output": "db01 93 priya\nfiles01 90 lee"
+      },
+      {
+        "id": "none",
+        "label": "Ties go by name, and nothing full prints nothing",
+        "files": [
+          {
+            "path": "servers.csv",
+            "text": "Name,Owner\ndb01,priya\nweb01,sam\nfiles01,lee\napp01,\n"
+          },
+          {
+            "path": "a.csv",
+            "text": "Server,UsedGB,SizeGB\nweb01,95,100\ndb01,190,200\n"
+          },
+          {
+            "path": "b.csv",
+            "text": "Server,UsedGB,SizeGB\ndb01,1,100\n"
+          },
+          {
+            "path": "c.csv",
+            "text": "Server,UsedGB,SizeGB\n\n"
+          }
+        ],
+        "runs": [
+          [
+            "-Servers",
+            "servers.csv",
+            "-Usage",
+            "a.csv",
+            "-Percent",
+            "90"
+          ],
+          [
+            "-Servers",
+            "servers.csv",
+            "-Usage",
+            "b.csv",
+            "-Percent",
+            "90"
+          ],
+          [
+            "-Servers",
+            "servers.csv",
+            "-Usage",
+            "c.csv",
+            "-Percent",
+            "90"
+          ]
+        ],
+        "output": "db01 95 priya\nweb01 95 sam"
+      }
+    ],
+    "solution": "param(\n    [string] $Servers,\n    [string] $Usage,\n    [int] $Percent\n)\n\n$owners = @{}\nImport-Csv -LiteralPath $Servers | ForEach-Object { $owners[$_.Name] = $_.Owner }\n\nImport-Csv -LiteralPath $Usage |\n    ForEach-Object {\n        [pscustomobject]@{\n            Name  = $_.Server.ToLower()\n            Full  = [int][math]::Floor([double]$_.UsedGB * 100 / [double]$_.SizeGB)\n            Owner = if ($owners[$_.Server]) { $owners[$_.Server] } else { 'unknown' }\n        }\n    } |\n    Where-Object Full -ge $Percent |\n    Sort-Object @{ Expression = 'Full'; Descending = $true }, Name |\n    ForEach-Object { \"$($_.Name) $($_.Full) $($_.Owner)\" }\n"
+  },
+  "hints": [
+    "Import-Csv gives text, even for numbers. Cast with [double] before you calculate.",
+    "Put the owners in a hashtable by server name. Its keys ignore capitals.",
+    "[math]::Floor rounds down. [int] on its own rounds to the nearest.",
+    "Sort on the number, not on the text you print."
+  ],
+  "rootCause": "One way:\n\nparam(\n    [string] $Servers,\n    [string] $Usage,\n    [int] $Percent\n)\n\n$owners = @{}\nImport-Csv -LiteralPath $Servers | ForEach-Object { $owners[$_.Name] = $_.Owner }\n\nImport-Csv -LiteralPath $Usage |\n    ForEach-Object {\n        [pscustomobject]@{\n            Name  = $_.Server.ToLower()\n            Full  = [int][math]::Floor([double]$_.UsedGB * 100 / [double]$_.SizeGB)\n            Owner = if ($owners[$_.Server]) { $owners[$_.Server] } else { 'unknown' }\n        }\n    } |\n    Where-Object Full -ge $Percent |\n    Sort-Object @{ Expression = 'Full'; Descending = $true }, Name |\n    ForEach-Object { \"$($_.Name) $($_.Full) $($_.Owner)\" }",
+  "approaches": [
+    {
+      "how": "Look the owner up with Where-Object for each row.",
+      "when": "When the lists are short.",
+      "solution": [
+        "param([string] $Servers, [string] $Usage, [int] $Percent)",
+        "$list = @(Import-Csv -LiteralPath $Servers)",
+        "$full = foreach ($row in Import-Csv -LiteralPath $Usage) {",
+        "    $value = [math]::Floor([decimal]$row.UsedGB / [decimal]$row.SizeGB * 100)",
+        "    if ($value -lt $Percent) { continue }",
+        "    $owner = ($list | Where-Object Name -eq $row.Server).Owner",
+        "    if (-not $owner) { $owner = 'unknown' }",
+        "    [pscustomobject]@{ Name = $row.Server.ToLower(); Value = [int]$value; Owner = $owner }",
+        "}",
+        "$full | Sort-Object @{ e = 'Value'; Descending = $true }, Name | ForEach-Object { $_.Name, $_.Value, $_.Owner -join ' ' }"
+      ]
+    }
+  ],
+  "takeaways": [
+    "CSV values are text until you cast them.",
+    "As text, 9 is bigger than 80.",
+    "Decide what to do when a row has no match."
+  ]
+}

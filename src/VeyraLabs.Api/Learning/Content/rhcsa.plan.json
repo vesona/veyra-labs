@@ -276,16 +276,12 @@
     "rhcsa-security-selinux-ssh-port",
     "rhcsa-security-selinux-tidy",
     "rhcsa-security-selinux-wrong-rule",
-    "rhcsa-security-selinux-relabel",
-    "rhcsa-security-selinux-web-broken",
-    "rhcsa-security-selinux-two-pages"
+    "rhcsa-security-selinux-relabel"
    ],
    "extra": [
     "rhcsa-security-selinux-tidy",
     "rhcsa-security-selinux-wrong-rule",
-    "rhcsa-security-selinux-relabel",
-    "rhcsa-security-selinux-web-broken",
-    "rhcsa-security-selinux-two-pages"
+    "rhcsa-security-selinux-relabel"
    ]
   },
   {
@@ -393,9 +389,15 @@
     "rhcsa-security-selinux-docroot",
     "rhcsa-security-selinux-web-port",
     "rhcsa-storage-grow-group",
-    "rhcsa-storage-emergency"
+    "rhcsa-storage-emergency",
+    "rhcsa-security-selinux-web-broken",
+    "rhcsa-security-selinux-two-pages"
    ],
-   "exam": "rhcsa-exam-1"
+   "exam": "rhcsa-exam-1",
+   "extra": [
+    "rhcsa-security-selinux-web-broken",
+    "rhcsa-security-selinux-two-pages"
+   ]
   },
   {
    "title": "Second mock exam and broken systems",

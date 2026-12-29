@@ -4,9 +4,9 @@ As of 2026-12-28. Update this when something here changes.
 
 ## Released
 
-0.6.4 is the latest (tag `v0.6.4`, Veyra 7f560c1 in the download). It adds change records, controller support, more AI
-servers and "Update now" ([notes](release-notes-0.6.4.md)). 0.6.3 gave a clearer start and more to learn, and a
-browser signs in from then on. 0.6.2 fixed security problems. 0.6.1 renamed the maker to Vesona.
+0.6.5 is the latest (tag `v0.6.5`, Veyra e39b69b in the download). It adds data format jobs, two support calls and
+touch in the 3D places ([notes](release-notes-0.6.5.md)). 0.6.4 added change records, controller support and "Update
+now". 0.6.3 gave a clearer start and more to learn. 0.6.2 fixed security problems. 0.6.1 renamed the maker to Vesona.
 0.6.0 brought scripting tasks, simulated desktops, network operations, the first network builder job, SOC responses,
 after-job reviews and simpler menus ([CHANGELOG.md](../CHANGELOG.md)). The app has 87 tickets, 13 build projects,
 16 scripting tasks, 102 lessons, over 500 questions, 27 investigations and six 3D places, counted across Linux,
@@ -25,7 +25,7 @@ passed on Windows.
   works from 0.6.4 on. Rehearsed on Linux and Windows (`node tools/update-rehearsal.mjs`); the first real update will
   be to the release after 0.6.4.
 
-## For 0.6.5, not released ([notes](release-notes-0.6.5.md))
+## What 0.6.5 added ([notes](release-notes-0.6.5.md))
 
 - **Support calls:** two more (`support-says-hacked`, `support-broke-the-shop`) beside `support-vague-report`, and on
   all three the person can be asked to try it, with an answer that follows the server. Tried on the simulated server
@@ -35,9 +35,8 @@ passed on Windows.
   tablet with software graphics, not on a real one.
 - With a controller, B now closes the lab partner before it goes back a page. Not tried with a real controller.
 - **Data formats:** JSON, YAML and SQL inside jobs: `route-change-not-applied`, `cloud-scan-finding`, `support-account-record`, the lessons
-  `data-formats` and `sql-records`, and five questions. Not done: a run on Windows, a real VM (all three jobs are
+  `data-formats` and `sql-records`, and five questions. Not done: a real VM (all three jobs are
   simulated only), log search with regex, XML.
-- Needs Veyra e39b69b, which [README.md](../README.md#run-from-source) names: push Veyra first.
 
 ## Next, in order
 

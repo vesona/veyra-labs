@@ -23,6 +23,7 @@
 - Touch has only been tried on an emulated tablet and phone, not on a real one.
 - The new jobs and calls have only run on the simulated server, not on a real machine.
 - The "high quality" 3D tests were not run on this version.
+- The controller's B fix has not been tried with a real controller.
 
 Your progress stays in the same data folder.
 

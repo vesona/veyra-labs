@@ -2,7 +2,7 @@
 
 A hands-on IT, networking and security simulator that runs on your own computer. ASP.NET (.NET 11, Native AOT) with a
 React front end. The engine is a second repository, [Veyra](https://github.com/vesona/Veyra), expected at `../Veyra`.
-Latest release: 0.6.4 (pre-release). Website: <https://vesona.dev>.
+Latest release: 0.6.5 (pre-release). Website: <https://vesona.dev>.
 
 @AGENTS.md
 

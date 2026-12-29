@@ -270,7 +270,7 @@ e A clean stop is left alone; a crash or error exit is restarted.
 - The user who may start it
 - The units that must start first
 h Read it as "what to execute".
-e ExecStart is the program and its arguments, given with a full path.
+e ExecStart is the program and its arguments. A full path is the usual, clearest form.
 = after-requires 3
 ? What does After=network.target do on its own?
 + Orders this unit after that one, without requiring it
@@ -1316,7 +1316,7 @@ e df reports filesystems; du measures directories.
 - ls -l /var/log
 - wc -c /var/log
 h It stands for disk usage.
-e -s summarizes and -h prints readable units. ls shows only the directory entry's size.
+e -s gives one total and -h prints readable units. ls -l lists files one by one and does not add up what is in subfolders.
 = inodes 3
 ? Writes fail with No space left, yet df shows free space. What else do you check?
 + Whether the inodes have run out, with df -i

@@ -48,7 +48,7 @@
       "title": "Swap in a file or a logical volume",
       "text": [
         "A swap file needs no free partition. Fill it with `dd` (or let `mkswap --file --size 1G /swapfile` do all of it), then `chmod 600`, `mkswap` and `swapon`. A file readable by others is a risk, and mkswap warns about it. `man swapon` warns against files made with `fallocate` on some filesystems, and names `dd` as the portable way.",
-        "For a logical volume, make it with `lvcreate`, then `mkswap` and `swapon`. To make swap on it larger: `swapoff`, `lvextend`, `mkswap` again, `swapon`. The new mkswap makes a **new UUID**, so update fstab if it uses the UUID."
+        "For a logical volume, make it with `lvcreate`, then `mkswap` and `swapon`. To make swap on it larger: `swapoff`, `lvextend`, `mkswap` again, `swapon`. The new mkswap makes a **new UUID**, so update fstab if it uses the UUID. Look in `cat /proc/cmdline` too: if `resume=` names the old UUID, change it with `grubby`. Or keep the old UUID with `mkswap --uuid`."
       ],
       "walk": [
         {

@@ -53,7 +53,7 @@
   "takeaways": [
     "Anchor patterns with ^ and $ when position matters.",
     "`grep -Ev \"^(#|$)\"` drops empty lines and lines that start with #. If comments can be indented, use '^[[:space:]]*(#|$)'.",
-    "Prove it: how do you know nothing is missing or extra? Read the lines you left out: the same grep with -v added or taken away. A count alone repeats the mistake of the pattern."
+    "Prove it: how do you know nothing is missing or extra? Read the lines you left out: the same grep with -v added or taken away. If the pattern is wrong, a count made with it is wrong too."
   ],
   "cause": "A search for a word alone matched lines of the wrong level",
   "causeOthers": [

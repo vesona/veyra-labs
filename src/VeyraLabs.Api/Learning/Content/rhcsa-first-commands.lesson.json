@@ -136,7 +136,7 @@
       "title": "Typing less and stopping things",
       "text": [
         "Press **Tab** to finish a command or file name that you have started. Press it twice to list the choices when more than one fits. It saves typing and proves the name exists.",
-        "The **up arrow** brings back earlier commands. `Ctrl+R` searches back through them: type a few letters. `history` lists them. `Ctrl+A` jumps to the start of the line, `Ctrl+E` to the end and `Ctrl+L` clears the screen.",
+        "The **up arrow** brings back earlier commands. `Ctrl+R` searches back through them: type a few letters. `history` lists them with numbers, and `!214` runs number 214 again. `Ctrl+A` jumps to the start of the line, `Ctrl+E` to the end and `Ctrl+L` clears the screen.",
         "`Ctrl+C` stops a command that is still running, or throws away a half typed line. If the prompt changes to `>`, the shell thinks your command is not finished, most often because a quote was never closed: press `Ctrl+C` and type again."
       ],
       "walk": [

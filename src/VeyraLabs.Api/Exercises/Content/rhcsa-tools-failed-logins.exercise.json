@@ -63,7 +63,7 @@
   "takeaways": [
     "A plain search for failed also finds a user named failedover and a cron note.",
     "`sort -u` sorts and removes repeats in one step.",
-    "Prove it: how do you know the list is complete and no more? Count with `grep -c` and read the lines you saved."
+    "Prove it: how do you know the list is complete and no more? Read the lines you saved, then the other lines that say failed, which you left out. If the pattern is wrong, a count made with it is wrong too."
   ],
   "cause": "The log had to be filtered",
   "causeOthers": [

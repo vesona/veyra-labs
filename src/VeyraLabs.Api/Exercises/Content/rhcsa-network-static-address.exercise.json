@@ -65,7 +65,8 @@
       "type": "rhcsa_network_dns",
       "label": "The server asks 192.168.50.1 for names", "ifNotMet": "`nmcli connection show` with the profile name lists its settings, and `ip -br addr` shows what the card has now. A change to a profile takes effect with `nmcli connection up`. `cat /etc/resolv.conf` shows the DNS servers in use.",
       "args": {
-        "server": "192.168.50.1"
+        "server": "192.168.50.1",
+        "device": "enp2s0"
       }
     },
     {

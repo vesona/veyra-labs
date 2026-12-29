@@ -429,6 +429,15 @@
       }
     },
     {
+      "id": "appvol-on",
+      "type": "rhcsa_storage_vg",
+      "label": "The group {vg} is on /dev/{diska}",
+      "args": {
+        "group": "{vg}",
+        "disk": "{diska}"
+      }
+    },
+    {
       "id": "appvol-2",
       "type": "rhcsa_storage_partition",
       "label": "The LVM partition on /dev/{diska} has the size asked for",
@@ -496,7 +505,8 @@
       "label": "{swap} MiB of new swap is in use",
       "args": {
         "min": "{low}",
-        "max": "{high}"
+        "max": "{high}",
+        "on": "{diska}"
       }
     },
     {
@@ -942,7 +952,8 @@
       "type": "rhcsa_network_search",
       "label": "plant.example is searched",
       "args": {
-        "domain": "plant.example"
+        "domain": "plant.example",
+        "device": "enp2s0"
       }
     },
     {
@@ -1244,6 +1255,7 @@
         "lessons": ["rhcsa-volumes", "rhcsa-filesystems"],
         "checks": [
           "appvol-1",
+          "appvol-on",
           "appvol-2",
           "appvol-3",
           "appvol-4"

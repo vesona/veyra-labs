@@ -476,7 +476,8 @@
       "label": "{swap} of new swap is in use",
       "args": {
         "min": "{swaplow}",
-        "max": "{swaphigh}"
+        "max": "{swaphigh}",
+        "on": "{diskb}"
       }
     },
     {

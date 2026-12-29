@@ -21,7 +21,7 @@
         {
           "command": "systemctl status ticker",
           "output": "● ticker.service - Ticker demo service\n     Loaded: loaded (/usr/local/lib/systemd/system/ticker.service; enabled; preset: disabled)\n     Active: active (running) since Tue 2026-12-29 17:34:12 UTC; 2s ago\n   Main PID: 2525 (ticker.sh)\n\nDec 29 17:34:12 servera systemd[1]: Started ticker.service - Ticker demo service.\nDec 29 17:34:12 servera ticker.sh[2525]: tick",
-          "note": "A made-up service, trimmed. `enabled` is about boot, `active` is about now."
+          "note": "A made-up service, trimmed. To type along, use `chronyd` in place of `ticker`. `enabled` is about boot, `active` is about now."
         }
       ]
     },

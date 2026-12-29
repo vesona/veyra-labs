@@ -199,6 +199,9 @@ public sealed class RhcsaGradingTests
         ["the whole process list, memory"] = new("systems-memory-hog", ["sudo systemctl disable --now {name}", "ps aux | sudo tee /root/memory.txt", "echo {name} | sudo tee -a /root/memory.txt"], "named"),
         ["a file made as root"] = new("users-switch", [Solution, "sudo chown root /home/{user}/inbox/id.txt"], "id"),
         ["1024 bytes called large"] = new("scripts-size-report", [Solution, "sudo sed -i 's/-gt 1024/-ge 1024/' /usr/local/bin/sizecheck"], "script"),
+        ["the name server set on the first card"] = new("network-static-address", [
+            "sudo nmcli con add con-name {name} ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{host}/24 ipv4.gateway 192.168.50.1",
+            "sudo nmcli con up {name}", "sudo nmcli con mod enp1s0 ipv4.dns 192.168.50.1", "sudo nmcli con up enp1s0"], "dns"),
     };
 
     /// <summary>A mock exam with one task done this way and every other task done by its own solution.</summary>
@@ -212,6 +215,17 @@ public sealed class RhcsaGradingTests
         ["E2 swap on the wrong disk"] = new(1, "swap", false, [
             "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB 769MiB", "sudo mkswap /dev/vdc1",
             "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc1) none swap defaults 0 0\" | sudo tee -a /etc/fstab", "sudo swapon -a"]),
+        ["disk: an empty partition here, the group on the other disk"] = new(2, "appvol", false, [
+            "sudo parted -s /dev/vdb mkpart lvm 1MiB 1537MiB set 1 lvm on", "sudo parted -s /dev/vdc mkpart more 2049MiB 3585MiB set 2 lvm on",
+            "sudo vgcreate -s 16M vgapp /dev/vdc2", "sudo lvcreate -n apps -l 64 vgapp", "sudo mkfs.xfs -L APPS /dev/vgapp/apps", "sudo mkdir -p /srv/apps",
+            "echo 'LABEL=APPS /srv/apps xfs defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"]),
+        ["disk: an empty swap partition here, the swap on the other disk"] = new(3, "swap", false, [
+            "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB 1025MiB",
+            "sudo parted -s /dev/vdb mkpart swap linux-swap 2753MiB 3778MiB", "sudo mkswap /dev/vdb3",
+            "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdb3) none swap defaults 0 0\" | sudo tee -a /etc/fstab", "sudo swapon -a"]),
+        ["root: the password reset but sudo not given back"] = new(3, "root", false, [
+            "reboot", "e", "init=/bin/bash", "boot", "mount -o remount,rw /", "passwd", "Copper-Lantern-27", "Copper-Lantern-27",
+            "touch /.autorelabel", "exec /usr/sbin/init"]),
         ["E3 only some of the lines asked for"] = new(1, "grep", false, [
             "grep -E '^(chrony|polkitd|systemd-oom):' /etc/passwd | sudo tee /root/nologin.txt"]),
         ["E5 a second command as root"] = new(1, "sudo", false, [
@@ -436,6 +450,18 @@ public sealed class RhcsaGradingTests
         var failing = await RhcsaTests.Failing(exercise, exercise.Exam!.Tasks.Single(t => t.Id == "feed").Solution);
         Assert.DoesNotContain(failing, c => c.StartsWith("feed-", StringComparison.Ordinal));
         Assert.Contains("root-1", failing);
+    }
+
+    /// <summary>The VFAT task is left out: its partition would take the number used here.</summary>
+    [Fact]
+    public async Task A_mock_exam_volume_group_on_the_other_disk_is_refused()
+    {
+        var exercise = Ready("rhcsa-exam-1", out _);
+        var failing = await RhcsaTests.Failing(exercise, [.. exercise.Exam!.Tasks.Where(t => t.Id != "vfat").SelectMany(t => t.Id != "volume" ? t.Solution : [
+            "sudo parted -s /dev/vdb mkpart lvm 3400MiB 5000MiB set 3 lvm on", "sudo vgcreate -s 8M vgteam /dev/vdb3",
+            "sudo lvcreate -n lvarchive -l 100 vgteam", "sudo mkfs.ext4 /dev/vgteam/lvarchive", "sudo mkdir -p /mnt/archive",
+            "echo '/dev/vgteam/lvarchive /mnt/archive ext4 defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"])]);
+        Assert.Equal(["volume-on"], failing.Where(c => c.StartsWith("volume-", StringComparison.Ordinal)));
     }
 
     /// <summary>A ticket that asks for one value or a range has to say so, when the check refuses anything outside it.</summary>

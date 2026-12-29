@@ -214,31 +214,34 @@ public sealed partial class ExerciseLibrary
     public bool HasContent(string os) => OperatingSystems.Find(os) is not null
         && (_byId.Values.Any(d => d.Os == os && !_hidden.ContainsKey(d.Id)) || LessonLibrary.All.Any(l => l.Os == os));
 
-    /// <summary>The problems on offer. Projects are listed apart.</summary>
+    /// <summary>The problems on offer. Projects are listed apart, and so is what is coming soon.</summary>
     public IReadOnlyCollection<ExerciseDefinition> All => Listed(project: false);
+
+    /// <summary>What is shown as coming soon. It can not be taken yet, so nothing may suggest or count it.</summary>
+    public IReadOnlyCollection<ExerciseDefinition> ComingSoon => [.. _byId.Values.Where(d => d.ComingSoon && d.Os == Os && !_hidden.ContainsKey(d.Id)).OrderBy(d => d.Id, StringComparer.Ordinal)];
 
     public IReadOnlyCollection<ExerciseDefinition> Projects => Listed(project: true);
 
-    /// <summary>Every problem that came with the app and is still offered, for every system.</summary>
+    /// <summary>Every problem that came with the app and was not deleted, for every system. What is coming soon is in it.</summary>
     public ExerciseDefinition[] BuiltIn => _byId.Values.Where(d => !d.Project && !_hidden.ContainsKey(d.Id) && !_custom.ContainsKey(d.Id))
         .OrderBy(d => d.Id, StringComparer.Ordinal).ToArray();
 
     private ExerciseDefinition[] Listed(bool project)
     {
         var os = Os;
-        return _byId.Values.Where(d => d.Project == project && d.Os == os && !_hidden.ContainsKey(d.Id))
+        return _byId.Values.Where(d => d.Project == project && d.Os == os && !d.ComingSoon && !_hidden.ContainsKey(d.Id))
             .OrderBy(d => d.Difficulty).ThenBy(d => d.Id).ToArray();
     }
 
     public bool IsCustom(string id) => _custom.ContainsKey(id);
 
     /// <summary>Every problem and project on offer, of every system.</summary>
-    public ExerciseDefinition[] Offering => _byId.Values.Where(d => !_hidden.ContainsKey(d.Id)).ToArray();
+    public ExerciseDefinition[] Offering => _byId.Values.Where(d => !d.ComingSoon && !_hidden.ContainsKey(d.Id)).ToArray();
 
     public ExerciseDefinition[] Removed => _byId.Values.Where(d => _hidden.ContainsKey(d.Id)).OrderBy(d => d.Title).ToArray();
 
-    /// <summary>The exercise, unless the learner deleted it. Use this wherever it would be suggested.</summary>
-    public ExerciseDefinition? Offered(string id) => _hidden.ContainsKey(id) ? null : Find(id);
+    /// <summary>The exercise, unless the learner deleted it or it is not ready yet. Use this wherever it would be suggested.</summary>
+    public ExerciseDefinition? Offered(string id) => !_hidden.ContainsKey(id) && Find(id) is { ComingSoon: false } found ? found : null;
 
     /// <summary>Adds an exercise made in the studio. It passes the same catalog checks as a built-in one.</summary>
     public void AddCustom(ExerciseDefinition def, bool hidden = false)

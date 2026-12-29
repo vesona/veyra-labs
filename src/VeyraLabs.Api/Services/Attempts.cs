@@ -151,7 +151,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     {
         var attempts = store.Attempts().Where(a => a.Status == "completed").ToLookup(a => a.ExerciseId);
         // The ticket is previewed with the first variable values; each attempt gets its own.
-        return library.All.Select(d => ExerciseLibrary.Instantiate(d, 0)).Select(d => new ExerciseSummary(d.Id, d.Title, d.Category,
+        return library.All.Concat(library.ComingSoon).Select(d => ExerciseLibrary.Instantiate(d, 0)).Select(d => new ExerciseSummary(d.Id, d.Title, d.Category,
             d.Difficulty, d.EstimatedMinutes, d.Ticket, d.Prerequisites, attempts[d.Id].Count(), attempts[d.Id].Any(a => a.Resolved),
             attempts[d.Id].Max(a => a.Score), library.IsCustom(d.Id), Families.Tools(d), Families.Skills(d), d.Simulated) { WritingOptional = d.WritingOptional, ComingSoon = d.ComingSoon }).ToArray();
     }

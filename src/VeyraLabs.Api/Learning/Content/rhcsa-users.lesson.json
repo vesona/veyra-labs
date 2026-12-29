@@ -84,14 +84,20 @@
     {
       "title": "Defaults for new users",
       "text": [
-        "`/etc/login.defs` holds defaults that `useradd` copies into new accounts: `PASS_MAX_DAYS`, `PASS_MIN_DAYS`, `PASS_WARN_AGE`, `UID_MIN`, `HOME_MODE` and `UMASK`. `useradd -D` shows others, such as the shell, kept in `/etc/default/useradd`.",
-        "**The trap:** editing `login.defs` does not touch accounts that already exist. Use `chage` for those. A task that says \"new users\" means edit the file. A task that names a user means run `chage` on that user. Either change is saved on disk, so it lasts through a reboot."
+        "`/etc/login.defs` holds defaults that `useradd` uses for new accounts: `PASS_MAX_DAYS`, `PASS_MIN_DAYS`, `PASS_WARN_AGE`, `UID_MIN` and `HOME_MODE`. `useradd -D` shows others, such as the shell, kept in `/etc/default/useradd`.",
+        "**The trap:** editing these lines does not touch accounts that already exist. Use `chage` for the password rules of those. A task that says \"new users\" means edit the file. A task that names a user means run `chage` on that user. Either change is saved on disk, so it lasts through a reboot.",
+        "The `UMASK` line in that file works differently: it is read at every login, so a change reaches existing users too. The lesson on default permissions explains it."
       ],
       "walk": [
         {
+          "command": "sudo useradd ben\nsudo sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS\\t45/' /etc/login.defs",
+          "output": "",
+          "note": "Make one user, then change the default. `sed -i` replaces the line in the file, as the grep lesson showed."
+        },
+        {
           "command": "grep '^PASS_MAX' /etc/login.defs\nsudo useradd rita\nsudo chage -l rita | grep Maximum\nsudo chage -l ben | grep Maximum",
           "output": "PASS_MAX_DAYS\t45\nMaximum number of days between password change\t\t: 45\nMaximum number of days between password change\t\t: 99999",
-          "note": "The file was edited to 45. `rita`, made afterwards, got it. `ben`, made before, did not."
+          "note": "The file was edited to 45 after `ben` was made. `rita`, made afterwards, got the new value. `ben` did not."
         }
       ]
     }

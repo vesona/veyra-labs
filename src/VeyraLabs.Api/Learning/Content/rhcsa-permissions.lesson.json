@@ -71,7 +71,7 @@
       ],
       "walk": [
         {
-          "command": "groupadd garden\nuseradd -G garden ana\nuseradd -G garden ben",
+          "command": "groupadd garden\nuseradd -G garden ana\nuseradd -G garden ben\nchmod 644 plan.txt",
           "output": "",
           "note": "In a root shell. If a user or the group exists already, skip that line."
         },

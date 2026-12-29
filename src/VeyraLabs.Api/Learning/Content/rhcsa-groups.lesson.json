@@ -31,6 +31,11 @@
           "note": "No members yet, so the last field is empty."
         },
         {
+          "command": "sudo useradd omar",
+          "output": "",
+          "note": "A user, and with it a private group named `omar`."
+        },
+        {
           "command": "sudo groupdel omar",
           "output": "groupdel: cannot remove the primary group of user 'omar'",
           "note": "The group is protected while a user depends on it."

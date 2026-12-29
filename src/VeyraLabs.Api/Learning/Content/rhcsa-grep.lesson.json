@@ -54,7 +54,7 @@
       "title": "Exit status and many files",
       "text": [
         "`grep` exits with `0` when it found a line, `1` when it found none and `2` on an error. `-q` prints nothing and leaves just that answer, which scripts use.",
-        "With `-r`, each line is prefixed with the file it came from. Reading files that belong to root needs `sudo`."
+        "With `-r`, each line is prefixed with the file it came from. Files that only root may read, such as `/etc/shadow`, need `sudo`."
       ],
       "walk": [
         {
@@ -166,6 +166,11 @@
           "note": "Four groups of digits with dots: the shape of an IPv4 address."
         },
         {
+          "command": "cat > events.log <<'EOF'\n09:12 db started\n09:14 backup started by web\n09:15 web started\n09:16 db slow answer to web\n09:20 web stopped\nEOF",
+          "output": "",
+          "note": "Another small log to search: the time, the program that wrote the line, then what it did."
+        },
+        {
           "command": "grep web events.log",
           "output": "09:14 backup started by web\n09:15 web started\n09:16 db slow answer to web\n09:20 web stopped",
           "note": "The word anywhere in the line."
@@ -186,9 +191,14 @@
       ],
       "walk": [
         {
+          "command": "cat > demo.conf <<'EOF'\n# demo service settings\n\nlisten=8080\n#debug=true\nname=demo\n  # indented note\ntimeout=30\nEOF",
+          "output": "",
+          "note": "Make a small settings file. It has a blank line and an indented comment."
+        },
+        {
           "command": "cat demo.conf",
           "output": "# demo service settings\n\nlisten=8080\n#debug=true\nname=demo\n  # indented note\ntimeout=30",
-          "note": "A made-up file."
+          "note": "The whole file, before you search it."
         },
         {
           "command": "grep -v \"^#\" demo.conf",

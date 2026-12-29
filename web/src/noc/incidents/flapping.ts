@@ -50,7 +50,9 @@ export const flapping: Incident<Flapping> = {
     { id: 'calendar', group: 'Look', label: 'Read the change record for port 2', minutes: 1, run: () => ({ said: 'Yesterday: “Old bay camera link removed. Port 2 shut. Leave it off.”' }) },
     { id: 'backup', group: 'Change', label: 'Move the warehouse to the backup line', minutes: 2, show: (f) => !f.onBackup, run: () => ({ facts: { onBackup: true }, said: 'The warehouse is on the backup line. It is slower, but enough for dispatch.' }) },
     { id: 'main', group: 'Change', label: 'Move the warehouse back to the main line', minutes: 2, show: (f) => f.onBackup, run: (f, now) => ({ facts: { onBackup: false }, said: mended(f, now) ? 'The warehouse is back on the main line, which has been repaired.' : 'The warehouse is back on the main line. Nothing shows that it has been repaired.' }) },
-    { id: 'reboot', group: 'Change', label: 'Restart the warehouse router', minutes: 5, run: () => ({ facts: { restarted: true }, said: 'The router came back after a few minutes. Everything on the site stopped while it did, and the line’s log is gone.' }) },
+    { id: 'reboot', group: 'Change', label: 'Restart the warehouse router', minutes: 5,
+      // All eight at the warehouse, whether or not the line had stopped them already.
+      stops: (f, now) => 8 - flapping.hurting(f, now), run: () => ({ facts: { restarted: true }, said: 'The router came back after a few minutes. Everything on the site stopped while it did, and the line’s log is gone.' }) },
     { id: 'port', group: 'Change', label: 'Turn port 2 back on', minutes: 1, run: () => ({ facts: { portOn: true }, said: 'Port 2 is on. It was turned off on purpose.' }) },
     {
       id: 'provider', group: 'People', label: 'Open a fault with Larkline, the provider', minutes: 5, many: true,
@@ -61,11 +63,13 @@ export const flapping: Incident<Flapping> = {
         { id: 'broken', text: '“Urgent: the circuit is faulty, please send an engineer today”' },
       ],
       run: (f, now, picked) => {
-        const enough = picked.includes('circuit') && picked.includes('times')
+        // The times are in the line's history, so they cannot be given before it has been read.
+        const enough = picked.includes('circuit') && picked.includes('times') && f.history
         return {
           facts: { toldProviderAt: f.toldProviderAt || now, evidenceAt: f.evidenceAt || (enough ? now : 0) },
           said: enough ? 'Larkline: “Reference LK-4471. With those times we can see errors on our side. An engineer is on it.”'
-            : 'Larkline: “Reference LK-4471. The circuit looks up from here. Without the circuit and the times there is little we can test.”',
+            : picked.includes('times') && !f.history ? 'Larkline: “Reference LK-4471. At what times did it drop?” You have not looked them up yet.'
+              : 'Larkline: “Reference LK-4471. The circuit looks up from here. Without the circuit and the times there is little we can test.”',
         }
       },
     },
@@ -88,7 +92,10 @@ export const flapping: Incident<Flapping> = {
         { id: 'next', text: 'What to do next, and when to go back' },
         { id: 'closed', text: '“Alert cleared itself, no further action”' },
       ],
-      run: (_, __, picked) => ({ facts: { handover: picked }, said: `Added to the handover.` }),
+      run: (f, _, picked) => {
+        const known = picked.filter((p) => (p !== 'times' || f.history) && (p !== 'ref' || f.toldProviderAt))
+        return { facts: { handover: known }, said: known.length < picked.length ? 'Added to the handover. Some of it is left blank, because you do not have it yet.' : 'Added to the handover.' }
+      },
     },
   ],
   grade: (f, { lost }) => {

@@ -1,6 +1,5 @@
 /** The network desk: a board of what people need at two sites, and the tools to get it back when it stops. */
-import * as Dialog from '@radix-ui/react-dialog'
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import NetworkMap from '../components/NetworkMap'
 import BackToOperations from '../components/BackToOperations'
 import { Button, Loading, Modal, Page, Section, cn } from '../components/ui'
@@ -14,6 +13,7 @@ import { finish, gradeNight, NIGHT, startNight, changeOf, WINDOW } from '../noc/
 import NightPanel, { FinishNight } from '../noc/NightPanel'
 import { carried, LINES_OUT, type Which } from '../noc/network'
 import SiteNotes from '../noc/SiteNotes'
+import Overlay from '../noc/Overlay'
 import { affected, change, clockOf, EARLIEST, lastHeard, report, start, tell, switchLine, wait, type Shift } from '../noc/shift'
 import { Handover, OnSite, SwitchConsole, UpdateForm, type Terminal } from '../noc/Tools'
 import { ShiftReport } from '../places/Ending'
@@ -265,24 +265,5 @@ function Report({ shift, close }: { shift: Shift; close: () => void }) {
         timeline={shift.log.map((e) => ({ at: e.at, stamp: clock(e.at), text: e.text }))} stopped={[]} commands={[]}
         actions={<Button onClick={close}>Back to the board</Button>} />
     </Overlay>
-  )
-}
-
-/**
- * Something over the whole window: a dialog, so that the keyboard stays inside it. Escape closes it, unless what is
- * inside used the key for itself.
- */
-function Overlay({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
-  return (
-    <Dialog.Root open>
-      <Dialog.Portal>
-        <Dialog.Content asChild aria-describedby={undefined} onEscapeKeyDown={(e) => e.preventDefault()} onCloseAutoFocus={(e) => e.preventDefault()}>
-          <div className="fixed inset-0 z-50" onKeyDown={(e) => { if (e.key === 'Escape') close() }}>
-            <Dialog.Title className="sr-only">{title}</Dialog.Title>
-            {children}
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
   )
 }

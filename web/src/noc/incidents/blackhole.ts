@@ -2,7 +2,7 @@
  * The provider moved the head office onto a new circuit that carries slightly smaller packets, and something on the way
  * throws away the message that says so. Ping and small pages work, and anything large stalls.
  */
-import { row, type Incident } from './engine'
+import { clock, row, type Incident } from './engine'
 
 export type BlackHole = {
   clamp: boolean
@@ -17,14 +17,11 @@ export type BlackHole = {
   followed: boolean
   recorded: boolean
   weakened: boolean
-  /** When it was first working for Accounts. Zero is never. */
-  workingAt: number
 }
 
 const REPAIR = 25
 const providerDone = (f: BlackHole, now: number) => !!f.evidenceAt && now >= f.evidenceAt + REPAIR
 export const downloads = (f: BlackHole, now: number) => f.clamp || f.mtu || f.onBackup || providerDone(f, now)
-const fixedBy = (f: BlackHole, change: Partial<BlackHole>, now: number) => ({ ...change, workingAt: f.workingAt || (downloads({ ...f, ...change }, now) ? now : 0) })
 
 export const blackhole: Incident<BlackHole> = {
   id: 'blackhole',
@@ -33,10 +30,10 @@ export const blackhole: Incident<BlackHole> = {
   brief: 'Theo: “I can sign in to the stock system, but the monthly export never downloads. Invoices have to go by 11:00.” Over the weekend the provider moved the head office to a new circuit.',
   opens: 9 * 60 + 10,
   length: 90,
-  start: { clamp: false, mtu: false, onBackup: false, sized: false, evidenceAt: 0, toldProvider: false, followed: false, recorded: false, weakened: false, workingAt: 0 },
+  start: { clamp: false, mtu: false, onBackup: false, sized: false, evidenceAt: 0, toldProvider: false, followed: false, recorded: false, weakened: false },
   events: [
     { at: 20, run: (f, now) => ({ said: downloads(f, now) ? undefined : 'Theo: “Still nothing. The bank is waiting for those invoices.”' }) },
-    { at: (f) => f.evidenceAt ? f.evidenceAt + REPAIR : undefined, run: (f, now) => ({ facts: { workingAt: f.workingAt || now }, said: 'Larkline: “We had missed a setting on the new circuit. It now carries full-size packets.”' }) },
+    { at: (f) => f.evidenceAt ? f.evidenceAt + REPAIR : undefined, run: () => ({ said: 'Larkline: “We had missed a setting on the new circuit. It now carries full-size packets.”' }) },
   ],
   board: (f, now) => [
     { name: 'Head office to warehouse, ping', tone: 'good', note: 'Replies, 9 ms' },
@@ -60,18 +57,20 @@ export const blackhole: Incident<BlackHole> = {
     {
       id: 'clamp', group: 'Change', label: 'Limit TCP segment size on the head office router', minutes: 3,
       choices: [{ id: '1460', text: 'ip tcp adjust-mss 1460' }, { id: '1360', text: 'ip tcp adjust-mss 1360' }],
-      run: (f, now, [mss]) => mss === '1360' ? { facts: fixedBy(f, { clamp: true }, now), said: 'Done. New connections agree on pieces that fit the circuit.' }
+      run: (_, __, [mss]) => mss === '1360' ? { facts: { clamp: true }, said: 'Done. New connections agree on pieces that fit the circuit.' }
         : { facts: { clamp: false }, said: '1460 is what a full 1500-byte packet carries already. Nothing changes.' },
     },
     {
       id: 'mtu', group: 'Change', label: 'Set the largest packet size (MTU) on the stock server', minutes: 3,
       choices: [{ id: '1400', text: '1400' }, { id: '1500', text: '1500' }],
-      run: (f, now, [mtu]) => mtu === '1400' ? { facts: fixedBy(f, { mtu: true }, now), said: 'Done. The server now sends packets no bigger than 1400 bytes.' }
+      run: (_, __, [mtu]) => mtu === '1400' ? { facts: { mtu: true }, said: 'Done. The server now sends packets no bigger than 1400 bytes.' }
         : { facts: { mtu: false }, said: 'The server is set to 1500 already.' },
     },
-    { id: 'backup', group: 'Change', label: 'Move the head office to the backup line', minutes: 2, show: (f) => !f.onBackup, run: (f, now) => ({ facts: fixedBy(f, { onBackup: true }, now), said: 'On the backup line. Large transfers work there, more slowly.' }) },
+    { id: 'backup', group: 'Change', label: 'Move the head office to the backup line', minutes: 2, show: (f) => !f.onBackup, run: () => ({ facts: { onBackup: true }, said: 'On the backup line. Large transfers work there, more slowly.' }) },
     { id: 'main', group: 'Change', label: 'Move the head office back to the main line', minutes: 2, show: (f) => f.onBackup, run: () => ({ facts: { onBackup: false }, said: 'Back on the main line.' }) },
-    { id: 'server', group: 'Change', label: 'Restart the stock server', minutes: 6, run: () => ({ facts: { weakened: true }, said: 'The server restarted. The warehouse could not scan while it did, and the download stalls as before.' }) },
+    { id: 'server', group: 'Change', label: 'Restart the stock server', minutes: 6,
+      // The four who scan at the warehouse, on top of Accounts.
+      stops: () => 4, run: () => ({ facts: { weakened: true }, said: 'The server restarted. The warehouse could not scan while it did, and the download stalls as before.' }) },
     { id: 'firewall', group: 'Change', label: 'Turn off the stock server’s firewall to test', minutes: 2, run: () => ({ facts: { weakened: true }, said: 'No difference. The firewall is now off.' }) },
     {
       id: 'provider', group: 'People', label: 'Open a fault with Larkline, the provider', minutes: 5, many: true,
@@ -89,21 +88,21 @@ export const blackhole: Incident<BlackHole> = {
     {
       id: 'tell', group: 'People', label: 'Tell Theo and Accounts', minutes: 2,
       choices: [
-        { id: 'honest', text: '“Large files fail on the new line. I am working round it and will update you at 09:45.”' },
+        { id: 'honest', text: '“Large files fail on the new line. I am working round it and will update you within 30 minutes.”' },
         { id: 'restart', text: '“Please clear your browser cache, restart your PC and try the export again.”' },
         { id: 'network', text: '“Our checks show the network path is healthy. Please raise it with the stock system’s supplier.”' },
         { id: 'works', text: '“Downloads work again, by a way round. The provider’s circuit still needs fixing.”' },
       ],
       run: (f, now, [said]) => said === 'works'
         ? downloads(f, now) ? { facts: { followed: true }, said: 'Theo: “Got the export. Thank you.”' } : { facts: { followed: false }, said: 'Theo: “It does not. I have just tried.”' }
-        : { facts: { told: said as BlackHole['told'] }, said: said === 'honest' ? 'Theo: “Thank you. I will warn the bank.”' : said === 'restart' ? 'Theo: “Done that. The same.”' : 'Theo: “Then why does it work from home?”' },
+        : { facts: { told: said as BlackHole['told'] }, said: said === 'honest' ? `Theo: “Thank you. I will warn the bank, and expect news by ${clock(blackhole, now + 30)}.”` : said === 'restart' ? 'Theo: “Done that. The same.”' : 'Theo: “Then why does it work from home?”' },
     },
     { id: 'record', group: 'People', label: 'Write the way round into the change record', minutes: 2, show: (f) => (f.clamp || f.mtu || f.onBackup) && !f.recorded, run: () => ({ facts: { recorded: true }, said: 'Written down: what was changed, why, and to undo it when the circuit is fixed.' }) },
   ],
-  grade: (f, { minute }) => {
+  grade: (f, { minute, lost }) => {
     const working = downloads(f, minute)
     return [
-      row('Accounts working again', 30, !working ? 0 : f.workingAt <= 30 ? 30 : 15, 'Large files moved again with time to spare.', working ? 'It works, but it took long. The backup line would have carried them while you searched.' : 'Large files still stall.'),
+      row('Accounts working again', 30, !working ? 0 : lost <= 210 ? 30 : lost <= 420 ? 15 : 0, 'Large files moved again with little time lost.', working ? `It works now, but people lost ${lost} person-minutes. The backup line would have carried them while you searched.` : 'Large files still stall.'),
       row('Found that size was the problem', 20, f.sized ? 20 : 0, 'The sized ping showed that full-size packets vanish.', 'Nobody showed that large packets were being lost. Ping with a set size and “do not fragment”.'),
       row('Provider given proof', 15, f.evidenceAt ? 15 : f.toldProvider ? 6 : 0, 'Larkline got the sizes and fixed their circuit.', f.toldProvider ? 'Larkline was called without proof, so nothing happened on their side.' : 'The circuit is still wrong. A change on your router only works round it.'),
       row('Nothing weakened or restarted', 10, f.weakened ? 0 : 10, 'You changed nothing that was not involved.', 'A restart or a switched-off firewall cost people and fixed nothing.'),

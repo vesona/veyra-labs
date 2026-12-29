@@ -27,5 +27,5 @@ test('Format-Table shows the columns it is given, and a comment is left alone', 
 })
 
 test('a pipe that cannot be followed is said', () => {
-  expect(out('Get-LocalGroup | Format-List').at(-1)).toContain('changed nothing')
+  expect(out('Get-SmbShareAccess -Name Projects | Format-List').at(-1)).toContain('changed nothing')
 })

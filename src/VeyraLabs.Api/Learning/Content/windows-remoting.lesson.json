@@ -35,7 +35,7 @@
     {
       "title": "Who may connect",
       "text": [
-        "Knowing a password is not enough. By default only members of the **Administrators** group may connect. Anyone else has to be given that right on the server.",
+        "Knowing a password is not enough. By default only members of the **Administrators** or **Remote Management Users** groups may connect. Anyone else has to be given that right on the server.",
         "From inside a remote session, reaching a third computer often fails. Your sign-in is not passed on by default, which is called the **second hop**."
       ]
     },

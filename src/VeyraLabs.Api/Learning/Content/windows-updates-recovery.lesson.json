@@ -44,7 +44,7 @@
       "title": "Recovery tools",
       "text": [
         "The **Windows Recovery Environment** (WinRE) is a small separate system for repair. From it you can remove a recent update, start in **Safe Mode** with only the essentials, restore a system image or open a command prompt.",
-        "On a running computer, `sfc /scannow` checks Windows' own files and `DISM /Online /Cleanup-Image /RestoreHealth` repairs the store they are restored from."
+        "On a running computer, `sfc /scannow` checks Windows' own files and restores damaged ones from a store that Windows keeps. `DISM /Online /Cleanup-Image /RestoreHealth` repairs that store. Run DISM first and then sfc, because sfc cannot restore a good file from a damaged store."
       ]
     },
     {

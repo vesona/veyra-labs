@@ -32,9 +32,12 @@ const toneMark = { good: '✓', warn: '◐', bad: '✕' }
 export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: Run) => void; leave: () => void }) {
   const incident = INCIDENTS.find((i) => i.id === run.incident)!
   const [showReport, setShowReport] = useState(run.ended)
-  // The button that started it is gone, so the desk takes the keyboard. Closing the report gives it back.
+  // When the button that was pressed is gone or switched off, the desk takes the keyboard. Closing the report gives it back.
   const top = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (!document.activeElement || document.activeElement === document.body) top.current?.focus({ preventScroll: true }) }, [])
+  useEffect(() => {
+    const at = document.activeElement
+    if (!at || at === document.body || at.matches(':disabled')) top.current?.focus({ preventScroll: true })
+  }, [run])
   const closeReport = () => { setShowReport(false); setTimeout(() => top.current?.focus()) }
   const out = run.minute >= incident.length
   const over = run.ended || out
@@ -50,7 +53,7 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
   return (
     <Page title={incident.title} subtitle="Kestrel Freight · network operations" back={<BackToOperations />}>
       <div ref={top} tabIndex={-1} className="mb-5 flex flex-wrap items-center gap-3 border-b-2 border-ink pb-3 outline-none">
-        <span className="font-mono" aria-label="Time">{clock(incident, run.minute)}</span>
+        <span className="font-mono"><span className="sr-only">Time </span>{clock(incident, run.minute)}</span>
         {out && !run.ended && <span className="text-sm text-warn">Time is up.</span>}
         <span className="ml-auto" />
         {!over && <span className="text-sm text-muted">Finishing runs the clock to the end.</span>}
@@ -97,16 +100,17 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
 function Action({ incident, action, disabled, go }: { incident: Incident; action: Act<Record<string, unknown>>; disabled: boolean; go: (picked: string[]) => void }) {
   const [open, setOpen] = useState(false)
   const [picked, setPicked] = useState<string[]>([])
+  const button = useRef<HTMLButtonElement>(null)
   const { choices, many } = action
   const name = `${incident.id}-${action.id}`
   return (
     <>
-      <Button variant="secondary" size="sm" className="h-auto min-h-8 py-1 text-left whitespace-normal" disabled={disabled} aria-expanded={choices ? open : undefined}
+      <Button ref={button} variant="secondary" size="sm" className="h-auto min-h-8 py-1 text-left whitespace-normal" disabled={disabled} aria-expanded={choices ? open : undefined}
         onClick={() => choices ? setOpen(!open) : go([])}>
-        {action.label} <span className="font-normal text-muted">· {action.minutes} min</span>
+        {action.label} <span className="font-normal whitespace-nowrap text-muted">· {action.minutes} min</span>
       </Button>
       {choices && open && !disabled && (
-        <form className="mt-2 border-l-2 border-line pl-3" onSubmit={(e) => { e.preventDefault(); go(picked); setOpen(false); setPicked([]) }}>
+        <form className="mt-2 border-l-2 border-line pl-3" onSubmit={(e) => { e.preventDefault(); button.current?.focus(); go(picked); setOpen(false); setPicked([]) }}>
           <fieldset className="mb-2 flex flex-col gap-1">
             <legend className="sr-only">{action.label}</legend>
             {choices.map((c) => (

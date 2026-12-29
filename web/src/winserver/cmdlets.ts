@@ -3,7 +3,7 @@ import { adCmdlets } from './ad'
 import { fileCmdlets } from './files'
 import { networkCmdlets } from './network'
 import { policyCmdlets } from './policy'
-import type { Call, Cmdlet, Obj } from './shell'
+import { many, text, type Call, type Cmdlet, type Obj } from './shell'
 
 /** A SecureString: it prints as its type, never as what was typed. */
 const hidden = (secure: string): Obj => ({ kind: 'Secure', ref: 'System.Security.SecureString', props: { Length: secure.length }, secure })
@@ -11,7 +11,7 @@ const hidden = (secure: string): Obj => ({ kind: 'Secure', ref: 'System.Security
 const small: Cmdlet[] = [
   { name: 'hostname', params: [], use: 'hostname', does: 'Shows the server’s name.', run: ({ print }) => print('DC01') },
   { name: 'whoami', params: [], use: 'whoami', does: 'Shows who you are signed in as.', run: ({ print }) => print('corp\\administrator') },
-  { name: 'Write-Output', params: ['inputobject'], use: 'Write-Output <text>', does: 'Prints a value.', run: ({ loose, print }) => print(...loose.map(String)) },
+  { name: 'Write-Output', params: ['inputobject'], use: 'Write-Output <text>', does: 'Prints a value.', run: ({ loose, print }) => print(...loose.flatMap(many).map(text)) },
   {
     name: 'Read-Host', params: ['prompt'], switches: ['assecurestring'], use: 'Read-Host -AsSecureString', does: 'Asks you to type a password, without showing it.',
     run(call: Call): Obj[] {

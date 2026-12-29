@@ -12,7 +12,7 @@ import { diskCommand, diskNames, diskParams, diskSteps } from './psdisks'
 import { netCommand, netNames, netParams, sc } from './psnet'
 import { fileAliases, fileCommand, fileParams, fileTitles } from './psfiles'
 import { full as fullPath, nameOf, children } from '../site/disk'
-import { args, flatten, list, notRecognized, parse, reshapes, typedName, passesFilter, wildcard, type Args, type Show, type Statement } from '../site/psline'
+import { args, flatten, list, parse, reshapes, unknownCommand, wildcard, type Args, type Show, type Statement } from '../site/psline'
 
 export const PROMPT = 'PS C:\\>'
 export const prompt = (cwd = 'C:\\') => `PS ${cwd}>`
@@ -31,13 +31,6 @@ const letters: Record<Right, string> = { read: 'RX', change: 'M', full: 'F' }
 const ntfs: Record<Right, string> = { read: 'ReadAndExecute, Synchronize', change: 'Modify, Synchronize', full: 'FullControl' }
 const builtin = ['Administrators', 'Users', 'Remote Desktop Users']
 const known = ['Administrators', 'Project Team', 'Inventory Operators', 'Users', 'Remote Desktop Users', 'Everyone']
-
-/** Commands that Windows has and this server does not play out. */
-const absent = ['shutdown', 'restart-computer', 'tracert', 'netstat', 'pathping', 'auditpol', 'wevtutil', 'secedit', 'reg', 'regedit', 'sfc', 'dism', 'chkdsk', 'diskpart', 'gpedit.msc', 'services.msc', 'eventvwr', 'taskschd.msc',
-  'get-ciminstance', 'get-wmiobject', 'get-netadapter', 'get-nettcpconnection', 'get-netroute', 'new-netipaddress', 'set-netipaddress', 'get-dnsclientserveraddress', 'set-dnsclientserveraddress', 'get-dnsclientcache',
-  'get-windowsfeature', 'install-windowsfeature', 'enable-psremoting', 'test-wsman', 'enter-pssession', 'invoke-command', 'get-hotfix', 'get-computerinfo', 'get-mpcomputerstatus', 'update-help', 'get-member',
-  'new-smbshare', 'set-smbshare', 'remove-smbshare', 'block-smbshareaccess', 'unblock-smbshareaccess',
-  'set-acl', 'takeown', 'gpupdate', 'gpresult', 'new-localgroup', 'remove-localgroup', 'rename-localuser', 'notepad', 'lusrmgr.msc', 'compmgmt.msc']
 
 const names: Record<string, string> = Object.fromEntries(['Get-SmbShare', 'Get-SmbShareAccess', 'Grant-SmbShareAccess', 'Revoke-SmbShareAccess',
   'Get-LocalUser', 'New-LocalUser', 'Set-LocalUser', 'Enable-LocalUser', 'Disable-LocalUser', 'Remove-LocalUser', 'Get-LocalGroup',
@@ -85,10 +78,10 @@ function arranged(show: Show, rows: [string, string][][]) {
 const shown = (show: Show, all: [string, string][][], columns: string[]) => {
   used.add(show)
   // A property this server does not keep is said, so that an empty answer is never mistaken for a true one.
-  const asked = [...(show.where?.tests.map((t) => t.property) ?? []), ...(show.expand ? [show.expand] : [])]
+  const asked = [...(show.where?.properties ?? []), ...(show.expand ? [show.expand] : [])]
   const unknown = all.length ? asked.find((p) => !all[0].some(([name]) => name.toLowerCase() === p.toLowerCase())) : undefined
   if (unknown) return [`This server does not keep the property ${unknown}. It keeps: ${all[0].map(([name]) => name).join(', ')}.`]
-  const rows = arranged(show, show.where ? all.filter((row) => passesFilter(show.where!, (p) => valueOf(row, p))) : all)
+  const rows = arranged(show, show.where ? all.filter((row) => show.where!.passes((p) => valueOf(row, p))) : all)
   if (show.count) return show.count === 'number' ? [String(rows.length)] : ['', `Count : ${rows.length}`, '']
   // -ExpandProperty prints the values alone.
   if (show.expand) return rows.map((row) => valueOf(row, show.expand!))
@@ -255,8 +248,7 @@ function command(site: Site, words: string[], show: Show, vars: Record<string, s
   if (!spec) {
     const acls = /^\(get-acl\s+(.*)\)\.access$/i.exec(name)
     if (acls) return say(listed(entries(site).map(([who, right]) => [['FileSystemRights', ntfs[right]], ['AccessControlType', 'Allow'], ['IdentityReference', who]])))
-    if (absent.includes(name)) return say([`${name} is not simulated on this server.`])
-    return say([notRecognized(typedName(words)), 'Type man for the commands this server knows.'])
+    return say(unknownCommand(words))
   }
   const given = args(rest, spec[0], spec[1])
   if (given.unknown) return fail(`A parameter cannot be found that matches parameter name '${given.unknown}'.`)

@@ -18,7 +18,7 @@ function type(id: string, lines: string[]) {
 /** Every line must be one the server understands. */
 function solves(id: string, lines: string[]) {
   const result = type(id, lines)
-  expect(result.out).not.toMatch(/(^|\n)([a-z]+-\w+|mkdir|icacls) : |not recognized|does not simulate|Invalid parameter/i)
+  expect(result.out).not.toMatch(/(^|\n)([a-z]+-\w+|mkdir|icacls) : |not recognized|not simulated|does not simulate|Invalid parameter/i)
   expect(result.failed).toEqual([])
   expect(result.how).toBe('fixed')
 }
@@ -223,6 +223,21 @@ test('-WhatIf changes nothing, and unknown commands say so', () => {
   expect(result.out).toContain('What if')
   expect(result.out).toContain('not recognized')
   expect(result.out).toContain('Cannot find an object')
+})
+
+test('values can be kept in variables and put into text', () => {
+  const result = type('starters', ["$first = 'Ana'", "$sam = 'ana.li'", '$unit = "OU=Staff,DC=corp,DC=example"',
+    'New-ADUser -Name "$first Li" -SamAccountName $sam -UserPrincipalName "$sam@corp.example" -Path $unit',
+    "Get-ADUser -Filter \"SamAccountName -eq '$sam'\" -Properties UserPrincipalName | ForEach-Object { Write-Output \"$($_.Name): $($_.UserPrincipalName)\" }", '$none = Get-Mailbox'])
+  expect(result.server.users.find((u) => u.sam === 'ana.li')).toMatchObject({ name: 'Ana Li', upn: 'ana.li@corp.example', ou: 'OU=Staff,DC=corp,DC=example' })
+  expect(result.out).toContain('Ana Li: ana.li@corp.example')
+  expect(result.out).toContain("The term 'Get-Mailbox'")
+})
+
+test('an Active Directory filter joins with -and before -or, and takes brackets', () => {
+  const names = (filter: string) => type('starters', [`Get-ADUser -Filter "${filter}" | Select-Object -ExpandProperty SamAccountName`]).out.trim().split('\n').sort()
+  expect(names("Name -like 'Nina*' -or Name -like 'Omar*' -and Enabled -eq 'False'")).toEqual(['nina.cole'])
+  expect(names("(Name -like 'Nina*' -or Name -like 'Omar*') -and Enabled -eq 'True'")).toEqual(['nina.cole', 'omar.haddad'])
 })
 
 test('a password is not kept in what is saved', () => {

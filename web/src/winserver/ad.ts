@@ -1,6 +1,6 @@
 /** The Active Directory cmdlets. Parameter names and behaviour follow Microsoft's ActiveDirectory module. */
 import { DOMAIN, ROOT, USERS, dnOf, findGroup, findUser, type Group, type Scope, type Server, type User } from './model'
-import { many, matches, text, type Call, type Cmdlet, type Obj, type Value } from './shell'
+import { many, text, type Call, type Cmdlet, type Obj, type Value } from './shell'
 
 /** Made from the object's own id, so it stays the same from one command to the next. */
 const hex = (seed: string, length: number) => {
@@ -93,9 +93,8 @@ export const adCmdlets: Cmdlet[] = [
       const who = call.named.identity ?? call.loose[0]
       if (who !== undefined) return [userProps(call.server, findUser(call.server, text(who)) ?? noObject(call, text(who)), extra)]
       if (!('filter' in call.named)) call.fail('Give -Identity <name> or -Filter *.')
-      const filter = text(call.named.filter)
       return call.server.users.filter((u) => inside(dnOf(u), call.named.searchbase))
-        .filter((u) => matches(userProps(call.server, u, ['*']), filter, (w) => w))
+        .filter((u) => call.passes(userProps(call.server, u, ['*'])))
         .map((u) => userProps(call.server, u, extra))
     },
   },
@@ -174,7 +173,7 @@ export const adCmdlets: Cmdlet[] = [
       const who = call.named.identity ?? call.loose[0]
       if (who !== undefined) return [groupObj(oneGroup(call, who))]
       if (!('filter' in call.named)) call.fail('Give -Identity <name> or -Filter *.')
-      return call.server.groups.filter((g) => inside(dnOf(g), call.named.searchbase)).map(groupObj).filter((o) => matches(o, text(call.named.filter), (w) => w))
+      return call.server.groups.filter((g) => inside(dnOf(g), call.named.searchbase)).map(groupObj).filter(call.passes)
     },
   },
   {
@@ -232,7 +231,7 @@ export const adCmdlets: Cmdlet[] = [
       const all = call.server.ous.map((dn): Obj => ({ kind: 'ADObject', ref: dn, props: { DistinguishedName: dn, Name: /^OU=([^,]+)/.exec(dn)![1], ObjectClass: 'organizationalUnit' } }))
       const who = call.named.identity ?? call.loose[0]
       if (who !== undefined) return [all.find((o) => o.ref.toLowerCase() === text(who).toLowerCase()) ?? noObject(call, text(who))]
-      return all.filter((o) => matches(o, text(call.named.filter ?? '*'), (w) => w))
+      return all.filter(call.passes)
     },
   },
   {
@@ -266,7 +265,7 @@ export const adCmdlets: Cmdlet[] = [
     run(call) {
       const all = call.server.computers.map((c): Obj => ({ kind: 'ADObject', ref: c.name, props: { DistinguishedName: dnOf(c), Name: c.name, ObjectClass: 'computer' } }))
       const who = call.named.identity ?? call.loose[0]
-      return who !== undefined ? [all.find((o) => o.ref.toLowerCase() === text(who).toLowerCase()) ?? noObject(call, text(who))] : all.filter((o) => matches(o, text(call.named.filter ?? '*'), (w) => w))
+      return who !== undefined ? [all.find((o) => o.ref.toLowerCase() === text(who).toLowerCase()) ?? noObject(call, text(who))] : all.filter(call.passes)
     },
   },
   {
@@ -278,7 +277,7 @@ export const adCmdlets: Cmdlet[] = [
         props: { Deleted: true, DistinguishedName: `CN=${user.name}\\0ADEL:${guid(user.id)},CN=Deleted Objects,${ROOT}`, Name: `${user.name} DEL:${guid(user.id)}`, ObjectClass: 'user', ObjectGUID: guid(user.id), SamAccountName: user.sam, isDeleted: true },
       }))
       const live = call.server.users.map((u): Obj => ({ kind: 'ADObject', ref: u.sam, props: { DistinguishedName: dnOf(u), Name: u.name, ObjectClass: 'user', ObjectGUID: guid(u.id), SamAccountName: u.sam, isDeleted: false } }))
-      return [...live, ...deleted].filter((o) => matches(o, text(call.named.filter), (w) => w))
+      return [...live, ...deleted].filter(call.passes)
     },
   },
   {

@@ -2,6 +2,7 @@
 import { expect, test } from '@playwright/test'
 import { jobs } from '../src/cases/clinicSite'
 import { run } from '../src/cases/powershell'
+import { readFilter } from '../src/site/psline'
 import { run as secops } from '../src/secops/sim'
 
 const typed = (...lines: string[]) => {
@@ -21,6 +22,27 @@ test('Where-Object filters, in both of its forms', () => {
   }
   expect(typed('Get-LocalUser | Where-Object { -not $_.Enabled } | Measure-Object').out).toContain('Count : 1')
   expect(typed('(Get-Service ClinicStock).Status').out).toBe('Stopped')
+})
+
+test('a filter takes brackets and -not, and -and and -or in the order they are written', () => {
+  const names = (test: string) => typed(`Get-Service | ? { ${test} } | Select-Object -ExpandProperty Name`).out.split('\n')
+  // PowerShell gives -and and -or the same weight, so the last test holds for all of what came before it.
+  expect(names("$_.Name -eq 'LanmanServer' -or $_.Name -eq 'ClinicStock' -and $_.Status -eq 'Stopped'")).toEqual(['ClinicStock'])
+  expect(names("$_.Name -eq 'LanmanServer' -or ($_.Name -eq 'ClinicStock' -and $_.Status -eq 'Stopped')").sort()).toEqual(['ClinicStock', 'LanmanServer'])
+  expect(names("!($_.Status -eq 'Running') -and $_.Name -like 'Clinic*'")).toEqual(['ClinicStock'])
+  expect(typed("Get-Service | ? { -not $_.Status -eq 'Running' }").out).toContain('Put the test in brackets')
+  expect(typed("Get-Service | ? { $_.Status -eq 'Running' ) }").out).toContain('This server simulates Where-Object as')
+})
+
+test('sizes such as 1KB are numbers', () => {
+  const sizes = readFilter('$_.Length -gt 1KB')
+  if ('error' in sizes) throw new Error(sizes.error)
+  expect(['900', '1024', '1025', '20000'].filter((n) => sizes.passes(() => n))).toEqual(['1025', '20000'])
+})
+
+test('a real command that is not simulated is not called unknown', () => {
+  expect(typed('dcdiag /q').out).toContain('dcdiag is a real command, but it is not simulated')
+  expect(typed('Get-Nothing').out).toContain("The term 'Get-Nothing' is not recognized")
 })
 
 test('a property the server does not keep is said, not answered with nothing', () => {

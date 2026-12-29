@@ -3,7 +3,7 @@
  * cmdlets themselves are in the files beside this one and are listed in cmdlets.ts. It reads a line with the same
  * reader as the other Windows consoles (../site/psline.ts).
  */
-import { args, list, notRecognized, parse, typedName, type Statement } from '../site/psline'
+import { args, bareValue, command, list, parse, readFilter, typedName, unknownCommand, wasQuoted, whereFilter, type Filter, type Statement } from '../site/psline'
 import { cmdlet as named, positions } from './cmdlets'
 import type { Server } from './model'
 
@@ -22,6 +22,8 @@ export type Call = {
   loose: Value[]
   /** What the pipe handed over. Undefined when nothing is piped in. */
   input?: Obj[]
+  /** Whether an object passes the command's -Filter. Without one, every object does. */
+  passes: (o: Obj) => boolean
   print: (...lines: string[]) => void
   /** Stops the command with PowerShell's kind of error. */
   fail: (message: string) => never
@@ -73,33 +75,7 @@ export const prop = (o: Obj, name: string): Value => {
   return key === undefined ? undefined : (o.props[key] as Value)
 }
 
-const like = (value: string, pattern: string) =>
-  new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`, 'i').test(value)
-
-/**
- * A filter such as Name -like 'j*' -and Enabled -eq $true, as -Filter and Where-Object write it. -or binds more loosely
- * than -and here; brackets around the whole of one test are allowed.
- */
-export function matches(o: Obj, filter: string, value: (word: string) => Value): boolean {
-  const bare = filter.trim().replace(/^\{(.*)\}$/s, '$1').trim()
-  if (!bare || bare === '*') return true
-  return bare.split(/\s+-or\s+/i).some((either) => either.split(/\s+-and\s+/i).every((test) => {
-    const found = /^\(?\s*(?:\$_\.)?([\w-]+)\s+-(eq|ne|like|notlike)\s+(.+?)\s*\)?$/i.exec(test.trim())
-    if (!found) {
-      const flag = /^(!|-not\s+)?\$_\.(\w+)$/i.exec(test.trim())
-      if (flag) return (text(prop(o, flag[2])) === 'True') !== !!flag[1]
-      throw new Failed(`This server reads tests such as Name -like 'n*' or Enabled -eq $false, joined by -and or -or.`)
-    }
-    const [, name, op, raw] = found
-    const bared = raw.replace(/^(['"])(.*)\1$/, '$2')
-    const wanted = /^\$(true|false)$/i.test(bared) ? bared.slice(1) : text(value(bared))
-    const had = text(prop(o, name))
-    const same = /like$/i.test(op) ? like(had, wanted) : had.toLowerCase() === wanted.toLowerCase()
-    return /^(ne|notlike)$/i.test(op) ? !same : same
-  }))
-}
-
-const shortNames: Record<string, string> = { '?': 'where-object', where: 'where-object', '%': 'foreach-object', foreach: 'foreach-object', measure: 'measure-object' }
+const passes = (filter: Filter, o: Obj) => filter.passes((name) => { const had = prop(o, name); return Array.isArray(had) && !had.length ? '' : text(had) })
 
 type Session = { server: Server; vars: Record<string, Value>; out: string[]; answers: string[]; asked: number }
 
@@ -117,13 +93,34 @@ function valueOf(session: Session, word: string): Value {
   }
   const bracketed = /^@?\((.*)\)((?:\.\w+)*)$/s.exec(word)
   if (bracketed) {
-    const results = parse(bracketed[1]).flatMap((s) => pipeline(session, s))
+    // ($user.Name) is the value itself. Anything else in brackets is a command to run.
+    if (/^\$[\w.[\]]+$/.test(bracketed[1].trim())) return dotted(valueOf(session, bracketed[1].trim()), bracketed[2])
+    const statements = parse(bracketed[1]), [first] = statements[0] ?? []
+    // ('Dana', 'Omar') is a list of values.
+    if (first && statements.length === 1 && first.length === 1 && wasQuoted(first, 0)) return dotted(values(session, typedName(first)), bracketed[2])
+    const results = statements.flatMap((s) => pipeline(session, s))
     return dotted(results.length === 1 ? results[0] : results, bracketed[2])
   }
-  return word
+  return filledIn(session, word)
 }
+/** "$first.$last" and "$($user.Name) (left)" with the values put in. A name that nothing was kept under stays as it is. */
+const filledIn = (session: Session, words: string) => words.replace(/\$(\([^()]*\))|\$(\w+)/g, (whole, inBrackets?: string, name?: string) =>
+  inBrackets ? text(valueOf(session, inBrackets)) : name!.toLowerCase() in session.vars ? text(session.vars[name!.toLowerCase()]) : whole)
+
 const dotted = (value: Value, path = ''): Value => path.split('.').filter(Boolean).reduce<Value>((v, name) =>
   Array.isArray(v) ? v.map((one) => (isObj(one) ? prop(one, name) : undefined)) : v !== undefined && isObj(v) ? prop(v, name) : undefined, value)
+
+/** A value in a filter, as it was typed. Only single quotes keep a variable's name as it is. */
+const filterValue = (session: Session) => (typed: string) => (typed.startsWith("'") || /^\$(true|false)$/i.test(typed) ? bareValue(typed) : text(valueOf(session, bareValue(typed))))
+
+/** An Active Directory -Filter. * is everything. "Name -eq '$name'" has the value put in, as in any text in double quotes. */
+function directoryFilter(session: Session, raw: string): (o: Obj) => boolean {
+  const bare = raw.trim().replace(/^\{(.*)\}$/s, '$1').trim().replace(/'[^']*'|"[^"]*"/g, (part) => filledIn(session, part))
+  if (!bare || bare === '*') return () => true
+  const filter = readFilter(bare, { directory: true, resolve: filterValue(session) })
+  if ('error' in filter) throw new Failed(filter.error)
+  return (o) => passes(filter, o)
+}
 
 /** A parameter's value, keeping a comma list as a list. */
 const values = (session: Session, raw: string): Value => {
@@ -137,8 +134,8 @@ export const many = (v: Value): Value[] => (v === undefined || v === '' ? [] : A
 function pipeline(session: Session, stages: Statement): Obj[] {
   let input: Obj[] | undefined
   let printed = false
-  for (const [typed, ...rest] of stages) {
-    const name = shortNames[typed] ?? typed
+  for (const stage of stages) {
+    const [name, ...rest] = stage
     if (name === 'where-object') { input = whereObject(session, rest, input ?? []); continue }
     if (name === 'foreach-object') { input = forEachObject(session, rest, input ?? []); continue }
     if (name === 'select-object') { input = selectObject(rest, input ?? []); continue }
@@ -165,7 +162,7 @@ function pipeline(session: Session, stages: Statement): Obj[] {
       else { session.out.push(...all.map(text)); input = []; printed = true }
       continue
     }
-    input = invoke(session, name, typedName([typed, ...rest]), rest, input)
+    input = invoke(session, stage, input)
   }
   return printed ? [] : input ?? []
 }
@@ -173,9 +170,10 @@ function pipeline(session: Session, stages: Statement): Obj[] {
 /** The parameters that a piped object can fill. */
 const piped = ['identity', 'name', 'policy', 'target', 'scopeid']
 
-function invoke(session: Session, name: string, typed: string, rest: string[], input?: Obj[]): Obj[] {
+function invoke(session: Session, stage: string[], input?: Obj[]): Obj[] {
+  const [name, ...rest] = stage
   const cmdlet = named(name)
-  if (!cmdlet) throw new Failed(`${notRecognized(typed)}\nType man for the commands this server knows.`)
+  if (!cmdlet) throw new Failed(unknownCommand(stage).join('\n'))
   const fail = (message: string): never => { throw new Failed(`${cmdlet.name} : ${message}`) }
   const given = args(rest, cmdlet.params.map((p) => p.toLowerCase()), (cmdlet.switches ?? []).map((s) => s.toLowerCase()))
   if (given.unknown) fail(`A parameter cannot be found that matches parameter name '${given.unknown}'.`)
@@ -191,9 +189,10 @@ function invoke(session: Session, name: string, typed: string, rest: string[], i
   const call: Call = {
     server: whatIf ? structuredClone(session.server) : session.server,
     named: Object.fromEntries(Object.entries(given.named).map(([k, v]) => [k, k === 'filter' ? v : values(session, v)])),
+    passes: directoryFilter(session, given.named.filter ?? '*'),
     loose: given.loose.map((w) => values(session, w)),
     input, fail, whatIf,
-    print: (...lines) => session.out.push(...lines),
+    print: (...lines) => { session.out.push(...lines) },
     ask: () => {
       const answer = session.answers[session.asked++]
       if (answer === undefined) throw new NeedsInput()
@@ -206,22 +205,22 @@ function invoke(session: Session, name: string, typed: string, rest: string[], i
 }
 
 function whereObject(session: Session, rest: string[], input: Obj[]): Obj[] {
-  const block = rest.find((w) => w.startsWith('{'))
-  // Both forms: Where-Object { $_.Name -eq 'x' } and Where-Object Name -eq x.
-  const filter = block ?? rest.filter((w, i) => !(i === 0 && /^-filterscript$/i.test(w))).map((w, i) => (i === 2 ? `'${w}'` : w)).join(' ')
-  return input.filter((o) => matches(o, filter, (w) => valueOf(session, w)))
+  const filter = whereFilter(rest, filterValue(session))
+  if ('error' in filter) throw new Failed(filter.error)
+  return input.filter((o) => passes(filter, o))
 }
 
 function forEachObject(session: Session, rest: string[], input: Obj[]): Obj[] {
+  if (/^\(.*\bin\b/i.test(rest[0] ?? '')) throw new Failed('This server does not simulate the foreach loop. Pipe the objects into ForEach-Object { } instead.')
   const block = rest.find((w) => w.startsWith('{'))
+  // ForEach-Object Name and ForEach-Object { $_.Name } both print that property.
+  const member = block ? /^\{\s*\$_\.(\w+)\s*\}$/.exec(block)?.[1] : /^\w+$/.exec(rest.at(-1) ?? '')?.[0]
+  if (member) { session.out.push(...input.map((item) => text(prop(item, member)))); return [] }
   if (!block) throw new Failed('ForEach-Object : Give the commands in braces, for example { $_.Name }.')
-  const body = block.slice(1, -1)
   const before = session.vars._
   const out = input.flatMap((item) => {
     session.vars._ = item
-    const member = /^\s*\$_\.(\w+)\s*$/.exec(body)
-    if (member) { session.out.push(text(prop(item, member[1]))); return [] }
-    return parse(body).flatMap((s) => pipeline(session, s))
+    return parse(block.slice(1, -1)).flatMap((s) => pipeline(session, s))
   })
   session.vars._ = before
   return out
@@ -261,34 +260,38 @@ function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: str
   session.out.push('', line(titles), line(titles.map((t) => '-'.repeat(t.length))), ...rows.map(line), '')
 }
 
-/** $name = something, typed with or without spaces. */
-function assignment(statement: Statement): { name: string; rest: Statement } | undefined {
+/** $name = something, typed with or without spaces: either a value or a command whose results are kept. */
+function assignment(session: Session, statement: Statement): { name: string; value?: Value; rest?: Statement } | undefined {
   const [first, ...others] = statement
   const found = /^\$(\w+)(?:=(.*))?$/s.exec(first[0])
   if (!found) return
-  let words = first.slice(1)
+  // The words after the = sign, and the place of the first of them among all the words.
+  let words = first.slice(1), at = 1
   if (found[2] === undefined) {
     if (!words[0]?.startsWith('=')) return
-    words = [words[0].slice(1), ...words.slice(1)].filter(Boolean)
-  } else if (found[2]) words = [found[2], ...words]
+    if (words[0] === '=') { words = words.slice(1); at = 2 } else words = [words[0].slice(1), ...words.slice(1)]
+  } else if (found[2]) { words = [found[2], ...words]; at = 0 }
   if (!words.length) return
-  const name = words[0].toLowerCase()
-  return { name: found[1], rest: [[shortNames[name] ?? name, ...words.slice(1)], ...others] }
+  const name = found[1].toLowerCase()
+  if (words.length === 1 && !others.length && (wasQuoted(first, at) || /^(\d+|\$[\w.[\]]+|@\(.*\))$/s.test(words[0]))) return { name, value: values(session, words[0]) }
+  return { name, rest: [command(words), ...others] }
 }
 
-/** Runs one statement. It changes nothing unless all of it could run. */
+/**
+ * Runs one statement. What it did before a failure stays done, as on Windows. A statement that stops to ask for a
+ * password does nothing yet: it runs from its start once the password is there.
+ */
 function statement(shell: Shell, one: Statement, answers: string[]): Shell {
   const session: Session = { server: structuredClone(shell.server), vars: { ...shell.vars }, out: [], answers, asked: 0 }
   try {
-    const kept = assignment(one)
-    const result = pipeline(session, kept ? kept.rest : one)
-    if (kept) session.vars[kept.name.toLowerCase()] = result.length === 1 ? result[0] : result.length ? result : undefined
+    const kept = assignment(session, one)
+    const result = kept && !kept.rest ? [] : pipeline(session, kept?.rest ?? one)
+    if (kept) session.vars[kept.name] = kept.rest ? (result.length > 1 ? result : result[0]) : kept.value
     else show(session, result)
     return { server: session.server, vars: session.vars, out: [...shell.out, ...session.out] }
   } catch (error) {
     if (error instanceof NeedsInput) return { ...shell, pending: { statement: one, rest: [], answers } }
     if (!(error instanceof Failed)) throw error
-    // What was done before the failure stays done, as it does on Windows.
     return { server: session.server, vars: session.vars, out: [...shell.out, ...session.out, ...error.message.split('\n')] }
   }
 }

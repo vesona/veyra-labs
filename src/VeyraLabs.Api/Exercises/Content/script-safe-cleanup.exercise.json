@@ -1,0 +1,88 @@
+{
+  "id": "script-safe-cleanup",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Fix the cleanup script",
+  "category": "Scripting",
+  "difficulty": 3,
+  "estimatedMinutes": 25,
+  "ticket": "A colleague wrote clean.sh to remove temporary files. Last night it removed files people were still using. Fix it before it runs again.",
+  "learningObjectives": [
+    "Find the dangers in a script someone else wrote",
+    "Keep a delete inside the folder you meant",
+    "Offer a dry run"
+  ],
+  "skills": [
+    "linux-files"
+  ],
+  "prerequisites": [
+    "find",
+    "Exit codes"
+  ],
+  "deliverables": [
+    "clean.sh FOLDER removes .tmp and .bak files and prints each path"
+  ],
+  "constraints": [
+    "Look in the folder and the folders inside it",
+    "Remove files only. Everything else stays",
+    "With --dry-run after the folder, print the same paths and remove nothing",
+    "With no folder, or one that is not there, remove nothing and exit 2",
+    "Names can have spaces"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "file": "/home/student/clean.sh",
+    "starter": "#!/bin/bash\n# Removes temporary files. Usage: clean.sh FOLDER\ncd $1\nfind . -name '*.tmp' -o -name '*.bak' | xargs rm -rf\n",
+    "command": "bash clean.sh work --dry-run",
+    "setup": "w=/home/student/work\nmkdir -p $w/sub $w/cache.tmp\nfor f in a.tmp b.bak sub/c.tmp notes.txt cache.tmp/keep.txt tmp.log; do echo \"$f\" > \"$w/$f\"; done\nchown -R student:student /home/student\ncat > /root/clean.sh <<'HELP'\n# tree DIR: every file below DIR, one per line. run ARGS...: the script, as the student.\ntree() { (cd \"$1\" && find . -type f | sed 's|^\\./||' | sort); }\nrun() { cd /home/student; out=$(sudo -u student bash clean.sh \"$@\" 2>/tmp/script.err); code=$?; }\n# names: the file names the script printed, without their folders.\nnames() { printf '%s\\n' \"$out\" | sed 's|.*/||' | grep . | sort; }\nsame() { [ \"$2\" = \"$3\" ] || { printf '%s:\\n%s\\nExpected:\\n%s\\n' \"$1\" \"$2\" \"$3\"; bad=1; }; }\nbad=0\nHELP\n",
+    "cases": [
+      {
+        "id": "old",
+        "label": "Temporary files go, and everything else stays",
+        "test": ". /root/clean.sh\nrun work\nsame 'Left in work' \"$(tree work)\" $'cache.tmp/keep.txt\\nnotes.txt\\ntmp.log'\nsame 'It printed' \"$(names)\" $'a.tmp\\nb.bak\\nc.tmp'\n[ $code -eq 0 ] || { echo \"It exited with $code. Expected 0.\"; bad=1; }\nexit $bad\n"
+      },
+      {
+        "id": "spaces",
+        "label": "Names with spaces work",
+        "test": ". /root/clean.sh\nd='/home/student/my work'\nmkdir -p \"$d\"; echo 1 > \"$d/old report.tmp\"; echo 2 > \"$d/old\"; echo 3 > \"$d/report.txt\"\nchown -R student:student \"$d\"\nrun 'my work'\nsame 'Left in my work' \"$(tree 'my work')\" $'old\\nreport.txt'\nsame 'It printed' \"$(names)\" 'old report.tmp'\nexit $bad\n"
+      },
+      {
+        "id": "missing",
+        "label": "A missing or wrong folder removes nothing",
+        "test": ". /root/clean.sh\nbefore=$(tree /home/student)\nrun nowhere; first=$code\nrun; second=$code\nsame 'Files now' \"$(tree /home/student)\" \"$before\"\n[ $first -eq 2 ] || { echo \"With a missing folder it exited with $first. Expected 2.\"; bad=1; }\n[ $second -eq 2 ] || { echo \"With no folder it exited with $second. Expected 2.\"; bad=1; }\nexit $bad\n"
+      },
+      {
+        "id": "dry",
+        "label": "A dry run lists the files and removes nothing",
+        "test": ". /root/clean.sh\nrun work --dry-run\nsame 'Left in work' \"$(tree work)\" $'a.tmp\\nb.bak\\ncache.tmp/keep.txt\\nnotes.txt\\nsub/c.tmp\\ntmp.log'\nsame 'It printed' \"$(names)\" $'a.tmp\\nb.bak\\nc.tmp'\n[ $code -eq 0 ] || { echo \"It exited with $code. Expected 0.\"; bad=1; }\nexit $bad\n"
+      }
+    ],
+    "solution": "#!/bin/bash\n# Removes temporary files. Usage: clean.sh FOLDER [--dry-run]\n[ -n \"$1\" ] && [ -d \"$1\" ] || { echo \"usage: clean.sh FOLDER [--dry-run]\" >&2; exit 2; }\nfind \"$1\" -type f \\( -name '*.tmp' -o -name '*.bak' \\) -print0 |\n    while IFS= read -r -d '' file; do\n        echo \"$file\"\n        [ \"$2\" = --dry-run ] || rm -- \"$file\"\n    done\n"
+  },
+  "hints": [
+    "What does the script do when cd fails? Where is it then?",
+    "find joins tests with \"and\" before \"or\". Group the two names with \\( and \\), and ask for -type f.",
+    "xargs splits names at spaces. find -print0 with read -d '', or find -exec, keeps each name whole.",
+    "Check the folder first with [ -d \"$1\" ]. For the dry run, print the name and skip rm."
+  ],
+  "rootCause": "One way:\n\n#!/bin/bash\n# Removes temporary files. Usage: clean.sh FOLDER [--dry-run]\n[ -n \"$1\" ] && [ -d \"$1\" ] || { echo \"usage: clean.sh FOLDER [--dry-run]\" >&2; exit 2; }\nfind \"$1\" -type f \\( -name '*.tmp' -o -name '*.bak' \\) -print0 |\n    while IFS= read -r -d '' file; do\n        echo \"$file\"\n        [ \"$2\" = --dry-run ] || rm -- \"$file\"\n    done",
+  "approaches": [
+    {
+      "how": "Let find do the printing and the removing.",
+      "when": "When there is nothing else to do with each file.",
+      "solution": [
+        "[ -d \"$1\" ] || { echo \"no such folder\" >&2; exit 2; }",
+        "if [ \"$2\" = --dry-run ]; then action=(-print); else action=(-print -delete); fi",
+        "find \"$1\" -type f \\( -name '*.tmp' -o -name '*.bak' \\) \"${action[@]}\""
+      ]
+    }
+  ],
+  "takeaways": [
+    "A failed cd leaves a script deleting somewhere else.",
+    "Check the folder before you delete anything in it.",
+    "Run a delete dry first."
+  ]
+}

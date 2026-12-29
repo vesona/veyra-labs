@@ -32,6 +32,10 @@ public sealed class PowerShellTaskTests
     [InlineData("script-leaver-accounts", "param($Staff, $Accounts, $Out)\n$c=@{}; Import-Csv $Staff | % { $c[$_.Email.Trim()]=1 }\nImport-Csv $Accounts | ? { $_.Enabled -eq 'True' -and $_.Username -notlike 'svc-*' -and -not $c.ContainsKey($_.Email.Trim()) } | select Username,Email | Export-Csv $Out -NoTypeInformation\n", "empty")]
     // -Force overwrites what is already archived.
     [InlineData("script-old-logs", "param($Path, $Archive, [int]$Days, [datetime]$Now=(Get-Date))\nNew-Item -ItemType Directory $Archive -Force | Out-Null\nGet-ChildItem $Path -File -Filter *.log | ? LastWriteTime -lt $Now.AddDays(-$Days) | % { Move-Item -LiteralPath $_.FullName $Archive -Force }\n", "clash")]
+    // The percents are compared as text.
+    [InlineData("script-full-disks", "param($Servers, $Usage, $Percent)\n$o=@{}; Import-Csv $Servers | % { $o[$_.Name]=$_.Owner }\nImport-Csv $Usage | % { $p = \"$([math]::Floor(100*[double]$_.UsedGB/[double]$_.SizeGB))\"; if ($p -ge \"$Percent\") { [pscustomobject]@{n=$_.Server.ToLower();p=$p;o=$(if($o[$_.Server]){$o[$_.Server]}else{'unknown'})} } } | Sort-Object @{e='p';desc=$true}, n | % { \"$($_.n) $($_.p) $($_.o)\" }\n", "order")]
+    // [int] rounds to the nearest, so 89.99 counts as 90.
+    [InlineData("script-full-disks", "param($Servers, $Usage, [int]$Percent)\n$o=@{}; Import-Csv $Servers | % { $o[$_.Name]=$_.Owner }\nImport-Csv $Usage | % { $p = [int](100*[double]$_.UsedGB/[double]$_.SizeGB); if ($p -ge $Percent) { [pscustomobject]@{n=$_.Server.ToLower();p=$p;o=$(if($o[$_.Server]){$o[$_.Server]}else{'unknown'})} } } | Sort-Object @{e='p';desc=$true}, n | % { \"$($_.n) $($_.p) $($_.o)\" }\n", "round")]
     public async Task A_careless_script_is_caught(string id, string script, string failing)
     {
         if (PowerShellRunner.Find() is null) return;

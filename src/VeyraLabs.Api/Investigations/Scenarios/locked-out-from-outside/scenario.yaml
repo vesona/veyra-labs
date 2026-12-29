@@ -1,0 +1,103 @@
+apiVersion: veyra/v1
+kind: Scenario
+metadata:
+  id: veyra.core/locked-out-from-outside
+  version: 1.0.0
+  title: One account guessed at until it locks
+  summary: >-
+    Someone outside guesses at one account over an exposed remote desktop port. The account locks again and again.
+  tags: [credential-access, windows, active-directory]
+spec:
+  family: password-spraying
+  benignTwin: veyra.core/stale-mobile-lockouts
+  difficulty:
+    base: 2
+    factors: [noise, sensorPosture, windowLength]
+  objectives:
+    - Find where the wrong passwords come from before unlocking an account.
+    - Tell outside guessing apart from a saved old password.
+  narrative:
+    briefing: >-
+      An account locked more than once in one evening. Review the logs and determine where the wrong passwords come
+      from, whether anyone got in, and what should be done.
+    background: >-
+      An IT contractor had opened the office server's remote desktop port to the internet months earlier. Someone
+      outside knew one employee's user name and tried passwords for it, one after another. The account locked, the
+      lock ran out, and it locked again. No password was right.
+  attack:
+    version: "18"
+  compatibility:
+    blueprints: [veyra.core/small-business]
+    sensorPostures:
+      supported: [windows-default, baseline-recommended, verbose-lab]
+      recommended: baseline-recommended
+  bindings:
+    target:
+      select: host
+      where: { roles: { contains: RemoteDesktopHost } }
+      pick: { count: 1 }
+    victim:
+      select: account
+      where:
+        kind: User
+        enabled: true
+        administrator: false
+        owner: { exists: true }
+        entitlements: { contains: { userRight: SeRemoteInteractiveLogonRight, on: "binding:target" } }
+      pick: { count: 1 }
+    guessList:
+      usernames:
+        fromDirectory: { fraction: 0.0 }
+        generic: { catalog: sprayAccountNames, fraction: 0.0 }
+        size: 1
+        include: ["binding:victim"]
+        unknownUsers: false
+    attacker:
+      external:
+        kind: adversary
+        infrastructure: { addressFrom: synthetic-internet, hosting: vps, addresses: 1 }
+        clientProfile: rdp-spray-tool-a
+  worldModifications:
+    - id: m-expose-rdp
+      when: { before: warmUp, effectiveFrom: { anchor: window.start, offset: "-P240D" } }
+      change:
+        natPortForward:
+          device: { edgeOf: "binding:target" }
+          externalPort: 3389
+          internal: { host: "binding:target", port: 3389 }
+          createdBy: { externalParty: it-contractor }
+      misconfiguration: net.rdp-exposed-to-internet
+  timeline:
+    - id: guessing
+      activity: adversary.credential-spray.rdp-nla
+      actor: "binding:attacker"
+      at: { day: 1, local: { between: ["18:30", "19:30"] } }
+      with:
+        target: "binding:target"
+        users: "binding:guessList"
+        nights: 1
+        roundsPerNight: 90
+        roundInterval: { dist: uniform, min: PT35S, max: PT55S }
+        attemptInterval: { dist: uniform, min: PT5S, max: PT15S }
+      attack: [T1110.001]
+  expectations:
+    - id: e-guess-failures
+      step: guessing
+      source: windows.security
+      host: "binding:target"
+      match: { eventId: 4625, fields: { IpAddress: "{{ bindings.attacker.address }}" } }
+      count: { gte: 40 }
+      required: true
+    - id: e-lockouts
+      step: guessing
+      source: windows.security
+      host: { role: DomainController }
+      match: { eventId: 4740 }
+      count: { gte: 2 }
+      required: true
+  detections:
+  tests:
+    - blueprint: veyra.core/small-business
+      seeds: [101, 202]
+      window: P5D
+      postures: [baseline-recommended, verbose-lab]

@@ -1,0 +1,16 @@
+{
+  "opens": "domain-admin-added",
+  "id": "domain-admin-for-a-reason",
+  "responds": true,
+  "title": "One more administrator",
+  "teaser": "Domain Admins gained a member. Does this need an incident response?",
+  "difficulty": 2,
+  "minutes": 15,
+  "skills": [
+    "log-analysis",
+    "active-directory",
+    "incident-response"
+  ],
+  "employees": 8,
+  "days": 3
+}

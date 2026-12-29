@@ -1,0 +1,89 @@
+apiVersion: veyra/v1
+kind: Scenario
+metadata:
+  id: veyra.core/tickets-every-morning
+  version: 1.0.0
+  title: Weakly encrypted tickets every morning
+  summary: >-
+    An old inventory tool on the administrator's computer asks for RC4 service tickets at the same time each day.
+    Benign look-alike of Kerberoasting.
+  tags: [credential-access, benign, false-positive, windows, active-directory]
+spec:
+  family: benign-false-positives
+  benignTwin: "exempt:benign-false-positive-family"
+  difficulty:
+    base: 2
+    factors: [sensorPosture]
+  objectives:
+    - Compare a burst of RC4 ticket requests with what the same account does on other days.
+    - Close a false alarm and still report the weak encryption.
+  narrative:
+    briefing: >-
+      A rule reported many weakly encrypted service tickets. Review the logs and decide whether someone is collecting
+      tickets to crack, or whether this is ordinary work.
+    background: >-
+      Nothing here was an attack. An old inventory tool on the IT administrator's computer signs in to each service
+      every morning, and it only speaks the old RC4 encryption.
+  attack:
+    version: "18"
+  compatibility:
+    blueprints: [veyra.core/small-business]
+    sensorPostures:
+      supported: [windows-default, baseline-recommended, verbose-lab]
+      recommended: baseline-recommended
+  bindings:
+    admin:
+      select: account
+      where: { administrator: true }
+      pick: { count: 1 }
+    source:
+      select: host
+      where: { role: Workstation, owner: "binding:admin" }
+      pick: { count: 1 }
+  timeline:
+    - id: ordinary-tickets
+      activity: benign.kerberos.service-tickets
+      actor: "binding:admin"
+      at: { day: 0, local: { between: ["08:00", "09:00"] } }
+      with:
+        services: ["FILE01$", "PRINT01$", "APP01$", svc-sql, svc-web, svc-report]
+        days: 3
+        perDay: 30
+    - id: morning-1
+      activity: benign.kerberos.legacy-tickets
+      actor: "binding:admin"
+      at: { day: 0, local: { between: ["06:00", "06:05"] } }
+      with:
+        account: "binding:admin"
+        source: "binding:source"
+        services: [svc-sql, svc-backup, svc-web, svc-report, svc-print]
+    - id: morning-2
+      activity: benign.kerberos.legacy-tickets
+      actor: "binding:admin"
+      at: { day: 1, local: { between: ["06:00", "06:05"] } }
+      with:
+        account: "binding:admin"
+        source: "binding:source"
+        services: [svc-sql, svc-backup, svc-web, svc-report, svc-print]
+    - id: morning-3
+      activity: benign.kerberos.legacy-tickets
+      actor: "binding:admin"
+      at: { day: 2, local: { between: ["06:00", "06:05"] } }
+      with:
+        account: "binding:admin"
+        source: "binding:source"
+        services: [svc-sql, svc-backup, svc-web, svc-report, svc-print]
+  expectations:
+    - id: e-rc4-tickets
+      step: morning-1
+      source: windows.security
+      host: { role: DomainController }
+      match: { eventId: 4769, fields: { TicketEncryptionType: "0x17" } }
+      count: { gte: 5 }
+      required: true
+  detections:
+  tests:
+    - blueprint: veyra.core/small-business
+      seeds: [101, 202]
+      window: P5D
+      postures: [windows-default, baseline-recommended]

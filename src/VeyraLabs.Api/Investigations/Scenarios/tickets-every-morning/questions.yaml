@@ -1,0 +1,38 @@
+apiVersion: veyra/v1
+kind: QuestionSet
+metadata:
+  id: veyra.core/tickets-every-morning/questions
+  scenario: veyra.core/tickets-every-morning
+spec:
+  scoring: { pointsDefault: 10, hintCostDefault: 2 }
+  questions:
+    - id: q-account
+      prompt: Which account asked for the tickets with encryption type 0x17?
+      answer: { type: account, ref: administrator }
+      hints:
+        - { level: 1, text: "Event 4769 on the domain controller. TargetUserName says who asked." }
+    - id: q-source-host
+      prompt: Which computer did the requests come from?
+      answer: { type: host, ref: sourceHost }
+      hints:
+        - { level: 1, text: Match the IpAddress in those requests to a computer. }
+    - id: q-verdict
+      prompt: Should this be escalated, and what in the records decides it?
+      answer:
+        type: singleChoice
+        ref: verdict
+        options:
+          - { id: y, text: "Yes: RC4 tickets for several services are enough on their own" }
+          - { id: s, text: "Yes: the account that asked is an administrator" }
+          - { id: n, text: "No: the same requests repeat each morning from one office computer, with no outside sign-in" }
+          - { id: p, text: "No: the domain controller granted the tickets" }
+    - id: q-follow-up
+      prompt: The alert is closed. What is still worth doing?
+      answer:
+        type: singleChoice
+        ref: followUp
+        options:
+          - { id: a, text: "Move the tool and its service accounts to AES, and give those accounts long passwords" }
+          - { id: b, text: Turn the ticket rule off }
+          - { id: c, text: Nothing }
+          - { id: d, text: Delete the service accounts }

@@ -19,9 +19,14 @@
     "The service takes its port from a settings file, /etc/veyralab/inventory.conf.",
     "Set PORT={port} in /etc/veyralab/inventory.conf, then sudo systemctl restart veyra-inventory."
   ],
-  "rootCause": "The settings file held PORT={other}, so the service listened there while monitoring asked on {port}.",
+  "rootCause": "The settings file held PORT={other}. The service started normally and listened there, while monitoring asked on {port}. Nothing had crashed, which is why the service looked fine.",
+  "approaches": [
+    { "how": "Change the line with sed and restart the service.", "when": "When you know exactly which line is wrong.", "solution": ["sudo sed -i 's/^PORT=.*/PORT={port}/' /etc/veyralab/inventory.conf && sudo systemctl restart veyra-inventory"] },
+    { "how": "Open the file in nano, change the port, then restart the service.", "when": "When you want to see the other settings before you save." }
+  ],
   "takeaways": [
-    "sudo ss -tlnp shows what is really listening, and on which port.",
+    "A running service is not always reachable. Test the address and port the caller uses.",
+    "sudo ss -tlnp shows what is really listening, and on which address and port.",
     "A service reads its settings when it starts: restart it after changing them."
   ],
   "solution": [

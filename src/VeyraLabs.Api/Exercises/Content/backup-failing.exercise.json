@@ -38,10 +38,11 @@
     "ls -l /opt/veyralab/backup/backup.sh shows the permissions of the script. To run it, systemd needs the x (execute) permission.",
     "sudo chmod 755 /opt/veyralab/backup/backup.sh"
   ],
-  "rootCause": "backup.sh had lost its execute permission (mode 644), so systemd could not start it. chmod 755 restores it.",
+  "rootCause": "backup.sh had lost its execute permission (mode 644). systemd starts a script by running the file itself, so it was refused before a single line ran. Adding the x permission restores it.",
   "takeaways": [
     "journalctl -u NAME says which step of a service failed.",
-    "status=203/EXEC and \"Permission denied\" at a script usually mean it is not executable."
+    "status=203/EXEC means the program could not be started. Check that it exists, may be executed, and names a real interpreter on its first line.",
+    "A script can work as bash script.sh and still fail as a service, because bash only needs to read the file."
   ],
   "solution": [
     "sudo chmod +x /opt/veyralab/backup/backup.sh"

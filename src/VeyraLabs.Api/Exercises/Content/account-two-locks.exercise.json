@@ -41,9 +41,15 @@
     "The password is fine. The other two are wrong: the end date has passed, and the shell refuses every sign-in.",
     "sudo chage -E -1 labuser, then sudo usermod -s /bin/bash labuser"
   ],
-  "rootCause": "The account had expired and its shell was nologin. Fixing either alone still left the other refusing.",
+  "rootCause": "Two separate things refused the sign-in: the account's end date had passed, and its login shell was nologin. Unlocking the password touched neither, and fixing just one still left the other refusing.",
+  "approaches": [
+    { "how": "Clear the end date with chage, then give the account a shell with usermod.", "when": "When there is no planned end. If there is one, give chage that date instead.", "solution": ["sudo chage -E -1 labuser", "sudo usermod -s /bin/bash labuser"] },
+    { "how": "Do both with one usermod command.", "when": "When you already know both faults and want one change to write down.", "solution": ["sudo usermod -e \"\" -s /bin/bash labuser"] }
+  ],
   "takeaways": [
-    "Password, expiry and shell are three separate gates."
+    "Password, end date and login shell are separate gates. Check all of them before you call an account fine.",
+    "sudo chage -l NAME shows the dates. getent passwd NAME shows the login shell in its last field.",
+    "Have the person sign in before you close the ticket. That tests every gate at once."
   ],
   "cause": "The account was expired and also had no login shell",
   "causeOthers": [

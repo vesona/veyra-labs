@@ -93,10 +93,16 @@
     "A disabled service cannot be started until its start type changes.",
     "Run Set-Service VeyraInventory -StartupType Automatic, then Start-Service VeyraInventory."
   ],
-  "rootCause": "The VeyraInventory service had been stopped and its start type set to Disabled, so nothing could start it, at boot or by hand.",
+  "rootCause": "The VeyraInventory service had been stopped and its start type set to Disabled. A disabled service cannot be started at boot or by hand, so the start type had to change first.",
+  "approaches": [
+    { "how": "Change the start type, then start the service.", "when": "When you want to check each step.", "solution": ["Set-Service VeyraInventory -StartupType Automatic", "Start-Service VeyraInventory"] },
+    { "how": "Set the start type and start it in one command.", "when": "When you want one line for the ticket notes.", "solution": ["Set-Service VeyraInventory -StartupType Automatic -Status Running"] },
+    { "how": "Use sc.exe, the older service tool.", "when": "On a server where you work in the command prompt, or in an old script.", "solution": ["sc.exe config VeyraInventory start= auto", "sc.exe start VeyraInventory"] }
+  ],
   "takeaways": [
-    "Get-Service shows whether a service runs now; its start type decides what happens at boot.",
-    "Disabled blocks a manual start too."
+    "Running now and starting at boot are two settings. Fix and check both.",
+    "Get-Service NAME | Format-List * shows the status and the start type together.",
+    "A service that will not start at all may be disabled. Look at its start type before you look for a fault in the program."
   ],
   "cause": "The service was stopped and disabled",
   "causeOthers": [

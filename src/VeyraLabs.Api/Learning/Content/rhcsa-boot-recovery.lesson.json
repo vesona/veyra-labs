@@ -45,8 +45,8 @@
       "title": "The other method: rd.break from the rescue entry",
       "text": [
         "The **initramfs** is a small temporary system in memory that finds and mounts your real disk. `rd.break` stops it just before it hands over.",
-        "Choose the entry with `0-rescue` in its name, press `e`, add `rd.break` to the `linux` line and boot. Press Enter at `Press Enter for maintenance`.",
-        "A trap: on the normal entry of an installed system, `rd.break` can answer `Give root password for maintenance`. That is no help when the password is lost. Use the rescue entry, or `init=/bin/bash`.",
+        "Choose the entry with `0-rescue` in its name, press `e`, add `rd.break` to the `linux` line and boot. Press Enter at `Press Enter for maintenance`. No password is asked, whether root is locked or not.",
+        "A trap: on the normal entry of an installed system, `rd.break` asks `Give root password for maintenance`, even if root was locked after the installation. That is no help when the password is lost. Use the rescue entry, or `init=/bin/bash`.",
         "Your real root filesystem is mounted at `/sysroot`, read-only (`ro`). Remount it, then use `chroot` to treat it as `/` so that `passwd` changes your real system. When you finish, type `exit` twice."
       ],
       "walk": [

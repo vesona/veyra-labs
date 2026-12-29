@@ -59,6 +59,25 @@
       ]
     },
     {
+      "title": "A service of your own",
+      "text": [
+        "Any program can become a service. Write a file ending in `.service` in `/etc/systemd/system`, run `sudo systemctl daemon-reload`, then enable and start it.",
+        "`ExecStart=` is the program, with its full path. `User=` names the account it runs as; without that line it runs as root. Give a job only the rights it needs. `WantedBy=multi-user.target` under `[Install]` is what `enable` uses: without an `[Install]` part, the service cannot be set to start with the server."
+      ],
+      "walk": [
+        {
+          "command": "systemctl cat greeter.service",
+          "output": "# /etc/systemd/system/greeter.service\n[Unit]\nDescription=Greeter\n\n[Service]\nExecStart=/usr/bin/sleep infinity\nUser=student\n\n[Install]\nWantedBy=multi-user.target",
+          "note": "`sleep` stands in for a real program here."
+        },
+        {
+          "command": "sudo systemctl daemon-reload\nsudo systemctl enable --now greeter\nps -o user,cmd -C sleep",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/greeter.service' → '/etc/systemd/system/greeter.service'.\nUSER     CMD\nstudent  /usr/bin/sleep infinity",
+          "note": "It runs as `student`, not as root."
+        }
+      ]
+    },
+    {
       "title": "When a service will not start",
       "text": [
         "Run `systemctl status NAME`, then `journalctl -u NAME` for the whole story. Read the first error, not the last summary line. A bad path, a typo in a config file, a port already taken and SELinux are common causes.",
@@ -130,5 +149,5 @@
       "why": "Stop acts on the present. The boot setting did not change."
     }
   ],
-  "practice": ["rhcsa-systems-cpu-hog", "rhcsa-systems-journal-errors"]
+  "practice": ["rhcsa-deploy-first-service", "rhcsa-systems-cpu-hog", "rhcsa-systems-journal-errors"]
 }

@@ -135,7 +135,7 @@
     {
       "title": "Search with find",
       "text": [
-        "`find where tests` walks a folder and everything below it. Useful tests: `-name` (quoted pattern, `-iname` ignores case), `-type f` or `-type d`, `-user`, `-size +2M` (bigger than), `-mtime -1` (changed in the last day). `-exec command {} \\;` runs a command on each match, where `{}` is the name found. `man find` has many examples.",
+        "`find where tests` walks a folder and everything below it. Useful tests: `-name` (quoted pattern, `-iname` ignores case), `-type f` or `-type d`, `-user`, `-size +2M` (bigger than), `-mtime -1` (changed in the last day). `-exec command {} \\;` runs a command on each match, where `{}` is the name found. `-delete`, written last, removes each match, so run the same line without it first. `man find` has many examples.",
         "As an ordinary user you will see `Permission denied` for folders you may not read. Use `sudo`, or throw the errors away with `2>/dev/null`."
       ],
       "walk": [

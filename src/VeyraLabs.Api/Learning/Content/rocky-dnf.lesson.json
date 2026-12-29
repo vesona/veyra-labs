@@ -52,7 +52,7 @@
     {
       "title": "Groups",
       "text": [
-        "A **package group** is a named set for a job. `dnf group list` shows them, `dnf group info \"System Tools\"` shows what is inside, and `sudo dnf group install \"System Tools\"` installs its default members."
+        "A **package group** is a named set for a job. `dnf group list` shows them, `dnf group info \"System Tools\"` shows what is inside, and `sudo dnf group install \"System Tools\"` installs its default members. `sudo dnf group remove \"System Tools\"` removes the packages that came with the group. Read the list before you agree."
       ],
       "walk": [
         {

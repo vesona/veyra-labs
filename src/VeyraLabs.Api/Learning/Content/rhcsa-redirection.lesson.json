@@ -110,7 +110,7 @@
     {
       "title": "Pipes",
       "text": [
-        "`a | b` sends the standard output of `a` to the standard input of `b`. Error messages do not go through the pipe unless you add `2>&1` before it. Chains of small tools answer questions: `sort`, `uniq -c` (count repeated neighbors, so sort first), `wc -l`, `head`, `tail`, `cut -d: -f7` (the 7th field, split at `:`), `grep`.",
+        "`a | b` sends the standard output of `a` to the standard input of `b`. Error messages do not go through the pipe unless you add `2>&1` before it. Chains of small tools answer questions: `sort`, `sort -u` (drops repeated lines), `uniq -c` (count repeated neighbors, so sort first), `wc -l`, `head`, `tail`, `cut -d: -f7` (the 7th field, split at `:`), `grep`.",
         "`tee` copies its input to a file and also passes it on, so you see the output and keep it."
       ],
       "walk": [

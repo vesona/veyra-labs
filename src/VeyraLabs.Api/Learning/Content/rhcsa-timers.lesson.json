@@ -135,6 +135,7 @@
     }
   ],
   "practice": [
+    "rhcsa-deploy-first-timer",
     "rhcsa-deploy-timer"
   ]
 }

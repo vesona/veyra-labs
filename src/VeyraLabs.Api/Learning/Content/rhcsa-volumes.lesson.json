@@ -57,7 +57,8 @@
     {
       "title": "Adding and taking away disks",
       "text": [
-        "`vgextend vg device` adds a physical volume to a group, and it runs `pvcreate` for you if needed. `vgreduce vg device` takes an empty one out, and `pvremove device` erases its LVM label. LVM refuses to remove a PV that is still in a group."
+        "`vgextend vg device` adds a physical volume to a group, and it runs `pvcreate` for you if needed. `vgreduce vg device` takes an empty one out, and `pvremove device` erases its LVM label. LVM refuses to remove a PV that is still in a group.",
+        "A disk that holds data has to be emptied before `vgreduce` takes it out. `pvmove device` moves its extents to free space on the other disks of the group. The filesystems stay mounted while it runs."
       ],
       "walk": [
         {

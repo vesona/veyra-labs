@@ -3,19 +3,21 @@
  * the app's terminals do where it can: history, Tab completion, find, copy and paste. `man` explains any command.
  */
 import { useContext, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { bookFor, books, closest, complete, elsewhere, known } from '../screens/manuals'
+import { bookFor, books, closest, complete, elsewhere, known, type Command } from '../screens/manuals'
 import { TextScale } from '../screens/scale'
 import { Hint } from '../components/disclosure'
 import '../screens/desktop.css'
 
 type Note = { after: number; lines: string[] }
 
-export default function Computer({ prompt, lines, send, side, book: named, secret }:
+export default function Computer({ prompt, lines, send, side, book: named, more = [], secret }:
   { prompt: string; lines: string[]; send: (line: string) => void; side?: string; book?: string
+    /** Commands this one machine answers on top of its book's. */
+    more?: Command[]
     /** The next line is a password: it is not shown, kept or checked against the manual. */
     secret?: boolean }) {
   const name = named ?? bookFor(prompt)
-  const book = books[name] ?? []
+  const book = [...books[name] ?? [], ...more]
   // A switch takes words cut short; the other consoles want them whole.
   const short = name === 'switch'
   const scale = useContext(TextScale)

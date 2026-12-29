@@ -17,10 +17,10 @@ e u is the owner and +x adds execute. o means others, = would replace the owner'
 ? Which command takes away every right that "others" have on a file named notes?
 + chmod o= notes
 - chmod o+ notes
-- chmod a= notes
+- chmod o-r notes
 - chmod u= notes
 h One operator sets the rights to exactly what follows it, even when nothing follows.
-e o= sets the rights of others to nothing. a= would strip everyone, and u= the owner.
+e o= sets the rights of others to nothing. o-r takes only reading, o+ adds nothing and u= strips the owner.
 = tldr-chown-user-group 1 owner
 ? Which command makes alice the owner and devs the group of report.txt?
 + sudo chown alice:devs report.txt
@@ -142,10 +142,10 @@ e Each line is one boot the journal still holds. -b -1 then shows the messages o
 = tldr-getent-hosts 1 hosts
 ? Which command looks a name up the way programs on this machine do, including /etc/hosts?
 + getent hosts db.internal
-- dig +short +search db.internal
+- dig +short @10.0.0.53 db.internal
 - getent services db.internal
 - hostname --fqdn db.internal
-h A DNS tool asks a server and skips the local file.
+h You want the same lookup that programs use, not a question put to a DNS server.
 e getent follows the system's lookup order. dig sends a DNS query and does not read /etc/hosts itself.
 = tldr-dig-reverse 2
 ? Which command asks DNS for the name belonging to an IP address?
@@ -162,17 +162,17 @@ e -x looks up the PTR record, which holds the name for an address. @ only choose
 - curl --connect-timeout shop.test:80:127.0.0.1 http://shop.test
 - curl --header shop.test:127.0.0.1 http://shop.test
 h You are supplying the answer to the name lookup for this one request.
-e --resolve gives curl an address for a name and port. --proxy sends the request through another machine, and --header only adds a line to the request.
+e --resolve gives curl an address for a name and port. --proxy names a go-between server, --connect-timeout is a time limit and --header only changes what is sent.
 
 # networking
 = tldr-ip-brief 1
-? Which command gives a short, one line per interface list of addresses?
+? Which command gives a short, one line per interface list of IP addresses?
 + ip -br address
 - ip -br link
 - ip route
 - ip neighbor
 h One option shortens the output, and the object decides which layer you see.
-e ip -br address lists addresses briefly. link shows the link layer, route the routes and neighbor nearby machines.
+e ip -br address lists IP addresses briefly. link shows the link layer with hardware addresses, route the routes and neighbor nearby machines.
 = tldr-ss-filter-port 2 value
 ? Which command shows TCP sockets listening on local port 8080?
 + ss -lt src :8080
@@ -224,7 +224,7 @@ e -r creates a system account. -m creates a home directory and -s sets a shell.
 - sudo usermod -l sam
 - sudo userdel -r sam
 h Capital and small letters mean different things here.
-e -L locks and -U unlocks. -l renames an account, and userdel removes it. A locked password does not block key sign-in.
+e -L locks and -U unlocks. -l renames an account, and userdel removes it. With UsePAM on, as on Ubuntu, a key can still sign in.
 = tldr-keygen-remove-host 2
 ? A server was rebuilt and ssh warns that its key changed. Once you know why, which command forgets the old key?
 + ssh-keygen -R server
@@ -249,7 +249,7 @@ e -i names the private key. -p is a port, -l a user name and -F a configuration 
 - pgrep -x "server.py --port"
 - pgrep -u "server.py --port"
 - pidof "server.py --port"
-h A script's process is named after its interpreter.
+h A script started through python3 is listed by name as python3.
 e -f matches the full command line. -x requires an exact name and -u selects a user.
 = tldr-kill-hup 2
 ? Which command sends process 812 the hang-up signal, which many daemons treat as "reload"?
@@ -354,7 +354,7 @@ e apt search looks through names and descriptions. show describes one known pack
 - find /etc -type f -perm -1
 - find /etc -type f -size -1
 h The sign before the number says whether you mean newer or older.
-e -mtime -1 means modified less than a day ago. +1 means longer ago than that.
+e -mtime -1 means modified less than a day ago. +1 means at least two days ago.
 = tldr-tar-list 2
 ? Before extracting an archive you were sent, which command only lists what is in it?
 + tar tvf unknown.tar

@@ -27,7 +27,7 @@ Paths starting `Veyra.` are in `../Veyra/src`. Other paths are in this repositor
 | Days of activity for rule tuning | Veyra | `Veyra.Application/Detections` | Simulated records |
 | Windows Server jobs: Active Directory, Group Policy, shares, DNS, DHCP, backup | **Veyra Labs, browser** | `web/src/winserver` | **Simplified.** One domain controller as plain data and a limited set of cmdlets. It is not Windows, and no job was run on a real server. Parameter names, positions and the layouts listed below were checked against Microsoft Learn |
 | Scripting tasks | Veyra Labs, on Veyra's simulator or your computer | `Services/ScriptTasks.cs` | Bash runs on the simulated server. **PowerShell is real** and runs on your computer |
-| Responding during a SOC shift | Veyra Labs | `src/VeyraLabs.Api/Soc/Response.cs` | **Simulated.** Actions change the shift's records, not a machine |
+| Responding during a SOC shift | Veyra Labs | `src/VeyraLabs.Api/Soc/Response.cs` | **Simulated.** Actions change the shift's records, not a machine. Blocking an address also closes its open connections; on a real firewall that can be a separate step |
 | SOC alerts and detection rules | Veyra Labs | `src/VeyraLabs.Api/Soc` | Real rules over simulated records. Veyra knows what really happened |
 | Office racks: power button, restart, second ticket, a server cut off from its database | Veyra Labs, acting on Veyra's simulator | `Services/Consequences.cs`, `Services/Attempts.cs` | **Simplified.** The cut-off is a flag, not a network |
 | Wren House Operations Room: rooms, weather, other equipment, and the picture on Today | Nobody | `web/src/night`, `web/src/office2d` | **Only shown.** The five real racks show their simulated server's state |

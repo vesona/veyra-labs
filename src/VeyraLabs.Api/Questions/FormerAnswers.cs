@@ -66,5 +66,9 @@ public static class FormerAnswers
         ("bank.win-log-size", "Increase the log's maximum size or forward it elsewhere"),
         ("bank.iana-ntp-port", "Clock synchronisation with NTP"),
         ("bank.win-new-disk", "Initialise it and create a partition"),
+        ("bank.load", "More work is waiting than the two cores can run"),
+        ("bank.apt-remove", "Purge also deletes the system settings"),
+        ("bank.rocky-lv-shrink", "XFS cannot be made smaller"),
+        ("bank.visudo", "It checks the syntax, so a typo cannot lock you out"),
     ];
 }

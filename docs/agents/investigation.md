@@ -16,7 +16,8 @@ in the YAML starts `veyra.core/<id>`, and `lab.json`'s `id` is the folder name.
   `persistence.service`, `persistence.local-account`, `defense-evasion.log-clear`, `command-and-control.dns-beacon`,
   and the domain ones in `../Veyra/src/Veyra.Core/Scenarios/DomainActivities.cs` (copy `new-domain-admin`);
   `benign.` `remote-session.rdp`, `discovery.commands`, `software.service-install`, `software.update-check`,
-  `identity.local-account`, `identity.domain-admin`, `kerberos.legacy-tickets`, `maintenance.log-clear`, `stale-mobile-credentials`, `helpdesk.account-unlock`.
+  `identity.local-account`, `identity.domain-admin`, `kerberos.legacy-tickets`, `maintenance.log-clear`, `stale-mobile-credentials`,
+  `helpdesk.account-unlock`, `remote-work.rdp` (an employee works from home that day).
   A new one is code in Veyra (`../Veyra/docs/agents/activity.md`).
 
 **Test**: `.\vl check` ([testing.md](testing.md)).

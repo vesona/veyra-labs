@@ -12,7 +12,7 @@ e Code run through the service has the service account's access, so limiting tha
 = sec-write-own-code 3
 ? Why should a service account not be able to write to its own program files?
 + A taken-over service could change what runs next time
-- The service would start more slowly after each change
+- Linux refuses to start a program that its own user can change
 - Package updates to the program could no longer install
 - The service would stop being able to write its own logs
 h Think about surviving a restart.
@@ -152,7 +152,7 @@ e The passphrase decrypts the local file. The server only sees the key being use
 + StrictModes refuses files that others could tamper with
 - Public keys expire daily
 - Key sign-in also asks for the account password first
-- Key sign-in needs a password too
+- sshd only reads key files that belong to root
 h Someone other than the owner could change what is there.
 e sshd checks ownership and modes before trusting the file.
 = sec-password-off 2

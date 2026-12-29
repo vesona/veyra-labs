@@ -19,20 +19,20 @@ e IANA registers port 53 as "domain", for both UDP and TCP.
 - 8000
 - 143
 h A web address with no port and no encryption uses it.
-e Port 80 is "http". 8000 and 81 are used by habit for test servers.
+e Port 80 is "http". 8000 is the default of Python's basic web server, and 81 is not assigned to any service.
 = iana-smtp-port 1
 ? Which port does one mail server use to deliver mail to another with SMTP?
 + 25
 - 110
 - 143
 - 993
-h It is one of the oldest and lowest of the mail ports.
+h The other three are used by mail programs to read messages.
 e Port 25 is "smtp". 110 and 143 are for reading mail.
 = iana-submission-port 2
 ? Which port is registered for a mail program submitting a message to its server?
 + 587
 - 25
-- 465
+- 110
 - 995
 h It is separate from the port servers use between themselves.
 e Port 587 is "submission". Port 25 is for delivery between servers.
@@ -82,7 +82,7 @@ e 445 is "microsoft-ds". 139 is the older NetBIOS session service.
 - 5432
 - 1433
 - 6379
-h It is in the three thousands.
+h Each of the other numbers belongs to a different data store.
 e 3306 is "mysql". 5432 is PostgreSQL and 1433 Microsoft SQL Server.
 = iana-postgres-port 2
 ? Which TCP port is registered for PostgreSQL?
@@ -90,7 +90,7 @@ e 3306 is "mysql". 5432 is PostgreSQL and 1433 Microsoft SQL Server.
 - 3306
 - 1521
 - 27017
-h Its digits count downwards.
+h Do not mix it up with the port of MySQL, another common database.
 e 5432 is "postgresql". 3306 is MySQL.
 = iana-dhcp-port 3
 ? On which UDP port does a DHCP server listen for requests?
@@ -124,7 +124,7 @@ e Traps go to 162 ("snmptrap"). Queries to a device use 161.
 - 389
 - 636
 - 464
-h It is a two digit number.
+h Two of the others are for directory lookups, and one is for changing passwords.
 e 88 is "kerberos". 464 changes Kerberos passwords, and 389 and 636 are LDAP.
 = iana-ldaps-port 2
 ? Which port is registered for LDAP over TLS?
@@ -150,7 +150,7 @@ e UDP 514 is "syslog". TCP 514 is registered as "shell", and syslog over TLS use
 - 514
 - 636
 - 8443
-h It is the classic syslog number with a digit in front.
+h Plain syslog and the encrypted form do not share a number.
 e 6514 is "syslog-tls". 514 is unencrypted.
 
 # incident-response

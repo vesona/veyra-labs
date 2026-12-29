@@ -23,3 +23,4 @@ spec:
           - { id: task, text: Created a scheduled task with schtasks.exe }
           - { id: svc, text: Installed a new kernel driver }
           - { id: share, text: Mounted an external file share }
+          - { id: admin, text: Added a user to the Administrators group }

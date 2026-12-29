@@ -24,7 +24,7 @@
     "A last line: total N, the sum of those costs"
   ],
   "constraints": [
-    "A - in a column means empty",
+    "A - in a column means empty. Names hold no spaces, and costs are whole numbers",
     "Most expensive first, and equal costs in name order",
     "Change nothing in the file. Exit 0, or 2 if the file does not exist"
   ],
@@ -82,7 +82,7 @@
       "when": "When each row needs more than a test, such as looking something up.",
       "solution": [
         "[ -f \"$1\" ] || exit 2",
-        "tail -n +2 \"$1\" | while IFS=, read -r name type at owner cost; do",
+        "tail -n +2 \"$1\" | while IFS=, read -r name type at owner cost || [ -n \"$name\" ]; do",
         "    if [ \"$owner\" = - ] || { [ \"$type\" = disk ] && [ \"$at\" = - ]; }; then",
         "        echo \"$name $cost\"",
         "    fi",

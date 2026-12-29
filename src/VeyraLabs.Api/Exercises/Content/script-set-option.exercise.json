@@ -25,7 +25,7 @@
   ],
   "constraints": [
     "Leave every other line as it is, comments included",
-    "Each name is in the file at most once, and a value holds no |, & or \\",
+    "Names hold only letters, digits and _, and each is in the file at most once. A value holds no |, & or \\",
     "Exit 1 if the file does not exist, and 2 unless there are three arguments"
   ],
   "variables": {},
@@ -81,8 +81,8 @@
         "[ -f \"$1\" ] || exit 1",
         "if grep -qxF \"$2=$3\" \"$1\"; then echo \"unchanged $2\"; exit 0; fi",
         "if grep -q \"^$2=\" \"$1\"; then word=changed; else word=added; fi",
-        "new=$(awk -v k=\"$2\" -v v=\"$3\" 'index($0, k \"=\") == 1 { print k \"=\" v; seen = 1; next } { print } END { if (!seen) print k \"=\" v }' \"$1\")",
-        "echo \"$new\" > \"$1\"",
+        "new=$(awk -v k=\"$2\" -v v=\"$3\" 'index($0, k \"=\") == 1 { print k \"=\" v; seen = 1; next } { print } END { if (!seen) print k \"=\" v }' \"$1\"; echo x)",
+        "printf '%s' \"${new%x}\" > \"$1\"",
         "echo \"$word $2\""
       ]
     },

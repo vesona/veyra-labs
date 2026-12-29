@@ -373,7 +373,7 @@
         "param([string] $Path, [string] $Archive, [int] $Days, [datetime] $Now = (Get-Date), [switch] $WhatIf)",
         "$ErrorActionPreference = 'Stop'",
         "$limit = $Now.AddDays(-$Days)",
-        "foreach ($file in @(Get-ChildItem -LiteralPath $Path -File | Where-Object { $_.Extension -eq '.log' -and $_.LastWriteTime -lt $limit })) {",
+        "foreach ($file in @(Get-ChildItem -LiteralPath $Path -File -Force | Where-Object { $_.Extension -eq '.log' -and $_.LastWriteTime -lt $limit })) {",
         "    if ($WhatIf) { \"would move $($file.Name)\"; continue }",
         "    if (-not (Test-Path -LiteralPath $Archive)) { $null = New-Item -ItemType Directory -Path $Archive }",
         "    $target = Join-Path $Archive $file.Name",

@@ -149,7 +149,7 @@ e Download it, read it, and prefer signed packages.
 + It could not read some directories
 - du rounds everything down to zero
 - du skips files above a certain size
-- The disk is compressed
+- du leaves out files that are hidden
 h Look for messages among the output.
 e Unreadable directories are skipped with an error. Use sudo to count them.
 = more-sparse 2
@@ -219,18 +219,18 @@ e A deleted but open file still uses space. Fix rotation afterwards.
 h Cron watches the clock, not the job.
 e Use a lock, such as flock, when runs must not overlap.
 = more-cron-silent 2
-? A cron job fails every night and nobody notices. What helps most?
+? A cron job fails every night and nobody notices. What would make the failure show?
 + Log its output and check the result is new
-- Run the job once a minute, over and over, until it succeeds
+- Move the job to an hour when the server is less busy
 - Give the script mode 777 so anything can run it
 - Remove the comment lines, and blank lines, from the crontab
 h A schedule firing is not the same as a job working.
-e Watch the result, such as the age of the newest backup.
+e Cron starts a job but does not follow how it goes. Watch the result, such as the age of the newest backup.
 = more-cron-user 2
 ? A line works in root's crontab but not in an ordinary user's. What differs?
 + What that user may read, write and run
 - The meaning of the time fields
-- The way the five time fields are read
+- The day that counts as the start of the week
 - The shell's colors
 h The command is the same; who runs it is not.
 e Each user's jobs run with that user's permissions.
@@ -519,7 +519,7 @@ e Running processes, memory and some logs are lost, and the fault may return wit
 - Whichever arrived a minute earlier
 - The screen, because it is the quicker of the two jobs to finish
 h Count who is stopped from working.
-e Order work by how many are affected and how badly.
+e Order work by how many are affected and how badly, not by who asked first.
 = support-verify 1
 ? You have fixed a mail setting. What do you do before closing the ticket?
 + Have them send and receive a test
@@ -545,13 +545,13 @@ e Pretending to be someone important and in a hurry is a common way to steal an 
 h The next person should not start from nothing.
 e A clear handover is part of the job, not a failure.
 = support-unlock 2
-? A user's account locks again shortly after each unlock. What do you look for?
+? A user's account locks again shortly after each unlock, even while they are away from their desk. What do you look for?
 + A device still using the old password
 - A fault in the unlock command you typed
 - A clock on their computer that is a few seconds behind the server
 - A keyboard set to the wrong language
 h Think about what signs in without the person doing anything.
-e Phones, saved connections and services retry by themselves until they are given the new password.
+e Other computers, saved passwords and scheduled tasks retry by themselves until they are given the new password.
 = support-forced 1
 ? Why make a user change a temporary password at the first sign-in?
 + So that only they know it from then on

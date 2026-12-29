@@ -194,7 +194,7 @@ e A directory maps names to inode numbers, and the inode itself holds no name.
 + Hard links to the same file
 - Two copies with equal contents
 - A symbolic link and its target
-- A file, and its backup copy
+- A file and the directory that holds it
 h The number identifies the file itself.
 e Names sharing an inode are one file, so a change through either is seen through both.
 = int-cross-fs 2
@@ -237,7 +237,7 @@ e The old inode lasts while something is using it. A restart is needed to run th
 ? A service was stopped, yet its port stays in use by a helper it had started. What is a likely reason?
 + The child inherited the listening socket and still has it open
 - Ports stay reserved until a restart
-- The kernel keeps a stopped service's port reserved for it until the next restart
+- The port stays busy until the service's unit file is deleted
 - The helper copied the port number into a variable
 h Consider what a child receives from its parent.
 e Open descriptors, sockets included, are inherited by children and close only when every holder closes them.

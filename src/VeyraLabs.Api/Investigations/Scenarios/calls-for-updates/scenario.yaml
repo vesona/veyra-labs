@@ -20,11 +20,11 @@ spec:
   narrative:
     briefing: >-
       A review of the DNS records shows the remote desktop server asking for a name it never asked for before, over
-      and over. Find out what is asking and whether it needs an incident response.
+      and over. Find out what changed just before and whether it needs an incident response.
     background: >-
       Nothing here was an attack. In the morning the IT administrator signed in from their own computer, checked
-      the server, installed a backup agent as a service and signed out. The new name in the DNS records came from
-      that software.
+      the server, installed a backup agent as a service and signed out. The new name first appeared minutes after the
+      install.
   attack:
     version: "18"
   compatibility:

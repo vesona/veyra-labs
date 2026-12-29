@@ -89,6 +89,12 @@ spec:
       host: "binding:target"
       match: { eventId: 4688 }
       count: { gte: 7 }
+    - id: e-net-process
+      step: discovery
+      source: windows.security
+      host: "binding:target"
+      match: { eventId: 4688, fields: { NewProcessName: 'C:\Windows\System32\net.exe' } }
+      count: { gte: 1 }
   detections:
     - id: d-discovery-burst
       title: Several discovery utilities started from one session within minutes

@@ -189,6 +189,7 @@
       "when": "When the lists are small and the script should read like the rule.",
       "solution": [
         "param([string] $Staff, [string] $Accounts, [string] $Out)",
+        "$ErrorActionPreference = 'Stop'",
         "$emails = @(Import-Csv -LiteralPath $Staff | ForEach-Object { $_.Email.Trim() })",
         "if ($emails.Count -eq 0) { throw 'The staff list is empty. Nothing was written.' }",
         "$leavers = @(Import-Csv -LiteralPath $Accounts | Where-Object {",

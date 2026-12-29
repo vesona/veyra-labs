@@ -55,6 +55,6 @@
   "rootCause": "One way: give /srv/veyra-site the httpd_sys_content_t type with semanage fcontext and restorecon, open the port in the public zone and reload, and add the volume to /etc/fstab before mounting it.",
   "takeaways": [
     "A server is ready when it works from outside and still works after a restart.",
-    "Label rules, firewall rules and fstab each have a lasting form and a form that only lasts until reboot."
+    "Label rules, firewall rules and fstab each have a lasting form and one that is lost later: at a relabel, a reload or a restart."
   ]
 }

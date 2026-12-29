@@ -70,7 +70,8 @@ public static class ShiftGrading
 
         if (facts.Real.Length == 0) return results;
         var work = shift.Work.GetValueOrDefault(of.Id) ?? new CaseWork([], "", "", "");
-        var hosts = facts.Real.Select(a => a.Host).Distinct().ToArray();
+        // The network sensor writes a DNS record and the domain controller a ticket request (4769). Neither is the computer that asked.
+        var hosts = facts.Real.Where(a => a.Rule is not ("regular-lookups" or "ticket-burst")).Select(a => a.Host).Distinct().ToArray();
 
         void Field(string id, string prompt, string type, string[] answers, string given)
         {
@@ -107,7 +108,7 @@ public static class ShiftGrading
         var shared = facts.Addresses.Where(a => records.Any(e => e.Fields.Any(f => CaseFacts.Matches("ipAddress", a, f.Value))))
             .Concat(facts.Accounts.Where(a => records.Any(e => DetectionRules.AccountOf(e) is { } user && CaseFacts.Matches("account", a, user))))
             .ToArray();
-        return shared.Length == 0 ? "This is part of an attack: its records were made by the intruder."
+        return shared.Length == 0 ? "This is part of an attack: its records come from what the intruder did."
             : $"This is part of an attack: its records name {string.Join(" and ", shared)}, which the intruder used.";
     }
 

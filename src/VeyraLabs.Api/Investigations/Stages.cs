@@ -38,6 +38,7 @@ public static class Stages
             // Windows starts these itself at every sign-in.
             if (command.Contains("userinit.exe", StringComparison.OrdinalIgnoreCase) || command.EndsWith("explorer.exe", StringComparison.OrdinalIgnoreCase)) return null;
             if (command.Contains("sc create ", StringComparison.OrdinalIgnoreCase) || command.Contains("sc.exe create ", StringComparison.OrdinalIgnoreCase)
+                || command.Contains("schtasks", StringComparison.OrdinalIgnoreCase) && command.Contains("/create", StringComparison.OrdinalIgnoreCase)
                 // "net user NAME * /add" and "net localgroup Administrators NAME /add", as net or as the net1 it starts.
                 || command.StartsWith("net", StringComparison.OrdinalIgnoreCase) && command.EndsWith("/add", StringComparison.OrdinalIgnoreCase)) return "persist";
             return command.Contains("wevtutil cl", StringComparison.OrdinalIgnoreCase) || command.Contains("Clear-EventLog", StringComparison.OrdinalIgnoreCase)

@@ -63,7 +63,7 @@
         "test": ". /root/expect.sh\nchange nowhere.service\nsame 'For a missing file the exit code was' $code 2\nchange\nsame 'With no argument the exit code was' $code 2\nsame 'The unit file is' \"$(cat /etc/systemd/system/status-page.service)\" \"$old\"\nsame 'The page is' \"$(page)\" 'old page'\n[ $bad -eq 0 ]"
       }
     ],
-    "solution": "[ $# -eq 1 ] && [ -f \"$1\" ] || exit 2\nunit=/etc/systemd/system/status-page.service\nbefore=/var/backups/change/status-page.service.before\nmkdir -p /var/backups/change\ncp \"$unit\" \"$before\" || exit 2\n\napply() {\n    cp \"$1\" \"$unit\"\n    systemctl daemon-reload\n    systemctl restart status-page\n}\n\napply \"$1\"\nif [ \"$(curl -s --retry 5 --retry-delay 1 --retry-connrefused -o /dev/null -w '%{http_code}' http://localhost:8080/)\" = 200 ]; then\n    echo changed\nelse\n    apply \"$before\"\n    echo \"rolled back\"\n    exit 1\nfi\n"
+    "solution": "[ $# -eq 1 ] && [ -f \"$1\" ] || exit 2\nunit=/etc/systemd/system/status-page.service\nbefore=/var/backups/change/status-page.service.before\nmkdir -p /var/backups/change\ncp \"$unit\" \"$before\" || exit 2\n\napply() {\n    cp \"$1\" \"$unit\"\n    systemctl daemon-reload\n    systemctl reset-failed status-page\n    systemctl restart status-page\n}\n\nif apply \"$1\" && [ \"$(curl -s --max-time 5 --retry 5 --retry-delay 1 --retry-connrefused -o /dev/null -w '%{http_code}' http://localhost:8080/)\" = 200 ]; then\n    echo changed\nelse\n    apply \"$before\"\n    echo \"rolled back\"\n    exit 1\nfi\n"
   },
   "hints": [
     "Order matters: check the argument, keep the copy, change, test, and only then report.",
@@ -71,27 +71,28 @@
     "A service can need a moment after a restart before it answers. curl can try again: --retry and --retry-connrefused.",
     "curl -s -o /dev/null -w '%{http_code}' URL prints only the status code."
   ],
-  "rootCause": "One way:\n\n[ $# -eq 1 ] && [ -f \"$1\" ] || exit 2\nunit=/etc/systemd/system/status-page.service\nbefore=/var/backups/change/status-page.service.before\nmkdir -p /var/backups/change\ncp \"$unit\" \"$before\" || exit 2\n\napply() {\n    cp \"$1\" \"$unit\"\n    systemctl daemon-reload\n    systemctl restart status-page\n}\n\napply \"$1\"\nif [ \"$(curl -s --retry 5 --retry-delay 1 --retry-connrefused -o /dev/null -w '%{http_code}' http://localhost:8080/)\" = 200 ]; then\n    echo changed\nelse\n    apply \"$before\"\n    echo \"rolled back\"\n    exit 1\nfi",
+  "rootCause": "One way:\n\n[ $# -eq 1 ] && [ -f \"$1\" ] || exit 2\nunit=/etc/systemd/system/status-page.service\nbefore=/var/backups/change/status-page.service.before\nmkdir -p /var/backups/change\ncp \"$unit\" \"$before\" || exit 2\n\napply() {\n    cp \"$1\" \"$unit\"\n    systemctl daemon-reload\n    systemctl reset-failed status-page\n    systemctl restart status-page\n}\n\nif apply \"$1\" && [ \"$(curl -s --max-time 5 --retry 5 --retry-delay 1 --retry-connrefused -o /dev/null -w '%{http_code}' http://localhost:8080/)\" = 200 ]; then\n    echo changed\nelse\n    apply \"$before\"\n    echo \"rolled back\"\n    exit 1\nfi",
   "takeaways": [
     "Make the way back before the change, not after it fails.",
     "A service can be active and still not do its job, so test what it serves."
   ],
   "approaches": [
     {
-      "how": "Let curl's own exit code decide.",
-      "when": "Shorter, when any successful answer is enough.",
+      "how": "Pass the status code to grep and let grep's exit code decide.",
+      "when": "When you want the test and the request on one line.",
       "solution": [
         "[ $# -eq 1 ] && [ -f \"$1\" ] || exit 2",
         "unit=/etc/systemd/system/status-page.service",
         "mkdir -p /var/backups/change",
         "cp \"$unit\" /var/backups/change/status-page.service.before || exit 2",
-        "cp \"$1\" \"$unit\" && systemctl daemon-reload && systemctl restart status-page",
-        "if curl -sf --retry 5 --retry-delay 1 --retry-connrefused http://localhost:8080/ > /dev/null; then",
+        "if cp \"$1\" \"$unit\" && systemctl daemon-reload && systemctl restart status-page &&",
+        "    curl -s --max-time 5 --retry 5 --retry-delay 1 --retry-connrefused -o /dev/null -w '%{http_code}' http://localhost:8080/ | grep -qx 200; then",
         "    echo changed",
         "    exit 0",
         "fi",
         "cp /var/backups/change/status-page.service.before \"$unit\"",
         "systemctl daemon-reload",
+        "systemctl reset-failed status-page",
         "systemctl restart status-page",
         "echo \"rolled back\"",
         "exit 1"

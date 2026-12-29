@@ -15,6 +15,7 @@ public static class TwoServers
     private const string Files = "files01";
     private const string Service = "svc-backup";
     private const string Secrets = "/etc/veyra/push-backup.env";
+    private const string AddedSid = "S-1-5-21-1804523917-2291847730-3317650284-1009";
 
     public static GeneratedCase Generate(int seed)
     {
@@ -102,17 +103,18 @@ public static class TwoServers
         Sudo(t = t.AddSeconds(35), weak, "/usr/bin/cat /etc/crontab", true);
         Sudo(t = t.AddSeconds(50), weak, "/usr/bin/cat /usr/local/bin/push-backup.sh", true);
         Sudo(t = t.AddSeconds(30), weak, "/usr/bin/cat " + Secrets, true, "secret");
-        Sudo(t = t.AddMinutes(2), weak, "/usr/bin/apt-get install -y freerdp2-x11", true, "tool");
+        Sudo(t = t.AddMinutes(2), weak, "/usr/bin/apt-get install -y freerdp3-x11", true, "tool");
 
         var remote = Logon(t = t.AddMinutes(random.Next(2, 6)), Service, webAddress, 10, true, "over");
         Process(t = t.AddSeconds(30), Service, remote, "whoami /priv", true);
         Process(t = t.AddSeconds(45), Service, remote, "net localgroup Administrators", true);
         Process(t = t.AddSeconds(70), Service, remote, $"net user {added} * /add", true, "add");
         Add(t = t.AddMilliseconds(80), "windows.security", Files, 4720, $"Account created: {added}", true, "created",
-            ("TargetUserName", added), ("SubjectUserName", Service), ("SubjectLogonId", remote));
+            ("TargetUserName", added), ("TargetSid", AddedSid), ("SubjectUserName", Service), ("SubjectLogonId", remote));
         Process(t = t.AddSeconds(25), Service, remote, $"net localgroup Administrators {added} /add", true);
         Add(t = t.AddMilliseconds(80), "windows.security", Files, 4732, $"Added to a local group: {added}", true, "grouped",
-            ("MemberName", added), ("TargetUserName", "Administrators"), ("SubjectUserName", Service), ("SubjectLogonId", remote));
+            // For a local group Windows leaves the name out and gives only the identifier, the same one as in 4720.
+            ("MemberName", "-"), ("MemberSid", AddedSid), ("TargetUserName", "Administrators"), ("SubjectUserName", Service), ("SubjectLogonId", remote));
         Add(t = t.AddMinutes(1), "windows.system", Files, 7045, $"A service was installed: {service}", true, "service",
             ("ServiceName", service), ("ImagePath", $"C:\\ProgramData\\{service}\\{service}.exe"), ("AccountName", "LocalSystem"));
         Logoff(t = t.AddMinutes(3), Service, remote, true);

@@ -14,7 +14,7 @@ e Permissive mode records denials without acting on them. It helps find a proble
 - ls -l
 - stat -c %a
 - getenforce
-h It is a capital letter added to a common command.
+h Start from the command you use to see the files in a directory.
 e ls -Z prints the label. ls -l shows permissions, and getenforce shows the mode.
 = rocky-avc 2
 ? Where do you look for what SELinux recently refused?
@@ -22,7 +22,7 @@ e ls -Z prints the label. ls -l shows permissions, and getenforce shows the mode
 - cat /etc/fstab
 - firewall-cmd --list-all
 - dnf history
-h Search for messages of type AVC, the name SELinux uses for a refusal.
+h SELinux writes its refusals to the audit log. Look for a tool that reads it.
 e SELinux denials are AVC records in the audit log, and ausearch reads it.
 = rocky-relabel 2
 ? Why is a label set with chcon not a lasting fix?
@@ -62,7 +62,7 @@ e setenforce 0 selects permissive and setenforce 1 enforcing. Neither changes th
 - /etc/fstab
 - /etc/sysctl.conf
 - /etc/firewalld/firewalld.conf
-h Look in the directory named after SELinux.
+h Look for settings that belong to this feature and to nothing else.
 e The SELINUX= line in /etc/selinux/config sets the mode read at boot.
 = rocky-se-restorecon 1
 ? Which command resets the files under a directory to the labels the policy expects?
@@ -70,7 +70,7 @@ e The SELINUX= line in /etc/selinux/config sets the mode read at boot.
 - chmod -R --reference
 - chown -R
 - setenforce 1
-h You want to restore a context.
+h The policy already knows the right labels. You only need to apply them.
 e restorecon -R walks the tree and applies the default contexts.
 = rocky-se-fcontext 2
 ? Which command adds a lasting label rule for a path?
@@ -94,7 +94,7 @@ e Without -P the boolean returns to its saved value at the next boot.
 - getenforce
 - ls -Z
 - semanage port -l
-h Get, then all.
+h You only want to read them, every one.
 e getsebool -a prints each boolean with on or off.
 = rocky-se-ps 2
 ? Which command shows the SELinux context of running processes?
@@ -145,7 +145,7 @@ e --state reports whether the daemon is active.
 - firewall-cmd --get-zones
 - firewall-cmd --state
 - firewall-cmd --get-default-zone
-h You want a list, and all of it.
+h You want the whole picture of one zone, not one detail.
 e With no --zone, --list-all describes the default zone.
 = rocky-fw-default 2
 ? Which command changes the zone used by connections that have none selected?
@@ -169,7 +169,7 @@ e --runtime-to-permanent overwrites the saved configuration with the running one
 - --permanent
 - --zone
 - --query-port
-h It is about time running out.
+h You want the rule to last only for a set period.
 e For example --timeout=5m. It cannot be combined with --permanent.
 = rocky-fw-services 1
 ? Which command lists the service names firewalld already knows?
@@ -204,7 +204,7 @@ e Without --permanent only the running configuration changes, and a reload repla
 - dnf history
 - dnf clean all
 - dnf repolist
-h Ask which package provides it.
+h You know the command, but not the name of its package.
 e dnf provides searches package file lists and capabilities.
 = rocky-rpm-owner 2
 ? Which command says which installed package a file belongs to?
@@ -212,7 +212,7 @@ e dnf provides searches package file lists and capabilities.
 - rpm -i
 - dnf repolist
 - rpm --import
-h q asks, f is for file.
+h You have a path and want to ask the package database about it.
 e rpm -qf followed by a path names the installed package that owns it.
 = rocky-dnf-undo 2
 ? Which command reverses an earlier package transaction?
@@ -228,7 +228,7 @@ e dnf history list shows the ids, and undo reverses one.
 - dnf upgrade -y
 - dnf autoremove
 - dnf makecache --refresh
-h You only want to check.
+h You want to see what is newer without changing anything.
 e check-update exits with code 100 when updates are available.
 = rocky-dnf-autoremove 1
 ? Which command removes dependencies that nothing needs any more?
@@ -236,7 +236,7 @@ e check-update exits with code 100 when updates are available.
 - dnf clean all
 - dnf distro-sync
 - dnf reinstall
-h The removal is automatic.
+h These packages came along with others that are now gone.
 e autoremove removes packages installed as dependencies and no longer required.
 = rocky-dnf-repolist 1
 ? Which command lists the enabled repositories?
@@ -244,7 +244,7 @@ e autoremove removes packages installed as dependencies and no longer required.
 - dnf list installed
 - dnf history
 - dnf group list
-h A list of repos.
+h You want to see where dnf gets its packages from.
 e dnf repolist shows the enabled repositories by default.
 = rocky-dnf-repodir 1
 ? Where are the repository definition files kept?
@@ -260,7 +260,7 @@ e Each .repo file there describes one or more repositories.
 - dnf reinstall
 - dnf install --setopt=group
 - dnf mark install
-h The packages are grouped.
+h You want several packages that belong together.
 e dnf group list shows the groups and group install installs one.
 = rocky-dnf-downgrade 2
 ? A new package version broke a service. Which command goes back to an older version?
@@ -276,7 +276,7 @@ e downgrade moves to a lower version still available in a repository.
 - rpm -qa
 - rpm -qi
 - rpm -V
-h q asks, l is for list.
+h You are asking about one package, and only about its contents.
 e rpm -ql followed by a name lists its files.
 
 = rocky-dnf-history 2
@@ -363,12 +363,12 @@ h Extents can be given as a percentage.
 e Lowercase -l counts extents and accepts percentages such as %FREE.
 = rocky-lv-shrink 3
 ? Why can you not simply shrink a volume that holds XFS?
-+ XFS cannot be made smaller
++ XFS does not support shrinking
 - LVM volumes can only grow
-- XFS must be the root filesystem
+- XFS can only be used for the root filesystem
 - The volume group would be deleted
 h The limit is in the filesystem.
-e XFS can grow but not shrink. Back up, recreate it smaller and restore.
+e XFS can grow, but making it smaller is not supported. Back up, recreate it smaller and restore.
 
 # selinux
 
@@ -405,7 +405,7 @@ e semanage port adds a lasting type for the port. The firewall decides who can r
 - user_home_t
 - tmp_t
 - etc_t
-h The type's name begins with the web server's domain.
+h Think about which program is meant to read the files in that directory.
 e Files of type httpd_sys_content_t can be read by the web server. Files moved from a home directory keep user_home_t and are refused.
 
 = rocky-mv-label 2
@@ -441,7 +441,7 @@ e Disabling SELinux removes the protection from every service. A label, port typ
 - uptime
 - rpm -qa
 - lsblk
-h It is a short name made from "SELinux status".
+h It reports more than the mode alone.
 e sestatus reports whether SELinux is enabled, the current and configured modes and the policy name.
 
 # firewalld
@@ -500,7 +500,7 @@ e dnf install fetches the package and what it needs. rpm -q only asks whether it
 - dnf clean
 - dnf repolist
 h You do not know the package name yet.
-e dnf search looks through names and descriptions of packages in the enabled repositories.
+e dnf search looks through package names and summaries. Add --all to search descriptions too.
 
 = rocky-dnf-info 1
 ? Which command shows a package's version, size and description before you install it?

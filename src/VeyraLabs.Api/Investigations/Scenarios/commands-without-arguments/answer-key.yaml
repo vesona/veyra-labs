@@ -9,7 +9,7 @@ spec:
     sourceHost: { value: "{{ bindings.source.name }}" }
     group:
       choice: d
-      evidence: { expectation: e-discovery-processes, select: first }
+      evidence: { expectation: e-net-process, select: first }
       explanation: "Event 4688 names the program, but its command line is empty here. net.exe can list, add or remove, and the record looks the same for each."
     setting:
       choice: a

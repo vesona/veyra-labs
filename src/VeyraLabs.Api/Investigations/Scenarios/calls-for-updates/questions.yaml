@@ -12,7 +12,7 @@ spec:
       hints:
         - { level: 1, text: "Search the DNS records from the server after the middle of the morning, and count by name." }
     - id: q-account
-      prompt: Which account installed the software that is asking?
+      prompt: Which account installed the software just before the new name appeared?
       answer: { type: account, ref: administrator }
     - id: q-source-host
       prompt: Which workstation did that session come from?

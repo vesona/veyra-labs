@@ -5,7 +5,7 @@
   "category": "Support",
   "difficulty": 2,
   "estimatedMinutes": 15,
-  "ticket": "{who} calls: \"The printer hates me. It says it's ready and then nothing.\" It is the front desk printer. The queue settings, its log, the printer's own network page and the list of reserved addresses are in the folder printing in your home folder. The printer keeps the address it has now. Get the queue to reach it, make sure this cannot happen the same way again, and write the ticket note.",
+  "ticket": "{who} calls: \"The printer hates me. It says it's ready and then nothing.\" It is the front desk printer. The queue settings, its log, the printer's own network page and the list of reserved addresses are in the folder printing in your home folder. Your computer is not on the office network, so work from these copies. The printer keeps the address it has now. Get the queue to reach it, make sure this cannot happen the same way again, and write the ticket note.",
   "learningObjectives": [
     "Tell a printer fault from a network fault",
     "Fix the cause as well as today's symptom",
@@ -34,7 +34,7 @@
       "op": "install_home_file",
       "args": {
         "path": "printing/queue.log",
-        "text": "13:58 job 31 (invoice.pdf) added\n13:58 job 31 waiting: 10.66.2.41 port 9100 did not answer\n14:02 job 32 (labels.pdf) added\n14:02 job 32 waiting behind job 31\n"
+        "text": "09:58 job 31 (invoice.pdf) added\n09:58 job 31 waiting: 10.66.2.41 port 9100 did not answer\n10:02 job 32 (labels.pdf) added\n10:02 job 32 waiting behind job 31\n"
       }
     },
     {
@@ -59,7 +59,8 @@
       "label": "The queue points at the printer's address",
       "args": {
         "path": "printing/queue.conf",
-        "line": "address=10.66.2.87"
+        "line": "address=10.66.2.87",
+        "ignoreCase": "true"
       }
     },
     {
@@ -68,7 +69,8 @@
       "label": "The address is reserved for the printer",
       "args": {
         "path": "printing/reservations.txt",
-        "line": "reserve 00-1B-44-11-3A-B7 10.66.2.87"
+        "line": "reserve 00-1B-44-11-3A-B7 10.66.2.87",
+        "ignoreCase": "true"
       }
     },
     {
@@ -77,7 +79,8 @@
       "label": "The port is unchanged",
       "args": {
         "path": "printing/queue.conf",
-        "line": "port=9100"
+        "line": "port=9100",
+        "ignoreCase": "true"
       },
       "collateral": true
     },
@@ -87,7 +90,8 @@
       "label": "The queue no longer names the old address",
       "args": {
         "path": "printing/queue.conf",
-        "line": "address=10.66.2.41"
+        "line": "address=10.66.2.41",
+        "ignoreCase": "true"
       }
     },
     {
@@ -96,7 +100,8 @@
       "label": "The other reservation is still there",
       "args": {
         "path": "printing/reservations.txt",
-        "line": "reserve 00-1B-44-11-2F-09 10.66.2.20"
+        "line": "reserve 00-1B-44-11-2F-09 10.66.2.20",
+        "ignoreCase": "true"
       },
       "collateral": true
     }
@@ -135,7 +140,7 @@
     },
     {
       "question": "{who} asks, \"Did I break it?\" What do you answer?",
-      "best": "No. It was given a new address by itself",
+      "best": "No. It got a new address after the power cut",
       "others": [
         "Probably, but it does not matter now",
         "We cannot know what happened to it",
@@ -197,7 +202,10 @@
             "when",
             "last",
             "since",
-            "worked"
+            "worked",
+            "power",
+            "cut",
+            "recently"
           ],
           "learned": "The printer restarted after a power cut since it last worked.",
           "key": true
@@ -205,12 +213,15 @@
         {
           "id": "others",
           "text": "Can anyone else print to it?",
-          "answer": "Marek tried. Same thing.",
+          "answer": "Noor tried. Same thing.",
           "words": [
             "anyone",
             "else",
             "others",
-            "colleague"
+            "colleague",
+            "other people",
+            "other users",
+            "can others"
           ],
           "learned": "Another computer fails the same way."
         },
@@ -284,7 +295,9 @@
           "stuck",
           "ready",
           "nothing",
-          "did not answer"
+          "did not answer",
+          "waited",
+          "sat in the queue"
         ],
         "tip": "Say what happened from their side."
       },
@@ -310,7 +323,12 @@
           "unlocked",
           "added",
           "removed",
-          "disabled"
+          "disabled",
+          "put ",
+          "edited",
+          "moved the",
+          "renamed",
+          "fixed the"
         ],
         "tip": "Say what you changed and to what, so it can be undone."
       },
@@ -335,7 +353,14 @@
           "printed",
           "joined",
           "connected",
-          "signed in"
+          "signed in",
+          "opened",
+          "restarted and",
+          "works",
+          "working",
+          "came out",
+          "went out",
+          "arrived"
         ],
         "tip": "Say how you know from their side, not only that the setting is saved."
       }

@@ -500,7 +500,7 @@ e dnf install fetches the package and what it needs. rpm -q only asks whether it
 - dnf clean
 - dnf repolist
 h You do not know the package name yet.
-e dnf search looks through names and descriptions of packages in the enabled repositories.
+e dnf search looks through package names and summaries. Add --all to search descriptions too.
 
 = rocky-dnf-info 1
 ? Which command shows a package's version, size and description before you install it?

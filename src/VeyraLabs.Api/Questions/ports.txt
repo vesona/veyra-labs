@@ -32,7 +32,7 @@ e Port 25 is "smtp". 110 and 143 are for reading mail.
 ? Which port is registered for a mail program submitting a message to its server?
 + 587
 - 25
-- 465
+- 110
 - 995
 h It is separate from the port servers use between themselves.
 e Port 587 is "submission". Port 25 is for delivery between servers.

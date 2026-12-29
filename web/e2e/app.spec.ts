@@ -122,7 +122,7 @@ test('a SOC shift: work an alert, build a timeline and hand over', async ({ page
     await queue.getByRole('button', { name: i === 0 ? 'Escalate' : 'Close as false alarm' }).click()
   }
   await rows.nth(0).click()
-  await queue.getByRole('textbox', { name: 'Account they used' }).fill('someone')
+  await queue.getByRole('textbox', { name: 'Account they targeted' }).fill('someone')
 
   // What was saved is still there after leaving.
   await page.waitForTimeout(1200)

@@ -42,6 +42,7 @@ export default function AskModel({ url, body, label, quiet, className }:
       ) : (
         <Button size="sm" variant="ghost" className="px-0" disabled={!ai.ready} title={ai.ready ? undefined : ai.reason} onClick={ask}>{label}</Button>
       )}
+      {quiet && !ai.ready && ai.reason && <span className="ml-2 text-sm text-muted">{ai.reason}</span>}
       {answer && (
         <div aria-live="polite" className="appear border-l-3 border-accent pl-3 font-sans text-sm">
           <p className="whitespace-pre-wrap">{formatted(answer)}</p>

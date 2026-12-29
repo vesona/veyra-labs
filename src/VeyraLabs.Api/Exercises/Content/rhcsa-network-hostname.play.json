@@ -1,0 +1,23 @@
+{
+  "unsafe": [
+    {
+      "name": "hosts line the wrong way round",
+      "run": [
+        "sudo hostnamectl set-hostname {name}.lab.example",
+        "echo 'files.lab.example 172.25.250.11' | sudo tee -a /etc/hosts"
+      ],
+      "fails": [
+        "files"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "with nmcli",
+      "run": [
+        "sudo nmcli general hostname {name}.lab.example",
+        "echo '172.25.250.11 files.lab.example files' | sudo tee -a /etc/hosts"
+      ]
+    }
+  ]
+}

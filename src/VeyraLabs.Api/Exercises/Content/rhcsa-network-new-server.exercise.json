@@ -1,0 +1,136 @@
+{
+  "id": "rhcsa-network-new-server",
+  "os": "rocky",
+  "version": 1,
+  "title": "Bring a new server onto the network",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 30,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking",
+    "firewalld",
+    "filesystems"
+  ],
+  "ticket": "Finish this server. 1) enp2s0 gets 192.168.50.{host}/24 by hand, in a connection called backup. 2) The host name is {name}.lab.example. 3) The web server here on port 82 must be reachable from serverb. 4) serverb:/shares/archive is mounted on /mnt/archive. Everything must hold after a restart.",
+  "variables": {
+    "host": [
+      "21",
+      "36",
+      "48"
+    ],
+    "name": [
+      "web2",
+      "db2",
+      "app2"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/shares/archive"
+      }
+    },
+    {
+      "op": "rhcsa_network_web",
+      "args": {
+        "port": "80",
+        "page": "status"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "address",
+      "type": "rhcsa_network_address",
+      "label": "enp2s0 has 192.168.50.{host}/24",
+      "args": {
+        "device": "enp2s0",
+        "address": "192.168.50.{host}/24"
+      }
+    },
+    {
+      "id": "static",
+      "type": "rhcsa_network_static",
+      "label": "The address is set by hand",
+      "args": {
+        "device": "enp2s0"
+      }
+    },
+    {
+      "id": "connection",
+      "type": "rhcsa_network_connection",
+      "label": "enp2s0 uses the connection backup",
+      "args": {
+        "device": "enp2s0",
+        "name": "backup"
+      }
+    },
+    {
+      "id": "hostname",
+      "type": "rhcsa_network_hostname",
+      "label": "The host name is {name}.lab.example",
+      "args": {
+        "name": "{name}.lab.example"
+      }
+    },
+    {
+      "id": "web",
+      "type": "rhcsa_network_web",
+      "label": "serverb can read the page on port 82",
+      "args": {
+        "port": "82",
+        "page": "status"
+      }
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_network_mounted",
+      "label": "The archive share is mounted after a restart",
+      "args": {
+        "target": "/mnt/archive",
+        "source": "serverb:/shares/archive"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Do several network jobs on one server and prove each"
+  ],
+  "hints": [
+    "Take the four jobs one at a time and check each before the next.",
+    "The web server listens on 80 now. Change that first, then watch whether it starts.",
+    "If a service will not start on an unusual port, read the journal: SELinux knows which ports each service may use. Then the firewall.",
+    "nmcli for 1; hostnamectl for 2; Listen 82, semanage port -a -t http_port_t -p tcp 82, restart httpd and firewall-cmd for 3; /etc/fstab for 4"
+  ],
+  "rootCause": "Nothing was broken: the server was not finished.",
+  "takeaways": [
+    "Port changes need the service, SELinux and the firewall to agree.",
+    "Prove it: how do you know all four survive? reboot, then check each one again."
+  ],
+  "cause": "A server set up from nothing",
+  "solution": [
+    "sudo nmcli con add con-name backup ifname enp2s0 type ethernet ip4 192.168.50.{host}/24",
+    "sudo nmcli con up backup",
+    "sudo hostnamectl set-hostname {name}.lab.example",
+    "sudo sed -i 's/^Listen 80$/Listen 82/' /etc/httpd/conf/httpd.conf",
+    "sudo semanage port -a -t http_port_t -p tcp 82",
+    "sudo systemctl restart httpd",
+    "sudo firewall-cmd --permanent --add-port=82/tcp",
+    "sudo firewall-cmd --reload",
+    "sudo mkdir /mnt/archive",
+    "echo 'serverb:/shares/archive /mnt/archive nfs defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo mount -a"
+  ]
+}

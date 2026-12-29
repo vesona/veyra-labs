@@ -1,0 +1,129 @@
+{
+  "id": "rhcsa-network-dual-stack",
+  "os": "rocky",
+  "version": 1,
+  "title": "IPv4 and IPv6 on one card",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking"
+  ],
+  "ticket": "Set up enp2s0 so that after every restart it has 192.168.50.{host}/24 and fd00:50::{host}/64, both set by hand, with the IPv6 gateway fd00:50::1. It must also search the domain lab.example and ask 192.168.50.1 for names.",
+  "variables": {
+    "host": [
+      "20",
+      "35",
+      "47"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "v4",
+      "type": "rhcsa_network_address",
+      "label": "IPv4 address 192.168.50.{host}/24",
+      "args": {
+        "device": "enp2s0",
+        "address": "192.168.50.{host}/24"
+      }
+    },
+    {
+      "id": "v6",
+      "type": "rhcsa_network_address",
+      "label": "IPv6 address fd00:50::{host}/64",
+      "args": {
+        "device": "enp2s0",
+        "address": "fd00:50::{host}/64"
+      }
+    },
+    {
+      "id": "v4static",
+      "type": "rhcsa_network_static",
+      "label": "IPv4 is set by hand",
+      "args": {
+        "device": "enp2s0"
+      }
+    },
+    {
+      "id": "v6static",
+      "type": "rhcsa_network_static",
+      "label": "IPv6 is set by hand",
+      "args": {
+        "device": "enp2s0",
+        "family": "ipv6"
+      }
+    },
+    {
+      "id": "gateway",
+      "type": "rhcsa_network_gateway",
+      "label": "The IPv6 gateway is fd00:50::1",
+      "args": {
+        "device": "enp2s0",
+        "gateway": "fd00:50::1"
+      }
+    },
+    {
+      "id": "dns",
+      "type": "rhcsa_network_dns",
+      "label": "The server asks 192.168.50.1 for names",
+      "args": {
+        "server": "192.168.50.1"
+      }
+    },
+    {
+      "id": "search",
+      "type": "rhcsa_network_search",
+      "label": "lab.example is searched",
+      "args": {
+        "domain": "lab.example"
+      }
+    },
+    {
+      "id": "management",
+      "type": "rhcsa_network_address",
+      "label": "enp1s0 keeps its address",
+      "args": {
+        "device": "enp1s0",
+        "address": "172.25.250.10/24"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Configure IPv6 next to IPv4",
+    "Set a DNS server and search domain"
+  ],
+  "hints": [
+    "One profile holds both address families.",
+    "IPv6 has its own method, addresses and gateway.",
+    "The properties are the ipv4 ones with ipv6 in front.",
+    "sudo nmcli connection add con-name dual ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{host}/24 ipv4.dns 192.168.50.1 ipv4.dns-search lab.example ipv6.method manual ipv6.addresses fd00:50::{host}/64 ipv6.gateway fd00:50::1; sudo nmcli connection up dual"
+  ],
+  "rootCause": "Nothing was broken: the card had no profile.",
+  "takeaways": [
+    "ip -6 route shows the IPv6 routes; ip route shows only IPv4.",
+    "Prove it: how would you know both are there after a restart? reboot, ip -br address, cat /etc/resolv.conf."
+  ],
+  "cause": "Both address families on one profile",
+  "solution": [
+    "sudo nmcli connection add con-name dual ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{host}/24 ipv4.dns 192.168.50.1 ipv4.dns-search lab.example ipv6.method manual ipv6.addresses fd00:50::{host}/64 ipv6.gateway fd00:50::1",
+    "sudo nmcli connection up dual"
+  ]
+}

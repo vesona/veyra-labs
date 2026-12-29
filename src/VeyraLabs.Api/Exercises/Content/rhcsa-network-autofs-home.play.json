@@ -1,0 +1,15 @@
+{
+  "unsafe": [
+    {
+      "name": "a line for each user",
+      "run": [
+        "echo '/rhome /etc/auto.rhome' | sudo tee -a /etc/auto.master",
+        "printf '{one} serverb:/export/home/{one}\\n{two} serverb:/export/home/{two}\\n' | sudo tee /etc/auto.rhome",
+        "sudo systemctl enable --now autofs"
+      ],
+      "fails": [
+        "later"
+      ]
+    }
+  ]
+}

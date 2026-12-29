@@ -158,9 +158,9 @@ e Descriptor 2 is standard error, and anything written to /dev/null is discarded
 = int-pipe-status 2
 ? cmd-that-fails | sort ends with status 0. Why?
 + A pipeline reports the status of its last command
-- sort corrects the earlier error
-- Pipes hide every failure permanently
-- The first command was never run
+- sort corrects the error of the command before it
+- A pipe discards the status of every command in it
+- The first command is skipped when it would fail
 h Ask which of the two commands the shell listens to by default.
 e Without set -o pipefail, only the last command's status is reported.
 = int-sigpipe 3

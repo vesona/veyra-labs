@@ -20,9 +20,9 @@ e A virtual account belongs to one service and can be granted exactly what that 
 = win-icacls-grant 2
 ? What does icacls file /grant "Sam:(R)" do?
 + Adds a read entry for Sam and keeps the others
-- Replaces the whole list with Sam
-- Removes Sam's access
-- Makes Sam the owner
+- Replaces the file's whole access list with Sam alone
+- Removes Sam's read access and leaves the others
+- Makes Sam the owner of the file, with read access
 h /grant adds.
 e /grant adds or widens an entry. /grant:r replaces that account's entry, and /setowner changes the owner.
 # windows-firewall
@@ -178,9 +178,9 @@ e Get-Service lists services with their status. Get-Process lists processes, whi
 = win-set-startup 1
 ? Which command makes the spooler service start on its own at every boot?
 + Set-Service -Name spooler -StartupType Automatic
-- Start-Service -Name spooler
-- Restart-Service -Name spooler
-- Get-Service -Name spooler
+- Start-Service -Name spooler -PassThru -ErrorAction Stop
+- Restart-Service -Name spooler -Force -ErrorAction Stop
+- Get-Service -Name spooler | Select-Object -Property StartType
 h One of these changes a setting. The others act once or only look.
 e Set-Service changes how the service is configured. Start-Service starts it now and changes nothing about the next boot.
 
@@ -281,9 +281,9 @@ e Windows Defender Firewall blocks unsolicited inbound traffic unless a rule all
 = win-listen-check 2
 ? Which PowerShell command shows the TCP ports this server is listening on?
 + Get-NetTCPConnection -State Listen
-- Get-NetFirewallRule
-- Test-NetConnection
-- Get-NetIPAddress
+- Get-NetFirewallRule -Direction Inbound
+- Test-NetConnection -ComputerName localhost
+- Get-NetIPAddress -AddressState Preferred
 h You are asking about connections and their state, not about rules.
 e Get-NetTCPConnection lists sockets. A firewall rule for a port says nothing about whether anything is listening there.
 
@@ -328,9 +328,9 @@ e A deleted account's security identifier is not reused, so permissions and owne
 = win-lockout-vs-disabled 2
 ? Which statement about a locked-out account is right?
 + Too many wrong passwords locked it, and it can be unlocked
-- An administrator turned it off on purpose
-- Its password has been deleted
-- It can never be used again
+- An administrator has turned it off until they turn it on
+- Its password has expired and must be changed at sign-in
+- It can never be used again, so a new account is needed
 h Lockout is automatic, and it is a different setting from being turned off.
 e Lockout is applied by the account lockout policy after failed attempts. Disabling is a choice somebody makes.
 
@@ -435,9 +435,9 @@ e Active Directory uses Kerberos by default and falls back to NTLM when Kerberos
 = win-special-priv 3
 ? What does Security event 4672 tell you about a sign-in?
 + It was given sensitive administrator-level privileges
-- It failed because of a wrong password
-- It came from a disabled account
-- It ended
+- The sign-in failed because the password was wrong
+- The sign-in was refused as the account is disabled
+- The session has ended and its privileges were removed
 h It appears next to the sign-ins of powerful accounts.
 e 4672, special privileges assigned to new logon, follows sign-ins of accounts that hold powerful privileges.
 
@@ -578,9 +578,9 @@ e An A record gives an IPv4 address. PTR goes the other way, CNAME is an alias a
 = win-iis-pool 2
 ? In IIS, what is an application pool for?
 + Running sites in their own worker process and identity
-- Storing the site's database
-- Holding the TLS certificates
-- Listing the allowed client addresses
+- Keeping a shared set of database connections for the sites
+- Holding the TLS certificates that the sites answer with
+- Listing which client addresses may open each of the sites
 h It is about which process serves the requests.
 e An application pool isolates sites: each pool has its own worker process and account, so one failing site need not take down the rest.
 

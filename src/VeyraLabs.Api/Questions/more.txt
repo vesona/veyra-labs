@@ -36,9 +36,9 @@ e The shell takes the first match, unless an alias or function has that name.
 = more-current-dir 1
 ? A script sits in the current directory, yet typing its name says command not found. Why?
 + The current directory is not searched by default
-- Scripts cannot be typed by name
-- The file system is read only
-- The script is too short
+- A script can only be run by typing sh before its name
+- The shell only runs programs that are owned by root
+- The shell remembers the name as missing until you log out
 h Think about which places the shell looks in.
 e Run it as ./name.
 = more-cd-script 3
@@ -237,9 +237,9 @@ e Each user's jobs run with that user's permissions.
 = more-system-crontab 3
 ? What does a line in /etc/crontab have that a line from crontab -e lacks?
 + A field naming the user to run as
-- A seconds field
-- A year field
-- A priority number
+- A field giving the seconds to run at
+- A field giving the year it applies to
+- A field giving the priority of the job
 h One file serves the whole system.
 e System crontabs name the user before the command.
 = more-timezone 2
@@ -253,25 +253,25 @@ e Check the machine's time zone before choosing times.
 = more-transient 3
 ? A timer's service is still running when the timer fires again. What does systemd do?
 + Leaves it running and starts no second copy
-- Starts a second copy beside it
-- Kills it and starts over
-- Disables the timer
+- Starts a second copy that runs beside it
+- Stops the running one and starts it again
+- Disables the timer until the next reboot
 h A unit is either active or not.
 e Starting an already active unit does nothing.
 = more-timer-enable 2
 ? A timer was started but not enabled. What happens after a reboot?
 + It is not active until started again
-- It runs twice
-- It becomes a cron job
-- The service is deleted
+- It runs once for each time it was started
+- It is turned into an entry in the crontab
+- Its service is removed along with the timer
 h Starting affects now; the other word affects boot.
 e Enable makes it start at boot.
 = more-one-off 2
 ? What fits a command that must run once, later today?
 + The at command or systemd-run with a delay
-- A daily crontab line
-- Editing fstab
-- A service that restarts always
+- A daily crontab line that you remove some day
+- A line in /etc/fstab with the time beside it
+- A service with Restart=always and a long pause
 h You do not want it to repeat.
 e at and systemd-run --on-active schedule a single run.
 
@@ -374,9 +374,9 @@ e ip route get prints the chosen gateway, device and source address for that des
 = du-top-b 2
 ? Which command lists the sizes of the folders directly under /var, largest last?
 + sudo du -h --max-depth=1 /var | sort -h
-- df -h /var
-- ls -lS /var
-- lsblk /var
+- sudo df -h --output=target,used /var | sort -h
+- sudo ls -lS --block-size=M /var | sort -h
+- sudo lsblk -o NAME,SIZE,MOUNTPOINT /var | sort -h
 h One tool adds up folder contents, another orders human-readable sizes.
 e du adds up what is in each folder and sort -h orders values such as 20M and 1G correctly. ls shows only the size of a folder's own entry.
 
@@ -401,9 +401,9 @@ e t lists, x extracts and c creates. z handles gzip and f names the file.
 = tar-check-b 3
 ? Before relying on a backup archive, which step proves the most?
 + Restoring it somewhere else and checking the files
-- Seeing that the file exists
-- Checking that its size is above zero
-- Reading the name of the archive
+- Seeing that the archive file is listed where expected
+- Checking that its size is about the same as last time
+- Reading the date and host name in the name of the file
 h Only one of these uses the backup the way you would need it.
 e A restore test shows that the files can actually be recovered and are the ones you expected.
 

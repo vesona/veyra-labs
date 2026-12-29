@@ -72,9 +72,9 @@
       "prompt": "With the VPN on, a file server answers by its address but not by its name. What is wrong?",
       "answer": "The name is being asked of a DNS server that does not know it",
       "wrong": [
-        "The VPN tunnel has not really been connected",
-        "The file server has stopped sharing its files",
-        "The user has no permission on that folder"
+        "The VPN tunnel has not really connected, whatever it shows",
+        "The file server has stopped sharing files with remote users",
+        "The user has no permission on the folder behind that name"
       ],
       "why": "The address works, so the tunnel and the server are fine."
     },

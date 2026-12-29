@@ -17,6 +17,13 @@
     "firewalld",
     "web-server"
   ],
+  "lessons": [
+    "rhcsa-volumes",
+    "rocky-web-server",
+    "rocky-selinux",
+    "rocky-selinux-ports",
+    "rocky-firewalld"
+  ],
   "ticket": "The website gets its own disk space and port. 1) On /dev/vdb create the volume group vgweb and in it the logical volume web of 500 MiB with XFS, mounted on /srv/site from /etc/fstab. 2) httpd serves /srv/site on port {port} and starts at boot. 3) /srv/site/team.html holds the line veyra-ok and http://localhost:{port}/team.html shows it. 4) serverb can open http://servera:{port}/team.html, and the firewall stays on. SELinux stays enforcing, the labels must survive a relabel, and nothing is writable by everyone.",
   "variables": {
     "port": [

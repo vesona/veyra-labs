@@ -16,6 +16,12 @@
     "firewalld",
     "name-resolution"
   ],
+  "lessons": [
+    "rhcsa-addresses",
+    "rhcsa-hostnames",
+    "rocky-firewalld",
+    "rhcsa-autofs"
+  ],
   "ticket": "Set this up so that it holds after a restart. 1) A connection called reports on enp2s0 with 192.168.50.{host}/24 and fd00:50::{host}/64, both set by hand. Leave enp1s0 as it is. 2) The name reports.lab.example leads to 192.168.50.{host}. 3) TCP port {port} accepts connections from 192.168.50.0/24 and from no other network. 4) The folder /shares/reports on serverb appears at /mnt/reports when it is used, through autofs, which is installed, with no line for it in /etc/fstab.",
   "variables": {
     "host": [

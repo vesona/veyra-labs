@@ -18,6 +18,13 @@
     "selinux",
     "storage"
   ],
+  "lessons": [
+    "rhcsa-services",
+    "rocky-mounts",
+    "rhcsa-addresses",
+    "rocky-firewalld",
+    "rocky-selinux"
+  ],
   "ticket": "This server does everything it should, but whoever set it up only changed the running system. It restarts tonight. Make sure that all of this is still so afterwards: httpd serves its page to serverb on port {port}; the network card enp2s0 has the address 192.168.50.{host}/24; the volume data in the group vg0 is mounted on /data from /etc/fstab, with its files; the firewall is on; and SELinux, which stays enforcing, lets httpd open network connections of its own (httpd_can_network_connect).",
   "variables": {
     "port": [

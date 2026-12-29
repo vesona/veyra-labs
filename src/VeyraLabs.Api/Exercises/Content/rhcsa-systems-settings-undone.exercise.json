@@ -16,6 +16,13 @@
     "boot-process",
     "selinux"
   ],
+  "lessons": [
+    "rhcsa-boot-targets",
+    "rhcsa-selinux-modes",
+    "rhcsa-bootloader",
+    "rhcsa-logs",
+    "rhcsa-time"
+  ],
   "ticket": "Since the last maintenance this server is not as it was. Put all of it right so that it stays right after a restart: it starts into the multi-user target; SELinux is enforcing; the boot menu waits {seconds} seconds; the system journal is kept across restarts; and time comes from ntp.example.com and no other source.",
   "variables": {
     "seconds": [

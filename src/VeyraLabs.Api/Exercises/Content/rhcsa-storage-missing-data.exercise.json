@@ -17,6 +17,11 @@
     "filesystems",
     "groups"
   ],
+  "lessons": [
+    "rocky-mounts",
+    "rocky-lvm",
+    "rhcsa-special-permissions"
+  ],
   "ticket": "/data has been empty since the last restart. Nothing was deleted: the files are on the logical volume data in the group vg0. Get them back and make sure that: the volume is mounted on /data by its UUID after every restart; the volume is between {low} and {high} MiB and its file system uses that space; members of the group {group} can create files in /data, new files belong to {group}, /data belongs to root and that group, and nobody else gets in. Nothing on the volume may be lost.",
   "variables": {
     "low|high|size": [

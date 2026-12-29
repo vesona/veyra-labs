@@ -17,6 +17,11 @@
     "users",
     "shell scripts"
   ],
+  "lessons": [
+    "rhcsa-ssh-keys",
+    "rhcsa-script-basics",
+    "rhcsa-scheduling"
+  ],
   "ticket": "Create the user collector. It must sign in to reports@serverb with a key, with no password or passphrase asked; the password of reports on serverb is redhat-lab. Write /usr/local/bin/collect-report: each run adds the content of /home/reports/daily.txt on serverb to the end of /home/collector/inbox.log. Run it once as collector, and have it run from collector's crontab at {clock} every day.",
   "variables": {
     "clock|hour|minute": [

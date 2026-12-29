@@ -16,6 +16,11 @@
     "loops",
     "users-groups"
   ],
+  "lessons": [
+    "rhcsa-script-loops",
+    "rhcsa-users",
+    "rhcsa-groups"
+  ],
   "ticket": "Write the script /usr/local/bin/make-accounts, which root runs with the name of a file. Each line of the file is USER:GROUP. For each line in order: when the user exists, change nothing about that user and print \"USER: exists\". Otherwise create the user with that group as a supplementary group, create the group first if it is missing, and print \"USER: created\". Print nothing else on standard output. Without a file name it prints \"usage: make-accounts FILE\" on standard error only and exits with 2. Then run it on /root/people.txt. Any such file must work.",
   "operations": [
     {

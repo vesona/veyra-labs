@@ -17,6 +17,12 @@
     "selinux",
     "sudo"
   ],
+  "lessons": [
+    "rhcsa-boot-recovery",
+    "rhcsa-sudo",
+    "rhcsa-boot-targets",
+    "rhcsa-selinux-modes"
+  ],
   "ticket": "Nobody knows the root password of this server, and your account can no longer use sudo. You have the console. Restart it, get in from the boot menu, and set the root password to {password}. Then make sure that: student may run every command with sudo without a password; the server starts into the multi-user target; and SELinux is enforcing. All of it must hold after another restart.",
   "variables": {
     "password": [

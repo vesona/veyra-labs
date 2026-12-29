@@ -16,6 +16,11 @@
     "lvm",
     "swap"
   ],
+  "lessons": [
+    "rhcsa-volumes",
+    "rocky-lvm",
+    "rhcsa-swap"
+  ],
   "ticket": "The disk /dev/vdb reports errors and will be taken out. The volume data in the group vg0 is on it, mounted on /data and in use. The disk /dev/vdc is empty and yours to use. 1) The group vg0 goes on using /dev/vdc, and /dev/vdb is no longer a physical volume. 2) The volume data is between {low} and {high} MiB, and its file system uses that space. 3) A new logical volume swap of {swap} MiB in vg0 is used as swap. Nothing on /data may be lost, and all of it must hold after a restart.",
   "variables": {
     "low|high|size": [

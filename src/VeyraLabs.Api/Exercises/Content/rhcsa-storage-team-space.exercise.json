@@ -17,6 +17,12 @@
     "users-groups",
     "scheduling"
   ],
+  "lessons": [
+    "rhcsa-volumes",
+    "rhcsa-groups",
+    "rhcsa-special-permissions",
+    "rhcsa-scheduling"
+  ],
   "ticket": "Set this up, and make it hold after a restart. 1) On /dev/vdc create a volume group vgteam with 16 MiB extents, and in it a logical volume work of {count} extents with XFS, mounted on /srv/team by its UUID. 2) Create the group {group} with the group ID {gid} and the users {one} and {two} as members. {one}'s password must be changed every {days} days at the latest. 3) /srv/team belongs to root and {group}, members can create files there that belong to {group}, and others cannot get in. 4) {one}'s crontab runs /usr/local/bin/team-note at 07:00 Monday to Friday.",
   "variables": {
     "one": [

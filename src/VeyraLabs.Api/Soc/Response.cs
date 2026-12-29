@@ -270,7 +270,7 @@ public sealed class CaseReplay
         if (opened < 0) return null;
         var e = _events[opened];
         var user = Value(e, "TargetUserName") ?? "";
-        return new LogEvent($"response-{action.Id}", action.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture), "windows.security", e.Host, 4647,
-            $"Logoff: {user}", [new("TargetUserName", user), new("TargetLogonId", Value(e, "TargetLogonId") ?? "")]);
+        return new LogEvent($"response-{action.Id}", action.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture), "windows.security", e.Host, 4634,
+            $"Logoff: {user}", [new("TargetUserName", user), new("TargetLogonId", Value(e, "TargetLogonId") ?? ""), new("LogonType", Value(e, "LogonType") ?? "")]);
     }
 }

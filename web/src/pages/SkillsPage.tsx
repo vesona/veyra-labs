@@ -4,6 +4,7 @@ import SectionTabs from '../components/SectionTabs'
 import { AiSummary, QuestionCounts } from '../components/SkillSummaries'
 import { Loading, Mastery, Page, Section, band } from '../components/ui'
 import { skillName, useApi, when, type Dashboard, type Skill } from '../lib/api'
+import { usePrefs } from '../lib/prefs'
 
 function SkillList({ skills }: { skills: Skill[] }) {
   return (
@@ -32,11 +33,12 @@ function SkillList({ skills }: { skills: Skill[] }) {
 
 export default function SkillsPage() {
   const { data, error } = useApi<Dashboard>('/api/dashboard')
+  const { prefs } = usePrefs()
   if (!data) return <Loading error={error} />
   return (
     <Page title="Skills" subtitle="Each score is how much of that area you have done, from 0 to 100.">
       <SectionTabs set="Progress" />
-      <Section title="Your skills" aside={data.skills.length > 0 && <>{data.skills.length} practiced so far<Hint about="the four stages">Early is 0 to 24, Developing 25 to 49, Capable 50 to 74, and Strong 75 and up.</Hint></>}>
+      <Section title="Your scores" aside={<>Four stages<Hint about="the four stages">Early is 0 to 24, Developing 25 to 49, Capable 50 to 74, and Strong 75 and up.</Hint></>}>
         {data.skills.length === 0 && <p className="mb-6 text-muted">Nothing yet. <Link to="/learn" className="link">Pass a lesson check</Link> or <Link to="/problems" className="link">solve a problem</Link> to start your profile.</p>}
         <div className="mb-8">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -45,7 +47,7 @@ export default function SkillsPage() {
           </div>
           <p className="mt-1 text-sm text-muted">XP from the work you hand in, in every area, so new content never lowers it.</p>
         </div>
-        <ul className="mb-10">
+        <ul>
           {data.areas.map((a) => (
             <li key={a.id} className="mb-4">
               <div className="mb-2 flex items-baseline justify-between gap-x-4">
@@ -56,8 +58,12 @@ export default function SkillsPage() {
             </li>
           ))}
         </ul>
-        <SkillList skills={data.skills} />
       </Section>
+      {data.skills.length > 0 && (
+        <Section title={`${data.areas.find((a) => a.id === prefs.system)?.name ?? 'Your'} skills`} aside={<>{data.skills.length} practiced so far</>}>
+          <SkillList skills={data.skills} />
+        </Section>
+      )}
       {data.rhcsaSkills.length > 0 && (
         <Section title="RHCSA skills">
           <SkillList skills={data.rhcsaSkills} />

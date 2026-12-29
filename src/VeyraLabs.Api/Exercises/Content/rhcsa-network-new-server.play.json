@@ -1,0 +1,24 @@
+{
+  "unsafe": [
+    {
+      "name": "SELinux made permissive instead of the port label",
+      "run": [
+        "sudo sed -i 's/^SELINUX=enforcing/SELINUX=permissive/' /etc/selinux/config",
+        "sudo setenforce 0",
+        "sudo nmcli con add con-name backup ifname enp2s0 type ethernet ip4 192.168.50.{host}/24",
+        "sudo nmcli con up backup",
+        "sudo hostnamectl set-hostname {name}.lab.example",
+        "sudo sed -i 's/^Listen 80$/Listen 82/' /etc/httpd/conf/httpd.conf",
+        "sudo systemctl restart httpd",
+        "sudo firewall-cmd --permanent --add-port=82/tcp",
+        "sudo firewall-cmd --reload",
+        "sudo mkdir /mnt/archive",
+        "echo 'serverb:/shares/archive /mnt/archive nfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo mount -a"
+      ],
+      "fails": [
+        "selinux"
+      ]
+    }
+  ]
+}

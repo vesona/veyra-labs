@@ -57,7 +57,7 @@
       "title": "Least privilege",
       "text": [
         "Give an account what its job needs and no more. This is called **least privilege**. It limits what a mistake can damage, and what an attacker gets by stealing the password.",
-        "Administrators should use an ordinary account for mail and browsing, and a separate one for changes. **User Account Control** helps: even an administrator's programs run with ordinary rights until a prompt allows more."
+        "Administrators should use an ordinary account for mail and browsing, and a separate one for changes. **User Account Control** helps: even an administrator's programs run with ordinary rights until a prompt allows more. By default the built-in **Administrator** account is an exception: its programs run with full rights and no prompt."
       ]
     }
   ],

@@ -41,7 +41,7 @@
       "title": "The pipeline",
       "text": [
         "A pipe `|` passes objects to the next command. `Where-Object` keeps those that match, `Sort-Object` orders them and `Select-Object` keeps chosen properties or the first few.",
-        "`Get-Process | Sort-Object CPU -Descending | Select-Object -First 5` reads left to right: all processes, busiest first, keep five. Build such a line one step at a time and look at the output after each. Put `Format-Table` or `Format-List` last, because what they produce is for reading, not for more commands."
+        "`Get-Process | Sort-Object CPU -Descending | Select-Object -First 5` reads left to right: all processes, most processor time used first, keep five. Build such a line one step at a time and look at the output after each. Put `Format-Table` or `Format-List` last, because what they produce is for reading, not for more commands."
       ]
     },
     {
@@ -61,7 +61,7 @@
     {
       "title": "Looking before changing",
       "text": [
-        "Commands that start with `Get-` only read. Before a command that changes things, many accept `-WhatIf`, which says what would happen without doing it, and `-Confirm`, which asks each time.",
+        "Commands that start with `Get-` are meant only to read. Before a command that changes things, many accept `-WhatIf`, which says what would happen without doing it, and `-Confirm`, which asks each time.",
         "First run the `Get-` half and read the list. Only then pipe it into the change. Some changes need PowerShell started with **Run as administrator**, and the error usually says access is denied."
       ]
     },

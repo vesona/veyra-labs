@@ -52,7 +52,7 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
   const finish = () => { setRun(end(incident, run)); setShowReport(true) }
   return (
     <Page title={incident.title} subtitle="Kestrel Freight · network operations" back={<BackToOperations />}>
-      <div ref={top} tabIndex={-1} className="mb-5 flex flex-wrap items-center gap-3 border-b-2 border-ink pb-3 outline-none">
+      <div ref={top} tabIndex={-1} className="mb-5 flex flex-wrap items-center gap-3 border-b-2 border-ink pb-3 outline-none!">
         <span className="font-mono"><span className="sr-only">Time </span>{clock(incident, run.minute)}</span>
         {out && !run.ended && <span className="text-sm text-warn">Time is up.</span>}
         <span className="ml-auto" />

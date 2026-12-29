@@ -4,7 +4,16 @@
 
 - Network operations has four incidents to work by decisions: a flapping line, large downloads that stall, a new
   name that cannot be found, and a site that goes dark before a handover. Each ends with a short review.
-- Project reviews now show other ways to do the job and explain why common tries fall short.
+- Seven jobs on a simulated Windows Server: new accounts, a shared folder, DNS, DHCP, group policy, a leaver and backups.
+- Six new cases in the alert queue and investigations, three of them in company email and cloud accounts. Your first
+  shift can be a small one.
+- Two more IT support tickets and four scripting tasks.
+- The projects are rewritten. Their reviews show other ways to do the job and explain why common tries fall short.
+- The RHCSA has its own score, so it does not lower your Rocky Linux score. Other scores can dip a little, because there is
+  more to do. Your level and XP stay.
+- Lessons, questions and cases checked against official sources and corrected. The sources are in the
+  `sources` folder, which gives answers away.
+- Better with a keyboard, a screen reader and at 200% zoom.
 - Anthropic is now reached through Claude's own API, for better answers from the lab partner, the reviews and the
   explanations. It says plainly when a key is wrong, credit has run out or you are asking too fast.
 - A network builder job that starts broken: find the faults and fix them.

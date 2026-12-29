@@ -26,8 +26,11 @@
    "tasks": [
     "rhcsa-tools-redirect",
     "rhcsa-tools-grep-logs",
+    "rhcsa-files-first-link",
     "rhcsa-files-links",
+    "rhcsa-tools-first-archive",
     "rhcsa-tools-archives",
+    "rhcsa-tools-first-find",
     "rhcsa-tools-find-files"
    ]
   },
@@ -58,6 +61,7 @@
    ],
    "tasks": [
     "rhcsa-users-private-files",
+    "rhcsa-files-first-shared-folder",
     "rhcsa-files-team-folder",
     "rhcsa-users-shared-umask",
     "rhcsa-users-contractor"
@@ -154,6 +158,7 @@
     "rhcsa-flatpak"
    ],
    "tasks": [
+    "rhcsa-software-first-repo",
     "rhcsa-software-install-remove",
     "rhcsa-software-queries",
     "rhcsa-software-update",
@@ -162,6 +167,7 @@
     "rhcsa-software-local-repo",
     "rhcsa-software-local-rpm",
     "rhcsa-software-web-repo",
+    "rhcsa-software-first-flatpak",
     "rhcsa-software-flatpak-system",
     "rhcsa-software-flatpak-user",
     "rhcsa-software-flatpak-cleanup"
@@ -193,6 +199,7 @@
     "rhcsa-autofs"
    ],
    "tasks": [
+    "rhcsa-security-ssh-first-key",
     "rhcsa-security-ssh-keys",
     "rhcsa-security-ssh-copy",
     "rhcsa-security-ssh-root",
@@ -211,12 +218,14 @@
     "rhcsa-script-loops"
    ],
    "tasks": [
+    "rhcsa-deploy-first-cron",
     "rhcsa-deploy-at",
     "rhcsa-deploy-cron",
     "rhcsa-deploy-cron-access",
     "rhcsa-deploy-timer",
     "rhcsa-deploy-time",
     "rhcsa-docs-time-source",
+    "rhcsa-scripts-first-script",
     "rhcsa-scripts-path-type",
     "rhcsa-scripts-check-users",
     "rhcsa-scripts-sysreport",

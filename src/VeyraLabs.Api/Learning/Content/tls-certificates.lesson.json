@@ -14,7 +14,7 @@
       "title": "Two kinds of keys",
       "text": [
         "**Symmetric** encryption uses one key to lock and unlock. It is fast, but both sides have to share the key. **Public-key** cryptography uses a pair: the private half stays with its owner, the public half can be given to anyone.",
-        "TLS, the protocol under HTTPS, uses public-key methods to prove who the server is and to agree on fresh shared keys, then symmetric encryption for the data."
+        "When TLS, the protocol under HTTPS, first connects, it uses public-key methods to prove who the server is and to agree on fresh shared keys. Then it uses symmetric encryption for the data."
       ]
     },
     {
@@ -38,7 +38,7 @@
     {
       "title": "What the client checks",
       "text": [
-        "Three questions: does a chain of signatures lead to a CA I already trust, is today inside the validity dates, and is the name I asked for on the certificate? One `no` is enough to refuse."
+        "Three main questions about the certificate: does a chain of signatures lead to a CA I already trust, is today inside the validity dates, and is the name I asked for on it? One `no` is enough to refuse. The server must also prove it has the matching private key, because anyone can copy a certificate."
       ],
       "walk": [
         {
@@ -109,7 +109,7 @@
         "The CA's certificate",
         "The server's name"
       ],
-      "why": "The certificate is sent to every client."
+      "why": "The certificate is public. Anyone with the private key can pretend to be the server."
     }
   ],
   "practice": [

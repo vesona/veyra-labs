@@ -14,7 +14,7 @@
     {
       "title": "Only what the job needs",
       "text": [
-        "**Least privilege** means an account or program gets the access its task requires and nothing more. The point is not distrust of the program. It is that whoever takes over the program gets exactly the program's access.",
+        "**Least privilege** means an account or program gets the access its task requires and nothing more. The point is not distrust of the program. It is that whoever takes over the program starts with the program's access.",
         "Start from the job: which files must it read, which must it write, which port must it open? A service that only reads its settings does not need to own them."
       ],
       "walk": [

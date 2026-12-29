@@ -14,13 +14,13 @@
       "title": "Why changes get a process",
       "text": [
         "Many outages start with a change someone made. A short, shared way of changing things catches mistakes before they happen and makes the rest quick to undo.",
-        "A **change record** says what will change, why, on which systems, who is affected, when, how it will be tested, and how to go back. The bigger the risk, the more of it someone else should read."
+        "A **change record** says what will change, why, on which systems, who is affected, when, how it will be tested, and how to go back. The bigger the risk, the more carefully someone else should check it."
       ]
     },
     {
       "title": "Risk, and who says yes",
       "text": [
-        "Weigh two things: how likely it is to go wrong, and how much it would hurt. A **standard change** is small, well known and approved in advance. A **normal change** is reviewed and approved first. An **emergency change** is made at once to stop harm, with approval from whoever can give it then, and written up afterwards.",
+        "Weigh two things: how likely it is to go wrong, and how much it would hurt. A **standard change** is low-risk, well known and approved in advance. A **normal change** is reviewed and approved first. An **emergency change** is made at once to stop harm, with approval from whoever can give it then, and written up afterwards.",
         "Approval is for what was described. If the work turns out to need more, stop and ask again. Pick a **change window** when few people depend on the system, and tell them beforehand."
       ]
     },
@@ -28,7 +28,7 @@
       "title": "The way back",
       "text": [
         "Decide before you start what makes you undo the change, and how: a saved copy of a file, a snapshot, the previous package version, the old address kept alive. Some changes cannot be undone, such as deleting data, so take a backup and test that it restores.",
-        "Keep the copy where the change cannot damage it, and note the time, so you know how much of the window is left for going back."
+        "Keep the copy where the change cannot damage it. Note when you start, and set the latest time to go back."
       ],
       "walk": [
         {
@@ -43,7 +43,7 @@
         },
         {
           "command": "sudo diff /root/sshd_config.before /etc/ssh/sshd_config",
-          "output": "1c1\n< #PermitRootLogin prohibit-password\n---\n> PermitRootLogin no",
+          "output": "42c42\n< #PermitRootLogin prohibit-password\n---\n> PermitRootLogin no",
           "note": "Exactly what changed, ready to paste into the record."
         }
       ]
@@ -52,7 +52,7 @@
       "title": "Check what users see",
       "text": [
         "One change at a time, then test from where the users are: load the page, sign in, save a file. A process that is running can still be listening on the wrong port or serving the wrong folder.",
-        "When you change the way you are connected, such as SSH or a firewall, keep the session open and test a **new** one before closing it."
+        "When you change the way you are connected, such as SSH or a firewall, keep the session open, apply the change, and test a **new** one before closing it."
       ]
     },
     {

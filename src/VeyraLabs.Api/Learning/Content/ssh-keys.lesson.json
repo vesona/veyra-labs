@@ -5,7 +5,7 @@
   "skill": "authentication",
   "difficulty": 2,
   "minutes": 12,
-  "summary": "A key pair lets you sign in without sending a secret to the server, as long as you protect both keys.",
+  "summary": "A key pair lets you sign in without sending a secret to the server. Keep the private key secret, and do not let others change the server's list of public keys.",
   "after": [
     "file-permissions",
     "users-and-groups"
@@ -28,14 +28,14 @@
     {
       "title": "Protecting the private half",
       "text": [
-        "A **passphrase** encrypts the private key file, so a copied file is not enough on its own. `ssh-agent` can hold the unlocked key so you type it once per session.",
+        "A **passphrase** encrypts the private key file, so a copied file is not enough on its own. `ssh-add` puts the unlocked key into `ssh-agent`, a helper program, so you type the passphrase only once while the agent runs.",
         "SSH refuses a private key that others can read."
       ],
       "walk": [
         {
           "command": "ssh-keygen -y -f ~/.ssh/id_ed25519",
           "output": "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\n@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @\n@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@\nPermissions 0644 for '/home/sam/.ssh/id_ed25519' are too open.\nIt is required that your private key files are NOT accessible by others.\nThis private key will be ignored.\nLoad key \"/home/sam/.ssh/id_ed25519\": bad permissions",
-          "note": "`chmod 600` fixes it. If someone may already have copied it, replace the key."
+          "note": "`-y` prints the public key from a private key. Here it refuses because others can read the file. `chmod 600` fixes that. If someone may have copied the key, replace it and remove the old public key from your servers."
         }
       ]
     },
@@ -43,13 +43,13 @@
       "title": "On the server",
       "text": [
         "With `StrictModes`, on by default, `sshd` also ignores keys when the user's files or home directory can be written by others, because someone else could add a key.",
-        "`PasswordAuthentication no` turns off the password method. Keyboard-interactive sign-in can also ask for a password, so check that `KbdInteractiveAuthentication` is `no` too, as Ubuntu ships it. With both off, password guessing over SSH no longer works. Keep your current session open and test a new one before you close it. The program on the server that accepts these sign-ins is `sshd`, and its settings are in `/etc/ssh/sshd_config`."
+        "`PasswordAuthentication no` turns off the password method. Keyboard-interactive sign-in can also ask for a password, so check that `KbdInteractiveAuthentication` is `no` too, as Ubuntu ships it. With both off, password guessing over SSH no longer works, unless a `Match` block turns one back on. Check the files with `sudo sshd -t`, then apply them with `sudo systemctl restart ssh`. Keep your current session open and test a new one before you close it. The program on the server that accepts these sign-ins is `sshd`. Its main settings file is `/etc/ssh/sshd_config`. Ubuntu reads the files in `/etc/ssh/sshd_config.d/` first, and the first value found wins, so check those too. `sudo sshd -T` shows the settings that will really be used."
       ]
     },
     {
       "title": "Which server is this?",
       "text": [
-        "The server has its own key pair. On first contact you are asked to accept its fingerprint, which is then kept in `known_hosts`. A later change means a reinstall, another machine at that address, or someone in between. Find out which before accepting it."
+        "The server has its own key pair. On first contact you are shown its fingerprint and asked to accept it. The server's public key is then saved in `known_hosts`. A later change can mean the server was reinstalled or given new keys, another machine now has that address, or someone is in between (a man-in-the-middle attack). Find out which before accepting it."
       ]
     }
   ],

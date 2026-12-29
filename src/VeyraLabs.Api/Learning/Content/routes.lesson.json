@@ -47,7 +47,7 @@
     {
       "title": "Reading the failure",
       "text": [
-        "`Network is unreachable` means no route was found, usually by your own machine. A timeout means a packet left and nothing came back. `Connection refused` means the other machine was reached and nothing listens on that port, or a firewall rejects it."
+        "`Network is unreachable` means no route was found, usually by your own machine. A timeout means no answer came back in time, often because a packet was lost or dropped on the way. `Connection refused` usually means the other machine was reached and nothing listens on that port. A firewall can also reject a connection this way."
       ]
     },
     {
@@ -61,7 +61,7 @@
     {
       "title": "The way there and the way back",
       "text": [
-        "The **next hop** after `via` must be on a network your machine is directly attached to. It only hands the packet on. Each router after it makes the same decision again with its own table.",
+        "The **next hop** after `via` is normally on a network your machine is directly attached to. It only hands the packet on. Each router after it makes the same decision again with its own table.",
         "Replies need a route too. If the far side has no route back to you, your packets arrive and the answers are lost, which looks like a timeout.",
         "`traceroute -n ADDRESS` lists the routers a packet passes. Where the list stops is a good place to look next. A `*` only means no answer came from that step; some routers never answer."
       ]
@@ -69,7 +69,7 @@
     {
       "title": "Changing a route, and keeping it",
       "text": [
-        "`ip route add` adds a route at once: for these addresses, use this next machine, which must itself be on a network you are attached to. `ip route get` then shows the path an address would take, without sending anything.",
+        "`ip route add` adds a route at once: for these addresses, use this next machine, which is normally on a network you are attached to. `ip route get` then shows which route an address would use, without sending anything.",
         "A route added this way is gone after a restart. Permanent settings live in the network configuration, which on Ubuntu Server is usually a netplan file under `/etc/netplan/`. There a route is listed under its interface with `to:` (the addresses, or `default`) and `via:` (the next hop).",
         "`sudo netplan apply` puts the files into use. `sudo netplan try` does the same and then undoes it unless you confirm in time (120 seconds by default), which can save you from cutting your own connection. Afterwards check with `ip route`, because the file and the running table can differ."
       ],

@@ -44,12 +44,12 @@
         {
           "command": "sudo nft list ruleset",
           "output": "",
-          "note": "No output: there are no firewall rules here, so nothing is being dropped."
+          "note": "No output: nftables, the Linux firewall, has no rules here, so this machine is not dropping anything with it. A firewall on another device would not show here."
         },
         {
           "command": "curl -sS -i http://127.0.0.1:9100/health",
           "output": "HTTP/1.0 503 Service Unavailable",
-          "note": "The program answers but cannot do its work. Its log says why."
+          "note": "The program answers but cannot do its work. Check its log for the reason. Header lines left out."
         }
       ]
     },
@@ -62,17 +62,17 @@
         {
           "command": "curl -sS -i http://127.0.0.1:9000/health",
           "output": "curl: (7) Failed to connect to 127.0.0.1 port 9000 after 0 ms: Could not connect to server",
-          "note": "The symptom. It is an address, not a name, so the name step cannot be the cause. Refused at once points at listening."
+          "note": "The symptom. It is an address, not a name, so the name step cannot be the cause. Failing at once, on this same machine, points at listening."
         },
         {
           "command": "ip route get 127.0.0.1",
           "output": "local 127.0.0.1 dev lo src 127.0.0.1 uid 1001\n    cache <local>",
-          "note": "There is a way. A request from a machine to itself goes over `lo` and needs no router. For another machine, this line names the card and the gateway."
+          "note": "There is a way. A request from a machine to itself goes over `lo` and needs no router. For another machine, this line names the network card, and also the gateway (the router) if the machine is on a different network."
         },
         {
           "command": "ss -ltn",
           "output": "State Recv-Q Send-Q Local Address:Port Peer Address:Port",
-          "note": "Nothing is listening at all. That is the failing step, so the firewall is not the thing to change."
+          "note": "No program is listening on any TCP port. That is the failing step, so the firewall is not the thing to change."
         },
         {
           "command": "ss -ltn",
@@ -97,7 +97,7 @@
         "The port that the service listens on",
         "The service doing its own job"
       ],
-      "why": "Nothing was sent: there was no address to send it to."
+      "why": "The request was never sent. The name lookup gave no address to send it to."
     },
     {
       "id": "refused",
@@ -141,7 +141,7 @@
         "Yes, and turn the firewall off altogether if that does not help",
         "No, restart the server before looking at anything"
       ],
-      "why": "A change to a step that was not failing fixes nothing and leaves an opening behind."
+      "why": "If the firewall was not the fault, opening the port fixes nothing and leaves an opening behind."
     }
   ],
   "practice": [

@@ -14,13 +14,13 @@
       "title": "TCP, UDP and one owner per port",
       "text": [
         "**TCP** sets up a connection first and resends what gets lost, so it suits pages, files and sign-ins. **UDP** just sends packets, with no connection and no resending of its own, which suits quick questions such as DNS. The same number can be in use for both, as they are counted separately.",
-        "Normally only one program can listen on a given address and port. A second one fails to start with \"address already in use\", and `ss -ltnp` shows who holds it. A **health check** is an address a service offers only to say whether it is working."
+        "Normally only one program can listen on a given address and port. A second one fails to start with \"address already in use\", and `sudo ss -ltnp` shows who holds a TCP port (for UDP, use `sudo ss -lunp`). A **health check** is a test of whether a service is working. Often it is a web address the service offers for this."
       ]
     },
     {
       "title": "Address and port",
       "text": [
-        "A server program waits for connections (it **listens**) on an address and a port. **TCP** is the usual way two programs connect, and **HTTP** is what web browsers and web servers speak over it. `0.0.0.0` means every IPv4 address of the machine. `127.0.0.1` means only programs on the same machine."
+        "A server program waits for connections (it **listens**) on an address and a port. **TCP** is the usual way two programs connect, and web browsers and web servers usually speak **HTTP** over it. (The newest version, HTTP/3, uses UDP instead.) `0.0.0.0` means every IPv4 address of the machine. `127.0.0.1` means only programs on the same machine."
       ],
       "walk": [
         {
@@ -50,7 +50,7 @@
     {
       "title": "Reading the failure",
       "text": [
-        "Refused at once usually means nothing is listening there. A long wait and a timeout usually means a firewall is dropping the packets or the machine cannot be reached. An HTTP error such as 503 means a web server answered, so the trouble is in it or behind it."
+        "Refused at once usually means nothing is listening there. A long wait and a timeout usually means a firewall is dropping the packets or the machine cannot be reached. An HTTP error means a web server answered. A code from 500 up, such as 503, means the trouble is in that server or behind it. A code from 400 to 499, such as 404 (page not found), points to the request."
       ]
     }
   ],
@@ -90,7 +90,7 @@
     },
     {
       "id": "503",
-      "prompt": "A health check returns 503. What do you know?",
+      "prompt": "You ask a service's health check directly, with no proxy in between, and it returns 503. What do you know?",
       "answer": "The service is reachable but cannot do its job",
       "wrong": [
         "That nothing is listening on the port",

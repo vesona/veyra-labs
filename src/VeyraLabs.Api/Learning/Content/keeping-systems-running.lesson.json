@@ -5,7 +5,7 @@
   "skill": "support",
   "difficulty": 2,
   "minutes": 14,
-  "summary": "Most outages come from change, or from trouble nobody saw coming. Work so that both are small.",
+  "summary": "Many outages start with a change, or with trouble nobody saw. Change with care, and keep watch.",
   "after": [
     "backups"
   ],
@@ -19,7 +19,7 @@
     {
       "title": "Patching",
       "text": [
-        "An update closes holes that are often public by the time you read about them. Apply **security updates** quickly, the most exposed systems first.",
+        "Security updates close holes that attackers may already know about. Apply **security updates** quickly, the most exposed systems first.",
         "Try it on a test machine or a few users, then the rest in **rings**. Have a way back, and check afterwards that the service works, not only that the update installed. Software that no longer gets updates needs a plan to replace it, and to be kept apart from the rest until then."
       ]
     },

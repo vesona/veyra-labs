@@ -152,7 +152,7 @@
     }
   ],
   "hints": [
-    "Before you change anything, list what belongs to her: find / -user priya, grep -r priya /etc/systemd/system /etc/sudoers.d, and sudo systemctl list-timers.",
+    "Before you change anything, list what belongs to her: sudo find / -user priya, sudo grep -r priya /etc/systemd/system /etc/sudoers.d, and systemctl list-timers.",
     "Run the job after each change: sudo systemctl start team-report, then journalctl -u team-report if it fails.",
     "An account needs two things to write a file in a shared folder: the folder must let it in, and an existing file must let it write.",
     "chage -E sets the date an account stops working. useradd --system makes an account for a job, and usermod -aG adds it to a group."

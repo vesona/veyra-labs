@@ -81,7 +81,7 @@
       "how": "Pull out the addresses with grep -oP, then count them with uniq.",
       "when": "When the text before the address is always the same.",
       "solution": [
-        "grep 'Failed password' \"$1\" | grep -oP 'from \\K\\S+' | sort | uniq -c | sort -k1,1nr -k2,2 | head -n 3"
+        "grep 'Failed password' \"$1\" | grep -oP '.*from \\K\\S+' | sort | uniq -c | sort -k1,1nr -k2,2 | head -n 3"
       ]
     },
     {
@@ -90,7 +90,7 @@
       "solution": [
         "declare -A count",
         "while read -r line; do",
-        "    [[ $line == *\"Failed password\"* && $line =~ from\\ ([0-9.]+) ]] || continue",
+        "    [[ $line == *\"Failed password\"* && $line =~ .*from\\ ([^ ]+)\\ port ]] || continue",
         "    ((count[${BASH_REMATCH[1]}]++))",
         "done < \"$1\"",
         "for address in \"${!count[@]}\"; do echo \"${count[$address]} $address\"; done | sort -k1,1nr -k2,2 | head -n 3"

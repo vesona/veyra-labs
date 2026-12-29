@@ -85,7 +85,7 @@
       "solution": [
         "mapfile -t names < \"$1\"",
         "for line in \"${names[@]}\"; do",
-        "    name=$(echo \"$line\" | xargs)",
+        "    read -r name <<< \"$line\"",
         "    case $name in",
         "        '' | '#'*) continue ;;",
         "        */* | .*) echo \"skipped $name\"; continue ;;",

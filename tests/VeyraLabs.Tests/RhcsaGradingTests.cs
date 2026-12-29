@@ -99,8 +99,8 @@ public sealed class RhcsaGradingTests
         ["a script that uses HOSTNAME and ls"] = new("scripts-sysreport", [
             "printf '#!/bin/bash\\necho \"host: $HOSTNAME\" > /root/sysreport.txt\\necho \"shells: $(grep -c bash$ /etc/passwd)\" >> /root/sysreport.txt\\necho \"confs: $(ls -d /etc/*.conf | wc -l)\" >> /root/sysreport.txt\\n' | sudo tee /usr/local/bin/sysreport",
             "sudo chmod +x /usr/local/bin/sysreport"]),
-        ["a key with its own file name, named in the ssh settings"] = new("security-ssh-keys", ["ssh-keygen -N \"\" -f ~/.ssh/jobkey", "ssh-copy-id -i ~/.ssh/jobkey.pub student@serverb", "yes", "student",
-            "printf 'Host serverb\\n  IdentityFile ~/.ssh/jobkey\\n' > ~/.ssh/config", "chmod 600 ~/.ssh/config"]),
+        ["a key named by its full path, and no user in the ssh settings"] = new("security-ssh-keys", ["ssh-keygen -q -t ed25519 -N \"\" -f ~/.ssh/{job}", "ssh-copy-id -i ~/.ssh/{job}.pub serverb", "yes", "student",
+            "printf 'Host {alias}\\n  Hostname serverb\\n  IdentityFile /home/student/.ssh/{job}\\n  IdentitiesOnly yes\\n' > ~/.ssh/config", "chmod 600 ~/.ssh/config"]),
         ["a signal sent with systemctl kill"] = new("systems-signal", ["sudo systemctl kill -s USR1 {name}"]),
         ["copies made with cp -t"] = new("tools-find-files", ["sudo mkdir /root/mlopez-files", "sudo find /srv/projects -user mlopez -type f -exec cp -a -t /root/mlopez-files {} +",
             "sudo find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt", "sudo find /srv/projects -name '*.tmp' -type f -mtime +30 -delete"]),

@@ -9,7 +9,15 @@
     {"for": "job/tickets-every-morning", "claim": "A password sign-in shows pre-authentication type 2 in event 4768.", "how": "search summary of the page; the records now show 2", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"},
     {"for": "job/tickets-every-morning", "claim": "Logon type 4 is a batch logon, used for work that runs without the user.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"},
     {"for": "job/tickets-every-morning", "claim": "Event 4688 records a new process; the command line needs its own audit setting.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4688"},
-    {"for": "job/domain-admin-for-a-reason", "claim": "A member added to a global security group is event 4728.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management"}
+    {"for": "job/domain-admin-for-a-reason", "claim": "A member added to a global security group is event 4728.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management"},
+    {"for": "job/mail-that-goes-elsewhere", "claim": "Sign-in result 500121 is a second step that was started and not passed; 50126 is a wrong name or password.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes"},
+    {"for": "job/mail-that-goes-elsewhere", "claim": "Repeating approval requests until one is accepted is T1621.", "how": "search summary of the page", "source": "https://attack.mitre.org/techniques/T1621/"},
+    {"for": "job/mail-that-goes-elsewhere", "claim": "A forwarding rule that collects mail is T1114.003.", "how": "search summary of the page", "source": "https://attack.mitre.org/techniques/T1114/003/"},
+    {"for": "job/mail-that-goes-elsewhere", "claim": "Rules that hide or delete mail are used to conceal what an intruder does (T1564.008).", "how": "search summary of the page", "source": "https://attack.mitre.org/techniques/T1564/008/"},
+    {"for": "job/invoices-to-the-bookkeeper", "claim": "An inbox forwarding alert is settled from the sign-in that made the rule, where it sends, and the mail history.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/defender-xdr/alert-grading-playbook-inbox-forwarding-rules"},
+    {"for": "job/one-password-was-right", "claim": "Trying a few passwords against many accounts is T1110.003.", "how": "search summary of the page", "source": "https://attack.mitre.org/techniques/T1110/003/"},
+    {"for": "job/one-password-was-right", "claim": "Result 50074 means the password was accepted and stronger authentication was still required.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes"},
+    {"for": "job/one-password-was-right", "claim": "Signing in with a stolen cloud account is T1078.004.", "how": "search summary of the page", "source": "https://attack.mitre.org/techniques/T1078/004/"}
   ],
   "changes": [
     "A scheduled run now leaves a batch logon, a ticket request and a program start before the old tool's tickets.",
@@ -22,6 +30,7 @@
   ],
   "unchecked": [
     "That net.exe starts net1.exe for group and user commands: known behaviour, no official source found.",
-    "No page was opened in full; the claims rest on search summaries."
+    "No page was opened in full; the claims rest on search summaries.",
+    "The cloud records are a much reduced form of Microsoft 365's, with simplified field names."
   ]
 }

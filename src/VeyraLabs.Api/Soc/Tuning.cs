@@ -63,7 +63,7 @@ public static class TuningRules
             ],
             [
                 "A low count or a long window catches patient attackers, and also the phone with an old password and the job nobody updated. A high count or a short window stays quiet and lets a slow spray walk past underneath.",
-                "Counting account names separates a spray from a broken device, but misses guessing against one account. Real teams often run both rules.",
+                "Counting account names separates a spray from a broken device, but misses guessing against one account. The two can run side by side as separate rules.",
                 "Conditions that look sensible can blind a rule: not every attacker comes from outside, and waiting for a success means hearing nothing until a password has already been found.",
             ]),
         new("discovery-commands", "Looking around",
@@ -80,7 +80,7 @@ public static class TuningRules
             ],
             [
                 "These commands are how intruders learn where they are, and also how administrators and the help desk work. The count and the window decide how much of ordinary work you are prepared to read.",
-                "Leaving out administrators removes most of the noise, and also every intruder who steals an administrator's password, which is what they want most.",
+                "Once the count is high, leaving out administrators removes the rest of the noise. It also hides every intruder who steals an administrator's password.",
                 "Someone who waits a few minutes between commands slips under a short window. Longer windows catch them at the price of adding up unrelated work.",
             ]),
         new("regular-lookups", "Calling home",
@@ -96,7 +96,7 @@ public static class TuningRules
                 new("quiet", "A quiet queue: no false alarms, and miss no more than one.", 1, 0),
             ],
             [
-                "Malware authors add a random wait (jitter) exactly because rules look for even timing. Allowing more jitter catches them, and brings in anything else that is roughly regular.",
+                "Some malware adds a random wait (jitter), which makes its timing harder to spot. Allowing more jitter catches it, and brings in anything else that is roughly regular.",
                 "A list of known vendors is the cheapest way to cut noise. It has to be maintained, and a name on it is never looked at again.",
                 "Timing alone cannot tell your own monitoring agent from malware with the same timer. That takes knowing what is installed, which is why the alert still needs a person.",
             ]),

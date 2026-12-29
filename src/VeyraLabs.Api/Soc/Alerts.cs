@@ -28,7 +28,7 @@ public static class DetectionRules
         ["many-failed-logons"] =
         [
             "Count the account names tried, then look for any successful logon (4624) from the same address.",
-            "Group the failures by IpAddress and TargetUserName. A person mistyping tries one account; guessing tries many.",
+            "Group the failures by IpAddress and TargetUserName. A person mistyping tries one account; a password spray tries many.",
         ],
         ["external-remote-logon"] =
         [
@@ -38,7 +38,7 @@ public static class DetectionRules
         ["repeated-lockouts"] =
         [
             "Find where the failed attempts come from: one device or many, inside the network or outside.",
-            "Look at the timing. A saved password retries at steady intervals and only ever for its owner.",
+            "Look at the timing and the names. A program with an old saved password keeps trying on its own, and only for its owner.",
         ],
         ["regular-lookups"] =
         [
@@ -53,7 +53,7 @@ public static class DetectionRules
         ["ticket-burst"] =
         [
             "Compare the encryption type and the services with the account's other ticket requests (4769).",
-            "The request names the computer it came from. Find who was signed in there, and from where.",
+            "The request holds the address of the computer it came from. Find who was signed in there, and from where.",
         ],
         ["domain-admin-added"] =
         [

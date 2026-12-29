@@ -24,6 +24,13 @@ public sealed class SqliteTests
     }
 
     [Fact]
+    public void Double_quotes_and_errors_read_as_in_sqlite3()
+    {
+        Assert.Equal("2\n", Run("select id from accounts where name = \"Sam Li\"").Output);
+        Assert.Equal("Error: stepping, cannot commit - no transaction is active\n", Run("commit").Error);
+    }
+
+    [Fact]
     public void A_change_is_saved_and_an_uncommitted_one_is_not()
     {
         var changed = Run("update accounts set active=1 where id=1");

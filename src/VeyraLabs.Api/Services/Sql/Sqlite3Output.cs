@@ -48,7 +48,8 @@ public sealed partial class Sqlite3Output
                 continue;
             }
             if (Sql(database, command) is not { } problem) continue;
-            if (problem.WhileRunning) Error.Append($"Error: stepping, {problem.Message} ({problem.Code})\n");
+            // sqlite3 adds the number only when it says more than "an error".
+            if (problem.WhileRunning) Error.Append($"Error: stepping, {problem.Message}{(problem.Code > 1 ? $" ({problem.Code})" : "")}\n");
             else Error.Append($"Error: in prepare, {problem.Message}\n{Pointed(command, problem)}");
             return problem.WhileRunning ? problem.Code : 1;
         }

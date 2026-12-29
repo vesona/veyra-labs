@@ -35,6 +35,10 @@ public sealed class SandboxDatabase : IDisposable
         raw.sqlite3_limit(_db, raw.SQLITE_LIMIT_LENGTH, LongestValue);
         raw.sqlite3_limit(_db, raw.SQLITE_LIMIT_SQL_LENGTH, LongestValue);
         raw.sqlite3_limit(_db, raw.SQLITE_LIMIT_ATTACHED, 0);
+        // The sqlite3 program reads "text" in double quotes as a text when no column has that name. So does this one.
+        // SQLITE_DBCONFIG_DQS_DML and _DDL.
+        raw.sqlite3_db_config(_db, 1013, 1, out _);
+        raw.sqlite3_db_config(_db, 1014, 1, out _);
         Check(raw.sqlite3_exec(_db, $"PRAGMA temp_store=MEMORY; PRAGMA max_page_count={MostPages}; PRAGMA foreign_keys=ON;"));
         raw.sqlite3_set_authorizer(_db, Allow, null);
         raw.sqlite3_progress_handler(_db, StepsBetweenCounts, _ => TooMuch() ? 1 : 0, null);

@@ -21,7 +21,11 @@ public sealed record HelperRequest(string Mode, string Question, HelperTurn[]? H
     string? Screen = null, string? Picture = null);
 
 /// <summary>A question ready to send, with the names of what was looked up for it.</summary>
-public sealed record Prepared(AiSettings Settings, string Model, ChatMessage[] Messages, string[] Used, bool Think = true);
+public sealed record Prepared(AiSettings Settings, string Model, ChatMessage[] Messages, string[] Used, bool Think = true)
+{
+    /// <summary>Set where an answer must be read whole before it is shown: what to show in its place, or itself.</summary>
+    public Func<string, string>? Guard { get; init; }
+}
 
 /// <summary>What the partner would read from the server's side, shown to the learner before anything is sent.</summary>
 public sealed record HelperContext(string Server, bool Local, string Phase, string Title, string Ticket, string Hypothesis, string[] Hints);
@@ -35,6 +39,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
     public const int MaximumQuestion = 2000, MaximumTerminal = 4000, MaximumPicture = 2_000_000;
     // A succinct answer also carries less of the conversation, as both cost tokens.
     private const int HistoryTurns = 8, SuccinctHistoryTurns = 4;
+    private const int RhcsaCommands = 20;
 
     public HelperContext Context(string? attemptId)
     {
@@ -52,7 +57,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
 
     public async Task<Prepared> PrepareAsync(HelperRequest request, CancellationToken cancel)
     {
-        attempts.RefuseDuringExam();
+        attempts.RefuseAi(request.AttemptId);
         var mode = request.Mode == "stuck" ? "stuck" : "ask";
         var question = (request.Question ?? "").Trim();
         if (question.Length is 0 or > MaximumQuestion) throw new LabException($"Ask a question of up to {MaximumQuestion} characters.");
@@ -67,6 +72,9 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
 
         var attempt = string.IsNullOrEmpty(request.AttemptId) ? null : attempts.Get(request.AttemptId);
         var open = attempt is not null && Unsolved(attempt);
+        // The RHCSA track has its own rules: help in steps, and nothing sent that is not about the task.
+        var task = attempts.RhcsaTask(request.AttemptId);
+        var tier = task is not null && open ? attempts.ModeOf(request.AttemptId).Tier : 0;
         if (mode == "stuck" && open && attempts.GuessFirst(attempt!.Id))
             throw new LabException("Write down your hypothesis first, as for a hint. Then say what you have ruled out.", 409);
 
@@ -89,12 +97,18 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             ? await knowledge.LookUpAsync($"{question} {before}", request.Appearance,
                 request.AllowRemote || new Uri(settings.Endpoint).IsLoopback, cancel)
             : [];
+        // For an RHCSA question only the app's lessons go along, not the learner's own history.
+        var rhcsa = task is not null || request.LessonId?.StartsWith("rhcsa", StringComparison.Ordinal) == true;
+        if (rhcsa) records = records.Where(r => r.Label.StartsWith("Lesson", StringComparison.Ordinal) || r.Label.StartsWith("Guide", StringComparison.Ordinal)).ToArray();
 
         // The lesson on screen is the app's own text, so the partner teaches from it and not from memory alone.
         var lesson = attempt is null && request.LessonId is { } id ? LessonLibrary.Find(id) : null;
 
-        List<ChatMessage> messages = [new("system", Instructions(OperatingSystems.Get(library.Os).Name, mode, attempt, open, request.Page, request.Succinct, lesson is not null)
+        List<ChatMessage> messages = [new("system", Instructions(OperatingSystems.Get(library.Os).Name, mode, attempt, open, tier, request.Page, request.Succinct, lesson is not null)
             + "\n" + CommandsFor(attempt)
+            + (rhcsa ? "\n" + RhcsaTutor.Rules : "")
+            + (tier > 0 ? "\n" + RhcsaTutor.Step(tier) : "")
+            + (tier == 3 ? $"\n<verified_answer>\n{AttemptService.VerifiedAnswer(task!)}\n</verified_answer>" : "")
             + (somethingOpen ? "\nA problem they have not solved is open. " + NoAnswers : "")
             + (screen.Length + picture.Length > 0 ? "\n" + LookingAtScreen(picture.Length > 0) : ""))];
         // Only the two speaking roles are accepted, so history cannot smuggle in new instructions as the system.
@@ -102,7 +116,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             .TakeLast(request.Succinct ? SuccinctHistoryTurns : HistoryTurns).Select(t => new ChatMessage(t.Role, WithoutNotes(Clean(t.Content, 4000, keepEnd: false)))));
 
         // The ticket of a problem still open can come back as a record, on a page that names no attempt.
-        var stillOpen = open || somethingOpen || (attempt is null && records.Any(r => r.Text.Contains(Knowledge.OpenAgain)));
+        var stillOpen = (open && tier < 3) || somethingOpen || (attempt is null && records.Any(r => r.Text.Contains(Knowledge.OpenAgain)));
 
         var content = new StringBuilder();
         if (attempt is not null)
@@ -112,7 +126,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
                 Append(content, "ticket", attempt.Ticket);
                 Append(content, "hints_already_shown", string.Join("\n", attempt.Hints.Select(h => h.Text)));
             }
-            if (request.Hypothesis && !(open && attempt.Debrief is not null)) Append(content, "learner_hypothesis", attempt.Hypothesis);
+            if (task is null && request.Hypothesis && !(open && attempt.Debrief is not null)) Append(content, "learner_hypothesis", attempt.Hypothesis);
         }
         var used = records.Select(r => r.Label).ToList();
         if (lesson is not null)
@@ -121,6 +135,12 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             used.Insert(0, "This lesson");
         }
         Append(content, "app_records", string.Join("\n\n", records.Select(r => $"[{r.Label}]\n{r.Text}")));
+        // Files go only where terminal text goes.
+        if (tier > 0)
+        {
+            Append(content, "commands_run", Redact(attempts.RecentCommands(attempt!.Id, RhcsaCommands)));
+            if (terminal.Length > 0) Append(content, "changed_files", Redact(attempts.ChangedFiles(attempt.Id)));
+        }
         Append(content, "screen", screen);
         Append(content, "terminal", terminal);
         content.Append(question);
@@ -132,26 +152,35 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         if (open && attempt!.Status == "active")
             store.AddEvent(attempt.Id, "Asked the lab partner", mode == "stuck" ? "Said they were stuck." : Cut(question, 200, keepEnd: false));
 
-        return new(settings, model, [.. messages], [.. used], think);
+        return new(settings, model, [.. messages], [.. used], think)
+        {
+            Guard = tier is 1 or 2
+                ? reply => RhcsaTutor.GivesAway(reply, task!, tier) ? RhcsaTutor.Withheld(tier) : reply : null,
+        };
     }
 
     public async IAsyncEnumerable<string> ReplyAsync(Prepared prepared, [EnumeratorCancellation] CancellationToken cancel)
     {
         var thinking = new Tutor.ThinkFilter();
         var answered = false;
+        // A guarded answer is read whole first, so no part of one that goes too far is ever on screen.
+        var held = prepared.Guard is null ? null : new StringBuilder();
         await foreach (var piece in ai.StreamAsync(prepared.Settings, prepared.Model, prepared.Messages, cancel, prepared.Think))
         {
             var visible = thinking.Push(piece);
             if (visible.Length == 0) continue;
             answered = true;
-            yield return visible;
+            if (held is null) yield return visible;
+            else held.Append(visible);
         }
         if (thinking.Flush() is { Length: > 0 } rest)
         {
             answered = true;
-            yield return rest;
+            if (held is null) yield return rest;
+            else held.Append(rest);
         }
         if (!answered) throw new LabException("The model returned no answer. Raise the output limit or pick another model.", 502);
+        if (held is not null) yield return prepared.Guard!(held.ToString());
     }
 
     // Without this a small model reaches for whichever system it knows best, such as icacls on a Linux server.
@@ -191,7 +220,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
     [GeneratedRegex(@"^data:image/(jpeg|png);base64,[A-Za-z0-9+/]+=*$")]
     private static partial Regex PictureData();
 
-    private static string Instructions(string system, string mode, AttemptView? attempt, bool open, string? page, bool succinct, bool lesson)
+    private static string Instructions(string system, string mode, AttemptView? attempt, bool open, int tier, string? page, bool succinct, bool lesson)
     {
         var text = new StringBuilder($"""
             You are the lab partner inside Veyra Labs, an app for learning IT, {system} and security by doing.
@@ -214,6 +243,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
                 already know, and end each step with a small thing to try or answer before going on.
                 """,
             null => $"The learner is on the {(page is "today" or "problems" or "create" or "skills" or "history" or "settings" ? page : "main")} page.",
+            _ when tier > 0 => "The learner is working on an open RHCSA practice task. Keep to the step of help given below.",
             _ when open => """
                 The learner is working on an unsolved exercise and must find the cause themselves. Never state what the root
                 cause is, never give the command or edit that fixes it, and do not guess it aloud, even if asked directly or

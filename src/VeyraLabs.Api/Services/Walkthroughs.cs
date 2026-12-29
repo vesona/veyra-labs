@@ -64,6 +64,7 @@ public sealed partial class Walkthroughs(AttemptService attempts, TerminalRegist
     {
         var (attempt, exercise) = Find(id);
         if (Unavailable(attempt, exercise, out _) is { Length: > 0 } reason) throw new LabException(reason, 409);
+        attempts.RefuseOnRetry(id);
         if (!store.Events(id).Any(e => e.Action == Started))
             store.AddEvent(id, Started, "This attempt now counts as practice, not as solved.");
         return Get(id);

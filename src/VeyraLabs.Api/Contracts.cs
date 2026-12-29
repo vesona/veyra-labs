@@ -73,6 +73,7 @@ public sealed record SystemStatus(bool VmrunFound, bool KeyExists, string KeyPat
 [JsonSerializable(typeof(LabRecord[]))]
 [JsonSerializable(typeof(Dashboard))]
 [JsonSerializable(typeof(ExerciseSummary[]))]
+[JsonSerializable(typeof(Services.AiMode))]
 [JsonSerializable(typeof(AttemptView))]
 [JsonSerializable(typeof(AttemptView[]))]
 [JsonSerializable(typeof(ProjectSummary[]))]

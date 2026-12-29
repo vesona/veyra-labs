@@ -1,0 +1,118 @@
+using VeyraLabs.Api.Data;
+using VeyraLabs.Api.Exercises;
+
+namespace VeyraLabs.Api.Services;
+
+/// <summary>
+/// How much the AI may help with an attempt right now. Badge is what the page shows, Tier the step of help while a task is
+/// open (1 to 3, or 0), and Why the reason when Locked.
+/// </summary>
+public sealed record AiMode(string Badge, int Tier, bool Locked, string Why);
+
+// The RHCSA rules: the AI is there to learn with, not to lean on. Every place that asks a model about an attempt, or
+// gives help with one, comes through here, so a lock holds whatever the page shows.
+public sealed partial class AttemptService
+{
+    public const int CommandsBeforeAi = 2;
+    private const string RetryWhy = "This is a blind retry: solve it from memory, man pages, --help and /usr/share/doc.";
+
+    /// <summary>A practice task of the RHCSA track. Mock exams have their own, stricter rule.</summary>
+    public static bool IsRhcsaTask(ExerciseDefinition? exercise) => exercise is { Category: "RHCSA", Exam: null };
+
+    /// <summary>Whether the app has shown this attempt its own solution: the last hint, or a walkthrough.</summary>
+    private bool AnswerShown(AttemptRecord a, ExerciseDefinition exercise) =>
+        a.Hints >= exercise.Hints.Length || store.Events(a.Id).Any(e => e.Action == Walkthroughs.Started);
+
+    // Failed, given up after trying, or answered by the app. Solving it without the answer clears the mark.
+    private bool Missed(AttemptRecord a, ExerciseDefinition exercise) => a.Status switch
+    {
+        "completed" => !a.Resolved || AnswerShown(a, exercise),
+        "walked" => true,
+        "abandoned" => AnswerShown(a, exercise) || store.Steps(a.Id).Length >= CommandsBeforeAi,
+        _ => false,
+    };
+
+    /// <summary>Another go at a task that was missed the last time it was worked.</summary>
+    private bool IsBlindRetry(AttemptRecord attempt)
+    {
+        if (library.Find(attempt.ExerciseId) is not { } exercise || !IsRhcsaTask(exercise)) return false;
+        var last = store.Attempts()
+            .Where(a => a.ExerciseId == attempt.ExerciseId && a.Id != attempt.Id && a.StartedAt < attempt.StartedAt
+                        && (a.Status is "completed" or "walked" || Missed(a, exercise)))
+            .MaxBy(a => a.StartedAt);
+        return last is not null && Missed(last, exercise);
+    }
+
+    // A command or two of their own, or a look at the documentation, before asking.
+    private bool HasTried(string id)
+    {
+        var commands = store.Steps(id).Select(s => s.Did.StartsWith("sudo ", StringComparison.Ordinal) ? s.Did[5..] : s.Did)
+            .Where(c => c != "clear").ToArray();
+        return commands.Length >= CommandsBeforeAi || commands.Any(c => c.StartsWith("man ", StringComparison.Ordinal)
+            || c.StartsWith("info ", StringComparison.Ordinal) || c.Contains("--help", StringComparison.Ordinal)
+            || c.Contains("/usr/share/doc", StringComparison.Ordinal));
+    }
+
+    private static bool Open(AttemptRecord a) => a.Status is "preparing" or "active" or "paused";
+
+    public AiMode ModeOf(string? attemptId)
+    {
+        if (ExamRunning()) return new("AI: Locked (Exam Mode)", 0, true, NoHelp);
+        if (string.IsNullOrEmpty(attemptId) || store.FindAttempt(attemptId) is not { } attempt
+            || library.Find(attempt.ExerciseId) is not { } exercise || !IsRhcsaTask(exercise))
+            return new("AI: Concept", 0, false, "");
+
+        // The answer of a finished attempt is also the answer of one that is open again.
+        var open = Open(attempt) ? attempt : store.Attempts().FirstOrDefault(a => a.ExerciseId == attempt.ExerciseId && Open(a));
+        if (open is null) return new("AI: Debrief", 0, false, "");
+        if (IsBlindRetry(open)) return new("AI: Locked (Blind Retry)", 0, true, RetryWhy);
+        if (open.Id != attempt.Id) return new("AI: Locked (task open again)", 0, true, "This task is open again, so its review waits until you finish it.");
+        var shown = AnswerShown(attempt, exercise);
+        if (!shown && !HasTried(attempt.Id))
+            return new("AI: Locked (try first)", 0, true,
+                $"Try it first: run {CommandsBeforeAi} commands in the terminal, or open a man page or --help.");
+        var tier = shown ? 3 : attempt.Hints > 0 ? 2 : 1;
+        return new($"AI: Hints (Tier {tier} of 3)", tier, false, "");
+    }
+
+    /// <summary>Why no model may be asked anything at all: a mock exam is running. Null otherwise.</summary>
+    public string? AiClosedBecause() => ExamRunning() ? NoHelp : null;
+
+    /// <summary>Refuses the AI where the rules say so.</summary>
+    public void RefuseAi(string? attemptId)
+    {
+        if (ModeOf(attemptId) is { Locked: true } mode) throw new LabException(mode.Why, 409);
+        // With no task named, a blind retry somewhere still counts: the question could be about it.
+        if (string.IsNullOrEmpty(attemptId) && store.Attempts().Any(a => Open(a) && IsBlindRetry(a)))
+            throw new LabException("A blind retry is open. Finish it or give it up first.", 409);
+    }
+
+    /// <summary>Hints and walkthroughs stay away from a blind retry too.</summary>
+    private void RefuseOnRetry(AttemptRecord attempt)
+    {
+        if (IsBlindRetry(attempt)) throw new LabException(RetryWhy, 409);
+    }
+
+    public void RefuseOnRetry(string id) => RefuseOnRetry(Find(id));
+
+    /// <summary>The task behind an attempt, filled with its values, when it is an RHCSA practice task.</summary>
+    public ExerciseDefinition? RhcsaTask(string? attemptId) =>
+        attemptId is { Length: > 0 } && store.FindAttempt(attemptId) is { } a && library.Find(a.ExerciseId) is { } found && IsRhcsaTask(found)
+            ? ExerciseLibrary.Instantiate(found, a.Seed) : null;
+
+    /// <summary>The configuration files the learner changed on the simulated server, as they are now.</summary>
+    public string ChangedFiles(string id)
+    {
+        if (store.FindAttempt(id) is not { LabId: null } attempt || !Available(attempt)) return "";
+        var files = ((Veyra.Labs.Simulated.SimulatedLab)Environment(attempt)).Machine.Export().Files;
+        return Ai.RhcsaTutor.ChangedFiles(store.Steps(id), path => files.TryGetValue(path, out var file) && !file.IsDirectory ? file.Content : null);
+    }
+
+    /// <summary>The newest commands typed at the server, without their output.</summary>
+    public string RecentCommands(string id, int most) => string.Join('\n', store.Steps(id).TakeLast(most).Select(s => s.Did));
+
+    /// <summary>The app's own tested answer, which the last hint of an RHCSA task shows word for word.</summary>
+    public static string VerifiedAnswer(ExerciseDefinition filled) =>
+        string.Join('\n', filled.Solution) + (filled.Takeaways.LastOrDefault(t => t.StartsWith("Prove it", StringComparison.Ordinal)) is { } prove
+            ? "\n\n" + prove : "");
+}

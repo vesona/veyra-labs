@@ -83,7 +83,6 @@ public sealed class Tutor(AiClient ai, Store store, AttemptService attempts, Exe
     {
         var text = (question ?? "").Trim();
         if (text.Length is 0 or > 2000) throw new LabException("Ask a question of up to 2000 characters.");
-        attempts.RefuseDuringExam();
         var attempt = Finished(attemptId);
         var settings = Settings;
         var model = await ai.ResolveModelAsync(settings, cancel);
@@ -98,6 +97,7 @@ public sealed class Tutor(AiClient ai, Store store, AttemptService attempts, Exe
                 it printed: do not say that they did something, or that something is now so, unless the facts below say it.
 
                 {Context(attempt)}
+                {RhcsaDebrief(attempt)}
 
                 Their explanation at submission: {attempt.Explanation}
                 """),
@@ -137,10 +137,23 @@ public sealed class Tutor(AiClient ai, Store store, AttemptService attempts, Exe
 
     private AttemptView Finished(string attemptId)
     {
+        // Also keeps the tutor away during a mock exam, and from an RHCSA task that is open again.
+        attempts.RefuseAi(attemptId);
         var attempt = attempts.Get(attemptId);
         // The tutor knows the cause, so it waits until the question about it is answered.
         return attempt.Debrief is null or { Asking: true } ? throw new LabException("The tutor opens after you submit this problem.", 409) : attempt;
     }
+
+    // What failed, the tested answer and how to check it are the app's own: the model only explains them.
+    private string RhcsaDebrief(AttemptView a) => attempts.RhcsaTask(a.Id) is { } task
+        ? $"""
+
+            {RhcsaTutor.Rules}
+            Explain why each failed check failed, looking first for a change that would not survive a restart, a typing
+            mistake, MB where MiB was asked, or a wrong SELinux context, and list the commands that verify the work.
+            The app's tested answer and how to prove it:
+            {AttemptService.VerifiedAnswer(task)}
+            """ : "";
 
     private string Subject(AttemptView a) => a.Investigation ? "a security log investigation"
         : $"a {OperatingSystems.Get(library.Find(a.ExerciseId)?.Os ?? OperatingSystems.Linux).Name} troubleshooting exercise";

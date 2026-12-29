@@ -3,7 +3,8 @@ import { MessageCircleQuestion, PanelRight, PictureInPicture2, X } from 'lucide-
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { useLocation } from 'react-router'
 import { Hint } from '../disclosure'
-import { Button } from '../ui'
+import AiModeBadge from '../AiModeBadge'
+import { Badge, Button } from '../ui'
 import { deskPartner, onAskPartner } from '../../lib/labContext'
 import { usePicked } from './usePicked'
 import { whereAmI } from './where'
@@ -283,6 +284,9 @@ export default function LabPartner() {
               : <button type="button" className="partner-icon" aria-label="Open as a window" title="Open as a window" onClick={() => reshape('float')}><PictureInPicture2 size={17} aria-hidden /></button>}
             <button type="button" className="partner-icon" aria-label="Close" title="Close (Esc)" data-pad-closes onClick={close}><X size={18} aria-hidden /></button>
           </header>
+          {/* In the RHCSA track, say how far the AI may help here. */}
+          {isOpen && (attemptId ? <div className="px-4 pb-1"><AiModeBadge attemptId={attemptId} /></div>
+            : lessonId?.startsWith('rhcsa') && <div className="px-4 pb-1"><Badge className="border-line text-muted">AI: Concept</Badge></div>)}
           {opened && (
             <Suspense fallback={<p className="delayed px-4 py-3 font-serif text-muted italic">Loading…</p>}>
               <PartnerChat attemptId={attemptId} lessonId={lessonId} page={page} open={isOpen} explain={explain} picked={picked?.text ?? ''}

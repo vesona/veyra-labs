@@ -1,6 +1,7 @@
 import { WhatIsChecked } from '../components/Written'
 import NewHere from '../components/NewHere'
 import { preloaded } from '../lib/preload'
+import AiModeBadge from '../components/AiModeBadge'
 import { Check, Loader2, X } from 'lucide-react'
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -258,14 +259,15 @@ export default function AttemptPage() {
 
             <Step number={2} title={project ? 'Build it' : 'Investigate and repair'} help={project?.script === 'powershell' ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. A hint is there if you stall.`}>
                 {attempt.hints.map((h) => (
-                  <p key={h.level} className="unroll note mb-2 reading-face [--note:var(--accent)]">
+                  <p key={h.level} className="unroll note mb-2 reading-face whitespace-pre-line [--note:var(--accent)]">
                     <b className="font-sans text-sm text-accent">Hint {h.level}.</b> {h.text}
                   </p>
                 ))}
               <div className="flex flex-wrap items-center gap-3">
                 <Button size="sm" variant="secondary" disabled={!!busy || (guessFirst(attempt) && !attempt.hypothesis) || attempt.hints.length >= attempt.hintCount}
                   onClick={() => act('hint', 'hints')}>
-                  Get a hint
+                  {/* The last hint of an RHCSA task is the app's tested answer. */}
+                  {attempt.exerciseId.startsWith('rhcsa-') && !attempt.exam && attempt.hints.length === attempt.hintCount - 1 ? 'Show answer' : 'Get a hint'}
                 </Button>
                 <span className="text-sm text-muted">{guessFirst(attempt) && !attempt.hypothesis ? `Save your ${project || attempt.job ? 'plan' : 'hypothesis'} in step 1 to unlock hints.` : `${attempt.hints.length} of ${attempt.hintCount} used · −10 points each`}</span>
               </div>
@@ -334,6 +336,9 @@ export default function AttemptPage() {
       )}
       {terminal && (
       <section aria-label={atDesk ? 'Desktop' : 'Terminal'} className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:min-h-0 lg:flex-1', scripting && 'lg:flex-[2] min-[1440px]:flex-1')}>
+        {attempt.exerciseId.startsWith('rhcsa-') && (
+          <div className="border-b border-line px-3 py-1.5"><AiModeBadge attemptId={attempt.id} /></div>
+        )}
         {problemDesk && attempt.environmentAvailable ? (
           <div role="group" aria-label="Where to work" className="flex justify-end gap-1 border-b border-line px-3 py-1">
             <Button size="sm" variant="secondary" aria-pressed={!desktop} onClick={() => show(false)}>Terminal</Button>

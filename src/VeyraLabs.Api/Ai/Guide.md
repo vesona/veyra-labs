@@ -119,6 +119,11 @@ Words: ai model lm studio unsloth basalt ollama cloud online openai anthropic cl
 Start the local server in LM Studio, Unsloth or Basalt, then open Settings, General, AI server. The server that is running appears there: press Connect. If it asks for a key, the steps to make one are shown beside the box. The loaded model is used. Everything else is under Set up by hand. For an online service (OpenAI, Anthropic or Google Gemini), choose Online service, tick the box that agrees your text is sent there, paste your key, test, and choose a model. It is off unless you choose it, and the service may charge. Anthropic means Claude: its API key comes from the Claude Console and is paid separately from a Claude.ai plan. For servers on other ports or computers, choose Other and give their address, and their key if they ask for one. Each choice keeps its own address and key. Find servers on this computer looks on the usual ports. Models and memory
 lists downloaded models with Load and Unload. The model never decides your score.
 
+## RHCSA practice
+Words: rhcsa ex200 exam badge locked hint hints tier show answer blind retry rocky mock
+
+On an RHCSA task the badge above the terminal says how far the AI may help. It opens after two commands, or a look at a man page or --help. Step 1 is a nudge, step 2 (after a hint) names the command and options, and Show answer, the last hint, shows the app's tested commands, which the AI then explains. It is locked during a mock exam, and on a blind retry, which is another go at a task you missed: there are no hints or walkthrough either until you solve it alone or give it up. After marking, the tutor explains what failed.
+
 ## Appearance and accessibility
 Words: theme colour color dark light appearance font text size cursor pointer scroll scrolling motion animation contrast reading
 Settings, All settings: every setting in one place, with search, reset for one or all, and export and import. You can ask for a change there, or here in one line such as "make the terminal text bigger": the app shows what changes, with Undo, and changes to VMs or update checks wait for a yes. Ctrl+K also finds settings.

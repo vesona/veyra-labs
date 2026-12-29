@@ -58,6 +58,9 @@ public sealed partial class AiClient(HttpMessageHandler handler)
 {
     private readonly HttpClient _http = new(handler) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
 
+    /// <summary>Why no model may be asked anything at the moment, or null. Every question to a model passes it.</summary>
+    public Func<string?> Closed { get; set; } = () => null;
+
     private static HttpRequestMessage Request(AiSettings settings, HttpMethod method, string path, JsonObject? body = null)
     {
         var request = new HttpRequestMessage(method, settings.Endpoint + path);
@@ -184,6 +187,7 @@ public sealed partial class AiClient(HttpMessageHandler handler)
     // True when the server is one that only reports what is loaded, not LM Studio.
     private async Task<bool> RequireLoadedAsync(AiSettings settings, string model, CancellationToken cancel)
     {
+        if (Closed() is { } why) throw new LabException(why, 409);
         if (settings.Cloud() is { } cloud)
         {
             if (model.Length == 0 || settings.ApiKey.Length == 0) CloudModel(settings with { Model = model }, cloud);

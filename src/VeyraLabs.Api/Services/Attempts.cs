@@ -260,6 +260,8 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     public AttemptView RequestHint(string id)
     {
         var attempt = Active(id);
+        RefuseDuringExam();
+        RefuseOnRetry(attempt);
         if (GuessFirst(attempt)) throw new LabException("Write down your hypothesis before asking for a hint.", 409);
         var ladder = Exercise(attempt).Hints.Length;
         if (attempt.Hints >= ladder) throw new LabException("There are no more hints for this problem.", 409);

@@ -45,7 +45,7 @@
         {
           "command": "sudo firewall-cmd --list-all",
           "output": "public (default, active)\n  target: default\n  ingress-priority: 0\n  egress-priority: 0\n  icmp-block-inversion: no\n  interfaces: enp0s2 enp0s3\n  sources: \n  services: cockpit dhcpv6-client ssh\n  ports: \n  protocols: \n  forward: yes\n  masquerade: no\n  forward-ports: \n  source-ports: \n  icmp-blocks: \n  rich rules: ",
-          "note": "Everything one zone allows. Read this first and last."
+          "note": "Everything one zone allows. Read this first and last. Look at four lines: `interfaces` and `sources` say whose traffic lands here, `services` and `ports` say what is let in. You can skip the rest for now."
         }
       ]
     },
@@ -94,9 +94,15 @@
     {
       "title": "Limit who can connect",
       "text": [
-        "Give a zone a source and that traffic follows that zone's rules instead: `--zone=internal --add-source=198.51.100.0/24`. A **rich rule** is one finer rule, such as one address to one port. `man firewalld.richlanguage` has the syntax. `--zone=internal --change-interface=NAME` moves a card to another zone."
+        "Give a zone a source, and traffic from there follows that zone's rules instead. It now meets only the rules of `internal`, so open the port there with `--zone=internal` too.",
+        "A **rich rule** is one finer rule, such as one address to one port. `man firewalld.richlanguage` has the syntax. `--zone=internal --change-interface=NAME` moves a card to another zone."
       ],
       "walk": [
+        {
+          "command": "sudo firewall-cmd --permanent --zone=internal --add-source=198.51.100.0/24\nsudo firewall-cmd --reload",
+          "output": "success\nsuccess",
+          "note": "Everything that comes from this range now belongs to `internal`."
+        },
         {
           "command": "sudo firewall-cmd --get-active-zones",
           "output": "internal\n  sources: 198.51.100.0/24\npublic (default)\n  interfaces: enp0s2 enp0s3",

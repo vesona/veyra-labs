@@ -15,7 +15,7 @@
       "title": "What an account is",
       "text": [
         "A **user account** is a name plus a number, the **UID**. The system checks the number, not the name. UID 0 is `root`, the administrator. Services run as system accounts with numbers below 1000. People get 1000 and up.",
-        "`/etc/passwd` holds one line per account: name, `x`, UID, primary group number, comment, home folder and login shell. Everyone can read it. The password **hash** (a scrambled form that can be checked but not read back) lives in `/etc/shadow`, which only root can read. `getent passwd NAME` prints one account's line, and `id NAME` shows its numbers and groups."
+        "`/etc/passwd` holds one line per account: name, `x`, UID, the number of the **primary group** (the group their new files belong to), comment, home folder and login shell. Everyone can read it. The password **hash** (a scrambled form that can be checked but not read back) lives in `/etc/shadow`, which only root can read. `getent passwd NAME` prints one account's line, and `id NAME` shows its numbers and groups."
       ],
       "walk": [
         {
@@ -49,7 +49,7 @@
       "title": "Passwords and deleting",
       "text": [
         "`sudo passwd NAME` sets a password and asks twice. Plain `passwd` changes your own. In a script or a quick exam step you can pipe it: `echo 'NAME:PASSWORD' | sudo chpasswd`. The password then stays in your shell history. `passwd -S NAME` shows the state: `P` has a password, `L` is locked (a new account shows `L` until you set one), `NP` has an empty password.",
-        "`usermod -L NAME` (or `passwd -l`) **locks the password**, and `-U` unlocks it. An SSH key still lets a locked user in. To shut the account fully, also expire it: `usermod -L -e 1 NAME`.",
+        "`usermod -L NAME` (or `passwd -l`) **locks the password**, and `-U` unlocks it. An SSH key, a file that lets someone sign in without the password, still works. To shut the account fully, also expire it: `usermod -L -e 1 NAME`. `-e` sets the date the account ends. `1` means day 1 after 1 January 1970, so it has ended already.",
         "`userdel NAME` removes the account but **keeps the home folder**. `userdel -r NAME` removes the home folder and mail spool too. A leftover folder shows only a number as owner, and the next new user can be given that number and inherit the files."
       ],
       "walk": [
@@ -63,7 +63,9 @@
     {
       "title": "Password aging with chage",
       "text": [
-        "**Aging** is the set of rules for when a password must change. `sudo chage -l NAME` shows them. `-M` sets the maximum days a password is valid, `-m` the minimum days between changes, `-W` the days of warning, `-I` how many days after expiry the account is locked, `-E` the date the whole account ends (`-E -1` removes it), and `-d 0` forces a change at the next login.",
+        "**Aging** is the set of rules for when a password must change. `sudo chage -l NAME` shows them.",
+        "`-M 60`: the password must change after 60 days. `-m 2`: it may not change again for 2 days. `-W 10`: the user is warned 10 days before. `-I 5`: the account is locked 5 days after the password expired.",
+        "`-E 2027-06-30`: the whole account ends on that date, and `-E -1` removes the date. `-d 0`: the password must change at the next login.",
         "Two things expire and they differ. An expired **password** asks the user to pick a new one. An expired **account** refuses the login. To check, log in as the user from an ordinary account; `su` run by root can skip these checks. `date -d '+90 days' +%F` works out a date for `-E`."
       ],
       "walk": [

@@ -62,7 +62,7 @@
     {
       "title": "Both outputs together",
       "text": [
-        "`> file 2>&1` sends output to the file, then sends errors to the same place as output. `&> file` is the short bash form, and `&>>` appends.",
+        "`> file 2>&1` sends output to the file, then sends errors to the same place as output. Read `2>&1` as: channel 2 goes where channel 1 goes now. The `&` says that 1 is a channel. Without it, `2>1` writes the errors to a file named `1`. `&> file` is the short bash form, and `&>>` appends.",
         "Order matters, because the shell reads redirections from left to right. In `2>&1 > file`, errors are pointed at the screen (where output points at that moment) before output moves to the file."
       ],
       "walk": [
@@ -110,7 +110,9 @@
     {
       "title": "Pipes",
       "text": [
-        "`a | b` sends the standard output of `a` to the standard input of `b`. Error messages do not go through the pipe unless you add `2>&1` before it. Chains of small tools answer questions: `sort`, `sort -u` (drops repeated lines), `uniq -c` (count repeated neighbors, so sort first), `wc -l`, `head`, `tail`, `cut -d: -f7` (the 7th field, split at `:`), `grep`.",
+        "`a | b` sends the standard output of `a` to the standard input of `b`. Error messages do not go through the pipe unless you add `2>&1` before it. Chains of small tools answer questions.",
+        "`sort` puts lines in order, and `sort -u` also drops repeats. `uniq -c` counts equal lines that stand next to each other, so sort first. `wc -l` counts lines.",
+        "`head` and `tail` keep the first or last lines. `cut -d: -f7` keeps the 7th piece of each line, cut at every `:`. `grep` keeps the lines with a word in them and has its own lesson.",
         "`tee` copies its input to a file and also passes it on, so you see the output and keep it."
       ],
       "walk": [
@@ -128,11 +130,19 @@
           "command": "ls /nothing 2>&1 | wc -l",
           "output": "1",
           "note": "Now the error line went through."
-        },
+        }
+      ]
+    },
+    {
+      "title": "A command's output inside a line",
+      "text": [
+        "`$(command)` is not a pipe. The shell runs the command first and puts what it printed into your line, in that place. Then it runs the line. Scripts use this a lot."
+      ],
+      "walk": [
         {
           "command": "echo \"Today is $(date +%F)\"",
           "output": "Today is 2026-12-29",
-          "note": "`$(command)` is different: it puts a command's output into the line itself."
+          "note": "The shell ran `date` first and put its answer into the line."
         }
       ]
     },

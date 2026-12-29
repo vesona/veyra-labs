@@ -15,7 +15,7 @@
       "title": "Seeing what runs",
       "text": [
         "A **process** is a running program with a number, the **PID**. `ps aux` lists all of them once. `ps -eo pid,user,ni,%cpu,%mem,comm` picks columns, and `--sort=-%cpu` or `--sort=-%mem` puts the hungriest first (the minus means descending).",
-        "`top` shows the same live. Inside it, `P` sorts by CPU, `M` by memory, `k` kills, `r` renices and `q` quits. `pgrep -u NAME -l` or `pgrep -l PATTERN` finds PIDs by user or name.",
+        "`top` shows the same live. Inside it, `P` sorts by CPU, `M` by memory, `k` kills, `r` changes the priority (the nice value, explained below) and `q` quits. `pgrep -u NAME -l` or `pgrep -l PATTERN` finds PIDs by user or name.",
         "`pgrep` looks at the short process name only, and that name holds 15 characters. A script may run under the name of the program that reads it, such as `bash` or `python3`. `-f` searches the whole command line instead, and `-a` prints it. `pkill` accepts `-f` and `-u NAME` too."
       ],
       "walk": [
@@ -79,7 +79,7 @@
       "title": "nice and renice",
       "text": [
         "The **nice value** tells the scheduler how willing a process is to give way, from `-20` (highest priority) to `19` (lowest). The default is 0. It matters only when processes compete for CPU.",
-        "`nice -n 10 COMMAND` starts a program with that value. `renice -n 5 -p PID` changes a running one, and `renice -n 5 -u NAME` all of a user's. Ordinary users may only raise the number of their own processes. Root can lower it. In `top`, `NI` is the nice value and `PR` is 20 plus it. The `PRI` column of `ps` is counted the other way: a nicer process shows a smaller number.",
+        "`nice -n 10 COMMAND` starts a program with that value. `renice -n 5 -p PID` changes a running one, and `renice -n 5 -u NAME` all of a user's. Ordinary users may only raise the number of their own processes. Root can lower it. In `top`, `NI` is the nice value and `PR` is 20 plus it. `ps` counts its `PRI` column in another way, so compare `NI`, which is the same in both. The `PRI` column of `ps` is counted the other way: a nicer process shows a smaller number.",
         "A nice value lasts as long as the process. To make it permanent for a service, set `Nice=` in the unit."
       ],
       "walk": [

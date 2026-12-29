@@ -15,7 +15,10 @@
       "title": "Why autofs",
       "text": [
         "**autofs** is a service that mounts a filesystem the moment someone opens its folder, and unmounts it after it has been idle. Nothing is attached at boot, so a server that is down does not hold up the start. Install it with `dnf install autofs`, plus `nfs-utils` to mount NFS shares, and start it with `sudo systemctl enable --now autofs`. Without `enable`, it is gone after a reboot.",
-        "It reads two kinds of file. The **master map** says which folder autofs watches and which **map** file describes it. Put your master entries in a new file in `/etc/auto.master.d/` whose name ends in `.autofs`. `man auto.master` and `man 5 autofs` give the formats."
+        "Say you want `/srv/demo-remote/projects` to appear when someone opens it. Cut the path in two.",
+        "The first file, the **master map**, names the parent folder, `/srv/demo-remote`, and points to a second file. The second file, the **map**, says what `projects` is and where it comes from. The name `projects` is called the **key**.",
+        "Put your master entries in a new file in `/etc/auto.master.d/` whose name ends in `.autofs`. `man auto.master` and `man 5 autofs` give the formats.",
+        "There are two kinds of map. Use an **indirect** map for several folders under one parent. Use a **direct** map when a task gives one exact path."
       ]
     },
     {

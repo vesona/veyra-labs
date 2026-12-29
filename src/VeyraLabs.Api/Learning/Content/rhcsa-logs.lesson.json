@@ -14,14 +14,14 @@
     {
       "title": "Two places to look",
       "text": [
-        "**journald** collects messages from the kernel, services and programs into the **journal**, a binary store that you read with `journalctl`. On Rocky, **rsyslog** also writes text files under `/var/log`, as set in `/etc/rsyslog.conf`.",
+        "The **kernel** is the core of the system: it runs the programs and talks to the hardware. **journald** collects messages from the kernel, services and programs into the **journal**, a binary store that you read with `journalctl`. On Rocky, **rsyslog** also writes text files under `/var/log`, as set in `/etc/rsyslog.conf`.",
         "`/var/log/messages` holds general messages, `/var/log/secure` logins and sudo, `/var/log/cron` scheduled jobs, `/var/log/maillog` mail. Read them with `sudo less` or `tail -f` (follow new lines). `logrotate` renames and discards old ones so disks do not fill."
       ],
       "walk": [
         {
           "command": "sudo grep -v '^#' /etc/rsyslog.conf | grep /var/log",
           "output": "*.info;mail.none;authpriv.none;cron.none action(type=\"omfile\" file=\"/var/log/messages\")\nauthpriv.* action(type=\"omfile\" file=\"/var/log/secure\")\nmail.* action(type=\"omfile\" file=\"/var/log/maillog\" sync=\"on\")\ncron.* action(type=\"omfile\" file=\"/var/log/cron\")\nuucp,news.crit action(type=\"omfile\" file=\"/var/log/spooler\")\nlocal7.* action(type=\"omfile\" file=\"/var/log/boot.log\")",
-          "note": "The left part is what kind of message (facility and level), the right part is the file."
+          "note": "The left part is what kind of message, the right part is the file. Left of the dot is who sent it, right of the dot how serious it is, and `*` means all. So `authpriv.*` is every message about sign-ins. `none` leaves a sender out."
         }
       ]
     },

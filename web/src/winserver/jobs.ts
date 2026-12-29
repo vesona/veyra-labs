@@ -188,6 +188,7 @@ const WINDOWS_UPDATE = 'hklm\\software\\policies\\microsoft\\windows\\windowsupd
 const setting = (s: Server, unit: string, key: string, name: string) => policyFor(s, unit).find((v) => v.key.toLowerCase() === key && v.name.toLowerCase() === name.toLowerCase())?.value
 const updatesAt = (s: Server, unit: string) => setting(s, unit, WINDOWS_UPDATE, 'AUOptions') === '4' && setting(s, unit, WINDOWS_UPDATE, 'ScheduledInstallDay') === '0' &&
   setting(s, unit, WINDOWS_UPDATE, 'ScheduledInstallTime') === '3' && setting(s, unit, WINDOWS_UPDATE, 'NoAutoUpdate') !== '1'
+// The value and its key: https://learn.microsoft.com/troubleshoot/windows-server/remote/troubleshoot-unexpected-rds-session-locks-or-disconnections
 const locksAfter = (s: Server, unit: string) => Number(setting(s, unit, 'hklm\\software\\microsoft\\windows\\currentversion\\policies\\system', 'InactivityTimeoutSecs') ?? 0)
 const policies: Job = {
   id: 'policy',

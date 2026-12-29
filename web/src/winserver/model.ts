@@ -27,7 +27,7 @@ export type Share = { path: string; access: Acl; abe: boolean }
 /** `inherit` means the folder also takes its parent's entries. `acl` holds its own. */
 export type Folder = { inherit: boolean; acl: Acl }
 export type GpoValue = { key: string; name: string; type: string; value: string }
-export type Gpo = { links: string[]; values: GpoValue[] }
+export type Gpo = { comment?: string; links: string[]; values: GpoValue[] }
 export type BackupPolicy = { systemState: boolean; bareMetal: boolean; files: string[]; target?: string; times: string[] }
 export type Backup = { systemState: boolean; files: string[]; target: string }
 

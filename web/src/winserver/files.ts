@@ -23,17 +23,27 @@ const share = (call: Call) => {
   const key = Object.keys(call.server.shares).find((s) => s.toLowerCase() === name.toLowerCase())
   return key ? { key, ...call.server.shares[key], it: call.server.shares[key] } : call.fail(`No MSFT_SMBShare objects found with property 'Name' equal to '${name}'.`)
 }
-const accessRows = (name: string, acl: Acl): Obj[] => Object.entries(acl).map(([w, r]) => ({ kind: 'SmbAccess', ref: name, props: { Name: name, AccountName: full(w), AccessControlType: 'Allow', AccessRight: titled[r] } }))
-const shareObj = (name: string, path: string, abe: boolean): Obj => ({ kind: 'SmbShare', ref: name, props: { Name: name, Path: path, FolderEnumerationMode: abe ? 'AccessBased' : 'Unrestricted' } })
+const accessView = ['Name', 'ScopeName', 'AccountName', 'AccessControlType', 'AccessRight']
+const accessRows = (name: string, acl: Acl): Obj[] => Object.entries(acl).map(([w, r]) => ({ kind: 'SmbAccess', ref: name, view: accessView, props: { Name: name, ScopeName: '*', AccountName: full(w), AccessControlType: 'Allow', AccessRight: titled[r] } }))
+const shareObj = (name: string, path: string, abe: boolean, description = ''): Obj => ({ kind: 'SmbShare', ref: name, view: ['Name', 'ScopeName', 'Path', 'Description'], props: { Name: name, ScopeName: '*', Path: path, Description: description, FolderEnumerationMode: abe ? 'AccessBased' : 'Unrestricted' } })
+/** The shares Windows makes by itself. */
+const hiddenShares = () => [shareObj('ADMIN$', 'C:\\Windows', false, 'Remote Admin'), ...['C', 'D', 'E'].map((d) => shareObj(`${d}$`, `${d}:\\`, false, 'Default share')), shareObj('IPC$', '', false, 'Remote IPC')]
+
+/** A folder as Get-ChildItem and New-Item list it. */
+const folderObj = (path: string): Obj => ({
+  kind: 'Folder', ref: path, view: ['Mode', 'LastWriteTime', 'Length', 'Name'], heading: `    Directory: ${parentOf(path)}`,
+  props: { Mode: 'd-----', LastWriteTime: '12/29/2026   9:00 AM', Length: '', Name: path.slice(path.lastIndexOf('\\') + 1), FullName: path },
+})
 const enumeration = (call: Call, value: Value) => (/^accessbased$/i.test(text(value)) ? true : /^unrestricted$/i.test(text(value)) ? false : call.fail('-FolderEnumerationMode is AccessBased or Unrestricted.'))
 
-function makeFolder(call: Call, raw: string) {
+function makeFolder(call: Call, raw: string): Obj[] {
   const path = raw.replace(/\//g, '\\').replace(/(?<!:)\\+$/, '').replace(/^d:/i, 'D:').replace(/^c:/i, 'C:')
   if (!/^[CD]:\\./.test(path)) call.fail('Give a full path on drive C: or D:, for example D:\\Shares\\HR.')
   if (folderPath(call.server, path)) call.fail(`An item with the specified name ${path} already exists.`)
   const parent = folderPath(call.server, parentOf(path)) ?? call.fail(`Could not find a part of the path '${path}'.`)
-  call.server.folders[`${parent.replace(/\\$/, '')}\\${path.slice(path.lastIndexOf('\\') + 1)}`] = { inherit: true, acl: {} }
-  call.print('', `    Directory: ${parent}`, '')
+  const made = `${parent.replace(/\\$/, '')}\\${path.slice(path.lastIndexOf('\\') + 1)}`
+  call.server.folders[made] = { inherit: true, acl: {} }
+  return [folderObj(made)]
 }
 
 /** One icacls entry such as CORP\Group:(OI)(CI)M. */
@@ -82,7 +92,7 @@ export const fileCmdlets: Cmdlet[] = [
     run(call) {
       if (!/^dir/i.test(text(call.named.itemtype))) call.fail('Only folders are made here: -ItemType Directory.')
       const base = text(call.named.path ?? call.loose[0])
-      makeFolder(call, call.named.name === undefined ? base : `${base.replace(/\\$/, '')}\\${text(call.named.name)}`)
+      return makeFolder(call, call.named.name === undefined ? base : `${base.replace(/\\$/, '')}\\${text(call.named.name)}`)
     },
   },
   { name: 'mkdir', params: ['path'], use: 'mkdir <path>', does: 'Makes a folder.', run: (call) => makeFolder(call, text(call.named.path ?? call.loose[0])) },
@@ -91,7 +101,7 @@ export const fileCmdlets: Cmdlet[] = [
     run(call) {
       const given = text(call.named.path ?? call.loose[0] ?? 'C:\\')
       const path = folderPath(call.server, given) ?? call.fail(`Cannot find path '${given}' because it does not exist.`)
-      return Object.keys(call.server.folders).filter((f) => f !== path && parentOf(f) === path).map((f): Obj => ({ kind: 'Folder', ref: f, props: { Mode: 'd-----', Name: f.slice(f.lastIndexOf('\\') + 1), FullName: f } }))
+      return Object.keys(call.server.folders).filter((f) => f !== path && parentOf(f) === path).map(folderObj)
     },
   },
   {
@@ -113,7 +123,7 @@ export const fileCmdlets: Cmdlet[] = [
     name: 'Get-SmbShare', params: ['name'], use: 'Get-SmbShare', does: 'Lists the shared folders.',
     run(call) {
       if (call.named.name !== undefined || call.loose.length) { const s = share(call); return [shareObj(s.key, s.path, s.abe)] }
-      return Object.entries(call.server.shares).map(([n, s]) => shareObj(n, s.path, s.abe))
+      return [...hiddenShares(), ...Object.entries(call.server.shares).map(([n, s]) => shareObj(n, s.path, s.abe))]
     },
   },
   {
@@ -132,7 +142,7 @@ export const fileCmdlets: Cmdlet[] = [
     run(call) { const s = share(call); return accessRows(s.key, s.access) },
   },
   ...(['Grant', 'Revoke'] as const).map((verb): Cmdlet => ({
-    name: `${verb}-SmbShareAccess`, params: ['name', 'accountname', 'accessright'], use: `${verb}-SmbShareAccess -Name <share> -AccountName <group>`, does: verb === 'Grant' ? 'Allows a group on a share: -AccessRight Read, Change or Full.' : 'Takes a group off a share.',
+    name: `${verb}-SmbShareAccess`, params: verb === 'Grant' ? ['name', 'accountname', 'accessright'] : ['name', 'accountname'], use: `${verb}-SmbShareAccess -Name <share> -AccountName <group>`, does: verb === 'Grant' ? 'Allows a group on a share: -AccessRight Read, Change or Full.' : 'Takes a group off a share.',
     run(call) {
       const s = share(call)
       const names = many(call.named.accountname).map((v) => who(call, v))

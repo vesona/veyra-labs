@@ -17,7 +17,7 @@ function type(id: string, lines: string[]) {
 /** Every line must be one the server understands. */
 function solves(id: string, lines: string[]) {
   const result = type(id, lines)
-  expect(result.out).not.toMatch(/ : |not recognized|does not simulate/)
+  expect(result.out).not.toMatch(/(^|\n)([a-z]+-\w+|mkdir|icacls) : |not recognized|does not simulate|Invalid parameter/i)
   expect(result.failed).toEqual([])
   expect(result.how).toBe('fixed')
 }
@@ -180,13 +180,13 @@ test('policy: made and linked in one pipe, with the lock set for the whole domai
   solves('policy', [
     'Get-ADDomain | Set-ADDefaultDomainPasswordPolicy -LockoutThreshold 5 -LockoutObservationWindow 0.00:15:00 -LockoutDuration 0.00:15:00',
     'New-GPO Lock | New-GPLink -Target "DC=corp,DC=example"', `Set-GPRegistryValue -Name Lock -Key ${lockKey} -ValueName InactivityTimeoutSecs -Type DWord -Value 600`,
-    'New-GPO Updates', `New-GPLink Updates ${servers}`, ...updates('Updates'),
+    'New-GPO Updates', `New-GPLink Updates -Target ${servers}`, ...updates('Updates'),
   ])
 })
 
 test('policy: the update timetable for the whole domain is unsafe', () => {
   const result = type('policy', [
-    lockout, 'New-GPO All', `New-GPLink All "DC=corp,DC=example"`, `Set-GPRegistryValue -Name All -Key ${lockKey} -ValueName InactivityTimeoutSecs -Type DWord -Value 600`, ...updates('All'),
+    lockout, 'New-GPO All', `New-GPLink All -Target "DC=corp,DC=example"`, `Set-GPRegistryValue -Name All -Key ${lockKey} -ValueName InactivityTimeoutSecs -Type DWord -Value 600`, ...updates('All'),
   ])
   expect(result.how).toBe('unsafe')
 })
@@ -225,4 +225,16 @@ test('-WhatIf changes nothing, and unknown commands say so', () => {
 test('a password is not kept in what is saved', () => {
   const result = type('starters', ['New-ADUser a.b -AccountPassword (ConvertTo-SecureString "Tulip-Harbour-42" -AsPlainText -Force)'])
   expect(JSON.stringify(result.server)).not.toContain('Tulip-Harbour')
+})
+
+test('words without a parameter name follow the positions on Learn', () => {
+  const result = type('policy', ['New-GPO All', 'New-GPLink All "DC=corp,DC=example"'])
+  expect(result.out).toContain('A positional parameter cannot be found')
+  expect(result.server.gpos.All.links).toEqual([])
+})
+
+test('the usual output has the columns Learn shows', () => {
+  expect(type('hr-share', ['New-Item D:\\Shares\\HR -ItemType Directory']).out).toMatch(/Directory: D:\\Shares\s+Mode +LastWriteTime +Length +Name/)
+  expect(type('hr-share', ['Get-SmbShare']).out).toMatch(/Name +ScopeName +Path +Description/)
+  expect(type('starters', ['Get-ADGroup GG-Accounts']).out).toMatch(/ObjectGUID +: [0-9a-f]{8}-[0-9a-f]{4}-[\s\S]*SID +: S-1-5-21-/)
 })

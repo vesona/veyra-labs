@@ -25,7 +25,7 @@ Paths starting `Veyra.` are in `../Veyra/src`. Other paths are in this repositor
 | Extra investigation scenarios | Veyra Labs writes them, Veyra runs them | `src/VeyraLabs.Api/Investigations/Scenarios` | As above |
 | Break-in across Linux and Windows | **Veyra Labs** | `Investigations/TwoServers.cs` | Its own record generator, not Veyra's |
 | Days of activity for rule tuning | Veyra | `Veyra.Application/Detections` | Simulated records |
-| Windows Server jobs: Active Directory, Group Policy, shares, DNS, DHCP, backup | **Veyra Labs, browser** | `web/src/winserver` | **Simplified.** One domain controller as plain data and a limited set of cmdlets. It is not Windows, and no job was run on a real server |
+| Windows Server jobs: Active Directory, Group Policy, shares, DNS, DHCP, backup | **Veyra Labs, browser** | `web/src/winserver` | **Simplified.** One domain controller as plain data and a limited set of cmdlets. It is not Windows, and no job was run on a real server. Parameter names, positions and the layouts listed below were checked against Microsoft Learn |
 | Scripting tasks | Veyra Labs, on Veyra's simulator or your computer | `Services/ScriptTasks.cs` | Bash runs on the simulated server. **PowerShell is real** and runs on your computer |
 | Responding during a SOC shift | Veyra Labs | `src/VeyraLabs.Api/Soc/Response.cs` | **Simulated.** Actions change the shift's records, not a machine |
 | SOC alerts and detection rules | Veyra Labs | `src/VeyraLabs.Api/Soc` | Real rules over simulated records. Veyra knows what really happened |
@@ -117,3 +117,17 @@ it. [site-model.md](site-model.md) says why.
 - People who decide for themselves. All dialogue is written in advance.
 - A real machine feeding the 3D world. `outside()` in `world/engine.ts` could take one, but only the
   rooms' own consoles and objects call it.
+
+## Windows Server jobs: what Microsoft Learn does not show
+
+Parameter names and positions follow the cmdlet pages on Learn. So do the usual columns for users, groups, group
+members, shares, share permissions, GPOs, GPO links, GPO registry values, GPO inheritance and folders. The rest is
+**unverified**:
+
+- Every error and warning message.
+- The layout of DNS, DHCP, Windows feature, backup and password policy output, the other directory objects, and icacls.
+- That a new share with no names given lets Everyone read.
+- `Add-WindowsFeature`, an older name that has no page on Learn.
+- That the built-in Administrator, the Default Domain Policy and a user's primary group cannot be removed.
+- Outputs show fewer properties than Windows does. Ids, dates and version numbers are made up, and `Get-SmbShare`
+  leaves out the domain controller's NETLOGON and SYSVOL shares.

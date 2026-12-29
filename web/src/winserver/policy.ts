@@ -1,5 +1,6 @@
 /** Group Policy, Windows features and Windows Server Backup. */
-import { ROOT, type BackupPolicy, type Gpo } from './model'
+import { guid } from './ad'
+import { ROOT, type BackupPolicy, type Gpo, type Server } from './model'
 import { folderPath } from './files'
 import { many, text, type Call, type Cmdlet, type Obj, type Value } from './shell'
 
@@ -9,7 +10,17 @@ const gpo = (call: Call): { name: string; it: Gpo } => {
   const name = gpoName(call, given) ?? call.fail(`A GPO with name '${text(given)}' was not found in the corp.example domain.`)
   return { name, it: call.server.gpos[name] }
 }
-const gpoObj = (name: string): Obj => ({ kind: 'Gpo', ref: name, props: { DisplayName: name, DomainName: 'corp.example', Owner: 'CORP\\Domain Admins', GpoStatus: 'AllSettingsEnabled' } })
+const gpoObj = (server: Server, name: string): Obj => {
+  const { values, comment } = server.gpos[name]
+  return {
+    kind: 'Gpo', ref: name,
+    props: {
+      DisplayName: name, DomainName: 'corp.example', Owner: 'CORP\\Domain Admins', Id: guid(name), GpoStatus: 'AllSettingsEnabled', Description: comment ?? '',
+      CreationTime: '12/29/2026 9:00:00 AM', ModificationTime: '12/29/2026 9:00:00 AM', UserVersion: 'AD Version: 0, SysVol Version: 0',
+      ComputerVersion: `AD Version: ${values.length}, SysVol Version: ${values.length}`, WmiFilter: '',
+    },
+  }
+}
 const target = (call: Call, value: Value) => {
   const wanted = text(value).toLowerCase()
   return [ROOT, ...call.server.ous].find((o) => o.toLowerCase() === wanted) ?? (wanted === 'corp.example' ? ROOT : call.fail(`Active Directory path '${text(value)}' was not found. Give the distinguished name of a unit or of the domain.`))
@@ -21,11 +32,14 @@ const registry = (call: Call) => {
 }
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
 
-function link(call: Call) {
+function link(call: Call): Obj[] {
   const { it, name } = gpo(call)
-  const to = target(call, call.named.target ?? call.loose[call.named.name === undefined && !call.input ? 1 : 0])
+  const to = target(call, call.named.target ?? call.fail('Give -Target.'))
+  if ('linkenabled' in call.named && !/^yes$/i.test(text(call.named.linkenabled))) call.fail('This server makes enabled links only.')
   if (it.links.includes(to)) call.fail(`The GPO '${name}' is already linked to '${to}'.`)
   it.links.push(to)
+  const order = Object.values(call.server.gpos).filter((g) => g.links.includes(to)).length
+  return [{ kind: 'GpLink', ref: name, props: { GpoId: guid(name), DisplayName: name, Enabled: true, Enforced: false, Target: to, Order: order } }]
 }
 
 export const features: [string, string][] = [['AD-Domain-Services', 'Active Directory Domain Services'], ['DHCP', 'DHCP Server'], ['DNS', 'DNS Server'], ['FS-FileServer', 'File Server'], ['Windows-Server-Backup', 'Windows Server Backup']]
@@ -72,7 +86,7 @@ function backUp(call: Call, policy: BackupPolicy) {
 export const policyCmdlets: Cmdlet[] = [
   {
     name: 'Get-GPO', params: ['name'], switches: ['all'], use: 'Get-GPO -All', does: 'Lists the Group Policy objects (GPOs).',
-    run: (call) => ('all' in call.named ? Object.keys(call.server.gpos).map(gpoObj) : [gpoObj(gpo(call).name)]),
+    run: (call) => ('all' in call.named ? Object.keys(call.server.gpos) : [gpo(call).name]).map((n) => gpoObj(call.server, n)),
   },
   {
     name: 'New-GPO', params: ['name', 'comment'], use: 'New-GPO -Name <name>', does: 'Creates an empty GPO. It does nothing until it is linked.',
@@ -80,8 +94,8 @@ export const policyCmdlets: Cmdlet[] = [
       const name = text(call.named.name ?? call.loose[0])
       if (!name) call.fail('Give -Name.')
       if (gpoName(call, name)) call.fail(`A GPO with the name '${name}' already exists.`)
-      call.server.gpos[name] = { links: [], values: [] }
-      return [gpoObj(name)]
+      call.server.gpos[name] = { links: [], values: [], comment: text(call.named.comment) }
+      return [gpoObj(call.server, name)]
     },
   },
   { name: 'New-GPLink', params: ['name', 'target', 'linkenabled'], use: 'New-GPLink -Name <gpo> -Target <unit>', does: 'Links a GPO to a unit or the domain, so that it applies there.', run: link },
@@ -102,7 +116,7 @@ export const policyCmdlets: Cmdlet[] = [
       if (!/^(dword|qword|string|expandstring|multistring|binary)$/i.test(type)) call.fail('-Type is DWord, String, ExpandString, MultiString, QWord or Binary.')
       it.values = it.values.filter((v) => !(same(v.key, key) && same(v.name, valueName)))
       it.values.push({ key, name: valueName, type, value: text(call.named.value) })
-      return [gpoObj(name)]
+      return [gpoObj(call.server, name)]
     },
   },
   {
@@ -111,7 +125,14 @@ export const policyCmdlets: Cmdlet[] = [
       const { it } = gpo(call), key = registry(call)
       const found = it.values.filter((v) => same(v.key, key) && (!('valuename' in call.named) || same(v.name, text(call.named.valuename))))
       if (!found.length) call.fail('The GPO has no registry settings under that key.')
-      return found.map((v): Obj => ({ kind: 'GpRegistry', ref: v.name, props: { KeyPath: v.key, ValueName: v.name, Type: v.type, Value: v.value } }))
+      return found.map((v): Obj => {
+        const [hive, ...path] = v.key.split('\\')
+        const machine = /^hklm$/i.test(hive), type = ['DWord', 'QWord', 'String', 'ExpandString', 'MultiString', 'Binary'].find((t) => same(t, v.type))!
+        return {
+          kind: 'GpRegistry', ref: v.name,
+          props: { KeyPath: path.join('\\'), FullKeyPath: `${machine ? 'HKEY_LOCAL_MACHINE' : 'HKEY_CURRENT_USER'}\\${path.join('\\')}`, Hive: machine ? 'LocalMachine' : 'CurrentUser', PolicyState: 'Set', Value: v.value, Type: type, ValueName: v.name, HasValue: true },
+        }
+      })
     },
   },
   {
@@ -120,7 +141,8 @@ export const policyCmdlets: Cmdlet[] = [
       const at = target(call, call.named.target ?? call.loose[0])
       const linked = (unit: string) => Object.entries(call.server.gpos).filter(([, g]) => g.links.includes(unit)).map(([n]) => n)
       const above = at === ROOT ? [] : linked(ROOT)
-      return [{ kind: 'GpInheritance', ref: at, props: { Path: at, GpoLinks: linked(at), InheritedGpoLinks: [...linked(at), ...above] } }]
+      const unit = /^OU=([^,]+)/.exec(at)?.[1]
+      return [{ kind: 'GpInheritance', ref: at, props: { ContainerName: unit ?? 'corp', ContainerType: unit ? 'OU' : 'Domain', Path: at, GpoInheritanceBlocked: 'No', GpoLinks: linked(at), InheritedGpoLinks: [...linked(at), ...above] } }]
     },
   },
   {

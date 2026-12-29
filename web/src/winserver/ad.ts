@@ -2,10 +2,23 @@
 import { DOMAIN, ROOT, USERS, dnOf, findGroup, findUser, type Group, type Scope, type Server, type User } from './model'
 import { many, matches, text, type Call, type Cmdlet, type Obj, type Value } from './shell'
 
+/** Made from the object's own id, so it stays the same from one command to the next. */
+const hex = (seed: string, length: number) => {
+  let out = ''
+  for (let part = 0; out.length < length; part++) {
+    let hash = 2166136261 ^ part
+    for (const c of seed) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619)
+    out += (hash >>> 0).toString(16).padStart(8, '0')
+  }
+  return out.slice(0, length)
+}
+export const guid = (id: string) => hex(id, 32).replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-')
+const sid = (id: string) => `S-1-5-21-1004336348-1177238915-682003330-${1000 + (parseInt(hex(id, 6), 16) % 90000)}`
+
 const userProps = (s: Server, u: User, extra: string[] = []): Obj => {
   const all: Record<string, unknown> = {
-    DistinguishedName: dnOf(u), Enabled: u.enabled, GivenName: u.given, Name: u.name, ObjectClass: 'user', ObjectGUID: u.id,
-    SamAccountName: u.sam, Surname: u.surname, UserPrincipalName: u.upn,
+    DistinguishedName: dnOf(u), Enabled: u.enabled, GivenName: u.given, Name: u.name, ObjectClass: 'user', ObjectGUID: guid(u.id),
+    SamAccountName: u.sam, SID: sid(u.id), Surname: u.surname, UserPrincipalName: u.upn,
   }
   const more: Record<string, unknown> = {
     Department: u.department, Title: u.title, Description: u.description, DisplayName: u.name, LockedOut: u.locked,
@@ -16,8 +29,17 @@ const userProps = (s: Server, u: User, extra: string[] = []): Obj => {
 }
 const groupObj = (g: Group): Obj => ({
   kind: 'ADGroup', ref: g.name,
-  props: { DistinguishedName: dnOf(g), GroupCategory: 'Security', GroupScope: g.scope, Name: g.name, ObjectClass: 'group', SamAccountName: g.name },
+  props: { DistinguishedName: dnOf(g), GroupCategory: 'Security', GroupScope: g.scope, Name: g.name, ObjectClass: 'group', ObjectGUID: guid(g.name), SamAccountName: g.name, SID: sid(g.name) },
 })
+/** An account or group as the two membership cmdlets list it. */
+const listed = (s: Server, name: string): Obj => {
+  const u = findUser(s, name), g = u ? undefined : findGroup(s, name)!
+  const id = u?.id ?? g!.name
+  return {
+    kind: 'ADMember', ref: name,
+    props: { distinguishedName: dnOf(u ?? g!), name: u?.name ?? g!.name, objectClass: u ? 'user' : 'group', objectGUID: guid(id), SamAccountName: u?.sam ?? g!.name, SID: sid(id) },
+  }
+}
 
 const noObject = (call: Call, who: string) => call.fail(`Cannot find an object with identity: '${who}' under: '${ROOT}'.`)
 
@@ -168,10 +190,7 @@ export const adCmdlets: Cmdlet[] = [
     name: 'Get-ADGroupMember', params: ['identity'], switches: ['recursive'], use: 'Get-ADGroupMember <group>', does: 'Lists who is in a group.',
     run(call) {
       const g = oneGroup(call, call.named.identity ?? call.loose[0] ?? call.input?.[0])
-      return g.members.map((m): Obj => {
-        const u = findUser(call.server, m), inner = findGroup(call.server, m)
-        return { kind: 'ADMember', ref: m, props: { name: u?.name ?? inner!.name, objectClass: u ? 'user' : 'group', SamAccountName: m } }
-      })
+      return g.members.map((m) => listed(call.server, m))
     },
   },
   ...(['Add', 'Remove'] as const).map((verb): Cmdlet => ({
@@ -183,6 +202,7 @@ export const adCmdlets: Cmdlet[] = [
       for (const each of given.map((v) => member(call, v))) {
         const inner = findGroup(call.server, each)
         if (verb === 'Add' && inner && g.scope === 'Global' && inner.scope !== 'Global') call.fail('A global group cannot have a domain local or universal group as a member.')
+        if (verb === 'Add' && inner && g.scope === 'Universal' && inner.scope === 'DomainLocal') call.fail('A universal group cannot have a domain local group as a member.')
         g.members = verb === 'Add' ? [...g.members.filter((m) => m !== each), each] : g.members.filter((m) => m !== each)
       }
     },
@@ -200,7 +220,10 @@ export const adCmdlets: Cmdlet[] = [
   })),
   {
     name: 'Get-ADPrincipalGroupMembership', params: ['identity'], use: 'Get-ADPrincipalGroupMembership <user>', does: 'Lists the groups an account is in.',
-    run: (call) => users(call).flatMap((u) => call.server.groups.filter((g) => g.members.includes(u.sam)).map(groupObj)),
+    run: (call) => users(call).flatMap((u) => call.server.groups.filter((g) => g.members.includes(u.sam)).map((g): Obj => {
+      const { distinguishedName, ...rest } = listed(call.server, g.name).props
+      return { kind: 'ADMember', ref: g.name, props: { distinguishedName, GroupCategory: 'Security', GroupScope: g.scope, ...rest } }
+    })),
   },
   {
     name: 'Get-ADOrganizationalUnit', params: ['identity', 'filter'], use: 'Get-ADOrganizationalUnit -Filter *', does: 'Lists the organizational units (folders for accounts).',
@@ -212,11 +235,12 @@ export const adCmdlets: Cmdlet[] = [
     },
   },
   {
-    name: 'New-ADOrganizationalUnit', params: ['name', 'path'], switches: ['protectedfromaccidentaldeletion'], use: 'New-ADOrganizationalUnit <name> -Path <unit>', does: 'Creates an organizational unit.',
+    name: 'New-ADOrganizationalUnit', params: ['name', 'path', 'protectedfromaccidentaldeletion'], use: 'New-ADOrganizationalUnit <name> -Path <unit>', does: 'Creates an organizational unit.',
     run(call) {
       const name = text(call.named.name ?? call.loose[0])
       const under = 'path' in call.named && text(call.named.path).toLowerCase() !== ROOT.toLowerCase() ? container(call, call.named.path) : ROOT
       if (!name) call.fail('Give -Name.')
+      if (call.named.protectedfromaccidentaldeletion === '') call.fail("Missing an argument for parameter 'ProtectedFromAccidentalDeletion'. It takes $true or $false.")
       if (call.server.ous.some((o) => o.toLowerCase() === `ou=${name},${under}`.toLowerCase())) call.fail('An attempt was made to add an object to the directory with a name that is already in use')
       call.server.ous.push(`OU=${name},${under}`)
     },
@@ -229,7 +253,7 @@ export const adCmdlets: Cmdlet[] = [
       // Move-ADObject knows objects by distinguished name or GUID only, not by account name.
       const found = given === undefined ? (call.input ?? []).map((o) => o.ref) : many(given).map(text)
       for (const name of found) {
-        const target = [...call.server.users, ...call.server.groups].find((o) => dnOf(o).toLowerCase() === name.toLowerCase() || ('sam' in o && (o.id === name || (given === undefined && o.sam === name))) || (given === undefined && o.name === name))
+        const target = [...call.server.users, ...call.server.groups].find((o) => dnOf(o).toLowerCase() === name.toLowerCase() || ('sam' in o && (guid(o.id) === name || (given === undefined && o.sam === name))) || (given === undefined && o.name === name))
           ?? call.server.computers.find((c) => c.name === name)
         if (!target) noObject(call, name)
         target!.ou = to
@@ -249,10 +273,10 @@ export const adCmdlets: Cmdlet[] = [
     run(call) {
       if (!('filter' in call.named)) call.fail('Give -Filter.')
       const deleted = ('includedeletedobjects' in call.named ? call.server.deleted : []).map(({ user }): Obj => ({
-        kind: 'ADObject', ref: user.id,
-        props: { Deleted: true, DistinguishedName: `CN=${user.name}\\0ADEL:${user.id},CN=Deleted Objects,${ROOT}`, Name: `${user.name} DEL:${user.id}`, ObjectClass: 'user', ObjectGUID: user.id, SamAccountName: user.sam, isDeleted: true },
+        kind: 'ADObject', ref: guid(user.id),
+        props: { Deleted: true, DistinguishedName: `CN=${user.name}\\0ADEL:${guid(user.id)},CN=Deleted Objects,${ROOT}`, Name: `${user.name} DEL:${guid(user.id)}`, ObjectClass: 'user', ObjectGUID: guid(user.id), SamAccountName: user.sam, isDeleted: true },
       }))
-      const live = call.server.users.map((u): Obj => ({ kind: 'ADObject', ref: u.sam, props: { DistinguishedName: dnOf(u), Name: u.name, ObjectClass: 'user', ObjectGUID: u.id, SamAccountName: u.sam, isDeleted: false } }))
+      const live = call.server.users.map((u): Obj => ({ kind: 'ADObject', ref: u.sam, props: { DistinguishedName: dnOf(u), Name: u.name, ObjectClass: 'user', ObjectGUID: guid(u.id), SamAccountName: u.sam, isDeleted: false } }))
       return [...live, ...deleted].filter((o) => matches(o, text(call.named.filter), (w) => w))
     },
   },
@@ -263,7 +287,7 @@ export const adCmdlets: Cmdlet[] = [
       const names = given === undefined ? (call.input ?? []).map((o) => o.ref) : many(given).map(text)
       if (!names.length) call.fail('Say which deleted object, by -Identity or through a pipe.')
       for (const name of names) {
-        const found = call.server.deleted.find((d) => name === d.user.id || name.includes(`DEL:${d.user.id},`))
+        const found = call.server.deleted.find((d) => name === guid(d.user.id) || name.includes(`DEL:${guid(d.user.id)},`))
         if (!found) call.fail(`Cannot find a deleted object with identity: '${name}'.`)
         const { user, groups } = found!
         if ('targetpath' in call.named) user.ou = container(call, call.named.targetpath)

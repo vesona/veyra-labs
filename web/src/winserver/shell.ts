@@ -4,11 +4,14 @@
  * reader as the other Windows consoles (../site/psline.ts).
  */
 import { args, list, notRecognized, parse, typedName, type Statement } from '../site/psline'
-import { cmdlet as named } from './cmdlets'
+import { cmdlet as named, positions } from './cmdlets'
 import type { Server } from './model'
 
-/** One object in a pipe: what kind it is, what it stands for, and what it shows. */
-export type Obj = { kind: string; ref: string; props: Record<string, unknown>; secure?: string }
+/**
+ * One object in a pipe: what kind it is, what it stands for, and what it shows. A view names the columns of the usual
+ * table when that is not every property; a heading is printed above it.
+ */
+export type Obj = { kind: string; ref: string; props: Record<string, unknown>; secure?: string; view?: string[]; heading?: string }
 export type Secure = { secure: string }
 export type Value = string | boolean | number | Secure | Obj | Value[] | undefined
 
@@ -51,7 +54,7 @@ export const prompt = 'PS C:\\>'
 
 /** How each kind of object is shown when the pipe does not choose: a table of these, or a list of everything. */
 const views: Record<string, string[] | 'list'> = {
-  ADGroup: 'list', ADUser: 'list', ADObject: 'list',
+  ADGroup: 'list', ADMember: 'list', ADUser: 'list', ADObject: 'list',
 }
 
 const isObj = (v: Value): v is Obj => typeof v === 'object' && !!v && 'kind' in v
@@ -167,12 +170,23 @@ function pipeline(session: Session, stages: Statement): Obj[] {
   return printed ? [] : input ?? []
 }
 
+/** The parameters that a piped object can fill. */
+const piped = ['identity', 'name', 'policy', 'target', 'scopeid']
+
 function invoke(session: Session, name: string, typed: string, rest: string[], input?: Obj[]): Obj[] {
   const cmdlet = named(name)
   if (!cmdlet) throw new Failed(`${notRecognized(typed)}\nType man for the commands this server knows.`)
   const fail = (message: string): never => { throw new Failed(`${cmdlet.name} : ${message}`) }
   const given = args(rest, cmdlet.params.map((p) => p.toLowerCase()), (cmdlet.switches ?? []).map((s) => s.toLowerCase()))
   if (given.unknown) fail(`A parameter cannot be found that matches parameter name '${given.unknown}'.`)
+  // Words given without a parameter name fill the cmdlet's positions in order. What a pipe brings fills the first.
+  const order = positions[cmdlet.name]
+  if (order) {
+    const open = order.filter((p, i) => !(p in given.named) && !(i === 0 && input && piped.includes(p)))
+    if (given.loose.length > open.length) fail(`A positional parameter cannot be found that accepts argument '${given.loose[open.length]}'.`)
+    given.loose.forEach((word, i) => { given.named[open[i]] = word })
+    given.loose = []
+  }
   const whatIf = given.whatIf
   const call: Call = {
     server: whatIf ? structuredClone(session.server) : session.server,
@@ -231,8 +245,10 @@ function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: str
   if (!objects.length) return
   if (objects.every((o) => o.kind === 'Text')) { session.out.push(...objects.map((o) => o.ref)); return }
   const view = views[objects[0].kind]
-  const names = only.length ? only : Object.keys(objects[0].props).filter((k) => !all || k)
-  const form = as ?? (view === 'list' || names.length > 5 ? 'list' : 'table')
+  const usual = !only.length && !all && as !== 'list' ? objects[0].view : undefined
+  const names = only.length ? only : usual ?? Object.keys(objects[0].props)
+  const form = as ?? (usual ? 'table' : view === 'list' || names.length > 5 ? 'list' : 'table')
+  if (objects[0].heading) session.out.push('', objects[0].heading)
   const rows = objects.map((o) => names.map((n) => text(prop(o, n))))
   const titles = names.map((n) => Object.keys(objects[0].props).find((k) => k.toLowerCase() === n.toLowerCase()) ?? n)
   if (form === 'list') {

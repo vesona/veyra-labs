@@ -47,3 +47,19 @@ test('sc.exe changes a service and wants its space', () => {
   const fixed = typed('sc.exe config ClinicStock start= auto', 'sc.exe start ClinicStock')
   expect(fixed.site.devices.server.services!.ClinicStock).toEqual({ state: 'running', start: 'auto' })
 })
+
+test('files are listed, sorted and searched as the disk lesson does it', () => {
+  const big = typed('Get-ChildItem C:\\ -Recurse -File | Sort-Object Length -Descending | Select-Object -First 1').out
+  expect(big).toContain('handover.txt')
+  expect(big).not.toContain('stock.csv')
+  expect(typed('Get-ChildItem C:\\ -Directory').out).toContain('Shares')
+  expect(typed('Get-Content C:\\Stock\\stock.csv | Select-String gauze').out).toBe('gauze swabs,A1,240')
+  expect(typed('Get-Content C:\\Stock\\stock.csv -Tail 1').out).toBe('sharps bins,B3,7')
+})
+
+test('events and firewall rules can be filtered, and > is refused plainly', () => {
+  expect(typed('Get-WinEvent -LogName Security | Where-Object Id -eq 4625').out).not.toContain('4725')
+  expect(typed('Get-NetFirewallRule -DisplayName File*').out).toContain('SMB-In')
+  expect(typed('Get-Service > C:\\x.txt').out).toContain('does not simulate writing output')
+  expect(typed('Get-LocalUser jmorgan | Format-List *').out).toMatch(/SID +: S-1-5-21-/)
+})

@@ -1,0 +1,5 @@
+{
+  "unsafe": [
+    {"name": "only the password unlocked", "fails": ["current"], "run": ["sudo passwd -u labuser"]}
+  ]
+}

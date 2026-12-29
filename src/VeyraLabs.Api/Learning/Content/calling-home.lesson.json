@@ -60,9 +60,9 @@
       "prompt": "What else can ask at a steady pace?",
       "answer": "A software update check",
       "wrong": [
-        "A password typed wrong once",
-        "A renamed folder",
-        "A printed document"
+        "A person browsing the web",
+        "A one-time software install",
+        "A single typed-in web address"
       ],
       "why": "Many harmless programs poll on a timer."
     },

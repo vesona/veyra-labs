@@ -1,0 +1,5 @@
+{
+  "unsafe": [
+    {"name": "program writable by everyone", "fails": ["guarded"], "run": ["sudo chmod 777 /opt/veyralab/inventory/server.py && sudo systemctl restart veyra-inventory"]}
+  ]
+}

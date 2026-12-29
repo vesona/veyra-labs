@@ -21,7 +21,8 @@
       "id": "group",
       "type": "lab_user_in_group",
       "label": "labuser is in the labops group"
-    }
+    },
+    { "id": "no-admin", "type": "not_admin", "label": "labuser is not made an administrator", "args": { "user": "labuser" }, "collateral": true }
   ],
   "hints": [
     "Team access usually comes from a group. Check which groups labuser is in.",

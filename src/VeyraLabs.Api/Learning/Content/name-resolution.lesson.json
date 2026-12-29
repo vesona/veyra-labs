@@ -24,7 +24,7 @@
         {
           "command": "getent hosts db.example.internal",
           "output": "192.0.2.50      db.example.internal",
-          "note": "An answer that follows the same order a program would, following the same order."
+          "note": "`getent` looks the name up in the same order a program would."
         },
         {
           "command": "grep db.example.internal /etc/hosts",

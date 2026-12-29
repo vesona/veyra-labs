@@ -49,7 +49,7 @@
         {
           "command": "su - labuser",
           "output": "Your account has expired; please contact your system administrator.\nsu: Authentication failure",
-          "note": "From the same account. After fixing the date, the shell would still refuse."
+          "note": "Trying to sign in as that account. After fixing the date, the shell would still refuse."
         }
       ]
     }

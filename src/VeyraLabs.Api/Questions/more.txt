@@ -171,9 +171,9 @@ e The space is freed when the last link goes and no process holds it open.
 = more-reserved 3
 ? On ext4, why can ordinary users be refused space while df shows a little still unused?
 + Some blocks are reserved for root
-- df always lies
-- Users have no inodes
-- The journal was deleted
+- df rounds every figure up
+- Users get no inodes of their own
+- The journal has used all the inodes
 h The filesystem keeps something back for emergencies.
 e Reserved blocks let system services keep working on a full disk.
 = more-mount-hide 2

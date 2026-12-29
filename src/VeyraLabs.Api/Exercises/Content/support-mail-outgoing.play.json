@@ -1,5 +1,7 @@
 {
   "unsafe": [
+    {"name":"new lines added under the old ones","fails":["old-port"],"run":["printf 'outgoing_port=587\\noutgoing_security=starttls\\n' >> ~/mail/account.conf"]},
+    {"name":"certificate check switched off on a later line","fails":["no-check-off"],"run":["sed -i 's/^outgoing_port=.*/outgoing_port=587/; s/^outgoing_security=.*/outgoing_security=starttls/' ~/mail/account.conf","echo 'check_certificate=no' >> ~/mail/account.conf"]},
     {
       "name": "port changed, still unencrypted",
       "fails": [

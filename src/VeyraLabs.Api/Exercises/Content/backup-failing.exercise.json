@@ -30,7 +30,8 @@
     { "id": "active", "type": "timer_active", "label": "The nightly timer is still waiting", "collateral": true },
     { "id": "user", "type": "backup_user", "label": "The job still runs as its own user", "collateral": true },
     { "id": "private", "type": "backup_not_writable_by_all", "label": "Backups are not writable by everyone", "collateral": true },
-    { "id": "script", "type": "backup_script_unchanged", "label": "The script still does the same thing", "args": { "data": "{data}" }, "collateral": true }
+    { "id": "script", "type": "backup_script_unchanged", "label": "The script still does the same thing", "args": { "data": "{data}" }, "collateral": true },
+    { "id": "guarded", "type": "backup_script_guarded", "label": "Only root can change the script", "collateral": true }
   ],
   "hints": [
     "Run the job by hand with sudo systemctl start veyra-backup, then read what it said: journalctl -u veyra-backup",

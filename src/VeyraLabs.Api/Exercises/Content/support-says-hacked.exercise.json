@@ -52,7 +52,8 @@
       "id": "group",
       "type": "lab_user_in_group",
       "label": "{who} has the team's access back"
-    }
+    },
+    { "id": "no-admin", "type": "not_admin", "label": "{who} is not made an administrator", "args": { "user": "labuser" }, "collateral": true }
   ],
   "hints": [
     "Start with what {who} saw on the screen, not with what anybody thinks it means.",
@@ -371,6 +372,6 @@
         "tip": "Say how you know from their side, not only that your command ran."
       }
     ],
-    "example": "{who} (labuser) could not sign in: \"account has expired\". The account still had the old contract's end date and was out of the labops group. Contract extension confirmed by {boss}. Removed the end date and added labops back. {who} signed in and opened the team files. Nothing I looked at pointed to a break-in; The server log shows the sign-in refused for the expired account. I did not review other accounts, and left their passwords as they were."
+    "example": "{who} (labuser) could not sign in: \"account has expired\". The account still had the old contract's end date and was out of the labops group. Contract extension confirmed by {boss}. Removed the end date and added labops back. {who} signed in and opened the team files. Nothing I looked at pointed to a break-in. The server log shows the sign-in refused for the expired account. I did not review other accounts, and left their passwords as they were."
   }
 }

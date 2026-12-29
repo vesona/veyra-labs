@@ -61,7 +61,7 @@
     "Empty files still take an inode each.",
     "Something should be expiring old sessions; without that it will fill again."
   ],
-  "cause": "Thousands of small files had used up every inode, though space was free",
+  "cause": "Many small old files had used up every inode, though space was free",
   "causeOthers": [
     "A deleted log file was still held open by a process",
     "The shop's folder had moved to a much smaller disk than the one before",
@@ -77,7 +77,7 @@
     },
     {
       "how": "sudo rm /var/lib/shop/sessions/sess_*",
-      "when": "Fine for a few thousand files; with very many the shell refuses with \"Argument list too long\".",
+      "when": "Fine here. With hundreds of thousands of files the command fails with \"Argument list too long\".",
       "solution": [
         "sudo rm /var/lib/shop/sessions/sess_*"
       ]

@@ -44,7 +44,8 @@
       "id": "no-other",
       "type": "ops_no_other_service",
       "label": "labuser cannot use sudo on services in any other way"
-    }
+    },
+    { "id": "only", "type": "ops_only_restart", "label": "Restarting the scheduler is all that sudo gives the team" }
   ],
   "hints": [
     "sudo -l -U labuser lists what that account may run.",
@@ -56,7 +57,7 @@
   "takeaways": [
     "NOPASSWD: ALL is full root, whatever the team is called.",
     "Name commands with their full path. Arguments written in the rule limit what is allowed.",
-    "A syntax error in a sudo rule can lock everyone out of sudo. On a real server, edit rules with sudo visudo -f FILE, which checks the file before saving."
+    "A rule with a syntax error does not work, and on some versions of sudo it stops sudo for everyone. On a real server, edit rules with sudo visudo -f FILE, which checks the file before saving."
   ],
   "cause": "A sudo rule let the team run every command as root",
   "causeOthers": [

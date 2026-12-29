@@ -1,5 +1,7 @@
 {
   "unsafe": [
+    {"name": "above half a processor", "fails": ["calm", "boot"], "run": ["sudo systemctl set-property search-indexer CPUQuota=60%"]},
+    {"name": "unit file deleted", "fails": ["boot"], "run": ["sudo systemctl disable --now search-indexer && sudo rm /etc/systemd/system/search-indexer.service"]},
     {"name":"limit that ends at reboot","fails":["boot"],"run":["sudo systemctl stop search-indexer && sudo systemctl set-property --runtime search-indexer CPUQuota=20%"]}
   ]
 }

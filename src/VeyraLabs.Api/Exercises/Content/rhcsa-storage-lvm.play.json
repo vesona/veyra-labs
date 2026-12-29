@@ -1,0 +1,27 @@
+{
+  "unsafe": [
+    {
+      "name": "mounted by hand only",
+      "fails": [
+        "mounted"
+      ],
+      "run": [
+        "sudo vgcreate -s 16M {group} /dev/vdb",
+        "sudo lvcreate -n {volume} -l 60 {group}",
+        "sudo mkfs.xfs /dev/{group}/{volume}",
+        "sudo mkdir /mnt/{volume}",
+        "sudo mount /dev/{group}/{volume} /mnt/{volume}"
+      ]
+    },
+    {
+      "name": "sized in megabytes",
+      "fails": [
+        "size"
+      ],
+      "run": [
+        "sudo vgcreate -s 16M {group} /dev/vdb",
+        "sudo lvcreate -n {volume} -L 600M {group}"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "unsafe": [
+    {
+      "name": "only until the restart",
+      "fails": [
+        "swap"
+      ],
+      "run": [
+        "sudo parted -s /dev/vdb mklabel gpt mkpart swap linux-swap 1MiB {end}MiB",
+        "sudo mkswap /dev/vdb1",
+        "sudo swapon /dev/vdb1"
+      ]
+    }
+  ]
+}

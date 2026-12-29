@@ -1,0 +1,21 @@
+{
+  "unsafe": [
+    {
+      "name": "an MBR table",
+      "fails": [
+        "gpt"
+      ],
+      "run": [
+        "printf 'o\\nn\\np\\n\\n\\n+{size}G\\nw\\n' | sudo fdisk /dev/vdb"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "with parted",
+      "run": [
+        "sudo parted -s /dev/vdb mklabel gpt mkpart data 1MiB {size}GiB mkpart swap linux-swap {size}GiB {end}MiB"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "rhcsa-files-ext4",
+  "os": "rocky",
+  "version": 1,
+  "title": "An ext4 volume for logs",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage",
+    "files",
+    "lvm"
+  ],
+  "ticket": "Make a volume group vglogs on /dev/vdc and in it a {mib} MiB logical volume lvlogs. Format it as ext4 and mount it on /srv/logs at every start. This is graded after a restart, as in the exam.",
+  "variables": {
+    "mib": [
+      "500",
+      "600",
+      "700"
+    ],
+    "max": [
+      "504",
+      "604",
+      "704"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "size",
+      "type": "rhcsa_storage_lv",
+      "label": "The volume lvlogs is {mib} MiB",
+      "args": {
+        "group": "vglogs",
+        "volume": "lvlogs",
+        "min": "{mib}",
+        "max": "{max}"
+      }
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "ext4 on lvlogs is mounted on /srv/logs after a restart",
+      "args": {
+        "folder": "/srv/logs",
+        "fs": "ext4",
+        "device": "vglogs/lvlogs"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Make an ext4 filesystem on a logical volume"
+  ],
+  "hints": [
+    "The order is: volume group, logical volume, filesystem, mount point, fstab.",
+    "vgcreate can take an empty disk directly.",
+    "mkfs.ext4 makes the filesystem. The fstab type must say ext4.",
+    "sudo vgcreate vglogs /dev/vdc; sudo lvcreate -n lvlogs -L {mib}M vglogs; sudo mkfs.ext4 /dev/vglogs/lvlogs; sudo mkdir -p /srv/logs; add /dev/vglogs/lvlogs /srv/logs ext4 defaults 0 0 to /etc/fstab; sudo mount -a."
+  ],
+  "rootCause": "Nothing was broken: the same path as for XFS, with another filesystem.",
+  "takeaways": [
+    "A volume's device name is stable, so fstab may use it as well as the UUID."
+  ],
+  "cause": "An ext4 volume for logs",
+  "solution": [
+    "sudo vgcreate vglogs /dev/vdc",
+    "sudo lvcreate -n lvlogs -L {mib}M vglogs",
+    "sudo mkfs.ext4 /dev/vglogs/lvlogs",
+    "sudo mkdir -p /srv/logs",
+    "echo '/dev/vglogs/lvlogs /srv/logs ext4 defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo mount -a"
+  ]
+}

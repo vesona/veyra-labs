@@ -100,9 +100,11 @@ const shown = (show: Show, all: [string, string][][], columns: string[]) => {
 }
 
 const expiry = (site: Site, a: Account) => (a.expires === undefined ? '' : expired(site, a.name) ? '(a date that has passed)' : new Date(a.expires).toISOString().slice(0, 10))
+/** Administrator's ends in 500, as on every Windows computer. The others keep a number of their own. */
+const sid = (name: string) => `S-1-5-21-2109488731-1650183427-907316532-${isBuiltIn(name) ? 500 : 1001 + ([...name].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 0) % 8000)}`
 const userRows = (site: Site, some: Account[]) => some.map((a): [string, string][] => [
   ['AccountExpires', expiry(site, a)], ['Description', ''], ['Enabled', a.enabled ? 'True' : 'False'], ['FullName', ''],
-  ['PasswordRequired', 'True'], ['Name', a.name], ['PrincipalSource', 'Local'], ['ObjectClass', 'User'],
+  ['PasswordRequired', 'True'], ['SID', sid(a.name)], ['Name', a.name], ['PrincipalSource', 'Local'], ['ObjectClass', 'User'],
 ])
 const users = (site: Site, some: Account[], show: Show = {}) => shown(show, userRows(site, some), ['Name', 'Enabled', 'Description'])
 
@@ -258,11 +260,13 @@ function command(site: Site, words: string[], show: Show, vars: Record<string, s
   }
   const given = args(rest, spec[0], spec[1])
   if (given.unknown) return fail(`A parameter cannot be found that matches parameter name '${given.unknown}'.`)
-  const result: Shell = name in fileParams ? { vars, ...fileCommand(site, name, given, cwd, fail) }
+  const result: Shell & { rows?: [string, string][][]; columns?: string[]; lines?: string[] } = name in fileParams ? { vars, ...fileCommand(site, name, given, cwd, fail) }
     : name in firewallParams ? { vars, ...firewallCommand(site, name, given, fail) }
     : name in taskParams ? { vars, ...taskCommand(site, name, given, fail, run) }
     : name in diskParams ? { vars, ...diskCommand(site, name, given, fail) }
     : name in netParams ? { vars, ...netCommand(site, name, given, fail) } : cmdlet(site, name, given, show, vars, say, fail, cwd)
+  if ('rows' in result && result.rows && reshapes(show)) return { ...result, out: shown(show, result.rows, result.columns ?? ['Mode', 'Length', 'Name']) }
+  if ('lines' in result && result.lines && reshapes(show)) return { ...result, out: piped(show, result.lines) }
   if (given.whatIf && (result.site !== site || result.pending)) return say([`What if: Performing the operation "${title}" on target "${given.named.name ?? given.loose[0] ?? ''}".`])
   return result
 }
@@ -277,6 +281,17 @@ function commands(rest: string[]) {
   }).sort()
   return known.length ? table(['CommandType', 'Name'], known.map((n) => ['Cmdlet', n])) : ['This server knows no command like that.']
 }
+
+/** A file's lines after Select-String, Select-Object -First or -Last, and Measure-Object. */
+function piped(show: Show, lines: string[]) {
+  if (show.where || show.sort || show.only || show.expand || show.as) return ['This server simulates only Select-String, Select-Object -First or -Last and Measure-Object after Get-Content.']
+  used.add(show)
+  const found = show.match === undefined ? lines : lines.filter((line) => wildcardless(show.match!, line))
+  const head = show.first === undefined && show.last === undefined ? found
+    : [...found.slice(0, show.first ?? 0), ...found.slice(Math.max(show.first ?? 0, found.length - (show.last ?? 0)))]
+  return show.count ? (show.count === 'number' ? [String(head.length)] : ['', `Count : ${head.length}`, '']) : head
+}
+const wildcardless = (pattern: string, line: string) => { try { return new RegExp(pattern, 'i').test(line) } catch { return false } }
 
 const member = ['group', 'name', 'member']
 /** Each command's parameters that take a value, and its switches. */
@@ -343,6 +358,8 @@ function cmdlet(site: Site, name: string, { named, loose }: Args, show: Show, va
   }
 
   if (name === 'get-acl') {
+    // It is a list already, so asking for one changes nothing and needs no note.
+    if (show.as === 'list' && !show.only) used.add(show)
     const path = fullPath(named.path ?? loose[0] ?? '.', cwd)
     if (path.toLowerCase() !== FOLDER.toLowerCase()) return fail(`Only ${FOLDER} has permissions to read on this server.`)
     return say(listed([[['Path', FOLDER], ['Owner', 'BUILTIN\\Administrators'],
@@ -359,6 +376,7 @@ function cmdlet(site: Site, name: string, { named, loose }: Args, show: Show, va
     const ids = named.instanceid ?? /\bid\s*=\s*([\d,\s]+)/i.exec(named.filterhashtable ?? '')?.[1]
     const wanted = ids && list(ids).join(' ').split(/[,\s]+/).filter(Boolean).map(Number)
     const found = kept.filter(([id]) => !wanted || wanted.includes(id)).slice(0, Number(named.maxevents ?? named.newest) || 20)
+    if (found.length && reshapes(show)) return say(shown(show, found.map(([id, message]) => [['Id', String(id)], ['Message', message]]), ['Id', 'Message']))
     return found.length ? say(table(['Id', 'Message'], found.map(([id, message]) => [String(id), message]))) : fail('No events were found that match the specified selection criteria.')
   }
 

@@ -67,7 +67,7 @@ export function parse(line: string): Statement[] {
 }
 
 /** What the end of a pipe asks to see. */
-export type Show = { as?: 'list' | 'table'; only?: string[]; sort?: { by: string[]; down: boolean }; first?: number; last?: number; expand?: string; where?: Filter; count?: 'object' | 'number' }
+export type Show = { as?: 'list' | 'table'; only?: string[]; sort?: { by: string[]; down: boolean }; first?: number; last?: number; expand?: string; where?: Filter; count?: 'object' | 'number'; match?: string }
 /** Whether a pipe asked for anything other than the usual view. */
 export const reshapes = (show: Show) => Object.values(show).some((v) => v !== undefined)
 
@@ -92,6 +92,7 @@ export function flatten(stages: Statement): { words: string[]; show: Show } | { 
   }
   let words = stages[0]
   const show: Show = {}
+  if (stages.some((stage) => stage.some((w) => /^\d?>>?/.test(w)))) return { error: 'This server does not simulate writing output to a file with >. Set-Content writes a file.' }
   for (const [name, ...rest] of stages.slice(1)) {
     const values = rest.filter((w) => !w.startsWith('-')).flatMap(list)
     if (name === 'format-list') { show.as = 'list'; if (values.some((v) => v !== '*')) show.only = values }
@@ -121,6 +122,11 @@ export function flatten(stages: Statement): { words: string[]; show: Show } | { 
     } else if (name === 'measure-object') {
       if (rest.length) return { error: 'This server simulates Measure-Object only for counting.' }
       show.count = 'object'
+    } else if (name === 'select-string') {
+      const { named, loose, unknown } = args(rest, ['pattern'], ['simplematch'])
+      const pattern = named.pattern ?? loose[0]
+      if (unknown || !pattern || words[0] !== 'get-content') return { error: 'This server simulates Select-String only as Get-Content <file> | Select-String <text>.' }
+      show.match = 'simplematch' in named ? pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : pattern
     } else if (name === 'out-host' || name === 'out-string' || name === 'more') continue
     else if (takes[words[0]]?.includes(name)) {
       const given = words.slice(1), at = given.findIndex((w) => /^-(name|identity|taskname)$/i.test(w))

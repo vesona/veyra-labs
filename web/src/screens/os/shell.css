@@ -109,6 +109,8 @@
 .os-window .os-primary, .os-dialog .os-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
 .os-window .os-primary:hover:not(:disabled), .os-dialog .os-primary:hover:not(:disabled) { background: #276c62; }
 .os-window :is(input[type='text'], input[type='password'], input[type='search'], input:not([type]), select, textarea):not(.os-window-dark *), .os-dialog input { border: 1px solid #b9c6c3; border-radius: var(--small); background: var(--field); padding: 4px 8px; color: var(--ink-face); }
+/* A look with round fields would turn a tall one into an oval that cuts its text. */
+.os-window textarea:not(.os-window-dark *) { border-radius: min(var(--small), 14px); }
 .os-veil { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: #0d141666; }
 .os-dialog { display: flex; width: min(23rem, 90%); flex-direction: column; gap: 10px; border: 1px solid var(--face-line); border-radius: var(--round); background: var(--face); padding: 16px; color: var(--ink-face); box-shadow: 0 12px 36px #0007; }
 .os-dialog h3 { margin: 0; font-size: 1rem; font-weight: 600; }

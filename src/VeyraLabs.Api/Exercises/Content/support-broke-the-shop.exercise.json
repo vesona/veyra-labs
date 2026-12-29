@@ -60,7 +60,8 @@
   "takeaways": [
     "The last thing somebody did is where you start looking, not proof of the cause.",
     "Somebody who feels blamed tells you less. Thank them, and ask what they saw.",
-    "A filesystem can run out of inodes while it has plenty of space: check df -i as well as df -h."
+    "A filesystem can run out of inodes while it has plenty of space: check df -i as well as df -h.",
+    "On a live shop, delete only old session files, for example with find -mtime +1. A new one may be a customer part way through paying."
   ],
   "cause": "Old files had used every inode, so no new order could be saved",
   "causeOthers": [
@@ -180,6 +181,7 @@
             "try again",
             "try one",
             "try an",
+            "try now",
             "working now",
             "works now"
           ],
@@ -315,7 +317,9 @@
           "went through",
           "checked",
           "verified",
-          "placed"
+          "placed",
+          "tried",
+          "both worked"
         ],
         "tip": "Say how you know from the till, not only that your command ran."
       },

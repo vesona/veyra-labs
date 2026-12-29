@@ -185,7 +185,7 @@
           "text": "Can you try the stock page again now?",
           "answer": "Counts are back. I can see the ten o'clock lorry. Thank you.",
           "notYet": [{ "check": "health", "answer": "Just tried it. \"database unreachable\", same as before." }],
-          "words": ["try it", "try again", "try the", "working now", "works now", "refresh"],
+          "words": ["try it", "try again", "try the", "try now", "working now", "works now", "refresh"],
           "learned": "Lena tried the stock page herself, and it works.",
           "key": true
         }
@@ -315,7 +315,7 @@
           "confirmed",
           "tested",
           "checked",
-          "verified"
+          "verified", "tried", "saw counts", "counts are back"
         ],
         "tip": "Say how you proved it from the user's side, not only that your command ran."
       }

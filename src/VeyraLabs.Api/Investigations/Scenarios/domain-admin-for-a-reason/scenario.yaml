@@ -22,8 +22,8 @@ spec:
       A rule reported a new member of Domain Admins. Work out who was added, who did it, from which computer, and
       whether it needs an incident response.
     background: >-
-      Nothing here was an attack. In the morning the IT administrator signed in from their own computer, gave a
-      colleague administrator rights to cover for them, and signed out.
+      Nothing here was an attack. The company later confirmed: in the morning the IT administrator signed in from
+      their own computer, gave a colleague administrator rights to cover for them, and signed out.
   attack:
     version: "18"
   compatibility:
@@ -74,7 +74,8 @@ spec:
         account: "binding:admin"
         shell: cmd
         commands:
-          - { tool: hostname }
+          - { tool: whoami, args: /groups }
+          - { tool: quser }
           - { tool: net, args: "group \"Domain Admins\" /domain" }
         thinkTime: { dist: lognormal, median: PT25S, sigma: 0.6 }
     - id: add-admin

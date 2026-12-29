@@ -12,7 +12,7 @@ spec:
       hints:
         - { level: 1, text: "Event 4728 on the domain controller. MemberName says who was added." }
     - id: q-account
-      prompt: Which account was signed in when the member was added?
+      prompt: Which account made the change?
       answer: { type: account, ref: administrator }
     - id: q-source-host
       prompt: Which workstation did that session come from?

@@ -27,12 +27,12 @@ spec:
           - { id: n, text: "No: the same requests repeat each morning from one office computer, with no outside sign-in" }
           - { id: p, text: "No: the domain controller granted the tickets" }
     - id: q-follow-up
-      prompt: The alert is closed. What is still worth doing?
+      prompt: Whatever you decided, what should change?
       answer:
         type: singleChoice
         ref: followUp
         options:
-          - { id: a, text: "Move the tool and its service accounts to AES, and give those accounts long passwords" }
+          - { id: a, text: "Move whatever makes these requests to AES, and give the service accounts long passwords" }
           - { id: b, text: Turn the ticket rule off }
           - { id: c, text: Nothing }
           - { id: d, text: Delete the service accounts }

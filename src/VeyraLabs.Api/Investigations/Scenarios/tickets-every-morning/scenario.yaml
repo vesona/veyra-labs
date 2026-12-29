@@ -22,8 +22,8 @@ spec:
       A rule reported many weakly encrypted service tickets. Review the logs and decide whether someone is collecting
       tickets to crack, or whether this is ordinary work.
     background: >-
-      Nothing here was an attack. An old inventory tool on the IT administrator's computer signs in to each service
-      every morning, and it only speaks the old RC4 encryption.
+      Nothing here was an attack. The company later confirmed: an old inventory tool on the IT administrator's
+      computer signs in to each service every morning, and it only speaks the old RC4 encryption.
   attack:
     version: "18"
   compatibility:

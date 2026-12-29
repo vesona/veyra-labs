@@ -19,9 +19,9 @@ spec:
   narrative:
     briefing: >-
       An account locked more than once in one evening. Review the logs and determine where the wrong passwords come
-      from, whether anyone got in, and what should be done.
+      from, and decide what should be done.
     background: >-
-      An IT contractor had opened the office server's remote desktop port to the internet months earlier. Someone
+      The company later confirmed: an IT contractor had opened the office server's remote desktop port to the internet months earlier. Someone
       outside knew one employee's user name and tried passwords for it, one after another. The account locked, the
       lock ran out, and it locked again. No password was right.
   attack:

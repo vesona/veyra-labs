@@ -47,13 +47,13 @@
       "title": "Stopping on failure",
       "text": [
         "`set -e` ends a script when a command fails, with exceptions: commands tested by `if`, `while` or `until`, negated with `!`, on the left side of `&&` or `||`, or earlier in a pipeline (without `pipefail`) do not end it.",
-        "A script's own status is that of the last command it ran. A final `echo done` can hide everything before it. systemd sees only that final number, and marks the service failed if it is not 0. Cron does not report it by default, so the script has to say when something fails."
+        "A script's own status is that of the last command it ran. A final `echo done` can hide everything before it. systemd sees only that final number, and by default marks the service failed if it is not 0. Cron does not report it by default, so the script has to say when something fails."
       ]
     },
     {
       "title": "Finding the mistake in a script",
       "text": [
-        "`bash -n script.sh` reads a script and reports syntax errors without running it. `bash -x script.sh` runs it and prints each line, with variables filled in, before doing it.",
+        "`bash -n script.sh` reads a script and reports syntax errors without running it. `bash -x script.sh` runs it and prints each command, with variables filled in, before doing it.",
         "`set -u` stops a script that uses a variable that was never set, which catches a mistyped name before it turns a path into something else. `trap \"...\" EXIT` runs a command when the script ends, whether it worked or failed (not if it is killed with `SIGKILL`), which is the place to remove temporary files."
       ],
       "walk": [

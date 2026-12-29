@@ -22,7 +22,7 @@
       "title": "YAML: the spaces are the brackets",
       "text": [
         "**YAML** uses indentation instead: what is indented further belongs to the line above it. Things of the same level start in the same column. Indent with spaces, never tabs. A line starting `- ` is one item of a list, `name: value` is a key and its value with a space after the colon, and `#` starts a comment. A short list may also be written on one line, as `[web, db]`.",
-        "A program that cannot read the file refuses all of it, not only the bad line. Its message gives the file, the line and the column. The mistake is at that place or just before it, so read the line above too."
+        "A program that cannot read the file usually refuses all of it, not only the bad line. Its message usually gives the line and the column, and often the file. The mistake is at that place or just before it, so read the line above too."
       ],
       "walk": [
         {
@@ -58,7 +58,7 @@
     {
       "title": "Changing one safely",
       "text": [
-        "Copy the file first. Change one thing, then let a program read it back before anything depends on it: `jq .` for JSON, or the check command of the program that owns the file, such as `netplan generate`. The check changes nothing on the running system. For netplan, `sudo netplan apply` does that.",
+        "Copy the file first. Change one thing, then let a program read it back before anything depends on it: `jq .` for JSON, or the check command of the program that owns the file, such as `netplan generate`. `jq .` changes nothing. `netplan generate` writes files for the network service but does not put them into force: `sudo netplan apply` does that.",
         "A file can be perfectly formed and still wrong. The check tells you it can be read, not that it says what you meant."
       ]
     }

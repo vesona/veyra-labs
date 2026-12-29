@@ -35,7 +35,7 @@
       "title": "The network in between",
       "text": [
         "A VM can be **bridged** (it appears on your network as its own machine), behind **NAT** (it reaches out through the host, and others cannot reach in on their own), or **host-only** (it talks to the host and to other VMs on that network, not to the outside). For anything risky, use an isolated network that cannot reach the host either, or no network at all.",
-        "A container usually sits behind NAT too, and a port must be **published** to be reached: the host's port is passed to the container's. Docker publishes on **every** network the host is on unless you name an address such as `127.0.0.1`, so publish a database with care."
+        "A container usually sits behind NAT too, and a port must be **published** to be reached from other computers: the host's port is passed to the container's. Docker publishes on **every** network the host is on unless you name an address such as `127.0.0.1`, so publish a database with care."
       ]
     },
     {

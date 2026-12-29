@@ -14,7 +14,7 @@
       "title": "Two outputs",
       "text": [
         "A command writes results to **standard output** and error messages to **standard error**. Both show on your screen, which makes them look like one.",
-        "`>` sends standard output to a file and replaces what was there. `>>` adds to the end. `2>` does the same for errors."
+        "`>` sends standard output to a file and replaces what was there. `>>` adds to the end. `2>` does for errors what `>` does for results."
       ],
       "walk": [
         {

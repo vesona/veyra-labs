@@ -194,7 +194,7 @@ e A directory maps names to inode numbers, and the inode itself holds no name.
 + Hard links to the same file
 - Two copies with equal contents
 - A symbolic link and its target
-- A file, and its backup copy
+- A file and the directory that holds it
 h The number identifies the file itself.
 e Names sharing an inode are one file, so a change through either is seen through both.
 = int-cross-fs 2

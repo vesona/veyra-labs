@@ -300,6 +300,7 @@ public sealed partial class ExerciseLibrary
             Interview = def.Interview is not { } talk ? null : new(FillPerson(talk.User), FillPerson(talk.Manager)),
             TicketNote = def.TicketNote is not { } note ? null : new(note.Points.Select(p => p with { Words = p.Words.Select(Fill).ToArray() }).ToArray(), Fill(note.Example)),
             Variables = values.ToDictionary(v => v.Key, v => new[] { v.Value }),
+            Judgment = def.Judgment.Select(j => new Judgment(Fill(j.Question), Fill(j.Best), j.Others.Select(Fill).ToArray(), Fill(j.Why))).ToArray(),
             RootCause = Fill(def.RootCause),
             Cause = Fill(def.Cause),
             CauseOthers = def.CauseOthers.Select(Fill).ToArray(),

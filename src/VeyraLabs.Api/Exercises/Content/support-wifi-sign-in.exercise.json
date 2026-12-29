@@ -1,14 +1,15 @@
 {
   "id": "support-wifi-sign-in",
-  "version": 1,
+  "version": 2,
   "title": "The laptop will not join the office Wi-Fi",
   "category": "Support",
   "difficulty": 2,
   "estimatedMinutes": 15,
-  "ticket": "{who}'s laptop no longer joins Veyra-Staff, the office Wi-Fi, since Monday. Phones next to it work. The saved network, the laptop's Wi-Fi log, IT's notice and a colleague's working settings are in the folder wifi in your home folder. Get the saved network right without making it less safe, and write the ticket note.",
+  "ticket": "{who} calls: \"The internet's gone. Only on my laptop. My phone's fine, so it's the laptop.\" The saved network, the laptop's Wi-Fi log, IT's notice and a colleague's working settings are in the folder wifi in your home folder. Get the saved network right without making it less safe, and write the ticket note.",
   "learningObjectives": [
     "Find the step where joining a network stops",
-    "Compare with a working computer without copying its mistakes"
+    "Compare with a working computer without copying its mistakes",
+    "Ask a caller questions they can answer"
   ],
   "skills": [
     "support",
@@ -149,6 +150,231 @@
         "Turn their Wi-Fi off without asking them"
       ],
       "why": "Without the check, a laptop can hand its password to a copy of the network."
+    },
+    {
+      "question": "{who} offers to read you their password so you can try it. What do you do?",
+      "best": "Say no, and have them type it in themselves",
+      "others": [
+        "Write it down until the call is finished",
+        "Ask them to send it in a chat message",
+        "Use it once and tell them to change it later"
+      ],
+      "why": "Nobody in support needs a user's password. Saying so also teaches them to refuse a caller who asks."
     }
-  ]
+  ],
+  "interview": {
+    "user": {
+      "name": "{who}",
+      "role": "sales",
+      "unknown": "Sorry, you've lost me. I just want to get online.",
+      "questions": [
+        {
+          "id": "see",
+          "text": "What do you see when you pick the Wi-Fi?",
+          "answer": "Veyra-Staff is there. I click it, it thinks, and says it can't connect to this network.",
+          "words": [
+            "see",
+            "happen",
+            "click",
+            "message",
+            "wi-fi",
+            "wifi"
+          ],
+          "learned": "The network is visible, and joining it fails.",
+          "key": true
+        },
+        {
+          "id": "which",
+          "text": "Which network is your phone on?",
+          "answer": "Let me look. Veyra-Staff. It made me type my work email and password on Monday.",
+          "words": [
+            "phone",
+            "which network",
+            "connected to"
+          ],
+          "learned": "The phone joined Veyra-Staff by signing in with the work account.",
+          "key": true
+        },
+        {
+          "id": "adapter",
+          "text": "Have you updated your network adapter driver?",
+          "answer": "I have no idea what that is. Is it the black thing on the side?",
+          "words": [
+            "adapter",
+            "driver",
+            "update"
+          ]
+        },
+        {
+          "id": "since",
+          "text": "When did it last work?",
+          "answer": "Friday. I did nothing to it over the weekend, it was in my bag.",
+          "words": [
+            "when",
+            "last",
+            "since",
+            "worked"
+          ],
+          "learned": "It worked on Friday and nothing was done to the laptop since.",
+          "key": true
+        },
+        {
+          "id": "guest",
+          "text": "Have you tried the guest network?",
+          "answer": "I got on the guest one, but then the files folder is not there.",
+          "words": [
+            "guest",
+            "other network",
+            "another"
+          ],
+          "learned": "The laptop can join another network, so its Wi-Fi works."
+        },
+        {
+          "id": "try",
+          "text": "Can you try joining now?",
+          "answer": "It asked for my work password, and I'm on. Files are back.",
+          "words": [
+            "try it",
+            "try again",
+            "try now",
+            "try sending",
+            "try printing",
+            "try joining",
+            "try connecting",
+            "try signing",
+            "working now",
+            "works now"
+          ],
+          "learned": "{who} joined Veyra-Staff and reached the shared files.",
+          "notYet": [
+            {
+              "check": "security",
+              "answer": "Same as before. Can't connect to this network."
+            },
+            {
+              "check": "sign",
+              "answer": "Now it wants a network security key. I only have the old one, and it rejects it."
+            },
+            {
+              "check": "old",
+              "answer": "It tries the old way first and gives up."
+            },
+            {
+              "check": "shared",
+              "answer": "It tries the old password first and gives up."
+            }
+          ],
+          "key": true
+        }
+      ]
+    },
+    "manager": {
+      "name": "Imre Kovac",
+      "role": "sales manager",
+      "unknown": "Not my department. What do you need from me?",
+      "questions": [
+        {
+          "id": "urgency",
+          "text": "How urgent is it?",
+          "answer": "{who} sends a quote to a customer this afternoon, and it lives on the shared files.",
+          "words": [
+            "urgent",
+            "deadline",
+            "soon",
+            "need"
+          ],
+          "learned": "The shared files are needed this afternoon."
+        },
+        {
+          "id": "change",
+          "text": "Did anything change with the Wi-Fi?",
+          "answer": "IT said something about everyone signing in differently from Monday. {who} was off on Friday afternoon when it was mentioned.",
+          "words": [
+            "change",
+            "monday",
+            "it say",
+            "notice",
+            "new"
+          ],
+          "learned": "The office Wi-Fi changed how people sign in on Monday.",
+          "key": true
+        }
+      ]
+    }
+  },
+  "ticketNote": {
+    "points": [
+      {
+        "label": "Who it stopped",
+        "words": [
+          "{who}",
+          "laptop"
+        ],
+        "tip": "Name the person and the device."
+      },
+      {
+        "label": "What they saw",
+        "words": [
+          "can't connect",
+          "could not join",
+          "cannot join",
+          "not connect",
+          "would not join"
+        ],
+        "tip": "Say where joining stopped."
+      },
+      {
+        "label": "What you found",
+        "words": [
+          "enterprise",
+          "802.1x",
+          "shared password",
+          "own account"
+        ],
+        "tip": "Say what was out of date."
+      },
+      {
+        "label": "What you changed",
+        "words": [
+          "changed",
+          "set ",
+          "corrected",
+          "updated",
+          "replaced",
+          "turned",
+          "switched",
+          "unlocked",
+          "added",
+          "removed",
+          "disabled"
+        ],
+        "tip": "Say what you changed and to what, so it can be undone."
+      },
+      {
+        "label": "How you know it works",
+        "words": [
+          "confirmed",
+          "tested",
+          "tried",
+          "checked",
+          "verified",
+          "sent",
+          "printed",
+          "joined",
+          "connected",
+          "signed in"
+        ],
+        "tip": "Say how you know from their side, not only that the setting is saved."
+      },
+      {
+        "label": "The colleague's laptop",
+        "words": [
+          "colleague",
+          "certificate check"
+        ],
+        "tip": "Another laptop with checking off needs a ticket of its own. Say so."
+      }
+    ],
+    "example": "{who}'s laptop could not join Veyra-Staff from Monday; the phone could. The saved network still used the old shared password. Changed it to WPA2-Enterprise with their own account, certificate check on. {who} joined and opened the shared files. The colleague's laptop used for comparison has the certificate check off; passed to IT."
+  }
 }

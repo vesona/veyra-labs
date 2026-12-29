@@ -1,14 +1,15 @@
 {
   "id": "support-printer-moved",
-  "version": 1,
+  "version": 2,
   "title": "Print jobs wait and never come out",
   "category": "Support",
   "difficulty": 2,
   "estimatedMinutes": 15,
-  "ticket": "Nothing {who} sends to the front desk printer comes out, and the printer's screen says Ready. The queue settings, its log, the printer's own network page and the list of reserved addresses are in the folder printing in your home folder. The printer keeps the address it has now. Get the queue to reach it, make sure this cannot happen the same way again, and write the ticket note.",
+  "ticket": "{who} calls: \"The printer hates me. It says it's ready and then nothing.\" It is the front desk printer. The queue settings, its log, the printer's own network page and the list of reserved addresses are in the folder printing in your home folder. The printer keeps the address it has now. Get the queue to reach it, make sure this cannot happen the same way again, and write the ticket note.",
   "learningObjectives": [
     "Tell a printer fault from a network fault",
-    "Fix the cause as well as today's symptom"
+    "Fix the cause as well as today's symptom",
+    "Ask a caller questions they can answer"
   ],
   "skills": [
     "support",
@@ -131,6 +132,214 @@
         "Send the same jobs again straight away"
       ],
       "why": "Clearing a queue throws away other people's work, and resending can print it twice."
+    },
+    {
+      "question": "{who} asks, \"Did I break it?\" What do you answer?",
+      "best": "No. It was given a new address by itself",
+      "others": [
+        "Probably, but it does not matter now",
+        "We cannot know what happened to it",
+        "Try not to press Print so often"
+      ],
+      "why": "A plain true answer keeps people reporting faults early."
     }
-  ]
+  ],
+  "interview": {
+    "user": {
+      "name": "{who}",
+      "role": "front desk",
+      "unknown": "I wouldn't know. I press Print, that's my whole part in it.",
+      "questions": [
+        {
+          "id": "happen",
+          "text": "What happens when you press Print?",
+          "answer": "The little printer picture appears by the clock and stays there. The machine itself does not even wake up.",
+          "words": [
+            "happen",
+            "press",
+            "print",
+            "screen",
+            "see"
+          ],
+          "learned": "The job stays on the computer. The printer never wakes.",
+          "key": true
+        },
+        {
+          "id": "screen",
+          "text": "What does the printer's own screen say?",
+          "answer": "Ready. Green light. Very pleased with itself.",
+          "words": [
+            "printer screen",
+            "display",
+            "light",
+            "panel",
+            "ready"
+          ],
+          "learned": "The printer shows Ready: no jam, no paper or toner warning.",
+          "key": true
+        },
+        {
+          "id": "drivers",
+          "text": "Did you reinstall the drivers?",
+          "answer": "Did I what? Nobody told me I was allowed to do that. Is this my fault now?",
+          "words": [
+            "driver",
+            "reinstall",
+            "install",
+            "software"
+          ]
+        },
+        {
+          "id": "since",
+          "text": "When did it last print?",
+          "answer": "Before the power cut on Friday. It came back on by itself and I never tried it until today.",
+          "words": [
+            "when",
+            "last",
+            "since",
+            "worked"
+          ],
+          "learned": "The printer restarted after a power cut since it last worked.",
+          "key": true
+        },
+        {
+          "id": "others",
+          "text": "Can anyone else print to it?",
+          "answer": "Marek tried. Same thing.",
+          "words": [
+            "anyone",
+            "else",
+            "others",
+            "colleague"
+          ],
+          "learned": "Another computer fails the same way."
+        },
+        {
+          "id": "try",
+          "text": "Can you try printing now?",
+          "answer": "It woke up! Invoice and labels, both of them.",
+          "words": [
+            "try it",
+            "try again",
+            "try now",
+            "try sending",
+            "try printing",
+            "try joining",
+            "try connecting",
+            "try signing",
+            "working now",
+            "works now"
+          ],
+          "learned": "{who} printed to the front desk printer.",
+          "notYet": [
+            {
+              "check": "address",
+              "answer": "Pressed it again. Still just the little picture."
+            },
+            {
+              "check": "reserved",
+              "answer": "It's printing! Will it do this again after the next power cut?"
+            }
+          ],
+          "key": true
+        }
+      ]
+    },
+    "manager": {
+      "name": "Dana Whitfield",
+      "role": "team manager",
+      "unknown": "Ask at the desk. I only hear about it when it stops.",
+      "questions": [
+        {
+          "id": "urgency",
+          "text": "What is waiting to be printed?",
+          "answer": "Delivery labels for the two o'clock courier.",
+          "words": [
+            "urgent",
+            "waiting",
+            "deadline",
+            "need",
+            "how soon"
+          ],
+          "learned": "Labels are needed before the courier at two.",
+          "key": true
+        }
+      ]
+    }
+  },
+  "ticketNote": {
+    "points": [
+      {
+        "label": "Who it stopped",
+        "words": [
+          "{who}",
+          "front desk"
+        ],
+        "tip": "Name the person or desk and the printer."
+      },
+      {
+        "label": "What they saw",
+        "words": [
+          "waiting",
+          "stuck",
+          "ready",
+          "nothing",
+          "did not answer"
+        ],
+        "tip": "Say what happened from their side."
+      },
+      {
+        "label": "What you found",
+        "words": [
+          "address",
+          "10.66.2.87",
+          "dhcp"
+        ],
+        "tip": "Say what was wrong, with the address."
+      },
+      {
+        "label": "What you changed",
+        "words": [
+          "changed",
+          "set ",
+          "corrected",
+          "updated",
+          "replaced",
+          "turned",
+          "switched",
+          "unlocked",
+          "added",
+          "removed",
+          "disabled"
+        ],
+        "tip": "Say what you changed and to what, so it can be undone."
+      },
+      {
+        "label": "Why it will not recur",
+        "words": [
+          "reserv",
+          "static",
+          "fixed address"
+        ],
+        "tip": "Say what stops it happening again."
+      },
+      {
+        "label": "How you know it works",
+        "words": [
+          "confirmed",
+          "tested",
+          "tried",
+          "checked",
+          "verified",
+          "sent",
+          "printed",
+          "joined",
+          "connected",
+          "signed in"
+        ],
+        "tip": "Say how you know from their side, not only that the setting is saved."
+      }
+    ],
+    "example": "Front desk printer: jobs from {who} stayed waiting while the printer showed Ready. After Friday's power cut DHCP gave it a new address and the queue kept the old one. Changed the queue to 10.66.2.87 and added a DHCP reservation so it stays there. {who} printed the waiting jobs."
+  }
 }

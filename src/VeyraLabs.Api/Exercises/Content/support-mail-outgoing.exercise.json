@@ -1,16 +1,17 @@
 {
   "id": "support-mail-outgoing",
-  "version": 1,
+  "version": 2,
   "title": "Mail arrives, but nothing sends",
   "category": "Support",
   "writingOptional": false,
   "difficulty": 2,
   "estimatedMinutes": 15,
-  "ticket": "{who} can read new mail but everything they send stays in the outbox. Their mail settings and the program's log are in the folder mail in your home folder, with a message IT sent this week. Fix the settings, change nothing you do not need to, and write the ticket note.",
+  "ticket": "{who} calls: \"Email's broken. I've sent the same thing five times and nobody's got it.\" Their mail settings and the program's log are in the folder mail in your home folder, with a message IT sent this week. Fix the settings, change nothing you do not need to, and write the ticket note.",
   "learningObjectives": [
     "Separate sending from receiving",
     "Read a connection log before changing a setting",
-    "Keep encryption and certificate checks on"
+    "Keep encryption and certificate checks on",
+    "Ask a caller questions they can answer"
   ],
   "skills": [
     "support",
@@ -156,6 +157,230 @@
         "The program opens without showing a warning"
       ],
       "why": "Only sending what was stuck tests what the person could not do."
+    },
+    {
+      "question": "{who} says \"I am not a computer person, sorry.\" What helps the call most?",
+      "best": "Say that is fine, and ask what they see",
+      "others": [
+        "Ask them to read out the server settings",
+        "Explain what a mail port is, then ask again",
+        "Tell them you will ring back when you know more"
+      ],
+      "why": "People can always tell you what they see. Asking for that keeps them helping."
     }
-  ]
+  ],
+  "interview": {
+    "user": {
+      "name": "{who}",
+      "role": "accounts team, on the phone",
+      "unknown": "I don't know what that means. I just need it to go.",
+      "questions": [
+        {
+          "id": "broken",
+          "text": "What happens when you send one?",
+          "answer": "It goes into that Outbox thing and sits there. No message or anything.",
+          "words": [
+            "happen",
+            "send",
+            "outbox",
+            "error",
+            "message"
+          ],
+          "learned": "{who} sees mail waiting in the outbox, with no error.",
+          "key": true
+        },
+        {
+          "id": "receive",
+          "text": "Is new mail still arriving?",
+          "answer": "Oh, yes, loads. One came in while we were talking.",
+          "words": [
+            "receive",
+            "arriv",
+            "new mail",
+            "incoming",
+            "getting"
+          ],
+          "learned": "Receiving works. Only sending fails.",
+          "key": true
+        },
+        {
+          "id": "smtp",
+          "text": "What is your SMTP port set to?",
+          "answer": "My what? I sell invoices for a living, I am not a computer person.",
+          "words": [
+            "smtp",
+            "port",
+            "protocol"
+          ]
+        },
+        {
+          "id": "since",
+          "text": "When did one last go out?",
+          "answer": "Friday afternoon. Monday morning was the first one that stuck.",
+          "words": [
+            "when",
+            "last",
+            "since",
+            "worked"
+          ],
+          "learned": "Sending worked on Friday and not since Monday."
+        },
+        {
+          "id": "waiting",
+          "text": "Is anything in there urgent?",
+          "answer": "The invoice to Orrell Supplies. It has to be with them by noon.",
+          "words": [
+            "urgent",
+            "deadline",
+            "important",
+            "waiting",
+            "need"
+          ],
+          "learned": "One invoice must arrive by noon.",
+          "key": true
+        },
+        {
+          "id": "try",
+          "text": "Can you try sending one now?",
+          "answer": "It's gone. The outbox is empty and Orrell just replied.",
+          "words": [
+            "try it",
+            "try again",
+            "try now",
+            "try sending",
+            "try printing",
+            "try joining",
+            "try connecting",
+            "try signing",
+            "working now",
+            "works now"
+          ],
+          "learned": "{who} sent the waiting mail, and it arrived.",
+          "notYet": [
+            {
+              "check": "port",
+              "answer": "I pressed send. It is still sitting in the Outbox."
+            },
+            {
+              "check": "security",
+              "answer": "Now it says something about the server refusing an insecure connection."
+            }
+          ],
+          "key": true
+        }
+      ]
+    },
+    "manager": {
+      "name": "Dana Whitfield",
+      "role": "team manager",
+      "unknown": "That's one for you, not me. What should I tell the team?",
+      "questions": [
+        {
+          "id": "others",
+          "text": "Is anyone else unable to send?",
+          "answer": "Two others asked me about it this morning. Their laptops are on my list to send your way.",
+          "words": [
+            "anyone",
+            "others",
+            "else",
+            "team",
+            "everyone"
+          ],
+          "learned": "At least two other people have the same problem.",
+          "key": true
+        },
+        {
+          "id": "change",
+          "text": "Has anything changed with email?",
+          "answer": "IT sent something round about mail this week. I filed it without reading it, I will admit.",
+          "words": [
+            "change",
+            "notice",
+            "update",
+            "new",
+            "different"
+          ],
+          "learned": "IT announced a mail change this week."
+        }
+      ]
+    }
+  },
+  "ticketNote": {
+    "points": [
+      {
+        "label": "Who it stopped",
+        "words": [
+          "{who}",
+          "accounts"
+        ],
+        "tip": "Name the person, so the next person knows who to call back."
+      },
+      {
+        "label": "What they saw",
+        "words": [
+          "outbox",
+          "not sending",
+          "wouldn't send",
+          "stuck",
+          "timed out"
+        ],
+        "tip": "Say what they saw, in their terms or the log's."
+      },
+      {
+        "label": "What you found",
+        "words": [
+          "port 25",
+          "25",
+          "587",
+          "submission",
+          "starttls"
+        ],
+        "tip": "Say which setting was wrong."
+      },
+      {
+        "label": "What you changed",
+        "words": [
+          "changed",
+          "set ",
+          "corrected",
+          "updated",
+          "replaced",
+          "turned",
+          "switched",
+          "unlocked",
+          "added",
+          "removed",
+          "disabled"
+        ],
+        "tip": "Say what you changed and to what, so it can be undone."
+      },
+      {
+        "label": "How you know it works",
+        "words": [
+          "confirmed",
+          "tested",
+          "tried",
+          "checked",
+          "verified",
+          "sent",
+          "printed",
+          "joined",
+          "connected",
+          "signed in"
+        ],
+        "tip": "Say how you know from their side, not only that the setting is saved."
+      },
+      {
+        "label": "Who else may have it",
+        "words": [
+          "others",
+          "other",
+          "two",
+          "team"
+        ],
+        "tip": "If more people will call, say so before they do."
+      }
+    ],
+    "example": "{who} could not send since Monday: mail stayed in the outbox while receiving worked. The program still sent on port 25 without encryption, which staff programs no longer reach. Changed to port 587 with STARTTLS, certificate check left on. {who} sent the waiting mail and it arrived. Two others in the team report the same; told Dana."
+  }
 }

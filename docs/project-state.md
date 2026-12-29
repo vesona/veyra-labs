@@ -115,6 +115,17 @@ Doubtful or not proven, left as written:
 - Also not run: growing a logical volume (no device-mapper), `auditd` rules, that a CPU quota really limits, cron's
   day-of-month or day-of-week rule, `errors=remount-ro`, DHCP, out-of-memory kills, Zeek, `ufw`, editor keys.
 
+## IT support practice (12-29, not pushed)
+
+- The mail, printer, Wi-Fi and VPN tickets now have a caller who explains things badly, someone else who knows a
+  little, a try-it question graded on the files, one question about how to treat the caller, and note feedback.
+- Two new tickets: checking who is asking before an account change, and a laptop reported as something else.
+- The files are practice records: nothing sends mail, prints, joins Wi-Fi or changes a real account.
+- **Proposed, not built:** printers and Wi-Fi the learner can really try on a simulated user's PC. It needs a print
+  queue with a spooler and a device that answers, and a wireless adapter with networks to join. That is a large new
+  system.
+- Not tried: these tickets in the app window, or by a real beginner.
+
 ## Support lessons: accounts, mail, Wi-Fi, VPN, printers (12-27)
 
 The owner set the order: the first four, then printers. Five lessons, read against the sources named in `content-checks.json`; nothing was run on Windows. The later depth

@@ -1,14 +1,15 @@
 {
   "id": "support-vpn-certificate",
-  "version": 1,
+  "version": 2,
   "title": "The VPN refuses the laptop",
   "category": "Support",
   "difficulty": 2,
   "estimatedMinutes": 15,
-  "ticket": "{who} is working from home and the VPN will not connect. Ordinary websites open. The VPN settings and log, and the company's list of servers, are in the folder vpn in your home folder. Get the profile right without weakening it, and write the ticket note.",
+  "ticket": "{who} calls from home: \"I can't get into work. Everything else on the internet is fine.\" The VPN settings and log, and the company's list of servers, are in the folder vpn in your home folder. Get the profile right without weakening it, and write the ticket note.",
   "learningObjectives": [
     "Read what an error proves before acting on it",
-    "Fix a certificate error without switching the check off"
+    "Fix a certificate error without switching the check off",
+    "Ask a caller questions they can answer"
   ],
   "skills": [
     "support",
@@ -33,7 +34,7 @@
       "op": "install_home_file",
       "args": {
         "path": "vpn/client.log",
-        "text": "18:02:11 internet: reachable\n18:02:12 vpn-old.veyra.internal: answered on UDP 500\n18:02:12 certificate received, issued to vpn.veyra.internal, valid, trusted issuer\n18:02:12 error 13801: the name in the certificate does not match the server name in this profile\n"
+        "text": "18:02:11 internet: reachable\n18:02:12 vpn-old.veyra.internal: answered on UDP 500\n18:02:12 certificate received, issued to vpn.veyra.internal, valid, trusted issuer\n18:02:12 error 13801: IKE authentication credentials are unacceptable\n18:02:12 detail: the server name in this profile is not a name on the certificate\n"
       }
     },
     {
@@ -144,6 +145,213 @@
         "Send the person the settings from another laptop"
       ],
       "why": "An unknown name in a certificate can mean the laptop reached the wrong machine."
+    },
+    {
+      "question": "{who} says the last technician just turned certificate checking off and it worked. What do you say?",
+      "best": "That check protects your sign-in, so I will fix the name",
+      "others": [
+        "Fine, I will do the same for you this once",
+        "That technician did not know what they were doing",
+        "I am not allowed to, so do not ask me"
+      ],
+      "why": "Give the reason in one plain sentence, without running anyone down."
     }
-  ]
+  ],
+  "interview": {
+    "user": {
+      "name": "{who}",
+      "role": "working from home",
+      "unknown": "I really don't know. Tell me what to look at.",
+      "questions": [
+        {
+          "id": "into",
+          "text": "What do you mean by \"get into work\"?",
+          "answer": "The VPN thing. I press Connect and it fails, so no shared drive.",
+          "words": [
+            "mean",
+            "get into",
+            "what are you",
+            "trying"
+          ],
+          "learned": "{who} means the VPN, which they need for the shared drive.",
+          "key": true
+        },
+        {
+          "id": "screen",
+          "text": "What does the message say, word for word?",
+          "answer": "\"Error 13801\" and something about authentication credentials being unacceptable.",
+          "words": [
+            "message",
+            "error",
+            "say",
+            "exact",
+            "screen",
+            "read"
+          ],
+          "learned": "The VPN shows error 13801.",
+          "key": true
+        },
+        {
+          "id": "router",
+          "text": "Can you log in to your home router?",
+          "answer": "My what? The box with the lights? I am not touching that, my partner is on a call.",
+          "words": [
+            "router",
+            "box",
+            "modem"
+          ]
+        },
+        {
+          "id": "web",
+          "text": "Do ordinary websites open?",
+          "answer": "Yes, I am reading the news on it right now.",
+          "words": [
+            "website",
+            "web",
+            "internet",
+            "browse"
+          ],
+          "learned": "The home connection works."
+        },
+        {
+          "id": "since",
+          "text": "When did you last connect?",
+          "answer": "A few weeks ago. I have been in the office since.",
+          "words": [
+            "when",
+            "last",
+            "since",
+            "worked"
+          ],
+          "learned": "The laptop has not connected for some weeks.",
+          "key": true
+        },
+        {
+          "id": "try",
+          "text": "Can you try connecting now?",
+          "answer": "Connected. There is the shared drive.",
+          "words": [
+            "try it",
+            "try again",
+            "try now",
+            "try sending",
+            "try printing",
+            "try joining",
+            "try connecting",
+            "try signing",
+            "working now",
+            "works now"
+          ],
+          "learned": "{who} connected to the VPN and saw the shared drive.",
+          "notYet": [
+            {
+              "check": "server",
+              "answer": "Same error as before."
+            }
+          ],
+          "key": true
+        }
+      ]
+    },
+    "manager": {
+      "name": "Dana Whitfield",
+      "role": "team manager",
+      "unknown": "You'd know better than me. What do you need?",
+      "questions": [
+        {
+          "id": "change",
+          "text": "Has anything changed about the VPN?",
+          "answer": "IT renamed the VPN server while {who} was in the office. Everyone at home was told to check their settings.",
+          "words": [
+            "change",
+            "new",
+            "renam",
+            "different",
+            "update"
+          ],
+          "learned": "The VPN server was renamed."
+        },
+        {
+          "id": "others",
+          "text": "Is anyone else at home having trouble?",
+          "answer": "Not that I have heard. The others connected this morning.",
+          "words": [
+            "anyone",
+            "others",
+            "else",
+            "everyone"
+          ],
+          "learned": "Others connect, so the VPN server is up.",
+          "key": true
+        }
+      ]
+    }
+  },
+  "ticketNote": {
+    "points": [
+      {
+        "label": "Who it stopped",
+        "words": [
+          "{who}",
+          "home"
+        ],
+        "tip": "Name the person and where they were."
+      },
+      {
+        "label": "What they saw",
+        "words": [
+          "13801",
+          "would not connect",
+          "couldn't connect",
+          "could not connect",
+          "failed"
+        ],
+        "tip": "Copy the error number. Someone will search for it."
+      },
+      {
+        "label": "What you found",
+        "words": [
+          "old name",
+          "vpn-old",
+          "name",
+          "certificate"
+        ],
+        "tip": "Say what did not match."
+      },
+      {
+        "label": "What you changed",
+        "words": [
+          "changed",
+          "set ",
+          "corrected",
+          "updated",
+          "replaced",
+          "turned",
+          "switched",
+          "unlocked",
+          "added",
+          "removed",
+          "disabled"
+        ],
+        "tip": "Say what you changed and to what, so it can be undone."
+      },
+      {
+        "label": "How you know it works",
+        "words": [
+          "confirmed",
+          "tested",
+          "tried",
+          "checked",
+          "verified",
+          "sent",
+          "printed",
+          "joined",
+          "connected",
+          "signed in"
+        ],
+        "tip": "Say how you know from their side, not only that the setting is saved."
+      }
+    ],
+    "example": "{who}, working from home: VPN failed with error 13801, websites fine. The profile still named vpn-old.veyra.internal, which the certificate does not carry. Changed the server to vpn.veyra.internal, certificate check left on. {who} connected and saw the shared drive."
+  }
 }

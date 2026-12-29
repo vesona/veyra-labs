@@ -87,6 +87,7 @@
     }
   ],
   "practice": [
-    "support-vague-report"
+    "support-vague-report",
+    "support-slow-laptop"
   ]
 }

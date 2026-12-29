@@ -66,6 +66,13 @@ function back(top: HTMLElement) {
   press('Escape', focused && top.contains(focused) ? focused : top)
 }
 
+/** A panel open beside the page or room, such as the lab partner: B closes it before it does anything else. */
+function closePanel() {
+  const button = screen.onTop('[data-pad-closes]')
+  button?.click()
+  return Boolean(button)
+}
+
 /** LB and RB on an ordinary page: the page before or after this one in the app's top menu. */
 function turnPage(by: number) {
   const links = [...document.querySelectorAll<HTMLElement>('nav[aria-label="Main"] a')]
@@ -112,6 +119,7 @@ export function startPad() {
     const speed = (feel.padLook / 5) * seconds
     turnBy(look.x * TURN_SPEED * speed, look.y * TILT_SPEED * speed)
 
+    if (fresh(BACK) && closePanel()) return
     if (fresh(MENU)) press('Escape')
     else if (fresh(feel.padNotebook)) press('Tab')
     else {
@@ -137,8 +145,8 @@ export function startPad() {
     if (was.a && !down.a) screen.releaseA()
 
     if (fresh(BACK)) {
-      if (page) history.back()
-      else back(top)
+      if (!page) back(top)
+      else if (!closePanel()) history.back()
     } else if (page) {
       // An ordinary page: no phone and no pause menu here.
       if (fresh('lb')) turnPage(-1)

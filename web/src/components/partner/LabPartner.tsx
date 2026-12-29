@@ -281,7 +281,7 @@ export default function LabPartner() {
             {mode === 'float'
               ? <button type="button" className="partner-icon" aria-label="Dock to the side" title="Dock to the side" onClick={() => reshape('dock')}><PanelRight size={17} aria-hidden /></button>
               : <button type="button" className="partner-icon" aria-label="Open as a window" title="Open as a window" onClick={() => reshape('float')}><PictureInPicture2 size={17} aria-hidden /></button>}
-            <button type="button" className="partner-icon" aria-label="Close" title="Close (Esc)" onClick={close}><X size={18} aria-hidden /></button>
+            <button type="button" className="partner-icon" aria-label="Close" title="Close (Esc)" data-pad-closes onClick={close}><X size={18} aria-hidden /></button>
           </header>
           {opened && (
             <Suspense fallback={<p className="delayed px-4 py-3 font-serif text-muted italic">Loading…</p>}>

@@ -1,0 +1,79 @@
+{
+  "id": "rhcsa-files-links",
+  "os": "rocky",
+  "version": 1,
+  "title": "Point things where they belong",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands"
+  ],
+  "skills": [
+    "links",
+    "files"
+  ],
+  "ticket": "On servera: 1) the shop reads /opt/shop/current, which should be a symbolic link to the newest folder in /srv/data/releases. It is broken. 2) Make /root/prices-keep.csv a second name for /srv/data/prices.csv, not a copy, so the data stays if the first name is deleted. 3) In student's home folder, make a soft link called shop-data that leads to /srv/data.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_links"
+    }
+  ],
+  "checks": [
+    {
+      "id": "current",
+      "type": "rhcsa_tools_link_to",
+      "label": "/opt/shop/current leads to the newest release",
+      "args": {
+        "path": "/opt/shop/current",
+        "target": "/srv/data/releases/2027.01"
+      }
+    },
+    {
+      "id": "hard",
+      "type": "rhcsa_tools_hard_link",
+      "label": "prices-keep.csv is a second name of prices.csv",
+      "args": {
+        "path": "/root/prices-keep.csv",
+        "of": "/srv/data/prices.csv"
+      }
+    },
+    {
+      "id": "soft",
+      "type": "rhcsa_tools_link_to",
+      "label": "shop-data is a soft link to /srv/data",
+      "args": {
+        "path": "/home/student/shop-data",
+        "target": "/srv/data"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Tell hard links from symbolic links",
+    "Repair a broken link"
+  ],
+  "hints": [
+    "There are two kinds of link. One is another name for the same data, the other is a pointer to a path.",
+    "ln makes a hard link and ln -s a symbolic one. ls -l shows where a soft link points; ls -li shows inode numbers.",
+    "The order is ln [-s] TARGET LINKNAME. To replace an existing link use ln -sfn.",
+    "sudo ln -sfn /srv/data/releases/2027.01 /opt/shop/current ; sudo ln /srv/data/prices.csv /root/prices-keep.csv ; ln -s /srv/data ~/shop-data"
+  ],
+  "rootCause": "The link pointed at a release that no longer exists.",
+  "takeaways": [
+    "A hard link survives the removal of the first name; a soft link does not.",
+    "Give soft links a full path unless you mean it to be relative to the link's folder."
+  ],
+  "cause": "A symbolic link pointed to a release folder that was not there",
+  "causeOthers": [
+    "The newest release had the wrong permissions",
+    "The disk holding the releases was not mounted",
+    "The link had been made as a hard link"
+  ],
+  "solution": [
+    "sudo ln -sfn /srv/data/releases/2027.01 /opt/shop/current",
+    "sudo ln /srv/data/prices.csv /root/prices-keep.csv",
+    "ln -s /srv/data ~/shop-data"
+  ]
+}

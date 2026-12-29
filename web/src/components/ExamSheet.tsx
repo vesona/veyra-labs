@@ -88,7 +88,7 @@ function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; h
 function Results({ tasks }: { tasks: ExamTask[] }) {
   const lessons = useApi<LessonList>('/api/lessons').data?.lessons ?? []
   const passed = tasks.filter((t) => t.passed).length
-  const missed = Object.keys(areas).map((area) => ({ area, all: tasks.filter((t) => t.area === area) })).filter((a) => a.all.length > 0)
+  const byArea = Object.keys(areas).map((area) => ({ area, all: tasks.filter((t) => t.area === area) })).filter((a) => a.all.length > 0)
   return (
     <div className="fade-in">
       <h2 className={cn('mt-6 font-serif text-xl font-semibold', passed === tasks.length ? 'text-good' : 'text-warn')}>
@@ -98,7 +98,7 @@ function Results({ tasks }: { tasks: ExamTask[] }) {
 
       <h3 className="label mt-6 border-b border-line pb-1">By area</h3>
       <ul>
-        {missed.map(({ area, all }) => {
+        {byArea.map(({ area, all }) => {
           const good = all.filter((t) => t.passed).length
           return (
             <li key={area} className="flex justify-between gap-3 border-b border-line py-1.5">

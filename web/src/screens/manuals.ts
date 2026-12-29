@@ -85,7 +85,7 @@ export const books: Record<string, Command[]> = {
     cmd('Get-WinEvent -LogName Security', 'Lists what the Security log holds about accounts, newest first.'),
     cmd('Get-WinEvent -LogName System', 'Lists service changes, newest first.'),
     cmd('Get-Service <name>', 'Shows whether services are running. Leave the name out for all.', 'Get-Service | Where-Object Status -eq Stopped'),
-    cmd('sc.exe qc <name>', 'Shows how a service starts. sc.exe config <name> start= auto changes it, with a space after start=.', 'sc.exe qc ClinicStock'),
+    cmd('sc.exe qc <name>', 'Shows how a service starts. sc.exe config <name> start= auto changes it. Microsoft writes the space after start=, and some Windows versions insist on it.', 'sc.exe qc ClinicStock'),
     cmd('Get-Command -Noun <noun>', 'Lists the commands this server knows for a thing.', 'Get-Command -Noun Service'),
     cmd('Start-Service <name>', 'Starts a stopped service.', 'Start-Service ClinicStock'),
     cmd('Stop-Service <name>', 'Stops a service.'),

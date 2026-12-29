@@ -46,7 +46,7 @@ function testNetConnection(site: Site, { named, loose }: Args, fail: (...out: st
   const port = named.port === undefined ? undefined : Number(named.port)
   if (port !== undefined && (!Number.isInteger(port) || port < 1 || port > 65535)) return fail('-Port is a number from 1 to 65535.')
   const found = lookUp(site, name)
-  if ('error' in found) return { site, out: [`WARNING: Name resolution of ${name} failed`, ...listed([['ComputerName', name], ['PingSucceeded', 'False']])] }
+  if ('error' in found) return { site, out: [`WARNING: Name resolution of ${name} failed`, ...listed([['ComputerName', name], ['RemoteAddress', ''], ['InterfaceAlias', ''], ['SourceAddress', ''], ['PingSucceeded', 'False']])] }
   const { address } = found
   const { own, up } = other(site, address)
   const pinged = own || up && passes(site.devices.server.hostFirewall, 'Outbound', 'ICMPv4')
@@ -55,7 +55,7 @@ function testNetConnection(site: Site, { named, loose }: Args, fail: (...out: st
     ['InterfaceAlias', 'Ethernet'], ['SourceAddress', own ? address : addressOf(site, 'server')]]
   if (port === undefined) return { site, out: [...(pinged ? [] : [`WARNING: Ping to ${address} failed`]), ...listed([...rows, ['PingSucceeded', pinged ? 'True' : 'False'], ['PingReplyDetails (RTT)', '0 ms']])] }
   const warned = open ? [] : [`WARNING: TCP connect to (${address} : ${port}) failed`]
-  return { site, out: [...warned, ...listed([...rows, ...(open ? [] : [['PingSucceeded', pinged ? 'True' : 'False'] as [string, string]]), ['TcpTestSucceeded', open ? 'True' : 'False']])] }
+  return { site, out: [...warned, ...listed([...rows, ...(open ? [] : [['PingSucceeded', pinged ? 'True' : 'False'], ['PingReplyDetails (RTT)', '0 ms']] as [string, string][]), ['TcpTestSucceeded', open ? 'True' : 'False']])] }
 }
 
 function resolve(site: Site, { named, loose }: Args, fail: (...out: string[]) => Result): Result {
@@ -85,7 +85,7 @@ const startCodes: Record<Service['start'], string> = { auto: '2   AUTO_START', m
 const startWords: Record<string, Service['start']> = { auto: 'auto', demand: 'manual', disabled: 'disabled' }
 const scHelp = 'This server simulates sc.exe query, qc, start, stop and config <name> start= <auto|demand|disabled>.'
 
-/** sc.exe, the older service tool. It takes `start= auto` with the space after the equals sign, as the real one does. */
+/** sc.exe, the older service tool. Microsoft writes `start= auto` with a space; current Windows also takes `start=auto`. */
 export function sc(site: Site, words: string[]): Result {
   const [verb = '', asked = '', ...rest] = words
   const say = (...out: string[]): Result => ({ site, out })
@@ -94,16 +94,23 @@ export function sc(site: Site, words: string[]): Result {
   if (!['query', 'qc', 'start', 'stop', 'config'].includes(action) || !asked) return say(scHelp)
   const key = Object.keys(all).find((k) => k.toLowerCase() === asked.toLowerCase())
   const failed = (what: string, code: number, text: string) => say(`[SC] ${what} FAILED ${code}:`, '', text, '')
-  if (!key) return failed('OpenService', 1060, 'The specified service does not exist as an installed service.')
+  const opening = action === 'query' ? 'EnumQueryServicesStatus:OpenService' : action === 'start' ? 'StartService: OpenService' : 'OpenService'
+  if (!key) return failed(opening, 1060, 'The specified service does not exist as an installed service.')
   const service = all[key]
   const state = (s: Service['state']) => (s === 'running' ? '4  RUNNING' : '1  STOPPED')
-  const status = (s: Service['state']) => ['', `SERVICE_NAME: ${key}`, '        TYPE               : 10  WIN32_OWN_PROCESS', `        STATE              : ${state(s)}`, '        WIN32_EXIT_CODE    : 0  (0x0)', '']
+  const status = (s: Service['state']) => ['', `SERVICE_NAME: ${key}`, '        TYPE               : 10  WIN32_OWN_PROCESS', `        STATE              : ${state(s)}`,
+    ...(s === 'running' ? ['                                (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN)'] : []),
+    '        WIN32_EXIT_CODE    : 0  (0x0)', '        SERVICE_EXIT_CODE  : 0  (0x0)', '        CHECKPOINT         : 0x0', '        WAIT_HINT          : 0x0', '']
   if (action === 'query') return say(...status(service.state))
   if (action === 'qc') return say('[SC] QueryServiceConfig SUCCESS', '', `SERVICE_NAME: ${key}`, `        START_TYPE         : ${startCodes[service.start]}`, `        DISPLAY_NAME       : ${serviceNames[key]}`, '')
   if (action === 'config') {
     const [option = '', value = ''] = rest
-    const start = startWords[value.toLowerCase()]
-    if (option.toLowerCase() !== 'start=' || !start || rest.length !== 2) return say(scHelp, 'The space after start= is needed.')
+    // start=auto and start= auto are both taken. `start auto` and `start =auto` are not.
+    const joined = /^start=(.+)$/i.exec(option)?.[1]
+    const given = joined ?? (option.toLowerCase() === 'start=' ? value : '')
+    if (!given || rest.length !== (joined ? 1 : 2)) return say(scHelp)
+    const start = startWords[given.toLowerCase()]
+    if (!start) return say('', 'ERROR: Invalid start= field', '')
     return { site: setService(site, 'server', key, { start }), out: ['[SC] ChangeServiceConfig SUCCESS'] }
   }
   const stop = action === 'stop'

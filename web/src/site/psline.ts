@@ -166,7 +166,7 @@ export function args(rest: string[], params: string[], switches: string[] = []):
 
 /** What PowerShell says to a name it does not know. */
 export const notRecognized = (name: string) =>
-  `${name} : The term '${name}' is not recognized as the name of a cmdlet, function, script file, or operable program.`
+  `${name} : The term '${name}' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.`
 
 /** One test on a property, as Where-Object makes it: `Status -eq 'Running'`, or `Enabled` on its own. */
 export type Test = { property: string; op?: string; value?: string; not?: boolean }

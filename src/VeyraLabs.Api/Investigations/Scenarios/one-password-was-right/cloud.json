@@ -1,0 +1,21 @@
+{
+  "days": 4,
+  "briefing": "A rule reported one address failing to sign in to many accounts at {company}. Review the sign-in records. Decide how far it got and what to do.",
+  "whatHappened": "Someone outside tried one common password against every member of staff, twice. It was right for {target}, where the second step stopped it. In the night they tried that account again from another address.",
+  "objectives": ["Tell a wrong password from a right one that was stopped.","Act on a password that is now known, even when nobody got in."],
+  "steps": [
+    {"id":"spray"},
+    {"id":"again","after":"spray"},
+    {"id":"return","after":"spray"}
+  ],
+  "events": [
+    {"type":"spray","from":"attacker","session":"y","result":50074,"bad":true,"day":2,"at":"19:10","step":"spray"},
+    {"type":"spray","from":"attacker","session":"y","result":50074,"bad":true,"day":2,"at":"20:25","step":"again"},
+    {"type":"signin","day":3,"at":"02:30","times":4,"every":6,"result":500121,"from":"attacker2","session":"z","step":"return","bad":true}
+  ],
+  "questions": [
+    {"id":"q-address","prompt":"Which IP address tried the many accounts?","type":"ipAddress","answer":"{attacker}","evidence":"spray","hints":["Group the failed sign-ins by IpAddress."]},
+    {"id":"q-account","prompt":"For which account was the password right?","type":"account","answer":"{target}","evidence":"spray","hints":["Not every failure has the same ResultType."]},
+    {"id":"q-verdict","prompt":"Did anyone get in, and what follows?","type":"singleChoice","evidence":"return","answer":"k","explanation":"ResultType 50074 and 500121 come after the password was accepted. No sign-in from either address worked, but {attacker2} came back knowing the password.","options":{"k":"No, but one password is known, so it must change","s":"No, and every attempt failed the same way, so nothing changes","y":"Yes: hundreds of attempts mean one worked","o":"Yes: a second address shows they are inside"}}
+  ]
+}

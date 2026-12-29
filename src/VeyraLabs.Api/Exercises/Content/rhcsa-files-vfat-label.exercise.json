@@ -54,7 +54,7 @@
         "min": "{min}",
         "max": "{max}"
       },
-      "ifNotMet": "sudo parted /dev/{disk} print shows the partitions and their sizes. If the server did not start, look at the last check first."
+      "ifNotMet": "`sudo parted /dev/{disk} print` shows the partitions and their sizes. If the server did not start, look at the last check first."
     },
     {
       "id": "mounted",
@@ -67,13 +67,13 @@
         "label": "{label}",
         "on": "{disk}"
       },
-      "ifNotMet": "sudo blkid shows the real type and label of each filesystem. Compare the label with the line in /etc/fstab, then run sudo mount -a and findmnt with the folder."
+      "ifNotMet": "`sudo blkid` shows the real type and label of each filesystem. Compare the label with the line in `/etc/fstab`, then run `sudo mount -a` and `findmnt` with the folder."
     },
     {
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
-      "ifNotMet": "The server did not come up on its own. Check /etc/fstab: the lines for / and /boot must still be there, and every source must exist. tee without -a replaces a whole file. sudo findmnt --verify checks the lines.",
+      "ifNotMet": "The server did not come up on its own. Check `/etc/fstab`: the lines for `/` and `/boot` must still be there, and every source must exist. `tee` without `-a` replaces a whole file. `sudo findmnt --verify` checks the lines.",
       "collateral": true
     }
   ],
@@ -83,14 +83,14 @@
   ],
   "hints": [
     "Partition first, then make the filesystem on the partition, not on the disk.",
-    "mkfs.vfat -n sets the label.",
-    "In fstab, the first field can be LABEL=NAME.",
+    "`mkfs.vfat -n` sets the label.",
+    "In fstab, the first field can be `LABEL=NAME`.",
     "sudo parted -s /dev/{disk} mklabel gpt mkpart files 1MiB {end}MiB; sudo mkfs.vfat -n {label} /dev/{disk}1; sudo mkdir /mnt/{folder}; add LABEL={label} /mnt/{folder} vfat defaults 0 0 to /etc/fstab; sudo mount -a."
   ],
   "rootCause": "Nothing was broken: a label is a name you choose that fstab can use instead of a device.",
   "takeaways": [
-    "The label option differs: mkfs.vfat -n, mkfs.xfs -L, mkfs.ext4 -L.",
-    "Prove it: how do you know it is mounted by its label? lsblk -f, grep LABEL /etc/fstab, mount -a. After editing /etc/fstab, run systemctl daemon-reload."
+    "The label option differs: `mkfs.vfat -n`, `mkfs.xfs -L`, `mkfs.ext4 -L`.",
+    "Prove it: how do you know it is mounted by its label? `lsblk -f`, `grep LABEL /etc/fstab`, `mount -a`. After editing `/etc/fstab`, run `systemctl daemon-reload`."
   ],
   "cause": "A VFAT partition mounted by label",
   "solution": [

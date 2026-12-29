@@ -37,7 +37,7 @@ plays it through the app. Add wrong fixes that must be refused to `<id>.play.jso
   differs. A check with the same `id` replaces the base's; your own `set_service_state` replaces the last step.
 - `ticket` needs a `{name}` filled from `variables` (the base may supply it), so another try reads differently.
 - `difficulty` is 1 to 4. Four `hints`, from vague to exact.
-- `ifNotMet` on a check: shown when it fails. Say how to look for what is wrong, never the answer.
+- `ifNotMet` on a check: shown when it fails. Say how to look for what is wrong, never the answer. Commands, options and paths in hints, `ifNotMet` and takeaways go between backticks, so they stand out from the words around them.
 - `lessons`: lesson ids to read after a miss, for a task that no lesson lists under `practice`.
 - `approaches`, only for more than one sound fix: `[{ "how": "", "when": "", "solution": [""] }]`. Each is tested.
 - `judgment`, for difficulty 4: `[{ "question": "", "best": "", "others": [""], "why": "" }]`. Asked after submitting,

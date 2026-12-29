@@ -27,7 +27,7 @@
     {
       "id": "list",
       "type": "rhcsa_tools_large_list",
-      "label": "large-files.txt lists exactly the big files", "ifNotMet": "cat the list and compare it with sudo find and ls -lh on the sizes. Check what your size test means: more than, less than or exactly."
+      "label": "large-files.txt lists exactly the big files", "ifNotMet": "`cat` the list and compare it with `sudo find` and `ls -lh` on the sizes. Check what your size test means: more than, less than or exactly."
     },
     {
       "id": "kept",
@@ -43,14 +43,14 @@
   "hints": [
     "There is a command that searches a folder and everything below it.",
     "The command is find: first the folder, then what a file must be. It can test the type and the size.",
-    "-type f means files only, and -size +10k means bigger than 10 KiB. To write into /root, send the output to sudo tee.",
+    "`-type f` means files only, and `-size +10k` means bigger than 10 KiB. To write into `/root`, send the output to `sudo tee`.",
     "sudo find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt"
   ],
   "rootCause": "Nothing was broken: the job was to find files by their size.",
   "takeaways": [
-    "+10k means more than 10 KiB. find rounds sizes up to whole KiB, so -10k matches files of 9 KiB or less.",
-    "sudo does not apply to > , so use sudo tee to write a protected file.",
-    "Prove it: how do you know the list is right? Run sudo find with -exec ls -lh {} + and compare the sizes."
+    "`+10k` means more than 10 KiB. find rounds sizes up to whole KiB, so `-10k` matches files of 9 KiB or less.",
+    "sudo does not apply to > , so use `sudo tee` to write a protected file.",
+    "Prove it: how do you know the list is right? Run `sudo find` with `-exec ls -lh {} +` and compare the sizes."
   ],
   "solution": [
     "sudo find /srv/projects -type f -size +10k | sudo tee /root/large-files.txt"

@@ -42,7 +42,7 @@
       "id": "pkg",
       "type": "rhcsa_software_installed",
       "label": "flatpak is installed",
-      "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped.",
+      "ifNotMet": "`rpm -q` with the package name says whether it is installed. Read the last lines of what `dnf` printed for the reason it stopped.",
       "args": {
         "name": "flatpak"
       }
@@ -56,7 +56,7 @@
         "url": "http://repo.lab.example.com/flatpak",
         "scope": "system"
       },
-      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
+      "ifNotMet": "`flatpak remotes --show-details` and `flatpak list --app --columns=application,installation` show what exists. `--user` means your own set, and without it the whole system. A remote that is not signed needs `--no-gpg-verify`."
     },
     {
       "id": "app",
@@ -66,13 +66,13 @@
         "app": "org.example.{app}",
         "scope": "system"
       },
-      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
+      "ifNotMet": "`flatpak remotes --show-details` and `flatpak list --app --columns=application,installation` show what exists. `--user` means your own set, and without it the whole system. A remote that is not signed needs `--no-gpg-verify`."
     },
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
       "label": "The SSH server is still installed",
-      "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
+      "ifNotMet": "openssh-server was removed. Read the list `dnf` prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },
@@ -85,15 +85,15 @@
   ],
   "hints": [
     "First the package that gives you Flatpak, then the remote, then the app.",
-    "dnf installs the package. Then look at flatpak remote-add and flatpak install.",
-    "Without --user, remote-add and install work on the whole system, so use sudo. An unsigned remote needs --no-gpg-verify.",
+    "`dnf` installs the package. Then look at `flatpak remote-add` and `flatpak install`.",
+    "Without `--user`, remote-add and install work on the whole system, so use sudo. An unsigned remote needs `--no-gpg-verify`.",
     "sudo dnf install flatpak ; sudo flatpak remote-add --no-gpg-verify {remote} http://repo.lab.example.com/flatpak ; sudo flatpak install {remote} org.example.{app}"
   ],
   "rootCause": "Flatpak was not installed and had no remote.",
   "takeaways": [
     "A remote must be added before anything can be installed from it.",
-    "flatpak remotes and flatpak list show what you have.",
-    "Prove it: how do you know everyone has the app? flatpak remotes --system and flatpak list --system --app."
+    "`flatpak remotes` and `flatpak list` show what you have.",
+    "Prove it: how do you know everyone has the app? `flatpak remotes --system` and `flatpak list --system --app`."
   ],
   "solution": [
     "sudo dnf install -y flatpak",

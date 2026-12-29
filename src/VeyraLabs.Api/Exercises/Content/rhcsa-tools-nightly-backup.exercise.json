@@ -52,7 +52,7 @@
         "name": "{account}",
         "shell": "nologin"
       },
-      "ifNotMet": "getent passwd shows the account and its shell."
+      "ifNotMet": "`getent passwd` shows the account and its shell."
     },
     {
       "id": "folder",
@@ -62,7 +62,7 @@
         "path": "/var/backups/{store}",
         "owner": "{account}"
       },
-      "ifNotMet": "ls -ld shows the owner and mode."
+      "ifNotMet": "`ls -ld` shows the owner and mode."
     },
     {
       "id": "backup",
@@ -74,7 +74,7 @@
         "archive": "/var/backups/{store}/web.tar.gz",
         "source": "/srv/webapp"
       },
-      "ifNotMet": "Start the service with systemctl and read journalctl -u backup-web.service. tar -tzf lists what the archive holds."
+      "ifNotMet": "Start the service with `systemctl` and read `journalctl -u backup-web.service`. `tar -tzf` lists what the archive holds."
     },
     {
       "id": "logged",
@@ -84,13 +84,13 @@
         "unit": "backup-web.service",
         "text": "{marker}"
       },
-      "ifNotMet": "journalctl -u backup-web.service shows what the script printed when the service ran it."
+      "ifNotMet": "`journalctl -u backup-web.service` shows what the script printed when the service ran it."
     },
     {
       "id": "timer",
       "type": "rhcsa_combined_daily",
       "label": "An enabled timer runs the script once a day",
-      "ifNotMet": "systemctl list-timers and systemctl is-enabled show the timer. The timer is what gets enabled.",
+      "ifNotMet": "`systemctl list-timers` and `systemctl is-enabled` show the timer. The timer is what gets enabled.",
       "args": {
         "path": "/usr/local/bin/backup-web"
       }
@@ -103,15 +103,15 @@
   "hints": [
     "Build it in the order it depends on: account, folder, script, service, timer. Test each before the next.",
     "Run the script as {account} by hand first. Where does a service's output go?",
-    "The service is Type=oneshot with User= and ExecStart=. The timer has OnCalendar=daily and is the unit you enable. What a service prints lands in the journal.",
+    "The service is `Type=oneshot` with `User=` and `ExecStart=`. The timer has `OnCalendar=daily` and is the unit you enable. What a service prints lands in the journal.",
     "useradd -r -s /sbin/nologin {account}; chown and chmod 700 the folder; the script runs tar -czf and echo; write both units, systemctl daemon-reload, systemctl enable --now backup-web.timer."
   ],
   "rootCause": "There was no account, folder, script or unit for the backup.",
   "lessons": ["rhcsa-script-basics", "rhcsa-archives", "rhcsa-timers"],
   "takeaways": [
-    "A service without User= runs as root.",
-    "What a service writes to standard output is kept in the journal; journalctl -u shows it.",
-    "Prove it: how do you know tomorrow's backup will work? sudo systemctl start backup-web.service, journalctl -u backup-web, tar -tzf the archive, systemctl is-enabled backup-web.timer and systemctl list-timers."
+    "A service without `User=` runs as root.",
+    "What a service writes to standard output is kept in the journal; `journalctl -u` shows it.",
+    "Prove it: how do you know tomorrow's backup will work? `sudo systemctl start backup-web.service`, `journalctl -u backup-web`, `tar -tzf` the archive, `systemctl is-enabled backup-web.timer` and `systemctl list-timers`."
   ],
   "cause": "Nothing was set up to make the backup",
   "causeOthers": [

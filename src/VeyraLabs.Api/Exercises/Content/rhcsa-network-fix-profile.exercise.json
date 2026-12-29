@@ -48,7 +48,7 @@
     {
       "id": "address",
       "type": "rhcsa_network_address",
-      "label": "enp2s0 has 192.168.50.{host}/24 after a restart", "ifNotMet": "nmcli connection show with the profile name lists every setting. Look at the address and at whether it connects by itself at start.",
+      "label": "enp2s0 has 192.168.50.{host}/24 after a restart", "ifNotMet": "`nmcli connection show` with the profile name lists every setting. Look at the address and at whether it connects by itself at start.",
       "args": {
         "device": "enp2s0",
         "address": "192.168.50.{host}/24"
@@ -57,7 +57,7 @@
     {
       "id": "static",
       "type": "rhcsa_network_static",
-      "label": "The address is set by hand", "ifNotMet": "ipv4.method must be manual.",
+      "label": "The address is set by hand", "ifNotMet": "`ipv4.method` must be manual.",
       "args": {
         "device": "enp2s0"
       }
@@ -65,7 +65,7 @@
     {
       "id": "search",
       "type": "rhcsa_network_search",
-      "label": "lab.example is searched", "ifNotMet": "cat /etc/resolv.conf shows the search line. It comes from the ipv4.dns-search setting of a profile.",
+      "label": "lab.example is searched", "ifNotMet": "`cat /etc/resolv.conf` shows the search line. It comes from the `ipv4.dns-search` setting of a profile.",
       "args": {
         "domain": "lab.example"
       }
@@ -83,7 +83,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. findmnt --verify checks /etc/fstab, and journalctl -xb shows what the start waited for.",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. `findmnt --verify` checks `/etc/fstab`, and `journalctl -xb` shows what the start waited for.",
       "collateral": true
     }
   ],
@@ -93,15 +93,15 @@
   ],
   "hints": [
     "Compare what the profile says with what the ticket says, one property at a time.",
-    "nmcli connection show NAME lists every property.",
+    "`nmcli connection show NAME` lists every property.",
     "Three things need changing: one stops it coming up at boot, one is the address, and the search domain was never set.",
     "sudo nmcli connection modify {name} ipv4.addresses 192.168.50.{host}/24 ipv4.dns-search lab.example connection.autoconnect yes; sudo nmcli connection up {name}"
   ],
   "rootCause": "The profile did not start by itself and held a wrong address.",
   "lessons": ["rhcsa-addresses", "rhcsa-hostnames"],
   "takeaways": [
-    "After nmcli connection modify, bring the connection up again.",
-    "Prove it: how would you know it comes up unattended? reboot, then nmcli device status."
+    "After `nmcli connection modify`, bring the connection up again.",
+    "Prove it: how would you know it comes up unattended? reboot, then `nmcli device status`."
   ],
   "cause": "A profile that did not start at boot",
   "solution": [

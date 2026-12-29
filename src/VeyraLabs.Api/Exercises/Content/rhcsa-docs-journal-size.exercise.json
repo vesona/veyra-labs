@@ -33,7 +33,7 @@
     {
       "id": "limit",
       "type": "rhcsa_docs_journal_size",
-      "label": "The journal on disk is limited to {mib} MiB", "ifNotMet": "systemd-analyze cat-config systemd/journald.conf shows every line that is read. The setting goes under [Journal], in a file ending in .conf.",
+      "label": "The journal on disk is limited to {mib} MiB", "ifNotMet": "`systemd-analyze cat-config systemd/journald.conf` shows every line that is read. The setting goes under [Journal], in a file ending in .conf.",
       "args": {
         "mib": "{mib}"
       }
@@ -45,14 +45,14 @@
   ],
   "hints": [
     "The journal's service has a configuration file with its own manual page.",
-    "Read man journald.conf and search it for MaxUse.",
-    "Put SystemMaxUse under [Journal] in a file ending in .conf in /etc/systemd/journald.conf.d, then restart the service.",
+    "Read `man journald.conf` and search it for MaxUse.",
+    "Put SystemMaxUse under [Journal] in a file ending in .conf in `/etc/systemd/journald.conf.d`, then restart the service.",
     "sudo mkdir -p /etc/systemd/journald.conf.d; printf '[Journal]\\nSystemMaxUse={mib}M\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf; sudo systemctl restart systemd-journald"
   ],
   "rootCause": "Nothing was broken: the job was to find the exact words on the machine and use them.",
   "takeaways": [
     "In systemd settings, M means 1024 times 1024 bytes.",
-    "Prove it: how do you know the setting is read? systemd-analyze cat-config systemd/journald.conf shows every file and line in order."
+    "Prove it: how do you know the setting is read? `systemd-analyze cat-config systemd/journald.conf` shows every file and line in order."
   ],
   "cause": "Look it up: a limit for the journal",
   "solution": [

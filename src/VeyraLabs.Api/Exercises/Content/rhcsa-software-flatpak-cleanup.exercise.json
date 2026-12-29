@@ -43,7 +43,7 @@
     {
       "id": "app",
       "type": "rhcsa_software_flatpak_absent",
-      "label": "Timer is removed", "ifNotMet": "flatpak list shows what is installed.",
+      "label": "Timer is removed", "ifNotMet": "`flatpak list` shows what is installed.",
       "args": {
         "app": "org.example.Timer",
         "scope": "system"
@@ -52,7 +52,7 @@
     {
       "id": "runtime",
       "type": "rhcsa_software_flatpak_absent",
-      "label": "The unused runtime is removed", "ifNotMet": "flatpak list shows runtimes too. uninstall has an option for the ones nothing uses, and it asks before it removes.",
+      "label": "The unused runtime is removed", "ifNotMet": "`flatpak list` shows runtimes too. uninstall has an option for the ones nothing uses, and it asks before it removes.",
       "args": {
         "app": "org.example.Platform",
         "scope": "system"
@@ -61,7 +61,7 @@
     {
       "id": "remote",
       "type": "rhcsa_software_flatpak_no_remote",
-      "label": "The remote oldapps is removed", "ifNotMet": "flatpak remotes shows what is left. A remote cannot be deleted while something from it is installed.",
+      "label": "The remote oldapps is removed", "ifNotMet": "`flatpak remotes` shows what is left. A remote cannot be deleted while something from it is installed.",
       "args": {
         "name": "oldapps",
         "scope": "system"
@@ -70,7 +70,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
-      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
+      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list `dnf` prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },
@@ -82,15 +82,15 @@
   ],
   "hints": [
     "A remote is a place Flatpak gets apps from, and a runtime holds files that apps share. Look at what is installed and where it came from.",
-    "flatpak has commands to uninstall and to delete a remote.",
-    "Removing an app leaves its runtime. flatpak uninstall has an option for unused ones.",
+    "`flatpak` has commands to uninstall and to delete a remote.",
+    "Removing an app leaves its runtime. `flatpak uninstall` has an option for unused ones.",
     "sudo flatpak uninstall org.example.Timer, sudo flatpak uninstall --unused, sudo flatpak remote-delete oldapps"
   ],
   "rootCause": "The old remote and what came from it were still installed.",
   "takeaways": [
-    "flatpak uninstall --unused removes runtimes nothing needs.",
+    "`flatpak uninstall --unused` removes runtimes nothing needs.",
     "A remote with installed apps or runtimes asks before it is removed.",
-    "Prove it: how do you know nothing is left behind? flatpak list --all and flatpak remotes --show-disabled."
+    "Prove it: how do you know nothing is left behind? `flatpak list --all` and `flatpak remotes --show-disabled`."
   ],
   "cause": "An old remote and its app were still on the server",
   "causeOthers": [

@@ -15,7 +15,7 @@ import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
 import { OtherWays, RootCause, WhatYouDid } from '../components/AfterJob'
-import { Alert, Badge, Button, Difficulty, Loading, cn } from '../components/ui'
+import { Alert, Badge, Button, Difficulty, KeepOptions, Loading, cn } from '../components/ui'
 import { kindName, statusName, post, useApi, when, type Attempt, guessFirst } from '../lib/api'
 import { useDraft } from '../lib/draft'
 import RestoreButton from '../components/RestoreButton'
@@ -47,6 +47,17 @@ export const worksheetWidths = {
 // Only exercises with a machine need the terminal, so investigations never download it.
 const Terminal = preloaded(() => import('../components/Terminal'))
 const LinuxDesktop = preloaded(() => import('../cases/desktop/linux/LinuxDesktop'))
+
+/** The last hint of an RHCSA task: the commands that solve it, then how to prove the result. */
+const Answer = ({ text }: { text: string }) => {
+  const [commands, ...proof] = text.split('\n\n')
+  return (
+    <>
+      <code className="mt-1 block font-mono text-sm break-words">{commands}</code>
+      {proof.map((part) => <span key={part} className="mt-2 block"><KeepOptions text={part} /></span>)}
+    </>
+  )
+}
 
 export default function AttemptPage() {
   const { id } = useParams()
@@ -189,7 +200,7 @@ export default function AttemptPage() {
                 <li key={c.id} style={{ animationDelay: `${100 + i * 60}ms` }} className="fade-in flex gap-2.5 border-b border-line py-2">
                   {c.passed ? <Check size={18} strokeWidth={3} aria-hidden className="mt-0.5 shrink-0 text-good" /> : <X size={18} strokeWidth={3} aria-hidden className="mt-0.5 shrink-0 text-bad" />}
                   <span className="min-w-0">{c.label}<span className="sr-only">{c.passed ? ': passed' : ': failed'}</span>{c.collateral && <span className="text-muted"> · must still hold</span>}
-                    {!c.passed && c.detail && <span className={`mt-1 block text-sm whitespace-pre-wrap break-words text-muted ${c.detail.includes('\n') ? 'font-mono' : ''}`}>{c.detail}</span>}
+                    {!c.passed && c.detail && <span className={`mt-1 block text-sm whitespace-pre-wrap break-words text-muted ${c.detail.includes('\n') ? 'font-mono' : ''}`}><KeepOptions text={c.detail} /></span>}
                   </span>
                 </li>
               ))}
@@ -264,7 +275,8 @@ export default function AttemptPage() {
             <Step number={2} title={project ? 'Build it' : rhcsa ? 'Do the task' : 'Investigate and repair'} help={project?.script === 'powershell' ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. ${attempt.blindRetry ? 'You missed this one last time, so it comes without hints. Use man pages and --help.' : 'A hint is there if you stall.'}`}>
                 {attempt.hints.map((h) => (
                   <p key={h.level} className="unroll note mb-2 reading-face whitespace-pre-line [--note:var(--accent)]">
-                    <b className="font-sans text-sm text-accent">Hint {h.level}.</b> {h.text}
+                    <b className="font-sans text-sm text-accent">Hint {h.level}.</b>{' '}
+                    {attempt.exerciseId.startsWith('rhcsa-') && h.level === attempt.hintCount ? <Answer text={h.text} /> : <KeepOptions text={h.text} />}
                   </p>
                 ))}
               {!attempt.blindRetry && <div className="flex flex-wrap items-center gap-3">

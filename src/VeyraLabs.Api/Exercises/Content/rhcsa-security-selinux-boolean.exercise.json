@@ -29,7 +29,7 @@
     {
       "id": "allowed",
       "type": "rhcsa_selinux_boolean",
-      "label": "The web server may {need}, also after a restart", "ifNotMet": "getsebool shows whether a switch is on now. setsebool has an option without which the change is lost at the next start. sudo semanage boolean -l describes each switch.",
+      "label": "The web server may {need}, also after a restart", "ifNotMet": "`getsebool` shows whether a switch is on now. `setsebool` has an option without which the change is lost at the next start. `sudo semanage boolean -l` describes each switch.",
       "args": {
         "name": "{switch}",
         "value": "on"
@@ -48,7 +48,7 @@
     {
       "id": "enforcing",
       "type": "rhcsa_selinux_mode",
-      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "getenforce shows the mode now, and the SELINUX= line in /etc/selinux/config decides it at the next start.",
+      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "`getenforce` shows the mode now, and the `SELINUX=` line in `/etc/selinux/config` decides it at the next start.",
       "args": {
         "mode": "enforcing"
       },
@@ -62,13 +62,13 @@
   "hints": [
     "SELinux has ready-made switches for common needs. Each has a name and a short description.",
     "List the switches with their descriptions and look for the ones about httpd.",
-    "semanage boolean -l lists them with a short description each (the full ones need selinux-policy-devel). setsebool changes one, and one of its options makes the change permanent.",
+    "`semanage boolean -l` lists them with a short description each (the full ones need selinux-policy-devel). `setsebool` changes one, and one of its options makes the change permanent.",
     "sudo setsebool -P {switch} on"
   ],
   "rootCause": "SELinux Booleans turn parts of the policy on and off. This one was off.",
   "takeaways": [
-    "Without -P, setsebool changes only the running system.",
-    "Prove it: how do you see the saved value as well as the current one? semanage boolean -l shows (current, default)."
+    "Without `-P`, `setsebool` changes only the running system.",
+    "Prove it: how do you see the saved value as well as the current one? `semanage boolean -l` shows (current, default)."
   ],
   "cause": "A SELinux Boolean that the application needs is off",
   "solution": [

@@ -32,7 +32,7 @@
     {
       "id": "group",
       "type": "rhcsa_accounts_group",
-      "label": "The group {group} exists with group ID {gid}", "ifNotMet": "getent group {group} shows the group and its number.",
+      "label": "The group {group} exists with group ID {gid}", "ifNotMet": "`getent group {group}` shows the group and its number.",
       "args": {
         "name": "{group}",
         "gid": "{gid}"
@@ -41,7 +41,7 @@
     {
       "id": "account",
       "type": "rhcsa_accounts_account",
-      "label": "The account {person} exists with the comment \"New {role}\"", "ifNotMet": "getent passwd {person} shows the account and its comment, letter for letter.",
+      "label": "The account {person} exists with the comment \"New {role}\"", "ifNotMet": "`getent passwd {person}` shows the account and its comment, letter for letter.",
       "args": {
         "name": "{person}",
         "comment": "New+{role}"
@@ -50,7 +50,7 @@
     {
       "id": "member",
       "type": "rhcsa_accounts_member",
-      "label": "{person} is a member of {group}", "ifNotMet": "id {person} shows every group of the account.",
+      "label": "{person} is a member of {group}", "ifNotMet": "`id {person}` shows every group of the account.",
       "args": {
         "user": "{person}",
         "group": "{group}"
@@ -59,7 +59,7 @@
     {
       "id": "password",
       "type": "rhcsa_accounts_password",
-      "label": "{person} can use the password that was asked for", "ifNotMet": "Test it: from your own shell, su - {person} and type the password from the ticket. Capitals count.",
+      "label": "{person} can use the password that was asked for", "ifNotMet": "Test it: from your own shell, `su - {person}` and type the password from the ticket. Capitals count.",
       "args": {
         "user": "{person}",
         "password": "{password}"
@@ -72,15 +72,15 @@
   ],
   "hints": [
     "A group and a user are made with two different commands. The group has to exist before a user can join it.",
-    "Look at groupadd, useradd and passwd. Both groupadd and useradd have an option for what you need: see groupadd --help and useradd --help.",
-    "groupadd -g sets the group ID. useradd -c sets the comment and -G adds other groups.",
+    "Look at `groupadd`, `useradd` and `passwd`. Both `groupadd` and `useradd` have an option for what you need: see `groupadd --help` and `useradd --help`.",
+    "`groupadd -g` sets the group ID. `useradd -c` sets the comment and `-G` adds other groups.",
     "sudo groupadd -g {gid} {group} && sudo useradd -c \"New {role}\" -G {group} {person} && echo {password} | sudo passwd --stdin {person}"
   ],
   "rootCause": "The account and the group did not exist yet.",
   "takeaways": [
-    "useradd makes a private group with the user's name; -G adds more groups.",
+    "`useradd` makes a private group with the user's name; `-G` adds more groups.",
     "A new account has no usable password until you set one.",
-    "Prove it: how do you know the account will still be right tomorrow? getent group {group}, id, getent passwd, then log in as the new user with su -."
+    "Prove it: how do you know the account will still be right tomorrow? `getent group {group}`, id, `getent passwd`, then log in as the new user with `su -`."
   ],
   "cause": "The account had never been created",
   "causeOthers": [

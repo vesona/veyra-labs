@@ -39,7 +39,7 @@
     {
       "id": "auto",
       "type": "rhcsa_network_automounted",
-      "label": "/remote/{share} mounts itself when used", "ifNotMet": "Use the path, for example with ls, then look at findmnt. systemctl status autofs and sudo journalctl -u autofs show what the service did, and systemctl is-enabled autofs whether it starts at boot. The file in /etc/auto.master.d must end in .autofs, and it is read when autofs restarts.",
+      "label": "/remote/{share} mounts itself when used", "ifNotMet": "Use the path, for example with `ls`, then look at `findmnt`. `systemctl status autofs` and `sudo journalctl -u autofs` show what the service did, and `systemctl is-enabled autofs` whether it starts at boot. The file in `/etc/auto.master.d` must end in .autofs, and it is read when autofs restarts.",
       "args": {
         "target": "/remote/{share}",
         "source": "serverb:/shares/{share}"
@@ -48,7 +48,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own. Check the lines in /etc/fstab with sudo findmnt --verify.",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own. Check the lines in `/etc/fstab` with `sudo findmnt --verify`.",
       "collateral": true
     }
   ],
@@ -58,14 +58,14 @@
   ],
   "hints": [
     "autofs needs two files: one says which folder it looks after, the other says what goes inside it.",
-    "In a new file ending in .autofs under /etc/auto.master.d, write the folder /remote and the name of your second file, for example /etc/auto.remote.",
-    "The second file has one line: the name inside /remote, then where it comes from. Then enable and start the autofs service.",
+    "In a new file ending in .autofs under `/etc/auto.master.d`, write the folder `/remote` and the name of your second file, for example `/etc/auto.remote`.",
+    "The second file has one line: the name inside `/remote`, then where it comes from. Then enable and start the autofs service.",
     "echo '/remote /etc/auto.remote' | sudo tee /etc/auto.master.d/remote.autofs; echo '{share} -rw serverb:/shares/{share}' | sudo tee /etc/auto.remote; sudo systemctl enable --now autofs"
   ],
   "rootCause": "Nothing was broken.",
   "takeaways": [
-    "ls /remote looks empty until somebody asks for the name inside it.",
-    "Prove it: how do you know it mounts on use? ls /remote/{share}, then findmnt /remote/{share}; reboot and do it again."
+    "`ls /remote` looks empty until somebody asks for the name inside it.",
+    "Prove it: how do you know it mounts on use? `ls /remote/{share}`, then `findmnt /remote/{share}`; reboot and do it again."
   ],
   "cause": "A first automount",
   "solution": [

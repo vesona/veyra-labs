@@ -25,17 +25,17 @@
     {
       "id": "group",
       "type": "rhcsa_tools_team_group",
-      "label": "Both are in the group editors", "ifNotMet": "id amira and id bogdan show their groups."
+      "label": "Both are in the group editors", "ifNotMet": "`id amira` and `id bogdan` show their groups."
     },
     {
       "id": "folder",
       "type": "rhcsa_tools_team_folder",
-      "label": "/srv/editors has the right owner, group and permissions", "ifNotMet": "ls -ld /srv/editors shows owner, group and mode. The group needs all three rights, others none, and two special bits show as s and t."
+      "label": "/srv/editors has the right owner, group and permissions", "ifNotMet": "`ls -ld /srv/editors` shows owner, group and mode. The group needs all three rights, others none, and two special bits show as s and t."
     },
     {
       "id": "works",
       "type": "rhcsa_tools_team_works",
-      "label": "Members share files that belong to editors, and others are kept out", "ifNotMet": "Test as the users: sudo su - amira, make a file there and look at its group with ls -l. Then read it as bogdan."
+      "label": "Members share files that belong to editors, and others are kept out", "ifNotMet": "Test as the users: `sudo su - amira`, make a file there and look at its group with `ls -l`. Then read it as bogdan."
     },
     {
       "id": "sticky",
@@ -55,9 +55,9 @@
   ],
   "rootCause": "A shared folder needs group write, setgid for the group of new files, nothing for others, and the sticky bit.",
   "takeaways": [
-    "usermod -aG adds a group; without -a it replaces them all.",
-    "Test as the users themselves with su - NAME.",
-    "Prove it: how do you know the folder behaves for the people who use it? ls -ld /srv/editors, then create and delete files as each member and try as someone else."
+    "`usermod -aG` adds a group; without `-a` it replaces them all.",
+    "Test as the users themselves with `su - NAME`.",
+    "Prove it: how do you know the folder behaves for the people who use it? `ls -ld /srv/editors`, then create and delete files as each member and try as someone else."
   ],
   "cause": "The shared folder needed setgid and the sticky bit",
   "causeOthers": [

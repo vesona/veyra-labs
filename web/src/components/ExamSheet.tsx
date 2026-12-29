@@ -116,7 +116,12 @@ function Results({ tasks }: { tasks: ExamTask[] }) {
             <div className="min-w-0">
               <p className="label">Task {i + 1} · {topicName(task.area)}</p>
               <p className="reading whitespace-pre-line">{task.text}</p>
-              {task.failed.length > 0 && <ul className="mt-1 list-disc pl-5 text-sm text-bad">{task.failed.map((label) => <li key={label}>{label}</li>)}</ul>}
+              {task.failed.length > 0 && (
+                <div className="mt-1 text-sm text-bad">
+                  <p>Not true after the restart:</p>
+                  <ul className="list-disc pl-5">{task.failed.map((label) => <li key={label}>{label}</li>)}</ul>
+                </div>
+              )}
               {!task.passed && task.lessons.length > 0 && (
                 <p className="mt-1 text-sm"><span className="font-semibold">Read again:</span>{' '}
                   {lessons.filter((l) => task.lessons.includes(l.id)).map((l, n) => <span key={l.id}>{n > 0 && ', '}<Link to={`/learn/${l.id}`} className="link">{l.title}</Link></span>)}

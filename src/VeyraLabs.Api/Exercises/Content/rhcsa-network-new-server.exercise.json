@@ -55,7 +55,7 @@
       "id": "address",
       "type": "rhcsa_network_address",
       "label": "enp2s0 has 192.168.50.{host}/24",
-      "ifNotMet": "ip -br addr shows what enp2s0 has, and nmcli connection show what the profile says.",
+      "ifNotMet": "`ip -br addr` shows what enp2s0 has, and `nmcli connection show` what the profile says.",
       "args": {
         "device": "enp2s0",
         "address": "192.168.50.{host}/24"
@@ -65,7 +65,7 @@
       "id": "static",
       "type": "rhcsa_network_static",
       "label": "The address is set by hand",
-      "ifNotMet": "ipv4.method must be manual.",
+      "ifNotMet": "`ipv4.method` must be manual.",
       "args": {
         "device": "enp2s0"
       }
@@ -74,7 +74,7 @@
       "id": "connection",
       "type": "rhcsa_network_connection",
       "label": "enp2s0 uses the connection backup",
-      "ifNotMet": "nmcli connection show lists the profiles and the card each one uses.",
+      "ifNotMet": "`nmcli connection show` lists the profiles and the card each one uses.",
       "args": {
         "device": "enp2s0",
         "name": "backup"
@@ -84,7 +84,7 @@
       "id": "hostname",
       "type": "rhcsa_network_hostname",
       "label": "The host name is {name}.lab.example",
-      "ifNotMet": "hostnamectl shows the name. The full name is needed.",
+      "ifNotMet": "`hostnamectl` shows the name. The full name is needed.",
       "args": {
         "name": "{name}.lab.example"
       }
@@ -97,13 +97,13 @@
         "port": "{port}",
         "page": "status"
       },
-      "ifNotMet": "On servera: is httpd running on the new port, and is it open in the firewall? sudo ss -tlnp, journalctl -u httpd and firewall-cmd --list-all answer that."
+      "ifNotMet": "On servera: is httpd running on the new port, and is it open in the firewall? `sudo ss -tlnp`, `journalctl -u httpd` and `firewall-cmd --list-all` answer that."
     },
     {
       "id": "mounted",
       "type": "rhcsa_network_mounted",
       "label": "The archive share is mounted after a restart",
-      "ifNotMet": "findmnt /mnt/archive shows what is mounted now, and /etc/fstab decides it at the next start.",
+      "ifNotMet": "`findmnt /mnt/archive` shows what is mounted now, and `/etc/fstab` decides it at the next start.",
       "args": {
         "target": "/mnt/archive",
         "source": "serverb:/shares/archive"
@@ -113,7 +113,7 @@
       "id": "selinux",
       "type": "rhcsa_selinux_mode",
       "label": "SELinux is still enforcing",
-      "ifNotMet": "getenforce shows the mode now, and the SELINUX= line in /etc/selinux/config decides it at the next start.",
+      "ifNotMet": "`getenforce` shows the mode now, and the `SELINUX=` line in `/etc/selinux/config` decides it at the next start.",
       "collateral": true,
       "args": {
         "mode": "enforcing"
@@ -123,7 +123,7 @@
       "id": "boots",
       "type": "rhcsa_systems_boots",
       "label": "The server starts by itself after a restart",
-      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. findmnt --verify checks /etc/fstab, and journalctl -xb shows what the start waited for.",
+      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. `findmnt --verify` checks `/etc/fstab`, and `journalctl -xb` shows what the start waited for.",
       "collateral": true
     }
   ],

@@ -41,7 +41,7 @@
     {
       "id": "baseos",
       "type": "rhcsa_software_repo",
-      "label": "The BaseOS repository works and checks signatures", "ifNotMet": "dnf repolist and dnf repoinfo show what dnf reads. Read the first error dnf gives, and compare each line of the file with what is really there.",
+      "label": "The BaseOS repository works and checks signatures", "ifNotMet": "`dnf repolist` and `dnf repoinfo` show what `dnf` reads. Read the first error `dnf` gives, and compare each line of the file with what is really there.",
       "args": {
         "url": "file:///mnt/disc/BaseOS",
         "gpg": "yes"
@@ -50,7 +50,7 @@
     {
       "id": "appstream",
       "type": "rhcsa_software_repo",
-      "label": "The AppStream repository works and checks signatures", "ifNotMet": "dnf repolist and dnf repoinfo show what dnf reads. Read the first error dnf gives, and compare each line of the file with what is really there.",
+      "label": "The AppStream repository works and checks signatures", "ifNotMet": "`dnf repolist` and `dnf repoinfo` show what `dnf` reads. Read the first error `dnf` gives, and compare each line of the file with what is really there.",
       "args": {
         "url": "file:///mnt/disc/AppStream",
         "gpg": "yes"
@@ -59,7 +59,7 @@
     {
       "id": "tree",
       "type": "rhcsa_software_installed",
-      "label": "tree is installed", "ifNotMet": "rpm -q with the package name says whether it is installed.",
+      "label": "tree is installed", "ifNotMet": "`rpm -q` with the package name says whether it is installed.",
       "args": {
         "name": "tree"
       }
@@ -67,7 +67,7 @@
     {
       "id": "wget",
       "type": "rhcsa_software_installed",
-      "label": "wget is installed", "ifNotMet": "rpm -q with the package name says whether it is installed.",
+      "label": "wget is installed", "ifNotMet": "`rpm -q` with the package name says whether it is installed.",
       "args": {
         "name": "wget"
       }
@@ -75,7 +75,7 @@
     {
       "id": "global",
       "type": "rhcsa_software_gpg_global",
-      "label": "Signature checking is still on for the whole system", "ifNotMet": "/etc/dnf/dnf.conf and every .repo file should keep checking signatures.",
+      "label": "Signature checking is still on for the whole system", "ifNotMet": "`/etc/dnf/dnf.conf` and every .repo file should keep checking signatures.",
       "args": {},
       "collateral": true
     }
@@ -85,7 +85,7 @@
   ],
   "hints": [
     "Ask the package tool to read its repositories again, and read the first error it gives.",
-    "Compare every line with what is really in /mnt/disc. Capital letters count.",
+    "Compare every line with what is really in `/mnt/disc`. Capital letters count.",
     "There is more than one mistake: look at the folder names, the spelling of each key, enabled and the key file.",
     "BaseOS has a capital O and S, the key is baseurl in small letters, AppStream must be enabled, and its gpgkey must name a file that exists."
   ],
@@ -93,8 +93,8 @@
   "lessons": ["rhcsa-repositories"],
   "takeaways": [
     "Paths and repository options are case sensitive.",
-    "Fix one error, run dnf makecache again, and repeat.",
-    "Prove it: how do you know the repositories work and not an old cache? dnf clean all, dnf repolist, dnf makecache."
+    "Fix one error, run `dnf makecache` again, and repeat.",
+    "Prove it: how do you know the repositories work and not an old cache? `dnf clean all`, `dnf repolist`, `dnf makecache`."
   ],
   "cause": "Mistakes in the repository file",
   "causeOthers": [

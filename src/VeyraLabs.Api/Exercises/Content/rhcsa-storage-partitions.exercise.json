@@ -40,7 +40,7 @@
       "args": {
         "disk": "{disk}"
       },
-      "ifNotMet": "sudo parted /dev/{disk} print shows the table type on the Partition Table line. msdos means the old MBR format. On an empty disk fdisk starts that format unless you press g first."
+      "ifNotMet": "`sudo parted /dev/{disk} print` shows the table type on the Partition Table line. msdos means the old MBR format. On an empty disk `fdisk` starts that format unless you press g first."
     },
     {
       "id": "data",
@@ -52,7 +52,7 @@
         "min": "{min}",
         "max": "{max}"
       },
-      "ifNotMet": "sudo parted /dev/{disk} print lists each partition with its size. lsblk /dev/{disk} shows the same in GiB."
+      "ifNotMet": "`sudo parted /dev/{disk} print` lists each partition with its size. `lsblk /dev/{disk}` shows the same in GiB."
     },
     {
       "id": "swap",
@@ -64,13 +64,13 @@
         "min": "500",
         "max": "520"
       },
-      "ifNotMet": "sudo parted /dev/{disk} print shows the size and whether the partition is marked as swap. A new partition gets the Linux filesystem type until you change it."
+      "ifNotMet": "`sudo parted /dev/{disk} print` shows the size and whether the partition is marked as swap. A new partition gets the Linux filesystem type until you change it."
     },
     {
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
-      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check the lines in /etc/fstab with sudo findmnt --verify.",
+      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check the lines in `/etc/fstab` with `sudo findmnt --verify`.",
       "collateral": true
     }
   ],
@@ -79,16 +79,16 @@
     "Make partitions of a set size and type"
   ],
   "hints": [
-    "lsblk shows the disks. Two tools make partitions: fdisk and parted.",
-    "In fdisk: g makes a GPT table, n a partition, t changes its type, p shows the plan and w writes it.",
+    "`lsblk` shows the disks. Two tools make partitions: `fdisk` and parted.",
+    "In `fdisk`: g makes a GPT table, n a partition, t changes its type, p shows the plan and w writes it.",
     "A size is typed as +{size}G at the Last sector question.",
     "sudo fdisk /dev/{disk}, then: g, n, Enter, Enter, +{size}G, n, Enter, Enter, +512M, t, 2, swap, w."
   ],
   "rootCause": "Nothing was broken: a new disk needs a partition table before it can hold partitions.",
   "takeaways": [
-    "fdisk changes nothing until you press w.",
+    "`fdisk` changes nothing until you press w.",
     "The partition type is a label for people and tools. It does not format anything.",
-    "Prove it: how do you know the disk now has what was asked? lsblk -o NAME,SIZE,PARTTYPENAME /dev/{disk} and parted /dev/{disk} print."
+    "Prove it: how do you know the disk now has what was asked? `lsblk -o NAME,SIZE,PARTTYPENAME /dev/{disk}` and `parted /dev/{disk} print`."
   ],
   "cause": "Partition a new disk",
   "solution": [

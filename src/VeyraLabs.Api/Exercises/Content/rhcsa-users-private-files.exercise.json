@@ -31,7 +31,7 @@
       "id": "farah",
       "type": "rhcsa_accounts_umask",
       "label": "A new login of {who} starts with umask 0077",
-      "ifNotMet": "Open a new login as {who} and look: sudo su - {who} -c umask. A umask typed at your own prompt is gone with your session.",
+      "ifNotMet": "Open a new login as {who} and look: `sudo su - {who} -c umask`. A `umask` typed at your own prompt is gone with your session.",
       "args": {
         "user": "{who}",
         "value": "0077"
@@ -41,7 +41,7 @@
       "id": "others",
       "type": "rhcsa_accounts_umask",
       "label": "Other users keep the usual umask",
-      "ifNotMet": "Another user's umask changed too. Check with sudo su - student -c umask. Only {who}'s own files should change, not the system ones.",
+      "ifNotMet": "Another user's `umask` changed too. Check with `sudo su - student -c umask`. Only {who}'s own files should change, not the system ones.",
       "args": {
         "user": "student",
         "value": "0022"
@@ -54,15 +54,15 @@
   ],
   "hints": [
     "The default permissions of new files come from a setting of the shell, not from each file.",
-    "Look at the umask command. Running it only changes the current session.",
-    "Put the umask line in a file that {who}'s login shell reads, in /home/{who}.",
+    "Look at the `umask` command. Running it only changes the current session.",
+    "Put the `umask` line in a file that {who}'s login shell reads, in `/home/{who}`.",
     "Add umask 077 to /home/{who}/.bashrc (or .bash_profile)."
   ],
-  "rootCause": "New files followed the system default umask of 022, which lets everyone read them.",
+  "rootCause": "New files followed the system default `umask` of 022, which lets everyone read them.",
   "takeaways": [
-    "umask removes permissions from new files; 077 leaves only the owner.",
-    "A line in ~/.bashrc or ~/.bash_profile makes it last for one user.",
-    "Prove it: how do you know it lasts past this session? Start a new login with su - {who}, then umask, touch a file and ls -l."
+    "`umask` removes permissions from new files; 077 leaves only the owner.",
+    "A line in `~/.bashrc` or `~/.bash_profile` makes it last for one user.",
+    "Prove it: how do you know it lasts past this session? Start a new login with `su - {who}`, then `umask`, `touch` a file and `ls -l`."
   ],
   "cause": "The umask was the system default",
   "causeOthers": [

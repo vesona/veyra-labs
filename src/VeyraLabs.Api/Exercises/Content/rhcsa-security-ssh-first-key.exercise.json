@@ -27,7 +27,7 @@
     {
       "id": "login",
       "type": "rhcsa_tools_key_login",
-      "label": "ssh from student on servera to serverb needs nothing typed", "ifNotMet": "Run ssh student@serverb as student and see what it asks for. A password means the public key is not on serverb. A passphrase means the key was made with one. Keys made with sudo belong to root, not to student.",
+      "label": "ssh from student on servera to serverb needs nothing typed", "ifNotMet": "Run `ssh student@serverb` as student and see what it asks for. A password means the public key is not on serverb. A passphrase means the key was made with one. Keys made with sudo belong to root, not to student.",
       "args": {
         "user": "student",
         "host": "serverb"
@@ -41,14 +41,14 @@
   "hints": [
     "Run these as student, without sudo: the key belongs to the person who logs in.",
     "One command makes the key pair and another copies the public half to a server.",
-    "ssh-keygen makes the pair; press Enter at each question. ssh-copy-id takes user@machine.",
+    "`ssh-keygen` makes the pair; press Enter at each question. `ssh-copy-id` takes user@machine.",
     "ssh-keygen ; ssh-copy-id student@serverb ; ssh student@serverb ; exit"
   ],
   "rootCause": "serverb did not yet hold a key of student.",
   "takeaways": [
     "The public key ends in .pub. Never copy the other one away.",
-    "The first time, ssh asks whether you trust the machine: answer yes.",
-    "Prove it: how do you know no password is needed? ssh -o BatchMode=yes student@serverb true, then echo $? shows 0."
+    "The first time, `ssh` asks whether you trust the machine: answer yes.",
+    "Prove it: how do you know no password is needed? `ssh -o BatchMode=yes student@serverb true`, then `echo $?` shows 0."
   ],
   "solution": [
     "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519",

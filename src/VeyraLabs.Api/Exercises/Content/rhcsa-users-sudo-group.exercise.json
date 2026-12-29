@@ -40,7 +40,7 @@
     {
       "id": "group",
       "type": "rhcsa_accounts_group",
-      "label": "The group {group} exists", "ifNotMet": "getent group {group} shows whether it exists.",
+      "label": "The group {group} exists", "ifNotMet": "`getent group {group}` shows whether it exists.",
       "args": {
         "name": "{group}"
       }
@@ -48,7 +48,7 @@
     {
       "id": "member",
       "type": "rhcsa_accounts_member",
-      "label": "{who} is in {group}", "ifNotMet": "id {who} shows the groups. A group is added with usermod's append option, or older groups are lost.",
+      "label": "{who} is in {group}", "ifNotMet": "`id {who}` shows the groups. A group is added with usermod's append option, or older groups are lost.",
       "args": {
         "user": "{who}",
         "group": "{group}"
@@ -57,7 +57,7 @@
     {
       "id": "sudo",
       "type": "rhcsa_accounts_sudo",
-      "label": "{who} may run anything with sudo without a password", "ifNotMet": "sudo -l -U {who} lists what {who} may run. If your rule is missing there, check its file name (no dot) and run sudo visudo -c.",
+      "label": "{who} may run anything with sudo without a password", "ifNotMet": "`sudo -l -U {who}` lists what {who} may run. If your rule is missing there, check its file name (no dot) and run `sudo visudo -c`.",
       "args": {
         "user": "{who}",
         "command": "/usr/bin/bash",
@@ -76,7 +76,7 @@
     {
       "id": "other",
       "type": "rhcsa_accounts_sudo",
-      "label": "{bystander} did not get sudo rights", "ifNotMet": "{bystander} can run sudo now. Look for a rule that is wider than the group asked for: sudo -l -U {bystander}.",
+      "label": "{bystander} did not get sudo rights", "ifNotMet": "{bystander} can run sudo now. Look for a rule that is wider than the group asked for: `sudo -l -U {bystander}`.",
       "args": {
         "user": "{bystander}",
         "command": "/usr/bin/bash",
@@ -87,7 +87,7 @@
     {
       "id": "sudoers",
       "type": "rhcsa_accounts_sudoers",
-      "label": "The sudo rules have no mistakes and safe file permissions, and /etc/sudoers is unchanged", "ifNotMet": "sudo visudo -c checks the syntax of every rules file. The main file /etc/sudoers must stay as it was.",
+      "label": "The sudo rules have no mistakes and safe file permissions, and /etc/sudoers is unchanged", "ifNotMet": "`sudo visudo -c` checks the syntax of every rules file. The main file `/etc/sudoers` must stay as it was.",
       "args": {
         "main": "unchanged"
       },
@@ -99,15 +99,15 @@
   ],
   "hints": [
     "sudo rules can live in their own files, so the main file stays untouched.",
-    "Files in /etc/sudoers.d are read by sudo. visudo -f edits one and checks it, and visudo -c checks them all.",
+    "Files in `/etc/sudoers.d` are read by sudo. `visudo -f` edits one and checks it, and `visudo -c` checks them all.",
     "A group is written with a % before its name, and NOPASSWD: goes before the command list.",
     "sudo groupadd {group}; sudo usermod -aG {group} {who}; put %{group} ALL=(ALL) NOPASSWD: ALL in /etc/sudoers.d/{group} and set it to mode 0440."
   ],
   "rootCause": "Nobody had been given admin rights through a group.",
   "takeaways": [
     "%group in sudoers means every member of the group.",
-    "Drop-in files belong in /etc/sudoers.d, mode 0440, with no dot in the name. Check with visudo -c.",
-    "Prove it: how do you know the rule will be read after a restart? visudo -c, ls -l /etc/sudoers.d, and sudo -l -U {who}."
+    "Drop-in files belong in `/etc/sudoers.d`, mode 0440, with no dot in the name. Check with `visudo -c`.",
+    "Prove it: how do you know the rule will be read after a restart? `visudo -c`, `ls -l /etc/sudoers.d`, and `sudo -l -U {who}`."
   ],
   "cause": "No sudo rule existed for the team",
   "causeOthers": [

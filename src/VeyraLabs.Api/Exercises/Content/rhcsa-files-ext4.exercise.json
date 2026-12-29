@@ -19,9 +19,20 @@
   ],
   "ticket": "Make a volume group {group} on /dev/{disk} and in it a {mib} MiB logical volume {volume}. Format it as ext4 and mount it on /srv/{folder} at every start. This is graded after a restart, as in the exam.",
   "variables": {
-    "mib|max": ["500|504", "600|604", "700|704"],
-    "disk": ["vdc", "vdb"],
-    "group|volume|folder": ["vglogs|lvlogs|logs", "vgaudit|lvaudit|audit", "vgmail|lvmail|mail"]
+    "mib|max": [
+      "500|504",
+      "600|604",
+      "700|704"
+    ],
+    "disk": [
+      "vdc",
+      "vdb"
+    ],
+    "group|volume|folder": [
+      "vglogs|lvlogs|logs",
+      "vgaudit|lvaudit|audit",
+      "vgmail|lvmail|mail"
+    ]
   },
   "operations": [
     {
@@ -38,7 +49,8 @@
         "volume": "{volume}",
         "min": "{mib}",
         "max": "{max}"
-      }
+      },
+      "ifNotMet": "sudo lvs shows each logical volume, its group and its size."
     },
     {
       "id": "mounted",
@@ -48,12 +60,14 @@
         "folder": "/srv/{folder}",
         "fs": "ext4",
         "device": "{group}/{volume}"
-      }
+      },
+      "ifNotMet": "sudo blkid shows the filesystem on the volume. Check the type in the /etc/fstab line, then run sudo mount -a and findmnt /srv/logs."
     },
     {
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server did not come up on its own. Check the lines in /etc/fstab with sudo findmnt --verify.",
       "collateral": true
     }
   ],
@@ -62,7 +76,7 @@
   ],
   "hints": [
     "The order is: volume group, logical volume, filesystem, mount point, fstab.",
-    "vgcreate can take an empty disk directly.",
+    "vgcreate can take an empty disk directly. The lesson on logical volumes comes next; vgcreate makes the group from a disk and lvcreate cuts a volume out of it.",
     "mkfs.ext4 makes the filesystem. The fstab type must say ext4.",
     "sudo vgcreate {group} /dev/{disk}; sudo lvcreate -n {volume} -L {mib}M {group}; sudo mkfs.ext4 /dev/{group}/{volume}; sudo mkdir -p /srv/{folder}; add /dev/{group}/{volume} /srv/{folder} ext4 defaults 0 0 to /etc/fstab; sudo mount -a."
   ],

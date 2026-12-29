@@ -18,10 +18,25 @@
   ],
   "ticket": "Make a partition of about {mib} MiB on /dev/{disk}, format it as VFAT with the label {label}, and mount it on /mnt/{folder} using the label, so that it is there after every restart. This is graded after a restart, as in the exam.",
   "variables": {
-    "label": ["DOCS", "SHARE", "MEDIA"],
-    "folder": ["docs", "share", "media"],
-    "disk": ["vdb", "vdc"],
-    "mib|min|max|end": ["512|480|540|513", "256|240|270|257", "768|740|790|769"]
+    "label": [
+      "DOCS",
+      "SHARE",
+      "MEDIA"
+    ],
+    "folder": [
+      "docs",
+      "share",
+      "media"
+    ],
+    "disk": [
+      "vdb",
+      "vdc"
+    ],
+    "mib|min|max|end": [
+      "512|480|540|513",
+      "256|240|270|257",
+      "768|740|790|769"
+    ]
   },
   "operations": [
     {
@@ -38,7 +53,8 @@
         "type": "linux",
         "min": "{min}",
         "max": "{max}"
-      }
+      },
+      "ifNotMet": "sudo parted /dev/vdb print shows the partitions and their sizes. If the server did not start, look at the last check first."
     },
     {
       "id": "mounted",
@@ -50,12 +66,14 @@
         "by": "label",
         "label": "{label}",
         "on": "{disk}"
-      }
+      },
+      "ifNotMet": "sudo blkid shows the real type and label of each filesystem. Compare the label with the line in /etc/fstab, then run sudo mount -a and findmnt with the folder."
     },
     {
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server did not come up on its own. Check /etc/fstab: the lines for / and /boot must still be there, and every source must exist. tee without -a replaces a whole file. sudo findmnt --verify checks the lines.",
       "collateral": true
     }
   ],

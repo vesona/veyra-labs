@@ -69,7 +69,7 @@ public static class LearningPath
             if ((plan[i].Lessons ?? []).FirstOrDefault(lesson.ContainsKey) is { } id)
                 return new(new("lesson", id, lesson[id].Title, why), problem is null ? null : problem with { Why = $"The next task of your study plan, day {i + 1}. Read its lessons first." });
             // A mock exam comes before the day's tasks, while the learner is fresh.
-            if (plan[i].Exam is { } exam && sat.All(a => a.ExerciseId != exam) && library.Find(exam) is { ComingSoon: false } paper)
+            if (plan[i].Exam is { } exam && sat.All(a => a.ExerciseId != exam) && library.Offered(exam) is { } paper)
                 return new(new("exam", paper.Id, paper.Title, why), null);
             if (problem is not null) return new(problem, null);
         }

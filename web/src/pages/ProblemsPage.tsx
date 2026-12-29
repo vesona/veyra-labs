@@ -52,7 +52,7 @@ export default function ProblemsPage() {
     if (moved) navigate('/soc?view=investigations', { replace: true })
   }, [moved, navigate])
   useEffect(() => {
-    const exercise = data?.find((e) => e.id === wanted)
+    const exercise = data?.find((e) => e.id === wanted && !e.comingSoon)
     if (!exercise) return
     setChosen(exercise)
     setApproved(false)
@@ -131,7 +131,7 @@ export default function ProblemsPage() {
   // Numbers follow the full list, so a problem keeps its number when the list is filtered.
   // Within a level, the first tasks that ask for no writing come first, in the order of the lessons behind them.
   const taught = (e: Exercise) => e.writingOptional ? lessons?.findIndex((l) => l.practice.includes(e.id)) ?? 0 : Infinity
-  const ordered = [...data].sort((a, b) => a.difficulty - b.difficulty || (taught(a) === taught(b) ? 0 : taught(a) - taught(b)))
+  const ordered = data.filter((e) => !e.comingSoon).sort((a, b) => a.difficulty - b.difficulty || (taught(a) === taught(b) ? 0 : taught(a) - taught(b)))
   const matching = ordered.filter(match)
   // A search lists its results in one run, best first; otherwise problems are grouped by difficulty.
   const groups = found

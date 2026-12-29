@@ -71,6 +71,8 @@ public sealed record ExerciseDefinition
     // An RHCSA task says what to set up, as the exam does, so there is no cause to guess or explain.
     public bool WritingOptional { get => writingOptional || Category == "RHCSA"; init => writingOptional = value; }
     private readonly bool writingOptional;
+    /// <summary>Shown as coming soon, and left out of the study plan until it is ready.</summary>
+    public bool ComingSoon { get; init; }
     /// <summary>A scripting task: the learner writes a script, and its cases are the requirements.</summary>
     public ScriptTask? Script { get; init; }
     /// <summary>A timed mock exam: many tasks on one server, with no help until it is handed in. See ExamSpec.</summary>

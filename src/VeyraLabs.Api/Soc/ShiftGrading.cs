@@ -90,7 +90,7 @@ public static class ShiftGrading
                 given, string.Join(" or ", answers), "", proof));
         }
         Field("address", "the intruder's address", "ipAddress", facts.Addresses, work.Address);
-        Field("account", "the account the intruder used", "account", facts.Accounts, work.Account);
+        Field("account", "the account the intruder targeted", "account", facts.Accounts, work.Account);
         Field("host", "the computer affected", "host", hosts, work.Host);
 
         var pinned = work.Timeline.Select(p => p.Record).ToHashSet();

@@ -368,7 +368,7 @@ function Timeline({ company, sheet, editable, wanted, fill, unpin }: {
 
 const fields = [
   { key: 'address', label: 'Where the intruder came from', example: 'IP address' },
-  { key: 'account', label: 'Account they used', example: 'Account name' },
+  { key: 'account', label: 'Account they targeted', example: 'Account name' },
   { key: 'host', label: 'Computer affected', example: 'Computer name' },
 ] as const
 

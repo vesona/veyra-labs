@@ -132,7 +132,7 @@ public static class DetectionRules
         {
             if (account.Count() < 2) continue;
             Raise("repeated-lockouts", "Account locked out repeatedly", "The same account locked out two or more times.", "Medium",
-                account.First(), $"{account.Key} was locked out {account.Count()} times.", new(4740, "TargetUserName=" + account.Key), account);
+                account.ElementAt(1), $"{account.Key} was locked out twice.", new(4740, "TargetUserName=" + account.Key), account);
         }
 
         // One name asked for again and again at an even pace: a program on a timer, which may be harmless.
@@ -203,7 +203,7 @@ public static class DetectionRules
                 reported = true;
                 Raise("discovery-commands", "Several discovery commands in one session",
                     $"{DiscoveryTools} or more commands that list users, groups or the network, run by one user within ten minutes.",
-                    "Medium", run[0], $"{run.Count} commands run by {who.Key.User}, starting with {Program(run[0])}.",
+                    "Medium", run[DiscoveryTools - 1], $"{DiscoveryTools} commands run by {who.Key.User}, starting with {Program(run[0])}.",
                     new(run[0].EventId, $"{(Value(run[0], "User") is null ? "SubjectUserName" : "User")}={who.Key.User}"), run);
             }
         }

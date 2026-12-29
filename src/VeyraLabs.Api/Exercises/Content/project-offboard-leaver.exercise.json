@@ -80,12 +80,12 @@
     },
     {
       "how": "DynamicUser=yes with SupplementaryGroups=reports, and let the group write to the summary.",
-      "when": "When the job only needs the group's rights. There is no account left behind to forget.",
+      "when": "When the job only needs the group's rights. There is no account left behind to forget. Such a service may write nowhere until ReadWritePaths= names the folder.",
       "solution": [
         "sudo usermod --expiredate 1 priya",
         "sudo gpasswd -d priya reports",
         "sudo rm /etc/sudoers.d/priya",
-        "sudo sed -i 's/^User=priya$/DynamicUser=yes\\nSupplementaryGroups=reports/' /etc/systemd/system/team-report.service",
+        "sudo sed -i 's/^User=priya$/DynamicUser=yes\\nSupplementaryGroups=reports\\nReadWritePaths=\\/srv\\/reports/' /etc/systemd/system/team-report.service",
         "sudo systemctl daemon-reload",
         "sudo chown root:reports /srv/reports/daily.txt /srv/reports/handover.txt",
         "sudo chmod 660 /srv/reports/daily.txt /srv/reports/handover.txt",

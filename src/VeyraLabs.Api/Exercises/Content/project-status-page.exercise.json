@@ -67,7 +67,7 @@
     },
     {
       "how": "Write DynamicUser=yes and let systemd make an account while the service runs.",
-      "when": "For a service that keeps no files of its own. There is no account to clean up later.",
+      "when": "For a service that keeps no files of its own. There is no account to clean up later, and it may not write to the disk.",
       "solution": [
         "sudo install -D -m 644 /srv/incoming/index.html /srv/www/index.html",
         "sudo tee /etc/systemd/system/status-page.service >/dev/null <<'EOF'\n[Unit]\nDescription=Team status page\n\n[Service]\nDynamicUser=yes\nExecStart=/usr/bin/python3 -m http.server --bind 127.0.0.1 --directory /srv/www {port}\n\n[Install]\nWantedBy=multi-user.target\nEOF",

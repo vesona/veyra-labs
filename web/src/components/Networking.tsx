@@ -39,6 +39,14 @@ export default function Networking() {
   // A newer drill must not be overwritten by the reply for an older one.
   const turn = useRef(0)
   const last = useRef('')
+  // After Next the keyboard goes to the first field. The page must not jump past the question to get there.
+  const form = useRef<HTMLFormElement>(null)
+  const moved = useRef(false)
+  useEffect(() => {
+    if (!moved.current || !drill) return
+    form.current?.querySelector('input')?.focus({ preventScroll: true })
+    form.current?.closest('section')?.scrollIntoView({ block: 'nearest' })
+  }, [drill])
 
   const load = useCallback((from: Kind[], wanted: string) => {
     const kind = choose(from, wanted, last.current)
@@ -112,7 +120,7 @@ export default function Networking() {
 
       {drill && (
         <Section key={`${drill.id} ${drill.seed}`} title={drill.title} aside={drill.topic} className="appear">
-          <form onSubmit={check}>
+          <form ref={form} onSubmit={check}>
             <p className="reading font-semibold whitespace-pre-line">{drill.prompt}</p>
             {drill.output && (
               <pre tabIndex={0} aria-label="Command output" className="mt-3 overflow-x-auto border border-line bg-sunk p-3 font-mono text-sm leading-relaxed break-words whitespace-pre-wrap">{drill.output}</pre>
@@ -129,9 +137,9 @@ export default function Networking() {
                 return field.kind === 'choice' ? (
                   <fieldset key={i} className="max-w-md">
                     <legend className="mb-1 font-semibold">{field.label}</legend>
-                    {field.choices?.map((option, n) => (
+                    {field.choices?.map((option) => (
                       <label key={option} className="flex items-start gap-3 py-1">
-                        <input type="radio" name={`field-${i}`} className="mt-1.5" autoFocus={i === 0 && n === 0}
+                        <input type="radio" name={`field-${i}`} className="mt-1.5"
                           checked={answers[i] === option} disabled={!!result} onChange={() => answer(i, option)} />
                         <span className="min-w-0 break-words">{option}</span>
                       </label>
@@ -142,7 +150,7 @@ export default function Networking() {
                   <div key={i} className="max-w-md">
                     <label className="block font-semibold">
                       {field.label}
-                      <input className="mt-1 font-mono font-normal" value={answers[i] ?? ''} readOnly={!!result} autoFocus={i === 0}
+                      <input className="mt-1 font-mono font-normal" value={answers[i] ?? ''} readOnly={!!result}
                         inputMode={field.kind === 'number' ? 'numeric' : field.kind === 'ipv4' ? 'decimal' : 'text'}
                         autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={(e) => answer(i, e.target.value)} />
                     </label>
@@ -159,7 +167,7 @@ export default function Networking() {
             )}
             <div className="mt-4">
               {result
-                ? <Button key="next" type="button" onClick={() => load(kinds, picked)} disabled={busy} autoFocus>Next</Button>
+                ? <Button key="next" type="button" onClick={() => { moved.current = true; load(kinds, picked) }} disabled={busy} autoFocus>Next</Button>
                 : <Button key="check" type="submit" disabled={!complete || busy}>Check</Button>}
             </div>
           </form>

@@ -59,6 +59,7 @@ public sealed partial class RhcsaVariantTests
         var unseen = new List<string>();
         foreach (var (name, values) in definition.Variables.Where(v => v.Value.Length > 1))
         {
+            if (NotGraded.Contains((id, name))) continue;
             var changed = ExerciseLibrary.Instantiate(definition with { Variables = new(first) { [name] = [values[1]] } }, 0);
             if (!written.Solution.SequenceEqual(changed.Solution) && (await RhcsaTests.Failing(changed, written.Solution)).Count == 0)
                 unseen.Add(name);

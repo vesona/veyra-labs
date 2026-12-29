@@ -25,12 +25,12 @@
     {
       "id": "types",
       "type": "rhcsa_tools_path_types",
-      "label": "It tells folders, files and missing paths apart"
+      "label": "It tells folders, files and missing paths apart", "ifNotMet": "Run it on a folder, on a file and on a path that does not exist. Also try a name with a space in it, and check your quotes."
     },
     {
       "id": "usage",
       "type": "rhcsa_tools_path_usage",
-      "label": "With no argument it shows the usage and exits 2"
+      "label": "With no argument it shows the usage and exits 2", "ifNotMet": "Run it with nothing, then echo $?. [ needs a space on both sides, and the message has to go to standard error."
     }
   ],
   "learningObjectives": [

@@ -25,22 +25,22 @@
     {
       "id": "group",
       "type": "rhcsa_tools_team_group",
-      "label": "Both are in the group editors"
+      "label": "Both are in the group editors", "ifNotMet": "id amira and id bogdan show their groups."
     },
     {
       "id": "folder",
       "type": "rhcsa_tools_team_folder",
-      "label": "/srv/editors has the right owner, group and permissions"
+      "label": "/srv/editors has the right owner, group and permissions", "ifNotMet": "ls -ld /srv/editors shows owner, group and mode. The group needs all three rights, others none, and two special bits show as s and t."
     },
     {
       "id": "works",
       "type": "rhcsa_tools_team_works",
-      "label": "Members share files that belong to editors, and others are kept out"
+      "label": "Members share files that belong to editors, and others are kept out", "ifNotMet": "Test as the users: sudo su - amira, make a file there and look at its group with ls -l. Then read it as bogdan."
     },
     {
       "id": "sticky",
       "type": "rhcsa_tools_team_sticky",
-      "label": "One member cannot delete another's file"
+      "label": "One member cannot delete another's file", "ifNotMet": "Try it: as amira make a file there, then as bogdan remove it. One special bit on the folder stops that."
     }
   ],
   "learningObjectives": [

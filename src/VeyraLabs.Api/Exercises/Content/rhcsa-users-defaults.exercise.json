@@ -34,7 +34,7 @@
     {
       "id": "maxd",
       "type": "rhcsa_accounts_logindefs",
-      "label": "New passwords last at most {max} days",
+      "label": "New passwords last at most {max} days", "ifNotMet": "grep PASS_ /etc/login.defs shows the defaults. Read the lines that do not start with #.",
       "args": {
         "key": "PASS_MAX_DAYS",
         "value": "{max}"
@@ -43,7 +43,7 @@
     {
       "id": "mind",
       "type": "rhcsa_accounts_logindefs",
-      "label": "New passwords cannot be changed for 1 day",
+      "label": "New passwords cannot be changed for 1 day", "ifNotMet": "grep PASS_ /etc/login.defs shows the defaults. Read the lines that do not start with #.",
       "args": {
         "key": "PASS_MIN_DAYS",
         "value": "1"
@@ -52,7 +52,7 @@
     {
       "id": "warnd",
       "type": "rhcsa_accounts_logindefs",
-      "label": "New users are warned 14 days before",
+      "label": "New users are warned 14 days before", "ifNotMet": "grep PASS_ /etc/login.defs shows the defaults. Read the lines that do not start with #.",
       "args": {
         "key": "PASS_WARN_AGE",
         "value": "14"
@@ -61,7 +61,7 @@
     {
       "id": "skel",
       "type": "rhcsa_accounts_file",
-      "label": "The skeleton folder has SECURITY.txt",
+      "label": "The skeleton folder has SECURITY.txt", "ifNotMet": "ls -a /etc/skel shows what every new home folder starts with. Check the name, capitals included.",
       "args": {
         "path": "/etc/skel/SECURITY.txt"
       }
@@ -69,7 +69,7 @@
     {
       "id": "max",
       "type": "rhcsa_accounts_aging",
-      "label": "hana got the maximum of {max} days",
+      "label": "hana got the maximum of {max} days", "ifNotMet": "sudo chage -l hana shows what hana really got. An account made before the change keeps the old values.",
       "args": {
         "user": "hana",
         "field": "max",
@@ -79,7 +79,7 @@
     {
       "id": "min",
       "type": "rhcsa_accounts_aging",
-      "label": "hana got the minimum of 1 day",
+      "label": "hana got the minimum of 1 day", "ifNotMet": "sudo chage -l hana shows what hana really got. An account made before the change keeps the old values.",
       "args": {
         "user": "hana",
         "field": "min",
@@ -89,7 +89,7 @@
     {
       "id": "warn",
       "type": "rhcsa_accounts_aging",
-      "label": "hana got the warning of 14 days",
+      "label": "hana got the warning of 14 days", "ifNotMet": "sudo chage -l hana shows what hana really got. An account made before the change keeps the old values.",
       "args": {
         "user": "hana",
         "field": "warn",
@@ -99,7 +99,7 @@
     {
       "id": "home",
       "type": "rhcsa_accounts_file",
-      "label": "hana's home has SECURITY.txt",
+      "label": "hana's home has SECURITY.txt", "ifNotMet": "sudo ls -a /home/hana. The skeleton is copied only at the moment the account is made.",
       "args": {
         "path": "/home/hana/SECURITY.txt",
         "owner": "hana"
@@ -108,7 +108,7 @@
     {
       "id": "old",
       "type": "rhcsa_accounts_aging",
-      "label": "The existing account student is unchanged",
+      "label": "The existing account student is unchanged", "ifNotMet": "An existing account was changed. The ticket asks for new accounts only.",
       "args": {
         "user": "student",
         "field": "max",

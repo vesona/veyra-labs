@@ -27,7 +27,7 @@
     {
       "id": "member",
       "type": "rhcsa_accounts_member",
-      "label": "student is a member of webteam",
+      "label": "student is a member of webteam", "ifNotMet": "id student shows every group. usermod without its append option replaces the groups student had.",
       "args": {
         "user": "student",
         "group": "webteam"
@@ -36,7 +36,7 @@
     {
       "id": "folder",
       "type": "rhcsa_combined_group_folder",
-      "label": "/srv/webteam is a shared folder for webteam only",
+      "label": "/srv/webteam is a shared folder for webteam only", "ifNotMet": "ls -ld /srv/webteam shows owner, group and mode. Compare each of the three sets of letters with the ticket, and look for the s that hands the group to new files.",
       "args": {
         "path": "/srv/webteam",
         "group": "webteam",

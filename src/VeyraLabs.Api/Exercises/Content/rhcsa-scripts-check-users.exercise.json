@@ -25,7 +25,7 @@
     {
       "id": "users",
       "type": "rhcsa_tools_users_checked",
-      "label": "It reports every name in the file given"
+      "label": "It reports every name in the file given", "ifNotMet": "Make your own list with one real and one made-up name and run the script on it. It must read the file given as $1, not names written into the script."
     }
   ],
   "learningObjectives": [

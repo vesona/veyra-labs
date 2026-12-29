@@ -30,7 +30,7 @@
     {
       "id": "omar",
       "type": "rhcsa_accounts_umask",
-      "label": "omar's login starts with umask 0027",
+      "label": "omar's login starts with umask 0027", "ifNotMet": "sudo su - omar -c umask shows what a new login gets. A line in a user's own file wins over the system file.",
       "args": {
         "user": "omar",
         "value": "0027"
@@ -39,7 +39,7 @@
     {
       "id": "student",
       "type": "rhcsa_accounts_umask",
-      "label": "student's login starts with umask 0027",
+      "label": "student's login starts with umask 0027", "ifNotMet": "sudo su - student -c umask shows what a new login gets. Typing umask at your prompt changes only that shell.",
       "args": {
         "user": "student",
         "value": "0027"
@@ -48,7 +48,7 @@
     {
       "id": "root",
       "type": "rhcsa_accounts_umask",
-      "label": "root's login starts with umask 0027",
+      "label": "root's login starts with umask 0027", "ifNotMet": "sudo su - -c umask shows what root gets. The setting has to be in a file every login reads.",
       "args": {
         "user": "root",
         "value": "0027"

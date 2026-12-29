@@ -30,7 +30,7 @@
     {
       "id": "farah",
       "type": "rhcsa_accounts_umask",
-      "label": "A new login of farah starts with umask 0077",
+      "label": "A new login of farah starts with umask 0077", "ifNotMet": "Open a new login as her and look: sudo su - farah -c umask. A umask typed at your own prompt is gone with your session.",
       "args": {
         "user": "farah",
         "value": "0077"
@@ -39,7 +39,7 @@
     {
       "id": "others",
       "type": "rhcsa_accounts_umask",
-      "label": "Other users keep the usual umask",
+      "label": "Other users keep the usual umask", "ifNotMet": "Another user's umask changed too. Check with sudo su - student -c umask. Only farah's own files should change, not the system ones.",
       "args": {
         "user": "student",
         "value": "0022"

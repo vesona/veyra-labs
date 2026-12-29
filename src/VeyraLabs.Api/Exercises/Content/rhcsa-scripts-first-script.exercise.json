@@ -25,7 +25,7 @@
     {
       "id": "student",
       "type": "rhcsa_first_script",
-      "label": "greet student prints \"Hello, student\"",
+      "label": "greet student prints \"Hello, student\"", "ifNotMet": "Run greet student yourself. command not found usually means the file is not executable: ls -l shows whether it has an x.",
       "args": {
         "path": "/usr/local/bin/greet",
         "arg": "student",
@@ -35,7 +35,7 @@
     {
       "id": "team",
       "type": "rhcsa_first_script",
-      "label": "It greets any other word too",
+      "label": "It greets any other word too", "ifNotMet": "Run greet with another word. The script has to print the word it was given, not one you typed into it. Single quotes stop $1 from being replaced.",
       "args": {
         "path": "/usr/local/bin/greet",
         "arg": "team",

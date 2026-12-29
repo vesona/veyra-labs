@@ -39,7 +39,7 @@
     {
       "id": "account",
       "type": "rhcsa_accounts_account",
-      "label": "The account lena exists",
+      "label": "The account lena exists", "ifNotMet": "getent passwd lena shows whether the account exists.",
       "args": {
         "name": "lena"
       }
@@ -47,7 +47,7 @@
     {
       "id": "password",
       "type": "rhcsa_accounts_password",
-      "label": "The first password is set",
+      "label": "The first password is set", "ifNotMet": "The password must be the one in the ticket, typed exactly. sudo passwd -S lena shows whether one is set.",
       "args": {
         "user": "lena",
         "password": "{password}"
@@ -56,7 +56,7 @@
     {
       "id": "expires",
       "type": "rhcsa_accounts_expires",
-      "label": "The account ends on {date}",
+      "label": "The account ends on {date}", "ifNotMet": "sudo chage -l lena shows when the account ends. That is not the same as when the password expires.",
       "args": {
         "user": "lena",
         "date": "{date}"
@@ -65,7 +65,7 @@
     {
       "id": "change",
       "type": "rhcsa_accounts_mustchange",
-      "label": "She must change the password at the first login",
+      "label": "She must change the password at the first login", "ifNotMet": "sudo chage -l lena should say the password must be changed. Setting a password afterwards undoes that, so check the order you did things in.",
       "args": {
         "user": "lena"
       }

@@ -234,5 +234,5 @@
       "why": "`-x` prints each command with its variables filled in. `-n` only checks syntax."
     }
   ],
-  "practice": ["rhcsa-scripts-path-type", "rhcsa-scripts-check-users"]
+  "practice": ["rhcsa-scripts-path-type"]
 }

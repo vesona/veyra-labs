@@ -32,6 +32,7 @@
       "id": "script",
       "type": "rhcsa_depth_script_accounts",
       "label": "add-trainees creates the listed accounts, also a second time",
+      "ifNotMet": "Try the script with a list of two new names, then once more with the same list, and then without a list. `echo $?` shows the status each time, and `id` the groups of a user.",
       "args": {
         "path": "/usr/local/bin/add-trainees"
       }

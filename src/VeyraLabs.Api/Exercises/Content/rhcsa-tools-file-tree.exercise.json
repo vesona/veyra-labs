@@ -86,6 +86,7 @@
       "id": "north",
       "type": "rhcsa_depth_content",
       "label": "north.csv is in the csv folder",
+      "ifNotMet": "`ls -R /srv/reports /srv/inbox` shows where each file is now. Moving and copying are not the same.",
       "args": {
         "path": "/srv/reports/{year}/csv/north.csv",
         "text": "north-sales"
@@ -95,6 +96,7 @@
       "id": "south",
       "type": "rhcsa_depth_content",
       "label": "south.csv is in the csv folder",
+      "ifNotMet": "`ls -R /srv/reports /srv/inbox` shows where each file is now. Moving and copying are not the same.",
       "args": {
         "path": "/srv/reports/{year}/csv/south.csv",
         "text": "south-sales"
@@ -104,6 +106,7 @@
       "id": "moved1",
       "type": "rhcsa_depth_gone",
       "label": "north.csv left the inbox",
+      "ifNotMet": "`ls -R /srv/inbox` shows what is still there.",
       "args": {
         "path": "/srv/inbox/north.csv"
       }
@@ -112,6 +115,7 @@
       "id": "moved2",
       "type": "rhcsa_depth_gone",
       "label": "south.csv left the inbox",
+      "ifNotMet": "`ls -R /srv/inbox` shows what is still there.",
       "args": {
         "path": "/srv/inbox/south.csv"
       }
@@ -120,6 +124,7 @@
       "id": "copy",
       "type": "rhcsa_depth_content",
       "label": "notes has a copy of readme.txt",
+      "ifNotMet": "`ls -R /srv/reports /srv/inbox` shows where each file is now. Moving and copying are not the same.",
       "args": {
         "path": "/srv/reports/{year}/notes/readme.txt",
         "text": "how-to-file-reports"
@@ -129,6 +134,7 @@
       "id": "original",
       "type": "rhcsa_depth_content",
       "label": "The original readme.txt is still there",
+      "ifNotMet": "`ls -R /srv/reports /srv/inbox` shows where each file is now. Moving and copying are not the same.",
       "args": {
         "path": "/srv/inbox/readme.txt",
         "text": "how-to-file-reports"
@@ -139,6 +145,7 @@
       "id": "tmp1",
       "type": "rhcsa_depth_gone",
       "label": "upload.tmp is deleted",
+      "ifNotMet": "`ls -R /srv/inbox` shows what is still there.",
       "args": {
         "path": "/srv/inbox/upload.tmp"
       }
@@ -147,6 +154,7 @@
       "id": "tmp2",
       "type": "rhcsa_depth_gone",
       "label": "cache.tmp is deleted",
+      "ifNotMet": "`ls -R /srv/inbox` shows what is still there.",
       "args": {
         "path": "/srv/inbox/cache.tmp"
       }
@@ -155,6 +163,7 @@
       "id": "old",
       "type": "rhcsa_depth_gone",
       "label": "The folder old is deleted",
+      "ifNotMet": "`ls -R /srv/inbox` shows what is still there.",
       "args": {
         "path": "/srv/inbox/old"
       }

@@ -29,6 +29,7 @@
       "id": "script",
       "type": "rhcsa_depth_script_services",
       "label": "svc-report reports each service and ends with the right status",
+      "ifNotMet": "Try the script on a list with a running service, a stopped one, an empty line and a line that starts with #. `echo $?` shows the status.",
       "args": {
         "path": "/usr/local/bin/svc-report"
       }

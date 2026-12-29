@@ -66,6 +66,7 @@
       "id": "often",
       "type": "rhcsa_depth_schedule",
       "label": "{often} runs every 10 minutes in working hours",
+      "ifNotMet": "`sudo crontab -u {user} -l` shows the table. Compare each of the five fields with the ticket, and look at the first and the last run they give.",
       "args": {
         "user": "{user}",
         "path": "/usr/local/bin/{often}",
@@ -80,6 +81,7 @@
       "id": "monthly",
       "type": "rhcsa_depth_schedule",
       "label": "{monthly} runs at 04:30 on the first of each month",
+      "ifNotMet": "`sudo crontab -u {user} -l` shows the table. Compare each of the five fields with the ticket, and look at the first and the last run they give.",
       "args": {
         "user": "{user}",
         "path": "/usr/local/bin/{monthly}",
@@ -94,6 +96,7 @@
       "id": "old",
       "type": "rhcsa_system_cron_line",
       "label": "The old cleanup job is still there",
+      "ifNotMet": "An old job is gone. Giving `crontab` a file or `-` replaces the whole table.",
       "args": {
         "user": "{user}",
         "path": "/usr/bin/find"

@@ -29,6 +29,7 @@
       "id": "script",
       "type": "rhcsa_depth_script_args",
       "label": "sizecheck reports each file and fails without one",
+      "ifNotMet": "Try the script on a small file, a large one, one of exactly 1024 bytes and one that is missing, then with nothing. `echo $?` shows the status.",
       "args": {
         "path": "/usr/local/bin/sizecheck"
       }

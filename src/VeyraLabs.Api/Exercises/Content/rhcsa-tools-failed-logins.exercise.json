@@ -32,6 +32,7 @@
       "id": "lines",
       "type": "rhcsa_depth_failed_lines",
       "label": "failed.txt has exactly the failed sshd sign-ins",
+      "ifNotMet": "Compare your file with the log. Lines of other programs do not belong in it, and capital letters can differ.",
       "args": {
         "path": "/root/failed.txt",
         "source": "/var/log/veyra/auth.log"
@@ -41,6 +42,7 @@
       "id": "addresses",
       "type": "rhcsa_depth_failed_addresses",
       "label": "failed-addresses.txt lists each address once",
+      "ifNotMet": "Each address should be there once, alone on its line and in sorted order.",
       "args": {
         "path": "/root/failed-addresses.txt",
         "source": "/var/log/veyra/auth.log"

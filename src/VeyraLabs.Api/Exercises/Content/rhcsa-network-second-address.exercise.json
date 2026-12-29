@@ -50,6 +50,7 @@
       "id": "second",
       "type": "rhcsa_network_address",
       "label": "enp2s0 also has 192.168.50.{second}/24",
+      "ifNotMet": "`ip -br addr` shows the addresses of each card with their prefix length. They must also be there after a restart.",
       "args": {
         "device": "enp2s0",
         "address": "192.168.50.{second}/24"
@@ -59,6 +60,7 @@
       "id": "first",
       "type": "rhcsa_network_address",
       "label": "enp2s0 keeps 192.168.50.{first}/24",
+      "ifNotMet": "`ip -br addr` shows the addresses of each card with their prefix length. They must also be there after a restart.",
       "args": {
         "device": "enp2s0",
         "address": "192.168.50.{first}/24"
@@ -69,6 +71,7 @@
       "id": "management",
       "type": "rhcsa_network_address",
       "label": "enp1s0 keeps its address",
+      "ifNotMet": "`ip -br addr` shows the addresses of each card with their prefix length. They must also be there after a restart.",
       "args": {
         "device": "enp1s0",
         "address": "172.25.250.10/24"
@@ -79,6 +82,7 @@
       "id": "boots",
       "type": "rhcsa_systems_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. Look at what you wrote in the settings that are read at boot.",
       "collateral": true
     }
   ],

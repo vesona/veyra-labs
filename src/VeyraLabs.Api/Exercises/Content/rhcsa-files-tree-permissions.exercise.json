@@ -95,6 +95,7 @@
       "id": "owner",
       "type": "rhcsa_depth_tree_owner",
       "label": "Everything belongs to {user} and {group}",
+      "ifNotMet": "`ls -lR` shows the owner and group of everything below a folder. Look at the folder itself too, with `ls -ld`.",
       "args": {
         "path": "/srv/{tree}",
         "owner": "{user}",
@@ -105,6 +106,7 @@
       "id": "modes",
       "type": "rhcsa_depth_tree_modes",
       "label": "Folders are 750 and files are 640",
+      "ifNotMet": "`find` with `-type` and `! -perm` lists what still has another mode. The top folder counts too.",
       "args": {
         "path": "/srv/{tree}",
         "dirs": "750",
@@ -115,6 +117,7 @@
       "id": "index",
       "type": "rhcsa_depth_content",
       "label": "index.txt is unchanged",
+      "ifNotMet": "The text of a file has changed or the file is gone. Only owners and modes were to change.",
       "args": {
         "path": "/srv/{tree}/index.txt",
         "text": "start-here"
@@ -125,6 +128,7 @@
       "id": "plan",
       "type": "rhcsa_depth_content",
       "label": "plan.txt is unchanged",
+      "ifNotMet": "The text of a file has changed or the file is gone. Only owners and modes were to change.",
       "args": {
         "path": "/srv/{tree}/drafts/plan.txt",
         "text": "first-plan"

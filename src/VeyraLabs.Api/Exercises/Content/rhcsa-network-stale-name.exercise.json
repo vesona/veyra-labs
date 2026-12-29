@@ -55,6 +55,7 @@
       "id": "name",
       "type": "rhcsa_depth_only_address",
       "label": "{name} leads only to 192.168.50.{new}",
+      "ifNotMet": "`getent ahostsv4` with the name shows every address it leads to. An old line further down in the file still counts.",
       "args": {
         "name": "{name}",
         "address": "192.168.50.{new}"
@@ -64,6 +65,7 @@
       "id": "printer",
       "type": "rhcsa_network_resolves",
       "label": "printer.lab.example still works",
+      "ifNotMet": "Another name no longer works. Compare `/etc/hosts` with what it was before.",
       "args": {
         "name": "printer.lab.example",
         "address": "192.168.50.7"

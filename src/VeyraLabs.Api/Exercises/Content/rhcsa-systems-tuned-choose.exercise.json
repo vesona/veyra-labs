@@ -37,6 +37,7 @@
       "id": "profile",
       "type": "rhcsa_system_tuned",
       "label": "{profile} is in use after a restart",
+      "ifNotMet": "`tuned-adm active` shows the profile in use. The service `tuned` must start at boot to keep it.",
       "args": {
         "profile": "{profile}"
       }

@@ -43,6 +43,7 @@
       "id": "timer",
       "type": "rhcsa_depth_timer_days",
       "label": "A timer runs {name} at {time} on weekdays and catches up on a missed run",
+      "ifNotMet": "`systemctl list-timers` shows the next run, and `systemd-analyze calendar` explains a time you wrote. `man 5 systemd.timer` says what happens to a run that was missed. The timer itself must be enabled.",
       "args": {
         "path": "/usr/local/bin/{name}",
         "time": "{time}",

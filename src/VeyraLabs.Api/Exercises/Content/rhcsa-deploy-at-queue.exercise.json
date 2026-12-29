@@ -68,6 +68,7 @@
       "id": "old",
       "type": "rhcsa_depth_at_gone",
       "label": "{old} is no longer queued",
+      "ifNotMet": "`sudo atq` lists the waiting jobs with their numbers and owners.",
       "args": {
         "user": "{user}",
         "path": "/usr/local/bin/{old}"
@@ -77,6 +78,7 @@
       "id": "new",
       "type": "rhcsa_system_at",
       "label": "{new} is queued for 02:15",
+      "ifNotMet": "`sudo atq` shows the time and the owner of each waiting job, and `sudo at -c` with its number shows what it runs.",
       "args": {
         "user": "{user}",
         "path": "/usr/local/bin/{new}",

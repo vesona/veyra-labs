@@ -60,6 +60,7 @@
       "id": "gone",
       "type": "rhcsa_depth_no_volume",
       "label": "The volume {old} is deleted",
+      "ifNotMet": "`sudo lvs` lists the logical volumes that are left.",
       "args": {
         "group": "vg0",
         "volume": "{old}"
@@ -69,6 +70,7 @@
       "id": "unmounted",
       "type": "rhcsa_storage_no_mount",
       "label": "/{old} is not mounted and not in /etc/fstab",
+      "ifNotMet": "`findmnt` shows what is mounted now, and `/etc/fstab` what will be mounted at the next start.",
       "args": {
         "folder": "/{old}"
       }
@@ -77,6 +79,7 @@
       "id": "size",
       "type": "rhcsa_storage_lv",
       "label": "The volume data is {mib} MiB",
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo lvs` shows each logical volume and its size.",
       "args": {
         "group": "vg0",
         "volume": "data",
@@ -88,6 +91,7 @@
       "id": "grown",
       "type": "rhcsa_storage_fs_size",
       "label": "/data itself has grown too",
+      "ifNotMet": "`df -h /data` shows the size of the file system. It does not always follow the size of the volume.",
       "args": {
         "folder": "/data",
         "min": "{min}"
@@ -97,6 +101,7 @@
       "id": "file",
       "type": "rhcsa_storage_file",
       "label": "The files on /data are still there",
+      "ifNotMet": "A file that was there before is missing. `ls /data` shows what is left.",
       "args": {
         "folder": "/data",
         "file": "report.txt"
@@ -107,6 +112,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. `sudo findmnt --verify` checks `/etc/fstab`.",
       "collateral": true
     }
   ],

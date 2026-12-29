@@ -73,6 +73,12 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
 
   return (
     <div className="flex h-full min-h-0 flex-col">
+      {sources.some((s) => s.startsWith('cloud.')) && (
+        <p className="border-b border-line px-3 py-2 text-xs text-muted">
+          These records are much simpler than Microsoft 365&rsquo;s. Real ones have many more fields, other names, and are
+          kept in separate tools. This made-up company lets mail be forwarded outside. Microsoft 365 often blocks that by default.
+        </p>
+      )}
       <form className="grid grid-cols-6 gap-2 border-b border-line p-3 *:col-span-2 2xl:grid-cols-[1fr_1fr_6rem_2fr_1fr] 2xl:*:col-span-1" onSubmit={(e) => e.preventDefault()}>
         <select aria-label="Source" value={filter.source} onChange={(e) => change({ source: e.target.value })}>
           <option value="">All sources</option>

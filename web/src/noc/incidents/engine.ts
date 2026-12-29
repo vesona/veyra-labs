@@ -14,6 +14,8 @@ export type Act<F> = {
   group: 'Look' | 'Change' | 'People'
   label: string
   minutes: number
+  /** People stopped by doing it, for each minute it takes, besides those already hurting. */
+  stops?: (facts: F, now: number) => number
   show?: (facts: F) => boolean
   /** Something to pick before doing it: one of these, or any of them when `many` is set. */
   choices?: Choice[]
@@ -73,10 +75,10 @@ function apply<F>(run: Run<F>, { facts, said }: Said<F>): Run<F> {
 
 const due = <F,>(event: Incident<F>['events'][number], facts: F) => typeof event.at === 'function' ? event.at(facts) : event.at
 
-function pass<F>(incident: Incident<F>, run: Run<F>, minutes: number): Run<F> {
+function pass<F>(incident: Incident<F>, run: Run<F>, minutes: number, stops?: Act<F>['stops']): Run<F> {
   let next = run
   for (let i = 0; i < minutes && next.minute < incident.length; i++) {
-    next = { ...next, lost: next.lost + incident.hurting(next.facts, next.minute), minute: next.minute + 1 }
+    next = { ...next, lost: next.lost + incident.hurting(next.facts, next.minute) + (stops?.(next.facts, next.minute) ?? 0), minute: next.minute + 1 }
     for (const event of incident.events.filter((e) => due(e, next.facts) === next.minute)) next = apply(next, event.run(next.facts, next.minute))
   }
   return next
@@ -85,7 +87,7 @@ function pass<F>(incident: Incident<F>, run: Run<F>, minutes: number): Run<F> {
 export function act<F>(incident: Incident<F>, run: Run<F>, id: string, picked: string[] = []): Run<F> {
   const chosen = incident.acts.find((a) => a.id === id)
   if (run.ended || run.minute >= incident.length || !chosen || (chosen.show && !chosen.show(run.facts))) return run
-  const later = pass(incident, run, chosen.minutes)
+  const later = pass(incident, run, chosen.minutes, chosen.stops)
   return apply({ ...later, acted: later.acted + 1 }, chosen.run(later.facts, later.minute, picked))
 }
 

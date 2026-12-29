@@ -104,3 +104,29 @@ test.describe('the warehouse goes dark', () => {
     expect(wrong.run.facts.acked).toBe(false)
   })
 })
+
+test('dark: the cabinet cannot be checked for danger after it has been plugged in', () => {
+  const late = play('dark', 'wall')
+  expect(act(incident('dark'), late.run, 'look')).toBe(late.run)
+  expect(late.results[1].points).toBe(0)
+})
+
+test('flapping: times and a reference count only once you have them', () => {
+  const blind = play('flapping', ['provider', 'circuit', 'times'], ['handover', 'times', 'line', 'next'])
+  expect(blind.results[1].points).toBe(10)
+  expect(blind.run.facts.handover).toEqual(['line', 'next'])
+  expect(play('flapping', 'history', ['handover', 'times', 'ref']).run.facts.handover).toEqual(['times'])
+})
+
+test('a restart counts the people it stops', () => {
+  // Eight people for five minutes, the drop inside them not counted twice.
+  expect(play('flapping', 'reboot').run.lost).toBe(5 * 8)
+  const waited = play('blackhole', 'try', 'try', 'try').run.lost
+  expect(play('blackhole', 'server').run.lost).toBe(waited + 6 * 4)
+})
+
+test('blackhole: the first row is scored on the time people lost', () => {
+  const back = play('blackhole', 'backup', 'main', ['size', '1472'], ['provider', 'sizes'], 'wait:60')
+  expect(back.run.lost).toBeGreaterThan(210)
+  expect(back.results[0].points).toBe(15)
+})

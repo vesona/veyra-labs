@@ -1,10 +1,11 @@
 /** The incident list on the network operations page, and the desk that works one. */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import BackToOperations from '../../components/BackToOperations'
 import { Button, Page, Section, cn } from '../../components/ui'
 import { ShiftReport } from '../../places/Ending'
 import { act, clock, end, report, start, wait, type Act, type Incident, type Run } from './engine'
 import { INCIDENTS } from './index'
+import Overlay from '../Overlay'
 
 export function IncidentList({ begin }: { begin: (run: Run) => void }) {
   return (
@@ -31,6 +32,10 @@ const toneMark = { good: '✓', warn: '◐', bad: '✕' }
 export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: Run) => void; leave: () => void }) {
   const incident = INCIDENTS.find((i) => i.id === run.incident)!
   const [showReport, setShowReport] = useState(run.ended)
+  // The button that started it is gone, so the desk takes the keyboard. Closing the report gives it back.
+  const top = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (!document.activeElement || document.activeElement === document.body) top.current?.focus({ preventScroll: true }) }, [])
+  const closeReport = () => { setShowReport(false); setTimeout(() => top.current?.focus()) }
   const out = run.minute >= incident.length
   const over = run.ended || out
   // An ended one is told to the server once, for the Progress page, as a network shift is. It is tried again if that fails.
@@ -44,7 +49,7 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
   const finish = () => { setRun(end(incident, run)); setShowReport(true) }
   return (
     <Page title={incident.title} subtitle="Kestrel Freight · network operations" back={<BackToOperations />}>
-      <div className="mb-5 flex flex-wrap items-center gap-3 border-b-2 border-ink pb-3">
+      <div ref={top} tabIndex={-1} className="mb-5 flex flex-wrap items-center gap-3 border-b-2 border-ink pb-3 outline-none">
         <span className="font-mono" aria-label="Time">{clock(incident, run.minute)}</span>
         {out && !run.ended && <span className="text-sm text-warn">Time is up.</span>}
         <span className="ml-auto" />
@@ -83,7 +88,7 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
           ))}
         </div>
       </div>
-      {showReport && run.ended && <Report incident={incident} run={run} close={() => setShowReport(false)} again={() => { setRun(start(incident)); setShowReport(false) }} leave={leave} />}
+      {showReport && run.ended && <Report incident={incident} run={run} close={closeReport} again={() => { setRun(start(incident)); closeReport() }} leave={leave} />}
     </Page>
   )
 }
@@ -121,11 +126,11 @@ function Action({ incident, action, disabled, go }: { incident: Incident; action
 function Report({ incident, run, close, again, leave }: { incident: Incident; run: Run; close: () => void; again: () => void; leave: () => void }) {
   const { results, score } = report(incident, run)
   return (
-    <div className="fixed inset-0 z-50">
+    <Overlay title="Shift report" close={close}>
       <ShiftReport desk title={`Score ${score} of 100`} job={incident.title} results={results} close={close}
         summary={[`Time lost: ${run.lost} person-minutes.`]} ways={incident.lessons}
         timeline={run.log.map((e) => ({ at: e.at, stamp: clock(incident, e.at), text: e.text }))} stopped={[]} commands={[]}
         actions={<><Button onClick={again}>Try it again</Button><Button variant="secondary" onClick={leave}>Other incidents</Button></>} />
-    </div>
+    </Overlay>
   )
 }

@@ -25,6 +25,17 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole('button', { name: 'Start problem' }).click()
     await expect(page.getByText('Connected', { exact: true })).toBeVisible()
   },
+  'a network incident': async (page) => {
+    await page.goto('/noc')
+    await page.getByRole('button', { name: 'Start: The line that keeps coming back' }).click()
+    await page.getByRole('button', { name: /Tell Dana/ }).click()
+  },
+  // Carries on from the one above, which the browser has kept.
+  'a network incident report': async (page) => {
+    await page.goto('/noc')
+    await page.getByRole('button', { name: 'Finish and see the report' }).click()
+    await expect(page.getByRole('dialog', { name: 'Shift report' })).toBeVisible()
+  },
   'a SOC shift': async (page) => {
     if (shift) await page.goto(shift)
     else {

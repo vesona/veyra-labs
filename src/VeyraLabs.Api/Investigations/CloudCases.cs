@@ -97,8 +97,10 @@ public static partial class CloudCases
                 new("ResultType", result.ToString(CultureInfo.InvariantCulture)), new("ResultDescription", text), new("MfaResult", mfa),
             };
             if (result == 0) fields.Add(new("SessionId", session));
-            made.Add(new(at, SignIn, $"{text}: {upn}, from {ip} ({city})", [.. fields], step, bad));
+            made.Add(new(at, SignIn, $"{text}: {Short(upn)}, from {ip} ({city})", [.. fields], step, bad));
         }
+        // A line in the list has little room, and every colleague's address ends the same. The record has it in full.
+        string Short(string address) => address.EndsWith("@" + domain, StringComparison.OrdinalIgnoreCase) ? address[..^(domain.Length + 1)] : address;
         void Mailed(DateTimeOffset at, Person mailbox, string from, string to, string subject, string direction, string? rule = null, string? step = null, bool bad = false)
         {
             var fields = new List<LogField>
@@ -107,7 +109,7 @@ public static partial class CloudCases
                 new("RecipientAddress", to), new("Subject", subject), new("Status", "Delivered"),
             };
             if (rule is not null) fields.Add(new("RuleId", $"{mailbox.Sam}/{rule}"));
-            made.Add(new(at, Mail, $"{direction}: {from} to {to}, \"{subject}\"", [.. fields], step, bad));
+            made.Add(new(at, Mail, $"{direction}: {Short(from)} to {Short(to)}, \"{subject}\"", [.. fields], step, bad));
         }
 
         // The ordinary week: everyone signs in and gets on with their mail.
@@ -182,7 +184,7 @@ public static partial class CloudCases
                         var to = Text("to");
                         var words = Text("subject");
                         var deletes = e.TryGetProperty("delete", out var d) && d.GetBoolean();
-                        made.Add(new(at, Audit, $"New inbox rule \"{rule}\": {target.Upn} forwards to {to}",
+                        made.Add(new(at, Audit, $"New inbox rule \"{rule}\": {Short(target.Upn)} forwards to {to}",
                         [
                             new("Operation", "New-InboxRule"), new("UserPrincipalName", target.Upn), new("IpAddress", ip), new("SessionId", session),
                             new("Name", rule), new("RuleId", $"{target.Sam}/{rule}"), new("ForwardTo", to), new("SubjectContainsWords", words),
@@ -227,7 +229,7 @@ public static partial class CloudCases
                 q.TryGetProperty("explanation", out var x) ? Fill(x.GetString()!) : "", evidence);
         }).ToArray();
 
-        var file = new CaseFile(Fill(root.GetProperty("briefing").GetString()!), organization, domain, "Etc/UTC",
+        var file = new CaseFile(Fill(root.GetProperty("briefing").GetString()!), organization, domain, "UTC",
             start.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture), days,
             Fill(root.GetProperty("whatHappened").GetString()!), Strings(root, "objectives"), questions,
             marked.Length == 0 ? null : marked)

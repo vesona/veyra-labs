@@ -102,7 +102,7 @@
   ],
   "hints": [
     "Start with what stops the boot; nothing else counts until the server starts.",
-    "journalctl -xb and findmnt --verify show what the start waits for.",
+    "journalctl -xb and findmnt --verify show what the start waits for. If / is read-only, run mount -o remount,rw / first.",
     "After the repair: split /dev/vdc in two, one part for the volume group and one for swap.",
     "Remove the /archive line; partition vdc (1.5 GiB and 512 MiB); vgextend vg0 /dev/vdc1; lvextend -r -L 2G /dev/vg0/data; mkswap /dev/vdc2; add it to /etc/fstab."
   ],

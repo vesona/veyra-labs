@@ -47,7 +47,7 @@
     "The boot messages say what it waited for. journalctl -xb shows them.",
     "Every line in /etc/fstab must be mountable at start, unless it says otherwise.",
     "findmnt --verify points at the bad line. Either remove it or add nofail to its options.",
-    "Delete the /{folder} line from /etc/fstab (or give it the option nofail), then systemctl reboot."
+    "Delete the /{folder} line from /etc/fstab (or give it the option nofail), then systemctl reboot. If the file is read-only, run mount -o remount,rw / first."
   ],
   "rootCause": "A line in /etc/fstab named a device that does not exist. Without nofail, the start stops there.",
   "takeaways": [

@@ -78,7 +78,7 @@
   ],
   "hints": [
     "The order is: physical volume, volume group, logical volume, filesystem, mount point, fstab.",
-    "vgcreate -s sets the extent size. lvcreate -l counts extents, -L counts bytes.",
+    "vgcreate -s sets the extent size. lvcreate -l counts extents, -L takes a size, in MiB unless you add a unit.",
     "After editing fstab, run sudo mount -a: an error there is one you would otherwise meet at the next start.",
     "sudo vgcreate -s 16M {group} /dev/vdb; sudo lvcreate -n {volume} -l 60 {group}; sudo mkfs.xfs /dev/{group}/{volume}; sudo mkdir /mnt/{volume}; add UUID=... /mnt/{volume} xfs defaults 0 0 to /etc/fstab; sudo mount -a."
   ],

@@ -2,22 +2,29 @@
   "spoilers": true,
   "checked": "2026-12-29",
   "claims": [
-    {"for": "job/locked-out-from-outside", "claim": "A lockout is event 4740, and it is written on domain controllers.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4740"},
-    {"for": "job/locked-out-from-outside", "claim": "Guessing at one account's password is T1110.001.", "how": "not opened for this file", "source": "https://attack.mitre.org/techniques/T1110/001/"},
-    {"for": "job/tickets-every-morning", "claim": "Ticket encryption type 0x17 in events 4768 and 4769 is RC4-HMAC.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos"},
-    {"for": "job/tickets-every-morning", "claim": "Some older or non-Windows software gets RC4 tickets by design.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/linux-accounts-cannot-get-aes-tickets"},
-    {"for": "job/tickets-every-morning", "claim": "A password sign-in shows pre-authentication type 2 in event 4768.", "how": "search summary of the page; the records now show 2", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"},
-    {"for": "job/tickets-every-morning", "claim": "Logon type 4 is a batch logon, used for work that runs without the user.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"},
-    {"for": "job/tickets-every-morning", "claim": "Event 4688 records a new process; the command line needs its own audit setting.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4688"},
-    {"for": "job/domain-admin-for-a-reason", "claim": "A member added to a global security group is event 4728.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management"},
-    {"for": "job/mail-that-goes-elsewhere", "claim": "Sign-in result 500121 is a second step that was started and not passed; 50126 is a wrong name or password.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes"},
-    {"for": "job/mail-that-goes-elsewhere", "claim": "Repeating approval requests until one is accepted is T1621.", "how": "search summary of the page", "source": "https://attack.mitre.org/techniques/T1621/"},
-    {"for": "job/mail-that-goes-elsewhere", "claim": "A forwarding rule that collects mail is T1114.003.", "how": "search summary of the page", "source": "https://attack.mitre.org/techniques/T1114/003/"},
-    {"for": "job/mail-that-goes-elsewhere", "claim": "Rules that hide or delete mail are used to conceal what an intruder does (T1564.008).", "how": "search summary of the page", "source": "https://attack.mitre.org/techniques/T1564/008/"},
-    {"for": "job/invoices-to-the-bookkeeper", "claim": "An inbox forwarding alert is settled from the sign-in that made the rule, where it sends, and the mail history.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/defender-xdr/alert-grading-playbook-inbox-forwarding-rules"},
-    {"for": "job/one-password-was-right", "claim": "Trying a few passwords against many accounts is T1110.003.", "how": "search summary of the page", "source": "https://attack.mitre.org/techniques/T1110/003/"},
-    {"for": "job/one-password-was-right", "claim": "Result 50074 means the password was accepted and stronger authentication was still required.", "how": "search summary of the page", "source": "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes"},
-    {"for": "job/one-password-was-right", "claim": "Signing in with a stolen cloud account is T1078.004.", "how": "search summary of the page", "source": "https://attack.mitre.org/techniques/T1078/004/"}
+    {"for":"job/locked-out-from-outside","claim":"Event 4740 is written every time a user account is locked out, on domain controllers among other computers.","how":"read on the page","source":"https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4740"},
+    {"for":"job/locked-out-from-outside","claim":"Guessing at one account is T1110.001, and a lockout policy can stop the account.","how":"read on the page","source":"https://attack.mitre.org/techniques/T1110/001/"},
+    {"for":"job/tickets-every-morning","claim":"A ticket encryption type of 0x17 in event 4769 is RC4.","how":"read on the page","source":"https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/linux-accounts-cannot-get-aes-tickets"},
+    {"for":"job/tickets-every-morning","claim":"Some software gets RC4 tickets for ordinary reasons, such as Linux-integrated accounts.","how":"read on the page","source":"https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/linux-accounts-cannot-get-aes-tickets"},
+    {"for":"job/tickets-every-morning","claim":"Service tickets encrypted with RC4 can be cracked offline, and AES is advised instead (T1558.003).","how":"read on the page","source":"https://attack.mitre.org/techniques/T1558/003/"},
+    {"for":"job/tickets-every-morning","claim":"Pre-authentication type 2 is normal for a password sign-in (event 4768).","how":"read on the page","source":"https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768"},
+    {"for":"job/tickets-every-morning","claim":"Logon type 4 is a batch logon: work run for a user without their direct involvement.","how":"read on the page","source":"https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"},
+    {"for":"job/tickets-every-morning","claim":"An elevated token says the session has administrator rights (event 4624).","how":"read on the page","source":"https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"},
+    {"for":"job/tickets-every-morning","claim":"Event 4688 records a new process; the command line needs its own policy setting.","how":"read on the page","source":"https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4688"},
+    {"for":"job/domain-admin-for-a-reason","claim":"Event 4728 is a member added to a security-enabled global group.","how":"read on the page","source":"https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management"},
+    {"for":"job/mail-that-goes-elsewhere","claim":"Code 50126 is a wrong user name or password.","how":"read on the page","source":"https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes"},
+    {"for":"job/mail-that-goes-elsewhere","claim":"Code 500121 is an authentication that failed during the strong authentication step, for example a prompt not completed.","how":"read on the page","source":"https://login.microsoftonline.com/error?code=500121"},
+    {"for":"job/mail-that-goes-elsewhere","claim":"Repeating approval requests until one is accepted is T1621.","how":"read on the page","source":"https://attack.mitre.org/techniques/T1621/"},
+    {"for":"job/mail-that-goes-elsewhere","claim":"A forwarding rule can keep collecting mail after the password is reset (T1114.003).","how":"read on the page","source":"https://attack.mitre.org/techniques/T1114/003/"},
+    {"for":"job/mail-that-goes-elsewhere","claim":"Intruders use inbox rules to delete or hide mail (T1564.008).","how":"read on the page","source":"https://attack.mitre.org/techniques/T1564/008/"},
+    {"for":"job/mail-that-goes-elsewhere","claim":"New-InboxRule has ForwardTo, SubjectContainsWords and DeleteMessage settings.","how":"read on the page","source":"https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/new-inboxrule"},
+    {"for":"job/mail-that-goes-elsewhere","claim":"Revoking refresh tokens is its own step when access has to be cut.","how":"read on the page","source":"https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access"},
+    {"for":"job/invoices-to-the-bookkeeper","claim":"A forwarding rule is judged by the sign-in before it (location, provider, user agent), its address and its keywords.","how":"read on the page","source":"https://learn.microsoft.com/en-us/defender-xdr/alert-grading-playbook-inbox-forwarding-rules"},
+    {"for":"job/invoices-to-the-bookkeeper","claim":"Automatic external forwarding is off by default for new organizations, and inbox rules are covered by that.","how":"read on the page","source":"https://learn.microsoft.com/en-us/defender-office-365/outbound-spam-policies-external-email-forwarding"},
+    {"for":"job/one-password-was-right","claim":"Code 50074: strong authentication was required and the user did not pass it.","how":"read on the page","source":"https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes"},
+    {"for":"job/one-password-was-right","claim":"Code 53003 is access blocked by Conditional Access.","how":"read on the page","source":"https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes"},
+    {"for":"job/one-password-was-right","claim":"Password spraying tries one password, or a few, against many accounts (T1110.003).","how":"read on the page","source":"https://attack.mitre.org/techniques/T1110/003/"},
+    {"for":"job/one-password-was-right","claim":"Valid cloud accounts can be used to get into an environment (T1078.004).","how":"read on the page","source":"https://attack.mitre.org/techniques/T1078/004/"}
   ],
   "changes": [
     "A scheduled run now leaves a batch logon, a ticket request and a program start before the old tool's tickets.",
@@ -26,11 +33,15 @@
     "Statements no record shows now start with 'The company later confirmed'.",
     "The review of a false alarm names what decides it.",
     "An alert carries the time its rule was met.",
-    "Pre-authentication type, the 4688 domain field and the elevated token follow the documented form."
+    "Pre-authentication type, the 4688 domain field and the elevated token follow the documented form.",
+    "The log view says how the cloud records are simplified."
   ],
   "unchecked": [
-    "That net.exe starts net1.exe for group and user commands: known behaviour, no official source found.",
-    "No page was opened in full; the claims rest on search summaries.",
-    "The cloud records are a much reduced form of Microsoft 365's, with simplified field names."
+    "That net.exe starts net1.exe for group and user commands: known behaviour, no page read.",
+    "That a scheduled task in particular shows logon type 4: the page only describes batch work.",
+    "That resetting a password leaves open sessions running: the cases say to end them, no page read states it in those words.",
+    "The audit record \"Revoke sign-in session\" is our own wording, not a Microsoft operation name.",
+    "The cloud record layout and field names are simplified and were not compared field by field.",
+    "The alert rules, their thresholds and the advice in the cases are our own choices."
   ]
 }

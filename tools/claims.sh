@@ -5,7 +5,7 @@
 #   Ubuntu (needs a real systemd, so build an image once from ubuntu:26.04):
 #     apt-get install systemd systemd-sysv systemd-resolved dbus openssh-server openssh-client nftables
 #       firewalld xfsprogs lvm2 python3 curl bind9-dnsutils iproute2 sudo cron rsyslog openssl man-db psmisc procps
-#       file less nano logrotate at lsof iputils-ping
+#       file less nano logrotate at lsof iputils-ping jq sqlite3
 #     docker run -d --privileged --cgroupns private --network none --name lab IMAGE /sbin/init
 #       (on a cgroup v1 host, start it with: sh -c 'umount -R /sys/fs/cgroup; mount -t cgroup2 none /sys/fs/cgroup; exec /sbin/init')
 #     docker cp tools/claims.sh lab:/claims.sh && docker exec lab bash /claims.sh
@@ -78,6 +78,10 @@ t "text: find -print0 keeps spaces" 'mkdir -p sp; touch "sp/a b"; find sp -type 
 t "users-and-groups: the owner's rights are used before the group's" 'useradd -m own1; echo x > p1; chown own1:own1 p1; chmod 040 p1; su own1 -c "cat $PWD/p1"' 'Permission denied' useradd
 t "disk-space: out of inodes with bytes free" 'mkdir -p in1; mount -t tmpfs -o size=4m,nr_inodes=8 none in1 || exit; for i in 1 2 3 4 5 6 7 8 9 10; do : > in1/$i; done; df --output=avail in1 | tail -1; umount in1' 'No space left.*[1-9][0-9]*'
 t "rocky-mounts: a mount hides files and unmounting shows them" 'mkdir -p mh; echo keep > mh/f; mount -t tmpfs none mh || exit; ls mh | wc -l; umount mh; cat mh/f' '^0.keep'
+t "json-trailing-comma: jq points at the closing bracket" 'printf "{\n  \"a\": 1,\n}\n" | jq .' 'Expected another key-value pair at line 3' jq
+t "jq-raw: -r takes the quotes off" 'echo "{\"name\":\"store\"}" | jq -r .name' '^store' jq
+t "sql-where: an update without WHERE changes every row" 'sqlite3 :memory: "create table u(a); insert into u values(1),(2),(3); update u set a=0; select changes()"' '^3' sqlite3
+t "sql-rollback: ROLLBACK puts rows back" 'sqlite3 :memory: "create table u(a); insert into u values(1),(2); begin; update u set a=9; rollback; select sum(a) from u"' '^3' sqlite3
 t "data-and-automation: a removed secret stays in git history" 'git init -q g1; cd g1; git config user.email a@example.com; git config user.name a; echo KEY=abc123 > s; git add s; git commit -qm one; echo > s; git commit -qam two; git log -p' 'KEY=abc123' git
 t "ports: a second listener is refused" 'python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 & p=$!; sleep 1; timeout 5 python3 -m http.server 8765 --bind 127.0.0.1; kill $p' 'Address already in use' python3
 t "environment: a child cannot change its parent" 'unset REGION; bash -c "export REGION=north"; echo "[$REGION]"' '^\[\]'

@@ -5,7 +5,7 @@
   "category": "Support",
   "difficulty": 2,
   "estimatedMinutes": 20,
-  "ticket": "The weekly scan from outside shows a port open that {who} does not expect. The scan, the cloud provider's export of servers, the firewall rules and the notes on who needs what are in the folder cloud in your home folder. Find the machine, close what should not be open, keep what must work, and write the ticket note.",
+  "ticket": "The weekly scan from outside shows a port open that nobody expects. The scan, the cloud provider's export of servers, the firewall rules and the notes on who needs what are in the folder cloud in your home folder. Find the machine, close what should not be open, keep what must work, and write the ticket note.",
   "learningObjectives": [
     "Pick what you need out of a JSON export with jq",
     "Narrow a firewall rule without cutting off what depends on it"
@@ -15,13 +15,6 @@
     "networking",
     "log-analysis"
   ],
-  "variables": {
-    "who": [
-      "sam",
-      "priya",
-      "marek"
-    ]
-  },
   "operations": [
     {
       "op": "install_home_file",

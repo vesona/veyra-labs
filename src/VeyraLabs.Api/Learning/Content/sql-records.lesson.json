@@ -1,0 +1,116 @@
+{
+  "id": "sql-records",
+  "order": 79,
+  "title": "SQL: look up a record and change just that one",
+  "skill": "shell",
+  "difficulty": 2,
+  "minutes": 15,
+  "summary": "Many support tickets end in a database. Asking it a question is safe. Changing it needs care, because it does exactly what you wrote.",
+  "after": [
+    "data-and-automation"
+  ],
+  "parts": [
+    {
+      "title": "Tables",
+      "text": [
+        "A database keeps **tables**: named columns, and one **row** for each thing. A column that tells rows apart for certain, often `id`, is the **key**. **SQLite** keeps a whole database in one file, and its program is `sqlite3`: give it the file, then the question in quotes."
+      ],
+      "walk": [
+        {
+          "command": "sqlite3 lib.db .tables",
+          "output": "books",
+          "note": "`.tables` lists what there is. `.schema books` shows a table's columns."
+        }
+      ]
+    },
+    {
+      "title": "Asking",
+      "text": [
+        "`SELECT` names the columns you want, `FROM` the table, and `WHERE` the rows. Texts go in single quotes. `AND` and `OR` join tests, `LIKE 'Ne%'` matches a beginning, and `count(*)` counts instead of listing."
+      ],
+      "walk": [
+        {
+          "command": "sqlite3 -header -column lib.db 'SELECT title, shelf FROM books WHERE lent = 0'",
+          "output": "title     shelf\n--------  -----\nNetworks  A\nCooking   B",
+          "note": "The books that are not lent out."
+        }
+      ]
+    },
+    {
+      "title": "Changing one row",
+      "text": [
+        "`UPDATE books SET lent = 0 WHERE id = 2` changes the rows that match the `WHERE`. **Without a `WHERE` it changes every row**, and `DELETE` is the same. So write the `SELECT` first, see that it gives the rows you mean, and keep its `WHERE`.",
+        "`changes()` says how many rows the last statement changed. Compare it with the number you expected."
+      ],
+      "walk": [
+        {
+          "command": "sqlite3 lib.db 'UPDATE books SET lent = 0 WHERE id = 2' 'SELECT changes()'",
+          "output": "1",
+          "note": "One row, as meant."
+        }
+      ]
+    },
+    {
+      "title": "A way back",
+      "text": [
+        "Outside a transaction each statement is kept as soon as it ends. After `BEGIN`, nothing is kept until `COMMIT`, and `ROLLBACK` throws it away. On a database that matters, also take a backup before you start."
+      ],
+      "walk": [
+        {
+          "command": "sqlite3 lib.db 'BEGIN' \"UPDATE books SET shelf = 'C'\" 'SELECT changes()' 'ROLLBACK' 'SELECT DISTINCT shelf FROM books'",
+          "output": "3\nA\nB",
+          "note": "The `WHERE` was forgotten: 3 rows changed. `ROLLBACK` put them back."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first",
+      "prompt": "A colleague asks you to mark one order as paid. What do you run before the `UPDATE`?",
+      "answer": "A `SELECT` with the same `WHERE`, to see which rows it matches",
+      "wrong": [
+        "The `UPDATE` without `WHERE`, then undo the extra rows",
+        "`.tables`, which shows what the change will touch",
+        "Nothing, since the database warns about wide changes"
+      ],
+      "why": "The same test that picks the rows to change can show them first. The database does what it is told without asking."
+    },
+    {
+      "id": "many",
+      "prompt": "Inside a transaction you expected to change 1 row and `changes()` says 58. What now?",
+      "answer": "`ROLLBACK`, then correct the `WHERE`",
+      "wrong": [
+        "`COMMIT`, then change 57 rows back by hand",
+        "Run the same `UPDATE` again",
+        "Close the window and hope it was not kept"
+      ],
+      "why": "Nothing is kept yet, so it can all be thrown away."
+    },
+    {
+      "id": "name",
+      "prompt": "Two people in a table are both called Alex Berg. How do you change the right one?",
+      "answer": "Pick the row by its key, after looking at both",
+      "wrong": [
+        "Pick by name and hope the first is the right one",
+        "Change both, so the right one is certainly done",
+        "Delete one of the two rows first"
+      ],
+      "why": "A name can belong to two rows. The key belongs to one."
+    },
+    {
+      "id": "read",
+      "prompt": "Which of these cannot change any data?",
+      "answer": "`SELECT * FROM users WHERE active = 1`",
+      "wrong": [
+        "`UPDATE users SET active = 1`",
+        "`DELETE FROM users WHERE active = 0`",
+        "`INSERT INTO users (name) VALUES ('x')`"
+      ],
+      "why": "`SELECT` only reads."
+    }
+  ],
+  "practice": [
+    "support-account-record"
+  ]
+}

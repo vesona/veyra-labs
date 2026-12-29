@@ -1497,6 +1497,46 @@ e It stops errors being passed over; set -x prints commands.
 - Loads the system settings before the script
 h The kernel reads it when you run the file directly.
 e Without execute permission it still cannot be run as ./script.
+= json-trailing-comma 2
+? A service will not read its JSON settings, and the error points at the closing } after the last entry. What is a likely cause?
++ A comma after the last entry
+- A missing comment above the block
+- Two spaces of indentation where four are needed
+- Entries that are not in alphabetical order
+h JSON is strict about what stands between entries, and after the last one.
+e A comma says another entry follows. JSON does not care about indentation or order, and has no comments.
+= yaml-indent 2
+? Why can moving one line two spaces to the right break a whole YAML file?
++ Indentation says what each line belongs to
+- YAML allows four spaces per level and nothing else
+- Every line must start in the same column
+- Spaces at the start of a line are read as tabs
+h Think about how YAML shows that one thing is inside another.
+e There are no brackets in block YAML, so the columns carry the structure.
+= jq-raw 2
+? A script needs a server's name from jq, without the quotes around it. What do you add?
++ The -r option
+- The -c option
+- A second pipe to .name
+- Square brackets round the filter
+h The option is named after wanting the text as it is.
+e -r writes strings raw. -c only puts each result on one line.
+= sql-where 1
+? What does UPDATE users SET active = 0 do, with nothing after it?
++ Changes every row of the table
+- Changes only the first row
+- Asks which rows to change
+- Changes nothing without a WHERE
+h What decides which rows a statement touches, and what if it is left out?
+e Without a WHERE, every row matches.
+= sql-rollback 2
+? After BEGIN, an UPDATE changed far more rows than you meant. What undoes it?
++ ROLLBACK
+- COMMIT
+- A second BEGIN
+- Closing the query with a semicolon
+h Nothing is kept yet.
+e ROLLBACK throws away everything since BEGIN. COMMIT would keep it.
 
 # packages
 = apt-update 1

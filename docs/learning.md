@@ -38,6 +38,7 @@ breadth only: passing one of these exams was not tested, and nobody but the owne
 | Run Windows Server | AZ-802 | Services, accounts, permissions, shares, firewall, DNS, IIS, tasks, disks, remoting (needs your own VM) | Updates and recovery, event logs | AD sites, replication and trusts, DHCP server, Hyper-V, Storage Spaces, DFS, performance monitoring, the Azure and hybrid topics |
 | Support users and their devices | A+ Core 1 and 2 | Troubleshooting, tickets, sign-in, mail, VPN, Wi-Fi and printer settings, reading drive health | Hardware, phones and Macs | Hands-on for hardware and mobile devices, installing an operating system, removing malware, safety procedures |
 | Notice and handle attacks | Security+ operations, threats | Investigations and alert shifts | Security basics | Phishing and malware analysis, vulnerability management, risk, compliance, security architecture |
+| Read and fix data | (part of automation above) | A JSON export, a netplan YAML file and a small SQL database, one job each | XML, regular expressions on logs | A second job for each |
 | Use cloud and virtual machines | A+ (11%), Network+ | A firewall rule ticket, resource and snapshot reports, all from files | Virtual machines, cloud, Microsoft 365 and Entra ID | A real console or hypervisor to work in |
 | Work like a professional | A+ operational procedures (21%) | Ticket notes, projects, unscored judgment questions | Keeping systems running, backups | Change requests, documentation, asset handling |
 

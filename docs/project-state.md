@@ -25,6 +25,12 @@ passed on Windows.
   works from 0.6.4 on. Rehearsed on Linux and Windows (`node tools/update-rehearsal.mjs`); the first real update will
   be to the release after 0.6.4.
 
+## Data formats (0.6.5, not pushed)
+
+JSON, YAML and SQL inside jobs: `route-change-not-applied`, `cloud-scan-finding`, `support-account-record`, the lessons
+`data-formats` and `sql-records`, and five questions. Not done: a run on Windows, a real VM (all three jobs are
+simulated only), log search with regex, XML.
+
 ## Next, in order
 
 1. Your own laptop: you work from it and connect to servers (SSH for Linux, Remote Desktop or PowerShell remoting for

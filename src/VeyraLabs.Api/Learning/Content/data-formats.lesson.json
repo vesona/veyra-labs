@@ -1,0 +1,116 @@
+{
+  "id": "data-formats",
+  "order": 77,
+  "title": "JSON and YAML: files that programs read",
+  "skill": "shell",
+  "difficulty": 2,
+  "minutes": 15,
+  "summary": "Settings files and the answers of cloud services are mostly written in two formats. You need to read them, find one thing and fix one broken line.",
+  "after": [
+    "files-and-folders",
+    "text-pipelines"
+  ],
+  "parts": [
+    {
+      "title": "The same three shapes",
+      "text": [
+        "Both formats hold the same things. A **value** is a text, a number, true, false or nothing (`null`). A **list** is values in order. A **mapping** (JSON calls it an **object**) pairs names, called **keys**, with values. Lists and mappings can hold each other, which is how a whole cloud account fits in one file.",
+        "**JSON** marks the shapes with brackets: `[ ]` for a list, `{ }` for an object. Keys and texts take double quotes, items are separated by commas, and there is no comma after the last one. It has no comments."
+      ]
+    },
+    {
+      "title": "YAML: the spaces are the brackets",
+      "text": [
+        "**YAML** uses indentation instead: what is indented further belongs to the line above it. Things of the same level start in the same column. Indent with spaces, never tabs. A line starting `- ` is one item of a list, `name: value` is a key and its value with a space after the colon, and `#` starts a comment.",
+        "A program that cannot read the file refuses all of it, not only the bad line. Its message gives the file, the line and the column. The mistake is at that place or just before it, so read the line above too."
+      ],
+      "walk": [
+        {
+          "command": "sudo netplan generate",
+          "output": "/etc/netplan/60-lab.yaml:4:1: Invalid YAML: tabs are not allowed for indent:\n\tenp3s0:\n^",
+          "note": "Line 4, column 1: a tab was used to indent. netplan reads the network settings of an Ubuntu server from YAML."
+        }
+      ]
+    },
+    {
+      "title": "Asking JSON a question with jq",
+      "text": [
+        "**jq** reads JSON and prints the part you ask for. `.` is the whole thing, `.printers` the value of a key, `[]` every item of a list, and `|` passes the result on. `jq . file` on its own shows the file laid out, or says where it stops being JSON."
+      ],
+      "walk": [
+        {
+          "command": "jq '.printers[].name' printers.json",
+          "output": "\"front\"\n\"store\"",
+          "note": "The name of every item in the list `printers`."
+        },
+        {
+          "command": "jq -r '.printers[] | select(.online == false) | .name' printers.json",
+          "output": "store",
+          "note": "`select` keeps the items that pass the test. `-r` prints the text without quotes."
+        },
+        {
+          "command": "jq . bad.json",
+          "output": "jq: parse error: Expected another key-value pair at line 4, column 1",
+          "note": "A comma after the last entry: jq expected one more and found the closing bracket."
+        }
+      ]
+    },
+    {
+      "title": "Changing one safely",
+      "text": [
+        "Copy the file first. Change one thing, then let a program read it back before anything depends on it: `jq .` for JSON, or the check command of the program that owns the file, such as `netplan generate`.",
+        "A file can be perfectly formed and still wrong. The check tells you it can be read, not that it says what you meant."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "comma",
+      "prompt": "A service refuses its settings file, and `jq .` reports a parse error at the line holding only `}`. What do you look at?",
+      "answer": "The line above it, for a comma after the last entry",
+      "wrong": [
+        "The line holding `}`, to remove the bracket",
+        "The first line, which jq counts from",
+        "The owner and mode of the file"
+      ],
+      "why": "The message names where the reader gave up. A comma promised another entry, and the bracket arrived instead."
+    },
+    {
+      "id": "column",
+      "prompt": "In a YAML file, `port:` is indented two spaces further than `host:` in the line above, which already has a value. What happens?",
+      "answer": "The file is refused, since a value cannot also hold keys",
+      "wrong": [
+        "`port` is read as belonging to the file as a whole",
+        "The extra spaces are ignored",
+        "`port` replaces the value of `host`"
+      ],
+      "why": "Indenting further says that the line belongs inside the one above, and a key that has its value has no inside."
+    },
+    {
+      "id": "select",
+      "prompt": "You need the names of the servers with no owner in a cloud export of 400 servers. What is the sound way?",
+      "answer": "A jq filter that selects on the owner and prints the name",
+      "wrong": [
+        "Scroll through the file and note them down",
+        "`grep null`, then count the lines",
+        "Open it in an editor and search for `owner`"
+      ],
+      "why": "A filter asks about each server as a whole, so it cannot pair one server's name with another's owner, and it can be run again."
+    },
+    {
+      "id": "checked",
+      "prompt": "`netplan generate` prints nothing after your edit. What does that tell you?",
+      "answer": "It can read the file, not that the settings are what you meant",
+      "wrong": [
+        "The network now works as intended",
+        "The change is already in force",
+        "Nothing was changed in the file"
+      ],
+      "why": "A check of the form catches what cannot be read. Whether the values are right is shown by testing what they should do."
+    }
+  ],
+  "practice": [
+    "route-change-not-applied",
+    "cloud-scan-finding"
+  ]
+}

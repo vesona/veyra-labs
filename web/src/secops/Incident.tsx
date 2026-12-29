@@ -41,7 +41,7 @@ import { asking, consoles, run, type Console } from './sim'
 import type { Spot } from './story'
 import { SiteLog } from './Tools'
 import Arrival from '../places/Arrival'
-import { keyAfter } from '../places/touch'
+import { fingers, keyAfter } from '../places/touch'
 
 const KEY = 'veyralabs.secops.calls-out'
 type Saved = { world: World; calm: World; logs: Record<string, string[]>; pins: SiteEvent[]; found: string[] }
@@ -352,8 +352,8 @@ export default function Incident() {
           {world.site.gear!.imager === 'server' && !open && <p role="status" className="border-l-3 border-line bg-surface/95 px-3 py-2 text-sm">Copying the server’s disk. Leave the blank disk in for about a minute.</p>}
           {world.site.gear!.imager === 'copied' && !open && <p role="status" className="border-l-3 border-good bg-surface/95 px-3 py-2 text-sm">The copy is ready. Take the disk out and put it in the evidence locker.</p>}
           {picked && !open && line[1] && <p role="status" className="border-l-3 border-line bg-surface/95 px-3 py-2 text-sm">{people[line[1].call.who].name} is waiting on the line.</p>}
-          {!picked && !open && <p role="status" className="border-l-3 border-warn bg-surface/95 px-3 py-2 text-sm"><strong className="block">The duty phone is ringing</strong>Press <kbd>{keyName('p')}</kbd> to answer it.</p>}
-              {picked && call && open !== 'call' && !over && <p role="status" className="max-w-80 border-l-3 border-warn bg-surface/95 px-3 py-2 text-sm"><strong className="block">{people[call.who].name} is ringing</strong>Press <kbd>{keyName('p')}</kbd> to answer.</p>}
+          {!picked && !open && <p role="status" className="border-l-3 border-warn bg-surface/95 px-3 py-2 text-sm"><strong className="block">The duty phone is ringing</strong>{fingers() ? 'Tap Phone' : <>Press <kbd>{keyName('p')}</kbd></>} to answer it.</p>}
+              {picked && call && open !== 'call' && !over && <p role="status" className="max-w-80 border-l-3 border-warn bg-surface/95 px-3 py-2 text-sm"><strong className="block">{people[call.who].name} is ringing</strong>{fingers() ? 'Tap Phone' : <>Press <kbd>{keyName('p')}</kbd></>} to answer.</p>}
         </>}
         title="The server that calls out" locked={locked} open={!!open && !handled || over} prompt={<Aimed at={aim}>{(aim) => <PromptLine>{aim && aim.id !== (atDoor ? 'elena' : 'elena_door') ? `${aim.tool ? 'Use: ' : 'Read: '}${aim.name}` : undefined}</PromptLine>}</Aimed>}
         notebook={() => setOpen('notebook')} book={{ shown: open === 'notebook', close: () => setOpen(undefined), page: (

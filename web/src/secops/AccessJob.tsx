@@ -37,7 +37,7 @@ import { clock, faces, Talk, useRing, Wire } from './live'
 import { accessSpots, type Spot } from './story'
 import { SiteLog } from './Tools'
 import Arrival from '../places/Arrival'
-import { keyAfter } from '../places/touch'
+import { fingers, keyAfter } from '../places/touch'
 
 const KEY = 'veyralabs.secops.access'
 type Saved = { world: World; calm: World; logs: Record<string, string[]> }
@@ -266,7 +266,7 @@ export default function AccessJob() {
       <Hud task={over ? undefined : task} notices={<>
               {!!world.tally.held && !open && <LastWarning />}
               {picked && !open && line[1] && <p role="status" className="border-l-3 border-line bg-surface/95 px-3 py-2 text-sm">{people[line[1].call.who].name} is waiting on the line.</p>}
-              {!picked && !open && <p role="status" className="border-l-3 border-warn bg-surface/95 px-3 py-2 text-sm"><strong className="block">The duty phone is ringing</strong>Press <kbd>{keyName('p')}</kbd> to answer it.</p>}
+              {!picked && !open && <p role="status" className="border-l-3 border-warn bg-surface/95 px-3 py-2 text-sm"><strong className="block">The duty phone is ringing</strong>{fingers() ? 'Tap Phone' : <>Press <kbd>{keyName('p')}</kbd></>} to answer it.</p>}
         </>}
         title="Home by remote desktop" locked={locked} open={!!open || over} prompt={<Aimed at={aim}>{(aim) => <PromptLine>{aim && `${aim.tool ? 'Use' : 'Read'}: ${aim.name}`}</PromptLine>}</Aimed>}
         notebook={() => setOpen('notebook')} book={{ shown: open === 'notebook', close: () => setOpen(undefined), page: (

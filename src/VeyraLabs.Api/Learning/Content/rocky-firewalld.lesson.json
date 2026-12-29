@@ -176,12 +176,15 @@
       "prompt": "Only machines in 198.51.100.0/24 may reach a port, and others may not. Where does the rule go?",
       "answer": "In a zone that has that range as a source",
       "wrong": [
-        "In public, next to the ssh service rule",
+        "In public, as a plain --add-port",
         "In each zone, so that the range is covered",
         "In the drop zone, with the port added to it"
       ],
       "why": "Then the port is open for that traffic and stays closed in `public`."
     }
   ],
-  "practice": ["rocky-zone", "rhcsa-network-firewall-ports"]
+  "practice": [
+    "rocky-zone",
+    "rhcsa-network-firewall-ports"
+  ]
 }

@@ -36,7 +36,7 @@
     {
       "title": "Your own rules",
       "text": [
-        "Put new rules in a file of their own under `/etc/sudoers.d/`, edited with `sudo visudo -f /etc/sudoers.d/NAME`. `visudo` checks the syntax before saving. **Never edit these files with a plain editor**: one typo can stop sudo from working for everyone.",
+        "Put new rules in a file of their own under `/etc/sudoers.d/`, edited with `sudo visudo -f /etc/sudoers.d/NAME`. `visudo` checks the syntax before saving. **Never edit these files with a plain editor**: one typo can cost you your sudo rights.",
         "sudo **skips** files in that folder whose name has a dot or ends in `~`, so `helpdesk.conf` does nothing. Commands need full paths, which `command -v NAME` shows. Separate several with commas. Add `NOPASSWD:` before the commands to stop the password question. When two rules match, the later one wins."
       ],
       "walk": [
@@ -83,7 +83,7 @@
         "echo 'rule' >> /etc/sudoers.d/team",
         "nano /etc/sudoers.team"
       ],
-      "why": "`visudo` refuses to install a file with a syntax error without telling you."
+      "why": "`visudo` checks the syntax and warns you before a broken file is saved."
     },
     {
       "id": "dot",
@@ -130,5 +130,8 @@
       "why": "Her session still has the old list of groups."
     }
   ],
-  "practice": ["rhcsa-users-sudo-group", "rhcsa-users-sudo-commands"]
+  "practice": [
+    "rhcsa-users-sudo-group",
+    "rhcsa-users-sudo-commands"
+  ]
 }

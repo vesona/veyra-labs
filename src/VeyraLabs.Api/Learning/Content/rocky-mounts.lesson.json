@@ -48,7 +48,7 @@
       "title": "Writing the line",
       "text": [
         "An fstab line has six fields: what to mount, the mount point, the filesystem type, the options, and two numbers. Write what to mount as `UUID=...` or `LABEL=...`, without quotes. The first number is for an old backup tool and is 0. The second sets the order of boot checks: 0 for none, 1 for `/`, 2 for others; XFS uses 0.",
-        "`defaults` is the usual option. `ro` mounts read-only, `noexec` blocks running programs, and `nofail` lets the boot go on if the device is missing. Make the mount point with `mkdir` first. To copy a UUID into the file without typing it, append `sudo blkid -s UUID -o value /dev/vdc1` to it with `>>` and edit around it. Never use `>`, which wipes the file."
+        "`defaults` is the usual option. `ro` mounts read-only, `noexec` blocks running programs, and `nofail` lets the boot go on if the device is missing. Make the mount point with `mkdir` first. To copy a UUID into the file without typing it, run `sudo blkid -s UUID -o value /dev/vdc1 | sudo tee -a /etc/fstab` and then edit that line. A plain `>>` after `sudo blkid` fails, because your own shell opens the file. Never use `tee` without `-a`, or `>`, which wipe the file."
       ],
       "walk": [
         {
@@ -151,5 +151,11 @@
       "why": "The line matches only a filesystem that really carries that label."
     }
   ],
-  "practice": ["rocky-volume-boot", "rocky-volume-full", "rhcsa-files-ext4", "rhcsa-files-vfat-label", "rhcsa-storage-emergency"]
+  "practice": [
+    "rocky-volume-boot",
+    "rocky-volume-full",
+    "rhcsa-files-ext4",
+    "rhcsa-files-vfat-label",
+    "rhcsa-storage-emergency"
+  ]
 }

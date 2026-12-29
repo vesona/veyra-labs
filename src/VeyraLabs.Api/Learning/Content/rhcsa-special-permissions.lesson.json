@@ -61,9 +61,9 @@
           "note": "Before sticky: ben removed ana's file, although he could not write to it."
         },
         {
-          "command": "sudo chmod +t /srv/team\nsu - ben -c 'rm -f /srv/team/a.txt'",
+          "command": "sudo chmod +t /srv/team\nsu - ana -c 'touch /srv/team/a.txt'\nsu - ben -c 'rm -f /srv/team/a.txt'",
           "output": "rm: cannot remove '/srv/team/a.txt': Operation not permitted",
-          "note": "After the file was made again and the bit set."
+          "note": "ana makes the file again, the bit is set, and ben can no longer remove it."
         }
       ]
     },
@@ -133,5 +133,7 @@
       "why": "The program runs with its owner's rights and limits what the caller can change."
     }
   ],
-  "practice": ["rhcsa-files-team-folder"]
+  "practice": [
+    "rhcsa-files-team-folder"
+  ]
 }

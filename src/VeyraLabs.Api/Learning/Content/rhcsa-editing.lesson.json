@@ -103,9 +103,9 @@
           "note": "Every `9000` became `9100`. Check the result: a short pattern can hit more than you meant."
         },
         {
-          "command": "u",
+          "command": "dd\nu",
           "output": "  1 host=alpha\n  2 port=9100\n  3 # backup settings\n  4 port_backup=9001\n  5 user=demo\n1 more line; before #2  1 second ago                          5,1           All",
-          "note": "Here `u` brought back line 5 after `dd` removed it."
+          "note": "With the cursor on line 5, `dd` deletes it and `u` brings it back."
         }
       ]
     },
@@ -211,5 +211,8 @@
       "why": "Programs normally read their settings at start. Apply, then verify."
     }
   ],
-  "practice": ["rhcsa-tools-nightly-backup", "rhcsa-scripts-path-type"]
+  "practice": [
+    "rhcsa-tools-nightly-backup",
+    "rhcsa-scripts-path-type"
+  ]
 }

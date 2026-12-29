@@ -52,12 +52,12 @@
       ],
       "walk": [
         {
-          "command": "kill -STOP 2392; ps -o pid,stat,comm -p 2392\nkill -CONT 2392; ps -o pid,stat,comm -p 2392",
+          "command": "sudo kill -STOP 2392; ps -o pid,stat,comm -p 2392\nsudo kill -CONT 2392; ps -o pid,stat,comm -p 2392",
           "output": "    PID STAT COMMAND\n   2392 TN   sha1sum\n    PID STAT COMMAND\n   2392 RN   sha1sum",
           "note": "`T` is stopped, `R` is running, `N` marks a raised nice value."
         },
         {
-          "command": "pkill sha1sum\npgrep sha1sum; echo $?",
+          "command": "sudo pkill sha1sum\npgrep sha1sum; echo $?",
           "output": "1",
           "note": "`pgrep` found nothing, so it printed nothing and returned 1."
         }
@@ -160,5 +160,11 @@
       "why": "`available` estimates what programs can still get."
     }
   ],
-  "practice": ["rhcsa-systems-cpu-hog", "rhcsa-systems-renice", "rhcsa-systems-signal", "rhcsa-systems-stubborn", "rhcsa-systems-priority"]
+  "practice": [
+    "rhcsa-systems-cpu-hog",
+    "rhcsa-systems-renice",
+    "rhcsa-systems-signal",
+    "rhcsa-systems-stubborn",
+    "rhcsa-systems-priority"
+  ]
 }

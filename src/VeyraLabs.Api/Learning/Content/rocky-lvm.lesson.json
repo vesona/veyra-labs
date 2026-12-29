@@ -37,11 +37,6 @@
           "command": "sudo lvextend -r -L +256M /dev/lessonvg/logs",
           "output": "  File system ext4 found on lessonvg/logs mounted at /srv/logs.\n  Size of logical volume lessonvg/logs changed from 1.00 GiB (256 extents) to 1.25 GiB (320 extents).\n  Extending file system ext4 to 1.25 GiB (1342177280 bytes) on lessonvg/logs...\nresize2fs /dev/lessonvg/logs\nresize2fs 1.47.1 (20-May-2024)\nFilesystem at /dev/lessonvg/logs is mounted on /srv/logs; on-line resizing required\nold_desc_blocks = 1, new_desc_blocks = 1\nThe filesystem on /dev/lessonvg/logs is now 327680 (4k) blocks long.\n\nresize2fs done\n  Extended file system ext4 on lessonvg/logs.\n  Logical volume lessonvg/logs successfully resized.",
           "note": "One command did both layers."
-        },
-        {
-          "command": "sudo lvextend -L 900M /dev/lessonvg/media",
-          "output": "  New size given (225 extents) not larger than existing size (448 extents).",
-          "note": "No plus sign, so 900M was read as the total."
         }
       ]
     },
@@ -56,6 +51,11 @@
           "command": "sudo lvextend -L +256M /dev/lessonvg/media\ndf -h /srv/media",
           "output": "  Size of logical volume lessonvg/media changed from 1.50 GiB (384 extents) to 1.75 GiB (448 extents).\n  Logical volume lessonvg/media successfully resized.\nFilesystem                  Size  Used Avail Use% Mounted on\n/dev/mapper/lessonvg-media  1.5G   61M  1.4G   5% /srv/media",
           "note": "The volume grew. df still shows 1.5G."
+        },
+        {
+          "command": "sudo lvextend -L 900M /dev/lessonvg/media",
+          "output": "  New size given (225 extents) not larger than existing size (448 extents).",
+          "note": "Without a plus sign, 900M is read as the new total, which is smaller than now, so nothing changes."
         },
         {
           "command": "sudo xfs_growfs /srv/media\ndf -h /srv/media",
@@ -140,5 +140,11 @@
       "why": "resize2fs grows ext filesystems. xfs_growfs is for XFS, and mkfs would erase the data."
     }
   ],
-  "practice": ["rocky-volume-full", "rocky-volume-boot", "rhcsa-storage-extend", "rhcsa-storage-grow-group", "rhcsa-files-grow-ext4"]
+  "practice": [
+    "rocky-volume-full",
+    "rocky-volume-boot",
+    "rhcsa-storage-extend",
+    "rhcsa-storage-grow-group",
+    "rhcsa-files-grow-ext4"
+  ]
 }

@@ -151,11 +151,16 @@
       "answer": "dnf provides '*/semanage'",
       "wrong": [
         "dnf search semanage",
-        "rpm -qf semanage",
+        "rpm -qf /usr/sbin/semanage",
         "rpm -ql semanage"
       ],
-      "why": "provides searches repositories for a file. rpm -qf only knows files already installed."
+      "why": "`provides` searches repositories for a file. `rpm -qf` and `rpm -ql` know installed packages alone, and `search` reads names and summaries."
     }
   ],
-  "practice": ["rocky-repo", "rhcsa-software-install-remove", "rhcsa-software-group", "rhcsa-software-update"]
+  "practice": [
+    "rocky-repo",
+    "rhcsa-software-install-remove",
+    "rhcsa-software-group",
+    "rhcsa-software-update"
+  ]
 }

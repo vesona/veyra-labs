@@ -33,7 +33,7 @@
       ],
       "walk": [
         {
-          "command": "sudo useradd -c \"Maria Lopez\" maria\ngrep maria /etc/passwd /etc/shadow",
+          "command": "sudo useradd -c \"Maria Lopez\" maria\nsudo grep maria /etc/passwd /etc/shadow",
           "output": "/etc/passwd:maria:x:1000:1000:Maria Lopez:/home/maria:/bin/bash\n/etc/shadow:maria:!:20816:0:99999:7:::",
           "note": "The `!` in shadow means there is no usable password yet. A new account cannot log in with a password until you set one."
         },
@@ -111,7 +111,7 @@
       "answer": "chage -d 0 NAME",
       "wrong": [
         "chage -E 0 NAME",
-        "chage -M 0 NAME",
+        "chage -W 0 NAME",
         "passwd -l NAME"
       ],
       "why": "Setting the last change date to 0 makes the system ask for a new password. `-E` ends the account instead."
@@ -150,5 +150,12 @@
       "why": "A new account has `!` in `/etc/shadow`. Set a password with `passwd kim`."
     }
   ],
-  "practice": ["rhcsa-users-new-colleague", "rhcsa-users-password-aging", "rhcsa-users-leavers", "rhcsa-users-contractor", "rhcsa-users-defaults", "rhcsa-users-rename"]
+  "practice": [
+    "rhcsa-users-new-colleague",
+    "rhcsa-users-password-aging",
+    "rhcsa-users-leavers",
+    "rhcsa-users-contractor",
+    "rhcsa-users-defaults",
+    "rhcsa-users-rename"
+  ]
 }

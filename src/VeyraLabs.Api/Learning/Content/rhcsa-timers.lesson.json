@@ -16,7 +16,7 @@
       "title": "Two units, one job",
       "text": [
         "A **timer** is a systemd unit that starts another unit at a time. You write two files with the same name in `/etc/systemd/system`: `name.service` says what to run, and `name.timer` says when. A different unit can be named with `Unit=`.",
-        "For a job that runs and finishes, the service uses `Type=oneshot`. `ExecStart=` needs the full path of a program. It is not a shell, so for `>>` or pipes call `/bin/bash -c \"...\"`."
+        "For a job that runs and finishes, the service uses `Type=oneshot`. Give `ExecStart=` the full path of a program (a bare name is found in the standard folders alone). It is not a shell, so for `>>` or pipes call `/bin/bash -c \"...\"`."
       ],
       "walk": [
         {
@@ -134,5 +134,7 @@
       "why": "Weekday, then date, then time. `systemd-analyze calendar` confirms it."
     }
   ],
-  "practice": ["rhcsa-deploy-timer"]
+  "practice": [
+    "rhcsa-deploy-timer"
+  ]
 }

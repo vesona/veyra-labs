@@ -69,14 +69,14 @@
     },
     {
       "id": "size",
-      "prompt": "A task asks for a 500 MiB volume and you typed a size in MB. What is the result?",
-      "answer": "The volume is smaller than asked",
+      "prompt": "A task asks for a partition of 500 MiB. A tool offers you sizes in MiB and in MB. What is true?",
+      "answer": "500 MiB is the larger amount",
       "wrong": [
-        "The volume is a little too large",
-        "The two units mean the same size",
-        "The command stops with a message"
+        "500 MB is the larger amount",
+        "Both units give the same size",
+        "The disk decides which is larger"
       ],
-      "why": "A MiB is 1,048,576 bytes and a MB is 1,000,000, so 500 MB is less than 500 MiB."
+      "why": "A MiB is 1,048,576 bytes and a MB is 1,000,000. Tools differ: `lvcreate -L 500M` already means MiB, while `parted` reads `MB` and `MiB` differently."
     },
     {
       "id": "asuser",
@@ -112,5 +112,9 @@
       "why": "Finished tasks are worth more than one half-solved task. Come back with the time that is left, and never leave SELinux off."
     }
   ],
-  "practice": ["rhcsa-storage-rescue", "rhcsa-software-new-developer", "rhcsa-systems-contractor-cleanup"]
+  "practice": [
+    "rhcsa-storage-rescue",
+    "rhcsa-software-new-developer",
+    "rhcsa-systems-contractor-cleanup"
+  ]
 }

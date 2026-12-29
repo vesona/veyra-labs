@@ -81,7 +81,7 @@
     {
       "title": "Booleans",
       "text": [
-        "Some behavior is allowed or refused by a **boolean**, an on/off switch in the policy. `getsebool -a` lists them and `getsebool name` shows one. Narrow the list with `grep`, for instance for `httpd_`. `sudo semanage boolean -l` adds a one-line description of each.",
+        "Some behavior is allowed or refused by a **boolean**, an on/off switch in the policy. `getsebool -a` lists them and `getsebool name` shows one. Narrow the list with `grep`, for instance for `httpd_`. `sudo semanage boolean -l` adds a short description of each. The full descriptions need the `selinux-policy-devel` package.",
         "By default a web server may not open most connections to other services. There are switches for that, broad ones and narrower ones. Pick the narrowest that fits the need."
       ],
       "walk": [
@@ -189,5 +189,11 @@
       "why": "The first value is current, the second is saved. `setsebool -P` sets both."
     }
   ],
-  "practice": ["rocky-web-port", "rocky-proxy", "rhcsa-security-selinux-ssh-port", "rhcsa-security-selinux-boolean", "rhcsa-security-selinux-web-port"]
+  "practice": [
+    "rocky-web-port",
+    "rocky-proxy",
+    "rhcsa-security-selinux-ssh-port",
+    "rhcsa-security-selinux-boolean",
+    "rhcsa-security-selinux-web-port"
+  ]
 }

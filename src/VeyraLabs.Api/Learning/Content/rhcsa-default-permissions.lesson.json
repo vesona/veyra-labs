@@ -30,9 +30,9 @@
           "note": "Run as ana. Others get nothing."
         },
         {
-          "command": "umask 002\ntouch a; mkdir d\nls -ld a d",
+          "command": "rm -r a d\numask 002\ntouch a; mkdir d\nls -ld a d",
           "output": "-rw-rw-r-- 1 ana ana    0 Dec 29 17:33 a\ndrwxrwxr-x 2 ana ana 4096 Dec 29 17:33 d",
-          "note": "Group members can now write."
+          "note": "A mask changes new files, so the old ones are removed first. Group members can now write."
         }
       ]
     },
@@ -128,5 +128,8 @@
       "why": "`touch` asks for 666. The mask only removes bits."
     }
   ],
-  "practice": ["rhcsa-users-shared-umask", "rhcsa-users-private-files"]
+  "practice": [
+    "rhcsa-users-shared-umask",
+    "rhcsa-users-private-files"
+  ]
 }

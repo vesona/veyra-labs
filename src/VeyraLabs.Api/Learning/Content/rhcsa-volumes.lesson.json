@@ -43,9 +43,9 @@
       ],
       "walk": [
         {
-          "command": "sudo vgcreate -s 16M bigvg /dev/vdd\nsudo vgdisplay bigvg | grep -E \"PE|VG Size\"",
-          "output": "  Volume group \"bigvg\" successfully created\n  VG Size               4.98 GiB\n  PE Size               16.00 MiB\n  Total PE              319\n  Alloc PE / Size       0 / 0   \n  Free  PE / Size       319 / 4.98 GiB",
-          "note": "PE Size is the extent size. It is chosen when the group is made."
+          "command": "sudo vgcreate -s 16M bigvg /dev/vdc\nsudo vgdisplay bigvg | grep -E \"PE|VG Size\"",
+          "output": "  Physical volume \"/dev/vdc\" successfully created.\n  Volume group \"bigvg\" successfully created\n  VG Size               4.98 GiB\n  PE Size               16.00 MiB\n  Total PE              319\n  Alloc PE / Size       0 / 0   \n  Free  PE / Size       319 / 4.98 GiB",
+          "note": "A second empty disk, because a disk belongs to one group. PE Size is the extent size, chosen when the group is made."
         },
         {
           "command": "sudo lvcreate -n files -l 50 bigvg\nsudo lvcreate -n odd -L 100M bigvg\nsudo lvs bigvg",
@@ -144,5 +144,9 @@
       "why": "Take the stack apart from the top. Leftover fstab lines would break the next boot."
     }
   ],
-  "practice": ["rhcsa-storage-first-volume", "rhcsa-storage-lvm", "rhcsa-storage-remove"]
+  "practice": [
+    "rhcsa-storage-first-volume",
+    "rhcsa-storage-lvm",
+    "rhcsa-storage-remove"
+  ]
 }

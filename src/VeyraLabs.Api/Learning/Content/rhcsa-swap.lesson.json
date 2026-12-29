@@ -47,7 +47,7 @@
     {
       "title": "Swap in a file or a logical volume",
       "text": [
-        "A swap file needs no free partition. Fill it with `dd` (or let `mkswap --file --size 1G /swapfile` do all of it), then `chmod 600`, `mkswap` and `swapon`. A file readable by others is a risk, and mkswap warns about it. `man swapon` warns against files made with `fallocate` on some filesystems, and names `dd` as the portable way.",
+        "A swap file needs no free partition. Either fill it with `dd`, then `chmod 600`, `mkswap` and `swapon`. Or run `mkswap --file --size 1G /swapfile`, which makes and formats the file, then `swapon`. A file readable by others is a risk, and mkswap warns about it. `man swapon` warns against files made with `fallocate` on some filesystems, and names `dd` as the portable way.",
         "For a logical volume, make it with `lvcreate`, then `mkswap` and `swapon`. To make swap on it larger: `swapoff`, `lvextend`, `mkswap` again, `swapon`. The new mkswap makes a **new UUID**, so update fstab if it uses the UUID. Look in `cat /proc/cmdline` too: if `resume=` names the old UUID, change it with `grubby`. Or keep the old UUID with `mkswap --uuid`."
       ],
       "walk": [
@@ -79,7 +79,8 @@
     {
       "title": "Priority and removal",
       "text": [
-        "**Priority** decides which swap is used first: a higher number wins. Set it with `swapon -p 5` or with `pri=5` in the options field of fstab. To remove swap, run `swapoff`, delete the fstab line, then delete the partition, volume or file."
+        "**Priority** decides which swap is used first: a higher number wins. Set it with `swapon -p 5` or with `pri=5` in the options field of fstab. To remove swap, run `swapoff`, delete the fstab line, then delete the partition, volume or file.",
+        "Before you remove swap, look in `cat /proc/cmdline`. If `resume=` names it, remove that option with `sudo grubby --update-kernel=ALL --remove-args=\"resume=UUID=...\"`, or the next boot may wait for a device that is gone."
       ]
     }
   ],
@@ -97,14 +98,14 @@
     },
     {
       "id": "point",
-      "prompt": "What goes in the second field of an fstab line for swap?",
-      "answer": "none",
+      "prompt": "What goes in the third field, the type, of an fstab line for swap?",
+      "answer": "swap",
       "wrong": [
-        "swap",
-        "/swap",
-        "defaults"
+        "none",
+        "xfs",
+        "auto"
       ],
-      "why": "Swap is not mounted on a folder, so the mount point is none. swap is the third field, the type."
+      "why": "The third field is the type, `swap`. The second field is the mount point, and `none` is the usual word there."
     },
     {
       "id": "test",
@@ -140,5 +141,7 @@
       "why": "Swap can hold passwords from memory. Only root should read it."
     }
   ],
-  "practice": ["rhcsa-storage-swap"]
+  "practice": [
+    "rhcsa-storage-swap"
+  ]
 }

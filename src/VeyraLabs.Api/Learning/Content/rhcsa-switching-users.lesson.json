@@ -41,7 +41,7 @@
     {
       "title": "When switching fails",
       "text": [
-        "An account whose shell is `/sbin/nologin` cannot open a session, even for root using `su`. That is intended for service accounts. To run one command as such a user, use `sudo -u NAME COMMAND`.",
+        "An account whose shell is `/sbin/nologin` refuses logins: `su - NAME` fails, even for root (root can still force another shell with `su -s /bin/bash NAME`). That is intended for service accounts. To run one command as such a user, use `sudo -u NAME COMMAND`.",
         "A wrong password, or an account with no password set, gives `Authentication failure`. An expired account says so. An administrator-forced change makes you pick a new password before the shell opens."
       ],
       "walk": [
@@ -111,5 +111,8 @@
       "why": "Root is not limited by ordinary permissions, so only a member's session proves access."
     }
   ],
-  "practice": ["rhcsa-users-handover", "rhcsa-users-cannot-log-in"]
+  "practice": [
+    "rhcsa-users-handover",
+    "rhcsa-users-cannot-log-in"
+  ]
 }

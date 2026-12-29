@@ -92,9 +92,9 @@
           "note": "One level up."
         },
         {
-          "command": "cd -",
+          "command": "cd\ncd -",
           "output": "/var",
-          "note": "After going home with `cd`, this jumps back to the previous folder and prints it."
+          "note": "`cd` goes home, then `cd -` jumps back to the folder before that and prints it."
         },
         {
           "command": "cd documents",
@@ -165,14 +165,14 @@
   "checks": [
     {
       "id": "prompt",
-      "prompt": "A terminal shows `[maria@web2 log]#`. What should you take from it before typing?",
+      "prompt": "A terminal shows `[root@web2 log]#`. What should you take from it before typing?",
       "answer": "You are root on web2, inside a folder named log",
       "wrong": [
         "You are maria, reading the log of a second web server",
         "The account is web2 on a machine that is called maria",
         "You are root on a machine whose name is log"
       ],
-      "why": "The `#` marks root, even though the name part shows how the session started. The last word is the current folder."
+      "why": "The name is the current account, `#` marks root, and the last word is the current folder."
     },
     {
       "id": "notfound",
@@ -230,5 +230,7 @@
       "why": "A path without a leading `/` is relative to the current folder."
     }
   ],
-  "practice": ["rhcsa-tools-redirect"]
+  "practice": [
+    "rhcsa-tools-redirect"
+  ]
 }

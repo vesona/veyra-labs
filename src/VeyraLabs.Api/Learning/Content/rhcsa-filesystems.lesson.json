@@ -14,7 +14,7 @@
     {
       "title": "Three filesystems",
       "text": [
-        "A **filesystem** is the structure that lets a partition or volume hold files and folders. The exam names three. **XFS** is the Rocky default: it can grow but not shrink. **ext4** is the older Linux standard and can grow and shrink. **VFAT** (FAT32) is read by nearly every system, so it is used for USB sticks and the EFI boot partition. It has no Linux owners or permissions.",
+        "A **filesystem** is the structure that lets a partition or volume hold files and folders. The exam names three. **XFS** is the Rocky default: it can grow but not shrink. **ext4** is the older Linux standard and can grow and shrink. **VFAT** (the FAT family, FAT32 on larger volumes) is read by nearly every system, so it is used for USB sticks and the EFI boot partition. It has no Linux owners or permissions.",
         "Making a filesystem erases what was there. Check the device with `lsblk -f` first. `blkid` also shows the type, label and UUID."
       ]
     },
@@ -123,5 +123,8 @@
       "why": "The warning means data may be there. -f destroys it."
     }
   ],
-  "practice": ["rhcsa-files-vfat-label", "rhcsa-files-ext4"]
+  "practice": [
+    "rhcsa-files-vfat-label",
+    "rhcsa-files-ext4"
+  ]
 }

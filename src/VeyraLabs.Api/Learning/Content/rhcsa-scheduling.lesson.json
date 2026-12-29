@@ -88,7 +88,7 @@
       "title": "System jobs and who may schedule",
       "text": [
         "`/etc/crontab` and files in `/etc/cron.d` have a sixth field, the **user name**, before the command. A script dropped into `/etc/cron.hourly`, `cron.daily`, `cron.weekly` or `cron.monthly` must be executable. **anacron** runs the daily and longer ones, so a machine that was off catches up.",
-        "If `/etc/cron.allow` exists, only the users listed may use `crontab`. Otherwise those in `/etc/cron.deny` may not. `at.allow` and `at.deny` work the same way for `at`."
+        "If `/etc/cron.allow` exists, only the users listed may use `crontab`. Otherwise those listed in `/etc/cron.deny` may not. If neither file exists, only root may. root is always allowed. `at.allow` and `at.deny` work the same way for `at`."
       ],
       "walk": [
         {
@@ -161,5 +161,9 @@
       "why": "`atd` is what runs at jobs."
     }
   ],
-  "practice": ["rhcsa-deploy-at", "rhcsa-deploy-cron", "rhcsa-deploy-cron-access"]
+  "practice": [
+    "rhcsa-deploy-at",
+    "rhcsa-deploy-cron",
+    "rhcsa-deploy-cron-access"
+  ]
 }

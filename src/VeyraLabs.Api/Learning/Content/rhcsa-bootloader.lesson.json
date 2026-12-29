@@ -64,7 +64,7 @@
         {
           "command": "cat /proc/cmdline",
           "output": "BOOT_IMAGE=(hd0,gpt3)/vmlinuz-6.12.0-264.16.1.el10_3.x86_64 console=ttyS0,115200n8 no_timer_check crashkernel=1G-4G:192M,4G-64G:256M,64G-:512M root=UUID=3ccf6778-d248-4096-b335-87d2906e1ce2",
-          "note": "The running kernel started before the change, so it has no `panic=30`."
+          "note": "The running kernel started before the change, so it has no `panic=30`. This capture is from another machine than the listing above, so the other options differ."
         },
         {
           "command": "sudo grubby --update-kernel=ALL --remove-args=panic",
@@ -155,5 +155,7 @@
       "why": "It is generated. Change the source settings and rebuild."
     }
   ],
-  "practice": ["rhcsa-systems-bootloader"]
+  "practice": [
+    "rhcsa-systems-bootloader"
+  ]
 }

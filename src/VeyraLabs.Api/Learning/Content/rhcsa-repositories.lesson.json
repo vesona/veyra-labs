@@ -34,13 +34,13 @@
     {
       "title": "From an install disc or ISO",
       "text": [
-        "An install image holds `BaseOS` and `AppStream` folders. Mount it, then point a repository at each. An ISO file needs the `loop` option; a real disc is usually `/dev/sr0`. To keep it after a reboot, put it in `/etc/fstab`, or the repository breaks on the next boot."
+        "An install image holds `BaseOS` and `AppStream` folders. Mount it, then point a repository at each. An ISO file is mounted through a loop device, which `-o loop` asks for (`mount` also does it by itself); a real disc is usually `/dev/sr0`. To keep it after a reboot, put it in `/etc/fstab`, or the repository breaks on the next boot."
       ],
       "walk": [
         {
           "command": "sudo mount -o loop,ro /tmp/mydvd.iso /mnt/disc\nfindmnt /mnt/disc",
           "output": "TARGET    SOURCE     FSTYPE  OPTIONS\n/mnt/disc /dev/loop0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8",
-          "note": "The fstab line for this is: /tmp/mydvd.iso /mnt/disc iso9660 loop,ro 0 0"
+          "note": "To keep it after a reboot, keep the image somewhere lasting, not in `/tmp`, and add a line such as: /srv/mydvd.iso /mnt/disc iso9660 loop,ro 0 0"
         },
         {
           "command": "cat /etc/yum.repos.d/disc.repo",
@@ -157,5 +157,9 @@
       "why": "Registration connects the system to the CDN."
     }
   ],
-  "practice": ["rhcsa-software-local-repo", "rhcsa-software-web-repo", "rhcsa-software-fix-repo"]
+  "practice": [
+    "rhcsa-software-local-repo",
+    "rhcsa-software-web-repo",
+    "rhcsa-software-fix-repo"
+  ]
 }

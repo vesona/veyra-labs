@@ -94,7 +94,7 @@
       "prompt": "You added a logged-in user to a group, yet they still get \"Permission denied\" on the group's files. What should they do first?",
       "answer": "Log out and log in again",
       "wrong": [
-        "Restart the server now",
+        "Run usermod -aG for them again",
         "Delete the group and remake it",
         "Change the file to mode 777"
       ],
@@ -123,5 +123,8 @@
       "why": "New files take the primary group, which small `-g` sets."
     }
   ],
-  "practice": ["rhcsa-users-project-team", "rhcsa-users-rename"]
+  "practice": [
+    "rhcsa-users-project-team",
+    "rhcsa-users-rename"
+  ]
 }

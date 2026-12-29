@@ -74,7 +74,7 @@
         "disk": "{disk}",
         "count": "2"
       },
-      "ifNotMet": "lsblk /dev/{disk} lists the partitions. The ticket asks for these two and nothing else."
+      "ifNotMet": "`lsblk /dev/{disk}` lists the partitions. The ticket asks for these two and nothing else."
     },
     {
       "id": "other",
@@ -84,7 +84,7 @@
         "disk": "{other}"
       },
       "collateral": true,
-      "ifNotMet": "lsblk shows both disks. There is a partition on the disk that was to be left alone."
+      "ifNotMet": "`lsblk` shows both disks. There is a partition on the disk that was to be left alone."
     },
     {
       "id": "boots",

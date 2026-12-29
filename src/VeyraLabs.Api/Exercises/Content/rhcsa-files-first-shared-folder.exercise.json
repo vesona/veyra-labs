@@ -43,7 +43,7 @@
         "group": "wheel"
       },
       "collateral": true,
-      "ifNotMet": "id student shows every group. usermod without its append option replaces the groups student had."
+      "ifNotMet": "`id student` shows every group. `usermod` without its append option replaces the groups student had."
     },
     {
       "id": "folder",

@@ -80,7 +80,7 @@
         "commands": "/usr/sbin/useradd,/usr/bin/passwd"
       },
       "collateral": true,
-      "ifNotMet": "sudo -l -U {who} lists every command {who} may run. Compare the list with the ticket."
+      "ifNotMet": "`sudo -l -U {who}` lists every command {who} may run. Compare the list with the ticket."
     },
     {
       "id": "usermod",

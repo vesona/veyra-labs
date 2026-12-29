@@ -62,7 +62,7 @@
         "device": "enp2s0",
         "address": "192.168.50.{host}/24"
       },
-      "ifNotMet": "ip -br addr shows every address of the card. In nmcli connection modify, a + before a setting adds a value and keeps the old one."
+      "ifNotMet": "`ip -br addr` shows every address of the card. In `nmcli connection modify`, a + before a setting adds a value and keeps the old one."
     },
     {
       "id": "profile",
@@ -72,7 +72,7 @@
         "device": "enp2s0",
         "name": "{name}"
       },
-      "ifNotMet": "nmcli connection show lists the profiles and the card each one is used on. The ticket asks for the existing one to work."
+      "ifNotMet": "`nmcli connection show` lists the profiles and the card each one is used on. The ticket asks for the existing one to work."
     },
     {
       "id": "static",

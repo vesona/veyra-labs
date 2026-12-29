@@ -56,7 +56,7 @@
         "text": "localhost"
       },
       "collateral": true,
-      "ifNotMet": "cat /etc/hosts. The lines for localhost are gone. tee without -a replaces a whole file."
+      "ifNotMet": "`cat /etc/hosts`. The lines for localhost are gone. `tee` without `-a` replaces a whole file."
     },
     {
       "id": "boots",

@@ -203,7 +203,7 @@
         "user": "{who}",
         "commands": "/usr/sbin/tuned-adm"
       },
-      "ifNotMet": "sudo -l -U {who} lists every command {who} may run. Compare the list with the ticket.",
+      "ifNotMet": "`sudo -l -U {who}` lists every command {who} may run. Compare the list with the ticket.",
       "collateral": true
     },
     {

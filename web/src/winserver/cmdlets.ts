@@ -10,6 +10,7 @@ const hidden = (secure: string): Obj => ({ kind: 'Secure', ref: 'System.Security
 
 const small: Cmdlet[] = [
   { name: 'hostname', params: [], use: 'hostname', does: 'Shows the server’s name.', run: ({ print }) => print('DC01') },
+  { name: 'Import-Module', params: ['name'], use: 'Import-Module <name>', does: 'Loads a set of commands. The ones here are loaded already.', run: () => {} },
   { name: 'whoami', params: [], use: 'whoami', does: 'Shows who you are signed in as.', run: ({ print }) => print('corp\\administrator') },
   { name: 'Write-Output', params: ['inputobject'], use: 'Write-Output <text>', does: 'Prints a value.', run: ({ loose, print }) => print(...loose.flatMap(many).map(text)) },
   {
@@ -20,10 +21,21 @@ const small: Cmdlet[] = [
     },
   },
   {
+    name: 'New-TimeSpan', params: ['days', 'hours', 'minutes', 'seconds'], use: 'New-TimeSpan -Minutes 30', does: 'Makes a length of time, for a parameter that takes one.',
+    run({ named, fail }): Obj[] {
+      const [d, h, m, s] = ['days', 'hours', 'minutes', 'seconds'].map((unit) => (unit in named ? Number(text(named[unit])) : 0))
+      const all = ((d * 24 + h) * 60 + m) * 60 + s
+      if (!Number.isInteger(all) || all < 0) fail('Give whole numbers, for example -Minutes 30.')
+      const two = (n: number) => String(Math.floor(n)).padStart(2, '0')
+      const days = Math.floor(all / 86400), rest = all % 86400
+      return [{ kind: 'TimeSpan', ref: `${days ? `${days}.` : ''}${two(rest / 3600)}:${two((rest % 3600) / 60)}:${two(rest % 60)}`, props: { Days: days, Hours: Math.floor(rest / 3600), Minutes: Math.floor((rest % 3600) / 60), Seconds: rest % 60, TotalMinutes: all / 60 } }]
+    },
+  },
+  {
     name: 'ConvertTo-SecureString', params: ['string'], switches: ['asplaintext'], use: 'ConvertTo-SecureString <text> -AsPlainText -Force', does: 'Turns typed text into a password value.',
     run(call) {
       if (!('asplaintext' in call.named) || !('force' in call.named)) call.fail('Typed text needs -AsPlainText -Force.')
-      return [hidden(String(call.named.string ?? call.loose[0] ?? ''))]
+      return [hidden(text(call.named.string ?? call.loose[0] ?? call.input?.[0]))]
     },
   },
 ]
@@ -64,8 +76,9 @@ export const positions: Record<string, string[]> = Object.fromEntries(
     ['filespec', 'New-WBFileSpec'],
     ['volumepath', 'New-WBBackupTarget'],
     ['prompt', 'Read-Host'],
+    ['name', 'Import-Module'],
     ['string', 'ConvertTo-SecureString'],
-    ['', 'Search-ADAccount Get-ADDomain Clear-DnsServerCache Get-DnsServerForwarder Get-DhcpServerv4OptionValue New-WBPolicy Get-WBPolicy Get-WBVolume Get-WBSummary'],
+    ['', 'New-TimeSpan Search-ADAccount Get-ADDomain Clear-DnsServerCache Get-DnsServerForwarder Get-DhcpServerv4OptionValue New-WBPolicy Get-WBPolicy Get-WBVolume Get-WBSummary'],
   ] as const).flatMap(([order, names]) => names.split(' ').map((name) => [name, order ? order.split(' ') : []])),
 )
 

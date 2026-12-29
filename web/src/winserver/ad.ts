@@ -196,7 +196,7 @@ export const adCmdlets: Cmdlet[] = [
   ...(['Add', 'Remove'] as const).map((verb): Cmdlet => ({
     name: `${verb}-ADGroupMember`, params: ['identity', 'members'], use: `${verb}-ADGroupMember <group> -Members <names>`, does: `${verb}s accounts or groups ${verb === 'Add' ? 'to' : 'from'} a group.`,
     run(call) {
-      const g = oneGroup(call, call.named.identity ?? call.loose[0])
+      const g = oneGroup(call, call.named.identity ?? call.loose[0] ?? (call.named.members === undefined ? undefined : call.input?.[0]))
       const given = many(call.named.members ?? call.loose[call.named.identity === undefined ? 1 : 0] ?? call.input)
       if (!given.length) call.fail('Name who with -Members.')
       for (const each of given.map((v) => member(call, v))) {
@@ -272,12 +272,18 @@ export const adCmdlets: Cmdlet[] = [
     name: 'Get-ADObject', params: ['identity', 'filter', 'searchbase', 'properties', 'ldapfilter'], switches: ['includedeletedobjects'], use: 'Get-ADObject -Filter <test> -IncludeDeletedObjects', does: 'Finds any object, deleted ones too.',
     run(call) {
       if (!('filter' in call.named)) call.fail('Give -Filter.')
+      // A filter can also look at these, and -Properties shows them. A deleted object remembers where it was.
+      const more = new Map<Obj, Record<string, unknown>>()
+      const asked = many(call.named.properties).map((p) => text(p).toLowerCase())
       const deleted = ('includedeletedobjects' in call.named ? call.server.deleted : []).map(({ user }): Obj => ({
         kind: 'ADObject', ref: guid(user.id),
         props: { Deleted: true, DistinguishedName: `CN=${user.name}\\0ADEL:${guid(user.id)},CN=Deleted Objects,${ROOT}`, Name: `${user.name} DEL:${guid(user.id)}`, ObjectClass: 'user', ObjectGUID: guid(user.id), SamAccountName: user.sam, isDeleted: true },
       }))
+      call.server.deleted.forEach(({ user }, i) => { if (deleted[i]) more.set(deleted[i], { DisplayName: user.name, LastKnownParent: user.ou, 'msDS-LastKnownRDN': user.name }) })
       const live = call.server.users.map((u): Obj => ({ kind: 'ADObject', ref: u.sam, props: { DistinguishedName: dnOf(u), Name: u.name, ObjectClass: 'user', ObjectGUID: guid(u.id), SamAccountName: u.sam, isDeleted: false } }))
-      return [...live, ...deleted].filter(call.passes)
+      live.forEach((o) => more.set(o, { DisplayName: o.props.Name }))
+      return [...live, ...deleted].filter((o) => call.passes({ ...o, props: { ...o.props, ...more.get(o) } }))
+        .map((o) => ({ ...o, props: { ...o.props, ...Object.fromEntries(Object.entries(more.get(o)!).filter(([k]) => asked.includes('*') || asked.includes(k.toLowerCase()))) } }))
     },
   },
   {

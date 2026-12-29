@@ -97,7 +97,7 @@ function valueOf(session: Session, word: string): Value {
     if (/^\$[\w.[\]]+$/.test(bracketed[1].trim())) return dotted(valueOf(session, bracketed[1].trim()), bracketed[2])
     const statements = parse(bracketed[1]), [first] = statements[0] ?? []
     // ('Dana', 'Omar') is a list of values.
-    if (first && statements.length === 1 && first.length === 1 && wasQuoted(first, 0)) return dotted(values(session, typedName(first)), bracketed[2])
+    if (first && statements.length === 1 && statements[0].length === 1 && first.length === 1 && wasQuoted(first, 0)) return dotted(values(session, typedName(first)), bracketed[2])
     const results = statements.flatMap((s) => pipeline(session, s))
     return dotted(results.length === 1 ? results[0] : results, bracketed[2])
   }
@@ -136,6 +136,15 @@ function pipeline(session: Session, stages: Statement): Obj[] {
   let printed = false
   for (const stage of stages) {
     const [name, ...rest] = stage
+    // Text in quotes at the head of a pipe is a value, as it was typed.
+    if (stage === stages[0] && !rest.length && wasQuoted(stage, 0)) {
+      const value = text(valueOf(session, typedName(stage)))
+      input = [{ kind: 'Text', ref: value, props: { Length: value.length } }]
+      continue
+    }
+    if (name.startsWith('@{') || rest.some((word, i) => /^@\w+$/.test(word) && !wasQuoted(stage, i + 1))) {
+      throw new Failed('This server does not simulate a table of parameters such as @{ Name = "x" }. Type the parameters in the command.')
+    }
     if (name === 'where-object') { input = whereObject(session, rest, input ?? []); continue }
     if (name === 'foreach-object') { input = forEachObject(session, rest, input ?? []); continue }
     if (name === 'select-object') { input = selectObject(rest, input ?? []); continue }
@@ -154,6 +163,8 @@ function pipeline(session: Session, stages: Statement): Obj[] {
     }
     if (name === 'out-null') { input = []; continue }
     if (name === 'out-host' || name === 'out-string') continue
+    if (/^\$\w+(\.\w+)*\.\w+\(/.test(name)) throw new Failed('This server does not simulate calling a method, such as .Clone(). Nothing was changed.')
+    if (/^\$\w+(\.\w+)+$/.test(name) && rest[0] === '=') throw new Failed('This server does not simulate changing a property of an object. Nothing was changed. Use a cmdlet instead.')
     // A variable or a bracketed expression at the head of a pipe hands its objects on.
     if (/^[$(]/.test(name)) {
       const found = valueOf(session, name)
@@ -168,7 +179,7 @@ function pipeline(session: Session, stages: Statement): Obj[] {
 }
 
 /** The parameters that a piped object can fill. */
-const piped = ['identity', 'name', 'policy', 'target', 'scopeid']
+const piped = ['identity', 'name', 'policy', 'target', 'scopeid', 'string']
 
 function invoke(session: Session, stage: string[], input?: Obj[]): Obj[] {
   const [name, ...rest] = stage
@@ -176,7 +187,7 @@ function invoke(session: Session, stage: string[], input?: Obj[]): Obj[] {
   if (!cmdlet) throw new Failed(unknownCommand(stage).join('\n'))
   const fail = (message: string): never => { throw new Failed(`${cmdlet.name} : ${message}`) }
   const given = args(rest, cmdlet.params.map((p) => p.toLowerCase()), (cmdlet.switches ?? []).map((s) => s.toLowerCase()))
-  if (given.unknown) fail(`A parameter cannot be found that matches parameter name '${given.unknown}'.`)
+  if (given.unknown) fail(`A parameter cannot be found that matches parameter name '${given.unknown}'.\nIf Windows has this parameter, it is not simulated here.`)
   // Words given without a parameter name fill the cmdlet's positions in order. What a pipe brings fills the first.
   const order = positions[cmdlet.name]
   if (order) {
@@ -242,6 +253,10 @@ function selectObject(rest: string[], input: Obj[]): Obj[] {
 /** Prints objects as PowerShell would: a table of a few values, or a list. */
 function show(session: Session, objects: Obj[], as?: 'list' | 'table', only: string[] = [], all = false) {
   if (!objects.length) return
+  // An alias and the address behind it have different properties, so each kind of answer gets its own table.
+  const shape = (o: Obj) => Object.keys(o.props).join()
+  const other = objects[0].kind === 'DnsAnswer' && !only.length ? objects.findIndex((o) => shape(o) !== shape(objects[0])) : -1
+  if (other > 0) { show(session, objects.slice(0, other), as, only, all); show(session, objects.slice(other), as, only, all); return }
   if (objects.every((o) => o.kind === 'Text')) { session.out.push(...objects.map((o) => o.ref)); return }
   const view = views[objects[0].kind]
   const usual = !only.length && !all && as !== 'list' ? objects[0].view : undefined
@@ -274,7 +289,7 @@ function assignment(session: Session, statement: Statement): { name: string; val
   if (!words.length) return
   const name = found[1].toLowerCase()
   if (words.length === 1 && !others.length && (wasQuoted(first, at) || /^(\d+|\$[\w.[\]]+|@\(.*\))$/s.test(words[0]))) return { name, value: values(session, words[0]) }
-  return { name, rest: [command(words), ...others] }
+  return { name, rest: [command(words, new Set(words.flatMap((_, i) => (wasQuoted(first, at + i) ? [i] : [])))), ...others] }
 }
 
 /**

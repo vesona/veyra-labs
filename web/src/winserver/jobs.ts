@@ -2,7 +2,7 @@
  * The jobs on the practice server. Each starts from the company in working order with a few things changed, and is
  * graded on the state it is left in, so any way of getting there passes. A `safety` check is one that a shortcut fails.
  */
-import { DOMAIN, ROOT, access, company, findGroup, findUser, folderAcl, group, leasable, memberOf, num, ou, person, policyFor, type Server } from './model'
+import { DOMAIN, PASSED_ON, ROOT, access, company, findGroup, findUser, folderAcl, group, leasable, memberOf, num, optionsOf, ou, person, policyFor, reachOf, type Server } from './model'
 import { resolve } from './network'
 
 export type Task = { name: string; ok: (s: Server) => boolean; why: string; safety?: boolean }
@@ -110,6 +110,10 @@ const share: Job = {
   tasks: [
     task('The share HR points at D:\\Shares\\HR', (s) => !!hrShare(s), 'There is no share with this name on this folder.'),
     task('The HR team can read and change files', (s) => ['lucy.evans', 'marek.nowak'].every((u) => { const r = can(s, u); return r === 'change' || r === 'full' }), 'Somebody in HR cannot change files over the network. Both the share and the folder must allow it.'),
+    task('What is put in the folder can be changed too', (s) => {
+      const path = folder(s), it = path ? s.folders[path] : undefined
+      return !!it && (!it.acl['DL-HR-Modify'] || reachOf(it, 'DL-HR-Modify') === PASSED_ON)
+    }, 'The entry for DL-HR-Modify counts for the folder alone. Files and folders made inside do not get it. icacls shows (OI)(CI) on an entry that is passed on.'),
     task('Nobody else gets in over the network', (s) => !!hrShare(s) && ['nina.cole', 'omar.haddad'].every((u) => !can(s, u)), 'People outside HR can open the share.', true),
     task('Nobody else gets in at the server either', (s) => !!folder(s) && Object.keys(folderAcl(s, folder(s)!)).every((who) => ['SYSTEM', 'Administrators', 'Domain Admins', 'DL-HR-Modify'].includes(who)), 'The folder itself still lets others in. Anyone signed in at the server does not pass through the share’s list.', true),
     task('Permission is given through DL-HR-Modify', (s) => {
@@ -147,7 +151,10 @@ const dhcp: Job = {
     task('The floor has an active scope', (s) => !!floor(s)?.active && floor(s)?.mask === '255.255.255.0', 'There is no active scope for 192.168.30.0 with the mask 255.255.255.0.'),
     task('It hands out .110 to .199', (s) => !!floor(s) && Array.from({ length: 90 }, (_, i) => `192.168.30.${110 + i}`).every((ip) => leasable(floor(s)!, ip)), 'Part of the range that computers may have is not handed out.'),
     task('It hands out nothing else', (s) => !!floor(s) && Array.from({ length: 254 }, (_, i) => `192.168.30.${i + 1}`).filter((ip) => num(ip) < num('192.168.30.110') || num(ip) > num('192.168.30.199')).every((ip) => !leasable(floor(s)!, ip)), 'The server could give a computer an address that is already in use or outside what was agreed.', true),
-    task('Clients get the router, DNS server and domain name', (s) => floor(s)?.router === '192.168.30.1' && !!floor(s)?.dns?.includes('192.168.10.10') && floor(s)?.domain === DOMAIN, 'Computers would get an address but could not leave the floor or find names.'),
+    task('Clients get the router, DNS server and domain name', (s) => {
+      const told = floor(s) && optionsOf(s, floor(s)!)
+      return told?.router === '192.168.30.1' && !!told.dns?.includes('192.168.10.10') && told.domain === DOMAIN
+    }, 'Computers would get an address but could not leave the floor or find names.'),
     task('The printer always gets .50', (s) => !!floor(s)?.reservations.some((r) => r.ip === '192.168.30.50' && r.clientId === PRINTER && num(r.ip) >= num(floor(s)!.start)), 'Nothing ties the printer’s hardware address to 192.168.30.50.'),
     task('The office scope still works', (s) => { const office = s.scopes.find((x) => x.id === '192.168.10.0'); return !!office?.active && office.router === '192.168.10.1' && leasable(office, '192.168.10.150') }, 'The office’s scope was changed. People there may now get no address.', true),
   ],
@@ -246,7 +253,7 @@ const backup: Job = {
     task('It saves the system state', (s) => !!(s.policy?.systemState || s.policy?.bareMetal), 'Without the system state, Active Directory cannot be brought back from this backup.'),
     task('It saves the shared files', (s) => !!s.policy && covers(s.policy.files), 'The shared folders are not in the policy.'),
     task('It goes to the backup disk', (s) => s.policy?.target === 'E:', 'A backup on the disk it is protecting is lost together with it.', true),
-    task('A backup has run and succeeded', (s) => s.backups.some((b) => b.target === 'E:' && b.systemState && covers(b.files)), 'Nothing has been backed up yet. A schedule that has never run is not proof.'),
+    task('A backup has run and succeeded', (s) => s.backups.some((b) => b.target === 'E:' && b.systemState && covers(b.files)), 'No backup that holds all of this is on E: yet. A schedule that has never run is not proof.'),
   ],
 }
 

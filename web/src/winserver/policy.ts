@@ -115,8 +115,12 @@ export const policyCmdlets: Cmdlet[] = [
       const valueName = text(call.named.valuename), type = text(call.named.type)
       if (!valueName || call.named.value === undefined) call.fail('Give -ValueName, -Type and -Value.')
       if (!/^(dword|qword|string|expandstring|multistring|binary)$/i.test(type)) call.fail('-Type is DWord, String, ExpandString, MultiString, QWord or Binary.')
+      if (many(call.named.valuename).length > 1) call.fail('This server sets one value at a time.')
+      // A number is kept as Windows keeps it, so 03 and 0x3 are both 3.
+      const typed = text(call.named.value), number = /^[dq]word$/i.test(type)
+      if (number && !/^(\d+|0x[\da-f]+)$/i.test(typed)) call.fail(`Cannot store '${typed}' as a number. A ${type} takes a whole number.`)
       it.values = it.values.filter((v) => !(same(v.key, key) && same(v.name, valueName)))
-      it.values.push({ key, name: valueName, type, value: text(call.named.value) })
+      it.values.push({ key, name: valueName, type, value: number ? String(Number(typed)) : typed })
       return [gpoObj(call.server, name)]
     },
   },
@@ -190,7 +194,7 @@ export const policyCmdlets: Cmdlet[] = [
     name: 'Add-WBFileSpec', params: ['policy', 'filespec'], use: 'Add-WBFileSpec -Policy $policy -FileSpec $files', does: 'Adds those files to a policy.',
     run(call) {
       needsBackup(call)
-      const specs = many(call.named.filespec).map((v) => (typeof v === 'object' && v && 'kind' in v && v.kind === 'WBFileSpec' ? v.ref : call.fail('-FileSpec takes what New-WBFileSpec made.')))
+      const specs = many(call.named.filespec ?? call.input?.filter((o) => o.kind === 'WBFileSpec')).map((v) => (typeof v === 'object' && v && 'kind' in v && v.kind === 'WBFileSpec' ? v.ref : call.fail('-FileSpec takes what New-WBFileSpec made.')))
       if (!specs.length) call.fail('Give -FileSpec.')
       editing(call, (p) => { p.files.push(...specs) })
     },
@@ -235,8 +239,9 @@ export const policyCmdlets: Cmdlet[] = [
     run(call) {
       needsBackup(call)
       const times = many(call.named.schedule ?? call.loose[call.named.policy === undefined && !call.input ? 1 : 0]).map((v) => {
-        const found = /^(\d{1,2}):(\d{2})$/.exec(text(v))
-        return found && Number(found[1]) < 24 && Number(found[2]) < 60 ? `${found[1].padStart(2, '0')}:${found[2]}` : call.fail(`'${text(v)}' is not a time of day such as 12:00.`)
+        const found = /^(\d{1,2}):(\d{2})(?::00)?(?:\s*([ap])m)?$/i.exec(text(v)), half = found?.[3]?.toLowerCase()
+        const typed = Number(found?.[1]), hour = half ? (typed % 12) + (half === 'p' ? 12 : 0) : typed
+        return found && hour < 24 && !(half && (typed < 1 || typed > 12)) && Number(found[2]) < 60 ? `${String(hour).padStart(2, '0')}:${found[2]}` : call.fail(`'${text(v)}' is not a time of day such as 12:00.`)
       })
       if (!times.length) call.fail('Give -Schedule.')
       editing(call, (p) => { p.times = times })

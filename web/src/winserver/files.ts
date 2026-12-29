@@ -1,5 +1,5 @@
 /** Folders, shares and their permissions: the SmbShare cmdlets and icacls. */
-import { findGroup, findUser, folderAcl, parentOf, type Acl, type Right, type Server } from './model'
+import { PASSED_ON, findGroup, findUser, folderAcl, parentOf, reachOf, type Acl, type Right, type Server } from './model'
 import { many, text, type Call, type Cmdlet, type Obj, type Value } from './shell'
 
 const builtIn = ['Everyone', 'Authenticated Users', 'Users', 'Administrators', 'SYSTEM']
@@ -16,7 +16,7 @@ export const folderPath = (server: Server, path: string) => {
 }
 
 const titled: Record<Right, string> = { read: 'Read', change: 'Change', full: 'Full' }
-const full = (name: string) => (name === 'Everyone' ? name : ['Users', 'Administrators'].includes(name) ? `BUILTIN\\${name}` : name === 'SYSTEM' ? 'NT AUTHORITY\\SYSTEM' : `CORP\\${name}`)
+const full = (name: string) => (name === 'Everyone' ? name : ['Users', 'Administrators'].includes(name) ? `BUILTIN\\${name}` : ['SYSTEM', 'Authenticated Users'].includes(name) ? `NT AUTHORITY\\${name}` : `CORP\\${name}`)
 
 const share = (call: Call) => {
   const name = text(call.named.name ?? call.loose[0] ?? call.input?.[0])
@@ -56,7 +56,7 @@ function icacls(call: Call) {
   const folder = call.server.folders[path]
   let verb = ''
   if (words.length === 1) {
-    const rows = Object.entries(folderAcl(call.server, path)).map(([w, r]) => `${full(w)}:${folder.acl[w] ? '' : '(I)'}(OI)(CI)(${letters[r]})`)
+    const rows = Object.entries(folderAcl(call.server, path)).map(([w, r]) => `${full(w)}:${folder.acl[w] ? reachOf(folder, w) : `(I)${PASSED_ON}`}(${letters[r]})`)
     call.print(...rows.map((row, i) => `${i ? ' '.repeat(path.length) : path} ${row}`), '', 'Successfully processed 1 files; Failed processing 0 files')
     return
   }
@@ -75,13 +75,18 @@ function icacls(call: Call) {
     if (verb.startsWith('/remove')) {
       const name = who(call, word)
       folder.acl = Object.fromEntries(Object.entries(folder.acl).filter(([w]) => w !== name))
+      delete folder.reach?.[name]
       continue
     }
-    const found = /^(.*?):(?:\((?:OI|CI|IO|NP)\))*\(?(F|M|RX|R)\)?$/i.exec(word)
+    const found = /^(.*?):((?:\((?:OI|CI|IO|NP)\))*)\(?(F|M|RX|R)\)?$/i.exec(word)
     if (!verb.startsWith('/grant') || !found) call.fail(`Invalid parameter "${word}". Grant as /grant "CORP\\GroupName:(OI)(CI)M". F is full control, M is modify, RX is read.`)
-    const name = who(call, found![1]), right = rightOf[found![2].toLowerCase()]
+    const name = who(call, found![1]), right = rightOf[found![3].toLowerCase()], flags = found![2].toUpperCase()
     const order: Right[] = ['read', 'change', 'full']
-    folder.acl = { ...folder.acl, [name]: verb === '/grant' && folder.acl[name] && order.indexOf(folder.acl[name]) > order.indexOf(right) ? folder.acl[name] : right }
+    const had = verb === '/grant' ? folder.acl[name] : undefined
+    // /grant adds to what is there, so an entry that already allows as much and passes it on stays as it is.
+    if (had && order.indexOf(had) >= order.indexOf(right) && reachOf(folder, name) === PASSED_ON) continue
+    folder.acl = { ...folder.acl, [name]: had && order.indexOf(had) > order.indexOf(right) ? had : right }
+    folder.reach = { ...folder.reach, [name]: flags === '(CI)(OI)' ? PASSED_ON : flags }
   }
   call.print(`processed file: ${path}`, 'Successfully processed 1 files; Failed processing 0 files')
 }

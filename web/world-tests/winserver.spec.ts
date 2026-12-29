@@ -303,3 +303,75 @@ test('the Domain Controllers unit is listed and takes a link', () => {
   expect(result.out).toContain('Domain Controllers')
   expect(result.server.gpos.Dc.links).toEqual(['OU=Domain Controllers,DC=corp,DC=example'])
 })
+
+test('HR share: an entry for the folder alone does not reach the files inside', () => {
+  const lines = (entry: string) => [
+    ...groups,
+    `icacls D:\\Shares\\HR /inheritance:r /grant ${entry} "Administrators:(OI)(CI)F"`,
+    'New-SmbShare HR D:\\Shares\\HR -ChangeAccess DL-HR-Modify',
+  ]
+  const alone = type('hr-share', [...lines('DL-HR-Modify:M'), 'icacls D:\\Shares\\HR'])
+  expect(alone.failed).toEqual(['What is put in the folder can be changed too'])
+  expect(alone.out).toContain('CORP\\DL-HR-Modify:(M)')
+  // Granting it again, passed on this time, is enough.
+  solves('hr-share', [...lines('DL-HR-Modify:M'), 'icacls D:\\Shares\\HR /grant DL-HR-Modify:(OI)(CI)M'])
+})
+
+test('DHCP: options for the whole server reach a scope with none of its own', () => {
+  const lines = [
+    'Add-DhcpServerv4Scope 192.168.30.50 192.168.30.199 255.255.255.0 "Floor 2"', 'Add-DhcpServerv4ExclusionRange 192.168.30.0 192.168.30.51 192.168.30.109',
+    'Set-DhcpServerv4OptionValue -DnsServer 192.168.10.10 -DnsDomain corp.example', 'Set-DhcpServerv4OptionValue -ScopeId 192.168.30.0 -Router 192.168.30.1', reserve,
+  ]
+  solves('dhcp', lines)
+  expect(type('dhcp', [...lines, 'Get-DhcpServerv4OptionValue']).out).toMatch(/DNS Servers +192\.168\.10\.10/)
+  expect(type('dhcp', [...lines, 'Get-DhcpServerv4ExclusionRange']).out).toContain('192.168.30.109')
+  expect(type('dhcp', [...lines, 'Get-DhcpServerv4Scope | Get-DhcpServerv4ExclusionRange']).out).toContain('192.168.30.109')
+})
+
+test('an alias is answered with the address behind it', () => {
+  const { out } = type('dns', ['Add-DnsServerResourceRecordCName corp.example www app01.corp.example', 'Resolve-DnsName www'])
+  expect(out).toMatch(/www\.corp\.example +CNAME +app01\.corp\.example/)
+  expect(out).toMatch(/app01\.corp\.example +A +192\.168\.10\.20/)
+})
+
+test('changing an object by hand says that it is not simulated', () => {
+  const { out } = type('dns', ['$old = Get-DnsServerForwarder', '$new = $old.Clone()', '$old.IPAddress = "192.168.10.1"'])
+  expect(out.match(/does not simulate/g)).toHaveLength(2)
+})
+
+test('backup: files from a pipe and the time as 11:00 PM', () => {
+  solves('backup', [
+    'Install-WindowsFeature Windows-Server-Backup', '$p = New-WBPolicy', '$p | Add-WBSystemState', 'New-WBFileSpec D:\\Shares | Add-WBFileSpec -Policy $p',
+    'Add-WBBackupTarget $p (New-WBBackupTarget -VolumePath E:)', 'Set-WBSchedule $p "11:00 PM"', 'Set-WBPolicy $p', 'Start-WBBackup $p',
+  ])
+  expect(type('backup', ['Install-WindowsFeature Windows-Server-Backup', '$p = New-WBPolicy', 'Set-WBSchedule $p "13:00 PM"']).out).toContain('is not a time of day')
+})
+
+test('policy: the lockout times as New-TimeSpan makes them', () => {
+  const quarter = '(New-TimeSpan -Minutes 15)'
+  const { server } = type('policy', [`Set-ADDefaultDomainPasswordPolicy corp.example -LockoutThreshold 5 -LockoutDuration ${quarter} -LockoutObservationWindow ${quarter}`])
+  expect(server.lockout).toEqual({ threshold: 5, duration: 15, window: 15 })
+})
+
+test('a deleted account is found by its display name and remembers its unit', () => {
+  const find = 'Get-ADObject -Filter \'DisplayName -eq "Dana Wells"\' -IncludeDeletedObjects'
+  expect(type('leaver', [`${find} -Properties LastKnownParent`]).out).toContain('OU=Accounts,OU=Staff')
+  expect(type('leaver', [`${find} | Restore-ADObject`]).server.deleted).toEqual([])
+})
+
+test('policy: a number counts however it is written, and only a number is taken', () => {
+  const put = (name: string, value: string) => `Set-GPRegistryValue -Name Upd -Key ${updateKey} -ValueName ${name} -Type DWord -Value ${value}`
+  const { server, out } = type('policy', ['New-GPO Upd', put('ScheduledInstallTime', '03'), put('AUOptions', '0x4'), put('ScheduledInstallDay', 'daily')])
+  expect(server.gpos.Upd.values.map((v) => v.value)).toEqual(['3', '4'])
+  expect(out).toContain("Cannot store 'daily' as a number")
+})
+
+test('text in quotes can start a pipe, and a table of parameters says it is not simulated', () => {
+  solves('starters', [
+    'Import-Module ActiveDirectory', '$pw = "Tulip-Harbour-42" | ConvertTo-SecureString -AsPlainText -Force',
+    `New-ADUser "Priya Shah" -SamAccountName priya.shah -Path ${staff('Accounts')} -AccountPassword $pw -Enabled 1 -ChangePasswordAtLogon 1`,
+    `New-ADUser "Tom Reid" -SamAccountName tom.reid -Path ${staff('Warehouse')} -AccountPassword $pw -Enabled 1 -ChangePasswordAtLogon 1`,
+    'Get-ADGroup GG-Accounts | Add-ADGroupMember -Members priya.shah', 'Add-ADGroupMember GG-Warehouse tom.reid',
+  ])
+  expect(type('policy', ['$au = @{ Name = "Upd" }', 'New-GPO @au']).out.match(/table of parameters/g)).toHaveLength(2)
+})

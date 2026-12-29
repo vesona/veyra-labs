@@ -17,7 +17,7 @@ const aliases: Record<string, string> = {
   fl: 'format-list', ft: 'format-table', select: 'select-object', sort: 'sort-object', gci: 'get-childitem', dir: 'get-childitem', ls: 'get-childitem',
   tnc: 'test-netconnection', gip: 'get-netipconfiguration', gcm: 'get-command', echo: 'write-output', write: 'write-output',
   sasv: 'start-service', where: 'where-object', '?': 'where-object', measure: 'measure-object', '%': 'foreach-object', foreach: 'foreach-object',
-  del: 'remove-item', rm: 'remove-item', erase: 'remove-item', ri: 'remove-item', rd: 'remove-item', rmdir: 'remove-item',
+  md: 'mkdir', del: 'remove-item', rm: 'remove-item', erase: 'remove-item', ri: 'remove-item', rd: 'remove-item', rmdir: 'remove-item',
   gsv: 'get-service', spsv: 'stop-service', gps: 'get-process', ps: 'get-process', spps: 'stop-process', kill: 'stop-process',
 }
 
@@ -29,11 +29,12 @@ const spelled = new WeakMap<string[], string>()
 /** A command's name in the case it was typed in, for a message that names it back. */
 export const typedName = (words: string[]) => spelled.get(words) ?? words[0]
 
-/** A command's words with its full name in lower case, whether it was typed whole or as a short name. */
-export function command(words: string[]) {
+/** A command's words with its full name in lower case, whether it was typed whole or as a short name. `quoted` says which words had quotes. */
+export function command(words: string[], quoted?: Set<number>) {
   const name = words[0].toLowerCase()
   const full = [aliases[name] ?? name, ...words.slice(1)]
   if (!aliases[name]) spelled.set(full, words[0])
+  if (quoted) quotedWords.set(full, quoted)
   return full
 }
 
@@ -52,9 +53,7 @@ export function parse(line: string): Statement[] {
   const endStage = () => {
     endWord()
     if (words.length) {
-      const stage = command(words)
-      quotedWords.set(stage, marked)
-      stages.push(stage)
+      stages.push(command(words, marked))
     }
     words = []; marked = new Set()
   }
@@ -188,7 +187,7 @@ const real = new Set(`
   get-windowsfeature install-windowsfeature wbadmin get-volume get-disk get-partition
   new-smbshare set-smbshare remove-smbshare block-smbshareaccess unblock-smbshareaccess
   new-localgroup remove-localgroup rename-localuser get-localuser get-localgroup new-localuser
-  gpupdate gpresult get-gporeport backup-gpo dcdiag repadmin netdom nltest dsquery dsadd dsmod dnscmd
+  gpupdate gpresult get-gporeport backup-gpo dcdiag repadmin netdom nltest set-dnsserverresourcerecord get-dnsserverroothint get-dhcpserverindc get-wbdisk get-wbjob get-wbbackupset dsquery dsadd dsmod dnscmd
 `.trim().split(/\s+/))
 
 /** The answer to a command a console does not have. `help` is the word that lists the ones it does. */

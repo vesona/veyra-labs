@@ -1,0 +1,67 @@
+{
+  "id": "rhcsa-files-first-link",
+  "os": "rocky",
+  "version": 1,
+  "title": "Two kinds of link",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "links",
+    "files"
+  ],
+  "ticket": "A link is a second way to reach a file. A soft (symbolic) link points to a path. A hard link is another name for the same data. 1: in student's home folder, make a soft link called shop-data that leads to /srv/data. 2: make /root/prices-keep.csv a hard link to /srv/data/prices.csv.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_links",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "soft",
+      "type": "rhcsa_tools_link_to",
+      "label": "shop-data is a soft link to /srv/data",
+      "args": {
+        "path": "/home/student/shop-data",
+        "target": "/srv/data"
+      }
+    },
+    {
+      "id": "hard",
+      "type": "rhcsa_tools_hard_link",
+      "label": "prices-keep.csv is a second name of prices.csv",
+      "args": {
+        "path": "/root/prices-keep.csv",
+        "of": "/srv/data/prices.csv"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Make a soft link",
+    "Make a hard link"
+  ],
+  "hints": [
+    "One command makes both kinds of link.",
+    "The command is ln. Without an option it makes a hard link. /root needs sudo.",
+    "The order is what exists first, then the new name. ln -s makes a soft link.",
+    "ln -s /srv/data ~/shop-data ; sudo ln /srv/data/prices.csv /root/prices-keep.csv"
+  ],
+  "rootCause": "Nothing was broken: the links did not exist yet.",
+  "takeaways": [
+    "ln TARGET NAME: what exists comes first.",
+    "A hard link cannot point to a folder; a soft link can.",
+    "Prove it: how do you know which kind each is? ls -l shows where a soft link points, and ls -li shows that hard links share a number."
+  ],
+  "solution": [
+    "ln -s /srv/data ~/shop-data",
+    "sudo ln /srv/data/prices.csv /root/prices-keep.csv"
+  ],
+  "cause": "Soft and hard links"
+}

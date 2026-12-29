@@ -150,5 +150,5 @@
       "why": "A new account has `!` in `/etc/shadow`. Set a password with `passwd kim`."
     }
   ],
-  "practice": ["rhcsa-users-new-colleague", "rhcsa-users-password-aging", "rhcsa-users-leavers"]
+  "practice": ["rhcsa-users-new-colleague", "rhcsa-users-password-aging", "rhcsa-users-leavers", "rhcsa-users-defaults"]
 }

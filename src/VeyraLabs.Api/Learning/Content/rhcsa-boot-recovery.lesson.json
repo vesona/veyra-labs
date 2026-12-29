@@ -180,8 +180,5 @@
       "why": "The rescue entry's initramfs holds no root password. `init=/bin/bash` on the normal entry also works."
     }
   ],
-  "practice": [
-    "rhcsa-systems-root-password",
-    "rhcsa-storage-emergency"
-  ]
+  "practice": ["rhcsa-systems-root-password"]
 }

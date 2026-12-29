@@ -112,9 +112,5 @@
       "why": "Finished tasks are worth more than one half-solved task. Come back with the time that is left, and never leave SELinux off."
     }
   ],
-  "practice": [
-    "rhcsa-storage-rescue",
-    "rhcsa-software-new-developer",
-    "rhcsa-systems-contractor-cleanup"
-  ]
+  "practice": ["rhcsa-storage-emergency", "rhcsa-security-selinux-docroot"]
 }

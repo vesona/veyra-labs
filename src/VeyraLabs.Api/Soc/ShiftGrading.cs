@@ -61,8 +61,11 @@ public static class ShiftGrading
             var verdict = shift.Decisions[alert.Id].Verdict;
             missed |= real && verdict != Escalate;
             var why = $"{Verdict(alert, real, facts, byId)} {DetectionRules.Limits.GetValueOrDefault(alert.Rule)}".Trim();
-            results.Add(new($"alert-{alert.Id}", $"Alert {alert.Id}: {alert.Title} at {file.Organization}", verdict == (real ? Escalate : Close),
-                Said(verdict), real ? "Escalate" : "Close as a false alarm", why, Shown(alert.Records)));
+            var right = verdict == (real ? Escalate : Close);
+            // A wrong verdict also says how it could have been settled. It is the advice a hint would have given.
+            var how = DetectionRules.Hints.GetValueOrDefault(alert.Rule) is { } advice ? string.Join(" ", advice) : null;
+            results.Add(new($"alert-{alert.Id}", $"Alert {alert.Id}: {alert.Title} at {file.Organization}", right,
+                Said(verdict), real ? "Escalate" : "Close as a false alarm", why, Shown(alert.Records)) { Find = right ? null : how });
         }
 
         if (facts.Real.Length == 0) return results;
@@ -88,7 +91,7 @@ public static class ShiftGrading
         {
             var covered = alert.Records.Any(pinned.Contains);
             results.Add(new($"{of.Id}-timeline-{alert.Id}", $"Timeline for {file.Organization}: {alert.Title.ToLowerInvariant()}", covered,
-                covered ? "In your timeline" : "Not in your timeline", "Add one of its records to the timeline", "", covered ? [] : Shown(alert.Records)));
+                covered ? "In your timeline" : "Not in your timeline", "One of its records in your timeline", "", covered ? [] : Shown(alert.Records)));
         }
         return results;
     }

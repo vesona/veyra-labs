@@ -1237,7 +1237,7 @@
         ],
         "solution": [
           "sudo crontab -u {worker} -l | grep -v {program} | sudo crontab -u {worker} -",
-          "sudo pkill -9 -f /usr/local/bin/{program}"
+          "sudo pkill -9 -u {worker} -f {program}"
         ]
       },
       {
@@ -1263,7 +1263,7 @@
           "time-1"
         ],
         "solution": [
-          "sudo sed -i 's/^pool .*/server {server} iburst prefer\\nserver {second} iburst/' /etc/chrony.conf",
+          "sudo sed -i 's/^pool .*/server {server} iburst prefer\\nserver {second} iburst/; s/^sourcedir/#&/' /etc/chrony.conf",
           "sudo systemctl enable --now chronyd",
           "sudo systemctl restart chronyd"
         ]

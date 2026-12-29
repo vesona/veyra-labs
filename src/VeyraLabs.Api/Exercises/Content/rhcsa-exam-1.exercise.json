@@ -1130,7 +1130,7 @@
         ],
         "solution": [
           "sudo timedatectl set-timezone {zone}",
-          "sudo sed -i 's/^pool .*/server {server} iburst maxpoll 6/' /etc/chrony.conf",
+          "sudo sed -i 's/^pool .*/server {server} iburst maxpoll 6/; s/^sourcedir/#&/' /etc/chrony.conf",
           "sudo systemctl enable --now chronyd",
           "sudo systemctl restart chronyd"
         ]

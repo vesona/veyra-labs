@@ -81,7 +81,7 @@
   "takeaways": [
     "A history answers what changed, when and why.",
     "Commit whole, working states, with a message that says why.",
-    "A job that runs on a timer must be quiet when there is nothing to do.",
+    "A job that runs on a timer must change nothing when there is nothing to do.",
     "Everything committed stays in the history, so keep passwords and keys out of the folder."
   ]
 }

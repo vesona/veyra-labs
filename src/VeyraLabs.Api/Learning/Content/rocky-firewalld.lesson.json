@@ -62,12 +62,12 @@
   "checks": [
     {
       "id": "zone",
-      "prompt": "A port is open in the internal zone, and the card is in public. Can others connect?",
-      "answer": "No",
+      "prompt": "A port is opened in the `internal` zone, which lists no source addresses. The card is in `public`. Does that let others connect?",
+      "answer": "No, traffic on the card never meets that rule",
       "wrong": [
-        "Yes",
-        "Only until a reload",
-        "Only over IPv6"
+        "Yes, a port opened anywhere is open everywhere",
+        "Yes, but only until the firewall next reloads",
+        "Yes, but only for connections made over IPv6"
       ],
       "why": "Without a source rule, the zone of the card applies."
     },

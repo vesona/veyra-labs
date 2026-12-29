@@ -1,0 +1,103 @@
+{
+  "id": "rhcsa-software-flatpak-user",
+  "os": "rocky",
+  "version": 1,
+  "title": "A Flatpak app for one person",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "flatpak",
+    "users",
+    "dnf"
+  ],
+  "ticket": "The user student wants the calculator app org.example.Calculator, and nobody else should get it. Give student a remote of their own named personal for http://repo.lab.example.com/flatpak, which is not signed, and install the app for student only.",
+  "operations": [
+    {
+      "op": "rhcsa_software_flatpak_lab",
+      "args": {
+        "at": "web"
+      }
+    },
+    {
+      "op": "rhcsa_software_package",
+      "args": {
+        "name": "flatpak",
+        "state": "present"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "remote",
+      "type": "rhcsa_software_flatpak_remote",
+      "label": "student has the remote personal",
+      "args": {
+        "name": "personal",
+        "url": "http://repo.lab.example.com/flatpak",
+        "scope": "user",
+        "user": "student"
+      }
+    },
+    {
+      "id": "app",
+      "type": "rhcsa_software_flatpak_app",
+      "label": "Calculator is installed for student",
+      "args": {
+        "app": "org.example.Calculator",
+        "scope": "user",
+        "user": "student"
+      }
+    },
+    {
+      "id": "system",
+      "type": "rhcsa_software_flatpak_absent",
+      "label": "Calculator is not installed for everyone",
+      "args": {
+        "app": "org.example.Calculator",
+        "scope": "system"
+      },
+      "collateral": true
+    },
+    {
+      "id": "noremote",
+      "type": "rhcsa_software_flatpak_no_remote",
+      "label": "No system remote named personal was added",
+      "args": {
+        "name": "personal",
+        "scope": "system"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Keep a Flatpak remote and app to one user"
+  ],
+  "hints": [
+    "Flatpak has a system installation and one for each user.",
+    "One option makes a flatpak command work on your own installation.",
+    "Use --user on both commands, as student and without sudo.",
+    "flatpak remote-add --user --no-gpg-verify personal http://repo.lab.example.com/flatpak, then flatpak install --user personal org.example.Calculator"
+  ],
+  "rootCause": "student had no remote or app of their own.",
+  "takeaways": [
+    "--user needs no sudo and is invisible to other accounts.",
+    "sudo flatpak --user would install for root, not for you."
+  ],
+  "cause": "The app had to be installed in one user's own installation",
+  "causeOthers": [
+    "The app was missing from the repository",
+    "student was not allowed to log in",
+    "The remote was disabled"
+  ],
+  "solution": [
+    "flatpak remote-add --user --no-gpg-verify personal http://repo.lab.example.com/flatpak",
+    "flatpak install --user -y personal org.example.Calculator"
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": "rhcsa-software-local-rpm",
+  "os": "rocky",
+  "version": 1,
+  "title": "Install a web server from package files",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "dnf",
+    "rpm",
+    "packages"
+  ],
+  "ticket": "servera has no internet and no repository. The httpd package and everything it needs are in /opt/packages as .rpm files. Install httpd from them.",
+  "operations": [
+    {
+      "op": "rhcsa_software_rpms",
+      "args": {
+        "at": "/opt/packages",
+        "packages": "httpd"
+      }
+    },
+    {
+      "op": "rhcsa_software_offline",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "httpd",
+      "type": "rhcsa_software_installed",
+      "label": "httpd is installed",
+      "args": {
+        "name": "httpd"
+      }
+    },
+    {
+      "id": "core",
+      "type": "rhcsa_software_installed",
+      "label": "What httpd needs is installed too",
+      "args": {
+        "name": "httpd-core"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_software_installed",
+      "label": "The SSH server is still installed",
+      "args": {
+        "name": "openssh-server"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Install package files that are on the disk"
+  ],
+  "hints": [
+    "The files are already on the server.",
+    "rpm installs only the files you name. dnf can work out the rest if you give it paths.",
+    "A path to an .rpm file, with ./ or a full path, makes dnf install the file.",
+    "sudo dnf install /opt/packages/*.rpm"
+  ],
+  "rootCause": "The package and its dependencies were only present as files.",
+  "takeaways": [
+    "dnf install accepts paths to .rpm files.",
+    "rpm -ivh does not fetch dependencies, so every file must be named."
+  ],
+  "cause": "The package files had not been installed",
+  "causeOthers": [
+    "The files were corrupt",
+    "The web server was masked",
+    "The folder had the wrong SELinux label"
+  ],
+  "solution": [
+    "sudo dnf install -y /opt/packages/*.rpm"
+  ]
+}

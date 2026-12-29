@@ -1,0 +1,107 @@
+{
+  "id": "rhcsa-software-fix-repo",
+  "os": "rocky",
+  "version": 1,
+  "title": "dnf fails with the new repository file",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "dnf",
+    "repositories"
+  ],
+  "ticket": "Someone wrote /etc/yum.repos.d/lab.repo for the media in /mnt/disc, and dnf now fails. servera has no internet. Fix the file so that both BaseOS and AppStream work with signature checking on, then install tree and wget.",
+  "operations": [
+    {
+      "op": "rhcsa_software_lab",
+      "args": {
+        "at": "/mnt/disc",
+        "baseos": "tree,zsh",
+        "appstream": "wget"
+      }
+    },
+    {
+      "op": "rhcsa_software_offline",
+      "args": {}
+    },
+    {
+      "op": "rhcsa_software_broken_repo",
+      "args": {
+        "at": "/mnt/disc"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "baseos",
+      "type": "rhcsa_software_repo",
+      "label": "The BaseOS repository works and checks signatures",
+      "args": {
+        "url": "file:///mnt/disc/BaseOS",
+        "gpg": "yes"
+      }
+    },
+    {
+      "id": "appstream",
+      "type": "rhcsa_software_repo",
+      "label": "The AppStream repository works and checks signatures",
+      "args": {
+        "url": "file:///mnt/disc/AppStream",
+        "gpg": "yes"
+      }
+    },
+    {
+      "id": "tree",
+      "type": "rhcsa_software_installed",
+      "label": "tree is installed",
+      "args": {
+        "name": "tree"
+      }
+    },
+    {
+      "id": "wget",
+      "type": "rhcsa_software_installed",
+      "label": "wget is installed",
+      "args": {
+        "name": "wget"
+      }
+    },
+    {
+      "id": "global",
+      "type": "rhcsa_software_gpg_global",
+      "label": "Signature checking is still on for the whole system",
+      "args": {},
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Read dnf's errors and correct a repository file"
+  ],
+  "hints": [
+    "Run dnf makecache and read the first error it gives.",
+    "Compare every line with what is really in /mnt/disc. Capital letters count.",
+    "There is more than one mistake: look at the folder names, the spelling of each key, enabled and the key file.",
+    "BaseOS has a capital O and S, the key is baseurl in small letters, AppStream must be enabled, and its gpgkey must name a file that exists."
+  ],
+  "rootCause": "The file had a folder name in the wrong case, a misspelled key, a disabled section and a key file that does not exist.",
+  "takeaways": [
+    "Paths and repository options are case sensitive.",
+    "Fix one error, run dnf makecache again, and repeat."
+  ],
+  "cause": "Mistakes in the repository file",
+  "causeOthers": [
+    "The media was damaged",
+    "The dnf database was locked",
+    "SELinux blocked dnf"
+  ],
+  "solution": [
+    "sudo sed -i 's/disc\\/baseos/disc\\/BaseOS/; s/baseURL/baseurl/; s/enabled=0/enabled=1/; s/Rocky-10-lab/Rocky-10/' /etc/yum.repos.d/lab.repo",
+    "sudo dnf install -y tree wget"
+  ]
+}

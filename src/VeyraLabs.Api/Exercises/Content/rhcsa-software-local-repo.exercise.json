@@ -1,0 +1,103 @@
+{
+  "id": "rhcsa-software-local-repo",
+  "os": "rocky",
+  "version": 1,
+  "title": "Set up repositories from the installation media",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "dnf",
+    "repositories",
+    "gpg"
+  ],
+  "ticket": "servera has no internet. A copy of the installation media is in /mnt/disc, with a BaseOS folder and an AppStream folder. Set up both as repositories that are still there after a restart, with signature checking on. The signing key is /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10. Then install zsh and wget.",
+  "operations": [
+    {
+      "op": "rhcsa_software_lab",
+      "args": {
+        "at": "/mnt/disc",
+        "baseos": "zsh,tree",
+        "appstream": "wget,nmap-ncat"
+      }
+    },
+    {
+      "op": "rhcsa_software_offline",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "baseos",
+      "type": "rhcsa_software_repo",
+      "label": "A repository for BaseOS works and checks signatures",
+      "args": {
+        "url": "file:///mnt/disc/BaseOS",
+        "gpg": "yes"
+      }
+    },
+    {
+      "id": "appstream",
+      "type": "rhcsa_software_repo",
+      "label": "A repository for AppStream works and checks signatures",
+      "args": {
+        "url": "file:///mnt/disc/AppStream",
+        "gpg": "yes"
+      }
+    },
+    {
+      "id": "zsh",
+      "type": "rhcsa_software_installed",
+      "label": "zsh is installed",
+      "args": {
+        "name": "zsh"
+      }
+    },
+    {
+      "id": "wget",
+      "type": "rhcsa_software_installed",
+      "label": "wget is installed",
+      "args": {
+        "name": "wget"
+      }
+    },
+    {
+      "id": "global",
+      "type": "rhcsa_software_gpg_global",
+      "label": "Signature checking is still on for the whole system",
+      "args": {},
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Write a repository file",
+    "Use a local folder as a repository"
+  ],
+  "hints": [
+    "dnf learns about repositories from files in one folder.",
+    "Each file in /etc/yum.repos.d ends in .repo and has one section per repository.",
+    "A section needs [id], name, baseurl, enabled, gpgcheck and gpgkey. A local folder starts with file:///.",
+    "Make /etc/yum.repos.d/disc.repo with two sections whose baseurl values are file:///mnt/disc/BaseOS and file:///mnt/disc/AppStream."
+  ],
+  "rootCause": "No repository pointed at the media, so dnf had nowhere to get packages.",
+  "takeaways": [
+    "baseurl is the folder that holds repodata.",
+    "Test a new repository with dnf clean all and dnf makecache."
+  ],
+  "cause": "No repository was configured for this server",
+  "causeOthers": [
+    "The network card was down",
+    "The signing key was missing",
+    "The media folder was not readable"
+  ],
+  "solution": [
+    "printf '[disc-baseos]\\nname=Disc BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n[disc-appstream]\\nname=Disc AppStream\\nbaseurl=file:///mnt/disc/AppStream\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo",
+    "sudo dnf install -y zsh wget"
+  ]
+}

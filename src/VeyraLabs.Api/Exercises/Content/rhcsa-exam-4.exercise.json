@@ -8,6 +8,7 @@
   "estimatedMinutes": 180,
   "simulated": true,
   "writingOptional": true,
+  "comingSoon": true,
   "prerequisites": ["The RHCSA practice tasks"],
   "skills": ["storage", "lvm"],
   "ticket": "servera becomes the server of a map archive. Do the tasks in any order, unless one needs the result of another. Everything must still work after servera is restarted. Your account may use sudo.",

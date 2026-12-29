@@ -8,6 +8,7 @@
  "estimatedMinutes": 180,
  "simulated": true,
  "writingOptional": true,
+ "comingSoon": true,
  "prerequisites": [
   "Mock exam 4"
  ],

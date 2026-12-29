@@ -46,7 +46,8 @@
   "rootCause": "The server trusts a key once its public half is in ~/.ssh/authorized_keys.",
   "takeaways": [
     "Never copy the private key to the server.",
-    "~/.ssh must be 700 and authorized_keys 600, or sshd ignores them."
+    "~/.ssh must be 700 and authorized_keys 600, or sshd ignores them.",
+    "Prove it: how do you know it needs nothing typed? ssh -o BatchMode=yes student@serverb true, then echo $?."
   ],
   "cause": "serverb did not yet trust any key of student",
   "causeOthers": [

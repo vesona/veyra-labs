@@ -86,7 +86,8 @@
   "rootCause": "An @reboot line in {user}'s crontab started a script that traps SIGTERM.",
   "takeaways": [
     "SIGKILL (9) cannot be caught or ignored.",
-    "cron's @reboot starts programs at boot, outside systemd."
+    "cron's @reboot starts programs at boot, outside systemd.",
+    "Prove it: how do you know nothing will start it again? sudo crontab -u USER -l, pgrep -af with its name, and after a restart pgrep again."
   ],
   "cause": "A crontab line started the program at every boot",
   "causeOthers": [

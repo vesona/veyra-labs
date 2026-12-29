@@ -97,7 +97,8 @@
   "rootCause": "theo had no sudo rule.",
   "takeaways": [
     "List full paths, separated by commas.",
-    "Give only what the job needs; being able to run a shell or edit sudoers is full root."
+    "Give only what the job needs; being able to run a shell or edit sudoers is full root.",
+    "Prove it: how do you know he has these rights and no others? sudo -l -U theo, then visudo -c."
   ],
   "cause": "There was no rule for the helpdesk user",
   "causeOthers": [

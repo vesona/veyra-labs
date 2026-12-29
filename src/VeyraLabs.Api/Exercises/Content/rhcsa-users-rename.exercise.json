@@ -115,7 +115,8 @@
   "rootCause": "The account still had its old name, home and ID.",
   "takeaways": [
     "-G without -a replaces all supplementary groups.",
-    "-d without -m changes the path but leaves the files where they were."
+    "-d without -m changes the path but leaves the files where they were.",
+    "Prove it: how do you know nothing was lost? id patricia, getent passwd patricia, ls -l /home/patricia, and su - patricia."
   ],
   "cause": "The account still had its old name, home and ID",
   "causeOthers": [

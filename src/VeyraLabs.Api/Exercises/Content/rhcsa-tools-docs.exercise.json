@@ -45,7 +45,8 @@
   ],
   "rootCause": "The documentation on the machine says both where the sample is and what to change.",
   "takeaways": [
-    "In the exam there is no internet: man, apropos, --help and /usr/share/doc are what you have."
+    "In the exam there is no internet: man, apropos, --help and /usr/share/doc are what you have.",
+    "Prove it: how do you know the file is what was asked? cat it, and diff it against the sample: only the one setting should differ."
   ],
   "cause": "The answers were in the installed documentation",
   "causeOthers": [

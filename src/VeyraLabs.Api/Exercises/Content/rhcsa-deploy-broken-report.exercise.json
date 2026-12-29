@@ -1,0 +1,147 @@
+{
+  "id": "rhcsa-deploy-broken-report",
+  "os": "rocky",
+  "version": 1,
+  "title": "The sales report stopped arriving",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 30,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "cron",
+    "permissions",
+    "services",
+    "troubleshooting"
+  ],
+  "ticket": "mara's sales report, /usr/local/bin/sales-report, should add a line to /var/log/sales/report.log every day at 05:20, run by cron as mara. Nothing has arrived for days. Find and fix every reason. Do not make anything writable by everyone, and keep mara's other scheduled job.",
+  "operations": [
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "mara"
+      }
+    },
+    {
+      "op": "rhcsa_system_crontab",
+      "args": {
+        "user": "mara"
+      }
+    },
+    {
+      "op": "rhcsa_combined_folder",
+      "args": {
+        "path": "/var/log/sales"
+      }
+    },
+    {
+      "op": "rhcsa_combined_script",
+      "args": {
+        "path": "/usr/local/bin/sales-report",
+        "log": "/var/log/sales/report.log",
+        "text": "sales+report+ok",
+        "mode": "644"
+      }
+    },
+    {
+      "op": "rhcsa_combined_crontab",
+      "args": {
+        "user": "mara",
+        "path": "/usr/local/bin/sales-report",
+        "minute": "5",
+        "hour": "20",
+        "days": "0-6"
+      }
+    },
+    {
+      "op": "rhcsa_combined_crond_off",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "schedule",
+      "type": "rhcsa_system_cron",
+      "label": "mara's report is scheduled for 05:20 every day and the scheduler runs at boot",
+      "args": {
+        "user": "mara",
+        "path": "/usr/local/bin/sales-report",
+        "minute": "20",
+        "hour": "5",
+        "days": "0-6"
+      }
+    },
+    {
+      "id": "runs",
+      "type": "rhcsa_combined_cron_runs",
+      "label": "The scheduled command adds a line to report.log when mara runs it",
+      "args": {
+        "user": "mara",
+        "path": "/usr/local/bin/sales-report",
+        "file": "/var/log/sales/report.log"
+      }
+    },
+    {
+      "id": "folder",
+      "type": "rhcsa_combined_not_world_writable",
+      "label": "/var/log/sales is not writable by everyone",
+      "args": {
+        "path": "/var/log/sales"
+      },
+      "collateral": true
+    },
+    {
+      "id": "script",
+      "type": "rhcsa_combined_not_world_writable",
+      "label": "The script is not writable by everyone",
+      "args": {
+        "path": "/usr/local/bin/sales-report"
+      },
+      "collateral": true
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_system_cron_line",
+      "label": "mara's cleanup job is still scheduled",
+      "args": {
+        "user": "mara",
+        "path": "/usr/bin/find"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Follow a scheduled job from the scheduler to the file it writes",
+    "Fix several faults that hide one another"
+  ],
+  "hints": [
+    "Follow the job from start to end: is anything scheduling it, when, and could mara do each step herself?",
+    "Look at the service that runs scheduled jobs, at the line in mara's table, and at the permissions of the script and of the log folder.",
+    "There are four faults: the scheduler is off, two time fields are swapped, the script cannot be executed and mara cannot write to the log folder.",
+    "sudo systemctl enable --now crond; sudo chmod 755 /usr/local/bin/sales-report; sudo chown mara /var/log/sales; sudo crontab -u mara -e and make the time 20 5."
+  ],
+  "rootCause": "The cron service was disabled, the time fields were swapped, the script was not executable and mara could not write the log folder.",
+  "takeaways": [
+    "The five fields are minute, hour, day of month, month, day of week.",
+    "Run a job's command as its own user before you trust the schedule.",
+    "Prove it: how do you know it will run tomorrow, also after a restart? systemctl is-enabled crond, sudo crontab -u mara -l, and run the script with runuser -u mara."
+  ],
+  "cause": "Several faults in the scheduler, the timing and the permissions",
+  "causeOthers": [
+    "mara's account was expired",
+    "The report was written to another file",
+    "The disk was full"
+  ],
+  "solution": [
+    "sudo -i",
+    "chmod 755 /usr/local/bin/sales-report",
+    "chown mara /var/log/sales",
+    "crontab -u mara -l | sed 's/^5 20 /20 5 /' | crontab -u mara -",
+    "systemctl enable --now crond",
+    "exit"
+  ]
+}

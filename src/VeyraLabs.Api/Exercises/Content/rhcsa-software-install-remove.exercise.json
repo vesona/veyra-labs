@@ -74,7 +74,8 @@
   "rootCause": "The server was missing two packages and had one it should not have.",
   "takeaways": [
     "dnf install and dnf remove take several names.",
-    "rpm -q answers whether a package is installed."
+    "rpm -q answers whether a package is installed.",
+    "Prove it: how do you know what is on the server now? rpm -q tree zsh nmap-ncat."
   ],
   "cause": "The package set did not match what the server needs",
   "causeOthers": [

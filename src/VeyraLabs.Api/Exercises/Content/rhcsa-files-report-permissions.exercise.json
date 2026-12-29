@@ -4,7 +4,7 @@
   "version": 1,
   "title": "The nightly report cannot run",
   "category": "RHCSA",
-  "difficulty": 3,
+  "difficulty": 4,
   "estimatedMinutes": 20,
   "wholeVm": true,
   "simulated": true,
@@ -47,7 +47,8 @@
   "rootCause": "A closed folder, a script without execute permission, a private config and an output folder owned by root each stopped the run.",
   "takeaways": [
     "Fix the cause with owner and group before widening the bits for others.",
-    "chmod 777 is never the answer."
+    "chmod 777 is never the answer.",
+    "Prove it: how do you know it works for the account that runs it at night? runuser -u reporter for the script, and namei -l on each path."
   ],
   "cause": "Several permissions along the way shut the reporter account out",
   "causeOthers": [

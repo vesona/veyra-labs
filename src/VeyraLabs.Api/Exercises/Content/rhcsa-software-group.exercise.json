@@ -62,7 +62,8 @@
   "rootCause": "The group had not been installed.",
   "takeaways": [
     "dnf group install adds the mandatory and default packages of a group.",
-    "dnf group list --installed shows the groups you installed."
+    "dnf group list --installed shows the groups you installed.",
+    "Prove it: how do you know the group is recorded as installed? dnf group list --installed."
   ],
   "cause": "The package group was not installed",
   "causeOthers": [

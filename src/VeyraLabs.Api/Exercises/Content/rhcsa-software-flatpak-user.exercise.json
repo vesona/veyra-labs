@@ -88,7 +88,8 @@
   "rootCause": "student had no remote or app of their own.",
   "takeaways": [
     "--user needs no sudo and is invisible to other accounts.",
-    "sudo flatpak --user would install for root, not for you."
+    "sudo flatpak --user would install for root, not for you.",
+    "Prove it: how do you know only student has it? As student, flatpak list --user; then flatpak list --system."
   ],
   "cause": "The app had to be installed in one user's own installation",
   "causeOthers": [

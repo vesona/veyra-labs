@@ -56,7 +56,8 @@
   "rootCause": "An older version of expat was installed.",
   "takeaways": [
     "dnf check-update shows what is waiting and returns 100 when there is something.",
-    "dnf history shows what a command changed, and history undo takes it back."
+    "dnf history shows what a command changed, and history undo takes it back.",
+    "Prove it: how do you know only that one package changed? dnf check-update expat, and dnf history info last."
   ],
   "cause": "An installed package was older than the one in the repositories",
   "causeOthers": [

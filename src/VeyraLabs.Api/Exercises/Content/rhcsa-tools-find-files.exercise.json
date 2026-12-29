@@ -57,7 +57,8 @@
   "rootCause": "find selects files by any mix of properties and can then copy, list or delete them.",
   "takeaways": [
     "Run find with no action first to see what it would touch.",
-    "cp -p (or -a) keeps the owner only when run as root."
+    "cp -p (or -a) keeps the owner only when run as root.",
+    "Prove it: how do you know only the right files were touched? Run each find again without the action, and ls -l the copies beside the originals."
   ],
   "cause": "Files had to be picked by owner, size and age, not by name",
   "causeOthers": [

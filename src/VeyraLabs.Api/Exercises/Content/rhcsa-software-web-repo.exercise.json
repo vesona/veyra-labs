@@ -87,7 +87,8 @@
   "rootCause": "The server had no repository it could reach.",
   "takeaways": [
     "gpgkey can be a web address.",
-    "A repository file made by --add-repo still needs a gpgkey or an imported key."
+    "A repository file made by --add-repo still needs a gpgkey or an imported key.",
+    "Prove it: how do you know both repositories stay and check signatures? cat the files in /etc/yum.repos.d, then dnf clean all, dnf makecache and dnf repolist."
   ],
   "cause": "No repository pointed at the lab's package server",
   "causeOthers": [

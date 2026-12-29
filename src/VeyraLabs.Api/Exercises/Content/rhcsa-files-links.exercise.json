@@ -63,7 +63,8 @@
   "rootCause": "The link pointed at a release that no longer exists.",
   "takeaways": [
     "A hard link survives the removal of the first name; a soft link does not.",
-    "Give soft links a full path unless you mean it to be relative to the link's folder."
+    "Give soft links a full path unless you mean it to be relative to the link's folder.",
+    "Prove it: how do you know which kind each link is? ls -li shows the inode numbers and where a soft link points; readlink -f follows it."
   ],
   "cause": "A symbolic link pointed to a release folder that was not there",
   "causeOthers": [

@@ -88,7 +88,8 @@
   "rootCause": "The account and the group did not exist yet.",
   "takeaways": [
     "useradd makes a private group with the user's name; -G adds more groups.",
-    "A new account has no usable password until you set one."
+    "A new account has no usable password until you set one.",
+    "Prove it: how do you know the account will still be right tomorrow? getent group design, id, getent passwd, then log in as the new user with su -."
   ],
   "cause": "The account had never been created",
   "causeOthers": [

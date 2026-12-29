@@ -4,7 +4,7 @@
   "version": 1,
   "title": "Gabriel cannot get in",
   "category": "RHCSA",
-  "difficulty": 3,
+  "difficulty": 4,
   "estimatedMinutes": 20,
   "wholeVm": true,
   "simulated": true,
@@ -92,7 +92,8 @@
   "rootCause": "The password was locked, the account had expired and the login shell was nologin.",
   "takeaways": [
     "passwd -S shows L for a locked password; chage -l shows the account end date; getent passwd shows the shell.",
-    "Each must be fixed separately."
+    "Each must be fixed separately.",
+    "Prove it: how do you know he can get in, and not only that one fault is gone? su - gabriel from an ordinary account, then passwd -S, chage -l and getent passwd."
   ],
   "cause": "Locked password, expired account and no login shell",
   "causeOthers": [

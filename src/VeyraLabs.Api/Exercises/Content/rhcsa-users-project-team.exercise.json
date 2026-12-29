@@ -128,7 +128,8 @@
   "rootCause": "None of the accounts existed.",
   "takeaways": [
     "-s /sbin/nologin makes an account that can own files and run services but not log in.",
-    "chpasswd reads name:password lines, which is quick for many accounts."
+    "chpasswd reads name:password lines, which is quick for many accounts.",
+    "Prove it: how do you know all of it holds? getent group apollo, id for each account, getent passwd vendor, and su - vendor being refused."
   ],
   "cause": "The accounts had never been created",
   "causeOthers": [

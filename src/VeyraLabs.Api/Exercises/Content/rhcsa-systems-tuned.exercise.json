@@ -46,7 +46,7 @@
     "Check that the tuning service starts at boot"
   ],
   "hints": [
-    "The tool is tuned-adm. Is its service running?",
+    "A service looks after tuning profiles. Is it running?",
     "systemctl status tuned. A profile is only applied while that service runs.",
     "Enable and start tuned, ask tuned-adm recommend, then apply what it says with tuned-adm profile.",
     "sudo systemctl enable --now tuned && sudo tuned-adm profile $(tuned-adm recommend)"
@@ -54,7 +54,8 @@
   "rootCause": "The profile had been changed to powersave and the tuned service was disabled.",
   "takeaways": [
     "tuned-adm recommend names the profile that suits the machine.",
-    "The choice is applied at boot only if tuned is enabled."
+    "The choice is applied at boot only if tuned is enabled.",
+    "Prove it: how do you know the profile is applied at the next start? tuned-adm active, tuned-adm recommend, systemctl is-enabled tuned."
   ],
   "cause": "The profile was changed and the tuning service was switched off",
   "causeOthers": [

@@ -45,7 +45,7 @@ public sealed class RhcsaToolsTests
     private static ExerciseDefinition TaskNamed(string id) => ExerciseLibrary.Instantiate(Library.Find(id)!, 1);
 
     [Fact]
-    public void The_area_has_its_tasks() => Assert.Equal(14, Tasks().Count);
+    public void The_area_has_its_tasks() => Assert.Equal(15, Tasks().Count);
 
     [Theory]
     [MemberData(nameof(Tasks))]
@@ -94,6 +94,11 @@ public sealed class RhcsaToolsTests
         { "rhcsa-security-ssh-keys", ["ssh-keygen -t rsa -b 4096", "", "", "", "ssh-copy-id serverb", "yes", "student"] },
         { "rhcsa-security-ssh-copy", ["rsync -a /srv/reports/ serverb:reports/", "yes", "student", "rsync -av serverb:/srv/stock/inventory.txt incoming/", "student"] },
         { "rhcsa-security-ssh-root", ["ssh root@localhost", "yes", "redhat", "redhat", "redhat"] },
+        { "rhcsa-tools-nightly-backup", ["sudo -i", "useradd -s /sbin/nologin webbackup", "mkdir -p /var/backups/web", "chown webbackup /var/backups/web", "chmod 700 /var/backups/web",
+            "printf '#!/bin/sh\\ncd /srv/webapp\\ntar -czf /var/backups/web/web.tar.gz .\\nlogger web-backup-complete\\n' > /usr/local/bin/backup-web", "chmod +x /usr/local/bin/backup-web",
+            "printf '[Service]\\nType=oneshot\\nUser=webbackup\\nExecStart=/usr/local/bin/backup-web\\n' > /etc/systemd/system/backup-web.service",
+            "printf '[Timer]\\nOnCalendar=*-*-* 02:00\\n[Install]\\nWantedBy=timers.target\\n' > /etc/systemd/system/backup-web.timer",
+            "systemctl enable --now backup-web.timer"] },
     };
 
     [Theory]

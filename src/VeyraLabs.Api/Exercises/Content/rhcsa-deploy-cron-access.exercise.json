@@ -102,7 +102,7 @@
     "Schedule a daily job for a user"
   ],
   "hints": [
-    "Two files decide who may use crontab. Read man crontab.",
+    "Two files decide who may schedule jobs this way. The manual says which one wins.",
     "When /etc/cron.allow exists, only the users listed in it may use crontab, and cron.deny is not read.",
     "Write {user} into /etc/cron.allow. Then add a line for 06:15 to {user}'s crontab.",
     "echo {user} | sudo tee /etc/cron.allow && echo '15 6 * * * /usr/local/bin/{name}' | sudo crontab -u {user} -"
@@ -110,7 +110,8 @@
   "rootCause": "Every account could use crontab, because the deny list was empty and there was no allow list.",
   "takeaways": [
     "cron.allow wins over cron.deny.",
-    "at has the same rule with at.allow and at.deny."
+    "at has the same rule with at.allow and at.deny.",
+    "Prove it: how do you know the right people are refused? Run crontab -l as each account, and sudo crontab -u USER -l for the job."
   ],
   "cause": "No allow list existed, so every account could schedule jobs",
   "causeOthers": [

@@ -81,7 +81,8 @@
   "rootCause": "A service called {name} ran an endless loop and was enabled, so it started at every boot.",
   "takeaways": [
     "ps aux --sort=-%cpu and top show what is using the processor.",
-    "If a service started the process, stop and disable the service."
+    "If a service started the process, stop and disable the service.",
+    "Prove it: how do you know it will not be back after a restart? systemctl is-enabled, systemctl is-active, then ps aux --sort=-%cpu."
   ],
   "cause": "A service was running an endless loop",
   "causeOthers": [

@@ -67,7 +67,8 @@
   "rootCause": "The system default umask was 022.",
   "takeaways": [
     "/etc/profile.d/*.sh is read by every login shell; UMASK in login.defs is the system default.",
-    "Test with su - user -c umask."
+    "Test with su - user -c umask.",
+    "Prove it: how do you know new logins and new accounts get it? su - student -c umask, and the same as root and as another user."
   ],
   "cause": "The system default umask was 022",
   "causeOthers": [

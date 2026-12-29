@@ -84,7 +84,8 @@
   "rootCause": "The account did not exist yet.",
   "takeaways": [
     "chage -E ends the account; chage -d 0 only forces a new password.",
-    "Set the password before forcing the change."
+    "Set the password before forcing the change.",
+    "Prove it: how do you know both rules are stored for good? chage -l lena, and getent shadow lena."
   ],
   "cause": "The account had never been created",
   "causeOthers": [

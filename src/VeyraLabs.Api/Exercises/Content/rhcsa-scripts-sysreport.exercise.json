@@ -40,7 +40,8 @@
   ],
   "rootCause": "Command substitution puts live values into the report.",
   "takeaways": [
-    "Never write today's numbers into a script that must run again."
+    "Never write today's numbers into a script that must run again.",
+    "Prove it: how do you know nothing is written in by hand? Add a .conf file in /etc, run the script again, and compare."
   ],
   "cause": "A script needed to use what commands print",
   "causeOthers": [

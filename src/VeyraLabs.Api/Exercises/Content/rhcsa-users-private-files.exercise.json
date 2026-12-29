@@ -59,7 +59,8 @@
   "rootCause": "New files followed the system default umask of 022, which lets everyone read them.",
   "takeaways": [
     "umask removes permissions from new files; 077 leaves only the owner.",
-    "A line in ~/.bashrc or ~/.bash_profile makes it last for one user."
+    "A line in ~/.bashrc or ~/.bash_profile makes it last for one user.",
+    "Prove it: how do you know it lasts past this session? Start a new login with su - farah, then umask, touch a file and ls -l."
   ],
   "cause": "The umask was the system default",
   "causeOthers": [

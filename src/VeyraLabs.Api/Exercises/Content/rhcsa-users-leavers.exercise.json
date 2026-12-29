@@ -96,7 +96,8 @@
   "rootCause": "Both accounts were still open.",
   "takeaways": [
     "Locking keeps everything and can be undone.",
-    "userdel without -r leaves the home behind."
+    "userdel without -r leaves the home behind.",
+    "Prove it: how do you know one can no longer log in and the other is gone for good? passwd -S julia, getent passwd marco, and ls /home."
   ],
   "cause": "The accounts of people who left were still open",
   "causeOthers": [

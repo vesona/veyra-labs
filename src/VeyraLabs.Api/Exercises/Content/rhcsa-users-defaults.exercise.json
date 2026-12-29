@@ -130,7 +130,8 @@
   "rootCause": "The defaults still allowed passwords that never expire.",
   "takeaways": [
     "login.defs and /etc/skel only affect accounts made afterwards.",
-    "Use chage to change accounts that already exist."
+    "Use chage to change accounts that already exist.",
+    "Prove it: how do you know the next account gets the rules too? grep PASS_ /etc/login.defs, ls -a /etc/skel, then chage -l hana and ls -a /home/hana."
   ],
   "cause": "The system defaults for new accounts had never been set",
   "causeOthers": [

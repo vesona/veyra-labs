@@ -56,7 +56,8 @@
   "rootCause": "A shared folder needs group write, setgid for the group of new files, nothing for others, and the sticky bit.",
   "takeaways": [
     "usermod -aG adds a group; without -a it replaces them all.",
-    "Test as the users themselves with su - NAME."
+    "Test as the users themselves with su - NAME.",
+    "Prove it: how do you know the folder behaves for the people who use it? ls -ld /srv/editors, then create and delete files as each member and try as someone else."
   ],
   "cause": "The shared folder needed setgid and the sticky bit",
   "causeOthers": [

@@ -70,7 +70,8 @@
   "rootCause": "The package and its dependencies were only present as files.",
   "takeaways": [
     "dnf install accepts paths to .rpm files.",
-    "rpm -ivh does not fetch dependencies, so every file must be named."
+    "rpm -ivh does not fetch dependencies, so every file must be named.",
+    "Prove it: how do you know the server program is complete? rpm -q httpd and rpm -V httpd."
   ],
   "cause": "The package files had not been installed",
   "causeOthers": [

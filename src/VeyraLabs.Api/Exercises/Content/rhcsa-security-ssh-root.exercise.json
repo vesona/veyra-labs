@@ -49,7 +49,8 @@
   "rootCause": "By default root may log in with a key; only PermitRootLogin no closes that too.",
   "takeaways": [
     "Run sshd -t before reloading.",
-    "Keep your session open until a new login has been tested."
+    "Keep your session open until a new login has been tested.",
+    "Prove it: how do you know it holds after a restart of the service? sshd -t, sshd -T piped to grep permitrootlogin, then try to log in as root and as student."
   ],
   "cause": "The SSH server still allowed root to log in with a key",
   "causeOthers": [

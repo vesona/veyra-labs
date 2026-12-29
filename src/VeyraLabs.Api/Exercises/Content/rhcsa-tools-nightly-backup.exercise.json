@@ -1,0 +1,113 @@
+{
+  "id": "rhcsa-tools-nightly-backup",
+  "os": "rocky",
+  "version": 1,
+  "title": "A nightly backup with an account of its own",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 35,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "scripts",
+    "tar",
+    "systemd timers",
+    "permissions",
+    "logs"
+  ],
+  "ticket": "Set up a daily backup of /srv/webapp. Create the account webbackup with a shell that refuses logins, and the folder /var/backups/web, which belongs to webbackup and which no other account but root can enter. Write the script /usr/local/bin/backup-web: it puts a gzip compressed tar of /srv/webapp into /var/backups/web/web.tar.gz and then reports the line web-backup-complete to the system journal. A service backup-web.service runs the script as webbackup, and a timer backup-web.timer runs that service once a day, also after a restart.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_archive",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "account",
+      "type": "rhcsa_accounts_account",
+      "label": "webbackup exists and cannot log in",
+      "args": {
+        "name": "webbackup",
+        "shell": "nologin"
+      }
+    },
+    {
+      "id": "folder",
+      "type": "rhcsa_combined_private",
+      "label": "/var/backups/web is private to webbackup",
+      "args": {
+        "path": "/var/backups/web",
+        "owner": "webbackup"
+      }
+    },
+    {
+      "id": "backup",
+      "type": "rhcsa_combined_backup",
+      "label": "The service writes a complete backup as webbackup",
+      "args": {
+        "unit": "backup-web.service",
+        "user": "webbackup",
+        "archive": "/var/backups/web/web.tar.gz",
+        "source": "/srv/webapp"
+      }
+    },
+    {
+      "id": "logged",
+      "type": "rhcsa_combined_logs",
+      "label": "A run is reported in the journal",
+      "args": {
+        "unit": "backup-web.service",
+        "text": "web-backup-complete"
+      }
+    },
+    {
+      "id": "timer",
+      "type": "rhcsa_combined_daily",
+      "label": "An enabled timer runs the script once a day",
+      "args": {
+        "path": "/usr/local/bin/backup-web"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Run a script as its own account from a timer",
+    "Read in the journal what a service did"
+  ],
+  "hints": [
+    "Build it in the order it depends on: account, folder, script, service, timer. Test each before the next.",
+    "Run the script as webbackup by hand first. Where does a service's output go?",
+    "The service is Type=oneshot with User= and ExecStart=. The timer has OnCalendar=daily and is the unit you enable. What a service prints lands in the journal.",
+    "useradd -r -s /sbin/nologin webbackup; chown and chmod 700 the folder; the script runs tar -czf and echo; write both units, systemctl daemon-reload, systemctl enable --now backup-web.timer."
+  ],
+  "rootCause": "There was no account, folder, script or unit for the backup.",
+  "takeaways": [
+    "A service without User= runs as root.",
+    "What a service writes to standard output is kept in the journal; journalctl -u shows it.",
+    "Prove it: how do you know tomorrow's backup will work? sudo systemctl start backup-web.service, journalctl -u backup-web, tar -tzf the archive, systemctl is-enabled backup-web.timer and systemctl list-timers."
+  ],
+  "cause": "Nothing was set up to make the backup",
+  "causeOthers": [
+    "The web files could not be read",
+    "The timer had been disabled",
+    "tar was not installed"
+  ],
+  "solution": [
+    "sudo -i",
+    "useradd -r -s /sbin/nologin webbackup",
+    "mkdir -p /var/backups/web",
+    "chown webbackup:webbackup /var/backups/web",
+    "chmod 700 /var/backups/web",
+    "printf '#!/bin/bash\\nset -e\\ntar -czf /var/backups/web/web.tar.gz -C /srv webapp\\necho web-backup-complete\\n' > /usr/local/bin/backup-web",
+    "chmod 755 /usr/local/bin/backup-web",
+    "printf '[Unit]\\nDescription=Web backup\\n\\n[Service]\\nType=oneshot\\nUser=webbackup\\nExecStart=/usr/local/bin/backup-web\\n' > /etc/systemd/system/backup-web.service",
+    "printf '[Unit]\\nDescription=Daily web backup\\n\\n[Timer]\\nOnCalendar=daily\\nPersistent=true\\n\\n[Install]\\nWantedBy=timers.target\\n' > /etc/systemd/system/backup-web.timer",
+    "systemctl daemon-reload",
+    "systemctl enable --now backup-web.timer",
+    "exit"
+  ]
+}

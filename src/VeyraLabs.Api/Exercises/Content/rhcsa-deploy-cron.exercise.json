@@ -86,7 +86,8 @@
   "rootCause": "No job had been scheduled for the script.",
   "takeaways": [
     "The five fields are minute, hour, day of month, month, day of week.",
-    "crontab -u USER needs root."
+    "crontab -u USER needs root.",
+    "Prove it: how do you know it will run after a restart? sudo crontab -u USER -l, and systemctl is-enabled crond."
   ],
   "cause": "No scheduled job existed for the script",
   "causeOthers": [

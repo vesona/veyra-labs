@@ -17,7 +17,8 @@ public sealed class RhcsaSystemTests
     public static TheoryData<string> Tasks() => [.. Library().All.Select(d => d.Id)
         .Where(id => (id.StartsWith("rhcsa-systems-", StringComparison.Ordinal) || id.StartsWith("rhcsa-deploy-", StringComparison.Ordinal)) && Mine(id))];
 
-    private static bool Mine(string id) => Library().Find(id)!.Operations.All(o => o.Op.StartsWith("rhcsa_system", StringComparison.Ordinal) || o.Op == "rhcsa_server");
+    private static bool Mine(string id) => Library().Find(id)!.Operations.All(o => o.Op.StartsWith("rhcsa_system", StringComparison.Ordinal) || o.Op == "rhcsa_server")
+        || id is "rhcsa-deploy-broken-report" or "rhcsa-systems-contractor-cleanup";
 
     private static (SimulatedLab Lab, ExerciseDefinition Exercise, Clock Time) Start(string id, int seed = 1)
     {
@@ -81,6 +82,8 @@ public sealed class RhcsaSystemTests
     [InlineData("rhcsa-deploy-timer", "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/x.service; printf '[Timer]\\nOnBootSec=1min\\nOnUnitActiveSec=10min\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/x.timer; sudo systemctl enable --now x.timer")]
     [InlineData("rhcsa-deploy-time", "printf 'server {server} iburst\\ndriftfile /var/lib/chrony/drift\\n' | sudo tee /etc/chrony.conf; sudo systemctl enable --now chronyd; sudo ln -sf /usr/share/zoneinfo/{zone} /etc/localtime")]
     [InlineData("rhcsa-deploy-cron-access", "printf 'felix\\nmarco\\nstudent\\n' | sudo tee /etc/cron.deny; printf '15 6 * * * /usr/local/bin/{name}\\n' | sudo crontab -u {user} -")]
+    [InlineData("rhcsa-deploy-broken-report", "sudo crontab -u mara -r; echo '15 4 * * 0 /usr/bin/find /tmp -name \"*.tmp\" -delete' | sudo crontab -u mara -; echo '20 5 * * * mara bash /usr/local/bin/sales-report' | sudo tee /etc/cron.d/sales; sudo chown mara /var/log/sales; sudo systemctl enable crond; sudo systemctl start crond")]
+    [InlineData("rhcsa-systems-contractor-cleanup", "sudo crontab -u rowan -r; sudo atrm 1; sudo pkill -9 -f sync-cache; sudo usermod -s /sbin/nologin rowan; sudo usermod -G developers rowan; sudo rm /etc/sudoers.d/rowan")]
     public async Task Another_valid_way_also_passes(string id, string command)
     {
         var (lab, exercise, _) = Start(id);
@@ -105,6 +108,9 @@ public sealed class RhcsaSystemTests
     [InlineData("rhcsa-deploy-timer", "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service; printf '[Timer]\\nOnCalendar=*:0/10\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer; sudo systemctl start {name}.timer", "timer")]
     [InlineData("rhcsa-deploy-time", "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf; sudo systemctl start chronyd", "source")]
     [InlineData("rhcsa-deploy-cron-access", "echo {other} | sudo tee /etc/cron.deny", "student")]
+    [InlineData("rhcsa-deploy-broken-report", "sudo chmod 777 /var/log/sales", "folder")]
+    [InlineData("rhcsa-systems-contractor-cleanup", "sudo pkill -9 -u rowan; sudo usermod -L rowan", "stopped")]
+    [InlineData("rhcsa-systems-contractor-cleanup", "sudo usermod -G '' rowan", "developers")]
     public async Task A_wrong_or_temporary_answer_is_refused(string id, string command, string fails)
     {
         var (lab, exercise, _) = Start(id);

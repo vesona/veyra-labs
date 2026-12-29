@@ -91,7 +91,8 @@
   "rootCause": "Nobody had been given admin rights through a group.",
   "takeaways": [
     "%group in sudoers means every member of the group.",
-    "Drop-in files belong in /etc/sudoers.d, mode 0440, with no dot in the name. Check with visudo -c."
+    "Drop-in files belong in /etc/sudoers.d, mode 0440, with no dot in the name. Check with visudo -c.",
+    "Prove it: how do you know the rule will be read after a restart? visudo -c, ls -l /etc/sudoers.d, and sudo -l -U rafael."
   ],
   "cause": "No sudo rule existed for the team",
   "causeOthers": [

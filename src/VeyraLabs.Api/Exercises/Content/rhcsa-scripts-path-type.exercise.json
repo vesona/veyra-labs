@@ -46,7 +46,8 @@
   "rootCause": "The script had to test its argument and report wrong use with its own exit status.",
   "takeaways": [
     "Quote \"$1\" so that paths with spaces stay whole.",
-    "Error messages belong on standard error."
+    "Error messages belong on standard error.",
+    "Prove it: how do you know every branch works? Run it on a folder, a file, a missing path and with nothing, then echo $?."
   ],
   "cause": "A script needed to branch on what its argument is",
   "causeOthers": [

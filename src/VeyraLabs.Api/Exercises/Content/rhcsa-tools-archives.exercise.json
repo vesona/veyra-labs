@@ -61,7 +61,8 @@
   "rootCause": "Each compressor has its own tar letter, and a single member can be extracted by its name.",
   "takeaways": [
     "The letter must match the file name you promise: .gz with -z, .bz2 with -j, .xz with -J.",
-    "Check a backup with tar -t before trusting it."
+    "Check a backup with tar -t before trusting it.",
+    "Prove it: how do you know the backups can be used? tar -tf lists each one, and file shows the compression it really has."
   ],
   "cause": "An archive had to be made with the right compression and read by member name",
   "causeOthers": [

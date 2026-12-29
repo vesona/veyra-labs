@@ -71,7 +71,8 @@
   "rootCause": "The job logged an error among its ordinary messages.",
   "takeaways": [
     "journalctl -p err filters by priority.",
-    "-u and -p can be used together."
+    "-u and -p can be used together.",
+    "Prove it: how do you know the file holds errors and nothing else? cat /root/errors.txt and compare with journalctl -p err."
   ],
   "cause": "The job logged an error because a price list was locked",
   "causeOthers": [

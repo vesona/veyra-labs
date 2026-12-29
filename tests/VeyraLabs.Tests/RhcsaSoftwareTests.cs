@@ -73,6 +73,7 @@ public sealed class RhcsaSoftwareTests
     [InlineData("find-command", "sudo dnf install -y lsof", "dig")]
     [InlineData("flatpak-user", "sudo flatpak remote-add --no-gpg-verify personal http://repo.lab.example.com/flatpak|sudo flatpak install -y personal org.example.Calculator", "app")]
     [InlineData("flatpak-cleanup", "sudo flatpak uninstall -y org.example.Timer|sudo flatpak remote-delete --force oldapps", "runtime")]
+    [InlineData("new-developer", "sudo useradd noa", "account")]
     public async Task A_wrong_way_is_refused(string name, string lines, string fails)
     {
         var (exercise, lab) = Start("rhcsa-software-" + name);

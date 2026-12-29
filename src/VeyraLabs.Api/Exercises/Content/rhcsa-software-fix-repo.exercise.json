@@ -4,7 +4,7 @@
   "version": 1,
   "title": "dnf fails with the new repository file",
   "category": "RHCSA",
-  "difficulty": 3,
+  "difficulty": 4,
   "estimatedMinutes": 20,
   "wholeVm": true,
   "simulated": true,
@@ -84,7 +84,7 @@
     "Read dnf's errors and correct a repository file"
   ],
   "hints": [
-    "Run dnf makecache and read the first error it gives.",
+    "Ask the package tool to read its repositories again, and read the first error it gives.",
     "Compare every line with what is really in /mnt/disc. Capital letters count.",
     "There is more than one mistake: look at the folder names, the spelling of each key, enabled and the key file.",
     "BaseOS has a capital O and S, the key is baseurl in small letters, AppStream must be enabled, and its gpgkey must name a file that exists."
@@ -92,7 +92,8 @@
   "rootCause": "The file had a folder name in the wrong case, a misspelled key, a disabled section and a key file that does not exist.",
   "takeaways": [
     "Paths and repository options are case sensitive.",
-    "Fix one error, run dnf makecache again, and repeat."
+    "Fix one error, run dnf makecache again, and repeat.",
+    "Prove it: how do you know the repositories work and not an old cache? dnf clean all, dnf repolist, dnf makecache."
   ],
   "cause": "Mistakes in the repository file",
   "causeOthers": [

@@ -59,6 +59,7 @@ public sealed class RhcsaAccountsTests
 
     public static TheoryData<string, string[]> OtherWays() => new()
     {
+        { "rhcsa-users-handover", ["sudo -i", "gpasswd -a daniel releases", "chown root:releases /srv/releases", "chmod u=rwx,g=rwxs,o= /srv/releases", "chown daniel /srv/releases/release.log", "echo '30 1 * * mon-fri daniel /usr/local/bin/release-report' > /etc/cron.d/release", "crontab -r -u priya", "passwd -l priya"] },
         { "rhcsa-users-new-colleague", ["sudo -i", "groupadd --gid=4200 design", "adduser mira", "usermod -c 'New designer' -a -G design mira", "printf 'mira:Harbor-Lamp-41\\n' | chpasswd"] },
         { "rhcsa-users-password-aging", ["sudo passwd -n 2 -x {max} -w 10 -i 5 kenji"] },
         { "rhcsa-users-sudo-group", ["sudo -i", "groupadd sysops", "gpasswd -a rafael sysops", "echo '%sysops ALL = (ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-ops", "chmod 440 /etc/sudoers.d/90-ops"] },
@@ -97,6 +98,8 @@ public sealed class RhcsaAccountsTests
     [InlineData("rhcsa-users-contractor", "change", "sudo useradd lena; sudo chage -d 0 lena; echo First-Day-311 | sudo passwd --stdin lena")]
     [InlineData("rhcsa-users-cannot-log-in", "login", "sudo usermod -U gabriel; sudo chage -E -1 gabriel")]
     [InlineData("rhcsa-users-leavers", "gone", "sudo usermod -L julia; sudo userdel marco")]
+    // Without -a daniel loses finance.
+    [InlineData("rhcsa-users-handover", "finance", "sudo usermod -G releases daniel")]
     public async Task A_wrong_answer_is_refused(string id, string fails, string line)
     {
         var (lab, exercise) = Start(id);

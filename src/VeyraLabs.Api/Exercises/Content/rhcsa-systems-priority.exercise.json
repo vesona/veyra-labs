@@ -59,7 +59,7 @@
     "Make the priority part of a service"
   ],
   "hints": [
-    "renice changes a running process. What happens to that change at the next restart?",
+    "A change to a running process is one thing. What happens to it at the next restart?",
     "The priority has to be part of the service. A unit can say which niceness it starts with.",
     "Add Nice=10 under [Service], in a drop-in folder /etc/systemd/system/{name}.service.d/. Then reload systemd and restart the service.",
     "sudo mkdir -p /etc/systemd/system/{name}.service.d && printf '[Service]\\nNice=10\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf && sudo systemctl daemon-reload && sudo systemctl restart {name}"
@@ -67,7 +67,8 @@
   "rootCause": "The service started with the normal priority because nothing in its unit said otherwise.",
   "takeaways": [
     "renice lasts only as long as the process.",
-    "Nice= in a unit sets the priority at every start."
+    "Nice= in a unit sets the priority at every start.",
+    "Prove it: how do you know the priority comes back after a restart? systemctl cat shows the setting; restart the service and look with ps -o pid,ni,cmd."
   ],
   "cause": "The unit set no priority, so every start used the normal one",
   "causeOthers": [

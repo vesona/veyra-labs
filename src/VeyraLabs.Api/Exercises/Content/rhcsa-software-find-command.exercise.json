@@ -62,7 +62,8 @@
   "rootCause": "The packages that provide the two commands were not installed.",
   "takeaways": [
     "dnf provides finds the package behind a command or file.",
-    "A wildcard such as */dig works when you do not know the folder."
+    "A wildcard such as */dig works when you do not know the folder.",
+    "Prove it: how do you know the commands are really there now? command -v dig lsof, and rpm -qf on what it prints."
   ],
   "cause": "The packages that provide the commands were not installed",
   "causeOthers": [

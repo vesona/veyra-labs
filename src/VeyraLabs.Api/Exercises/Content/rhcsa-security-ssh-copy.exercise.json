@@ -47,7 +47,8 @@
   "rootCause": "scp, sftp and rsync all use the SSH login and copy in either direction.",
   "takeaways": [
     "Without -p or -a, copies get today's date.",
-    "A relative remote path starts in the remote user's home folder."
+    "A relative remote path starts in the remote user's home folder.",
+    "Prove it: how do you know the copies are whole and kept their times? ls -lR on both sides, and sha256sum on the files."
   ],
   "cause": "Files had to be copied over SSH with their times kept",
   "causeOthers": [

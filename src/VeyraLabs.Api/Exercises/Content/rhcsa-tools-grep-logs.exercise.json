@@ -44,7 +44,7 @@
     "Count matches"
   ],
   "hints": [
-    "grep prints matching lines. Look at the log first: the words ERROR and CRITICAL also appear inside some messages that are not errors.",
+    "Look at the log first: the words ERROR and CRITICAL also appear inside some messages that are not errors.",
     "A regular expression can fix the position: ^ is the start of the line. -E allows (one|other). -v turns a match round.",
     "^ means start, $ means end, so ^$ is an empty line. -i ignores case and -c counts.",
     "grep -E \"^[^ ]+ [^ ]+ (ERROR|CRITICAL)\" ... ; grep -Ev \"^(#|$)\" ... ; grep -ic jdoe ..."
@@ -52,7 +52,8 @@
   "rootCause": "A plain word search also matches messages that merely mention the word, so the pattern has to say where the word stands.",
   "takeaways": [
     "Anchor patterns with ^ and $ when position matters.",
-    "grep -Ev \"^(#|$)\" shows the settings that are in effect."
+    "grep -Ev \"^(#|$)\" shows the settings that are in effect.",
+    "Prove it: how do you know nothing is missing or extra? cat each file and count with wc -l against grep -c on the source."
   ],
   "cause": "A search for a word alone matched lines of the wrong level",
   "causeOthers": [

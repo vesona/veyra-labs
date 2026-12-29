@@ -80,7 +80,7 @@
     "Use a local folder as a repository"
   ],
   "hints": [
-    "dnf learns about repositories from files in one folder.",
+    "The package tool learns about repositories from files in one folder.",
     "Each file in /etc/yum.repos.d ends in .repo and has one section per repository.",
     "A section needs [id], name, baseurl, enabled, gpgcheck and gpgkey. A local folder starts with file:///.",
     "Make /etc/yum.repos.d/disc.repo with two sections whose baseurl values are file:///mnt/disc/BaseOS and file:///mnt/disc/AppStream."
@@ -88,7 +88,8 @@
   "rootCause": "No repository pointed at the media, so dnf had nowhere to get packages.",
   "takeaways": [
     "baseurl is the folder that holds repodata.",
-    "Test a new repository with dnf clean all and dnf makecache."
+    "Test a new repository with dnf clean all and dnf makecache.",
+    "Prove it: how do you know it will work next week? dnf clean all, then dnf repolist and dnf makecache read only the files in /etc/yum.repos.d."
   ],
   "cause": "No repository was configured for this server",
   "causeOthers": [

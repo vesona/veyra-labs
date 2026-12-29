@@ -41,7 +41,8 @@
   "rootCause": "A loop over the file with a test of each name does the job for any list.",
   "takeaways": [
     "if tests a command's exit status; no brackets are needed for that.",
-    "Do not write names from the example into the script."
+    "Do not write names from the example into the script.",
+    "Prove it: how do you know it works on a list it has not seen? Make another file with a real and a made-up name and run the script on it."
   ],
   "cause": "A script needed to loop over input and test each item",
   "causeOthers": [

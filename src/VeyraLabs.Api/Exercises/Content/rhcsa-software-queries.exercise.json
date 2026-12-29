@@ -59,7 +59,7 @@
     "Ask rpm about an installed package"
   ],
   "hints": [
-    "rpm can answer both questions without the internet.",
+    "The package database on the server can answer both questions without the internet.",
     "rpm -q has extra letters for configuration files and for the owner of a file.",
     "-c lists configuration files and -f finds the owner. Only root can write in /root.",
     "rpm -qc chrony | sudo tee /root/chrony-configs.txt, and the same with rpm -qf /usr/sbin/sshd."
@@ -67,7 +67,8 @@
   "rootCause": "The information is in the rpm database of the server.",
   "takeaways": [
     "rpm -qc, -ql, -qd and -qf answer most questions about a package.",
-    "A redirection into /root needs a root shell or sudo tee."
+    "A redirection into /root needs a root shell or sudo tee.",
+    "Prove it: how do you know the files say what rpm says? cat both files and compare with rpm -qc chrony and rpm -qf /usr/sbin/sshd."
   ],
   "cause": "The information had not been collected",
   "causeOthers": [

@@ -51,7 +51,8 @@
   "rootCause": "Results and errors travel on separate streams, which redirection can split.",
   "takeaways": [
     "> overwrites, >> appends, 2> takes only errors and &> takes both.",
-    "Quote a find pattern so that the shell does not expand it first."
+    "Quote a find pattern so that the shell does not expand it first.",
+    "Prove it: how do you know each output went to its own place? cat the three files; the list has no error messages in it."
   ],
   "cause": "Output and errors needed separate redirections",
   "causeOthers": [

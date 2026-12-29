@@ -89,7 +89,8 @@
   "rootCause": "The old remote and what came from it were still installed.",
   "takeaways": [
     "flatpak uninstall --unused removes runtimes nothing needs.",
-    "A remote with installed apps or runtimes asks before it is removed."
+    "A remote with installed apps or runtimes asks before it is removed.",
+    "Prove it: how do you know nothing is left behind? flatpak list --all and flatpak remotes --show-disabled."
   ],
   "cause": "An old remote and its app were still on the server",
   "causeOthers": [

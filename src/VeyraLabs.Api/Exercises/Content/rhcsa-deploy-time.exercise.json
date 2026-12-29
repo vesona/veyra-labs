@@ -68,7 +68,8 @@
   "rootCause": "The time service was disabled and still pointed at the public pool.",
   "takeaways": [
     "chronyd reads /etc/chrony.conf when it starts, so restart it after a change.",
-    "timedatectl set-timezone sets the zone."
+    "timedatectl set-timezone sets the zone.",
+    "Prove it: how do you know both survive a restart? systemctl is-enabled chronyd, chronyc sources, timedatectl."
   ],
   "cause": "The time service was disabled and pointed at the public pool",
   "causeOthers": [

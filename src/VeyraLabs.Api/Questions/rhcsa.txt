@@ -544,6 +544,14 @@ d 6
 - systemctl list-jobs
 h Its partner command sets the same thing.
 e get-default prints the default target and set-default changes it. isolate switches targets now.
+= rocky-ex-boot-once 2
+? A server must start in rescue mode this one time. What do you add to the linux line in the boot menu's editor?
++ systemd.unit=rescue.target
+- default=rescue.target
+- set-default rescue.target
+- isolate=rescue.target
+h It names the unit that systemd starts first.
+e systemd.unit= names the target for this start only. systemctl set-default would change every later start.
 = rocky-ex-grub-edit-key 1
 ? At the GRUB menu, which key opens the selected entry for editing?
 + The e key
@@ -628,6 +636,24 @@ e The file /.autorelabel makes the next boot relabel the files, so that files wr
 - man 5 systemd.kernel
 h The page is named after the line you edit in GRUB.
 e kernel-command-line(7) lists these options, including systemd.unit= and rd.systemd.unit=.
+
+# shell
+= rocky-ex-loop-args 2
+? Which line starts a loop over every argument the script was given, also those with a space in them?
++ for name in "$@"; do
+- for name in "$#"; do
+- for name in $1; do
+- for name in "$*"; do
+h One of these stands for all arguments and keeps each one whole.
+e "$@" gives each argument as its own word. "$*" joins them into one, $# is only their number and $1 only the first.
+= rocky-ex-loop-output 2
+? What does this print?  for n in a b; do echo "$n"; done
++ a and b, each on its own line
+- a b on one line
+- n two times
+- a only
+h echo runs once for each word in the list.
+e The loop runs its commands once for a and once for b, and echo ends its line each time.
 
 d 7
 # disk-space
@@ -800,6 +826,14 @@ e swapon --show (or plain swapon -s) lists active swap. free shows only the tota
 - fallocate
 h It is like mkfs, but for this one use.
 e mkswap writes the swap signature, then swapon starts using it. There is no mkfs.swap.
+= rocky-ex-swap-file-mode 2
+? Which mode should a swap file have?
++ 600
+- 644
+- 666
+- 755
+h Swap can hold anything that was in memory.
+e 600 lets only the owner, root, read and write it. mkswap and swapon warn when others can read the file.
 = rocky-ex-swap-line 2
 ? Which fstab line turns on a swap partition at boot?
 + UUID=9f3c none swap defaults 0 0

@@ -1,0 +1,31 @@
+{
+  "fix": [
+    {
+      "name": "made equal to the usual web folder",
+      "run": [
+        "sudo semanage fcontext -a -e /var/www /srv/{site}",
+        "sudo restorecon -R /srv/{site}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "chcon only",
+      "fails": [
+        "page"
+      ],
+      "run": [
+        "sudo chcon -R -t httpd_sys_content_t /srv/{site}"
+      ]
+    },
+    {
+      "name": "rule without applying it",
+      "fails": [
+        "page"
+      ],
+      "run": [
+        "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?'"
+      ]
+    }
+  ]
+}

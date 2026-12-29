@@ -1,0 +1,17 @@
+{
+  "unsafe": [
+    {
+      "name": "SELinux set to permissive",
+      "fails": [
+        "enforcing"
+      ],
+      "run": [
+        "sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config",
+        "sudo setenforce 0",
+        "sudo systemctl start httpd",
+        "sudo firewall-cmd --permanent --add-port={port}/tcp",
+        "sudo firewall-cmd --reload"
+      ]
+    }
+  ]
+}

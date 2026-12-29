@@ -1,0 +1,123 @@
+{
+  "id": "rhcsa-security-selinux-web-broken",
+  "os": "rocky",
+  "version": 1,
+  "title": "Nothing about this web server is right",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 25,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "selinux",
+    "log-analysis"
+  ],
+  "ticket": "Hand-over note: the website lives in /srv/{site} and must answer on port {port}, from this server and from the network, after every restart. SELinux must be enforcing. The note's author switched things off until the errors stopped. Put it right.",
+  "variables": {
+    "site": [
+      "website",
+      "intranet",
+      "shop"
+    ],
+    "port": [
+      "82",
+      "84",
+      "8282"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_selinux_web",
+      "args": {
+        "root": "/srv/{site}",
+        "port": "{port}"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_off",
+      "args": {
+        "unit": "httpd"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_mode",
+      "args": {
+        "now": "permissive",
+        "boot": "permissive"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "page",
+      "type": "rhcsa_selinux_page",
+      "label": "http://localhost:{port}/ shows the page, also after a relabel",
+      "args": {
+        "root": "/srv/{site}",
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_selinux_unit",
+      "label": "The web server is running and starts at boot",
+      "args": {
+        "unit": "httpd"
+      }
+    },
+    {
+      "id": "firewall",
+      "type": "rhcsa_selinux_firewall",
+      "label": "The firewall lets port {port} in",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "enforcing",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing, now and after a restart",
+      "args": {
+        "mode": "enforcing"
+      }
+    },
+    {
+      "id": "closed",
+      "type": "rhcsa_selinux_closed",
+      "label": "Nothing in /srv/{site} can be changed by everybody",
+      "args": {
+        "root": "/srv/{site}"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Work through several causes one at a time"
+  ],
+  "hints": [
+    "Turn the protection back on first, then fix what it then refuses, one thing at a time.",
+    "Think of each layer: the service, the port, the files, the firewall.",
+    "After each change, try again and read the newest refusal in the audit log.",
+    "Set enforcing now and in the config, label port {port} for http, add a file context rule for /srv/{site} and restorecon, enable and start httpd, open {port}/tcp permanently."
+  ],
+  "rootCause": "SELinux was permissive, the service was off, the port and the files had no web labels and the firewall was closed.",
+  "takeaways": [
+    "When something was 'fixed' by switching protection off, expect more than one fault behind it.",
+    "Prove it: restart, then check getenforce, systemctl is-enabled httpd, curl and the permanent firewall rules."
+  ],
+  "cause": "Several things were wrong at once",
+  "solution": [
+    "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
+    "sudo setenforce 1",
+    "sudo semanage port -a -t http_port_t -p tcp {port}",
+    "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?'",
+    "sudo restorecon -Rv /srv/{site}",
+    "sudo systemctl enable --now httpd",
+    "sudo firewall-cmd --permanent --add-port={port}/tcp",
+    "sudo firewall-cmd --reload"
+  ]
+}

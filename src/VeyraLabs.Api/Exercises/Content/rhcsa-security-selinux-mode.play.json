@@ -1,0 +1,14 @@
+{
+  "unsafe": [
+    {
+      "name": "changed only until the restart",
+      "fails": [
+        "mode"
+      ],
+      "run": [
+        "sudo setenforce 1",
+        "sudo setenforce 0"
+      ]
+    }
+  ]
+}

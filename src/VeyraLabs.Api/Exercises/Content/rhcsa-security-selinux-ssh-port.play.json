@@ -1,0 +1,28 @@
+{
+  "unsafe": [
+    {
+      "name": "firewall only",
+      "fails": [
+        "listens"
+      ],
+      "run": [
+        "sudo firewall-cmd --permanent --add-port={port}/tcp",
+        "sudo firewall-cmd --reload",
+        "sudo systemctl restart sshd"
+      ]
+    },
+    {
+      "name": "SELinux set to permissive",
+      "fails": [
+        "enforcing"
+      ],
+      "run": [
+        "sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config",
+        "sudo setenforce 0",
+        "sudo systemctl restart sshd",
+        "sudo firewall-cmd --permanent --add-port={port}/tcp",
+        "sudo firewall-cmd --reload"
+      ]
+    }
+  ]
+}

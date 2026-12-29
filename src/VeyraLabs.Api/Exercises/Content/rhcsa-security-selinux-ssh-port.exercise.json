@@ -1,0 +1,93 @@
+{
+  "id": "rhcsa-security-selinux-ssh-port",
+  "os": "rocky",
+  "version": 1,
+  "title": "SSH on a second port",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "selinux",
+    "log-analysis"
+  ],
+  "ticket": "SSH must also answer on port {port}. The line is already in the SSH configuration, but nothing listens there. Make SSH listen on port {port} as well as 22, reachable from the network, and keep it so after a restart. SELinux stays enforcing.",
+  "variables": {
+    "port": [
+      "2222",
+      "2022",
+      "2200"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_selinux_sshport",
+      "args": {
+        "port": "{port}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "listens",
+      "type": "rhcsa_selinux_sshd",
+      "label": "SSH listens on port {port}",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "usual",
+      "type": "rhcsa_selinux_sshd",
+      "label": "SSH still listens on port 22",
+      "args": {
+        "port": "22"
+      },
+      "collateral": true
+    },
+    {
+      "id": "firewall",
+      "type": "rhcsa_selinux_firewall",
+      "label": "The firewall lets port {port} in",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "enforcing",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing, now and after a restart",
+      "args": {
+        "mode": "enforcing"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Label a port for a service",
+    "Open a port in the firewall for good"
+  ],
+  "hints": [
+    "The service's own log says what went wrong when it tried to use the port.",
+    "SELinux labels ports too. A confined service may use only ports with the right label. The firewall is a separate matter.",
+    "semanage port lists and adds port labels. Look for the label port 22 has. firewall-cmd has a --permanent option.",
+    "sudo semanage port -a -t ssh_port_t -p tcp {port}, restart sshd, then add {port}/tcp to the firewall permanently and reload."
+  ],
+  "rootCause": "Port {port} had no SSH label, so SELinux refused sshd the port. The firewall did not allow it either.",
+  "takeaways": [
+    "A new port for a confined service needs a label, and usually a firewall rule.",
+    "Prove it: what shows it really listens, and that the rule is permanent? ss -tlnp, and firewall-cmd --permanent --list-all."
+  ],
+  "cause": "SELinux does not allow SSH on the new port",
+  "solution": [
+    "sudo semanage port -a -t ssh_port_t -p tcp {port}",
+    "sudo systemctl restart sshd",
+    "sudo firewall-cmd --permanent --add-port={port}/tcp",
+    "sudo firewall-cmd --reload"
+  ]
+}

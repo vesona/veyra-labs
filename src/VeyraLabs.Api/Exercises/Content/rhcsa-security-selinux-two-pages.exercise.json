@@ -1,0 +1,172 @@
+{
+  "id": "rhcsa-security-selinux-two-pages",
+  "os": "rocky",
+  "version": 1,
+  "title": "Two pages and a second way in",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 25,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "selinux",
+    "log-analysis"
+  ],
+  "ticket": "Since a clean-up, three things fail after a restart: http://localhost/{first} and http://localhost/{second} do not show, and SSH does not answer on its second port, {sshport}, from anywhere. All three must work after every restart, the SSH port from the network too. SELinux stays enforcing.",
+  "variables": {
+    "first": [
+      "report.html",
+      "news.html"
+    ],
+    "second": [
+      "prices.html",
+      "hours.html"
+    ],
+    "sshport": [
+      "2222",
+      "2022"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_selinux_web",
+      "args": {
+        "root": "/var/www/html",
+        "port": "80"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_moved",
+      "args": {
+        "root": "/var/www/html",
+        "page": "{first}"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_moved",
+      "args": {
+        "root": "/var/www/html",
+        "page": "{second}"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_private",
+      "args": {
+        "path": "/var/www/html/{second}"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_off",
+      "args": {
+        "unit": "httpd"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_sshport",
+      "args": {
+        "port": "{sshport}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "first",
+      "type": "rhcsa_selinux_page",
+      "label": "http://localhost/{first} shows, also after a relabel",
+      "args": {
+        "root": "/var/www/html",
+        "port": "80",
+        "page": "{first}"
+      }
+    },
+    {
+      "id": "second",
+      "type": "rhcsa_selinux_page",
+      "label": "http://localhost/{second} shows, also after a relabel",
+      "args": {
+        "root": "/var/www/html",
+        "port": "80",
+        "page": "{second}"
+      }
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_selinux_unit",
+      "label": "The web server is running and starts at boot",
+      "args": {
+        "unit": "httpd"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_selinux_sshd",
+      "label": "SSH listens on port {sshport}",
+      "args": {
+        "port": "{sshport}"
+      }
+    },
+    {
+      "id": "usual",
+      "type": "rhcsa_selinux_sshd",
+      "label": "SSH still listens on port 22",
+      "args": {
+        "port": "22"
+      },
+      "collateral": true
+    },
+    {
+      "id": "firewall",
+      "type": "rhcsa_selinux_firewall",
+      "label": "The firewall lets port {sshport} in",
+      "args": {
+        "port": "{sshport}"
+      }
+    },
+    {
+      "id": "enforcing",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing, now and after a restart",
+      "args": {
+        "mode": "enforcing"
+      },
+      "collateral": true
+    },
+    {
+      "id": "closed",
+      "type": "rhcsa_selinux_closed",
+      "label": "Nothing in /var/www/html can be changed by everybody",
+      "args": {
+        "root": "/var/www/html"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Separate causes that look alike"
+  ],
+  "hints": [
+    "Treat each of the three as its own problem. Two that look alike may not share a cause.",
+    "Check the service, then the labels, then the ordinary permissions, then ports and the firewall.",
+    "systemctl, ls -lZ, the audit log, semanage port and firewall-cmd --permanent cover it.",
+    "Enable and start httpd, restorecon the web folder, make {second} readable, label {sshport} for ssh, restart sshd and open the port permanently."
+  ],
+  "rootCause": "The web server was not enabled, both pages had a wrong label, one also had no read permission, and the SSH port had neither a label nor a firewall rule.",
+  "takeaways": [
+    "A 403 can be a label, a permission or both.",
+    "Prove it: restart, then test each of the three again."
+  ],
+  "cause": "Several separate faults",
+  "solution": [
+    "sudo systemctl enable --now httpd",
+    "sudo restorecon -Rv /var/www/html",
+    "sudo chmod 644 /var/www/html/{second}",
+    "sudo semanage port -a -t ssh_port_t -p tcp {sshport}",
+    "sudo systemctl restart sshd",
+    "sudo firewall-cmd --permanent --add-port={sshport}/tcp",
+    "sudo firewall-cmd --reload"
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "id": "rhcsa-security-selinux-web-port",
+  "os": "rocky",
+  "version": 1,
+  "title": "The web server does not start",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "selinux",
+    "log-analysis"
+  ],
+  "ticket": "The web server was told to use port {port} and has not started since. Make http://localhost:{port}/ show the page, from a server that starts at boot and can be reached from the network. Keep port {port}. SELinux stays enforcing.",
+  "variables": {
+    "port": [
+      "82",
+      "84",
+      "8282"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_selinux_web",
+      "args": {
+        "root": "/var/www/html",
+        "port": "{port}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "page",
+      "type": "rhcsa_selinux_page",
+      "label": "http://localhost:{port}/ shows the page",
+      "args": {
+        "root": "/var/www/html",
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_selinux_unit",
+      "label": "The web server is running and starts at boot",
+      "args": {
+        "unit": "httpd"
+      }
+    },
+    {
+      "id": "firewall",
+      "type": "rhcsa_selinux_firewall",
+      "label": "The firewall lets port {port} in",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "enforcing",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing, now and after a restart",
+      "args": {
+        "mode": "enforcing"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Label a port for the web server",
+    "Open a port in the firewall for good"
+  ],
+  "hints": [
+    "Start with why the service failed. Its status and the journal say what it could not do.",
+    "SELinux labels ports. The web server may only listen on ports labelled for it.",
+    "semanage port -l shows which ports are for http. firewall-cmd --permanent keeps a rule.",
+    "sudo semanage port -a -t http_port_t -p tcp {port}, start httpd, then add {port}/tcp to the firewall permanently and reload."
+  ],
+  "rootCause": "Port {port} had no web label, so the server could not take it. The firewall did not allow it either.",
+  "takeaways": [
+    "Permission denied while binding a port is often SELinux.",
+    "Prove it: restart the service, then check ss -tlnp, curl and firewall-cmd --permanent --list-all."
+  ],
+  "cause": "SELinux does not allow the web server on that port",
+  "solution": [
+    "sudo semanage port -a -t http_port_t -p tcp {port}",
+    "sudo systemctl enable --now httpd",
+    "sudo firewall-cmd --permanent --add-port={port}/tcp",
+    "sudo firewall-cmd --reload"
+  ]
+}

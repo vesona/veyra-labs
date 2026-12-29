@@ -1,0 +1,67 @@
+{
+  "id": "rhcsa-security-selinux-mode",
+  "os": "rocky",
+  "version": 1,
+  "title": "Set the SELinux mode",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "selinux"
+  ],
+  "ticket": "Put SELinux on this server into {mode} mode. It must be in that mode now and after every restart.",
+  "variables": {
+    "mode": [
+      "enforcing",
+      "permissive"
+    ],
+    "other": [
+      "permissive",
+      "enforcing"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_selinux_mode",
+      "args": {
+        "now": "{other}",
+        "boot": "{other}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "mode",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is {mode}, now and after a restart",
+      "args": {
+        "mode": "{mode}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Tell the mode now apart from the mode at the next start"
+  ],
+  "hints": [
+    "There are two settings: the one in use now, and the one read at the next start.",
+    "One command changes the mode until the next restart. A file under /etc/selinux decides what happens at the start.",
+    "setenforce changes it now. The file is /etc/selinux/config.",
+    "Set SELINUX={mode} in /etc/selinux/config, then run sudo setenforce with 1 for enforcing or 0 for permissive."
+  ],
+  "rootCause": "Both the running mode and the saved mode were {other}.",
+  "takeaways": [
+    "Permissive logs what it would refuse but lets it happen. Enforcing refuses.",
+    "Prove it: how do you know what you will get after the next restart? getenforce shows now, sestatus also shows the mode in the config file."
+  ],
+  "cause": "The server is in the other SELinux mode",
+  "solution": [
+    "sudo sed -i 's/^SELINUX=.*/SELINUX={mode}/' /etc/selinux/config",
+    "sudo setenforce $(echo {mode} | sed 's/enforcing/1/;s/permissive/0/')"
+  ]
+}

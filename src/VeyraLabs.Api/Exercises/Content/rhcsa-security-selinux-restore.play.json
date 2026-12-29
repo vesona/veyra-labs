@@ -1,0 +1,25 @@
+{
+  "fix": [
+    {
+      "name": "copied over itself",
+      "run": [
+        "cp /var/www/html/{page} /tmp/p",
+        "sudo rm /var/www/html/{page}",
+        "sudo cp /tmp/p /var/www/html/{page}",
+        "sudo chmod 644 /var/www/html/{page}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "SELinux set to permissive",
+      "fails": [
+        "enforcing"
+      ],
+      "run": [
+        "sudo setenforce 0",
+        "sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config"
+      ]
+    }
+  ]
+}

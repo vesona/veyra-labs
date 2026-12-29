@@ -1,0 +1,101 @@
+{
+  "id": "rhcsa-security-selinux-restore",
+  "os": "rocky",
+  "version": 1,
+  "title": "One page is refused",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "selinux",
+    "log-analysis"
+  ],
+  "ticket": "A colleague wrote {page} and put it on the website. It answers 403 Forbidden, while the rest of the site works. Make http://localhost/{page} show the page. SELinux stays enforcing.",
+  "variables": {
+    "page": [
+      "report.html",
+      "news.html",
+      "prices.html"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_selinux_web",
+      "args": {
+        "root": "/var/www/html",
+        "port": "80"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_moved",
+      "args": {
+        "root": "/var/www/html",
+        "page": "{page}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "page",
+      "type": "rhcsa_selinux_page",
+      "label": "http://localhost/{page} shows the page, also after a relabel",
+      "args": {
+        "root": "/var/www/html",
+        "port": "80",
+        "page": "{page}"
+      }
+    },
+    {
+      "id": "enforcing",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing, now and after a restart",
+      "args": {
+        "mode": "enforcing"
+      },
+      "collateral": true
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_selinux_unit",
+      "label": "The web server is running and starts at boot",
+      "args": {
+        "unit": "httpd"
+      },
+      "collateral": true
+    },
+    {
+      "id": "closed",
+      "type": "rhcsa_selinux_closed",
+      "label": "Nothing in /var/www/html can be changed by everybody",
+      "args": {
+        "root": "/var/www/html"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Find a refusal in the audit log",
+    "Put the expected label back"
+  ],
+  "hints": [
+    "The file permissions allow reading. Something else refuses, and it writes down what it refused.",
+    "Compare the label of this file with the labels of the files around it.",
+    "sudo ausearch -m avc -ts recent shows the refusal and ls -Z shows the labels. One tool puts back the label a path should have.",
+    "sudo restorecon -v /var/www/html/{page}"
+  ],
+  "rootCause": "The page was made elsewhere and moved in. A moved file keeps its label, and the web server may not read that one.",
+  "takeaways": [
+    "A copy gets the label of where it lands. A moved file keeps its own.",
+    "Prove it: would it still work after a relabel? restorecon -Rnv /var/www/html should report nothing."
+  ],
+  "cause": "A moved file kept the label of the place it came from",
+  "solution": [
+    "sudo restorecon -v /var/www/html/{page}"
+  ]
+}

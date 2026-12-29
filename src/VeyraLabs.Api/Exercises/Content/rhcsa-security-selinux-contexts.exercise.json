@@ -1,0 +1,76 @@
+{
+  "id": "rhcsa-security-selinux-contexts",
+  "os": "rocky",
+  "version": 1,
+  "title": "Read the labels of files and processes",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "selinux"
+  ],
+  "ticket": "An auditor wants two facts about the web server. Write the SELinux type of the folder /var/www/html into /home/student/folder-type.txt, and the SELinux type the running web server process has into /home/student/process-type.txt. The type is the part of a context that ends in _t.",
+  "operations": [
+    {
+      "op": "rhcsa_selinux_web",
+      "args": {
+        "root": "/var/www/html",
+        "port": "80"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "folder",
+      "type": "rhcsa_selinux_answer",
+      "label": "folder-type.txt holds the type of /var/www/html",
+      "args": {
+        "file": "/home/student/folder-type.txt",
+        "of": "/var/www/html"
+      }
+    },
+    {
+      "id": "process",
+      "type": "rhcsa_selinux_answer",
+      "label": "process-type.txt holds the type of the web server process",
+      "args": {
+        "file": "/home/student/process-type.txt",
+        "process": "httpd"
+      }
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_selinux_unit",
+      "label": "The web server is running and starts at boot",
+      "args": {
+        "unit": "httpd"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "List the context of a file and of a process"
+  ],
+  "hints": [
+    "The usual commands for listing files and processes have an option that adds the context.",
+    "A context reads user:role:type:level. Only the third part is asked for.",
+    "Look at ls with -Z for the folder itself, and ps with -Z for the processes.",
+    "ls -dZ /var/www/html and ps -eZ | grep httpd. Write the third field of each into its file."
+  ],
+  "rootCause": "SELinux puts a context on every file and process. The type is the part its rules are mostly about.",
+  "takeaways": [
+    "The type of a process and the type of a file decide together what is allowed.",
+    "Prove it: how would you check another file the same way? ls -Z, or stat -c %C."
+  ],
+  "cause": "Nothing is broken: an auditor needs the labels",
+  "solution": [
+    "echo httpd_sys_content_t > /home/student/folder-type.txt",
+    "echo httpd_t > /home/student/process-type.txt"
+  ]
+}

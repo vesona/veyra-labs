@@ -1,0 +1,31 @@
+{
+  "fix": [
+    {
+      "name": "with semanage",
+      "run": [
+        "sudo semanage boolean -m --on {switch}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "not saved",
+      "fails": [
+        "allowed"
+      ],
+      "run": [
+        "sudo setsebool {switch} on"
+      ]
+    },
+    {
+      "name": "too broad",
+      "fails": [
+        "allowed",
+        "narrow"
+      ],
+      "run": [
+        "sudo setsebool -P httpd_can_network_connect on"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": "rhcsa-security-selinux-boolean",
+  "os": "rocky",
+  "version": 1,
+  "title": "Allow one thing the web server needs",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "selinux",
+    "log-analysis"
+  ],
+  "ticket": "The web application on this server has to {need}. SELinux does not allow that yet. Allow exactly that, so that it stays allowed after every restart, without allowing more than asked.",
+  "variables": {
+    "need": [
+      "connect to a database on another server",
+      "send mail"
+    ],
+    "switch": [
+      "httpd_can_network_connect_db",
+      "httpd_can_sendmail"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "allowed",
+      "type": "rhcsa_selinux_boolean",
+      "label": "The web server may {need}, also after a restart",
+      "args": {
+        "name": "{switch}",
+        "value": "on"
+      }
+    },
+    {
+      "id": "narrow",
+      "type": "rhcsa_selinux_boolean",
+      "label": "The web server was not given every network connection",
+      "args": {
+        "name": "httpd_can_network_connect",
+        "value": "off"
+      },
+      "collateral": true
+    },
+    {
+      "id": "enforcing",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing, now and after a restart",
+      "args": {
+        "mode": "enforcing"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Find the right Boolean",
+    "Change a Boolean for good"
+  ],
+  "hints": [
+    "SELinux has ready-made switches for common needs. Each has a name and a short description.",
+    "List the switches with their descriptions and look for the ones about httpd.",
+    "semanage boolean -l lists them with descriptions. setsebool changes one, and one of its options makes the change permanent.",
+    "sudo setsebool -P {switch} on"
+  ],
+  "rootCause": "SELinux Booleans turn parts of the policy on and off. This one was off.",
+  "takeaways": [
+    "Without -P, setsebool changes only the running system.",
+    "Prove it: how do you see the saved value as well as the current one? semanage boolean -l shows (current, default)."
+  ],
+  "cause": "A SELinux Boolean that the application needs is off",
+  "solution": [
+    "sudo setsebool -P {switch} on"
+  ]
+}

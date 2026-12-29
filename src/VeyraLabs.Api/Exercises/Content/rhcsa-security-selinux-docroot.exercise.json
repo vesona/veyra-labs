@@ -1,0 +1,93 @@
+{
+  "id": "rhcsa-security-selinux-docroot",
+  "os": "rocky",
+  "version": 1,
+  "title": "A website in its own folder",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "selinux",
+    "log-analysis"
+  ],
+  "ticket": "The website was moved to /srv/{site}, and the web server is already pointed there. Visitors get an error instead of the page. Make http://localhost/ show it. The files stay in /srv/{site}, SELinux stays enforcing, and it must survive a relabel of the whole system.",
+  "variables": {
+    "site": [
+      "website",
+      "intranet",
+      "shop"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_selinux_web",
+      "args": {
+        "root": "/srv/{site}",
+        "port": "80"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "page",
+      "type": "rhcsa_selinux_page",
+      "label": "http://localhost/ shows the page, also after a relabel",
+      "args": {
+        "root": "/srv/{site}",
+        "port": "80"
+      }
+    },
+    {
+      "id": "enforcing",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing, now and after a restart",
+      "args": {
+        "mode": "enforcing"
+      },
+      "collateral": true
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_selinux_unit",
+      "label": "The web server is running and starts at boot",
+      "args": {
+        "unit": "httpd"
+      },
+      "collateral": true
+    },
+    {
+      "id": "closed",
+      "type": "rhcsa_selinux_closed",
+      "label": "Nothing in /srv/{site} can be changed by everybody",
+      "args": {
+        "root": "/srv/{site}"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Add a file context rule for a folder of your own"
+  ],
+  "hints": [
+    "Look for what was refused, and compare the label with that of the usual web folder.",
+    "The policy knows nothing about this folder. It needs to be told what belongs there, and then the files need their labels.",
+    "semanage fcontext adds a rule for a path pattern. man semanage-fcontext has examples. restorecon applies the rules.",
+    "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?' then sudo restorecon -Rv /srv/{site}"
+  ],
+  "rootCause": "Files under /srv have a general label that the web server may not read.",
+  "takeaways": [
+    "chcon changes a label until the next relabel. A rule added with semanage fcontext lasts.",
+    "Prove it: what would a full relabel do to your files? restorecon -Rnv /srv/{site} should report nothing."
+  ],
+  "cause": "The site folder does not have a web content label",
+  "solution": [
+    "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?'",
+    "sudo restorecon -Rv /srv/{site}"
+  ]
+}

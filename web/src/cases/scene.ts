@@ -24,6 +24,7 @@ import { settle, flicker, snug, typists, unseen } from '../stage/stage'
 import { audit } from '../stage/audit'
 import { createPlayer } from '../places/player'
 import { driven, takeTurn } from '../places/drive'
+import { touchControls } from '../places/touch'
 import type { Thing } from '../places/things'
 import { mover, type Actor } from '../places/actors'
 import type { Evidence, Place, Visit } from './types'
@@ -185,11 +186,13 @@ export function createCaseScene(host: HTMLElement, place: Place, items: Evidence
   let dragging = false
   const smooth = evenTurn(look)
   const move = (e: PointerEvent) => {
-    if (paused || !(locked() || dragging) || wild(e)) return
+    // Fingers are looked after in places/touch.ts.
+    if (e.pointerType === 'touch' || paused || !(locked() || dragging) || wild(e)) return
     if (feel.evenMouse && locked()) reports(e, smooth.add)
     else look(e.movementX, e.movementY)
   }
-  const down = () => {
+  const down = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') return
     // A click in the room takes the keys back from whatever had them.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     if (paused) return
@@ -240,8 +243,8 @@ export function createCaseScene(host: HTMLElement, place: Place, items: Evidence
   /** What can be read from where the eye is now: the nearest thing under the middle of the view, within reach. */
   /** A spot with nothing to see at it just now, such as where somebody stands only some of the time. */
   let away: string | undefined
-  const aimAt = () => {
-    ray.setFromCamera(ahead, camera)
+  const aimAt = (point = ahead) => {
+    ray.setFromCamera(point, camera)
     let best: Aimed | undefined, far = 2.6
     for (const { item, box } of boxes) {
       if (item.id === away) continue
@@ -257,6 +260,13 @@ export function createCaseScene(host: HTMLElement, place: Place, items: Evidence
     }
     return best
   }
+  // A tap uses the thing under it, within the same reach as what is aimed at; the Use button, what is aimed at.
+  const touch = touchControls(host, renderer.domElement, { still: () => paused || pause.held || pause.lost, look, use: (at) => {
+    if (!at) { if (aimed) take(aimed); return }
+    const area = renderer.domElement.getBoundingClientRect()
+    const found = aimAt(new THREE.Vector2((at.x - area.left) / area.width * 2 - 1, 1 - (at.y - area.top) / area.height * 2))
+    if (found) take(found)
+  } })
   /** Stands the eye somewhere a walker can get to and from which this can be read. False if there is no such place. */
   const see = (id: string) => {
     const item = boxes.find((b) => b.item.id === id)?.item
@@ -400,6 +410,7 @@ export function createCaseScene(host: HTMLElement, place: Place, items: Evidence
     frame.visible = !!best && !paused && !eyeAt && feel.aimOutline
     if (best) frame.box.copy(outline(boxes.find((b) => b.item === best)!.box))
     if (best !== aimed) { aimed = best; on.aim(best) }
+    touch.frame(!!aimed)
     // Nothing is painted that a whole screen lies over.
     if (!covered && due()) {
       const shadows = renderer.shadowMap.needsUpdate
@@ -463,6 +474,7 @@ export function createCaseScene(host: HTMLElement, place: Place, items: Evidence
       renderer.setAnimationLoop(null)
       window.clearTimeout(reaction)
       sound.dispose()
+      touch.dispose()
       stage.dispose()
       finish?.dispose()
       resize.disconnect()

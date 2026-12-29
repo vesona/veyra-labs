@@ -4,6 +4,7 @@
  * See docs/placement.md.
  */
 import { keyName } from '../places/feel'
+import { fingers } from '../places/touch'
 import * as THREE from 'three'
 import { Kit, type Surface } from '../night/kit'
 import { pieces } from '../places/loose'
@@ -458,11 +459,19 @@ export function settle(scene: THREE.Scene, host?: HTMLElement) {
 
   // The one line that says what can be picked up.
   const label = host && live.size ? document.createElement('div') : undefined
+  /** The camera as last drawn, for a press on the label. */
+  let eye: THREE.Camera | undefined
   if (label && host) {
     label.className = 'pointer-events-none absolute bottom-24 left-1/2 -translate-x-1/2 rounded-md bg-black/60 px-3 py-1 text-sm text-white'
     label.hidden = true
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative'
     host.append(label)
+    // A finger has no F key, so the line itself is what is pressed.
+    if (fingers()) {
+      label.classList.replace('pointer-events-none', 'pointer-events-auto')
+      label.classList.add('z-10', 'border', 'border-white/40', 'py-3', 'font-semibold')
+      label.addEventListener('click', () => { if (eye) running.key('f', eye) })
+    }
   }
   const ray = new THREE.Raycaster(), middle = new THREE.Vector2(), hit = new THREE.Vector3(), box = new THREE.Box3()
   const forward = new THREE.Vector3()
@@ -508,6 +517,7 @@ export function settle(scene: THREE.Scene, host?: HTMLElement) {
     /** Every frame. Says how many loose things were drawn again. */
     update(seconds: number, camera: THREE.Camera, renderer: THREE.WebGLRenderer, busy = false) {
       debug?.update()
+      eye = camera
       if (!physics) return 0
       if (physics.holding()) {
         if (busy) physics.release()
@@ -528,7 +538,8 @@ export function settle(scene: THREE.Scene, host?: HTMLElement) {
       aimed = busy || physics.holding() ? undefined : look(camera)
       const name = aimed && (aimed.spec.name ?? aimed.spec.id)
       label.hidden = busy || (!name && !physics.holding())
-      const text = physics.holding() ? `${keyName('f')} · put down` : !name ? '' : physics.tipped(aimed!.spec.id) ? `${keyName('e')} · stand up ${name}` : `${keyName('f')} · pick up ${name}`
+      const how = (key: 'e' | 'f') => fingers() ? 'Tap to' : `${keyName(key)} ·`
+      const text = physics.holding() ? `${how('f')} put down` : !name ? '' : physics.tipped(aimed!.spec.id) ? `${how('e')} stand up ${name}` : `${how('f')} pick up ${name}`
       if (label.textContent !== text) label.textContent = text
       return moved.length
     },

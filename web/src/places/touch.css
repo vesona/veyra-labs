@@ -10,7 +10,7 @@
 
 /* Keys mean nothing to a finger. */
 @media (pointer: coarse) {
-  main:has(.room-host) kbd { display: none; }
+  main:has(.room-host) kbd, main:has(.night-hud) kbd { display: none; }
 }
 
 @media (pointer: coarse) {

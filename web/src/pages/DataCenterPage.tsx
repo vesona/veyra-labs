@@ -1,4 +1,4 @@
-import { fingers } from '../places/touch'
+import { fingers, keyAfter } from '../places/touch'
 import { Aimed, useAim } from '../places/aim'
 import { keyName, keyOf, everyBeat, roomKeys, pause, notebookName } from '../places/feel'
 import { screen, useScreen } from '../places/screen'
@@ -396,7 +396,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
             </div>
             <TaskCard task={{
               goal: 'Keep the servers and their data safe until the morning shift arrives.',
-              next: night.state.night.ringing ? `Answer the phone (${keyName('p')}).` : goingTo ? walk(goingTo) : 'Check the alerts at the control desk, then deal with the most urgent one.',
+              next: night.state.night.ringing ? `Answer the phone${keyAfter('p')}.` : goingTo ? walk(goingTo) : 'Check the alerts at the control desk, then deal with the most urgent one.',
               careful: 'The shop depends on these servers. Read before you change anything.',
               missed: night.state.night.missed?.map((id) => ({ from: CALLS[id].from, why: CALLS[id].says, back: () => { keep((was) => shift.callBack(was, id)); setOpen('phone') } })),
             }} />
@@ -405,7 +405,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
         </>
       )}
       {running && <RoomMenu title={title} open={!!open} locked={locked} notebook={() => setOpen('desk')} bookName="Jobs"
-        task={{ goal: 'Keep the servers and their data safe until the morning shift arrives.', next: night?.state.night.ringing ? `Answer the phone (${keyName('p')}).` : goingTo ? walk(goingTo) : 'Check the alerts at the control desk, then deal with the most urgent one.', careful: 'The shop depends on these servers. Read before you change anything.' }} />}
+        task={{ goal: 'Keep the servers and their data safe until the morning shift arrives.', next: night?.state.night.ringing ? `Answer the phone${keyAfter('p')}.` : goingTo ? walk(goingTo) : 'Check the alerts at the control desk, then deal with the most urgent one.', careful: 'The shop depends on these servers. Read before you change anything.' }} />}
       {(open === 'desk' || open === 'brief') && (
         <Panel label="Job list" className={`${sheet} w-[min(38rem,94%)]`}>
           <h2 className="font-serif text-xl font-semibold">Jobs on the floor</h2>

@@ -39,6 +39,16 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
 - **Measured.** Nothing on frame rate. With no controller plugged in, a place does one empty check a frame.
 - **Where.** `web/src/places/pad/`.
 
+### Fingers walk the same way the controller does (unreleased)
+
+- **Problem.** A tablet has no keys or mouse, so the 3D places could not be walked.
+- **Chosen.** `places/touch.ts` draws a stick and a Use button over the room. The stick writes to `places/drive.ts`,
+  like a controller, so each kind of room needs only a few lines. It shows where the main pointer is a finger, or from
+  the first touch. The night office already looked and took taps by touch, so it only gets the stick and the button.
+- **Trade-off.** No running by touch. A sentence that names a key has to say something else on a tablet
+  (`fingers()`, `keyAfter()`).
+- **Where.** `web/src/places/touch.ts`, `touch.css`, `components/TouchKeys.tsx`.
+
 ### The controller also works the ordinary pages (unreleased)
 
 - **Problem.** It was only read inside a 3D place, so reaching one still needed a mouse.

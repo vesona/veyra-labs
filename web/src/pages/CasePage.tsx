@@ -35,6 +35,7 @@ import { Desktop, type Program } from '../screens/Desktop'
 import { Graded, PowerShell, ServerScreen, TryIt, newConsole } from './CaseMachine'
 import Arrival from '../places/Arrival'
 import { places } from '../places/list'
+import { fingers, keyAfter } from '../places/touch'
 
 // Only the computer in the clinic needs it, so it is fetched when someone sits down there.
 const ServerDesktop = lazy(() => import('../cases/ServerDesktop').then((m) => ({ default: m.ServerDesktop })))
@@ -239,10 +240,10 @@ function Room({ story }: { story: Case }) {
   const next = () => {
     if (done) return 'Done. Nothing else is needed here.'
     const how = job && site ? verdict(job, site) : undefined
-    if (how === 'unsafe') return `It works, but it is not safe yet. Check your fix on the phone (${keyName('p')}) to see why.`
-    if (log.steps?.length) return `Not done yet. Try it from the laptop in the consulting room, or check your fix on the phone (${keyName('p')}) to see what is missing.`
+    if (how === 'unsafe') return `It works, but it is not safe yet. Check your fix on the phone${keyAfter('p')} to see why.`
+    if (log.steps?.length) return `Not done yet. Try it from the laptop in the consulting room, or check your fix on the phone${keyAfter('p')} to see what is missing.`
     if (job === 'starter') return 'Read the form at the front desk, make the account at the server, then set up the laptop.'
-    if (!story.questions.length) return `Find the fault, fix it, then check your work on the phone (${keyName('p')}).`
+    if (!story.questions.length) return `Find the fault, fix it, then check your work on the phone${keyAfter('p')}.`
     if (found.length < story.enough && !solved) return 'Find out what is wrong. Read the notes, screens and printouts in the rooms, and talk to people.'
     if (!solved) return 'Say what you think is wrong, in the notebook (Tab).'
     return 'Fix it at the server in the records room, then try it from the laptop in the consulting room.'
@@ -321,7 +322,7 @@ function Room({ story }: { story: Case }) {
           <span aria-hidden className="crosshair pointer-events-none absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/80" />
           <Shown at={aim}>{(aim) => aim && <p className="pointer-events-none absolute top-[calc(50%+11rem)] left-1/2 -translate-x-1/2 border border-line bg-surface/92 px-3 py-1.5 text-sm font-semibold whitespace-nowrap"><kbd>{keyName('e')}</kbd> {'deed' in aim || 'who' in aim ? aim.name : `Read: ${aim.name}`}</p>}</Shown>
           {said && <p role="status" className="pointer-events-none absolute top-[calc(50%+8rem)] left-1/2 w-max max-w-[92%] -translate-x-1/2 bg-surface/92 px-3 py-1.5 text-sm">{said}</p>}
-          {!locked && <p className="click-to-look [body:has([data-graphics-notice])_&]:hidden pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 bg-surface/80 px-3 py-1 text-sm whitespace-nowrap text-muted">Click to look around</p>}
+          {!locked && <p className="click-to-look [body:has([data-graphics-notice])_&]:hidden pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 bg-surface/80 px-3 py-1 text-sm whitespace-nowrap text-muted">{fingers() ? 'Drag to look around' : 'Click to look around'}</p>}
           <div className="absolute top-4 right-4 flex gap-2">
             {room.button}
           </div>
@@ -331,7 +332,7 @@ function Room({ story }: { story: Case }) {
         <Sheet label="The call" title={story.title}>
           <p>{story.brief}</p>
           <p className="text-sm">{Object.values(cases).filter((c) => c !== story).map((c) => <Link key={c.title} to={`/case/${c.exercise?.id ?? c.id}`} className="link block">Also at {place.name.toLowerCase()}: {c.title}</Link>)}</p>
-          <p className="text-sm text-muted">If something gets an outline when you look at it, you can read or use it. You can talk to people too, and {keyName('p')} opens your phone. {story.questions.length ? `Read at least ${story.enough} things, then say what you think is wrong in the notebook.` : 'The work is done at the server and on the laptop.'}</p>
+          <p className="text-sm text-muted">If something gets an outline when you look at it, you can read or use it. You can talk to people too, and {fingers() ? 'the Phone button' : keyName('p')} opens your phone. {story.questions.length ? `Read at least ${story.enough} things, then say what you think is wrong in the notebook.` : 'The work is done at the server and on the laptop.'}</p>
           <Button onClick={() => setOpen(undefined)}>Go in</Button>
         </Sheet>
       )}

@@ -26,6 +26,7 @@ import { ride } from '../places/ride'
 import { things } from '../night/things'
 import { useServer, type Server } from '../night/useServer'
 import Arrival from '../places/Arrival'
+import { fingers, keyAfter } from '../places/touch'
 
 export default function NightPage() {
   const { prefs, set } = usePrefs()
@@ -292,7 +293,7 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
   const tagless = locked || phone
   const room = useRoomMenu({
     title: 'Wren House Operations Room', open: input === 'screen' || input === 'phone' || printed || lost, locked, onResume: resume,
-    task: { goal: headline(servers, weather), next: down.length ? `Walk to a server that needs you and open its terminal (${keyName('e')}). ${keyName('p')} opens your phone.` : 'Nothing is waiting. Look around, or leave the room.' },
+    task: { goal: headline(servers, weather), next: down.length ? `Walk to a server that needs you and open its terminal${keyAfter('e')}. ${fingers() ? 'The Phone button' : keyName('p')} opens your phone.` : 'Nothing is waiting. Look around, or leave the room.' },
     extra: [
       { group: 'Picture', rows: (<>
         <label className="flex min-h-12 items-center justify-between gap-4 border-b border-line py-2"><span className="text-base">Marks on usable things</span>
@@ -454,7 +455,7 @@ function Office({ servers, open, covered, focus, still, drawer, quality, fps, on
       )}
       {ready && mouse && input === 'paused' && walking && !room.up && (
         <p role="status" className="click-to-look [body:has([data-graphics-notice])_&]:hidden pointer-events-none absolute top-[58%] left-1/2 -translate-x-1/2 border border-line bg-surface/90 px-3 py-1.5 text-center text-sm font-semibold whitespace-nowrap">
-          {look === 'refused' ? 'The browser did not give up the mouse. Click again, or drag to look.' : 'Click to look around'}
+          {look === 'refused' ? 'The browser did not give up the mouse. Click again, or drag to look.' : fingers() ? 'Drag to look around' : 'Click to look around'}
         </p>
       )}
       {failure && <div className="absolute inset-x-5 top-5"><Alert>{failure}</Alert><Button size="sm" variant="secondary" className="mt-2" onClick={onPlain}>Use the plain view</Button></div>}

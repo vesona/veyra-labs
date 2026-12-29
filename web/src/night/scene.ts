@@ -3,6 +3,7 @@ import { evenTurn, reports } from '../places/evenTurn'
 import { feel, keyOf, pause } from '../places/feel'
 import { createPlayer } from '../places/player'
 import { takeTurn } from '../places/drive'
+import { fingers, touchControls } from '../places/touch'
 import { inUse } from '../places/inUse'
 import * as THREE from 'three'
 import { audit } from '../stage/audit'
@@ -417,6 +418,8 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
   }
   let refused = 0
   const lock = async () => {
+    // A finger has no mouse to take.
+    if (fingers()) return
     const canvas = renderer.domElement
     try {
       // Raw movement is steadier; not every browser or mouse has it.
@@ -443,6 +446,9 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
   renderer.domElement.addEventListener('pointermove', move)
   renderer.domElement.addEventListener('pointerdown', press)
   renderer.domElement.addEventListener('pointerup', click)
+
+  // Looking and tapping by touch are already above; a finger only needs the stick and the Use button.
+  const touch = touchControls(host, renderer.domElement, { still: () => !walking || taken || pause.held || pause.lost, use: () => { if (aimed) act(aimed) } })
 
   // ---- picture ----
   const { composer, wet, occlusion, grade } = buildPasses(renderer, scene, camera, night, time)
@@ -695,6 +701,7 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
     timer.update(stamp)
     if (!ready) return
     const real = timer.getDelta()
+    touch.frame(!!aimed)
     if (hidden) { smooth.clear(); return }
     // Behind the menu no time passes and nothing moves. A changed setting or size is drawn once. The clock above is
     // still read, so that the time spent here is not caught up afterwards.
@@ -808,6 +815,7 @@ export function createNightScene(host: HTMLElement, options: Options): NightScen
     still: (next) => { still = next; if (next) { outside.flash.value = 0; moon.intensity = night.moonPower } },
     dispose: () => {
       keep()
+      touch.dispose()
       window.removeEventListener('pagehide', keep)
       document.removeEventListener('pointerlockchange', looking)
       document.removeEventListener('visibilitychange', visibility)

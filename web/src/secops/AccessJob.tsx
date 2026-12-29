@@ -37,6 +37,7 @@ import { clock, faces, Talk, useRing, Wire } from './live'
 import { accessSpots, type Spot } from './story'
 import { SiteLog } from './Tools'
 import Arrival from '../places/Arrival'
+import { keyAfter } from '../places/touch'
 
 const KEY = 'veyralabs.secops.access'
 type Saved = { world: World; calm: World; logs: Record<string, string[]> }
@@ -220,7 +221,7 @@ export default function AccessJob() {
   const missed = missedCalls(world)
   const task: Task = {
     goal: 'Let Ibrahim, and nobody else, reach the server STO-RDS01 by remote desktop from home.',
-    next: !picked ? `Answer the ringing phone (${keyName('p')}).`
+    next: !picked ? `Answer the ringing phone${keyAfter('p')}.`
       : world.holds.inside ? 'Somebody from outside is on STO-RDS01. Get them off and stop them coming back.'
         : world.site.firewall.forwards[0].from === 'any' ? 'Remote desktop is open to everyone. At the firewall, let only Ibrahim’s home address in.'
         : !now[0].ok || !now[1].ok ? 'Find Ibrahim’s home address, then let only that address in at the firewall in the rack room.'

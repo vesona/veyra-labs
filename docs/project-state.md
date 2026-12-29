@@ -25,6 +25,12 @@ passed on Windows.
   works from 0.6.4 on. Rehearsed on Linux and Windows (`node tools/update-rehearsal.mjs`); the first real update will
   be to the release after 0.6.4.
 
+## For 0.6.5, not released
+
+- **Touch controls** in the 3D places: a stick, drag to look, tap or Use, and terminal keys. Tried only as an emulated
+  tablet with software graphics, not on a real one.
+- With a controller, B now closes the lab partner before it goes back a page. Not tried with a real controller.
+
 ## Next, in order
 
 1. Your own laptop: you work from it and connect to servers (SSH for Linux, Remote Desktop or PowerShell remoting for

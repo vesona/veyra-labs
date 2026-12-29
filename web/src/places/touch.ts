@@ -4,10 +4,14 @@
  * does (drive.ts), so every walked place already reads it.
  */
 import { drive, rest } from './drive'
+import { keyName } from './feel'
 import './touch.css'
 
 /** True where the main pointer is a finger. */
 export const fingers = () => matchMedia('(pointer: coarse)').matches
+
+/** " (P)" after something that has a key. A finger has none to be told about. */
+export const keyAfter = (key: string) => fingers() ? '' : ` (${keyName(key)})`
 
 /** How far the stick travels in pixels, and how far of that before it counts. */
 const REACH = 48, DEAD = 14

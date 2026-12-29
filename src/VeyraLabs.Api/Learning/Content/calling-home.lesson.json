@@ -14,15 +14,15 @@
     {
       "title": "Why the names matter",
       "text": [
-        "Before a program can reach a server it usually asks DNS for its address. A network monitor such as **Zeek** records each question: the time, the machine that asked, and the name in the `query` field.",
+        "Before a program can reach a server it usually asks DNS for its address. A network monitor such as **Zeek** records the DNS questions it can see: the time, the address that sent the question, and the name in the `query` field. It can miss questions, for example when DNS is encrypted.",
         "Even when the connection itself is encrypted, the name that was asked for is often still visible."
       ]
     },
     {
       "title": "Timing",
       "text": [
-        "People are irregular. A program on a timer is not: the same name every ten minutes, at night, with nobody signed in. Sort one machine's queries for one name by time and look at the gaps.",
-        "Real tools often add a little random delay, so expect the gaps to be close, not identical."
+        "People are irregular. A program on a timer is not: the same name every ten minutes, at night, with nobody signed in. Sort one machine's queries for one name by time and look at the gaps. A computer can remember an answer for a while, so the gaps in the log can be longer than the program's real timer.",
+        "Many attack tools add a random delay, called jitter. It can be small or large, so the gaps may be close or quite uneven. Uneven gaps do not prove a program is harmless."
       ]
     },
     {
@@ -42,7 +42,7 @@
         "The mailbox",
         "The disk usage report"
       ],
-      "why": "A network monitor records each DNS query."
+      "why": "A network monitor such as Zeek writes the DNS questions it sees to its DNS log."
     },
     {
       "id": "rhythm",

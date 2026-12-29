@@ -1,5 +1,10 @@
 # What's new
 
+## Not released yet
+
+- Anthropic is now reached through Claude's own API, for better answers from the lab partner, the reviews and the
+  explanations. It says plainly when a key is wrong, credit has run out or you are asking too fast.
+
 ## 0.6.5 (2026-12-29, pre-release)
 
 - Three jobs on JSON, YAML and SQL, two lessons on them, and `jq` and `sqlite3` on the simulated server.

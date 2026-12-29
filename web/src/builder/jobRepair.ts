@@ -84,7 +84,7 @@ export const repair: Job = {
     step('Everyone is online', 'No internet', offline, 'internet',
       'Follow the path one hop at a time: computer, switch port, the switch’s port to the router, router, provider.',
       'Note who has no internet, and what address each one has.',
-      ['Look at each computer’s address. 169.254 means nothing answered it.',
+      ['Look at each computer’s address. 169.254 means nothing answered it. No address at all means no link.',
         'Walk the path to the provider and check each cable and each port on the way.',
         'Check the Cables list on the router. Then, on the switch, read show running-config for the port each cable ends in, and compare it with what that cable has to carry.']),
     step('The visitor is kept apart', 'Sees the office', mixed, 'printer',

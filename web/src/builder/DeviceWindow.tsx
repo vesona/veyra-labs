@@ -84,7 +84,7 @@ function Desk({ w, id }: { w: Wired; id: string }) {
   return <>
     <Part title="IP address">
       <p className="font-mono text-lg">{address?.ip ?? 'none'}</p>
-      <p className="text-muted">{!address ? 'No cable, so no network.' : address.net ? `Given by the router. Gateway ${address.net.ip}.` : 'No DHCP server answered, so it gave itself this address (169.254).'}</p>
+      <p className="text-muted">{!linkAt(w, id, 1) ? 'No cable, so no network.' : !address ? 'The cable is in, but there is no link, as if it were unplugged. Look at the port at its other end.' : address.net ? `Given by the router. Gateway ${address.net.ip}.` : 'No DHCP server answered, so it gave itself this address (169.254).'}</p>
     </Part>
     <Part title="Ping: can it reach?">
       <form onSubmit={ping} className="flex gap-2">

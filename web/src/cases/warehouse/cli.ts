@@ -62,6 +62,10 @@ function tree(site: Site) {
   })]
 }
 
+/** Which maker the warehouse's hardware addresses belong to. Other sites have none of these. */
+const makers = (site: Site) => Object.values(site.devices).some((d) => d.mac.includes('.4b'))
+  ? ['Makers: 4b10 stock kit, 4b20 guest Wi-Fi, 4b30 cameras, 4b00 router.'] : []
+
 const HELP: Record<Mode['at'], string[]> = {
   exec: ['configure terminal', 'show interfaces status', 'show vlan brief', 'show mac address-table', 'show port-security', 'show spanning-tree', 'show running-config', 'show startup-config', 'write memory', 'reload'],
   config: ['interface gi0/3            (or: interface range gi0/5-6)', 'spanning-tree vlan 1-4094', 'vlan 40', 'no vlan 40', 'exit', 'end'],
@@ -107,7 +111,7 @@ export function run(before: Site, mode: Mode, line: string): { site: Site; mode:
       return done(before, mode, ['VLAN   MAC address      Port', ...sw.running.ports.flatMap((p, i) => {
         const there = inPort(before, i + 1)
         return there && portUp(before, i + 1) ? [`${String(p.mode === 'trunk' ? 'trunk' : p.vlan).padEnd(7)}${there.mac}   Gi0/${i + 1}`] : []
-      }), 'Makers: 4b10 stock kit, 4b20 guest Wi-Fi, 4b30 cameras, 4b00 router.'])
+      }), ...makers(before)])
     }
     if (match(words, 'show spanning-tree')) return done(before, mode, tree(before))
     if (match(words, 'show port-security')) {

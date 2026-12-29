@@ -172,9 +172,17 @@ export function gatewayOf(w: Wired, id: string, saved = false) {
 
 export type Address = { ip: string; /** The network that gave it. Left out, the device made the address up. */ net?: Network }
 
-/** A computer or printer's address: the router's, or else one it made up for itself. None without a cable. */
+/** Whether a device's cable is alive: plugged in, and the switch port at its far end is on. A port that is off gives no link. */
+export function lit(w: Wired, id: string, saved = false) {
+  const link = linkAt(w, id, 1)
+  if (!link) return false
+  const far = farEnd(link, id, 1), sw = node(w, far.node).sw
+  return !sw || (saved ? sw.startup : sw.running).ports[far.port - 1].up
+}
+
+/** A computer or printer's address: the router's, or else one it made up for itself. None without a link. */
 export function addressOf(w: Wired, id: string, saved = false): Address | undefined {
-  if (!linkAt(w, id, 1)) return
+  if (!lit(w, id, saved)) return
   const net = gatewayOf(w, id, saved)?.net
   const hosts = w.nodes.filter((n) => n.kind === 'pc' || n.kind === 'printer')
   const at = hosts.findIndex((n) => n.id === id)
@@ -211,8 +219,8 @@ export function travel(w: Wired, router: string, to: string): { router: string; 
 
 /** The cables a connection runs over, or nothing when it does not get through. `to` is a device or `internet`. */
 export function reach(w: Wired, from: string, to: string, saved = false): string[] | undefined {
-  if (!linkAt(w, from, 1)) return
-  const a = addressOf(w, from, saved)!
+  const a = addressOf(w, from, saved)
+  if (!a) return
   if (to === 'internet') {
     const way = gatewayOf(w, from, saved)
     if (!a.net || !way || !allowed(w, a.net.name, 'Internet')) return

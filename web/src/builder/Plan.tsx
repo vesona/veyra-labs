@@ -47,7 +47,7 @@ function status(w: Wired, n: Node): string {
     return vlans > 1 ? `${vlans} VLANs` : 'ready as it is'
   }
   const address = addressOf(w, n.id)
-  return !address ? 'no cable' : address.net ? address.ip : 'cable in, no address yet'
+  return !linkAt(w, n.id, 1) ? 'no cable' : !address ? 'cable in, no link' : address.net ? address.ip : 'cable in, no address yet'
 }
 
 /** What the button on a device says. The provider's socket has nothing behind it to open. */

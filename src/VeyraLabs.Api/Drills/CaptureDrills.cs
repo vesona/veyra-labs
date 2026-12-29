@@ -97,7 +97,7 @@ static class CaptureDrills
     {
         string[] meanings =
         [
-            "Nothing is listening on that UDP port",
+            "That UDP port is closed on the target",
             "A router has no route to that network",
             "A filter is set to refuse the packet",
             "The packet ran out of hops on the way",
@@ -118,7 +118,7 @@ static class CaptureDrills
         };
         var why = which switch
         {
-            0 => $"The message comes from {target} itself: the packet arrived, and no program was taking it on that port.",
+            0 => $"The message comes from {target} itself: the packet arrived, and no program was taking it on that port. Some firewalls send this same message when they refuse a packet, so check the firewall there too.",
             1 => "Net unreachable comes from a router that has no route to the destination's network.",
             2 => "Admin prohibited means the packet was refused on purpose by a filtering rule.",
             _ => "Each router takes one off the time to live. The router that reaches zero drops the packet and says so. Traceroute relies on this, and a routing loop causes it too.",

@@ -170,7 +170,7 @@ function Row({ event, marked, open, toggle, addTerm, around, jump, actions, lead
         <td className="py-1 pr-3">
           <button type="button" aria-expanded={open} onClick={toggle} className="flex w-full cursor-pointer items-start gap-1 text-left hover:text-accent">
             <Icon size={14} aria-hidden className="mt-0.5 shrink-0" />
-            <span className={open ? 'break-words' : 'truncate'}>{event.summary}</span>
+            <span className={cn('min-w-0 break-words', !open && 'line-clamp-2')}>{event.summary}</span>
           </button>
         </td>
       </tr>

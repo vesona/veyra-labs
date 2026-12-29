@@ -80,6 +80,10 @@ export type Prefs = {
   partnerShortcut: 'j' | '.' | 'off'
   terminalLineHeight: number
   problemLevel: number
+  /** The RHCSA study plan, as year-month-day. Empty when not set. */
+  studyStart: string
+  examDate: string
+  studyHours: number
   hideSolved: boolean
   /** The two optional lists on Today. */
   todayChoices: boolean

@@ -182,7 +182,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
 
     /// <summary>
     /// Reviews that are due and what the learner's work calls for come first. Then questions not yet tried, the ones
-    /// shown longest ago first and easier before harder, so the whole bank is gone through. Those not yet due come
+    /// shown longest ago first, then by study day and easier before harder, so the whole bank is gone through. Those not yet due come
     /// last, so there is always something to practice.
     /// </summary>
     private List<Candidate> Best(IEnumerable<Candidate> pool, int count)
@@ -192,7 +192,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
         var now = DateTimeOffset.UtcNow;
         var ready = candidates.Where(c => c.Ready(now)).OrderByDescending(c => c.Weight + Random.Shared.NextDouble() * 3).ToArray();
         var rest = candidates.Except(ready).OrderBy(c => c.Memory is not null).ThenBy(c => shown.GetValueOrDefault(c.Question.Id))
-            .ThenBy(c => c.Memory?.Due).ThenBy(c => c.Question.Difficulty).ThenBy(_ => Random.Shared.Next());
+            .ThenBy(c => c.Memory?.Due).ThenBy(c => c.Question.Day).ThenBy(c => c.Question.Difficulty).ThenBy(_ => Random.Shared.Next());
         return ready.Concat(rest).Take(count).ToList();
     }
 

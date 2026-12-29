@@ -1,0 +1,1296 @@
+; Daily recall for the RHCSA exam, in the order of the study plan. Same format as bank.txt.
+; "d 3" means the questions that follow belong to study day 3. A new learner is asked them in that order.
+
+d 1
+# shell
+= rocky-ex-hidden 1
+? Which command lists every file in a folder, the hidden ones too, with owner, size and permissions?
++ ls -la
+- ls -l
+- ls -a
+- ls -d
+h You need two letters: one for the long form, one for names that start with a dot.
+e -l prints one detailed line per file and -a includes names that start with a dot. ls -l leaves those out, and ls -a prints names only.
+= rocky-ex-history 1
+? The history list shows your earlier command as number 214. What runs it again?
++ !214
+- $214
+- #214
+- history -d 214
+h Bash has a short form that starts with a punctuation mark.
+e !214 runs entry 214 of the history. history -d would delete that entry, and # only starts a comment.
+= rocky-ex-quotes 2
+? HOME is /home/ana. What does this print?  echo '$HOME' "$HOME"
++ $HOME /home/ana
+- /home/ana /home/ana
+- $HOME $HOME
+- /home/ana $HOME
+h One kind of quote keeps every character as it is.
+e Single quotes keep the text exactly. Double quotes still let the shell put in the value of a variable.
+= rocky-ex-type 1
+? Which command tells you whether a name is a shell builtin, an alias or a program on disk?
++ type
+- file
+- stat
+- whoami
+h The builtin is named after the question "what kind is it?".
+e type says how the shell would treat the name. file describes the content of a file you name, and stat shows its details.
+= rocky-ex-man-section 1
+? In which manual section are the commands for the administrator, such as useradd?
++ Section 8
+- Section 1
+- Section 5
+- Section 3
+h It is not the section for ordinary user commands, nor the one for file formats.
+e man(1) lists the sections: 1 is user commands, 5 is file formats, 8 is system administration commands. That is why it is useradd(8).
+= rocky-ex-man-k 1
+? Which command does the same search as man -k partition?
++ apropos partition
+- whatis partition
+- info partition
+- man -f partition
+h Its name is a word meaning "on the subject of".
+e apropos and man -k search the names and one-line descriptions. whatis and man -f only describe a name that matches exactly.
+= rocky-ex-usr-share-doc 2
+? A package may ship sample settings and notes that are not manual pages. Which command finds them for chrony?
++ rpm -qd chrony
+- rpm -ql chrony-doc
+- man -K chrony
+- dnf info chrony
+h Ask the package database for only the documentation files.
+e rpm -qd lists a package's documentation files, many of them under /usr/share/doc. dnf info only describes the package.
+= rocky-ex-help-option 1
+? A usage line shows  ls [OPTION]... [FILE]...  What do the square brackets mean?
++ That part may be left out
+- That part must be typed with brackets
+- That part is required exactly once
+- That part is only for root
+h Think about running ls on its own.
+e Square brackets mark optional parts and three dots mean the part may be repeated.
+= rocky-ex-cp-a 2
+? Which cp option copies a folder and keeps owners, permissions and times as far as it can?
++ -a
+- -r
+- -u
+- -i
+h It is short for "archive".
+e cp -a means archive: it copies folders and preserves their attributes. -r copies the folder, but the copies get new times and your ownership.
+= rocky-ex-mv-rename 1
+? In /tmp there is a file draft and no folder named final. What does  mv draft final  do?
++ Renames draft to final
+- Makes a folder final with draft in it
+- Copies draft and keeps both
+- Fails because final does not exist
+h mv has one job for both moving and another everyday change.
+e When the last name is not an existing folder, mv gives the file that new name. Nothing is copied and no folder is made.
+= rocky-ex-find-size 2
+? Which test makes find match files larger than 10 MiB?
++ -size +10M
+- -size 10M
+- -size -10M
+- -larger 10M
+h A sign says "more than" or "less than".
+e In find, +n means more than n, -n means less than n, and M means units of 1,048,576 bytes. A size is rounded up to whole units before it is compared.
+= rocky-ex-find-mtime 2
+? What does  find /var/log -type f -mtime -2  list?
++ Files changed within the last 48 hours
+- Files not changed for over two days
+- Files changed exactly two days ago
+- Files with two or more hard links
+h The minus sign means "less than".
+e -mtime counts whole days since the content changed. -2 means fewer than 2, so the last 48 hours.
+= rocky-ex-vim-undo 1
+? In vim's normal mode, which key takes back your last change?
++ The u key
+- The x key
+- The p key
+- The r key
+h It is the first letter of the word for taking a change back.
+e u undoes. x deletes a character, p pastes and r replaces one character.
+= rocky-ex-vim-lines 2
+? In vim's normal mode, what does dd followed by p do on a line?
++ Moves that line below the next one
+- Deletes two lines for good
+- Copies the line and keeps the first
+- Joins the line with the next one
+h What is deleted is kept until you put it back.
+e dd cuts the current line and p puts it after the line the cursor is now on. yy would copy without removing.
+= rocky-ex-less-end 1
+? You are reading a long log in less. Which key jumps to the last line?
++ The G key
+- The g key
+- The q key
+- The h key
+h Capital and small letters do opposite jumps.
+e G goes to the end and g to the start. q leaves less and h shows its help.
+
+d 2
+# shell
+= rocky-ex-redirect-both 1
+? Which form sends both normal output and error messages of ./job to out.log, replacing the file?
++ ./job &> out.log
+- ./job > out.log
+- ./job 2> out.log
+- ./job < out.log
+h One form joins both streams into one target.
+e &> redirects standard output and standard error together. > moves only output, 2> only errors, and < feeds input.
+= rocky-ex-devnull 1
+? Which part, added to a find command, hides only its error messages?
++ 2>/dev/null
+- >/dev/null
+- | /dev/null
+- < /dev/null
+h Errors have their own channel number.
+e Channel 2 is standard error and /dev/null throws away what is written to it. Without the 2, the results would be hidden instead.
+= rocky-ex-pipe 1
+? What does  ps aux | wc -l  report?
++ How many lines ps printed
+- How many processes use the CPU
+- How many words ps printed
+- How long ps took to run
+h Look at what the letter after wc counts.
+e The pipe gives the output of ps to wc, and -l counts lines. The count includes the header line.
+= rocky-ex-tee 2
+? Which command shows a command's output on screen and also saves it to list.txt?
++ dnf repolist | tee list.txt
+- dnf repolist > list.txt
+- dnf repolist | cat list.txt
+- dnf repolist && list.txt
+h The command is named after a pipe fitting with two outlets.
+e tee copies its input to the screen and to the file. > saves it and shows nothing.
+= rocky-ex-grep-i 1
+? Which grep option makes "error" match ERROR and Error too?
++ -i
+- -v
+- -c
+- -w
+h It is short for "ignore case".
+e -i ignores case. -v inverts the match, -c counts matching lines and -w matches whole words only.
+= rocky-ex-grep-end 2
+? Which pattern matches lines that end with nologin?
++ 'nologin$'
+- '^nologin'
+- 'nologin*'
+- '$nologin'
+h One sign stands for the start of a line and another for the end.
+e $ at the end of a pattern anchors it to the end of the line. ^ anchors to the start, and * repeats the letter before it.
+= rocky-ex-grep-class 2
+? Which lines does  grep -E '^[0-9]{3}$' codes  print?
++ Lines that are exactly three digits
+- Lines holding any three digits in a row
+- Lines that start with the digit 3
+- Lines with at most three characters
+h Look at both ends of the pattern.
+e [0-9] is one digit, {3} asks for three of them, and ^ and $ leave no room for anything else on the line.
+= rocky-ex-grep-context 2
+? Which grep option also shows the three lines that follow each match?
++ -A 3
+- -B 3
+- -m 3
+- -n 3
+h Think of "after".
+e -A prints lines after a match and -B lines before it. -m stops after a number of matches.
+= rocky-ex-soft-broken 2
+? ls -l shows  current -> /srv/app/v2  and opening current says "No such file or directory". What is wrong?
++ The path it points to does not exist
+- The link needs execute permission
+- Hard links cannot name a folder
+- The link was made with the wrong owner
+h A soft link stores only a path.
+e A soft link holds the path as text and does not keep the target alive. If nothing is at that path, the link is left dangling.
+= rocky-ex-hard-limit 2
+? Which of these can a hard link NOT do?
++ Point across two filesystems
+- Keep the data after one name is removed
+- Share the same inode number
+- Have a different name in the same folder
+h Inode numbers are only meaningful inside one place.
+e A hard link is another name for an inode, and inodes belong to one filesystem. ln also refuses hard links to folders.
+= rocky-ex-tar-create 1
+? Which command packs the folder site into a gzip archive named site.tar.gz?
++ tar -czf site.tar.gz site
+- tar -xzf site.tar.gz site
+- tar -tzf site.tar.gz site
+- tar -cjf site.tar.gz site
+h One letter creates, one picks the compression, one names the file.
+e c creates, z uses gzip and f names the archive. x extracts, t lists and j would use bzip2.
+= rocky-ex-tar-xz 1
+? Which tar letter selects xz compression?
++ J
+- j
+- z
+- x
+h Capital and small letters choose different compressors.
+e -J is xz, -j is bzip2 and -z is gzip. -x means extract and chooses no compressor.
+= rocky-ex-gzip-only 2
+? What is left after  gzip report.txt  succeeds?
++ Only report.txt.gz
+- report.txt and report.txt.gz
+- A folder named report.txt.gz
+- Only report.txt, now smaller
+h Compare it with the option that keeps the input.
+e gzip replaces the file with the compressed one. gzip -k keeps the original.
+= rocky-ex-bunzip 1
+? Which command restores notes.txt from notes.txt.bz2?
++ bunzip2 notes.txt.bz2
+- gunzip notes.txt.bz2
+- unzip notes.txt.bz2
+- tar -xf notes.txt
+h The tool's name carries the same number as the suffix.
+e bunzip2 (or bzip2 -d) undoes bzip2. gunzip is for .gz and unzip for .zip.
+
+d 3
+# users-groups
+= rocky-ex-passwd-line 2
+? In  ana:x:1001:1001:Ana Ruiz:/home/ana:/bin/bash  what is /bin/bash?
++ The program started when ana signs in
+- The folder where ana's files are kept
+- The command ana ran most recently
+- The group that ana belongs to
+h It is the last of seven fields.
+e The fields of /etc/passwd are name, password mark, UID, GID, comment, home folder and login shell. See passwd(5).
+= rocky-ex-useradd-G 1
+? Which command creates the user lee and also makes lee a member of the group ops as an extra group?
++ useradd -G ops lee
+- useradd -g ops lee
+- groupadd -U ops lee
+- useradd -c ops lee
+h Capital and small g differ: one is the primary group.
+e -G lists supplementary groups. -g sets the primary group and -c only writes a comment.
+= rocky-ex-userdel-r 1
+? Which command removes the user kim together with kim's home folder?
++ userdel -r kim
+- userdel kim
+- userdel -f kim
+- usermod -L kim
+h You need an option that also removes files.
+e userdel -r removes the home folder and mail spool. Without it they stay, and usermod -L only locks the password.
+= rocky-ex-shadow-bang 2
+? A line in /etc/shadow starts  dev1:!!:20000:  What does the !! mean?
++ No password can be used to sign in
+- The password has to be changed now
+- The account has passed its end date
+- The password is an empty string
+h A valid password hash never looks like that.
+e A password field that is not a valid hash, such as one starting with !, means password sign-in is not possible. An empty field would mean no password is asked.
+= rocky-ex-chage-E 2
+? Which command makes the account temp stop working after 31 March 2027?
++ chage -E 2027-03-31 temp
+- chage -M 2027-03-31 temp
+- chage -I 2027-03-31 temp
+- chage -d 2027-03-31 temp
+h The option is about the account expiring, not the password.
+e -E sets the account expiry date. -M is a number of days a password lasts, -I the inactive days, and -d the date of the last change.
+= rocky-ex-chage-W 2
+? What does  chage -W 14 ana  change?
++ Warnings start 14 days before the password expires
+- The password must be changed every 14 days
+- The account locks 14 days after it expires
+- ana must wait 14 days between changes
+h The letter stands for "warn".
+e -W sets the warning period. -M is the maximum age, -I the inactive period and -m the minimum days between changes.
+= rocky-ex-gpasswd-d 2
+? Which command takes mia out of the group qa and leaves her other groups alone?
++ gpasswd -d mia qa
+- groupdel qa
+- userdel mia qa
+- usermod -g qa mia
+h The group password tool can also delete one member.
+e gpasswd -d removes one user from one group. groupdel removes the whole group and usermod -g changes the primary group.
+= rocky-ex-id 1
+? In the output  uid=1002(sam) gid=1002(sam) groups=1002(sam),10(wheel)  what does wheel tell you?
++ sam may normally use sudo here
+- sam is signed in as root now
+- wheel is sam's primary group
+- sam cannot change their password
+h Think about what this group is for on a default install.
+e wheel is listed among the extra groups. On Rocky's default sudoers, its members may run commands with sudo. The primary group is the gid, sam.
+= rocky-ex-groupadd-g 1
+? Which command creates the group audit with group ID 4500?
++ groupadd -g 4500 audit
+- groupadd -u 4500 audit
+- useradd -g 4500 audit
+- groupmod -n 4500 audit
+h The option letter matches the kind of number you set.
+e groupadd -g sets the GID. groupmod -n renames a group, and useradd -g picks a user's primary group.
+= rocky-ex-su-login 1
+? What is the difference that the hyphen makes in  su - ana ?
++ You get ana's own login environment
+- No password is asked from anyone
+- The command runs as root instead
+- Your own folder and variables are kept
+h Think about what happens at a fresh sign-in.
+e With - (or -l), su starts a login shell: ana's home folder, PATH and variables. Without it much of your environment stays.
+= rocky-ex-sudo-i 1
+? Which command gives you a root shell with root's login environment, using your own password?
++ sudo -i
+- sudo -k
+- sudo -l
+- su - with your password
+h The option is the first letter of "initial" sign-in.
+e sudo -i runs root's login shell after checking your password. su - would ask for root's password instead.
+= rocky-ex-sudoers-line 2
+? What does the line  %ops ALL=(ALL) NOPASSWD: ALL  in a sudoers file allow?
++ Members of ops run anything with no password
+- The user ops runs anything after a password
+- Members of ops can sign in with no password
+- Everyone may run commands as the user ops
+h The percent sign says what kind of name follows.
+e % marks a group. ALL=(ALL) allows any command as any user on any host, and NOPASSWD removes sudo's password question. It does not change sign-in.
+= rocky-ex-visudo-c 2
+? Which command only checks the syntax of the file /etc/sudoers.d/ops?
++ visudo -cf /etc/sudoers.d/ops
+- sudo -l /etc/sudoers.d/ops
+- visudo -x /etc/sudoers.d/ops
+- sudo -v /etc/sudoers.d/ops
+h Combine "check" with "file".
+e visudo -c checks and -f names the file. Nothing is edited.
+
+d 4
+# linux-permissions
+= rocky-ex-mode-read 1
+? ls -l shows  -rwxr-x---  for a script. What is its octal mode?
++ 750
+- 640
+- 755
+- 570
+h Add 4, 2 and 1 for each set of three letters.
+e rwx is 7, r-x is 5 and --- is 0: owner, group, others.
+= rocky-ex-chown-both 1
+? Which command makes ana the owner of report and web its group?
++ chown ana:web report
+- chmod ana:web report
+- chgrp ana:web report
+- chown web:ana report
+h One command takes both names with a separator, owner first.
+e chown takes OWNER:GROUP. chgrp changes only the group, and chmod changes permissions.
+= rocky-ex-dir-x 2
+? A folder has mode 744 and belongs to root. What can an ordinary user do with it?
++ List the names but not open the files
+- Open the files but not list them
+- Create new files inside it
+- Nothing, not even list the names
+h On a folder, read and execute allow different things.
+e Read on a folder allows listing names. Entering it and reaching the files needs execute, which others do not have here.
+= rocky-ex-u-plus 1
+? Which command adds execute permission for the owner only?
++ chmod u+x run.sh
+- chmod +x run.sh
+- chmod o+x run.sh
+- chmod g+x run.sh
+h The letter for the owner is not the letter o.
+e u is the owning user, g the group and o others. Plain +x adds execute for all of them, within the umask.
+= rocky-ex-umask-calc 2
+? With  umask 007  in effect, what mode does a new empty file get from touch?
++ 660
+- 770
+- 007
+- 666
+h A new plain file starts from a mode without execute.
+e touch asks for 666 and the umask removes the bits it names: 007 removes everything for others, leaving 660. A new folder would be 770.
+= rocky-ex-umask-show 1
+? Which command shows your umask in letters, as the permissions that stay allowed?
++ umask -S
+- umask -p
+- umask 000
+- chmod -S
+h The option stands for "symbolic".
+e umask -S prints a form such as u=rwx,g=rx,o=rx. umask 000 would change the mask.
+= rocky-ex-setgid-mode 2
+? Which mode gives a shared folder: owner and group full access, others none, and new files take the folder's group?
++ 2770
+- 1770
+- 4770
+- 0770
+h A fourth digit in front holds the special bits.
+e The leading 2 is setgid, which makes new files take the folder's group. 1 is the sticky bit and 4 is setuid.
+= rocky-ex-sticky-letter 2
+? ls -ld /tmp shows  drwxrwxrwt. What does the last t mean?
++ Only a file's owner or root may remove it
+- Files in it are deleted at each reboot
+- New files take the group of the folder
+- The folder is a temporary filesystem
+h It protects files from each other's users.
+e t is the sticky bit. In a folder that carries it, a user can delete or rename only their own files, or those in a folder they own.
+= rocky-ex-find-suid 2
+? Which command lists programs under /usr that have the setuid bit?
++ find /usr -type f -perm -4000
+- find /usr -type f -perm 4000
+- find /usr -type f -perm -2000
+- find /usr -user root -perm -1000
+h A leading dash means "at least these bits".
+e -perm -4000 matches files with setuid set, whatever the other bits. Without the dash the mode must be exactly 4000. 2000 is setgid.
+= rocky-ex-dot-mode 2
+? In  -rw-r--r--.  what does the dot at the end show?
++ The file has an SELinux context
+- The file is hidden from ls
+- The file has a second hard link
+- The file cannot be changed
+h It is about a second layer of security labels.
+e GNU ls prints a dot for a file with a security context and no other extra access method. A + would mean more, such as an access control list.
+
+d 5
+# systemd
+= rocky-ex-status-loaded 2
+? systemctl status shows  Loaded: loaded (...; disabled; preset: disabled)  and  Active: active (running). What happens after a reboot?
++ The service will not start by itself
+- The service starts as it runs now
+- systemd deletes the unit file
+- The service starts but fails
+h The two lines answer two different questions.
+e Active says what runs now. disabled on the Loaded line says it is not set to start at boot. systemctl enable fixes that.
+= rocky-ex-is-enabled 1
+? Which command answers only whether sshd is set to start at boot?
++ systemctl is-enabled sshd
+- systemctl is-active sshd
+- systemctl show-environment sshd
+- systemctl list-dependencies sshd
+h The verb asks about the boot setting, not about what runs now.
+e is-enabled reports the boot setting. is-active says whether it runs now.
+= rocky-ex-unmask 2
+? systemctl start says "Unit httpd.service is masked". Which command allows it to start again?
++ systemctl unmask httpd
+- systemctl enable httpd
+- systemctl daemon-reload
+- systemctl reset-failed httpd
+h Undo the thing the message names.
+e A masked unit is linked to /dev/null and cannot be started until it is unmasked. enable does not remove a mask.
+
+# processes
+= rocky-ex-pgrep 1
+? Which command prints the IDs of processes named sshd, with their names?
++ pgrep -l sshd
+- pkill -l sshd
+- ps -u sshd
+- jobs sshd
+h One tool finds processes by name without signalling them.
+e pgrep prints matching process IDs and -l adds the name. pkill sends a signal, and ps -u selects by user.
+= rocky-ex-kill9 1
+? Which signal cannot be caught or ignored by a process?
++ SIGKILL (9)
+- SIGTERM (15)
+- SIGHUP (1)
+- SIGINT (2)
+h It is the last resort, sent with a small number.
+e The kernel removes the process on SIGKILL, so it cannot clean up. Try SIGTERM first.
+= rocky-ex-nice-start 2
+? Which command starts ./backup with a lower priority than normal?
++ nice -n 10 ./backup
+- nice -n -10 ./backup
+- renice 10 ./backup
+- kill -10 ./backup
+h A higher number means the program yields more to others.
+e A positive niceness lowers priority. A negative one raises it and needs root. renice changes a process that already runs.
+= rocky-ex-load 2
+? uptime ends with  load average: 6.00, 3.00, 1.00  on a 4-CPU server. What does it show?
++ Load has been rising and now exceeds the CPUs
+- Load has been falling for the last 15 minutes
+- The CPUs are 6 percent busy right now
+- Six users are signed in to the server
+h The three numbers cover 1, 5 and 15 minutes.
+e The numbers are the average load over 1, 5 and 15 minutes. 6 now against 1 earlier means rising, and 6 is more than 4 CPUs can run at once.
+= rocky-ex-tuned-active 1
+? Which command shows the tuning profile in use now?
++ tuned-adm active
+- tuned-adm list
+- tuned-adm recommend
+- tuned-adm off
+h You want the one that is in effect, not the choices.
+e tuned-adm active names the current profile. list shows all of them, recommend suggests one and off stops tuning.
+
+# log-analysis
+= rocky-ex-journal-since 2
+? Which option of journalctl shows only entries from the last 30 minutes?
++ --since "30 min ago"
+- --until "30 min ago"
+- -n 30
+- -b 30
+h You give the start of the time window.
+e --since sets where the window starts. --until sets where it ends, -n counts lines and -b picks a boot.
+= rocky-ex-journal-id 2
+? Which journalctl option shows only the messages logged by the program that calls itself sshd-session?
++ -t sshd-session
+- -p sshd-session
+- -b sshd-session
+- -o sshd-session
+h The name a program writes before its messages is its identifier.
+e -t filters by syslog identifier. -p is the priority, -b the boot and -o the output format.
+= rocky-ex-journal-flush 2
+? Where does systemd-journald keep logs that survive a reboot?
++ /var/log/journal
+- /run/log/journal
+- /etc/systemd/journal
+- /tmp/journal
+h One of the two usual places is cleared at every boot.
+e /var/log/journal is on disk. /run is in memory and is emptied at reboot. See journald.conf(5), Storage=.
+
+# log-analysis
+= rocky-ex-journal-unit-line 2
+? A journal line reads  Dec 30 10:12:01 web1 sshd[812]: Failed password for ana from 192.0.2.9  What is 812?
++ The process ID of sshd
+- The port that ana used
+- The number of failed tries
+- The line number in the log
+h It sits in brackets right after the program's name.
+e A journal line shows time, host, program[PID] and the message.
+
+d 6
+# systemd
+= rocky-ex-get-default 1
+? Which command shows the target the server boots into?
++ systemctl get-default
+- systemctl isolate
+- systemctl is-system-running
+- systemctl list-jobs
+h Its partner command sets the same thing.
+e get-default prints the default target and set-default changes it. isolate switches targets now.
+= rocky-ex-grub-edit-key 1
+? At the GRUB menu, which key opens the selected entry for editing?
++ The e key
+- The c key
+- The i key
+- The Esc key
+h Think of the word for changing text.
+e e edits the entry for this boot only and c opens the GRUB command line.
+= rocky-ex-grub-boot-key 2
+? You edited the kernel line in GRUB. Which key combination boots with the change?
++ Ctrl+X
+- Ctrl+S
+- Ctrl+D
+- Ctrl+Q
+h The screen lists it under the editor.
+e Ctrl+X (or F10) boots the edited entry. The change is not saved.
+= rocky-ex-grub-linux-line 2
+? In the GRUB editor, on which line do you add rd.break?
++ The line that starts with linux
+- The line that starts with initrd
+- The line that starts with set root
+- The line that starts with insmod
+h Kernel options go after the kernel.
+e The linux line loads the kernel and carries its options. initrd only names the initial RAM disk.
+= rocky-ex-grubby-info 2
+? Which command shows the kernel options of every boot entry?
++ grubby --info=ALL
+- grubby --default-kernel
+- grub2-mkconfig --list
+- cat /proc/cmdline
+h One tool can report on all entries at once.
+e grubby --info=ALL prints each entry with its args. /proc/cmdline shows only the options of the running boot.
+= rocky-ex-grubby-remove 2
+? Which grubby option takes a kernel option away from a boot entry?
++ --remove-args
+- --remove-kernel
+- --args
+- --set-default
+h Be careful: a similar option removes a whole entry.
+e --remove-args removes options. --remove-kernel deletes the boot entry itself, and --args adds options.
+= rocky-ex-grub-default-file 1
+? Which file holds GRUB settings such as the menu timeout, before grub.cfg is rebuilt?
++ /etc/default/grub
+- /etc/grub.conf
+- /boot/grub2/grubenv
+- /etc/sysconfig/kernel
+h It is in the folder of default settings.
+e grub2-mkconfig reads /etc/default/grub. grub.cfg is generated and should not be edited.
+
+# systemd
+= rocky-ex-poweroff 1
+? Which command shuts the server down and turns it off now?
++ systemctl poweroff
+- systemctl reboot
+- systemctl isolate reboot.target
+- systemctl daemon-reexec
+h The verb says what happens to the power.
+e systemctl poweroff (or shutdown -h now) stops the system and powers off. reboot starts it again.
+= rocky-ex-sysroot 2
+? After booting with rd.break, where is the server's real root filesystem?
++ /sysroot
+- /
+- /mnt/root
+- /boot
+h The boot stops inside a temporary system in memory.
+e At rd.break you are in the initial RAM disk. The installed system is mounted on /sysroot, at first read-only.
+= rocky-ex-autorelabel 2
+? You changed the root password from a recovery shell at boot. Which command makes SELinux fix the labels at the next boot?
++ touch /.autorelabel
+- setenforce 0
+- restorecon /root
+- touch /etc/selinux/config
+h An empty file in the top folder is the signal.
+e The file /.autorelabel makes the next boot relabel the files, including the /etc/shadow that passwd rewrote without a policy loaded.
+
+# systemd
+= rocky-ex-man-kernel-cmdline 2
+? Which manual page lists kernel command line options that systemd reads, such as systemd.unit=?
++ man 7 kernel-command-line
+- man 5 grub
+- man 8 reboot
+- man 5 systemd.kernel
+h The page is named after the line you edit in GRUB.
+e kernel-command-line(7) lists these options, including systemd.unit= and rd.systemd.unit=.
+
+d 7
+# disk-space
+= rocky-ex-lsblk-f 1
+? Which command shows each block device with its filesystem type, label, UUID and mount point?
++ lsblk -f
+- lsblk -d
+- df -h
+- fdisk -l
+h The option stands for "filesystems".
+e lsblk -f adds filesystem details. df shows only mounted filesystems, and fdisk -l shows partition tables.
+= rocky-ex-fdisk-write 1
+? In fdisk, which command saves the new partition table to the disk and leaves?
++ The w key
+- The q key
+- The p key
+- The n key
+h Nothing changes on disk until you save it.
+e w writes and exits. q quits without saving, p prints the table and n adds a partition.
+= rocky-ex-fdisk-type 2
+? In fdisk, which command changes the type of a partition, for example to Linux swap?
++ The t key
+- The n key
+- The m key
+- The d key
+h fdisk calls a partition's kind by a four-letter word.
+e t changes the partition type. n creates, d deletes and m shows the help.
+= rocky-ex-partprobe 2
+? The kernel has not noticed a new partition on /dev/sdb. Which command asks it to read the table again?
++ partprobe /dev/sdb
+- mkfs /dev/sdb
+- mount -a /dev/sdb
+- wipefs /dev/sdb
+h The command's name means "look at partitions".
+e partprobe tells the kernel about partition table changes. mkfs and wipefs would destroy data.
+= rocky-ex-blkid 1
+? Which command prints the UUID and type of the filesystem on /dev/sdb1?
++ blkid /dev/sdb1
+- df /dev/sdb1
+- fdisk /dev/sdb1
+- du /dev/sdb1
+h Its name is short for "block device identification".
+e blkid reads the identifiers from the device. df and du report sizes.
+= rocky-ex-xfs-label 2
+? Which command sets the label DATA on an existing, unmounted XFS filesystem?
++ xfs_admin -L DATA /dev/sdb1
+- e2label /dev/sdb1 DATA
+- mkfs.xfs -L DATA /dev/sdb1
+- fatlabel /dev/sdb1 DATA
+h You must change it without making the filesystem again.
+e xfs_admin -L relabels XFS. e2label is for ext filesystems, fatlabel for VFAT, and mkfs would make a new, empty filesystem.
+= rocky-ex-e2label 2
+? Which command sets a label on an existing ext4 filesystem without erasing it?
++ e2label
+- xfs_admin
+- mkfs.ext4
+- fatlabel
+h The name carries the number of the ext family.
+e e2label changes the label of ext2, ext3 and ext4. mkfs.ext4 would format the device.
+
+# lvm
+= rocky-ex-fstab-fields 1
+? In the line  UUID=1a2b /data xfs defaults 0 0  what is  /data?
++ The folder where it is mounted
+- The device that holds the files
+- The type of the filesystem
+- The mount options that apply
+h It is the second field.
+e The fields are device, mount point, type, options, dump and fsck order. See fstab(5).
+= rocky-ex-fstab-order 2
+? What is wrong with this fstab line?  /dev/sdb1 xfs /data defaults 0 0
++ The mount point and the type are swapped
+- A device name is never allowed
+- defaults is not a valid option for XFS
+- The last two numbers must be 1 and 2
+h Read the fields one by one in their fixed order.
+e The order is device, mount point, type, options. A device name is allowed, though a UUID or label is safer.
+= rocky-ex-fstab-vfat 2
+? What is wrong with this line for a FAT partition?  LABEL=USB /mnt/usb fat32 defaults 0 0
++ The type must be written vfat
+- A FAT partition cannot have a label
+- LABEL= is only allowed for ext4
+- The options must say fat
+h Linux names the driver, not the format's marketing name.
+e The Linux filesystem type is vfat. There is no type called fat32.
+= rocky-ex-findmnt 1
+? Which command shows what is mounted at /data, with its type and options?
++ findmnt /data
+- mount /data
+- blkid /data
+- lsblk /data
+h Its name says "find a mount".
+e findmnt prints the source, type and options for a mount point. mount /data would try to mount it.
+
+# lvm
+= rocky-ex-man-fstab 1
+? You forgot what the fields of /etc/fstab mean. Which manual page explains them?
++ man 5 fstab
+- man 8 mount.fstab
+- man 1 fstab
+- man 5 filesystems.conf
+h Pages about file formats have their own section.
+e fstab(5) describes all six fields. Section 5 is for file formats.
+= rocky-ex-fstab-uuid-prefix 2
+? What is wrong with this fstab line?  0b5c-77aa-91d2 /data xfs defaults 0 0
++ The UUID is missing its UUID= prefix
+- An XFS volume cannot be named by UUID
+- The last two fields must be left out
+- The options must list rw and auto
+h Look at how the first field says what kind of name it is.
+e A filesystem is named as UUID=value or LABEL=value in the first field. A bare value is read as a device path.
+
+d 8
+# lvm
+= rocky-ex-pvremove 2
+? A disk is no longer in any volume group. Which command removes its LVM label?
++ pvremove
+- vgreduce
+- lvremove
+- vgremove
+h Each LVM layer has its own remove command.
+e pvremove wipes the physical volume label. vgreduce takes a disk out of a group and vgremove deletes a group.
+= rocky-ex-vgreduce 2
+? Which command takes the unused disk /dev/sdc1 out of the volume group data?
++ vgreduce data /dev/sdc1
+- vgremove data /dev/sdc1
+- pvremove data /dev/sdc1
+- lvreduce data /dev/sdc1
+h You shrink the group, you do not delete it.
+e vgreduce removes a physical volume from a group. vgremove deletes the whole group.
+= rocky-ex-lv-path 1
+? A volume group vg0 has a logical volume web. Which path names it?
++ /dev/vg0/web
+- /dev/web/vg0
+- /dev/lvm/web
+- /mnt/vg0/web
+h The group comes first under /dev.
+e Logical volumes appear as /dev/GROUP/VOLUME, and also as /dev/mapper/GROUP-VOLUME.
+= rocky-ex-lv-extents 2
+? vgdisplay shows  PE Size 4.00 MiB. How big is a volume made with  lvcreate -l 100 ?
++ 400 MiB
+- 100 MiB
+- 100 GiB
+- 25 MiB
+h Small l counts extents, capital L takes a size.
+e -l gives a number of extents: 100 extents of 4 MiB. -L 100M would be a size.
+= rocky-ex-lvdisplay 1
+? Which command shows full details of one logical volume, such as its size and number of extents?
++ lvdisplay
+- lvs
+- pvdisplay
+- vgs
+h There is a short report and a long one for each layer.
+e lvdisplay gives the long report. lvs gives one line per volume, and pv and vg commands describe other layers.
+
+# disk-space
+= rocky-ex-swapon-show 1
+? Which command lists the swap areas in use, with their size?
++ swapon --show
+- swapoff --show
+- lsblk --swap
+- mkswap -l
+h Ask the command that turns swap on.
+e swapon --show (or plain swapon -s) lists active swap. free shows only the total.
+= rocky-ex-mkswap 1
+? Which command prepares a partition for use as swap?
++ mkswap
+- swapon
+- mkfs.swap
+- fallocate
+h It is like mkfs, but for this one use.
+e mkswap writes the swap signature, then swapon starts using it. There is no mkfs.swap.
+= rocky-ex-swap-line 2
+? Which fstab line turns on a swap partition at boot?
++ UUID=9f3c none swap defaults 0 0
+- UUID=9f3c swap none defaults 0 0
+- UUID=9f3c /swap xfs swap 0 0
+- UUID=9f3c none defaults swap 0 0
+h The third field is the type and nothing is mounted anywhere.
+e The type is swap and the mount point field is none. The other lines put swap in the wrong field.
+
+# lvm
+= rocky-ex-df-h 1
+? Which command shows how full each mounted filesystem is, in readable units, with its type?
++ df -hT
+- du -sh
+- lsblk -f
+- vgs
+h One command reports on filesystems, another adds up folders.
+e df -h shows size, use and free space per filesystem and -T adds the type. du adds up the size of files.
+
+d 9
+# selinux
+= rocky-ex-context-parts 2
+? In  system_u:object_r:httpd_sys_content_t:s0  which part does the targeted policy mostly use to decide access?
++ httpd_sys_content_t, the type
+- system_u, the SELinux user
+- object_r, the role
+- s0, the sensitivity level
+h It is the third field, and its name ends in _t.
+e The type is the third part of user:role:type:level. Targeted policy rules are mainly about which types may do what.
+= rocky-ex-fcontext-pattern 2
+? Which path pattern covers the folder /srv/site and everything inside it in semanage fcontext?
++ "/srv/site(/.*)?"
+- "/srv/site/*"
+- "/srv/site.*"
+- "/srv/site/"
+h It is a regular expression, not a shell pattern.
+e (/.*)? means "optionally a slash and anything after it", so it matches the folder itself and all below. See semanage-fcontext(8).
+= rocky-ex-fcontext-list 2
+? Which command lists only the file label rules that were added or changed on this server?
++ semanage fcontext -l -C
+- semanage fcontext -l -n
+- restorecon -l
+- ls -Z /etc/selinux
+h One option limits the list to local customizations.
+e -l lists rules and -C shows only local changes. -n only removes the heading.
+= rocky-ex-semanage-help 2
+? Where do you find examples of adding an SELinux port label, on the server itself?
++ man semanage-port
+- man 5 ports
+- info selinux
+- man restorecon
+h Each semanage subcommand has its own page.
+e semanage-port(8) describes the options and has an EXAMPLE section. man semanage lists the subpages under SEE ALSO.
+= rocky-ex-port-list 1
+? Which command shows which ports a web server may use under SELinux?
++ semanage port -l | grep http_port_t
+- firewall-cmd --list-ports
+- ss -tln | grep httpd
+- getsebool -a | grep port
+h Ask the tool that manages port labels.
+e semanage port -l lists each port type with its ports. The firewall list and ss say nothing about SELinux.
+
+# selinux
+= rocky-ex-avc-read 3
+? An AVC line has  comm="httpd" name="index.html" scontext=...:httpd_t:s0 tcontext=...:user_home_t:s0  What does tcontext describe?
++ The file that was being accessed
+- The process that asked for access
+- The user who is signed in
+- The label the file should have
+h One context is the source and the other the target.
+e scontext is the source (the httpd process) and tcontext the target (index.html), here still labelled as a home file.
+
+d 10
+# dnf
+= rocky-ex-dnf-remove 1
+? Which command uninstalls the package httpd?
++ dnf remove httpd
+- dnf clean httpd
+- dnf disable httpd
+- rpm -q httpd
+h It is the opposite of install.
+e dnf remove erases the package. clean empties caches and rpm -q only asks whether it is installed.
+= rocky-ex-repo-file 2
+? What is wrong with this repository file section?  [lab] / name=Lab / url=http://repo.example.com/os / enabled=1
++ The address key must be baseurl
+- The name line is not allowed
+- enabled must be written yes
+- The section needs a full path as its name
+h Check each key name against dnf.conf(5).
+e dnf reads baseurl, metalink or mirrorlist. A key called url is not used, so the repository has no address.
+= rocky-ex-local-rpm 1
+? Which command installs a downloaded file tool.rpm and also fetches what it depends on?
++ dnf install ./tool.rpm
+- rpm -qpi tool.rpm
+- dnf download tool.rpm
+- rpm -V tool.rpm
+h Give the tool that resolves dependencies a path.
+e dnf install accepts a local file and resolves its dependencies from the repositories. The rpm commands here only query or verify.
+= rocky-ex-config-manager 2
+? Which command switches off the repository with ID lab without editing its file by hand?
++ dnf config-manager --set-disabled lab
+- dnf repolist --disable lab
+- dnf remove lab
+- dnf clean lab
+h A plugin command manages repository settings.
+e dnf config-manager --set-disabled writes enabled=0 for that repository.
+= rocky-ex-gpg-import 2
+? Which command adds a package signing key to the RPM database?
++ rpm --import KEYFILE
+- dnf install KEYFILE
+- rpm -K KEYFILE
+- gpg --list-keys KEYFILE
+h It is an rpm option named after bringing something in.
+e rpm --import records the public key. rpm -K checks the signature of a package.
+= rocky-ex-flatpak-remote 1
+? Which command shows the Flatpak remotes, the places apps come from?
++ flatpak remotes
+- flatpak list
+- flatpak info
+- flatpak search
+h The command has the same name as the things.
+e flatpak remotes lists them. list shows installed apps and runtimes.
+= rocky-ex-flatpak-list 1
+? Which command shows only installed Flatpak apps, without runtimes?
++ flatpak list --app
+- flatpak list --runtime
+- flatpak remote-ls --app
+- flatpak search --app
+h You want what is installed here, filtered to one kind.
+e flatpak list --app lists installed apps. remote-ls looks at what a remote offers.
+
+d 11
+# networking
+= rocky-ex-nmcli-show 1
+? Which command lists the NetworkManager connection profiles and the device each one uses?
++ nmcli connection show
+- nmcli device wifi
+- nmcli general status
+- ip link show
+h Profiles are called connections.
+e nmcli connection show lists profiles. ip link shows network cards, not profiles.
+= rocky-ex-nmcli-method 2
+? Which value of ipv4.method uses only the address you typed yourself?
++ manual
+- auto
+- shared
+- disabled
+h It is the opposite of getting one automatically.
+e manual uses static addresses. auto asks the network, and shared gives addresses to others. See nm-settings-nmcli(5).
+= rocky-ex-nmcli-v6 2
+? Which property holds a connection's static IPv6 address?
++ ipv6.addresses
+- ipv6.gateway
+- ipv6.address-data
+- ip6.addr
+h It mirrors the name used for version 4.
+e ipv6.addresses takes the address with its prefix length. ipv6.gateway is the router.
+= rocky-ex-prefix 1
+? How many host addresses can be used in an IPv4 network with prefix /24?
++ 254
+- 256
+- 24
+- 255
+h Two addresses in the block are reserved.
+e /24 leaves 8 host bits, 256 addresses. The network and broadcast addresses cannot be given to hosts.
+= rocky-ex-ip-route 2
+? In  default via 192.0.2.1 dev enp1s0  what is 192.0.2.1?
++ The gateway for other networks
+- This server's own address
+- The DNS server in use
+- The broadcast address
+h It follows the word "via".
+e The default route sends traffic for other networks via that router, out of enp1s0.
+
+# name-resolution
+= rocky-ex-hostnamectl 1
+? Which command shows the server's current host name and related details?
++ hostnamectl
+- nslookup
+- ip addr
+- resolvectl
+h One tool both shows and sets the name.
+e hostnamectl (or hostnamectl status) prints the static and transient names.
+= rocky-ex-getent-hosts 2
+? Which command looks up a name the way most programs do, using /etc/hosts and then DNS?
++ getent hosts app1
+- dig app1
+- host app1
+- cat /etc/resolv.conf
+h It asks the system's name service switch.
+e getent follows the order in /etc/nsswitch.conf. dig and host ask a DNS server only.
+
+# firewalld
+= rocky-ex-fw-port-syntax 1
+? What is wrong with  firewall-cmd --permanent --add-port=8080 ?
++ The protocol is missing, as in 8080/tcp
+- Ports above 1024 need a rich rule
+- --permanent cannot add a port
+- The zone must always be given
+h A port number alone does not say what kind of traffic.
+e --add-port takes port/protocol, such as 8080/tcp. Without --zone the default zone is used.
+= rocky-ex-fw-list-permanent 2
+? Which command shows the saved rules of the default zone, which may differ from the running ones?
++ firewall-cmd --permanent --list-all
+- firewall-cmd --list-all
+- firewall-cmd --reload
+- firewall-cmd --get-zones
+h Add the flag that means "saved".
+e With --permanent the listing shows the saved configuration. Without it you see what runs now.
+= rocky-ex-fw-rich-help 2
+? Where is the full syntax of a firewalld rich rule, with examples?
++ man firewalld.richlanguage
+- man firewall-config
+- man 5 services
+- man iptables
+h The page is named after the language of these rules.
+e firewalld.richlanguage(5) gives the grammar and examples. firewall-cmd(1) points to it.
+
+# networking
+= rocky-ex-ss-listen 2
+? ss -tln shows  LISTEN 0 511 0.0.0.0:8080  What does 0.0.0.0 mean here?
++ It accepts on every IPv4 address
+- It accepts from this machine only
+- No program is using the port yet
+- The address is not yet set
+h Compare it with 127.0.0.1.
+e 0.0.0.0 means all IPv4 addresses of the machine. 127.0.0.1 would accept local connections only.
+
+# networking
+= rocky-ex-man-nmcli-examples 1
+? Which manual page gives ready-made nmcli commands, such as adding a connection with a static address?
++ man nmcli-examples
+- man 5 ifcfg
+- man nmtui-examples
+- man 8 NetworkManager-examples
+h The page is named after the command plus what it shows.
+e nmcli-examples(7) holds worked examples. nm-settings-nmcli(5) lists every property.
+
+d 12
+# networking
+= rocky-ex-ssh-user 1
+? Which command signs in to serverb as the user ops?
++ ssh ops@serverb
+- ssh serverb@ops
+- ssh -u ops serverb
+- ssh -p ops serverb
+h The form looks like an e-mail address.
+e ssh takes user@host, or -l user. -p is the port.
+= rocky-ex-scp-r 1
+? Which option makes scp copy a whole folder?
++ -r
+- -a
+- -d
+- -P
+h It is short for "recursive".
+e scp -r copies folders. -P gives the port.
+= rocky-ex-sftp 1
+? In an sftp session, which command copies a file from the server to your machine?
++ get
+- put
+- mget-all
+- cp
+h Think from your own side: fetching or sending.
+e get downloads and put uploads.
+= rocky-ex-sshd-test 2
+? Which command checks the SSH server's configuration for mistakes before you reload it?
++ sshd -t
+- ssh -t
+- systemctl status sshd
+- ssh-keygen -t
+h The server program has a test mode.
+e sshd -t tests the configuration and keys. ssh -t asks for a terminal, and ssh-keygen -t picks a key type.
+
+# authentication
+= rocky-ex-keygen-type 1
+? Which command creates an SSH key pair of the ed25519 kind?
++ ssh-keygen -t ed25519
+- ssh-keygen -b ed25519
+- ssh-add -t ed25519
+- ssh-copy-id -t ed25519
+h One letter chooses the key type.
+e -t selects the type. -b is the number of bits, and ssh-add loads keys that exist.
+= rocky-ex-copy-id 1
+? Which command appends your public key to ops's authorized_keys on serverb?
++ ssh-copy-id ops@serverb
+- ssh-keygen ops@serverb
+- scp ~/.ssh/id_ed25519 ops@serverb:
+- ssh-add ops@serverb
+h A helper command is made for exactly this.
+e ssh-copy-id installs the public key on the server. The scp line would copy the private key, which must never leave your machine.
+= rocky-ex-auth-mode 2
+? Which mode should ~/.ssh/authorized_keys normally have?
++ 600
+- 777
+- 666
+- 755
+h Only its owner needs to write or even read it.
+e sshd with StrictModes refuses keys when others can write the file or folders above it. 600 keeps it private.
+
+# disk-space
+= rocky-ex-nfs-fstab 2
+? Which type goes in the third field of an fstab line for an NFS share?
++ nfs
+- xfs
+- autofs
+- cifs
+h It is named after the protocol.
+e The line reads server:/path, mount point, nfs, options. xfs is a local filesystem and cifs is for Windows shares.
+= rocky-ex-nfs-netdev 2
+? Which fstab option marks a mount as needing the network first?
++ _netdev
+- noauto
+- nodev
+- network
+h It begins with an underscore.
+e _netdev makes systemd treat it as a network mount. noauto skips it at boot, and nodev is about device files.
+= rocky-ex-autofs-direct 2
+? In an autofs direct map, what does the first word of each line hold?
++ The full path to mount on
+- A name under the parent folder
+- The NFS server's address
+- The mount options
+h A direct map has no parent folder of its own.
+e In a direct map the key is a full path such as /mnt/docs. In an indirect map it is a name below the folder in the master map. See autofs(5).
+= rocky-ex-autofs-options 2
+? What is wrong with this autofs map line?  docs rw nas:/exports/docs
++ The options need a leading hyphen
+- The key must be a full path
+- The server must be named last
+- Options are not allowed in maps
+h Compare how options are marked in autofs(5).
+e A map entry is key, -options, location. Written without the hyphen, rw is read as part of the location.
+= rocky-ex-autofs-master-file 1
+? In which folder can you add your own autofs master map file, ending in .autofs?
++ /etc/auto.master.d/
+- /etc/autofs/conf.d/
+- /etc/fstab.d/
+- /etc/automount/
+h It is named after the master map, with .d added.
+e /etc/auto.master includes files ending in .autofs from /etc/auto.master.d/.
+
+# networking
+= rocky-ex-rsync-a 2
+? What does rsync -a do that a plain rsync of a folder does not?
++ Copies subfolders and keeps permissions and times
+- Deletes extra files at the destination
+- Compresses the data while it is sent
+- Asks before it replaces each file
+h The letter is short for "archive".
+e -a is archive mode: recursive, keeping links, permissions, times, group, owner and device files. --delete removes extras and -z compresses.
+
+# disk-space
+= rocky-ex-nfs-line-colon 2
+? What is wrong with this fstab line?  nas/exports/docs /mnt/docs nfs defaults 0 0
++ A colon must follow the server's name
+- NFS shares cannot be listed in fstab
+- The type must be written nfs-client
+- The path on the server must be relative
+h Compare it with the way mount names a share.
+e An NFS source is written server:/path, as in nas:/exports/docs. See nfs(5).
+
+d 13
+# scheduling
+= rocky-ex-cron-fields 2
+? When does  */10 8-17 * * 1-5  run?
++ Every 10 minutes, 08:00-17:59, Monday to Friday
+- At 10 past each hour, on days 1 to 5
+- Every 10 hours, from May to August
+- At 08:10 and 17:10 on the first five days
+h The fields are minute, hour, day, month, weekday.
+e */10 in the minute field means every 10 minutes, 8-17 is the hour range and 1-5 the weekdays Monday to Friday. See crontab(5).
+= rocky-ex-crontab-u 1
+? Which command lets root edit the user ana's personal crontab?
++ crontab -e -u ana
+- crontab -l -u ana
+- crontab -r -u ana
+- vi /etc/crontab ana
+h Combine "edit" with "user".
+e -e edits and -u picks the user. -l only lists, and -r removes the whole crontab without asking.
+= rocky-ex-at-remove 1
+? Which command removes the waiting at job number 4?
++ atrm 4
+- atq 4
+- at -l 4
+- crontab -r 4
+h Its name joins the scheduler and "remove".
+e atrm (or at -r) deletes a job by number. atq lists them.
+= rocky-ex-oncalendar-check 2
+? Which command shows when the timer expression "Mon 09:00" will next fire?
++ systemd-analyze calendar "Mon 09:00"
+- systemctl list-timers "Mon 09:00"
+- timedatectl show "Mon 09:00"
+- date -d "Mon 09:00" --timer
+h An analysing tool can read calendar expressions.
+e systemd-analyze calendar prints the normal form and the next time. It is the way to test OnCalendar= before using it.
+= rocky-ex-timer-unit-name 2
+? By default, which unit does backup.timer start when it fires?
++ backup.service
+- backup.sh
+- timers.target
+- backup.target
+h The two units share everything but the ending.
+e A timer activates the service with the same name, unless Unit= names another. See systemd.timer(5).
+
+# systemd
+= rocky-ex-timedatectl-zone 1
+? Which command sets the server's time zone to Europe/Paris?
++ timedatectl set-timezone Europe/Paris
+- timedatectl set-time Europe/Paris
+- hostnamectl set-timezone Europe/Paris
+- chronyc timezone Europe/Paris
+h The verb names exactly what you change.
+e timedatectl set-timezone sets it, and timedatectl list-timezones shows the names.
+= rocky-ex-chrony-star 2
+? In chronyc sources, what does ^* before a server mean?
++ It is the source now being followed
+- It cannot be reached at all
+- Its time differs too much to use
+- It is a clock on this machine
+h The second character gives the state of the source.
+e ^ means a server and * the source chronyd is synchronised to. ^? is unusable, ^x a false ticker. See chronyc(1).
+= rocky-ex-chrony-iburst 2
+? What does iburst do on a server line in chrony.conf?
++ Speeds up the first synchronisation
+- Ignores a server that answers slowly
+- Lets other machines ask this one
+- Sets the clock only at boot
+h It is about the first few requests.
+e iburst sends a quick series of requests at start, so the first update comes sooner.
+
+# shell
+= rocky-ex-test-d 1
+? Which test is true when $path is an existing folder?
++ [ -d "$path" ]
+- [ -f "$path" ]
+- [ -x "$path" ]
+- [ -n "$path" ]
+h The letter is the first of "directory".
+e -d tests for a directory and -f for a regular file. -n only asks whether the text is not empty.
+= rocky-ex-var-dollar-zero 2
+? Inside a script, what does $1 hold?
++ The first argument given to it
+- The name of the script itself
+- The exit status of the last command
+- The number of arguments
+h Counting of the arguments starts at one.
+e $1 is the first argument, $0 the script's name, $? the last exit status and $# the count.
+= rocky-ex-read-p 2
+? Which line asks "Name: " and stores the typed answer in the variable who?
++ read -p "Name: " who
+- read who -p "Name: "
+- echo "Name: " > who
+- input "Name: " who
+h The option for a prompt comes before the variable.
+e read -p prints the prompt and reads into the named variable. Options must come before the name.
+= rocky-ex-assign-space 2
+? Why does the script line  count = 0  fail?
++ Spaces make the shell run count as a command
+- Numbers must always be put in quotes
+- The variable must be declared first
+- count is a reserved shell word
+h Look at the characters around the equals sign.
+e An assignment has no spaces: count=0. With spaces the shell runs a command named count with two arguments.
+
+# scheduling
+= rocky-ex-man-systemd-time 2
+? Which manual page explains how to write OnCalendar= values?
++ man 7 systemd.time
+- man 5 systemd.calendar
+- man 5 crontab
+- man 1 date
+h The page is about times and dates in systemd.
+e systemd.time(7) defines calendar events and time spans, with examples. systemd.timer(5) points to it.
+
+d 14
+# web-server
+= rocky-ex-docroot 1
+? Where does a default Apache install on Rocky Linux look for web pages?
++ /var/www/html
+- /usr/share/httpd/html
+- /etc/httpd/html
+- /srv/html
+h It is under the folder for variable data.
+e DocumentRoot is /var/www/html in /etc/httpd/conf/httpd.conf.
+
+# log-analysis
+= rocky-ex-last 1
+? Which command shows recent sign-ins with where they came from?
++ last
+- who am i
+- history
+- id
+h Its name is the opposite of "first".
+e last reads the sign-in records and lists sessions with their source and time. history shows your own commands.

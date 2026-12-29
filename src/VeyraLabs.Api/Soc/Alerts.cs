@@ -65,6 +65,21 @@ public static class DetectionRules
             "Find the logon with the same logon id. Who was it, and from where?",
             "The entries from before the clearing are still in these records. Read what happened just before it.",
         ],
+        ["inbox-forwarding"] =
+        [
+            "Find the sign-in with the same SessionId as the new rule. Is that address and device usual for this person?",
+            "Look at the mail: did the person already write to that address, and what has the rule sent there?",
+        ],
+        ["approval-refused"] =
+        [
+            "Search the address across the sign-in log. What happened after the refused requests?",
+            "Compare the address, place and device with this person's sign-ins on other days.",
+        ],
+        ["cloud-password-spray"] =
+        [
+            "Read the ResultType of every attempt from that address. They are not all the same kind of failure.",
+            "Then search for the account that stands out, from any address, for the rest of the week.",
+        ],
         ["discovery-commands"] =
         [
             "Find the logon that started this session. Where did it come from, and when?",
@@ -83,6 +98,9 @@ public static class DetectionRules
         ["ticket-burst"] = "This alert alone shows one account asking for many weakly encrypted tickets. It does not show that any password was cracked.",
         ["domain-admin-added"] = "This alert alone shows which account changed the group. It does not show whether anyone approved it.",
         ["log-cleared"] = "This alert alone shows which account emptied the log. It does not show why.",
+        ["inbox-forwarding"] = "This alert alone shows that mail will be sent on. It does not show who made the rule or whether they meant to.",
+        ["approval-refused"] = "This alert alone shows that a password was right and the second step was refused. It does not show who typed the password.",
+        ["cloud-password-spray"] = "This alert alone shows one address failing for many accounts. It does not show whether any password was right.",
         ["discovery-commands"] = "This alert alone shows which commands ran and as whom. It does not show why.",
     };
 
@@ -208,7 +226,43 @@ public static class DetectionRules
             }
         }
 
+        Cloud(events, Raise);
         return alerts;
+    }
+
+    private const int RefusedApprovals = 3;
+
+    /// <summary>The rules over a company's cloud email records.</summary>
+    private static void Cloud(IReadOnlyList<LogEvent> events, Action<string, string, string, string, LogEvent, string, AlertSearch, IEnumerable<LogEvent>> raise)
+    {
+        foreach (var made in events.Where(e => e.Source == CloudCases.Audit && Value(e, "ForwardTo") is not null))
+        {
+            var user = Value(made, "UserPrincipalName")!;
+            var to = Value(made, "ForwardTo")!;
+            if (to.EndsWith(user[user.IndexOf('@')..], StringComparison.OrdinalIgnoreCase)) continue;
+            raise("inbox-forwarding", "Inbox rule sends mail outside", "A new inbox rule that forwards mail to an address outside the company.", "Medium",
+                made, $"{user} now forwards to {to}.", new(null, "ForwardTo=" + to), [made]);
+        }
+
+        foreach (var who in events.Where(e => e.Source == CloudCases.SignIn && Value(e, "ResultType") is "500121" or "50074")
+                     .GroupBy(e => Value(e, "UserPrincipalName")!, StringComparer.OrdinalIgnoreCase))
+        {
+            if (who.Count() < RefusedApprovals) continue;
+            raise("approval-refused", "Sign-in approval refused again and again",
+                $"One account where the password was right and the second step was not passed, {RefusedApprovals} or more times.", "High",
+                who.First(), $"{who.Key}: {who.Count()} times, first from {Value(who.First(), "IpAddress")}.",
+                new(null, "UserPrincipalName=" + who.Key), who);
+        }
+
+        foreach (var from in events.Where(e => e.Source == CloudCases.SignIn && Value(e, "ResultType") is not "0").GroupBy(e => Value(e, "IpAddress")!))
+        {
+            var accounts = from.Select(e => Value(e, "UserPrincipalName")).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            // The office address fails now and then for many people, over days. A spray does it within the hour.
+            if (accounts < SprayAccounts || At(from.ElementAt(SprayAccounts - 1)) - At(from.First()) > TimeSpan.FromHours(1)) continue;
+            raise("cloud-password-spray", "Cloud sign-ins failing for many accounts",
+                $"One address failing to sign in as {SprayAccounts} or more accounts within an hour.", "High", from.First(),
+                $"{from.Count()} failed sign-ins for {accounts} accounts from {from.Key}.", new(null, "IpAddress=" + from.Key), from);
+        }
     }
 
     /// <summary>A field's value, or nothing when it is absent or a dash.</summary>
@@ -216,7 +270,8 @@ public static class DetectionRules
         e.Fields.FirstOrDefault(f => f.Name == name)?.Value is { Length: > 0 } v && v != "-" ? v : null;
 
     /// <summary>The account a record is about: who ran a process, or whose logon it was.</summary>
-    public static string? AccountOf(LogEvent e) => Value(e, "User") ?? Value(e, "TargetUserName") ?? Value(e, "SubjectUserName");
+    public static string? AccountOf(LogEvent e) =>
+        Value(e, "User") ?? Value(e, "TargetUserName") ?? Value(e, "SubjectUserName") ?? Value(e, "UserPrincipalName");
 
     public static bool IsExternal(string? address)
     {

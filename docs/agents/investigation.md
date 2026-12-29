@@ -19,6 +19,8 @@ in the YAML starts `veyra.core/<id>`, and `lab.json`'s `id` is the folder name.
   `identity.local-account`, `identity.domain-admin`, `kerberos.legacy-tickets`, `maintenance.log-clear`, `stale-mobile-credentials`, `helpdesk.account-unlock`.
   A new one is code in Veyra (`../Veyra/docs/agents/activity.md`).
 
+A case about cloud email needs no scenario: see [cloud-case.md](cloud-case.md).
+
 **Test**: `.\vl check` ([testing.md](testing.md)).
 
 **Traps**

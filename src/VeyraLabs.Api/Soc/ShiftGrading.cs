@@ -24,7 +24,10 @@ public sealed class CaseFacts
             : [.. bad.Select(e => DetectionRules.Value(e, "IpAddress")).OfType<string>().Where(DetectionRules.IsExternal).Distinct()];
         Accounts = marked is null
             ? [.. intruder.Where(q => q.Type == "account").Select(q => q.Answer)]
-            : [.. bad.Where(e => e.EventId == 4624).Select(e => DetectionRules.Value(e, "TargetUserName")).OfType<string>().Distinct()];
+            // In the cloud a password was also right when only the second step stopped it.
+            : [.. bad.Where(e => e.EventId == 4624).Select(e => DetectionRules.Value(e, "TargetUserName"))
+                .Concat(bad.Where(e => e.Source == CloudCases.SignIn && DetectionRules.Value(e, "ResultType") is "0" or "50074" or "500121").Select(CaseReplay.Person))
+                .OfType<string>().Distinct()];
 
         var byId = events.ToDictionary(e => e.Id);
         Real = marked is not null
@@ -77,7 +80,8 @@ public static class ShiftGrading
 
         if (facts.Real.Length == 0) return results;
         var work = shift.Work.GetValueOrDefault(of.Id) ?? new CaseWork([], "", "", "");
-        var hosts = facts.Real.Select(a => a.Host).Distinct().ToArray();
+        // A cloud service is not a computer anyone can name.
+        var hosts = facts.Real.Select(a => a.Host).Where(h => h != CloudCases.Tenant).Distinct().ToArray();
 
         void Field(string id, string prompt, string type, string[] answers, string given)
         {

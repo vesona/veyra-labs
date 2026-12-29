@@ -13,7 +13,7 @@ public sealed record OpenSession(string Id, string Label);
 public sealed record ActionTaken(int Id, string Kind, string Target, string Time, bool Undone);
 /// <summary>What one company has that can be acted on, taken only from the records the learner can already see.</summary>
 public sealed record ResponseCase(string CaseId, string Now, string[] Computers, string[] Addresses, string[] Accounts,
-    OpenSession[] Sessions, ActionTaken[] Done);
+    OpenSession[] Sessions, ActionTaken[] Done, OpenSession[] Rules);
 public sealed record ResponseView(bool Clock, int Minutes, bool MoreComing, ResponseCase[] Cases);
 
 /// <summary>
@@ -139,6 +139,7 @@ public sealed partial class SocService
             ResponseAction.Block => panel.Addresses.Contains(request.Target),
             ResponseAction.Reset => panel.Accounts.Contains(request.Target),
             ResponseAction.End => panel.Sessions.Any(s => s.Id == request.Target),
+            ResponseAction.Rule => panel.Rules.Any(r => r.Id == request.Target),
             _ => false,
         };
         if (!there) throw new LabException("There is nothing by that name to act on.", 409);
@@ -186,16 +187,24 @@ public sealed partial class SocService
         var sessions = seen.Where(e => e.EventId == 4624 && DetectionRules.Value(e, "LogonType") == "10" && !closed.Contains((e.Host, DetectionRules.Value(e, "TargetLogonId"))))
             .Select(e => new OpenSession($"{e.Host}/{DetectionRules.Value(e, "TargetLogonId")?.ToLowerInvariant()}",
                 $"{DetectionRules.Value(e, "TargetUserName")} on {e.Host}, from {DetectionRules.Value(e, "IpAddress")}, since {CaseReplay.At(e).UtcDateTime:d MMM HH:mm}"));
+        // A cloud session is one person on one device. Those are ended the same way.
+        var cloud = seen.Where(e => e.Source == CloudCases.SignIn && DetectionRules.Value(e, "ResultType") == "0")
+            .DistinctBy(e => DetectionRules.Value(e, "SessionId"))
+            .Select(e => new OpenSession($"{e.Host}/{DetectionRules.Value(e, "SessionId")?.ToLowerInvariant()}",
+                $"{CaseReplay.Person(e)} on {e.Host}, from {DetectionRules.Value(e, "IpAddress")}, since {CaseReplay.At(e).UtcDateTime:d MMM HH:mm}"));
+        var rules = seen.Where(e => e.Source == CloudCases.Audit && DetectionRules.Value(e, "RuleId") is not null)
+            .Select(e => new OpenSession(DetectionRules.Value(e, "RuleId")!,
+                $"\"{DetectionRules.Value(e, "Name")}\" on {CaseReplay.Person(e)}, forwards to {DetectionRules.Value(e, "ForwardTo")}"));
         static string[] Sorted(IEnumerable<string?> values) => [.. values.OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
         return new ResponseCase(of.Id, shift.Options.Timed ? Now(shift, of).UtcDateTime.ToString("O", CultureInfo.InvariantCulture) : "",
             Sorted(seen.Where(e => e.Source.StartsWith("windows", StringComparison.Ordinal)).Select(e => e.Host)),
             // Addresses that came to the company, not every site its people visited.
-            Sorted(seen.Where(e => e.EventId is 4624 or 4625 || DetectionRules.Value(e, "direction") == "in")
+            Sorted(seen.Where(e => e.EventId is 4624 or 4625 || e.Source == CloudCases.SignIn || DetectionRules.Value(e, "direction") == "in")
                 .Select(e => DetectionRules.Value(e, "IpAddress") ?? DetectionRules.Value(e, "sourceAddress")).Where(DetectionRules.IsExternal)),
-            Sorted(seen.Where(e => e.EventId is 4624 or 4625 or 4740 or 4768).Select(CaseReplay.Person)),
-            [.. sessions],
+            Sorted(seen.Where(e => e.EventId is 4624 or 4625 or 4740 or 4768 || e.Source == CloudCases.SignIn).Select(CaseReplay.Person)),
+            [.. sessions, .. cloud],
             [.. (shift.Actions ?? []).Where(a => a.CaseId == of.Id)
-                .Select(a => new ActionTaken(a.Id, a.Kind, a.Target, a.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture), a.Undone is not null))]);
+                .Select(a => new ActionTaken(a.Id, a.Kind, a.Target, a.At.UtcDateTime.ToString("O", CultureInfo.InvariantCulture), a.Undone is not null))], [.. rules]);
     }
 
     private ResponseView ResponseViewOf(Shift shift) =>

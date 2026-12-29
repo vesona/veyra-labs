@@ -126,7 +126,8 @@ public static class AttackPaths
         };
         static string With(string before, string names) => names.Length == 0 ? "" : before + names;
 
-        var (title, explanation, technique) = events[0].Source.StartsWith("linux.", StringComparison.Ordinal) ? Linux(stage, events) : stage switch
+        var (title, explanation, technique) = events[0].Source.StartsWith("linux.", StringComparison.Ordinal) ? Linux(stage, events)
+            : events[0].Source.StartsWith("cloud.", StringComparison.Ordinal) ? Cloud(stage, events) : stage switch
         {
             "reach" => ("Reached the server from outside",
                 $"The firewall let connections{With(" from ", List(Of("sourceAddress")))} through to the server. A remote desktop port open to the internet is the way in.", "T1133"),
@@ -150,6 +151,20 @@ public static class AttackPaths
                 $"Installed a service{With(" called ", List(Of("ServiceName")))} that starts with Windows, so their program runs again after every restart.", "T1543.003"),
             _ => ("Tried to cover their tracks", "Cleared an event log, so there would be less to find afterwards.", "T1685.005"),
         };
+        static (string, string, string) Cloud(string stage, LogEvent[] events)
+        {
+            string Of(string field) => string.Join(", ", events.Select(e => DetectionRules.Value(e, field)).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).Take(3));
+            var accounts = events.Select(e => DetectionRules.Value(e, "UserPrincipalName")).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            return stage switch
+            {
+                "guess" when accounts > 3 => ("Tried passwords on many accounts", $"Failed sign-ins against {accounts} accounts from {Of("IpAddress")}.", "T1110.003"),
+                "guess" => ("Had the password, not the second step",
+                    $"The password for {Of("UserPrincipalName")} was accepted from {Of("IpAddress")}, and the second step was not passed.", "T1621"),
+                "signin" => ("Signed in", $"A sign-in worked for {Of("UserPrincipalName")} from {Of("IpAddress")}.", "T1078.004"),
+                "persist" => ("Made a forwarding rule", $"An inbox rule now sends mail to {Of("ForwardTo")}, which outlives a new password.", "T1114.003"),
+                _ => ("Mail left the company", $"Messages were forwarded to {Of("RecipientAddress")}.", "T1114.003"),
+            };
+        }
         static (string, string, string) Linux(string stage, LogEvent[] events)
         {
             string[] Of(string field) => [.. events.Select(e => DetectionRules.Value(e, field)).OfType<string>().Distinct(StringComparer.Ordinal)];

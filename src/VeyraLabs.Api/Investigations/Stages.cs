@@ -19,6 +19,7 @@ public static class Stages
         new("callhome", "Called out"),
         new("persist", "Left a way back in"),
         new("cover", "Covered their tracks"),
+        new("send", "Sent mail outside"),
     ];
 
     public static string Name(string id) => All.First(s => s.Id == id).Text;
@@ -28,6 +29,9 @@ public static class Stages
     {
         if (e.Source.StartsWith("linux.", StringComparison.Ordinal)) return OfLinux(e);
         if (e.Source.StartsWith("firewall", StringComparison.Ordinal)) return "reach";
+        if (e.Source == CloudCases.SignIn) return DetectionRules.Value(e, "ResultType") == "0" ? "signin" : "guess";
+        if (e.Source == CloudCases.Audit) return "persist";
+        if (e.Source == CloudCases.Mail) return DetectionRules.Value(e, "Direction") == "Forwarded" ? "send" : null;
         if (e.EventId == 7045 && e.Source == "windows.system") return "persist";
         if (e.EventId is 4720 or 4728 or 4732 && e.Source == "windows.security") return "persist";
         if (e.EventId == 1102 && e.Source == "windows.security") return "cover";

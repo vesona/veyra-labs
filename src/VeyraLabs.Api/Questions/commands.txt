@@ -249,7 +249,7 @@ e -i names the private key. -p is a port, -l a user name and -F a configuration 
 - pgrep -x "server.py --port"
 - pgrep -u "server.py --port"
 - pidof "server.py --port"
-h A script's process is named after its interpreter.
+h A script started through python3 is listed by name as python3.
 e -f matches the full command line. -x requires an exact name and -u selects a user.
 = tldr-kill-hup 2
 ? Which command sends process 812 the hang-up signal, which many daemons treat as "reload"?

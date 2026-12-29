@@ -22,7 +22,7 @@ e ls -Z prints the label. ls -l shows permissions, and getenforce shows the mode
 - cat /etc/fstab
 - firewall-cmd --list-all
 - dnf history
-h Search for messages of type AVC, the name SELinux uses for a refusal.
+h SELinux writes its refusals to the audit log. Look for a tool that reads it.
 e SELinux denials are AVC records in the audit log, and ausearch reads it.
 = rocky-relabel 2
 ? Why is a label set with chcon not a lasting fix?
@@ -145,7 +145,7 @@ e --state reports whether the daemon is active.
 - firewall-cmd --get-zones
 - firewall-cmd --state
 - firewall-cmd --get-default-zone
-h You want a list, and all of it.
+h You want the whole picture of one zone, not one detail.
 e With no --zone, --list-all describes the default zone.
 = rocky-fw-default 2
 ? Which command changes the zone used by connections that have none selected?
@@ -204,7 +204,7 @@ e Without --permanent only the running configuration changes, and a reload repla
 - dnf history
 - dnf clean all
 - dnf repolist
-h Ask which package provides it.
+h You know the command, but not the name of its package.
 e dnf provides searches package file lists and capabilities.
 = rocky-rpm-owner 2
 ? Which command says which installed package a file belongs to?
@@ -228,7 +228,7 @@ e dnf history list shows the ids, and undo reverses one.
 - dnf upgrade -y
 - dnf autoremove
 - dnf makecache --refresh
-h You only want to check.
+h You want to see what is newer without changing anything.
 e check-update exits with code 100 when updates are available.
 = rocky-dnf-autoremove 1
 ? Which command removes dependencies that nothing needs any more?
@@ -405,7 +405,7 @@ e semanage port adds a lasting type for the port. The firewall decides who can r
 - user_home_t
 - tmp_t
 - etc_t
-h The type's name begins with the web server's domain.
+h Think about which program is meant to read the files in that directory.
 e Files of type httpd_sys_content_t can be read by the web server. Files moved from a home directory keep user_home_t and are refused.
 
 = rocky-mv-label 2

@@ -31,7 +31,8 @@ dotnet run tools/release-key.cs -- sign <key file> <the .zip> <the .tar.gz>
    Once, before the first release with "Update now": `dotnet run tools/release-key.cs -- make <key file outside the
    repository>`, and put the public key it prints in `ReleaseCheck.Keys`. A second key kept elsewhere, as a spare, can
    be listed beside it: a lost only key means everyone downloads by hand once.
-8. `VeyraLabs-<version>-win-x64.zip` holds a folder with the exe, `LICENSE`, `THIRD-PARTY-NOTICES.md` and
+8. `VeyraLabs-<version>-win-x64.zip` holds a folder with the exe, `LICENSE`, `THIRD-PARTY-NOTICES.md`,
+   `THIRD-PARTY-MANUALS.txt` (in the publish output) and
    `Start Veyra Labs.cmd`.
 9. After publishing, the website (<https://vesona.dev>) names the version in its Veyra Labs components.
 

@@ -156,6 +156,7 @@ public sealed class RhcsaAccountsTests
         Assert.Equal("0022\n", Run(shell, "umask").Output);
         Run(shell, "umask 027");
         Run(shell, "touch f; mkdir d");
+        // The dot says that the file has an SELinux context, as on a real server.
         Assert.Matches("-rw-r-----\\. .* f\\n", Run(shell, "ls -l").Output);
         Assert.Matches("drwxr-x---\\. .* d\\n", Run(shell, "ls -l").Output);
         Run(shell, "exit");

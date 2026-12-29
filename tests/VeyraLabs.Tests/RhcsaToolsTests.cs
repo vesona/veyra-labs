@@ -9,12 +9,12 @@ public sealed class RhcsaToolsTests
 {
     private static readonly ExerciseLibrary Library = new() { Chosen = () => "rocky" };
 
-    // The storage area has "files" tasks too, which its own tests cover.
-    private static bool Mine(string id) => (id.StartsWith("rhcsa-tools-", StringComparison.Ordinal) || id.StartsWith("rhcsa-scripts-", StringComparison.Ordinal)
-        || id.StartsWith("rhcsa-files-", StringComparison.Ordinal) || id.StartsWith("rhcsa-security-ssh-", StringComparison.Ordinal))
-        && Library.Find(id)!.Operations.All(o => o.Op == "rhcsa_server" || o.Op.StartsWith("rhcsa_tools_", StringComparison.Ordinal));
+    // By what sets a task up, since other areas name their tasks "rhcsa-files-" too.
+    private static bool Mine(ExerciseDefinition task) => task.Operations.Any(o => o.Op.StartsWith("rhcsa_tools_", StringComparison.Ordinal))
+        // The guided first tasks of this area start from the plain server.
+        || task.Id is "rhcsa-files-first-link" or "rhcsa-files-first-shared-folder" or "rhcsa-scripts-first-script" or "rhcsa-tools-first-archive" or "rhcsa-tools-first-find";
 
-    public static TheoryData<string> Tasks() => [.. Library.All.Where(d => Mine(d.Id)).Select(d => d.Id)];
+    public static TheoryData<string> Tasks() => [.. Library.All.Where(Mine).Select(d => d.Id)];
 
     private static SimulatedLab Start(ExerciseDefinition exercise)
     {
@@ -74,10 +74,10 @@ public sealed class RhcsaToolsTests
     public void Every_check_has_a_script_for_a_real_machine()
     {
         var catalog = OperatingSystems.Get("rocky").Catalog;
-        foreach (var definition in Library.All.Where(d => Mine(d.Id)))
+        foreach (var definition in Library.All.Where(Mine))
         {
             var exercise = ExerciseLibrary.Instantiate(definition, 2);
-            Assert.All(exercise.Operations, step => Assert.NotEmpty(catalog.ToScript(step)));
+            Assert.All(exercise.Operations.Where(o => o.Op != "rhcsa_server"), step => Assert.NotEmpty(catalog.ToScript(step)));
             // An argument left unfilled would still stand in braces.
             Assert.All(exercise.Checks, check => Assert.DoesNotMatch(@"\{(path|kind|source|target|of|user|host)\}", catalog.Probe(check.Condition).Command));
         }

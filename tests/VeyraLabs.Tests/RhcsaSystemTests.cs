@@ -153,7 +153,7 @@ public sealed class RhcsaSystemTests
     }
 
     [Fact]
-    public void Jobs_run_when_their_time_comes_and_the_journal_is_lost_unless_kept()
+    public void Jobs_run_when_their_time_comes_and_the_journal_survives_a_restart()
     {
         var time = new Clock();
         var lab = new SimulatedLab(time);

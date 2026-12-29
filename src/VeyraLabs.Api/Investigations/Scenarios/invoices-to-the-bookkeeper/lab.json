@@ -1,0 +1,16 @@
+{
+  "id": "invoices-to-the-bookkeeper",
+  "responds": true,
+  "opens": "inbox-forwarding",
+  "title": "A new rule in a mailbox",
+  "teaser": "A mailbox now sends some of its mail outside the company. Does this need an incident response?",
+  "difficulty": 2,
+  "minutes": 15,
+  "skills": [
+    "log-analysis",
+    "authentication",
+    "incident-response"
+  ],
+  "days": 5,
+  "employees": 14
+}

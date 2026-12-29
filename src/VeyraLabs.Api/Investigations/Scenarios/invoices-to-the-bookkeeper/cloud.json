@@ -1,0 +1,28 @@
+{
+  "days": 5,
+  "briefing": "A rule reported a new inbox rule at {company} that forwards mail outside. Review the sign-in, audit and mail records and decide whether this needs an incident response.",
+  "whatHappened": "{target} made a rule that sends supplier invoices to the bookkeeping firm they already write to. Nobody else was involved.",
+  "objectives": ["Decide a forwarding alert from the session, the address and the mail history.","Leave ordinary work running."],
+  "steps": [
+    {"id":"rule"},
+    {"id":"send","after":"rule"},
+    {"id":"history"}
+  ],
+  "events": [
+    {"type":"mail","day":0,"at":"09:40","peer":"{bookkeeper}","subject":"Month end","direction":"Sent","step":"history"},
+    {"type":"mail","day":0,"at":"11:00","peer":"{supplier}","subject":"Invoice","direction":"Received"},
+    {"type":"mail","day":1,"at":"10:15","peer":"{bookkeeper}","subject":"Re: Month end","direction":"Received"},
+    {"type":"mail","day":1,"at":"15:30","peer":"{bookkeeper}","subject":"Invoices for March","direction":"Sent"},
+    {"type":"signin","day":2,"at":"10:02"},
+    {"type":"rule","day":2,"at":"10:12","name":"Invoices to bookkeeper","to":"{bookkeeper}","subject":"Invoice","step":"rule"},
+    {"type":"forwarded","sender":"{supplier}","to":"{bookkeeper}","name":"Invoices to bookkeeper","subject":"Invoice","step":"send","day":2,"at":"11:05","times":3,"every":120},
+    {"type":"forwarded","sender":"{supplier}","to":"{bookkeeper}","name":"Invoices to bookkeeper","subject":"Invoice","step":"send","day":3,"at":"09:35","times":4,"every":100},
+    {"type":"forwarded","sender":"{supplier}","to":"{bookkeeper}","name":"Invoices to bookkeeper","subject":"Invoice","step":"send","day":4,"at":"10:10","times":3,"every":130}
+  ],
+  "questions": [
+    {"id":"q-account","prompt":"Whose mailbox has the new rule?","type":"account","answer":"{target}","evidence":"rule","hints":["Look in the audit log for New-InboxRule."]},
+    {"id":"q-where","prompt":"Which outside address does the rule send to?","type":"text","answer":"{bookkeeper}","evidence":"rule"},
+    {"id":"q-verdict","prompt":"Should this be escalated, and what in the records decides it?","type":"singleChoice","evidence":"rule","answer":"c","explanation":"The rule was made from the office address, in the session {target} opened that morning, for an address they had written to and heard from before. It forwards only invoices and deletes nothing. Confirm with them and with policy that forwarding outside is allowed.","options":{"a":"Yes: what was done came from a sign-in unlike this person's own, after signs that someone else had the password","b":"Yes: mail or sign-ins involving an outside address are enough on their own","c":"No: what was done came from the person's usual device and place, and fits their ordinary mail","d":"No: every attempt from outside failed, so nothing needs doing"}},
+    {"id":"q-follow","prompt":"You close the alert. What is still worth doing?","type":"singleChoice","evidence":"history","answer":"p","explanation":"The records cannot show that the company allows it. Asking costs little and removing the rule unasked would stop their work.","options":{"p":"Ask the owner to confirm it, and check the company allows forwarding outside","r":"Remove the rule to be safe","q":"Reset the password","b":"Block the bookkeeping firm"}}
+  ]
+}

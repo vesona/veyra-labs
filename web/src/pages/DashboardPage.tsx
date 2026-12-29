@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import ConfirmButton from '../components/ConfirmButton'
 import { Hint } from '../components/disclosure'
 import GettingStarted from '../components/GettingStarted'
+import RhcsaTrack from '../components/RhcsaTrack'
 import { StepDetails, stepAction, stepLink } from '../components/NextStep'
 import SessionControls from '../components/SessionControls'
 import { Block, Button, Loading, Mastery, Meter, Page, cn } from '../components/ui'
@@ -51,6 +52,8 @@ export default function DashboardPage() {
 
   const open = attempts?.filter((a) => a.status === 'active' || a.status === 'paused') ?? []
   const active = open[0]
+  // With Rocky Linux chosen the day's work comes from the RHCSA study plan, not the general path.
+  const studying = prefs.system === 'rocky'
   const step = data.path?.step
   const instead = data.path?.instead
   // The next step and anything open already have their place above.
@@ -64,9 +67,10 @@ export default function DashboardPage() {
   ]
 
   return (
-    <Page title="Today" subtitle={data.completed === 0 ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}>
+    <Page title="Today" subtitle={studying ? 'Your RHCSA study for today.' : data.completed === 0 ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}>
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="min-w-0 space-y-12">
+          {studying ? <RhcsaTrack exercises={exercises ?? []} attempts={attempts ?? []} /> : (
           <article aria-labelledby="next-title">
             <p className="label text-accent">{active ? 'Where you left off' : 'Your next step'}</p>
             <h2 id="next-title" className="mt-2 font-serif text-3xl leading-tight font-semibold">{active?.title ?? step?.title ?? (data.completed ? 'You have solved everything here' : 'No problems available')}</h2>
@@ -94,8 +98,9 @@ export default function DashboardPage() {
               </p>
             )}
           </article>
+          )}
 
-          {prefs.todayChoices && (data.daysPracticed > 0 || open.length > 0) && (data.time?.short || data.time?.long) && (
+          {!studying && prefs.todayChoices && (data.daysPracticed > 0 || open.length > 0) && (data.time?.short || data.time?.long) && (
             <Block title="Something short or long">
               <ul>
                 {[data.time.short, data.time.long].map((choice, i) => choice && (
@@ -117,10 +122,10 @@ export default function DashboardPage() {
             </Suspense>
           )}
 
-          {open.length > 1 && (
-            <Block title="Also open">
+          {open.length > (studying ? 0 : 1) && (
+            <Block title={studying ? 'Open now' : 'Also open'}>
               <ul>
-                {open.slice(1).map((a) => (
+                {open.slice(studying ? 0 : 1).map((a) => (
                   <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
                     <Link to={`/attempts/${a.id}`} className="link">{a.title}</Link>
                     <span className="text-sm text-muted">{a.environment} · {outcome(a)}</span>
@@ -143,7 +148,7 @@ export default function DashboardPage() {
             </Block>
           )}
 
-          <GettingStarted solved={data.resolved > 0} />
+          {!studying && <GettingStarted solved={data.resolved > 0} />}
 
 
           {!!labs?.length && (

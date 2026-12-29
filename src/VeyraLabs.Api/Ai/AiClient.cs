@@ -52,15 +52,24 @@ public sealed record ChatMessage(string Role, string Content, string Image = "")
 /// </summary>
 public sealed record ModelCapabilities(string Model, bool Known, bool Vision, bool Thinking, int ContextLength);
 
-/// <summary>A minimal OpenAI-compatible chat client with no tool calling: models only ever return text.</summary>
-public sealed class AiClient(HttpMessageHandler handler)
+/// <summary>A minimal chat client with no tool calling: models only ever return text. It speaks the OpenAI style,
+/// and Claude's own API to Anthropic (ClaudeApi.cs).</summary>
+public sealed partial class AiClient(HttpMessageHandler handler)
 {
     private readonly HttpClient _http = new(handler) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+
+    /// <summary>Why no model may be asked anything at the moment, or null. Every question to a model passes it.</summary>
+    public Func<string?> Closed { get; set; } = () => null;
 
     private static HttpRequestMessage Request(AiSettings settings, HttpMethod method, string path, JsonObject? body = null)
     {
         var request = new HttpRequestMessage(method, settings.Endpoint + path);
-        if (settings.ApiKey.Length > 0) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
+        if (IsClaude(settings))
+        {
+            request.Headers.Add("anthropic-version", ClaudeVersion);
+            if (settings.ApiKey.Length > 0) request.Headers.Add("x-api-key", settings.ApiKey);
+        }
+        else if (settings.ApiKey.Length > 0) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
         if (body is not null) request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
         return request;
     }
@@ -69,7 +78,8 @@ public sealed class AiClient(HttpMessageHandler handler)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromSeconds(15));
-        using var response = await SendAsync(Request(settings, HttpMethod.Get, "/models"), HttpCompletionOption.ResponseContentRead, limit.Token, cancel);
+        using var response = await SendAsync(Request(settings, HttpMethod.Get, IsClaude(settings) ? "/models?limit=100" : "/models"),
+            HttpCompletionOption.ResponseContentRead, limit.Token, cancel);
         await RequireSuccessAsync(response, limit.Token);
         using var json = await ParseAsync(response, limit.Token);
         return json.RootElement.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array
@@ -177,6 +187,7 @@ public sealed class AiClient(HttpMessageHandler handler)
     // True when the server is one that only reports what is loaded, not LM Studio.
     private async Task<bool> RequireLoadedAsync(AiSettings settings, string model, CancellationToken cancel)
     {
+        if (Closed() is { } why) throw new LabException(why, 409);
         if (settings.Cloud() is { } cloud)
         {
             if (model.Length == 0 || settings.ApiKey.Length == 0) CloudModel(settings with { Model = model }, cloud);
@@ -374,6 +385,7 @@ public sealed class AiClient(HttpMessageHandler handler)
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
         var other = await RequireLoadedAsync(settings, model, limit.Token);
+        if (IsClaude(settings)) return await ClaudeJsonAsync(settings, model, messages, schema, think, limit.Token, cancel);
 
         foreach (var enforce in new[] { true, false })
         {
@@ -422,6 +434,11 @@ public sealed class AiClient(HttpMessageHandler handler)
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
         var other = await RequireLoadedAsync(settings, model, limit.Token);
+        if (IsClaude(settings))
+        {
+            await foreach (var part in ClaudeStreamAsync(settings, model, messages, think, limit, cancel)) yield return part;
+            yield break;
+        }
         var body = Body(settings, model, messages, stream: true);
         if (!think && settings.Cloud() is null) NoThinking(body, other);
         using var response = await SendAsync(Request(settings, HttpMethod.Post, "/chat/completions", body),
@@ -476,9 +493,13 @@ public sealed class AiClient(HttpMessageHandler handler)
     {
         if (response.IsSuccessStatusCode) return;
         var detail = await response.Content.ReadAsStringAsync(cancel);
+        var claude = response.RequestMessage?.Headers.Contains("anthropic-version") == true;
+        var key = claude && response.RequestMessage!.Headers.TryGetValues("x-api-key", out var values) ? values.First()
+            : response.RequestMessage?.Headers.Authorization?.Parameter;
         // Some servers quote the key back when they refuse it.
-        if (response.RequestMessage?.Headers.Authorization?.Parameter is { Length: > 0 } key) detail = detail.Replace(key, "(key)");
+        if (key is { Length: > 0 }) detail = detail.Replace(key, "(key)");
         var status = (int)response.StatusCode;
+        if (claude) throw new AiServerException(ClaudeTrouble(response, detail), status);
         throw new AiServerException(status is 401 or 403
             ? $"The AI server did not accept the key (error {status}). Check the key in Settings."
             : $"The AI server could not answer (error {status}).{LabException.Said("It", Reason(detail))} Try again or pick another model.", status);

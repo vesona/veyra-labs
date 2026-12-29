@@ -60,6 +60,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
     public bool Job { get; init; }
     /// <summary>The system this problem's skills count under, when it is not the one chosen.</summary>
     public string? CountedUnder { get; init; }
+    /// <summary>Set for a timed mock exam: its clock and tasks.</summary>
+    public ExamView? Exam { get; init; }
 }
 
 /// <summary>Whether a simulated server does what its ticket asks right now. No labels, which would give the cause away.</summary>
@@ -258,6 +260,8 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     public AttemptView RequestHint(string id)
     {
         var attempt = Active(id);
+        RefuseDuringExam();
+        RefuseOnRetry(attempt);
         if (GuessFirst(attempt)) throw new LabException("Write down your hypothesis before asking for a hint.", 409);
         var ladder = Exercise(attempt).Hints.Length;
         if (attempt.Hints >= ladder) throw new LabException("There are no more hints for this problem.", 409);

@@ -36,7 +36,8 @@ Veyra Labs is a single-user tool for your own computer.
 - Online AI services (OpenAI, Anthropic, Google Gemini) are off until you choose one and agree. It then receives what
   you use with AI: questions and writing, tickets, hints, your notes, app facts, and after a problem is finished its
   cause. The lab partner sends screen and terminal text only if you allow it, and is never sent the cause of an open
-  problem. Questions are not written in the background with an online service.
+  problem. Questions are not written in the background with an online service. With Anthropic, a question its safety
+  filter declines may be answered by another Claude model.
 - A change record and the app's list of what changed are sent to a server that is not on this computer only after
   you tick the box beside the button, the same rule as the lab partner's screen text.
 - A PowerShell script task runs your script on your computer, as you. It can change anything you can, so read it first.

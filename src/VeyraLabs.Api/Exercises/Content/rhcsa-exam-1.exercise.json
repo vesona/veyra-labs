@@ -1,0 +1,204 @@
+{
+  "id": "rhcsa-exam-1",
+  "os": "rocky",
+  "version": 1,
+  "title": "Mock exam 1",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 180,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks"
+  ],
+  "skills": [
+    "storage",
+    "lvm"
+  ],
+  "ticket": "You are setting up servera for a new team. Do the tasks in any order. Everything must still work after the server is restarted. Your account may use sudo.",
+  "variables": {
+    "group": [
+      "vgexam",
+      "vgwork",
+      "vgteam"
+    ],
+    "label": [
+      "TRANSFER",
+      "EXCHANGE",
+      "HANDOVER"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "2048",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "600",
+        "fs": "xfs",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "swap",
+      "type": "rhcsa_storage_swap",
+      "label": "768 MiB of new swap is in use",
+      "args": {
+        "min": "750",
+        "max": "790"
+      }
+    },
+    {
+      "id": "vg",
+      "type": "rhcsa_storage_vg",
+      "label": "The group {group} has 8 MiB extents",
+      "args": {
+        "group": "{group}",
+        "extent": "8"
+      }
+    },
+    {
+      "id": "lv",
+      "type": "rhcsa_storage_lv_extents",
+      "label": "lvarchive is 100 extents",
+      "args": {
+        "group": "{group}",
+        "volume": "lvarchive",
+        "extents": "100"
+      }
+    },
+    {
+      "id": "archive",
+      "type": "rhcsa_storage_mounted",
+      "label": "ext4 is mounted on /mnt/archive",
+      "args": {
+        "folder": "/mnt/archive",
+        "fs": "ext4",
+        "device": "{group}/lvarchive"
+      }
+    },
+    {
+      "id": "size",
+      "type": "rhcsa_storage_lv",
+      "label": "The volume is about 1 GiB",
+      "args": {
+        "group": "vg0",
+        "volume": "data",
+        "min": "900",
+        "max": "1100"
+      }
+    },
+    {
+      "id": "filesystem",
+      "type": "rhcsa_storage_fs_size",
+      "label": "The file system uses the new space",
+      "args": {
+        "folder": "/data",
+        "min": "900"
+      }
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_storage_file",
+      "label": "The files that were there are still there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    },
+    {
+      "id": "transfer",
+      "type": "rhcsa_storage_mounted",
+      "label": "A VFAT file system labelled {label} is mounted on /mnt/transfer, by label",
+      "args": {
+        "folder": "/mnt/transfer",
+        "fs": "vfat",
+        "on": "vdb",
+        "by": "label",
+        "label": "{label}"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Do a whole set of administration tasks alone, against the clock"
+  ],
+  "hints": [],
+  "rootCause": "A mock exam: there is no fault to find, only tasks to do.",
+  "cause": "A mock exam",
+  "exam": {
+    "minutes": 180,
+    "tasks": [
+      {
+        "id": "swap",
+        "area": "storage",
+        "text": "Add 768 MiB of swap space on /dev/vdb. Do not remove or change anything that is already there.",
+        "checks": [
+          "swap"
+        ],
+        "solution": [
+          "sudo parted -s /dev/vdb mkpart swap linux-swap 2049MiB 2817MiB",
+          "sudo mkswap /dev/vdb2",
+          "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdb2) none swap defaults 0 0\" | sudo tee -a /etc/fstab",
+          "sudo swapon -a"
+        ]
+      },
+      {
+        "id": "volume",
+        "area": "storage",
+        "text": "On the disk /dev/vdc, create a volume group named {group} with a physical extent size of 8 MiB. In it, create a logical volume named lvarchive of 100 extents. Format it with ext4 and have it mounted on /mnt/archive.",
+        "checks": [
+          "vg",
+          "lv",
+          "archive"
+        ],
+        "solution": [
+          "sudo vgcreate -s 8M {group} /dev/vdc",
+          "sudo lvcreate -n lvarchive -l 100 {group}",
+          "sudo mkfs.ext4 /dev/{group}/lvarchive",
+          "sudo mkdir -p /mnt/archive",
+          "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{group}/lvarchive) /mnt/archive ext4 defaults 0 0\" | sudo tee -a /etc/fstab",
+          "sudo mount -a"
+        ]
+      },
+      {
+        "id": "grow",
+        "area": "files",
+        "text": "The file system on /data is too small. Make it about 1 GiB, between 900 and 1100 MiB, and keep the files in it.",
+        "checks": [
+          "size",
+          "filesystem",
+          "kept"
+        ],
+        "solution": [
+          "sudo lvextend -r -L 1G /dev/vg0/data"
+        ]
+      },
+      {
+        "id": "vfat",
+        "area": "files",
+        "text": "Create a 512 MiB VFAT file system on /dev/vdb with the label {label}. It must be mounted on /mnt/transfer, found by its label.",
+        "checks": [
+          "transfer"
+        ],
+        "solution": [
+          "sudo parted -s /dev/vdb mkpart transfer fat32 2817MiB 3329MiB",
+          "sudo mkfs.vfat -n {label} /dev/vdb3",
+          "sudo mkdir -p /mnt/transfer",
+          "echo \"LABEL={label} /mnt/transfer vfat defaults 0 0\" | sudo tee -a /etc/fstab",
+          "sudo mount -a"
+        ]
+      }
+    ]
+  }
+}

@@ -38,7 +38,10 @@ public sealed partial class AttemptService
         if (InvestigationKind.Find(a.ExerciseId) is { } kind) return InvestigationView(a, kind, rows);
         var definition = library.Find(a.ExerciseId);
         var exercise = definition is null ? null : ExerciseLibrary.Instantiate(definition, a.Seed);
-        var hints = rows.Hints(a.Id).Select(h => new HintView(h.Level, exercise?.Hints.ElementAtOrDefault(h.Level - 1) ?? "", h.RequestedAt)).ToArray();
+        var hints = rows.Hints(a.Id).Select(h => new HintView(h.Level, 
+            // The last hint of an RHCSA task is "Show answer": the tested commands, not a sentence about them.
+            IsRhcsaTask(exercise) && h.Level == exercise!.Hints.Length && exercise.Solution.Length > 0
+                ? VerifiedAnswer(exercise) : exercise?.Hints.ElementAtOrDefault(h.Level - 1) ?? "", h.RequestedAt)).ToArray();
         var lab = a.LabId is null ? null : rows.Labs().FirstOrDefault(l => l.Id == a.LabId);
         return new AttemptView(a.Id, a.ExerciseId, exercise?.Title ?? a.ExerciseId, exercise?.Difficulty ?? 1, exercise?.Ticket ?? "", a.Seed,
             a.LabId is null ? exercise?.Script?.OnThisComputer() == true ? "This computer" : "Simulated" : lab?.Name ?? "Removed VM", a.LabId, a.Status, a.StartedAt, a.EndedAt, a.Hypothesis, a.Explanation,
@@ -47,6 +50,7 @@ public sealed partial class AttemptService
         {
             WritingOptional = a.WritingOptional,
             Job = definition?.WritingOptional == true,
+            Exam = ExamOf(a, exercise, Shown(a.ResultJson) is { Asking: false } done ? done : null),
             TicketNote = definition?.AsksForNote == true,
             Project = exercise is { Project: true }
                 ? new(exercise.Deliverables, exercise.Constraints, exercise.Checks.Select(c => c.Label).ToArray(), exercise.Script is { } script ? script.Language ?? "bash" : null,

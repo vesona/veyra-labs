@@ -366,11 +366,22 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
 ### Online AI services use the same OpenAI-style client (2026-12-28)
 
 - **Question.** Some learners have no computer that can run a model. How is an online service added?
-- **Chosen.** OpenAI, Anthropic and Google Gemini through their OpenAI-style addresses, told apart by host name
+- **Chosen.** OpenAI, Anthropic (since changed, see below) and Google Gemini through their OpenAI-style addresses, told apart by host name
   (`Ai/CloudProviders.cs`). Off until the learner ticks a box for that service; https only; no model is picked for them.
 - **Why.** One client, three rows of data. A native client for each would be three more to keep working.
-- **Cost.** Anthropic calls its OpenAI-style address a tool for trying models, not for long-term use. Temperature is
+- **Cost.** Temperature is
   not sent to online services, so their replies vary as they please.
+
+### Claude is spoken to in its own API (2026-12-29)
+
+- **Question.** The OpenAI-style address is meant for trying Claude out. The owner wants it for better answers.
+- **Chosen.** Anthropic goes through the Messages API (`Ai/ClaudeApi.cs`): high effort for what the learner reads, low
+  for small sorting jobs, the instructions and earlier turns cached, and another Claude model allowed to answer what
+  the safety filter declines. The other services stay as they were.
+- **Why raw HTTP, not Anthropic's C# package.** The app is compiled ahead of time and kept small. The package adds
+  about 15 MB of library and is not marked as safe to compile that way. One file of requests does what is needed.
+- **Cost.** A change in Claude's API has to be followed by hand. Replies may be longer than the Settings limit,
+  because Claude counts its thinking inside it.
 
 ## Updating
 

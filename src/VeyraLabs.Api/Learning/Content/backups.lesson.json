@@ -28,7 +28,7 @@
       "title": "Full, incremental, differential",
       "text": [
         "A **full** backup copies everything. An **incremental** copies what changed since the last full or incremental backup: small and quick, but a restore needs the full one and every incremental after it. A **differential** copies what changed since the last full: bigger each day, and a restore needs only two.",
-        "**Retention** says how long copies are kept. Keep some old ones: damage is often noticed weeks later."
+        "**Retention** says how long copies are kept. Keep some old ones: damage may not be noticed for weeks."
       ]
     },
     {

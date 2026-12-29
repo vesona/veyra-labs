@@ -1,0 +1,31 @@
+{
+  "days": 4,
+  "briefing": "A rule reported sign-in approvals refused again and again for one account at {company}. Review the sign-in, audit and mail records. Decide what happened, what is still happening and what to do.",
+  "whatHappened": "Someone outside had the password for {target}. They asked for sign-in approval until one was given, made a rule that sends invoices to an outside address and hides them, and came back that evening.",
+  "objectives": ["Follow one session from the sign-in to what it changed.","Stop what a new password alone does not stop."],
+  "steps": [
+    {"id":"prompts"},
+    {"id":"entry","after":"prompts"},
+    {"id":"rule","after":"entry","within":"entry"},
+    {"id":"send","after":"rule"},
+    {"id":"back","after":"entry"}
+  ],
+  "events": [
+    {"type":"mail","day":0,"at":"10:05","peer":"{supplier}","subject":"Invoice","direction":"Received"},
+    {"type":"mail","day":1,"at":"11:20","peer":"{supplier}","subject":"Invoice","direction":"Received"},
+    {"type":"mail","day":1,"at":"14:10","peer":"{supplier}","subject":"Query on invoice","direction":"Sent"},
+    {"type":"signin","day":2,"at":"06:40","times":5,"every":2,"result":500121,"step":"prompts","bad":true,"from":"attacker","session":"x"},
+    {"type":"signin","day":2,"at":"06:56","step":"entry","bad":true,"from":"attacker","session":"x"},
+    {"type":"rule","day":2,"at":"07:05","name":"..","to":"{outside}","subject":"invoice","delete":true,"step":"rule","bad":true,"from":"attacker","session":"x"},
+    {"type":"forwarded","sender":"{supplier}","to":"{outside}","name":"..","subject":"Invoice","step":"send","bad":true,"day":2,"at":"09:30","times":4,"every":110},
+    {"type":"signin","day":2,"at":"21:15","step":"back","bad":true,"from":"attacker","session":"x"},
+    {"type":"forwarded","sender":"{supplier}","to":"{outside}","name":"..","subject":"Invoice","step":"send","bad":true,"day":3,"at":"08:20","times":5,"every":95}
+  ],
+  "questions": [
+    {"id":"q-account","prompt":"Whose account was taken over?","type":"account","answer":"{target}","evidence":"entry","hints":["Read the ResultType of the sign-ins that were refused, and what followed."]},
+    {"id":"q-address","prompt":"From which IP address did the other person sign in?","type":"ipAddress","answer":"{attacker}","evidence":"entry","hints":["Compare the address of the refused approvals with the address of the sign-in that worked next."]},
+    {"id":"q-where","prompt":"Which outside address is mail being sent to?","type":"text","answer":"{outside}","evidence":"rule","hints":["Look in the audit log for New-InboxRule."]},
+    {"id":"q-verdict","prompt":"Should this be escalated, and what in the records decides it?","type":"singleChoice","evidence":"entry","answer":"a","explanation":"The approval requests and the sign-in came from {attacker}, a device and place {target} had not used, and the same session made a rule that hides what it sends. The records show which session did it, not who was at the keyboard.","options":{"a":"Yes: what was done came from a sign-in unlike this person's own, after signs that someone else had the password","b":"Yes: mail or sign-ins involving an outside address are enough on their own","c":"No: what was done came from the person's usual device and place, and fits their ordinary mail","d":"No: every attempt from outside failed, so nothing needs doing"}},
+    {"id":"q-first","prompt":"A new password is set. What does that leave running?","type":"singleChoice","evidence":"send","answer":"r","explanation":"A forwarding rule runs in the mailbox without anyone signing in. Remove it, and end the sessions that are already open.","options":{"r":"The forwarding rule, and any session already open","n":"Nothing: the new password ends all of it","m":"Only the refused approval requests","u":"Only the company's own mail between staff"}}
+  ]
+}

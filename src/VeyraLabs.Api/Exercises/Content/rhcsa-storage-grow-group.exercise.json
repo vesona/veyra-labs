@@ -18,10 +18,10 @@
   ],
   "ticket": "/data (volume data in group vg0) needs to be about {about}, {range}, but the group has almost no free space. The disk /dev/vdc is empty and yours to use. Nothing on /data may be lost. This is graded after a restart, as in the exam.",
   "variables": {
-    "about|range|low|size": [
-      "2 GiB|between 2 and 2.2 GiB|2048|2G",
-      "2.5 GiB|between 2.5 and 2.7 GiB|2560|2560M",
-      "3 GiB|between 3 and 3.2 GiB|3072|3G"
+    "about|range|low|high|size": [
+      "2 GiB|between 2 and 2.2 GiB|2048|2256|2G",
+      "2.5 GiB|between 2.5 and 2.7 GiB|2560|2768|2560M",
+      "3 GiB|between 3 and 3.2 GiB|3072|3280|3G"
     ]
   },
   "operations": [
@@ -43,14 +43,14 @@
     {
       "id": "volume",
       "type": "rhcsa_storage_lv",
-      "label": "The volume is at least {about}",
+      "label": "The volume is {range}",
       "args": {
         "group": "vg0",
         "volume": "data",
         "min": "{low}",
-        "max": "7000"
+        "max": "{high}"
       },
-      "ifNotMet": "If the server did not start, look at the last check first. sudo lvs shows each logical volume and its size, and sudo vgs the free space in its group."
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo lvs` shows each logical volume and its size, and `sudo vgs` the free space in its group."
     },
     {
       "id": "filesystem",
@@ -60,7 +60,7 @@
         "folder": "/data",
         "min": "{low}"
       },
-      "ifNotMet": "If the server did not start, look at the last check first. df -h /data shows the size of the filesystem, which is separate from the size of the volume."
+      "ifNotMet": "If the server did not start, look at the last check first. `df -h /data` shows the size of the filesystem, which is separate from the size of the volume."
     },
     {
       "id": "kept",
@@ -77,7 +77,7 @@
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "The volume is still mounted on /data after a restart",
-      "ifNotMet": "findmnt /data shows what is mounted now, and /etc/fstab decides it at the next start.",
+      "ifNotMet": "`findmnt /data` shows what is mounted now, and `/etc/fstab` decides it at the next start.",
       "args": {
         "folder": "/data",
         "fs": "xfs",
@@ -89,7 +89,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
-      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. findmnt --verify checks /etc/fstab, and journalctl -xb shows what the start waited for.",
+      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. `findmnt --verify` checks `/etc/fstab`, and `journalctl -xb` shows what the start waited for.",
       "collateral": true
     }
   ],
@@ -98,17 +98,17 @@
     "Extend a volume without losing data"
   ],
   "hints": [
-    "vgs shows how much the group has free.",
+    "`vgs` shows how much the group has free.",
     "A group grows by taking another disk or partition.",
-    "vgextend adds a device to a group. Then extend the volume as usual.",
+    "`vgextend` adds a device to a group. Then extend the volume as usual.",
     "sudo vgextend vg0 /dev/vdc; sudo lvextend -r -L {size} /dev/vg0/data"
   ],
   "rootCause": "A volume can only take space its group has. Adding a disk to the group gives it more.",
   "lessons": ["rocky-lvm", "rhcsa-volumes"],
   "takeaways": [
-    "vgextend first, lvextend second.",
+    "`vgextend` first, `lvextend` second.",
     "The data stays where it is while the volume grows.",
-    "Prove it: where is the new space? vgs shows the group, lvs the volume, df -h the filesystem."
+    "Prove it: where is the new space? `vgs` shows the group, `lvs` the volume, `df -h` the filesystem."
   ],
   "cause": "No room left in the volume group",
   "solution": [

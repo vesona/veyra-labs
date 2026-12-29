@@ -19,14 +19,14 @@ e IANA registers port 53 as "domain", for both UDP and TCP.
 - 8000
 - 143
 h A web address with no port and no encryption uses it.
-e Port 80 is "http". 8000 and 81 are used by habit for test servers.
+e Port 80 is "http". 8000 is the default of Python's basic web server, and 81 is not assigned to any service.
 = iana-smtp-port 1
 ? Which port does one mail server use to deliver mail to another with SMTP?
 + 25
 - 110
 - 143
 - 993
-h It is one of the oldest and lowest of the mail ports.
+h The other three are used by mail programs to read messages.
 e Port 25 is "smtp". 110 and 143 are for reading mail.
 = iana-submission-port 2
 ? Which port is registered for a mail program submitting a message to its server?

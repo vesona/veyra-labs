@@ -12,7 +12,7 @@ e Code run through the service has the service account's access, so limiting tha
 = sec-write-own-code 3
 ? Why should a service account not be able to write to its own program files?
 + A taken-over service could change what runs next time
-- The service would start more slowly after each change
+- Linux refuses to start a program that its own user can change
 - Package updates to the program could no longer install
 - The service would stop being able to write its own logs
 h Think about surviving a restart.

@@ -29,7 +29,7 @@
     {
       "id": "folder",
       "type": "rhcsa_selinux_answer",
-      "label": "folder-type.txt holds the type of /var/www/html",
+      "label": "folder-type.txt holds the type of /var/www/html", "ifNotMet": "ls -dZ shows the folder itself, not its contents. A context is user:role:type:level.",
       "args": {
         "file": "/home/student/folder-type.txt",
         "of": "/var/www/html"
@@ -38,7 +38,7 @@
     {
       "id": "process",
       "type": "rhcsa_selinux_answer",
-      "label": "process-type.txt holds the type of the web server process",
+      "label": "process-type.txt holds the type of the web server process", "ifNotMet": "ps -eZ lists every process with its context. Look at the web server's line, not at your own shell.",
       "args": {
         "file": "/home/student/process-type.txt",
         "process": "httpd"
@@ -47,7 +47,7 @@
     {
       "id": "running",
       "type": "rhcsa_selinux_unit",
-      "label": "The web server is running and starts at boot",
+      "label": "The web server is running and starts at boot", "ifNotMet": "systemctl status httpd shows whether it runs and whether it is enabled.",
       "args": {
         "unit": "httpd"
       },

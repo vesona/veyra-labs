@@ -36,7 +36,7 @@
     {
       "id": "listens",
       "type": "rhcsa_selinux_sshd",
-      "label": "SSH listens on port {port}",
+      "label": "SSH listens on port {port}", "ifNotMet": "sudo ss -tlnp shows what listens. sudo journalctl -u sshd says why a port was refused. The label must be for this exact port: sudo semanage port -l shows it.",
       "args": {
         "port": "{port}"
       }
@@ -44,7 +44,7 @@
     {
       "id": "usual",
       "type": "rhcsa_selinux_sshd",
-      "label": "SSH still listens on port 22",
+      "label": "SSH still listens on port 22", "ifNotMet": "sudo ss -tlnp should still show port 22. Both Port lines need to be in the configuration.",
       "args": {
         "port": "22"
       },
@@ -53,7 +53,7 @@
     {
       "id": "firewall",
       "type": "rhcsa_selinux_firewall",
-      "label": "The firewall lets port {port} in",
+      "label": "The firewall lets port {port} in", "ifNotMet": "sudo firewall-cmd --list-ports shows what is open now. A rule without --permanent is lost at the next start, and a permanent one needs --reload.",
       "args": {
         "port": "{port}"
       }
@@ -61,7 +61,7 @@
     {
       "id": "enforcing",
       "type": "rhcsa_selinux_mode",
-      "label": "SELinux is enforcing, now and after a restart",
+      "label": "SELinux is enforcing, now and after a restart", "ifNotMet": "getenforce shows the mode now, and the SELINUX= line in /etc/selinux/config decides it at the next start.",
       "args": {
         "mode": "enforcing"
       },

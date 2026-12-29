@@ -12,7 +12,7 @@
   ],
   "parts": [
     {
-      "title": "What umask does",
+      "title": "What umask does", "figure": "umask",
       "text": [
         "Programs ask for a mode when they create something: usually `666` for a file and `777` for a folder. The **umask** is the set of bits that gets removed from that. It takes away and never adds, so a new plain file is not executable whatever the umask.",
         "With `022`, files become `644` and folders `755`. With `027`, `640` and `750`. With `077`, `600` and `700`. Think of it bit by bit: remove what the mask names. It is not arithmetic, so `666` with mask `027` is `640`, not `639`.",

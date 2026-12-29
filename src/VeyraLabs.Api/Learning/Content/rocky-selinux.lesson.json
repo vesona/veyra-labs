@@ -69,7 +69,7 @@
       ]
     },
     {
-      "title": "restorecon and chcon",
+      "title": "restorecon and chcon", "figure": "selinux-labels",
       "text": [
         "`restorecon` puts back the type the policy expects. Run it after moving files. `-n -v` shows what would change without changing it.",
         "`chcon -t type file` sets a label by hand and records nothing. The next `restorecon` or full relabel replaces it, so it is not a fix for an exam or a server. A few types are marked **customizable**, such as `httpd_user_content_t` and `container_file_t`: `restorecon` leaves those alone unless you add `-F`."

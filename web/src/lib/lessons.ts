@@ -4,7 +4,8 @@ export type LessonSummary = {
 }
 export type LessonList = { lessons: LessonSummary[]; next: { id: string; title: string; reason: string } | null }
 export type WalkStep = { command: string; output: string; note: string }
-export type LessonPart = { title: string; text: string[]; walk: WalkStep[] | null; demo: 'permissions' | 'service' | 'resolver' | 'ports' | null }
+export type LessonPart = { title: string; text: string[]; walk: WalkStep[] | null; demo: 'permissions' | 'service' | 'resolver' | 'ports' | null
+  figure: 'volumes' | 'links' | 'umask' | 'special-bits' | 'boot' | 'selinux-labels' | 'firewall-rules' | 'autofs' | null }
 export type LessonView = {
   id: string; title: string; skill: string; difficulty: number; minutes: number; summary: string; parts: LessonPart[]
   checks: { id: string; prompt: string; options: string[] }[]

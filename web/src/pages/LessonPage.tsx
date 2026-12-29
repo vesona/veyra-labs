@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import CopyButton from '../components/CopyButton'
 import { formatted } from '../components/Debrief'
 import Demo from '../components/Demos'
+import Figure from '../components/Figures'
 import { Alert, Button, Difficulty, Loading, Page, Section, cn } from '../components/ui'
 import { post, skillName, useApi } from '../lib/api'
 import { askPartner } from '../lib/labContext'
@@ -127,6 +128,7 @@ function Lesson({ id }: { id: string }) {
       {lesson.parts.map((part, i) => (
         <Section key={part.title} title={part.title}>
           <div className="space-y-3">{part.text.map((text) => <p key={text} className="reading">{formatted(text)}</p>)}</div>
+          {part.figure && <Figure name={part.figure} />}
           {/* The first lesson says this in its own text. */}
           {lesson.id !== 'first-commands' && part.walk && i === lesson.parts.findIndex((other) => other.walk) && <p className="mt-4 text-sm text-muted">Commands are typed in a terminal, such as the one beside a problem. The $ only marks where you type, so leave it out.</p>}
           {part.walk && <Walk steps={part.walk} />}

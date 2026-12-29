@@ -29,6 +29,8 @@ public sealed class LessonTests : IDisposable
             earlier.Add(lesson.Id);
             Assert.NotEmpty(lesson.Parts);
             Assert.All(lesson.Parts, p => Assert.True(p.Demo is null or "permissions" or "service" or "resolver" or "ports", $"{lesson.Id}: {p.Demo}"));
+            Assert.All(lesson.Parts, p => Assert.True(p.Figure is null or "volumes" or "links" or "umask" or "special-bits" or "boot"
+                or "selinux-labels" or "firewall-rules" or "autofs", $"{lesson.Id}: {p.Figure}"));
             Assert.NotEmpty(lesson.Checks);
             Assert.All(lesson.Checks, c => Assert.Equal(4, c.Wrong.Append(c.Answer).Distinct().Count()));
             // The two basics lessons come before any problem. Two log lessons and the overview lessons have no practice that fits yet.

@@ -17,7 +17,7 @@ public sealed class RhcsaSystemTests
     public static TheoryData<string> Tasks() => [.. Library().All.Select(d => d.Id)
         .Where(id => (id.StartsWith("rhcsa-systems-", StringComparison.Ordinal) || id.StartsWith("rhcsa-deploy-", StringComparison.Ordinal)) && Mine(id))];
 
-    private static bool Mine(string id) => Library().Find(id)!.Operations.All(o => o.Op.StartsWith("rhcsa_system", StringComparison.Ordinal) || o.Op == "rhcsa_server")
+    private static bool Mine(string id) => Library().Find(id)!.Operations.All(o => o.Op.StartsWith("rhcsa_system_", StringComparison.Ordinal) || o.Op == "rhcsa_server")
         || id is "rhcsa-deploy-broken-report" or "rhcsa-systems-contractor-cleanup";
 
     private static (SimulatedLab Lab, ExerciseDefinition Exercise, Clock Time) Start(string id, int seed = 1)
@@ -74,7 +74,7 @@ public sealed class RhcsaSystemTests
     [InlineData("rhcsa-systems-priority", "sudo sed -i 's/^ExecStart=/Nice=10\\nExecStart=/' /etc/systemd/system/{name}.service; sudo systemctl daemon-reload; sudo systemctl restart {name}")]
     [InlineData("rhcsa-systems-renice", "sudo renice {nice} $(pgrep -f {name}) | sudo tee /root/priority.txt")]
     [InlineData("rhcsa-systems-tuned", "sudo systemctl start tuned; sudo systemctl enable tuned; sudo tuned-adm auto_profile")]
-    [InlineData("rhcsa-systems-journal-keep", "sudo mkdir /var/log/journal; ls /var/log/journal; sudo journalctl --flush")]
+    [InlineData("rhcsa-systems-journal-keep", "sudo sed -i '/^Storage=/d' /etc/systemd/journald.conf; sudo systemctl restart systemd-journald; sudo journalctl --flush")]
     [InlineData("rhcsa-systems-journal-errors", "sudo journalctl -b -p 3 --no-pager | sudo tee /root/errors.txt")]
     [InlineData("rhcsa-systems-journal-errors", "sudo grep error /var/log/messages | sudo tee /root/errors.txt")]
     [InlineData("rhcsa-deploy-cron", "echo '30 2 * * mon-fri /usr/local/bin/{name}' | sudo tee /etc/cron.d/{name}; echo '30 2 * * mon-fri {user} /usr/local/bin/{name}' | sudo tee /etc/cron.d/{name}")]
@@ -158,6 +158,8 @@ public sealed class RhcsaSystemTests
         var time = new Clock();
         var lab = new SimulatedLab(time);
         lab.Machine.Apply(new() { Op = "rhcsa_server" });
+        // Rocky 10 keeps the journal, so this server is first set to hold it in memory only.
+        lab.Machine.Apply(new() { Op = "rhcsa_system_volatile_journal" });
         var shell = new SimCommands(lab.Machine);
         shell.Run("echo '*/5 * * * * date >> /tmp/cron.log' | crontab -");
         shell.Run("echo 'echo hello > /tmp/at.log' | at now + 2 minutes");
@@ -167,7 +169,7 @@ public sealed class RhcsaSystemTests
         Assert.Equal("hello\n", shell.Run("cat /tmp/at.log").Output);
         Assert.Contains("CMD", shell.Run("sudo grep CMD /var/log/cron").Output);
         Assert.Contains("no persistent journal", shell.Run("journalctl -b -1").Error);
-        shell.Run("sudo mkdir /var/log/journal; sudo journalctl --flush; logger before-restart");
+        shell.Run("sudo sed -i 's/volatile/persistent/' /etc/systemd/journald.conf; sudo systemctl restart systemd-journald; sudo journalctl --flush; logger before-restart");
         shell.Run("sudo reboot");
         Assert.Contains("before-restart", shell.Run("journalctl -b -1").Output);
         Assert.DoesNotContain("before-restart", shell.Run("journalctl -b").Output);

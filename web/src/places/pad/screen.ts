@@ -1,5 +1,5 @@
 /**
- * A controller on whatever lies over the room: the menu, the phone, a computer, a talk or a report. The left stick is
+ * A controller on a screen: an ordinary page, or whatever lies over a room (menu, phone, computer, talk, report). The left stick is
  * a pointer, the D-pad goes from one button to the next, A presses and B closes. The same ideas as the website's own
  * controller support (src/scripts/os-pad.ts there).
  */
@@ -13,6 +13,8 @@ import { feel } from '../feel'
 const SECONDS_TO_CROSS = 1.5
 /** Scrolling with the right stick all the way, in pixels a second. */
 const SCROLL_SPEED = 1100
+/** How far the D-pad scrolls a page when there is no button further that way, in pixels. */
+const DPAD_SCROLL = 200
 /** Two presses on the same thing this close together open it, as a double click does (milliseconds). */
 const DOUBLE_PRESS = 500
 /** A press that moves less than this many pixels is a click. More is a drag. */
@@ -25,15 +27,17 @@ const CLICK_SLACK = 8
 const PRESSABLE = 'button, a[href], input, select, textarea, summary, label, [role="button"], [tabindex="0"]'
 /** What needs letters typed into it. */
 const TYPED = 'textarea, .xterm, input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit])'
-const OVER_THE_ROOM = 'dialog[open], [role="dialog"], [role="alertdialog"], [data-pad-screen]'
+/** A box laid over a page or a room. */
+export const DIALOGS = 'dialog[open], [role="dialog"], [role="alertdialog"]'
+const OVER_THE_ROOM = `${DIALOGS}, [data-pad-screen]`
 
 export const TYPING_NOTE = 'Typing needs a keyboard.'
 /** A terminal or console: something that is no use without letters. */
 export const COMMAND_LINE = '.xterm, input[aria-label="Command"]'
 
-/** The topmost thing over the room, if there is one. */
-export function onTop(): HTMLElement | undefined {
-  const found = [...document.querySelectorAll<HTMLElement>(OVER_THE_ROOM)].filter(canBeSeen)
+/** The topmost thing over the room or page, if there is one. */
+export function onTop(which = OVER_THE_ROOM): HTMLElement | undefined {
+  const found = [...document.querySelectorAll<HTMLElement>(which)].filter(canBeSeen)
   // A modal dialog is above everything, wherever it is in the page.
   return found.find((element) => element.matches('dialog[open]')) ?? found[found.length - 1]
 }
@@ -139,7 +143,8 @@ export function move(top: HTMLElement, stepX: number, stepY: number) {
   const all = [...top.querySelectorAll<HTMLElement>(PRESSABLE)].filter((element) => canBeSeen(element) && !element.matches('label:has(input, select)'))
   if (!current || !all.includes(current)) {
     const focused = all.find((element) => element === document.activeElement)
-    const start = focused ?? all[0]
+    // On a long page, start with what is in view, in the page itself before the menu above it.
+    const start = focused ?? all.find((element) => inView(element) && element.closest('.partner-room')) ?? all.find(inView) ?? all[0]
     if (start) highlight(start)
     return
   }
@@ -171,6 +176,13 @@ export function move(top: HTMLElement, stepX: number, stepY: number) {
     }
   }
   if (best) highlight(best)
+  // Nothing further that way on a page: scroll on, to what only needs reading.
+  else if (stepY && top === document.body) window.scrollBy({ top: stepY * DPAD_SCROLL, behavior: 'instant' })
+}
+
+function inView(element: Element) {
+  const box = element.getBoundingClientRect()
+  return box.top >= 0 && box.bottom <= innerHeight
 }
 
 /** Changed this way, React hears of it when told, as if a person had moved it. */
@@ -216,6 +228,8 @@ function scrollBy(top: HTMLElement, amount: number) {
   const under = pointing ? document.elementFromPoint(x, y) : current
   let element = under && top.contains(under) ? under : undefined
   while (element && !scrolls(element)) element = element.parentElement ?? undefined
+  // An ordinary page scrolls as a whole, before any list inside it.
+  if (!element && top === document.body) return window.scrollBy({ top: amount, behavior: 'instant' })
   element ??= [top, ...top.querySelectorAll('*')].find(scrolls)
   element?.scrollBy({ top: amount, behavior: 'instant' })
 }

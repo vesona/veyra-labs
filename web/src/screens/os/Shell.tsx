@@ -470,7 +470,7 @@ export default function Shell({ desk, lasting, name, note, apps: programs, first
   return (
     <TextScale value={size / START}>
       <DeskContext value={{ open, menu: at }}>
-        <section ref={root} tabIndex={-1} aria-label={name} {...dress} style={{ ...dress?.style, ...motionVars(move) } as CSSProperties} className={cn('desk os', look, manage && 'os-managed', leaving && 'desk-leaving')} onKeyDown={keys}
+        <section ref={root} data-pad-screen="outside" tabIndex={-1} aria-label={name} {...dress} style={{ ...dress?.style, ...motionVars(move) } as CSSProperties} className={cn('desk os', look, manage && 'os-managed', leaving && 'desk-leaving')} onKeyDown={keys}
           onContextMenu={(e) => { if (!(e.target as HTMLElement).closest('input, textarea, .term-log')) e.preventDefault() }}
           onPointerDown={(e) => { const on = e.target as HTMLElement; if (!on.closest('.os-menu')) setMenu(undefined); if (!on.closest('.os-panel, [data-panel]')) setPanel(undefined) }}
           onAnimationEnd={(e) => {

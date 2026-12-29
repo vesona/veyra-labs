@@ -16,11 +16,46 @@
     "lvm"
   ],
   "ticket": "You are setting up servera for a new team. Do the tasks in any order unless one depends on another. Everything must still work after the server is restarted. Your account may use sudo.",
+  "variables": {
+    "diska|diskb": ["vdb|vdc", "vdc|vdb"],
+    "swap|swaplow|swaphigh|fat|fatlow|fathigh|swapend|fatend": ["768|750|790|512|480|560|2817|3329", "512|500|540|768|720|840|2561|3329", "1024|1000|1040|256|240|280|3073|3329"],
+    "group|volume|folder": ["vgteam|lvarchive|archive", "vgmedia|lvphotos|photos", "vgproj|lvbuild|build"],
+    "pe": ["8", "16", "4"],
+    "count": ["100", "80", "120"],
+    "about|low|high|size": ["1 GiB|900|1100|1G", "1.2 GiB|1150|1300|1200M", "800 MiB|780|860|800M"],
+    "label|where": ["TRANSFER|transfer", "EXCHANGE|exchange", "CAMERA|camera"],
+    "team|gid": ["research|4400", "support|4500", "analytics|4600"],
+    "one|uid|two|service": ["dana|3201|eli|svcbackup", "maya|3305|omar|svcreport", "ines|3410|tom|svcscan"],
+    "teampass": ["Quartz-Meadow-58", "Copper-River-31", "Silver-Dune-74"],
+    "mask": ["027", "007"],
+    "aged": ["sam", "lee", "ravi"],
+    "max": ["30", "45", "60"],
+    "min|minwait": ["1|1 day", "2|2 days"],
+    "warn": ["7", "10", "14"],
+    "remote": ["campus", "lab", "school"],
+    "app": ["Calculator", "Notes"],
+    "script": ["team-report", "stock-summary", "night-export"],
+    "at|m|h": ["22:10|10|22", "21:40|40|21", "23:05|5|23"],
+    "server": ["ntp.example.com", "time.example.com", "classroom.example.com"],
+    "zone": ["Asia/Tokyo", "Europe/Lisbon", "America/Toronto"],
+    "profile": ["throughput-performance", "virtual-guest", "balanced"],
+    "runaway": ["indexer", "calc-worker", "pdf-render"],
+    "keep": ["hosts.keep", "hosts.saved", "hosts.copy"],
+    "loglink": ["logs", "logview", "system-logs"],
+    "port": ["8008", "8443", "9000"],
+    "page": ["status.html", "news.html", "hours.html"],
+    "need|switch": ["send mail|httpd_can_sendmail", "connect to a database on another server|httpd_can_network_connect_db"],
+    "net": ["lab-net", "backup-net", "storage-net"],
+    "addr": ["31", "52", "66"],
+    "host": ["build7", "mail3", "ci4"],
+    "share": ["projects", "media", "reports"],
+    "kind|ext|flag": ["bzip2|tar.bz2|j", "xz|tar.xz|J"]
+  },
   "operations": [
     {
       "op": "rhcsa_storage_volume",
       "args": {
-        "disk": "vdb",
+        "disk": "{diska}",
         "pvmib": "2048",
         "group": "vg0",
         "volume": "data",
@@ -33,7 +68,7 @@
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "sam",
+        "name": "{aged}",
         "password": "Harbor-Stone-12"
       }
     },
@@ -68,7 +103,7 @@
     {
       "op": "rhcsa_system_script",
       "args": {
-        "name": "team-report"
+        "name": "{script}"
       }
     },
     {
@@ -95,7 +130,7 @@
     {
       "op": "rhcsa_system_program",
       "args": {
-        "name": "indexer",
+        "name": "{runaway}",
         "kind": "cpu"
       }
     },
@@ -103,20 +138,20 @@
       "op": "rhcsa_selinux_web",
       "args": {
         "root": "/var/www/html",
-        "port": "8008"
+        "port": "{port}"
       }
     },
     {
       "op": "rhcsa_selinux_moved",
       "args": {
         "root": "/var/www/html",
-        "page": "status.html"
+        "page": "{page}"
       }
     },
     {
       "op": "rhcsa_network_export",
       "args": {
-        "path": "/shares/projects"
+        "path": "/shares/{share}"
       }
     },
     {
@@ -136,61 +171,61 @@
     {
       "id": "swap-1",
       "type": "rhcsa_storage_swap",
-      "label": "768 MiB of new swap is in use",
+      "label": "{swap} MiB of new swap is in use",
       "args": {
-        "min": "750",
-        "max": "790"
+        "min": "{swaplow}",
+        "max": "{swaphigh}"
       }
     },
     {
       "id": "swap-2",
       "type": "rhcsa_storage_partition",
-      "label": "It is a swap partition on /dev/vdb",
+      "label": "It is a swap partition on /dev/{diska}",
       "args": {
-        "disk": "vdb",
+        "disk": "{diska}",
         "type": "swap",
-        "min": "750",
-        "max": "790"
+        "min": "{swaplow}",
+        "max": "{swaphigh}"
       }
     },
     {
       "id": "volume-1",
       "type": "rhcsa_storage_vg",
-      "label": "The group vgteam has 8 MiB extents",
+      "label": "The group {group} has {pe} MiB extents",
       "args": {
-        "group": "vgteam",
-        "extent": "8"
+        "group": "{group}",
+        "extent": "{pe}"
       }
     },
     {
       "id": "volume-2",
       "type": "rhcsa_storage_lv_extents",
-      "label": "lvarchive is 100 extents",
+      "label": "{volume} is {count} extents",
       "args": {
-        "group": "vgteam",
-        "volume": "lvarchive",
-        "extents": "100"
+        "group": "{group}",
+        "volume": "{volume}",
+        "extents": "{count}"
       }
     },
     {
       "id": "volume-3",
       "type": "rhcsa_storage_mounted",
-      "label": "ext4 is mounted on /mnt/archive",
+      "label": "ext4 is mounted on /mnt/{folder}",
       "args": {
-        "folder": "/mnt/archive",
+        "folder": "/mnt/{folder}",
         "fs": "ext4",
-        "device": "vgteam/lvarchive"
+        "device": "{group}/{volume}"
       }
     },
     {
       "id": "grow-1",
       "type": "rhcsa_storage_lv",
-      "label": "The volume is about 1 GiB",
+      "label": "The volume is about {about}",
       "args": {
         "group": "vg0",
         "volume": "data",
-        "min": "900",
-        "max": "1100"
+        "min": "{low}",
+        "max": "{high}"
       }
     },
     {
@@ -199,7 +234,7 @@
       "label": "The file system uses the new space",
       "args": {
         "folder": "/data",
-        "min": "900"
+        "min": "{low}"
       }
     },
     {
@@ -214,103 +249,103 @@
     {
       "id": "vfat-1",
       "type": "rhcsa_storage_mounted",
-      "label": "A VFAT file system labelled TRANSFER is mounted on /mnt/transfer, by label",
+      "label": "A VFAT file system labelled {label} is mounted on /mnt/{where}, by label",
       "args": {
-        "folder": "/mnt/transfer",
+        "folder": "/mnt/{where}",
         "fs": "vfat",
-        "on": "vdb",
+        "on": "{diska}",
         "by": "label",
-        "label": "TRANSFER"
+        "label": "{label}"
       }
     },
     {
       "id": "vfat-2",
       "type": "rhcsa_storage_fs_size",
-      "label": "The file system is about 512 MiB",
+      "label": "The file system is about {fat} MiB",
       "args": {
-        "folder": "/mnt/transfer",
-        "min": "480",
-        "max": "560"
+        "folder": "/mnt/{where}",
+        "min": "{fatlow}",
+        "max": "{fathigh}"
       }
     },
     {
       "id": "team-1",
       "type": "rhcsa_accounts_group",
-      "label": "research has group ID 4400",
+      "label": "{team} has group ID {gid}",
       "args": {
-        "name": "research",
-        "gid": "4400"
+        "name": "{team}",
+        "gid": "{gid}"
       }
     },
     {
       "id": "team-2",
       "type": "rhcsa_accounts_account",
-      "label": "dana has user ID 3201",
+      "label": "{one} has user ID {uid}",
       "args": {
-        "name": "dana",
-        "uid": "3201"
+        "name": "{one}",
+        "uid": "{uid}"
       }
     },
     {
       "id": "team-3",
       "type": "rhcsa_accounts_member",
-      "label": "dana is in research",
+      "label": "{one} is in {team}",
       "args": {
-        "user": "dana",
-        "group": "research"
+        "user": "{one}",
+        "group": "{team}"
       }
     },
     {
       "id": "team-4",
       "type": "rhcsa_accounts_member",
-      "label": "eli is in research",
+      "label": "{two} is in {team}",
       "args": {
-        "user": "eli",
-        "group": "research"
+        "user": "{two}",
+        "group": "{team}"
       }
     },
     {
       "id": "team-5",
       "type": "rhcsa_accounts_account",
-      "label": "svcbackup cannot log in",
+      "label": "{service} cannot log in",
       "args": {
-        "name": "svcbackup",
+        "name": "{service}",
         "shell": "nologin"
       }
     },
     {
       "id": "team-6",
       "type": "rhcsa_accounts_password",
-      "label": "dana has the password",
+      "label": "{one} has the password",
       "args": {
-        "user": "dana",
-        "password": "Quartz-Meadow-58"
+        "user": "{one}",
+        "password": "{teampass}"
       }
     },
     {
       "id": "team-7",
       "type": "rhcsa_accounts_password",
-      "label": "eli has the password",
+      "label": "{two} has the password",
       "args": {
-        "user": "eli",
-        "password": "Quartz-Meadow-58"
+        "user": "{two}",
+        "password": "{teampass}"
       }
     },
     {
       "id": "team-8",
       "type": "rhcsa_accounts_password",
-      "label": "svcbackup has the password",
+      "label": "{service} has the password",
       "args": {
-        "user": "svcbackup",
-        "password": "Quartz-Meadow-58"
+        "user": "{service}",
+        "password": "{teampass}"
       }
     },
     {
       "id": "sudo-1",
       "type": "rhcsa_accounts_sudo",
-      "label": "dana may run systemctl without a password",
+      "label": "{one} may run systemctl without a password",
       "args": {
-        "user": "dana",
+        "user": "{one}",
         "command": "/usr/bin/systemctl",
         "nopasswd": "yes"
       }
@@ -318,9 +353,9 @@
     {
       "id": "sudo-2",
       "type": "rhcsa_accounts_sudo",
-      "label": "eli may run systemctl without a password",
+      "label": "{two} may run systemctl without a password",
       "args": {
-        "user": "eli",
+        "user": "{two}",
         "command": "/usr/bin/systemctl",
         "nopasswd": "yes"
       }
@@ -328,9 +363,9 @@
     {
       "id": "sudo-3",
       "type": "rhcsa_accounts_sudo",
-      "label": "research gets no root shell",
+      "label": "{team} gets no root shell",
       "args": {
-        "user": "dana",
+        "user": "{one}",
         "command": "/usr/bin/bash",
         "allowed": "no"
       }
@@ -338,9 +373,9 @@
     {
       "id": "sudo-4",
       "type": "rhcsa_accounts_sudo",
-      "label": "research may not add accounts",
+      "label": "{team} may not add accounts",
       "args": {
-        "user": "dana",
+        "user": "{one}",
         "command": "/usr/sbin/useradd",
         "allowed": "no"
       }
@@ -350,7 +385,7 @@
       "type": "rhcsa_accounts_sudo_group",
       "label": "The rule is the group's",
       "args": {
-        "group": "research",
+        "group": "{team}",
         "command": "/usr/bin/systemctl"
       }
     },
@@ -362,10 +397,10 @@
     {
       "id": "umask-1",
       "type": "rhcsa_accounts_umask",
-      "label": "dana's umask is 027",
+      "label": "{one}'s umask is {mask}",
       "args": {
-        "user": "dana",
-        "value": "0027"
+        "user": "{one}",
+        "value": "0{mask}"
       }
     },
     {
@@ -380,31 +415,31 @@
     {
       "id": "aging-1",
       "type": "rhcsa_accounts_aging",
-      "label": "Maximum age 30 days",
+      "label": "Maximum age {max} days",
       "args": {
-        "user": "sam",
+        "user": "{aged}",
         "field": "max",
-        "value": "30"
+        "value": "{max}"
       }
     },
     {
       "id": "aging-2",
       "type": "rhcsa_accounts_aging",
-      "label": "Minimum age 1 day",
+      "label": "Minimum age {minwait}",
       "args": {
-        "user": "sam",
+        "user": "{aged}",
         "field": "min",
-        "value": "1"
+        "value": "{min}"
       }
     },
     {
       "id": "aging-3",
       "type": "rhcsa_accounts_aging",
-      "label": "Warning 7 days",
+      "label": "Warning {warn} days",
       "args": {
-        "user": "sam",
+        "user": "{aged}",
         "field": "warn",
-        "value": "7"
+        "value": "{warn}"
       }
     },
     {
@@ -457,9 +492,9 @@
     {
       "id": "flatpak-1",
       "type": "rhcsa_software_flatpak_remote",
-      "label": "The remote campus is there",
+      "label": "The remote {remote} is there",
       "args": {
-        "name": "campus",
+        "name": "{remote}",
         "url": "http://repo.lab.example.com/flatpak",
         "scope": "system"
       }
@@ -467,38 +502,38 @@
     {
       "id": "flatpak-2",
       "type": "rhcsa_software_flatpak_app",
-      "label": "Calculator is installed for everyone",
+      "label": "{app} is installed for everyone",
       "args": {
-        "app": "org.example.Calculator",
+        "app": "org.example.{app}",
         "scope": "system"
       }
     },
     {
       "id": "cron-1",
       "type": "rhcsa_system_cron",
-      "label": "sam runs team-report daily at 22:10",
+      "label": "{aged} runs {script} daily at {at}",
       "args": {
-        "user": "sam",
-        "path": "/usr/local/bin/team-report",
-        "minute": "10",
-        "hour": "22",
+        "user": "{aged}",
+        "path": "/usr/local/bin/{script}",
+        "minute": "{m}",
+        "hour": "{h}",
         "days": "0-6"
       }
     },
     {
       "id": "time-1",
       "type": "rhcsa_system_chrony",
-      "label": "Time comes from ntp.example.com",
+      "label": "Time comes from {server}",
       "args": {
-        "server": "ntp.example.com"
+        "server": "{server}"
       }
     },
     {
       "id": "time-2",
       "type": "rhcsa_system_timezone",
-      "label": "The time zone is Asia/Tokyo",
+      "label": "The time zone is {zone}",
       "args": {
-        "zone": "Asia/Tokyo"
+        "zone": "{zone}"
       }
     },
     {
@@ -509,9 +544,9 @@
     {
       "id": "tuned-1",
       "type": "rhcsa_system_tuned",
-      "label": "throughput-performance is in use",
+      "label": "{profile} is in use",
       "args": {
-        "profile": "throughput-performance"
+        "profile": "{profile}"
       }
     },
     {
@@ -519,7 +554,7 @@
       "type": "rhcsa_system_unit_off",
       "label": "The program is stopped and stays off",
       "args": {
-        "unit": "indexer.service"
+        "unit": "{runaway}.service"
       }
     },
     {
@@ -528,7 +563,7 @@
       "label": "Its name is in /root/runaway.txt",
       "args": {
         "path": "/root/runaway.txt",
-        "text": "indexer"
+        "text": "{runaway}"
       }
     },
     {
@@ -544,29 +579,29 @@
     {
       "id": "links-1",
       "type": "rhcsa_tools_hard_link",
-      "label": "hosts.keep is the same file as /etc/hosts",
+      "label": "{keep} is the same file as /etc/hosts",
       "args": {
-        "path": "/root/hosts.keep",
+        "path": "/root/{keep}",
         "of": "/etc/hosts"
       }
     },
     {
       "id": "links-2",
       "type": "rhcsa_tools_link_to",
-      "label": "logs leads to /var/log",
+      "label": "{loglink} leads to /var/log",
       "args": {
-        "path": "/home/student/logs",
+        "path": "/home/student/{loglink}",
         "target": "/var/log"
       }
     },
     {
       "id": "page-1",
       "type": "rhcsa_selinux_page",
-      "label": "status.html is served",
+      "label": "{page} is served",
       "args": {
         "root": "/var/www/html",
-        "port": "8008",
-        "page": "status.html"
+        "port": "{port}",
+        "page": "{page}"
       }
     },
     {
@@ -580,9 +615,9 @@
     {
       "id": "page-3",
       "type": "rhcsa_selinux_firewall",
-      "label": "The firewall lets port 8008 in",
+      "label": "The firewall lets port {port} in",
       "args": {
-        "port": "8008"
+        "port": "{port}"
       }
     },
     {
@@ -596,9 +631,9 @@
     {
       "id": "boolean-1",
       "type": "rhcsa_selinux_boolean",
-      "label": "The web server may send mail",
+      "label": "The web server may {need}",
       "args": {
-        "name": "httpd_can_sendmail",
+        "name": "{switch}",
         "value": "on"
       }
     },
@@ -617,7 +652,7 @@
       "label": "enp2s0 has the address",
       "args": {
         "device": "enp2s0",
-        "address": "192.168.50.31/24"
+        "address": "192.168.50.{addr}/24"
       }
     },
     {
@@ -639,10 +674,10 @@
     {
       "id": "link2-4",
       "type": "rhcsa_network_connection",
-      "label": "The connection is called lab-net",
+      "label": "The connection is called {net}",
       "args": {
         "device": "enp2s0",
-        "name": "lab-net"
+        "name": "{net}"
       }
     },
     {
@@ -657,9 +692,9 @@
     {
       "id": "name-1",
       "type": "rhcsa_network_hostname",
-      "label": "The host name is build7.lab.example",
+      "label": "The host name is {host}.lab.example",
       "args": {
-        "name": "build7.lab.example"
+        "name": "{host}.lab.example"
       }
     },
     {
@@ -674,10 +709,10 @@
     {
       "id": "nfs-1",
       "type": "rhcsa_network_mounted",
-      "label": "The share is mounted on /mnt/projects",
+      "label": "The share is mounted on /mnt/{share}",
       "args": {
-        "target": "/mnt/projects",
-        "source": "serverb:/shares/projects"
+        "target": "/mnt/{share}",
+        "source": "serverb:/shares/{share}"
       }
     },
     {
@@ -697,10 +732,10 @@
     {
       "id": "archive-1",
       "type": "rhcsa_tools_archive_holds",
-      "label": "The bzip2 archive holds /srv/webapp",
+      "label": "The {kind} archive holds /srv/webapp",
       "args": {
-        "path": "/root/backup/webapp.tar.bz2",
-        "kind": "bzip2",
+        "path": "/root/backup/webapp.{ext}",
+        "kind": "{kind}",
         "source": "/srv/webapp"
       }
     },
@@ -728,69 +763,69 @@
       {
         "id": "swap",
         "area": "storage",
-        "text": "Add 768 MiB of swap space, on a new partition of type swap on /dev/vdb. Do not remove or change anything that is already there.",
+        "text": "Add {swap} MiB of swap space, on a new partition of type swap on /dev/{diska}. Do not remove or change anything that is already there.",
         "checks": [
           "swap-1",
           "swap-2"
         ],
         "solution": [
-          "sudo parted -s /dev/vdb mkpart swap linux-swap 2049MiB 2817MiB",
-          "sudo mkswap /dev/vdb2",
-          "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdb2) none swap defaults 0 0\" | sudo tee -a /etc/fstab",
+          "sudo parted -s /dev/{diska} mkpart swap linux-swap 2049MiB {swapend}MiB",
+          "sudo mkswap /dev/{diska}2",
+          "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{diska}2) none swap defaults 0 0\" | sudo tee -a /etc/fstab",
           "sudo swapon -a"
         ]
       },
       {
         "id": "volume",
         "area": "storage",
-        "text": "On the disk /dev/vdc, create a volume group named vgteam with a physical extent size of 8 MiB. In it, create a logical volume named lvarchive of 100 extents. Format it with ext4 and have it mounted on /mnt/archive.",
+        "text": "On the disk /dev/{diskb}, create a volume group named {group} with a physical extent size of {pe} MiB. In it, create a logical volume named {volume} of {count} extents. Format it with ext4 and have it mounted on /mnt/{folder}.",
         "checks": [
           "volume-1",
           "volume-2",
           "volume-3"
         ],
         "solution": [
-          "sudo vgcreate -s 8M vgteam /dev/vdc",
-          "sudo lvcreate -n lvarchive -l 100 vgteam",
-          "sudo mkfs.ext4 /dev/vgteam/lvarchive",
-          "sudo mkdir -p /mnt/archive",
-          "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgteam/lvarchive) /mnt/archive ext4 defaults 0 0\" | sudo tee -a /etc/fstab",
+          "sudo vgcreate -s {pe}M {group} /dev/{diskb}",
+          "sudo lvcreate -n {volume} -l {count} {group}",
+          "sudo mkfs.ext4 /dev/{group}/{volume}",
+          "sudo mkdir -p /mnt/{folder}",
+          "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{group}/{volume}) /mnt/{folder} ext4 defaults 0 0\" | sudo tee -a /etc/fstab",
           "sudo mount -a"
         ]
       },
       {
         "id": "grow",
         "area": "files",
-        "text": "The file system on /data is too small. Make it about 1 GiB, between 900 and 1100 MiB, and keep the files in it.",
+        "text": "The file system on /data is too small. Make it about {about}, between {low} and {high} MiB, and keep the files in it.",
         "checks": [
           "grow-1",
           "grow-2",
           "grow-3"
         ],
         "solution": [
-          "sudo lvextend -r -L 1G /dev/vg0/data"
+          "sudo lvextend -r -L {size} /dev/vg0/data"
         ]
       },
       {
         "id": "vfat",
         "area": "files",
-        "text": "On a new partition of /dev/vdb, create a 512 MiB VFAT file system with the label TRANSFER. It must be mounted on /mnt/transfer, found by its label.",
+        "text": "On a new partition of /dev/{diska}, create a {fat} MiB VFAT file system with the label {label}. It must be mounted on /mnt/{where}, found by its label.",
         "checks": [
           "vfat-1",
           "vfat-2"
         ],
         "solution": [
-          "sudo parted -s /dev/vdb mkpart transfer fat32 2817MiB 3329MiB",
-          "sudo mkfs.vfat -n TRANSFER /dev/vdb3",
-          "sudo mkdir -p /mnt/transfer",
-          "echo \"LABEL=TRANSFER /mnt/transfer vfat defaults 0 0\" | sudo tee -a /etc/fstab",
+          "sudo parted -s /dev/{diska} mkpart {where} fat32 {swapend}MiB {fatend}MiB",
+          "sudo mkfs.vfat -n {label} /dev/{diska}3",
+          "sudo mkdir -p /mnt/{where}",
+          "echo \"LABEL={label} /mnt/{where} vfat defaults 0 0\" | sudo tee -a /etc/fstab",
           "sudo mount -a"
         ]
       },
       {
         "id": "team",
         "area": "users",
-        "text": "Create a group research with group ID 4400. Create the users dana, with user ID 3201, and eli. Both are also members of research. Create the user svcbackup, who must not be able to log in interactively. All three get the password Quartz-Meadow-58.",
+        "text": "Create a group {team} with group ID {gid}. Create the users {one}, with user ID {uid}, and {two}. Both are also members of {team}. Create the user {service}, who must not be able to log in interactively. All three get the password {teampass}.",
         "checks": [
           "team-1",
           "team-2",
@@ -802,17 +837,17 @@
           "team-8"
         ],
         "solution": [
-          "sudo groupadd -g 4400 research",
-          "sudo useradd -u 3201 -G research dana",
-          "sudo useradd -G research eli",
-          "sudo useradd -s /sbin/nologin svcbackup",
-          "printf 'dana:Quartz-Meadow-58\\neli:Quartz-Meadow-58\\nsvcbackup:Quartz-Meadow-58\\n' | sudo chpasswd"
+          "sudo groupadd -g {gid} {team}",
+          "sudo useradd -u {uid} -G {team} {one}",
+          "sudo useradd -G {team} {two}",
+          "sudo useradd -s /sbin/nologin {service}",
+          "printf '{one}:{teampass}\\n{two}:{teampass}\\n{service}:{teampass}\\n' | sudo chpasswd"
         ]
       },
       {
         "id": "sudo",
         "area": "users",
-        "text": "Members of research may run /usr/bin/systemctl as root without being asked for a password, and nothing else as root. Do not change /etc/sudoers itself.",
+        "text": "Members of {team} may run /usr/bin/systemctl as root without being asked for a password, and nothing else as root. Do not change /etc/sudoers itself.",
         "checks": [
           "sudo-1",
           "sudo-2",
@@ -822,33 +857,33 @@
           "sudo-6"
         ],
         "solution": [
-          "echo '%research ALL=(root) NOPASSWD: /usr/bin/systemctl' | sudo tee /etc/sudoers.d/research",
-          "sudo chmod 0440 /etc/sudoers.d/research"
+          "echo '%{team} ALL=(root) NOPASSWD: /usr/bin/systemctl' | sudo tee /etc/sudoers.d/{team}",
+          "sudo chmod 0440 /etc/sudoers.d/{team}"
         ]
       },
       {
         "id": "umask",
         "area": "security",
-        "text": "New files that dana creates must not be readable by users outside the owner and group, with a umask of 027, in every new login. Other users keep theirs.",
+        "text": "New files that {one} creates must not be readable by users outside the owner and group, with a umask of {mask}, in every new login. Other users keep theirs.",
         "checks": [
           "umask-1",
           "umask-2"
         ],
         "solution": [
-          "echo 'umask 027' | sudo tee -a /home/dana/.bashrc"
+          "echo 'umask {mask}' | sudo tee -a /home/{one}/.bashrc"
         ]
       },
       {
         "id": "aging",
         "area": "users",
-        "text": "The password of the existing user sam must be changed every 30 days at the latest, may not be changed again for 1 day, and sam is warned 7 days before it runs out.",
+        "text": "The password of the existing user {aged} must be changed every {max} days at the latest, may not be changed again for {minwait}, and {aged} is warned {warn} days before it runs out.",
         "checks": [
           "aging-1",
           "aging-2",
           "aging-3"
         ],
         "solution": [
-          "sudo chage -M 30 -m 1 -W 7 sam"
+          "sudo chage -M {max} -m {min} -W {warn} {aged}"
         ]
       },
       {
@@ -881,40 +916,40 @@
       {
         "id": "flatpak",
         "area": "software",
-        "text": "Add the Flatpak repository at http://repo.lab.example.com/flatpak, which is not signed, as a remote named campus for the whole system, and install the app org.example.Calculator for everyone.",
+        "text": "Add the Flatpak repository at http://repo.lab.example.com/flatpak, which is not signed, as a remote named {remote} for the whole system, and install the app org.example.{app} for everyone.",
         "checks": [
           "flatpak-1",
           "flatpak-2"
         ],
         "solution": [
-          "sudo flatpak remote-add --no-gpg-verify campus http://repo.lab.example.com/flatpak",
-          "sudo flatpak install -y campus org.example.Calculator"
+          "sudo flatpak remote-add --no-gpg-verify {remote} http://repo.lab.example.com/flatpak",
+          "sudo flatpak install -y {remote} org.example.{app}"
         ]
       },
       {
         "id": "cron",
         "area": "deploy",
-        "text": "Run the script /usr/local/bin/team-report every day at 22:10 as the user sam.",
+        "text": "Run the script /usr/local/bin/{script} every day at {at} as the user {aged}.",
         "checks": [
           "cron-1"
         ],
         "solution": [
-          "echo '10 22 * * * /usr/local/bin/team-report' | sudo crontab -u sam -"
+          "echo '{m} {h} * * * /usr/local/bin/{script}' | sudo crontab -u {aged} -"
         ]
       },
       {
         "id": "time",
         "area": "deploy",
-        "text": "servera must take its time from ntp.example.com and no other source, and use the time zone Asia/Tokyo.",
+        "text": "servera must take its time from {server} and no other source, and use the time zone {zone}.",
         "checks": [
           "time-1",
           "time-2"
         ],
         "solution": [
-          "sudo sed -i 's/^pool .*/server ntp.example.com iburst/' /etc/chrony.conf",
+          "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf",
           "sudo systemctl enable --now chronyd",
           "sudo systemctl restart chronyd",
-          "sudo timedatectl set-timezone Asia/Tokyo"
+          "sudo timedatectl set-timezone {zone}"
         ]
       },
       {
@@ -934,13 +969,13 @@
       {
         "id": "tuned",
         "area": "systems",
-        "text": "Make servera use the tuning profile throughput-performance.",
+        "text": "Make servera use the tuning profile {profile}.",
         "checks": [
           "tuned-1"
         ],
         "solution": [
           "sudo systemctl enable --now tuned",
-          "sudo tuned-adm profile throughput-performance"
+          "sudo tuned-adm profile {profile}"
         ]
       },
       {
@@ -952,8 +987,8 @@
           "runaway-2"
         ],
         "solution": [
-          "sudo systemctl disable --now indexer",
-          "echo indexer | sudo tee /root/runaway.txt"
+          "sudo systemctl disable --now {runaway}",
+          "echo {runaway} | sudo tee /root/runaway.txt"
         ]
       },
       {
@@ -970,20 +1005,20 @@
       {
         "id": "links",
         "area": "tools",
-        "text": "Make /root/hosts.keep a hard link to /etc/hosts, and make /home/student/logs a symbolic link to /var/log.",
+        "text": "Make /root/{keep} a hard link to /etc/hosts, and make /home/student/{loglink} a symbolic link to /var/log.",
         "checks": [
           "links-1",
           "links-2"
         ],
         "solution": [
-          "sudo ln /etc/hosts /root/hosts.keep",
-          "ln -s /var/log /home/student/logs"
+          "sudo ln /etc/hosts /root/{keep}",
+          "ln -s /var/log /home/student/{loglink}"
         ]
       },
       {
         "id": "page",
         "area": "security",
-        "text": "The web server on servera, which listens on port 8008, refuses to show /status.html. Make it serve that page, without switching off any protection. Other machines must be able to reach the web server.",
+        "text": "The web server on servera, which listens on port {port}, refuses to show /{page}. Make it serve that page, without switching off any protection. Other machines must be able to reach the web server.",
         "checks": [
           "page-1",
           "page-2",
@@ -991,27 +1026,27 @@
           "page-4"
         ],
         "solution": [
-          "sudo restorecon -v /var/www/html/status.html",
-          "sudo firewall-cmd --permanent --add-port=8008/tcp",
+          "sudo restorecon -v /var/www/html/{page}",
+          "sudo firewall-cmd --permanent --add-port={port}/tcp",
           "sudo firewall-cmd --reload"
         ]
       },
       {
         "id": "boolean",
         "area": "security",
-        "text": "A web application on servera must be able to send mail. Allow that, and only that.",
+        "text": "A web application on servera must be able to {need}. Allow that, and only that.",
         "checks": [
           "boolean-1",
           "boolean-2"
         ],
         "solution": [
-          "sudo setsebool -P httpd_can_sendmail on"
+          "sudo setsebool -P {switch} on"
         ]
       },
       {
         "id": "link2",
         "area": "network",
-        "text": "On the second network card, enp2s0, make a connection called lab-net with the address 192.168.50.31/24, set by hand, and the DNS server 192.168.50.1. It must come up at every start. Do not change the card you are connected through.",
+        "text": "On the second network card, enp2s0, make a connection called {net} with the address 192.168.50.{addr}/24, set by hand, and the DNS server 192.168.50.1. It must come up at every start. Do not change the card you are connected through.",
         "checks": [
           "link2-1",
           "link2-2",
@@ -1020,33 +1055,33 @@
           "link2-5"
         ],
         "solution": [
-          "sudo nmcli connection add con-name lab-net ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.31/24 ipv4.dns 192.168.50.1",
-          "sudo nmcli connection up lab-net"
+          "sudo nmcli connection add con-name {net} ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{addr}/24 ipv4.dns 192.168.50.1",
+          "sudo nmcli connection up {net}"
         ]
       },
       {
         "id": "name",
         "area": "network",
-        "text": "Give servera the host name build7.lab.example. Make the name files.lab.example lead to 172.25.250.11 without changing any DNS server.",
+        "text": "Give servera the host name {host}.lab.example. Make the name files.lab.example lead to 172.25.250.11 without changing any DNS server.",
         "checks": [
           "name-1",
           "name-2"
         ],
         "solution": [
-          "sudo hostnamectl set-hostname build7.lab.example",
+          "sudo hostnamectl set-hostname {host}.lab.example",
           "echo '172.25.250.11 files.lab.example' | sudo tee -a /etc/hosts"
         ]
       },
       {
         "id": "nfs",
         "area": "files",
-        "text": "serverb shares /shares/projects over NFS. Have it mounted on /mnt/projects after every restart.",
+        "text": "serverb shares /shares/{share} over NFS. Have it mounted on /mnt/{share} after every restart.",
         "checks": [
           "nfs-1"
         ],
         "solution": [
-          "sudo mkdir -p /mnt/projects",
-          "echo 'serverb:/shares/projects /mnt/projects nfs defaults 0 0' | sudo tee -a /etc/fstab",
+          "sudo mkdir -p /mnt/{share}",
+          "echo 'serverb:/shares/{share} /mnt/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab",
           "sudo mount -a"
         ]
       },
@@ -1079,14 +1114,14 @@
       {
         "id": "archive",
         "area": "tools",
-        "text": "Make /root/backup/webapp.tar.bz2, a bzip2 compressed tar of /srv/webapp. Then restore only the file settings.ini from /root/old-release.tar.xz somewhere under /root/restore.",
+        "text": "Make /root/backup/webapp.{ext}, a tar of /srv/webapp compressed with {kind}. Then restore only the file settings.ini from /root/old-release.tar.xz somewhere under /root/restore.",
         "checks": [
           "archive-1",
           "archive-2"
         ],
         "solution": [
           "sudo mkdir -p /root/backup /root/restore",
-          "sudo tar -cjf /root/backup/webapp.tar.bz2 /srv/webapp",
+          "sudo tar -c{flag}f /root/backup/webapp.{ext} /srv/webapp",
           "sudo tar -xf /root/old-release.tar.xz -C /root/restore release/conf/settings.ini"
         ]
       }

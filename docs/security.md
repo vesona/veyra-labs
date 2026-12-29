@@ -30,7 +30,8 @@ Veyra Labs is a single-user tool for your own computer.
   - It says nothing about the first download. Windows does not know the maker, as the program has no code-signing
     certificate.
   - If the new program does not start, the old one is put back. It stays beside the new one as
-    `VeyraLabs.Api.previous`, and `before-update.db` in the data folder is your progress from before the update.
+    `VeyraLabs.Api.previous`, and `before-update.db` in the data folder is your progress from before the update,
+    without the AI settings. Delete data lists it, as it still holds work you delete elsewhere.
 - The Ubuntu image for a new lab VM is checked against the checksum list on `cloud-images.ubuntu.com`, fetched over
   HTTPS. The list's signature is not checked.
 - A VM can be registered with an SSH key other than the lab key, as `tools/play.mjs` does. The app uses it only to sign

@@ -46,6 +46,7 @@ Windows exe, measured when each was added.
 | Setting | Why | Saved |
 | --- | --- | --- |
 | `OptimizationPreference` Size (csproj) | Native code made for size. Start, API, terminal and investigation times were unchanged. | 8.6 MB |
+| `IlcFoldIdenticalMethodBodies` true (csproj) | Methods that compile to the same code are kept once. A stack trace can name the twin of the method that ran: turn it off if an error report makes no sense. | 0.9 MB (Linux) |
 | `EventSourceSupport` false (csproj) | Only external profilers and counter tools read these events. Turn it on to profile. | 1.6 MB |
 | `CreateSlimBuilder` (Program.cs) | The app listens on http on this computer. No HTTPS, HTTP/3, IIS or Windows event log: add them back if that changes. | 2.4 MB |
 | Brotli copies (vite.config.ts, csproj, SingleFile.cs) | The program carries web files compressed and sends them as they are. | 5.3 MB |

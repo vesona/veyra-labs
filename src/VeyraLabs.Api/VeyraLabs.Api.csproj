@@ -13,6 +13,9 @@
     <EventSourceSupport>false</EventSourceSupport>
     <!-- Native code made for size: about 9 MB less, with start, terminal and investigation times unchanged. -->
     <OptimizationPreference>Size</OptimizationPreference>
+    <!-- Methods that compile to the same code are kept once: about 0.9 MB less, with no change to start time.
+         In an error report a stack trace can then name the twin of the method that ran. -->
+    <IlcFoldIdenticalMethodBodies>true</IlcFoldIdenticalMethodBodies>
     <Version>0.6.5</Version>
     <!-- An unreleased version (TestBuild.cs) has what is only for trying it; a released one is compiled without. -->
     <DefineConstants Condition="$(Version.Contains('-'))">$(DefineConstants);TEST_BUILD</DefineConstants>

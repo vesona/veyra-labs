@@ -52,4 +52,23 @@ public sealed class SqliteTests
     [InlineData("with recursive n(x) as (select 1 union all select x+1 from n) select count(*) from n")]
     [InlineData("select length(zeroblob(1000000000))")]
     public void A_runaway_query_is_stopped(string command) => Assert.NotEqual(0, Run(command).Code);
+
+    [Fact]
+    public void A_query_that_would_fill_the_memory_is_stopped() =>
+        Assert.Contains("too long", Run("create temp table h as with recursive n(x) as (select 1 union all select x+1 from n limit 60000) select randomblob(90000) from n").Error);
+
+    [Theory]
+    [InlineData("with recursive n(x) as (select 1 union all select x+1 from n limit 3000) insert into log select x from n")]
+    [InlineData("create table s(id integer primary key autoincrement, n); insert into s(n) values(1)")]
+    [InlineData("create table c(p references d(id)); create table d(id integer primary key); insert into d values(1); insert into c values(1)")]
+    public void What_was_saved_can_always_be_read_again(string command)
+    {
+        var saved = Run(command).Saved;
+        Assert.NotNull(saved);
+        var again = new SandboxSqlite().Run(saved, [], ["select count(*) from accounts"], "");
+        Assert.Equal(("2\n", ""), (again.Output, again.Error));
+    }
+
+    [Fact]
+    public void A_table_that_cannot_be_saved_is_refused() => Assert.NotEqual(0, Run("create virtual table f using fts5(a)").Code);
 }

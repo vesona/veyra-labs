@@ -53,7 +53,7 @@ export default function SettingsPage() {
     e.preventDefault()
     void run('register', async () => {
       await post('/api/labs', form)
-      setNotice('Lab registered. Create its baseline snapshot next.')
+      setNotice('Lab registered. Next, create its baseline snapshot: the clean state the VM can go back to.')
       labs.reload()
     })
   }
@@ -71,13 +71,13 @@ export default function SettingsPage() {
 
         <Section id="labs" title="Real lab VMs" aside={labs.data && `${labs.data.length} registered`}>
           <p className="max-w-[68ch]">
-            VMware Workstation with a {windows ? 'Windows Server guest' : rocky ? 'Rocky Linux guest (AlmaLinux and RHEL work too)' : 'Linux guest (any distribution that uses systemd)'} on a <b>Host-only</b><Hint about="Host-only">A VMware network that only this computer and the VM share. The VM cannot reach the internet or your home network.</Hint> network adapter. Use a VM you can afford to reset.
+            To practice on a real VM (a computer that runs inside yours), you need VMware Workstation and a {windows ? 'Windows Server VM' : rocky ? 'Rocky Linux VM (AlmaLinux and RHEL work too)' : 'Linux VM (any distribution that uses systemd)'} on a <b>Host-only</b><Hint about="Host-only">A VMware network that only this computer and the VM share. The VM cannot reach the internet or your home network.</Hint> network adapter. Use a VM you can afford to reset.
           </p>
           <ul className="note mt-3 list-disc space-y-1 pl-8 text-sm [--note:var(--warn)]" aria-label="Security notes">
-            <li>Use a disposable VM with no personal files or reused passwords. Its lab user is {windows ? 'an administrator' : 'able to run anything as root without a password'}.</li>
+            <li>Use a disposable VM with no personal files or reused passwords. The user Veyra Labs signs in with {windows ? 'is an administrator' : 'can run anything as root (the Linux administrator) without a password'}.</li>
             <li>Prefer <b>NAT</b><Hint about="NAT">A VMware network that lets the VM reach the internet through this computer, without being visible on your home network.</Hint> while installing, and switch to <b>Host-only</b> before exercises. Avoid Bridged: it puts a deliberately broken machine on your home network.</li>
             <li>Host-only is not total isolation: the VM can still reach services on this computer that listen on that network.</li>
-            <li>The lab SSH key has no passphrase. Use it for lab VMs only.</li>
+            <li>The lab SSH key (the file Veyra Labs signs in with) has no passphrase. Use it for lab VMs only.</li>
           </ul>
           {!status.vmrunFound && <div className="mt-3"><Alert>VMware's vmrun.exe was not found on this computer. Install VMware Workstation, then reload this page.</Alert></div>}
 
@@ -102,7 +102,7 @@ export default function SettingsPage() {
                   </Button>
                   <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => setSnapshotFor(lab)}>Create baseline snapshot</Button>
                   <ConfirmButton size="sm" variant="danger" title={`Restore ${lab.name}?`} confirm="Revert the VM"
-                    description="The VM reverts to its baseline snapshot. Everything changed on it since then is lost, including open problems in containers and any whole-VM problem you have not saved."
+                    description="The VM goes back to its baseline snapshot, its saved clean state. You lose every change made since then, including open problems in containers and any whole-VM problem you have not saved."
                     action={async () => { await post(`/api/labs/${lab.id}/restore`, { confirmed: true }); setNotice(`${lab.name} is back at its baseline.`) }}>
                     Restore
                   </ConfirmButton>
@@ -128,7 +128,7 @@ export default function SettingsPage() {
               )}
             </li>
             <li>
-              <h3 className="font-serif text-lg font-semibold">2. Prepare the guest</h3>
+              <h3 className="font-serif text-lg font-semibold">2. Prepare the VM</h3>
               {windows ? (
                 <p className="text-muted">
                   Install your own copy of Windows Server (Microsoft offers a free 180-day evaluation; Server Core is enough).
@@ -217,7 +217,7 @@ export default function SettingsPage() {
         <UpdateSection />
 
       <Modal open={!!snapshotFor} onClose={() => setSnapshotFor(undefined)} title={`Snapshot ${snapshotFor?.name}?`}
-        description={`Veyra Labs will shut the VM down, save it as "${status.snapshotName}", and start it again. This takes a minute or two. Restores return to exactly this point.`}>
+        description={`Veyra Labs will shut the VM down, save it as "${status.snapshotName}", and start it again. This takes a minute or two. Restore goes back to exactly this point.`}>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setSnapshotFor(undefined)}>Cancel</Button>
           <Button onClick={() => {

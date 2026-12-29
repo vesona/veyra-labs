@@ -117,8 +117,8 @@ export default function AskPage() {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted">
             {models && !models.ready
-              ? 'Without AI, the app matches your words to tested faults and words the ticket itself.'
-              : 'Your AI model reads your words. The app picks a tested problem, or builds one from tested faults and has the model word the ticket. The model never chooses how it is checked.'}
+              ? 'Without AI, the app matches your words to tested faults and writes the ticket itself.'
+              : 'Your AI model reads your words. The app picks a tested problem, or builds one from tested faults and has the model write the ticket. The model never chooses how it is checked.'}
           </p>
           <div className="flex items-center gap-4">
             <ModelPicker />
@@ -158,7 +158,7 @@ export default function AskPage() {
       {event?.step === 'no-model' && (
         <Section title="No model ready" aside="Nothing was made yet.">
           <p ref={heading} tabIndex={-1} className="note [--note:var(--warn)]">
-            {event.message} You can still have a problem: the app matches your words to tested faults and words the ticket itself.
+            {event.message} You can still have a problem: the app matches your words to tested faults and writes the ticket itself.
           </p>
           <Button className="mt-4" variant="secondary" onClick={() => void ask(result!.text, false)}>Make it without AI</Button>
         </Section>
@@ -183,7 +183,7 @@ export default function AskPage() {
               <Difficulty level={lab.difficulty} />
             </p>
             <p className="reading mt-4">{lab.ticket}</p>
-            <p className="mt-2 text-sm text-muted">{lab.ticketBy ? `Ticket written by ${lab.ticketBy} just now.` : 'Ticket worded by Veyra Labs.'}</p>
+            <p className="mt-2 text-sm text-muted">{lab.ticketBy ? `Ticket written by ${lab.ticketBy} just now.` : 'Ticket written by Veyra Labs.'}</p>
             {lab.skills.length > 0 && <p className="mt-4 text-sm text-muted"><span className="font-semibold">Skills:</span> {lab.skills.map(skillName).join(', ')}</p>}
             <p className="mt-4 flex gap-2 text-sm">
               {lab.simulated && <Check size={16} strokeWidth={3} className="mt-0.5 shrink-0 text-good" aria-hidden />}

@@ -159,6 +159,26 @@ public sealed class RhcsaGradingTests
             "sudo nmcli con up lab-net"]),
         ["A1 at with -f in an exam"] = new(2, "at", true, ["sudo systemctl enable --now atd", "sudo at -f /usr/local/bin/once-cleanup 22:30"]),
         ["A5 login stopped by the shell in an exam"] = new(2, "temp", true, ["sudo chage -E 2027-06-30 kofi", "sudo usermod -s /sbin/nologin tomas"]),
+        ["new: a port for one machine through the internal zone"] = new(2, "restrict", true, [
+            "sudo firewall-cmd --permanent --zone=internal --add-source=172.25.250.11",
+            "sudo firewall-cmd --permanent --zone=internal --add-port=5432/tcp", "sudo firewall-cmd --reload"]),
+        ["new: a port for one machine through a zone"] = new(2, "restrict", true, [
+            "sudo firewall-cmd --permanent --new-zone=database", "sudo firewall-cmd --permanent --zone=database --add-source=172.25.250.11",
+            "sudo firewall-cmd --permanent --zone=database --add-port=5432/tcp", "sudo firewall-cmd --reload"]),
+        ["new: a port opened to everyone"] = new(2, "restrict", false, ["sudo firewall-cmd --permanent --add-port=5432/tcp", "sudo firewall-cmd --reload"]),
+        ["new: a port opened to the whole network"] = new(2, "restrict", false, [
+            "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=172.25.250.0/24 port port=5432 protocol=tcp accept'", "sudo firewall-cmd --reload"]),
+        ["new: a rule that is only in force until a restart"] = new(2, "restrict", false, [
+            "sudo firewall-cmd --add-rich-rule='rule family=ipv4 source address=172.25.250.11 port port=5432 protocol=tcp accept'"]),
+        ["new: a Flatpak app removed with remove"] = new(2, "oldapp", true, ["sudo flatpak remove -y org.example.Timer"]),
+        ["new: a package upgraded"] = new(2, "update", true, ["sudo dnf upgrade -y expat"]),
+        ["new: files copied with rsync"] = new(3, "transfer", true, [
+            "rsync -a /srv/reports student@serverb:/home/student/", "yes", "student", "rsync student@serverb:/srv/stock/inventory.txt ~/incoming/", "student"]),
+        ["new: files copied without their times"] = new(3, "transfer", false, [
+            "scp -r /srv/reports student@serverb:/home/student/", "yes", "student", "scp student@serverb:/srv/stock/inventory.txt ~/incoming/", "student"]),
+        ["new: a user removed with the long option"] = new(3, "leaver", true, ["sudo userdel --remove olduser"]),
+        ["new: a user removed but not the home folder"] = new(3, "leaver", false, ["sudo userdel olduser"]),
+        ["new: a context read with stat"] = new(3, "context", true, ["stat -c %C /etc/shadow | sudo tee /root/shadow-context.txt"]),
     };
 
     public static TheoryData<string> GoodWays() => [.. Good.Keys];

@@ -1,9 +1,10 @@
 /** The file commands of the clinic server's PowerShell window, on the same disk the Files window shows. */
-import type { Args } from '../site/psline'
+import { wildcard, type Args } from '../site/psline'
 import { children, create, entry, find, freeName, full, isFolder, join, nameOf, parent, remove, transfer, write, type Change } from '../site/disk'
 import type { Site } from '../site/model'
 
-export type FileResult = { site: Site; out: string[]; cwd?: string }
+/** `rows` is what a pipe can sort and filter, and `lines` the text of a file, when the command gives either. */
+export type FileResult = { site: Site; out: string[]; cwd?: string; rows?: [string, string][][]; lines?: string[] }
 
 export const fileAliases: Record<string, string> = {
   cd: 'set-location', chdir: 'set-location', sl: 'set-location', pwd: 'get-location', gl: 'get-location', cat: 'get-content', type: 'get-content', gc: 'get-content',
@@ -11,11 +12,11 @@ export const fileAliases: Record<string, string> = {
 }
 
 export const fileParams: Record<string, [string[], string[]?]> = {
-  'get-childitem': [['path'], ['recurse']],
+  'get-childitem': [['path', 'filter'], ['recurse', 'file', 'directory']],
   'set-location': [['path']],
   'get-location': [[]],
   'test-path': [['path']],
-  'get-content': [['path']],
+  'get-content': [['path', 'tail', 'totalcount']],
   'set-content': [['path', 'value']],
   'add-content': [['path', 'value']],
   'new-item': [['path', 'name', 'itemtype', 'value'], ['force']],
@@ -29,12 +30,27 @@ export const fileParams: Record<string, [string[], string[]?]> = {
 
 export const fileTitles = ['Get-ChildItem', 'Set-Location', 'Get-Location', 'Test-Path', 'Get-Content', 'Set-Content', 'Add-Content', 'New-Item', 'Rename-Item', 'Copy-Item', 'Move-Item', 'Remove-Item']
 
-const listing = (site: Site, folder: string) => {
-  const rows = children(site, 'server', folder).map((p) => {
+const listing = (site: Site, folder: string, wanted: (path: string) => boolean = () => true) => {
+  const rows = children(site, 'server', folder).filter(wanted).map((p) => {
     const e = entry(site, 'server', p)!
     return isFolder(e) ? `d-----  ${''.padStart(8)}  ${nameOf(p)}` : `-a----  ${String(e.text.length).padStart(8)}  ${nameOf(p)}`
   })
   return rows.length ? ['', `    Directory: ${folder}`, '', 'Mode      Length  Name', '----      ------  ----', ...rows, ''] : []
+}
+
+/** A folder's entries, and with -Recurse those below it, each folder's listed under its own heading. */
+function listed(site: Site, folder: string, named: Args['named']): FileResult {
+  const fits = (p: string) => {
+    const dir = isFolder(entry(site, 'server', p))
+    return !('file' in named && dir) && !('directory' in named && !dir) && (!named.filter || wildcard(named.filter).test(nameOf(p)))
+  }
+  const folders = (at: string): string[] => [at, ...('recurse' in named ? children(site, 'server', at).filter((p) => isFolder(entry(site, 'server', p))).flatMap(folders) : [])]
+  const all = folders(folder)
+  const rows = all.flatMap((at) => children(site, 'server', at).filter(fits)).map((p): [string, string][] => {
+    const e = entry(site, 'server', p)!
+    return [['Mode', isFolder(e) ? 'd-----' : '-a----'], ['Length', isFolder(e) ? '' : String(e.text.length)], ['Name', nameOf(p)], ['FullName', p]]
+  })
+  return { site, out: all.flatMap((at) => listing(site, at, fits)), rows }
 }
 
 /** One file command, run in the folder `cwd`. `fail` words an error as that command's. */
@@ -55,7 +71,7 @@ export function fileCommand(site: Site, name: string, { named, loose }: Args, cw
   if (name === 'test-path') return say(real === undefined ? 'False' : 'True')
   if (name === 'get-childitem') {
     if (real === undefined) return missing()
-    return isFolder(entry(site, 'server', real)) ? say(...listing(site, real)) : say(...listing(site, parent(real)).filter((l, i) => i < 5 || l.endsWith(`  ${nameOf(real)}`)))
+    return isFolder(entry(site, 'server', real)) ? listed(site, real, named) : say(...listing(site, parent(real)).filter((l, i) => i < 5 || l.endsWith(`  ${nameOf(real)}`)))
   }
   if (name === 'get-content') {
     if (given === undefined) return fail('Name the file: Get-Content <path>')
@@ -63,7 +79,10 @@ export function fileCommand(site: Site, name: string, { named, loose }: Args, cw
     const e = entry(site, 'server', real)!
     if (isFolder(e)) return fail(`Access to the path '${real}' is denied.`)
     if (/\.docx$/i.test(real)) return fail('This is a Word document, not plain text, and no program on this server opens it.')
-    return say(...e.text.replace(/\n$/, '').split('\n'))
+    let lines = e.text.replace(/\n$/, '').split('\n')
+    if (named.totalcount) lines = lines.slice(0, Number(named.totalcount) || 0)
+    if (named.tail) lines = lines.slice(Math.max(0, lines.length - (Number(named.tail) || 0)))
+    return { site, out: lines, lines }
   }
   if (name === 'set-content' || name === 'add-content') {
     const value = named.value ?? loose[named.path === undefined ? 1 : 0]

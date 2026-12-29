@@ -56,7 +56,10 @@ export function run(at: Console, line: string, site: Site, asked?: string): Resu
   if (!asked && (!windows.includes(at) || /^\s*(help|\?)?\s*$/i.test(line))) return one(at, line, site)
   let statements = parse(asked ?? line).map((statement) => {
     const flat = flatten(statement)
-    return 'error' in flat ? flat : { words: flat.words.map((w) => w.replaceAll('\u0001', ',')) }
+    if ('error' in flat) return flat
+    // These consoles print their own lists whole, so a filter is refused rather than dropped.
+    if (flat.show.where || flat.show.count) return { error: 'This console does not simulate Where-Object or Measure-Object.' }
+    return { words: flat.words.map((w) => w.replaceAll('\u0001', ',')) }
   })
   if (asked) {
     // Only the command that asked runs again, then what came after it. What came before has already run.

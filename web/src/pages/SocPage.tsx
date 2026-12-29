@@ -26,17 +26,22 @@ export default function SocPage() {
   const [clock, setClock] = useState(() => localStorage.getItem('veyralabs.soc.clock') !== 'false')
   // An opening the model wrote for the next shift.
   const [story, setStory] = useState('')
+  const [small, setSmall] = useState(true)
   const navigate = useNavigate()
   // Which tab is showing. The tabs are listed in lib/menus.ts.
   const view = useSearchParams()[0].get('view') ?? 'queue'
   if (!data) return <Loading error={error} />
 
+  // A first shift starts small unless the learner says otherwise or has chosen settings of their own.
+  const defaults = prefs.socCompanies === 4 && prefs.socHardest === 3 && !story
+  const first = data.completed === 0 && defaults
+  const easy = first && small
   const past = attempts?.filter((a) => a.exerciseId === 'soc.shift' && a.status === 'completed') ?? []
   const start = async () => {
     setBusy(true)
     setFailure('')
     try {
-      const attempt = await post<Attempt>('/api/soc/shifts', { options: { ...optionsOf(prefs), respond, clock }, story })
+      const attempt = await post<Attempt>('/api/soc/shifts', { options: { ...optionsOf(prefs), ...(easy ? { companies: 2, hardest: 1 as const } : {}), respond, clock }, story })
       navigate(`/attempts/${attempt.id}`)
     } catch (e) {
       setFailure((e as Error).message)
@@ -58,8 +63,8 @@ export default function SocPage() {
           Then build a timeline and write up what you found.
         </p>
         <p className="mt-3 flex flex-wrap items-center gap-x-4 text-sm text-muted">
-          <Difficulty level={data.difficulty} />
-          <span>{respond ? 'Two or three companies' : `${prefs.socCompanies} ${prefs.socCompanies === 1 ? 'company' : 'companies'}`}</span>
+          {!easy && <Difficulty level={data.difficulty} />}
+          <span>{easy ? 'Two companies, the easiest cases' : respond ? 'Two or three companies' : `${prefs.socCompanies} ${prefs.socCompanies === 1 ? 'company' : 'companies'}`}</span>
           {data.completed > 0 && <span>{data.completed} finished · best {data.bestScore}</span>}
         </p>
         <p className="mt-2 text-sm text-muted"><span className="font-semibold">Skills:</span> {data.skills.map(skillName).join(', ')}</p>
@@ -67,6 +72,13 @@ export default function SocPage() {
         <Alert>{failure}</Alert>
         {!data.available && <p className="note mt-3 text-sm [--note:var(--warn)]">The alert queue needs Veyra, which this copy of Veyra Labs was built without. To add it, clone Veyra beside Veyra Labs and build again, as the README describes. Lessons and problems work without it.</p>}
         {data.available && !data.openAttemptId && <div className="mt-4"><WritingChoice label="Require a written handover note" /></div>}
+        {data.available && !data.openAttemptId && first && (
+          <label className="mt-3 flex items-start gap-2.5">
+            <input type="checkbox" className="mt-1" checked={small} onChange={(e) => setSmall(e.target.checked)} />
+            <span><span className="font-semibold">Start with a small shift</span>
+              <span className="block text-sm text-muted">Two companies and the easiest cases, for your first shift. It earns less XP. Untick it to use your shift settings.</span></span>
+          </label>
+        )}
         {data.available && !data.openAttemptId && (
           <label className="mt-3 flex items-start gap-2.5">
             <input type="checkbox" className="mt-1" checked={respond}

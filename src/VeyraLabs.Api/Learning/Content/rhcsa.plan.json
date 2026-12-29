@@ -255,7 +255,7 @@
   },
   {
    "title": "Combined tasks",
-   "note": "Then the second mock exam if you have it.",
+   "note": "Do mock exam 2 first, then these tasks.",
    "tasks": [
     "rhcsa-users-cannot-log-in",
     "rhcsa-users-handover",
@@ -266,11 +266,12 @@
     "rhcsa-systems-contractor-cleanup",
     "rhcsa-software-fix-repo",
     "rhcsa-software-new-developer"
-   ]
+   ],
+   "exam": "rhcsa-exam-2"
   },
   {
-   "title": "Weak spots",
-   "note": "Light day. Redo what you missed, the root password reset and one disk task. Stop early and sleep.",
+   "title": "Last mock exam and weak spots",
+   "note": "Do mock exam 3 early. Then redo only what you missed, stop early and sleep.",
    "lessons": [
     "rhcsa-boot-recovery",
     "rhcsa-exam-habits"
@@ -279,7 +280,8 @@
     "rhcsa-systems-root-password",
     "rhcsa-storage-lvm",
     "rhcsa-security-selinux-web-port"
-   ]
+   ],
+   "exam": "rhcsa-exam-3"
   }
  ]
 }

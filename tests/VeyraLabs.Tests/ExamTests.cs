@@ -31,6 +31,7 @@ public sealed class ExamTests(AppFactory factory) : IClassFixture<AppFactory>
         var results = done.GetProperty("exam").GetProperty("tasks").EnumerateArray().ToArray();
         Assert.All(results, t => Assert.False(t.GetProperty("passed").GetBoolean()));
         Assert.All(results, t => Assert.NotEqual(0, t.GetProperty("solution").GetArrayLength()));
+        Assert.All(results, t => Assert.NotEqual("", t.GetProperty("lessons")[0].GetProperty("title").GetString()));
 
         // The areas it found weak reach Today, three at a time, one practice task each.
         var track = JsonDocument.Parse(await client.GetStringAsync("/api/rhcsa")).RootElement;

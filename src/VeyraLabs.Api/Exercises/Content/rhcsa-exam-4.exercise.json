@@ -207,7 +207,7 @@
     { "id": "profile-1", "type": "rhcsa_system_tuned", "label": "The right profile is in use", "args": { "profile": "network-latency" } },
     { "id": "logs-1", "type": "rhcsa_exam4_only_says", "label": "The number of {logger} is there", "args": { "path": "/root/reference.txt", "text": "{code}" } },
     { "id": "logs-2", "type": "rhcsa_system_journal_persistent", "label": "The journal is kept on disk" },
-    { "id": "logs-3", "type": "rhcsa_docs_journal_size", "label": "It takes at most {journal} MiB there", "args": { "mib": "{journal}" } },
+    { "id": "logs-3", "type": "rhcsa_docs_journal_size", "label": "It takes at most {journal} MiB there", "args": { "mib": "{journal}", "most": "yes" } },
     { "id": "start-1", "type": "rhcsa_systems_default_target", "label": "multi-user.target is the default", "args": { "target": "multi-user.target" } },
     { "id": "start-2", "type": "rhcsa_systems_no_kernel_arg", "label": "No kernel has {extra} any more", "args": { "arg": "{extra}" } },
     { "id": "start-3", "type": "rhcsa_systems_kernel_arg", "label": "The other options are still there", "args": { "arg": "audit_backlog_limit=8192" } },

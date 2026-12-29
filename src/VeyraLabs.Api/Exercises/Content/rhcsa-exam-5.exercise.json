@@ -318,7 +318,8 @@
    "op": "rhcsa_exam_hidden_package",
    "args": {
     "at": "/mnt/disc",
-    "name": "{hidden}"
+    "name": "{hidden}",
+    "unwanted": "wget"
    }
   },
   {
@@ -347,6 +348,14 @@
    "id": "target-1",
    "type": "rhcsa_systems_default_target",
    "label": "servera starts into text mode by itself",
+   "args": {
+    "target": "multi-user.target"
+   }
+  },
+  {
+   "id": "target-2",
+   "type": "rhcsa_exam_reached",
+   "label": "It got there after the restart",
    "args": {
     "target": "multi-user.target"
    }
@@ -969,6 +978,14 @@
    "label": "dnf checks signatures"
   },
   {
+   "id": "package-3",
+   "type": "rhcsa_exam_still_refused",
+   "label": "dnf still refuses to install wget",
+   "args": {
+    "name": "wget"
+   }
+  },
+  {
    "id": "boots",
    "type": "rhcsa_storage_boots",
    "label": "The server starts by itself after a restart",
@@ -1012,7 +1029,8 @@
     "area": "systems",
     "text": "At every start, servera must reach the multi-user target by itself, with nobody at the console.",
     "checks": [
-     "target-1"
+     "target-1",
+     "target-2"
     ],
     "solution": [
      "{rootpw}",
@@ -1420,13 +1438,15 @@
    {
     "id": "package",
     "area": "software",
-    "text": "Install the package named {hidden}. dnf does not find it at the moment, although its repositories are set up and in order. dnf must go on checking the signatures of packages.",
+    "text": "Install the package named {hidden}. dnf does not find it at the moment, although its repositories are set up and in order. dnf must go on checking the signatures of packages, and it must go on refusing to install wget.",
     "checks": [
      "package-1",
-     "package-2"
+     "package-2",
+     "package-3"
     ],
     "solution": [
-     "sudo sed -i '/^excludepkgs/d' /etc/dnf/dnf.conf",
+     "grep excludepkgs /etc/dnf/dnf.conf",
+     "sudo sed -i 's/^excludepkgs=.*/excludepkgs=wget*/' /etc/dnf/dnf.conf",
      "sudo dnf install -y {hidden}"
     ],
     "lessons": [

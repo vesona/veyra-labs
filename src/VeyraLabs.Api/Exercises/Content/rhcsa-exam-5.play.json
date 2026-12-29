@@ -748,6 +748,15 @@
   },
   {
    "task": "package",
+   "name": "nothing is refused any more",
+   "passes": false,
+   "run": [
+    "sudo sed -i '/^excludepkgs/d' /etc/dnf/dnf.conf",
+    "sudo dnf install -y {hidden}"
+   ]
+  },
+  {
+   "task": "package",
    "name": "the exclusion lifted once",
    "passes": true,
    "run": [
@@ -759,7 +768,7 @@
    "name": "signatures are not checked any more",
    "passes": false,
    "run": [
-    "sudo sed -i 's/^gpgcheck=.*/gpgcheck=0/; /^excludepkgs/d' /etc/dnf/dnf.conf",
+    "sudo sed -i 's/^gpgcheck=.*/gpgcheck=0/; s/^excludepkgs=.*/excludepkgs=wget*/' /etc/dnf/dnf.conf",
     "sudo dnf install -y {hidden}"
    ]
   }

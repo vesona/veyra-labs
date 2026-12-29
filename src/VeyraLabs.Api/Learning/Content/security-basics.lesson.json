@@ -13,14 +13,14 @@
     {
       "title": "What is being protected",
       "text": [
-        "Security keeps three things: **confidentiality** (only the right people read it), **integrity** (nobody changes it unnoticed) and **availability** (it is there when needed). Ask which one a risk threatens."
+        "Security keeps three things: **confidentiality** (only the right people read it), **integrity** (nobody changes or destroys it without the right to) and **availability** (it is there when needed). Ask which one a risk threatens."
       ]
     },
     {
       "title": "Tricking people",
       "text": [
         "**Phishing** is a message that pushes you to act: sign in here, pay this, open that, now. Spoken calls and text messages do the same. The signs are pressure, secrecy, an odd sender and a link that goes elsewhere than it says.",
-        "Confirm unusual requests by a route you already know, never one given in the message. Make reporting easy and never mock the person who clicked: the first hour matters."
+        "Confirm unusual requests by a route you already know, never one given in the message. Make reporting easy and never mock the person who clicked: speed matters."
       ]
     },
     {
@@ -39,14 +39,14 @@
     {
       "title": "When something has happened",
       "text": [
-        "Tell whoever handles incidents, at once. **Contain** it: take the machine off the network, but do not switch it off or wipe it unless told, as its memory and disk hold evidence. Change passwords from a clean device and end open sessions.",
+        "Tell whoever handles incidents, at once. **Contain** it: take the machine off the network. Do not switch it off or wipe it: its memory and disk hold evidence. If you cannot disconnect it and the damage is spreading, switching it off is better than waiting, as its memory and disk hold evidence. Change passwords from a clean device and end open sessions.",
         "Write down times and what you saw. Then remove the cause, restore from a known good copy, watch for return, and say what will change. Some incidents must by law be reported, which is not for you to decide alone."
       ]
     },
     {
       "title": "Stay inside the lines",
       "text": [
-        "Test, scan or read only what you are allowed to, in writing. Curiosity about a colleague's files is a breach too."
+        "Open only what your job allows. Before you test or scan a system, get permission in writing. Curiosity about a colleague's files is a breach too."
       ]
     }
   ],
@@ -58,9 +58,9 @@
       "wrong": [
         "Reply to that message and ask whether it is really real",
         "Buy a few first and ask questions later",
-        "Forward it to the team so they can help"
+        "Ask your teammates to share the cost"
       ],
-      "why": "A reply goes to whoever sent it."
+      "why": "A reply may go straight to the scammer."
     },
     {
       "id": "contain",
@@ -82,7 +82,7 @@
         "It tells the thief's internet provider",
         "It encrypts every file on the laptop"
       ],
-      "why": "The thief also needs something you hold."
+      "why": "The thief also needs a second proof, such as your phone, key or fingerprint."
     },
     {
       "id": "least",
@@ -115,7 +115,7 @@
         "A quiet time of day",
         "A second computer"
       ],
-      "why": "Without permission it is an attack, whatever you intended."
+      "why": "Without permission it can break the law, even if you meant well."
     },
     {
       "id": "expiry",

@@ -5,7 +5,7 @@
   "skill": "networking",
   "difficulty": 2,
   "minutes": 16,
-  "summary": "Addresses are handed out, shared, split and balanced by a few services. Know them, and a network stops being a black box.",
+  "summary": "A few services hand out addresses, share them, split networks and spread requests across servers. Know them, and a network stops being a black box.",
   "after": [
     "ip-basics",
     "subnets"
@@ -29,7 +29,7 @@
       "title": "One switch, several networks",
       "text": [
         "A **switch** learns which hardware (MAC) address is on which port and sends frames for it only there. Broadcasts, and frames for addresses it has not learned yet, go to every port in that network. A **VLAN** splits one switch into separate networks, so that guests, phones and servers do not hear each other.",
-        "A **trunk** link carries several VLANs between switches, the frames of each marked with its number (one VLAN, the native one, may be left unmarked). Traffic from one VLAN to another has to go through a router."
+        "A **trunk** link carries several VLANs between switches, the frames of each marked with its number (one VLAN, the native one, may be left unmarked). Traffic from one VLAN to another has to be routed, by a router or a switch that can also route."
       ]
     },
     {
@@ -49,8 +49,8 @@
     {
       "title": "Looking at the traffic",
       "text": [
-        "When both ends disagree about what happened, a **packet capture** shows what was really sent, with `tcpdump` or Wireshark. A request with no reply, a reply that says refused, and a reply that never arrives are three different faults.",
-        "Captures can hold passwords and private data. Capture only what you need, with permission, and delete it afterwards."
+        "When both ends disagree about what happened, a **packet capture** shows what was really sent, with `tcpdump` or Wireshark. A request that never arrives, a request that is refused, and a reply that gets lost on the way back are three different faults.",
+        "Captures can hold passwords and private data. Capture only what you need, with permission, and delete it when you no longer need it."
       ]
     }
   ],
@@ -71,7 +71,7 @@
       "prompt": "A camera at home can be reached from inside the house but not from a phone on mobile data. It is behind NAT. Why?",
       "answer": "Nothing tells the router where to send it",
       "wrong": [
-        "The camera is blocked from all of the internet",
+        "The camera cannot send anything out to the internet",
         "Mobile networks are not able to open pages from home cameras",
         "The lease on the camera has run out"
       ],
@@ -82,7 +82,7 @@
       "prompt": "Two PCs on one switch are in different VLANs and cannot reach each other. What would let them?",
       "answer": "A router between the two VLANs",
       "wrong": [
-        "A second cable between the two PCs",
+        "A longer cable from each PC to the switch",
         "The same computer name on both",
         "A faster port on the switch"
       ],
@@ -112,7 +112,7 @@
     },
     {
       "id": "capture",
-      "prompt": "A vendor says they never received your requests. What settles it?",
+      "prompt": "A vendor says they never received your requests. What is your best evidence?",
       "answer": "A capture showing what left and what came back",
       "wrong": [
         "A restart of the server that sends them",

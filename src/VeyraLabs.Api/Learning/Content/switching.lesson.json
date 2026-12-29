@@ -15,7 +15,7 @@
       "text": [
         "Every network card has a **MAC address**. A switch reads the sender's MAC address on each frame it receives and notes which port it came in on. That list is the **MAC address table**.",
         "A frame for a known address goes out of that one port. A **broadcast**, or a frame for an address not in the table yet, is **flooded**: sent out of every other port in the same VLAN. Entries that are not heard from again expire.",
-        "On your own machine, `ip neigh` shows which MAC address it has found for each neighbour. A missing or failed entry for a neighbour points to a problem below IP: the cable, the port or the VLAN."
+        "On your own machine, `ip neigh` shows the MAC address it has found for each neighbour on the same network. Ping the neighbour first. If its entry then says `FAILED` or `INCOMPLETE` (no answer), check that it is on and the address is right, then the cable, the port and the VLAN."
       ]
     },
     {
@@ -71,7 +71,7 @@
         "How long the PC's cable run is",
         "Which version of the PC's system it is"
       ],
-      "why": "The port's VLAN decides which network, and so which DHCP server, the PC hears."
+      "why": "The port's VLAN decides which network the PC is on, and so which range of addresses DHCP gives it."
     },
     {
       "id": "trunk",
@@ -86,7 +86,7 @@
     },
     {
       "id": "loop",
-      "prompt": "Someone plugs both ends of one cable into a switch with spanning tree turned off. What happens?",
+      "prompt": "Someone plugs both ends of one cable into a switch with no loop protection: spanning tree (which blocks loops) and loop detection are off. What happens?",
       "answer": "Broadcasts circle and flood the network",
       "wrong": [
         "Only those two ports stop, and the rest is fine",

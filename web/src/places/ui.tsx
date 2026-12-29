@@ -144,7 +144,11 @@ export function TaskCard({ task, full: openFull }: { task: Task; full?: () => vo
       if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && keyOf(e) === 'j') latest.current()
       if (!typing && ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(keyOf(e))) setWalkedOn(goal.current)
     }
-    return roomKeys(press)
+    // Walking with the touch stick folds the goal away too.
+    const push = (e: PointerEvent) => { if (e.target instanceof Element && e.target.closest('.touch-stick')) setWalkedOn(goal.current) }
+    window.addEventListener('pointerdown', push, true)
+    const off = roomKeys(press)
+    return () => { window.removeEventListener('pointerdown', push, true); off?.() }
   }, [])
   return (
     <section aria-label="Your task" className="pointer-events-auto flex max-h-[55vh] flex-col gap-1 overflow-y-auto border border-line bg-surface/92 px-3 py-2 text-sm" data-lenis-prevent>

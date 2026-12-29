@@ -1,6 +1,6 @@
 /** Group Policy, Windows features and Windows Server Backup. */
 import { guid } from './ad'
-import { ROOT, type BackupPolicy, type Gpo, type Server } from './model'
+import { ROOT, chainOf, linkedTo, type BackupPolicy, type Gpo, type Server } from './model'
 import { folderPath } from './files'
 import { many, text, type Call, type Cmdlet, type Obj, type Value } from './shell'
 
@@ -38,7 +38,8 @@ function link(call: Call): Obj[] {
   if ('linkenabled' in call.named && !/^yes$/i.test(text(call.named.linkenabled))) call.fail('This server makes enabled links only.')
   if (it.links.includes(to)) call.fail(`The GPO '${name}' is already linked to '${to}'.`)
   it.links.push(to)
-  const order = Object.values(call.server.gpos).filter((g) => g.links.includes(to)).length
+  it.linked = { ...it.linked, [to]: call.server.next++ }
+  const order = linkedTo(call.server, to).length
   return [{ kind: 'GpLink', ref: name, props: { GpoId: guid(name), DisplayName: name, Enabled: true, Enforced: false, Target: to, Order: order } }]
 }
 
@@ -139,10 +140,9 @@ export const policyCmdlets: Cmdlet[] = [
     name: 'Get-GPInheritance', params: ['target'], use: 'Get-GPInheritance -Target <unit>', does: 'Shows which GPOs reach a unit.',
     run(call) {
       const at = target(call, call.named.target ?? call.loose[0])
-      const linked = (unit: string) => Object.entries(call.server.gpos).filter(([, g]) => g.links.includes(unit)).map(([n]) => n)
-      const above = at === ROOT ? [] : linked(ROOT)
+      const here = linkedTo(call.server, at), inherited = chainOf(at).flatMap((place) => linkedTo(call.server, place))
       const unit = /^OU=([^,]+)/.exec(at)?.[1]
-      return [{ kind: 'GpInheritance', ref: at, props: { ContainerName: unit ?? 'corp', ContainerType: unit ? 'OU' : 'Domain', Path: at, GpoInheritanceBlocked: 'No', GpoLinks: linked(at), InheritedGpoLinks: [...linked(at), ...above] } }]
+      return [{ kind: 'GpInheritance', ref: at, props: { ContainerName: unit ?? 'corp', ContainerType: unit ? 'OU' : 'Domain', Path: at, GpoInheritanceBlocked: 'No', GpoLinks: here, InheritedGpoLinks: inherited } }]
     },
   },
   {

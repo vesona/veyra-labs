@@ -25,7 +25,7 @@ export default function GettingStarted({ solved }: { solved: boolean }) {
       ...tabPlaces ? [{ done: Object.keys(localStorage).some((k) => k.startsWith('veyralabs.night.')), title: 'Look round Wren House at night', detail: 'A small company where the broken servers are yours to fix.', to: '/night' }] : [],
     ] : [],
     {
-      done: ai.data?.connected ?? false, title: 'Connect your local AI (optional)',
+      done: ai.data?.connected ?? false, title: 'Connect an AI on your computer (optional)',
       detail: ai.data ? (ai.data.connected ? ai.data.message : 'An AI that runs on this computer, using the free app LM Studio. Everything important works without it.') : 'Checking…', to: '/settings',
     },
     { done: !!labs.data?.length, title: 'Add a real lab VM (optional)', detail: 'A virtual machine (VM) is a computer running inside your computer. For later, when you want a real one.', to: '/settings' },

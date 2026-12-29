@@ -78,7 +78,7 @@ export default function ProgressTransfer() {
       </div>
       <p className="max-w-prose text-sm text-muted">
         The file holds your finished problems and investigations, lesson checks and question answers, including what you wrote,
-        and your progress, reports and settings in the 3D places. It has no other settings, no keys, VMs or problems you made.
+        and your progress, reports and settings in the 3D places. It does not include other settings, keys, VMs or problems you made.
         Importing adds what is missing and keeps what is already here.
       </p>
       {done && <p role="status" className="note text-good [--note:var(--good)]">{done}</p>}

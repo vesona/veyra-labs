@@ -116,7 +116,7 @@ export default function AutoVmSection({ onCreated }: { onCreated: () => void }) 
             <Button type="submit" disabled={!!busy || !!data.blocker || !ai.ready}>
               {busy === 'create' && <Loader2 size={16} className="animate-spin" />} Create VM
             </Button>
-            <Hint about="the network it uses">The VM is on NAT while Ubuntu installs its packages, then moved to Host-only before it is registered and snapshotted.</Hint>
+            <Hint about="the network it uses">The VM uses NAT while Ubuntu installs its packages. It then moves to Host-only, is registered and gets a snapshot.</Hint>
           </form>
         </div>
       )}

@@ -20,15 +20,19 @@ public sealed partial class AttemptService
     public static bool IsRhcsaTask(ExerciseDefinition? exercise) => exercise is { Category: "RHCSA", Exam: null };
 
     /// <summary>Whether the app has shown this attempt its own solution: the last hint, or a walkthrough.</summary>
-    private bool AnswerShown(AttemptRecord a, ExerciseDefinition exercise) =>
-        a.Hints >= exercise.Hints.Length || store.Events(a.Id).Any(e => e.Action == Walkthroughs.Started);
+    private bool AnswerShown(AttemptRecord a, ExerciseDefinition exercise, Helped? helped = null) =>
+        a.Hints >= exercise.Hints.Length
+        || (helped is null ? store.Events(a.Id).Any(e => e.Action == Walkthroughs.Started) : helped.ByWalkthrough.Contains(a.Id));
+
+    // The attempts that had help, read once for a page about all of them. Without it, each attempt is asked about on its own.
+    private sealed record Helped(HashSet<string> ByWalkthrough, HashSet<string> ByTutor);
 
     // Failed, given up after trying, or answered by the app. Solving it without the answer clears the mark.
-    private bool Missed(AttemptRecord a, ExerciseDefinition exercise) => a.Status switch
+    private bool Missed(AttemptRecord a, ExerciseDefinition exercise, Helped? helped = null) => a.Status switch
     {
-        "completed" => !a.Resolved || AnswerShown(a, exercise),
+        "completed" => !a.Resolved || AnswerShown(a, exercise, helped),
         "walked" => true,
-        "abandoned" => AnswerShown(a, exercise) || store.Steps(a.Id).Length >= CommandsBeforeAi,
+        "abandoned" => AnswerShown(a, exercise, helped) || store.Steps(a.Id).Length >= CommandsBeforeAi,
         _ => false,
     };
 
@@ -37,11 +41,11 @@ public sealed partial class AttemptService
         MissedLast(attempt.ExerciseId, store.AttemptsAt(attempt.ExerciseId).Where(a => a.Id != attempt.Id && a.StartedAt < attempt.StartedAt));
 
     // Whether the newest go that counts was missed. An attempt given up before trying does not count.
-    private bool MissedLast(string exerciseId, IEnumerable<AttemptRecord> goes)
+    private bool MissedLast(string exerciseId, IEnumerable<AttemptRecord> goes, Helped? helped = null)
     {
         if (library.Find(exerciseId) is not { } exercise || !IsRhcsaTask(exercise)) return false;
-        var last = goes.Where(a => a.Status is "completed" or "walked" || Missed(a, exercise)).MaxBy(a => a.StartedAt);
-        return last is not null && Missed(last, exercise);
+        var last = goes.Where(a => a.Status is "completed" or "walked" || Missed(a, exercise, helped)).MaxBy(a => a.StartedAt);
+        return last is not null && Missed(last, exercise, helped);
     }
 
     // A command or two of their own, or a look at the documentation, before asking.

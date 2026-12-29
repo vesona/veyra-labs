@@ -54,6 +54,10 @@ public sealed partial class Store
     public AttemptEvent[] Events(string attemptId) => Query("SELECT at, action, result, failed FROM events WHERE attempt_id=$a ORDER BY seq",
         r => new AttemptEvent(Time(r.GetString(0)), r.GetString(1), r.GetString(2), r.GetBoolean(3)), ("$a", attemptId)).ToArray();
 
+    /// <summary>The attempts in which something with this name happened.</summary>
+    public HashSet<string> AttemptsWithEvent(string action) =>
+        [.. Query("SELECT DISTINCT attempt_id FROM events WHERE action=$n", r => r.GetString(0), ("$n", action))];
+
     public void SaveHint(HintRecord hint) => Execute("INSERT OR IGNORE INTO hints VALUES($a,$l,$t)",
         ("$a", hint.AttemptId), ("$l", hint.Level), ("$t", Text(hint.RequestedAt)));
 

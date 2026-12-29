@@ -39,7 +39,7 @@
     {
       "title": "When something has happened",
       "text": [
-        "Tell whoever handles incidents, at once. **Contain** it: take the machine off the network. Do not switch it off or wipe it: its memory and disk hold evidence. If you cannot disconnect it and the damage is spreading, switching it off is better than waiting, as its memory and disk hold evidence. Change passwords from a clean device and end open sessions.",
+        "Tell whoever handles incidents, at once. **Contain** it: take the machine off the network. Do not switch it off or wipe it: its memory and disk hold evidence. If you cannot disconnect it and the damage is spreading, switch it off, even though what is in memory will be lost. Change passwords from a clean device and end open sessions.",
         "Write down times and what you saw. Then remove the cause, restore from a known good copy, watch for return, and say what will change. Some incidents must by law be reported, which is not for you to decide alone."
       ]
     },

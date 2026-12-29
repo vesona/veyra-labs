@@ -43,7 +43,7 @@
       "title": "On the server",
       "text": [
         "With `StrictModes`, on by default, `sshd` also ignores keys when the user's files or home directory can be written by others, because someone else could add a key.",
-        "`PasswordAuthentication no` turns off the password method. Keyboard-interactive sign-in can also ask for a password, so check that `KbdInteractiveAuthentication` is `no` too, as Ubuntu ships it. With both off, password guessing over SSH no longer works. Check the files with `sudo sshd -t`, then apply them with `sudo systemctl restart ssh`. Keep your current session open and test a new one before you close it. The program on the server that accepts these sign-ins is `sshd`. Its main settings file is `/etc/ssh/sshd_config`. Ubuntu reads the files in `/etc/ssh/sshd_config.d/` first, and the first value found wins, so check those too. `sudo sshd -T` shows the settings that will really be used."
+        "`PasswordAuthentication no` turns off the password method. Keyboard-interactive sign-in can also ask for a password, so check that `KbdInteractiveAuthentication` is `no` too, as Ubuntu ships it. With both off, password guessing over SSH no longer works, unless a `Match` block turns one back on. Check the files with `sudo sshd -t`, then apply them with `sudo systemctl restart ssh`. Keep your current session open and test a new one before you close it. The program on the server that accepts these sign-ins is `sshd`. Its main settings file is `/etc/ssh/sshd_config`. Ubuntu reads the files in `/etc/ssh/sshd_config.d/` first, and the first value found wins, so check those too. `sudo sshd -T` shows the settings that will really be used."
       ]
     },
     {

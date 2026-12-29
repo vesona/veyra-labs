@@ -15,7 +15,7 @@
       "title": "What a web server does",
       "text": [
         "**IIS**, Internet Information Services, is the web server built into Windows Server. A browser connects to a port, asks for a page by a host name and path, and gets back a **status code** and content.",
-        "Codes starting 2 mean success, 3 go elsewhere, 4 a problem with the request and 5 a failure on the server. So the number tells you where to start."
+        "Codes starting 2 mean success, 3 usually go elsewhere, 4 a problem with the request and 5 a failure on the server. So the number tells you where to start."
       ]
     },
     {
@@ -29,7 +29,7 @@
       "title": "The pool's identity",
       "text": [
         "By default a pool runs as **ApplicationPoolIdentity**, a virtual account called `IIS AppPool\\` followed by the pool name. That account needs to read the site's files and settings. Anonymous visitors are by default the built-in **IUSR** account, which needs read access to the content too.",
-        "A pool that cannot start, or has stopped after repeated failures, makes its sites answer **503 Service Unavailable**. The System log usually says why. A **500** means a request was handled and something went wrong in it. **401** and **403** are about who may see it."
+        "A pool that cannot start, or has stopped after repeated failures, makes its sites answer **503 Service Unavailable**. The System log usually says why. A **500** means a request was handled and something went wrong in it. **401** and **403** mean the server refused, often because of who is asking."
       ]
     },
     {
@@ -42,7 +42,7 @@
     {
       "title": "Renewing",
       "text": [
-        "A certificate has an end date. Renewing gives a new certificate, and putting it in the store changes nothing until the site's HTTPS binding points at it, which you set under **Bindings** in IIS Manager. **Automatic certificate rebind**, if turned on, does that for you. `Get-ChildItem Cert:\\LocalMachine\\My` lists certificates with their names and end dates.",
+        "A certificate has an end date. Renewing gives a new certificate, and putting it in the store changes nothing until the site's HTTPS binding points at it, which you set under **Bindings** in IIS Manager. **Automatic certificate rebind**, if turned on, does that for you. `Get-ChildItem Cert:\\LocalMachine\\My` lists the certificates. Pipe it to `Format-List Subject,NotAfter` to see their names and end dates.",
         "Keep a list of end dates and renew early. Remember that the private key has to be there too."
       ],
       "walk": [

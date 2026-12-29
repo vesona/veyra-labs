@@ -33,14 +33,41 @@ public sealed class RhcsaTests
             string[] Filled(string[] lines) => Fill(exercise, lines);
 
             Assert.Contains(await Failing(exercise, []), c => !exercise.Checks.Single(x => x.Id == c).Collateral);
-            Assert.Equal("", i + " solution: " + string.Join(", ", await Failing(exercise, exercise.Solution)) is var said && said.EndsWith(": ", StringComparison.Ordinal) ? "" : said);
-            foreach (var way in plan.Fix ?? []) Assert.True((await Failing(exercise, Filled(way.Run))) is { Count: 0 }, $"{i} {way.Name}: {string.Join(", ", await Failing(exercise, Filled(way.Run)))}");
+            foreach (var way in (Way[])[new("solution", exercise.Solution), .. plan.Fix ?? []])
+            {
+                var failing = await Failing(exercise, Filled(way.Run));
+                Assert.True(failing.Count == 0, $"{i} {way.Name}: {string.Join(", ", failing)}");
+            }
             foreach (var way in plan.Unsafe ?? [])
             {
                 var failing = await Failing(exercise, Filled(way.Run));
                 Assert.All(way.Fails!, check => Assert.Contains(check, failing));
             }
         }
+    }
+
+    [Theory]
+    [MemberData(nameof(Tasks))]
+    public void No_line_of_the_tested_answer_ends_in_an_error(string id)
+    {
+        var exercise = ExerciseLibrary.Instantiate(Library.Find(id)!, 0);
+        Work(exercise, exercise.Solution, (line, result) =>
+        {
+            // A line that keeps the errors in a file expects some.
+            var expectsErrors = line.Contains("2>", StringComparison.Ordinal);
+            Assert.True(result.Code == 0 || expectsErrors, $"{line} ended with code {result.Code}: {result.Error}");
+        });
+    }
+
+    [Theory]
+    [MemberData(nameof(Tasks))]
+    public async Task The_order_of_the_checks_does_not_change_the_grade(string id)
+    {
+        var exercise = ExerciseLibrary.Instantiate(Library.Find(id)!, 0);
+        var backwards = exercise with { Checks = [.. exercise.Checks.Reverse()] };
+        var half = exercise.Solution[..(exercise.Solution.Length / 2)];
+        foreach (var lines in (string[][])[[], half, exercise.Solution])
+            Assert.Equal((await Failing(exercise, lines)).Order(), (await Failing(backwards, lines)).Order());
     }
 
     // Ordinary words that happen to be a value as well: "your own set" beside a remote named own, and the fixed backup-web.service.
@@ -69,13 +96,24 @@ public sealed class RhcsaTests
 
     internal static async Task<List<string>> Failing(ExerciseDefinition exercise, string[] lines)
     {
-        var lab = new SimulatedLab();
-        foreach (var step in exercise.Operations) lab.Machine.Apply(step);
-        var shell = new SimCommands(lab.Machine);
-        // A line that follows a question answers it.
-        foreach (var line in lines) _ = shell.Waiting is null ? shell.Run(line) : shell.Answer(line);
+        var lab = Work(exercise, lines);
         var probes = exercise.Checks.Select(c => Veyra.Labs.Environments.RockyCatalog.Instance.Probe(c.Condition)).ToList();
         var output = await lab.RunChecksAsync([.. probes.Select(p => p.Command)], CancellationToken.None);
         return [.. exercise.Checks.Where((_, i) => !probes[i].Passes(output[i])).Select(c => c.Id)];
+    }
+
+    // Starts a task and types the lines at its server.
+    private static SimulatedLab Work(ExerciseDefinition exercise, string[] lines, Action<string, SimCommands.Result>? typed = null)
+    {
+        var lab = new SimulatedLab();
+        foreach (var step in exercise.Operations) lab.Machine.Apply(step);
+        var shell = new SimCommands(lab.Machine);
+        foreach (var line in lines)
+        {
+            // A line that follows a question answers it.
+            var result = shell.Waiting is null ? shell.Run(line) : shell.Answer(line);
+            typed?.Invoke(line, result);
+        }
+        return lab;
     }
 }

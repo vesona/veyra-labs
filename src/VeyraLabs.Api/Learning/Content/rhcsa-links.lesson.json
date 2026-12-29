@@ -12,7 +12,7 @@
   ],
   "parts": [
     {
-      "title": "Names and inodes",
+      "title": "Names and inodes", "figure": "links",
       "text": [
         "A filesystem stores a file as an **inode**: a numbered record holding the owner, permissions, times and where the data is. A file name is an entry in a folder that points at an inode number. `ls -i` shows the number.",
         "A **link** is a second way to reach a file. There are two kinds: **hard links** and **symbolic links** (soft links, symlinks)."
@@ -29,7 +29,8 @@
       "title": "Hard links",
       "text": [
         "A hard link is simply another name for the same inode. Neither name is the original. The number after the permissions is the **link count**: how many names the inode has. The data is freed when the last name is removed.",
-        "Limits: a hard link cannot cross to another filesystem, and you cannot make one for a folder."
+        "Limits: a hard link cannot cross to another filesystem, and you cannot make one for a folder.",
+        "Some programs save by writing a new file and giving it the old name. `sed -i` does this, so afterwards the two names are two separate files. Check with `ls -li`, and make the link again if you need it."
       ],
       "walk": [
         {
@@ -196,5 +197,5 @@
       "why": "The order is target first, then the link's name. Without `-s` it would try a hard link to a folder and fail."
     }
   ],
-  "practice": ["rhcsa-files-links"]
+  "practice": ["rhcsa-files-first-link", "rhcsa-files-links"]
 }

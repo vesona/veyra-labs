@@ -62,7 +62,7 @@
         "user": "{user}",
         "password": "{password}"
       },
-      "ifNotMet": "There can be more than one reason. sudo passwd -S, sudo chage -l and getent passwd each show a part, and sudo tail /var/log/secure shows the refusal."
+      "ifNotMet": "There can be more than one reason. `sudo passwd -S`, `sudo chage -l` and `getent passwd` each show a part, and `sudo tail /var/log/secure` shows the refusal."
     },
     {
       "id": "same",
@@ -73,7 +73,7 @@
         "uid": "{uid}"
       },
       "collateral": true,
-      "ifNotMet": "id and getent passwd show the account. A new account is not the same one."
+      "ifNotMet": "`id` and `getent passwd` show the account. A new account is not the same one."
     },
     {
       "id": "files",
@@ -84,7 +84,7 @@
         "owner": "{user}"
       },
       "collateral": true,
-      "ifNotMet": "sudo ls -la /home/{user} shows what is there."
+      "ifNotMet": "`sudo ls -la /home/{user}` shows what is there."
     }
   ],
   "learningObjectives": [
@@ -93,15 +93,16 @@
   ],
   "hints": [
     "An account can be refused for more than one reason. Check the password state, the dates and the shell.",
-    "getent passwd {user}, sudo passwd -S {user} and sudo chage -l {user} each show part of the answer.",
-    "A locked password, an expired account and a login shell of nologin are three separate problems.",
+    "`getent passwd {user}`, `sudo passwd -S {user}` and `sudo chage -l {user}` each show part of the answer.",
+    "A locked password, an expired account and a login shell of `nologin` are three separate problems.",
     "sudo usermod -U {user}; sudo chage -E -1 {user}; sudo usermod -s /bin/bash {user}"
   ],
-  "rootCause": "The password was locked, the account had expired and the login shell was nologin.",
+  "rootCause": "The password was locked, the account had expired and the login shell was `nologin`.",
+  "lessons": ["rhcsa-users"],
   "takeaways": [
-    "passwd -S shows L for a locked password; chage -l shows the account end date; getent passwd shows the shell.",
+    "`passwd -S` shows L for a locked password; `chage -l` shows the account end date; `getent passwd` shows the shell.",
     "Each must be fixed separately.",
-    "Prove it: how do you know {user} can get in, and not only that one fault is gone? su - {user} from an ordinary account, then passwd -S, chage -l and getent passwd."
+    "Prove it: how do you know {user} can get in, and not only that one fault is gone? `su - {user}` from an ordinary account, then `passwd -S`, `chage -l` and `getent passwd`."
   ],
   "cause": "Locked password, expired account and no login shell",
   "causeOthers": [

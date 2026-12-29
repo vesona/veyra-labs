@@ -1,0 +1,23 @@
+{
+  "unsafe": [
+    {
+      "name": "copies everything",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\n[ -d \"$1\" ] || exit 1\\nmkdir -p \"$2\"\\ncp \"$1\"/* \"$2\"\\nls \"$2\" | wc -l\\n' | sudo tee /usr/local/bin/keep-configs",
+        "sudo chmod 755 /usr/local/bin/keep-configs"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "count afterwards",
+      "run": [
+        "printf '#!/bin/bash\\nif [ ! -d \"$1\" ]; then echo \"no folder $1\" >&2; exit 1; fi\\nmkdir -p \"$2\"\\ncp \"$1\"/*.conf \"$2\"\\nls \"$2\" | wc -l\\n' | sudo tee /usr/local/bin/keep-configs",
+        "sudo chmod 755 /usr/local/bin/keep-configs"
+      ]
+    }
+  ]
+}

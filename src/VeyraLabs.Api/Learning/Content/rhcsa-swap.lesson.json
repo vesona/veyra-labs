@@ -142,6 +142,7 @@
     }
   ],
   "practice": [
-    "rhcsa-storage-swap"
+    "rhcsa-storage-swap",
+    "rhcsa-storage-swap-file"
   ]
 }

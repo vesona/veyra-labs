@@ -134,7 +134,5 @@
       "why": "Every sudo command is recorded, including the one doing the search."
     }
   ],
-  "practice": [
-    "rocky-moved-page"
-  ]
+  "practice": ["rocky-moved-page"]
 }

@@ -1,0 +1,98 @@
+{
+  "id": "rhcsa-network-stale-name",
+  "os": "rocky",
+  "version": 1,
+  "title": "The name leads to the wrong place",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 8,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking"
+  ],
+  "variables": {
+    "name": [
+      "files.lab.example",
+      "wiki.lab.example",
+      "build.lab.example"
+    ],
+    "old": [
+      "12",
+      "13",
+      "14"
+    ],
+    "new": [
+      "112",
+      "113",
+      "114"
+    ]
+  },
+  "lessons": ["rhcsa-hostnames"],
+  "ticket": "{name} moved to a new address, 192.168.50.{new}, but servera still looks for it at the old one. Make {name} lead only to the new address. The other names on servera must keep working.",
+  "operations": [
+    {
+      "op": "rhcsa_network_hosts",
+      "args": {
+        "address": "192.168.50.{old}",
+        "name": "{name}"
+      }
+    },
+    {
+      "op": "rhcsa_network_hosts",
+      "args": {
+        "address": "192.168.50.7",
+        "name": "printer.lab.example"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "name",
+      "type": "rhcsa_depth_only_address",
+      "label": "{name} leads only to 192.168.50.{new}",
+      "args": {
+        "name": "{name}",
+        "address": "192.168.50.{new}"
+      }
+    },
+    {
+      "id": "printer",
+      "type": "rhcsa_network_resolves",
+      "label": "printer.lab.example still works",
+      "args": {
+        "name": "printer.lab.example",
+        "address": "192.168.50.7"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Correct a local name"
+  ],
+  "hints": [
+    "Find out what answers when servera looks up a name.",
+    "`getent hosts NAME` shows the answer programs get. One local file is asked before any DNS server.",
+    "`/etc/hosts` holds an address and its names on each line. Change the line that is there. Do not add a second one.",
+    "In /etc/hosts, change 192.168.50.{old} to 192.168.50.{new} on the line of {name}"
+  ],
+  "rootCause": "An old line in `/etc/hosts` gave the old address.",
+  "takeaways": [
+    "`/etc/nsswitch.conf` sets the order: files means `/etc/hosts` and comes before dns.",
+    "`dig` asks the DNS server directly and does not read `/etc/hosts`. `getent` shows what programs see.",
+    "Prove it: how do you know the old address is gone? `getent ahostsv4 <name>`, and `grep` for the old address in `/etc/hosts`."
+  ],
+  "cause": "/etc/hosts had an old address",
+  "causeOthers": [
+    "The DNS server was down",
+    "The network card was off",
+    "The firewall blocked the name"
+  ],
+  "solution": [
+    "sudo sed -i 's/^192.168.50.{old} {name}$/192.168.50.{new} {name}/' /etc/hosts"
+  ]
+}

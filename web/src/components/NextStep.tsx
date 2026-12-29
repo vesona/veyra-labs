@@ -3,8 +3,8 @@ import { useApi, type Dashboard, type Exercise, type PathStep } from '../lib/api
 import { Button, Difficulty } from './ui'
 
 export const stepLink = (step: PathStep) =>
-  step.kind === 'lesson' ? `/learn/${step.id}` : step.kind === 'review' ? '/problems?view=questions' : `/problems?start=${step.id}`
-export const stepAction = (step: PathStep) => step.kind === 'lesson' ? 'Read the lesson' : step.kind === 'review' ? 'Answer them' : 'Take this ticket'
+  step.kind === 'lesson' ? `/learn/${step.id}` : step.kind === 'review' ? '/problems?view=questions' : step.kind === 'exam' ? '/#mock-exams' : `/problems?start=${step.id}`
+export const stepAction = (step: PathStep) => step.kind === 'lesson' ? 'Read the lesson' : step.kind === 'review' ? 'Answer them' : step.kind === 'exam' ? 'See the mock exams' : step.id.startsWith('rhcsa-') ? 'Take this task' : 'Take this ticket'
 
 /** Under a result: the one thing to do next, so a finished problem is never a dead end. */
 export default function NextStepAfter({ current }: { current: string }) {

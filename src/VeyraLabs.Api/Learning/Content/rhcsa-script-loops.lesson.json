@@ -57,7 +57,8 @@
       "title": "Processing files",
       "text": [
         "Loop over files with a pattern, `for f in logs/*.log`. Do not loop over `$(ls)`: names with spaces break apart. If nothing matches, the loop runs once with the pattern itself, so test with `[ -f \"$f\" ]` when that matters.",
-        "`continue` skips to the next item and `break` leaves the loop."
+        "`continue` skips to the next item and `break` leaves the loop.",
+        "Inside the loop `$f` holds the whole path. `basename \"$f\"` prints only the last part of it, and `basename \"$f\" .log` drops the ending too."
       ],
       "walk": [
         {
@@ -209,5 +210,5 @@
       "why": "`$(( ))` calculates. `$n+1` only glues text together, and `$( )` would run a command called n."
     }
   ],
-  "practice": ["rhcsa-scripts-check-users", "rhcsa-scripts-sysreport"]
+  "practice": ["rhcsa-scripts-first-loop", "rhcsa-scripts-check-users", "rhcsa-scripts-sysreport"]
 }

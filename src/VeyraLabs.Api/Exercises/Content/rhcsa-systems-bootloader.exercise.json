@@ -39,7 +39,7 @@
       "id": "timeout",
       "type": "rhcsa_systems_grub_timeout",
       "label": "The menu waits {seconds} seconds",
-      "ifNotMet": "/etc/default/grub does nothing by itself. Check the generated file: sudo grep timeout /boot/grub2/grub.cfg.",
+      "ifNotMet": "`/etc/default/grub` does nothing by itself. Check the generated file: `sudo grep timeout /boot/grub2/grub.cfg`.",
       "args": {
         "seconds": "{seconds}"
       }
@@ -48,7 +48,7 @@
       "id": "arg",
       "type": "rhcsa_systems_kernel_arg",
       "label": "The kernels start with {arg}",
-      "ifNotMet": "sudo grubby --info=ALL lists every entry. Each one needs the option.",
+      "ifNotMet": "`sudo grubby --info=ALL` lists every entry. Each one needs the option.",
       "args": {
         "arg": "{arg}"
       }
@@ -67,14 +67,14 @@
   ],
   "hints": [
     "The two settings live in different places.",
-    "One is in the file grub2-mkconfig reads; the other can be set on the boot entries directly.",
-    "Change GRUB_TIMEOUT and regenerate grub.cfg. grubby changes kernel arguments for all entries.",
+    "One is in the file `grub2-mkconfig` reads; the other can be set on the boot entries directly.",
+    "Change GRUB_TIMEOUT and regenerate `grub.cfg`. `grubby` changes kernel arguments for all entries.",
     "sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT={seconds}/' /etc/default/grub; sudo grub2-mkconfig -o /boot/grub2/grub.cfg; sudo grubby --update-kernel=ALL --args={arg}"
   ],
   "rootCause": "Nothing was broken.",
   "takeaways": [
-    "/etc/default/grub does nothing until grub.cfg is made again.",
-    "Prove it: how do you know the next start uses them? grubby --info=ALL, grep timeout /boot/grub2/grub.cfg, and cat /proc/cmdline after a reboot."
+    "`/etc/default/grub` does nothing until `grub.cfg` is made again.",
+    "Prove it: how do you know the next start uses them? `grubby --info=ALL`, `grep timeout /boot/grub2/grub.cfg`, and `cat /proc/cmdline` after a reboot."
   ],
   "cause": "Boot loader settings",
   "solution": [

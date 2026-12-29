@@ -29,7 +29,7 @@
     {
       "id": "target",
       "type": "rhcsa_systems_default_target",
-      "label": "It starts into multi-user.target", "ifNotMet": "systemctl get-default shows what the server starts into. Switching what runs now does not change it.",
+      "label": "It starts into multi-user.target", "ifNotMet": "`systemctl get-default` shows what the server starts into. Switching what runs now does not change it.",
       "args": {
         "target": "multi-user.target"
       }
@@ -37,7 +37,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server would not start properly. Check that the default target is one that exists: systemctl get-default.",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server would not start properly. Check that the default target is one that exists: `systemctl get-default`.",
       "collateral": true
     }
   ],
@@ -46,14 +46,14 @@
   ],
   "hints": [
     "What a machine starts into is called its default target.",
-    "systemctl can show it and change it.",
+    "`systemctl` can show it and change it.",
     "get-default shows it; set-default changes what the next start does. isolate only changes now.",
     "sudo systemctl set-default multi-user.target"
   ],
   "rootCause": "The default target was graphical.",
   "takeaways": [
     "isolate switches now; set-default decides the next start.",
-    "Prove it: how do you know the next start is right? systemctl get-default."
+    "Prove it: how do you know the next start is right? `systemctl get-default`."
   ],
   "cause": "The default target",
   "solution": [

@@ -35,7 +35,7 @@
     {
       "id": "httpd",
       "type": "rhcsa_software_installed",
-      "label": "httpd is installed", "ifNotMet": "rpm -q with the package name says whether it is installed. Read the last lines of what dnf printed for the reason it stopped. Files are installed by their path, not by package name.",
+      "label": "httpd is installed", "ifNotMet": "`rpm -q` with the package name says whether it is installed. Read the last lines of what `dnf` printed for the reason it stopped. Files are installed by their path, not by package name.",
       "args": {
         "name": "httpd"
       }
@@ -43,7 +43,7 @@
     {
       "id": "core",
       "type": "rhcsa_software_installed",
-      "label": "What httpd needs is installed too", "ifNotMet": "rpm cannot fetch what a file needs. dnf can, when you give it the files.",
+      "label": "What httpd needs is installed too", "ifNotMet": "`rpm` cannot fetch what a file needs. `dnf` can, when you give it the files.",
       "args": {
         "name": "httpd-core"
       }
@@ -51,7 +51,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
-      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
+      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list `dnf` prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },
@@ -63,15 +63,15 @@
   ],
   "hints": [
     "The files are already on the server.",
-    "rpm installs only the files you name. dnf can work out the rest if you give it paths.",
-    "A path to an .rpm file, with ./ or a full path, makes dnf install the file.",
+    "`rpm` installs only the files you name. `dnf` can work out the rest if you give it paths.",
+    "A path to an .rpm file, with ./ or a full path, makes `dnf install` the file.",
     "sudo dnf install /opt/packages/*.rpm"
   ],
   "rootCause": "The package and its dependencies were only present as files.",
   "takeaways": [
-    "dnf install accepts paths to .rpm files.",
-    "rpm -ivh does not fetch dependencies, so every file must be named.",
-    "Prove it: how do you know the server program is complete? rpm -q httpd httpd-core, then rpm -V httpd-core, which holds the program."
+    "`dnf install` accepts paths to .rpm files.",
+    "`rpm -ivh` does not fetch dependencies, so every file must be named.",
+    "Prove it: how do you know the server program is complete? `rpm -q httpd httpd-core`, then `rpm -V httpd-core`, which holds the program."
   ],
   "cause": "The package files had not been installed",
   "causeOthers": [

@@ -4,7 +4,7 @@ using VeyraLabs.Api.Learning;
 
 namespace VeyraLabs.Api.Services;
 
-/// <summary>One thing to do, and why it is the one. <c>Kind</c> is "lesson", "problem" or "review" (the due questions).</summary>
+/// <summary>One thing to do, and why it is the one. <c>Kind</c> is "lesson", "problem", "exam" or "review" (the due questions).</summary>
 public sealed record PathStep(string Kind, string Id, string Title, string Why, int Minutes = 0);
 
 /// <summary>Something for a short sit-down and something for a long one. Either may be missing.
@@ -53,8 +53,33 @@ public static class LearningPath
         return new(quick, large is null ? null : new("problem", large.Id, large.Title,
             project is null ? "The longest problem you have not solved." : "A project: build something from a blank server.", large.EstimatedMinutes));
     }
-    public static NextStep? Next(IReadOnlyList<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<LessonRun> runs)
+
+    /// <summary>The first thing not done yet in the RHCSA study plan, as Today shows it. Null once the plan is finished.</summary>
+    private static NextStep? NextInPlan(PlanDay[] plan, IReadOnlyList<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<LessonRun> runs)
     {
+        var passed = runs.Where(r => r.Passed).Select(r => r.LessonId).ToHashSet();
+        var sat = attempts.Where(a => a.Status == "completed").ToArray();
+        var solved = sat.Where(a => a.Resolved).Select(a => a.ExerciseId).ToHashSet();
+        for (var i = 0; i < plan.Length; i++)
+        {
+            var why = $"Next in your study plan, day {i + 1}.";
+            var task = (plan[i].Tasks ?? []).Where(id => !solved.Contains(id)).Select(library.Find).OfType<ExerciseDefinition>().FirstOrDefault();
+            var problem = task is null ? null : new PathStep("problem", task.Id, task.Title, why);
+            var lesson = LessonLibrary.For(library.Os).Where(l => !passed.Contains(l.Id)).ToDictionary(l => l.Id);
+            if ((plan[i].Lessons ?? []).FirstOrDefault(lesson.ContainsKey) is { } id)
+                return new(new("lesson", id, lesson[id].Title, why), problem is null ? null : problem with { Why = $"The next task of your study plan, day {i + 1}. Read its lessons first." });
+            // A mock exam comes before the day's tasks, while the learner is fresh.
+            if (plan[i].Exam is { } exam && sat.All(a => a.ExerciseId != exam) && library.Find(exam) is { } paper)
+                return new(new("exam", paper.Id, paper.Title, why), null);
+            if (problem is not null) return new(problem, null);
+        }
+        return null;
+    }
+
+    /// <param name="plan">The RHCSA study plan as it is fitted to the learner. It leads the way on Rocky Linux.</param>
+    public static NextStep? Next(IReadOnlyList<AttemptRecord> attempts, ExerciseLibrary library, IEnumerable<LessonRun> runs, PlanDay[]? plan = null)
+    {
+        if (library.Os == "rocky" && NextInPlan(plan ?? RhcsaStudy.Plan.Days, attempts, library, runs) is { } planned) return planned;
         var completed = attempts.Where(a => a.Status == "completed").ToArray();
         var solved = completed.Where(a => a.Resolved).Select(a => a.ExerciseId).ToHashSet();
         var problems = library.All.OrderBy(e => e.Difficulty).ToArray(); // a stable sort: the teaching order within a level

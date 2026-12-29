@@ -1,0 +1,40 @@
+{
+  "unsafe": [
+    {
+      "name": "the file system not grown",
+      "fails": [
+        "grown"
+      ],
+      "run": [
+        "sudo umount /{old}",
+        "sudo sed -i '/vg0-{old} /d' /etc/fstab",
+        "sudo lvremove -y vg0/{old}",
+        "sudo lvextend -L {mib}M vg0/data"
+      ]
+    },
+    {
+      "name": "the fstab line left",
+      "fails": [
+        "unmounted",
+        "boots"
+      ],
+      "run": [
+        "sudo umount /{old}",
+        "sudo lvremove -y vg0/{old}",
+        "sudo lvextend -r -L {mib}M vg0/data"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "volume first, file system after",
+      "run": [
+        "sudo umount /{old}",
+        "sudo sed -i '/vg0-{old} /d' /etc/fstab",
+        "sudo lvremove -f /dev/vg0/{old}",
+        "sudo lvextend -L {mib}M /dev/vg0/data",
+        "sudo xfs_growfs /data"
+      ]
+    }
+  ]
+}

@@ -30,7 +30,7 @@
     {
       "id": "web",
       "type": "rhcsa_network_web",
-      "label": "serverb can read the page", "ifNotMet": "firewall-cmd --list-all shows what is open now, and with --permanent what is saved. A saved rule needs --reload, and an unsaved one is gone after a restart. The web service is called http.",
+      "label": "serverb can read the page", "ifNotMet": "`firewall-cmd --list-all` shows what is open now, and with `--permanent` what is saved. A saved rule needs `--reload`, and an unsaved one is gone after a restart. The web service is called http.",
       "args": {
         "port": "80",
         "page": "intranet",
@@ -40,12 +40,12 @@
     {
       "id": "running",
       "type": "rhcsa_network_firewall_running",
-      "label": "The firewall stays on", "ifNotMet": "systemctl status firewalld shows whether it runs and whether it starts at boot."
+      "label": "The firewall stays on", "ifNotMet": "`systemctl status firewalld` shows whether it runs and whether it starts at boot."
     },
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check /etc/fstab and the last thing you changed.",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check `/etc/fstab` and the last thing you changed.",
       "collateral": true
     }
   ],
@@ -54,15 +54,15 @@
     "Make a firewall change that lasts"
   ],
   "hints": [
-    "First look at what the firewall lets in now: sudo firewall-cmd --list-all. Web traffic is a service called http.",
-    "A change made without --permanent is gone after a restart. A change made with it is not in force yet. You need both halves.",
-    "Add the service http with --permanent, then tell the firewall to reload, then list again and check that http is there.",
+    "First look at what the firewall lets in now: `sudo firewall-cmd --list-all`. Web traffic is a service called http.",
+    "A change made without `--permanent` is gone after a restart. A change made with it is not in force yet. You need both halves.",
+    "Add the service http with `--permanent`, then tell the firewall to reload, then list again and check that http is there.",
     "sudo firewall-cmd --permanent --add-service=http; sudo firewall-cmd --reload"
   ],
   "rootCause": "The firewall did not let web traffic in.",
   "takeaways": [
     "firewalld has two sets of rules: the one in force and the saved one.",
-    "Prove it: how do you know it lasts? sudo firewall-cmd --permanent --list-all, then reboot and sudo firewall-cmd --list-all."
+    "Prove it: how do you know it lasts? `sudo firewall-cmd --permanent --list-all`, then reboot and `sudo firewall-cmd --list-all`."
   ],
   "cause": "A closed firewall",
   "solution": [

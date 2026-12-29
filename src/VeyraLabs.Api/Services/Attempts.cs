@@ -23,6 +23,7 @@ public sealed record Debrief(ScoreCard Card, string RootCause, string[] Learning
     QuestionResult[]? Questions = null)
 {
     public string[] Takeaways { get; init; } = [];
+    public string[] Lessons { get; init; } = [];
     public Approach[] Approaches { get; init; } = [];
     public Pitfall[] Pitfalls { get; init; } = [];
     public Judgment[] Judgment { get; init; } = [];
@@ -65,6 +66,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
     public ExamView? Exam { get; init; }
     /// <summary>Open on a simulated server where nothing the learner did has changed anything yet. Only set when one attempt is asked for.</summary>
     public bool Untouched { get; init; }
+    /// <summary>A task missed last time, done again without hints, walkthrough or AI.</summary>
+    public bool BlindRetry { get; init; }
 }
 
 /// <summary>Whether a simulated server does what its ticket asks right now. No labels, which would give the cause away.</summary>

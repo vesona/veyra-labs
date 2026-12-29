@@ -28,7 +28,7 @@
     {
       "title": "Creating and changing users",
       "text": [
-        "`sudo useradd NAME` creates the account, a group of the same name and a home folder filled from `/etc/skel` (the starter files). Options set the rest: `-u` the UID, `-c` a comment, `-s` the shell, `-g` the primary group, `-G` extra groups. A shell of `/sbin/nologin` is for an account that must not log in.",
+        "`sudo useradd NAME` creates the account, a group of the same name and a home folder filled from `/etc/skel` (the starter files). Options set the rest: `-u` the UID, `-c` a comment, `-s` the shell, `-g` the primary group, `-G` extra groups. A shell of `/sbin/nologin` is for an account that must not log in. `-r` makes a system account, for a service: its UID is below 1000 and it gets no home folder.",
         "`usermod` changes an account that exists, with mostly the same letters: `usermod -s /sbin/nologin NAME`, or `usermod -c \"New comment\" NAME`. `-l NEWNAME` renames the login, and `-d /new/path -m` moves the home folder. `man useradd` and `useradd --help` list the options. `sudo` is how you run these as root; it has its own lesson."
       ],
       "walk": [
@@ -150,5 +150,5 @@
       "why": "A new account has `!` in `/etc/shadow`. Set a password with `passwd kim`."
     }
   ],
-  "practice": ["rhcsa-users-new-colleague", "rhcsa-users-password-aging", "rhcsa-users-leavers", "rhcsa-users-defaults"]
+  "practice": ["rhcsa-users-new-colleague", "rhcsa-users-password-aging", "rhcsa-users-leavers", "rhcsa-users-defaults", "rhcsa-docs-password-policy", "rhcsa-users-contractor"]
 }

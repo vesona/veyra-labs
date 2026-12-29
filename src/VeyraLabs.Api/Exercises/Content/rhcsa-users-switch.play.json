@@ -1,0 +1,30 @@
+{
+  "unsafe": [
+    {
+      "name": "made as root",
+      "fails": [
+        "folder",
+        "note",
+        "id"
+      ],
+      "run": [
+        "sudo mkdir /home/{user}/inbox",
+        "echo ready | sudo tee /home/{user}/inbox/note.txt",
+        "id | sudo tee /home/{user}/inbox/id.txt"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "with su and the password",
+      "run": [
+        "su - {user}",
+        "{password}",
+        "mkdir inbox",
+        "echo ready > inbox/note.txt",
+        "id > inbox/id.txt",
+        "exit"
+      ]
+    }
+  ]
+}

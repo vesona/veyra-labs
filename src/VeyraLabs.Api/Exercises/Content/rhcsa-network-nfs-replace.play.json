@@ -1,0 +1,41 @@
+{
+  "unsafe": [
+    {
+      "name": "unmounted only",
+      "fails": [
+        "old"
+      ],
+      "run": [
+        "sudo umount /mnt/{old}",
+        "sudo mkdir -p /mnt/{new}",
+        "echo 'serverb:/shares/{new} /mnt/{new} nfs ro 0 0' | sudo tee -a /etc/fstab",
+        "sudo mount -a"
+      ]
+    },
+    {
+      "name": "writable",
+      "fails": [
+        "readonly"
+      ],
+      "run": [
+        "sudo umount /mnt/{old}",
+        "sudo sed -i '/\\/mnt\\/{old} /d' /etc/fstab",
+        "sudo mkdir -p /mnt/{new}",
+        "echo 'serverb:/shares/{new} /mnt/{new} nfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo mount -a"
+      ]
+    },
+    {
+      "name": "mounted by hand",
+      "fails": [
+        "new"
+      ],
+      "run": [
+        "sudo umount /mnt/{old}",
+        "sudo sed -i '/\\/mnt\\/{old} /d' /etc/fstab",
+        "sudo mkdir -p /mnt/{new}",
+        "sudo mount -o ro serverb:/shares/{new} /mnt/{new}"
+      ]
+    }
+  ]
+}

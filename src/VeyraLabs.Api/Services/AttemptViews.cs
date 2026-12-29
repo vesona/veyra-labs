@@ -32,23 +32,28 @@ public sealed partial class AttemptService
             rows.Tutor(a.Id), a.Failure, null, rows.Events(a.Id), [], false, true) { WritingOptional = a.WritingOptional };
     }
 
+    // The last hint of an RHCSA task is "Show answer": the tested commands, not a sentence about them.
+    private static string HintText(ExerciseDefinition? exercise, int level)
+    {
+        if (exercise is null) return "";
+        var showsAnswer = IsRhcsaTask(exercise) && level == exercise.Hints.Length && exercise.Solution.Length > 0;
+        return showsAnswer ? VerifiedAnswer(exercise) : exercise.Hints.ElementAtOrDefault(level - 1) ?? "";
+    }
+
     private AttemptView View(AttemptRecord a, Rows? rows = null)
     {
         rows ??= OneRow();
         if (InvestigationKind.Find(a.ExerciseId) is { } kind) return InvestigationView(a, kind, rows);
         var definition = library.Find(a.ExerciseId);
         var exercise = definition is null ? null : ExerciseLibrary.Instantiate(definition, a.Seed);
-        var hints = rows.Hints(a.Id).Select(h => new HintView(h.Level, 
-            // The last hint of an RHCSA task is "Show answer": the tested commands, not a sentence about them.
-            IsRhcsaTask(exercise) && h.Level == exercise!.Hints.Length && exercise.Solution.Length > 0
-                ? VerifiedAnswer(exercise) : exercise?.Hints.ElementAtOrDefault(h.Level - 1) ?? "", h.RequestedAt)).ToArray();
+        var hints = rows.Hints(a.Id).Select(h => new HintView(h.Level, HintText(exercise, h.Level), h.RequestedAt)).ToArray();
         var lab = a.LabId is null ? null : rows.Labs().FirstOrDefault(l => l.Id == a.LabId);
         return new AttemptView(a.Id, a.ExerciseId, exercise?.Title ?? a.ExerciseId, exercise?.Difficulty ?? 1, exercise?.Ticket ?? "", a.Seed,
             a.LabId is null ? exercise?.Script?.OnThisComputer() == true ? "This computer" : "Simulated" : lab?.Name ?? "Removed VM", a.LabId, a.Status, a.StartedAt, a.EndedAt, a.Hypothesis, a.Explanation,
             hints, exercise?.Hints.Length ?? 0, Available(a, rows), a.NeedsRestore,
             Shown(a.ResultJson), rows.Review(a.Id), rows.Tutor(a.Id), a.Failure, a.SaveName.Length > 0 ? a.SavedAt : null, rows.Events(a.Id), [], a.Box.Length > 0)
         {
-            WritingOptional = a.WritingOptional,
+            WritingOptional = a.WritingOptional, BlindRetry = a.Status == "active" && IsBlindRetry(a),
             Job = definition?.WritingOptional == true,
             Exam = ExamOf(a, exercise, Shown(a.ResultJson) is { Asking: false } done ? done : null),
             TicketNote = definition?.AsksForNote == true,

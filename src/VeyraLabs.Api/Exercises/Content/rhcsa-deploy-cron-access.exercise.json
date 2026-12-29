@@ -62,7 +62,7 @@
       "id": "other",
       "type": "rhcsa_system_may",
       "label": "{other} may not use crontab",
-      "ifNotMet": "man crontab says which of cron.allow and cron.deny is read, and what happens to users who are not listed.",
+      "ifNotMet": "`man crontab` says which of `cron.allow` and `cron.deny` is read, and what happens to users who are not listed.",
       "args": {
         "user": "{other}",
         "tool": "cron",
@@ -73,7 +73,7 @@
       "id": "student",
       "type": "rhcsa_system_may",
       "label": "Other accounts may not use crontab either",
-      "ifNotMet": "A deny list only refuses the names in it. man crontab describes the file that refuses everyone who is not named.",
+      "ifNotMet": "A deny list only refuses the names in it. `man crontab` describes the file that refuses everyone who is not named.",
       "args": {
         "user": "student",
         "tool": "cron",
@@ -84,7 +84,7 @@
       "id": "user",
       "type": "rhcsa_system_may",
       "label": "{user} may use crontab",
-      "ifNotMet": "Check the spelling of the name in the file, one name per line. ls -l /etc/cron.allow shows that it can be read.",
+      "ifNotMet": "Check the spelling of the name in the file, one name per line. `ls -l /etc/cron.allow` shows that it can be read.",
       "args": {
         "user": "{user}",
         "tool": "cron",
@@ -103,7 +103,7 @@
         "hour": "{h}",
         "days": "0-6"
       },
-      "ifNotMet": "List the table with sudo crontab -u and -l. Minute comes first, then hour."
+      "ifNotMet": "List the table with `sudo crontab -u` and `-l`. Minute comes first, then hour."
     }
   ],
   "learningObjectives": [
@@ -112,15 +112,15 @@
   ],
   "hints": [
     "Two files decide who may schedule jobs this way. The manual says which one wins.",
-    "When /etc/cron.allow exists, only the users listed in it may use crontab, and cron.deny is not read.",
-    "Write {user} into /etc/cron.allow. Then add a line for {at} to {user}'s crontab.",
+    "When `/etc/cron.allow` exists, only the users listed in it may use `crontab`, and `cron.deny` is not read.",
+    "Write {user} into `/etc/cron.allow`. Then add a line for {at} to {user}'s `crontab`.",
     "echo {user} | sudo tee /etc/cron.allow && echo '{m} {h} * * * /usr/local/bin/{name}' | sudo crontab -u {user} -"
   ],
-  "rootCause": "Every account could use crontab, because the deny list was empty and there was no allow list.",
+  "rootCause": "Every account could use `crontab`, because the deny list was empty and there was no allow list.",
   "takeaways": [
-    "cron.allow wins over cron.deny.",
-    "at has the same rule with at.allow and at.deny.",
-    "Prove it: how do you know the right people are refused? Run crontab -l as each account, and sudo crontab -u USER -l for the job."
+    "`cron.allow` wins over `cron.deny`.",
+    "at has the same rule with `at.allow` and `at.deny`.",
+    "Prove it: how do you know the right people are refused? Run `crontab -l` as each account, and `sudo crontab -u USER -l` for the job."
   ],
   "cause": "No allow list existed, so every account could schedule jobs",
   "causeOthers": [

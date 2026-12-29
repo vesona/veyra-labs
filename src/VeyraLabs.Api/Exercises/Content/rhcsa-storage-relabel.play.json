@@ -1,0 +1,27 @@
+{
+  "unsafe": [
+    {
+      "name": "formatted again",
+      "fails": [
+        "file"
+      ],
+      "run": [
+        "sudo umount /data",
+        "sudo mkfs.xfs -f -L {label} /dev/vg0/data",
+        "sudo sed -i 's|^/dev/mapper/vg0-data|LABEL={label}|' /etc/fstab",
+        "sudo mount -a"
+      ]
+    },
+    {
+      "name": "label without fstab",
+      "fails": [
+        "mounted"
+      ],
+      "run": [
+        "sudo umount /data",
+        "sudo xfs_admin -L {label} /dev/vg0/data",
+        "sudo mount /data"
+      ]
+    }
+  ]
+}

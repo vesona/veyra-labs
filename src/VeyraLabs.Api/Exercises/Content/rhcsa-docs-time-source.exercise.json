@@ -29,7 +29,7 @@
     {
       "id": "source",
       "type": "rhcsa_docs_time_source",
-      "label": "{server} is the only time server configured, with a quick first synchronisation", "ifNotMet": "grep -v '^#' /etc/chrony.conf shows the active lines. In man chrony.conf, compare server with pool and read what iburst does. Restart chronyd after a change.",
+      "label": "{server} is the only time server configured, with a quick first synchronisation", "ifNotMet": "`grep -v '^#' /etc/chrony.conf` shows the active lines. In `man chrony.conf`, compare server with pool and read what iburst does. Restart chronyd after a change.",
       "args": {
         "server": "{server}"
       }
@@ -41,14 +41,14 @@
   ],
   "hints": [
     "Find the configuration file of the time service and read its manual page.",
-    "In man chrony.conf, compare the server and pool directives, then search for burst.",
+    "In `man chrony.conf`, compare the server and pool directives, then search for burst.",
     "Replace the pool line with one server line that has the option for a quick start, then restart chronyd.",
     "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf; sudo systemctl restart chronyd"
   ],
   "rootCause": "Nothing was broken: the job was to find the exact words on the machine and use them.",
   "takeaways": [
     "Read what an option does, not only its name: several look alike.",
-    "Prove it: how do you know which source is used? chronyc sources, and systemctl is-enabled chronyd."
+    "Prove it: how do you know which source is used? `chronyc sources`, and `systemctl is-enabled chronyd`."
   ],
   "cause": "Look it up: one time server, synchronised quickly",
   "solution": [

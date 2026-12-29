@@ -1,0 +1,39 @@
+{
+  "unsafe": [
+    {
+      "name": "only for now",
+      "fails": [
+        "keep",
+        "old"
+      ],
+      "run": [
+        "sudo systemctl start {keep}",
+        "sudo systemctl stop {old}",
+        "sudo systemctl mask {risky}"
+      ]
+    },
+    {
+      "name": "disabled is not blocked",
+      "fails": [
+        "risky"
+      ],
+      "run": [
+        "sudo systemctl enable --now {keep}",
+        "sudo systemctl disable --now {old}",
+        "sudo systemctl disable --now {risky}"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "one step at a time",
+      "run": [
+        "sudo systemctl start {keep}",
+        "sudo systemctl enable {keep}",
+        "sudo systemctl stop {old}",
+        "sudo systemctl disable {old}",
+        "sudo systemctl mask --now {risky}.service"
+      ]
+    }
+  ]
+}

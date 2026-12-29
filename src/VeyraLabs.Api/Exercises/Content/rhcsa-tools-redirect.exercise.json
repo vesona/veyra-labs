@@ -25,17 +25,17 @@
     {
       "id": "list",
       "type": "rhcsa_tools_conf_list",
-      "label": "conf-list.txt lists exactly the .conf files that student can see", "ifNotMet": "cat the list. It should hold only paths, found by student without sudo. Error lines in it mean errors went the same way as results, and extra folders mean the search ran as root. Did you name the folder to search and quote the pattern?"
+      "label": "conf-list.txt lists exactly the .conf files that student can see", "ifNotMet": "`cat` the list. It should hold only paths, found by student without sudo. Error lines in it mean errors went the same way as results, and extra folders mean the search ran as root. Did you name the folder to search and quote the pattern?"
     },
     {
       "id": "errors",
       "type": "rhcsa_tools_conf_errors",
-      "label": "conf-errors.txt holds the refusals and nothing else", "ifNotMet": "cat the file. It should hold the refusals only. Results go through > and errors through 2>, each to its own file."
+      "label": "conf-errors.txt holds the refusals and nothing else", "ifNotMet": "`cat` the file. It should hold the refusals only. Results go through > and errors through 2>, each to its own file."
     },
     {
       "id": "audit",
       "type": "rhcsa_tools_audit_line",
-      "label": "audit.txt ends with the new line and keeps the old ones", "ifNotMet": "cat audit.txt. The two old lines must still be there, with the new line last. One > empties a file before writing. If the old lines are gone, start the task again."
+      "label": "audit.txt ends with the new line and keeps the old ones", "ifNotMet": "`cat audit.txt`. The two old lines must still be there, with the new line last. One > empties a file before writing. If the old lines are gone, start the task again."
     }
   ],
   "learningObjectives": [
@@ -45,14 +45,14 @@
   "hints": [
     "A command has two outputs: normal results and error messages. Each can be sent to its own file.",
     "> sends results to a file, 2> sends errors to a file, and >> adds to the end of a file.",
-    "Use find with -name \"*.conf\" and give it both > and 2> on the same line. Use echo with >> for audit.txt.",
+    "Use find with `-name` \"*.conf\" and give it both > and 2> on the same line. Use echo with >> for `audit.txt`.",
     "find /srv/configs -name \"*.conf\" > ~/conf-list.txt 2> ~/conf-errors.txt ; echo \"search done\" >> ~/audit.txt"
   ],
   "rootCause": "Results and errors travel on separate streams, which redirection can split.",
   "takeaways": [
     "> overwrites, >> appends, 2> takes only errors and &> takes both.",
     "Quote a find pattern so that the shell does not expand it first.",
-    "Prove it: how do you know each output went to its own place? cat the three files; the list has no error messages in it."
+    "Prove it: how do you know each output went to its own place? `cat` the three files; the list has no error messages in it."
   ],
   "cause": "Output and errors needed separate redirections",
   "causeOthers": [

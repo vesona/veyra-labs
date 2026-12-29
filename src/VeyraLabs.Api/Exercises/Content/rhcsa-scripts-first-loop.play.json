@@ -1,0 +1,33 @@
+{
+  "fix": [
+    {
+      "name": "while and shift",
+      "run": [
+        "printf '#!/bin/bash\\nwhile [ $# -gt 0 ]; do\\n  echo \"{word} $1\"\\n  shift\\ndone\\n' | sudo tee /usr/local/bin/{script}",
+        "sudo chmod 755 /usr/local/bin/{script}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "only two names",
+      "fails": [
+        "many"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\necho \"{word} $1\"\\necho \"{word} $2\"\\n' | sudo tee /usr/local/bin/{script}",
+        "sudo chmod +x /usr/local/bin/{script}"
+      ]
+    },
+    {
+      "name": "not executable",
+      "fails": [
+        "two",
+        "many"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\nfor name in \"$@\"; do\\n  echo \"{word} $name\"\\ndone\\n' | sudo tee /usr/local/bin/{script}"
+      ]
+    }
+  ]
+}

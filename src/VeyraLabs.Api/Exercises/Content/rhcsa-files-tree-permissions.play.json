@@ -1,0 +1,33 @@
+{
+  "unsafe": [
+    {
+      "name": "one mode for everything",
+      "fails": [
+        "modes"
+      ],
+      "run": [
+        "sudo chown -R {user}:{group} /srv/{tree}",
+        "sudo chmod -R 750 /srv/{tree}"
+      ]
+    },
+    {
+      "name": "the group forgotten",
+      "fails": [
+        "owner"
+      ],
+      "run": [
+        "sudo chown -R {user} /srv/{tree}"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "letters instead of numbers",
+      "run": [
+        "sudo chown -R {user}:{group} /srv/{tree}",
+        "sudo chmod -R a-x /srv/{tree}",
+        "sudo chmod -R u=rwX,g=rX,o= /srv/{tree}"
+      ]
+    }
+  ]
+}

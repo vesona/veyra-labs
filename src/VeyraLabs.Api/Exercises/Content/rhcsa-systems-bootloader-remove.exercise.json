@@ -1,0 +1,78 @@
+{
+  "id": "rhcsa-systems-bootloader-remove",
+  "os": "rocky",
+  "version": 1,
+  "title": "Take a kernel option away",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 8,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "boot-process"
+  ],
+  "variables": {
+    "arg": [
+      "mitigations=off",
+      "nosmt",
+      "selinux=0"
+    ]
+  },
+  "lessons": ["rhcsa-bootloader"],
+  "ticket": "Somebody added the option {arg} to the kernels of servera. Remove it from every installed kernel, so that the server starts without it from now on.",
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    },
+    {
+      "op": "rhcsa_systems_kernel_arg",
+      "args": {
+        "arg": "{arg}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "arg",
+      "type": "rhcsa_systems_no_kernel_arg",
+      "label": "No kernel starts with {arg}",
+      "args": {
+        "arg": "{arg}"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Remove a kernel argument"
+  ],
+  "hints": [
+    "The options of each kernel are kept in its boot entry.",
+    "`grubby` reads and changes boot entries. Read `man grubby`.",
+    "`grubby --update-kernel=ALL` has one option to add arguments and another to remove them.",
+    "sudo grubby --update-kernel=ALL --remove-args={arg}"
+  ],
+  "rootCause": "A kernel option nobody wants was set on every entry.",
+  "takeaways": [
+    "`grubby --info=ALL` shows the args line of each entry.",
+    "Removing from the running kernel is not possible. The change applies at the next start.",
+    "Prove it: how do you know the next start is clean? `grubby --info=ALL` now, and `cat /proc/cmdline` after a restart."
+  ],
+  "cause": "An unwanted kernel option was configured",
+  "causeOthers": [
+    "The menu timeout was too short",
+    "The default target was wrong",
+    "A kernel was missing"
+  ],
+  "solution": [
+    "sudo grubby --update-kernel=ALL --remove-args={arg}"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "rhcsa-software-undo-group",
+  "os": "rocky",
+  "version": 1,
+  "title": "Take a set of packages off again",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "packages",
+    "dnf"
+  ],
+  "lessons": ["rocky-dnf"],
+  "ticket": "Somebody installed the Security Tools package group on servera by mistake. Remove the group and what it brought with it. The server must keep its SSH server.",
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    },
+    {
+      "op": "rhcsa_depth_group",
+      "args": {
+        "name": "Security-Tools"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "group",
+      "type": "rhcsa_depth_no_group_installed",
+      "label": "The Security Tools group is not installed",
+      "args": {
+        "name": "Security-Tools"
+      }
+    },
+    {
+      "id": "package",
+      "type": "rhcsa_software_absent",
+      "label": "Its package scap-security-guide is gone",
+      "args": {
+        "name": "scap-security-guide"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_software_installed",
+      "label": "The SSH server is still installed",
+      "args": {
+        "name": "openssh-server"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Remove a package group"
+  ],
+  "hints": [
+    "`dnf` remembers what it installed and when.",
+    "There are two ways: remove the group by its name, or undo the transaction that installed it.",
+    "`dnf history` lists transactions and `dnf history undo` reverses one. `dnf group remove` takes the group's name.",
+    "sudo dnf group remove \"Security Tools\""
+  ],
+  "rootCause": "A package group was installed by mistake.",
+  "takeaways": [
+    "`dnf history info NUMBER` shows what a transaction changed before you undo it.",
+    "Read the list `dnf` shows before you answer y.",
+    "Prove it: how do you know it is gone? `dnf group list --installed` and `rpm -q` for one of its packages."
+  ],
+  "cause": "A group had been installed by mistake",
+  "causeOthers": [
+    "A repository was broken",
+    "The package was out of date",
+    "The SSH server was removed"
+  ],
+  "solution": [
+    "sudo dnf group remove -y \"Security Tools\""
+  ]
+}

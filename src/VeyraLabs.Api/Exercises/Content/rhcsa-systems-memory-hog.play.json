@@ -1,0 +1,24 @@
+{
+  "unsafe": [
+    {
+      "name": "killed only",
+      "fails": [
+        "off"
+      ],
+      "run": [
+        "sudo pkill -f {name}",
+        "echo {name} | sudo tee /root/memory.txt"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "stop, then disable",
+      "run": [
+        "sudo systemctl stop {name}",
+        "sudo systemctl disable {name}",
+        "echo {name} | sudo tee /root/memory.txt"
+      ]
+    }
+  ]
+}

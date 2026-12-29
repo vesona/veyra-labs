@@ -34,7 +34,7 @@
     {
       "id": "group",
       "type": "rhcsa_accounts_group",
-      "label": "The group {group} exists with group ID {gid}", "ifNotMet": "getent group {group} shows the group and its number.",
+      "label": "The group {group} exists with group ID {gid}", "ifNotMet": "`getent group {group}` shows the group and its number.",
       "args": {
         "name": "{group}",
         "gid": "{gid}"
@@ -43,7 +43,7 @@
     {
       "id": "amir",
       "type": "rhcsa_accounts_account",
-      "label": "{one} exists with user ID {uid}", "ifNotMet": "getent passwd {one} shows the account and its user ID.",
+      "label": "{one} exists with user ID {uid}", "ifNotMet": "`getent passwd {one}` shows the account and its user ID.",
       "args": {
         "name": "{one}",
         "uid": "{uid}"
@@ -52,7 +52,7 @@
     {
       "id": "amirm",
       "type": "rhcsa_accounts_member",
-      "label": "{one} is in {group}", "ifNotMet": "id {one} shows every group of the account.",
+      "label": "{one} is in {group}", "ifNotMet": "`id {one}` shows every group of the account.",
       "args": {
         "user": "{one}",
         "group": "{group}"
@@ -61,7 +61,7 @@
     {
       "id": "bianca",
       "type": "rhcsa_accounts_member",
-      "label": "{two} is in {group}", "ifNotMet": "id {two} shows every group of the account.",
+      "label": "{two} is in {group}", "ifNotMet": "`id {two}` shows every group of the account.",
       "args": {
         "user": "{two}",
         "group": "{group}"
@@ -70,7 +70,7 @@
     {
       "id": "vendor",
       "type": "rhcsa_accounts_account",
-      "label": "{outside} exists and has no login shell", "ifNotMet": "getent passwd {outside} ends with the shell. Nobody may be able to sign in with it.",
+      "label": "{outside} exists and has no login shell", "ifNotMet": "`getent passwd {outside}` ends with the shell. Nobody may be able to sign in with it.",
       "args": {
         "name": "{outside}",
         "shell": "nologin"
@@ -79,7 +79,7 @@
     {
       "id": "vendorm",
       "type": "rhcsa_accounts_member",
-      "label": "{outside} is not in {group}", "ifNotMet": "id {outside} shows the groups. This account must not be in {group}.",
+      "label": "{outside} is not in {group}", "ifNotMet": "`id {outside}` shows the groups. This account must not be in {group}.",
       "args": {
         "user": "{outside}",
         "group": "{group}",
@@ -89,7 +89,7 @@
     {
       "id": "p1",
       "type": "rhcsa_accounts_password",
-      "label": "{one}'s password is set", "ifNotMet": "sudo passwd -S {one} shows whether a password is set. Test it with su - {one}.",
+      "label": "{one}'s password is set", "ifNotMet": "`sudo passwd -S {one}` shows whether a password is set. Test it with `su - {one}`.",
       "args": {
         "user": "{one}",
         "password": "{password}"
@@ -98,7 +98,7 @@
     {
       "id": "p2",
       "type": "rhcsa_accounts_password",
-      "label": "{two}'s password is set", "ifNotMet": "sudo passwd -S {two} shows whether a password is set. Test it with su - {two}.",
+      "label": "{two}'s password is set", "ifNotMet": "`sudo passwd -S {two}` shows whether a password is set. Test it with `su - {two}`.",
       "args": {
         "user": "{two}",
         "password": "{password}"
@@ -107,7 +107,7 @@
     {
       "id": "p3",
       "type": "rhcsa_accounts_password",
-      "label": "{outside}'s password is set", "ifNotMet": "sudo passwd -S {outside} shows whether a password is set. Refusing sign-in does not replace setting one.",
+      "label": "{outside}'s password is set", "ifNotMet": "`sudo passwd -S {outside}` shows whether a password is set. Refusing sign-in does not replace setting one.",
       "args": {
         "user": "{outside}",
         "password": "{password}"
@@ -120,15 +120,15 @@
   ],
   "hints": [
     "Make the group first. Each account then needs the right options when you create it, or a change afterwards.",
-    "Look at the options of useradd for the user ID (-u), supplementary groups (-G) and the login shell (-s).",
-    "A shell of /sbin/nologin refuses an interactive login. chpasswd can set several passwords from lines of name:password.",
+    "Look at the options of `useradd` for the user ID (`-u`), supplementary groups (`-G`) and the login shell (`-s`).",
+    "A shell of `/sbin/nologin` refuses an interactive login. chpasswd can set several passwords from lines of name:password.",
     "sudo groupadd -g {gid} {group}; sudo useradd -u {uid} -G {group} {one}; sudo useradd -G {group} {two}; sudo useradd -s /sbin/nologin {outside}; then set each password with passwd or chpasswd."
   ],
   "rootCause": "None of the accounts existed.",
   "takeaways": [
-    "-s /sbin/nologin makes an account that can own files and run services but not log in.",
+    "`-s /sbin/nologin` makes an account that can own files and run services but not log in.",
     "chpasswd reads name:password lines, which is quick for many accounts.",
-    "Prove it: how do you know all of it holds? getent group {group}, id for each account, getent passwd {outside}, and su - {outside} being refused."
+    "Prove it: how do you know all of it holds? `getent group {group}`, id for each account, `getent passwd {outside}`, and `su - {outside}` being refused."
   ],
   "cause": "The accounts had never been created",
   "causeOthers": [

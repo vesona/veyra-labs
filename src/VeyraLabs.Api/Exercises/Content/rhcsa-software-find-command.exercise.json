@@ -27,7 +27,7 @@
     {
       "id": "dig",
       "type": "rhcsa_software_installed",
-      "label": "The package with dig is installed", "ifNotMet": "dnf provides with the full path of the command names the package. rpm -q says whether it is installed.",
+      "label": "The package with dig is installed", "ifNotMet": "`dnf provides` with the full path of the command names the package. `rpm -q` says whether it is installed.",
       "args": {
         "name": "bind-utils"
       }
@@ -35,7 +35,7 @@
     {
       "id": "lsof",
       "type": "rhcsa_software_installed",
-      "label": "The package with lsof is installed", "ifNotMet": "dnf provides with the full path of the command names the package. rpm -q says whether it is installed.",
+      "label": "The package with lsof is installed", "ifNotMet": "`dnf provides` with the full path of the command names the package. `rpm -q` says whether it is installed.",
       "args": {
         "name": "lsof"
       }
@@ -43,7 +43,7 @@
     {
       "id": "ssh",
       "type": "rhcsa_software_installed",
-      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list dnf prints before you answer y.",
+      "label": "The SSH server is still installed", "ifNotMet": "openssh-server was removed. Read the list `dnf` prints before you answer y.",
       "args": {
         "name": "openssh-server"
       },
@@ -55,15 +55,15 @@
   ],
   "hints": [
     "The package is not always named after the command.",
-    "dnf can tell you which package holds a file.",
-    "Try dnf provides with the full path, such as /usr/bin/dig.",
+    "`dnf` can tell you which package holds a file.",
+    "Try `dnf provides` with the full path, such as `/usr/bin/dig`.",
     "dnf provides /usr/bin/dig /usr/bin/lsof, then install what it names."
   ],
   "rootCause": "The packages that provide the two commands were not installed.",
   "takeaways": [
-    "dnf provides finds the package behind a command or file.",
+    "`dnf provides` finds the package behind a command or file.",
     "A wildcard such as */dig works when you do not know the folder.",
-    "Prove it: how do you know the commands are really there now? command -v dig lsof, and rpm -qf on what it prints."
+    "Prove it: how do you know the commands are really there now? `command -v dig lsof`, and `rpm -qf` on what it prints."
   ],
   "cause": "The packages that provide the commands were not installed",
   "causeOthers": [

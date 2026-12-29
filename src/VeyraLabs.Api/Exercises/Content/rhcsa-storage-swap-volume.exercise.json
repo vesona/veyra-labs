@@ -1,0 +1,119 @@
+{
+  "id": "rhcsa-storage-swap-volume",
+  "os": "rocky",
+  "version": 1,
+  "title": "Swap on a logical volume",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 14,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage",
+    "lvm"
+  ],
+  "variables": {
+    "lv": [
+      "swapvol",
+      "extraswap",
+      "moreswap"
+    ],
+    "mib|min|max": [
+      "512|508|520",
+      "640|636|648",
+      "384|380|392"
+    ]
+  },
+  "lessons": ["rhcsa-swap", "rhcsa-volumes"],
+  "ticket": "servera needs more swap. Make a new logical volume {lv} of {mib} MiB in the group vg0 and use it as extra swap, now and after every restart. Keep the swap it already has and leave /data as it is.",
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "2048",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "600",
+        "fs": "xfs",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "size",
+      "type": "rhcsa_storage_lv",
+      "label": "The volume {lv} is {mib} MiB",
+      "args": {
+        "group": "vg0",
+        "volume": "{lv}",
+        "min": "{min}",
+        "max": "{max}"
+      }
+    },
+    {
+      "id": "swap",
+      "type": "rhcsa_depth_swap_volume",
+      "label": "{lv} is in use as swap after a restart",
+      "args": {
+        "group": "vg0",
+        "volume": "{lv}"
+      }
+    },
+    {
+      "id": "old",
+      "type": "rhcsa_storage_swap_kept",
+      "label": "The swap it already had is still in use",
+      "collateral": true
+    },
+    {
+      "id": "file",
+      "type": "rhcsa_storage_file",
+      "label": "The files on /data are still there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Add swap on a logical volume"
+  ],
+  "hints": [
+    "A logical volume can hold swap just as a partition can.",
+    "Make the volume, write a swap signature on it, list it in `/etc/fstab`, then turn it on. Read `man lvcreate`, `mkswap` and fstab.",
+    "`lvcreate -L` sets the size and `-n` the name. In `/etc/fstab` the mount point of swap is none and the type is swap.",
+    "sudo lvcreate -L {mib}M -n {lv} vg0; sudo mkswap /dev/vg0/{lv}; add \"/dev/vg0/{lv} none swap defaults 0 0\" to /etc/fstab; sudo swapon -a"
+  ],
+  "rootCause": "The server had too little swap.",
+  "takeaways": [
+    "`swapon -a` turns on what `/etc/fstab` lists, so it also tests the new line.",
+    "To undo it: `swapoff` the volume, take its line out of `/etc/fstab`, then `lvremove`.",
+    "Prove it: how do you know it will be used after a restart? `swapon --show`, `findmnt --verify`, and the line in `/etc/fstab`."
+  ],
+  "cause": "There was too little swap",
+  "causeOthers": [
+    "The volume group was full",
+    "The old swap was turned off",
+    "/data was not mounted"
+  ],
+  "solution": [
+    "sudo lvcreate -L {mib}M -n {lv} vg0",
+    "sudo mkswap /dev/vg0/{lv}",
+    "echo '/dev/vg0/{lv} none swap defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo swapon -a"
+  ]
+}

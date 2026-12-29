@@ -57,7 +57,7 @@
       "id": "volume",
       "type": "rhcsa_storage_lv",
       "label": "The data volume is at least 2 GiB",
-      "ifNotMet": "If the server did not start, look at the last check first. sudo lvs shows each logical volume and its size, and sudo vgs the free space in its group.",
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo lvs` shows each logical volume and its size, and `sudo vgs` the free space in its group.",
       "args": {
         "group": "vg0",
         "volume": "data",
@@ -69,7 +69,7 @@
       "id": "filesystem",
       "type": "rhcsa_storage_fs_size",
       "label": "The filesystem uses the new space",
-      "ifNotMet": "If the server did not start, look at the last check first. df -h /data shows the size of the filesystem, which is separate from the size of the volume.",
+      "ifNotMet": "If the server did not start, look at the last check first. `df -h /data` shows the size of the filesystem, which is separate from the size of the volume.",
       "args": {
         "folder": "/data",
         "min": "2048"
@@ -83,7 +83,7 @@
         "min": "{low}",
         "max": "{high}"
       },
-      "ifNotMet": "If the server did not start, look at the last check first. swapon --show lists each swap area and its size. To see what a restart gives, run sudo swapoff -a and then sudo swapon -a."
+      "ifNotMet": "If the server did not start, look at the last check first. `swapon --show` lists each swap area and its size. To see what a restart gives, run `sudo swapoff -a` and then `sudo swapon -a`."
     },
     {
       "id": "kept",
@@ -100,7 +100,7 @@
       "id": "mounted",
       "type": "rhcsa_storage_mounted",
       "label": "/data is mounted after a restart",
-      "ifNotMet": "If the server did not start, look at the last check first. findmnt /data shows what is mounted now, and /etc/fstab decides it at the next start.",
+      "ifNotMet": "If the server did not start, look at the last check first. `findmnt /data` shows what is mounted now, and `/etc/fstab` decides it at the next start.",
       "args": {
         "folder": "/data",
         "fs": "xfs",
@@ -112,7 +112,7 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart",
-      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. findmnt --verify checks /etc/fstab, and journalctl -xb shows what the start waited for."
+      "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. `findmnt --verify` checks `/etc/fstab`, and `journalctl -xb` shows what the start waited for."
     }
   ],
   "learningObjectives": [
@@ -120,14 +120,15 @@
   ],
   "hints": [
     "Start with what stops the boot; nothing else counts until the server starts.",
-    "journalctl -xb and findmnt --verify show what the start waits for. If / is read-only, run mount -o remount,rw / first.",
-    "After the repair: split /dev/vdc in two, one part for the volume group and one for swap.",
+    "`journalctl -xb` and `findmnt --verify` show what the start waits for. If `/` is read-only, run `mount -o remount,rw /` first.",
+    "After the repair: split `/dev/vdc` in two, one part for the volume group and one for swap.",
     "Remove the /{where} line; partition vdc (1.5 GiB and {swap} MiB); vgextend vg0 /dev/vdc1; lvextend -r -L 2G /dev/vg0/data; mkswap /dev/vdc2; add it to /etc/fstab."
   ],
-  "rootCause": "A line in /etc/fstab for a missing disk stopped the start; the volume group was also full and there was no room for swap.",
+  "rootCause": "A line in `/etc/fstab` for a missing disk stopped the start; the volume group was also full and there was no room for swap.",
+  "lessons": ["rhcsa-boot-recovery", "rocky-lvm", "rhcsa-swap"],
   "takeaways": [
     "Repair the start first. A server that does not boot scores nothing.",
-    "Prove it: how do you know all of it returns? findmnt --verify, mount -a, swapon --show and df -h, then restart. After editing /etc/fstab, run systemctl daemon-reload."
+    "Prove it: how do you know all of it returns? `findmnt --verify`, `mount -a`, `swapon --show` and `df -h`, then restart. After editing `/etc/fstab`, run `systemctl daemon-reload`."
   ],
   "cause": "A broken start and two storage jobs",
   "solution": [

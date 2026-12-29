@@ -12,7 +12,7 @@
   ],
   "parts": [
     {
-      "title": "Stop at GRUB and edit one boot",
+      "title": "Stop at GRUB and edit one boot", "figure": "boot",
       "text": [
         "**GRUB** is the boot loader: the small program that loads the kernel. You need the machine's console (the screen and keyboard, or the virtual machine window). SSH is not running yet.",
         "Restart the machine. When the menu appears, press an arrow key to stop the countdown. Highlight the normal entry and press `e`.",
@@ -21,6 +21,7 @@
       ],
       "walk": [
         {
+          "where": "On the screen",
           "command": "GRUB menu",
           "output": "*Rocky Linux (6.12.0-264.16.1.el10_3.x86_64) 10.3 (Red Quartz)\n Rocky Linux (0-rescue-2b0900a9f58d432492c00280c610a441) 10.3 (Red Quartz)",
           "note": "What the menu shows, not a command. `e` edits the highlighted entry."

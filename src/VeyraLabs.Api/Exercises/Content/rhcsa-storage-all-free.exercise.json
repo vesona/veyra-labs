@@ -1,0 +1,115 @@
+{
+  "id": "rhcsa-storage-all-free",
+  "os": "rocky",
+  "version": 1,
+  "title": "Use every last extent",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 14,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage",
+    "lvm"
+  ],
+  "variables": {
+    "lv": [
+      "archive",
+      "media",
+      "builds"
+    ],
+    "label": [
+      "ARCHIVE",
+      "MEDIA",
+      "BUILDS"
+    ]
+  },
+  "lessons": ["rhcsa-volumes", "rhcsa-filesystems", "rocky-mounts"],
+  "ticket": "The group vg0 still has free space. Make a logical volume {lv} that takes all of it. Put an ext4 file system with the label {label} on it and mount it on /srv/{lv} by that label, after every restart. Leave /data as it is.",
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "2048",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "600",
+        "fs": "xfs",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "full",
+      "type": "rhcsa_depth_vg_full",
+      "label": "vg0 has no free space left",
+      "args": {
+        "group": "vg0"
+      }
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "{lv} is mounted on /srv/{lv} by label after a restart",
+      "args": {
+        "folder": "/srv/{lv}",
+        "fs": "ext4",
+        "device": "vg0/{lv}",
+        "by": "label",
+        "label": "{label}"
+      }
+    },
+    {
+      "id": "file",
+      "type": "rhcsa_storage_file",
+      "label": "The files on /data are still there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Size a volume by percentage",
+    "Mount by label"
+  ],
+  "hints": [
+    "A size can be given as a share of the free space instead of a number.",
+    "Look at the `-l` option in `man lvcreate`, and at the option of `mkfs.ext4` that sets a label.",
+    "`lvcreate -l 100%FREE` takes everything that is left. `mkfs.ext4 -L` sets the label, and `/etc/fstab` accepts `LABEL=`.",
+    "sudo lvcreate -l 100%FREE -n {lv} vg0; sudo mkfs.ext4 -L {label} /dev/vg0/{lv}; sudo mkdir -p /srv/{lv}; add \"LABEL={label} /srv/{lv} ext4 defaults 0 0\" to /etc/fstab; sudo mount -a"
+  ],
+  "rootCause": "The free space was not in use.",
+  "takeaways": [
+    "`-L` takes a size, `-l` takes extents or a percentage such as 100%FREE.",
+    "`vgs` shows the free space of a group, `vgdisplay` shows it in extents.",
+    "Prove it: how do you know all of it is used and will be mounted again? `vgs`, `findmnt --verify`, `mount -a`, then `df`."
+  ],
+  "cause": "Free space in the group was unused",
+  "causeOthers": [
+    "The group had too few disks",
+    "/data was full",
+    "The file system was damaged"
+  ],
+  "solution": [
+    "sudo lvcreate -l 100%FREE -n {lv} vg0",
+    "sudo mkfs.ext4 -L {label} /dev/vg0/{lv}",
+    "sudo mkdir -p /srv/{lv}",
+    "echo 'LABEL={label} /srv/{lv} ext4 defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo mount -a"
+  ]
+}

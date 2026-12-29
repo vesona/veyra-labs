@@ -1,0 +1,21 @@
+{
+  "fix": [
+    {
+      "name": "both at once",
+      "run": [
+        "sudo systemctl enable --now {unit}.service"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "only until the restart",
+      "fails": [
+        "on"
+      ],
+      "run": [
+        "sudo systemctl start {unit}"
+      ]
+    }
+  ]
+}

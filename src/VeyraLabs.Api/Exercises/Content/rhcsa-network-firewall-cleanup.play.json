@@ -1,0 +1,38 @@
+{
+  "unsafe": [
+    {
+      "name": "only until the restart",
+      "fails": [
+        "ftp",
+        "old",
+        "new"
+      ],
+      "run": [
+        "sudo firewall-cmd --remove-service=ftp",
+        "sudo firewall-cmd --remove-port=8081/tcp",
+        "sudo firewall-cmd --add-port={port}/tcp"
+      ]
+    },
+    {
+      "name": "the firewall switched off",
+      "fails": [
+        "new",
+        "running"
+      ],
+      "run": [
+        "sudo systemctl disable --now firewalld"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "now, then made permanent",
+      "run": [
+        "sudo firewall-cmd --remove-service=ftp",
+        "sudo firewall-cmd --remove-port=8081/tcp",
+        "sudo firewall-cmd --add-port={port}/tcp",
+        "sudo firewall-cmd --runtime-to-permanent"
+      ]
+    }
+  ]
+}

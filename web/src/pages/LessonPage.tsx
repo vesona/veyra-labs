@@ -4,11 +4,16 @@ import { Link, useParams } from 'react-router'
 import CopyButton from '../components/CopyButton'
 import { formatted } from '../components/Debrief'
 import Demo from '../components/Demos'
+import Figure from '../components/Figures'
 import { Alert, Button, Difficulty, Loading, Page, Section, cn } from '../components/ui'
 import { post, skillName, useApi } from '../lib/api'
 import { askPartner } from '../lib/labContext'
 import SourceLink from '../components/SourceLink'
 import type { LessonResult, LessonView, WalkStep } from '../lib/lessons'
+
+/** Each line typed at the prompt gets its own $. A script or a line that goes on is one command. */
+const prompted = (command: string) => /<<|\\\n|\n\s|^(for|while|if|case) /m.test(command) || (command.match(/'/g)?.length ?? 0) % 2
+  ? `$ ${command}` : command.split('\n').map((line) => `$ ${line}`).join('\n')
 
 /** Commands taken one at a time, so there is a moment to guess what each will print. */
 function Walk({ steps }: { steps: WalkStep[] }) {
@@ -18,16 +23,16 @@ function Walk({ steps }: { steps: WalkStep[] }) {
       {steps.slice(0, run + 1).map((step, i) => (
         <li key={i} className="appear">
           <div className="flex items-start gap-1 bg-sunk px-3 py-2">
-            <code tabIndex={0} className="block min-w-0 flex-1 overflow-x-auto py-1 font-mono text-sm whitespace-pre">$ {step.command}</code>
-            <CopyButton text={step.command} />
+            <code tabIndex={0} className="block min-w-0 flex-1 overflow-x-auto py-1 font-mono text-sm whitespace-pre sm:break-all sm:whitespace-pre-wrap">{step.where ? <><span className="mr-3 font-sans text-muted">{step.where}</span>{step.command}</> : prompted(step.command)}</code>
+            {!step.where && <CopyButton text={step.command} />}
           </div>
           {i < run ? (
             <div className="appear">
-              {step.output && <pre tabIndex={0} className="overflow-x-auto border-x border-b border-line px-3 py-2 font-mono text-sm">{step.output}</pre>}
+              {step.output && <pre tabIndex={0} className="overflow-x-auto sm:break-all sm:whitespace-pre-wrap border-x border-b border-line px-3 py-2 font-mono text-sm">{step.output}</pre>}
               <p className="reading mt-2">{formatted(step.note)}</p>
             </div>
           ) : (
-            <Button size="sm" variant="secondary" className="mt-2" onClick={() => setRun(run + 1)}>Show what it prints</Button>
+            <Button size="sm" variant="secondary" className="mt-2" onClick={() => setRun(run + 1)}>{step.where ? 'Show what happens' : 'Show what it prints'}</Button>
           )}
         </li>
       ))}
@@ -114,6 +119,8 @@ function Lesson({ id }: { id: string }) {
   const { data: lesson, error, reload } = useApi<LessonView>(`/api/lessons/${id}`)
   const [go, setGo] = useState(0)
   if (!lesson) return <Loading error={error} />
+  // A task on a simulated server has a terminal that anybody can open while reading.
+  const tryIn = lesson.practice.find((p) => p.id.startsWith('rhcsa-'))
 
   return (
     <Page title={lesson.title} subtitle={lesson.summary.replaceAll('`', '')} actions={<Link to="/learn" className="link text-sm">All lessons</Link>}>
@@ -127,8 +134,9 @@ function Lesson({ id }: { id: string }) {
       {lesson.parts.map((part, i) => (
         <Section key={part.title} title={part.title}>
           <div className="space-y-3">{part.text.map((text) => <p key={text} className="reading">{formatted(text)}</p>)}</div>
+          {part.figure && <Figure name={part.figure} />}
           {/* The first lesson says this in its own text. */}
-          {lesson.id !== 'first-commands' && part.walk && i === lesson.parts.findIndex((other) => other.walk) && <p className="mt-4 text-sm text-muted">Commands are typed in a terminal, such as the one beside a problem. The $ only marks where you type, so leave it out.</p>}
+          {lesson.id !== 'first-commands' && part.walk && i === lesson.parts.findIndex((other) => other.walk) && <p className="mt-4 text-sm text-muted">Commands are typed in a terminal, such as the one beside a problem. The $ only marks where you type, so leave it out.{tryIn && <> To try them as you read, open <a href={`/problems?start=${tryIn.id}`} target="_blank" rel="noreferrer" className="link">{tryIn.title}</a> in another tab and use its terminal.</>}</p>}
           {part.walk && <Walk steps={part.walk} />}
           {part.demo && <Demo name={part.demo} />}
           <Button size="sm" variant="ghost" className="mt-3 px-0" onClick={() => askPartner(`In "${lesson.title}", explain "${part.title}" another way, with an example.`)}>
@@ -154,6 +162,7 @@ function Lesson({ id }: { id: string }) {
         {lesson.drills && <p><Link to="/problems?view=networking" className="link">Networking drills</Link> <span className="text-sm text-muted">New numbers every time</span></p>}
         {lesson.builder && <p><Link to="/builder" className="link">Network builder</Link> <span className="text-sm text-muted">Build a network yourself and test it</span></p>}
         <p className="mt-3"><Link to={`/problems?view=questions&topic=${lesson.skill}`} className="link">Questions on {skillName(lesson.skill)}</Link></p>
+        {lesson.id.startsWith('rhcsa-') || tryIn ? <p className="mt-3"><Link to="/" className="link">Back to the study plan</Link></p> : null}
         {lesson.following && (
           <Button asChild variant="secondary" className="mt-4 h-auto max-w-full py-1.5 whitespace-normal"><Link to={`/learn/${lesson.following.id}`}>Next lesson: {lesson.following.title}</Link></Button>
         )}

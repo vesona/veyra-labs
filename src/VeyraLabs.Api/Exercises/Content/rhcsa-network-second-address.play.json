@@ -1,0 +1,32 @@
+{
+  "unsafe": [
+    {
+      "name": "only until the restart",
+      "fails": [
+        "second"
+      ],
+      "run": [
+        "sudo ip addr add 192.168.50.{second}/24 dev enp2s0"
+      ]
+    },
+    {
+      "name": "replaced instead of added",
+      "fails": [
+        "first"
+      ],
+      "run": [
+        "sudo nmcli con mod {name} ipv4.addresses 192.168.50.{second}/24",
+        "sudo nmcli con up {name}"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "both in one list",
+      "run": [
+        "sudo nmcli con mod {name} ipv4.addresses 192.168.50.{first}/24,192.168.50.{second}/24",
+        "sudo nmcli con up {name}"
+      ]
+    }
+  ]
+}

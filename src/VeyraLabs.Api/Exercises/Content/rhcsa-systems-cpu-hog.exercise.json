@@ -44,7 +44,7 @@
     {
       "id": "off",
       "type": "rhcsa_system_unit_off",
-      "label": "{name} is stopped and stays stopped after a restart", "ifNotMet": "Stopping is for now only. systemctl is-enabled shows whether it comes back at the next start.",
+      "label": "{name} is stopped and stays stopped after a restart", "ifNotMet": "Stopping is for now only. `systemctl is-enabled` shows whether it comes back at the next start.",
       "args": {
         "unit": "{name}.service"
       }
@@ -52,7 +52,7 @@
     {
       "id": "named",
       "type": "rhcsa_system_file_has",
-      "label": "/root/hog.txt names the program", "ifNotMet": "sudo cat /root/hog.txt. It should hold the program's name as ps shows it.",
+      "label": "/root/hog.txt names the program", "ifNotMet": "`sudo cat /root/hog.txt`. It should hold the program's name as `ps` shows it.",
       "args": {
         "path": "/root/hog.txt",
         "text": "{name}"
@@ -74,15 +74,15 @@
   ],
   "hints": [
     "Which program is at the top when the list is sorted by processor use?",
-    "top, or ps aux --sort=-%cpu | head, shows it. Then find out what starts it: systemctl status NAME.",
+    "top, or `ps aux --sort=-%cpu | head`, shows it. Then find out what starts it: `systemctl status NAME`.",
     "It is a service called {name}. Killing the process is not enough, because it starts again at boot. Disable the service.",
     "sudo systemctl disable --now {name} && echo {name} | sudo tee /root/hog.txt"
   ],
   "rootCause": "A service called {name} ran an endless loop and was enabled, so it started at every boot.",
   "takeaways": [
-    "ps aux --sort=-%cpu and top show what is using the processor.",
+    "`ps aux --sort=-%cpu` and top show what is using the processor.",
     "If a service started the process, stop and disable the service.",
-    "Prove it: how do you know it will not be back after a restart? systemctl is-enabled, systemctl is-active, then ps aux --sort=-%cpu."
+    "Prove it: how do you know it will not be back after a restart? `systemctl is-enabled`, `systemctl is-active`, then `ps aux --sort=-%cpu`."
   ],
   "cause": "A service was running an endless loop",
   "causeOthers": [

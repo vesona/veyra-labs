@@ -19,7 +19,7 @@
       ]
     },
     {
-      "title": "An indirect map",
+      "title": "An indirect map", "figure": "autofs",
       "text": [
         "A master line is `/parent /etc/auto.name`. Each map line is `key [-options] server:/path`, and the folder appears as `/parent/key`. The keys do not show in `ls /parent` until they are used. Go to the full path and it mounts.",
         "`--timeout=60` after the map name unmounts after 60 idle seconds; the default in `/etc/autofs.conf` here is 300. After a change to the master map, run `sudo systemctl restart autofs`."
@@ -129,5 +129,5 @@
       "why": "automount -m dumps the loaded maps."
     }
   ],
-  "practice": ["rhcsa-network-autofs-direct", "rhcsa-network-autofs-home"]
+  "practice": ["rhcsa-network-autofs-first", "rhcsa-network-autofs-direct", "rhcsa-network-autofs-home"]
 }

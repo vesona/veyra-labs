@@ -1,0 +1,26 @@
+{
+  "unsafe": [
+    {
+      "name": "a second group",
+      "fails": [
+        "renamed"
+      ],
+      "run": [
+        "sudo groupadd -g 3500 {new}",
+        "sudo groupdel {temp}",
+        "sudo usermod -G {new} {user}"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "two changes and a new list",
+      "run": [
+        "sudo groupmod --new-name {new} {old}",
+        "sudo groupmod --gid 3500 {new}",
+        "sudo groupdel {temp}",
+        "sudo usermod -G {new} {user}"
+      ]
+    }
+  ]
+}

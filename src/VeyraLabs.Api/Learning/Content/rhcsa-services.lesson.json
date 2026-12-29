@@ -26,7 +26,7 @@
       ]
     },
     {
-      "title": "Now and at boot are separate",
+      "title": "Now and at boot are separate", "demo": "service",
       "text": [
         "`start`, `stop` and `restart` act **now**. `enable` and `disable` act on **boot** by making or removing a link. Neither does the other. `enable --now` does both, and so does `disable --now`. `reload` asks a service to reread its settings without stopping, if it supports that; `reload-or-restart` falls back to a restart.",
         "**The exam trap:** a service you only started is stopped again after a reboot, and you lose the points. Check both words before you move on. For a network service also open the firewall, which the firewalld lessons cover."
@@ -55,6 +55,25 @@
           "command": "sudo systemctl mask ticker\nsudo systemctl stop ticker\nsudo systemctl start ticker",
           "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nFailed to start ticker.service: Unit ticker.service is masked.",
           "note": "Stronger than disable."
+        }
+      ]
+    },
+    {
+      "title": "A service of your own",
+      "text": [
+        "Any program can become a service. Write a file ending in `.service` in `/etc/systemd/system`, run `sudo systemctl daemon-reload`, then enable and start it.",
+        "`ExecStart=` is the program, with its full path. `User=` names the account it runs as; without that line it runs as root. Give a job only the rights it needs. `WantedBy=multi-user.target` under `[Install]` is what `enable` uses: without an `[Install]` part, the service cannot be set to start with the server."
+      ],
+      "walk": [
+        {
+          "command": "systemctl cat greeter.service",
+          "output": "# /etc/systemd/system/greeter.service\n[Unit]\nDescription=Greeter\n\n[Service]\nExecStart=/usr/bin/sleep infinity\nUser=student\n\n[Install]\nWantedBy=multi-user.target",
+          "note": "`sleep` stands in for a real program here."
+        },
+        {
+          "command": "sudo systemctl daemon-reload\nsudo systemctl enable --now greeter\nps -o user,cmd -C sleep",
+          "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/greeter.service' → '/etc/systemd/system/greeter.service'.\nUSER     CMD\nstudent  /usr/bin/sleep infinity",
+          "note": "It runs as `student`, not as root."
         }
       ]
     },
@@ -130,5 +149,5 @@
       "why": "Stop acts on the present. The boot setting did not change."
     }
   ],
-  "practice": ["rhcsa-systems-cpu-hog", "rhcsa-systems-journal-errors"]
+  "practice": ["rhcsa-deploy-first-service", "rhcsa-systems-cpu-hog", "rhcsa-systems-journal-errors"]
 }

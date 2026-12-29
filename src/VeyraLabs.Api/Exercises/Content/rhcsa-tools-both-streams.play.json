@@ -1,0 +1,45 @@
+{
+  "unsafe": [
+    {
+      "name": "everything in one file",
+      "fails": [
+        "results",
+        "warnings"
+      ],
+      "run": [
+        "sudo sh -c '/usr/local/bin/{name} > /root/results.txt 2>&1'"
+      ]
+    },
+    {
+      "name": "the program not found by sudo",
+      "fails": [
+        "results",
+        "warnings"
+      ],
+      "run": [
+        "sudo sh -c '{name} > /root/results.txt 2> /root/warnings.txt'"
+      ]
+    },
+    {
+      "name": "the log overwritten",
+      "fails": [
+        "older"
+      ],
+      "run": [
+        "sudo sh -c '/usr/local/bin/{name} > /root/results.txt 2> /root/warnings.txt'",
+        "sudo sh -c '/usr/local/bin/{name} > /root/{name}.log 2>&1'"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "a root shell",
+      "run": [
+        "sudo -i",
+        "/usr/local/bin/{name} > results.txt 2> warnings.txt",
+        "/usr/local/bin/{name} &>> {name}.log",
+        "exit"
+      ]
+    }
+  ]
+}

@@ -20,34 +20,32 @@ public sealed partial class AttemptService
     public static bool IsRhcsaTask(ExerciseDefinition? exercise) => exercise is { Category: "RHCSA", Exam: null };
 
     /// <summary>Whether the app has shown this attempt its own solution: the last hint, or a walkthrough.</summary>
-    private bool AnswerShown(AttemptRecord a, ExerciseDefinition exercise) =>
-        a.Hints >= exercise.Hints.Length || store.Events(a.Id).Any(e => e.Action == Walkthroughs.Started);
+    private bool AnswerShown(AttemptRecord a, ExerciseDefinition exercise, Helped? helped = null) =>
+        a.Hints >= exercise.Hints.Length
+        || (helped is null ? store.Events(a.Id).Any(e => e.Action == Walkthroughs.Started) : helped.ByWalkthrough.Contains(a.Id));
+
+    // The attempts that had help, read once for a page about all of them. Without it, each attempt is asked about on its own.
+    private sealed record Helped(HashSet<string> ByWalkthrough, HashSet<string> ByTutor);
 
     // Failed, given up after trying, or answered by the app. Solving it without the answer clears the mark.
-    private bool Missed(AttemptRecord a, ExerciseDefinition exercise) => a.Status switch
+    private bool Missed(AttemptRecord a, ExerciseDefinition exercise, Helped? helped = null) => a.Status switch
     {
-        "completed" => !a.Resolved || AnswerShown(a, exercise),
+        "completed" => !a.Resolved || AnswerShown(a, exercise, helped),
         "walked" => true,
-        "abandoned" => AnswerShown(a, exercise) || store.Steps(a.Id).Length >= CommandsBeforeAi,
+        "abandoned" => AnswerShown(a, exercise, helped) || store.Steps(a.Id).Length >= CommandsBeforeAi,
         _ => false,
     };
 
     /// <summary>Another go at a task that was missed the last time it was worked.</summary>
     private bool IsBlindRetry(AttemptRecord attempt) =>
-        library.Find(attempt.ExerciseId) is { } exercise && MissedLast(exercise, attempt);
+        MissedLast(attempt.ExerciseId, store.AttemptsAt(attempt.ExerciseId).Where(a => a.Id != attempt.Id && a.StartedAt < attempt.StartedAt));
 
-    /// <summary>Whether the next go at a task would be blind, for a list of the tasks due for a retry.</summary>
-    public bool NextGoIsBlind(string exerciseId) => library.Find(exerciseId) is { } exercise && MissedLast(exercise, null);
-
-    // The newest go that counts, before the given one if there is one.
-    private bool MissedLast(ExerciseDefinition exercise, AttemptRecord? before)
+    // Whether the newest go that counts was missed. An attempt given up before trying does not count.
+    private bool MissedLast(string exerciseId, IEnumerable<AttemptRecord> goes, Helped? helped = null)
     {
-        if (!IsRhcsaTask(exercise)) return false;
-        var last = store.Attempts()
-            .Where(a => a.ExerciseId == exercise.Id && (before is null || a.Id != before.Id && a.StartedAt < before.StartedAt)
-                        && (a.Status is "completed" or "walked" || Missed(a, exercise)))
-            .MaxBy(a => a.StartedAt);
-        return last is not null && Missed(last, exercise);
+        if (library.Find(exerciseId) is not { } exercise || !IsRhcsaTask(exercise)) return false;
+        var last = goes.Where(a => a.Status is "completed" or "walked" || Missed(a, exercise, helped)).MaxBy(a => a.StartedAt);
+        return last is not null && Missed(last, exercise, helped);
     }
 
     // A command or two of their own, or a look at the documentation, before asking.
@@ -70,7 +68,7 @@ public sealed partial class AttemptService
             return new("AI: Concept", 0, false, "");
 
         // The answer of a finished attempt is also the answer of one that is open again.
-        var open = Open(attempt) ? attempt : store.Attempts().FirstOrDefault(a => a.ExerciseId == attempt.ExerciseId && Open(a));
+        var open = Open(attempt) ? attempt : store.OpenAttempts().FirstOrDefault(a => a.ExerciseId == attempt.ExerciseId);
         if (open is null) return new("AI: Debrief", 0, false, "");
         if (IsBlindRetry(open)) return new("AI: Locked (Blind Retry)", 0, true, RetryWhy);
         if (open.Id != attempt.Id) return new("AI: Locked (task open again)", 0, true, "This task is open again, so its review waits until you finish it.");
@@ -90,7 +88,7 @@ public sealed partial class AttemptService
     {
         if (ModeOf(attemptId) is { Locked: true } mode) throw new LabException(mode.Why, 409);
         // With no task named, a blind retry somewhere still counts: the question could be about it.
-        if (string.IsNullOrEmpty(attemptId) && store.Attempts().Any(a => Open(a) && IsBlindRetry(a)))
+        if (string.IsNullOrEmpty(attemptId) && store.OpenAttempts().Any(IsBlindRetry))
             throw new LabException("A blind retry is open. Finish it or give it up first.", 409);
     }
 

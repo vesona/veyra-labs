@@ -1,0 +1,43 @@
+{
+  "unsafe": [
+    {
+      "name": "still in fstab",
+      "fails": [
+        "auto"
+      ],
+      "run": [
+        "sudo dnf install -y autofs",
+        "echo '/- /etc/auto.direct' | sudo tee /etc/auto.master.d/direct.autofs",
+        "echo '/mnt/{share} -rw serverb:/shares/{share}' | sudo tee /etc/auto.direct",
+        "sudo systemctl enable --now autofs"
+      ]
+    },
+    {
+      "name": "not enabled",
+      "fails": [
+        "auto"
+      ],
+      "run": [
+        "sudo umount /mnt/{share}",
+        "sudo sed -i '/\\/mnt\\/{share} /d' /etc/fstab",
+        "sudo dnf install -y autofs",
+        "echo '/- /etc/auto.direct' | sudo tee /etc/auto.master.d/direct.autofs",
+        "echo '/mnt/{share} -rw serverb:/shares/{share}' | sudo tee /etc/auto.direct",
+        "sudo systemctl start autofs"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "a line in auto.master",
+      "run": [
+        "sudo umount /mnt/{share}",
+        "sudo sed -i '/\\/mnt\\/{share} /d' /etc/fstab",
+        "sudo dnf install -y autofs",
+        "echo '/- /etc/auto.shares' | sudo tee -a /etc/auto.master",
+        "echo '/mnt/{share} serverb:/shares/{share}' | sudo tee /etc/auto.shares",
+        "sudo systemctl enable --now autofs"
+      ]
+    }
+  ]
+}

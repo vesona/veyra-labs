@@ -36,7 +36,7 @@
     {
       "id": "mounted",
       "type": "rhcsa_network_mounted",
-      "label": "serverb:/shares/{share} is mounted on /mnt/{share} after a restart", "ifNotMet": "findmnt with the folder shows what is mounted there now. In /etc/fstab the source is server:/path, then the folder and the type nfs. Test with sudo mount -a.",
+      "label": "serverb:/shares/{share} is mounted on /mnt/{share} after a restart", "ifNotMet": "`findmnt` with the folder shows what is mounted there now. In `/etc/fstab` the source is server:/path, then the folder and the type nfs. Test with `sudo mount -a`.",
       "args": {
         "target": "/mnt/{share}",
         "source": "serverb:/shares/{share}"
@@ -45,7 +45,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own. Check the lines in /etc/fstab with sudo findmnt --verify.",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own. Check the lines in `/etc/fstab` with `sudo findmnt --verify`.",
       "collateral": true
     }
   ],
@@ -55,13 +55,13 @@
   "hints": [
     "NFS shares a folder over the network. Mounting it by hand does not last past a restart.",
     "The file that lists what is mounted at boot takes network shares too.",
-    "In /etc/fstab the source is server:/path and the type is nfs.",
+    "In `/etc/fstab` the source is server:/path and the type is nfs.",
     "sudo mkdir /mnt/{share}; echo 'serverb:/shares/{share} /mnt/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab; sudo mount -a"
   ],
   "rootCause": "Nothing was broken.",
   "takeaways": [
-    "Test an fstab line with mount -a before you restart.",
-    "Prove it: how do you know it mounts at boot? findmnt --verify, mount -a, findmnt /mnt/{share}, then reboot."
+    "Test an fstab line with `mount -a` before you restart.",
+    "Prove it: how do you know it mounts at boot? `findmnt --verify`, `mount -a`, `findmnt /mnt/{share}`, then reboot."
   ],
   "cause": "A share mounted at boot",
   "solution": [

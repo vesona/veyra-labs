@@ -39,7 +39,7 @@
     {
       "id": "auto",
       "type": "rhcsa_network_automounted",
-      "label": "/data/{share} mounts itself when used, after a restart", "ifNotMet": "Use the path, for example with ls, then look at findmnt. systemctl status autofs and sudo journalctl -u autofs show what the service did, and systemctl is-enabled autofs whether it starts at boot. The file in /etc/auto.master.d must end in .autofs, and it is read when autofs restarts. The master map line for a direct map starts with /-.",
+      "label": "/data/{share} mounts itself when used, after a restart", "ifNotMet": "Use the path, for example with `ls`, then look at `findmnt`. `systemctl status autofs` and `sudo journalctl -u autofs` show what the service did, and `systemctl is-enabled autofs` whether it starts at boot. The file in `/etc/auto.master.d` must end in .autofs, and it is read when autofs restarts. The master map line for a direct map starts with `/-`.",
       "args": {
         "target": "/data/{share}",
         "source": "serverb:/shares/{share}"
@@ -48,7 +48,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own. Check the lines in /etc/fstab with sudo findmnt --verify.",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own. Check the lines in `/etc/fstab` with `sudo findmnt --verify`.",
       "collateral": true
     }
   ],
@@ -57,14 +57,14 @@
   ],
   "hints": [
     "autofs mounts a shared folder only when someone uses it. A master map says which folders it watches, and a map says what goes there.",
-    "A map for a full path is a direct map, and the master map names it with /-.",
-    "Files ending .autofs in /etc/auto.master.d are part of the master map. The service must be enabled.",
+    "A map for a full path is a direct map, and the master map names it with `/-`.",
+    "Files ending .autofs in `/etc/auto.master.d` are part of the master map. The service must be enabled.",
     "echo '/- /etc/auto.data' | sudo tee /etc/auto.master.d/data.autofs; echo '/data/{share} -rw serverb:/shares/{share}' | sudo tee /etc/auto.data; sudo systemctl enable --now autofs"
   ],
   "rootCause": "Nothing was broken.",
   "takeaways": [
     "autofs makes the folder of a direct map itself.",
-    "Prove it: how do you know it mounts on use? ls /data/{share}, then findmnt /data/{share}; reboot and do it again."
+    "Prove it: how do you know it mounts on use? `ls /data/{share}`, then `findmnt /data/{share}`; reboot and do it again."
   ],
   "cause": "A direct map",
   "solution": [

@@ -66,13 +66,13 @@
         "hour": "{h}",
         "days": "1-5"
       },
-      "ifNotMet": "List the table of the right user with sudo crontab -u and -l. Check each of the five fields, and the path of the script."
+      "ifNotMet": "List the table of the right user with `sudo crontab -u` and `-l`. Check each of the five fields, and the path of the script."
     },
     {
       "id": "kept",
       "type": "rhcsa_system_cron_line",
       "label": "{user}'s cleanup job is still there",
-      "ifNotMet": "An old job is gone. crontab followed by a file or - replaces the whole table. Use -e to add a line.",
+      "ifNotMet": "An old job is gone. `crontab` followed by a file or - replaces the whole table. Use `-e` to add a line.",
       "args": {
         "user": "{user}",
         "path": "/usr/bin/find"
@@ -86,15 +86,15 @@
   ],
   "hints": [
     "cron is the tool for work that repeats on a timetable.",
-    "sudo crontab -u {user} -e edits that user's table. The five fields are minute, hour, day of month, month and day of week.",
+    "`sudo crontab -u {user} -e` edits that user's table. The five fields are minute, hour, day of month, month and day of week.",
     "Monday to Friday is 1-5 in the last field.",
     "Add this line with sudo crontab -u {user} -e: {m} {h} * * 1-5 /usr/local/bin/{name}"
   ],
   "rootCause": "No job had been scheduled for the script.",
   "takeaways": [
     "The five fields are minute, hour, day of month, month, day of week.",
-    "crontab -u USER needs root.",
-    "Prove it: how do you know it will run after a restart? sudo crontab -u USER -l, and systemctl is-enabled crond."
+    "`crontab -u USER` needs root.",
+    "Prove it: how do you know it will run after a restart? `sudo crontab -u USER -l`, and `systemctl is-enabled crond`."
   ],
   "cause": "No scheduled job existed for the script",
   "causeOthers": [

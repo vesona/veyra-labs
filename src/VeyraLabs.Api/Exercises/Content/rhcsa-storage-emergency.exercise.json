@@ -37,23 +37,23 @@
     {
       "id": "boots",
       "type": "rhcsa_storage_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. findmnt --verify checks /etc/fstab, and journalctl -xb shows what the start waited for."
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. `findmnt --verify` checks `/etc/fstab`, and `journalctl -xb` shows what the start waited for."
     }
   ],
   "learningObjectives": [
     "Repair a start that stopped on /etc/fstab"
   ],
   "hints": [
-    "The boot messages say what it waited for. journalctl -xb shows them.",
-    "Every line in /etc/fstab must be mountable at start, unless it says otherwise.",
-    "findmnt --verify points at the bad line. Either remove it or add nofail to its options.",
+    "The boot messages say what it waited for. `journalctl -xb` shows them.",
+    "Every line in `/etc/fstab` must be mountable at start, unless it says otherwise.",
+    "`findmnt --verify` points at the bad line. Either remove it or add nofail to its options.",
     "Delete the /{folder} line from /etc/fstab (or give it the option nofail), then systemctl reboot. If the file is read-only, run mount -o remount,rw / first."
   ],
-  "rootCause": "A line in /etc/fstab named a device that does not exist. Without nofail, the start stops there.",
+  "rootCause": "A line in `/etc/fstab` named a device that does not exist. Without nofail, the start stops there.",
   "takeaways": [
-    "Test fstab with mount -a before you restart.",
+    "Test fstab with `mount -a` before you restart.",
     "nofail lets a start go on when a disk is missing.",
-    "Prove it: how do you know the next start will work before you try it? findmnt --verify and mount -a. After editing /etc/fstab, run systemctl daemon-reload."
+    "Prove it: how do you know the next start will work before you try it? `findmnt --verify` and `mount -a`. After editing `/etc/fstab`, run `systemctl daemon-reload`."
   ],
   "cause": "The server stops in emergency mode",
   "solution": [

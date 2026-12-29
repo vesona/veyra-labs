@@ -15,13 +15,13 @@ public sealed partial class AttemptService
     private const string NoHelp = "There is no help during a mock exam. Hand it in first.";
 
     /// <summary>When a running exam's time is up. Null for anything that is not an exam.</summary>
-    public DateTimeOffset? ExamEnds(string id) =>
-        store.FindAttempt(id) is { } attempt && library.Find(attempt.ExerciseId)?.Exam is { } exam
-            ? attempt.StartedAt.AddMinutes(exam.Minutes) : null;
+    public DateTimeOffset? ExamEnds(string id) => store.FindAttempt(id) is { } attempt ? ExamEnds(attempt) : null;
+
+    private DateTimeOffset? ExamEnds(AttemptRecord attempt) =>
+        library.Find(attempt.ExerciseId)?.Exam is { } exam ? attempt.StartedAt.AddMinutes(exam.Minutes) : null;
 
     /// <summary>Whether any mock exam is running, so that nothing else in the app gives help meanwhile.</summary>
-    public bool ExamRunning() => store.Attempts().Any(a => a.Status == "active" && library.Find(a.ExerciseId)?.Exam is not null
-        && DateTimeOffset.UtcNow < ExamEnds(a.Id));
+    public bool ExamRunning() => store.OpenAttempts().Any(a => a.Status == "active" && DateTimeOffset.UtcNow < ExamEnds(a));
 
     /// <summary>Refuses help while a mock exam runs.</summary>
     public void RefuseDuringExam()

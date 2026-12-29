@@ -1,0 +1,125 @@
+{
+  "id": "rhcsa-deploy-service-states",
+  "os": "rocky",
+  "version": 1,
+  "title": "Three services, three states",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "systemd",
+    "services"
+  ],
+  "variables": {
+    "keep": [
+      "order-feed",
+      "stock-sync",
+      "mail-queue"
+    ],
+    "old": [
+      "fax-bridge",
+      "tape-rotate",
+      "ftp-mirror"
+    ],
+    "risky": [
+      "bulk-purge",
+      "auto-wipe",
+      "raw-export"
+    ]
+  },
+  "lessons": ["rhcsa-services"],
+  "ticket": "Sort out three services on servera. {keep} must be running now and after every restart. {old} is retired: it must not be running and must not start at boot. {risky} must be impossible to start at all, even by hand, until somebody deliberately allows it again.",
+  "operations": [
+    {
+      "op": "rhcsa_system_program",
+      "args": {
+        "name": "{keep}",
+        "kind": "worker"
+      }
+    },
+    {
+      "op": "rhcsa_depth_unit_off",
+      "args": {
+        "unit": "{keep}.service"
+      }
+    },
+    {
+      "op": "rhcsa_system_program",
+      "args": {
+        "name": "{old}",
+        "kind": "worker"
+      }
+    },
+    {
+      "op": "rhcsa_depth_vendor_unit",
+      "args": {
+        "name": "{risky}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "keep",
+      "type": "rhcsa_system_unit_on",
+      "label": "{keep} is running and starts at boot",
+      "args": {
+        "unit": "{keep}.service"
+      }
+    },
+    {
+      "id": "old",
+      "type": "rhcsa_system_unit_off",
+      "label": "{old} is stopped and does not start at boot",
+      "args": {
+        "unit": "{old}.service"
+      }
+    },
+    {
+      "id": "risky",
+      "type": "rhcsa_depth_unit_masked",
+      "label": "{risky} cannot be started, not even by hand",
+      "args": {
+        "unit": "{risky}.service"
+      }
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Start and enable services",
+    "Stop, disable and mask services"
+  ],
+  "hints": [
+    "Running now and starting at boot are two separate settings.",
+    "`systemctl` has one word for each: start, stop, enable and disable. Another one blocks a unit completely. Read `man systemctl`.",
+    "enable `--now` and disable `--now` change both settings at once. mask makes a unit impossible to start.",
+    "sudo systemctl enable --now {keep}; sudo systemctl disable --now {old}; sudo systemctl mask {risky}"
+  ],
+  "rootCause": "One service was not enabled, a retired one still ran, and a third could still be started.",
+  "takeaways": [
+    "A disabled service can still be started by hand or by another unit. A masked one cannot.",
+    "`systemctl unmask` undoes a mask. It does not enable or start anything.",
+    "Prove it: how do you know each service is in its state? `systemctl is-active` and `systemctl is-enabled`, for all three."
+  ],
+  "cause": "Each service was in the wrong state",
+  "causeOthers": [
+    "The unit files were missing",
+    "The default target was wrong",
+    "The services ran as the wrong user"
+  ],
+  "solution": [
+    "sudo systemctl enable --now {keep}",
+    "sudo systemctl disable --now {old}",
+    "sudo systemctl mask {risky}"
+  ]
+}

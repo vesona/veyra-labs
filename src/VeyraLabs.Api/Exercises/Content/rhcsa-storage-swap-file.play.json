@@ -1,0 +1,39 @@
+{
+  "fix": [
+    {
+      "name": "fallocate, and permissions last",
+      "run": [
+        "sudo fallocate -l {mib}M /{file}",
+        "sudo mkswap /{file}",
+        "sudo chmod 0600 /{file}",
+        "echo '/{file} swap swap defaults 0 0' | sudo tee -a /etc/fstab"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "only until the restart",
+      "fails": [
+        "swap"
+      ],
+      "run": [
+        "sudo dd if=/dev/zero of=/{file} bs=1M count={mib}",
+        "sudo chmod 600 /{file}",
+        "sudo mkswap /{file}",
+        "sudo swapon /{file}"
+      ]
+    },
+    {
+      "name": "everyone can read it",
+      "fails": [
+        "private"
+      ],
+      "run": [
+        "sudo dd if=/dev/zero of=/{file} bs=1M count={mib}",
+        "sudo mkswap /{file}",
+        "echo '/{file} none swap defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo swapon -a"
+      ]
+    }
+  ]
+}

@@ -18,6 +18,10 @@ function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dash
   const step = dashboard?.path?.step
   const instead = dashboard?.path?.instead
   const next = dashboard?.next
+  // The RHCSA study plan has an order of its own, so only its next task is suggested.
+  const planned = [step, instead].find((s) => s?.kind === 'problem' && s.id.startsWith('rhcsa-'))
+  const task = planned && all.find((e) => e.id === planned.id && !e.solved)
+  if (planned && task) return [{ exercise: task, why: planned.why }]
   // Apart from what the path names, a problem is only suggested once a lesson behind it has been passed.
   const ready = (id: string) => {
     const behind = lessons.filter((l) => l.practice.includes(id))

@@ -1,0 +1,63 @@
+{
+  "id": "rhcsa-scripts-size-report",
+  "os": "rocky",
+  "version": 1,
+  "title": "A script that sorts files by size",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 18,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "shell scripts",
+    "loops",
+    "conditions"
+  ],
+  "lessons": ["rhcsa-script-loops", "rhcsa-script-basics"],
+  "ticket": "Write the script /usr/local/bin/sizecheck and make it executable. For each path given to it, in order, it prints one line \"NAME: large\" if the file is bigger than 1024 bytes, \"NAME: small\" if it is not, and \"NAME: missing\" if there is no such file. NAME is the file name without its folders. Run with no argument, it prints nothing on standard output and exits with status 1.",
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "script",
+      "type": "rhcsa_depth_script_args",
+      "label": "sizecheck reports each file and fails without one",
+      "args": {
+        "path": "/usr/local/bin/sizecheck"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Loop over script arguments",
+    "Test files and compare numbers"
+  ],
+  "hints": [
+    "The script has to work for any number of paths.",
+    "You need a test for no arguments, a loop over all of them, a test that the file exists, and its size.",
+    "`$#` counts the arguments, \"$@\" is all of them, basename drops the folders and `stat -c %s` gives the size.",
+    "if [ $# -eq 0 ]; then exit 1; fi; for f in \"$@\"; do n=$(basename \"$f\"); if [ ! -f \"$f\" ]; then echo \"$n: missing\"; elif [ $(stat -c %s \"$f\") -gt 1024 ]; then echo \"$n: large\"; else echo \"$n: small\"; fi; done"
+  ],
+  "rootCause": "The job had to be a script that handles any list of files.",
+  "takeaways": [
+    "Keep \"$@\" and \"$f\" in quotes, or a name with a space breaks.",
+    "Test your script with one file of each kind, and with none.",
+    "Prove it: how do you know the exit status is right? Run it with no argument, then `echo $?`."
+  ],
+  "cause": "The script did not exist",
+  "causeOthers": [
+    "The files were too large",
+    "The shell was wrong",
+    "The PATH was empty"
+  ],
+  "solution": [
+    "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then exit 1; fi\\nfor f in \"$@\"; do\\n  n=$(basename \"$f\")\\n  if [ ! -f \"$f\" ]; then echo \"$n: missing\"\\n  elif [ $(stat -c %%s \"$f\") -gt 1024 ]; then echo \"$n: large\"\\n  else echo \"$n: small\"\\n  fi\\ndone\\n' | sudo tee /usr/local/bin/sizecheck",
+    "sudo chmod +x /usr/local/bin/sizecheck"
+  ]
+}

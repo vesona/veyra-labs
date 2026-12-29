@@ -47,6 +47,13 @@
       }
     },
     {
+      "op": "rhcsa_software_package",
+      "args": {
+        "name": "tuned",
+        "state": "present"
+      }
+    },
+    {
       "op": "rhcsa_software_offline",
       "args": {}
     },
@@ -62,7 +69,7 @@
       "id": "baseos",
       "type": "rhcsa_software_repo",
       "label": "The BaseOS repository works and checks signatures",
-      "ifNotMet": "dnf repolist and dnf repoinfo show what dnf reads. Read the first error dnf gives, and compare each line of the file with what is really there.",
+      "ifNotMet": "`dnf repolist` and `dnf repoinfo` show what `dnf` reads. Read the first error `dnf` gives, and compare each line of the file with what is really there.",
       "args": {
         "url": "file:///mnt/disc/BaseOS",
         "gpg": "yes"
@@ -72,7 +79,7 @@
       "id": "appstream",
       "type": "rhcsa_software_repo",
       "label": "The AppStream repository works and checks signatures",
-      "ifNotMet": "dnf repolist and dnf repoinfo show what dnf reads. Read the first error dnf gives, and compare each line of the file with what is really there.",
+      "ifNotMet": "`dnf repolist` and `dnf repoinfo` show what `dnf` reads. Read the first error `dnf` gives, and compare each line of the file with what is really there.",
       "args": {
         "url": "file:///mnt/disc/AppStream",
         "gpg": "yes"
@@ -82,7 +89,7 @@
       "id": "zsh",
       "type": "rhcsa_software_installed",
       "label": "zsh is installed",
-      "ifNotMet": "rpm -q with the package name says whether it is installed.",
+      "ifNotMet": "`rpm -q` with the package name says whether it is installed.",
       "args": {
         "name": "zsh"
       }
@@ -91,7 +98,7 @@
       "id": "wget",
       "type": "rhcsa_software_installed",
       "label": "wget is installed",
-      "ifNotMet": "rpm -q with the package name says whether it is installed.",
+      "ifNotMet": "`rpm -q` with the package name says whether it is installed.",
       "args": {
         "name": "wget"
       }
@@ -104,7 +111,7 @@
         "name": "{group}",
         "gid": "{gid}"
       },
-      "ifNotMet": "getent group shows the name and ID."
+      "ifNotMet": "`getent group` shows the name and ID."
     },
     {
       "id": "account",
@@ -114,7 +121,7 @@
         "name": "{who}",
         "uid": "{uid}"
       },
-      "ifNotMet": "getent passwd shows the ID, home and shell."
+      "ifNotMet": "`getent passwd` shows the ID, home and shell."
     },
     {
       "id": "member",
@@ -124,7 +131,7 @@
         "user": "{who}",
         "group": "{group}"
       },
-      "ifNotMet": "id with the user name shows all groups. A change to the group list takes effect at the next login."
+      "ifNotMet": "`id` with the user name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "shell",
@@ -134,7 +141,7 @@
         "user": "{who}",
         "name": "zsh"
       },
-      "ifNotMet": "getent passwd shows the shell. It must be listed in /etc/shells."
+      "ifNotMet": "`getent passwd` shows the shell. It must be listed in `/etc/shells`."
     },
     {
       "id": "password",
@@ -144,7 +151,7 @@
         "user": "{who}",
         "password": "{password}"
       },
-      "ifNotMet": "su - {who} asks for the password, so you can try it."
+      "ifNotMet": "`su - {who}` asks for the password, so you can try it."
     },
     {
       "id": "change",
@@ -153,7 +160,7 @@
       "args": {
         "user": "{who}"
       },
-      "ifNotMet": "sudo chage -l shows whether a change is required."
+      "ifNotMet": "`sudo chage -l` shows whether a change is required."
     },
     {
       "id": "folder",
@@ -164,7 +171,7 @@
         "group": "{group}",
         "member": "{who}"
       },
-      "ifNotMet": "ls -ld shows the owner, group and mode. The setgid bit shows as s in the group's place."
+      "ifNotMet": "`ls -ld` shows the owner, group and mode. The setgid bit shows as s in the group's place."
     },
     {
       "id": "sudo",
@@ -175,7 +182,7 @@
         "command": "/usr/sbin/tuned-adm",
         "nopasswd": "yes"
       },
-      "ifNotMet": "sudo -l -U {who} lists what {who} may run."
+      "ifNotMet": "`sudo -l -U {who}` lists what {who} may run."
     },
     {
       "id": "shellroot",
@@ -186,13 +193,13 @@
         "command": "/usr/bin/bash",
         "allowed": "no"
       },
-      "ifNotMet": "sudo -l -U {who} should list only the one command."
+      "ifNotMet": "`sudo -l -U {who}` should list only the one command."
     },
     {
       "id": "sudoers",
       "type": "rhcsa_accounts_sudoers",
       "label": "The sudo rules have no mistakes and safe file permissions",
-      "ifNotMet": "sudo visudo -c checks the rules and file permissions.",
+      "ifNotMet": "`sudo visudo -c` checks the rules and file permissions.",
       "args": {},
       "collateral": true
     },
@@ -200,7 +207,7 @@
       "id": "global",
       "type": "rhcsa_software_gpg_global",
       "label": "Signature checking is still on for the whole system",
-      "ifNotMet": "/etc/dnf/dnf.conf and every .repo file should keep checking signatures.",
+      "ifNotMet": "`/etc/dnf/dnf.conf` and every .repo file should keep checking signatures.",
       "args": {},
       "collateral": true
     }
@@ -212,14 +219,15 @@
   "hints": [
     "The order matters: what has to work before anything can be installed?",
     "Read the package tool's errors one at a time. Then group, account, password, folder and sudo rule.",
-    "Correct the folder name, the key name, enabled and the key file in lab.repo. The shared folder needs the setgid bit. The sudo rule goes in its own file in /etc/sudoers.d.",
+    "Correct the folder name, the key name, enabled and the key file in `lab.repo`. The shared folder needs the setgid bit. The sudo rule goes in its own file in `/etc/sudoers.d`.",
     "After the repository and packages: groupadd -g {gid} {group}; useradd -u {uid} -G {group} -s /bin/zsh {who}; chpasswd; chage -d 0 {who}; mkdir, chgrp and chmod 2770; a one-line file in /etc/sudoers.d."
   ],
   "rootCause": "The repository file had several mistakes, and nothing for {who} had been set up.",
+  "lessons": ["rhcsa-repositories", "rhcsa-users", "rhcsa-special-permissions", "rhcsa-sudo"],
   "takeaways": [
-    "Set the password before forcing a change with chage -d 0.",
+    "Set the password before forcing a change with `chage -d 0`.",
     "A sudo rule should name the one command that is needed, with its full path.",
-    "Prove it: how do you know it is all there for {who}'s first day? dnf repolist, id {who}, getent passwd {who}, chage -l {who}, ls -ld /srv/{group} and sudo -l -U {who}."
+    "Prove it: how do you know it is all there for {who}'s first day? `dnf repolist`, `id {who}`, `getent passwd {who}`, `chage -l {who}`, `ls -ld /srv/{group}` and `sudo -l -U {who}`."
   ],
   "cause": "A broken repository file, and an account still to be made",
   "causeOthers": [

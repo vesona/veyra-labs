@@ -1,0 +1,134 @@
+{
+  "id": "rhcsa-storage-add-partition",
+  "os": "rocky",
+  "version": 1,
+  "title": "Room left on a used disk",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 14,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage",
+    "partitions"
+  ],
+  "variables": {
+    "mib|min|max": [
+      "700|690|710",
+      "900|890|910",
+      "500|490|510"
+    ],
+    "fs": [
+      "xfs",
+      "ext4",
+      "ext4"
+    ],
+    "name": [
+      "exports",
+      "samples",
+      "drafts"
+    ]
+  },
+  "lessons": ["rhcsa-partitions", "rhcsa-filesystems", "rocky-mounts"],
+  "ticket": "/dev/vdb already carries /data, and there is free space behind it. Add one partition of {mib} MiB in that space, put an {fs} file system on it, and mount it on /srv/{name} by UUID, after every restart. /data must not be harmed.",
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "1024",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "600",
+        "fs": "xfs",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "size",
+      "type": "rhcsa_storage_partition",
+      "label": "vdb has a new partition of {mib} MiB",
+      "args": {
+        "disk": "vdb",
+        "type": "linux",
+        "min": "{min}",
+        "max": "{max}"
+      }
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "/srv/{name} is mounted by UUID after a restart",
+      "args": {
+        "folder": "/srv/{name}",
+        "fs": "{fs}",
+        "on": "vdb",
+        "by": "uuid"
+      }
+    },
+    {
+      "id": "data",
+      "type": "rhcsa_storage_mounted",
+      "label": "/data is still mounted",
+      "args": {
+        "folder": "/data",
+        "fs": "xfs",
+        "device": "vg0/data"
+      },
+      "collateral": true
+    },
+    {
+      "id": "file",
+      "type": "rhcsa_storage_file",
+      "label": "The files on /data are still there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Add a partition to a disk in use",
+    "Mount by UUID"
+  ],
+  "hints": [
+    "Look at the disk before you change it. It has a partition table already.",
+    "Add a partition to the table that is there. Making a new table would destroy the old partition.",
+    "In `fdisk`, n makes a partition and w writes. p shows the table first. `blkid` gives the UUID.",
+    "sudo fdisk /dev/vdb: n, Enter, Enter, +{mib}M, w. sudo mkfs.{fs} /dev/vdb2; sudo mkdir /srv/{name}; put \"UUID=... /srv/{name} {fs} defaults 0 0\" in /etc/fstab; sudo mount -a"
+  ],
+  "rootCause": "The rest of the disk was not in use.",
+  "takeaways": [
+    "g and o in `fdisk` make a new, empty table. Never use them on a disk that holds data.",
+    "If the new partition does not show up, run `partprobe` or `udevadm` settle.",
+    "Prove it: how do you know both will be there after a restart? `lsblk -f`, `findmnt --verify`, then `mount -a`."
+  ],
+  "cause": "Free space on the disk was unused",
+  "causeOthers": [
+    "The disk was full",
+    "The table was damaged",
+    "/data was not in /etc/fstab"
+  ],
+  "solution": [
+    "printf 'n\\n\\n\\n+{mib}M\\nw\\n' | sudo fdisk /dev/vdb",
+    "sudo udevadm settle",
+    "sudo mkfs.{fs} /dev/vdb2",
+    "sudo mkdir -p /srv/{name}",
+    "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdb2) /srv/{name} {fs} defaults 0 0\" | sudo tee -a /etc/fstab",
+    "sudo mount -a"
+  ]
+}

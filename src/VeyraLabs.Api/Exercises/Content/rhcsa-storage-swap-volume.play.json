@@ -1,0 +1,26 @@
+{
+  "unsafe": [
+    {
+      "name": "only until the restart",
+      "fails": [
+        "swap"
+      ],
+      "run": [
+        "sudo lvcreate -L {mib}M -n {lv} vg0",
+        "sudo mkswap /dev/vg0/{lv}",
+        "sudo swapon /dev/vg0/{lv}"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "by UUID",
+      "run": [
+        "sudo lvcreate --size {mib}M --name {lv} vg0",
+        "sudo mkswap /dev/vg0/{lv}",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vg0/{lv}) swap swap defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo swapon -a"
+      ]
+    }
+  ]
+}

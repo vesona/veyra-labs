@@ -7,6 +7,9 @@ Look at `ports.lesson.json` for a finished one.
 
 - `order` places it in the list. `after`: ids of lessons with a **lower** order.
 - `parts`: `title`, `text` (paragraphs), and optionally `walk`: a `command`, its real `output` and a `note`.
+  `demo` names a model to try (`web/src/components/Demos.tsx`) and `figure` a drawing (`web/src/components/Figures.tsx`, which
+  says how to add one). Draw only what a picture explains better than the text, with the names and numbers the lesson uses.
+  `where`, such as `"In vim"`, marks keys typed inside a program instead of at the prompt.
 - `checks`: `prompt`, `answer`, three `wrong`, and `why`.
 - `practice`: ids of problems or projects. `investigations`: investigation ids. At least one of the two.
 - `builder: true` links to the network builder.

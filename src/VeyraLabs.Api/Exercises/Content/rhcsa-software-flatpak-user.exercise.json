@@ -55,7 +55,7 @@
         "scope": "user",
         "user": "student"
       },
-      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
+      "ifNotMet": "`flatpak remotes --show-details` and `flatpak list --app --columns=application,installation` show what exists. `--user` means your own set, and without it the whole system. A remote that is not signed needs `--no-gpg-verify`."
     },
     {
       "id": "app",
@@ -66,7 +66,7 @@
         "scope": "user",
         "user": "student"
       },
-      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
+      "ifNotMet": "`flatpak remotes --show-details` and `flatpak list --app --columns=application,installation` show what exists. `--user` means your own set, and without it the whole system. A remote that is not signed needs `--no-gpg-verify`."
     },
     {
       "id": "system",
@@ -77,7 +77,7 @@
         "scope": "system"
       },
       "collateral": true,
-      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
+      "ifNotMet": "`flatpak remotes --show-details` and `flatpak list --app --columns=application,installation` show what exists. `--user` means your own set, and without it the whole system. A remote that is not signed needs `--no-gpg-verify`."
     },
     {
       "id": "noremote",
@@ -88,7 +88,7 @@
         "scope": "system"
       },
       "collateral": true,
-      "ifNotMet": "flatpak remotes --show-details and flatpak list --app --columns=application,installation show what exists. --user means your own set, and without it the whole system. A remote that is not signed needs --no-gpg-verify."
+      "ifNotMet": "`flatpak remotes --show-details` and `flatpak list --app --columns=application,installation` show what exists. `--user` means your own set, and without it the whole system. A remote that is not signed needs `--no-gpg-verify`."
     }
   ],
   "learningObjectives": [
@@ -96,15 +96,15 @@
   ],
   "hints": [
     "Flatpak has a system installation and one for each user.",
-    "One option makes a flatpak command work on your own installation.",
-    "Use --user on both commands, as student and without sudo.",
+    "One option makes a `flatpak` command work on your own installation.",
+    "Use `--user` on both commands, as student and without sudo.",
     "flatpak remote-add --user --no-gpg-verify {remote} http://repo.lab.example.com/flatpak, then flatpak install --user {remote} org.example.{app}"
   ],
   "rootCause": "student had no remote or app of their own.",
   "takeaways": [
-    "--user needs no sudo and is invisible to other accounts.",
-    "sudo flatpak --user would install for root, not for you.",
-    "Prove it: how do you know only student has it? As student, flatpak list --user; then flatpak list --system."
+    "`--user` needs no sudo and is invisible to other accounts.",
+    "`sudo flatpak --user` would install for root, not for you.",
+    "Prove it: how do you know only student has it? As student, `flatpak list --user`; then `flatpak list --system`."
   ],
   "cause": "The app had to be installed in one user's own installation",
   "causeOthers": [

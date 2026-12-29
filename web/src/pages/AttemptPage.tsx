@@ -15,7 +15,7 @@ import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
 import { OtherWays, RootCause, WhatYouDid } from '../components/AfterJob'
-import { Alert, Badge, Button, Difficulty, Loading, Modal, cn } from '../components/ui'
+import { Alert, Badge, Button, Difficulty, KeepOptions, Loading, Modal, cn } from '../components/ui'
 import { kindName, statusName, post, request, useApi, when, type Attempt, guessFirst } from '../lib/api'
 import { useDraft } from '../lib/draft'
 import RestoreButton from '../components/RestoreButton'
@@ -33,6 +33,7 @@ import RelatedLessons from '../components/RelatedLessons'
 import Walkthrough, { WalkNext } from '../components/Walkthrough'
 import ConfirmButton from '../components/ConfirmButton'
 import { usePrefs } from '../lib/prefs'
+import { isRhcsa } from '../lib/rhcsa'
 import ExamSheet from '../components/ExamSheet'
 import InvestigationPage from './InvestigationPage'
 import ShiftPage from './ShiftPage'
@@ -46,6 +47,17 @@ export const worksheetWidths = {
 // Only exercises with a machine need the terminal, so investigations never download it.
 const Terminal = preloaded(() => import('../components/Terminal'))
 const LinuxDesktop = preloaded(() => import('../cases/desktop/linux/LinuxDesktop'))
+
+/** The last hint of an RHCSA task: the commands that solve it, then how to prove the result. */
+const Answer = ({ text }: { text: string }) => {
+  const [commands, ...proof] = text.split('\n\n')
+  return (
+    <>
+      <code className="mt-1 block font-mono text-sm break-words">{commands}</code>
+      {proof.map((part) => <span key={part} className="mt-2 block"><KeepOptions text={part} /></span>)}
+    </>
+  )
+}
 
 export default function AttemptPage() {
   const { id } = useParams()
@@ -104,6 +116,7 @@ export default function AttemptPage() {
   const submit = () => act('submit', 'submit', { text: explanation, askCause: true })
   const active = attempt.status === 'active'
   const from = openedFrom(attempt.id)
+  const back = from ?? (attempt.project ? { path: '/projects', name: 'projects' } : attempt.exerciseId.startsWith('rhcsa-') ? { path: '/', name: 'the study plan' } : { path: '/problems', name: 'problems' })
   const host = from?.server ?? [...jobs, ...rockyJobs].find((j) => j.id === attempt.exerciseId)?.server
   // Simulated servers can be rebuilt at once; a real VM goes through restore and approval first.
   const replay = async (seed: number | null) => {
@@ -120,6 +133,7 @@ export default function AttemptPage() {
   }
   const card = attempt.debrief?.card
   const project = attempt.project
+  const rhcsa = isRhcsa(attempt.exerciseId)
   const walked = attempt.events.some((e) => e.action === 'Walkthrough started')
   const walking = active && walked && !took
   const scripting = active && !!project?.script && attempt.environmentAvailable
@@ -158,12 +172,12 @@ export default function AttemptPage() {
         </div>
         <h1 className="mt-3 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
         <div className="mt-4 border-y border-ink py-4">
-          <p className="label mb-1">{project ? 'The brief' : attempt.exerciseId.startsWith('rhcsa-') ? 'The task' : 'The ticket'}</p>
+          <p className="label mb-1">{project ? 'The brief' : rhcsa ? 'The task' : 'The ticket'}</p>
           <p className="reading">{attempt.ticket}</p>
         </div>
         {project && <ProjectBrief key={attempt.id} attempt={attempt} checkable={active} />}
         {/* A practice task for the exam has nobody behind it to ask. */}
-        {active && !project && !attempt.exerciseId.startsWith('rhcsa-') && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} />}
+        {active && !project && !rhcsa && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} />}
 
         {attempt.debrief?.asking && <CauseAsk attemptId={attempt.id} onAnswered={(next) => { setData(next); setGraded(true) }} />}
 
@@ -186,7 +200,7 @@ export default function AttemptPage() {
             {card.resolved && <Recovered checks={card.checks} fresh={graded} project={!!project} support={attempt.exerciseId.startsWith('support-')} />}
             {card.resolved ? <NextStepAfter current={attempt.exerciseId} /> : (
               <p className="note mt-6 [--note:var(--warn)]">
-                The crosses below show what is still wrong. {attempt.exerciseId.startsWith('rhcsa-') ? 'Read what the task was' : attempt.job ? 'Read what the job was' : 'Read what was wrong'}, then{' '}
+                The crosses below show what is still wrong. {rhcsa ? 'Read what the task was' : attempt.job ? 'Read what the job was' : 'Read what was wrong'}, then{' '}
                 {attempt.labId ? 'take the ticket again from Problems.' : <><button type="button" className="link cursor-pointer" disabled={!!busy} onClick={() => replay(attempt.seed)}>try this one again</button>.</>}
               </p>
             )}
@@ -198,7 +212,7 @@ export default function AttemptPage() {
                 <li key={c.id} style={{ animationDelay: `${100 + i * 60}ms` }} className="fade-in flex gap-2.5 border-b border-line py-2">
                   {c.passed ? <Check size={18} strokeWidth={3} aria-hidden className="mt-0.5 shrink-0 text-good" /> : <X size={18} strokeWidth={3} aria-hidden className="mt-0.5 shrink-0 text-bad" />}
                   <span className="min-w-0">{c.label}<span className="sr-only">{c.passed ? ': passed' : ': failed'}</span>{c.collateral && <span className="text-muted"> · must still hold</span>}
-                    {!c.passed && c.detail && <span className={`mt-1 block text-sm whitespace-pre-wrap break-words text-muted ${c.detail.includes('\n') ? 'font-mono' : ''}`}>{c.detail}</span>}
+                    {!c.passed && c.detail && <span className={`mt-1 block text-sm whitespace-pre-wrap break-words text-muted ${c.detail.includes('\n') ? 'font-mono' : ''}`}><KeepOptions text={c.detail} /></span>}
                   </span>
                 </li>
               ))}
@@ -212,12 +226,12 @@ export default function AttemptPage() {
             )}
 
             <WhatYouDid attempt={attempt} />
-            <h3 className="mt-7 font-serif text-lg font-semibold">{project ? 'One way to build it' : attempt.exerciseId.startsWith('rhcsa-') ? 'What the task was' : attempt.job ? 'What the job was' : 'What was wrong'}</h3>
+            <h3 className="mt-7 font-serif text-lg font-semibold">{project ? 'One way to build it' : rhcsa ? 'What the task was' : attempt.job ? 'What the job was' : 'What was wrong'}</h3>
             <RootCause className="reading mt-1" text={attempt.debrief.rootCause} />
             {attempt.debrief.cause && <CauseMarked result={attempt.debrief.cause} />}
             <OtherWays attempt={attempt} />
             {!!attempt.debrief.judgment?.length && <Judgment calls={attempt.debrief.judgment} />}
-            <RelatedLessons exerciseId={attempt.exerciseId} />
+            <RelatedLessons exerciseId={attempt.exerciseId} also={attempt.debrief.lessons} />
             {attempt.explanation && (
               <>
                 <h3 className="mt-6 font-serif text-lg font-semibold">{!attempt.ticketNote ? 'Your explanation' : attempt.debrief.note ? 'What you wrote' : 'Your ticket note'}</h3>
@@ -233,7 +247,8 @@ export default function AttemptPage() {
             {attempt.debrief.layers && <LayerReview review={attempt.debrief.layers} />}
             {attempt.debrief.note && <NoteFeedback note={attempt.debrief.note} />}
             {attempt.explanation && <ExplanationReview attempt={attempt} onReviewed={(review) => setData({ ...attempt, review })} />}
-            {attempt.status === 'completed' && <ChangeRecord attempt={attempt.id} />}
+            {/* An RHCSA task is a job from an exam list, with nobody to hand a change over to. */}
+            {attempt.status === 'completed' && !attempt.exerciseId.startsWith('rhcsa-') && <ChangeRecord attempt={attempt.id} />}
             <TutorChat attempt={attempt} onAnswered={reload} />
           </>
         )}
@@ -243,7 +258,7 @@ export default function AttemptPage() {
             onRan={reload} onTakeOver={() => takeOver(true)} onFinished={(next) => { setData(next); setGraded(true) }} />
         )}
 
-        {active && !walking && !project && !attempt.labId && (
+        {active && !walking && !project && !attempt.labId && !attempt.blindRetry && (
           <p className="mt-4 text-sm">
             {walked ? <><button type="button" className="link cursor-pointer" onClick={() => takeOver(false)}>Back to the walkthrough</button><span className="text-muted"> · this attempt counts as practice</span></>
               : <ConfirmButton size="sm" variant="ghost" title="Walk through this problem?" confirm="Walk me through it" action={walk}
@@ -269,24 +284,25 @@ export default function AttemptPage() {
               </Saved>
             </Step>
 
-            <Step number={2} title={project ? 'Build it' : attempt.exerciseId.startsWith('rhcsa-') ? 'Do the task' : 'Investigate and repair'} help={project?.script === 'powershell' ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. A hint is there if you stall.`}>
+            <Step number={2} title={project ? 'Build it' : rhcsa ? 'Do the task' : 'Investigate and repair'} help={project?.script === 'powershell' ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. ${attempt.blindRetry ? 'You missed this one last time, so it comes without hints. Use man pages and --help.' : 'A hint is there if you stall.'}`}>
                 {attempt.hints.map((h) => (
                   <p key={h.level} className="unroll note mb-2 reading-face whitespace-pre-line [--note:var(--accent)]">
-                    <b className="font-sans text-sm text-accent">Hint {h.level}.</b> {h.text}
+                    <b className="font-sans text-sm text-accent">Hint {h.level}.</b>{' '}
+                    {attempt.exerciseId.startsWith('rhcsa-') && h.level === attempt.hintCount ? <Answer text={h.text} /> : <KeepOptions text={h.text} />}
                   </p>
                 ))}
-              <div className="flex flex-wrap items-center gap-3">
+              {!attempt.blindRetry && <div className="flex flex-wrap items-center gap-3">
                 <Button size="sm" variant="secondary" disabled={!!busy || (guessFirst(attempt) && !attempt.hypothesis) || attempt.hints.length >= attempt.hintCount}
                   onClick={() => act('hint', 'hints')}>
                   {/* The last hint of an RHCSA task is the app's tested answer. */}
-                  {attempt.exerciseId.startsWith('rhcsa-') && !attempt.exam && attempt.hints.length === attempt.hintCount - 1 ? 'Show answer' : 'Get a hint'}
+                  {rhcsa && !attempt.exam && attempt.hints.length === attempt.hintCount - 1 ? 'Show answer' : 'Get a hint'}
                 </Button>
                 <span className="text-sm text-muted">{guessFirst(attempt) && !attempt.hypothesis ? `Save your ${project || attempt.job ? 'plan' : 'hypothesis'} in step 1 to unlock hints.` : `${attempt.hints.length} of ${attempt.hintCount} used · −10 points each`}</span>
-              </div>
+              </div>}
             </Step>
 
             <Step number={3} title={project ? 'Explain and submit' : attempt.job ? 'Check your work' : attempt.ticketNote ? 'Write the ticket note and check' : 'Explain and check'} htmlFor="explanation" help={project ? 'Say what you built and why it is set up that way.' : attempt.job ? 'Look once more, then press the button. A note is optional.' : attempt.ticketNote ? 'For the next person: who it stopped, what they saw, what you found, what you changed and how you know it works.' : 'Explain the cause and what you changed.'} last>
-              <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : attempt.ticketNote ? '… could not … I found … I changed … I checked it by …' : attempt.exerciseId.startsWith('rhcsa-') ? 'I changed … I checked it with …' : 'The cause was … I fixed it by … I checked it with …'} />
+              <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : attempt.ticketNote ? '… could not … I found … I changed … I checked it by …' : rhcsa ? 'I changed … I checked it with …' : 'The cause was … I fixed it by … I checked it with …'} />
               {!attempt.job && <p className="text-sm text-muted">{walked ? 'Optional after a walkthrough.' : free ? 'Optional.' : toGo(explanation)}</p>}
               <div className="mt-2">
                 <Button disabled={!!busy || (!walked && !free && explanation.trim().length < 20)} onClick={checkWork}>
@@ -333,7 +349,7 @@ export default function AttemptPage() {
                   <Button variant="secondary" disabled={!!busy} onClick={() => replay(attempt.seed)}>Replay this one</Button>
                 </>
               )}
-              <Button asChild variant="ghost"><Link to={from?.path ?? (project ? '/projects' : '/problems')}>Back to {from?.name ?? (project ? 'projects' : 'problems')}</Link></Button>
+              <Button asChild variant="ghost"><Link to={back.path}>Back to {back.name}</Link></Button>
             </div>
           )}
         </div>
@@ -355,7 +371,7 @@ export default function AttemptPage() {
       )}
       {terminal && (
       <section aria-label={atDesk ? 'Desktop' : 'Terminal'} className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:min-h-0 lg:flex-1', scripting && 'lg:flex-[2] min-[1440px]:flex-1')}>
-        {attempt.exerciseId.startsWith('rhcsa-') && (
+        {rhcsa && (
           <div className="border-b border-line px-3 py-1.5 empty:hidden"><AiModeBadge key={attempt.status} attemptId={attempt.id} /></div>
         )}
         {problemDesk && attempt.environmentAvailable ? (

@@ -1,0 +1,22 @@
+{
+  "unsafe": [
+    {
+      "name": "a second line",
+      "fails": [
+        "name"
+      ],
+      "run": [
+        "echo '192.168.50.{new} {name}' | sudo tee -a /etc/hosts"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "the line written new",
+      "run": [
+        "sudo sed -i '/{name}/d' /etc/hosts",
+        "echo '192.168.50.{new} {name}' | sudo tee -a /etc/hosts"
+      ]
+    }
+  ]
+}

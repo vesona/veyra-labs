@@ -234,7 +234,7 @@ public static partial class Scoring
     }
 
     public static Dashboard Dashboard(List<AttemptRecord> attempts, ExerciseLibrary library, DateTimeOffset now,
-        IEnumerable<QuestionAnswer>? answers = null, IEnumerable<LessonRun>? lessons = null, int due = 0)
+        IEnumerable<QuestionAnswer>? answers = null, IEnumerable<LessonRun>? lessons = null, int due = 0, PlanDay[]? plan = null)
     {
         var completed = attempts.Where(a => a.Status == "completed").ToList();
         var resolved = completed.Where(a => a.Resolved).ToList();
@@ -277,7 +277,7 @@ public static partial class Scoring
         var replay = Replay(attempts, library, answers, lessons);
         return new Dashboard(xp, level, xp - floor, 100 * level * level - floor, solvedIds.Count, completed.Count, streak, minutes,
             replay.Skills, achievements, next, Totals(library),
-            replay.Overall, LearningPath.Next(attempts, library, lessons ?? []))
+            replay.Overall, LearningPath.Next(attempts, library, lessons ?? [], plan))
         {
             DaysPracticed = days.Concat((answers ?? []).Select(a => a.At.ToLocalTime().Date))
                 .Concat((lessons ?? []).Select(l => l.At.ToLocalTime().Date)).Distinct().Count(),

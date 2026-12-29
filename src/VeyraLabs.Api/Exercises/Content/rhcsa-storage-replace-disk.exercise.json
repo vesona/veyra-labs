@@ -1,0 +1,133 @@
+{
+  "id": "rhcsa-storage-replace-disk",
+  "os": "rocky",
+  "version": 1,
+  "title": "Move off a failing disk",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 18,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage",
+    "lvm"
+  ],
+  "variables": {
+    "mib|max": [
+      "600|608",
+      "500|508",
+      "800|808"
+    ],
+    "fs": [
+      "xfs",
+      "ext4",
+      "xfs"
+    ]
+  },
+  "lessons": ["rhcsa-volumes", "rocky-lvm"],
+  "ticket": "/dev/vdb is failing and holds the group vg0 with /data on it. /dev/vdc is new and empty. Move everything to /dev/vdc without losing a file, and take /dev/vdb out of LVM so that it can be pulled. /data must keep its size and be mounted after a restart.",
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "1024",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "{mib}",
+        "fs": "{fs}",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "moved",
+      "type": "rhcsa_depth_group_on",
+      "label": "vg0 is only on vdc",
+      "args": {
+        "group": "vg0",
+        "disk": "vdc"
+      }
+    },
+    {
+      "id": "clean",
+      "type": "rhcsa_storage_no_pv",
+      "label": "vdb is no longer used by LVM",
+      "args": {
+        "disk": "vdb"
+      }
+    },
+    {
+      "id": "size",
+      "type": "rhcsa_storage_lv",
+      "label": "The volume data kept its size",
+      "args": {
+        "group": "vg0",
+        "volume": "data",
+        "min": "{mib}",
+        "max": "{max}"
+      },
+      "collateral": true
+    },
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "/data is mounted after a restart",
+      "args": {
+        "folder": "/data",
+        "fs": "{fs}",
+        "device": "vg0/data"
+      },
+      "collateral": true
+    },
+    {
+      "id": "file",
+      "type": "rhcsa_storage_file",
+      "label": "The files on /data are still there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Move a volume group to another disk"
+  ],
+  "hints": [
+    "A group can hold both disks for a while. That is what makes this possible without copying files.",
+    "Bring the new disk into the group, empty the old one, then take the old one out. LVM has a command for each step.",
+    "`vgextend` adds a disk, `pvmove` empties one, `vgreduce` takes it out of the group and `pvremove` wipes the LVM mark.",
+    "sudo vgextend vg0 /dev/vdc; sudo pvmove /dev/vdb1; sudo vgreduce vg0 /dev/vdb1; sudo pvremove /dev/vdb1"
+  ],
+  "rootCause": "The group was on a disk that had to go.",
+  "takeaways": [
+    "`pvmove` works while the file system is mounted and in use.",
+    "`pvs -o+pv_used` shows how much of each disk is in use. It must be 0 before `vgreduce`.",
+    "Prove it: how do you know vdb can be pulled? `pvs` and `lsblk` show nothing of vg0 on it, and `/data` still has its files."
+  ],
+  "cause": "The data was on a failing disk",
+  "causeOthers": [
+    "The group was too small",
+    "The file system was damaged",
+    "/data was mounted by the wrong name"
+  ],
+  "solution": [
+    "sudo vgextend vg0 /dev/vdc",
+    "sudo pvmove /dev/vdb1",
+    "sudo vgreduce vg0 /dev/vdb1",
+    "sudo pvremove /dev/vdb1"
+  ]
+}

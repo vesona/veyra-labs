@@ -32,7 +32,7 @@
     {
       "id": "v4",
       "type": "rhcsa_network_address",
-      "label": "IPv4 address 192.168.50.{host}/24", "ifNotMet": "nmcli connection show with the profile name lists its settings, and ip -br addr shows what the card has now. A change to a profile takes effect with nmcli connection up.",
+      "label": "IPv4 address 192.168.50.{host}/24", "ifNotMet": "`nmcli connection show` with the profile name lists its settings, and `ip -br addr` shows what the card has now. A change to a profile takes effect with `nmcli connection up`.",
       "args": {
         "device": "enp2s0",
         "address": "192.168.50.{host}/24"
@@ -41,7 +41,7 @@
     {
       "id": "v6",
       "type": "rhcsa_network_address",
-      "label": "IPv6 address fd00:50::{host}/64", "ifNotMet": "nmcli connection show with the profile name lists its settings, and ip -br addr shows what the card has now. A change to a profile takes effect with nmcli connection up.",
+      "label": "IPv6 address fd00:50::{host}/64", "ifNotMet": "`nmcli connection show` with the profile name lists its settings, and `ip -br addr` shows what the card has now. A change to a profile takes effect with `nmcli connection up`.",
       "args": {
         "device": "enp2s0",
         "address": "fd00:50::{host}/64"
@@ -50,7 +50,7 @@
     {
       "id": "v4static",
       "type": "rhcsa_network_static",
-      "label": "IPv4 is set by hand", "ifNotMet": "ipv4.method must be manual.",
+      "label": "IPv4 is set by hand", "ifNotMet": "`ipv4.method` must be manual.",
       "args": {
         "device": "enp2s0"
       }
@@ -67,7 +67,7 @@
     {
       "id": "gateway",
       "type": "rhcsa_network_gateway",
-      "label": "The IPv6 gateway is fd00:50::1", "ifNotMet": "nmcli connection show with the profile name lists its settings, and ip -br addr shows what the card has now. A change to a profile takes effect with nmcli connection up. ip -6 route shows the IPv6 gateway in use.",
+      "label": "The IPv6 gateway is fd00:50::1", "ifNotMet": "`nmcli connection show` with the profile name lists its settings, and `ip -br addr` shows what the card has now. A change to a profile takes effect with `nmcli connection up`. `ip -6 route` shows the IPv6 gateway in use.",
       "args": {
         "device": "enp2s0",
         "gateway": "fd00:50::1"
@@ -76,7 +76,7 @@
     {
       "id": "dns",
       "type": "rhcsa_network_dns",
-      "label": "The server asks 192.168.50.1 for names", "ifNotMet": "nmcli connection show with the profile name lists its settings, and ip -br addr shows what the card has now. A change to a profile takes effect with nmcli connection up. cat /etc/resolv.conf shows the DNS servers in use.",
+      "label": "The server asks 192.168.50.1 for names", "ifNotMet": "`nmcli connection show` with the profile name lists its settings, and `ip -br addr` shows what the card has now. A change to a profile takes effect with `nmcli connection up`. `cat /etc/resolv.conf` shows the DNS servers in use.",
       "args": {
         "server": "192.168.50.1"
       }
@@ -84,7 +84,7 @@
     {
       "id": "search",
       "type": "rhcsa_network_search",
-      "label": "lab.example is searched", "ifNotMet": "cat /etc/resolv.conf shows the search line. It comes from the ipv4.dns-search setting of a profile.",
+      "label": "lab.example is searched", "ifNotMet": "`cat /etc/resolv.conf` shows the search line. It comes from the `ipv4.dns-search` setting of a profile.",
       "args": {
         "domain": "lab.example"
       }
@@ -102,7 +102,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check /etc/fstab and the last thing you changed.",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. Check `/etc/fstab` and the last thing you changed.",
       "collateral": true
     }
   ],
@@ -118,8 +118,8 @@
   ],
   "rootCause": "Nothing was broken: the card had no profile.",
   "takeaways": [
-    "ip -6 route shows the IPv6 routes; ip route shows only IPv4.",
-    "Prove it: how would you know both are there after a restart? reboot, ip -br address, cat /etc/resolv.conf."
+    "`ip -6 route` shows the IPv6 routes; `ip route` shows only IPv4.",
+    "Prove it: how would you know both are there after a restart? reboot, `ip -br address`, `cat /etc/resolv.conf`."
   ],
   "cause": "Both address families on one profile",
   "solution": [

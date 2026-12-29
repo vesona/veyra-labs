@@ -1,0 +1,33 @@
+{
+  "fix": [
+    {
+      "name": "in two steps, applied to the card",
+      "run": [
+        "sudo nmcli connection modify {name} +ipv6.addresses fd00:50::{host}/64",
+        "sudo nmcli connection modify {name} ipv6.method manual",
+        "sudo nmcli device reapply enp2s0"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "only until the restart",
+      "fails": [
+        "v6"
+      ],
+      "run": [
+        "sudo ip -6 address add fd00:50::{host}/64 dev enp2s0"
+      ]
+    },
+    {
+      "name": "the method stayed on auto",
+      "fails": [
+        "byhand"
+      ],
+      "run": [
+        "sudo nmcli connection modify {name} ipv6.addresses fd00:50::{host}/64",
+        "sudo nmcli connection up {name}"
+      ]
+    }
+  ]
+}

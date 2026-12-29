@@ -26,7 +26,7 @@
     {
       "id": "login",
       "type": "rhcsa_tools_key_login",
-      "label": "ssh from student on servera to serverb needs nothing typed", "ifNotMet": "Run ssh student@serverb as student and see what it asks for. A password means the public key is not on serverb. A passphrase means the key was made with one. ssh -v shows which keys are offered.",
+      "label": "ssh from student on servera to serverb needs nothing typed", "ifNotMet": "Run `ssh student@serverb` as student and see what it asks for. A password means the public key is not on serverb. A passphrase means the key was made with one. `ssh -v` shows which keys are offered.",
       "args": {
         "user": "student",
         "host": "serverb"
@@ -39,15 +39,15 @@
   ],
   "hints": [
     "An SSH key can replace the password. It has a private half that stays here and a public half that goes to the other server.",
-    "ssh-keygen makes the pair. ssh-copy-id puts the public key on the server.",
+    "`ssh-keygen` makes the pair. `ssh-copy-id` puts the public key on the server.",
     "Press Enter at the passphrase questions, then copy the key while you can still log in with the password.",
     "ssh-keygen ; ssh-copy-id student@serverb ; ssh student@serverb"
   ],
-  "rootCause": "The server trusts a key once its public half is in ~/.ssh/authorized_keys.",
+  "rootCause": "The server trusts a key once its public half is in `~/.ssh/authorized_keys`.",
   "takeaways": [
     "Never copy the private key to the server.",
-    "Keep ~/.ssh at 700 and authorized_keys at 600. sshd ignores keys if others can write to them or to your home folder.",
-    "Prove it: how do you know it needs nothing typed? ssh -o BatchMode=yes student@serverb true, then echo $?."
+    "Keep `~/.ssh` at 700 and authorized_keys at 600. sshd ignores keys if others can write to them or to your home folder.",
+    "Prove it: how do you know it needs nothing typed? `ssh -o BatchMode=yes student@serverb true`, then `echo $?`."
   ],
   "cause": "serverb did not yet trust any key of student",
   "causeOthers": [

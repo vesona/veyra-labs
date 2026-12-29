@@ -71,7 +71,7 @@
   "takeaways": [
     "dnf install accepts paths to .rpm files.",
     "rpm -ivh does not fetch dependencies, so every file must be named.",
-    "Prove it: how do you know the server program is complete? rpm -q httpd and rpm -V httpd."
+    "Prove it: how do you know the server program is complete? rpm -q httpd httpd-core, then rpm -V httpd-core, which holds the program."
   ],
   "cause": "The package files had not been installed",
   "causeOthers": [

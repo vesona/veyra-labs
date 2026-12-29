@@ -49,10 +49,11 @@
   "checks": [
     {
       "id": "locked",
-      "type": "rhcsa_accounts_locked",
-      "label": "julia cannot log in with her password",
+      "type": "rhcsa_combined_no_login",
+      "label": "julia cannot log in, not even with an SSH key",
       "args": {
-        "user": "julia"
+        "user": "julia",
+        "key": "yes"
       }
     },
     {
@@ -89,15 +90,16 @@
   ],
   "hints": [
     "Stopping a login and removing an account are different jobs.",
-    "usermod and passwd can lock a password. userdel removes an account; check its options.",
-    "usermod -L or passwd -l locks. userdel -r also removes the home folder and the mail.",
-    "sudo usermod -L julia; sudo userdel -r marco"
+    "A locked password alone still lets an SSH key log in. Look in man usermod for locking a whole account. userdel removes one; check its options.",
+    "usermod -L locks the password and -e 1 expires the account. userdel -r also removes the home folder and the mail.",
+    "sudo usermod -L -e 1 julia; sudo userdel -r marco"
   ],
   "rootCause": "Both accounts were still open.",
   "takeaways": [
-    "Locking keeps everything and can be undone.",
+    "Locking keeps everything and can be undone: usermod -U -e '' julia.",
+    "passwd -l and usermod -L stop only the password. Expiring the account stops SSH keys too.",
     "userdel without -r leaves the home behind.",
-    "Prove it: how do you know one can no longer log in and the other is gone for good? passwd -S julia, getent passwd marco, and ls /home."
+    "Prove it: how do you know one can no longer log in and the other is gone for good? chage -l julia, getent passwd marco, and ls /home."
   ],
   "cause": "The accounts of people who left were still open",
   "causeOthers": [
@@ -106,7 +108,7 @@
     "Their passwords had expired"
   ],
   "solution": [
-    "sudo usermod -L julia",
+    "sudo usermod -L -e 1 julia",
     "sudo userdel -r marco"
   ]
 }

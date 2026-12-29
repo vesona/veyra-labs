@@ -48,7 +48,7 @@
   ],
   "rootCause": "Nothing was broken: the job was to find files by their size.",
   "takeaways": [
-    "+10k means more than 10 KiB, -10k means less.",
+    "+10k means more than 10 KiB. find rounds sizes up to whole KiB, so -10k matches files of 9 KiB or less.",
     "sudo does not apply to > , so use sudo tee to write a protected file.",
     "Prove it: how do you know the list is right? Run sudo find with -exec ls -lh {} + and compare the sizes."
   ],

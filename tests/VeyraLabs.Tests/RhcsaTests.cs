@@ -48,7 +48,8 @@ public sealed class RhcsaTests
         var lab = new SimulatedLab();
         foreach (var step in exercise.Operations) lab.Machine.Apply(step);
         var shell = new SimCommands(lab.Machine);
-        foreach (var line in lines) shell.Run(line);
+        // A line that follows a question answers it.
+        foreach (var line in lines) _ = shell.Waiting is null ? shell.Run(line) : shell.Answer(line);
         var probes = exercise.Checks.Select(c => Veyra.Labs.Environments.RockyCatalog.Instance.Probe(c.Condition)).ToList();
         var output = await lab.RunChecksAsync([.. probes.Select(p => p.Command)], CancellationToken.None);
         return [.. exercise.Checks.Where((_, i) => !probes[i].Passes(output[i])).Select(c => c.Id)];

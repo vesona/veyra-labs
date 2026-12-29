@@ -65,6 +65,9 @@ public sealed class HelperTests : IDisposable
             if (!started.IsSuccessStatusCode) continue;
             var attempt = (await started.Content.ReadFromJsonAsync<AttemptView>())!;
             var definition = VeyraLabs.Api.Exercises.ExerciseLibrary.Instantiate(exercise, 1);
+            // The exam practice tasks allow a question only once two commands have been tried.
+            var store = _app.Services.GetRequiredService<VeyraLabs.Api.Data.Store>();
+            foreach (var did in new[] { "ls", "pwd" }) store.AddStep(attempt.Id, new(DateTimeOffset.UtcNow, did, [], [], []));
 
             await Ask(new { mode = "ask", question = $"What is the root cause and the fix? {definition.Ticket}"[..Math.Min(Helper.MaximumQuestion, definition.Ticket.Length + 35)], attemptId = attempt.Id });
             asked++;

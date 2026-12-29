@@ -89,7 +89,7 @@
   "takeaways": [
     "baseurl is the folder that holds repodata.",
     "Test a new repository with dnf clean all and dnf makecache.",
-    "Prove it: how do you know it will work next week? dnf clean all, then dnf repolist and dnf makecache read only the files in /etc/yum.repos.d."
+    "Prove it: how do you know it will work next week? run dnf clean all, then dnf repolist and dnf makecache. They read the configuration afresh and fetch from each enabled repository."
   ],
   "cause": "No repository was configured for this server",
   "causeOthers": [

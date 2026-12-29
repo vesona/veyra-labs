@@ -15,7 +15,7 @@
   "skills": [
     "sudo"
   ],
-  "ticket": "The helpdesk user theo must be able to add users and set passwords as root, using sudo with /usr/sbin/useradd and /usr/bin/passwd, without being asked for his password. He must not get any other root rights.",
+  "ticket": "The helpdesk user theo must be able to add users and set passwords as root, using sudo with /usr/sbin/useradd and /usr/bin/passwd, without being asked for his password. Give him sudo rights for these two commands only.",
   "operations": [
     {
       "op": "rhcsa_accounts_user",
@@ -39,16 +39,17 @@
     {
       "id": "passwd",
       "type": "rhcsa_accounts_sudo",
-      "label": "theo may run passwd with sudo",
+      "label": "theo may run passwd with sudo without a password",
       "args": {
         "user": "theo",
-        "command": "/usr/bin/passwd"
+        "command": "/usr/bin/passwd",
+        "nopasswd": "yes"
       }
     },
     {
       "id": "shell",
       "type": "rhcsa_accounts_sudo",
-      "label": "theo may not start a root shell",
+      "label": "The rule does not let theo start a root shell",
       "args": {
         "user": "theo",
         "command": "/usr/bin/bash",
@@ -59,7 +60,7 @@
     {
       "id": "visudo",
       "type": "rhcsa_accounts_sudo",
-      "label": "theo may not edit the sudo rules",
+      "label": "The rule does not let theo run visudo",
       "args": {
         "user": "theo",
         "command": "/usr/sbin/visudo",
@@ -70,7 +71,7 @@
     {
       "id": "usermod",
       "type": "rhcsa_accounts_sudo",
-      "label": "theo may not change existing users",
+      "label": "The rule does not let theo run usermod",
       "args": {
         "user": "theo",
         "command": "/usr/sbin/usermod",
@@ -98,7 +99,8 @@
   "takeaways": [
     "List full paths, separated by commas.",
     "Give only what the job needs; being able to run a shell or edit sudoers is full root.",
-    "Prove it: how do you know he has these rights and no others? sudo -l -U theo, then visudo -c."
+    "Prove it: how do you know the rule lists these commands and no others? sudo -l -U theo, then visudo -c.",
+    "These two commands amount to full root: passwd can set root's password, and useradd -o -u 0 makes a second UID 0 account. On a real server give them only to someone you would trust with root."
   ],
   "cause": "There was no rule for the helpdesk user",
   "causeOthers": [

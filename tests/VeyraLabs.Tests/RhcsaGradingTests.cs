@@ -163,12 +163,22 @@ public sealed class RhcsaGradingTests
     [Theory]
     [InlineData("S1", "rhcsa-storage-grow-group", "2.2")]
     [InlineData("S1", "rhcsa-storage-rescue", "2.2")]
-    [InlineData("M2", "rhcsa-docs-journal-size", "exactly")]
     [InlineData("N1", "rhcsa-network-new-server", "enforcing")]
     public void The_ticket_states_what_is_graded(string fault, string id, string words)
     {
         var ticket = Ready(id, out _).Ticket;
         Assert.True(ticket.Contains(words, StringComparison.OrdinalIgnoreCase), $"{fault}: the ticket does not say \"{words}\"");
+    }
+
+    /// <summary>M2: "never more than" a size is met by a smaller one, so either that passes or the ticket asks for exactly it.</summary>
+    [Fact]
+    public async Task A_lower_journal_limit_passes_unless_the_ticket_asks_for_exactly_one()
+    {
+        if (Ready("rhcsa-docs-journal-size", out _).Ticket.Contains("exactly", StringComparison.OrdinalIgnoreCase)) return;
+        var failing = await Run(new("docs-journal-size", [
+            "sudo mkdir -p /etc/systemd/journald.conf.d", "printf '[Journal]\\nSystemMaxUse=150M\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf",
+            "sudo systemctl restart systemd-journald"]));
+        Assert.True(failing.Count == 0, "refused: " + string.Join(", ", failing));
     }
 
     private static ExerciseDefinition Ready(string id, out Dictionary<string, string> values)

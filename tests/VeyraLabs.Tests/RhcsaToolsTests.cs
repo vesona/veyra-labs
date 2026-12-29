@@ -14,7 +14,8 @@ public sealed class RhcsaToolsTests
         // The guided first tasks of this area start from the plain server.
         || task.Id is "rhcsa-files-first-link" or "rhcsa-files-first-shared-folder" or "rhcsa-scripts-first-script" or "rhcsa-tools-first-archive" or "rhcsa-tools-first-find";
 
-    public static TheoryData<string> Tasks() => [.. Library.All.Where(Mine).Select(d => d.Id)];
+    // The mock exams have tests of their own.
+    public static TheoryData<string> Tasks() => [.. Library.All.Where(d => Mine(d) && d.Exam is null).Select(d => d.Id)];
 
     private static SimulatedLab Start(ExerciseDefinition exercise)
     {

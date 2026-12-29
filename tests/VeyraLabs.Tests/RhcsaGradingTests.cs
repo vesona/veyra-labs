@@ -94,7 +94,7 @@ public sealed class RhcsaGradingTests
     {
         ["S2 misspelt defaults"] = new("files-vfat-label", [Solution, "sudo sed -i 's# vfat defaults # vfat defualts #' /etc/fstab"]),
         ["S2 default without the s on an NFS line"] = new("network-nfs-mount", [Solution, "sudo sed -i 's# nfs defaults # nfs default #' /etc/fstab"]),
-        ["S4 the server's own swap dropped from fstab"] = new("storage-swap", [Solution, SystemSwapLine], "swap"),
+        ["S4 the server's own swap dropped from fstab"] = new("storage-swap", [Solution, SystemSwapLine], "old"),
         ["S4 swap on the wrong disk"] = new("storage-swap", [
             "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB {end}MiB", "sudo mkswap /dev/vdc1",
             "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc1) none swap defaults 0 0\" | sudo tee -a /etc/fstab", "sudo swapon -a"], "swap"),

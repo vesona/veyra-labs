@@ -47,7 +47,7 @@
     {
       "title": "Seeing the result",
       "text": [
-        "Do not guess from the console. Ask the machine what it applied: `gpresult /r` summarizes, and `gpresult /h report.html` writes a full report that names the policy behind each setting.",
+        "Do not guess from the console. Ask the machine what it applied: `gpresult /r` summarizes, and `gpresult /h report.html` writes a full report that names the policy behind each setting. Run `gpresult /r` as administrator, or the computer's part is missing.",
         "A setting that keeps returning after you change it by hand is usually coming from a policy. Change the policy instead."
       ],
       "walk": [

@@ -49,7 +49,7 @@
     {
       "title": "Who is connected",
       "text": [
-        "Over the network the server has to know who you are. Windows may reuse an existing connection, so a changed group may not count until the person signs out and in again. `Get-SmbSession` shows who is connected and `Get-SmbOpenFile` which files are open.",
+        "Over the network the server has to know who you are. Your groups are read when you sign in, and Windows may reuse an existing connection, so a changed group may not count until you sign out and in again. `Get-SmbSession` shows who is connected and `Get-SmbOpenFile` which files are open.",
         "If nobody can reach the share at all, think of the path before permissions: the name, port 445 through the firewall and the Server service."
       ]
     }

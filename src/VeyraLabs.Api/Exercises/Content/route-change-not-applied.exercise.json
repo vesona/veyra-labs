@@ -1,0 +1,99 @@
+{
+  "id": "route-change-not-applied",
+  "version": 1,
+  "title": "The new route is written down but does nothing",
+  "category": "Networking",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "simulated": true,
+  "ticket": "A colleague added the route to the office network in the server's netplan file {when} and went off shift. Nobody has reached the file server at 10.20.0.10 since. Make the file server answer, also after a restart. The network notes are in network.txt in your home folder. The checks read what netplan would set at the next start.",
+  "learningObjectives": [
+    "Read the place a YAML error points to",
+    "Fix indentation so that netplan accepts the file"
+  ],
+  "skills": [
+    "networking",
+    "log-analysis"
+  ],
+  "prerequisites": [
+    "Routes and the default gateway"
+  ],
+  "variables": {
+    "when": [
+      "this morning",
+      "late yesterday"
+    ]
+  },
+  "operations": [
+    {
+      "op": "route_network",
+      "args": {
+        "fault": "indent"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "network.txt",
+        "text": "This server: 10.0.2.15/24 on enp0s3.\nInternet router: 10.0.2.2\nOffice router: 10.0.2.254. The server network 10.20.0.0/24 is behind it.\nFile servers there: 10.20.0.10 and 10.20.0.11\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "reach",
+      "type": "route_reaches",
+      "label": "The file server answers",
+      "args": {
+        "address": "10.20.0.10"
+      }
+    },
+    {
+      "id": "keep",
+      "type": "route_persists",
+      "label": "It will still answer after a restart",
+      "args": {
+        "address": "10.20.0.10"
+      }
+    },
+    {
+      "id": "outside",
+      "type": "route_reaches",
+      "label": "The internet still answers",
+      "args": {
+        "address": "8.8.8.8"
+      },
+      "collateral": true
+    },
+    {
+      "id": "outside-keep",
+      "type": "route_persists",
+      "label": "The internet will answer after a restart",
+      "args": {
+        "address": "8.8.8.8"
+      },
+      "collateral": false
+    }
+  ],
+  "hints": [
+    "A written route does nothing until netplan has read the file. What does it say when you ask it to?",
+    "sudo netplan apply names the file, the line and the column, and marks the place.",
+    "In YAML the spaces at the start of a line say what it belongs to. Keys of the same thing start in the same column.",
+    "In /etc/netplan/50-server.yaml, start the second via: in the same column as the to: above it, then run sudo netplan apply."
+  ],
+  "rootCause": "One via: line started two columns too far in. netplan refuses a whole file it cannot read, so neither route in it was applied by that change, and the server kept the routes it already had.",
+  "takeaways": [
+    "In YAML, indentation is part of the meaning. Use spaces, never tabs.",
+    "After editing a settings file, run the program's own check before calling the change done."
+  ],
+  "cause": "netplan could not read the file, because one line in it was indented wrongly",
+  "causeOthers": [
+    "The route named a router that is on a different network from the server",
+    "The file was saved in the wrong folder, so netplan never looked at it",
+    "The office router was switched off, so the new route led nowhere at all"
+  ],
+  "solution": [
+    "sudo sed -i 's/^            via:/          via:/' /etc/netplan/50-server.yaml",
+    "sudo netplan apply"
+  ]
+}

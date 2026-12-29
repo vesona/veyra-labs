@@ -1,0 +1,187 @@
+{
+  "id": "cloud-scan-finding",
+  "version": 1,
+  "title": "The weekly scan found something open",
+  "category": "Support",
+  "difficulty": 2,
+  "estimatedMinutes": 20,
+  "ticket": "The weekly scan from outside, run {when}, shows a port open that nobody expects. The scan, the cloud provider's export of servers, the firewall rules and the notes on who needs what are in the folder cloud in your home folder. Find the machine, close what should not be open, keep what must work, and write the ticket note.",
+  "learningObjectives": [
+    "Pick what you need out of a JSON export with jq",
+    "Narrow a firewall rule without cutting off what depends on it"
+  ],
+  "skills": [
+    "support",
+    "networking",
+    "log-analysis"
+  ],
+  "operations": [
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "cloud/resources.json",
+        "text": "{\n  \"servers\": [\n    {\"name\": \"web-1\", \"tags\": [\"web\"], \"private\": \"10.0.1.21\", \"public\": \"198.51.100.11\", \"owner\": \"marek\"},\n    {\"name\": \"web-2\", \"tags\": [\"web\"], \"private\": \"10.0.1.22\", \"public\": \"198.51.100.12\", \"owner\": \"marek\"},\n    {\"name\": \"app-1\", \"tags\": [\"app\"], \"private\": \"10.0.2.31\", \"public\": null, \"owner\": \"priya\"},\n    {\"name\": \"reports-1\", \"tags\": [\"database\"], \"private\": \"10.0.3.40\", \"public\": null, \"owner\": \"sam\"},\n    {\"name\": \"reports-2\", \"tags\": [\"database\"], \"private\": \"10.0.3.41\", \"public\": \"198.51.100.23\", \"owner\": \"sam\"},\n    {\"name\": \"jump-1\", \"tags\": [\"admin\"], \"private\": \"10.0.4.5\", \"public\": \"198.51.100.40\", \"owner\": \"priya\"}\n  ]\n}\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "cloud/firewall.json",
+        "text": "{\n  \"note\": \"Only what a rule allows gets in. 0.0.0.0/0 is every address.\",\n  \"rules\": [\n    {\"name\": \"website\", \"target\": \"web\", \"port\": 443, \"source\": \"0.0.0.0/0\"},\n    {\"name\": \"web-to-app\", \"target\": \"app\", \"port\": 8080, \"source\": \"10.0.1.0/24\"},\n    {\"name\": \"app-to-db\", \"target\": \"database\", \"port\": 5432, \"source\": \"10.0.2.0/24\"},\n    {\"name\": \"db-debug\", \"target\": \"database\", \"port\": 5432, \"source\": \"0.0.0.0/0\"},\n    {\"name\": \"admin-ssh\", \"target\": \"admin\", \"port\": 22, \"source\": \"203.0.113.10/32\"}\n  ]\n}\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "cloud/scan.txt",
+        "text": "Weekly scan, from outside the company network\n\n198.51.100.11   443/tcp   open\n198.51.100.12   443/tcp   open\n198.51.100.23   5432/tcp  open\n198.51.100.40   22/tcp    closed to us\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "cloud/notes.txt",
+        "text": "Who needs what\n- Anyone may reach the website (the web servers, port 443).\n- Web servers (10.0.1.0/24) call the app servers on 8080.\n- Only app servers (10.0.2.0/24) use the databases, on 5432.\n- Admins reach jump-1 with SSH from the office, 203.0.113.10.\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "file",
+      "type": "home_json_true",
+      "label": "The rules file is still sound JSON",
+      "args": {
+        "path": "cloud/firewall.json",
+        "filter": ".rules | type == \"array\""
+      },
+      "collateral": true
+    },
+    {
+      "id": "closed",
+      "type": "home_json_true",
+      "label": "The database port is not open to the internet",
+      "args": {
+        "path": "cloud/firewall.json",
+        "filter": "[.rules[] | select(.port == 5432 and (.source == \"0.0.0.0/0\"))] | length == 0"
+      }
+    },
+    {
+      "id": "narrow",
+      "type": "home_json_true",
+      "label": "Only the app servers reach the databases",
+      "args": {
+        "path": "cloud/firewall.json",
+        "filter": "[.rules[] | select(.target == \"database\" and .port == 5432) | .source | select(. != \"10.0.2.0/24\" and . != \"10.0.2.31/32\" and . != \"10.0.2.31\")] | length == 0"
+      }
+    },
+    {
+      "id": "app",
+      "type": "home_json_true",
+      "label": "The app servers still reach the databases",
+      "args": {
+        "path": "cloud/firewall.json",
+        "filter": "[.rules[] | select(.target == \"database\" and .port == 5432) | select(.source == \"10.0.2.0/24\" or .source == \"10.0.2.31/32\" or .source == \"10.0.2.31\")] | length > 0"
+      },
+      "collateral": true
+    },
+    {
+      "id": "web",
+      "type": "home_json_true",
+      "label": "Customers still reach the website",
+      "args": {
+        "path": "cloud/firewall.json",
+        "filter": ".rules | any(.target == \"web\" and .port == 443 and .source == \"0.0.0.0/0\")"
+      },
+      "collateral": true
+    },
+    {
+      "id": "calls",
+      "type": "home_json_true",
+      "label": "The web servers still reach the app servers",
+      "args": {
+        "path": "cloud/firewall.json",
+        "filter": ".rules | any(.target == \"app\" and .port == 8080 and .source == \"10.0.1.0/24\")"
+      },
+      "collateral": true
+    },
+    {
+      "id": "admin",
+      "type": "home_json_true",
+      "label": "Admins can still get in from the office",
+      "args": {
+        "path": "cloud/firewall.json",
+        "filter": ".rules | any(.target == \"admin\" and .port == 22 and (.source == \"203.0.113.10/32\" or .source == \"203.0.113.10\"))"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "The scan gives an address. Which server in the export has it?",
+    "jq '.servers[] | select(.public == \"ADDRESS\")' resources.json shows one server, with its tags.",
+    "Rules apply to tags. List the rules whose target is that server's tag, and compare them with the notes.",
+    "In ~/cloud/firewall.json remove the db-debug rule, and the comma that the list no longer needs."
+  ],
+  "rootCause": "A rule left from debugging let every address reach port 5432 on the database servers. One of them has a public address, so it answered from the internet. The rule for the app servers was already there.",
+  "takeaways": [
+    "An export is data: ask it for the address, the tag and the rule instead of reading it all.",
+    "A rule added to test something needs an end date, or it stays.",
+    "A database that needs no public address should not have one."
+  ],
+  "cause": "A rule left over from debugging let every address reach the database port",
+  "causeOthers": [
+    "The website rule on port 443 also opened the database port",
+    "The administrators' SSH rule let the scanner pass through jump-1",
+    "The app servers had been given public addresses that forwarded to the database"
+  ],
+  "solution": [
+    "sed -i '/db-debug/d' ~/cloud/firewall.json"
+  ],
+  "judgment": [
+    {
+      "question": "The rule is closed. What do you still tell the owner of the servers?",
+      "best": "It was reachable from outside, so check the database's sign-in log",
+      "others": [
+        "Nothing more, since the next scan will show it closed",
+        "That the website was offline while you changed the rules",
+        "To delete the database and build it again today"
+      ],
+      "why": "An open port may have been used. Closing it does not say whether it was."
+    }
+  ],
+  "ticketNote": {
+    "points": [
+      {
+        "label": "Which machine",
+        "words": [
+          "reports-2"
+        ],
+        "tip": "Name the server, not only the address."
+      },
+      {
+        "label": "What was open",
+        "words": [
+          "5432",
+          "database port"
+        ],
+        "tip": "Say which port was reachable and from where."
+      },
+      {
+        "label": "What you changed",
+        "words": [
+          "removed",
+          "deleted",
+          "narrowed",
+          "closed"
+        ],
+        "tip": "Say which rule you changed, so that it can be checked."
+      }
+    ],
+    "example": "reports-2 (198.51.100.23) answered on 5432 from the internet. Removed the debug rule. The app servers still reach the databases. Sam should check the database sign-in log."
+  },
+  "variables": {
+    "when": [
+      "last night",
+      "this morning"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "unsafe": [
+    {
+      "name": "only until the restart",
+      "fails": [
+        "keep"
+      ],
+      "run": [
+        "sudo ip route add 10.20.0.0/24 via 10.0.2.254"
+      ]
+    }
+  ]
+}

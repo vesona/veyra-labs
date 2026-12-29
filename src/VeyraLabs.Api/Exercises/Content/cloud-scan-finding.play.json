@@ -1,0 +1,39 @@
+{
+  "unsafe": [
+    {
+      "name": "every database rule removed",
+      "fails": [
+        "app"
+      ],
+      "run": [
+        "sed -i '/\"database\"/d' ~/cloud/firewall.json"
+      ]
+    },
+    {
+      "name": "broke the file",
+      "fails": [
+        "file"
+      ],
+      "run": [
+        "sed -i '/admin-ssh/d' ~/cloud/firewall.json"
+      ]
+    },
+    {
+      "name": "debug rule left as it was",
+      "fails": [
+        "closed"
+      ],
+      "run": [
+        "sed -i 's/\"db-debug\"/\"db-old\"/' ~/cloud/firewall.json"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "narrowed the debug rule",
+      "run": [
+        "sed -i '/db-debug/s|0.0.0.0/0|10.0.2.0/24|' ~/cloud/firewall.json"
+      ]
+    }
+  ]
+}

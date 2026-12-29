@@ -34,6 +34,9 @@ passed on Windows.
 - **Touch controls** in the 3D places: a stick, drag to look, tap or Use, and terminal keys. Tried only as an emulated
   tablet with software graphics, not on a real one.
 - With a controller, B now closes the lab partner before it goes back a page. Not tried with a real controller.
+- **Data formats:** JSON, YAML and SQL inside jobs: `route-change-not-applied`, `cloud-scan-finding`, `support-account-record`, the lessons
+`data-formats` and `sql-records`, and five questions. Not done: a run on Windows, a real VM (all three jobs are
+simulated only), log search with regex, XML.
 
 ## Next, in order
 

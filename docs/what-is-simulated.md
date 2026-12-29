@@ -94,6 +94,15 @@ Veyra Labs builds against a Veyra folder beside it. There is no network service 
 The browser site model is separate. It does not read or change Veyra's simulators or the VMs, and they do not report to
 it. [site-model.md](site-model.md) says why.
 
+## Data formats on the simulated server (0.6.5)
+
+- **netplan** reads its YAML as strictly as netplan 1.2 does, for the block style netplan files are written in. The
+  places and words of the usual indentation mistakes match; rarer ones differ in wording.
+- **jq** is part of the language, checked against jq 1.8.1. It reads only: no `del`, `=` or `|=`.
+- **sqlite3** runs the SQLite the app carries, on a database held in memory (`Services/Sql`). The file on the simulated
+  server is text, so `cat` shows SQL where a real one shows bytes. There is no sqlite prompt. It cannot open files of
+  your computer.
+
 ## Not simulated
 
 - A network of simulated machines talking to each other: packets, routing between real hosts, latency.

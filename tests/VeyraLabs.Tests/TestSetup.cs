@@ -7,5 +7,9 @@ internal static class TestSetup
 {
     // Every test database is deleted afterwards, and waiting for the disk on each write was most of the run.
     [ModuleInitializer]
-    internal static void Start() => Store.FlushEveryWrite = false;
+    internal static void Start()
+    {
+        Store.FlushEveryWrite = false;
+        Veyra.Labs.Simulated.SimSqlite.Engine = new VeyraLabs.Api.Services.Sql.SandboxSqlite();
+    }
 }

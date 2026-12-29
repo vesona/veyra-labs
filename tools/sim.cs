@@ -22,6 +22,7 @@ if (rest.Count == 0)
     return;
 }
 
+SimSqlite.Engine = new VeyraLabs.Api.Services.Sql.SandboxSqlite();
 var lab = new SimulatedLab();
 ExerciseDefinition? problem = null;
 if (rest[0] != "-")

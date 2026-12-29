@@ -1,0 +1,145 @@
+{
+  "id": "support-account-record",
+  "version": 1,
+  "title": "Back from leave, and the booking system says no",
+  "category": "Support",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "ticket": "Nadia Rossi cannot sign in to the booking system {when}. A copy of HR's note and the system's database, booking.db, are in the folder booking in your home folder. Find out why, correct what is wrong and nothing else, and write the ticket note.",
+  "learningObjectives": [
+    "Look records up with SELECT and a WHERE that names one person",
+    "Change one row and prove that only one changed"
+  ],
+  "skills": [
+    "support",
+    "log-analysis"
+  ],
+  "variables": {
+    "when": [
+      "this morning",
+      "since Monday"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "booking/booking.db",
+        "text": "SQLite format 3 (simulated)\nCREATE TABLE staff(id INTEGER PRIMARY KEY, name TEXT, email TEXT, department TEXT, active INTEGER);\nINSERT INTO staff VALUES(1,'Sam Li','sam.li@veyra.internal','Sales',1);\nINSERT INTO staff VALUES(2,'Priya Nair','priya.nair@veyra.internal','Finance',1);\nINSERT INTO staff VALUES(3,'Nadia Rossi','nadia.rossi@veyra.internal','Sales',0);\nINSERT INTO staff VALUES(4,'Nadia Rosso','nadia.rosso@veyra.internal','Warehouse',0);\nINSERT INTO staff VALUES(5,'Marek Zielinski','marek.z@veyra.internal','IT',1);\nINSERT INTO staff VALUES(6,'Lena Vogel','lena.vogel@veyra.internal','Sales',1);\nCREATE TABLE signins(at TEXT, email TEXT, result TEXT);\nINSERT INTO signins VALUES('08:02','sam.li@veyra.internal','ok');\nINSERT INTO signins VALUES('08:11','nadia.rossi@veyra.internal','account not active');\nINSERT INTO signins VALUES('08:12','nadia.rossi@veyra.internal','account not active');\nINSERT INTO signins VALUES('08:30','priya.nair@veyra.internal','wrong password');\nINSERT INTO signins VALUES('08:31','priya.nair@veyra.internal','ok');\nINSERT INTO signins VALUES('08:47','nadia.rossi@veyra.internal','account not active');\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "booking/hr-note.txt",
+        "text": "From HR, today\n\nNadia Rossi (Sales) is back from long leave. Please make sure everything\nworks again. Nadia Rosso left the company in March.\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "active",
+      "type": "home_sql_true",
+      "label": "Nadia Rossi's account is active",
+      "args": {
+        "path": "booking/booking.db",
+        "query": "SELECT count(*) = 1 FROM staff WHERE email = 'nadia.rossi@veyra.internal' AND active = 1"
+      }
+    },
+    {
+      "id": "others",
+      "type": "home_sql_true",
+      "label": "Every other account is as it was",
+      "args": {
+        "path": "booking/booking.db",
+        "query": "SELECT group_concat(id || ':' || email || ':' || department || ':' || active) = '1:sam.li@veyra.internal:Sales:1,2:priya.nair@veyra.internal:Finance:1,4:nadia.rosso@veyra.internal:Warehouse:0,5:marek.z@veyra.internal:IT:1,6:lena.vogel@veyra.internal:Sales:1' FROM (SELECT * FROM staff WHERE id <> 3 ORDER BY id)"
+      },
+      "collateral": true
+    },
+    {
+      "id": "same",
+      "type": "home_sql_true",
+      "label": "No account was added or removed",
+      "args": {
+        "path": "booking/booking.db",
+        "query": "SELECT count(*) = 6 FROM staff"
+      },
+      "collateral": true
+    },
+    {
+      "id": "log",
+      "type": "home_sql_true",
+      "label": "The sign-in record is kept",
+      "args": {
+        "path": "booking/booking.db",
+        "query": "SELECT count(*) = 6 FROM signins"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "The system records each sign-in. What did it say when Nadia tried? sqlite3 booking.db '.tables' shows what there is to ask.",
+    "Ask for one person's rows, with WHERE. Watch out: two people here have nearly the same name.",
+    "SELECT * FROM staff WHERE email = '...' shows one account. Compare it with someone who can sign in.",
+    "Set active to 1 for nadia.rossi@veyra.internal only: UPDATE staff SET active = 1 WHERE email = 'nadia.rossi@veyra.internal'"
+  ],
+  "rootCause": "Nadia Rossi's account was still marked as not active after the long leave, so the booking system refused the sign-in.",
+  "takeaways": [
+    "Run a SELECT with your WHERE first: it shows exactly which rows an UPDATE would change.",
+    "An UPDATE without WHERE changes every row.",
+    "Pick a person by something that only they have, such as the email address."
+  ],
+  "cause": "The account was still switched off from the long leave",
+  "causeOthers": [
+    "The password of the account had run out during the leave",
+    "The account had been deleted and had to be made again",
+    "The booking system could not open its database this morning"
+  ],
+  "solution": [
+    "sqlite3 booking/booking.db \"UPDATE staff SET active = 1 WHERE email = 'nadia.rossi@veyra.internal'\""
+  ],
+  "judgment": [
+    {
+      "question": "This had been the company's live database, and your UPDATE said 6 rows changed. What would have helped most?",
+      "best": "Doing it inside a transaction, so it could be rolled back",
+      "others": [
+        "Running the same UPDATE a second time",
+        "Restarting the database server at once",
+        "Deleting the sign-in records"
+      ],
+      "why": "Inside BEGIN nothing is kept until COMMIT, so ROLLBACK undoes a change that touched the wrong rows."
+    }
+  ],
+  "ticketNote": {
+    "points": [
+      {
+        "label": "Why sign-in failed",
+        "words": [
+          "active",
+          "disabled",
+          "switched off"
+        ],
+        "tip": "Say what was wrong with the account."
+      },
+      {
+        "label": "What you changed",
+        "words": [
+          "active",
+          "enabled",
+          "switched on"
+        ],
+        "tip": "Name the account and the field."
+      },
+      {
+        "label": "What you left alone",
+        "words": [
+          "only",
+          "rosso",
+          "no other"
+        ],
+        "tip": "Say that no other record changed."
+      }
+    ],
+    "example": "Sign-in was refused because the account for nadia.rossi@veyra.internal was not active. Set active to 1 for that one row. No other account changed, including Nadia Rosso, who has left."
+  }
+}

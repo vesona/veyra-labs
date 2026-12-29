@@ -1,0 +1,133 @@
+{
+  "id": "rhcsa-autofs",
+  "os": "rocky",
+  "order": 234,
+  "title": "Autofs: mounting on demand",
+  "skill": "disk-space",
+  "difficulty": 3,
+  "minutes": 20,
+  "summary": "Mount shares when they are first used, with indirect, direct and wildcard maps.",
+  "after": [
+    "rhcsa-nfs"
+  ],
+  "parts": [
+    {
+      "title": "Why autofs",
+      "text": [
+        "**autofs** is a service that mounts a filesystem the moment someone opens its folder, and unmounts it after it has been idle. Nothing is attached at boot, so a server that is down does not hold up the start. Install it with `dnf install autofs` and start it with `sudo systemctl enable --now autofs`. Without `enable`, it is gone after a reboot.",
+        "It reads two kinds of file. The **master map** says which folder autofs watches and which **map** file describes it. Put your master entries in a new file in `/etc/auto.master.d/` whose name ends in `.autofs`. `man auto.master` and `man 5 autofs` give the formats."
+      ]
+    },
+    {
+      "title": "An indirect map",
+      "text": [
+        "A master line is `/parent /etc/auto.name`. Each map line is `key [-options] server:/path`, and the folder appears as `/parent/key`. The keys do not show in `ls /parent` until they are used. Go to the full path and it mounts.",
+        "`--timeout=60` after the map name unmounts after 60 idle seconds; the default in `/etc/autofs.conf` here is 300. After a change to the master map, run `sudo systemctl restart autofs`."
+      ],
+      "walk": [
+        {
+          "command": "cat /etc/auto.master.d/lessondemo.autofs\ncat /etc/auto.lessondemo",
+          "output": "/srv/demo-remote /etc/auto.lessondemo --timeout=60 nobind\nprojects -rw localhost:/srv/nfs-demo/projects",
+          "note": "The last word, nobind, is explained below."
+        },
+        {
+          "command": "ls /srv/demo-remote\nls /srv/demo-remote/projects\nls /srv/demo-remote\nfindmnt -t nfs4 -o TARGET,SOURCE,FSTYPE",
+          "output": "byroot\nmine\nplan.txt\nprojects\nTARGET                    SOURCE                           FSTYPE\n/srv/demo-remote/projects localhost:/srv/nfs-demo/projects nfs4",
+          "note": "The first ls printed nothing. Naming the key mounted it, and then it was listed."
+        }
+      ]
+    },
+    {
+      "title": "A direct map",
+      "text": [
+        "A **direct map** puts mounts at full paths of your choosing. The master line starts with `/-`, and each map key is the full path. These folders are visible before they are used."
+      ],
+      "walk": [
+        {
+          "command": "cat /etc/auto.master.d/lessondirect.autofs\ncat /etc/auto.lessondirect\nls /srv/demo-direct",
+          "output": "/- /etc/auto.lessondirect nobind\n/srv/demo-direct/plans -ro localhost:/srv/nfs-demo/projects\nplans",
+          "note": "Indirect keys are single names. Direct keys are full paths."
+        }
+      ]
+    },
+    {
+      "title": "The wildcard",
+      "text": [
+        "One line can serve any number of folders. The key `*` matches whatever name is asked for, and `&` in the location is replaced by that name. This is the usual way to give each user a home folder from a server: the map's parent folder plus the user name must equal the home directory in `getent passwd user`.",
+        "With SELinux, home folders on NFS also need `sudo setsebool -P use_nfs_home_dirs on`."
+      ],
+      "walk": [
+        {
+          "command": "cat /etc/auto.lessonhome\ncat /srv/demo-home/maria/notes.txt\nls /srv/demo-home/tom\nls /srv/demo-home",
+          "output": "* -rw localhost:/srv/nfs-demo/home/&\nhello\nmaria\ntom",
+          "note": "tom is empty, so its ls printed nothing. Both folders were mounted by being asked for."
+        }
+      ]
+    },
+    {
+      "title": "Checking and fixing",
+      "text": [
+        "Test by using the path, then `findmnt`. If it fails, check `systemctl status autofs`, `sudo journalctl -u autofs` and `sudo automount -m`, which shows the maps autofs loaded. Look for a typo in the master line, the key, the server path, or a map name that does not match its file.",
+        "Do not also list the share in `/etc/fstab`. When the server is the client itself, autofs may bind-mount the folder instead of using NFS. The `nobind` option stops that. You will not normally need it for a remote server."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "enable",
+      "prompt": "Your autofs mounts work, but after a reboot the folders stay empty. What is the likely cause?",
+      "answer": "The autofs service was not enabled",
+      "wrong": [
+        "The map file lacks a matching fstab entry",
+        "The share was not first mounted by hand",
+        "The idle timeout was set much too short"
+      ],
+      "why": "A started service does not come back by itself. enable makes it start at boot."
+    },
+    {
+      "id": "empty",
+      "prompt": "`ls /remote` shows nothing for your indirect map, which has the key docs. What should you try?",
+      "answer": "List /remote/docs by its full name",
+      "wrong": [
+        "Create the folder /remote/docs first",
+        "Add the docs share to /etc/fstab too",
+        "Change the key to a full path instead"
+      ],
+      "why": "Indirect keys appear once they are used. Naming the path triggers the mount."
+    },
+    {
+      "id": "direct",
+      "prompt": "Which master line starts a direct map?",
+      "answer": "/-  /etc/auto.direct",
+      "wrong": [
+        "/  /etc/auto.direct",
+        "*  /etc/auto.direct",
+        "/direct  /etc/auto.direct"
+      ],
+      "why": "/- means the map keys are full paths."
+    },
+    {
+      "id": "wild",
+      "prompt": "A map line reads `* -rw nas:/home/&`. What happens when someone opens /people/ana under it?",
+      "answer": "nas:/home/ana is mounted there",
+      "wrong": [
+        "Every home on nas is mounted",
+        "A folder named & is mounted",
+        "The line matches only root"
+      ],
+      "why": "* matches the asked name, and & is replaced by it."
+    },
+    {
+      "id": "where",
+      "prompt": "Autofs does not mount your share. Which command shows the maps the service has loaded?",
+      "answer": "sudo automount -m",
+      "wrong": [
+        "sudo exportfs -v",
+        "sudo mount --fake",
+        "sudo findmnt --verify"
+      ],
+      "why": "automount -m dumps the loaded maps."
+    }
+  ],
+  "practice": ["rhcsa-network-autofs-direct", "rhcsa-network-autofs-home"]
+}

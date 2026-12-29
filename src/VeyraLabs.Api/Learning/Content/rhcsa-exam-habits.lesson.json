@@ -1,0 +1,116 @@
+{
+  "id": "rhcsa-exam-habits",
+  "os": "rocky",
+  "order": 252,
+  "title": "Exam habits: prove it, then restart",
+  "skill": "systemd",
+  "difficulty": 2,
+  "minutes": 15,
+  "summary": "Read the tasks exactly, prove each result, test as the right user and leave time for a last restart.",
+  "after": [
+    "rocky-mounts",
+    "rhcsa-services",
+    "rocky-firewalld",
+    "rocky-selinux",
+    "rhcsa-boot-recovery"
+  ],
+  "parts": [
+    {
+      "title": "Read the task, then copy it",
+      "text": [
+        "Read every task once before you start. Note which ones depend on another: a package needs a working repository, and a network share needs a working connection. Do the ones you know well first, and come back to the hard ones.",
+        "Copy names, paths, numbers and sizes from the task. `250 MiB` is not `250 MB`: MiB counts in 1024s and MB in 1000s. A user, group or folder that differs by one letter is a different thing."
+      ]
+    },
+    {
+      "title": "Prove each result",
+      "text": [
+        "A task is not done when the command ran without a message. Ask the system what is true now, and what will be true after a restart. Those can differ.",
+        "Storage: `findmnt --verify`, `mount -a`, then `findmnt` or `swapon --show`. Services: `systemctl is-enabled` and `is-active`. Firewall: `firewall-cmd --list-all`, with and without `--permanent`. SELinux: `ls -Z`, `getsebool`, `getenforce`. Accounts: `id` and `chage -l`."
+      ],
+      "walk": [
+        {
+          "command": "systemctl is-enabled crond\nsystemctl is-active crond",
+          "output": "enabled\nactive",
+          "note": "Two answers to two questions: will it start at boot, and is it running now."
+        },
+        {
+          "command": "sudo findmnt --verify",
+          "output": "Success, no errors or warnings detected",
+          "note": "Checks `/etc/fstab` before a restart does."
+        }
+      ]
+    },
+    {
+      "title": "Test as the person who needs it",
+      "text": [
+        "Root can read and write almost anything, so a test as root proves little about permissions. Become the user the task names with `su - NAME`, or run one command with `sudo -u NAME`, and try the real action. For sudo rules, `sudo -l -U NAME` lists what that user may run."
+      ]
+    },
+    {
+      "title": "Keep time for a restart",
+      "text": [
+        "Stop changing things while there is still time to restart and look again. Plan the last 20 minutes for this. After the restart, sign in and run your proofs again.",
+        "A server that does not start is the worst mistake, so test the two things that most easily cause it at once: run `findmnt --verify` and `mount -a` after editing `/etc/fstab`, and finish the relabel step after a password reset."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "proof",
+      "prompt": "You started a web server and the page loads. The task says it must work after a restart. What do you check next?",
+      "answer": "Ask whether the service is enabled",
+      "wrong": [
+        "Load the page once more in a minute",
+        "Read the newest lines of its log file",
+        "Ask whether the process is running"
+      ],
+      "why": "Running now and starting at boot are separate settings."
+    },
+    {
+      "id": "size",
+      "prompt": "A task asks for a 500 MiB volume and you typed a size in MB. What is the result?",
+      "answer": "The volume is smaller than asked",
+      "wrong": [
+        "The volume is a little too large",
+        "The two units mean the same size",
+        "The command stops with a message"
+      ],
+      "why": "A MiB is 1,048,576 bytes and a MB is 1,000,000, so 500 MB is less than 500 MiB."
+    },
+    {
+      "id": "asuser",
+      "prompt": "A shared folder must let the group `quill` create files. How do you prove that it does?",
+      "answer": "Create a file as a member of quill",
+      "wrong": [
+        "Create a file in the folder as root",
+        "Read the folder's line with ls as root",
+        "List the members of quill with getent"
+      ],
+      "why": "Only trying the action as that user tests every permission on the way to the folder."
+    },
+    {
+      "id": "fstab",
+      "prompt": "You have just added a line to `/etc/fstab`. What is the safe next step?",
+      "answer": "Test the line before you restart",
+      "wrong": [
+        "Restart at once and see what happens",
+        "Leave it and check at the very end",
+        "Copy the line into a second file"
+      ],
+      "why": "A wrong line can stop the boot. `findmnt --verify` and `mount -a` find it while the system still runs."
+    },
+    {
+      "id": "stuck",
+      "prompt": "One task has taken you a long while and you are not getting closer. What is the better move?",
+      "answer": "Leave it and do the ones you know",
+      "wrong": [
+        "Stay on it until it finally works",
+        "Restart the server and begin again",
+        "Turn off SELinux to rule it out"
+      ],
+      "why": "Finished tasks are worth more than one half-solved task. Come back with the time that is left, and never leave SELinux off."
+    }
+  ],
+  "practice": ["rhcsa-storage-rescue", "rhcsa-software-new-developer", "rhcsa-systems-contractor-cleanup"]
+}

@@ -1,0 +1,137 @@
+{
+  "id": "rhcsa-special-permissions",
+  "os": "rocky",
+  "order": 215,
+  "title": "setuid, setgid and the sticky bit",
+  "skill": "linux-permissions",
+  "difficulty": 3,
+  "minutes": 15,
+  "summary": "Three extra bits that change who a program runs as and who may delete in a shared folder.",
+  "after": [
+    "rhcsa-default-permissions"
+  ],
+  "parts": [
+    {
+      "title": "setuid: run as the owner",
+      "text": [
+        "A program normally runs with the rights of the person who starts it. With **setuid** set, it runs with the rights of the file's **owner**. `passwd` needs this to write `/etc/shadow` for an ordinary user.",
+        "In `ls -l` it shows as `s` in the owner's execute place. It is added with `u+s` or a leading `4` in octal, as in `4755`. Linux ignores setuid on shell scripts. A root-owned setuid program is powerful, so do not add it casually. `find /usr/bin -perm -4000` lists them."
+      ],
+      "walk": [
+        {
+          "command": "ls -ld /usr/bin/passwd /usr/bin/write /tmp",
+          "output": "drwxrwxrwt 1 root root  4096 Dec 29 17:45 /tmp\n-rwsr-xr-x 1 root root 91424 May 15  2026 /usr/bin/passwd\n-rwxr-sr-x 1 root tty  24160 Sep 16 00:00 /usr/bin/write",
+          "note": "One example of each: sticky on `/tmp`, setuid on `passwd`, setgid on `write`."
+        }
+      ]
+    },
+    {
+      "title": "setgid: the group, and shared folders",
+      "text": [
+        "**setgid** (`g+s`, leading `2`) on a program runs it with the file's group. On a **folder** it does something more useful: new files inside get the folder's group instead of the creator's primary group, and new subfolders inherit the bit.",
+        "This is how a team shares a folder: give it the group, mode `2770`. The umask still matters. With `022` or `027` other members can read a new file but not change it; `007` or `002` lets them write."
+      ],
+      "walk": [
+        {
+          "command": "sudo chgrp garden /srv/team\nsudo chmod 2770 /srv/team\nls -ld /srv/team",
+          "output": "drwxrws--- 2 root garden 4096 Dec 29 17:33 /srv/team",
+          "note": "The `s` is in the group's execute place."
+        },
+        {
+          "command": "su - ana -c 'touch /srv/team/a.txt; mkdir /srv/team/sub; ls -l /srv/team'",
+          "output": "total 4\n-rw-r----- 1 ana garden    0 Dec 29 17:33 a.txt\ndrwxr-s--- 2 ana garden 4096 Dec 29 17:33 sub",
+          "note": "Both belong to `garden`. ana's umask is 027, so the group cannot write `a.txt`."
+        },
+        {
+          "command": "su - ana -c 'umask 007; touch /srv/team/b.txt; ls -l /srv/team/b.txt'",
+          "output": "-rw-rw---- 1 ana garden 0 Dec 29 17:33 /srv/team/b.txt",
+          "note": "With a friendlier umask the team can edit it."
+        }
+      ]
+    },
+    {
+      "title": "The sticky bit",
+      "text": [
+        "In a folder everyone can write to, anyone could delete anyone's file. The **sticky bit** (`+t`, leading `1`) stops that: a file may be removed or renamed only by its owner, the folder's owner or root. `/tmp` uses mode `1777`. It shows as `t` in the last place."
+      ],
+      "walk": [
+        {
+          "command": "su - ben -c 'rm -f /srv/team/a.txt; ls /srv/team'",
+          "output": "b.txt\nsub",
+          "note": "Before sticky: ben removed ana's file, although he could not write to it."
+        },
+        {
+          "command": "sudo chmod +t /srv/team\nsu - ben -c 'rm -f /srv/team/a.txt'",
+          "output": "rm: cannot remove '/srv/team/a.txt': Operation not permitted",
+          "note": "After the file was made again and the bit set."
+        }
+      ]
+    },
+    {
+      "title": "Capital letters, numbers and removing",
+      "text": [
+        "A capital `S` or `T` means the special bit is set but the execute bit under it is **not**. Usually that is a mistake.",
+        "In four-digit octal the first digit adds setuid 4, setgid 2, sticky 1. On a **folder**, GNU `chmod 0770` does not clear setgid. Use `g-s`. Search with `find PATH -perm -2000` (has that bit). These bits are stored with the file, so they survive a reboot."
+      ],
+      "walk": [
+        {
+          "command": "chmod u+s f1; ls -l f1\nchmod u+x f1; ls -l f1",
+          "output": "-rwSr--r-- 1 root root 0 Dec 29 17:33 f1\n-rwsr--r-- 1 root root 0 Dec 29 17:33 f1",
+          "note": "Capital first, small once execute is there."
+        },
+        {
+          "command": "chmod 0770 /srv/team; ls -ld /srv/team\nchmod g-s /srv/team; ls -ld /srv/team",
+          "output": "drwxrws--- 3 root garden 4096 Dec 29 17:33 /srv/team\ndrwxrwx--- 3 root garden 4096 Dec 29 17:33 /srv/team",
+          "note": "The number left setgid in place. The symbolic form removed it."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "shared",
+      "prompt": "Files that team members make in `/srv/proj` keep getting each person's own group. What should you set on the folder?",
+      "answer": "The setgid bit, with the team as its group",
+      "wrong": [
+        "The setuid bit, with root as the owner",
+        "The sticky bit, with mode 1777 on it",
+        "A umask line in the folder's .bashrc file"
+      ],
+      "why": "setgid on a folder passes the folder's group to new files. Existing files need `chgrp`."
+    },
+    {
+      "id": "sticky",
+      "prompt": "Anyone may add files to `/srv/drop`, but users must not delete each other's files. Which mode does that?",
+      "answer": "1777",
+      "wrong": [
+        "4777",
+        "0755",
+        "2770"
+      ],
+      "why": "The leading 1 is the sticky bit. The rest lets everyone add files."
+    },
+    {
+      "id": "capS",
+      "prompt": "`ls -l` shows `-rwSr-xr-x` on a program. What does the capital `S` mean?",
+      "answer": "setuid is set but the owner cannot execute",
+      "wrong": [
+        "setuid is working normally for both owner and group",
+        "The file is locked against changes by its owner",
+        "setgid is set while the group may execute it too"
+      ],
+      "why": "Lower case `s` means execute and the special bit together. Capital means the bit alone."
+    },
+    {
+      "id": "suid",
+      "prompt": "Why can an ordinary user change their own password, though `/etc/shadow` is closed to them?",
+      "answer": "passwd is setuid and runs as root",
+      "wrong": [
+        "Users may write their own line in it",
+        "The shell keeps a copy and edits that",
+        "They are members of the wheel group"
+      ],
+      "why": "The program runs with its owner's rights and limits what the caller can change."
+    }
+  ],
+  "practice": ["rhcsa-files-team-folder"]
+}

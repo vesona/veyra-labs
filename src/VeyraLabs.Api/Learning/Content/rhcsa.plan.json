@@ -1,0 +1,285 @@
+{
+ "days": [
+  {
+   "title": "The shell, help and files",
+   "note": "Type every command yourself. Look up one thing with man before you ask anyone.",
+   "lessons": [
+    "rhcsa-first-commands",
+    "rhcsa-documentation",
+    "rhcsa-files",
+    "rhcsa-editing"
+   ],
+   "tasks": [
+    "rhcsa-docs-account",
+    "rhcsa-tools-docs"
+   ]
+  },
+  {
+   "title": "Text, links and archives",
+   "note": "Start by redoing one of yesterday's tasks without looking anything up.",
+   "lessons": [
+    "rhcsa-redirection",
+    "rhcsa-grep",
+    "rhcsa-links",
+    "rhcsa-archives"
+   ],
+   "tasks": [
+    "rhcsa-tools-redirect",
+    "rhcsa-tools-grep-logs",
+    "rhcsa-files-links",
+    "rhcsa-tools-archives",
+    "rhcsa-tools-find-files"
+   ]
+  },
+  {
+   "title": "Users, groups and sudo",
+   "lessons": [
+    "rhcsa-users",
+    "rhcsa-groups",
+    "rhcsa-switching-users",
+    "rhcsa-sudo"
+   ],
+   "tasks": [
+    "rhcsa-users-new-colleague",
+    "rhcsa-users-sudo-group",
+    "rhcsa-users-password-aging",
+    "rhcsa-users-project-team",
+    "rhcsa-users-leavers",
+    "rhcsa-users-sudo-commands"
+   ]
+  },
+  {
+   "title": "Permissions",
+   "note": "Prove each result as the user who needs it, not as root.",
+   "lessons": [
+    "rhcsa-permissions",
+    "rhcsa-default-permissions",
+    "rhcsa-special-permissions"
+   ],
+   "tasks": [
+    "rhcsa-users-private-files",
+    "rhcsa-files-team-folder",
+    "rhcsa-users-shared-umask",
+    "rhcsa-users-contractor"
+   ]
+  },
+  {
+   "title": "Services, processes and logs",
+   "lessons": [
+    "rhcsa-services",
+    "rhcsa-processes",
+    "rhcsa-tuned",
+    "rhcsa-logs"
+   ],
+   "tasks": [
+    "rhcsa-systems-cpu-hog",
+    "rhcsa-systems-tuned",
+    "rhcsa-systems-renice",
+    "rhcsa-systems-signal",
+    "rhcsa-systems-stubborn",
+    "rhcsa-systems-priority",
+    "rhcsa-systems-journal-errors",
+    "rhcsa-systems-journal-keep",
+    "rhcsa-docs-journal-size"
+   ]
+  },
+  {
+   "title": "Boot and recovery",
+   "note": "Do the root password reset on the real Rocky VM too, more than once.",
+   "lessons": [
+    "rhcsa-boot-targets",
+    "rhcsa-boot-recovery",
+    "rhcsa-bootloader"
+   ],
+   "tasks": [
+    "rhcsa-systems-boot-target",
+    "rhcsa-systems-root-password",
+    "rhcsa-systems-bootloader"
+   ]
+  },
+  {
+   "title": "Disks and file systems",
+   "note": "First reset the root password again, without notes.",
+   "lessons": [
+    "rhcsa-partitions",
+    "rhcsa-filesystems",
+    "rocky-mounts"
+   ],
+   "tasks": [
+    "rhcsa-storage-partitions",
+    "rhcsa-files-vfat-label",
+    "rhcsa-files-ext4"
+   ]
+  },
+  {
+   "title": "Logical volumes and swap",
+   "note": "Restart and check your mounts before you finish.",
+   "lessons": [
+    "rhcsa-volumes",
+    "rocky-lvm",
+    "rhcsa-swap"
+   ],
+   "tasks": [
+    "rhcsa-storage-first-volume",
+    "rhcsa-storage-lvm",
+    "rhcsa-storage-extend",
+    "rhcsa-files-grow-ext4",
+    "rhcsa-storage-swap",
+    "rhcsa-storage-remove"
+   ]
+  },
+  {
+   "title": "SELinux",
+   "note": "Keep SELinux enforcing. Fix the label, port or boolean.",
+   "lessons": [
+    "rhcsa-selinux-modes",
+    "rocky-selinux",
+    "rocky-selinux-ports",
+    "rocky-denials"
+   ],
+   "tasks": [
+    "rhcsa-security-selinux-mode",
+    "rhcsa-security-selinux-contexts",
+    "rhcsa-security-selinux-restore",
+    "rhcsa-security-selinux-boolean",
+    "rhcsa-security-selinux-ssh-port"
+   ]
+  },
+  {
+   "title": "Software and Flatpak",
+   "lessons": [
+    "rocky-dnf",
+    "rocky-rpm",
+    "rhcsa-repositories",
+    "rhcsa-flatpak"
+   ],
+   "tasks": [
+    "rhcsa-software-install-remove",
+    "rhcsa-software-queries",
+    "rhcsa-software-update",
+    "rhcsa-software-group",
+    "rhcsa-software-find-command",
+    "rhcsa-software-local-repo",
+    "rhcsa-software-local-rpm",
+    "rhcsa-software-web-repo",
+    "rhcsa-software-flatpak-system",
+    "rhcsa-software-flatpak-user",
+    "rhcsa-software-flatpak-cleanup"
+   ]
+  },
+  {
+   "title": "Networking and firewall",
+   "note": "Use man nmcli-examples instead of memory.",
+   "lessons": [
+    "rhcsa-addresses",
+    "rhcsa-hostnames",
+    "rocky-firewalld",
+    "rocky-reachable"
+   ],
+   "tasks": [
+    "rhcsa-network-static-address",
+    "rhcsa-network-hostname",
+    "rhcsa-network-dual-stack",
+    "rhcsa-network-firewall-ports",
+    "rhcsa-network-firewall-source"
+   ]
+  },
+  {
+   "title": "SSH, NFS and autofs",
+   "lessons": [
+    "rhcsa-ssh",
+    "rhcsa-ssh-keys",
+    "rhcsa-nfs",
+    "rhcsa-autofs"
+   ],
+   "tasks": [
+    "rhcsa-security-ssh-keys",
+    "rhcsa-security-ssh-copy",
+    "rhcsa-security-ssh-root",
+    "rhcsa-network-nfs-mount",
+    "rhcsa-network-autofs-direct",
+    "rhcsa-network-autofs-home"
+   ]
+  },
+  {
+   "title": "Scheduling, time and scripts",
+   "lessons": [
+    "rhcsa-scheduling",
+    "rhcsa-timers",
+    "rhcsa-time",
+    "rhcsa-script-basics",
+    "rhcsa-script-loops"
+   ],
+   "tasks": [
+    "rhcsa-deploy-at",
+    "rhcsa-deploy-cron",
+    "rhcsa-deploy-cron-access",
+    "rhcsa-deploy-timer",
+    "rhcsa-deploy-time",
+    "rhcsa-docs-time-source",
+    "rhcsa-scripts-path-type",
+    "rhcsa-scripts-check-users",
+    "rhcsa-scripts-sysreport",
+    "rhcsa-users-defaults",
+    "rhcsa-docs-password-policy"
+   ]
+  },
+  {
+   "title": "First mock exam",
+   "note": "Take the exam first, then read what you missed and do those topics again.",
+   "lessons": [
+    "rhcsa-exam-habits",
+    "rocky-web-server",
+    "rocky-who-did-what"
+   ],
+   "tasks": [
+    "rhcsa-security-selinux-docroot",
+    "rhcsa-security-selinux-web-port",
+    "rhcsa-storage-grow-group",
+    "rhcsa-storage-emergency"
+   ],
+   "exam": "rhcsa-exam-1"
+  },
+  {
+   "title": "Broken systems",
+   "note": "Harder than usual on purpose. Find the cause before you change anything.",
+   "tasks": [
+    "rhcsa-storage-rescue",
+    "rhcsa-security-selinux-relabel",
+    "rhcsa-security-selinux-web-broken",
+    "rhcsa-security-selinux-two-pages",
+    "rhcsa-network-fix-profile",
+    "rhcsa-network-ssh-broken",
+    "rhcsa-network-new-server"
+   ]
+  },
+  {
+   "title": "Combined tasks",
+   "note": "Then the second mock exam if you have it.",
+   "tasks": [
+    "rhcsa-users-cannot-log-in",
+    "rhcsa-users-handover",
+    "rhcsa-users-rename",
+    "rhcsa-files-report-permissions",
+    "rhcsa-deploy-broken-report",
+    "rhcsa-tools-nightly-backup",
+    "rhcsa-systems-contractor-cleanup",
+    "rhcsa-software-fix-repo",
+    "rhcsa-software-new-developer"
+   ]
+  },
+  {
+   "title": "Weak spots",
+   "note": "Light day. Redo what you missed, the root password reset and one disk task. Stop early and sleep.",
+   "lessons": [
+    "rhcsa-boot-recovery",
+    "rhcsa-exam-habits"
+   ],
+   "tasks": [
+    "rhcsa-systems-root-password",
+    "rhcsa-storage-lvm",
+    "rhcsa-security-selinux-web-port"
+   ]
+  }
+ ]
+}

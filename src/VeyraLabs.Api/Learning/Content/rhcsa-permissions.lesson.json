@@ -1,0 +1,174 @@
+{
+  "id": "rhcsa-permissions",
+  "os": "rocky",
+  "order": 213,
+  "title": "File permissions and why access is denied",
+  "skill": "linux-permissions",
+  "difficulty": 2,
+  "minutes": 20,
+  "summary": "Read and set rwx for owner, group and others, and find which check is failing.",
+  "after": [
+    "rhcsa-groups"
+  ],
+  "parts": [
+    {
+      "title": "Reading ls -l",
+      "text": [
+        "Each file has an **owner**, a **group** and three sets of rights: for the owner (`u`), the group (`g`) and others (`o`). `ls -l` shows them as ten characters. The first is the type (`-` file, `d` folder, `l` link), then three times `rwx`.",
+        "On a file, `r` reads it, `w` changes it, `x` runs it. On a folder, `r` lists the names, `w` creates, deletes and renames entries, and `x` lets you enter and reach what is inside.",
+        "Only **one** set applies to you. If you are the owner, the owner set counts, even if the group set is more generous. Otherwise, group membership decides between the group set and others. `ls -ld FOLDER` shows the folder itself."
+      ],
+      "walk": [
+        {
+          "command": "ls -l",
+          "output": "total 12\ndrwxr-xr-x 2 root root 4096 Dec 29 17:33 archive\n-rw-r--r-- 1 root root   23 Dec 29 17:33 hello.sh\n-rw-r--r-- 1 root root   10 Dec 29 17:33 plan.txt",
+          "note": "A folder and two files. `hello.sh` has no `x` yet. The examples here run in a root shell, so that `su NAME` can test as other users."
+        }
+      ]
+    },
+    {
+      "title": "chmod with letters and numbers",
+      "text": [
+        "**Symbolic** form: who (`u`, `g`, `o`, `a` for all), then `+` add, `-` remove or `=` set exactly, then the rights. `chmod g+w,o-r FILE` changes only what you name.",
+        "**Octal** form gives all nine bits as three digits, adding `r`=4, `w`=2, `x`=1 for each set. `640` is `rw-r-----`, `755` is `rwxr-xr-x`, `700` is private to the owner. `stat -c '%a %A' FILE` shows both forms.",
+        "`chmod -R` changes a whole tree. A capital `X` adds execute only to folders and to files that someone can already execute, so ordinary files do not become programs."
+      ],
+      "walk": [
+        {
+          "command": "chmod u+x hello.sh\n./hello.sh",
+          "output": "hello",
+          "note": "Before this, running it gave `Permission denied`."
+        },
+        {
+          "command": "chmod u=rw,g=r,o= plan.txt\nchmod g+w,o+r plan.txt\nls -l plan.txt",
+          "output": "-rw-rw-r-- 1 root root 10 Dec 29 17:33 plan.txt",
+          "note": "`o=` cleared others, then two bits were added."
+        },
+        {
+          "command": "chmod -R u=rwX,g=rX,o= tree\nls -lR tree",
+          "output": "tree:\ntotal 4\ndrwxr-x--- 2 root root 4096 Dec 29 17:33 sub\n\ntree/sub:\ntotal 0\n-rw-r----- 1 root root 0 Dec 29 17:33 f",
+          "note": "The folder got `x`, the file did not."
+        }
+      ]
+    },
+    {
+      "title": "chown and chgrp",
+      "text": [
+        "`chown USER FILE` changes the owner, `chown USER:GROUP` both, `chown :GROUP` or `chgrp GROUP` only the group. `-R` works down a tree. Only root can give a file away. An owner may change the mode, and may change the group to one they belong to."
+      ],
+      "walk": [
+        {
+          "command": "sudo chown ben:garden plan.txt\nsudo chown :ana plan.txt\nls -l plan.txt",
+          "output": "-rw-r--r-- 1 ben ana 10 Dec 29 17:33 plan.txt",
+          "note": "The second command changed only the group."
+        },
+        {
+          "command": "su ana -c 'chown ben plan.txt'",
+          "output": "chown: changing ownership of 'plan.txt': Operation not permitted",
+          "note": "An ordinary user cannot hand a file to someone else."
+        }
+      ]
+    },
+    {
+      "title": "Folders: the parts people get wrong",
+      "text": [
+        "Reading a file needs `r` on the file **and** `x` on every folder above it. Deleting a file needs `w` and `x` on its folder, not any right on the file.",
+        "`r` without `x` shows names but nothing can be opened. `x` without `r` lets you open a file whose name you know, but not list the folder."
+      ],
+      "walk": [
+        {
+          "command": "chmod 744 box\nsu ana -c 'ls /srv/demo/box'\nsu ana -c 'cat /srv/demo/box/note'",
+          "output": "note\ncat: /srv/demo/box/note: Permission denied",
+          "note": "`r` on the folder lists names; without `x` the file is out of reach."
+        },
+        {
+          "command": "chmod 711 box\nsu ana -c 'ls /srv/demo/box'\nsu ana -c 'cat /srv/demo/box/note'",
+          "output": "ls: cannot open directory '/srv/demo/box': Permission denied\nhi",
+          "note": "The reverse: no listing, but the known name opens."
+        }
+      ]
+    },
+    {
+      "title": "Diagnosing \"Permission denied\"",
+      "text": [
+        "Work in this order. Who is asking (`id NAME`)? What does each folder on the way allow (`namei -l PATH` shows them all)? Which of the three sets applies to that person? Then change the smallest thing: usually one group or one bit. `chmod 777` is not a fix.",
+        "If the bits look right, look further. `lsattr` shows file **attributes**: `i` (immutable) blocks changes and deletion even for root, and `chattr -i` clears it. A `+` after the mode means an extra access list; `getfacl` shows it. A `.` means an SELinux label, and SELinux can refuse access that the bits allow; the SELinux lessons cover that."
+      ],
+      "walk": [
+        {
+          "command": "su ana -c 'cat /srv/reports/june/sum.txt'\nnamei -l /srv/reports/june/sum.txt",
+          "output": "cat: /srv/reports/june/sum.txt: Permission denied\nf: /srv/reports/june/sum.txt\ndrwxr-xr-x root root   /\ndrwxr-xr-x root root   srv\ndrwx------ root garden reports\ndrwxr-x--- root garden june\n-rw-r----- root garden sum.txt",
+          "note": "ana is in `garden`. The file and `june` allow the group. `reports` does not."
+        },
+        {
+          "command": "sudo chmod g+x /srv/reports\nsu ana -c 'cat /srv/reports/june/sum.txt'",
+          "output": "total",
+          "note": "One bit on one folder."
+        },
+        {
+          "command": "rm -f locked\nlsattr locked",
+          "output": "rm: cannot remove 'locked': Operation not permitted\n----i---------e------- locked",
+          "note": "The `i` attribute, not the mode, is stopping root."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "octal",
+      "prompt": "A file must be readable and writable by its owner, readable by its group, and closed to others. Which mode is that?",
+      "answer": "640",
+      "wrong": [
+        "644",
+        "460",
+        "750"
+      ],
+      "why": "Owner 4+2, group 4, others 0."
+    },
+    {
+      "id": "path",
+      "prompt": "`data.txt` is mode 644, yet a user cannot read `/srv/a/b/data.txt`. What should you check next?",
+      "answer": "Whether each folder above it grants x",
+      "wrong": [
+        "Whether the file has the x bit set",
+        "Whether the file is owned by root",
+        "Whether the user's shell is bash"
+      ],
+      "why": "Reaching a file needs execute on every folder in the path. `namei -l` shows them."
+    },
+    {
+      "id": "delete",
+      "prompt": "A file is mode 400 and owned by root. It sits in a folder that you can write to and enter. Can you delete it?",
+      "answer": "Yes, deleting depends on the folder's rights",
+      "wrong": [
+        "No, a file without w is protected from removal",
+        "No, only its owner is able to remove it",
+        "Yes, but only after you change its mode"
+      ],
+      "why": "Removing a name changes the folder, not the file. `rm` may ask first. The sticky bit changes this rule."
+    },
+    {
+      "id": "owner",
+      "prompt": "A file is mode 077 and you own it. You try to read it as an ordinary user. What happens?",
+      "answer": "Denied, the owner set applies to you",
+      "wrong": [
+        "Allowed, the others set includes you",
+        "Allowed, owners can read their files",
+        "Denied, mode 077 is not a valid mode"
+      ],
+      "why": "Only one set is used. As owner you get the empty one, though you could change the mode."
+    },
+    {
+      "id": "bigx",
+      "prompt": "You want group members to enter every folder in a tree and read the files, without making files executable. Which fits?",
+      "answer": "chmod -R g+rX tree",
+      "wrong": [
+        "chmod -R g+rx tree",
+        "chmod -R g+w tree",
+        "chown -R :rx tree"
+      ],
+      "why": "Capital `X` adds execute to folders, and to files that already have it."
+    }
+  ],
+  "practice": ["rhcsa-users-private-files", "rhcsa-files-report-permissions"]
+}

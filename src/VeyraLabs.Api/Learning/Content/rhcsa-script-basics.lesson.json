@@ -1,0 +1,238 @@
+{
+  "id": "rhcsa-script-basics",
+  "os": "rocky",
+  "order": 244,
+  "title": "Shell scripts: arguments, tests and input",
+  "skill": "shell",
+  "difficulty": 2,
+  "minutes": 20,
+  "summary": "Write a script, run it, give it input and let it decide what to do.",
+  "after": [
+    "rhcsa-redirection",
+    "rhcsa-grep",
+    "rhcsa-permissions"
+  ],
+  "parts": [
+    {
+      "title": "A script is a file of commands",
+      "text": [
+        "A **shell script** is a text file holding commands that the shell runs from top to bottom. The first line, `#!/bin/bash`, is called the **shebang**. It names the program that reads the file. Other lines starting with `#` are comments.",
+        "You can run it as `bash hello.sh`, which only needs read permission. To run it by name, give it execute permission with `chmod +x` and type `./hello.sh`."
+      ],
+      "walk": [
+        {
+          "command": "cat hello.sh",
+          "output": "#!/bin/bash\n# Greet whoever runs the script\necho \"Hello, $USER\"\necho \"This host is $(hostname)\"",
+          "note": "`$USER` is a variable. `$(hostname)` is replaced by what that command prints."
+        },
+        {
+          "command": "./hello.sh",
+          "output": "bash: ./hello.sh: Permission denied",
+          "note": "The file is not executable yet. The shell reports exit status 126 for this."
+        },
+        {
+          "command": "chmod +x hello.sh\n./hello.sh",
+          "output": "Hello, student\nThis host is servera",
+          "note": "Now it runs."
+        },
+        {
+          "command": "hello.sh",
+          "output": "bash: hello.sh: command not found",
+          "note": "Without a path, the shell searches only the folders listed in `$PATH`. The current folder is not one of them."
+        }
+      ]
+    },
+    {
+      "title": "Where to keep it, and variables",
+      "text": [
+        "A script for one user can go in `~/bin`, and one for every user in `/usr/local/bin`. Both are normally in `$PATH` on Rocky, so the name alone is enough. Read an exam task closely for the exact path it asks for.",
+        "Set a variable with `name=value`, with **no spaces** around `=`. Read it with `$name` or `${name}`. Put it in double quotes, `\"$name\"`, so that a value with spaces stays one word. Single quotes keep text exactly as written, so `'$name'` prints a dollar sign and the name."
+      ]
+    },
+    {
+      "title": "Inputs: $1, $2, $# and $@",
+      "text": [
+        "Words typed after the script's name are its **arguments**. Inside the script, `$1` is the first, `$2` the second, and `${10}` the tenth. `$0` is the script's own name. `$#` is how many arguments were given, and `\"$@\"` is all of them, each kept separate.",
+        "An argument that was not given is empty. Quotes on the command line make several words into one argument."
+      ],
+      "walk": [
+        {
+          "command": "cat args.sh",
+          "output": "#!/bin/bash\necho \"script: $0\"\necho \"first:  $1\"\necho \"second: $2\"\necho \"count:  $#\"\necho \"all:    $@\"",
+          "note": "A small script to see what arrives."
+        },
+        {
+          "command": "./args.sh red green blue",
+          "output": "script: ./args.sh\nfirst:  red\nsecond: green\ncount:  3\nall:    red green blue",
+          "note": "Three words, three arguments."
+        },
+        {
+          "command": "./args.sh 'dark blue'",
+          "output": "script: ./args.sh\nfirst:  dark blue\nsecond: \ncount:  1\nall:    dark blue",
+          "note": "One argument, because of the quotes."
+        }
+      ]
+    },
+    {
+      "title": "Exit status",
+      "text": [
+        "Every command ends with a number from 0 to 255, its **exit status**. **0 means success** and anything else means failure. `$?` holds the status of the last command, so read it at once: the next command replaces it.",
+        "`a && b` runs `b` only if `a` succeeded. `a || b` runs `b` only if `a` failed. In a script, `exit 0` or `exit 1` ends it with that status. Without `exit`, a script returns the status of its last command."
+      ],
+      "walk": [
+        {
+          "command": "grep -q root /etc/passwd; echo $?",
+          "output": "0",
+          "note": "Found. `-q` prints nothing and only sets the status."
+        },
+        {
+          "command": "grep -q nosuchuser /etc/passwd; echo $?",
+          "output": "1",
+          "note": "Not found."
+        },
+        {
+          "command": "ls /nosuchdir; echo $?",
+          "output": "ls: cannot access '/nosuchdir': No such file or directory\n2",
+          "note": "The meaning of each number is in the command's man page."
+        }
+      ]
+    },
+    {
+      "title": "Deciding with if and test",
+      "text": [
+        "`if` runs a command and looks at its exit status. `[ ... ]` is a command too, another spelling of `test`, so it needs a **space after `[` and before `]`**. The form is `if ...; then`, then `elif ...; then`, `else`, and `fi` at the end.",
+        "Files: `-e` exists, `-f` regular file, `-d` directory, `-r` `-w` `-x` readable, writable, executable, `-s` not empty. Text: `=`, `!=`, `-z` empty, `-n` not empty. Whole numbers: `-eq` `-ne` `-lt` `-le` `-gt` `-ge`. Put `!` in front to reverse a test. `help test` lists them all. You will also meet `[[ ... ]]`, a bash form that is more forgiving about quotes."
+      ],
+      "walk": [
+        {
+          "command": "cat check.sh",
+          "output": "#!/bin/bash\nif [ $# -ne 1 ]; then\n    echo \"usage: $0 FILE\" >&2\n    exit 2\nfi\n\nif [ -d \"$1\" ]; then\n    echo \"$1 is a directory\"\nelif [ -f \"$1\" ]; then\n    echo \"$1 is a regular file\"\nelse\n    echo \"$1 does not exist\"\n    exit 1\nfi",
+          "note": "It checks its input first. `>&2` sends the usage line to standard error."
+        },
+        {
+          "command": "./check.sh /etc",
+          "output": "/etc is a directory",
+          "note": "The `-d` branch."
+        },
+        {
+          "command": "./check.sh /tmp/nothing; echo $?",
+          "output": "/tmp/nothing does not exist\n1",
+          "note": "A failure that another script can detect."
+        },
+        {
+          "command": "./check.sh; echo $?",
+          "output": "usage: ./check.sh FILE\n2",
+          "note": "No argument given."
+        },
+        {
+          "command": "[10 -gt 9]",
+          "output": "bash: [10: command not found",
+          "note": "The missing space turns `[10` into a command name."
+        },
+        {
+          "command": "x='two words'; [ $x = 'two words' ]",
+          "output": "bash: [: too many arguments",
+          "note": "Without quotes the value splits into two words. Write `\"$x\"`."
+        }
+      ]
+    },
+    {
+      "title": "Asking for input, and finding mistakes",
+      "text": [
+        "`read name` waits for a line and stores it in `name`. `-p` shows a prompt, `-s` hides what is typed, and `-r` keeps backslashes as they are. `help read` lists the options.",
+        "`bash -n script.sh` checks the syntax without running anything. `bash -x script.sh` prints each command as it runs, with variables filled in. A script saved with Windows line endings fails with `cannot execute: required file not found`, and `cat -A` shows `^M` at the ends of its lines. Test a script with good input, bad input and no input, and check `echo $?` each time."
+      ],
+      "walk": [
+        {
+          "command": "cat ask.sh",
+          "output": "#!/bin/bash\nread -p \"Service name: \" name\nif systemctl is-active --quiet \"$name\"; then\n    echo \"$name is running\"\nelse\n    echo \"$name is not running\"\nfi",
+          "note": "`if` uses the status of any command, not only of `[ ]`."
+        },
+        {
+          "command": "echo systemd-journald | ./ask.sh",
+          "output": "systemd-journald is running",
+          "note": "Input can come from a pipe. The prompt is shown only when you type at a terminal."
+        },
+        {
+          "command": "bash -n broken.sh",
+          "output": "broken.sh: line 4: syntax error: unexpected end of file",
+          "note": "An `if` without its `fi`."
+        },
+        {
+          "command": "bash -x check.sh /etc/hosts",
+          "output": "+ '[' 1 -ne 1 ']'\n+ '[' -d /etc/hosts ']'\n+ '[' -f /etc/hosts ']'\n+ echo '/etc/hosts is a regular file'\n/etc/hosts is a regular file",
+          "note": "Lines starting with `+` are what actually ran."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "path",
+      "prompt": "You saved `report.sh` in your home folder and ran `chmod +x` on it. Typing `report.sh` there says command not found. What do you type?",
+      "answer": "./report.sh",
+      "wrong": [
+        "sh: report.sh",
+        "run report.sh",
+        "$report.sh"
+      ],
+      "why": "The current folder is not searched, so give the path."
+    },
+    {
+      "id": "args",
+      "prompt": "A script is started as `deploy.sh web \"new york\" 3`. What does `$#` hold inside it?",
+      "answer": "The number 3, since the quotes join two words",
+      "wrong": [
+        "The number 4, since the shell splits at each space",
+        "The text of the last argument, which is also 3",
+        "The number 2, since the script name takes one place"
+      ],
+      "why": "Quoted words arrive as one argument."
+    },
+    {
+      "id": "status",
+      "prompt": "A script must report failure to whatever ran it when a file is missing. What goes in that branch?",
+      "answer": "exit 1",
+      "wrong": [
+        "exit 0",
+        "echo error",
+        "return to shell"
+      ],
+      "why": "A non-zero exit status means failure. Printing a message alone changes nothing about the status."
+    },
+    {
+      "id": "space",
+      "prompt": "A line reads `if [$1 = start]; then` and fails with command not found. What is wrong?",
+      "answer": "There are no spaces inside the square brackets",
+      "wrong": [
+        "`if` needs round brackets here",
+        "`=` must be written as `-eq` for words",
+        "The `then` has to sit on a separate line"
+      ],
+      "why": "`[` is a command, so it must stand alone as a word."
+    },
+    {
+      "id": "number",
+      "prompt": "You need to branch when the number in `$count` is greater than 5. Which test is right?",
+      "answer": "[ \"$count\" -gt 5 ]",
+      "wrong": [
+        "[ \"$count\" > 5 ]",
+        "[ $count gt 5 ]",
+        "test $count => 5"
+      ],
+      "why": "`-gt` compares numbers. A bare `>` inside `[ ]` redirects output to a file named 5."
+    },
+    {
+      "id": "debug",
+      "prompt": "A script runs without errors but takes the wrong branch. How do you see what each test was given?",
+      "answer": "Run it with `bash -x`",
+      "wrong": [
+        "Run it with `bash -n`",
+        "Add `sudo` in front of it",
+        "Look in `/var/log/secure`"
+      ],
+      "why": "`-x` prints each command with its variables filled in. `-n` only checks syntax."
+    }
+  ],
+  "practice": ["rhcsa-scripts-path-type", "rhcsa-scripts-check-users"]
+}

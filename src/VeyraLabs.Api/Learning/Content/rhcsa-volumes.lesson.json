@@ -1,0 +1,148 @@
+{
+  "id": "rhcsa-volumes",
+  "os": "rocky",
+  "order": 231,
+  "title": "Creating and removing LVM volumes",
+  "skill": "lvm",
+  "difficulty": 2,
+  "minutes": 18,
+  "summary": "Build physical volumes, a volume group and logical volumes, then take them apart.",
+  "after": [
+    "rhcsa-partitions"
+  ],
+  "parts": [
+    {
+      "title": "Three layers",
+      "text": [
+        "**LVM** (Logical Volume Manager) shares out disk space more flexibly than partitions. A **physical volume** (PV) is a disk or partition given to LVM. A **volume group** (VG) pools physical volumes. A **logical volume** (LV) is a slice of the pool, and you put a filesystem or swap on it.",
+        "You build from the bottom up: PV, then VG, then LV. You remove from the top down. The commands start with `pv`, `vg` or `lv`. `pvs`, `vgs` and `lvs` list; `pvdisplay`, `vgdisplay` and `lvdisplay` show detail. A partition for LVM should have the `lvm` type, though a whole disk also works."
+      ]
+    },
+    {
+      "title": "Building",
+      "text": [
+        "`pvcreate` marks the device. `vgcreate name devices` makes the group. `lvcreate -n name -L 1G vgname` makes a volume of a given size. The volume is then `/dev/vgname/name`, which is the same device as `/dev/mapper/vgname-name`. It is empty until you run `mkfs` or `mkswap`."
+      ],
+      "walk": [
+        {
+          "command": "sudo pvcreate /dev/vdd\nsudo vgcreate lessonvg /dev/vdd\nsudo vgs lessonvg",
+          "output": "  Physical volume \"/dev/vdd\" successfully created.\n  Volume group \"lessonvg\" successfully created\n  VG       #PV #LV #SN Attr    VSize  VFree \n  lessonvg   1   0   0 wz--n-- <5.00g <5.00g",
+          "note": "<5.00g means a little under 5 GiB, because LVM keeps some space for its own records."
+        },
+        {
+          "command": "sudo lvcreate -n media -L 1G lessonvg\nsudo lvcreate -n logs -l 128 lessonvg\nsudo lvs lessonvg",
+          "output": "  Logical volume \"media\" created.\n  Logical volume \"logs\" created.\n  LV    VG       Attr       LSize   Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  logs  lessonvg -wi-a----- 512.00m                                                    \n  media lessonvg -wi-a-----   1.00g                                                    ",
+          "note": "-L takes a size. -l takes a number of extents: 128 of 4 MiB is 512 MiB."
+        }
+      ]
+    },
+    {
+      "title": "Extents",
+      "text": [
+        "A volume group is cut into **physical extents**, 4 MiB each unless you say otherwise. Every LV is a whole number of them. A task may ask for a certain extent size, set with `vgcreate -s 16M`, and for a volume of so many extents, with `lvcreate -l 50`. `-l 100%FREE` takes all that is left. Capital `-L` is a size, small `-l` counts extents."
+      ],
+      "walk": [
+        {
+          "command": "sudo vgcreate -s 16M bigvg /dev/vdd\nsudo vgdisplay bigvg | grep -E \"PE|VG Size\"",
+          "output": "  Volume group \"bigvg\" successfully created\n  VG Size               4.98 GiB\n  PE Size               16.00 MiB\n  Total PE              319\n  Alloc PE / Size       0 / 0   \n  Free  PE / Size       319 / 4.98 GiB",
+          "note": "PE Size is the extent size. It is chosen when the group is made."
+        },
+        {
+          "command": "sudo lvcreate -n files -l 50 bigvg\nsudo lvcreate -n odd -L 100M bigvg\nsudo lvs bigvg",
+          "output": "  Logical volume \"files\" created.\n  Rounding up size to full physical extent 112.00 MiB\n  Logical volume \"odd\" created.\n  LV    VG    Attr       LSize   Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert\n  files bigvg -wi-a----- 800.00m                                                    \n  odd   bigvg -wi-a----- 112.00m                                                    ",
+          "note": "50 extents of 16 MiB is 800 MiB. 100M does not divide evenly, so LVM rounds up."
+        }
+      ]
+    },
+    {
+      "title": "Adding and taking away disks",
+      "text": [
+        "`vgextend vg device` adds a physical volume to a group, and it runs `pvcreate` for you if needed. `vgreduce vg device` takes an empty one out, and `pvremove device` erases its LVM label. LVM refuses to remove a PV that is still in a group."
+      ],
+      "walk": [
+        {
+          "command": "sudo pvremove /dev/vdd",
+          "output": "  PV /dev/vdd is used by VG lessonvg so please use vgreduce first.\n  (If you are certain you need pvremove, then confirm by using --force twice.)\n  /dev/vdd: physical volume label not removed.",
+          "note": "Do not use --force here. Remove the volumes and the group first."
+        }
+      ]
+    },
+    {
+      "title": "Removing, in order",
+      "text": [
+        "Unmount the filesystem and remove its fstab line. Then `lvremove /dev/vg/lv`, `vgremove vg` and `pvremove device`. Removing a volume destroys its data, so LVM asks first. It refuses a volume with a mounted filesystem.",
+        "If `lvcreate` says an old filesystem signature was found and asks to wipe it, the space held data before. Answer `y` only if you meant to reuse it."
+      ],
+      "walk": [
+        {
+          "command": "sudo lvremove /dev/lessonvg/logs",
+          "output": "  Logical volume lessonvg/logs contains a filesystem in use.",
+          "note": "Mounted. Run umount first."
+        },
+        {
+          "command": "sudo umount /srv/logs\nsudo lvremove /dev/lessonvg/logs",
+          "output": "Do you really want to remove active logical volume lessonvg/logs? [y/n]: y\n  Logical volume \"logs\" successfully removed.",
+          "note": "-y answers for you, so read the name before using it."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "order",
+      "prompt": "You have a new empty disk and need a mounted volume on it. Which order is right?",
+      "answer": "pvcreate, vgcreate, lvcreate, mkfs",
+      "wrong": [
+        "vgcreate, pvcreate, mkfs, lvcreate",
+        "lvcreate, vgcreate, pvcreate, mkfs",
+        "mkfs, pvcreate, vgcreate, lvcreate"
+      ],
+      "why": "Each layer sits on the one before, and the filesystem goes on the finished volume."
+    },
+    {
+      "id": "extent",
+      "prompt": "A task asks for a group with 8 MiB extents. Which command does it?",
+      "answer": "vgcreate -s 8M datavg /dev/sdb1",
+      "wrong": [
+        "vgcreate -l 8M datavg /dev/sdb1",
+        "lvcreate -s 8M datavg /dev/sdb1",
+        "pvcreate -s 8M datavg /dev/sdb1"
+      ],
+      "why": "-s on vgcreate sets the physical extent size."
+    },
+    {
+      "id": "count",
+      "prompt": "A group has 16 MiB extents. `lvcreate -n web -l 20 webvg` runs. How big is the volume?",
+      "answer": "320 MiB",
+      "wrong": [
+        "20 MiB",
+        "20 GiB",
+        "80 MiB"
+      ],
+      "why": "20 extents times 16 MiB is 320 MiB."
+    },
+    {
+      "id": "free",
+      "prompt": "You want one volume to use the space still free in appvg. Which option fits?",
+      "answer": "-l 100%FREE",
+      "wrong": [
+        "-L 100%FREE",
+        "-l 100",
+        "-L FREE"
+      ],
+      "why": "Percentages go with small -l. -L wants a size with a unit."
+    },
+    {
+      "id": "remove",
+      "prompt": "`vgremove datavg` should succeed without prompts about live data. What do you do before it?",
+      "answer": "Unmount, drop fstab lines, then lvremove",
+      "wrong": [
+        "Run pvremove on each disk in the group",
+        "Delete the partitions with parted first",
+        "Format the volumes again to empty them"
+      ],
+      "why": "Take the stack apart from the top. Leftover fstab lines would break the next boot."
+    }
+  ],
+  "practice": ["rhcsa-storage-first-volume", "rhcsa-storage-lvm", "rhcsa-storage-remove"]
+}

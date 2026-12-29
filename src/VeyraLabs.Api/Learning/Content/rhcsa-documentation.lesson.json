@@ -1,0 +1,197 @@
+{
+  "id": "rhcsa-documentation",
+  "os": "rocky",
+  "order": 202,
+  "title": "Finding answers on the system itself",
+  "skill": "shell",
+  "difficulty": 1,
+  "minutes": 18,
+  "summary": "Use --help, man, apropos, info and /usr/share/doc. In the exam this is your reference shelf.",
+  "after": [
+    "rhcsa-first-commands"
+  ],
+  "parts": [
+    {
+      "title": "Start with --help",
+      "text": [
+        "Nobody remembers every option. In the exam you cannot search the web, so the skill that counts is finding the answer on the machine. Practice it from the first day.",
+        "Most commands print a short summary with `--help`. In the usage line, `[ ]` marks something optional, `...` means you may repeat it, `|` means choose one, and words in capitals are placeholders for your own values. So `mkdir [OPTION]... DIRECTORY...` needs at least one folder name."
+      ],
+      "walk": [
+        {
+          "command": "mkdir --help | head -n 12",
+          "output": "Usage: mkdir [OPTION]... DIRECTORY...\nCreate the DIRECTORY(ies), if they do not already exist.\n\nMandatory arguments to long options are mandatory for short options too.\n  -m, --mode=MODE   set file mode (as in chmod), not a=rwx - umask\n  -p, --parents     no error if existing, make parent directories as needed,\n                    with their file modes unaffected by any -m option.\n  -v, --verbose     print a message for each created directory\n  -Z                   set SELinux security context of each created directory\n                         to the default type\n      --context[=CTX]  like -Z, or if CTX is specified then set the SELinux\n                         or SMACK security context to CTX",
+          "note": "`| head -n 12` keeps the first 12 lines. Pipes are covered in the redirection lesson."
+        },
+        {
+          "command": "help cd | head -n 6",
+          "output": "cd: cd [-L|[-P [-e]] [-@]] [dir]\n    Change the shell working directory.\n    \n    Change the current directory to DIR.  The default DIR is the value of the\n    HOME shell variable. If DIR is \"-\", it is converted to $OLDPWD.\n    ",
+          "note": "Some commands are built into bash and are not separate programs. For those use `help name`. `type name` tells you which kind a command is."
+        },
+        {
+          "command": "type cd ls pwd",
+          "output": "cd is a shell builtin\nls is aliased to `ls --color=auto'\npwd is a shell builtin",
+          "note": "An **alias** is a short name that stands for a longer command."
+        }
+      ]
+    },
+    {
+      "title": "Manual pages",
+      "text": [
+        "`man ls` opens the full manual for `ls`. It is shown in a pager called `less`. Keys: **Space** forward a screen, **b** back, **/word** search, **n** next match, **N** previous match, **g** top, **G** end, **q** quit, **h** help.",
+        "Read the SYNOPSIS first, then search for the option or word you need. Look near the end for EXAMPLES and SEE ALSO: an example that you can copy and change is often the fastest answer. `man find` has a long EXAMPLES part."
+      ],
+      "walk": [
+        {
+          "command": "man ls",
+          "output": "LS(1)                                     User Commands                                     LS(1)\n\nNAME\n       ls - list directory contents\n\nSYNOPSIS\n       ls [OPTION]... [FILE]...\n\nDESCRIPTION\n       List  information about the FILEs (the current directory by default).  Sort entries alpha‐\n       betically if none of -cftuvSUX nor --sort is specified.\n\n       Mandatory arguments to long options are mandatory for short options too.\n\n       -a, --all\n              do not ignore entries starting with .",
+          "note": "The first screen. The `(1)` after the name is the section number. Press `q` to leave."
+        }
+      ]
+    },
+    {
+      "title": "Sections: one name, several pages",
+      "text": [
+        "The manual is split into numbered **sections**. The three you need most: **1** user commands, **5** file formats and configuration files, **8** administration commands. `man man` lists them all.",
+        "Some names exist in more than one. `man passwd` opens the command from section 1. `man 5 passwd` explains the file `/etc/passwd`. When a task is about writing a configuration file, look in section 5: `man 5 fstab`, `man 5 crontab`."
+      ],
+      "walk": [
+        {
+          "command": "whatis passwd",
+          "output": "passwd (1)           - change user password\npasswd (5)           - password file",
+          "note": "`whatis` (the same as `man -f`) prints the one line description of each page with that name."
+        },
+        {
+          "command": "man 5 passwd",
+          "output": "passwd(5)                              File Formats Manual                              passwd(5)\n\nNAME\n       passwd - password file\n\nDESCRIPTION\n       The /etc/passwd file is a text file that describes user login accounts for the system.  It\n       should  have  read  permission allowed for all users (many utilities, like ls(1) use it to\n       map user IDs to usernames), but write access only for the superuser.",
+          "note": "The page about the file, not the command."
+        }
+      ]
+    },
+    {
+      "title": "When you do not know the name",
+      "text": [
+        "`apropos word` (the same as `man -k word`) searches the names and one line descriptions of all pages. Quote a phrase. Try another word if the first gives too much or too little. The match is on text, so `man -k tar` also finds words such as `start`.",
+        "The search uses an index that the tool `mandb` builds. Installing packages normally updates it. If `apropos` answers `nothing appropriate` for something you know exists, run `sudo mandb` and search again."
+      ],
+      "walk": [
+        {
+          "command": "apropos \"change user password\"",
+          "output": "chage (1)            - change user password expiry information\nlchage (1)           - Display or change user password policy\npasswd (1)           - change user password",
+          "note": "Three candidates, with the section to open."
+        },
+        {
+          "command": "man -k \"list directory\"",
+          "output": "dir (1)              - list directory contents\nls (1)               - list directory contents\nvdir (1)             - list directory contents",
+          "note": "The same search spelled the other way."
+        }
+      ]
+    },
+    {
+      "title": "info pages",
+      "text": [
+        "Some GNU tools keep their longest manual in **info** format, a set of linked pages. `info ls` or `info coreutils` opens them. Keys: **Space** scrolls, **n** next node, **p** previous node, **u** up a level, **Enter** follows the menu line or link under the cursor, **l** goes back to where you were, **q** quits."
+      ],
+      "walk": [
+        {
+          "command": "info ls",
+          "output": "Next: dir invocation,  Up: Directory listing\n\n10.1 ‘ls’: List directory contents\n==================================\n\nThe ‘ls’ program lists information about files (of any type, including\ndirectories).  Options and file arguments can be intermixed arbitrarily,\nas usual.  Later options override earlier options that are incompatible.",
+          "note": "A **node** is one page. The top line shows where `n` and `u` would take you."
+        }
+      ]
+    },
+    {
+      "title": "Files under /usr/share/doc",
+      "text": [
+        "Packages also leave README files, change notes and sample configurations in `/usr/share/doc/package-name`. It is worth a look when a man page is thin. Read text files with `less`.",
+        "`rpm -qd package` lists a package's documentation and `rpm -qc package` lists its configuration files. `rpm -qf /path` says which package owns a file, when you know a file but not its package. The RPM lesson goes further."
+      ],
+      "walk": [
+        {
+          "command": "ls /usr/share/doc/bash",
+          "output": "bash.html  bashref.html  FAQ  INTRO  RBASH  README",
+          "note": "What bash ships."
+        },
+        {
+          "command": "head -n 5 /usr/share/doc/bash/README",
+          "output": "This directory contains the bash documentation.\n\nFAQ             - a set of frequently-asked questions about Bash with answers\nINTRO           - a short introduction to bash\narticle.ms      - an article I wrote about bash for The Linux Journal",
+          "note": "`head` shows the start of a file."
+        },
+        {
+          "command": "rpm -qd tar",
+          "output": "/usr/share/doc/tar/AUTHORS\n/usr/share/doc/tar/ChangeLog\n/usr/share/doc/tar/NEWS\n/usr/share/doc/tar/README\n/usr/share/doc/tar/THANKS\n/usr/share/info/tar.info-1.gz\n/usr/share/info/tar.info-2.gz\n/usr/share/info/tar.info-3.gz\n/usr/share/info/tar.info.gz\n/usr/share/man/man1/gtar.1.gz\n/usr/share/man/man1/tar.1.gz",
+          "note": "All the documentation that came with `tar`: notes, info files and man pages."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "section",
+      "prompt": "You must write a line in `/etc/crontab` but forgot the order of the fields. Which page do you open?",
+      "answer": "`man 5 crontab`",
+      "wrong": [
+        "`man 1 crontab`",
+        "`man 8 crontab`",
+        "`man -f crontab`"
+      ],
+      "why": "Section 5 describes file formats. Section 1 is the `crontab` command, and `-f` prints one line descriptions."
+    },
+    {
+      "id": "unknown",
+      "prompt": "You need to set when a user's password expires, but you do not know which command does it. What do you try first?",
+      "answer": "`man -k password` and read the one line descriptions",
+      "wrong": [
+        "`man password` and scroll down until you reach a likely command",
+        "`help password` to have the shell suggest a tool that would do it",
+        "`info --help` to print the list of commands that are installed here"
+      ],
+      "why": "`man -k` (or `apropos`) searches by keyword. The other forms need a name you already know."
+    },
+    {
+      "id": "mandb",
+      "prompt": "`apropos` answers `nothing appropriate` for a tool that you have just seen a man page for. What is a likely fix?",
+      "answer": "Run `sudo mandb` to rebuild the index that it searches",
+      "wrong": [
+        "Run `man -f` with the same words to force a search",
+        "Reboot so that the manual pages are loaded",
+        "Delete `/usr/share/man` and install it again"
+      ],
+      "why": "The keyword search reads an index, which can be out of date."
+    },
+    {
+      "id": "builtin",
+      "prompt": "`man cd` opens a huge page about many bash commands. How do you get the short text for `cd` alone?",
+      "answer": "`help cd`",
+      "wrong": [
+        "`cd --man`",
+        "`info cd --short`",
+        "`man 1 cd -s`"
+      ],
+      "why": "`cd` is built into the shell, and `help` describes builtins."
+    },
+    {
+      "id": "brackets",
+      "prompt": "A usage line reads `tool [OPTION]... SOURCE... DIRECTORY`. Which call fits it?",
+      "answer": "`tool a.txt b.txt backup`",
+      "wrong": [
+        "`tool backup`",
+        "`tool [a.txt] backup`",
+        "`tool -v a.txt`"
+      ],
+      "why": "Options are optional. There must be one or more sources, then one directory. Brackets are not typed."
+    },
+    {
+      "id": "search",
+      "prompt": "You are reading `man cp` and want to find where it explains keeping timestamps. What do you do?",
+      "answer": "Type `/preserve` and press Enter, then `n` for more matches",
+      "wrong": [
+        "Press `Ctrl+F` and type the word into the search box that the terminal opens",
+        "Type `:find preserve`, press Enter and wait for the page to jump to that part",
+        "Quit and run `man cp preserve` so that the manual opens directly at that part"
+      ],
+      "why": "The pager is `less`: `/` searches, `n` repeats, `q` quits."
+    }
+  ],
+  "practice": ["rhcsa-docs-account", "rhcsa-tools-docs"]
+}

@@ -1,0 +1,164 @@
+{
+  "id": "rhcsa-processes",
+  "os": "rocky",
+  "order": 217,
+  "title": "Processes: find, stop and prioritise",
+  "skill": "processes",
+  "difficulty": 2,
+  "minutes": 19,
+  "summary": "Find what is using CPU or memory, send signals, and change scheduling priority.",
+  "after": [
+    "rhcsa-sudo"
+  ],
+  "parts": [
+    {
+      "title": "Seeing what runs",
+      "text": [
+        "A **process** is a running program with a number, the **PID**. `ps aux` lists all of them once. `ps -eo pid,user,ni,%cpu,%mem,comm` picks columns, and `--sort=-%cpu` or `--sort=-%mem` puts the hungriest first (the minus means descending).",
+        "`top` shows the same live. Inside it, `P` sorts by CPU, `M` by memory, `k` kills, `r` renices and `q` quits. `pgrep -u NAME -l` or `pgrep -l PATTERN` finds PIDs by user or name."
+      ],
+      "walk": [
+        {
+          "command": "ps -eo pid,ppid,user,ni,pri,%cpu,%mem,comm --sort=-%cpu | head -3",
+          "output": "    PID    PPID USER      NI PRI %CPU %MEM COMMAND\n   2392       1 nina       0  19 97.2  0.0 sha1sum\n      1       0 root       0  19  1.2  0.0 systemd",
+          "note": "One program is taking almost a whole CPU."
+        },
+        {
+          "command": "ps aux --sort=-%mem | head -3",
+          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         133  0.1  0.2 127388 42000 ?        Ssl  17:31   0:00 /usr/bin/python3 -sP /usr/sbin/firewalld --nofork --nopid\nroot         200  0.1  0.1 256620 27988 ?        Ssl  17:31   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P",
+          "note": "Sorted by memory. `RSS` is the memory really in use, in KiB."
+        }
+      ]
+    },
+    {
+      "title": "Load and memory",
+      "text": [
+        "`uptime` ends with the **load average**: how many processes wanted to run or were waiting on disk, averaged over 1, 5 and 15 minutes. Compare it with the number of CPUs from `nproc`. A load of 4 on 4 CPUs is busy; on 1 CPU it is a queue.",
+        "`free -h` shows memory. Look at `available`, not `free`: Linux uses spare memory as cache and gives it back when needed."
+      ],
+      "walk": [
+        {
+          "command": "uptime\nnproc\nfree -h",
+          "output": " 17:34:28 up 20 min,  4 users,  load average: 2.53, 2.08, 1.47\n4\n               total        used        free      shared  buff/cache   available\nMem:           5.5Gi       667Mi       3.7Gi       4.9Mi       1.4Gi       4.9Gi\nSwap:             0B          0B          0B",
+          "note": "Load 2.5 on 4 CPUs, with plenty of memory available."
+        }
+      ]
+    },
+    {
+      "title": "Stopping processes",
+      "text": [
+        "`kill PID` sends a **signal**, a short message to a process. The default is `TERM` (15), which asks it to stop and lets it tidy up. `kill -9` (`KILL`) ends it at once and cannot be caught, so use it only when `TERM` fails. `HUP` (1) often means reread your settings. `STOP` pauses and `CONT` resumes. `kill -l` lists them.",
+        "`pkill NAME` and `killall NAME` signal by name. Check with `pgrep -l` first, because a short pattern can match more than you meant. A service should be stopped with `systemctl stop`, or systemd may start it again."
+      ],
+      "walk": [
+        {
+          "command": "kill -STOP 2392; ps -o pid,stat,comm -p 2392\nkill -CONT 2392; ps -o pid,stat,comm -p 2392",
+          "output": "    PID STAT COMMAND\n   2392 TN   sha1sum\n    PID STAT COMMAND\n   2392 RN   sha1sum",
+          "note": "`T` is stopped, `R` is running, `N` marks a raised nice value."
+        },
+        {
+          "command": "pkill sha1sum\npgrep sha1sum; echo $?",
+          "output": "1",
+          "note": "`pgrep` found nothing, so it printed nothing and returned 1."
+        }
+      ]
+    },
+    {
+      "title": "nice and renice",
+      "text": [
+        "The **nice value** tells the scheduler how willing a process is to give way, from `-20` (highest priority) to `19` (lowest). The default is 0. It matters only when processes compete for CPU.",
+        "`nice -n 10 COMMAND` starts a program with that value. `renice -n 5 -p PID` changes a running one, and `renice -n 5 -u NAME` all of a user's. Ordinary users may only raise the number of their own processes. Root can lower it. In `top`, `NI` is the nice value and `PR` is 20 plus it.",
+        "A nice value lasts as long as the process. To make it permanent for a service, set `Nice=` in the unit."
+      ],
+      "walk": [
+        {
+          "command": "nice -n 10 sleep 300 &\nps -o pid,ni,pri,comm -C sleep",
+          "output": "    PID  NI PRI COMMAND\n   2396   0  19 sleep\n   2410  10   9 sleep",
+          "note": "Trimmed. The new one runs at nice 10."
+        },
+        {
+          "command": "sudo renice -n 5 -p 2392",
+          "output": "2392 (process ID) old priority 0, new priority 5",
+          "note": "Changed while running."
+        },
+        {
+          "command": "su nina -c 'renice -n 0 -p 2392'",
+          "output": "renice: failed to set priority for 2392 (process ID): Permission denied",
+          "note": "The owner cannot take priority back."
+        }
+      ]
+    },
+    {
+      "title": "Other scheduling controls",
+      "text": [
+        "`chrt` shows or sets the **scheduling policy**. Normal processes use `SCHED_OTHER`, where nice applies. Real-time policies such as `SCHED_FIFO` and `SCHED_RR` run ahead of normal work, and setting one needs root. `man chrt` and `man nice` give the details.",
+        "A command ending in `&` runs in the background. `jobs` lists your shell's background work, `fg` brings one forward and `bg` resumes a paused one."
+      ],
+      "walk": [
+        {
+          "command": "chrt -p 2392",
+          "output": "pid 2392's current scheduling policy: SCHED_OTHER\npid 2392's current scheduling priority: 0",
+          "note": "An ordinary process."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "hog",
+      "prompt": "A server feels slow. You want the processes using the most CPU at the top of a one-time list. Which command does that?",
+      "answer": "ps aux --sort=-%cpu",
+      "wrong": [
+        "ps aux --sort=%cpu",
+        "pgrep --sort=-cpu -l",
+        "free -h --sort cpu"
+      ],
+      "why": "The minus sorts from high to low."
+    },
+    {
+      "id": "first",
+      "prompt": "A runaway script ignores nothing yet and you want it to close its files properly. What do you send first?",
+      "answer": "TERM with plain kill",
+      "wrong": [
+        "KILL with kill -9",
+        "STOP with pkill",
+        "A reboot of the server"
+      ],
+      "why": "TERM lets the program clean up. KILL does not give it the chance."
+    },
+    {
+      "id": "renice",
+      "prompt": "A backup is slowing other work. It is already running. What is the right step?",
+      "answer": "renice it to a higher nice value",
+      "wrong": [
+        "renice it to a lower nice value",
+        "nice -n -10 with its PID number",
+        "chrt it to a real-time policy"
+      ],
+      "why": "A higher nice value means lower priority. `nice` starts new programs, `renice` changes running ones."
+    },
+    {
+      "id": "user",
+      "prompt": "An ordinary user set their job to nice 10 and now wants it back at 0. What happens?",
+      "answer": "It is refused unless root does it",
+      "wrong": [
+        "It works because they own the job",
+        "It works if they run nice again",
+        "It is refused until the job ends"
+      ],
+      "why": "Without extra rights a user can only make their processes nicer."
+    },
+    {
+      "id": "memory",
+      "prompt": "`free -h` shows little `free` memory but a large `available` figure. What is the right conclusion?",
+      "answer": "Memory is fine, much of it is reclaimable cache",
+      "wrong": [
+        "The server is out of memory and needs swap now",
+        "A process is leaking and should be killed today",
+        "The buffer cache is broken and must be cleared"
+      ],
+      "why": "`available` estimates what programs can still get."
+    }
+  ],
+  "practice": ["rhcsa-systems-cpu-hog", "rhcsa-systems-renice", "rhcsa-systems-signal", "rhcsa-systems-stubborn", "rhcsa-systems-priority"]
+}

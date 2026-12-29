@@ -1,0 +1,166 @@
+{
+  "id": "rhcsa-ssh",
+  "os": "rocky",
+  "order": 239,
+  "title": "Remote shells and secure file transfer",
+  "skill": "networking",
+  "difficulty": 2,
+  "minutes": 18,
+  "summary": "Sign in to another machine with ssh and move files with scp, sftp and rsync.",
+  "after": [
+    "rhcsa-services"
+  ],
+  "parts": [
+    {
+      "title": "A shell on another machine",
+      "text": [
+        "**SSH** (secure shell) is an encrypted connection to another machine. The `sshd` service listens there, on port 22, and `ssh user@host` connects to it. Leave out `user@` and your local user name is used. `exit` closes the session.",
+        "The first time, `ssh` shows the server's **host key** fingerprint, its identity, and asks whether to trust it. The answer is saved in `~/.ssh/known_hosts`. If the key later differs you get a loud warning. The machine may have been reinstalled, or something is in the middle. Check which before you remove the old entry with `ssh-keygen -R host`."
+      ],
+      "walk": [
+        {
+          "command": "ssh student@serverb",
+          "output": "The authenticity of host 'serverb (172.18.0.3)' can't be established.\nED25519 key fingerprint is SHA256:5iaO1NS1E62mOAoHFePVK/3IkoK5WwsD3OczZHQ0NlY.\nThis key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? yes\nWarning: Permanently added 'serverb' (ED25519) to the list of known hosts.\nstudent@serverb's password: \n[student@serverb ~]$ hostname\nserverb\n[student@serverb ~]$ exit\nlogout\nConnection to serverb closed.",
+          "note": "The prompt names the machine you are on. Look at it before you change anything."
+        },
+        {
+          "command": "ssh student@serverb ls -l report.txt /tmp/docs",
+          "output": "student@serverb's password: \n-rw-r--r-- 1 student student    6 Dec 29 18:30 report.txt\n\n/tmp/docs:\ntotal 4\n-rw-r--r-- 1 student student 2 Dec 29 18:30 a.txt",
+          "note": "With a command at the end, ssh runs it there and comes back."
+        }
+      ]
+    },
+    {
+      "title": "Copy with scp",
+      "text": [
+        "`scp source destination` copies over SSH. A side with `host:` in front of the path is remote. `host:` with nothing after it means your home folder there. `-r` copies a folder, `-p` keeps times and permissions, and `-P` sets the port (capital, while `ssh` uses `-p`). Without the colon, `scp` makes a local copy with an odd name."
+      ],
+      "walk": [
+        {
+          "command": "scp report.txt student@serverb:",
+          "output": "student@serverb's password: \nreport.txt                                                                                                                                                            100%    6    13.9KB/s   00:00    ",
+          "note": "Sent to the remote home folder."
+        },
+        {
+          "command": "scp -r docs student@serverb:/tmp/",
+          "output": "student@serverb's password: \na.txt                                                                                                                                                                 100%    2     9.6KB/s   00:00    ",
+          "note": "A whole folder, into `/tmp`."
+        }
+      ]
+    },
+    {
+      "title": "Browse with sftp",
+      "text": [
+        "`sftp` is an interactive session for files. `put` uploads and `get` downloads. `ls`, `cd` and `pwd` act on the remote side. `lls`, `lcd` and `lpwd` act on your side. `help` lists the commands, `bye` leaves."
+      ],
+      "walk": [
+        {
+          "command": "sftp student@serverb",
+          "output": "student@serverb's password: \nConnected to serverb.\nsftp> put report.txt copy.txt\nUploading report.txt to /home/student/copy.txt\nsftp> get copy.txt back.txt\nFetching /home/student/copy.txt to back.txt\nsftp> bye",
+          "note": "Progress lines are left out here."
+        }
+      ]
+    },
+    {
+      "title": "Sync with rsync",
+      "text": [
+        "`rsync` copies what differs. `-a` keeps permissions, times and links and goes into folders, `-v` lists files, and `-n` is a **dry run** that changes nothing. It uses SSH for remote copies and must be installed on both machines.",
+        "A slash at the end of the source matters. `docs/` copies what is inside. `docs` copies the folder itself."
+      ],
+      "walk": [
+        {
+          "command": "rsync -av docs/ student@serverb:mirror/",
+          "output": "student@serverb's password: \nsending incremental file list\ncreated directory mirror\n./\na.txt\n\nsent 131 bytes  received 67 bytes  36.00 bytes/sec\ntotal size is 2  speedup is 0.01",
+          "note": "The contents land straight in `mirror`."
+        },
+        {
+          "command": "rsync -av docs student@serverb:mirror2/",
+          "output": "student@serverb's password: \nsending incremental file list\ncreated directory mirror2\ndocs/\ndocs/a.txt\n\nsent 145 bytes  received 69 bytes  38.91 bytes/sec\ntotal size is 2  speedup is 0.01",
+          "note": "Without the slash you get `mirror2/docs`."
+        },
+        {
+          "command": "rsync -avn docs/ student@serverb:mirror/",
+          "output": "student@serverb's password: \nsending incremental file list\n./\nb.txt\n\nsent 103 bytes  received 22 bytes  22.73 bytes/sec\ntotal size is 4  speedup is 0.03 (DRY RUN)",
+          "note": "After adding `b.txt`: only the new file would go."
+        }
+      ]
+    },
+    {
+      "title": "The server side",
+      "text": [
+        "For others to reach a machine, `sshd` must run now and at boot (`sudo systemctl enable --now sshd`) and the firewall must allow the `ssh` service. By default root cannot sign in with a password over SSH.",
+        "Settings are in `/etc/ssh/sshd_config` and files in `/etc/ssh/sshd_config.d`. The first value read wins, and those files are read in name order near the top. So put your own in a low-numbered file such as `10-local.conf`. Test with `sudo sshd -t`, then `sudo systemctl reload sshd`. `sudo sshd -T` prints what is really in force. A different port also needs a firewall rule and an SELinux port label."
+      ],
+      "walk": [
+        {
+          "command": "sudo sshd -t",
+          "output": "/etc/ssh/sshd_config.d/10-typo.conf: line 1: Bad configuration option: PasswordAuthentcation\n/etc/ssh/sshd_config.d/10-typo.conf: terminating, 1 bad configuration options",
+          "note": "A misspelled setting, found before it can break the service."
+        },
+        {
+          "command": "systemctl is-enabled sshd",
+          "output": "enabled",
+          "note": "It will start at boot."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "slash",
+      "prompt": "`web` holds `index.html`. You run `rsync -av web/ backup@host:site/`. Where is the file on the other machine?",
+      "answer": "At site/index.html in that home folder",
+      "wrong": [
+        "At site/web/index.html in that home folder",
+        "At /site/index.html at the top of the tree",
+        "At web/index.html, next to the site folder"
+      ],
+      "why": "The trailing slash means the contents of `web`. A remote path without a leading `/` starts at the home folder."
+    },
+    {
+      "id": "colon",
+      "prompt": "You run `scp notes.txt admin@serverb` and nothing asks for a password. What happened?",
+      "answer": "A local file called admin@serverb was made",
+      "wrong": [
+        "The file went to the admin home on serverb",
+        "The key of serverb was used to copy it",
+        "The copy was queued until you sign in there"
+      ],
+      "why": "Without the colon, `scp` sees two local names."
+    },
+    {
+      "id": "port",
+      "prompt": "A server runs SSH on port 2200. Which copies a file to it?",
+      "answer": "scp -P 2200 file user@host:",
+      "wrong": [
+        "scp -p 2200 file user@host:",
+        "scp file user@host:2200",
+        "ssh -P 2200 file user@host:"
+      ],
+      "why": "`scp` uses capital `-P`. Small `-p` keeps file times."
+    },
+    {
+      "id": "hostkey",
+      "prompt": "`ssh` warns that the remote host identification has changed. You did not expect it. What is the right step?",
+      "answer": "Find out why the key changed before going on",
+      "wrong": [
+        "Delete known_hosts and reconnect",
+        "Type yes to accept the new key",
+        "Restart sshd on your own machine to clear it"
+      ],
+      "why": "It can mean another machine is answering. Once the reason is known, `ssh-keygen -R` removes the old key."
+    },
+    {
+      "id": "conf",
+      "prompt": "You set `PasswordAuthentication yes` in `90-mine.conf`, reload, and `sshd -T` still says `no`. Why?",
+      "answer": "An earlier file had already set the value",
+      "wrong": [
+        "sshd reads this setting at boot time and not later",
+        "Drop-in files can add settings but not change them",
+        "The reload was skipped because the file is last"
+      ],
+      "why": "For sshd the first value read wins."
+    }
+  ],
+  "practice": ["rhcsa-security-ssh-copy", "rhcsa-security-ssh-root"]
+}

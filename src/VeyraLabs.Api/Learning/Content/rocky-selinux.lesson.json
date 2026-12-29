@@ -1,26 +1,23 @@
 {
   "id": "rocky-selinux",
   "os": "rocky",
-  "order": 201,
-  "title": "SELinux: labels, booleans and ports",
+  "order": 247,
+  "title": "SELinux: file contexts, restorecon and semanage fcontext",
   "skill": "selinux",
   "difficulty": 2,
-  "minutes": 12,
-  "summary": "An extra check on top of file permissions, and how to fix a refusal without switching it off.",
-  "after": [],
+  "minutes": 20,
+  "summary": "Put wrong labels right, and record rules so that they stay right.",
+  "after": [
+    "rhcsa-selinux-modes"
+  ],
   "parts": [
     {
       "title": "A second check",
       "text": [
         "File permissions say which **users** may open a file. SELinux also says which **programs** may, using a **label** on every file, process and port. Both must agree.",
-        "Red Hat systems run it in **enforcing** mode: what the policy does not allow is refused, and usually logged. **Permissive** mode only logs. Leave it enforcing and fix the label or setting instead."
+        "Red Hat systems run it in **enforcing** mode: what the policy does not allow is refused, and usually logged. Leave it enforcing and fix the label, port or setting instead. Modes are covered in SELinux modes and labels."
       ],
       "walk": [
-        {
-          "command": "getenforce",
-          "output": "Enforcing",
-          "note": "The mode right now."
-        },
         {
           "command": "ls -dZ /var/www/html",
           "output": "system_u:object_r:httpd_sys_content_t:s0 /var/www/html",
@@ -29,31 +26,91 @@
       ]
     },
     {
-      "title": "File labels",
+      "title": "Where a label comes from",
       "text": [
-        "A new file takes the label its folder calls for. A **moved** file keeps the label it had.",
-        "`restorecon` puts back what the policy expects for a path. For a folder the policy knows nothing about, first add a rule with `semanage fcontext`. `chcon` changes a label too, but the next relabel undoes it.",
-        "For web content the server must also write, the type is `httpd_sys_rw_content_t`."
-      ]
-    },
-    {
-      "title": "Booleans and ports",
-      "text": [
-        "**Booleans** are switches for common needs, such as letting the web server open network connections. `setsebool -P` keeps the change after a reboot.",
-        "Ports have labels too. A service that SELinux confines may listen only on ports its policy allows, so moving one to a new port means `semanage port -a`."
+        "The policy holds a list of path patterns and the type each should have. A **new** file normally takes the type of the folder it is created in. A **copied** file is new, so it gets the destination's type. A **moved** file keeps the type it had. `cp -a` also keeps it.",
+        "`matchpathcon path` prints what the policy expects. `man -k _selinux` finds pages such as `httpd_selinux` that list a service's types, after you install the package `selinux-policy-doc`."
       ],
       "walk": [
         {
-          "command": "getsebool httpd_can_network_connect",
-          "output": "httpd_can_network_connect --> off",
-          "note": "Off unless you turn it on."
+          "command": "matchpathcon /srv/intranet /var/www/html",
+          "output": "/srv/intranet\tsystem_u:object_r:var_t:s0\n/var/www/html\tsystem_u:object_r:httpd_sys_content_t:s0",
+          "note": "The policy knows nothing special about `/srv/intranet`, a folder made up for this lesson."
+        },
+        {
+          "command": "ls -Z /tmp/news.html /tmp/about.html",
+          "output": "unconfined_u:object_r:user_tmp_t:s0 /tmp/about.html\nunconfined_u:object_r:user_tmp_t:s0 /tmp/news.html",
+          "note": "Two files with a temporary-file label."
         }
       ]
     },
     {
-      "title": "Finding the refusal",
+      "title": "A lasting rule: semanage fcontext",
       "text": [
-        "A refusal is usually written to the audit log. `sudo ausearch -m avc -ts recent` shows the latest ones: the program, what it tried, and the labels involved."
+        "`semanage fcontext -a` adds your own rule to the policy. The pattern `'/srv/intranet(/.*)?'` means the folder and everything under it. Quote it so the shell leaves it alone. **Adding the rule changes no file.** `restorecon` applies it.",
+        "`-m` changes a rule, `-d` deletes one, and `sudo semanage fcontext -l -C` lists only the rules added on this machine. `-l` without `-C` lists all of them. `semanage` comes from the package `policycoreutils-python-utils`; if it is missing, `dnf provides '*/semanage'` finds it."
+      ],
+      "walk": [
+        {
+          "command": "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/intranet(/.*)?'\nls -Z /srv/intranet",
+          "output": "unconfined_u:object_r:var_t:s0 index.html",
+          "note": "The rule is recorded, but the file has not changed."
+        },
+        {
+          "command": "sudo restorecon -Rv /srv/intranet",
+          "output": "Relabeled /srv/intranet from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0\nRelabeled /srv/intranet/index.html from unconfined_u:object_r:var_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
+          "note": "`-R` goes into the folder and `-v` reports each change."
+        },
+        {
+          "command": "sudo semanage fcontext -l -C",
+          "output": "SELinux fcontext                                   type               Context\n\n/srv/intranet(/.*)?                                all files          system_u:object_r:httpd_sys_content_t:s0",
+          "note": "Your rule, kept across reboots and relabels."
+        }
+      ]
+    },
+    {
+      "title": "restorecon and chcon",
+      "text": [
+        "`restorecon` puts back the type the policy expects. Run it after moving files. `-n -v` shows what would change without changing it.",
+        "`chcon -t type file` sets a label by hand and records nothing. The next `restorecon` or full relabel replaces it, so it is not a fix for an exam or a server."
+      ],
+      "walk": [
+        {
+          "command": "sudo mv /tmp/news.html /srv/intranet/\nsudo cp /tmp/about.html /srv/intranet/\nls -Z /srv/intranet",
+          "output": "unconfined_u:object_r:httpd_sys_content_t:s0 about.html\nunconfined_u:object_r:httpd_sys_content_t:s0 index.html\n         unconfined_u:object_r:user_tmp_t:s0 news.html",
+          "note": "The copy took the folder's type. The moved file kept its old one."
+        },
+        {
+          "command": "sudo restorecon -Rv /srv/intranet",
+          "output": "Relabeled /srv/intranet/news.html from unconfined_u:object_r:user_tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
+          "note": "Only the wrong one changed."
+        },
+        {
+          "command": "sudo chcon -t tmp_t /srv/intranet/about.html\nsudo restorecon -v /srv/intranet/about.html",
+          "output": "Relabeled /srv/intranet/about.html from unconfined_u:object_r:tmp_t:s0 to unconfined_u:object_r:httpd_sys_content_t:s0",
+          "note": "A hand-made label is undone."
+        }
+      ]
+    },
+    {
+      "title": "Same as another folder",
+      "text": [
+        "Instead of naming a type, `semanage fcontext -a -e /var/www /srv/intranet` says: label this folder the same way as `/var/www`, including its special subfolders. The existing path comes first and yours second. Follow it with `restorecon` too.",
+        "For content that a web program must also **write**, the type is `httpd_sys_rw_content_t`. Give it only to the folder that needs writing. The ordinary permissions must allow the write as well."
+      ],
+      "walk": [
+        {
+          "command": "sudo semanage fcontext -a -e /var/www /srv/intranet\nsudo semanage fcontext -l -C",
+          "output": "SELinux Local fcontext Equivalence \n\n/srv/intranet = /var/www",
+          "note": "One line makes the two trees label alike."
+        }
+      ]
+    },
+    {
+      "title": "Booleans, ports and checking your work",
+      "text": [
+        "**Booleans** are switches for common needs, and ports have labels too. Both are covered in SELinux ports and booleans, and finding the refusal in Reading an SELinux refusal.",
+        "Verify a label fix in three ways: `ls -Z` shows the type now, `semanage fcontext -l -C` shows that a rule exists, and `restorecon -Rnv` on the folder prints nothing when files and rules agree. Then test the service itself."
       ]
     }
   ],
@@ -90,13 +147,40 @@
         "It prints the change"
       ],
       "why": "Without it the value is lost at the next boot."
+    },
+    {
+      "id": "noeffect",
+      "prompt": "You ran `semanage fcontext -a` for a folder, but `ls -Z` still shows the old type. What is left to do?",
+      "answer": "Run `restorecon -Rv` on the folder",
+      "wrong": [
+        "Reboot, which applies each rule",
+        "Run `setenforce 0` and then `1`",
+        "Add the rule a second time"
+      ],
+      "why": "The command records the rule. `restorecon` writes the labels."
+    },
+    {
+      "id": "copy",
+      "prompt": "A page was moved into the web folder and one was copied there. Which likely has the wrong label?",
+      "answer": "The moved one, as it kept its old label",
+      "wrong": [
+        "The copied one, since copies lose their label",
+        "Both, until the web server is restarted",
+        "Neither, as SELinux relabels files on arrival"
+      ],
+      "why": "A copy is a new file and takes the folder's type."
+    },
+    {
+      "id": "preview",
+      "prompt": "Before fixing labels in a large folder you want a list of what would change. What do you run?",
+      "answer": "restorecon -Rnv /srv/data",
+      "wrong": [
+        "restorecon -Rv /srv/data",
+        "ls -lR /srv/data",
+        "semanage fcontext -d /srv/data"
+      ],
+      "why": "`-n` changes nothing and `-v` prints what differs."
     }
   ],
-  "practice": [
-    "rocky-moved-page",
-    "rocky-team-site",
-    "rocky-web-port",
-    "rocky-proxy",
-    "rocky-upload"
-  ]
+  "practice": ["rocky-moved-page", "rocky-team-site", "rocky-web-port", "rocky-proxy", "rocky-upload", "rhcsa-security-selinux-restore", "rhcsa-security-selinux-docroot", "rhcsa-security-selinux-relabel"]
 }

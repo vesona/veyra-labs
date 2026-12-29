@@ -1,0 +1,165 @@
+{
+  "id": "rhcsa-scheduling",
+  "os": "rocky",
+  "order": 241,
+  "title": "Run jobs later with at and cron",
+  "skill": "scheduling",
+  "difficulty": 2,
+  "minutes": 18,
+  "summary": "One-time jobs with at, repeating jobs with cron, and how to check that they ran.",
+  "after": [
+    "rhcsa-services"
+  ],
+  "parts": [
+    {
+      "title": "Once or again and again",
+      "text": [
+        "`at` runs commands **once** at a time you give. `cron` runs a command **repeatedly** on a timetable. Each needs its service running: `atd` for at, `crond` for cron. On a minimal system `at` may need `dnf install at`.",
+        "Make sure both now and after a reboot: `systemctl enable --now atd crond`, then `systemctl is-enabled atd crond`."
+      ]
+    },
+    {
+      "title": "One time, with at",
+      "text": [
+        "Give `at` a time such as `23:00`, `now + 2 hours` or `teatime tomorrow`. Type the commands, then press `Ctrl+D`, or pipe them in. `atq` lists waiting jobs, `at -c N` shows what job N will run, and `atrm N` removes it."
+      ],
+      "walk": [
+        {
+          "command": "echo \"date >> /home/student/at.log\" | at now + 2 minutes",
+          "output": "warning: commands will be executed using /bin/sh\njob 1 at Tue Dec 29 18:36:00 2026",
+          "note": "The job number and time."
+        },
+        {
+          "command": "atq",
+          "output": "1\tTue Dec 29 18:36:00 2026 a student\n2\tTue Dec 29 23:00:00 2026 a student\n3\tWed Dec 30 16:00:00 2026 a student",
+          "note": "Three jobs waiting. The last word is the owner."
+        },
+        {
+          "command": "atrm 2",
+          "output": "",
+          "note": "Removed."
+        },
+        {
+          "command": "cat /home/student/at.log",
+          "output": "Tue Dec 29 18:36:00 UTC 2026",
+          "note": "Job 1 ran."
+        }
+      ]
+    },
+    {
+      "title": "The five fields of cron",
+      "text": [
+        "`crontab -e` edits your own table, `crontab -l` lists it, `crontab -r` removes all of it. Root can use `-u name` for another user. A line is five time fields and a command: **minute**, **hour**, **day of month**, **month**, **day of week** (0 and 7 are Sunday).",
+        "`*` means every value. `1-5` is a range, `1,15` a list and `*/15` every 15th. `30 2 * * 1-5` is 02:30 Monday to Friday. A star in the minute field with a fixed hour runs 60 times in that hour. If both day fields are restricted, the job runs when **either** matches. `@reboot` and `@daily` replace all five fields."
+      ],
+      "walk": [
+        {
+          "command": "crontab -l",
+          "output": "*/15 * * * * /usr/bin/date >> /home/student/cron.log\n30 2 * * 1-5 /usr/local/bin/report.sh",
+          "note": "Two entries."
+        },
+        {
+          "command": "crontab - <<< \"bad line\"",
+          "output": "\"-\":1: bad minute\nInvalid crontab file, can't install.",
+          "note": "A broken table is refused."
+        }
+      ]
+    },
+    {
+      "title": "Cron is not your shell",
+      "text": [
+        "A cron job starts with a short `PATH` and without your shell settings. Use full paths, and redirect output to a file if you want to read it. A `%` in the command means a new line to cron, so write `\\%`.",
+        "Without a mail server, output is written to the journal. `journalctl -u crond` or `/var/log/cron` shows what ran and when."
+      ],
+      "walk": [
+        {
+          "command": "sudo journalctl -t CROND -n 3",
+          "output": "Dec 29 18:36:05 web1.example.com CROND[2400]: (maria) CMD (echo tick; echo $PATH > /tmp/cronpath; date +%H > /tmp/pct)\nDec 29 18:36:05 web1.example.com CROND[2385]: (maria) CMDOUT (tick)\nDec 29 18:36:05 web1.example.com CROND[2385]: (maria) CMDEND (echo tick; echo $PATH > /tmp/cronpath; date +%H > /tmp/pct)",
+          "note": "Who ran what, and what it printed."
+        },
+        {
+          "command": "cat /tmp/cronpath",
+          "output": "/usr/bin:/bin:/usr/sbin:/sbin",
+          "note": "The PATH that job had."
+        }
+      ]
+    },
+    {
+      "title": "System jobs and who may schedule",
+      "text": [
+        "`/etc/crontab` and files in `/etc/cron.d` have a sixth field, the **user name**, before the command. A script dropped into `/etc/cron.hourly`, `cron.daily`, `cron.weekly` or `cron.monthly` must be executable. **anacron** runs the daily and longer ones, so a machine that was off catches up.",
+        "If `/etc/cron.allow` exists, only the users listed may use `crontab`. Otherwise those in `/etc/cron.deny` may not. `at.allow` and `at.deny` work the same way for `at`."
+      ],
+      "walk": [
+        {
+          "command": "cat /etc/cron.d/0hourly",
+          "output": "# Run the hourly jobs\nSHELL=/bin/bash\nPATH=/sbin:/bin:/usr/sbin:/usr/bin\nMAILTO=root\n01 * * * * root run-parts /etc/cron.hourly",
+          "note": "Note the user `root` in the sixth place."
+        },
+        {
+          "command": "crontab -l",
+          "output": "You (maria) are not allowed to use this program (crontab)\nSee crontab(1) for more information",
+          "note": "Run as maria while her name was in `/etc/cron.deny`."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "fields",
+      "prompt": "What does `15 3 1 * * /usr/local/bin/tidy` do?",
+      "answer": "Runs at 03:15 on the first of each month",
+      "wrong": [
+        "Runs at 15:03 on the first day of each week",
+        "Runs every 15 minutes during the hour of 3",
+        "Runs at 01:15 on the third day of the month"
+      ],
+      "why": "The order is minute, hour, day of month, month, day of week."
+    },
+    {
+      "id": "path",
+      "prompt": "A script works when you type its name, but from cron the log says `command not found` for a tool inside it. Why?",
+      "answer": "Cron runs it with a much shorter PATH",
+      "wrong": [
+        "Cron runs each job as root",
+        "Scripts need the .sh ending",
+        "The tool is locked while you are logged in"
+      ],
+      "why": "Give full paths, or set `PATH` in the crontab."
+    },
+    {
+      "id": "once",
+      "prompt": "A command must run one time at 22:00 tonight. Which fits best?",
+      "answer": "Pipe the command into at 22:00",
+      "wrong": [
+        "A line starting 0 22 * * *",
+        "A script in /etc/cron.daily",
+        "sleep until then in an open terminal"
+      ],
+      "why": "`at` is for one run. The crontab line would repeat every night."
+    },
+    {
+      "id": "system",
+      "prompt": "A line in `/etc/cron.d/backup` reads `0 1 * * * /usr/local/bin/backup.sh` and never runs. What is wrong?",
+      "answer": "The user name field is missing",
+      "wrong": [
+        "The file must be executable",
+        "The minute cannot be zero",
+        "The script must sit in cron.daily"
+      ],
+      "why": "System crontabs name the user before the command."
+    },
+    {
+      "id": "service",
+      "prompt": "`atq` lists your job, but its time passed and nothing happened. What do you check first?",
+      "answer": "That the atd service is running",
+      "wrong": [
+        "That crond has reloaded its tables",
+        "That your name is in /etc/cron.allow",
+        "That the job number is not zero"
+      ],
+      "why": "`atd` is what runs at jobs."
+    }
+  ],
+  "practice": ["rhcsa-deploy-at", "rhcsa-deploy-cron", "rhcsa-deploy-cron-access"]
+}

@@ -1,14 +1,15 @@
 {
   "id": "rocky-who-did-what",
   "os": "rocky",
-  "order": 209,
+  "order": 251,
   "title": "Sign-ins and sudo on Rocky Linux",
   "skill": "log-analysis",
   "difficulty": 1,
-  "minutes": 10,
+  "minutes": 12,
   "summary": "Where the server records who came in and what they ran as root.",
   "after": [
-    "rocky-selinux"
+    "rhcsa-sudo",
+    "rhcsa-logs"
   ],
   "parts": [
     {
@@ -21,33 +22,47 @@
     {
       "title": "The secure log",
       "text": [
-        "Red Hat style systems write sign-ins and sudo use to **/var/log/secure**; Ubuntu calls the same kind of file auth.log. Reading it needs root."
+        "Red Hat style systems write sign-ins and sudo use to **/var/log/secure**; Ubuntu calls the same kind of file auth.log. The logging service `rsyslog` writes it, and reading it needs root.",
+        "Your own search is a sudo command, so it is logged too and can match itself. Below, only the first filter runs with sudo and the word searched for is left to a second `grep`."
       ],
       "walk": [
         {
-          "command": "sudo grep 'Accepted publickey' /var/log/secure | tail -1",
-          "output": "Dec 23 15:53:28 rocky-lab sshd-session[2557]: Accepted publickey for veyralab from 192.168.69.1 port 57600 ssh2: ED25519 SHA256:du8WJcROdy1PKCF+pTR2nJ+CcHHm5XywkvHID8ezkiw",
+          "command": "sudo grep sshd-session /var/log/secure | grep Accepted | tail -n 1",
+          "output": "Dec 29 17:56:33 localhost sshd-session[37697]: Accepted publickey for student from 10.0.2.2 port 43220 ssh2: ED25519 SHA256:0VxZPIdgfW/iuBPcDU2E3wSVItCw2wcR1YdgXkZL07g",
           "note": "Who, from where, and with which key."
+        },
+        {
+          "command": "sudo grep sshd-session /var/log/secure | grep \"Invalid user\" | tail -n 1",
+          "output": "Dec 29 17:56:33 localhost sshd-session[37706]: Invalid user nosuchuser from ::1 port 46208",
+          "note": "Someone tried an account that does not exist."
         }
       ]
     },
     {
       "title": "What was run",
       "text": [
-        "Each sudo command is logged with the person, the directory they were in, the user they became and the command."
+        "Each sudo command is logged with the person, the directory they were in (`PWD`), the user they became (`USER`) and the command (`COMMAND`)."
       ],
       "walk": [
         {
-          "command": "sudo grep 'blkid$' /var/log/secure | tail -1",
-          "output": "Dec 23 19:34:40 rocky-lab sudo[2635]: veyralab : PWD=/home/veyralab ; USER=root ; COMMAND=/sbin/blkid",
-          "note": "veyralab ran blkid as root. The search itself is logged too, so it asks for lines that end in blkid."
+          "command": "sudo grep sudo /var/log/secure | grep \"blkid$\" | tail -n 1",
+          "output": "Dec 29 17:56:41 localhost sudo[37779]: student : PWD=/home/student ; USER=root ; COMMAND=/sbin/blkid",
+          "note": "student ran blkid as root."
         }
       ]
     },
     {
       "title": "The same from the journal",
       "text": [
-        "`journalctl -u sshd` shows the SSH service's messages, and `--since` narrows them to the time you care about."
+        "`journalctl -u sshd` shows the SSH service's messages, and `--since` and `--until` narrow them to the time you care about. Times can be written as `\"2026-12-29 17:00\"`, `yesterday` or `\"1 hour ago\"`. Keeping the journal across reboots is covered in the logs lesson.",
+        "`last` lists past logins and `lastb`, run with sudo, lists failed ones. `sudo -l` shows what your own account may run."
+      ],
+      "walk": [
+        {
+          "command": "sudo journalctl -u sshd --since \"10 min ago\" | grep \"Invalid user\" | tail -n 1",
+          "output": "Dec 29 17:56:33 localhost sshd-session[37706]: Invalid user nosuchuser from ::1 port 46208",
+          "note": "The same event, found through the journal."
+        }
       ]
     }
   ],
@@ -106,6 +121,17 @@
         "sudo keeps the machine from being changed"
       ],
       "why": "With a shared account the log cannot say who it was."
+    },
+    {
+      "id": "self",
+      "prompt": "You search `/var/log/secure` with sudo for a word, and the newest match is your own search. Why?",
+      "answer": "sudo logged your command, which holds the word",
+      "wrong": [
+        "grep writes each search into the file it reads",
+        "The file copies the last line when it is opened",
+        "Your account is the one the word belongs to"
+      ],
+      "why": "Every sudo command is recorded, including the one doing the search."
     }
   ],
   "practice": [

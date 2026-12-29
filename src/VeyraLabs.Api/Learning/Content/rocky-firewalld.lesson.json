@@ -1,44 +1,72 @@
 {
   "id": "rocky-firewalld",
   "os": "rocky",
-  "order": 202,
+  "order": 237,
   "title": "firewalld: zones, running and saved rules",
   "skill": "firewalld",
-  "difficulty": 1,
-  "minutes": 11,
-  "summary": "Why a port that was opened can still be closed.",
-  "after": [],
+  "difficulty": 2,
+  "minutes": 18,
+  "summary": "Allow and remove services and ports, choose the right zone, and make rules last.",
+  "after": [
+    "rhcsa-addresses"
+  ],
   "parts": [
     {
       "title": "What a firewall decides",
       "text": [
-        "A packet that arrives is aimed at a port. The firewall decides whether it is handed on to the program listening there. **firewalld** is the service that manages those rules on Red Hat style systems, and you talk to it with `firewall-cmd`.",
-        "A **service** in firewalld is just a name for a set of ports, such as `http` for 80. Opening a port in the firewall starts nothing: a program still has to be listening. If you have not typed commands before, read the first lessons of the Linux course. `sudo` runs a command as the administrator, and a **port** is the number that picks which program on a machine a connection is for."
+        "A packet that arrives is aimed at a **port**, the number that picks which program a connection is for. The firewall decides whether it is let through. **firewalld** is the service that manages those rules, and you talk to it with `firewall-cmd`. It must run now and at boot: `sudo systemctl enable --now firewalld`.",
+        "A **service** in firewalld is a name for a set of ports, such as `http` for 80/tcp. Opening a port starts nothing. A program still has to be listening. `--get-services` lists the names and `--info-service=NAME` shows their ports."
+      ],
+      "walk": [
+        {
+          "command": "sudo firewall-cmd --state",
+          "output": "running",
+          "note": "Is firewalld up?"
+        },
+        {
+          "command": "sudo firewall-cmd --info-service=http",
+          "output": "http\n  ports: 80/tcp\n  protocols: \n  source-ports: \n  modules: \n  destination: \n  includes: \n  helpers: ",
+          "note": "What the name stands for."
+        }
       ]
     },
     {
       "title": "Zones",
       "text": [
-        "firewalld sorts traffic into **zones**, each with its own rules. Traffic is sorted into a zone by its source address if a zone lists that address, otherwise by the network card it arrives on, otherwise into the default zone. That zone's rules apply. Cards nobody assigned are in the **default zone**, normally `public`."
+        "A **zone** is a set of rules for one level of trust. Incoming traffic is put in a zone by its **source address** if a zone lists it, otherwise by the **interface** (network card) it arrives on, otherwise in the **default zone**, normally `public`. Only that zone's rules apply.",
+        "`--get-active-zones` shows which zones are in use. A command without `--zone=` acts on the default zone."
       ],
       "walk": [
         {
           "command": "sudo firewall-cmd --get-default-zone",
           "output": "public",
-          "note": "Where unassigned cards go."
+          "note": "Where unassigned traffic goes."
         },
         {
-          "command": "sudo firewall-cmd --zone=public --list-services",
-          "output": "cockpit dhcpv6-client ssh",
-          "note": "Named services this zone lets in. A service stands for its ports."
+          "command": "sudo firewall-cmd --list-all",
+          "output": "public (default, active)\n  target: default\n  ingress-priority: 0\n  egress-priority: 0\n  icmp-block-inversion: no\n  interfaces: enp0s2 enp0s3\n  sources: \n  services: cockpit dhcpv6-client ssh\n  ports: \n  protocols: \n  forward: yes\n  masquerade: no\n  forward-ports: \n  source-ports: \n  icmp-blocks: \n  rich rules: ",
+          "note": "Everything one zone allows. Read this first and last."
+        }
+      ]
+    },
+    {
+      "title": "Allow and remove",
+      "text": [
+        "`--add-service=NAME` and `--add-port=NUMBER/tcp` (or `/udp`) allow traffic. A range is `5000-5010/tcp`. `--remove-service` and `--remove-port` take them away. A port without `/tcp` or `/udp` is refused."
+      ],
+      "walk": [
+        {
+          "command": "sudo firewall-cmd --permanent --add-port=7080",
+          "output": "Error: INVALID_PORT: bad port (most likely missing protocol), correct syntax is portid[-portid]/protocol",
+          "note": "The protocol is required."
         }
       ]
     },
     {
       "title": "Running and saved",
       "text": [
-        "A change without `--permanent` affects the running firewall and is gone after a reload or reboot. With `--permanent` it is only saved, and starts to apply after `--reload`.",
-        "To do both: add it with `--permanent`, then reload."
+        "Without `--permanent`, a change applies now and is lost at the next reload or reboot. With `--permanent`, it is saved and starts to apply after `sudo firewall-cmd --reload`. For a task, add with `--permanent`, then reload.",
+        "If you tested a change in the running firewall and want to keep it, `--runtime-to-permanent` saves the whole running setup."
       ],
       "walk": [
         {
@@ -47,14 +75,42 @@
           "note": "Saved, not yet running."
         },
         {
+          "command": "sudo firewall-cmd --list-ports",
+          "output": "",
+          "note": "The running firewall does not have it."
+        },
+        {
           "command": "sudo firewall-cmd --reload",
           "output": "success",
-          "note": "Now running as well."
+          "note": "Load what is saved."
         },
         {
           "command": "sudo firewall-cmd --list-ports",
           "output": "7080/tcp",
-          "note": "What the default zone has open by number."
+          "note": "Now both."
+        }
+      ]
+    },
+    {
+      "title": "Limit who can connect",
+      "text": [
+        "Give a zone a source and that traffic follows that zone's rules instead: `--zone=internal --add-source=198.51.100.0/24`. A **rich rule** is one finer rule, such as one address to one port. `man firewalld.richlanguage` has the syntax. `--zone=internal --change-interface=NAME` moves a card to another zone."
+      ],
+      "walk": [
+        {
+          "command": "sudo firewall-cmd --get-active-zones",
+          "output": "internal\n  sources: 198.51.100.0/24\npublic (default)\n  interfaces: enp0s2 enp0s3",
+          "note": "After adding a source to `internal`."
+        },
+        {
+          "command": "sudo firewall-cmd --permanent --add-rich-rule='rule family=\"ipv4\" source address=\"198.51.100.2\" port port=\"7080\" protocol=\"tcp\" accept'",
+          "output": "success",
+          "note": "One machine may reach one port. Reload to apply."
+        },
+        {
+          "command": "sudo firewall-cmd --list-rich-rules",
+          "output": "rule family=\"ipv4\" source address=\"198.51.100.2\" port port=\"7080\" protocol=\"tcp\" accept",
+          "note": "Read it back."
         }
       ]
     }
@@ -62,61 +118,70 @@
   "checks": [
     {
       "id": "zone",
-      "prompt": "A port is opened in the `internal` zone, which lists no source addresses. The card is in `public`. Does that let others connect?",
-      "answer": "No, traffic on the card never meets that rule",
+      "prompt": "A port is opened in the `internal` zone, which lists no sources. The network card is in `public`. Does that let others connect?",
+      "answer": "No, their traffic never meets that rule",
       "wrong": [
-        "Yes, a port opened anywhere is open everywhere",
-        "Yes, but only until the firewall next reloads",
-        "Yes, but only for connections made over IPv6"
+        "Yes, a port opened in one zone is open in each",
+        "Yes, but just until the firewall next reloads",
+        "Yes, but just for connections made over IPv6"
       ],
-      "why": "Without a source rule, the zone of the card applies."
+      "why": "Without a matching source, the zone of the card applies."
     },
     {
       "id": "perm",
-      "prompt": "What happens to a rule added without --permanent?",
-      "answer": "It is lost at the next reload or reboot",
+      "prompt": "What happens to a rule added without `--permanent`?",
+      "answer": "It works now and is lost at the next reload",
       "wrong": [
-        "It is saved automatically",
-        "It does not apply until the firewall is reloaded",
-        "It applies to every zone until it is removed"
+        "It is saved to disk at the next shutdown",
+        "It waits for a reload before it applies",
+        "It applies to each zone until removed"
       ],
-      "why": "It only changes the running firewall."
+      "why": "It changes the running firewall alone."
     },
     {
       "id": "saved2",
-      "prompt": "You run `firewall-cmd --permanent --add-port=7080/tcp` and it says `success`, but other machines still cannot connect. What is missing?",
-      "answer": "A `firewall-cmd --reload` to apply it",
+      "prompt": "You run `firewall-cmd --permanent --add-port=7080/tcp`, it says `success`, but others still cannot connect. What is missing?",
+      "answer": "firewall-cmd --reload",
       "wrong": [
-        "A restart of the web server, to open the port",
-        "The same command once more, with `sudo` in front",
-        "Removing `--permanent` from the rule already saved"
+        "systemctl restart httpd",
+        "a second --permanent run",
+        "setenforce 0 on the server"
       ],
-      "why": "`--permanent` only saves. The running firewall changes at the reload."
+      "why": "`--permanent` saves. The running firewall changes at the reload."
     },
     {
-      "id": "where2",
-      "prompt": "Before you add a rule, why find out which zone the network card is in?",
-      "answer": "Only the zone the traffic is sorted into applies",
+      "id": "keep",
+      "prompt": "You added several rules without `--permanent`, tested them, and they work. What keeps them as they are?",
+      "answer": "firewall-cmd --runtime-to-permanent",
       "wrong": [
-        "A rule can only ever be added to the default zone",
-        "Each zone needs its own reload command",
-        "The zone decides which port numbers a server can use"
+        "firewall-cmd --reload",
+        "firewall-cmd --complete-reload",
+        "systemctl enable firewalld"
       ],
-      "why": "A rule in another zone is saved and does nothing for this card."
+      "why": "A reload would throw them away."
     },
     {
       "id": "how4",
-      "prompt": "A port is open in the right zone, yet the connection is refused at once. What is likeliest?",
+      "prompt": "A port is open in the right zone, yet the connection is refused. What is likeliest?",
       "answer": "No program is listening on that port",
       "wrong": [
-        "The zone has been given the wrong name",
-        "The firewall must be opened a second time",
+        "The zone has been given an unusual name",
+        "The rule must be added a second time",
         "The server needs a newer network card"
       ],
       "why": "The firewall lets the packet in, and nothing takes it."
+    },
+    {
+      "id": "source",
+      "prompt": "Only machines in 198.51.100.0/24 may reach a port, and others may not. Where does the rule go?",
+      "answer": "In a zone that has that range as a source",
+      "wrong": [
+        "In public, next to the ssh service rule",
+        "In each zone, so that the range is covered",
+        "In the drop zone, with the port added to it"
+      ],
+      "why": "Then the port is open for that traffic and stays closed in `public`."
     }
   ],
-  "practice": [
-    "rocky-zone"
-  ]
+  "practice": ["rocky-zone", "rhcsa-network-firewall-ports"]
 }

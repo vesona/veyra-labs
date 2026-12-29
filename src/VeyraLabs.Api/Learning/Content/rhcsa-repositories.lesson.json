@@ -1,0 +1,161 @@
+{
+  "id": "rhcsa-repositories",
+  "os": "rocky",
+  "order": 222,
+  "title": "Setting up repositories",
+  "skill": "dnf",
+  "difficulty": 2,
+  "minutes": 18,
+  "summary": "Write .repo files for a server, a folder or an install disc, check signatures, and know Red Hat's CDN.",
+  "after": [
+    "rocky-dnf"
+  ],
+  "parts": [
+    {
+      "title": "The .repo file",
+      "text": [
+        "Files in `/etc/yum.repos.d` whose names end in `.repo` tell dnf where packages are. Each repository is a section: `[id]` (no spaces, unique), `name` (free text), `baseurl` (where it is), `enabled` (1 or 0), `gpgcheck` (1 or 0) and `gpgkey` (where the signing key is). `man dnf.conf` lists every option.",
+        "A `baseurl` is `http://`, `https://`, `ftp://` or `file://`. For a local folder that is `file://` plus a path starting with `/`, so three slashes. It must point at the folder that **contains** `repodata`. RHEL 10 and Rocky 10 usually need two repositories, **BaseOS** (the core system) and **AppStream** (applications)."
+      ]
+    },
+    {
+      "title": "From a remote server",
+      "text": [
+        "A task gives you one or two URLs. Make one file with a section for each, then test with `dnf repolist` and by installing something. `dnf config-manager --add-repo URL` writes a basic file for you, but it adds no `gpgkey`. Checking is still on through `/etc/dnf/dnf.conf`, so add a `gpgkey` line."
+      ],
+      "walk": [
+        {
+          "command": "sudo dnf config-manager --add-repo file:///mnt/disc/BaseOS\ncat /etc/yum.repos.d/mnt_disc_BaseOS.repo",
+          "output": "Adding repo from: file:///mnt/disc/BaseOS\n[mnt_disc_BaseOS]\nname=created by dnf config-manager from file:///mnt/disc/BaseOS\nbaseurl=file:///mnt/disc/BaseOS\nenabled=1",
+          "note": "The id and name are made from the URL."
+        }
+      ]
+    },
+    {
+      "title": "From an install disc or ISO",
+      "text": [
+        "An install image holds `BaseOS` and `AppStream` folders. Mount it, then point a repository at each. An ISO file needs the `loop` option; a real disc is usually `/dev/sr0`. To keep it after a reboot, put it in `/etc/fstab`, or the repository breaks on the next boot."
+      ],
+      "walk": [
+        {
+          "command": "sudo mount -o loop,ro /tmp/mydvd.iso /mnt/disc\nfindmnt /mnt/disc",
+          "output": "TARGET    SOURCE     FSTYPE  OPTIONS\n/mnt/disc /dev/loop0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8",
+          "note": "The fstab line for this is: /tmp/mydvd.iso /mnt/disc iso9660 loop,ro 0 0"
+        },
+        {
+          "command": "cat /etc/yum.repos.d/disc.repo",
+          "output": "[disc-baseos]\nname=Disc BaseOS\nbaseurl=file:///mnt/disc/BaseOS\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\n\n[disc-appstream]\nname=Disc AppStream\nbaseurl=file:///mnt/disc/AppStream\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10",
+          "note": "A small practice disc. The paths follow the folders on the disc."
+        },
+        {
+          "command": "dnf repolist",
+          "output": "repo id                                 repo name\ndisc-appstream                          Disc AppStream\ndisc-baseos                             Disc BaseOS",
+          "note": "The other .repo files were moved away for this test."
+        }
+      ]
+    },
+    {
+      "title": "Your own folder, and signatures",
+      "text": [
+        "Any folder of `.rpm` files becomes a repository with `createrepo_c folder` (package `createrepo_c`), which writes `repodata`. Run it again after adding packages, then `dnf clean all`.",
+        "With `gpgcheck=1`, dnf installs a package only if it is signed by a known key. Give the key file with `gpgkey=`, or import it with `sudo rpm --import file`. Do not use `gpgcheck=0` to get past an error unless a task says the packages are unsigned."
+      ],
+      "walk": [
+        {
+          "command": "sudo dnf install -y hello-lesson",
+          "output": "Package hello-lesson-1.0-1.noarch.rpm is not signed\nError: GPG check FAILED",
+          "note": "A home-made package without a signature."
+        },
+        {
+          "command": "sudo dnf install -y hello-lesson",
+          "output": "Public key for hello-lesson-1.0-1.noarch.rpm is not installed\nError: GPG check FAILED",
+          "note": "Now signed, but the repo file gives no gpgkey."
+        },
+        {
+          "command": "sudo dnf install -y hello-lesson",
+          "output": "Importing GPG key 0xE9741830:\n Userid     : \"Lesson Signer <signer@example.com>\"\n Fingerprint: 51DF 57C4 4CF1 9237 478F 938E 1284 DE46 E974 1830\n From       : /etc/pki/rpm-gpg/RPM-GPG-KEY-lesson\nKey imported successfully",
+          "note": "With gpgkey= added. dnf imports it once, then installs."
+        }
+      ]
+    },
+    {
+      "title": "Check, switch and fix",
+      "text": [
+        "`dnf repolist --all` shows each repository and its state, and `dnf repoinfo id` shows its URL and file. Switch one off with `sudo dnf config-manager --set-disabled id` (and `--set-enabled`), or for one command with `--disablerepo=id` and `--enablerepo=id`. After editing a file, `sudo dnf clean all` and `dnf makecache` force a fresh read.",
+        "`Failed to download metadata` means the URL is wrong or unreachable. Check the spelling and capitals, and that `repodata/repomd.xml` is there. One broken repository stops dnf for all of them."
+      ],
+      "walk": [
+        {
+          "command": "dnf makecache",
+          "output": "Errors during downloading metadata for repository 'disc-appstream':\n  - Curl error (37): Could not read a file:// file for file:///mnt/disc/Appstream/repodata/repomd.xml [Couldn't open file /mnt/disc/Appstream/repodata/repomd.xml]\nError: Failed to download metadata for repo 'disc-appstream': Cannot download repomd.xml: Cannot download repodata/repomd.xml: All mirrors were tried",
+          "note": "One letter wrong: Appstream instead of AppStream."
+        }
+      ]
+    },
+    {
+      "title": "Red Hat's CDN",
+      "text": [
+        "On RHEL, packages come from Red Hat's **Content Delivery Network** (CDN) once the system is registered. `sudo subscription-manager register` asks for your Red Hat account (or takes `--org` and `--activationkey`). `subscription-manager status` shows the result, and `sudo subscription-manager repos --list` and `--enable=ID` choose repositories. dnf then works as usual. You do not need to attach a subscription: that command is obsolete.",
+        "Rocky Linux has no registration. It comes with repositories already set up, so practise the `.repo` side here and remember the registration commands. `man subscription-manager` describes them."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "path",
+      "prompt": "A disc is mounted on /mnt/dvd and has BaseOS/repodata inside it. Which baseurl is right for BaseOS?",
+      "answer": "file:///mnt/dvd/BaseOS",
+      "wrong": [
+        "file:///mnt/dvd/BaseOS/repodata",
+        "file://mnt/dvd/BaseOS",
+        "http:///mnt/dvd/BaseOS"
+      ],
+      "why": "baseurl names the folder holding repodata, and a local path needs file:// plus /."
+    },
+    {
+      "id": "reboot",
+      "prompt": "Your disc repository worked yesterday. After a reboot dnf cannot download its metadata. What is the likely cause?",
+      "answer": "The disc image is not mounted again",
+      "wrong": [
+        "The repository key expired overnight",
+        "The repo file is deleted at each boot",
+        "dnf needs the server to be registered"
+      ],
+      "why": "A hand mount does not survive a reboot. Add it to fstab."
+    },
+    {
+      "id": "stops",
+      "prompt": "One of three repositories has a mistyped URL and `dnf install` fails. What gets the install done while you look?",
+      "answer": "Add --disablerepo with that repo's id",
+      "wrong": [
+        "Add --nogpgcheck to the same command",
+        "Run dnf history undo and try again",
+        "Delete the /var/lib/rpm database folder"
+      ],
+      "why": "Disabling the broken one lets dnf use the others. Then fix the URL."
+    },
+    {
+      "id": "key",
+      "prompt": "dnf says the public key for a package is not installed. What is the right fix?",
+      "answer": "Point gpgkey at the right key file",
+      "wrong": [
+        "Set gpgcheck=0 and leave it that way",
+        "Run createrepo_c on your own system",
+        "Reboot so that dnf reloads its keys"
+      ],
+      "why": "The signature is there but the key that checks it is not."
+    },
+    {
+      "id": "cdn",
+      "prompt": "A new RHEL 10 server has no repositories at all. What gives it Red Hat's content?",
+      "answer": "Registering with subscription-manager",
+      "wrong": [
+        "Running createrepo_c in /etc/yum.repos.d",
+        "Installing the flatpak package first",
+        "Enabling the firewalld service at boot"
+      ],
+      "why": "Registration connects the system to the CDN."
+    }
+  ],
+  "practice": ["rhcsa-software-local-repo", "rhcsa-software-web-repo", "rhcsa-software-fix-repo"]
+}

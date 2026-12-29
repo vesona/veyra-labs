@@ -1,14 +1,14 @@
 {
   "id": "rocky-mounts",
   "os": "rocky",
-  "order": 208,
+  "order": 229,
   "title": "Disks that are there after a reboot",
   "skill": "lvm",
   "difficulty": 2,
-  "minutes": 11,
-  "summary": "What mount does now and what /etc/fstab does at the next boot.",
+  "minutes": 16,
+  "summary": "What mount does now and what /etc/fstab does at the next boot, by UUID or label.",
   "after": [
-    "rocky-lvm"
+    "rhcsa-filesystems"
   ],
   "parts": [
     {
@@ -31,16 +31,54 @@
       ]
     },
     {
+      "title": "UUID and label",
+      "text": [
+        "Names like `/dev/vdb1` depend on the order in which disks are found, so they can change when a disk is added or removed. A **UUID** (a long unique identifier) and a **label** (a short name you give) are stored in the filesystem itself, so they stay. The exam objective asks for one of these two.",
+        "`sudo blkid` and `lsblk -f` show both. Set a label with `xfs_admin -L name device` (XFS, unmounted), `e2label device name` (ext4) or `fatlabel device name` (VFAT). A UUID changes if you make the filesystem again, so copy it after `mkfs`."
+      ],
+      "walk": [
+        {
+          "command": "sudo blkid /dev/vdc1",
+          "output": "/dev/vdc1: LABEL=\"reports\" UUID=\"37d43a4a-8874-47f2-93fd-9d91633590d0\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"data\" PARTUUID=\"0b6c8bac-a64f-4505-8ae6-30e67c523ca5\"",
+          "note": "Use UUID, not PARTUUID. PARTLABEL belongs to the partition, not to the filesystem."
+        }
+      ]
+    },
+    {
       "title": "Writing the line",
       "text": [
-        "A line names the device, the mount point, the filesystem type, the options and two numbers. Devices are often named by **UUID**, which stays the same when disk names change. Rocky uses **xfs** by default.",
-        "Test a new line before you reboot: `findmnt --verify` checks the file, and `mount -a` mounts what is listed and not yet mounted. A mistake found at boot can stop the server from coming up."
+        "An fstab line has six fields: what to mount, the mount point, the filesystem type, the options, and two numbers. Write what to mount as `UUID=...` or `LABEL=...`, without quotes. The first number is for an old backup tool and is 0. The second sets the order of boot checks: 0 for none, 1 for `/`, 2 for others; XFS uses 0.",
+        "`defaults` is the usual option. `ro` mounts read-only, `noexec` blocks running programs, and `nofail` lets the boot go on if the device is missing. Make the mount point with `mkdir` first. To copy a UUID into the file without typing it, append `sudo blkid -s UUID -o value /dev/vdc1` to it with `>>` and edit around it. Never use `>`, which wipes the file."
+      ],
+      "walk": [
+        {
+          "command": "tail -2 /etc/fstab",
+          "output": "UUID=37d43a4a-8874-47f2-93fd-9d91633590d0 /srv/reports xfs defaults 0 0\nLABEL=archive /srv/archive ext4 defaults 0 2",
+          "note": "One line by UUID, one by label. `man fstab` explains every field."
+        }
+      ]
+    },
+    {
+      "title": "Test before you reboot",
+      "text": [
+        "Run `sudo systemctl daemon-reload` so systemd reads the new file. Then `sudo findmnt --verify` checks the lines, `sudo mount -a` mounts what is listed and not yet mounted, and `findmnt /srv/reports` shows the result. A mistake found at boot can stop the server in an emergency shell.",
+        "If that happens, log in there with the root password, fix `/etc/fstab`, and reboot. The lesson on boot recovery covers this."
       ],
       "walk": [
         {
           "command": "sudo findmnt --verify",
           "output": "Success, no errors or warnings detected",
           "note": "Run it with sudo so that it can read the devices."
+        },
+        {
+          "command": "sudo findmnt --verify --tab-file /tmp/fstab.bad",
+          "output": "0 parse errors, 1 error, 0 warnings\n/srv/archive\n   [E] unreachable on boot required source: UUID=1111-2222",
+          "note": "A test copy with a wrong UUID. --tab-file checks any file, so you can try a line safely."
+        },
+        {
+          "command": "sudo mount -a -T /tmp/fstab.bad",
+          "output": "mount: /srv/archive: can't find UUID=1111-2222.",
+          "note": "mount -a reports the same mistake. -T names another fstab file."
         }
       ]
     }
@@ -100,10 +138,18 @@
         "Copied into the root user's folder"
       ],
       "why": "Unmounting shows them again."
+    },
+    {
+      "id": "label",
+      "prompt": "You add `LABEL=backup /srv/backup xfs defaults 0 0` to fstab. `mount -a` says it cannot find that label. What do you check first?",
+      "answer": "The label shown by `lsblk -f`",
+      "wrong": [
+        "The free space shown by `df`",
+        "The service list in systemctl",
+        "The open ports listed by `ss`"
+      ],
+      "why": "The line matches only a filesystem that really carries that label."
     }
   ],
-  "practice": [
-    "rocky-volume-boot",
-    "rocky-volume-full"
-  ]
+  "practice": ["rocky-volume-boot", "rocky-volume-full", "rhcsa-files-ext4", "rhcsa-files-vfat-label", "rhcsa-storage-emergency"]
 }

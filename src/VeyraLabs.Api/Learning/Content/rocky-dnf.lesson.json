@@ -1,12 +1,12 @@
 {
   "id": "rocky-dnf",
   "os": "rocky",
-  "order": 203,
-  "title": "dnf and repositories",
+  "order": 220,
+  "title": "Installing software with dnf",
   "skill": "dnf",
   "difficulty": 1,
-  "minutes": 11,
-  "summary": "Where packages come from, and why dnf may not see one.",
+  "minutes": 16,
+  "summary": "Find, install, update and remove packages, and undo a change.",
   "after": [],
   "parts": [
     {
@@ -17,10 +17,29 @@
       ]
     },
     {
+      "title": "Finding and installing",
+      "text": [
+        "`dnf search word` looks in names and summaries. `dnf info name` describes a package. `dnf provides '*/name'` finds which package supplies a file or command you are missing. `sudo dnf install name` installs, `remove` takes away, and `upgrade` updates one package or, with no name, everything. `-y` answers yes. `dnf list --installed` and `dnf check-upgrade` show what you have and what is newer.",
+        "`sudo dnf install ./file.rpm` installs a file from disk and still fetches its dependencies. Put the `./` so dnf reads it as a file."
+      ],
+      "walk": [
+        {
+          "command": "dnf provides '*/bin/nmap'",
+          "output": "nmap-4:7.92-5.el10.x86_64 : Network exploration tool and security scanner\nRepo        : appstream\nMatched from:\nFilename    : /usr/bin/nmap",
+          "note": "The package name is before the version. Here it is nmap."
+        },
+        {
+          "command": "sudo dnf upgrade -y curl",
+          "output": "Upgraded:\n  curl-8.12.1-9.el10_3.x86_64       libcurl-minimal-8.12.1-9.el10_3.x86_64      \n\nComplete!",
+          "note": "The last lines. dnf also upgraded the library curl needs."
+        }
+      ]
+    },
+    {
       "title": "Repositories",
       "text": [
         "`dnf` installs packages from **repositories**. Each is described in a `.repo` file in `/etc/yum.repos.d`: an id in brackets, a `baseurl` or mirror list, `enabled`, and `gpgcheck`.",
-        "`gpgcheck=1` makes dnf verify that a package was signed by a key you trust. Leave it on."
+        "`gpgcheck=1` makes dnf verify that a package was signed by a key you trust. Leave it on. Writing these files is the next lesson but one, \"Setting up repositories\"."
       ],
       "walk": [
         {
@@ -31,10 +50,42 @@
       ]
     },
     {
+      "title": "Groups",
+      "text": [
+        "A **package group** is a named set for a job. `dnf group list` shows them, `dnf group info \"System Tools\"` shows what is inside, and `sudo dnf group install \"System Tools\"` installs its default members."
+      ],
+      "walk": [
+        {
+          "command": "dnf group info \"System Tools\"",
+          "output": "Group: System Tools\n Description: This group is a collection of various tools for the system, such as the client for connecting to SMB shares and tools to monitor network traffic.\n Default Packages:\n   NetworkManager-libreswan\n   chrony\n   cifs-utils",
+          "note": "The first lines only."
+        }
+      ]
+    },
+    {
+      "title": "History and undo",
+      "text": [
+        "`dnf history` lists each change with a number. `dnf history info 5` shows what one did, and `sudo dnf history undo 5` reverses it. `last` means the newest."
+      ],
+      "walk": [
+        {
+          "command": "sudo dnf history undo last -y",
+          "output": "Removed:\n  libibverbs-1:61.0-2.el10_2.x86_64     libpcap-14:1.10.4-7.el10_3.2.x86_64    \n  nmap-ncat-4:7.92-5.el10.x86_64       \n\nComplete!",
+          "note": "The last step installed nmap-ncat and two dependencies. Undo removed all three."
+        }
+      ]
+    },
+    {
       "title": "When a package is missing",
       "text": [
-        "`dnf repolist --all` shows every repository and whether it is on. An `excludepkgs` line in `/etc/dnf/dnf.conf` hides packages even when their repository is fine.",
-        "`dnf history` lists what was installed or removed, and can undo a step."
+        "`dnf repolist --all` shows every repository and whether it is on. An `excludepkgs` line in `/etc/dnf/dnf.conf` hides packages even when their repository is fine."
+      ],
+      "walk": [
+        {
+          "command": "sudo dnf install -y nmap-ncat",
+          "output": "All matches were filtered out by exclude filtering for argument: nmap-ncat\nError: Unable to find a match: nmap-ncat",
+          "note": "With excludepkgs=nmap* set. --disableexcludes=all ignores it for one command."
+        }
       ]
     }
   ],
@@ -93,9 +144,18 @@
         "Only dnf is able to write files to the disk"
       ],
       "why": "The record of files and versions is what makes later care possible."
+    },
+    {
+      "id": "provides",
+      "prompt": "A script needs the `semanage` command, which is not installed. How do you find the package?",
+      "answer": "dnf provides '*/semanage'",
+      "wrong": [
+        "dnf list '*/semanage'",
+        "rpm -qf semanage",
+        "dnf info '*/semanage'"
+      ],
+      "why": "provides searches repositories for a file. rpm -qf only knows files already installed."
     }
   ],
-  "practice": [
-    "rocky-repo"
-  ]
+  "practice": ["rocky-repo", "rhcsa-software-install-remove", "rhcsa-software-group", "rhcsa-software-update"]
 }

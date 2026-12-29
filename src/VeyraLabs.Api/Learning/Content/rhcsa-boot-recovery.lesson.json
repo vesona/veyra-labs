@@ -1,0 +1,163 @@
+{
+  "id": "rhcsa-boot-recovery",
+  "os": "rocky",
+  "order": 225,
+  "title": "Recover a system that will not let you in",
+  "skill": "systemd",
+  "difficulty": 3,
+  "minutes": 20,
+  "summary": "Stop the boot, reset a lost root password, fix SELinux labels and repair a bad fstab.",
+  "after": [
+    "rhcsa-boot-targets"
+  ],
+  "parts": [
+    {
+      "title": "Stop at GRUB and edit one boot",
+      "text": [
+        "**GRUB** is the boot loader: the small program that loads the kernel. You need the machine's console (the screen and keyboard, or the virtual machine window). SSH is not running yet.",
+        "Restart the machine. When the menu appears, press an arrow key to stop the countdown. Select the normal entry, not the one with `rescue` in its name, and press `e`.",
+        "Find the line that starts with `linux`. It is long and may wrap over two screen lines. Move to it, press `Ctrl+e` to jump to its end, type a space and `rd.break`, then press `Ctrl+x` to boot. The edit is used once and not saved.",
+        "Kernel messages and the shell go to the last `console=` on that line. If it names a serial port such as `console=ttyS0` and you are watching a screen, also add `console=tty0` after it."
+      ],
+      "walk": [
+        {
+          "command": "GRUB menu",
+          "output": "*Rocky Linux (6.12.0-264.16.1.el10_3.x86_64) 10.3 (Red Quartz)\n Rocky Linux (0-rescue-2b0900a9f58d432492c00280c610a441) 10.3 (Red Quartz)",
+          "note": "What the menu shows, not a command. `e` edits the highlighted entry."
+        }
+      ]
+    },
+    {
+      "title": "Break in before the real system starts",
+      "text": [
+        "The **initramfs** is a small temporary system in memory that finds and mounts your real disk. `rd.break` stops it just before it hands over. Press Enter at `Press Enter for maintenance`. You get a root shell and no password is asked, even when the root account is locked.",
+        "Your real root filesystem is mounted at `/sysroot`, read-only (`ro`). Remount it for writing (`rw`), then use `chroot` to treat it as `/` so that `passwd` changes your real system."
+      ],
+      "walk": [
+        {
+          "command": "mount | grep sysroot",
+          "output": "/dev/mapper/rocky-lvroot on /sysroot type xfs (ro,relatime,attr2,inode64,logbufs=8,logbsize=32k,noquota)",
+          "note": "The real system, read-only."
+        },
+        {
+          "command": "mount -o remount,rw /sysroot",
+          "output": "",
+          "note": "No output means it worked."
+        },
+        {
+          "command": "chroot /sysroot",
+          "output": "",
+          "note": "From here `/` is your installed system."
+        },
+        {
+          "command": "passwd root",
+          "output": "New password: \nRetype new password: \npasswd: password updated successfully",
+          "note": "Nothing shows while you type."
+        }
+      ]
+    },
+    {
+      "title": "Do not forget SELinux",
+      "text": [
+        "**SELinux** checks a label on each file. In this shell SELinux is not loaded, so the new `/etc/shadow` (the password file) is written without its label. After a normal boot, programs are then not allowed to read it, and sign-in fails with `Login incorrect` although the password is right.",
+        "The fix is `touch /.autorelabel`, typed inside the chroot. At the next boot the system sees that file, gives every file its proper label, removes the file and restarts by itself. This takes minutes. Do not interrupt it.",
+        "Then type `exit` to leave the chroot and `exit` again to let the boot continue. Sign in as root with the new password to prove it."
+      ],
+      "walk": [
+        {
+          "command": "ls -Z /etc/shadow",
+          "output": "? /etc/shadow",
+          "note": "Inside the chroot, just after `passwd`: the label is gone."
+        },
+        {
+          "command": "touch /.autorelabel",
+          "output": "",
+          "note": "Ask for a relabel. Then `exit` twice."
+        },
+        {
+          "command": "ls -Z /etc/shadow",
+          "output": "system_u:object_r:shadow_t:s0 /etc/shadow",
+          "note": "After the relabel and restart, the label is back."
+        }
+      ]
+    },
+    {
+      "title": "Another way in",
+      "text": [
+        "If `rd.break` does not give you a shell, add `rw init=/bin/bash` to the `linux` line instead. The kernel then starts a shell in place of systemd, with `/` already writable, so there is no `chroot`. Run `passwd`, then `touch /.autorelabel`, then `exec /usr/sbin/init` to carry on booting. Do not type `reboot` there: there is no systemd to answer."
+      ]
+    },
+    {
+      "title": "A bad line in /etc/fstab",
+      "text": [
+        "If a filesystem in `/etc/fstab` cannot be mounted, the boot stops in **emergency mode** and asks for the root password. (If you do not know it, reset it first as above.)",
+        "Check whether `/` can be written with `findmnt /`. If it says `ro`, run `mount -o remount,rw /`. Fix or remove the line, run `systemctl daemon-reload`, check with `findmnt --verify` and `mount -a`, then `systemctl reboot`. `journalctl -xb` shows which mount failed."
+      ],
+      "walk": [
+        {
+          "command": "sudo findmnt --verify",
+          "output": "/data9\n   [E] unreachable on boot required source: UUID=0000-missing\n   [W] your fstab has been modified, but systemd still uses the old version;\n       use 'systemctl daemon-reload' to reload\n\n0 parse errors, 1 error, 1 warning",
+          "note": "Run this before rebooting and the problem never reaches the boot. Here the UUID does not exist."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "relabel",
+      "prompt": "You reset the root password with `rd.break`, exit and boot. Sign-in says `Login incorrect` with the password you just set. What was missed?",
+      "answer": "Making SELinux relabel, with touch /.autorelabel",
+      "wrong": [
+        "Restarting the SSH service from inside the shell",
+        "Saving the GRUB edit before you booted with it",
+        "Adding the root user to the wheel group first"
+      ],
+      "why": "The password file lost its label. Break in again, then ask for the relabel."
+    },
+    {
+      "id": "rw",
+      "prompt": "After `rd.break` you run `chroot /sysroot` and `passwd`, and it reports an authentication token manipulation error. What was left out?",
+      "answer": "mount -o remount,rw /sysroot",
+      "wrong": [
+        "mount -o remount,ro /sysroot",
+        "systemctl start sshd.service",
+        "setenforce 0 before chroot"
+      ],
+      "why": "The real root is read-only until you remount it, so the file cannot be changed."
+    },
+    {
+      "id": "once",
+      "prompt": "You added `rd.break` in the GRUB editor and reset the password. What must you do so that later boots are normal?",
+      "answer": "Nothing, the edit applied to that boot alone",
+      "wrong": [
+        "Open the editor again and remove rd.break",
+        "Run grub2-mkconfig to throw the edit away",
+        "Run grubby to remove rd.break from entries"
+      ],
+      "why": "Changes made with `e` are never written to disk."
+    },
+    {
+      "id": "fstab",
+      "prompt": "A server stops in emergency mode after someone added a disk to `/etc/fstab`. You know the root password. What do you do?",
+      "answer": "Sign in, correct the fstab line, check it, then reboot",
+      "wrong": [
+        "Press Ctrl+D repeatedly until the mount gives up",
+        "Boot the rescue entry, which skips reading fstab",
+        "Run touch /.autorelabel so the disk mounts again"
+      ],
+      "why": "Emergency mode is there so that you can repair the file. The rescue entry reads the same fstab."
+    },
+    {
+      "id": "console",
+      "prompt": "You boot with `rd.break` and watch the VM screen, but the shell prompt never appears. The line holds `console=ttyS0`. What is likely?",
+      "answer": "The shell went to the serial port, so add console=tty0",
+      "wrong": [
+        "rd.break works on machines with a serial port alone",
+        "The root account is locked, which hides the prompt",
+        "GRUB saved the entry and booted the old one instead"
+      ],
+      "why": "The last `console=` decides where the shell appears."
+    }
+  ],
+  "practice": ["rhcsa-systems-root-password", "rhcsa-storage-emergency"]
+}

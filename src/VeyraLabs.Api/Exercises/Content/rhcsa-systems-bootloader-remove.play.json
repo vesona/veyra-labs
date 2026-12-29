@@ -1,0 +1,13 @@
+{
+  "unsafe": [
+    {
+      "name": "only the running kernel's file read",
+      "fails": [
+        "arg"
+      ],
+      "run": [
+        "cat /proc/cmdline"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "rhcsa-deploy-timer-calendar",
+  "os": "rocky",
+  "version": 1,
+  "title": "Weekdays, and never miss a run",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "systemd",
+    "scheduling"
+  ],
+  "variables": {
+    "name": [
+      "open-shop",
+      "send-orders",
+      "sync-prices"
+    ],
+    "time": [
+      "06:30",
+      "07:15",
+      "05:45"
+    ]
+  },
+  "ticket": "Run /usr/local/bin/{name} at {time}, Monday to Friday, with a systemd timer. If the server was off at that time, the job must run once as soon as it is back. The timer must be active after every restart.",
+  "operations": [
+    {
+      "op": "rhcsa_system_script",
+      "args": {
+        "name": "{name}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "timer",
+      "type": "rhcsa_depth_timer_days",
+      "label": "A timer runs {name} at {time} on weekdays and catches up on a missed run",
+      "args": {
+        "path": "/usr/local/bin/{name}",
+        "time": "{time}",
+        "days": "1-5"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Write a calendar timer",
+    "Catch up on missed runs"
+  ],
+  "hints": [
+    "You need two unit files: one says what to run, the other says when.",
+    "Read man systemd.timer for the setting that catches up, and man systemd.time for how to write days and times.",
+    "OnCalendar takes days as Mon..Fri followed by a time. Persistent=true makes up for a missed run. systemd-analyze calendar tests an expression.",
+    "Put ExecStart=/usr/local/bin/{name} in {name}.service, and OnCalendar=Mon..Fri {time} with Persistent=true in {name}.timer. Then sudo systemctl daemon-reload; sudo systemctl enable --now {name}.timer"
+  ],
+  "rootCause": "The job had no timer.",
+  "takeaways": [
+    "Enable the timer, not the service. The service only runs when the timer starts it.",
+    "The timer needs WantedBy=timers.target in its [Install] section, or enable has nothing to do.",
+    "Prove it: how do you know when it runs next? systemctl list-timers, and systemd-analyze calendar 'Mon..Fri <time>' for the days."
+  ],
+  "cause": "No timer existed for the job",
+  "causeOthers": [
+    "The script was broken",
+    "The clock was wrong",
+    "cron was not running"
+  ],
+  "solution": [
+    "printf '[Unit]\\nDescription={name}\\n\\n[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service",
+    "printf '[Unit]\\nDescription=Run {name} on weekdays\\n\\n[Timer]\\nOnCalendar=Mon..Fri {time}\\nPersistent=true\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+    "sudo systemctl daemon-reload",
+    "sudo systemctl enable --now {name}.timer"
+  ]
+}

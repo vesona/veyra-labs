@@ -1,0 +1,109 @@
+{
+  "id": "rhcsa-network-second-address",
+  "os": "rocky",
+  "version": 1,
+  "title": "One card, two addresses",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "networking"
+  ],
+  "variables": {
+    "name": [
+      "office-net",
+      "store-net",
+      "test-net"
+    ],
+    "first": [
+      "21",
+      "31",
+      "41"
+    ],
+    "second": [
+      "121",
+      "131",
+      "141"
+    ]
+  },
+  "ticket": "The connection {name} gives enp2s0 the address 192.168.50.{first}/24. Give it 192.168.50.{second}/24 as well, so that both work now and after every restart.",
+  "operations": [
+    {
+      "op": "rhcsa_network_profile",
+      "args": {
+        "device": "enp2s0",
+        "name": "{name}",
+        "address": "192.168.50.{first}/24",
+        "up": "yes"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "second",
+      "type": "rhcsa_network_address",
+      "label": "enp2s0 also has 192.168.50.{second}/24",
+      "args": {
+        "device": "enp2s0",
+        "address": "192.168.50.{second}/24"
+      }
+    },
+    {
+      "id": "first",
+      "type": "rhcsa_network_address",
+      "label": "enp2s0 keeps 192.168.50.{first}/24",
+      "args": {
+        "device": "enp2s0",
+        "address": "192.168.50.{first}/24"
+      },
+      "collateral": true
+    },
+    {
+      "id": "management",
+      "type": "rhcsa_network_address",
+      "label": "enp1s0 keeps its address",
+      "args": {
+        "device": "enp1s0",
+        "address": "172.25.250.10/24"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Add an address to a connection"
+  ],
+  "hints": [
+    "A connection can hold a list of addresses.",
+    "nmcli can add one value to a list without replacing what is there. Read man nmcli.",
+    "Put a + in front of the setting name, then bring the connection up again.",
+    "sudo nmcli connection modify {name} +ipv4.addresses 192.168.50.{second}/24; sudo nmcli connection up {name}"
+  ],
+  "rootCause": "The card had only one address.",
+  "takeaways": [
+    "Without the +, modify replaces the whole list. With -, it takes one value out.",
+    "A change to a connection takes effect when you bring it up again.",
+    "Prove it: how do you know both will come back? nmcli -g ipv4.addresses connection show <name>, then ip addr."
+  ],
+  "cause": "The second address was not configured",
+  "causeOthers": [
+    "The card was switched off",
+    "DHCP replaced the address",
+    "The gateway was wrong"
+  ],
+  "solution": [
+    "sudo nmcli connection modify {name} +ipv4.addresses 192.168.50.{second}/24",
+    "sudo nmcli connection up {name}"
+  ]
+}

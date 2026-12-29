@@ -1,0 +1,161 @@
+{
+  "id": "rhcsa-files-tree-permissions",
+  "os": "rocky",
+  "version": 1,
+  "title": "One tree, two kinds of permissions",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "permissions",
+    "files"
+  ],
+  "variables": {
+    "tree": [
+      "handbook",
+      "blueprints",
+      "recipes"
+    ],
+    "user": [
+      "lea",
+      "omar",
+      "ines"
+    ],
+    "group": [
+      "editors",
+      "planners",
+      "cooks"
+    ]
+  },
+  "ticket": "Everything in /srv/{tree}, and the folder itself, must belong to the user {user} and the group {group}. Every folder must have the mode 750 and every file the mode 640. Do not change what the files say.",
+  "operations": [
+    {
+      "op": "rhcsa_accounts_group",
+      "args": {
+        "name": "{group}"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "{user}"
+      }
+    },
+    {
+      "op": "rhcsa_depth_folder",
+      "args": {
+        "path": "/srv/{tree}",
+        "mode": "777"
+      }
+    },
+    {
+      "op": "rhcsa_depth_folder",
+      "args": {
+        "path": "/srv/{tree}/drafts",
+        "mode": "700"
+      }
+    },
+    {
+      "op": "rhcsa_depth_file",
+      "args": {
+        "path": "/srv/{tree}/index.txt",
+        "text": "start-here",
+        "owner": "root",
+        "mode": "777"
+      }
+    },
+    {
+      "op": "rhcsa_depth_file",
+      "args": {
+        "path": "/srv/{tree}/drafts/plan.txt",
+        "text": "first-plan",
+        "owner": "root",
+        "mode": "600"
+      }
+    },
+    {
+      "op": "rhcsa_depth_file",
+      "args": {
+        "path": "/srv/{tree}/drafts/2026/old.txt",
+        "text": "old-plan",
+        "owner": "student",
+        "mode": "755"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "owner",
+      "type": "rhcsa_depth_tree_owner",
+      "label": "Everything belongs to {user} and {group}",
+      "args": {
+        "path": "/srv/{tree}",
+        "owner": "{user}",
+        "group": "{group}"
+      }
+    },
+    {
+      "id": "modes",
+      "type": "rhcsa_depth_tree_modes",
+      "label": "Folders are 750 and files are 640",
+      "args": {
+        "path": "/srv/{tree}",
+        "dirs": "750",
+        "files": "640"
+      }
+    },
+    {
+      "id": "index",
+      "type": "rhcsa_depth_content",
+      "label": "index.txt is unchanged",
+      "args": {
+        "path": "/srv/{tree}/index.txt",
+        "text": "start-here"
+      },
+      "collateral": true
+    },
+    {
+      "id": "plan",
+      "type": "rhcsa_depth_content",
+      "label": "plan.txt is unchanged",
+      "args": {
+        "path": "/srv/{tree}/drafts/plan.txt",
+        "text": "first-plan"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Change owner and group of a tree",
+    "Set folders and files to different modes"
+  ],
+  "hints": [
+    "Folders and files need different modes, so one command with one number cannot do it all.",
+    "chown can change owner and group in one go, for a whole tree. find can pick only folders or only files.",
+    "find -type d and find -type f choose the kind, and -exec chmod MODE {} + runs chmod on what was found.",
+    "sudo chown -R {user}:{group} /srv/{tree}; sudo find /srv/{tree} -type d -exec chmod 750 {} +; sudo find /srv/{tree} -type f -exec chmod 640 {} +"
+  ],
+  "rootCause": "The tree had a mix of owners and modes.",
+  "takeaways": [
+    "chmod -R with an x for everything also makes ordinary files executable.",
+    "A capital X in chmod adds x to folders, and to files that already have an x somewhere.",
+    "Prove it: how do you know no file was missed? sudo find /srv/<tree> -type f ! -perm 640 must print nothing. Do the same for folders."
+  ],
+  "cause": "Owners and modes were inconsistent",
+  "causeOthers": [
+    "The disk was read-only",
+    "The files were links",
+    "The group was empty"
+  ],
+  "solution": [
+    "sudo chown -R {user}:{group} /srv/{tree}",
+    "sudo find /srv/{tree} -type d -exec chmod 750 {} +",
+    "sudo find /srv/{tree} -type f -exec chmod 640 {} +"
+  ]
+}

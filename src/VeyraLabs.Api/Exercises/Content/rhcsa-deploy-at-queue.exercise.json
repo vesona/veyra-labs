@@ -1,0 +1,112 @@
+{
+  "id": "rhcsa-deploy-at-queue",
+  "os": "rocky",
+  "version": 1,
+  "title": "Change a one-time job",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 8,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "at",
+    "scheduling"
+  ],
+  "variables": {
+    "user": [
+      "nora",
+      "felix",
+      "petra"
+    ],
+    "old": [
+      "old-export",
+      "old-sync",
+      "old-mail"
+    ],
+    "new": [
+      "new-export",
+      "new-sync",
+      "new-mail"
+    ]
+  },
+  "ticket": "{user} has a one-time job waiting that would run /usr/local/bin/{old} at 23:30. It is no longer wanted: remove it. Instead, have /usr/local/bin/{new} run once at 02:15, as {user}.",
+  "operations": [
+    {
+      "op": "rhcsa_system_user",
+      "args": {
+        "name": "{user}"
+      }
+    },
+    {
+      "op": "rhcsa_system_script",
+      "args": {
+        "name": "{old}"
+      }
+    },
+    {
+      "op": "rhcsa_system_script",
+      "args": {
+        "name": "{new}"
+      }
+    },
+    {
+      "op": "rhcsa_combined_at",
+      "args": {
+        "user": "{user}",
+        "path": "/usr/local/bin/{old}",
+        "time": "23:30"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "old",
+      "type": "rhcsa_depth_at_gone",
+      "label": "{old} is no longer queued",
+      "args": {
+        "user": "{user}",
+        "path": "/usr/local/bin/{old}"
+      }
+    },
+    {
+      "id": "new",
+      "type": "rhcsa_system_at",
+      "label": "{new} is queued for 02:15",
+      "args": {
+        "user": "{user}",
+        "path": "/usr/local/bin/{new}",
+        "time": "02:15"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "List and remove one-time jobs",
+    "Queue a job as another user"
+  ],
+  "hints": [
+    "One-time jobs sit in a queue that you can list and remove from.",
+    "atq lists the queue and another at command removes a job by its number. Run them as the user who owns the job.",
+    "atrm removes a job. echo COMMAND | at 02:15 queues a new one.",
+    "sudo -u {user} atq; sudo -u {user} atrm NUMBER; echo /usr/local/bin/{new} | sudo -u {user} at 02:15"
+  ],
+  "rootCause": "The queue held the wrong job.",
+  "takeaways": [
+    "at -c NUMBER shows what a queued job will run.",
+    "at runs a job once. For a job that repeats, use cron or a timer.",
+    "Prove it: how do you know the queue is right? atq, then at -c for the job's number, and systemctl is-enabled atd."
+  ],
+  "cause": "The wrong one-time job was queued",
+  "causeOthers": [
+    "The job service was masked",
+    "The script was not executable",
+    "The user was locked"
+  ],
+  "solution": [
+    "sudo atrm $(sudo atq | awk '{print $1}')",
+    "echo /usr/local/bin/{new} | sudo -u {user} at 02:15"
+  ]
+}

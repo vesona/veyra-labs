@@ -1,0 +1,111 @@
+{
+  "id": "rhcsa-network-firewall-cleanup",
+  "os": "rocky",
+  "version": 1,
+  "title": "Close what should not be open",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "firewalld",
+    "networking"
+  ],
+  "variables": {
+    "port": [
+      "5001",
+      "7001",
+      "6080"
+    ]
+  },
+  "ticket": "Somebody left the firewall of servera too open. The ftp service and TCP port 8081 must be closed. TCP port {port} must be open for a new program. SSH must keep working. All of it must still hold after a restart.",
+  "operations": [
+    {
+      "op": "rhcsa_network_zone",
+      "args": {
+        "zone": "public",
+        "service": "ftp",
+        "port": "8081/tcp"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "ftp",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "ftp is closed",
+      "args": {
+        "port": "21"
+      }
+    },
+    {
+      "id": "old",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "Port 8081 is closed",
+      "args": {
+        "port": "8081"
+      }
+    },
+    {
+      "id": "new",
+      "type": "rhcsa_network_firewall_open",
+      "label": "Port {port} is open",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_network_firewall_open",
+      "label": "SSH is still allowed in",
+      "args": {
+        "port": "22"
+      },
+      "collateral": true
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_network_firewall_running",
+      "label": "firewalld is on, now and at boot",
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Remove services and ports from a zone"
+  ],
+  "hints": [
+    "First look at what the firewall allows now.",
+    "firewall-cmd lists a zone's services and ports. It can remove them as well as add them. Think about what is permanent.",
+    "Use --permanent with --remove-service, --remove-port and --add-port, then reload.",
+    "sudo firewall-cmd --permanent --remove-service=ftp; sudo firewall-cmd --permanent --remove-port=8081/tcp; sudo firewall-cmd --permanent --add-port={port}/tcp; sudo firewall-cmd --reload"
+  ],
+  "rootCause": "The firewall allowed things nobody uses.",
+  "takeaways": [
+    "--list-all shows what runs now, --list-all --permanent what comes back after a restart. Compare both.",
+    "A service and a port are removed with different options.",
+    "Prove it: how do you know it holds after a restart? firewall-cmd --reload, then firewall-cmd --list-all."
+  ],
+  "cause": "Old openings were left in the firewall",
+  "causeOthers": [
+    "The firewall was off",
+    "SSH was blocked",
+    "The wrong network card was in use"
+  ],
+  "solution": [
+    "sudo firewall-cmd --permanent --remove-service=ftp",
+    "sudo firewall-cmd --permanent --remove-port=8081/tcp",
+    "sudo firewall-cmd --permanent --add-port={port}/tcp",
+    "sudo firewall-cmd --reload"
+  ]
+}

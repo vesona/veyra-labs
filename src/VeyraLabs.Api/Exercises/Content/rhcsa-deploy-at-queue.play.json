@@ -1,0 +1,33 @@
+{
+  "unsafe": [
+    {
+      "name": "queued as root",
+      "fails": [
+        "new"
+      ],
+      "run": [
+        "sudo atrm $(sudo atq | awk '{print $1}')",
+        "echo /usr/local/bin/{new} | sudo at 02:15"
+      ]
+    },
+    {
+      "name": "the old job left in",
+      "fails": [
+        "old"
+      ],
+      "run": [
+        "echo /usr/local/bin/{new} | sudo -u {user} at 02:15"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "a file of commands",
+      "run": [
+        "sudo atrm $(sudo atq | awk '{print $1}')",
+        "echo /usr/local/bin/{new} > /tmp/job",
+        "sudo -u {user} at -f /tmp/job 02:15"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "id": "rhcsa-tools-compress",
+  "os": "rocky",
+  "version": 1,
+  "title": "Pack and unpack single files",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "compression",
+    "files"
+  ],
+  "variables": {
+    "stock": [
+      "bolts-40",
+      "cables-12",
+      "paper-7"
+    ],
+    "staff": [
+      "ana-desk-4",
+      "raj-desk-9",
+      "mia-desk-2"
+    ]
+  },
+  "ticket": "In /srv/drop on servera: unpack stock.txt.gz and staff.txt.bz2, so that stock.txt and staff.txt exist. Then compress notes.txt with xz, which leaves notes.txt.xz.",
+  "operations": [
+    {
+      "op": "rhcsa_depth_file",
+      "args": {
+        "path": "/srv/drop/stock.txt",
+        "text": "{stock}",
+        "owner": "root",
+        "mode": "644"
+      }
+    },
+    {
+      "op": "rhcsa_depth_pack",
+      "args": {
+        "path": "/srv/drop/stock.txt",
+        "tool": "gzip"
+      }
+    },
+    {
+      "op": "rhcsa_depth_file",
+      "args": {
+        "path": "/srv/drop/staff.txt",
+        "text": "{staff}",
+        "owner": "root",
+        "mode": "644"
+      }
+    },
+    {
+      "op": "rhcsa_depth_pack",
+      "args": {
+        "path": "/srv/drop/staff.txt",
+        "tool": "bzip2"
+      }
+    },
+    {
+      "op": "rhcsa_depth_file",
+      "args": {
+        "path": "/srv/drop/notes.txt",
+        "text": "meeting-notes",
+        "owner": "root",
+        "mode": "644"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "gz",
+      "type": "rhcsa_depth_content",
+      "label": "stock.txt is unpacked",
+      "args": {
+        "path": "/srv/drop/stock.txt",
+        "text": "{stock}"
+      }
+    },
+    {
+      "id": "bz2",
+      "type": "rhcsa_depth_content",
+      "label": "staff.txt is unpacked",
+      "args": {
+        "path": "/srv/drop/staff.txt",
+        "text": "{staff}"
+      }
+    },
+    {
+      "id": "xz",
+      "type": "rhcsa_depth_packed",
+      "label": "notes.txt.xz holds the notes",
+      "args": {
+        "path": "/srv/drop/notes.txt.xz",
+        "tool": "xz",
+        "text": "meeting-notes"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Compress and uncompress single files"
+  ],
+  "hints": [
+    "The end of a file name tells you which tool made it.",
+    "gzip, bzip2 and xz each come with a partner that unpacks. None of them needs tar for a single file.",
+    "gunzip, bunzip2 and xz. Each replaces the file it reads unless you ask it to keep it.",
+    "cd /srv/drop; sudo gunzip stock.txt.gz; sudo bunzip2 staff.txt.bz2; sudo xz notes.txt"
+  ],
+  "rootCause": "The files were still packed.",
+  "takeaways": [
+    "zcat, bzcat and xzcat read a packed file without unpacking it.",
+    "-k keeps the input file.",
+    "Prove it: how do you know the contents came through? cat the text files and xzcat the packed one."
+  ],
+  "cause": "The files had to be unpacked",
+  "causeOthers": [
+    "The files were damaged",
+    "The permissions were wrong",
+    "The disk was full"
+  ],
+  "solution": [
+    "sudo gunzip /srv/drop/stock.txt.gz",
+    "sudo bunzip2 /srv/drop/staff.txt.bz2",
+    "sudo xz /srv/drop/notes.txt"
+  ]
+}

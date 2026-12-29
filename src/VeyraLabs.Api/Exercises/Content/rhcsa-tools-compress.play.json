@@ -1,0 +1,25 @@
+{
+  "unsafe": [
+    {
+      "name": "the wrong tool",
+      "fails": [
+        "xz"
+      ],
+      "run": [
+        "sudo gunzip /srv/drop/stock.txt.gz",
+        "sudo bunzip2 /srv/drop/staff.txt.bz2",
+        "sudo gzip /srv/drop/notes.txt"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "with -d",
+      "run": [
+        "sudo gzip -d /srv/drop/stock.txt.gz",
+        "sudo bzip2 -d /srv/drop/staff.txt.bz2",
+        "sudo xz -k /srv/drop/notes.txt"
+      ]
+    }
+  ]
+}

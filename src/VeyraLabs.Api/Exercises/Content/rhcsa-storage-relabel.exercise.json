@@ -1,0 +1,98 @@
+{
+  "id": "rhcsa-storage-relabel",
+  "os": "rocky",
+  "version": 1,
+  "title": "Give a live volume a label",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "storage"
+  ],
+  "variables": {
+    "label": [
+      "SHOPDATA",
+      "APPDATA",
+      "LABDATA"
+    ]
+  },
+  "ticket": "/data is mounted by the device name. The team wants it mounted by a label instead. Give the XFS file system on it the label {label}, and make /etc/fstab use that label. Nothing on /data may be lost.",
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "1024",
+        "group": "vg0",
+        "volume": "data",
+        "mib": "600",
+        "fs": "xfs",
+        "folder": "/data",
+        "file": "report.txt"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "mounted",
+      "type": "rhcsa_storage_mounted",
+      "label": "/data is mounted by the label {label} after a restart",
+      "args": {
+        "folder": "/data",
+        "fs": "xfs",
+        "device": "vg0/data",
+        "by": "label",
+        "label": "{label}"
+      }
+    },
+    {
+      "id": "file",
+      "type": "rhcsa_storage_file",
+      "label": "The files on /data are still there",
+      "args": {
+        "folder": "/data",
+        "file": "report.txt"
+      },
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Label an existing file system"
+  ],
+  "hints": [
+    "A label can be written on a file system that already holds data, without formatting it.",
+    "Each file system has its own tool for this. For XFS it must not be mounted while you do it.",
+    "Unmount /data, set the label with xfs_admin -L, change the first field of the line in /etc/fstab to LABEL=, then mount -a.",
+    "sudo umount /data; sudo xfs_admin -L {label} /dev/vg0/data; in /etc/fstab write LABEL={label} for /data; sudo mount -a"
+  ],
+  "rootCause": "The file system had no label.",
+  "takeaways": [
+    "Never run mkfs to set a label. It erases the files.",
+    "For ext4 the tool is e2label, and it works while mounted.",
+    "Prove it: how do you know the label is what gets mounted? lsblk -f, findmnt --verify, then umount and mount -a."
+  ],
+  "cause": "The file system had no label to mount by",
+  "causeOthers": [
+    "The file system was the wrong type",
+    "The volume was too small",
+    "The mount point was missing"
+  ],
+  "solution": [
+    "sudo umount /data",
+    "sudo xfs_admin -L {label} /dev/vg0/data",
+    "sudo sed -i 's|^/dev/mapper/vg0-data|LABEL={label}|' /etc/fstab",
+    "sudo mount -a"
+  ]
+}

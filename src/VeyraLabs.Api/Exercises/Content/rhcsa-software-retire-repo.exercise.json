@@ -1,0 +1,76 @@
+{
+  "id": "rhcsa-software-retire-repo",
+  "os": "rocky",
+  "version": 1,
+  "title": "A repository that no longer answers",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "repositories",
+    "dnf"
+  ],
+  "ticket": "dnf fails on servera because a repository in /etc/yum.repos.d/legacy.repo points to a server that is gone. Switch that repository off, but keep the file for the records. Then install tree.",
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    },
+    {
+      "op": "rhcsa_depth_dead_repo",
+      "args": {
+        "path": "/etc/yum.repos.d/legacy.repo",
+        "id": "legacy-tools"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "off",
+      "type": "rhcsa_depth_repo_off",
+      "label": "legacy-tools is switched off and still in its file",
+      "args": {
+        "path": "/etc/yum.repos.d/legacy.repo",
+        "id": "legacy-tools"
+      }
+    },
+    {
+      "id": "tree",
+      "type": "rhcsa_software_installed",
+      "label": "tree is installed",
+      "args": {
+        "name": "tree"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Disable a repository"
+  ],
+  "hints": [
+    "Read the error. It names the repository.",
+    "A repository file has a setting that says whether dnf uses it. There is also a dnf command that changes it.",
+    "enabled=0 in the file, or dnf config-manager --disable followed by the repository's ID.",
+    "sudo dnf config-manager --disable legacy-tools; sudo dnf install -y tree"
+  ],
+  "rootCause": "A repository pointed at a server that no longer exists.",
+  "takeaways": [
+    "--disablerepo=ID skips a repository for one command only. It does not change the file.",
+    "dnf repolist --all shows enabled and disabled repositories.",
+    "Prove it: how do you know it stays off? dnf repolist, and look for enabled=0 in the file."
+  ],
+  "cause": "A dead repository broke dnf",
+  "causeOthers": [
+    "The signing key was missing",
+    "The disk was full",
+    "The package did not exist"
+  ],
+  "solution": [
+    "sudo dnf config-manager --disable legacy-tools",
+    "sudo dnf install -y tree"
+  ]
+}

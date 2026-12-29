@@ -1,0 +1,116 @@
+{
+  "id": "rhcsa-tools-both-streams",
+  "os": "rocky",
+  "version": 1,
+  "title": "Results here, warnings there",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "redirection",
+    "shell"
+  ],
+  "variables": {
+    "name": [
+      "stock-count",
+      "shelf-scan",
+      "rack-audit"
+    ]
+  },
+  "ticket": "Run /usr/local/bin/{name} on servera. Save its results to /root/results.txt and its warnings to /root/warnings.txt, each without the other. Then run it once more and add everything it says to the end of /root/{name}.log, which already holds an older run.",
+  "operations": [
+    {
+      "op": "rhcsa_depth_two_streams",
+      "args": {
+        "path": "/usr/local/bin/{name}"
+      }
+    },
+    {
+      "op": "rhcsa_depth_lines",
+      "args": {
+        "path": "/root/{name}.log",
+        "lines": "older+run,shelf+9+counted"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "results",
+      "type": "rhcsa_depth_lines_are",
+      "label": "results.txt holds only the results",
+      "args": {
+        "path": "/root/results.txt",
+        "lines": "shelf+1+counted,shelf+2+counted,shelf+3+counted"
+      }
+    },
+    {
+      "id": "warnings",
+      "type": "rhcsa_depth_lines_are",
+      "label": "warnings.txt holds only the warnings",
+      "args": {
+        "path": "/root/warnings.txt",
+        "lines": "warning:+shelf+1+has+no+label,warning:+shelf+2+has+no+label,warning:+shelf+3+has+no+label"
+      }
+    },
+    {
+      "id": "added",
+      "type": "rhcsa_depth_line",
+      "label": "The log has the new results",
+      "args": {
+        "path": "/root/{name}.log",
+        "text": "shelf+3+counted"
+      }
+    },
+    {
+      "id": "both",
+      "type": "rhcsa_depth_line",
+      "label": "The log has the new warnings",
+      "args": {
+        "path": "/root/{name}.log",
+        "text": "warning:+shelf+3+has+no+label"
+      }
+    },
+    {
+      "id": "older",
+      "type": "rhcsa_depth_line",
+      "label": "The older run is still in the log",
+      "args": {
+        "path": "/root/{name}.log",
+        "text": "shelf+9+counted"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Send output and errors to different files",
+    "Append both to a log"
+  ],
+  "hints": [
+    "A program has two ways to speak: one for results and one for errors and warnings.",
+    "Standard output is number 1 and standard error is number 2. Each can go to its own file. Read the redirection part of man bash.",
+    "> replaces a file, >> adds to it, 2> is for warnings, and 2>&1 sends them where the results go. Use a root shell and the full path of the program.",
+    "sudo sh -c '/usr/local/bin/{name} > /root/results.txt 2> /root/warnings.txt'; sudo sh -c '/usr/local/bin/{name} >> /root/{name}.log 2>&1'"
+  ],
+  "rootCause": "Results and warnings came out mixed on the screen.",
+  "takeaways": [
+    "The order matters: >> file 2>&1 works, 2>&1 >> file leaves the warnings on the screen.",
+    "In sudo command > file, your own shell opens the file, not root. And sudo does not look for programs in /usr/local/bin.",
+    "Prove it: how do you know nothing is mixed? Read each file with sudo cat, and look at the first lines of the log."
+  ],
+  "cause": "The two kinds of output were mixed",
+  "causeOthers": [
+    "The program was broken",
+    "The disk was full",
+    "The log had the wrong owner"
+  ],
+  "solution": [
+    "sudo sh -c '/usr/local/bin/{name} > /root/results.txt 2> /root/warnings.txt'",
+    "sudo sh -c '/usr/local/bin/{name} >> /root/{name}.log 2>&1'"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "unsafe": [
+    {
+      "name": "unpacked as an ordinary user",
+      "fails": [
+        "page",
+        "list"
+      ],
+      "run": [
+        "sudo cp /root/{site}-backup.tar.gz /tmp/b.tar.gz",
+        "sudo chmod 644 /tmp/b.tar.gz",
+        "sudo mkdir -m 777 /srv/restore",
+        "tar -xf /tmp/b.tar.gz -C /srv/restore"
+      ]
+    },
+    {
+      "name": "back in the old place",
+      "fails": [
+        "page",
+        "list"
+      ],
+      "run": [
+        "sudo tar -xf /root/{site}-backup.tar.gz -C /srv"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "from inside the folder",
+      "run": [
+        "sudo mkdir /srv/restore",
+        "sudo -i",
+        "cd /srv/restore",
+        "tar xzvf /root/{site}-backup.tar.gz",
+        "exit"
+      ]
+    }
+  ]
+}

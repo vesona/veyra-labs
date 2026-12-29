@@ -1,0 +1,110 @@
+{
+  "id": "rhcsa-network-firewall-subnet",
+  "os": "rocky",
+  "version": 1,
+  "title": "Open to one network only",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "firewalld",
+    "networking"
+  ],
+  "variables": {
+    "port": [
+      "5432",
+      "8500",
+      "6379"
+    ]
+  },
+  "ticket": "A program on servera will use TCP port {port}. Only the network 192.168.50.0/24 may reach it. Everybody else must be kept out. SSH must keep working for everyone, and all of it must hold after a restart.",
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "inside",
+      "type": "rhcsa_network_firewall_open",
+      "label": "192.168.50.0/24 can reach port {port}",
+      "args": {
+        "port": "{port}",
+        "from": "192.168.50.77"
+      }
+    },
+    {
+      "id": "outside",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "Other networks cannot reach port {port}",
+      "args": {
+        "port": "{port}",
+        "from": "172.25.250.11"
+      },
+      "collateral": true
+    },
+    {
+      "id": "sshin",
+      "type": "rhcsa_network_firewall_open",
+      "label": "SSH works from 192.168.50.0/24",
+      "args": {
+        "port": "22",
+        "from": "192.168.50.77"
+      },
+      "collateral": true
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_network_firewall_open",
+      "label": "SSH works from elsewhere",
+      "args": {
+        "port": "22",
+        "from": "172.25.250.11"
+      },
+      "collateral": true
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_network_firewall_running",
+      "label": "firewalld is on, now and at boot",
+      "collateral": true
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_systems_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Open a port for one network"
+  ],
+  "hints": [
+    "An ordinary open port lets everybody in.",
+    "There are two good ways: a rich rule that names the source, or a zone that is bound to the source. Read man firewalld.richlanguage.",
+    "A rich rule has a family, a source address, a port with its protocol, and accept.",
+    "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.50.0/24 port port={port} protocol=tcp accept'; sudo firewall-cmd --reload"
+  ],
+  "rootCause": "The port was closed to everybody.",
+  "takeaways": [
+    "A zone with --add-source handles all traffic from that network, so SSH must be allowed in that zone too.",
+    "If the port is also open in the zone itself, the rich rule limits nothing.",
+    "Prove it: how do you know nobody else gets in? firewall-cmd --list-all shows the rule, and the port is not in the ports line."
+  ],
+  "cause": "No rule let that network in",
+  "causeOthers": [
+    "The firewall was off",
+    "The program was not installed",
+    "The network card had no address"
+  ],
+  "solution": [
+    "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.50.0/24 port port={port} protocol=tcp accept'",
+    "sudo firewall-cmd --reload"
+  ]
+}

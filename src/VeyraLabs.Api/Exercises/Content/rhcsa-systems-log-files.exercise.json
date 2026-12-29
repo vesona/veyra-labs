@@ -1,0 +1,97 @@
+{
+  "id": "rhcsa-systems-log-files",
+  "os": "rocky",
+  "version": 1,
+  "title": "Which file was it logged to?",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "logs",
+    "grep"
+  ],
+  "variables": {
+    "name": [
+      "door-gate",
+      "badge-desk",
+      "till-login"
+    ],
+    "code": [
+      "K4417",
+      "K8820",
+      "K1093"
+    ]
+  },
+  "ticket": "The program {name} refused somebody. It logs through rsyslog, which writes to files under /var/log. Find the message in which {name} refused a user and save that whole line to /root/refused.txt. Lines from other programs do not belong in it.",
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    },
+    {
+      "op": "rhcsa_depth_sign_ins",
+      "args": {
+        "name": "{name}",
+        "text": "{code}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "line",
+      "type": "rhcsa_system_file_has",
+      "label": "refused.txt has the refusal of {name}",
+      "args": {
+        "path": "/root/refused.txt",
+        "text": "ticket={code}"
+      }
+    },
+    {
+      "id": "accepted",
+      "type": "rhcsa_system_file_lacks",
+      "label": "It has no accepted sign-ins",
+      "args": {
+        "path": "/root/refused.txt",
+        "text": "accepted"
+      }
+    },
+    {
+      "id": "other",
+      "type": "rhcsa_system_file_lacks",
+      "label": "It has nothing from other programs",
+      "args": {
+        "path": "/root/refused.txt",
+        "text": "other-app"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Find a message in the log files"
+  ],
+  "hints": [
+    "rsyslog sorts messages into different files by their kind.",
+    "/etc/rsyslog.conf says which kind goes where. Messages about signing in are kept apart from the rest.",
+    "/var/log/messages holds general messages and /var/log/secure those about signing in. Use grep with two conditions.",
+    "sudo grep '{name}.*refused' /var/log/secure | sudo tee /root/refused.txt"
+  ],
+  "rootCause": "Messages about signing in go to a file of their own.",
+  "takeaways": [
+    "Only root can read these files.",
+    "grep -r NAME /var/log searches every log file when you do not know where to look.",
+    "Prove it: how do you know it is the right line? Read the file, and count its lines with wc -l."
+  ],
+  "cause": "The message was in the log for sign-ins",
+  "causeOthers": [
+    "The message was never logged",
+    "The logs had been deleted",
+    "The clock was wrong"
+  ],
+  "solution": [
+    "sudo grep '{name}.*refused' /var/log/secure | sudo tee /root/refused.txt"
+  ]
+}

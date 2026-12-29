@@ -1,0 +1,103 @@
+{
+  "id": "rhcsa-systems-memory-hog",
+  "os": "rocky",
+  "version": 1,
+  "title": "Something eats the memory",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "processes",
+    "systemd"
+  ],
+  "variables": {
+    "name": [
+      "report-cache",
+      "image-index",
+      "price-table"
+    ],
+    "busy": [
+      "metrics-agent",
+      "door-sensor",
+      "clock-sync"
+    ]
+  },
+  "ticket": "servera is running short of memory. One program holds far more than any other. Stop it, make sure it does not come back after a restart, and write its name in /root/memory.txt. Leave the other services running.",
+  "operations": [
+    {
+      "op": "rhcsa_system_program",
+      "args": {
+        "name": "{name}",
+        "kind": "memory"
+      }
+    },
+    {
+      "op": "rhcsa_system_program",
+      "args": {
+        "name": "{busy}",
+        "kind": "sleeper"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "off",
+      "type": "rhcsa_system_unit_off",
+      "label": "{name} is stopped and does not start at boot",
+      "args": {
+        "unit": "{name}.service"
+      }
+    },
+    {
+      "id": "named",
+      "type": "rhcsa_system_file_has",
+      "label": "/root/memory.txt names the program",
+      "args": {
+        "path": "/root/memory.txt",
+        "text": "{name}"
+      }
+    },
+    {
+      "id": "other",
+      "type": "rhcsa_system_unit_on",
+      "label": "{busy} is still running and starts at boot",
+      "args": {
+        "unit": "{busy}.service"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Find the process that uses the most memory",
+    "Stop and disable its service"
+  ],
+  "hints": [
+    "First find out which process holds the most memory. Then find out what started it.",
+    "ps and top can both sort by memory. systemctl status with a process ID names the service it belongs to.",
+    "ps aux --sort=-%mem puts the largest first. In top, press M. A killed process comes back if its service starts it again.",
+    "sudo systemctl disable --now {name}; echo {name} | sudo tee /root/memory.txt"
+  ],
+  "rootCause": "A service kept a large amount of memory.",
+  "takeaways": [
+    "RES in top is the memory a process really holds. VIRT is what it has asked for.",
+    "systemd-cgtop -m shows memory for each service.",
+    "Prove it: how do you know it stays away? free -h, systemctl is-active and systemctl is-enabled."
+  ],
+  "cause": "One service held most of the memory",
+  "causeOthers": [
+    "The swap was damaged",
+    "Too many people were signed in",
+    "The disk was full"
+  ],
+  "solution": [
+    "ps aux --sort=-%mem | head",
+    "sudo systemctl disable --now {name}",
+    "echo {name} | sudo tee /root/memory.txt"
+  ]
+}

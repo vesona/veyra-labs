@@ -1,0 +1,62 @@
+{
+  "id": "rhcsa-scripts-service-report",
+  "os": "rocky",
+  "version": 1,
+  "title": "A script that reads a list of services",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "shell scripts",
+    "loops",
+    "conditions"
+  ],
+  "ticket": "Write the script /usr/local/bin/svc-report and make it executable. It is given a file with one service name per line. For each service, in order, it prints \"NAME: up\" if the service is running and \"NAME: down\" if it is not. Empty lines and lines that start with # are skipped. It exits with status 0 if all of them are up, and with another status if any is down.",
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    }
+  ],
+  "checks": [
+    {
+      "id": "script",
+      "type": "rhcsa_depth_script_services",
+      "label": "svc-report reports each service and ends with the right status",
+      "args": {
+        "path": "/usr/local/bin/svc-report"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Read a file line by line",
+    "Return a useful exit status"
+  ],
+  "hints": [
+    "Read the list line by line, and decide for each line whether it counts.",
+    "You need a loop that reads a file, a test for comments, and a variable that remembers whether anything was down.",
+    "while read -r s; do ... done < \"$1\" reads lines. systemctl is-active --quiet NAME answers with its exit status.",
+    "bad=0; while read -r s; do case $s in ''|'#'*) continue;; esac; if systemctl is-active --quiet \"$s\"; then echo \"$s: up\"; else echo \"$s: down\"; bad=1; fi; done < \"$1\"; exit $bad"
+  ],
+  "rootCause": "The check had to work for any list.",
+  "takeaways": [
+    "A loop fed by a pipe runs in its own shell, so a variable set inside is lost. Feed it with < file instead.",
+    "exit at the end of the script decides the status, whatever the last command did.",
+    "Prove it: how do you know the status is right? Run it with a good list and with a bad one, and echo $? each time."
+  ],
+  "cause": "The script did not exist",
+  "causeOthers": [
+    "The services were stopped",
+    "The list was empty",
+    "systemctl was missing"
+  ],
+  "solution": [
+    "printf '#!/bin/bash\\nbad=0\\nwhile read -r s; do\\n  if [ -z \"$s\" ] || [ \"${s:0:1}\" = \"#\" ]; then continue; fi\\n  if systemctl is-active --quiet \"$s\"; then\\n    echo \"$s: up\"\\n  else\\n    echo \"$s: down\"\\n    bad=1\\n  fi\\ndone < \"$1\"\\nexit $bad\\n' | sudo tee /usr/local/bin/svc-report",
+    "sudo chmod +x /usr/local/bin/svc-report"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "unsafe": [
+    {
+      "name": "the file deleted",
+      "fails": [
+        "off"
+      ],
+      "run": [
+        "sudo rm /etc/yum.repos.d/legacy.repo",
+        "sudo dnf install -y tree"
+      ]
+    },
+    {
+      "name": "skipped once",
+      "fails": [
+        "off"
+      ],
+      "run": [
+        "sudo dnf --disablerepo=legacy-tools install -y tree"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "in the file",
+      "run": [
+        "sudo sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/legacy.repo",
+        "sudo dnf install -y tree"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "unsafe": [
+    {
+      "name": "the first file only",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\n[ -n \"$1\" ] || exit 1\\nn=$(basename \"$1\")\\necho \"$n: small\"\\n' | sudo tee /usr/local/bin/sizecheck",
+        "sudo chmod 755 /usr/local/bin/sizecheck"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "find and wc",
+      "run": [
+        "printf '#!/bin/bash\\n[ \"$#\" -gt 0 ] || { echo usage >&2; exit 1; }\\nfor f in \"$@\"; do\\n  n=${f##*/}\\n  if [ -e \"$f\" ]; then\\n    s=$(wc -c < \"$f\")\\n    if (( s > 1024 )); then echo \"$n: large\"; else echo \"$n: small\"; fi\\n  else\\n    echo \"$n: missing\"\\n  fi\\ndone\\n' | sudo tee /usr/local/bin/sizecheck",
+        "sudo chmod 755 /usr/local/bin/sizecheck"
+      ]
+    }
+  ]
+}

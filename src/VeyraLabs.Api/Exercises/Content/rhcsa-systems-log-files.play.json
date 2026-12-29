@@ -1,0 +1,30 @@
+{
+  "unsafe": [
+    {
+      "name": "the wrong file",
+      "fails": [
+        "line"
+      ],
+      "run": [
+        "sudo grep {name} /var/log/messages | sudo tee /root/refused.txt"
+      ]
+    },
+    {
+      "name": "every refusal",
+      "fails": [
+        "other"
+      ],
+      "run": [
+        "sudo grep refused /var/log/secure | sudo tee /root/refused.txt"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "two greps",
+      "run": [
+        "sudo grep {name} /var/log/secure | grep refused | sudo tee /root/refused.txt"
+      ]
+    }
+  ]
+}

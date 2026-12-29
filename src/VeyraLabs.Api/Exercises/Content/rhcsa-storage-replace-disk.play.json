@@ -1,0 +1,38 @@
+{
+  "unsafe": [
+    {
+      "name": "added, not moved",
+      "fails": [
+        "moved",
+        "clean"
+      ],
+      "run": [
+        "sudo vgextend vg0 /dev/vdc"
+      ]
+    },
+    {
+      "name": "left in the group",
+      "fails": [
+        "moved",
+        "clean"
+      ],
+      "run": [
+        "sudo vgextend vg0 /dev/vdc",
+        "sudo pvmove /dev/vdb1"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "a partition on the new disk, and a named target",
+      "run": [
+        "printf 'g\\nn\\n\\n\\n\\nt\\nlvm\\nw\\n' | sudo fdisk /dev/vdc",
+        "sudo pvcreate /dev/vdc1",
+        "sudo vgextend vg0 /dev/vdc1",
+        "sudo pvmove /dev/vdb1 /dev/vdc1",
+        "sudo vgreduce vg0 /dev/vdb1",
+        "sudo pvremove /dev/vdb1"
+      ]
+    }
+  ]
+}

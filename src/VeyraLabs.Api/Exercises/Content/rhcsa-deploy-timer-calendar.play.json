@@ -1,0 +1,51 @@
+{
+  "unsafe": [
+    {
+      "name": "every day",
+      "fails": [
+        "timer"
+      ],
+      "run": [
+        "printf '[Service]\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service",
+        "printf '[Timer]\\nOnCalendar={time}\\nPersistent=true\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now {name}.timer"
+      ]
+    },
+    {
+      "name": "missed runs stay missed",
+      "fails": [
+        "timer"
+      ],
+      "run": [
+        "printf '[Service]\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service",
+        "printf '[Timer]\\nOnCalendar=Mon..Fri {time}\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now {name}.timer"
+      ]
+    },
+    {
+      "name": "started, not enabled",
+      "fails": [
+        "timer"
+      ],
+      "run": [
+        "printf '[Service]\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service",
+        "printf '[Timer]\\nOnCalendar=Mon..Fri {time}\\nPersistent=true\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl start {name}.timer"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "days named one by one",
+      "run": [
+        "printf '[Service]\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service",
+        "printf '[Timer]\\nOnCalendar=Mon,Tue,Wed,Thu,Fri *-*-* {time}:00\\nPersistent=yes\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now {name}.timer"
+      ]
+    }
+  ]
+}

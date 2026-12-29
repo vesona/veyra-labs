@@ -1,0 +1,123 @@
+{
+  "id": "rhcsa-tools-edit-config",
+  "os": "rocky",
+  "version": 1,
+  "title": "Edit a settings file",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "files",
+    "shell"
+  ],
+  "variables": {
+    "port": [
+      "8443",
+      "9000",
+      "8080"
+    ]
+  },
+  "ticket": "Change /etc/veyra-app/app.conf: port must be {port}, workers must be 8 and debug must be false. The setting legacy_mode must no longer be in effect. Add the setting owner = ops. Leave the other settings as they are.",
+  "operations": [
+    {
+      "op": "rhcsa_depth_lines",
+      "args": {
+        "path": "/etc/veyra-app/app.conf",
+        "lines": "port+=+8000,workers+=+2,debug+=+true,legacy_mode+=+on,log_level+=+info"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "port",
+      "type": "rhcsa_depth_setting",
+      "label": "port is {port}",
+      "args": {
+        "path": "/etc/veyra-app/app.conf",
+        "key": "port",
+        "value": "{port}"
+      }
+    },
+    {
+      "id": "workers",
+      "type": "rhcsa_depth_setting",
+      "label": "workers is 8",
+      "args": {
+        "path": "/etc/veyra-app/app.conf",
+        "key": "workers",
+        "value": "8"
+      }
+    },
+    {
+      "id": "debug",
+      "type": "rhcsa_depth_setting",
+      "label": "debug is false",
+      "args": {
+        "path": "/etc/veyra-app/app.conf",
+        "key": "debug",
+        "value": "false"
+      }
+    },
+    {
+      "id": "legacy",
+      "type": "rhcsa_depth_no_setting",
+      "label": "legacy_mode is not in effect",
+      "args": {
+        "path": "/etc/veyra-app/app.conf",
+        "key": "legacy_mode"
+      }
+    },
+    {
+      "id": "owner",
+      "type": "rhcsa_depth_setting",
+      "label": "owner is ops",
+      "args": {
+        "path": "/etc/veyra-app/app.conf",
+        "key": "owner",
+        "value": "ops"
+      }
+    },
+    {
+      "id": "log",
+      "type": "rhcsa_depth_setting",
+      "label": "log_level is still info",
+      "args": {
+        "path": "/etc/veyra-app/app.conf",
+        "key": "log_level",
+        "value": "info"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Edit a text file"
+  ],
+  "hints": [
+    "The file belongs to root, so your editor needs sudo.",
+    "Open it in vim or nano. A line that starts with # is a comment and has no effect.",
+    "In vim: i to type, Esc, then :wq to save. dd deletes a line.",
+    "sudo vim /etc/veyra-app/app.conf, change the three values, delete or comment out legacy_mode, add \"owner = ops\""
+  ],
+  "rootCause": "The settings file held old values.",
+  "takeaways": [
+    "sed -i can make the same change in one line, which helps in scripts.",
+    "Make a copy before a big edit: cp app.conf app.conf.bak.",
+    "Prove it: how do you know the file says what you meant? cat it, and check that no key appears twice."
+  ],
+  "cause": "The settings were out of date",
+  "causeOthers": [
+    "The file had wrong permissions",
+    "The service was stopped",
+    "The file was missing"
+  ],
+  "solution": [
+    "sudo sed -i 's/^port = .*/port = {port}/; s/^workers = .*/workers = 8/; s/^debug = .*/debug = false/; /^legacy_mode/d' /etc/veyra-app/app.conf",
+    "echo 'owner = ops' | sudo tee -a /etc/veyra-app/app.conf"
+  ]
+}

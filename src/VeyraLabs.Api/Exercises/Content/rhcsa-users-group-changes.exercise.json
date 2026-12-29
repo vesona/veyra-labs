@@ -1,0 +1,152 @@
+{
+  "id": "rhcsa-users-group-changes",
+  "os": "rocky",
+  "version": 1,
+  "title": "Reorganise the groups",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "groups",
+    "user accounts"
+  ],
+  "variables": {
+    "old": [
+      "helpdesk",
+      "stockroom",
+      "frontdesk"
+    ],
+    "new": [
+      "support",
+      "logistics",
+      "reception"
+    ],
+    "temp": [
+      "interns",
+      "seasonal",
+      "pilot"
+    ],
+    "user": [
+      "lea",
+      "omar",
+      "ines"
+    ]
+  },
+  "ticket": "Teams have changed on servera. Rename the group {old} to {new} and give it the group ID 3500. Delete the group {temp}. {user} must leave the group finance, but stays in the renamed group.",
+  "operations": [
+    {
+      "op": "rhcsa_accounts_group",
+      "args": {
+        "name": "{old}",
+        "gid": "3000"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_group",
+      "args": {
+        "name": "{temp}"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_group",
+      "args": {
+        "name": "finance"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "{user}",
+        "groups": "{old},finance"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "group",
+      "type": "rhcsa_accounts_group",
+      "label": "The group {new} has the group ID 3500",
+      "args": {
+        "name": "{new}",
+        "gid": "3500"
+      }
+    },
+    {
+      "id": "renamed",
+      "type": "rhcsa_depth_no_group",
+      "label": "There is no group {old} any more",
+      "args": {
+        "name": "{old}"
+      }
+    },
+    {
+      "id": "temp",
+      "type": "rhcsa_depth_no_group",
+      "label": "The group {temp} is gone",
+      "args": {
+        "name": "{temp}"
+      }
+    },
+    {
+      "id": "member",
+      "type": "rhcsa_accounts_member",
+      "label": "{user} is in {new}",
+      "args": {
+        "user": "{user}",
+        "group": "{new}"
+      }
+    },
+    {
+      "id": "finance",
+      "type": "rhcsa_accounts_member",
+      "label": "{user} is not in finance",
+      "args": {
+        "user": "{user}",
+        "group": "finance",
+        "member": "no"
+      }
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_accounts_account",
+      "label": "The account {user} is still there",
+      "args": {
+        "name": "{user}"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Rename and delete groups",
+    "Remove one membership"
+  ],
+  "hints": [
+    "Change the group that exists. Do not make a second one.",
+    "There is one command to change a group, one to delete it, and one to manage its members.",
+    "groupmod has options for a new name and a new ID. gpasswd -d takes one user out of one group.",
+    "sudo groupmod -n {new} -g 3500 {old}; sudo groupdel {temp}; sudo gpasswd -d {user} finance"
+  ],
+  "rootCause": "The groups no longer matched the teams.",
+  "takeaways": [
+    "usermod -G without -a replaces the whole list of extra groups. gpasswd -d removes just one.",
+    "Renaming a group keeps its members.",
+    "Prove it: how do you know the result is right? getent group <name> and id <user>."
+  ],
+  "cause": "The groups were out of date",
+  "causeOthers": [
+    "The user was locked",
+    "The home folder had the wrong owner",
+    "sudo was missing"
+  ],
+  "solution": [
+    "sudo groupmod -n {new} -g 3500 {old}",
+    "sudo groupdel {temp}",
+    "sudo gpasswd -d {user} finance"
+  ]
+}

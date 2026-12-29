@@ -1,0 +1,14 @@
+{
+  "unsafe": [
+    {
+      "name": "the service switched off",
+      "fails": [
+        "profile"
+      ],
+      "run": [
+        "sudo tuned-adm profile {profile}",
+        "sudo systemctl disable --now tuned"
+      ]
+    }
+  ]
+}

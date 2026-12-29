@@ -1,0 +1,22 @@
+{
+  "unsafe": [
+    {
+      "name": "a new file",
+      "fails": [
+        "log"
+      ],
+      "run": [
+        "printf 'port = {port}\\nworkers = 8\\ndebug = false\\nowner = ops\\n' | sudo tee /etc/veyra-app/app.conf"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "commented out, no spaces",
+      "run": [
+        "sudo sed -i 's/^port.*/port={port}/; s/^workers.*/workers=8/; s/^debug.*/debug=false/; s/^legacy_mode/#legacy_mode/' /etc/veyra-app/app.conf",
+        "echo 'owner=ops' | sudo tee -a /etc/veyra-app/app.conf"
+      ]
+    }
+  ]
+}

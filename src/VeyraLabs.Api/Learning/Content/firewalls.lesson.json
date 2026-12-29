@@ -32,14 +32,14 @@
     {
       "title": "The default decides",
       "text": [
-        "A **chain** is a list of firewall rules. A chain that filters traffic as it arrives or leaves has a **policy**: what happens to a packet no rule decides. With `policy accept` you list what to block. With `policy drop` you list what to allow, and every service needs its own `accept` rule with the right port."
+        "A **chain** is a list of firewall rules. A chain that filters traffic as it arrives or leaves has a **policy**: what happens to a packet no rule decides. With `policy accept` you list what to block. With `policy drop` you list what to allow. Each port that others must reach has to be accepted. You usually also accept `lo` (the machine talking to itself) and `established,related` (replies on connections already open)."
       ]
     },
     {
       "title": "Now and after a restart",
       "text": [
         "On Ubuntu the usual tool is **ufw** (`sudo ufw status`, `sudo ufw allow 8081/tcp`). On current Ubuntu its rules end up in the same place as the `nft` rules used here, so `sudo nft list ruleset` shows them too. Do not mix hand-written rules with ufw on one machine. `nft` changes only the rules in force now. At boot the nftables service, if enabled, loads them again from `/etc/nftables.conf`.",
-        "Where you manage the rules that way, put the change in that file and load it with `sudo systemctl restart nftables`. The service is off until you enable it, and loading the usual file first clears every rule in force. Turning the firewall off would also make the request work, and would remove every other protection with it."
+        "Where you manage the rules that way, put the change in that file and load it with `sudo systemctl reload nftables` (use `start` if the service is not running). If the file has a mistake, the old rules stay. `restart` clears them first, so a mistake can leave no firewall. The service does not start at boot until you enable it (`sudo systemctl enable nftables`). Loading the usual file first clears every rule in force. Turning the firewall off would also make the request work, and would remove every other protection with it."
       ]
     }
   ],

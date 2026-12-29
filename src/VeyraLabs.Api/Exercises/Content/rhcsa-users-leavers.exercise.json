@@ -1,0 +1,111 @@
+{
+  "id": "rhcsa-users-leavers",
+  "os": "rocky",
+  "version": 1,
+  "title": "Two people have left",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "user accounts"
+  ],
+  "ticket": "julia is on long leave: stop her from logging in, but keep her account and files. marco has left for good: remove his account together with his home folder.",
+  "operations": [
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "julia",
+        "password": "Maple-Road-11"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_homefile",
+      "args": {
+        "user": "julia",
+        "file": "notes.txt"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "marco",
+        "password": "Maple-Road-11"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_homefile",
+      "args": {
+        "user": "marco",
+        "file": "old.txt"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "locked",
+      "type": "rhcsa_accounts_locked",
+      "label": "julia cannot log in with her password",
+      "args": {
+        "user": "julia"
+      }
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_accounts_account",
+      "label": "julia's account is still there",
+      "args": {
+        "name": "julia"
+      },
+      "collateral": true
+    },
+    {
+      "id": "files",
+      "type": "rhcsa_accounts_file",
+      "label": "julia's files are still there",
+      "args": {
+        "path": "/home/julia/notes.txt",
+        "owner": "julia"
+      },
+      "collateral": true
+    },
+    {
+      "id": "gone",
+      "type": "rhcsa_accounts_absent",
+      "label": "marco's account and home folder are gone",
+      "args": {
+        "user": "marco"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Lock an account",
+    "Remove an account and its home"
+  ],
+  "hints": [
+    "Stopping a login and removing an account are different jobs.",
+    "usermod and passwd can lock a password. userdel removes an account; check its options.",
+    "usermod -L or passwd -l locks. userdel -r also removes the home folder and the mail.",
+    "sudo usermod -L julia; sudo userdel -r marco"
+  ],
+  "rootCause": "Both accounts were still open.",
+  "takeaways": [
+    "Locking keeps everything and can be undone.",
+    "userdel without -r leaves the home behind."
+  ],
+  "cause": "The accounts of people who left were still open",
+  "causeOthers": [
+    "The home folders had the wrong owner",
+    "The group still listed them",
+    "Their passwords had expired"
+  ],
+  "solution": [
+    "sudo usermod -L julia",
+    "sudo userdel -r marco"
+  ]
+}

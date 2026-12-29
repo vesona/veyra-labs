@@ -1,0 +1,108 @@
+{
+  "id": "rhcsa-users-sudo-group",
+  "os": "rocky",
+  "version": 1,
+  "title": "Admin rights for the operations team",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "sudo",
+    "groups"
+  ],
+  "ticket": "The operations team runs this server now. Create a group called sysops and make the existing user rafael a member. Everyone in sysops must be able to run any command with sudo, without being asked for a password. Do not change /etc/sudoers itself.",
+  "operations": [
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "rafael",
+        "password": "Copper-Trail-5"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "ines",
+        "password": "Copper-Trail-5"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "group",
+      "type": "rhcsa_accounts_group",
+      "label": "The group sysops exists",
+      "args": {
+        "name": "sysops"
+      }
+    },
+    {
+      "id": "member",
+      "type": "rhcsa_accounts_member",
+      "label": "rafael is in sysops",
+      "args": {
+        "user": "rafael",
+        "group": "sysops"
+      }
+    },
+    {
+      "id": "sudo",
+      "type": "rhcsa_accounts_sudo",
+      "label": "rafael may run anything with sudo without a password",
+      "args": {
+        "user": "rafael",
+        "command": "/usr/bin/bash",
+        "nopasswd": "yes"
+      }
+    },
+    {
+      "id": "other",
+      "type": "rhcsa_accounts_sudo",
+      "label": "ines did not get sudo rights",
+      "args": {
+        "user": "ines",
+        "command": "/usr/bin/bash",
+        "allowed": "no"
+      },
+      "collateral": true
+    },
+    {
+      "id": "sudoers",
+      "type": "rhcsa_accounts_sudoers",
+      "label": "The sudo rules have no mistakes and safe file permissions",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Give a group sudo rights with a drop-in file"
+  ],
+  "hints": [
+    "sudo rules can live in their own files, so the main file stays untouched.",
+    "Files in /etc/sudoers.d are read by sudo. visudo -f edits one and checks it, and visudo -c checks them all.",
+    "A group is written with a % before its name, and NOPASSWD: goes before the command list.",
+    "sudo groupadd sysops; sudo usermod -aG sysops rafael; put %sysops ALL=(ALL) NOPASSWD: ALL in /etc/sudoers.d/sysops and set it to mode 0440."
+  ],
+  "rootCause": "Nobody had been given admin rights through a group.",
+  "takeaways": [
+    "%group in sudoers means every member of the group.",
+    "Drop-in files belong in /etc/sudoers.d, mode 0440, with no dot in the name. Check with visudo -c."
+  ],
+  "cause": "No sudo rule existed for the team",
+  "causeOthers": [
+    "The user was not in wheel",
+    "The drop-in had a dot in its name",
+    "The rule asked for a password"
+  ],
+  "solution": [
+    "sudo groupadd sysops",
+    "sudo usermod -aG sysops rafael",
+    "echo '%sysops ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/sysops",
+    "sudo chmod 0440 /etc/sudoers.d/sysops"
+  ]
+}

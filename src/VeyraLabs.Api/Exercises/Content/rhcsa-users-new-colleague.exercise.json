@@ -1,0 +1,104 @@
+{
+  "id": "rhcsa-users-new-colleague",
+  "os": "rocky",
+  "version": 1,
+  "title": "A new colleague starts on Monday",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "user accounts",
+    "groups"
+  ],
+  "ticket": "{person} joins the design team on Monday. Please create a group called design with the group ID 4200, and an account called {person} with the comment \"New designer\" that is also a member of design. Give the account the password {password}.",
+  "variables": {
+    "person": [
+      "mira",
+      "tobias",
+      "noor",
+      "elena"
+    ],
+    "password": [
+      "Harbor-Lamp-41",
+      "Quiet-River-58",
+      "Green-Kite-73",
+      "Paper-Moon-29"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "group",
+      "type": "rhcsa_accounts_group",
+      "label": "The group design exists with group ID 4200",
+      "args": {
+        "name": "design",
+        "gid": "4200"
+      }
+    },
+    {
+      "id": "account",
+      "type": "rhcsa_accounts_account",
+      "label": "The account {person} exists with the comment \"New designer\"",
+      "args": {
+        "name": "{person}",
+        "comment": "New+designer"
+      }
+    },
+    {
+      "id": "member",
+      "type": "rhcsa_accounts_member",
+      "label": "{person} is a member of design",
+      "args": {
+        "user": "{person}",
+        "group": "design"
+      }
+    },
+    {
+      "id": "password",
+      "type": "rhcsa_accounts_password",
+      "label": "{person} can use the password that was asked for",
+      "args": {
+        "user": "{person}",
+        "password": "{password}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Create a group with a chosen number",
+    "Create an account and set its password"
+  ],
+  "hints": [
+    "A group and a user are made with two different commands. The group has to exist before a user can join it.",
+    "Look at groupadd, useradd and passwd. Both groupadd and useradd have an option for what you need: see groupadd --help and useradd --help.",
+    "groupadd -g sets the group ID. useradd -c sets the comment and -G adds other groups.",
+    "sudo groupadd -g 4200 design && sudo useradd -c \"New designer\" -G design {person} && echo {password} | sudo passwd --stdin {person}"
+  ],
+  "rootCause": "The account and the group did not exist yet.",
+  "takeaways": [
+    "useradd makes a private group with the user's name; -G adds more groups.",
+    "A new account has no usable password until you set one."
+  ],
+  "cause": "The account had never been created",
+  "causeOthers": [
+    "The account was locked",
+    "The account had expired",
+    "The password had been changed"
+  ],
+  "solution": [
+    "sudo groupadd -g 4200 design",
+    "sudo useradd -c \"New designer\" -G design {person}",
+    "echo {password} | sudo passwd --stdin {person}"
+  ]
+}

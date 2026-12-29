@@ -1,0 +1,108 @@
+{
+  "id": "rhcsa-users-cannot-log-in",
+  "os": "rocky",
+  "version": 1,
+  "title": "Gabriel cannot get in",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "troubleshooting",
+    "user accounts"
+  ],
+  "ticket": "gabriel says he cannot log in, although he is sure his password is {password}. Find every reason and fix it without creating a new account. His password should stay the same.",
+  "variables": {
+    "password": [
+      "Winter-Gate-64",
+      "Autumn-Path-18",
+      "Summer-Creek-37"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "gabriel",
+        "uid": "2700",
+        "password": "{password}"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_homefile",
+      "args": {
+        "user": "gabriel",
+        "file": "report.txt"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_broken",
+      "args": {
+        "user": "gabriel",
+        "password": "{password}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "login",
+      "type": "rhcsa_accounts_login",
+      "label": "gabriel can log in with his password",
+      "args": {
+        "user": "gabriel",
+        "password": "{password}"
+      }
+    },
+    {
+      "id": "same",
+      "type": "rhcsa_accounts_account",
+      "label": "It is still the same account",
+      "args": {
+        "name": "gabriel",
+        "uid": "2700"
+      },
+      "collateral": true
+    },
+    {
+      "id": "files",
+      "type": "rhcsa_accounts_file",
+      "label": "His files are still there",
+      "args": {
+        "path": "/home/gabriel/report.txt",
+        "owner": "gabriel"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Find why a login is refused",
+    "Unlock, extend and fix an account"
+  ],
+  "hints": [
+    "An account can be refused for more than one reason. Check the password state, the dates and the shell.",
+    "getent passwd gabriel, sudo passwd -S gabriel and sudo chage -l gabriel each show part of the answer.",
+    "A locked password, an expired account and a login shell of nologin are three separate problems.",
+    "sudo usermod -U gabriel; sudo chage -E -1 gabriel; sudo usermod -s /bin/bash gabriel"
+  ],
+  "rootCause": "The password was locked, the account had expired and the login shell was nologin.",
+  "takeaways": [
+    "passwd -S shows L for a locked password; chage -l shows the account end date; getent passwd shows the shell.",
+    "Each must be fixed separately."
+  ],
+  "cause": "Locked password, expired account and no login shell",
+  "causeOthers": [
+    "The password was wrong",
+    "The home folder was missing",
+    "The account had been deleted"
+  ],
+  "solution": [
+    "sudo usermod -U gabriel",
+    "sudo chage -E -1 gabriel",
+    "sudo usermod -s /bin/bash gabriel"
+  ]
+}

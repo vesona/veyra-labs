@@ -1,0 +1,112 @@
+{
+  "id": "rhcsa-users-sudo-commands",
+  "os": "rocky",
+  "version": 1,
+  "title": "Only the commands the job needs",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "sudo"
+  ],
+  "ticket": "The helpdesk user theo must be able to add users and set passwords as root, using sudo with /usr/sbin/useradd and /usr/bin/passwd, without being asked for his password. He must not get any other root rights.",
+  "operations": [
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "theo",
+        "password": "Blue-Ledger-77"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "useradd",
+      "type": "rhcsa_accounts_sudo",
+      "label": "theo may run useradd with sudo without a password",
+      "args": {
+        "user": "theo",
+        "command": "/usr/sbin/useradd",
+        "nopasswd": "yes"
+      }
+    },
+    {
+      "id": "passwd",
+      "type": "rhcsa_accounts_sudo",
+      "label": "theo may run passwd with sudo",
+      "args": {
+        "user": "theo",
+        "command": "/usr/bin/passwd"
+      }
+    },
+    {
+      "id": "shell",
+      "type": "rhcsa_accounts_sudo",
+      "label": "theo may not start a root shell",
+      "args": {
+        "user": "theo",
+        "command": "/usr/bin/bash",
+        "allowed": "no"
+      },
+      "collateral": true
+    },
+    {
+      "id": "visudo",
+      "type": "rhcsa_accounts_sudo",
+      "label": "theo may not edit the sudo rules",
+      "args": {
+        "user": "theo",
+        "command": "/usr/sbin/visudo",
+        "allowed": "no"
+      },
+      "collateral": true
+    },
+    {
+      "id": "usermod",
+      "type": "rhcsa_accounts_sudo",
+      "label": "theo may not change existing users",
+      "args": {
+        "user": "theo",
+        "command": "/usr/sbin/usermod",
+        "allowed": "no"
+      },
+      "collateral": true
+    },
+    {
+      "id": "sudoers",
+      "type": "rhcsa_accounts_sudoers",
+      "label": "The sudo rules have no mistakes and safe file permissions",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Allow particular commands and nothing else"
+  ],
+  "hints": [
+    "A sudo rule can list single commands instead of ALL.",
+    "Write a rule in a new file under /etc/sudoers.d. Commands need their full path, separated by commas.",
+    "The shape is: user ALL=(root) NOPASSWD: /full/path/one, /full/path/two",
+    "Put theo ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd in /etc/sudoers.d/theo with mode 0440, then visudo -c."
+  ],
+  "rootCause": "theo had no sudo rule.",
+  "takeaways": [
+    "List full paths, separated by commas.",
+    "Give only what the job needs; being able to run a shell or edit sudoers is full root."
+  ],
+  "cause": "There was no rule for the helpdesk user",
+  "causeOthers": [
+    "The rule used a relative path",
+    "theo was not in wheel",
+    "The file was world-writable"
+  ],
+  "solution": [
+    "echo 'theo ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd' | sudo tee /etc/sudoers.d/theo",
+    "sudo chmod 0440 /etc/sudoers.d/theo"
+  ]
+}

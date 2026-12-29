@@ -1,0 +1,81 @@
+{
+  "id": "rhcsa-users-shared-umask",
+  "os": "rocky",
+  "version": 1,
+  "title": "A stricter default for everyone",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "umask",
+    "default settings"
+  ],
+  "ticket": "New files on this server must no longer be readable by people outside the owner and the group. Make a umask of 027 the default for every user who logs in, also for accounts created later, and keep it after a restart.",
+  "operations": [
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "omar",
+        "password": "Stone-Harbor-9"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "omar",
+      "type": "rhcsa_accounts_umask",
+      "label": "omar's login starts with umask 0027",
+      "args": {
+        "user": "omar",
+        "value": "0027"
+      }
+    },
+    {
+      "id": "student",
+      "type": "rhcsa_accounts_umask",
+      "label": "student's login starts with umask 0027",
+      "args": {
+        "user": "student",
+        "value": "0027"
+      }
+    },
+    {
+      "id": "root",
+      "type": "rhcsa_accounts_umask",
+      "label": "root's login starts with umask 0027",
+      "args": {
+        "user": "root",
+        "value": "0027"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Set the system-wide default umask"
+  ],
+  "hints": [
+    "A setting for one user will not do: this has to come from a system file.",
+    "Look at /etc/login.defs, or at the scripts in /etc/profile.d that every login shell reads.",
+    "Either change the UMASK line in /etc/login.defs or add a small file in /etc/profile.d that runs umask.",
+    "echo 'umask 027' > /etc/profile.d/umask.sh (with sudo), or set UMASK 027 in /etc/login.defs."
+  ],
+  "rootCause": "The system default umask was 022.",
+  "takeaways": [
+    "/etc/profile.d/*.sh is read by every login shell; UMASK in login.defs is the system default.",
+    "Test with su - user -c umask."
+  ],
+  "cause": "The system default umask was 022",
+  "causeOthers": [
+    "Each user had their own setting",
+    "The homes had the wrong mode",
+    "The umask was only set for root"
+  ],
+  "solution": [
+    "echo 'umask 027' | sudo tee /etc/profile.d/umask.sh"
+  ]
+}

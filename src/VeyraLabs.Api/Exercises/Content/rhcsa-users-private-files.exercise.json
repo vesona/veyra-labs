@@ -1,0 +1,73 @@
+{
+  "id": "rhcsa-users-private-files",
+  "os": "rocky",
+  "version": 1,
+  "title": "Files that nobody else can read",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "umask",
+    "user accounts"
+  ],
+  "ticket": "The user farah handles salary data. Every file she creates from now on should be readable and writable by her only, and new folders open to her only. This must still be true after she logs in again and after a restart. Other users are not affected.",
+  "operations": [
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "farah",
+        "password": "Silver-Maple-3"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "farah",
+      "type": "rhcsa_accounts_umask",
+      "label": "A new login of farah starts with umask 0077",
+      "args": {
+        "user": "farah",
+        "value": "0077"
+      }
+    },
+    {
+      "id": "others",
+      "type": "rhcsa_accounts_umask",
+      "label": "Other users keep the usual umask",
+      "args": {
+        "user": "student",
+        "value": "0022"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Set the default permissions for one user"
+  ],
+  "hints": [
+    "The default permissions of new files come from a setting of the shell, not from each file.",
+    "Look at the umask command. Running it only changes the current session.",
+    "Put the umask line in a file that farah's login shell reads, in her home folder.",
+    "Add umask 077 to /home/farah/.bashrc (or .bash_profile)."
+  ],
+  "rootCause": "New files followed the system default umask of 022, which lets everyone read them.",
+  "takeaways": [
+    "umask removes permissions from new files; 077 leaves only the owner.",
+    "A line in ~/.bashrc or ~/.bash_profile makes it last for one user."
+  ],
+  "cause": "The umask was the system default",
+  "causeOthers": [
+    "The files had the wrong group",
+    "The home folder was open",
+    "The umask was set only in one session"
+  ],
+  "solution": [
+    "echo 'umask 077' | sudo tee -a /home/farah/.bashrc"
+  ]
+}

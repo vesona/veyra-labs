@@ -99,7 +99,8 @@ public sealed class TerminalHub(TerminalRegistry terminals, AttemptService attem
         if (attemptId.StartsWith("lab:", StringComparison.Ordinal) || !Regex.IsMatch(name, @"\A[a-z][a-z0-9-]{0,30}\z")) return;
         try
         {
-            if (attempts.Terminal(attemptId) is Veyra.Labs.Simulated.SimulatedLab lab) lab.Machine.Rename(name);
+            // The practice server keeps the name the tasks call it by.
+            if (attempts.Terminal(attemptId) is Veyra.Labs.Simulated.SimulatedLab { Machine.IsRhcsa: false } lab) lab.Machine.Rename(name);
         }
         catch (LabException e) { throw new HubException(e.Message); }
     }

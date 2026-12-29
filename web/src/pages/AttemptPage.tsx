@@ -15,8 +15,8 @@ import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
 import { OtherWays, RootCause, WhatYouDid } from '../components/AfterJob'
-import { Alert, Badge, Button, Difficulty, Loading, cn } from '../components/ui'
-import { kindName, statusName, post, useApi, when, type Attempt, guessFirst } from '../lib/api'
+import { Alert, Badge, Button, Difficulty, Loading, Modal, cn } from '../components/ui'
+import { kindName, statusName, post, request, useApi, when, type Attempt, guessFirst } from '../lib/api'
 import { useDraft } from '../lib/draft'
 import RestoreButton from '../components/RestoreButton'
 import SaveControls from '../components/SaveControls'
@@ -67,6 +67,7 @@ export default function AttemptPage() {
   const navigate = useNavigate()
   const { prefs } = usePrefs()
   // Which attempt the learner has taken over from the walkthrough, remembered in this browser.
+  const [sure, setSure] = useState(false)
   const [took, setTook] = useState(() => localStorage.getItem(`veyralabs.took.${id}`) === 'yes')
   const takeOver = (on: boolean) => { setTook(on); localStorage.setItem(`veyralabs.took.${id}`, on ? 'yes' : '') }
 
@@ -91,6 +92,16 @@ export default function AttemptPage() {
       setBusy('')
     }
   }
+  // Checking ends a problem, so with the server still as it was, it asks first.
+  const checkWork = async () => {
+    setBusy('submit')
+    const now = await request<Attempt>(`/api/attempts/${attempt.id}`).catch(() => undefined)
+    if (now?.untouched && !attempt.project) {
+      setBusy('')
+      setSure(true)
+    } else await submit()
+  }
+  const submit = () => act('submit', 'submit', { text: explanation, askCause: true })
   const active = attempt.status === 'active'
   const from = openedFrom(attempt.id)
   const host = from?.server ?? [...jobs, ...rockyJobs].find((j) => j.id === attempt.exerciseId)?.server
@@ -278,10 +289,16 @@ export default function AttemptPage() {
               <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : attempt.ticketNote ? '… could not … I found … I changed … I checked it by …' : attempt.exerciseId.startsWith('rhcsa-') ? 'I changed … I checked it with …' : 'The cause was … I fixed it by … I checked it with …'} />
               {!attempt.job && <p className="text-sm text-muted">{walked ? 'Optional after a walkthrough.' : free ? 'Optional.' : toGo(explanation)}</p>}
               <div className="mt-2">
-                <Button disabled={!!busy || (!walked && !free && explanation.trim().length < 20)} onClick={() => act('submit', 'submit', { text: explanation, askCause: true })}>
+                <Button disabled={!!busy || (!walked && !free && explanation.trim().length < 20)} onClick={checkWork}>
                   {busy === 'submit' ? <><Loader2 size={16} className="animate-spin" /> Checking…</> : project ? 'Submit project' : 'Check my work'}
                 </Button>
                 {!project && <p className="mt-2 text-sm text-muted">You can check once. It ends the attempt and shows the answer.</p>}
+                <Modal open={sure} onClose={() => setSure(false)} title="Check it already?" description="Nothing on the server has changed yet. Checking ends this attempt and shows the answer.">
+                  <div className="mt-3 flex flex-wrap justify-end gap-2">
+                    <Button variant="ghost" onClick={() => { setSure(false); void submit() }}>Check anyway</Button>
+                    <Button onClick={() => setSure(false)}>Keep working</Button>
+                  </div>
+                </Modal>
               </div>
             </Step>
           </ol>

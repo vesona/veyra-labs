@@ -62,6 +62,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
     public string? CountedUnder { get; init; }
     /// <summary>Set for a timed mock exam: its clock and tasks.</summary>
     public ExamView? Exam { get; init; }
+    /// <summary>Open on a simulated server where nothing the learner did has changed anything yet. Only set when one attempt is asked for.</summary>
+    public bool Untouched { get; init; }
 }
 
 /// <summary>Whether a simulated server does what its ticket asks right now. No labels, which would give the cause away.</summary>
@@ -208,10 +210,15 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
     /// <summary>Whether the app played this attempt's solution for the learner, in part or in full.</summary>
     public bool Walked(string id) => store.Events(id).Any(e => e.Action == Walkthroughs.Started);
 
+    /// <summary>Scripting tasks keep no steps, and neither does a real VM, so nothing is said about those.</summary>
+    private bool Untouched(AttemptView view) =>
+        view is { Status: "active", LabId: null, EnvironmentAvailable: true, Investigation: false } && view.Project?.Script is null
+        && store.Steps(view.Id) is { Length: < JobSteps.Most } steps && steps.All(s => s.Changes.Length == 0);
+
     public AttemptView Get(string id)
     {
         var view = View(Find(id));
-        if (view.Debrief is null) return view;
+        if (view.Debrief is null) return view with { Untouched = Untouched(view) };
         var os = SystemOf(view.ExerciseId);
         return view with
         {

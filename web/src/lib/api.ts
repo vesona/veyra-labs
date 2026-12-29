@@ -22,6 +22,8 @@ export type Attempt = {
   review: Review | null; tutor: { role: string; content: string }[]; failure: string; savedAt: string | null
   events: { at: string; action: string; result: string; failed: boolean }[]
   countedUnder?: string | null
+  /** Nothing the learner did has changed the simulated server yet. */
+  untouched?: boolean
   skillChanges: { skill: string; before: number; after: number }[]
   project: { deliverables: string[]; constraints: string[]; requirements: string[]; script?: string | null; desktop: boolean } | null
 }

@@ -12,7 +12,7 @@ import { finish, gradeNight, NIGHT, startNight, changeOf, WINDOW } from '../noc/
 import NightPanel, { FinishNight } from '../noc/NightPanel'
 import { carried, LINES_OUT, type Which } from '../noc/network'
 import SiteNotes from '../noc/SiteNotes'
-import { affected, change, clockOf, EARLIEST, report, start, tell, switchLine, wait, type Shift } from '../noc/shift'
+import { affected, change, clockOf, EARLIEST, lastHeard, report, start, tell, switchLine, wait, type Shift } from '../noc/shift'
 import { Handover, OnSite, SwitchConsole, UpdateForm, type Terminal } from '../noc/Tools'
 import { ShiftReport } from '../places/Ending'
 import { siteMap } from '../site/map'
@@ -205,7 +205,7 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
           <h2 className={heading}>Tell people</h2>
           <ul className="mb-2 text-sm">
             {affected(shift).map((team) => {
-              const last = shift.updates.findLast((u) => u.teams.includes(team))
+              const last = lastHeard(shift, team)
               return <li key={team} className="flex justify-between gap-3 py-0.5"><span>{team}</span><span className="text-muted">{last ? `told at ${clock(last.at)}` : 'not told yet'}</span></li>
             })}
           </ul>

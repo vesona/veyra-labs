@@ -9,7 +9,11 @@ import type { Night } from './night'
 import { faultById, LINES, OURS, SLOW } from './faults'
 import { LINES_OUT, type Which } from './network'
 
-export type Update = { at: number; teams: Team[]; state: 'looking' | 'fixed'; note: string; wrong: Team[] }
+export type Update = {
+  at: number; teams: Team[]; state: 'looking' | 'fixed'; note: string; wrong: Team[]
+  /** The teams that had noticed something by then. Word sent before that tells a team nothing. */
+  about?: Team[]
+}
 export type Entry = { at: number; text: string }
 export type Shift = {
   version: 2
@@ -152,12 +156,16 @@ export function report(shift: Shift, id: SiteId): { shift: Shift; said: string }
 export function tell(shift: Shift, teams: Team[], state: Update['state'], text: string): Shift {
   const down = new Set(CHECKS.filter((c) => shift.since[c.id] !== undefined).map((c) => c.team))
   const wrong = state === 'fixed' ? teams.filter((t) => down.has(t)) : []
-  const update = { at: shift.minute, teams, state, note: text, wrong }
+  const felt = affected(shift)
+  const update = { at: shift.minute, teams, state, note: text, wrong, about: teams.filter((t) => felt.includes(t)) }
   return note({ ...shift, updates: [...shift.updates, update] }, `You told ${teams.join(', ')}: ${state === 'fixed' ? 'fixed' : 'we are on it'}.`)
 }
 
 /** The teams that have had something stop working, so far. */
 export const affected = (shift: Shift) => TEAMS.filter((t) => CHECKS.some((c) => c.team === t && (shift.since[c.id] !== undefined || shift.lost[c.id])))
+
+/** The last update that told a team about trouble it had. */
+export const lastHeard = (shift: Shift, team: Team) => shift.updates.findLast((u) => (u.about ?? u.teams).includes(team))
 
 export const totalLost = (shift: Shift) => Object.values(shift.lost).reduce((a, b) => a + b, 0)
 

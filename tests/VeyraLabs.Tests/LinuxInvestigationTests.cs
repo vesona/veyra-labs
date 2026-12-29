@@ -31,6 +31,12 @@ public sealed class LinuxInvestigationTests : IDisposable
             new { answers = file.Questions.ToDictionary(q => q.Id, q => q.Answer), explanation = "The evidence in the logs shows what happened here." });
         var done = (await submitted.Content.ReadFromJsonAsync<AttemptView>())!;
         Assert.All(done.Debrief!.Questions!, r => Assert.True(r.Correct, r.Prompt));
+        // Every answer backed by records says a search that shows them. Linux records have no event ID to filter on.
+        Assert.All(done.Debrief.Questions!.Where(r => r.Evidence.Length > 0), r =>
+        {
+            Assert.NotNull(r.Find);
+            Assert.DoesNotContain("event ID 0.", r.Find);
+        });
 
         var marked = (file.MaliciousRecords ?? []).ToHashSet();
         var bad = events.Where(e => marked.Contains(e.Id)).ToArray();

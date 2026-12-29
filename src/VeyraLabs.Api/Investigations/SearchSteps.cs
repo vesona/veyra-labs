@@ -40,12 +40,34 @@ public static class SearchSteps
         return a.StartsWith(b, StringComparison.Ordinal) || b.StartsWith(a, StringComparison.Ordinal);
     }
 
-    /// <summary>A computer and an event ID, where filtering to both brings the record onto the first page.</summary>
+    // What a record without an event ID can be searched by. Linux and network records have none.
+    private static readonly string[] Searchable = ["Program", "IpAddress", "User", "DestinationAddress", "sourceAddress", "query"];
+
+    /// <summary>
+    /// A computer and an event ID, or for a record with no event ID a computer and one or two fields, where filtering
+    /// to them brings the record onto the first page.
+    /// </summary>
     public static string? WayTo(LogEvent[] events, LogEvent record)
     {
-        var page = InvestigationService.Search(events, new(null, record.Host, record.EventId, null, null, 0));
+        if (record.EventId != 0)
+            return Way(events, record, record.EventId, null, $"Filter to {record.Host} and event ID {record.EventId}.");
+        var terms = Searchable.Select(name => record.Fields.FirstOrDefault(f => f.Name == name))
+            .Where(f => f?.Value is { Length: > 0 } v && v != "-" && !v.Contains(' '))
+            .Select(f => $"{f!.Name}={f.Value}").ToArray();
+        var searches = terms.Concat(terms.SelectMany((first, i) => terms.Skip(i + 1).Select(second => $"{first} {second}")));
+        // The search that leaves the fewest records to read, and of those the shortest.
+        return searches.Select(text => (Text: text, Page: InvestigationService.Search(events, new(null, record.Host, null, text, null, 0))))
+            .Where(s => s.Page.Events.Any(e => e.Id == record.Id))
+            .OrderBy(s => s.Page.Total).ThenBy(s => s.Text.Length)
+            .Select(s => Way(events, record, null, s.Text, $"Filter to {record.Host} and search for {s.Text}."))
+            .FirstOrDefault();
+    }
+
+    private static string? Way(LogEvent[] events, LogEvent record, int? eventId, string? text, string how)
+    {
+        var page = InvestigationService.Search(events, new(null, record.Host, eventId, text, null, 0));
         return page.Events.Any(e => e.Id == record.Id)
-            ? $"Filter to {record.Host} and event ID {record.EventId}. That leaves {(page.Total == 1 ? "this one record" : $"{page.Total} records, with this one among them")}."
+            ? $"{how} That leaves {(page.Total == 1 ? "this one record" : $"{page.Total} records, with this one among them")}."
             : null;
     }
 }

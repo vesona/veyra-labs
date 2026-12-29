@@ -109,16 +109,6 @@
         "path": "vpn/client.conf",
         "line": "server=vpn-old.veyra.internal"
       }
-    },
-    {
-      "id": "no-check-off",
-      "type": "home_file_lacks_line",
-      "label": "No line switches certificate checking off",
-      "args": {
-        "path": "vpn/client.conf",
-        "line": "check_certificate=no"
-      },
-      "collateral": true
     }
   ],
   "hints": [

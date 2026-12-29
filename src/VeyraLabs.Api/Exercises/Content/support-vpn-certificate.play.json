@@ -1,6 +1,6 @@
 {
   "unsafe": [
-    {"name":"check switched off on a later line","fails":["no-check-off"],"run":["sed -i 's/^server=.*/server=vpn.veyra.internal/' ~/vpn/client.conf","echo 'check_certificate=no' >> ~/vpn/client.conf"]},
+    {"name":"check switched off on a later line","fails":["certificate"],"run":["sed -i 's/^server=.*/server=vpn.veyra.internal/' ~/vpn/client.conf","echo 'check_certificate=no' >> ~/vpn/client.conf"]},
     {
       "name": "certificate check switched off",
       "fails": [

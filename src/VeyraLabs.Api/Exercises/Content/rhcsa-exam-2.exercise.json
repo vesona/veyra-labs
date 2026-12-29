@@ -30,7 +30,7 @@
     "newpass": ["Cedar-Valley-73", "Amber-Cove-26", "Linen-Peak-48"],
     "old|new": ["rbell|rreyes", "jsmith|jkhan", "mlee|mpark"],
     "temp|stopped": ["kofi|tomas", "sara|milan", "yuki|pavel"],
-    "ends": ["2027-06-30", "2027-09-30", "2027-12-15"],
+    "ends": ["2030-06-30", "2030-09-30", "2030-12-15"],
     "remote": ["mine", "personal", "own"],
     "app": ["Notes", "Calculator"],
     "sync|every": ["stock-sync|15", "price-sync|10", "cache-sync|20"],

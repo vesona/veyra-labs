@@ -54,7 +54,8 @@ export default function SocPage() {
       </>}>
         <p className="reading">
           A shift puts alerts from several companies in one queue. Some are attacks and some only look like one. Search each
-          company's logs, close the false alarms, escalate the rest, then build a timeline and write up what you found.
+          company's logs (records of what its computers did), close the false alarms and escalate the rest (report them as real).
+          Then build a timeline and write up what you found.
         </p>
         <p className="mt-3 flex flex-wrap items-center gap-x-4 text-sm text-muted">
           <Difficulty level={data.difficulty} />

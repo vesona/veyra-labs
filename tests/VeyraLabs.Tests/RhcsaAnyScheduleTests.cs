@@ -116,7 +116,7 @@ public class RhcsaAnyScheduleTests
     {
         var library = new ExerciseLibrary();
         var practised = library.Offering.Where(e => e is { Category: "RHCSA", Exam: null }).Select(e => e.Id.Split('-')[1]).ToHashSet();
-        var areas = library.Offering.Where(e => e.Exam is not null).SelectMany(e => e.Exam!.Tasks).Select(t => t.Area).Distinct().ToArray();
+        var areas = library.BuiltIn.Where(e => e.Exam is not null).SelectMany(e => e.Exam!.Tasks).Select(t => t.Area).Distinct().ToArray();
         Assert.NotEmpty(areas);
         Assert.Subset(practised, areas.ToHashSet());
     }

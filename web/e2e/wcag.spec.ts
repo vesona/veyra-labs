@@ -105,7 +105,7 @@ test('no accessibility violations in the RHCSA screens', async ({ browser, baseU
     }
   }
   await page.goto('/')
-  await page.getByText('Set your exam date and hours').click()
+  await page.getByText('Set your exam date and study time').click()
   await both('study plan')
   await page.goto(`/attempts/${exam.id}`)
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()

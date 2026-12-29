@@ -237,7 +237,7 @@ public sealed partial class Walkthroughs(AttemptService attempts, TerminalRegist
         var topics = LabPicker.TopicsOf(current);
         var tried = store.Attempts().ToLookup(a => a.ExerciseId);
         return library.BuiltIn
-            .Where(p => p.Id != current.Id && p.Os == current.Os && !tried[p.Id].Any(a => a.Resolved))
+            .Where(p => p.Id != current.Id && !p.ComingSoon && p.Os == current.Os && !tried[p.Id].Any(a => a.Resolved))
             .Select(p => (Problem: p, Shared: LabPicker.TopicsOf(p).Intersect(topics).Count(), Skills: p.Skills.Intersect(current.Skills).Count()))
             .Where(c => c.Shared > 0 || c.Skills > 0)
             .OrderByDescending(c => c.Shared).ThenBy(c => tried[c.Problem.Id].Any()).ThenByDescending(c => c.Skills)

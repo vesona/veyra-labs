@@ -63,6 +63,24 @@ public class LearningPathTests
     }
 
     [Fact]
+    public void What_is_coming_soon_is_never_suggested_or_counted()
+    {
+        var library = new ExerciseLibrary { Chosen = () => "rocky" };
+        const string id = "rhcsa-exam-1";
+        library.AddCustom(library.Find(id)! with { ComingSoon = true });
+        Assert.Contains(library.ComingSoon, e => e.Id == id);
+        Assert.Null(library.Offered(id));
+
+        // With all the rest solved, the longest thing left would be the exam.
+        List<AttemptRecord> solved = [.. library.All.Concat(library.Projects).Select(e => Attempt(e.Id, resolved: true))];
+        Assert.Null(LearningPath.ForTime(solved, library, [], due: 0).Long);
+        var board = Scoring.Dashboard(solved, library, DateTimeOffset.UtcNow, [], []);
+        Assert.NotEqual(id, board.Next?.ExerciseId);
+        Assert.Equal(library.All.Count, board.Totals.Problems);
+        Assert.DoesNotContain(library.Offering, e => e.Id == id);
+    }
+
+    [Fact]
     public void A_failed_problem_comes_back_behind_its_unread_lesson()
     {
         var library = new ExerciseLibrary();

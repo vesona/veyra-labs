@@ -152,7 +152,7 @@ public sealed class LabDesk(AiClient ai, Store store, ExerciseLibrary library, S
         if (reader.Length == 0 && wish is { Topics.Length: 0, Difficulty: 0, Several: false, System.Length: 0 })
             note = $"{note} Nothing in your words named a subject, so this one is a surprise.".Trim();
 
-        var all = LabPicker.All(library.BuiltIn);
+        var all = LabPicker.All(library.BuiltIn.Where(p => !p.ComingSoon));
         var seen = (request.Seen ?? []).Concat(store.Attempts().Where(a => a.Resolved).Select(a => a.ExerciseId)).ToHashSet();
         var choice = LabPicker.Pick(wish, library.Os, all, seen, Random.Shared);
         if (choice.Lab is not { } pick)

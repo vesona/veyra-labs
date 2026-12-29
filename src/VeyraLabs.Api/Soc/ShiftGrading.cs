@@ -60,12 +60,19 @@ public static class ShiftGrading
             var real = facts.Real.Contains(alert);
             var verdict = shift.Decisions[alert.Id].Verdict;
             missed |= real && verdict != Escalate;
-            var why = $"{Verdict(alert, real, facts, byId)} {DetectionRules.Limits.GetValueOrDefault(alert.Rule)}".Trim();
+            // A false alarm in a company with no attack also says what decides it, in the case's own words.
+            var decides = facts.Real.Length == 0 ? file.Questions.FirstOrDefault(q => q.Id == "q-verdict")?.Explanation : null;
+            var why = string.Join(" ", new[] { Verdict(alert, real, facts, byId), decides, DetectionRules.Limits.GetValueOrDefault(alert.Rule) }.Where(t => !string.IsNullOrEmpty(t)));
+            // Repeated work is shown across its days: one ticket request of each.
+            var shown = !real && alert.Rule == "ticket-burst"
+                ? events.Where(e => e.EventId == 4769 && DetectionRules.Value(e, "TicketEncryptionType") == "0x17" && DetectionRules.AccountOf(e) == DetectionRules.AccountOf(byId[alert.Records[0]]))
+                    .GroupBy(e => e.Time[..10]).Select(day => day.First().Id)
+                : alert.Records;
             var right = verdict == (real ? Escalate : Close);
             // A wrong verdict also says how it could have been settled. It is the advice a hint would have given.
             var how = DetectionRules.Hints.GetValueOrDefault(alert.Rule) is { } advice ? string.Join(" ", advice) : null;
             results.Add(new($"alert-{alert.Id}", $"Alert {alert.Id}: {alert.Title} at {file.Organization}", right,
-                Said(verdict), real ? "Escalate" : "Close as a false alarm", why, Shown(alert.Records)) { Find = right ? null : how });
+                Said(verdict), real ? "Escalate" : "Close as a false alarm", why, Shown(shown)) { Find = right ? null : how });
         }
 
         if (facts.Real.Length == 0) return results;

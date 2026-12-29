@@ -5,7 +5,7 @@
   "skill": "support",
   "difficulty": 2,
   "minutes": 14,
-  "summary": "Most outages come from change, or from trouble nobody saw coming. Work so that both are small.",
+  "summary": "Many outages start with a change, or with trouble nobody saw. Change with care, and keep watch.",
   "after": [
     "backups"
   ],

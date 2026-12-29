@@ -24,7 +24,7 @@ Paths starting `Veyra.` are in `../Veyra/src`. Other paths are in this repositor
 | Linux server investigations (SSH, sudo and service logs) | Veyra | `Veyra.Application/Linux` | Simulated records. Some message formats are unchecked (noted in the file) |
 | Extra investigation scenarios | Veyra Labs writes them, Veyra runs them | `src/VeyraLabs.Api/Investigations/Scenarios` | As above |
 | Break-in across Linux and Windows | **Veyra Labs** | `Investigations/TwoServers.cs` | Its own record generator, not Veyra's |
-| Email and cloud sign-in cases (sign-in log, audit log, mail flow) | Veyra Labs | `Investigations/CloudCases.cs` | Simulated records in a much reduced form of Microsoft 365's. Result codes are real; the tenant is not |
+| Email and cloud sign-in cases (sign-in log, audit log, mail flow) | Veyra Labs | `Investigations/CloudCases.cs` | Simulated records in a much reduced form of Microsoft 365's. Result codes are real; the tenant is not. External forwarding is allowed, though Microsoft 365 often blocks it by default. The "Revoke sign-in session" record is our own wording |
 | Days of activity for rule tuning | Veyra | `Veyra.Application/Detections` | Simulated records |
 | Scripting tasks | Veyra Labs, on Veyra's simulator or your computer | `Services/ScriptTasks.cs` | Bash runs on the simulated server. **PowerShell is real** and runs on your computer |
 | Responding during a SOC shift | Veyra Labs | `src/VeyraLabs.Api/Soc/Response.cs` | **Simulated.** Actions change the shift's records, not a machine |

@@ -157,7 +157,7 @@ export default function AttemptPage() {
         {attempt.debrief?.asking && <CauseAsk attemptId={attempt.id} onAnswered={(next) => { setData(next); setGraded(true) }} />}
 
         {attempt.debrief && card && !attempt.debrief.asking && (
-          <div ref={graded ? reveal : undefined} className="fade-in">
+          <div ref={graded ? reveal : undefined} className="fade-in scroll-mt-5">
             {attempt.status === 'walked' ? (
               <>
                 <h2 className="mt-6 font-serif text-xl font-semibold">Walked through</h2>

@@ -119,7 +119,8 @@ export default function LogExplorer({ url, sources, hosts, initial, alert, actio
       )}
 
       {/* Dimming waits a moment, so a quick search does not flicker. */}
-      <div ref={list} aria-busy={stale} className={cn('min-h-0 flex-1 overflow-auto transition-opacity', stale && 'opacity-50 delay-300')}>
+      {/* Relative holds the hidden labels of the rows inside, or they would stretch the page. */}
+      <div ref={list} aria-busy={stale} className={cn('relative min-h-0 flex-1 overflow-auto transition-opacity', stale && 'opacity-50 delay-300')}>
         <table className="w-full table-fixed border-collapse text-left text-sm">
           <thead className="sticky top-0 bg-surface">
             <tr className="border-b border-ink">

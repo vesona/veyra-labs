@@ -1,0 +1,133 @@
+{
+  "id": "rhcsa-software-flatpak-update",
+  "os": "rocky",
+  "version": 1,
+  "title": "One app up to date, one held back",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 14,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "flatpak",
+    "repositories"
+  ],
+  "variables": {
+    "remote": [
+      "lab",
+      "school",
+      "campus"
+    ],
+    "app": [
+      "Notes",
+      "Timer",
+      "Calculator"
+    ],
+    "held": [
+      "Timer",
+      "Calculator",
+      "Notes"
+    ]
+  },
+  "ticket": "Two Flatpak apps on servera, {app} and {held}, are both behind the version in their repository. Bring {app} up to date for everyone. Leave {held} at the version it has now, because staff are still testing the new one.",
+  "operations": [
+    {
+      "op": "rhcsa_software_flatpak_lab",
+      "args": {
+        "at": "web"
+      }
+    },
+    {
+      "op": "rhcsa_software_package",
+      "args": {
+        "name": "flatpak",
+        "state": "present"
+      }
+    },
+    {
+      "op": "rhcsa_software_flatpak_app",
+      "args": {
+        "remote": "{remote}",
+        "app": "org.example.{app}"
+      }
+    },
+    {
+      "op": "rhcsa_software_flatpak_app",
+      "args": {
+        "remote": "{remote}",
+        "app": "org.example.{held}"
+      }
+    },
+    {
+      "op": "rhcsa_depth_flatpak_release",
+      "args": {
+        "app": "org.example.{app}"
+      }
+    },
+    {
+      "op": "rhcsa_depth_flatpak_release",
+      "args": {
+        "app": "org.example.{held}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "app",
+      "type": "rhcsa_depth_flatpak_current",
+      "label": "{app} is installed for everyone and up to date",
+      "args": {
+        "app": "org.example.{app}"
+      }
+    },
+    {
+      "id": "held",
+      "type": "rhcsa_depth_flatpak_held",
+      "label": "{held} still has its old version",
+      "args": {
+        "app": "org.example.{held}"
+      },
+      "collateral": true
+    },
+    {
+      "id": "remote",
+      "type": "rhcsa_software_flatpak_remote",
+      "label": "The system still has the remote {remote}",
+      "args": {
+        "name": "{remote}",
+        "url": "http://repo.lab.example.com/flatpak",
+        "scope": "system"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "See which Flatpak apps have updates",
+    "Update one app only"
+  ],
+  "hints": [
+    "Updating without a name updates everything. That is too much here.",
+    "First see what is installed and what has something newer. flatpak list shows the first, and flatpak remote-ls has an option for the second.",
+    "flatpak remote-ls --updates shows what could be updated. flatpak update takes the full ID of one app. The apps belong to the whole system.",
+    "sudo flatpak update org.example.{app}"
+  ],
+  "rootCause": "Both apps had a newer version in the repository.",
+  "takeaways": [
+    "dnf does not update Flatpak apps. They have their own command.",
+    "flatpak mask holds an app back for good, so that a later update of everything skips it.",
+    "Prove it: how do you know only one was updated? flatpak remote-ls --updates still lists {held}, and no longer lists {app}."
+  ],
+  "cause": "The app was behind its repository",
+  "causeOthers": [
+    "The remote was switched off",
+    "The app was installed for one user only",
+    "The repository could not be reached"
+  ],
+  "solution": [
+    "sudo flatpak update -y org.example.{app}"
+  ]
+}

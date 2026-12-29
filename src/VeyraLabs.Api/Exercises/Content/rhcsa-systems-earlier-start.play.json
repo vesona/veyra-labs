@@ -1,0 +1,50 @@
+{
+  "unsafe": [
+    {
+      "name": "every start at once",
+      "run": [
+        "sudo journalctl -u {name} -p err | sudo tee /root/{file}"
+      ],
+      "fails": [
+        "now",
+        "older"
+      ]
+    },
+    {
+      "name": "only the start that is running",
+      "run": [
+        "sudo journalctl -b -u {name} -p err | sudo tee /root/{file}"
+      ],
+      "fails": [
+        "found",
+        "now"
+      ]
+    },
+    {
+      "name": "ordinary messages too",
+      "run": [
+        "sudo journalctl -b -1 -u {name} | sudo tee /root/{file}"
+      ],
+      "fails": [
+        "only"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "by the name of the program, counted from the oldest",
+      "run": [
+        "journalctl --list-boots",
+        "sudo journalctl --boot=2 -t {name} -p 3 | sudo tee /root/{file}"
+      ]
+    },
+    {
+      "name": "in a root shell",
+      "run": [
+        "sudo -i",
+        "journalctl -b -1 _SYSTEMD_UNIT={name}.service -p 0..3 > /root/{file}",
+        "exit"
+      ]
+    }
+  ]
+}

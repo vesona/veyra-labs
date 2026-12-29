@@ -1,0 +1,31 @@
+{
+  "unsafe": [
+    {
+      "name": "everything updated",
+      "run": [
+        "sudo flatpak update -y"
+      ],
+      "fails": [
+        "held"
+      ]
+    },
+    {
+      "name": "nothing but a look",
+      "run": [
+        "flatpak remote-ls --updates"
+      ],
+      "fails": [
+        "app"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "removed and installed again",
+      "run": [
+        "sudo flatpak uninstall -y org.example.{app}",
+        "sudo flatpak install -y {remote} org.example.{app}"
+      ]
+    }
+  ]
+}

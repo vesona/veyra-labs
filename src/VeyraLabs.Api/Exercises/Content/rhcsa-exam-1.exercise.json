@@ -8,14 +8,8 @@
   "estimatedMinutes": 180,
   "simulated": true,
   "writingOptional": true,
-  "comingSoon": true,
-  "prerequisites": [
-    "The RHCSA practice tasks"
-  ],
-  "skills": [
-    "storage",
-    "lvm"
-  ],
+  "prerequisites": ["The RHCSA practice tasks"],
+  "skills": ["storage", "lvm"],
   "ticket": "You are setting up servera for a new team. Do the tasks in any order unless one depends on another. Everything must still work after the server is restarted. Your account may use sudo.",
   "variables": {
     "diska|diskb": ["vdb|vdc", "vdc|vdb"],
@@ -23,7 +17,6 @@
     "group|volume|folder": ["vgteam|lvarchive|archive", "vgmedia|lvphotos|photos", "vgproj|lvbuild|build"],
     "pe": ["8", "16", "4"],
     "count": ["100", "80", "120"],
-    "about|low|high|size": ["1 GiB|900|1100|1G", "1.2 GiB|1150|1300|1200M", "800 MiB|780|860|800M"],
     "label|where": ["TRANSFER|transfer", "EXCHANGE|exchange", "CAMERA|camera"],
     "team|gid": ["research|4400", "support|4500", "analytics|4600"],
     "one|uid|two|service": ["dana|3201|eli|svcbackup", "maya|3305|omar|svcreport", "ines|3410|tom|svcscan"],
@@ -45,12 +38,16 @@
     "loglink": ["logs", "logview", "system-logs"],
     "port": ["8008", "8443", "9000"],
     "page": ["status.html", "news.html", "hours.html"],
-    "need|switch": ["send mail|httpd_can_sendmail", "connect to a database on another server|httpd_can_network_connect_db"],
     "net": ["lab-net", "backup-net", "storage-net"],
     "addr": ["31", "52", "66"],
     "host": ["build7", "mail3", "ci4"],
     "share": ["projects", "media", "reports"],
-    "kind|ext|flag": ["bzip2|tar.bz2|j", "xz|tar.xz|J"]
+    "kind|ext|flag": ["bzip2|tar.bz2|j", "xz|tar.xz|J"],
+    "more|morelow|morehigh|moreby": ["400 MiB|960|1040|400M", "300 MiB|860|940|300M", "500 MiB|1060|1140|500M"],
+    "baseid|appsid": ["local-base|local-apps", "media-base|media-apps", "disc-system|disc-extra"],
+    "addbase|addapp": ["dos2unix|whois", "words|lftp"],
+    "need|switch": ["read its pages from NFS mounts|httpd_use_nfs", "show pages from the home folders of users|httpd_enable_homedirs", "read its pages from Windows shares|httpd_use_cifs"],
+    "lister": ["grouplist", "whoisin", "teamlist"]
   },
   "operations": [
     {
@@ -71,34 +68,6 @@
       "args": {
         "name": "{aged}",
         "password": "Harbor-Stone-12"
-      }
-    },
-    {
-      "op": "rhcsa_software_package",
-      "args": {
-        "name": "flatpak",
-        "state": "present"
-      }
-    },
-    {
-      "op": "rhcsa_software_package",
-      "args": {
-        "name": "nmap-ncat",
-        "state": "present"
-      }
-    },
-    {
-      "op": "rhcsa_software_lab",
-      "args": {
-        "at": "/mnt/disc",
-        "baseos": "tree,zsh",
-        "appstream": "wget"
-      }
-    },
-    {
-      "op": "rhcsa_software_flatpak_lab",
-      "args": {
-        "at": "web"
       }
     },
     {
@@ -156,13 +125,82 @@
       }
     },
     {
-      "op": "rhcsa_tools_plain"
-    },
-    {
-      "op": "rhcsa_tools_names"
-    },
-    {
       "op": "rhcsa_tools_archive"
+    },
+    {
+      "op": "rhcsa_software_lab",
+      "args": {
+        "at": "/mnt/disc",
+        "baseos": "dos2unix,words",
+        "appstream": "whois,lftp"
+      }
+    },
+    {
+      "op": "rhcsa_software_package",
+      "args": {
+        "name": "nano",
+        "state": "present"
+      }
+    },
+    {
+      "op": "rhcsa_software_flatpak_lab",
+      "args": {
+        "at": "web"
+      }
+    },
+    {
+      "op": "rhcsa_software_package",
+      "args": {
+        "name": "flatpak",
+        "state": "present"
+      }
+    },
+    {
+      "op": "rhcsa_software_flatpak_app",
+      "args": {
+        "remote": "oldapps",
+        "app": "org.example.Timer"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/etc/yum.repos.d/vendor.repo",
+        "text": "%5Bvendor%5D%0Aname=Vendor+packages%0Abaseurl=http://old.lab.example.com/vendor%0Aenabled=1%0Agpgcheck=0"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_group",
+      "args": {
+        "name": "pilots"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_group",
+      "args": {
+        "name": "hangar"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "vera",
+        "groups": "pilots"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "anton",
+        "groups": "pilots"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "kim",
+        "groups": "pilots"
+      }
     },
     {
       "op": "rhcsa_software_offline"
@@ -221,12 +259,12 @@
     {
       "id": "grow-1",
       "type": "rhcsa_storage_lv",
-      "label": "The volume is about {about}",
+      "label": "The volume is {more} bigger",
       "args": {
         "group": "vg0",
         "volume": "data",
-        "min": "{low}",
-        "max": "{high}"
+        "min": "{morelow}",
+        "max": "{morehigh}"
       }
     },
     {
@@ -235,7 +273,7 @@
       "label": "The file system uses the new space",
       "args": {
         "folder": "/data",
-        "min": "{low}"
+        "min": "{morelow}"
       }
     },
     {
@@ -393,7 +431,11 @@
     {
       "id": "sudo-6",
       "type": "rhcsa_accounts_sudoers",
-      "label": "The sudo rules are valid"
+      "label": "The sudo rules are valid, and /etc/sudoers is unchanged",
+      "args": {
+        "main": "unchanged",
+        "mode": "any"
+      }
     },
     {
       "id": "umask-1",
@@ -463,31 +505,43 @@
     },
     {
       "id": "repo-3",
-      "type": "rhcsa_software_gpg_global",
-      "label": "Signature checking stays on for all"
+      "type": "rhcsa_mock_repos_on",
+      "label": "Only these two are switched on, under the IDs asked for",
+      "args": {
+        "ids": "{baseid},{appsid}"
+      }
+    },
+    {
+      "id": "repo-4",
+      "type": "rhcsa_system_file_has",
+      "label": "vendor.repo is still there",
+      "args": {
+        "path": "/etc/yum.repos.d/vendor.repo",
+        "text": "old.lab.example.com"
+      }
     },
     {
       "id": "packages-1",
       "type": "rhcsa_software_installed",
-      "label": "zsh is installed",
+      "label": "{addbase} is installed",
       "args": {
-        "name": "zsh"
+        "name": "{addbase}"
       }
     },
     {
       "id": "packages-2",
       "type": "rhcsa_software_installed",
-      "label": "wget is installed",
+      "label": "{addapp} is installed",
       "args": {
-        "name": "wget"
+        "name": "{addapp}"
       }
     },
     {
       "id": "packages-3",
       "type": "rhcsa_software_absent",
-      "label": "nmap-ncat is gone",
+      "label": "nano is gone",
       "args": {
-        "name": "nmap-ncat"
+        "name": "nano"
       }
     },
     {
@@ -510,6 +564,25 @@
       }
     },
     {
+      "id": "flatpak-3",
+      "type": "rhcsa_software_flatpak_absent",
+      "label": "Timer is gone",
+      "args": {
+        "app": "org.example.Timer",
+        "scope": "system"
+      }
+    },
+    {
+      "id": "flatpak-4",
+      "type": "rhcsa_software_flatpak_remote",
+      "label": "The remote oldapps is still there",
+      "args": {
+        "name": "oldapps",
+        "url": "http://repo.lab.example.com/flatpak",
+        "scope": "system"
+      }
+    },
+    {
       "id": "cron-1",
       "type": "rhcsa_system_cron",
       "label": "{aged} runs {script} daily at {at}",
@@ -523,10 +596,11 @@
     },
     {
       "id": "time-1",
-      "type": "rhcsa_system_chrony",
-      "label": "Time comes from {server}",
+      "type": "rhcsa_mock_time_servers",
+      "label": "Time comes from {server} alone, often enough",
       "args": {
-        "server": "{server}"
+        "servers": "{server}",
+        "maxpoll": "6"
       }
     },
     {
@@ -543,15 +617,15 @@
       "label": "The journal is kept on disk"
     },
     {
-      "id": "tuned-1",
-      "type": "rhcsa_system_tuned",
-      "label": "{profile} is in use",
+      "id": "journal-2",
+      "type": "rhcsa_docs_journal_size",
+      "label": "It takes 300 MiB at most",
       "args": {
-        "profile": "{profile}"
+        "mib": "300"
       }
     },
     {
-      "id": "runaway-1",
+      "id": "slow-1",
       "type": "rhcsa_system_unit_off",
       "label": "The program is stopped and stays off",
       "args": {
@@ -559,12 +633,20 @@
       }
     },
     {
-      "id": "runaway-2",
+      "id": "slow-2",
       "type": "rhcsa_system_file_has",
       "label": "Its name is in /root/runaway.txt",
       "args": {
         "path": "/root/runaway.txt",
         "text": "{runaway}"
+      }
+    },
+    {
+      "id": "slow-3",
+      "type": "rhcsa_system_tuned",
+      "label": "{profile} is in use",
+      "args": {
+        "profile": "{profile}"
       }
     },
     {
@@ -632,7 +714,7 @@
     {
       "id": "boolean-1",
       "type": "rhcsa_selinux_boolean",
-      "label": "The web server may {need}",
+      "label": "The web server may do it",
       "args": {
         "name": "{switch}",
         "value": "on"
@@ -644,6 +726,15 @@
       "label": "It may not connect to everything",
       "args": {
         "name": "httpd_can_network_connect",
+        "value": "off"
+      }
+    },
+    {
+      "id": "boolean-3",
+      "type": "rhcsa_selinux_boolean",
+      "label": "It may not send mail",
+      "args": {
+        "name": "httpd_can_sendmail",
         "value": "off"
       }
     },
@@ -683,6 +774,14 @@
     },
     {
       "id": "link2-5",
+      "type": "rhcsa_mock_no_default_route",
+      "label": "Other traffic does not go out through enp2s0",
+      "args": {
+        "device": "enp2s0"
+      }
+    },
+    {
+      "id": "link2-6",
       "type": "rhcsa_network_address",
       "label": "The first card is unchanged",
       "args": {
@@ -717,33 +816,98 @@
       }
     },
     {
-      "id": "keys-1",
-      "type": "rhcsa_tools_key_login",
-      "label": "Key sign-in to serverb works",
+      "id": "nfs-2",
+      "type": "rhcsa_mock_mount_option",
+      "label": "It is mounted read-only",
       "args": {
-        "user": "student",
-        "host": "serverb"
+        "folder": "/mnt/{share}",
+        "option": "ro"
+      }
+    },
+    {
+      "id": "nfs-3",
+      "type": "rhcsa_mock_mount_no_wait",
+      "label": "A start does not wait for it",
+      "args": {
+        "folder": "/mnt/{share}"
+      }
+    },
+    {
+      "id": "keys-1",
+      "type": "rhcsa_mock_ssh",
+      "label": "{one} gets in as student with a key",
+      "args": {
+        "user": "{one}",
+        "target": "student@serverb",
+        "host": "serverb",
+        "as": "student"
       }
     },
     {
       "id": "script-1",
-      "type": "rhcsa_tools_users_checked",
-      "label": "The script reports each name correctly"
+      "type": "rhcsa_mock_prints",
+      "label": "It prints the members in order",
+      "args": {
+        "run": "/usr/local/bin/{lister}+pilots",
+        "lines": "anton%0Akim%0Avera",
+        "code": "0"
+      }
+    },
+    {
+      "id": "script-2",
+      "type": "rhcsa_mock_prints",
+      "label": "A group that lists nobody",
+      "args": {
+        "run": "/usr/local/bin/{lister}+hangar",
+        "lines": "",
+        "code": "0"
+      }
+    },
+    {
+      "id": "script-3",
+      "type": "rhcsa_mock_prints",
+      "label": "No such group: status 3",
+      "args": {
+        "run": "/usr/local/bin/{lister}+pilot",
+        "lines": "",
+        "code": "3",
+        "complains": "yes"
+      }
+    },
+    {
+      "id": "script-4",
+      "type": "rhcsa_mock_prints",
+      "label": "No name: status 2",
+      "args": {
+        "run": "/usr/local/bin/{lister}",
+        "lines": "",
+        "code": "2",
+        "complains": "yes"
+      }
     },
     {
       "id": "archive-1",
-      "type": "rhcsa_tools_archive_holds",
-      "label": "The {kind} archive holds /srv/webapp",
+      "type": "rhcsa_mock_archive",
+      "label": "The archive holds webapp without static",
       "args": {
-        "path": "/root/backup/webapp.{ext}",
+        "path": "/mnt/{folder}/webapp.{ext}",
         "kind": "{kind}",
-        "source": "/srv/webapp"
+        "source": "/srv/webapp",
+        "top": "webapp",
+        "lacks": "static"
       }
     },
     {
       "id": "archive-2",
-      "type": "rhcsa_tools_restored",
-      "label": "settings.ini is restored"
+      "type": "rhcsa_mock_copy",
+      "label": "{one} has it unpacked",
+      "args": {
+        "path": "/home/{one}/webapp",
+        "source": "/srv/webapp",
+        "lacks": "static",
+        "owner": "{one}",
+        "group": "{team}"
+      }
     },
     {
       "id": "boots",
@@ -765,6 +929,7 @@
         "id": "swap",
         "area": "storage",
         "text": "Add {swap} MiB of swap space, on a new partition of type swap on /dev/{diska}. Do not remove or change anything that is already there.",
+        "lessons": ["rhcsa-swap", "rhcsa-partitions"],
         "checks": [
           "swap-1",
           "swap-2"
@@ -779,7 +944,8 @@
       {
         "id": "volume",
         "area": "storage",
-        "text": "On the disk /dev/{diskb}, create a volume group named {group} with a physical extent size of {pe} MiB. In it, create a logical volume named {volume} of {count} extents. Format it with ext4 and have it mounted on /mnt/{folder}.",
+        "text": "/dev/{diskb} is empty. Use all of it for a volume group {group} whose extents are {pe} MiB each. A logical volume {volume} in it gets {count} of them and an ext4 file system, which servera mounts on /mnt/{folder} at every start.",
+        "lessons": ["rhcsa-volumes", "rhcsa-filesystems"],
         "checks": [
           "volume-1",
           "volume-2",
@@ -797,20 +963,22 @@
       {
         "id": "grow",
         "area": "files",
-        "text": "The file system on /data is too small. Make it about {about}, between {low} and {high} MiB, and keep the files in it.",
+        "text": "The file system on /data needs {more} more room than it has now. Give it that and keep the files in it.",
+        "lessons": ["rhcsa-volumes", "rocky-lvm"],
         "checks": [
           "grow-1",
           "grow-2",
           "grow-3"
         ],
         "solution": [
-          "sudo lvextend -r -L {size} /dev/vg0/data"
+          "sudo lvextend -r -L +{moreby} /dev/vg0/data"
         ]
       },
       {
         "id": "vfat",
         "area": "files",
         "text": "On a new partition of /dev/{diska}, create a {fat} MiB VFAT file system with the label {label}. It must be mounted on /mnt/{where}, found by its label.",
+        "lessons": ["rhcsa-partitions", "rhcsa-filesystems"],
         "checks": [
           "vfat-1",
           "vfat-2"
@@ -826,7 +994,8 @@
       {
         "id": "team",
         "area": "users",
-        "text": "Create a group {team} with group ID {gid}. Create the users {one}, with user ID {uid}, and {two}. Both are also members of {team}. Create the user {service}, who must not be able to log in interactively. All three get the password {teampass}.",
+        "text": "The project {team} starts today and needs accounts. Its group {team} has the group ID {gid}. Two people work in it: {one}, who gets the user ID {uid}, and {two}. A program will run as {service}, an account nobody can log in with. All three have the password {teampass}.",
+        "lessons": ["rhcsa-users", "rhcsa-groups"],
         "checks": [
           "team-1",
           "team-2",
@@ -849,6 +1018,7 @@
         "id": "sudo",
         "area": "users",
         "text": "Members of {team} may run /usr/bin/systemctl as root without being asked for a password, and nothing else as root. Do not change /etc/sudoers itself.",
+        "lessons": ["rhcsa-sudo"],
         "checks": [
           "sudo-1",
           "sudo-2",
@@ -866,6 +1036,7 @@
         "id": "umask",
         "area": "security",
         "text": "New files that {one} creates must not be readable by users outside the owner and group, with a umask of {mask}, in every new login. Other users keep theirs.",
+        "lessons": ["rhcsa-default-permissions"],
         "checks": [
           "umask-1",
           "umask-2"
@@ -877,7 +1048,8 @@
       {
         "id": "aging",
         "area": "users",
-        "text": "The password of the existing user {aged} must be changed every {max} days at the latest, may not be changed again for {minwait}, and {aged} is warned {warn} days before it runs out.",
+        "text": "{aged}, who has an account already, never changes passwords. From now on a password of this account is good for {max} days. {aged} is reminded {warn} days before it ends, and has to keep a new one for at least {minwait}.",
+        "lessons": ["rhcsa-users"],
         "checks": [
           "aging-1",
           "aging-2",
@@ -890,47 +1062,56 @@
       {
         "id": "repo",
         "area": "software",
-        "text": "servera has no internet. A copy of the installation media is in /mnt/disc, with a BaseOS and an AppStream folder. Set up both as repositories with signature checking on. The signing key is /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10.",
+        "text": "servera has no internet. All it may install is in /mnt/disc, which holds the folders BaseOS and AppStream of the installation media. Make dnf use these two under the IDs {baseid} and {appsid}, and have every package checked against the key /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10. No other repository may be switched on.\nThe one in vendor.repo no longer answers: keep its file, but switch it off.",
+        "lessons": ["rhcsa-repositories", "rocky-dnf"],
         "checks": [
           "repo-1",
           "repo-2",
-          "repo-3"
+          "repo-3",
+          "repo-4"
         ],
         "solution": [
-          "printf '[disc-baseos]\\nname=BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n[disc-appstream]\\nname=AppStream\\nbaseurl=file:///mnt/disc/AppStream\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n' | sudo tee /etc/yum.repos.d/disc.repo"
+          "printf '[{baseid}]\\nname=BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n[{appsid}]\\nname=AppStream\\nbaseurl=file:///mnt/disc/AppStream\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n' | sudo tee /etc/yum.repos.d/disc.repo",
+          "sudo dnf config-manager --set-disabled vendor"
         ]
       },
       {
         "id": "packages",
         "area": "software",
-        "text": "Install the packages zsh and wget, and remove the package nmap-ncat.",
+        "text": "Install the packages {addbase} and {addapp}, and remove the package nano.",
+        "lessons": ["rocky-dnf"],
         "checks": [
           "packages-1",
           "packages-2",
           "packages-3"
         ],
         "solution": [
-          "sudo dnf install -y zsh wget",
-          "sudo dnf remove -y nmap-ncat"
+          "sudo dnf install -y {addbase} {addapp}",
+          "sudo dnf remove -y nano"
         ]
       },
       {
         "id": "flatpak",
         "area": "software",
-        "text": "Add the Flatpak repository at http://repo.lab.example.com/flatpak, which is not signed, as a remote named {remote} for the whole system, and install the app org.example.{app} for everyone.",
+        "text": "Apps for everybody come to servera through Flatpak. Add http://repo.lab.example.com/flatpak, which is not signed, as the system-wide remote {remote}, and install org.example.{app} from there.\nThe app org.example.Timer, which once came from the remote oldapps, is not wanted any more: take it away, but leave the remote oldapps as it is.",
+        "lessons": ["rhcsa-flatpak"],
         "checks": [
           "flatpak-1",
-          "flatpak-2"
+          "flatpak-2",
+          "flatpak-3",
+          "flatpak-4"
         ],
         "solution": [
           "sudo flatpak remote-add --no-gpg-verify {remote} http://repo.lab.example.com/flatpak",
-          "sudo flatpak install -y {remote} org.example.{app}"
+          "sudo flatpak install -y {remote} org.example.{app}",
+          "sudo flatpak uninstall -y org.example.Timer"
         ]
       },
       {
         "id": "cron",
         "area": "deploy",
         "text": "Run the script /usr/local/bin/{script} every day at {at} as the user {aged}.",
+        "lessons": ["rhcsa-scheduling"],
         "checks": [
           "cron-1"
         ],
@@ -941,61 +1122,57 @@
       {
         "id": "time",
         "area": "deploy",
-        "text": "servera must take its time from {server} and no other source, and use the time zone {zone}.",
+        "text": "servera shows the wrong time. Set the time zone {zone}, and let it take its time from {server} alone, which it must ask at least once every 64 seconds.",
+        "lessons": ["rhcsa-time"],
         "checks": [
           "time-1",
           "time-2"
         ],
         "solution": [
-          "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf",
+          "sudo timedatectl set-timezone {zone}",
+          "sudo sed -i 's/^pool .*/server {server} iburst maxpoll 6/' /etc/chrony.conf",
           "sudo systemctl enable --now chronyd",
-          "sudo systemctl restart chronyd",
-          "sudo timedatectl set-timezone {zone}"
+          "sudo systemctl restart chronyd"
         ]
       },
       {
         "id": "journal",
         "area": "systems",
-        "text": "Keep the system journal across restarts.",
+        "text": "What the system journal holds is lost at every restart. Keep it on disk from now on, and let it take no more than 300 MiB there.",
+        "lessons": ["rhcsa-logs"],
         "checks": [
-          "journal-1"
+          "journal-1",
+          "journal-2"
         ],
         "solution": [
           "sudo mkdir -p /etc/systemd/journald.conf.d",
-          "printf '[Journal]\\nStorage=persistent\\n' | sudo tee /etc/systemd/journald.conf.d/keep.conf",
+          "printf '[Journal]\\nStorage=persistent\\nSystemMaxUse=300M\\n' | sudo tee /etc/systemd/journald.conf.d/keep.conf",
           "sudo systemctl restart systemd-journald",
           "sudo journalctl --flush"
         ]
       },
       {
-        "id": "tuned",
+        "id": "slow",
         "area": "systems",
-        "text": "Make servera use the tuning profile {profile}.",
+        "text": "servera is slow.\n1) One program is taking almost all the processor time and nobody needs it. Stop it for good, also after a restart, and write its name into /root/runaway.txt.\n2) Then set the tuning profile {profile}.",
+        "lessons": ["rhcsa-processes", "rhcsa-services", "rhcsa-tuned"],
         "checks": [
-          "tuned-1"
-        ],
-        "solution": [
-          "sudo systemctl enable --now tuned",
-          "sudo tuned-adm profile {profile}"
-        ]
-      },
-      {
-        "id": "runaway",
-        "area": "systems",
-        "text": "One program is taking almost all the processor time. Stop it, keep it from starting again after a restart, and write its name into /root/runaway.txt.",
-        "checks": [
-          "runaway-1",
-          "runaway-2"
+          "slow-1",
+          "slow-2",
+          "slow-3"
         ],
         "solution": [
           "sudo systemctl disable --now {runaway}",
-          "echo {runaway} | sudo tee /root/runaway.txt"
+          "echo {runaway} | sudo tee /root/runaway.txt",
+          "sudo systemctl enable --now tuned",
+          "sudo tuned-adm profile {profile}"
         ]
       },
       {
         "id": "grep",
         "area": "tools",
         "text": "Save every line of /etc/passwd whose login shell is /sbin/nologin into /root/nologin.txt, and no others.",
+        "lessons": ["rhcsa-grep", "rhcsa-redirection"],
         "checks": [
           "grep-1"
         ],
@@ -1007,6 +1184,7 @@
         "id": "links",
         "area": "tools",
         "text": "Make /root/{keep} a hard link to /etc/hosts, and make /home/student/{loglink} a symbolic link to /var/log.",
+        "lessons": ["rhcsa-links"],
         "checks": [
           "links-1",
           "links-2"
@@ -1020,6 +1198,7 @@
         "id": "page",
         "area": "security",
         "text": "The web server on servera, which listens on port {port}, refuses to show /{page}. Make it serve that page, without switching off any protection. Other machines must be able to reach the web server.",
+        "lessons": ["rocky-selinux", "rocky-denials", "rocky-firewalld"],
         "checks": [
           "page-1",
           "page-2",
@@ -1035,10 +1214,12 @@
       {
         "id": "boolean",
         "area": "security",
-        "text": "A web application on servera must be able to {need}. Allow that, and only that.",
+        "text": "SELinux must let the web server {need}. Allow that for good, and nothing else.",
+        "lessons": ["rocky-selinux", "rocky-denials"],
         "checks": [
           "boolean-1",
-          "boolean-2"
+          "boolean-2",
+          "boolean-3"
         ],
         "solution": [
           "sudo setsebool -P {switch} on"
@@ -1047,13 +1228,15 @@
       {
         "id": "link2",
         "area": "network",
-        "text": "On the second network card, enp2s0, make a connection called {net} with the address 192.168.50.{addr}/24, set by hand, and the DNS server 192.168.50.1. It must come up at every start. Do not change the card you are connected through.",
+        "text": "The second network card of servera, enp2s0, leads to the storage network. Make a connection {net} for it that sets the address 192.168.50.{addr}/24 itself, without asking a DHCP server, and comes up at every start. Names can be looked up at 192.168.50.1 as well. Traffic to other networks keeps going out through enp1s0. You are connected through that card, so leave it alone.",
+        "lessons": ["rhcsa-addresses"],
         "checks": [
           "link2-1",
           "link2-2",
           "link2-3",
           "link2-4",
-          "link2-5"
+          "link2-5",
+          "link2-6"
         ],
         "solution": [
           "sudo nmcli connection add con-name {net} ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{addr}/24 ipv4.dns 192.168.50.1",
@@ -1064,6 +1247,7 @@
         "id": "name",
         "area": "network",
         "text": "Give servera the host name {host}.lab.example. Make the name files.lab.example lead to 172.25.250.11 without changing any DNS server.",
+        "lessons": ["rhcsa-hostnames"],
         "checks": [
           "name-1",
           "name-2"
@@ -1076,54 +1260,66 @@
       {
         "id": "nfs",
         "area": "files",
-        "text": "serverb shares /shares/{share} over NFS. Have it mounted on /mnt/{share} after every restart.",
+        "text": "Everyone on servera should be able to read the folder /shares/{share} of serverb at /mnt/{share}, from every start on. Nobody may change anything in it from servera. serverb is sometimes switched off, and servera must not wait for it when it starts.",
+        "lessons": ["rhcsa-nfs", "rocky-mounts"],
         "checks": [
-          "nfs-1"
+          "nfs-1",
+          "nfs-2",
+          "nfs-3"
         ],
         "solution": [
           "sudo mkdir -p /mnt/{share}",
-          "echo 'serverb:/shares/{share} /mnt/{share} nfs defaults 0 0' | sudo tee -a /etc/fstab",
+          "echo 'serverb:/shares/{share} /mnt/{share} nfs ro,nofail 0 0' | sudo tee -a /etc/fstab",
+          "sudo systemctl daemon-reload",
           "sudo mount -a"
         ]
       },
       {
         "id": "keys",
         "area": "security",
-        "text": "student on servera must be able to log in to student@serverb with a key, asked for no password and no passphrase. student's password on serverb is student.",
+        "text": "A script of {one} will copy files to serverb every evening. Let {one} sign in there as the user student with a key pair of {one}'s own, so that neither a password nor a passphrase is asked for. The password of student on serverb is student.",
+        "lessons": ["rhcsa-ssh-keys"],
         "checks": [
           "keys-1"
         ],
         "solution": [
+          "sudo su - {one}",
           "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519",
           "ssh-copy-id student@serverb",
           "yes",
-          "student"
+          "student",
+          "exit"
         ]
       },
       {
         "id": "script",
         "area": "scripts",
-        "text": "Write /usr/local/bin/check-users. It takes a file with one user name per line and prints, for each name in order, \"NAME: present\" or \"NAME: missing\". /root/names.txt is an example, but any such file must work.",
+        "text": "Write the script /usr/local/bin/{lister}. It is given the name of a group and prints the accounts that /etc/group lists as its members, one on each line and in alphabetical order. For a group that lists nobody it prints nothing. In both cases the exit status is 0.\nIf there is no such group it ends with status 3, and with 2 if it was given no name. It then says what is wrong on standard error only.\nThe groups pilots and hangar are there to try it.",
+        "lessons": ["rhcsa-script-basics", "rhcsa-script-loops"],
         "checks": [
-          "script-1"
+          "script-1",
+          "script-2",
+          "script-3",
+          "script-4"
         ],
         "solution": [
-          "printf '#!/bin/bash\\nfor n in $(cat \"$1\"); do\\n  if id \"$n\" &>/dev/null; then echo \"$n: present\"; else echo \"$n: missing\"; fi\\ndone\\n' | sudo tee /usr/local/bin/check-users",
-          "sudo chmod +x /usr/local/bin/check-users"
+          "printf '#!/bin/bash\\nif [ $# -ne 1 ]; then echo \"use: $0 GROUP\" >&2; exit 2; fi\\nline=$(getent group \"$1\") || { echo \"no group $1\" >&2; exit 3; }\\nfor name in $(echo \"$line\" | cut -d: -f4 | tr , \" \"); do echo \"$name\"; done | sort\\n' | sudo tee /usr/local/bin/{lister}",
+          "sudo chmod +x /usr/local/bin/{lister}"
         ]
       },
       {
         "id": "archive",
         "area": "tools",
-        "text": "Make /root/backup/webapp.{ext}, a tar of /srv/webapp compressed with {kind}. Then restore only the file settings.ini from /root/old-release.tar.xz somewhere under /root/restore.",
+        "text": "Pack the folder /srv/webapp, but not the folder static in it, into the {kind} compressed tar /mnt/{folder}/webapp.{ext}, on the volume you made. The names in the archive start with webapp/, not with srv/.\nThen unpack that archive in the home folder of {one}. All that was unpacked belongs to {one} and to the group {team}.",
+        "lessons": ["rhcsa-archives"],
         "checks": [
           "archive-1",
           "archive-2"
         ],
         "solution": [
-          "sudo mkdir -p /root/backup /root/restore",
-          "sudo tar -c{flag}f /root/backup/webapp.{ext} /srv/webapp",
-          "sudo tar -xf /root/old-release.tar.xz -C /root/restore release/conf/settings.ini"
+          "sudo tar -c{flag}f /mnt/{folder}/webapp.{ext} -C /srv --exclude=webapp/static webapp",
+          "sudo tar -xf /mnt/{folder}/webapp.{ext} -C /home/{one}",
+          "sudo chown -R {one}:{team} /home/{one}/webapp"
         ]
       }
     ]

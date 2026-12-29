@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using VeyraLabs.Api.Exercises;
+using VeyraLabs.Api.Learning;
 using Xunit;
 
 namespace VeyraLabs.Tests;
@@ -35,6 +37,14 @@ public sealed class ExamTests(AppFactory factory) : IClassFixture<AppFactory>
         var weak = track.GetProperty("weak").EnumerateArray().Select(t => t.GetString()!.Split('-')[1]).ToArray();
         var missed = results.Select(t => t.GetProperty("area").GetString()!).Distinct().ToArray();
         Assert.Equal(missed.Take(3), weak);
+    }
+
+    [Fact]
+    public void Every_task_names_lessons_to_read_again_when_it_is_missed()
+    {
+        var tasks = new ExerciseLibrary().BuiltIn.Where(e => e.Exam is not null).SelectMany(e => e.Exam!.Tasks.Select(t => (Name: $"{e.Id} {t.Id}", t.Lessons)));
+        var without = tasks.Where(t => t.Lessons.Length == 0 || t.Lessons.Any(l => LessonLibrary.Find(l) is null)).Select(t => t.Name).ToArray();
+        Assert.True(without.Length == 0, "no lesson, or one that does not exist: " + string.Join(", ", without));
     }
 
     private static async Task<JsonElement> Post(HttpClient client, string path, object body)

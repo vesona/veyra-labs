@@ -66,7 +66,7 @@ function Running({ attempt, busy, handIn }: { attempt: Attempt; busy: boolean; h
       </div>
       <ul className="mt-3 list-disc pl-5 text-sm text-muted">
         <li>{minutes} minutes. The clock keeps running if you close the app.</li>
-        <li>No hints, no lab partner, no lessons. Use <code>man</code> and <code>/usr/share/doc</code>.</li>
+        <li>No hints, no lab partner, no lessons. Use the built-in manuals: <code>man</code> and <code>/usr/share/doc</code>.</li>
         <li>The server is restarted before it is graded. Anything that does not survive that is lost.</li>
         <li>A task counts only when all of it is right.</li>
       </ul>

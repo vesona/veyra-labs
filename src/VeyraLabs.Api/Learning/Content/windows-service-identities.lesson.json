@@ -48,7 +48,7 @@
     {
       "title": "Stored passwords go stale",
       "text": [
-        "When a service or a web application pool runs as a named account, Windows keeps the password with it. If the account's password changes and the stored one does not, the next start fails. The account may then be locked by the repeated attempts.",
+        "When a service or a web application pool runs as a named account, Windows keeps the password with it, because it has to sign the account in with nobody there to type it. If the account's password changes and the stored one does not, the next start fails. The account may then be locked by the repeated attempts.",
         "A named service account also needs the right to **log on as a service**. A named pool account needs **log on as a batch job**, which membership of `IIS_IUSRS` gives."
       ]
     },

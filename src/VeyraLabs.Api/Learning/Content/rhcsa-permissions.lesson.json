@@ -21,7 +21,7 @@
       "walk": [
         {
           "command": "ls -l",
-          "output": "total 12\ndrwxr-xr-x 2 root root 4096 Dec 29 17:33 archive\n-rw-r--r-- 1 root root   23 Dec 29 17:33 hello.sh\n-rw-r--r-- 1 root root   10 Dec 29 17:33 plan.txt",
+          "output": "total 8\ndrwxr-xr-x. 2 root root  6 Dec 29 17:33 archive\n-rw-r--r--. 1 root root 23 Dec 29 17:33 hello.sh\n-rw-r--r--. 1 root root 10 Dec 29 17:33 plan.txt",
           "note": "A folder and two files. `hello.sh` has no `x` yet. The examples here run in a root shell, so that `su NAME` can test as other users."
         }
       ]
@@ -42,12 +42,12 @@
         },
         {
           "command": "chmod u=rw,g=r,o= plan.txt\nchmod g+w,o+r plan.txt\nls -l plan.txt",
-          "output": "-rw-rw-r-- 1 root root 10 Dec 29 17:33 plan.txt",
+          "output": "-rw-rw-r--. 1 root root 10 Dec 29 17:33 plan.txt",
           "note": "`o=` cleared others, then two bits were added."
         },
         {
           "command": "chmod -R u=rwX,g=rX,o= tree\nls -lR tree",
-          "output": "tree:\ntotal 4\ndrwxr-x--- 2 root root 4096 Dec 29 17:33 sub\n\ntree/sub:\ntotal 0\n-rw-r----- 1 root root 0 Dec 29 17:33 f",
+          "output": "tree:\ntotal 0\ndrwxr-x---. 2 root root 15 Dec 29 17:33 sub\n\ntree/sub:\ntotal 0\n-rw-r-----. 1 root root 0 Dec 29 17:33 f",
           "note": "The folder got `x`, the file did not."
         }
       ]
@@ -60,7 +60,7 @@
       "walk": [
         {
           "command": "sudo chown ben:garden plan.txt\nsudo chown :ana plan.txt\nls -l plan.txt",
-          "output": "-rw-r--r-- 1 ben ana 10 Dec 29 17:33 plan.txt",
+          "output": "-rw-rw-r--. 1 ben ana 10 Dec 29 17:33 plan.txt",
           "note": "The second command changed only the group."
         },
         {
@@ -108,7 +108,7 @@
         },
         {
           "command": "rm -f locked\nlsattr locked",
-          "output": "rm: cannot remove 'locked': Operation not permitted\n----i---------e------- locked",
+          "output": "rm: cannot remove 'locked': Operation not permitted\n----i----------------- locked",
           "note": "The `i` attribute, not the mode, is stopping root."
         }
       ]

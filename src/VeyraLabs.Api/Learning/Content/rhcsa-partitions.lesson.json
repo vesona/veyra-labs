@@ -37,7 +37,7 @@
       "walk": [
         {
           "command": "sudo fdisk /dev/vdb",
-          "output": "Device does not contain a recognized partition table.\nCreated a new DOS (MBR) disklabel with disk identifier 0xdf181e38.\n\nCommand (m for help): g\nCreated a new GPT disklabel (GUID: 9F9BA449-94DF-424F-854A-CC4069D16763).\n\nCommand (m for help): n\nPartition number (1-128, default 1): \nFirst sector (2048-10485726, default 2048): \nLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485726, default 10483711): +1G\n\nCreated a new partition 1 of type 'Linux filesystem' and of size 1 GiB.",
+          "output": "Welcome to fdisk (util-linux 2.40.2).\nChanges will remain in memory only, until you decide to write them.\nBe careful before using the write command.\n\nDevice does not contain a recognized partition table.\nCreated a new DOS (MBR) disklabel with disk identifier 0xdf181e38.\n\nCommand (m for help): g\nCreated a new GPT disklabel (GUID: 9F9BA449-94DF-424F-854A-CC4069D16763).\n\nCommand (m for help): n\nPartition number (1-128, default 1): \nFirst sector (2048-10485726, default 2048): \nLast sector, +/-sectors or +/-size{K,M,G,T,P} (2048-10485726, default 10483711): +1G\n\nCreated a new partition 1 of type 'Linux filesystem' and of size 1 GiB.",
           "note": "Note the warning about MBR at the top, and how g replaces it."
         },
         {

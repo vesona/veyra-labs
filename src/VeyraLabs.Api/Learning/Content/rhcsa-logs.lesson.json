@@ -44,9 +44,9 @@
           "note": "No errors since this boot."
         },
         {
-          "command": "sudo logger -p user.warning \"backup drive is almost full\"\nsudo journalctl -n 1",
-          "output": "Dec 29 17:39:35 servera root[2638]: backup drive is almost full",
-          "note": "`logger` writes a message of your own, handy for testing."
+          "command": "logger -p user.warning \"backup drive is almost full\"\njournalctl -p warning -n 1",
+          "output": "Dec 29 17:39:35 servera student[2638]: backup drive is almost full",
+          "note": "`logger` writes a message of your own, handy for testing; its tag is your user name. `-p warning` skips the lines that `sudo` logs about itself."
         }
       ]
     },

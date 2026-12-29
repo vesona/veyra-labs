@@ -34,7 +34,7 @@
       "walk": [
         {
           "command": "tar -cf site.tar site; tar -cjf site.tar.bz2 site; tar -cJf site.tar.xz site\nls -l site.tar*",
-          "output": "-rw-r--r-- 1 student student 20480 Dec 29 17:45 site.tar\n-rw-r--r-- 1 student student  2634 Dec 29 17:45 site.tar.bz2\n-rw-r--r-- 1 student student  4573 Dec 29 17:45 site.tar.gz\n-rw-r--r-- 1 student student  1276 Dec 29 17:45 site.tar.xz",
+          "output": "-rw-r--r--. 1 student student 20480 Dec 29 17:45 site.tar\n-rw-r--r--. 1 student student  2634 Dec 29 17:45 site.tar.bz2\n-rw-r--r--. 1 student student  4573 Dec 29 17:45 site.tar.gz\n-rw-r--r--. 1 student student  1276 Dec 29 17:45 site.tar.xz",
           "note": "The same folder, four ways. Sizes vary with the data."
         },
         {
@@ -106,7 +106,7 @@
       "walk": [
         {
           "command": "cp site/data.txt d.txt; ls -l d.txt; gzip d.txt; ls -l d.txt*",
-          "output": "-rw-r--r-- 1 student student 8893 Dec 29 17:44 d.txt\n-rw-r--r-- 1 student student 4224 Dec 29 17:44 d.txt.gz",
+          "output": "-rw-r--r--. 1 student student 8893 Dec 29 17:44 d.txt\n-rw-r--r--. 1 student student 4224 Dec 29 17:44 d.txt.gz",
           "note": "The original is gone and a smaller `.gz` took its place."
         },
         {
@@ -116,7 +116,7 @@
         },
         {
           "command": "gunzip d.txt.gz; bzip2 d.txt; ls -l d.txt*",
-          "output": "-rw-r--r-- 1 student student 2140 Dec 29 17:44 d.txt.bz2",
+          "output": "-rw-r--r--. 1 student student 2140 Dec 29 17:44 d.txt.bz2",
           "note": "Unpacked, then packed with bzip2."
         },
         {

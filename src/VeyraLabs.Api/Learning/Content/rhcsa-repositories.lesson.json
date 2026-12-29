@@ -38,7 +38,7 @@
       ],
       "walk": [
         {
-          "command": "sudo mount -o loop,ro /tmp/mydvd.iso /mnt/disc\nfindmnt /mnt/disc",
+          "command": "sudo mount -o loop,ro /srv/mydvd.iso /mnt/disc\nfindmnt /mnt/disc",
           "output": "TARGET    SOURCE     FSTYPE  OPTIONS\n/mnt/disc /dev/loop0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8",
           "note": "To keep it after a reboot, keep the image somewhere lasting, not in `/tmp`, and add a line such as: /srv/mydvd.iso /mnt/disc iso9660 loop,ro 0 0"
         },
@@ -96,7 +96,7 @@
       "title": "Red Hat's CDN",
       "text": [
         "On RHEL, packages come from Red Hat's **Content Delivery Network** (CDN) once the system is registered. `sudo subscription-manager register` asks for your Red Hat account (or takes `--org` and `--activationkey`). `subscription-manager status` shows the result, and `sudo subscription-manager repos --list` and `--enable=ID` choose repositories. dnf then works as usual. You do not need to attach a subscription: that command is obsolete.",
-        "Rocky Linux has no registration. It comes with repositories already set up, so practise the `.repo` side here and remember the registration commands. `man subscription-manager` describes them."
+        "Rocky Linux has no registration. It comes with repositories already set up, so practise the `.repo` side here and remember the registration commands. `man subscription-manager` describes them; on Rocky, install the package of that name first to get the page."
       ]
     }
   ],

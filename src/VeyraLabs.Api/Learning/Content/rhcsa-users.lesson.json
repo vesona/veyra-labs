@@ -35,7 +35,7 @@
       "walk": [
         {
           "command": "sudo useradd -c \"Maria Lopez\" maria\nsudo grep maria /etc/passwd /etc/shadow",
-          "output": "/etc/passwd:maria:x:1000:1000:Maria Lopez:/home/maria:/bin/bash\n/etc/shadow:maria:!:20816:0:99999:7:::",
+          "output": "/etc/passwd:maria:x:1001:1001:Maria Lopez:/home/maria:/bin/bash\n/etc/shadow:maria:!:20816:0:99999:7:::",
           "note": "The `!` in shadow means there is no usable password yet. A new account cannot log in with a password until you set one."
         },
         {
@@ -55,7 +55,7 @@
       "walk": [
         {
           "command": "sudo useradd temp1\nsudo userdel temp1\nls -ld /home/temp1",
-          "output": "drwx------ 2 2351 2351 4096 Dec 29 17:32 /home/temp1",
+          "output": "drwx------. 2 2351 2351 62 Dec 29 17:32 /home/temp1",
           "note": "The account is gone. The folder stayed, owned by a bare number."
         }
       ]

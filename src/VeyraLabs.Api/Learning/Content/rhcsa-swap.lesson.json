@@ -79,7 +79,7 @@
     {
       "title": "Priority and removal",
       "text": [
-        "**Priority** decides which swap is used first: a higher number wins. Set it with `swapon -p 5` or with `pri=5` in the options field of fstab. To remove swap, run `swapoff`, delete the fstab line, then delete the partition, volume or file.",
+        "**Priority** decides which swap is used first: a higher number wins. Set it with `swapon -p 5` or with `pri=5` in the options field of fstab. To remove swap, run `swapoff`, delete the fstab line, then delete the partition, volume or file. If `cat /proc/cmdline` shows `resume=` naming that swap, remove it too, with `sudo grubby --update-kernel=ALL --remove-args=\"resume=UUID=...\"`.",
         "Before you remove swap, look in `cat /proc/cmdline`. If `resume=` names it, remove that option with `sudo grubby --update-kernel=ALL --remove-args=\"resume=UUID=...\"`, or the next boot may wait for a device that is gone."
       ]
     }

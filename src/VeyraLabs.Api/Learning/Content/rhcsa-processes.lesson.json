@@ -22,7 +22,7 @@
         {
           "command": "ps -eo pid,ppid,user,ni,pri,%cpu,%mem,comm --sort=-%cpu | head -3",
           "output": "    PID    PPID USER      NI PRI %CPU %MEM COMMAND\n   2392       1 nina       0  19 97.2  0.0 sha1sum\n      1       0 root       0  19  1.2  0.0 systemd",
-          "note": "One program is taking almost a whole CPU."
+          "note": "One program is taking almost a whole CPU. Your own `ps` can show up near the top too; ignore that line."
         },
         {
           "command": "ps aux --sort=-%mem | head -3",
@@ -65,13 +65,13 @@
       "walk": [
         {
           "command": "sudo kill -STOP 2392; ps -o pid,stat,comm -p 2392\nsudo kill -CONT 2392; ps -o pid,stat,comm -p 2392",
-          "output": "    PID STAT COMMAND\n   2392 TN   sha1sum\n    PID STAT COMMAND\n   2392 RN   sha1sum",
-          "note": "`T` is stopped, `R` is running, `N` marks a raised nice value."
+          "output": "    PID STAT COMMAND\n   2392 T    sha1sum\n    PID STAT COMMAND\n   2392 R    sha1sum",
+          "note": "`T` is stopped, `R` is running. An `N` after the letter would mark a raised nice value. `sudo` is needed because the process belongs to another user."
         },
         {
-          "command": "sudo pkill sha1sum\npgrep sha1sum; echo $?",
-          "output": "1",
-          "note": "`pgrep` found nothing, so it printed nothing and returned 1."
+          "command": "sleep 600 &\npkill -u student sleep\npgrep -u student sleep; echo $?",
+          "output": "[1] 2400\n[1]+  Terminated              sleep 600\n1",
+          "note": "A throwaway `sleep`, ended by name. `pgrep` then found nothing, so it printed nothing and returned 1."
         }
       ]
     },
@@ -79,7 +79,7 @@
       "title": "nice and renice",
       "text": [
         "The **nice value** tells the scheduler how willing a process is to give way, from `-20` (highest priority) to `19` (lowest). The default is 0. It matters only when processes compete for CPU.",
-        "`nice -n 10 COMMAND` starts a program with that value. `renice -n 5 -p PID` changes a running one, and `renice -n 5 -u NAME` all of a user's. Ordinary users may only raise the number of their own processes. Root can lower it. In `top`, `NI` is the nice value and `PR` is 20 plus it.",
+        "`nice -n 10 COMMAND` starts a program with that value. `renice -n 5 -p PID` changes a running one, and `renice -n 5 -u NAME` all of a user's. Ordinary users may only raise the number of their own processes. Root can lower it. In `top`, `NI` is the nice value and `PR` is 20 plus it. The `PRI` column of `ps` is counted the other way: a nicer process shows a smaller number.",
         "A nice value lasts as long as the process. To make it permanent for a service, set `Nice=` in the unit."
       ],
       "walk": [
@@ -94,7 +94,7 @@
           "note": "Changed while running."
         },
         {
-          "command": "su nina -c 'renice -n 0 -p 2392'",
+          "command": "sudo -u nina renice -n 0 -p 2392",
           "output": "renice: failed to set priority for 2392 (process ID): Permission denied",
           "note": "The owner cannot take priority back."
         }
@@ -129,7 +129,7 @@
     },
     {
       "id": "first",
-      "prompt": "A runaway script ignores nothing yet and you want it to close its files properly. What do you send first?",
+      "prompt": "A script has run away and you want it to close its files properly. What do you send first?",
       "answer": "TERM with plain kill",
       "wrong": [
         "KILL with kill -9",

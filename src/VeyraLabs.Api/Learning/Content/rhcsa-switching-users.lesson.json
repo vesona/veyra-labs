@@ -52,7 +52,7 @@
         },
         {
           "command": "su - omar -c id",
-          "output": "Password: su: Authentication failure",
+          "output": "Password: \nsu: Authentication failure",
           "note": "The password given did not match."
         }
       ]

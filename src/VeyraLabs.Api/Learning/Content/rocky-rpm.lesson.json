@@ -61,7 +61,7 @@
         },
         {
           "command": "sudo rpm -ivh tree-2.1.0-8.el10.x86_64.rpm",
-          "output": "Verifying...                          ########################################\nPreparing...                          ########################################\nUpdating / installing...\ntree-2.1.0-8.el10                     ########################################",
+          "output": "Verifying...                          ################################# [100%]\nPreparing...                          ################################# [100%]\nUpdating / installing...\n   1:tree-2.1.0-8.el10                ################################# [100%]",
           "note": "-i install, -v verbose, -h the row of hash marks."
         }
       ]
@@ -80,8 +80,8 @@
         },
         {
           "command": "rpm -V openssh-server",
-          "output": "..?......  c /etc/ssh/sshd_config\nmissing   c /etc/ssh/sshd_config.d/40-redhat-crypto-policies.conf (Permission denied)\nmissing   c /etc/ssh/sshd_config.d/50-redhat.conf (Permission denied)\n..?......  c /etc/sysconfig/sshd",
-          "note": "Run without sudo: these are files it may not read, not damage."
+          "output": "S.?....T.  c /etc/ssh/sshd_config\nmissing   c /etc/ssh/sshd_config.d/40-redhat-crypto-policies.conf (Permission denied)\nmissing   c /etc/ssh/sshd_config.d/50-redhat.conf (Permission denied)\n..?......  c /etc/sysconfig/sshd",
+          "note": "Run without sudo: `?` and `Permission denied` mark files it may not read, not damage. The `S` and `T` are the earlier edit."
         }
       ]
     }

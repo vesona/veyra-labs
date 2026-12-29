@@ -20,7 +20,7 @@
       "walk": [
         {
           "command": "echo \"version 1\" > report.txt\nln report.txt hard.txt\nln -s report.txt soft.txt\nls -li",
-          "output": "total 8\n958931 -rw-r--r-- 2 student student 10 Dec 29 17:43 hard.txt\n958931 -rw-r--r-- 2 student student 10 Dec 29 17:43 report.txt\n959072 lrwxrwxrwx 1 student student 10 Dec 29 17:43 soft.txt -> report.txt",
+          "output": "total 8\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 hard.txt\n958931 -rw-r--r--. 2 student student 10 Dec 29 17:43 report.txt\n959072 lrwxrwxrwx. 1 student student 10 Dec 29 17:43 soft.txt -> report.txt",
           "note": "`ln target linkname` makes a hard link, `ln -s` a soft one. `hard.txt` and `report.txt` share one inode. The soft link has its own, starts with `l` and shows where it points."
         }
       ]
@@ -93,7 +93,7 @@
         },
         {
           "command": "rm app/current; ln -s ../data app/current; ls -ld app/current",
-          "output": "lrwxrwxrwx 1 student student 7 Dec 29 17:43 app/current -> ../data",
+          "output": "lrwxrwxrwx. 1 student student 7 Dec 29 17:43 app/current -> ../data",
           "note": "From inside `app`, `../data` is right."
         },
         {
@@ -113,17 +113,17 @@
       "walk": [
         {
           "command": "ln -s /home/student/links/data abs-data\nln -sfn data abs-data; ls -l abs-data",
-          "output": "lrwxrwxrwx 1 student student 4 Dec 29 17:43 abs-data -> data",
+          "output": "lrwxrwxrwx. 1 student student 4 Dec 29 17:43 abs-data -> data",
           "note": "The first command made a link with an absolute target. The second repointed it to the relative `data`."
         },
         {
           "command": "ls -l /etc/system-release",
-          "output": "lrwxrwxrwx 1 root root 13 Nov 10 00:00 /etc/system-release -> rocky-release",
+          "output": "lrwxrwxrwx. 1 root root 13 Nov 10 00:00 /etc/system-release -> rocky-release",
           "note": "The same file under a second name."
         },
         {
           "command": "cp -a soft.txt copy-link; ls -l copy-link\ncp soft.txt copy-file; ls -l copy-file",
-          "output": "lrwxrwxrwx 1 student student 10 Dec 29 17:43 copy-link -> report.txt\n-rw-r--r-- 1 student student 4 Dec 29 17:44 copy-file",
+          "output": "lrwxrwxrwx. 1 student student 10 Dec 29 17:43 copy-link -> report.txt\n-rw-r--r--. 1 student student 4 Dec 29 17:44 copy-file",
           "note": "The first is a link, the second a plain file."
         }
       ]

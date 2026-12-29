@@ -75,7 +75,7 @@
       "title": "Cron is not your shell",
       "text": [
         "A cron job starts with a short `PATH` and without your shell settings. Use full paths, and redirect output to a file if you want to read it. A `%` in the command means a new line to cron, so write `\\%`.",
-        "Without a mail server, output is written to the journal. `journalctl -u crond` or `/var/log/cron` shows what ran and when."
+        "Without a mail server, output is written to the journal. `sudo journalctl -t CROND` or `sudo cat /var/log/cron` shows what ran and when."
       ],
       "walk": [
         {

@@ -138,7 +138,7 @@
       "walk": [
         {
           "command": "vim /etc/hosts",
-          "output": "127.0.0.1       localhost\n172.17.0.3      servera\n\"/etc/hosts\" [readonly] 2L, 39B                               1,1           All",
+          "output": "# Loopback entries; do not change.\n# For historical reasons, localhost precedes localhost.localdomain:\n127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4\n::1         localhost localhost.localdomain localhost6 localhost6.localdomain6\n# See hosts(5) for proper format and other examples:\n# 192.168.1.10 foo.example.org foo\n# 192.168.1.13 bar.example.org bar\n\"/etc/hosts\" [readonly] 7L, 384B                              1,1           All",
           "note": "Opened as an ordinary user. `[readonly]` warns you now, before you type."
         },
         {

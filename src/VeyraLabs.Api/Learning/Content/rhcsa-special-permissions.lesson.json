@@ -20,7 +20,7 @@
       "walk": [
         {
           "command": "ls -ld /usr/bin/passwd /usr/bin/write /tmp",
-          "output": "drwxrwxrwt 1 root root  4096 Dec 29 17:45 /tmp\n-rwsr-xr-x 1 root root 91424 May 15  2026 /usr/bin/passwd\n-rwxr-sr-x 1 root tty  24160 Sep 16 00:00 /usr/bin/write",
+          "output": "drwxrwxrwt. 16 root root  4096 Dec 29 17:45 /tmp\n-rwsr-xr-x.  1 root root 91424 May 15  2026 /usr/bin/passwd\n-rwxr-sr-x.  1 root tty  24160 Sep 16 00:00 /usr/bin/write",
           "note": "One example of each: sticky on `/tmp`, setuid on `passwd`, setgid on `write`."
         }
       ]
@@ -34,17 +34,17 @@
       "walk": [
         {
           "command": "sudo chgrp garden /srv/team\nsudo chmod 2770 /srv/team\nls -ld /srv/team",
-          "output": "drwxrws--- 2 root garden 4096 Dec 29 17:33 /srv/team",
+          "output": "drwxrws---. 2 root garden 6 Dec 29 17:33 /srv/team",
           "note": "The `s` is in the group's execute place."
         },
         {
           "command": "su - ana -c 'touch /srv/team/a.txt; mkdir /srv/team/sub; ls -l /srv/team'",
-          "output": "total 4\n-rw-r----- 1 ana garden    0 Dec 29 17:33 a.txt\ndrwxr-s--- 2 ana garden 4096 Dec 29 17:33 sub",
+          "output": "total 0\n-rw-r-----. 1 ana garden 0 Dec 29 17:33 a.txt\ndrwxr-s---. 2 ana garden 6 Dec 29 17:33 sub",
           "note": "Both belong to `garden`. ana's umask is 027, so the group cannot write `a.txt`."
         },
         {
           "command": "su - ana -c 'umask 007; touch /srv/team/b.txt; ls -l /srv/team/b.txt'",
-          "output": "-rw-rw---- 1 ana garden 0 Dec 29 17:33 /srv/team/b.txt",
+          "output": "-rw-rw----. 1 ana garden 0 Dec 29 17:33 /srv/team/b.txt",
           "note": "With a friendlier umask the team can edit it."
         }
       ]
@@ -57,7 +57,7 @@
       "walk": [
         {
           "command": "su - ben -c 'rm -f /srv/team/a.txt; ls /srv/team'",
-          "output": "b.txt\nsub",
+          "output": "b.txt  sub",
           "note": "Before sticky: ben removed ana's file, although he could not write to it."
         },
         {
@@ -76,12 +76,12 @@
       "walk": [
         {
           "command": "chmod u+s f1; ls -l f1\nchmod u+x f1; ls -l f1",
-          "output": "-rwSr--r-- 1 root root 0 Dec 29 17:33 f1\n-rwsr--r-- 1 root root 0 Dec 29 17:33 f1",
+          "output": "-rwSr--r--. 1 root root 0 Dec 29 17:33 f1\n-rwsr--r--. 1 root root 0 Dec 29 17:33 f1",
           "note": "Capital first, small once execute is there."
         },
         {
           "command": "chmod 0770 /srv/team; ls -ld /srv/team\nchmod g-s /srv/team; ls -ld /srv/team",
-          "output": "drwxrws--- 3 root garden 4096 Dec 29 17:33 /srv/team\ndrwxrwx--- 3 root garden 4096 Dec 29 17:33 /srv/team",
+          "output": "drwxrws---. 3 root garden 43 Dec 29 17:33 /srv/team\ndrwxrwx---. 3 root garden 43 Dec 29 17:33 /srv/team",
           "note": "The number left setgid in place. The symbolic form removed it."
         }
       ]

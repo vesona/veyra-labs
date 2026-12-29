@@ -677,14 +677,14 @@ e Those ranges are not routed on the public internet.
 - 1024
 h 32 bits in all, 24 of them fixed.
 e 8 bits remain, giving 256 addresses, of which 254 can usually be given to hosts.
-= bind-all 3
-? `ss` shows a program listening on `0.0.0.0:8080`. Which connections can reach it?
-+ Connections on every IPv4 address of the machine
-- Connections from the machine itself, and no others
-- No connections until a real address is set, either by hand or by DHCP
-- Only connections made to its IPv6 addresses, never to IPv4 ones
-h Compare it with the loopback address.
-e 0.0.0.0 means all local IPv4 addresses, so a firewall decides who gets through.
+= bind-one 3
+? A server has the addresses `10.0.0.5` and `192.168.1.5`. `ss` shows a program listening on `10.0.0.5:8080`. A client connects to `192.168.1.5:8080`. What happens?
++ It is refused, as nothing listens on that address
+- It works, as both addresses belong to this server
+- It works if the firewall allows port 8080
+- The program moves to the address that was asked for
+h The listening line names one address, not the whole machine.
+e A program that listens on one address takes connections to that address only. `0.0.0.0` would take them on every IPv4 address.
 = ufw 2
 ? On Ubuntu, which command shows the simple firewall's rules?
 + sudo ufw status

@@ -49,7 +49,7 @@
   "checks": [
     {
       "id": "locked",
-      "type": "rhcsa_accounts_locked",
+      "type": "rhcsa_combined_no_login",
       "label": "julia cannot log in with her password",
       "args": {
         "user": "julia"

@@ -35,6 +35,15 @@
       }
     },
     {
+      "id": "others",
+      "type": "rhcsa_software_others_kept",
+      "label": "The other packages were left as they were",
+      "args": {
+        "name": "expat"
+      },
+      "collateral": true
+    },
+    {
       "id": "ssh",
       "type": "rhcsa_software_installed",
       "label": "The SSH server is still installed",

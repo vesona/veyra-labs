@@ -62,6 +62,15 @@
       }
     },
     {
+      "id": "everyone",
+      "type": "rhcsa_accounts_sudo_group",
+      "label": "Any member of sysops, not only rafael, may run anything without a password",
+      "args": {
+        "group": "sysops",
+        "command": "/usr/bin/bash"
+      }
+    },
+    {
       "id": "other",
       "type": "rhcsa_accounts_sudo",
       "label": "ines did not get sudo rights",
@@ -75,7 +84,10 @@
     {
       "id": "sudoers",
       "type": "rhcsa_accounts_sudoers",
-      "label": "The sudo rules have no mistakes and safe file permissions",
+      "label": "The sudo rules have no mistakes and safe file permissions, and /etc/sudoers is unchanged",
+      "args": {
+        "main": "unchanged"
+      },
       "collateral": true
     }
   ],

@@ -1,0 +1,83 @@
+{
+  "id": "rhcsa-software-queries",
+  "os": "rocky",
+  "version": 1,
+  "title": "Questions about installed packages",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "rpm",
+    "packages",
+    "dnf"
+  ],
+  "ticket": "An auditor wants two files. Put the list of configuration files of the chrony package in /root/chrony-configs.txt, one path per line. Put the name of the package that owns /usr/sbin/sshd in /root/sshd-owner.txt.",
+  "operations": [
+    {
+      "op": "rhcsa_server",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "configs",
+      "type": "rhcsa_software_saved",
+      "label": "/root/chrony-configs.txt lists the configuration files of chrony",
+      "args": {
+        "path": "/root/chrony-configs.txt",
+        "query": "config",
+        "name": "chrony"
+      }
+    },
+    {
+      "id": "owner",
+      "type": "rhcsa_software_saved",
+      "label": "/root/sshd-owner.txt names the package that owns sshd",
+      "args": {
+        "path": "/root/sshd-owner.txt",
+        "query": "owner",
+        "name": "openssh-server"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_software_installed",
+      "label": "The SSH server is still installed",
+      "args": {
+        "name": "openssh-server"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Ask rpm about an installed package"
+  ],
+  "hints": [
+    "The package database on the server can answer both questions without the internet.",
+    "rpm -q has extra letters for configuration files and for the owner of a file.",
+    "-c lists configuration files and -f finds the owner. Only root can write in /root.",
+    "rpm -qc chrony | sudo tee /root/chrony-configs.txt, and the same with rpm -qf /usr/sbin/sshd."
+  ],
+  "rootCause": "The information is in the rpm database of the server.",
+  "takeaways": [
+    "rpm -qc, -ql, -qd and -qf answer most questions about a package.",
+    "A redirection into /root needs a root shell or sudo tee.",
+    "Prove it: how do you know the files say what rpm says? cat both files and compare with rpm -qc chrony and rpm -qf /usr/sbin/sshd."
+  ],
+  "cause": "The information had not been collected",
+  "causeOthers": [
+    "The rpm database was damaged",
+    "chrony was not installed",
+    "The auditor had no account"
+  ],
+  "solution": [
+    "rpm -qc chrony | sudo tee /root/chrony-configs.txt",
+    "rpm -qf /usr/sbin/sshd | sudo tee /root/sshd-owner.txt"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "rhcsa-software-update",
+  "os": "rocky",
+  "version": 1,
+  "title": "Bring one package up to date",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "dnf",
+    "updates"
+  ],
+  "ticket": "The security team says expat on servera is out of date. Update it to the newest version the repositories offer. Leave the other packages for the maintenance window.",
+  "operations": [
+    {
+      "op": "rhcsa_software_older",
+      "args": {
+        "name": "expat"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "expat",
+      "type": "rhcsa_software_current",
+      "label": "expat is at the newest version",
+      "args": {
+        "name": "expat"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_software_installed",
+      "label": "The SSH server is still installed",
+      "args": {
+        "name": "openssh-server"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Check for updates and update one package"
+  ],
+  "hints": [
+    "First see what has a newer version.",
+    "dnf check-update lists the newer versions without changing anything.",
+    "dnf update takes package names. Without a name it updates everything.",
+    "sudo dnf update expat"
+  ],
+  "rootCause": "An older version of expat was installed.",
+  "takeaways": [
+    "dnf check-update shows what is waiting and returns 100 when there is something.",
+    "dnf history shows what a command changed, and history undo takes it back.",
+    "Prove it: how do you know only that one package changed? dnf check-update expat, and dnf history info last."
+  ],
+  "cause": "An installed package was older than the one in the repositories",
+  "causeOthers": [
+    "The repository was disabled",
+    "The package was missing",
+    "The server clock was wrong"
+  ],
+  "solution": [
+    "sudo dnf update -y expat"
+  ]
+}

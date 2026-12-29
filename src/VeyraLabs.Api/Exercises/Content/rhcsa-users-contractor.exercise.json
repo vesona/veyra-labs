@@ -1,0 +1,101 @@
+{
+  "id": "rhcsa-users-contractor",
+  "os": "rocky",
+  "version": 1,
+  "title": "A contractor for a few months",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 12,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "password aging",
+    "user accounts"
+  ],
+  "ticket": "Create an account lena for a contractor. Her first password is {password}, and she has to choose her own the first time she logs in. The account must stop working on {date}.",
+  "variables": {
+    "password": [
+      "First-Day-311",
+      "Welcome-Aboard-52",
+      "Start-Here-904"
+    ],
+    "date": [
+      "2027-06-30",
+      "2027-09-30",
+      "2027-12-15"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "account",
+      "type": "rhcsa_accounts_account",
+      "label": "The account lena exists",
+      "args": {
+        "name": "lena"
+      }
+    },
+    {
+      "id": "password",
+      "type": "rhcsa_accounts_password",
+      "label": "The first password is set",
+      "args": {
+        "user": "lena",
+        "password": "{password}"
+      }
+    },
+    {
+      "id": "expires",
+      "type": "rhcsa_accounts_expires",
+      "label": "The account ends on {date}",
+      "args": {
+        "user": "lena",
+        "date": "{date}"
+      }
+    },
+    {
+      "id": "change",
+      "type": "rhcsa_accounts_mustchange",
+      "label": "She must change the password at the first login",
+      "args": {
+        "user": "lena"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Set an account's end date",
+    "Force a password change at the next login"
+  ],
+  "hints": [
+    "Account expiry and password expiry are two different things. Both are kept in /etc/shadow.",
+    "Look at chage --help. One option sets when the account ends, another sets the date of the last password change.",
+    "chage -E sets the end date. A last-change date of 0 (chage -d 0) forces a change. Set the password first, because setting it updates that date.",
+    "sudo useradd lena; echo {password} | sudo passwd --stdin lena; sudo chage -E {date} -d 0 lena"
+  ],
+  "rootCause": "The account did not exist yet.",
+  "takeaways": [
+    "chage -E ends the account; chage -d 0 only forces a new password.",
+    "Set the password before forcing the change.",
+    "Prove it: how do you know both rules are stored for good? chage -l lena, and getent shadow lena."
+  ],
+  "cause": "The account had never been created",
+  "causeOthers": [
+    "The password had already expired",
+    "The account was locked",
+    "The shell refused logins"
+  ],
+  "solution": [
+    "sudo useradd lena",
+    "echo {password} | sudo passwd --stdin lena",
+    "sudo chage -E {date} -d 0 lena"
+  ]
+}

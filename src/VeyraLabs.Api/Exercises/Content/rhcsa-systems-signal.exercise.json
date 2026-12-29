@@ -1,0 +1,83 @@
+{
+  "id": "rhcsa-systems-signal",
+  "os": "rocky",
+  "version": 1,
+  "title": "Ask the daemon for its report",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "processes",
+    "signals"
+  ],
+  "ticket": "The {name} service is running and must not be restarted. We need its status report now. Its own script in /usr/local/bin says how to ask for one. Please get the report written.",
+  "variables": {
+    "name": [
+      "ledgerd",
+      "stockd",
+      "billingd"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_system_program",
+      "args": {
+        "name": "{name}",
+        "kind": "signal"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "report",
+      "type": "rhcsa_system_file_has",
+      "label": "The status report has been written",
+      "args": {
+        "path": "/var/lib/{name}/report.txt",
+        "text": "status-report"
+      }
+    },
+    {
+      "id": "running",
+      "type": "rhcsa_system_unit_on",
+      "label": "{name} is still running and starts at boot",
+      "args": {
+        "unit": "{name}.service"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Send a chosen signal to a process",
+    "Read a script to learn how a program reacts to signals"
+  ],
+  "hints": [
+    "A running program can be told things without restarting it.",
+    "cat /usr/local/bin/{name} says which signal it waits for. pgrep or systemctl status finds its process.",
+    "It wants SIGUSR1. kill and pkill can send any signal, not only the one that ends a process.",
+    "sudo pkill -USR1 -f /usr/local/bin/{name}"
+  ],
+  "rootCause": "The program writes its report only when it receives SIGUSR1.",
+  "takeaways": [
+    "kill sends a signal, and not every signal ends a process.",
+    "pkill -f matches the whole command line, which helps with scripts.",
+    "Prove it: how do you know the report is new and the service never stopped? ls -l the report, and systemctl status for the time it started."
+  ],
+  "cause": "The report is written only when the program receives a certain signal",
+  "causeOthers": [
+    "The report folder was not writable for the service",
+    "The service was stopped and had to be started again",
+    "A timer that should write the report was disabled"
+  ],
+  "solution": [
+    "cat /usr/local/bin/{name}",
+    "sudo pkill -USR1 -f /usr/local/bin/{name}",
+    "sudo cat /var/lib/{name}/report.txt"
+  ]
+}

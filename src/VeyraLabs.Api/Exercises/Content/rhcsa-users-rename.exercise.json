@@ -1,0 +1,130 @@
+{
+  "id": "rhcsa-users-rename",
+  "os": "rocky",
+  "version": 1,
+  "title": "Change a login name without losing anything",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "user accounts",
+    "groups"
+  ],
+  "ticket": "The user with the login pat now wants to be called patricia. Give her the login name patricia, the home folder /home/patricia with all her files in it, and the user ID 2600. Also add her to the group docs, without taking away any group she is already in.",
+  "operations": [
+    {
+      "op": "rhcsa_accounts_group",
+      "args": {
+        "name": "finance"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_group",
+      "args": {
+        "name": "docs"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "pat",
+        "groups": "finance",
+        "password": "Amber-Field-42"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_homefile",
+      "args": {
+        "user": "pat",
+        "file": "budget.txt"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "account",
+      "type": "rhcsa_accounts_account",
+      "label": "patricia has user ID 2600 and the home /home/patricia",
+      "args": {
+        "name": "patricia",
+        "uid": "2600",
+        "home": "/home/patricia"
+      }
+    },
+    {
+      "id": "old",
+      "type": "rhcsa_accounts_absent",
+      "label": "The login pat is gone",
+      "args": {
+        "user": "pat"
+      }
+    },
+    {
+      "id": "files",
+      "type": "rhcsa_accounts_file",
+      "label": "Her files moved with her",
+      "args": {
+        "path": "/home/patricia/budget.txt",
+        "owner": "patricia"
+      }
+    },
+    {
+      "id": "docs",
+      "type": "rhcsa_accounts_member",
+      "label": "She is in docs",
+      "args": {
+        "user": "patricia",
+        "group": "docs"
+      }
+    },
+    {
+      "id": "finance",
+      "type": "rhcsa_accounts_member",
+      "label": "She is still in finance",
+      "args": {
+        "user": "patricia",
+        "group": "finance"
+      }
+    },
+    {
+      "id": "password",
+      "type": "rhcsa_accounts_password",
+      "label": "Her password is unchanged",
+      "args": {
+        "user": "patricia",
+        "password": "Amber-Field-42"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Rename an account and move its home",
+    "Add a group without losing the others"
+  ],
+  "hints": [
+    "One command can change the name, the ID, the home folder and the groups of an existing account.",
+    "Read usermod --help. Some options only do what you mean together with another one.",
+    "-l renames, -d with -m moves the home, -u sets the ID, and -aG adds groups without removing the rest.",
+    "sudo usermod -l patricia -d /home/patricia -m -u 2600 -aG docs pat"
+  ],
+  "rootCause": "The account still had its old name, home and ID.",
+  "takeaways": [
+    "-G without -a replaces all supplementary groups.",
+    "-d without -m changes the path but leaves the files where they were.",
+    "Prove it: how do you know nothing was lost? id patricia, getent passwd patricia, ls -l /home/patricia, and su - patricia."
+  ],
+  "cause": "The account still had its old name, home and ID",
+  "causeOthers": [
+    "The group did not exist",
+    "The files belonged to root",
+    "The account was locked"
+  ],
+  "solution": [
+    "sudo usermod -l patricia -d /home/patricia -m -u 2600 -aG docs pat"
+  ]
+}

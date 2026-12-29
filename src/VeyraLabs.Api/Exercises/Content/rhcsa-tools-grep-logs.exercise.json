@@ -1,0 +1,69 @@
+{
+  "id": "rhcsa-tools-grep-logs",
+  "os": "rocky",
+  "version": 1,
+  "title": "Pull the right lines out of a log",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands"
+  ],
+  "skills": [
+    "grep",
+    "regular expressions"
+  ],
+  "ticket": "The orders team wants three things from servera. 1) Every line of /var/log/orders/app.log whose level (the third column) is ERROR or CRITICAL, in order, in errors.log in student's home folder. 2) The lines of /etc/orders/orders.conf that are neither empty nor comments, in settings.txt there. 3) The number of log lines that mention the user jdoe, written in any case, as just a number in jdoe-count.txt there.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_log"
+    }
+  ],
+  "checks": [
+    {
+      "id": "errors",
+      "type": "rhcsa_tools_error_lines",
+      "label": "errors.log has exactly the ERROR and CRITICAL entries"
+    },
+    {
+      "id": "settings",
+      "type": "rhcsa_tools_setting_lines",
+      "label": "settings.txt has the settings without comments or blank lines"
+    },
+    {
+      "id": "count",
+      "type": "rhcsa_tools_user_count",
+      "label": "jdoe-count.txt holds the right number"
+    }
+  ],
+  "learningObjectives": [
+    "Match by position in a line, not just by a word",
+    "Drop comments and blank lines",
+    "Count matches"
+  ],
+  "hints": [
+    "Look at the log first: the words ERROR and CRITICAL also appear inside some messages that are not errors.",
+    "A regular expression can fix the position: ^ is the start of the line. -E allows (one|other). -v turns a match round.",
+    "^ means start, $ means end, so ^$ is an empty line. -i ignores case and -c counts.",
+    "grep -E \"^[^ ]+ [^ ]+ (ERROR|CRITICAL)\" ... ; grep -Ev \"^(#|$)\" ... ; grep -ic jdoe ..."
+  ],
+  "rootCause": "A plain word search also matches messages that merely mention the word, so the pattern has to say where the word stands.",
+  "takeaways": [
+    "Anchor patterns with ^ and $ when position matters.",
+    "grep -Ev \"^(#|$)\" shows the settings that are in effect.",
+    "Prove it: how do you know nothing is missing or extra? cat each file and count with wc -l against grep -c on the source."
+  ],
+  "cause": "A search for a word alone matched lines of the wrong level",
+  "causeOthers": [
+    "The log was rotated before it could be read",
+    "grep cannot search for two words",
+    "The settings file was binary"
+  ],
+  "solution": [
+    "grep -E \"^[^ ]+ [^ ]+ (ERROR|CRITICAL) \" /var/log/orders/app.log > ~/errors.log",
+    "grep -Ev \"^(#|$)\" /etc/orders/orders.conf > ~/settings.txt",
+    "grep -ic jdoe /var/log/orders/app.log > ~/jdoe-count.txt"
+  ]
+}

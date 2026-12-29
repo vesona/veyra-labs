@@ -1,0 +1,104 @@
+{
+  "id": "rhcsa-deploy-cron",
+  "os": "rocky",
+  "version": 1,
+  "title": "A report every working night",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "cron",
+    "scheduling"
+  ],
+  "ticket": "Run the script /usr/local/bin/{name} as {user} at 02:30, Monday to Friday. Keep the jobs {user} already has.",
+  "variables": {
+    "user": [
+      "nora",
+      "felix",
+      "priya"
+    ],
+    "name": [
+      "disk-report",
+      "db-dump",
+      "purge-cache"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_system_user",
+      "args": {
+        "name": "{user}"
+      }
+    },
+    {
+      "op": "rhcsa_system_crontab",
+      "args": {
+        "user": "{user}"
+      }
+    },
+    {
+      "op": "rhcsa_system_script",
+      "args": {
+        "name": "{name}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "job",
+      "type": "rhcsa_system_cron",
+      "label": "The script runs as {user} at 02:30 on weekdays, and only then",
+      "args": {
+        "user": "{user}",
+        "path": "/usr/local/bin/{name}",
+        "minute": "30",
+        "hour": "2",
+        "days": "1-5"
+      }
+    },
+    {
+      "id": "kept",
+      "type": "rhcsa_system_cron_line",
+      "label": "{user}'s cleanup job is still there",
+      "args": {
+        "user": "{user}",
+        "path": "/usr/bin/find"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Write a crontab line",
+    "Edit another user's crontab"
+  ],
+  "hints": [
+    "cron is the tool for work that repeats on a timetable.",
+    "sudo crontab -u {user} -e edits that user's table. The five fields are minute, hour, day of month, month and day of week.",
+    "Monday to Friday is 1-5 in the last field.",
+    "Add this line with sudo crontab -u {user} -e: 30 2 * * 1-5 /usr/local/bin/{name}"
+  ],
+  "rootCause": "No job had been scheduled for the script.",
+  "takeaways": [
+    "The five fields are minute, hour, day of month, month, day of week.",
+    "crontab -u USER needs root.",
+    "Prove it: how do you know it will run after a restart? sudo crontab -u USER -l, and systemctl is-enabled crond."
+  ],
+  "cause": "No scheduled job existed for the script",
+  "causeOthers": [
+    "The cron service had been stopped on the server",
+    "The user was listed in /etc/cron.deny",
+    "The script had a mistake in its first line"
+  ],
+  "solution": [
+    "sudo crontab -u {user} -l > /tmp/jobs",
+    "echo '30 2 * * 1-5 /usr/local/bin/{name}' >> /tmp/jobs",
+    "sudo crontab -u {user} /tmp/jobs",
+    "sudo crontab -u {user} -l"
+  ]
+}

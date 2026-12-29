@@ -1,0 +1,56 @@
+{
+  "id": "rhcsa-scripts-sysreport",
+  "os": "rocky",
+  "version": 1,
+  "title": "A report made from command output",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands"
+  ],
+  "skills": [
+    "shell scripts",
+    "command substitution"
+  ],
+  "ticket": "Write /usr/local/bin/sysreport. Each run replaces /root/sysreport.txt with three lines: \"host: NAME\" (the host name), \"shells: N\" (how many accounts in /etc/passwd have a shell ending in bash) and \"confs: N\" (how many files directly in /etc end in .conf). The values must be worked out at each run.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_plain"
+    }
+  ],
+  "checks": [
+    {
+      "id": "report",
+      "type": "rhcsa_tools_sys_report",
+      "label": "The report is right, also after the system has changed"
+    }
+  ],
+  "learningObjectives": [
+    "Put the output of commands into text",
+    "Count with grep, find and wc"
+  ],
+  "hints": [
+    "Each line is some fixed text followed by the result of a command.",
+    "$(command) is replaced by what the command prints.",
+    "hostname gives the name, grep -c counts matching lines, find /etc -maxdepth 1 lists what is directly there. Use > for the first line and >> for the rest.",
+    "echo \"host: $(hostname)\" > /root/sysreport.txt ; then grep -c \"bash$\" /etc/passwd and find /etc -maxdepth 1 -name \"*.conf\" | wc -l"
+  ],
+  "rootCause": "Command substitution puts live values into the report.",
+  "takeaways": [
+    "Never write today's numbers into a script that must run again.",
+    "Prove it: how do you know nothing is written in by hand? Add a .conf file in /etc, run the script again, and compare."
+  ],
+  "cause": "A script needed to use what commands print",
+  "causeOthers": [
+    "/etc/passwd can only be read by root",
+    "The report file was locked",
+    "wc cannot read from a pipe"
+  ],
+  "solution": [
+    "printf '#!/bin/bash\\n{\\necho \"host: $(hostname)\"\\necho \"shells: $(grep -c \"bash$\" /etc/passwd)\"\\necho \"confs: $(find /etc -maxdepth 1 -name \"*.conf\" ! -type d | wc -l)\"\\n} > /root/sysreport.txt\\n' | sudo tee /usr/local/bin/sysreport",
+    "sudo chmod +x /usr/local/bin/sysreport"
+  ]
+}

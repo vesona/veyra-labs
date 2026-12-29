@@ -1,0 +1,149 @@
+{
+  "id": "rhcsa-users-defaults",
+  "os": "rocky",
+  "version": 1,
+  "title": "New rules for every new account",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "password aging",
+    "default settings"
+  ],
+  "ticket": "From now on, every new account must get these rules: the password lasts at most {max} days, can only be changed again after 1 day, and users are warned 14 days before it expires. Every new home folder must also contain a file called SECURITY.txt. Then create the account hana to prove it works. Existing accounts are not to be changed.",
+  "variables": {
+    "max": [
+      "60",
+      "90",
+      "120"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "maxd",
+      "type": "rhcsa_accounts_logindefs",
+      "label": "New passwords last at most {max} days",
+      "args": {
+        "key": "PASS_MAX_DAYS",
+        "value": "{max}"
+      }
+    },
+    {
+      "id": "mind",
+      "type": "rhcsa_accounts_logindefs",
+      "label": "New passwords cannot be changed for 1 day",
+      "args": {
+        "key": "PASS_MIN_DAYS",
+        "value": "1"
+      }
+    },
+    {
+      "id": "warnd",
+      "type": "rhcsa_accounts_logindefs",
+      "label": "New users are warned 14 days before",
+      "args": {
+        "key": "PASS_WARN_AGE",
+        "value": "14"
+      }
+    },
+    {
+      "id": "skel",
+      "type": "rhcsa_accounts_file",
+      "label": "The skeleton folder has SECURITY.txt",
+      "args": {
+        "path": "/etc/skel/SECURITY.txt"
+      }
+    },
+    {
+      "id": "max",
+      "type": "rhcsa_accounts_aging",
+      "label": "hana got the maximum of {max} days",
+      "args": {
+        "user": "hana",
+        "field": "max",
+        "value": "{max}"
+      }
+    },
+    {
+      "id": "min",
+      "type": "rhcsa_accounts_aging",
+      "label": "hana got the minimum of 1 day",
+      "args": {
+        "user": "hana",
+        "field": "min",
+        "value": "1"
+      }
+    },
+    {
+      "id": "warn",
+      "type": "rhcsa_accounts_aging",
+      "label": "hana got the warning of 14 days",
+      "args": {
+        "user": "hana",
+        "field": "warn",
+        "value": "14"
+      }
+    },
+    {
+      "id": "home",
+      "type": "rhcsa_accounts_file",
+      "label": "hana's home has SECURITY.txt",
+      "args": {
+        "path": "/home/hana/SECURITY.txt",
+        "owner": "hana"
+      }
+    },
+    {
+      "id": "old",
+      "type": "rhcsa_accounts_aging",
+      "label": "The existing account student is unchanged",
+      "args": {
+        "user": "student",
+        "field": "max",
+        "value": "99999"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Change the defaults for new accounts",
+    "Put files in every new home folder"
+  ],
+  "hints": [
+    "The defaults for new accounts are settings in files, not options you give each time. The order matters.",
+    "Look at /etc/login.defs for password aging, and at the folder /etc/skel.",
+    "Edit the three PASS_ settings in /etc/login.defs and put the file in /etc/skel before you create hana.",
+    "Set PASS_MAX_DAYS {max}, PASS_MIN_DAYS 1, PASS_WARN_AGE 14 in /etc/login.defs; sudo touch /etc/skel/SECURITY.txt; sudo useradd hana"
+  ],
+  "rootCause": "The defaults still allowed passwords that never expire.",
+  "takeaways": [
+    "login.defs and /etc/skel only affect accounts made afterwards.",
+    "Use chage to change accounts that already exist.",
+    "Prove it: how do you know the next account gets the rules too? grep PASS_ /etc/login.defs, ls -a /etc/skel, then chage -l hana and ls -a /home/hana."
+  ],
+  "cause": "The system defaults for new accounts had never been set",
+  "causeOthers": [
+    "Existing accounts needed chage",
+    "The skeleton folder was not readable",
+    "useradd was told not to make homes"
+  ],
+  "solution": [
+    "sudo sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS {max}/' /etc/login.defs",
+    "sudo sed -i 's/^PASS_MIN_DAYS.*/PASS_MIN_DAYS 1/' /etc/login.defs",
+    "sudo sed -i 's/^PASS_WARN_AGE.*/PASS_WARN_AGE 14/' /etc/login.defs",
+    "sudo touch /etc/skel/SECURITY.txt",
+    "sudo useradd hana"
+  ]
+}

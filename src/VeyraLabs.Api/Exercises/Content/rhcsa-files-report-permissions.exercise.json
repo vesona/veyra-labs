@@ -1,0 +1,65 @@
+{
+  "id": "rhcsa-files-report-permissions",
+  "os": "rocky",
+  "version": 1,
+  "title": "The nightly report cannot run",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands"
+  ],
+  "skills": [
+    "permissions",
+    "troubleshooting"
+  ],
+  "ticket": "The user reporter runs /opt/reports/collect.sh every night, and it fails. Make it run as reporter. /etc/reports/db.conf holds a password: only root and the group reporter may read it. Do not make anything writable by everyone.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_broken_report"
+    }
+  ],
+  "checks": [
+    {
+      "id": "runs",
+      "type": "rhcsa_tools_report_runs",
+      "label": "reporter can run the script and it writes the report"
+    },
+    {
+      "id": "safe",
+      "type": "rhcsa_tools_report_safe",
+      "label": "The password file stays private and nothing is world-writable",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Follow a permission problem from the path to the file",
+    "Give one account exactly the access it needs"
+  ],
+  "hints": [
+    "Run it as that user and read the first error. Fix it, then run it again.",
+    "su - reporter -c /opt/reports/collect.sh shows the errors. namei -l shows the permissions of every folder on a path.",
+    "A user needs x on every folder on the way, r and x on a script, r on a file it reads and w on the folder it writes into.",
+    "Open /opt/reports (755) and the script (755), give db.conf to group reporter with 640, and give /var/lib/reports to reporter."
+  ],
+  "rootCause": "A closed folder, a script without execute permission, a private config and an output folder owned by root each stopped the run.",
+  "takeaways": [
+    "Fix the cause with owner and group before widening the bits for others.",
+    "chmod 777 is never the answer.",
+    "Prove it: how do you know it works for the account that runs it at night? runuser -u reporter for the script, and namei -l on each path."
+  ],
+  "cause": "Several permissions along the way shut the reporter account out",
+  "causeOthers": [
+    "The script had a syntax error",
+    "The reporter account was locked",
+    "SELinux blocked the script"
+  ],
+  "solution": [
+    "sudo chmod 755 /opt/reports /opt/reports/collect.sh",
+    "sudo chgrp reporter /etc/reports/db.conf",
+    "sudo chmod 640 /etc/reports/db.conf",
+    "sudo chown reporter /var/lib/reports"
+  ]
+}

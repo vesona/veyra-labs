@@ -1,0 +1,76 @@
+{
+  "id": "rhcsa-files-team-folder",
+  "os": "rocky",
+  "version": 1,
+  "title": "A folder the editors share",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands"
+  ],
+  "skills": [
+    "permissions",
+    "groups"
+  ],
+  "ticket": "amira and bogdan need to work together on servera. Create the group editors with both of them, and a folder /srv/editors owned by root and that group. Members can create and read files there, new files belong to editors automatically, nobody else gets in, and one member must not be able to delete another's files.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_team"
+    }
+  ],
+  "checks": [
+    {
+      "id": "group",
+      "type": "rhcsa_tools_team_group",
+      "label": "Both are in the group editors"
+    },
+    {
+      "id": "folder",
+      "type": "rhcsa_tools_team_folder",
+      "label": "/srv/editors has the right owner, group and permissions"
+    },
+    {
+      "id": "works",
+      "type": "rhcsa_tools_team_works",
+      "label": "Members share files that belong to editors, and others are kept out"
+    },
+    {
+      "id": "sticky",
+      "type": "rhcsa_tools_team_sticky",
+      "label": "One member cannot delete another's file"
+    }
+  ],
+  "learningObjectives": [
+    "Build a setgid shared folder",
+    "Protect files from deletion with the sticky bit"
+  ],
+  "hints": [
+    "Ordinary rwx bits say who gets in. Two special bits handle the group of new files and who may delete.",
+    "setgid on a folder gives new files its group. The sticky bit lets only the owner of a file delete it.",
+    "In a four-digit mode the first digit is 2 for setgid and 1 for sticky; add them.",
+    "sudo groupadd editors ; sudo usermod -aG editors amira (and bogdan) ; sudo mkdir /srv/editors ; sudo chgrp editors /srv/editors ; sudo chmod 3770 /srv/editors"
+  ],
+  "rootCause": "A shared folder needs group write, setgid for the group of new files, nothing for others, and the sticky bit.",
+  "takeaways": [
+    "usermod -aG adds a group; without -a it replaces them all.",
+    "Test as the users themselves with su - NAME.",
+    "Prove it: how do you know the folder behaves for the people who use it? ls -ld /srv/editors, then create and delete files as each member and try as someone else."
+  ],
+  "cause": "The shared folder needed setgid and the sticky bit",
+  "causeOthers": [
+    "The users needed sudo rights",
+    "The folder had to be owned by one of the two users",
+    "umask had to be changed for root"
+  ],
+  "solution": [
+    "sudo groupadd editors",
+    "sudo usermod -aG editors amira",
+    "sudo usermod -aG editors bogdan",
+    "sudo mkdir /srv/editors",
+    "sudo chgrp editors /srv/editors",
+    "sudo chmod 3770 /srv/editors"
+  ]
+}

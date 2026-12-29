@@ -1,0 +1,78 @@
+{
+  "id": "rhcsa-software-find-command",
+  "os": "rocky",
+  "version": 1,
+  "title": "Two commands are missing",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "dnf",
+    "packages"
+  ],
+  "ticket": "A script on servera needs the commands dig and lsof, and the server has neither. Find out which packages bring them and install those.",
+  "operations": [
+    {
+      "op": "rhcsa_server",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "dig",
+      "type": "rhcsa_software_installed",
+      "label": "The package with dig is installed",
+      "args": {
+        "name": "bind-utils"
+      }
+    },
+    {
+      "id": "lsof",
+      "type": "rhcsa_software_installed",
+      "label": "The package with lsof is installed",
+      "args": {
+        "name": "lsof"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_software_installed",
+      "label": "The SSH server is still installed",
+      "args": {
+        "name": "openssh-server"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Find the package that provides a command"
+  ],
+  "hints": [
+    "The package is not always named after the command.",
+    "dnf can tell you which package holds a file.",
+    "Try dnf provides with the full path, such as /usr/bin/dig.",
+    "dnf provides /usr/bin/dig /usr/bin/lsof, then install what it names."
+  ],
+  "rootCause": "The packages that provide the two commands were not installed.",
+  "takeaways": [
+    "dnf provides finds the package behind a command or file.",
+    "A wildcard such as */dig works when you do not know the folder.",
+    "Prove it: how do you know the commands are really there now? command -v dig lsof, and rpm -qf on what it prints."
+  ],
+  "cause": "The packages that provide the commands were not installed",
+  "causeOthers": [
+    "The PATH of the user was wrong",
+    "The commands were not executable",
+    "The commands were removed by a restart"
+  ],
+  "solution": [
+    "sudo dnf provides /usr/bin/dig",
+    "sudo dnf install -y /usr/bin/dig /usr/bin/lsof"
+  ]
+}

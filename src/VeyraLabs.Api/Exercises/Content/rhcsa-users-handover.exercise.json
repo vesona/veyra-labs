@@ -1,0 +1,207 @@
+{
+  "id": "rhcsa-users-handover",
+  "os": "rocky",
+  "version": 1,
+  "title": "Hand a nightly job to a colleague",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 30,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "user accounts",
+    "groups",
+    "permissions",
+    "cron"
+  ],
+  "ticket": "priya has moved to another team and daniel takes over her release report. Make sure that: daniel is also in the group releases and loses none of his other groups; the folder /srv/releases belongs to root and the group releases, members can create files in it that belong to releases, and others cannot get in; the script /usr/local/bin/release-report, which priya's crontab runs at 01:30 Monday to Friday, runs as daniel at those times instead and keeps adding to /srv/releases/release.log without losing its history; priya cannot log in, but her account stays.",
+  "operations": [
+    {
+      "op": "rhcsa_accounts_group",
+      "args": {
+        "name": "releases"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_group",
+      "args": {
+        "name": "finance"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "priya",
+        "groups": "releases",
+        "password": "Slate-Harbor-58"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "daniel",
+        "groups": "finance",
+        "password": "Maple-Signal-64"
+      }
+    },
+    {
+      "op": "rhcsa_combined_folder",
+      "args": {
+        "path": "/srv/releases"
+      }
+    },
+    {
+      "op": "rhcsa_combined_logfile",
+      "args": {
+        "path": "/srv/releases/release.log",
+        "owner": "priya",
+        "text": "release-history-start"
+      }
+    },
+    {
+      "op": "rhcsa_combined_script",
+      "args": {
+        "path": "/usr/local/bin/release-report",
+        "log": "/srv/releases/release.log",
+        "text": "release+report",
+        "mode": "755"
+      }
+    },
+    {
+      "op": "rhcsa_combined_crontab",
+      "args": {
+        "user": "priya",
+        "path": "/usr/local/bin/release-report",
+        "minute": "30",
+        "hour": "1",
+        "days": "1-5"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "releases",
+      "type": "rhcsa_accounts_member",
+      "label": "daniel is in releases",
+      "args": {
+        "user": "daniel",
+        "group": "releases"
+      }
+    },
+    {
+      "id": "finance",
+      "type": "rhcsa_accounts_member",
+      "label": "daniel is still in finance",
+      "args": {
+        "user": "daniel",
+        "group": "finance"
+      },
+      "collateral": true
+    },
+    {
+      "id": "folder",
+      "type": "rhcsa_combined_group_folder",
+      "label": "/srv/releases is a shared folder for releases only",
+      "args": {
+        "path": "/srv/releases",
+        "group": "releases",
+        "member": "daniel"
+      }
+    },
+    {
+      "id": "schedule",
+      "type": "rhcsa_system_cron",
+      "label": "daniel runs the report at 01:30 Monday to Friday",
+      "args": {
+        "user": "daniel",
+        "path": "/usr/local/bin/release-report",
+        "minute": "30",
+        "hour": "1",
+        "days": "1-5"
+      }
+    },
+    {
+      "id": "runs",
+      "type": "rhcsa_combined_cron_runs",
+      "label": "daniel's job can add to release.log",
+      "args": {
+        "user": "daniel",
+        "path": "/usr/local/bin/release-report",
+        "file": "/srv/releases/release.log"
+      }
+    },
+    {
+      "id": "history",
+      "type": "rhcsa_system_file_has",
+      "label": "The history in release.log is still there",
+      "args": {
+        "path": "/srv/releases/release.log",
+        "text": "release-history-start"
+      },
+      "collateral": true
+    },
+    {
+      "id": "moved",
+      "type": "rhcsa_combined_no_cron",
+      "label": "priya no longer runs the report",
+      "args": {
+        "user": "priya",
+        "path": "/usr/local/bin/release-report"
+      }
+    },
+    {
+      "id": "closed",
+      "type": "rhcsa_combined_no_login",
+      "label": "priya cannot log in",
+      "args": {
+        "user": "priya"
+      }
+    },
+    {
+      "id": "account",
+      "type": "rhcsa_accounts_account",
+      "label": "priya's account is still there",
+      "args": {
+        "name": "priya"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Hand over a scheduled job and everything it needs",
+    "Change group membership without losing any"
+  ],
+  "hints": [
+    "Work through the ticket one point at a time, and check what daniel has now before you change it.",
+    "A job moved to another account runs with that account's rights. Can daniel write everything the script writes?",
+    "Add the group rather than replacing the list, set the setgid bit on the folder, give the group write access to release.log, move the crontab line and lock priya.",
+    "sudo usermod -aG releases daniel; sudo chgrp releases /srv/releases /srv/releases/release.log; sudo chmod 2770 /srv/releases; sudo chmod g+w /srv/releases/release.log; then move the line with crontab -u and lock priya with usermod -L -e 1."
+  ],
+  "rootCause": "The job, its files and its permissions all still belonged to priya.",
+  "takeaways": [
+    "usermod -G without -a replaces every supplementary group.",
+    "A job that moves to another account needs that account to have access to what it reads and writes.",
+    "Prove it: how do you know the job will work tonight as daniel? id daniel, sudo crontab -u daniel -l, run the script with runuser -u daniel, and systemctl is-enabled crond."
+  ],
+  "cause": "The work was still tied to priya's account and rights",
+  "causeOthers": [
+    "The script was not executable",
+    "The cron service was disabled",
+    "The disk was full"
+  ],
+  "solution": [
+    "sudo -i",
+    "usermod -aG releases daniel",
+    "chgrp releases /srv/releases /srv/releases/release.log",
+    "chmod 2770 /srv/releases",
+    "chmod 664 /srv/releases/release.log",
+    "crontab -u priya -l | grep release-report | crontab -u daniel -",
+    "crontab -r -u priya",
+    "usermod -L -e 1 priya",
+    "exit"
+  ]
+}

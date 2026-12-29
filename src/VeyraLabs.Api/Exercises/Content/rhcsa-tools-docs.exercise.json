@@ -1,0 +1,63 @@
+{
+  "id": "rhcsa-tools-docs",
+  "os": "rocky",
+  "version": 1,
+  "title": "Find the answer on the server itself",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands"
+  ],
+  "skills": [
+    "documentation",
+    "man"
+  ],
+  "ticket": "A new package, veyra-backup, is on servera. Put its sample configuration in place as /etc/veyra-backup.conf, set the way its own documentation says the company needs it. Also write to /root/answer.txt the name of the command whose manual description is \"follow a pathname until a terminal point is found\".",
+  "operations": [
+    {
+      "op": "rhcsa_tools_docs"
+    }
+  ],
+  "checks": [
+    {
+      "id": "config",
+      "type": "rhcsa_tools_doc_config",
+      "label": "/etc/veyra-backup.conf matches the sample with the required change"
+    },
+    {
+      "id": "answer",
+      "type": "rhcsa_tools_doc_answer",
+      "label": "answer.txt names the right command"
+    }
+  ],
+  "learningObjectives": [
+    "Find a package's documentation",
+    "Search manual pages by description"
+  ],
+  "hints": [
+    "Packages keep their documentation in one place, and manual pages can be searched.",
+    "Look under /usr/share/doc. apropos (or man -k) searches the short descriptions of manual pages.",
+    "Read the README, copy the file under examples, then change one setting. Try apropos pathname.",
+    "sudo cp /usr/share/doc/veyra-backup/examples/backup.conf.sample /etc/veyra-backup.conf ; then edit KEEP_DAYS ; apropos pathname"
+  ],
+  "rootCause": "The documentation on the machine says both where the sample is and what to change.",
+  "takeaways": [
+    "In the exam there is no internet: man, apropos, --help and /usr/share/doc are what you have.",
+    "Prove it: how do you know the file is what was asked? cat it, and diff it against the sample: only the one setting should differ."
+  ],
+  "cause": "The answers were in the installed documentation",
+  "causeOthers": [
+    "The package was not installed",
+    "The manual pages had been removed",
+    "The sample file needed a different owner"
+  ],
+  "solution": [
+    "sudo cp /usr/share/doc/veyra-backup/examples/backup.conf.sample /etc/veyra-backup.conf",
+    "sudo sed -i \"s/KEEP_DAYS=3/KEEP_DAYS=14/\" /etc/veyra-backup.conf",
+    "apropos pathname",
+    "echo namei | sudo tee /root/answer.txt"
+  ]
+}

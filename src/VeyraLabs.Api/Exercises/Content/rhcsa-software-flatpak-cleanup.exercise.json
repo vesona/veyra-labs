@@ -1,0 +1,106 @@
+{
+  "id": "rhcsa-software-flatpak-cleanup",
+  "os": "rocky",
+  "version": 1,
+  "title": "Retire an old Flatpak remote",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "flatpak",
+    "dnf"
+  ],
+  "ticket": "The Flatpak remote oldapps on servera is being retired. Remove the app org.example.Timer that came from it, remove any runtime that nothing uses any more, and then remove the remote.",
+  "operations": [
+    {
+      "op": "rhcsa_software_flatpak_lab",
+      "args": {
+        "at": "web"
+      }
+    },
+    {
+      "op": "rhcsa_software_package",
+      "args": {
+        "name": "flatpak",
+        "state": "present"
+      }
+    },
+    {
+      "op": "rhcsa_software_flatpak_app",
+      "args": {
+        "remote": "oldapps",
+        "app": "org.example.Timer"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "app",
+      "type": "rhcsa_software_flatpak_absent",
+      "label": "Timer is removed",
+      "args": {
+        "app": "org.example.Timer",
+        "scope": "system"
+      }
+    },
+    {
+      "id": "runtime",
+      "type": "rhcsa_software_flatpak_absent",
+      "label": "The unused runtime is removed",
+      "args": {
+        "app": "org.example.Platform",
+        "scope": "system"
+      }
+    },
+    {
+      "id": "remote",
+      "type": "rhcsa_software_flatpak_no_remote",
+      "label": "The remote oldapps is removed",
+      "args": {
+        "name": "oldapps",
+        "scope": "system"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_software_installed",
+      "label": "The SSH server is still installed",
+      "args": {
+        "name": "openssh-server"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Uninstall Flatpak apps and remove remotes"
+  ],
+  "hints": [
+    "Look at what is installed and where it came from.",
+    "flatpak has commands to uninstall and to delete a remote.",
+    "Removing an app leaves its runtime. flatpak uninstall has an option for unused ones.",
+    "sudo flatpak uninstall org.example.Timer, sudo flatpak uninstall --unused, sudo flatpak remote-delete oldapps"
+  ],
+  "rootCause": "The old remote and what came from it were still installed.",
+  "takeaways": [
+    "flatpak uninstall --unused removes runtimes nothing needs.",
+    "A remote with installed apps or runtimes asks before it is removed.",
+    "Prove it: how do you know nothing is left behind? flatpak list --all and flatpak remotes --show-disabled."
+  ],
+  "cause": "An old remote and its app were still on the server",
+  "causeOthers": [
+    "The app had crashed",
+    "The remote had a wrong address",
+    "The runtime was damaged"
+  ],
+  "solution": [
+    "sudo flatpak uninstall -y org.example.Timer",
+    "sudo flatpak uninstall -y --unused",
+    "sudo flatpak remote-delete oldapps"
+  ]
+}

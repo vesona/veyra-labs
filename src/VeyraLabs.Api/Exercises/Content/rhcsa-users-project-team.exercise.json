@@ -1,0 +1,147 @@
+{
+  "id": "rhcsa-users-project-team",
+  "os": "rocky",
+  "version": 1,
+  "title": "Accounts for the apollo project",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "user accounts",
+    "groups",
+    "shells"
+  ],
+  "ticket": "The apollo project needs accounts. Create the group apollo with group ID 5100. The users amir and bianca are members of it. The user vendor is not, and nobody must be able to log in interactively as vendor. All three use the password {password}. amir should have the user ID 3100.",
+  "variables": {
+    "password": [
+      "Orbit-Lantern-12",
+      "Solar-Anchor-64",
+      "Comet-Bridge-87"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "group",
+      "type": "rhcsa_accounts_group",
+      "label": "The group apollo exists with group ID 5100",
+      "args": {
+        "name": "apollo",
+        "gid": "5100"
+      }
+    },
+    {
+      "id": "amir",
+      "type": "rhcsa_accounts_account",
+      "label": "amir exists with user ID 3100",
+      "args": {
+        "name": "amir",
+        "uid": "3100"
+      }
+    },
+    {
+      "id": "amirm",
+      "type": "rhcsa_accounts_member",
+      "label": "amir is in apollo",
+      "args": {
+        "user": "amir",
+        "group": "apollo"
+      }
+    },
+    {
+      "id": "bianca",
+      "type": "rhcsa_accounts_member",
+      "label": "bianca is in apollo",
+      "args": {
+        "user": "bianca",
+        "group": "apollo"
+      }
+    },
+    {
+      "id": "vendor",
+      "type": "rhcsa_accounts_account",
+      "label": "vendor exists and has no login shell",
+      "args": {
+        "name": "vendor",
+        "shell": "nologin"
+      }
+    },
+    {
+      "id": "vendorm",
+      "type": "rhcsa_accounts_member",
+      "label": "vendor is not in apollo",
+      "args": {
+        "user": "vendor",
+        "group": "apollo",
+        "member": "no"
+      }
+    },
+    {
+      "id": "p1",
+      "type": "rhcsa_accounts_password",
+      "label": "amir's password is set",
+      "args": {
+        "user": "amir",
+        "password": "{password}"
+      }
+    },
+    {
+      "id": "p2",
+      "type": "rhcsa_accounts_password",
+      "label": "bianca's password is set",
+      "args": {
+        "user": "bianca",
+        "password": "{password}"
+      }
+    },
+    {
+      "id": "p3",
+      "type": "rhcsa_accounts_password",
+      "label": "vendor's password is set",
+      "args": {
+        "user": "vendor",
+        "password": "{password}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Create users with a chosen ID and groups",
+    "Give an account a shell that refuses logins"
+  ],
+  "hints": [
+    "Make the group first. Each account then needs the right options when you create it, or a change afterwards.",
+    "Look at the options of useradd for the user ID (-u), supplementary groups (-G) and the login shell (-s).",
+    "A shell of /sbin/nologin refuses an interactive login. chpasswd can set several passwords from lines of name:password.",
+    "sudo groupadd -g 5100 apollo; sudo useradd -u 3100 -G apollo amir; sudo useradd -G apollo bianca; sudo useradd -s /sbin/nologin vendor; then set each password with passwd or chpasswd."
+  ],
+  "rootCause": "None of the accounts existed.",
+  "takeaways": [
+    "-s /sbin/nologin makes an account that can own files and run services but not log in.",
+    "chpasswd reads name:password lines, which is quick for many accounts.",
+    "Prove it: how do you know all of it holds? getent group apollo, id for each account, getent passwd vendor, and su - vendor being refused."
+  ],
+  "cause": "The accounts had never been created",
+  "causeOthers": [
+    "The group had the wrong number",
+    "The passwords had expired",
+    "The shell was missing from /etc/shells"
+  ],
+  "solution": [
+    "sudo groupadd -g 5100 apollo",
+    "sudo useradd -u 3100 -G apollo amir",
+    "sudo useradd -G apollo bianca",
+    "sudo useradd -s /sbin/nologin vendor",
+    "printf 'amir:{password}\\nbianca:{password}\\nvendor:{password}\\n' | sudo chpasswd"
+  ]
+}

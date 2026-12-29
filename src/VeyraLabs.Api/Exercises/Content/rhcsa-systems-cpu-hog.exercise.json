@@ -1,0 +1,98 @@
+{
+  "id": "rhcsa-systems-cpu-hog",
+  "os": "rocky",
+  "version": 1,
+  "title": "The server is busy doing nothing",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "processes",
+    "systemd"
+  ],
+  "ticket": "servera has been slow since this morning. One program is using almost all of the processor. Stop it, make sure it does not come back after a restart, and write the program's name in /root/hog.txt. Leave the other services running.",
+  "variables": {
+    "name": [
+      "calc-worker",
+      "pdf-render",
+      "stats-crunch"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_system_program",
+      "args": {
+        "name": "{name}",
+        "kind": "cpu"
+      }
+    },
+    {
+      "op": "rhcsa_system_program",
+      "args": {
+        "name": "metrics-agent",
+        "kind": "sleeper"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "off",
+      "type": "rhcsa_system_unit_off",
+      "label": "{name} is stopped and stays stopped after a restart",
+      "args": {
+        "unit": "{name}.service"
+      }
+    },
+    {
+      "id": "named",
+      "type": "rhcsa_system_file_has",
+      "label": "/root/hog.txt names the program",
+      "args": {
+        "path": "/root/hog.txt",
+        "text": "{name}"
+      }
+    },
+    {
+      "id": "agent",
+      "type": "rhcsa_system_unit_on",
+      "label": "The metrics agent still runs",
+      "args": {
+        "unit": "metrics-agent.service"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Find the process that uses the most processor time",
+    "Tell a process from the service that starts it"
+  ],
+  "hints": [
+    "Which program is at the top when the list is sorted by processor use?",
+    "top, or ps aux --sort=-%cpu | head, shows it. Then find out what starts it: systemctl status NAME.",
+    "It is a service called {name}. Killing the process is not enough, because it starts again at boot. Disable the service.",
+    "sudo systemctl disable --now {name} && echo {name} | sudo tee /root/hog.txt"
+  ],
+  "rootCause": "A service called {name} ran an endless loop and was enabled, so it started at every boot.",
+  "takeaways": [
+    "ps aux --sort=-%cpu and top show what is using the processor.",
+    "If a service started the process, stop and disable the service.",
+    "Prove it: how do you know it will not be back after a restart? systemctl is-enabled, systemctl is-active, then ps aux --sort=-%cpu."
+  ],
+  "cause": "A service was running an endless loop",
+  "causeOthers": [
+    "The server had too little memory and was swapping all the time",
+    "A cron job was starting a new copy every minute",
+    "The journal had grown until it filled the disk"
+  ],
+  "solution": [
+    "ps aux --sort=-%cpu | head",
+    "sudo systemctl disable --now {name}",
+    "echo {name} | sudo tee /root/hog.txt"
+  ]
+}

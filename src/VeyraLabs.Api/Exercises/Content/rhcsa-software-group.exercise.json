@@ -1,0 +1,77 @@
+{
+  "id": "rhcsa-software-group",
+  "os": "rocky",
+  "version": 1,
+  "title": "Install a set of security tools",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "dnf",
+    "packages"
+  ],
+  "ticket": "Please install the Security Tools package group on servera, so that it shows as an installed group.",
+  "operations": [
+    {
+      "op": "rhcsa_server",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "group",
+      "type": "rhcsa_software_group",
+      "label": "The Security Tools group is installed",
+      "args": {
+        "name": "Security-Tools"
+      }
+    },
+    {
+      "id": "scap",
+      "type": "rhcsa_software_installed",
+      "label": "Its default package is installed",
+      "args": {
+        "name": "scap-security-guide"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_software_installed",
+      "label": "The SSH server is still installed",
+      "args": {
+        "name": "openssh-server"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Install a package group"
+  ],
+  "hints": [
+    "Some sets of packages have one name.",
+    "dnf group list shows the groups, and dnf group info shows what is in one.",
+    "A group name with a space needs quotes.",
+    "sudo dnf group install \"Security Tools\""
+  ],
+  "rootCause": "The group had not been installed.",
+  "takeaways": [
+    "dnf group install adds the mandatory and default packages of a group.",
+    "dnf group list --installed shows the groups you installed.",
+    "Prove it: how do you know the group is recorded as installed? dnf group list --installed."
+  ],
+  "cause": "The package group was not installed",
+  "causeOthers": [
+    "The group had been removed from the repositories",
+    "A service was stopped",
+    "Only its optional packages were missing"
+  ],
+  "solution": [
+    "sudo dnf group install -y \"Security Tools\""
+  ]
+}

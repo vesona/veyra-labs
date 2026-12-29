@@ -1,0 +1,103 @@
+{
+  "id": "rhcsa-software-web-repo",
+  "os": "rocky",
+  "version": 1,
+  "title": "Use the lab's package server",
+  "category": "RHCSA",
+  "difficulty": 3,
+  "estimatedMinutes": 20,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "dnf",
+    "repositories",
+    "gpg"
+  ],
+  "ticket": "servera has no internet. The lab publishes packages at http://repo.lab.example.com/rocky/BaseOS and http://repo.lab.example.com/rocky/AppStream, signed with the key at http://repo.lab.example.com/RPM-GPG-KEY-Rocky-10. Add both repositories, keep signature checking on, and install tmux and bind-utils.",
+  "operations": [
+    {
+      "op": "rhcsa_software_lab",
+      "args": {
+        "at": "web",
+        "baseos": "tmux,tree",
+        "appstream": "bind-utils"
+      }
+    },
+    {
+      "op": "rhcsa_software_offline",
+      "args": {}
+    }
+  ],
+  "checks": [
+    {
+      "id": "baseos",
+      "type": "rhcsa_software_repo",
+      "label": "A repository for BaseOS works and checks signatures",
+      "args": {
+        "url": "http://repo.lab.example.com/rocky/BaseOS",
+        "gpg": "yes"
+      }
+    },
+    {
+      "id": "appstream",
+      "type": "rhcsa_software_repo",
+      "label": "A repository for AppStream works and checks signatures",
+      "args": {
+        "url": "http://repo.lab.example.com/rocky/AppStream",
+        "gpg": "yes"
+      }
+    },
+    {
+      "id": "tmux",
+      "type": "rhcsa_software_installed",
+      "label": "tmux is installed",
+      "args": {
+        "name": "tmux"
+      }
+    },
+    {
+      "id": "bind",
+      "type": "rhcsa_software_installed",
+      "label": "bind-utils is installed",
+      "args": {
+        "name": "bind-utils"
+      }
+    },
+    {
+      "id": "global",
+      "type": "rhcsa_software_gpg_global",
+      "label": "Signature checking is still on for the whole system",
+      "args": {},
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Add repositories that are served over http"
+  ],
+  "hints": [
+    "The addresses in the ticket are what each repository needs.",
+    "You can write a .repo file yourself or let dnf config-manager create one.",
+    "dnf config-manager --add-repo URL writes no key line, and installing then fails until you add one.",
+    "Write two sections in /etc/yum.repos.d/lab.repo with baseurl, gpgcheck=1 and gpgkey set to the address of the key."
+  ],
+  "rootCause": "The server had no repository it could reach.",
+  "takeaways": [
+    "gpgkey can be a web address.",
+    "A repository file made by --add-repo still needs a gpgkey or an imported key.",
+    "Prove it: how do you know both repositories stay and check signatures? cat the files in /etc/yum.repos.d, then dnf clean all, dnf makecache and dnf repolist."
+  ],
+  "cause": "No repository pointed at the lab's package server",
+  "causeOthers": [
+    "The signing key had expired",
+    "The firewall blocked outgoing web traffic",
+    "The disk was full"
+  ],
+  "solution": [
+    "printf '[lab-baseos]\\nname=Lab BaseOS\\nbaseurl=http://repo.lab.example.com/rocky/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=http://repo.lab.example.com/RPM-GPG-KEY-Rocky-10\\n\\n[lab-appstream]\\nname=Lab AppStream\\nbaseurl=http://repo.lab.example.com/rocky/AppStream\\nenabled=1\\ngpgcheck=1\\ngpgkey=http://repo.lab.example.com/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/lab.repo",
+    "sudo dnf install -y tmux bind-utils"
+  ]
+}

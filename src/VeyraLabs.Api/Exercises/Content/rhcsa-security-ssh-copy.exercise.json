@@ -1,0 +1,66 @@
+{
+  "id": "rhcsa-security-ssh-copy",
+  "os": "rocky",
+  "version": 1,
+  "title": "Move files between the two servers",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 15,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "ssh"
+  ],
+  "skills": [
+    "ssh",
+    "file transfer"
+  ],
+  "ticket": "Copy the folder /srv/reports from servera to /home/student/reports on serverb, keeping the modification times. Then fetch /srv/stock/inventory.txt from serverb into /home/student/incoming on servera. student's password on serverb is student.",
+  "operations": [
+    {
+      "op": "rhcsa_tools_ssh_copy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "sent",
+      "type": "rhcsa_tools_sent_reports",
+      "label": "serverb has the reports with their times"
+    },
+    {
+      "id": "fetched",
+      "type": "rhcsa_tools_fetched",
+      "label": "inventory.txt is in incoming"
+    }
+  ],
+  "learningObjectives": [
+    "Copy folders over SSH and keep their times",
+    "Fetch a file from another server"
+  ],
+  "hints": [
+    "The same SSH login can carry files both ways.",
+    "scp, sftp and rsync all copy over SSH. A remote path is written user@host:path.",
+    "Folders need -r with scp, and -p keeps times. rsync -a does both. A slash at the end of an rsync source copies what is inside it.",
+    "rsync -av /srv/reports/ student@serverb:reports/ ; scp student@serverb:/srv/stock/inventory.txt ~/incoming/"
+  ],
+  "rootCause": "scp, sftp and rsync all use the SSH login and copy in either direction.",
+  "takeaways": [
+    "Without -p or -a, copies get today's date.",
+    "A relative remote path starts in the remote user's home folder.",
+    "Prove it: how do you know the copies are whole and kept their times? ls -lR on both sides, and sha256sum on the files."
+  ],
+  "cause": "Files had to be copied over SSH with their times kept",
+  "causeOthers": [
+    "The two servers shared a disk that was not mounted",
+    "serverb refused all file transfers",
+    "The reports were too large for ssh"
+  ],
+  "solution": [
+    "scp -rp /srv/reports student@serverb:/home/student/",
+    "yes",
+    "student",
+    "scp student@serverb:/srv/stock/inventory.txt ~/incoming/",
+    "student"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "rhcsa-software-install-remove",
+  "os": "rocky",
+  "version": 1,
+  "title": "Add two tools, remove one",
+  "category": "RHCSA",
+  "difficulty": 1,
+  "estimatedMinutes": 10,
+  "wholeVm": true,
+  "simulated": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "dnf",
+    "packages"
+  ],
+  "ticket": "Please install tree and zsh on servera. The nmap-ncat package is not allowed on this server, so remove it.",
+  "operations": [
+    {
+      "op": "rhcsa_software_package",
+      "args": {
+        "name": "nmap-ncat",
+        "state": "present"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "tree",
+      "type": "rhcsa_software_installed",
+      "label": "tree is installed",
+      "args": {
+        "name": "tree"
+      }
+    },
+    {
+      "id": "zsh",
+      "type": "rhcsa_software_installed",
+      "label": "zsh is installed",
+      "args": {
+        "name": "zsh"
+      }
+    },
+    {
+      "id": "ncat",
+      "type": "rhcsa_software_absent",
+      "label": "nmap-ncat is removed",
+      "args": {
+        "name": "nmap-ncat"
+      }
+    },
+    {
+      "id": "ssh",
+      "type": "rhcsa_software_installed",
+      "label": "The SSH server is still installed",
+      "args": {
+        "name": "openssh-server"
+      },
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Install and remove packages with dnf",
+    "Check what is installed with rpm"
+  ],
+  "hints": [
+    "One tool both installs and removes packages on Rocky.",
+    "Look at dnf install and dnf remove. rpm -q NAME tells you whether a package is there.",
+    "dnf takes several package names at once. Changing packages needs sudo.",
+    "sudo dnf install tree zsh, then sudo dnf remove nmap-ncat"
+  ],
+  "rootCause": "The server was missing two packages and had one it should not have.",
+  "takeaways": [
+    "dnf install and dnf remove take several names.",
+    "rpm -q answers whether a package is installed.",
+    "Prove it: how do you know what is on the server now? rpm -q tree zsh nmap-ncat."
+  ],
+  "cause": "The package set did not match what the server needs",
+  "causeOthers": [
+    "A repository was disabled",
+    "The packages had the wrong file permissions",
+    "A service was not enabled"
+  ],
+  "solution": [
+    "sudo dnf install -y tree zsh",
+    "sudo dnf remove -y nmap-ncat"
+  ]
+}

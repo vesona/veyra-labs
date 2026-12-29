@@ -24,7 +24,7 @@
         {
           "command": "getent hosts db.example.internal",
           "output": "192.0.2.50      db.example.internal",
-          "note": "An answer that follows the same order a program would, following the same order."
+          "note": "`getent` looks the name up the same way an ordinary program would. This is the address a program gets."
         },
         {
           "command": "grep db.example.internal /etc/hosts",
@@ -53,7 +53,7 @@
     {
       "title": "Telling the faults apart",
       "text": [
-        "No address at all is a lookup failure. A wrong address gives a connection that is refused or hangs, and the message may not mention names at all. Compare what `getent` returns with what the address should be."
+        "No address at all is a lookup failure. A wrong address often gives a connection that is refused or hangs, and the message may not mention names at all. Compare what `getent` returns with what the address should be."
       ]
     }
   ],
@@ -82,10 +82,10 @@
     },
     {
       "id": "stale",
-      "prompt": "A service says its database connection was refused. DNS is correct. What else should you check?",
+      "prompt": "A service says its database connection was refused. DNS gives the right address. What else should you check?",
       "answer": "Whether `/etc/hosts` overrides the name",
       "wrong": [
-        "Whether the disk is full of logs",
+        "Whether the database password has expired",
         "The terminal’s font",
         "Whether the service file has a description"
       ],

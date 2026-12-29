@@ -32,7 +32,7 @@
     {
       "title": "The default decides",
       "text": [
-        "A **chain** (a list of firewall rules) has a **policy**: what happens to a packet no rule mentions. With `policy accept` you list what to block. With `policy drop` you list what to allow, and every service needs its own `accept` rule with the right port."
+        "A **chain** is a list of firewall rules. A chain that filters traffic as it arrives or leaves has a **policy**: what happens to a packet no rule decides. With `policy accept` you list what to block. With `policy drop` you list what to allow, and every service needs its own `accept` rule with the right port."
       ]
     },
     {
@@ -68,7 +68,7 @@
     },
     {
       "id": "boot",
-      "prompt": "You remove a rule with `nft` and everything works. What happens at the next restart?",
+      "prompt": "The nftables service is enabled. You remove a rule with `nft` and everything works. What happens at the next restart?",
       "answer": "The rule returns if the file still has it",
       "wrong": [
         "The rule stays removed for good after that",

@@ -48,7 +48,7 @@
     {
       "title": "The whole journey",
       "text": [
-        "Keep this picture for everything that follows. You ask for something on another computer, and five things have to go right, in this order.",
+        "Keep this picture for everything that follows. You ask for something on another computer, and five things have to go right. When you troubleshoot, check them in this order.",
         "**1. Name:** the name becomes an address. **2. Way:** your computer knows where to send it, straight there or through the gateway. **3. Listening:** a program on the other machine waits on that port. **4. Let through:** no firewall stops it. **5. Answer:** the program does its job and replies.",
         "When something fails, you find the first of the five that goes wrong. The later lessons take them one at a time."
       ]

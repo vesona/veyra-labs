@@ -50,7 +50,7 @@
     {
       "title": "When the mask is wrong",
       "text": [
-        "A wrong prefix often breaks only part of the network. If it is too long, a computer treats a neighbour as far away, and traffic may fail and sends to the router instead. If it is too short, it treats a far address as a neighbour, tries to reach it directly and usually gets no answer.",
+        "A wrong prefix often breaks only part of the network. If it is too long, the computer thinks a neighbour is far away. It sends the traffic to the router instead, and it may not arrive. If it is too short, it treats a far address as a neighbour, tries to reach it directly and usually gets no answer.",
         "So when one computer reaches some things and not others, compare its address, prefix and gateway with a neighbour that works."
       ]
     }

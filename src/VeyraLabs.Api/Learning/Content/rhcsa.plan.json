@@ -76,8 +76,7 @@
     "rhcsa-users-shared-umask",
     "rhcsa-users-contractor",
     "rhcsa-scripts-first-script",
-    "rhcsa-scripts-path-type",
-    "rhcsa-scripts-check-users"
+    "rhcsa-scripts-path-type"
    ],
    "extra": [
     "rhcsa-users-contractor"
@@ -122,6 +121,7 @@
     "rhcsa-systems-boot-target",
     "rhcsa-systems-root-password",
     "rhcsa-systems-bootloader",
+    "rhcsa-scripts-check-users",
     "rhcsa-scripts-sysreport"
    ]
   },

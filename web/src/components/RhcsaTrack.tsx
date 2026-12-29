@@ -81,7 +81,7 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
 
       {retries.length > 0 && (
         <Block title="Blind retry due">
-          <p className="mb-1 text-sm text-muted">Missed last time. Solve it again from memory, man pages and --help. The AI stays shut.</p>
+          <p className="mb-1 text-sm text-muted">Missed last time. Solve it again from memory, man pages and --help. No AI, hints or walkthrough.</p>
           <ul>
             {retries.map((e) => (
               <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1.5">

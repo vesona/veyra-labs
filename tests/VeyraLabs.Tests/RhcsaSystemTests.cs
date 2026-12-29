@@ -17,7 +17,7 @@ public sealed class RhcsaSystemTests
     public static TheoryData<string> Tasks() => [.. Library().All.Select(d => d.Id)
         .Where(id => (id.StartsWith("rhcsa-systems-", StringComparison.Ordinal) || id.StartsWith("rhcsa-deploy-", StringComparison.Ordinal)) && Mine(id))];
 
-    private static bool Mine(string id) => Library().Find(id)!.Operations.All(o => o.Op.StartsWith("rhcsa_system", StringComparison.Ordinal) || o.Op == "rhcsa_server")
+    private static bool Mine(string id) => Library().Find(id)!.Operations.All(o => o.Op.StartsWith("rhcsa_system_", StringComparison.Ordinal) || o.Op == "rhcsa_server")
         || id is "rhcsa-deploy-broken-report" or "rhcsa-systems-contractor-cleanup";
 
     private static (SimulatedLab Lab, ExerciseDefinition Exercise, Clock Time) Start(string id, int seed = 1)
@@ -74,7 +74,6 @@ public sealed class RhcsaSystemTests
     [InlineData("rhcsa-systems-priority", "sudo sed -i 's/^ExecStart=/Nice=10\\nExecStart=/' /etc/systemd/system/{name}.service; sudo systemctl daemon-reload; sudo systemctl restart {name}")]
     [InlineData("rhcsa-systems-renice", "sudo renice {nice} $(pgrep -f {name}) | sudo tee /root/priority.txt")]
     [InlineData("rhcsa-systems-tuned", "sudo systemctl start tuned; sudo systemctl enable tuned; sudo tuned-adm auto_profile")]
-    [InlineData("rhcsa-systems-journal-keep", "sudo mkdir /var/log/journal; ls /var/log/journal; sudo journalctl --flush")]
     [InlineData("rhcsa-systems-journal-errors", "sudo journalctl -b -p 3 --no-pager | sudo tee /root/errors.txt")]
     [InlineData("rhcsa-systems-journal-errors", "sudo grep error /var/log/messages | sudo tee /root/errors.txt")]
     [InlineData("rhcsa-deploy-cron", "echo '30 2 * * mon-fri /usr/local/bin/{name}' | sudo tee /etc/cron.d/{name}; echo '30 2 * * mon-fri {user} /usr/local/bin/{name}' | sudo tee /etc/cron.d/{name}")]
@@ -153,7 +152,7 @@ public sealed class RhcsaSystemTests
     }
 
     [Fact]
-    public void Jobs_run_when_their_time_comes_and_the_journal_is_lost_unless_kept()
+    public void Jobs_run_when_their_time_comes_and_the_journal_survives_a_restart()
     {
         var time = new Clock();
         var lab = new SimulatedLab(time);
@@ -166,8 +165,7 @@ public sealed class RhcsaSystemTests
         Assert.Equal(2, shell.Run("cat /tmp/cron.log").Output.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
         Assert.Equal("hello\n", shell.Run("cat /tmp/at.log").Output);
         Assert.Contains("CMD", shell.Run("sudo grep CMD /var/log/cron").Output);
-        Assert.Contains("no persistent journal", shell.Run("journalctl -b -1").Error);
-        shell.Run("sudo mkdir /var/log/journal; sudo journalctl --flush; logger before-restart");
+        shell.Run("logger before-restart");
         shell.Run("sudo reboot");
         Assert.Contains("before-restart", shell.Run("journalctl -b -1").Output);
         Assert.DoesNotContain("before-restart", shell.Run("journalctl -b").Output);

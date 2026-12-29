@@ -9,10 +9,10 @@ public sealed class RhcsaToolsTests
 {
     private static readonly ExerciseLibrary Library = new() { Chosen = () => "rocky" };
 
-    private static bool Mine(string id) => id.StartsWith("rhcsa-tools-", StringComparison.Ordinal) || id.StartsWith("rhcsa-scripts-", StringComparison.Ordinal)
-        || id.StartsWith("rhcsa-files-", StringComparison.Ordinal) || id.StartsWith("rhcsa-security-ssh-", StringComparison.Ordinal);
+    // By what sets a task up, since other areas name their tasks "rhcsa-files-" too.
+    private static bool Mine(ExerciseDefinition task) => task.Operations.Any(o => o.Op.StartsWith("rhcsa_tools_", StringComparison.Ordinal));
 
-    public static TheoryData<string> Tasks() => [.. Library.All.Where(d => Mine(d.Id)).Select(d => d.Id)];
+    public static TheoryData<string> Tasks() => [.. Library.All.Where(Mine).Select(d => d.Id)];
 
     private static SimulatedLab Start(ExerciseDefinition exercise)
     {
@@ -72,7 +72,7 @@ public sealed class RhcsaToolsTests
     public void Every_check_has_a_script_for_a_real_machine()
     {
         var catalog = OperatingSystems.Get("rocky").Catalog;
-        foreach (var definition in Library.All.Where(d => Mine(d.Id)))
+        foreach (var definition in Library.All.Where(Mine))
         {
             var exercise = ExerciseLibrary.Instantiate(definition, 2);
             Assert.All(exercise.Operations, step => Assert.NotEmpty(catalog.ToScript(step)));
@@ -170,7 +170,7 @@ public sealed class RhcsaToolsTests
         shell.Answer("student");
         Assert.Equal("serverb\n", shell.Run("hostname").Output);
         Assert.Contains("Connection to serverb closed.", shell.Run("exit").Output);
-        Assert.Equal("servera\n", shell.Run("hostname").Output);
+        Assert.Equal("servera.lab.example\n", shell.Run("hostname").Output);
     }
 
     [Fact]

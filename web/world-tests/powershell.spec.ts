@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test'
 import { jobs } from '../src/cases/clinicSite'
 import { run } from '../src/cases/powershell'
-import { readFilter } from '../src/site/psline'
+import { readFilter, wildcard } from '../src/site/psline'
 import { run as secops } from '../src/secops/sim'
 
 const typed = (...lines: string[]) => {
@@ -96,4 +96,14 @@ test('a name that is not there does not hide the ones that are', () => {
   expect(typed('Set-Service Nothing -StartupType Manual').out).toContain("was not found on computer '.'")
   const all = typed('Get-Service').out
   expect(all.indexOf('ClinicStock')).toBeLessThan(all.indexOf('LanmanServer'))
+})
+
+test('a pattern with * and ? fits as PowerShell reads it, and many stars do not freeze the page', () => {
+  for (const [text, pattern] of [['Priya Shah', 'priya*'], ['Priya Shah', '*SHAH'], ['Priya Shah', 'P?iya*h*'], ['a.b', 'a.b'], ['', '*'], ['aab', '*ab']])
+    expect(wildcard(pattern).test(text), `${text} like ${pattern}`).toBe(true)
+  for (const [text, pattern] of [['Priya Shah', 'priya'], ['Priya Shah', '*sha'], ['axb', 'a.b'], ['', '?'], ['ab', 'a?b']])
+    expect(wildcard(pattern).test(text), `${text} like ${pattern}`).toBe(false)
+  const before = performance.now()
+  expect(wildcard('*a*a*a*a*a*a*a*ab').test('a'.repeat(5000))).toBe(false)
+  expect(performance.now() - before).toBeLessThan(1000)
 })

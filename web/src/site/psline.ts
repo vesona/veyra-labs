@@ -287,7 +287,28 @@ export function whereFilter(rest: string[], resolve = bareValue): Filter | { err
 }
 
 /** The pattern of a name with * and ?, as PowerShell matches it, without regard to case. */
-export const wildcard = (pattern: string) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`, 'i')
+export const wildcard = (pattern: string) => ({ test: (text: string) => like(text, pattern) })
+
+/** Whether a text fits a pattern with * and ?, in any case. Not a regular expression: one with many * can take minutes. */
+function like(text: string, pattern: string) {
+  const [given, wanted] = [text.toLowerCase(), pattern.toLowerCase()]
+  let at = 0, next = 0, star = -1, from = 0
+  while (at < given.length) {
+    if (wanted[next] === '*') {
+      star = next++
+      from = at
+    } else if (wanted[next] === '?' || wanted[next] === given[at]) {
+      next++
+      at++
+    } else if (star >= 0) {
+      // Let the last * take one more letter, and try again after it.
+      next = star + 1
+      at = ++from
+    } else return false
+  }
+  while (wanted[next] === '*') next++
+  return next === wanted.length
+}
 
 const units: Record<string, number> = { kb: 1024, mb: 1024 ** 2, gb: 1024 ** 3, tb: 1024 ** 4 }
 /** A number as PowerShell reads it, with 5MB as five megabytes. Anything else is not a number. */

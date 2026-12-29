@@ -32,7 +32,7 @@
   "rootCause": "labuser had been removed from the labops group, which is where the team access comes from.",
   "takeaways": [
     "usermod -aG adds. Without -a it replaces every other group.",
-    "A new group counts from the next sign-in."
+    "A new group counts from the next sign-in, because a session is given its groups when it starts."
   ],
   "cause": "The user had been removed from the team group",
   "causeOthers": [

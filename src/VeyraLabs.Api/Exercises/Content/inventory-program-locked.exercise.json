@@ -24,7 +24,8 @@
   "rootCause": "The hardening script left the program file with mode 600, owned by root. The service runs as veyrasvc, so Python could not open its own program and the service exited at once.",
   "takeaways": [
     "A service needs to read its program as well as its settings.",
-    "Tightening a file's mode is only safe once you know which account reads it."
+    "Tightening a file's mode is only safe once you know which account reads it.",
+    "A service needs to read its program, never for everyone to write to it: whoever can change the file can run anything as the service."
   ],
   "solution": [
     "sudo chmod 644 /opt/veyralab/inventory/server.py && sudo systemctl restart veyra-inventory"
@@ -55,6 +56,12 @@
       "id": "user",
       "type": "service_user",
       "label": "Still runs as its own unprivileged user",
+      "collateral": true
+    },
+    {
+      "id": "guarded",
+      "type": "program_guarded",
+      "label": "Not everyone can change the program",
       "collateral": true
     }
   ]

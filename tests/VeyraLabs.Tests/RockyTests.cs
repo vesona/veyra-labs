@@ -11,9 +11,11 @@ public class RockyTests
     public void Rocky_problems_are_listed_only_for_Rocky_and_take_the_whole_VM()
     {
         var library = new ExerciseLibrary { Chosen = () => "rocky" };
-        Assert.Equal(9, library.All.Count);
+        // The RHCSA practice tasks run in the simulator, not on a whole VM. RhcsaTests covers them.
+        ExerciseDefinition[] onVm = [.. library.All.Where(e => !e.Id.StartsWith("rhcsa-", StringComparison.Ordinal))];
+        Assert.Equal(9, onVm.Length);
         var catalog = OperatingSystems.Get("rocky").Catalog;
-        Assert.All(library.All, definition =>
+        Assert.All(onVm, definition =>
         {
             var exercise = ExerciseLibrary.Instantiate(definition, 1);
             Assert.True(exercise.WholeVm);

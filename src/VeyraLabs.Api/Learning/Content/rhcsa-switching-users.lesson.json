@@ -111,8 +111,5 @@
       "why": "Root is not limited by ordinary permissions, so only a member's session proves access."
     }
   ],
-  "practice": [
-    "rhcsa-users-handover",
-    "rhcsa-users-cannot-log-in"
-  ]
+  "practice": ["rhcsa-users-new-colleague"]
 }

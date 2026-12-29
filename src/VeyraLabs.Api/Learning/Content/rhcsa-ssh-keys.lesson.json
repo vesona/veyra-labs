@@ -150,5 +150,5 @@
       "why": "The agent keeps the unlocked key for the session."
     }
   ],
-  "practice": ["rhcsa-security-ssh-keys", "rhcsa-network-ssh-broken", "rhcsa-security-ssh-copy"]
+  "practice": ["rhcsa-security-ssh-keys", "rhcsa-security-ssh-copy"]
 }

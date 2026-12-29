@@ -211,8 +211,5 @@
       "why": "Programs normally read their settings at start. Apply, then verify."
     }
   ],
-  "practice": [
-    "rhcsa-tools-nightly-backup",
-    "rhcsa-scripts-path-type"
-  ]
+  "practice": ["rhcsa-tools-docs"]
 }

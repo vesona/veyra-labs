@@ -157,9 +157,5 @@
       "why": "Registration connects the system to the CDN."
     }
   ],
-  "practice": [
-    "rhcsa-software-local-repo",
-    "rhcsa-software-web-repo",
-    "rhcsa-software-fix-repo"
-  ]
+  "practice": ["rhcsa-software-local-repo", "rhcsa-software-web-repo"]
 }

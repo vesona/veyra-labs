@@ -170,5 +170,5 @@
       "why": "Capital `X` adds execute to folders, and to files that already have it."
     }
   ],
-  "practice": ["rhcsa-users-private-files", "rhcsa-files-report-permissions"]
+  "practice": ["rhcsa-users-private-files"]
 }

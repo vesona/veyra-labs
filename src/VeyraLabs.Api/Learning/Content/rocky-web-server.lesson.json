@@ -172,5 +172,5 @@
       "why": "The server answers locally, so the block is on the way in."
     }
   ],
-  "practice": ["rocky-web-port", "rocky-team-site", "rhcsa-security-selinux-web-port", "rhcsa-security-selinux-two-pages"]
+  "practice": ["rocky-web-port", "rocky-team-site"]
 }

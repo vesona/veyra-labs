@@ -225,5 +225,5 @@
       "why": "Unquoted, the shell may replace `*.conf` with files from the current folder before `find` starts."
     }
   ],
-  "practice": ["rhcsa-tools-find-files"]
+  "practice": ["rhcsa-tools-docs"]
 }

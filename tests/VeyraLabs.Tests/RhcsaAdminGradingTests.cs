@@ -41,15 +41,13 @@ public sealed class RhcsaAdminGradingTests
     [MemberData(nameof(Ways))]
     public async Task A_way_of_answering_is_graded_for_what_it_does(string id, string[] lines, string failing)
     {
-        var picked = Library.Find(id)!;
-        picked = picked with { Variables = picked.Variables.ToDictionary(v => v.Key, v => new[] { v.Value[0] }) };
-        var exercise = ExerciseLibrary.Instantiate(picked, 0);
+        var exercise = ExerciseLibrary.Instantiate(Library.Find(id)!, 0);
         var lab = new SimulatedLab();
         foreach (var step in exercise.Operations) lab.Machine.Apply(step);
         var shell = new SimCommands(lab.Machine);
         foreach (var line in lines)
         {
-            var filled = picked.Variables.Aggregate(line, (text, v) => text.Replace("{" + v.Key + "}", v.Value[0]));
+            var filled = RhcsaTests.Fill(exercise, [line])[0];
             _ = shell.Waiting is null ? shell.Run(filled) : shell.Answer(filled);
         }
         var probes = exercise.Checks.Select(c => Veyra.Labs.Environments.RockyCatalog.Instance.Probe(c.Condition)).ToList();

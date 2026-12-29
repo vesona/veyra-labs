@@ -15,33 +15,37 @@
   "skills": [
     "user accounts"
   ],
-  "ticket": "julia is on long leave: stop her from logging in, but keep her account and files. marco has left for good: remove his account together with his home folder.",
+  "ticket": "{away} is on long leave: stop that account from logging in, but keep it and files. {left} has left for good: remove that account together with its home folder.",
+  "variables": {
+    "away": ["julia", "dana", "erin"],
+    "left": ["marco", "pieter", "yusuf"]
+  },
   "operations": [
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "julia",
+        "name": "{away}",
         "password": "Maple-Road-11"
       }
     },
     {
       "op": "rhcsa_accounts_homefile",
       "args": {
-        "user": "julia",
+        "user": "{away}",
         "file": "notes.txt"
       }
     },
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "marco",
+        "name": "{left}",
         "password": "Maple-Road-11"
       }
     },
     {
       "op": "rhcsa_accounts_homefile",
       "args": {
-        "user": "marco",
+        "user": "{left}",
         "file": "old.txt"
       }
     }
@@ -50,37 +54,37 @@
     {
       "id": "locked",
       "type": "rhcsa_combined_no_login",
-      "label": "julia cannot log in, not even with an SSH key", "ifNotMet": "sudo chage -l julia and sudo passwd -S julia show both states. A locked password alone still lets an SSH key in: the account has to be expired as well.",
+      "label": "{away} cannot log in, not even with an SSH key", "ifNotMet": "sudo chage -l {away} and sudo passwd -S {away} show both states. A locked password alone still lets an SSH key in: the account has to be expired as well.",
       "args": {
-        "user": "julia",
+        "user": "{away}",
         "key": "yes"
       }
     },
     {
       "id": "kept",
       "type": "rhcsa_accounts_account",
-      "label": "julia's account is still there", "ifNotMet": "julia's account must stay. Removing it was only asked for marco.",
+      "label": "{away}'s account is still there", "ifNotMet": "{away}'s account must stay. Removing it was only asked for {left}.",
       "args": {
-        "name": "julia"
+        "name": "{away}"
       },
       "collateral": true
     },
     {
       "id": "files",
       "type": "rhcsa_accounts_file",
-      "label": "julia's files are still there", "ifNotMet": "julia's files must stay where they were.",
+      "label": "{away}'s files are still there", "ifNotMet": "{away}'s files must stay where they were.",
       "args": {
-        "path": "/home/julia/notes.txt",
-        "owner": "julia"
+        "path": "/home/{away}/notes.txt",
+        "owner": "{away}"
       },
       "collateral": true
     },
     {
       "id": "gone",
       "type": "rhcsa_accounts_absent",
-      "label": "marco's account and home folder are gone", "ifNotMet": "getent passwd marco and ls /home show what is left. Removing an account keeps the home folder unless you ask otherwise.",
+      "label": "{left}'s account and home folder are gone", "ifNotMet": "getent passwd {left} and ls /home show what is left. Removing an account keeps the home folder unless you ask otherwise.",
       "args": {
-        "user": "marco"
+        "user": "{left}"
       }
     }
   ],
@@ -92,14 +96,14 @@
     "Stopping a login and removing an account are different jobs.",
     "A locked password alone still lets an SSH key log in. Look in man usermod for locking a whole account. userdel removes one; check its options.",
     "usermod -L locks the password and -e 1 expires the account. userdel -r also removes the home folder and the mail.",
-    "sudo usermod -L -e 1 julia; sudo userdel -r marco"
+    "sudo usermod -L -e 1 {away}; sudo userdel -r {left}"
   ],
   "rootCause": "Both accounts were still open.",
   "takeaways": [
-    "Locking keeps everything and can be undone: usermod -U -e '' julia.",
+    "Locking keeps everything and can be undone: usermod -U -e '' {away}.",
     "passwd -l and usermod -L stop only the password. Expiring the account stops SSH keys too.",
     "userdel without -r leaves the home behind.",
-    "Prove it: how do you know one can no longer log in and the other is gone for good? chage -l julia, getent passwd marco, and ls /home."
+    "Prove it: how do you know one can no longer log in and the other is gone for good? chage -l {away}, getent passwd {left}, and ls /home."
   ],
   "cause": "The accounts of people who left were still open",
   "causeOthers": [
@@ -108,7 +112,7 @@
     "Their passwords had expired"
   ],
   "solution": [
-    "sudo usermod -L -e 1 julia",
-    "sudo userdel -r marco"
+    "sudo usermod -L -e 1 {away}",
+    "sudo userdel -r {left}"
   ]
 }

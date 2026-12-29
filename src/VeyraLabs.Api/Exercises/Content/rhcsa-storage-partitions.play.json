@@ -6,7 +6,7 @@
         "gpt"
       ],
       "run": [
-        "printf 'o\\nn\\np\\n\\n\\n+{size}G\\nw\\n' | sudo fdisk /dev/vdb"
+        "printf 'o\\nn\\np\\n\\n\\n+{size}G\\nw\\n' | sudo fdisk /dev/{disk}"
       ]
     }
   ],
@@ -14,7 +14,7 @@
     {
       "name": "with parted",
       "run": [
-        "sudo parted -s /dev/vdb mklabel gpt mkpart data 1MiB {size}GiB mkpart swap linux-swap {size}GiB {end}MiB"
+        "sudo parted -s /dev/{disk} mklabel gpt mkpart data 1MiB {size}GiB mkpart swap linux-swap {size}GiB {end}MiB"
       ]
     }
   ]

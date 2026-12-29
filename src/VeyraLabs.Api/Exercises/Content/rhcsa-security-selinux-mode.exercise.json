@@ -17,14 +17,7 @@
   ],
   "ticket": "Put SELinux (the extra protection that limits what programs may do) on this server into {mode} mode. It must be in that mode now and after every restart.",
   "variables": {
-    "mode": [
-      "enforcing",
-      "permissive"
-    ],
-    "other": [
-      "permissive",
-      "enforcing"
-    ]
+    "mode|other": ["enforcing|permissive", "permissive|enforcing"]
   },
   "operations": [
     {

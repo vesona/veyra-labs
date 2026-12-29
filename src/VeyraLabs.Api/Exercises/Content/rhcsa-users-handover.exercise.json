@@ -18,7 +18,12 @@
     "permissions",
     "cron"
   ],
-  "ticket": "priya has moved to another team and daniel takes over her release report. Make sure that: daniel is also in the group releases and loses none of his other groups; the folder /srv/releases belongs to root and the group releases, members can create files in it that belong to releases, and others cannot get in; the script /usr/local/bin/release-report, which priya's crontab runs at 01:30 Monday to Friday, runs as daniel at those times instead and keeps adding to /srv/releases/release.log without losing its history; priya cannot log in, but her account stays.",
+  "ticket": "{old} has moved to another team and {new} takes over the release report. Make sure that: {new} is also in the group releases and loses no other group; the folder /srv/releases belongs to root and the group releases, members can create files in it that belong to releases, and others cannot get in; the script /usr/local/bin/release-report, which {old}'s crontab runs at {at} Monday to Friday, runs as {new} at those times instead and keeps adding to /srv/releases/release.log without losing its history; {old} cannot log in, but the account stays.",
+  "variables": {
+    "old": ["priya", "meera", "jonas"],
+    "new": ["daniel", "oskar", "lucy"],
+    "at|h|m": ["01:30|1|30", "02:15|2|15", "00:45|0|45"]
+  },
   "operations": [
     {
       "op": "rhcsa_accounts_group",
@@ -35,7 +40,7 @@
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "priya",
+        "name": "{old}",
         "groups": "releases",
         "password": "Slate-Harbor-58"
       }
@@ -43,7 +48,7 @@
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "daniel",
+        "name": "{new}",
         "groups": "finance",
         "password": "Maple-Signal-64"
       }
@@ -58,7 +63,7 @@
       "op": "rhcsa_combined_logfile",
       "args": {
         "path": "/srv/releases/release.log",
-        "owner": "priya",
+        "owner": "{old}",
         "text": "release-history-start"
       }
     },
@@ -74,10 +79,10 @@
     {
       "op": "rhcsa_combined_crontab",
       "args": {
-        "user": "priya",
+        "user": "{old}",
         "path": "/usr/local/bin/release-report",
-        "minute": "30",
-        "hour": "1",
+        "minute": "{m}",
+        "hour": "{h}",
         "days": "1-5"
       }
     }
@@ -86,18 +91,18 @@
     {
       "id": "releases",
       "type": "rhcsa_accounts_member",
-      "label": "daniel is in releases",
+      "label": "{new} is in releases",
       "args": {
-        "user": "daniel",
+        "user": "{new}",
         "group": "releases"
       }
     },
     {
       "id": "finance",
       "type": "rhcsa_accounts_member",
-      "label": "daniel is still in finance",
+      "label": "{new} is still in finance",
       "args": {
-        "user": "daniel",
+        "user": "{new}",
         "group": "finance"
       },
       "collateral": true
@@ -109,27 +114,27 @@
       "args": {
         "path": "/srv/releases",
         "group": "releases",
-        "member": "daniel"
+        "member": "{new}"
       }
     },
     {
       "id": "schedule",
       "type": "rhcsa_system_cron",
-      "label": "daniel runs the report at 01:30 Monday to Friday",
+      "label": "{new} runs the report at {at} Monday to Friday",
       "args": {
-        "user": "daniel",
+        "user": "{new}",
         "path": "/usr/local/bin/release-report",
-        "minute": "30",
-        "hour": "1",
+        "minute": "{m}",
+        "hour": "{h}",
         "days": "1-5"
       }
     },
     {
       "id": "runs",
       "type": "rhcsa_combined_cron_runs",
-      "label": "daniel's job can add to release.log",
+      "label": "{new}'s job can add to release.log",
       "args": {
-        "user": "daniel",
+        "user": "{new}",
         "path": "/usr/local/bin/release-report",
         "file": "/srv/releases/release.log"
       }
@@ -147,26 +152,26 @@
     {
       "id": "moved",
       "type": "rhcsa_combined_no_cron",
-      "label": "priya no longer runs the report",
+      "label": "{old} no longer runs the report",
       "args": {
-        "user": "priya",
+        "user": "{old}",
         "path": "/usr/local/bin/release-report"
       }
     },
     {
       "id": "closed",
       "type": "rhcsa_combined_no_login",
-      "label": "priya cannot log in",
+      "label": "{old} cannot log in",
       "args": {
-        "user": "priya"
+        "user": "{old}"
       }
     },
     {
       "id": "account",
       "type": "rhcsa_accounts_account",
-      "label": "priya's account is still there",
+      "label": "{old}'s account is still there",
       "args": {
-        "name": "priya"
+        "name": "{old}"
       },
       "collateral": true
     }
@@ -176,18 +181,18 @@
     "Change group membership without losing any"
   ],
   "hints": [
-    "Work through the ticket one point at a time, and check what daniel has now before you change it.",
-    "A job moved to another account runs with that account's rights. Can daniel write everything the script writes?",
-    "Add the group rather than replacing the list, set the setgid bit on the folder, give the group write access to release.log, move the crontab line and lock priya.",
-    "sudo usermod -aG releases daniel; sudo chgrp releases /srv/releases /srv/releases/release.log; sudo chmod 2770 /srv/releases; sudo chmod g+w /srv/releases/release.log; then move the line with crontab -u and lock priya with usermod -L -e 1."
+    "Work through the ticket one point at a time, and check what {new} has now before you change it.",
+    "A job moved to another account runs with that account's rights. Can {new} write everything the script writes?",
+    "Add the group rather than replacing the list, set the setgid bit on the folder, give the group write access to release.log, move the crontab line and lock {old}.",
+    "sudo usermod -aG releases {new}; sudo chgrp releases /srv/releases /srv/releases/release.log; sudo chmod 2770 /srv/releases; sudo chmod g+w /srv/releases/release.log; then move the line with crontab -u and lock {old} with usermod -L -e 1."
   ],
-  "rootCause": "The job, its files and its permissions all still belonged to priya.",
+  "rootCause": "The job, its files and its permissions all still belonged to {old}.",
   "takeaways": [
     "usermod -G without -a replaces every supplementary group.",
     "A job that moves to another account needs that account to have access to what it reads and writes.",
-    "Prove it: how do you know the job will work tonight as daniel? id daniel, sudo crontab -u daniel -l, run the script with runuser -u daniel, and systemctl is-enabled crond."
+    "Prove it: how do you know the job will work tonight as {new}? id {new}, sudo crontab -u {new} -l, run the script with runuser -u {new}, and systemctl is-enabled crond."
   ],
-  "cause": "The work was still tied to priya's account and rights",
+  "cause": "The work was still tied to {old}'s account and rights",
   "causeOthers": [
     "The script was not executable",
     "The cron service was disabled",
@@ -195,13 +200,13 @@
   ],
   "solution": [
     "sudo -i",
-    "usermod -aG releases daniel",
+    "usermod -aG releases {new}",
     "chgrp releases /srv/releases /srv/releases/release.log",
     "chmod 2770 /srv/releases",
     "chmod 664 /srv/releases/release.log",
-    "crontab -u priya -l | grep release-report | crontab -u daniel -",
-    "crontab -r -u priya",
-    "usermod -L -e 1 priya",
+    "crontab -u {old} -l | grep release-report | crontab -u {new} -",
+    "crontab -r -u {old}",
+    "usermod -L -e 1 {old}",
     "exit"
   ]
 }

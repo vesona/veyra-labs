@@ -16,20 +16,11 @@
     "documentation",
     "users"
   ],
-  "ticket": "A contractor starts on servera. Create the account {user} with the comment {comment}. It must not be able to open a shell (/sbin/nologin), and it stops working on {expires}. Find the options you need on the server itself. This is graded after a restart, as in the exam.",
+  "ticket": "Somebody new starts on servera for a limited time. Create the account {user} with the comment {comment}. It must not be able to open a shell (/sbin/nologin), and it stops working on {expires}. Find the options you need on the server itself. This is graded after a restart, as in the exam.",
   "variables": {
-    "user": [
-      "tkovac",
-      "rmensah"
-    ],
-    "comment": [
-      "contractor",
-      "auditor"
-    ],
-    "expires": [
-      "2027-06-30",
-      "2027-09-30"
-    ]
+    "user": ["tkovac", "rmensah"],
+    "comment": ["contractor", "auditor"],
+    "expires": ["2027-06-30", "2027-09-30", "2027-12-15"]
   },
   "operations": [
     {

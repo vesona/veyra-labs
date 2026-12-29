@@ -15,12 +15,15 @@
   "skills": [
     "sudo"
   ],
-  "ticket": "The helpdesk user theo must be able to add users and set passwords as root, using sudo with /usr/sbin/useradd and /usr/bin/passwd, without being asked for his password. Give him sudo rights for these two commands only.",
+  "ticket": "The helpdesk user {who} must be able to add users and set passwords as root, using sudo with /usr/sbin/useradd and /usr/bin/passwd, without being asked for a password. Give that account sudo rights for these two commands only.",
+  "variables": {
+    "who": ["theo", "mona", "raj"]
+  },
   "operations": [
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "theo",
+        "name": "{who}",
         "password": "Blue-Ledger-77"
       }
     }
@@ -29,9 +32,9 @@
     {
       "id": "useradd",
       "type": "rhcsa_accounts_sudo",
-      "label": "theo may run useradd with sudo without a password", "ifNotMet": "sudo -l -U theo lists what theo may run, and whether a password is asked. Commands in a rule need their full path, which command -v shows.",
+      "label": "{who} may run useradd with sudo without a password", "ifNotMet": "sudo -l -U {who} lists what {who} may run, and whether a password is asked. Commands in a rule need their full path, which command -v shows.",
       "args": {
-        "user": "theo",
+        "user": "{who}",
         "command": "/usr/sbin/useradd",
         "nopasswd": "yes"
       }
@@ -39,9 +42,9 @@
     {
       "id": "passwd",
       "type": "rhcsa_accounts_sudo",
-      "label": "theo may run passwd with sudo without a password", "ifNotMet": "sudo -l -U theo lists what theo may run, and whether a password is asked. Commands in a rule need their full path, which command -v shows.",
+      "label": "{who} may run passwd with sudo without a password", "ifNotMet": "sudo -l -U {who} lists what {who} may run, and whether a password is asked. Commands in a rule need their full path, which command -v shows.",
       "args": {
-        "user": "theo",
+        "user": "{who}",
         "command": "/usr/bin/passwd",
         "nopasswd": "yes"
       }
@@ -49,9 +52,9 @@
     {
       "id": "shell",
       "type": "rhcsa_accounts_sudo",
-      "label": "The rule does not let theo start a root shell", "ifNotMet": "sudo -l -U theo shows the rule is wider than the two commands.",
+      "label": "The rule does not let {who} start a root shell", "ifNotMet": "sudo -l -U {who} shows the rule is wider than the two commands.",
       "args": {
-        "user": "theo",
+        "user": "{who}",
         "command": "/usr/bin/bash",
         "allowed": "no"
       },
@@ -60,9 +63,9 @@
     {
       "id": "visudo",
       "type": "rhcsa_accounts_sudo",
-      "label": "The rule does not let theo run visudo", "ifNotMet": "sudo -l -U theo shows the rule is wider than the two commands.",
+      "label": "The rule does not let {who} run visudo", "ifNotMet": "sudo -l -U {who} shows the rule is wider than the two commands.",
       "args": {
-        "user": "theo",
+        "user": "{who}",
         "command": "/usr/sbin/visudo",
         "allowed": "no"
       },
@@ -71,9 +74,9 @@
     {
       "id": "usermod",
       "type": "rhcsa_accounts_sudo",
-      "label": "The rule does not let theo run usermod", "ifNotMet": "sudo -l -U theo shows the rule is wider than the two commands.",
+      "label": "The rule does not let {who} run usermod", "ifNotMet": "sudo -l -U {who} shows the rule is wider than the two commands.",
       "args": {
-        "user": "theo",
+        "user": "{who}",
         "command": "/usr/sbin/usermod",
         "allowed": "no"
       },
@@ -93,23 +96,23 @@
     "A sudo rule can list single commands instead of ALL.",
     "Write a rule in a new file under /etc/sudoers.d. Commands need their full path, separated by commas.",
     "The shape is: user ALL=(root) NOPASSWD: /full/path/one, /full/path/two",
-    "Put theo ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd in /etc/sudoers.d/theo with mode 0440, then visudo -c."
+    "Put {who} ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd in /etc/sudoers.d/{who} with mode 0440, then visudo -c."
   ],
-  "rootCause": "theo had no sudo rule.",
+  "rootCause": "{who} had no sudo rule.",
   "takeaways": [
     "List full paths, separated by commas.",
     "Give only what the job needs; being able to run a shell or edit sudoers is full root.",
-    "Prove it: how do you know the rule lists these commands and no others? sudo -l -U theo, then visudo -c.",
+    "Prove it: how do you know the rule lists these commands and no others? sudo -l -U {who}, then visudo -c.",
     "These two commands amount to full root: passwd can set root's password, and useradd -o -u 0 makes a second UID 0 account. On a real server give them only to someone you would trust with root."
   ],
   "cause": "There was no rule for the helpdesk user",
   "causeOthers": [
     "The rule used a relative path",
-    "theo was not in wheel",
+    "{who} was not in wheel",
     "The file was world-writable"
   ],
   "solution": [
-    "echo 'theo ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd' | sudo tee /etc/sudoers.d/theo",
-    "sudo chmod 0440 /etc/sudoers.d/theo"
+    "echo '{who} ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd' | sudo tee /etc/sudoers.d/{who}",
+    "sudo chmod 0440 /etc/sudoers.d/{who}"
   ]
 }

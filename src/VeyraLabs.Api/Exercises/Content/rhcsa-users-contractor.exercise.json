@@ -16,8 +16,13 @@
     "password aging",
     "user accounts"
   ],
-  "ticket": "Create an account lena for a contractor. Her first password is {password}, and she has to choose her own the first time she logs in. The account must stop working on {date}.",
+  "ticket": "Create an account {who} for a contractor. The first password is {password}, and a new one has to be chosen at the first login. The account must stop working on {date}.",
   "variables": {
+    "who": [
+      "lena",
+      "arjun",
+      "sofia"
+    ],
     "password": [
       "First-Day-311",
       "Welcome-Aboard-52",
@@ -39,35 +44,39 @@
     {
       "id": "account",
       "type": "rhcsa_accounts_account",
-      "label": "The account lena exists", "ifNotMet": "getent passwd lena shows whether the account exists.",
+      "label": "The account {who} exists",
+      "ifNotMet": "getent passwd lena shows whether the account exists.",
       "args": {
-        "name": "lena"
+        "name": "{who}"
       }
     },
     {
       "id": "password",
       "type": "rhcsa_accounts_password",
-      "label": "The first password is set", "ifNotMet": "The password must be the one in the ticket, typed exactly. sudo passwd -S lena shows whether one is set.",
+      "label": "The first password is set",
+      "ifNotMet": "The password must be the one in the ticket, typed exactly. sudo passwd -S lena shows whether one is set.",
       "args": {
-        "user": "lena",
+        "user": "{who}",
         "password": "{password}"
       }
     },
     {
       "id": "expires",
       "type": "rhcsa_accounts_expires",
-      "label": "The account ends on {date}", "ifNotMet": "sudo chage -l lena shows when the account ends. That is not the same as when the password expires.",
+      "label": "The account ends on {date}",
+      "ifNotMet": "sudo chage -l lena shows when the account ends. That is not the same as when the password expires.",
       "args": {
-        "user": "lena",
+        "user": "{who}",
         "date": "{date}"
       }
     },
     {
       "id": "change",
       "type": "rhcsa_accounts_mustchange",
-      "label": "She must change the password at the first login", "ifNotMet": "sudo chage -l lena should say the password must be changed. Setting a password afterwards undoes that, so check the order you did things in.",
+      "label": "She must change the password at the first login",
+      "ifNotMet": "sudo chage -l lena should say the password must be changed. Setting a password afterwards undoes that, so check the order you did things in.",
       "args": {
-        "user": "lena"
+        "user": "{who}"
       }
     }
   ],
@@ -79,13 +88,13 @@
     "Account expiry and password expiry are two different things. Both are kept in /etc/shadow.",
     "Look at chage --help. One option sets when the account ends, another sets the date of the last password change.",
     "chage -E sets the end date. A last-change date of 0 (chage -d 0) forces a change. Set the password first, because setting it updates that date.",
-    "sudo useradd lena; echo {password} | sudo passwd --stdin lena; sudo chage -E {date} -d 0 lena"
+    "sudo useradd {who}; echo {password} | sudo passwd --stdin {who}; sudo chage -E {date} -d 0 {who}"
   ],
   "rootCause": "The account did not exist yet.",
   "takeaways": [
     "chage -E ends the account; chage -d 0 only forces a new password.",
     "Set the password before forcing the change.",
-    "Prove it: how do you know both rules are stored for good? chage -l lena, and getent shadow lena."
+    "Prove it: how do you know both rules are stored for good? chage -l {who}, and getent shadow {who}."
   ],
   "cause": "The account had never been created",
   "causeOthers": [
@@ -94,8 +103,8 @@
     "The shell refused logins"
   ],
   "solution": [
-    "sudo useradd lena",
-    "echo {password} | sudo passwd --stdin lena",
-    "sudo chage -E {date} -d 0 lena"
+    "sudo useradd {who}",
+    "echo {password} | sudo passwd --stdin {who}",
+    "sudo chage -E {date} -d 0 {who}"
   ]
 }

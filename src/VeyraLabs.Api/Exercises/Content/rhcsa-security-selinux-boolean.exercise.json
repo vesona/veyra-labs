@@ -18,14 +18,7 @@
   ],
   "ticket": "The web application on this server has to {need}. SELinux does not allow that yet. Allow exactly that, so that it stays allowed after every restart, without allowing more than asked.",
   "variables": {
-    "need": [
-      "connect to a database on another server",
-      "send mail"
-    ],
-    "switch": [
-      "httpd_can_network_connect_db",
-      "httpd_can_sendmail"
-    ]
+    "need|switch": ["connect to a database on another server|httpd_can_network_connect_db", "send mail|httpd_can_sendmail"]
   },
   "operations": [
     {

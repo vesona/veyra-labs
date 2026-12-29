@@ -17,18 +17,11 @@
     "firewalld",
     "filesystems"
   ],
-  "ticket": "Finish this server. 1) enp2s0 gets 192.168.50.{host}/24 by hand, in a connection called backup. 2) The host name is {name}.lab.example. 3) Move the web server from port 80 to port 82 and make it reachable from serverb. 4) serverb:/shares/archive is mounted on /mnt/archive. SELinux stays enforcing. Everything must hold after a restart.",
+  "ticket": "Finish this server. 1) enp2s0 gets 192.168.50.{host}/24 by hand, in a connection called backup. 2) The host name is {name}.lab.example. 3) Move the web server from port 80 to port {port} and make it reachable from serverb. 4) serverb:/shares/archive is mounted on /mnt/archive. SELinux stays enforcing. Everything must hold after a restart.",
   "variables": {
-    "host": [
-      "21",
-      "36",
-      "48"
-    ],
-    "name": [
-      "web2",
-      "db2",
-      "app2"
-    ]
+    "host": ["21", "36", "48"],
+    "name": ["web2", "db2", "app2"],
+    "port": ["82", "84", "8282"]
   },
   "operations": [
     {
@@ -83,9 +76,9 @@
     {
       "id": "web",
       "type": "rhcsa_network_web",
-      "label": "serverb can read the page on port 82",
+      "label": "serverb can read the page on port {port}",
       "args": {
-        "port": "82",
+        "port": "{port}",
         "page": "status"
       }
     },
@@ -121,7 +114,7 @@
     "Take the four jobs one at a time and check each before the next.",
     "The web server listens on 80 now. Change that first, then watch whether it starts.",
     "If a service will not start on an unusual port, read the journal: SELinux knows which ports each service may use. Then the firewall.",
-    "nmcli for 1; hostnamectl for 2; Listen 82, semanage port -a -t http_port_t -p tcp 82, restart httpd and firewall-cmd for 3; /etc/fstab for 4"
+    "nmcli for 1; hostnamectl for 2; Listen {port}, semanage port -a -t http_port_t -p tcp {port}, restart httpd and firewall-cmd for 3; /etc/fstab for 4"
   ],
   "rootCause": "Nothing was broken: the server was not finished.",
   "takeaways": [
@@ -133,10 +126,10 @@
     "sudo nmcli con add con-name backup ifname enp2s0 type ethernet ip4 192.168.50.{host}/24",
     "sudo nmcli con up backup",
     "sudo hostnamectl set-hostname {name}.lab.example",
-    "sudo sed -i 's/^Listen 80$/Listen 82/' /etc/httpd/conf/httpd.conf",
-    "sudo semanage port -a -t http_port_t -p tcp 82",
+    "sudo sed -i 's/^Listen 80$/Listen {port}/' /etc/httpd/conf/httpd.conf",
+    "sudo semanage port -a -t http_port_t -p tcp {port}",
     "sudo systemctl restart httpd",
-    "sudo firewall-cmd --permanent --add-port=82/tcp",
+    "sudo firewall-cmd --permanent --add-port={port}/tcp",
     "sudo firewall-cmd --reload",
     "sudo mkdir /mnt/archive",
     "echo 'serverb:/shares/archive /mnt/archive nfs defaults 0 0' | sudo tee -a /etc/fstab",

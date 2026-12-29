@@ -7,8 +7,8 @@
         "folder"
       ],
       "run": [
-        "sudo umount /scratch",
-        "sudo vgremove -y vgold",
+        "sudo umount /{where}",
+        "sudo vgremove -y {gone}",
         "sudo pvremove /dev/vdc1",
         "sudo parted -s /dev/vdc rm 1"
       ]
@@ -18,9 +18,9 @@
     {
       "name": "with fdisk",
       "run": [
-        "sudo umount /scratch",
-        "sudo sed -i '/scratch/d' /etc/fstab",
-        "sudo vgremove -y vgold",
+        "sudo umount /{where}",
+        "sudo sed -i '/{where}/d' /etc/fstab",
+        "sudo vgremove -y {gone}",
         "sudo pvremove /dev/vdc1",
         "printf 'd\\nw\\n' | sudo fdisk /dev/vdc"
       ]

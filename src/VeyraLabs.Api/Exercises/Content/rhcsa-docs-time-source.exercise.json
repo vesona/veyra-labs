@@ -18,10 +18,7 @@
   ],
   "ticket": "servera must take its time from {server}. Its configuration must name no other server or pool; the line that accepts servers offered by DHCP may stay. After the service starts, the first synchronisation should take seconds, not minutes. Keep it that way after a restart. Use only the documentation on the server.",
   "variables": {
-    "server": [
-      "ntp.lab.example.com",
-      "time.lab.example.com"
-    ]
+    "server": ["ntp.lab.example.com", "time.lab.example.com", "clock.lab.example.com"]
   },
   "operations": [
     {

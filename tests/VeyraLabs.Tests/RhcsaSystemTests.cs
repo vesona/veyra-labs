@@ -20,7 +20,7 @@ public sealed class RhcsaSystemTests
     private static bool Mine(string id) => id is not ("rhcsa-systems-boot-target" or "rhcsa-systems-root-password" or "rhcsa-systems-bootloader") && (Library().Find(id)!.Operations.All(o => o.Op.StartsWith("rhcsa_system_", StringComparison.Ordinal) || o.Op == "rhcsa_server")
         || id is "rhcsa-deploy-broken-report" or "rhcsa-systems-contractor-cleanup");
 
-    private static (SimulatedLab Lab, ExerciseDefinition Exercise, Clock Time) Start(string id, int seed = 1)
+    private static (SimulatedLab Lab, ExerciseDefinition Exercise, Clock Time) Start(string id, int seed = 0)
     {
         var exercise = ExerciseLibrary.Instantiate(Library().Find(id)!, seed);
         var time = new Clock();
@@ -118,18 +118,8 @@ public sealed class RhcsaSystemTests
         Assert.False((await Check(lab, exercise))[fails]);
     }
 
-    // The values the first seed picked, read back from the filled-in solution.
-    private static string Filled(string command, string id)
-    {
-        var definition = Library().Find(id)!;
-        var exercise = ExerciseLibrary.Instantiate(definition, 1);
-        foreach (var (name, choices) in definition.Variables)
-        {
-            var all = string.Join('\n', exercise.Ticket, string.Join('\n', exercise.Solution), string.Join('\n', exercise.Checks.SelectMany(c => c.Condition.Args.Values)));
-            command = command.Replace("{" + name + "}", choices.First(c => all.Contains(c, StringComparison.Ordinal)), StringComparison.Ordinal);
-        }
-        return command;
-    }
+    // The values the task is first written with.
+    private static string Filled(string command, string id) => RhcsaTests.Fill(ExerciseLibrary.Instantiate(Library().Find(id)!, 0), [command])[0];
 
     [Fact]
     public void Jobs_and_priorities_behave_as_the_shell_shows_them()

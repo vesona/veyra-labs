@@ -16,7 +16,7 @@
     "umask",
     "default settings"
   ],
-  "ticket": "New files on this server must no longer be readable by people outside the owner and the group. Make a umask of 027 the default for every user who logs in, also for accounts created later, and keep it after a restart.",
+  "ticket": "New files on this server must no longer be readable by people outside the owner and the group. Make a umask of {mask} the default for every user who logs in, also for accounts created later, and keep it after a restart.",
   "operations": [
     {
       "op": "rhcsa_accounts_user",
@@ -30,28 +30,31 @@
     {
       "id": "omar",
       "type": "rhcsa_accounts_umask",
-      "label": "omar's login starts with umask 0027", "ifNotMet": "sudo su - omar -c umask shows what a new login gets. A line in a user's own file wins over the system file.",
+      "label": "omar's login starts with umask 0{mask}",
+      "ifNotMet": "sudo su - omar -c umask shows what a new login gets. A line in a user's own file wins over the system file.",
       "args": {
         "user": "omar",
-        "value": "0027"
+        "value": "0{mask}"
       }
     },
     {
       "id": "student",
       "type": "rhcsa_accounts_umask",
-      "label": "student's login starts with umask 0027", "ifNotMet": "sudo su - student -c umask shows what a new login gets. Typing umask at your prompt changes only that shell.",
+      "label": "student's login starts with umask 0{mask}",
+      "ifNotMet": "sudo su - student -c umask shows what a new login gets. Typing umask at your prompt changes only that shell.",
       "args": {
         "user": "student",
-        "value": "0027"
+        "value": "0{mask}"
       }
     },
     {
       "id": "root",
       "type": "rhcsa_accounts_umask",
-      "label": "root's login starts with umask 0027", "ifNotMet": "sudo su - -c umask shows what root gets. The setting has to be in a file every login reads.",
+      "label": "root's login starts with umask 0{mask}",
+      "ifNotMet": "sudo su - -c umask shows what root gets. The setting has to be in a file every login reads.",
       "args": {
         "user": "root",
-        "value": "0027"
+        "value": "0{mask}"
       }
     }
   ],
@@ -62,7 +65,7 @@
     "A setting for one user will not do: this has to come from a system file.",
     "Look at /etc/login.defs, or at the scripts in /etc/profile.d that every login shell reads.",
     "Either change the UMASK line in /etc/login.defs or add a small file in /etc/profile.d that runs umask.",
-    "echo 'umask 027' > /etc/profile.d/umask.sh (with sudo), or set UMASK 027 in /etc/login.defs."
+    "echo 'umask {mask}' > /etc/profile.d/umask.sh (with sudo), or set UMASK {mask} in /etc/login.defs."
   ],
   "rootCause": "The system default umask was 022.",
   "takeaways": [
@@ -77,6 +80,12 @@
     "The umask was only set for root"
   ],
   "solution": [
-    "echo 'umask 027' | sudo tee /etc/profile.d/umask.sh"
-  ]
+    "echo 'umask {mask}' | sudo tee /etc/profile.d/umask.sh"
+  ],
+  "variables": {
+    "mask": [
+      "027",
+      "007"
+    ]
+  }
 }

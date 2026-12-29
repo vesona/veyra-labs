@@ -17,20 +17,12 @@
     "permissions",
     "scheduling"
   ],
-  "ticket": "On servera only root and {user} may use crontab. {other} and everyone else must be refused. {user} also needs /usr/local/bin/{name} to run every day at 06:15.",
+  "ticket": "On servera only root and {user} may use crontab. {other} and everyone else must be refused. {user} also needs /usr/local/bin/{name} to run every day at {at}.",
   "variables": {
-    "user": [
-      "nora",
-      "priya"
-    ],
-    "other": [
-      "felix",
-      "marco"
-    ],
-    "name": [
-      "sales-digest",
-      "cert-check"
-    ]
+    "user": ["nora", "priya"],
+    "other": ["felix", "marco"],
+    "name": ["sales-digest", "cert-check"],
+    "at|m|h": ["06:15|15|6", "07:45|45|7", "05:30|30|5"]
   },
   "operations": [
     {
@@ -87,12 +79,12 @@
     {
       "id": "job",
       "type": "rhcsa_system_cron",
-      "label": "{user}'s script runs every day at 06:15",
+      "label": "{user}'s script runs every day at {at}",
       "args": {
         "user": "{user}",
         "path": "/usr/local/bin/{name}",
-        "minute": "15",
-        "hour": "6",
+        "minute": "{m}",
+        "hour": "{h}",
         "days": "0-6"
       }
     }
@@ -104,8 +96,8 @@
   "hints": [
     "Two files decide who may schedule jobs this way. The manual says which one wins.",
     "When /etc/cron.allow exists, only the users listed in it may use crontab, and cron.deny is not read.",
-    "Write {user} into /etc/cron.allow. Then add a line for 06:15 to {user}'s crontab.",
-    "echo {user} | sudo tee /etc/cron.allow && echo '15 6 * * * /usr/local/bin/{name}' | sudo crontab -u {user} -"
+    "Write {user} into /etc/cron.allow. Then add a line for {at} to {user}'s crontab.",
+    "echo {user} | sudo tee /etc/cron.allow && echo '{m} {h} * * * /usr/local/bin/{name}' | sudo crontab -u {user} -"
   ],
   "rootCause": "Every account could use crontab, because the deny list was empty and there was no allow list.",
   "takeaways": [
@@ -121,6 +113,6 @@
   ],
   "solution": [
     "echo {user} | sudo tee /etc/cron.allow",
-    "echo '15 6 * * * /usr/local/bin/{name}' | sudo crontab -u {user} -"
+    "echo '{m} {h} * * * /usr/local/bin/{name}' | sudo crontab -u {user} -"
   ]
 }

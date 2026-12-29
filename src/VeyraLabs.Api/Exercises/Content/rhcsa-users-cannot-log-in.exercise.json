@@ -2,7 +2,7 @@
   "id": "rhcsa-users-cannot-log-in",
   "os": "rocky",
   "version": 1,
-  "title": "Gabriel cannot get in",
+  "title": "Somebody cannot get in",
   "category": "RHCSA",
   "difficulty": 4,
   "estimatedMinutes": 20,
@@ -16,34 +16,31 @@
     "troubleshooting",
     "user accounts"
   ],
-  "ticket": "gabriel says he cannot log in, although he is sure his password is {password}. Find every reason and fix it without creating a new account. His password should stay the same.",
+  "ticket": "{user} cannot log in, although they are sure the password is {password}. Find every reason and fix it without creating a new account. The password should stay the same.",
   "variables": {
-    "password": [
-      "Winter-Gate-64",
-      "Autumn-Path-18",
-      "Summer-Creek-37"
-    ]
+    "user|uid": ["gabriel|2700", "lucia|2710", "mateo|2720"],
+    "password": ["Winter-Gate-64", "Autumn-Path-18", "Summer-Creek-37"]
   },
   "operations": [
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "gabriel",
-        "uid": "2700",
+        "name": "{user}",
+        "uid": "{uid}",
         "password": "{password}"
       }
     },
     {
       "op": "rhcsa_accounts_homefile",
       "args": {
-        "user": "gabriel",
+        "user": "{user}",
         "file": "report.txt"
       }
     },
     {
       "op": "rhcsa_accounts_broken",
       "args": {
-        "user": "gabriel",
+        "user": "{user}",
         "password": "{password}"
       }
     }
@@ -52,9 +49,9 @@
     {
       "id": "login",
       "type": "rhcsa_accounts_login",
-      "label": "gabriel can log in with his password",
+      "label": "{user} can log in with that password",
       "args": {
-        "user": "gabriel",
+        "user": "{user}",
         "password": "{password}"
       }
     },
@@ -63,18 +60,18 @@
       "type": "rhcsa_accounts_account",
       "label": "It is still the same account",
       "args": {
-        "name": "gabriel",
-        "uid": "2700"
+        "name": "{user}",
+        "uid": "{uid}"
       },
       "collateral": true
     },
     {
       "id": "files",
       "type": "rhcsa_accounts_file",
-      "label": "His files are still there",
+      "label": "Their files are still there",
       "args": {
-        "path": "/home/gabriel/report.txt",
-        "owner": "gabriel"
+        "path": "/home/{user}/report.txt",
+        "owner": "{user}"
       },
       "collateral": true
     }
@@ -85,15 +82,15 @@
   ],
   "hints": [
     "An account can be refused for more than one reason. Check the password state, the dates and the shell.",
-    "getent passwd gabriel, sudo passwd -S gabriel and sudo chage -l gabriel each show part of the answer.",
+    "getent passwd {user}, sudo passwd -S {user} and sudo chage -l {user} each show part of the answer.",
     "A locked password, an expired account and a login shell of nologin are three separate problems.",
-    "sudo usermod -U gabriel; sudo chage -E -1 gabriel; sudo usermod -s /bin/bash gabriel"
+    "sudo usermod -U {user}; sudo chage -E -1 {user}; sudo usermod -s /bin/bash {user}"
   ],
   "rootCause": "The password was locked, the account had expired and the login shell was nologin.",
   "takeaways": [
     "passwd -S shows L for a locked password; chage -l shows the account end date; getent passwd shows the shell.",
     "Each must be fixed separately.",
-    "Prove it: how do you know he can get in, and not only that one fault is gone? su - gabriel from an ordinary account, then passwd -S, chage -l and getent passwd."
+    "Prove it: how do you know he can get in, and not only that one fault is gone? su - {user} from an ordinary account, then passwd -S, chage -l and getent passwd."
   ],
   "cause": "Locked password, expired account and no login shell",
   "causeOthers": [
@@ -102,8 +99,8 @@
     "The account had been deleted"
   ],
   "solution": [
-    "sudo usermod -U gabriel",
-    "sudo chage -E -1 gabriel",
-    "sudo usermod -s /bin/bash gabriel"
+    "sudo usermod -U {user}",
+    "sudo chage -E -1 {user}",
+    "sudo usermod -s /bin/bash {user}"
   ]
 }

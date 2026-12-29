@@ -17,7 +17,11 @@
     "users",
     "dnf"
   ],
-  "ticket": "The user student wants the calculator app org.example.Calculator, and nobody else should get it. Give student a remote of their own named personal for http://repo.lab.example.com/flatpak, which is not signed, and install the app for student only.",
+  "ticket": "The user student wants the app org.example.{app}, and nobody else should get it. Give student a remote of their own named {remote} for http://repo.lab.example.com/flatpak, which is not signed, and install the app for student only.",
+  "variables": {
+    "remote": ["personal", "mine", "own"],
+    "app": ["Calculator", "Notes"]
+  },
   "operations": [
     {
       "op": "rhcsa_software_flatpak_lab",
@@ -37,9 +41,9 @@
     {
       "id": "remote",
       "type": "rhcsa_software_flatpak_remote",
-      "label": "student has the remote personal",
+      "label": "student has the remote {remote}",
       "args": {
-        "name": "personal",
+        "name": "{remote}",
         "url": "http://repo.lab.example.com/flatpak",
         "scope": "user",
         "user": "student"
@@ -48,9 +52,9 @@
     {
       "id": "app",
       "type": "rhcsa_software_flatpak_app",
-      "label": "Calculator is installed for student",
+      "label": "{app} is installed for student",
       "args": {
-        "app": "org.example.Calculator",
+        "app": "org.example.{app}",
         "scope": "user",
         "user": "student"
       }
@@ -58,9 +62,9 @@
     {
       "id": "system",
       "type": "rhcsa_software_flatpak_absent",
-      "label": "Calculator is not installed for everyone",
+      "label": "{app} is not installed for everyone",
       "args": {
-        "app": "org.example.Calculator",
+        "app": "org.example.{app}",
         "scope": "system"
       },
       "collateral": true
@@ -68,9 +72,9 @@
     {
       "id": "noremote",
       "type": "rhcsa_software_flatpak_no_remote",
-      "label": "No system remote named personal was added",
+      "label": "No system remote named {remote} was added",
       "args": {
-        "name": "personal",
+        "name": "{remote}",
         "scope": "system"
       },
       "collateral": true
@@ -83,7 +87,7 @@
     "Flatpak has a system installation and one for each user.",
     "One option makes a flatpak command work on your own installation.",
     "Use --user on both commands, as student and without sudo.",
-    "flatpak remote-add --user --no-gpg-verify personal http://repo.lab.example.com/flatpak, then flatpak install --user personal org.example.Calculator"
+    "flatpak remote-add --user --no-gpg-verify {remote} http://repo.lab.example.com/flatpak, then flatpak install --user {remote} org.example.{app}"
   ],
   "rootCause": "student had no remote or app of their own.",
   "takeaways": [
@@ -98,7 +102,7 @@
     "The remote was disabled"
   ],
   "solution": [
-    "flatpak remote-add --user --no-gpg-verify personal http://repo.lab.example.com/flatpak",
-    "flatpak install --user -y personal org.example.Calculator"
+    "flatpak remote-add --user --no-gpg-verify {remote} http://repo.lab.example.com/flatpak",
+    "flatpak install --user -y {remote} org.example.{app}"
   ]
 }

@@ -16,20 +16,11 @@
     "user accounts",
     "groups"
   ],
-  "ticket": "{person} joins the design team on Monday. Please create a group called design with the group ID 4200, and an account called {person} with the comment \"New designer\" that is also a member of design. Give the account the password {password}.",
+  "ticket": "{person} joins the {group} team on Monday. Please create a group called {group} with the group ID {gid}, and an account called {person} with the comment \"New {role}\" that is also a member of {group}. Give the account the password {password}.",
   "variables": {
-    "person": [
-      "mira",
-      "tobias",
-      "noor",
-      "elena"
-    ],
-    "password": [
-      "Harbor-Lamp-41",
-      "Quiet-River-58",
-      "Green-Kite-73",
-      "Paper-Moon-29"
-    ]
+    "person": ["mira", "tobias", "noor", "elena"],
+    "password": ["Harbor-Lamp-41", "Quiet-River-58", "Green-Kite-73", "Paper-Moon-29"],
+    "group|gid|role": ["design|4200|designer", "support|4300|agent", "finance|4400|accountant"]
   },
   "operations": [
     {
@@ -41,28 +32,28 @@
     {
       "id": "group",
       "type": "rhcsa_accounts_group",
-      "label": "The group design exists with group ID 4200", "ifNotMet": "getent group design shows the group and its number.",
+      "label": "The group {group} exists with group ID {gid}", "ifNotMet": "getent group {group} shows the group and its number.",
       "args": {
-        "name": "design",
-        "gid": "4200"
+        "name": "{group}",
+        "gid": "{gid}"
       }
     },
     {
       "id": "account",
       "type": "rhcsa_accounts_account",
-      "label": "The account {person} exists with the comment \"New designer\"", "ifNotMet": "getent passwd {person} shows the account and its comment, letter for letter.",
+      "label": "The account {person} exists with the comment \"New {role}\"", "ifNotMet": "getent passwd {person} shows the account and its comment, letter for letter.",
       "args": {
         "name": "{person}",
-        "comment": "New+designer"
+        "comment": "New+{role}"
       }
     },
     {
       "id": "member",
       "type": "rhcsa_accounts_member",
-      "label": "{person} is a member of design", "ifNotMet": "id {person} shows every group of the account.",
+      "label": "{person} is a member of {group}", "ifNotMet": "id {person} shows every group of the account.",
       "args": {
         "user": "{person}",
-        "group": "design"
+        "group": "{group}"
       }
     },
     {
@@ -83,13 +74,13 @@
     "A group and a user are made with two different commands. The group has to exist before a user can join it.",
     "Look at groupadd, useradd and passwd. Both groupadd and useradd have an option for what you need: see groupadd --help and useradd --help.",
     "groupadd -g sets the group ID. useradd -c sets the comment and -G adds other groups.",
-    "sudo groupadd -g 4200 design && sudo useradd -c \"New designer\" -G design {person} && echo {password} | sudo passwd --stdin {person}"
+    "sudo groupadd -g {gid} {group} && sudo useradd -c \"New {role}\" -G {group} {person} && echo {password} | sudo passwd --stdin {person}"
   ],
   "rootCause": "The account and the group did not exist yet.",
   "takeaways": [
     "useradd makes a private group with the user's name; -G adds more groups.",
     "A new account has no usable password until you set one.",
-    "Prove it: how do you know the account will still be right tomorrow? getent group design, id, getent passwd, then log in as the new user with su -."
+    "Prove it: how do you know the account will still be right tomorrow? getent group {group}, id, getent passwd, then log in as the new user with su -."
   ],
   "cause": "The account had never been created",
   "causeOthers": [
@@ -98,8 +89,8 @@
     "The password had been changed"
   ],
   "solution": [
-    "sudo groupadd -g 4200 design",
-    "sudo useradd -c \"New designer\" -G design {person}",
+    "sudo groupadd -g {gid} {group}",
+    "sudo useradd -c \"New {role}\" -G {group} {person}",
     "echo {password} | sudo passwd --stdin {person}"
   ]
 }

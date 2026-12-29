@@ -2,7 +2,7 @@
   "id": "rhcsa-users-project-team",
   "os": "rocky",
   "version": 1,
-  "title": "Accounts for the apollo project",
+  "title": "Accounts for a new project",
   "category": "RHCSA",
   "difficulty": 2,
   "estimatedMinutes": 15,
@@ -17,13 +17,12 @@
     "groups",
     "shells"
   ],
-  "ticket": "The apollo project needs accounts. Create the group apollo with group ID 5100. The users amir and bianca are members of it. The user vendor is not, and nobody must be able to log in interactively as vendor. All three use the password {password}. amir should have the user ID 3100.",
+  "ticket": "The {group} project needs accounts. Create the group {group} with group ID {gid}. The users {one} and {two} are members of it. The user {outside} is not, and nobody must be able to log in interactively as {outside}. All three use the password {password}. {one} should have the user ID {uid}.",
   "variables": {
-    "password": [
-      "Orbit-Lantern-12",
-      "Solar-Anchor-64",
-      "Comet-Bridge-87"
-    ]
+    "password": ["Orbit-Lantern-12", "Solar-Anchor-64", "Comet-Bridge-87"],
+    "group|gid": ["apollo|5100", "hermes|5200", "atlas|5300"],
+    "one|two|outside": ["amir|bianca|vendor", "owen|ruth|courier", "tariq|elsa|supplier"],
+    "uid": ["3100", "3200", "3300"]
   },
   "operations": [
     {
@@ -35,82 +34,82 @@
     {
       "id": "group",
       "type": "rhcsa_accounts_group",
-      "label": "The group apollo exists with group ID 5100", "ifNotMet": "getent group apollo shows the group and its number.",
+      "label": "The group {group} exists with group ID {gid}", "ifNotMet": "getent group {group} shows the group and its number.",
       "args": {
-        "name": "apollo",
-        "gid": "5100"
+        "name": "{group}",
+        "gid": "{gid}"
       }
     },
     {
       "id": "amir",
       "type": "rhcsa_accounts_account",
-      "label": "amir exists with user ID 3100", "ifNotMet": "getent passwd amir shows the account and its user ID.",
+      "label": "{one} exists with user ID {uid}", "ifNotMet": "getent passwd {one} shows the account and its user ID.",
       "args": {
-        "name": "amir",
-        "uid": "3100"
+        "name": "{one}",
+        "uid": "{uid}"
       }
     },
     {
       "id": "amirm",
       "type": "rhcsa_accounts_member",
-      "label": "amir is in apollo", "ifNotMet": "id amir shows every group of the account.",
+      "label": "{one} is in {group}", "ifNotMet": "id {one} shows every group of the account.",
       "args": {
-        "user": "amir",
-        "group": "apollo"
+        "user": "{one}",
+        "group": "{group}"
       }
     },
     {
       "id": "bianca",
       "type": "rhcsa_accounts_member",
-      "label": "bianca is in apollo", "ifNotMet": "id bianca shows every group of the account.",
+      "label": "{two} is in {group}", "ifNotMet": "id {two} shows every group of the account.",
       "args": {
-        "user": "bianca",
-        "group": "apollo"
+        "user": "{two}",
+        "group": "{group}"
       }
     },
     {
       "id": "vendor",
       "type": "rhcsa_accounts_account",
-      "label": "vendor exists and has no login shell", "ifNotMet": "getent passwd vendor ends with the shell. Nobody may be able to sign in with it.",
+      "label": "{outside} exists and has no login shell", "ifNotMet": "getent passwd {outside} ends with the shell. Nobody may be able to sign in with it.",
       "args": {
-        "name": "vendor",
+        "name": "{outside}",
         "shell": "nologin"
       }
     },
     {
       "id": "vendorm",
       "type": "rhcsa_accounts_member",
-      "label": "vendor is not in apollo", "ifNotMet": "id vendor shows the groups. This account must not be in apollo.",
+      "label": "{outside} is not in {group}", "ifNotMet": "id {outside} shows the groups. This account must not be in {group}.",
       "args": {
-        "user": "vendor",
-        "group": "apollo",
+        "user": "{outside}",
+        "group": "{group}",
         "member": "no"
       }
     },
     {
       "id": "p1",
       "type": "rhcsa_accounts_password",
-      "label": "amir's password is set", "ifNotMet": "sudo passwd -S amir shows whether a password is set. Test it with su - amir.",
+      "label": "{one}'s password is set", "ifNotMet": "sudo passwd -S {one} shows whether a password is set. Test it with su - {one}.",
       "args": {
-        "user": "amir",
+        "user": "{one}",
         "password": "{password}"
       }
     },
     {
       "id": "p2",
       "type": "rhcsa_accounts_password",
-      "label": "bianca's password is set", "ifNotMet": "sudo passwd -S bianca shows whether a password is set. Test it with su - bianca.",
+      "label": "{two}'s password is set", "ifNotMet": "sudo passwd -S {two} shows whether a password is set. Test it with su - {two}.",
       "args": {
-        "user": "bianca",
+        "user": "{two}",
         "password": "{password}"
       }
     },
     {
       "id": "p3",
       "type": "rhcsa_accounts_password",
-      "label": "vendor's password is set", "ifNotMet": "sudo passwd -S vendor shows whether a password is set. Refusing sign-in does not replace setting one.",
+      "label": "{outside}'s password is set", "ifNotMet": "sudo passwd -S {outside} shows whether a password is set. Refusing sign-in does not replace setting one.",
       "args": {
-        "user": "vendor",
+        "user": "{outside}",
         "password": "{password}"
       }
     }
@@ -123,13 +122,13 @@
     "Make the group first. Each account then needs the right options when you create it, or a change afterwards.",
     "Look at the options of useradd for the user ID (-u), supplementary groups (-G) and the login shell (-s).",
     "A shell of /sbin/nologin refuses an interactive login. chpasswd can set several passwords from lines of name:password.",
-    "sudo groupadd -g 5100 apollo; sudo useradd -u 3100 -G apollo amir; sudo useradd -G apollo bianca; sudo useradd -s /sbin/nologin vendor; then set each password with passwd or chpasswd."
+    "sudo groupadd -g {gid} {group}; sudo useradd -u {uid} -G {group} {one}; sudo useradd -G {group} {two}; sudo useradd -s /sbin/nologin {outside}; then set each password with passwd or chpasswd."
   ],
   "rootCause": "None of the accounts existed.",
   "takeaways": [
     "-s /sbin/nologin makes an account that can own files and run services but not log in.",
     "chpasswd reads name:password lines, which is quick for many accounts.",
-    "Prove it: how do you know all of it holds? getent group apollo, id for each account, getent passwd vendor, and su - vendor being refused."
+    "Prove it: how do you know all of it holds? getent group {group}, id for each account, getent passwd {outside}, and su - {outside} being refused."
   ],
   "cause": "The accounts had never been created",
   "causeOthers": [
@@ -138,10 +137,10 @@
     "The shell was missing from /etc/shells"
   ],
   "solution": [
-    "sudo groupadd -g 5100 apollo",
-    "sudo useradd -u 3100 -G apollo amir",
-    "sudo useradd -G apollo bianca",
-    "sudo useradd -s /sbin/nologin vendor",
-    "printf 'amir:{password}\\nbianca:{password}\\nvendor:{password}\\n' | sudo chpasswd"
+    "sudo groupadd -g {gid} {group}",
+    "sudo useradd -u {uid} -G {group} {one}",
+    "sudo useradd -G {group} {two}",
+    "sudo useradd -s /sbin/nologin {outside}",
+    "printf '{one}:{password}\\n{two}:{password}\\n{outside}:{password}\\n' | sudo chpasswd"
   ]
 }

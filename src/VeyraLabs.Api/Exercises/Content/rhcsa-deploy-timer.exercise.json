@@ -17,13 +17,10 @@
     "timers",
     "scheduling"
   ],
-  "ticket": "Run /usr/local/bin/{name} as root every 10 minutes. Use a systemd timer, not cron, and make sure it keeps running after a restart.",
+  "ticket": "Run /usr/local/bin/{name} as root every {every} minutes. Use a systemd timer, not cron, and make sure it keeps running after a restart.",
   "variables": {
-    "name": [
-      "health-ping",
-      "temp-sweep",
-      "quota-check"
-    ]
+    "name": ["health-ping", "temp-sweep", "quota-check"],
+    "every": ["10", "15", "20", "5"]
   },
   "operations": [
     {
@@ -37,10 +34,10 @@
     {
       "id": "timer",
       "type": "rhcsa_system_timer",
-      "label": "An enabled timer runs {name} every 10 minutes",
+      "label": "An enabled timer runs {name} every {every} minutes",
       "args": {
         "path": "/usr/local/bin/{name}",
-        "minutes": "10"
+        "minutes": "{every}"
       }
     }
   ],
@@ -51,8 +48,8 @@
   "hints": [
     "A timer does not run a command itself. What does it start?",
     "Two files in /etc/systemd/system with the same name: {name}.service and {name}.timer.",
-    "The service is Type=oneshot (it runs once and stops) with ExecStart. The timer has OnCalendar=*:0/10 under [Timer] and WantedBy=timers.target under [Install]. Enable the timer, not the service.",
-    "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service; printf '[Timer]\\nOnCalendar=*:0/10\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer; sudo systemctl daemon-reload; sudo systemctl enable --now {name}.timer"
+    "The service is Type=oneshot (it runs once and stops) with ExecStart. The timer has OnCalendar=*:0/{every} under [Timer] and WantedBy=timers.target under [Install]. Enable the timer, not the service.",
+    "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service; printf '[Timer]\\nOnCalendar=*:0/{every}\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer; sudo systemctl daemon-reload; sudo systemctl enable --now {name}.timer"
   ],
   "rootCause": "There was no unit to start the script.",
   "takeaways": [
@@ -68,7 +65,7 @@
   ],
   "solution": [
     "printf '[Unit]\\nDescription={name}\\n\\n[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service",
-    "printf '[Unit]\\nDescription=Run {name} every 10 minutes\\n\\n[Timer]\\nOnCalendar=*:0/10\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+    "printf '[Unit]\\nDescription=Run {name} every {every} minutes\\n\\n[Timer]\\nOnCalendar=*:0/{every}\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
     "sudo systemctl daemon-reload",
     "sudo systemctl enable --now {name}.timer",
     "systemctl list-timers"

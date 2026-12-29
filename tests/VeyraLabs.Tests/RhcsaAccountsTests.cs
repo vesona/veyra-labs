@@ -18,7 +18,7 @@ public sealed class RhcsaAccountsTests
         return probes.Select((p, i) => p.Passes(outputs[i])).ToArray();
     }
 
-    private static (SimulatedLab Lab, ExerciseDefinition Exercise) Start(string id, int seed = 1)
+    private static (SimulatedLab Lab, ExerciseDefinition Exercise) Start(string id, int seed = 0)
     {
         var exercise = ExerciseLibrary.Instantiate(Library().Find(id)!, seed);
         var lab = new SimulatedLab();

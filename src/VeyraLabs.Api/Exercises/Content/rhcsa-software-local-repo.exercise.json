@@ -17,7 +17,10 @@
     "repositories",
     "gpg"
   ],
-  "ticket": "servera has no internet. A copy of the installation media is in /mnt/disc, with a BaseOS folder and an AppStream folder. Set up both as repositories that are still there after a restart, with signature checking on. The signing key is /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10. Then install zsh and wget.",
+  "ticket": "servera has no internet. A copy of the installation media is in /mnt/disc, with a BaseOS folder and an AppStream folder. Set up both as repositories that are still there after a restart, with signature checking on. The signing key is /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10. Then install {first} and {second}.",
+  "variables": {
+    "first|second": ["zsh|wget", "tree|wget", "nmap-ncat|zsh"]
+  },
   "operations": [
     {
       "op": "rhcsa_software_lab",
@@ -54,17 +57,17 @@
     {
       "id": "zsh",
       "type": "rhcsa_software_installed",
-      "label": "zsh is installed",
+      "label": "{first} is installed",
       "args": {
-        "name": "zsh"
+        "name": "{first}"
       }
     },
     {
       "id": "wget",
       "type": "rhcsa_software_installed",
-      "label": "wget is installed",
+      "label": "{second} is installed",
       "args": {
-        "name": "wget"
+        "name": "{second}"
       }
     },
     {
@@ -99,6 +102,6 @@
   ],
   "solution": [
     "printf '[disc-baseos]\\nname=Disc BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n[disc-appstream]\\nname=Disc AppStream\\nbaseurl=file:///mnt/disc/AppStream\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo",
-    "sudo dnf install -y zsh wget"
+    "sudo dnf install -y {first} {second}"
   ]
 }

@@ -17,12 +17,18 @@
     "priority",
     "systemd"
   ],
-  "ticket": "The {name} service does heavy work that is not urgent. It should always run with a niceness of 10, also after the server restarts. It must keep running.",
+  "ticket": "The {name} service does heavy work that is not urgent. It should always run with a niceness of {nice}, also after the server restarts. It must keep running.",
   "variables": {
     "name": [
       "video-encode",
       "report-build",
       "index-search"
+    ],
+    "nice": [
+      "10",
+      "12",
+      "5",
+      "15"
     ]
   },
   "operations": [
@@ -38,16 +44,18 @@
     {
       "id": "nice",
       "type": "rhcsa_system_nice",
-      "label": "{name} runs with niceness 10 after a restart", "ifNotMet": "A change to the running process is lost at the next start. Put the niceness in the service's unit, reload systemd and restart the service. systemctl cat shows what is in force.",
+      "label": "{name} runs with niceness {nice} after a restart",
+      "ifNotMet": "A change to the running process is lost at the next start. Put the niceness in the service's unit, reload systemd and restart the service. systemctl cat shows what is in force.",
       "args": {
         "name": "{name}",
-        "nice": "10"
+        "nice": "{nice}"
       }
     },
     {
       "id": "running",
       "type": "rhcsa_system_unit_on",
-      "label": "{name} is running and starts at boot", "ifNotMet": "The service has to run now and start at boot: systemctl status shows both.",
+      "label": "{name} is running and starts at boot",
+      "ifNotMet": "The service has to run now and start at boot: systemctl status shows both.",
       "args": {
         "unit": "{name}.service"
       },
@@ -61,8 +69,8 @@
   "hints": [
     "Niceness is how much a program gives way to others: a higher number means lower priority. A change to a running process is one thing. What happens to it at the next restart?",
     "The priority has to be part of the service. A unit can say which niceness it starts with.",
-    "Add Nice=10 under [Service], in a drop-in folder /etc/systemd/system/{name}.service.d/. Then reload systemd and restart the service.",
-    "sudo mkdir -p /etc/systemd/system/{name}.service.d && printf '[Service]\\nNice=10\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf && sudo systemctl daemon-reload && sudo systemctl restart {name}"
+    "Add Nice={nice} under [Service], in a drop-in folder /etc/systemd/system/{name}.service.d/. Then reload systemd and restart the service.",
+    "sudo mkdir -p /etc/systemd/system/{name}.service.d && printf '[Service]\\nNice={nice}\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf && sudo systemctl daemon-reload && sudo systemctl restart {name}"
   ],
   "rootCause": "The service started with the normal priority because nothing in its unit said otherwise.",
   "takeaways": [
@@ -78,7 +86,7 @@
   ],
   "solution": [
     "sudo mkdir -p /etc/systemd/system/{name}.service.d",
-    "printf '[Service]\\nNice=10\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf",
+    "printf '[Service]\\nNice={nice}\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf",
     "sudo systemctl daemon-reload",
     "sudo systemctl restart {name}"
   ]

@@ -17,13 +17,16 @@
     "repositories",
     "gpg"
   ],
-  "ticket": "A repository is a place dnf, the package tool, installs software from. servera has no internet, but a copy of the installation disc is in /mnt/disc. 1: create the file /etc/yum.repos.d/disc.repo with one repository for /mnt/disc/BaseOS, with signature checking on. The signing key is /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10. 2: install tree from it.",
+  "ticket": "A repository is a place dnf, the package tool, installs software from. servera has no internet, but a copy of the installation disc is in /mnt/disc. 1: create the file /etc/yum.repos.d/disc.repo with one repository for /mnt/disc/BaseOS, with signature checking on. The signing key is /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10. 2: install {package} from it.",
+  "variables": {
+    "package": ["tree", "zsh"]
+  },
   "operations": [
     {
       "op": "rhcsa_software_lab",
       "args": {
         "at": "/mnt/disc",
-        "baseos": "zsh,tree",
+        "baseos": "zsh,{package}",
         "appstream": "wget,nmap-ncat"
       }
     },
@@ -45,9 +48,9 @@
     {
       "id": "tree",
       "type": "rhcsa_software_installed",
-      "label": "tree is installed",
+      "label": "{package} is installed",
       "args": {
-        "name": "tree"
+        "name": "{package}"
       }
     },
     {
@@ -64,8 +67,8 @@
   "hints": [
     "A repository file has a name in square brackets and then one setting on each line.",
     "The settings are name, baseurl, enabled, gpgcheck and gpgkey. A folder on this machine is written as file:/// and its path.",
-    "gpgcheck=1 turns signature checking on. baseurl is file:///mnt/disc/BaseOS. Then dnf install tree.",
-    "printf '[disc-baseos]\\nname=Disc BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo ; sudo dnf install tree"
+    "gpgcheck=1 turns signature checking on. baseurl is file:///mnt/disc/BaseOS. Then dnf install {package}.",
+    "printf '[disc-baseos]\\nname=Disc BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo ; sudo dnf install {package}"
   ],
   "rootCause": "No repository pointed at the disc.",
   "takeaways": [
@@ -75,7 +78,7 @@
   ],
   "solution": [
     "printf '[disc-baseos]\\nname=Disc BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo",
-    "sudo dnf install -y tree"
+    "sudo dnf install -y {package}"
   ],
   "cause": "A first repository"
 }

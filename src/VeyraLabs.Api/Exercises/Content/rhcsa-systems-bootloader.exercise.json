@@ -16,12 +16,17 @@
     "boot-process",
     "systemd"
   ],
-  "ticket": "Two changes to the boot loader, both lasting: the menu must wait {seconds} seconds, and every installed kernel must start with audit=1.",
+  "ticket": "Two changes to the boot loader, both lasting: the menu must wait {seconds} seconds, and every installed kernel must start with {arg}.",
   "variables": {
     "seconds": [
       "10",
       "15",
       "8"
+    ],
+    "arg": [
+      "audit=1",
+      "panic=30",
+      "loglevel=4"
     ]
   },
   "operations": [
@@ -33,7 +38,8 @@
     {
       "id": "timeout",
       "type": "rhcsa_systems_grub_timeout",
-      "label": "The menu waits {seconds} seconds", "ifNotMet": "/etc/default/grub does nothing by itself. Check the generated file: sudo grep timeout /boot/grub2/grub.cfg.",
+      "label": "The menu waits {seconds} seconds",
+      "ifNotMet": "/etc/default/grub does nothing by itself. Check the generated file: sudo grep timeout /boot/grub2/grub.cfg.",
       "args": {
         "seconds": "{seconds}"
       }
@@ -41,15 +47,17 @@
     {
       "id": "arg",
       "type": "rhcsa_systems_kernel_arg",
-      "label": "The kernels start with audit=1", "ifNotMet": "sudo grubby --info=ALL lists every entry. Each one needs the option.",
+      "label": "The kernels start with {arg}",
+      "ifNotMet": "sudo grubby --info=ALL lists every entry. Each one needs the option.",
       "args": {
-        "arg": "audit=1"
+        "arg": "{arg}"
       }
     },
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart", "ifNotMet": "The server would not start after your change. Look at what you wrote in the boot settings.",
+      "label": "The server starts by itself after a restart",
+      "ifNotMet": "The server would not start after your change. Look at what you wrote in the boot settings.",
       "collateral": true
     }
   ],
@@ -61,7 +69,7 @@
     "The two settings live in different places.",
     "One is in the file grub2-mkconfig reads; the other can be set on the boot entries directly.",
     "Change GRUB_TIMEOUT and regenerate grub.cfg. grubby changes kernel arguments for all entries.",
-    "sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT={seconds}/' /etc/default/grub; sudo grub2-mkconfig -o /boot/grub2/grub.cfg; sudo grubby --update-kernel=ALL --args=audit=1"
+    "sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT={seconds}/' /etc/default/grub; sudo grub2-mkconfig -o /boot/grub2/grub.cfg; sudo grubby --update-kernel=ALL --args={arg}"
   ],
   "rootCause": "Nothing was broken.",
   "takeaways": [
@@ -72,6 +80,6 @@
   "solution": [
     "sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT={seconds}/' /etc/default/grub",
     "sudo grub2-mkconfig -o /boot/grub2/grub.cfg",
-    "sudo grubby --update-kernel=ALL --args=audit=1"
+    "sudo grubby --update-kernel=ALL --args={arg}"
   ]
 }

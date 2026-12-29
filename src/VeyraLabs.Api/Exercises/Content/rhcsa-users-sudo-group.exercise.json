@@ -16,19 +16,22 @@
     "sudo",
     "groups"
   ],
-  "ticket": "The operations team runs this server now. Create a group called sysops and make the existing user rafael a member. Everyone in sysops must be able to run any command with sudo, without being asked for a password. Do not change /etc/sudoers itself.",
+  "ticket": "The operations team runs this server now. Create a group called {group} and make the existing user {who} a member. Everyone in {group} must be able to run any command with sudo, without being asked for a password. Do not change /etc/sudoers itself.",
+  "variables": {
+    "group|who|bystander": ["sysops|rafael|ines", "operators|bruno|nadia", "platform|keiko|samuel"]
+  },
   "operations": [
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "rafael",
+        "name": "{who}",
         "password": "Copper-Trail-5"
       }
     },
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "ines",
+        "name": "{bystander}",
         "password": "Copper-Trail-5"
       }
     }
@@ -37,26 +40,26 @@
     {
       "id": "group",
       "type": "rhcsa_accounts_group",
-      "label": "The group sysops exists", "ifNotMet": "getent group sysops shows whether it exists.",
+      "label": "The group {group} exists", "ifNotMet": "getent group {group} shows whether it exists.",
       "args": {
-        "name": "sysops"
+        "name": "{group}"
       }
     },
     {
       "id": "member",
       "type": "rhcsa_accounts_member",
-      "label": "rafael is in sysops", "ifNotMet": "id rafael shows the groups. A group is added with usermod's append option, or older groups are lost.",
+      "label": "{who} is in {group}", "ifNotMet": "id {who} shows the groups. A group is added with usermod's append option, or older groups are lost.",
       "args": {
-        "user": "rafael",
-        "group": "sysops"
+        "user": "{who}",
+        "group": "{group}"
       }
     },
     {
       "id": "sudo",
       "type": "rhcsa_accounts_sudo",
-      "label": "rafael may run anything with sudo without a password", "ifNotMet": "sudo -l -U rafael lists what rafael may run. If your rule is missing there, check its file name (no dot) and run sudo visudo -c.",
+      "label": "{who} may run anything with sudo without a password", "ifNotMet": "sudo -l -U {who} lists what {who} may run. If your rule is missing there, check its file name (no dot) and run sudo visudo -c.",
       "args": {
-        "user": "rafael",
+        "user": "{who}",
         "command": "/usr/bin/bash",
         "nopasswd": "yes"
       }
@@ -64,18 +67,18 @@
     {
       "id": "everyone",
       "type": "rhcsa_accounts_sudo_group",
-      "label": "Any member of sysops, not only rafael, may run anything without a password", "ifNotMet": "The rule has to name the group, not one person. In sudo rules a group is written with a % in front.",
+      "label": "Any member of {group}, not only {who}, may run anything without a password", "ifNotMet": "The rule has to name the group, not one person. In sudo rules a group is written with a % in front.",
       "args": {
-        "group": "sysops",
+        "group": "{group}",
         "command": "/usr/bin/bash"
       }
     },
     {
       "id": "other",
       "type": "rhcsa_accounts_sudo",
-      "label": "ines did not get sudo rights", "ifNotMet": "ines can run sudo now. Look for a rule that is wider than the group asked for: sudo -l -U ines.",
+      "label": "{bystander} did not get sudo rights", "ifNotMet": "{bystander} can run sudo now. Look for a rule that is wider than the group asked for: sudo -l -U {bystander}.",
       "args": {
-        "user": "ines",
+        "user": "{bystander}",
         "command": "/usr/bin/bash",
         "allowed": "no"
       },
@@ -98,13 +101,13 @@
     "sudo rules can live in their own files, so the main file stays untouched.",
     "Files in /etc/sudoers.d are read by sudo. visudo -f edits one and checks it, and visudo -c checks them all.",
     "A group is written with a % before its name, and NOPASSWD: goes before the command list.",
-    "sudo groupadd sysops; sudo usermod -aG sysops rafael; put %sysops ALL=(ALL) NOPASSWD: ALL in /etc/sudoers.d/sysops and set it to mode 0440."
+    "sudo groupadd {group}; sudo usermod -aG {group} {who}; put %{group} ALL=(ALL) NOPASSWD: ALL in /etc/sudoers.d/{group} and set it to mode 0440."
   ],
   "rootCause": "Nobody had been given admin rights through a group.",
   "takeaways": [
     "%group in sudoers means every member of the group.",
     "Drop-in files belong in /etc/sudoers.d, mode 0440, with no dot in the name. Check with visudo -c.",
-    "Prove it: how do you know the rule will be read after a restart? visudo -c, ls -l /etc/sudoers.d, and sudo -l -U rafael."
+    "Prove it: how do you know the rule will be read after a restart? visudo -c, ls -l /etc/sudoers.d, and sudo -l -U {who}."
   ],
   "cause": "No sudo rule existed for the team",
   "causeOthers": [
@@ -113,9 +116,9 @@
     "The rule asked for a password"
   ],
   "solution": [
-    "sudo groupadd sysops",
-    "sudo usermod -aG sysops rafael",
-    "echo '%sysops ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/sysops",
-    "sudo chmod 0440 /etc/sudoers.d/sysops"
+    "sudo groupadd {group}",
+    "sudo usermod -aG {group} {who}",
+    "echo '%{group} ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/{group}",
+    "sudo chmod 0440 /etc/sudoers.d/{group}"
   ]
 }

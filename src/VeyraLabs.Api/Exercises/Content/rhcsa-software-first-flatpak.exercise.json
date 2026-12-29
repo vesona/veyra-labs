@@ -17,7 +17,11 @@
     "repositories",
     "dnf"
   ],
-  "ticket": "Flatpak is a second way to install apps. It gets them from a remote, a place that publishes apps. 1: install the flatpak package. 2: add the lab's remote for the whole system, with the name lab and the address http://repo.lab.example.com/flatpak. It is not signed. 3: install the app org.example.Calculator from it, for everyone.",
+  "ticket": "Flatpak is a second way to install apps. It gets them from a remote, a place that publishes apps. 1: install the flatpak package. 2: add the lab's remote for the whole system, with the name {remote} and the address http://repo.lab.example.com/flatpak. It is not signed. 3: install the app org.example.{app} from it, for everyone.",
+  "variables": {
+    "remote": ["lab", "school", "campus"],
+    "app": ["Calculator", "Notes"]
+  },
   "operations": [
     {
       "op": "rhcsa_software_flatpak_lab",
@@ -38,9 +42,9 @@
     {
       "id": "remote",
       "type": "rhcsa_software_flatpak_remote",
-      "label": "The system has the remote lab",
+      "label": "The system has the remote {remote}",
       "args": {
-        "name": "lab",
+        "name": "{remote}",
         "url": "http://repo.lab.example.com/flatpak",
         "scope": "system"
       }
@@ -48,9 +52,9 @@
     {
       "id": "app",
       "type": "rhcsa_software_flatpak_app",
-      "label": "Calculator is installed for everyone",
+      "label": "{app} is installed for everyone",
       "args": {
-        "app": "org.example.Calculator",
+        "app": "org.example.{app}",
         "scope": "system"
       }
     },
@@ -72,7 +76,7 @@
     "First the package that gives you Flatpak, then the remote, then the app.",
     "dnf installs the package. Then look at flatpak remote-add and flatpak install.",
     "Without --user, remote-add and install work on the whole system, so use sudo. An unsigned remote needs --no-gpg-verify.",
-    "sudo dnf install flatpak ; sudo flatpak remote-add --no-gpg-verify lab http://repo.lab.example.com/flatpak ; sudo flatpak install lab org.example.Calculator"
+    "sudo dnf install flatpak ; sudo flatpak remote-add --no-gpg-verify {remote} http://repo.lab.example.com/flatpak ; sudo flatpak install {remote} org.example.{app}"
   ],
   "rootCause": "Flatpak was not installed and had no remote.",
   "takeaways": [
@@ -82,8 +86,8 @@
   ],
   "solution": [
     "sudo dnf install -y flatpak",
-    "sudo flatpak remote-add --no-gpg-verify lab http://repo.lab.example.com/flatpak",
-    "sudo flatpak install -y lab org.example.Calculator"
+    "sudo flatpak remote-add --no-gpg-verify {remote} http://repo.lab.example.com/flatpak",
+    "sudo flatpak install -y {remote} org.example.{app}"
   ],
   "cause": "A first Flatpak app"
 }

@@ -15,7 +15,11 @@
     "links",
     "files"
   ],
-  "ticket": "On servera: 1) the shop reads /opt/shop/current, which should be a symbolic (soft) link to the newest folder in /srv/data/releases (the folder names are year.month). It is broken. 2) Make /root/prices-keep.csv a second name for /srv/data/prices.csv, not a copy, so the data stays if the first name is deleted. 3) In student's home folder, make a soft link called shop-data that leads to /srv/data.",
+  "ticket": "On servera: 1) the shop reads /opt/shop/current, which should be a symbolic (soft) link to the newest folder in /srv/data/releases (the folder names are year.month). It is broken. 2) Make /root/{keep} a second name for /srv/data/prices.csv, not a copy, so the data stays if the first name is deleted. 3) In student's home folder, make a soft link called {link} that leads to /srv/data.",
+  "variables": {
+    "link": ["shop-data", "store-data", "shop-files"],
+    "keep": ["prices-keep.csv", "prices-safe.csv", "prices-hold.csv"]
+  },
   "operations": [
     {
       "op": "rhcsa_tools_links"
@@ -34,18 +38,18 @@
     {
       "id": "hard",
       "type": "rhcsa_tools_hard_link",
-      "label": "prices-keep.csv is a second name of prices.csv", "ifNotMet": "ls -li on both files shows their numbers. Two names of one file share a number. A copy or a soft link does not.",
+      "label": "{keep} is a second name of prices.csv", "ifNotMet": "ls -li on both files shows their numbers. Two names of one file share a number. A copy or a soft link does not.",
       "args": {
-        "path": "/root/prices-keep.csv",
+        "path": "/root/{keep}",
         "of": "/srv/data/prices.csv"
       }
     },
     {
       "id": "soft",
       "type": "rhcsa_tools_link_to",
-      "label": "shop-data is a soft link to /srv/data", "ifNotMet": "ls -l in student's home shows where shop-data points. The order is what exists first, then the new name.",
+      "label": "{link} is a soft link to /srv/data", "ifNotMet": "ls -l in student's home shows where {link} points. The order is what exists first, then the new name.",
       "args": {
-        "path": "/home/student/shop-data",
+        "path": "/home/student/{link}",
         "target": "/srv/data"
       }
     }
@@ -58,7 +62,7 @@
     "There are two kinds of link. One is another name for the same data, the other is a pointer to a path.",
     "ln makes a hard link and ln -s a symbolic one. ls -l shows where a soft link points; ls -li shows inode numbers.",
     "The order is ln [-s] TARGET LINKNAME. To replace an existing link use ln -sfn.",
-    "sudo ln -sfn /srv/data/releases/2027.01 /opt/shop/current ; sudo ln /srv/data/prices.csv /root/prices-keep.csv ; ln -s /srv/data ~/shop-data"
+    "sudo ln -sfn /srv/data/releases/2027.01 /opt/shop/current ; sudo ln /srv/data/prices.csv /root/{keep} ; ln -s /srv/data ~/{link}"
   ],
   "rootCause": "The link pointed at a release that no longer exists.",
   "takeaways": [
@@ -74,7 +78,7 @@
   ],
   "solution": [
     "sudo ln -sfn /srv/data/releases/2027.01 /opt/shop/current",
-    "sudo ln /srv/data/prices.csv /root/prices-keep.csv",
-    "ln -s /srv/data ~/shop-data"
+    "sudo ln /srv/data/prices.csv /root/{keep}",
+    "ln -s /srv/data ~/{link}"
   ]
 }

@@ -243,10 +243,10 @@ public sealed class RhcsaGradingTests
     {
         var definition = Library.Find(id);
         Assert.True(definition is not null, "no such task: " + id);
-        // The first value of each variable. Variables with several values are lists that go together.
-        var picked = definition with { Variables = definition.Variables.ToDictionary(v => v.Key, v => new[] { v.Value[0] }) };
-        values = picked.Variables.ToDictionary(v => v.Key, v => v.Value[0]);
-        return ExerciseLibrary.Instantiate(picked, 0);
+        // Seed 0 is the task as first written.
+        var exercise = ExerciseLibrary.Instantiate(definition, 0);
+        values = exercise.Variables.ToDictionary(v => v.Key, v => v.Value[0]);
+        return exercise;
     }
 
     private static Task<List<string>> Run(Way way)

@@ -33,7 +33,10 @@ public sealed record ExerciseDefinition
     public bool Project { get; init; }
     public string[] Deliverables { get; init; } = [];
     public string[] Constraints { get; init; } = [];
-    /// <summary>Parameter name to the values a seed may pick from.</summary>
+    /// <summary>
+    /// Parameter name to the values a seed may pick from. Values that must change together share one entry: the name
+    /// "size|low|high" with values "512|500|540" fills {size}, {low} and {high}.
+    /// </summary>
     public Dictionary<string, string[]> Variables { get; init; } = [];
     public required StepSpec[] Operations { get; init; }
     public required CheckSpec[] Checks { get; init; }
@@ -258,16 +261,24 @@ public sealed partial class ExerciseLibrary
 
     public ExerciseDefinition? Find(string? id) => id is null ? null : _byId.GetValueOrDefault(id);
 
-    /// <summary>Picks variable values from the seed and substitutes {name} everywhere the learner or lab sees it.</summary>
+    /// <summary>
+    /// Picks variable values from the seed and substitutes {name} everywhere the learner or lab sees it. In the result,
+    /// each variable holds only the value picked. An RHCSA task's first try (seed 0) gets the first value of every list,
+    /// the one that was checked on a real server.
+    /// </summary>
     public static ExerciseDefinition Instantiate(ExerciseDefinition def, int seed)
     {
         var values = new Dictionary<string, string>();
         var state = (uint)seed;
+        var asWritten = seed == 0 && def.Category == "RHCSA";
         foreach (var (name, options) in def.Variables.OrderBy(v => v.Key, StringComparer.Ordinal))
         {
             // Own generator so a seed means the same thing on every runtime version.
             state = unchecked(state * 1664525u + 1013904223u);
-            values[name] = options[(int)((state >> 16) % (uint)options.Length)];
+            var picked = options[asWritten ? 0 : (int)((state >> 16) % (uint)options.Length)];
+            var names = name.Split('|');
+            var parts = names.Length == 1 ? [picked] : picked.Split('|');
+            for (var i = 0; i < names.Length; i++) values[names[i]] = parts[i];
         }
 
         string Fill(string text) => Placeholder().Replace(text, m => values.GetValueOrDefault(m.Groups[1].Value, m.Value));
@@ -288,7 +299,10 @@ public sealed partial class ExerciseLibrary
             Ticket = Fill(def.Ticket),
             Interview = def.Interview is not { } talk ? null : new(FillPerson(talk.User), FillPerson(talk.Manager)),
             TicketNote = def.TicketNote is not { } note ? null : new(note.Points.Select(p => p with { Words = p.Words.Select(Fill).ToArray() }).ToArray(), Fill(note.Example)),
+            Variables = values.ToDictionary(v => v.Key, v => new[] { v.Value }),
             RootCause = Fill(def.RootCause),
+            Cause = Fill(def.Cause),
+            CauseOthers = def.CauseOthers.Select(Fill).ToArray(),
             Takeaways = def.Takeaways.Select(Fill).ToArray(),
             LearningObjectives = def.LearningObjectives.Select(Fill).ToArray(),
             Exam = def.Exam is not { } paper ? null : paper with
@@ -303,6 +317,20 @@ public sealed partial class ExerciseLibrary
             Operations = def.Operations.Select(o => o with { Args = FillArgs(o.Args) }).ToArray(),
             Checks = def.Checks.Select(c => c with { Label = Fill(c.Label), Args = FillArgs(c.Args), IfNotMet = c.IfNotMet is { } why ? Fill(why) : null }).ToArray(),
         };
+    }
+
+    /// <summary>A seed for another try that changes as many of the last try's values as it can.</summary>
+    public static int NewSeed(ExerciseDefinition def, int last)
+    {
+        var before = Instantiate(def, last).Variables;
+        var (best, changed) = (0, -1);
+        for (var tries = 0; tries < 100 && changed < before.Count; tries++)
+        {
+            var seed = Random.Shared.Next(1, 1_000_000);
+            var count = Instantiate(def, seed).Variables.Count(v => v.Value[0] != before[v.Key][0]);
+            if (count > changed) (best, changed) = (seed, count);
+        }
+        return best;
     }
 
     /// <summary>Rejects definitions that use anything outside the approved catalogs, for every variable value.</summary>
@@ -321,6 +349,8 @@ public sealed partial class ExerciseLibrary
         Require(def.Skills.Length > 0, "needs at least one skill.");
         Require(!def.Project || def.Deliverables.Length > 0, "a project needs deliverables.");
         Require(def.Variables.Values.All(v => v.Length > 0), "a variable has no values.");
+        Require(def.Variables.All(v => !v.Key.Contains('|') || v.Value.All(value => value.Split('|').Length == v.Key.Split('|').Length)),
+            "a shared variable needs one value per name.");
 
         if (def.Script is { } script)
         {

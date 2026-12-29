@@ -16,7 +16,11 @@
     "user accounts",
     "groups"
   ],
-  "ticket": "The user with the login pat now wants to be called patricia. Give her the login name patricia, the home folder /home/patricia with all her files in it, and the user ID 2600. Also add her to the group docs, without taking away any group she is already in.",
+  "ticket": "The user with the login {old} now wants to be called {new}. Give them the login name {new}, the home folder /home/{new} with all their files in it, and the user ID {uid}. Also add them to the group docs, without taking away any group they are already in.",
+  "variables": {
+    "old|new": ["pat|patricia", "alex|alexandra", "chris|christine"],
+    "uid": ["2600", "2650", "2700"]
+  },
   "operations": [
     {
       "op": "rhcsa_accounts_group",
@@ -33,7 +37,7 @@
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "pat",
+        "name": "{old}",
         "groups": "finance",
         "password": "Amber-Field-42"
       }
@@ -41,7 +45,7 @@
     {
       "op": "rhcsa_accounts_homefile",
       "args": {
-        "user": "pat",
+        "user": "{old}",
         "file": "budget.txt"
       }
     }
@@ -50,19 +54,19 @@
     {
       "id": "account",
       "type": "rhcsa_accounts_account",
-      "label": "patricia has user ID 2600 and the home /home/patricia",
+      "label": "{new} has user ID {uid} and the home /home/{new}",
       "args": {
-        "name": "patricia",
-        "uid": "2600",
-        "home": "/home/patricia"
+        "name": "{new}",
+        "uid": "{uid}",
+        "home": "/home/{new}"
       }
     },
     {
       "id": "old",
       "type": "rhcsa_accounts_absent",
-      "label": "The login pat is gone",
+      "label": "The login {old} is gone",
       "args": {
-        "user": "pat"
+        "user": "{old}"
       }
     },
     {
@@ -70,8 +74,8 @@
       "type": "rhcsa_accounts_file",
       "label": "Her files moved with her",
       "args": {
-        "path": "/home/patricia/budget.txt",
-        "owner": "patricia"
+        "path": "/home/{new}/budget.txt",
+        "owner": "{new}"
       }
     },
     {
@@ -79,7 +83,7 @@
       "type": "rhcsa_accounts_member",
       "label": "She is in docs",
       "args": {
-        "user": "patricia",
+        "user": "{new}",
         "group": "docs"
       }
     },
@@ -88,7 +92,7 @@
       "type": "rhcsa_accounts_member",
       "label": "She is still in finance",
       "args": {
-        "user": "patricia",
+        "user": "{new}",
         "group": "finance"
       }
     },
@@ -97,7 +101,7 @@
       "type": "rhcsa_accounts_password",
       "label": "Her password is unchanged",
       "args": {
-        "user": "patricia",
+        "user": "{new}",
         "password": "Amber-Field-42"
       }
     }
@@ -110,13 +114,13 @@
     "One command can change the name, the ID, the home folder and the groups of an existing account.",
     "Read usermod --help. Some options only do what you mean together with another one.",
     "-l renames, -d with -m moves the home, -u sets the ID, and -aG adds groups without removing the rest.",
-    "sudo usermod -l patricia -d /home/patricia -m -u 2600 -aG docs pat"
+    "sudo usermod -l {new} -d /home/{new} -m -u {uid} -aG docs {old}"
   ],
   "rootCause": "The account still had its old name, home and ID.",
   "takeaways": [
     "-G without -a replaces all supplementary groups.",
     "-d without -m changes the path but leaves the files where they were.",
-    "Prove it: how do you know nothing was lost? id patricia, getent passwd patricia, ls -l /home/patricia, and su - patricia."
+    "Prove it: how do you know nothing was lost? id {new}, getent passwd {new}, ls -l /home/{new}, and su - {new}."
   ],
   "cause": "The account still had its old name, home and ID",
   "causeOthers": [
@@ -125,6 +129,6 @@
     "The account was locked"
   ],
   "solution": [
-    "sudo usermod -l patricia -d /home/patricia -m -u 2600 -aG docs pat"
+    "sudo usermod -l {new} -d /home/{new} -m -u {uid} -aG docs {old}"
   ]
 }

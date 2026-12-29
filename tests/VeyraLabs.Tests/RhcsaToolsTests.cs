@@ -45,7 +45,7 @@ public sealed class RhcsaToolsTests
         Assert.Null(shell.Waiting);
     }
 
-    private static ExerciseDefinition TaskNamed(string id) => ExerciseLibrary.Instantiate(Library.Find(id)!, 1);
+    private static ExerciseDefinition TaskNamed(string id) => ExerciseLibrary.Instantiate(Library.Find(id)!, 0);
 
     [Fact]
     public void The_area_has_its_tasks() => Assert.Equal(21, Tasks().Count);

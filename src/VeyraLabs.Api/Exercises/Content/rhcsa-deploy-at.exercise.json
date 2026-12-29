@@ -16,13 +16,10 @@
     "at",
     "scheduling"
   ],
-  "ticket": "The script /usr/local/bin/{name} has to run one time only, at 23:00, as root. Schedule it. The service that runs one-time jobs has been switched off.",
+  "ticket": "The script /usr/local/bin/{name} has to run one time only, at {time}, as root. Schedule it. The service that runs one-time jobs has been switched off.",
   "variables": {
-    "name": [
-      "month-close",
-      "stock-count",
-      "archive-mail"
-    ]
+    "name": ["month-close", "stock-count", "archive-mail"],
+    "time": ["23:00", "21:30", "22:15"]
   },
   "operations": [
     {
@@ -42,10 +39,10 @@
     {
       "id": "queued",
       "type": "rhcsa_system_at",
-      "label": "{name} is queued for 23:00 and the job service will run it",
+      "label": "{name} is queued for {time} and the job service will run it",
       "args": {
         "user": "root",
-        "time": "23:00",
+        "time": "{time}",
         "path": "/usr/local/bin/{name}"
       }
     }
@@ -58,7 +55,7 @@
     "cron is for jobs that repeat. Another tool is made for jobs that run only once.",
     "at takes a time and reads the commands to run. Its service is atd.",
     "Enable and start atd, then give the command to at through a pipe, as root. atq lists what is waiting.",
-    "sudo systemctl enable --now atd && echo /usr/local/bin/{name} | sudo at 23:00"
+    "sudo systemctl enable --now atd && echo /usr/local/bin/{name} | sudo at {time}"
   ],
   "rootCause": "Nothing was scheduled, and the atd service was disabled.",
   "takeaways": [
@@ -74,7 +71,7 @@
   ],
   "solution": [
     "sudo systemctl enable --now atd",
-    "echo /usr/local/bin/{name} | sudo at 23:00",
+    "echo /usr/local/bin/{name} | sudo at {time}",
     "sudo atq"
   ]
 }

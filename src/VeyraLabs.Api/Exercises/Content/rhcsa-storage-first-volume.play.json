@@ -6,11 +6,11 @@
         "mounted"
       ],
       "run": [
-        "sudo vgcreate vgfirst /dev/vdc",
-        "sudo lvcreate -n notes -L 400M vgfirst",
-        "sudo mkfs.xfs /dev/vgfirst/notes",
-        "sudo mkdir /mnt/notes",
-        "sudo mount /dev/vgfirst/notes /mnt/notes"
+        "sudo vgcreate {group} /dev/{disk}",
+        "sudo lvcreate -n {volume} -L {mib}M {group}",
+        "sudo mkfs.xfs /dev/{group}/{volume}",
+        "sudo mkdir /mnt/{volume}",
+        "sudo mount /dev/{group}/{volume} /mnt/{volume}"
       ]
     }
   ]

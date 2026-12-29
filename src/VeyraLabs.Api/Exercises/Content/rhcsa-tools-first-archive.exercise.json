@@ -16,7 +16,11 @@
     "tar",
     "compression"
   ],
-  "ticket": "An archive is one file that holds many files, and compression makes it smaller. 1: make the folder /root/backup. 2: put all of /srv/webapp into the archive /root/backup/first.tar.gz, compressed with gzip. 3: list what is inside it to check your work.",
+  "ticket": "An archive is one file that holds many files, and compression makes it smaller. 1: make the folder /root/backup. 2: put all of /srv/webapp into the archive /root/backup/{stem}.{ext}, compressed with {kind}. 3: list what is inside it to check your work.",
+  "variables": {
+    "stem": ["first", "webapp-copy", "site"],
+    "kind|ext|flag": ["gzip|tar.gz|z", "bzip2|tar.bz2|j", "xz|tar.xz|J"]
+  },
   "operations": [
     {
       "op": "rhcsa_tools_archive",
@@ -27,10 +31,10 @@
     {
       "id": "web",
       "type": "rhcsa_tools_archive_holds",
-      "label": "first.tar.gz is a gzip tar of the whole folder", "ifNotMet": "sudo file on the archive shows how it is compressed, and sudo tar -tf lists what is in it. Check the path, the name and that all of /srv/webapp is inside.",
+      "label": "{stem}.{ext} is a {kind} tar of the whole folder", "ifNotMet": "sudo file on the archive shows how it is compressed, and sudo tar -tf lists what is in it. Check the path, the name and that all of /srv/webapp is inside.",
       "args": {
-        "path": "/root/backup/first.tar.gz",
-        "kind": "gzip",
+        "path": "/root/backup/{stem}.{ext}",
+        "kind": "{kind}",
         "source": "/srv/webapp"
       }
     }
@@ -42,8 +46,8 @@
   "hints": [
     "One program makes, lists and unpacks archives. /root belongs to the administrator, so you need sudo.",
     "The program is tar. Its options say what to do, which compression to use and the file name.",
-    "tar -c creates, -z uses gzip, -f names the archive, and -t lists what is inside.",
-    "sudo mkdir /root/backup ; sudo tar -czf /root/backup/first.tar.gz /srv/webapp ; sudo tar -tf /root/backup/first.tar.gz"
+    "tar -c creates, -z uses {kind}, -f names the archive, and -t lists what is inside.",
+    "sudo mkdir /root/backup ; sudo tar -c{flag}f /root/backup/{stem}.{ext} /srv/webapp ; sudo tar -tf /root/backup/{stem}.{ext}"
   ],
   "rootCause": "Nothing was broken: the folder had no backup yet.",
   "takeaways": [
@@ -53,8 +57,8 @@
   ],
   "solution": [
     "sudo mkdir /root/backup",
-    "sudo tar -czf /root/backup/first.tar.gz /srv/webapp",
-    "sudo tar -tf /root/backup/first.tar.gz"
+    "sudo tar -c{flag}f /root/backup/{stem}.{ext} /srv/webapp",
+    "sudo tar -tf /root/backup/{stem}.{ext}"
   ],
   "cause": "A first archive"
 }

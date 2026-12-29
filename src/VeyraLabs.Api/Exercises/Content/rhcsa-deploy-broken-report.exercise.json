@@ -18,18 +18,22 @@
     "services",
     "troubleshooting"
   ],
-  "ticket": "mara's sales report, /usr/local/bin/sales-report, should add a line to /var/log/sales/report.log every day at 05:20, run by cron as mara. Nothing has arrived for days. Find and fix every reason. Do not make anything writable by everyone, and keep mara's other scheduled job.",
+  "ticket": "{user}'s sales report, /usr/local/bin/sales-report, should add a line to /var/log/sales/report.log every day at {at}, run by cron as {user}. Nothing has arrived for days. Find and fix every reason. Do not make anything writable by everyone, and keep {user}'s other scheduled job.",
+  "variables": {
+    "user": ["mara", "kiran", "edda"],
+    "hour|minute|at": ["5|20|05:20", "6|40|06:40", "4|15|04:15"]
+  },
   "operations": [
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "mara"
+        "name": "{user}"
       }
     },
     {
       "op": "rhcsa_system_crontab",
       "args": {
-        "user": "mara"
+        "user": "{user}"
       }
     },
     {
@@ -50,10 +54,10 @@
     {
       "op": "rhcsa_combined_crontab",
       "args": {
-        "user": "mara",
+        "user": "{user}",
         "path": "/usr/local/bin/sales-report",
-        "minute": "5",
-        "hour": "20",
+        "minute": "{hour}",
+        "hour": "{minute}",
         "days": "0-6"
       }
     },
@@ -66,21 +70,21 @@
     {
       "id": "schedule",
       "type": "rhcsa_system_cron",
-      "label": "mara's report is scheduled for 05:20 every day and the scheduler runs at boot",
+      "label": "{user}'s report is scheduled for {at} every day and the scheduler runs at boot",
       "args": {
-        "user": "mara",
+        "user": "{user}",
         "path": "/usr/local/bin/sales-report",
-        "minute": "20",
-        "hour": "5",
+        "minute": "{minute}",
+        "hour": "{hour}",
         "days": "0-6"
       }
     },
     {
       "id": "runs",
       "type": "rhcsa_combined_cron_runs",
-      "label": "The scheduled command adds a line to report.log when mara runs it",
+      "label": "The scheduled command adds a line to report.log when {user} runs it",
       "args": {
-        "user": "mara",
+        "user": "{user}",
         "path": "/usr/local/bin/sales-report",
         "file": "/var/log/sales/report.log"
       }
@@ -106,9 +110,9 @@
     {
       "id": "kept",
       "type": "rhcsa_system_cron_line",
-      "label": "mara's cleanup job is still scheduled",
+      "label": "{user}'s cleanup job is still scheduled",
       "args": {
-        "user": "mara",
+        "user": "{user}",
         "path": "/usr/bin/find"
       },
       "collateral": true
@@ -119,28 +123,28 @@
     "Fix several faults that hide one another"
   ],
   "hints": [
-    "Follow the job from start to end: is anything scheduling it, when, and could mara do each step herself?",
-    "Look at the service that runs scheduled jobs, at the line in mara's table, and at the permissions of the script and of the log folder.",
-    "There are four faults: the scheduler is off, two time fields are swapped, the script cannot be executed and mara cannot write to the log folder.",
-    "sudo systemctl enable --now crond; sudo chmod 755 /usr/local/bin/sales-report; sudo chown mara /var/log/sales; sudo crontab -u mara -e and make the time 20 5."
+    "Follow the job from start to end: is anything scheduling it, when, and could {user} do each step herself?",
+    "Look at the service that runs scheduled jobs, at the line in {user}'s table, and at the permissions of the script and of the log folder.",
+    "There are four faults: the scheduler is off, two time fields are swapped, the script cannot be executed and {user} cannot write to the log folder.",
+    "sudo systemctl enable --now crond; sudo chmod 755 /usr/local/bin/sales-report; sudo chown {user} /var/log/sales; sudo crontab -u {user} -e and make the time {minute} {hour}."
   ],
-  "rootCause": "The cron service was disabled, the time fields were swapped, the script was not executable and mara could not write the log folder.",
+  "rootCause": "The cron service was disabled, the time fields were swapped, the script was not executable and {user} could not write the log folder.",
   "takeaways": [
     "The five fields are minute, hour, day of month, month, day of week.",
     "Run a job's command as its own user before you trust the schedule.",
-    "Prove it: how do you know it will run tomorrow, also after a restart? systemctl is-enabled crond, sudo crontab -u mara -l, and run the script with runuser -u mara."
+    "Prove it: how do you know it will run tomorrow, also after a restart? systemctl is-enabled crond, sudo crontab -u {user} -l, and run the script with runuser -u {user}."
   ],
   "cause": "Several faults in the scheduler, the timing and the permissions",
   "causeOthers": [
-    "mara's account was expired",
+    "{user}'s account was expired",
     "The report was written to another file",
     "The disk was full"
   ],
   "solution": [
     "sudo -i",
     "chmod 755 /usr/local/bin/sales-report",
-    "chown mara /var/log/sales",
-    "crontab -u mara -l | sed 's/^5 20 /20 5 /' | crontab -u mara -",
+    "chown {user} /var/log/sales",
+    "crontab -u {user} -l | sed 's/^{hour} {minute} /{minute} {hour} /' | crontab -u {user} -",
     "systemctl enable --now crond",
     "exit"
   ]

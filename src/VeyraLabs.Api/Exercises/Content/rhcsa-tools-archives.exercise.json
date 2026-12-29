@@ -15,7 +15,10 @@
     "tar",
     "compression"
   ],
-  "ticket": "On servera: make /root/backup/webapp.tar.bz2, a bzip2 compressed tar of /srv/webapp, and /root/backup/ssh-config.tar.gz, a gzip compressed tar of /etc/ssh. Then restore only the file settings.ini from /root/old-release.tar.xz somewhere under /root/restore.",
+  "ticket": "On servera: make /root/backup/webapp.{ext}, a tar compressed with {kind}, of /srv/webapp, and /root/backup/ssh-config.tar.gz, a gzip compressed tar of /etc/ssh. Then restore only the file settings.ini from /root/old-release.tar.xz somewhere under /root/restore.",
+  "variables": {
+    "kind|ext|flag": ["bzip2|tar.bz2|j", "xz|tar.xz|J"]
+  },
   "operations": [
     {
       "op": "rhcsa_tools_archive"
@@ -25,10 +28,10 @@
     {
       "id": "web",
       "type": "rhcsa_tools_archive_holds",
-      "label": "webapp.tar.bz2 is a bzip2 tar of the whole folder", "ifNotMet": "sudo file shows how it is compressed, and sudo tar -tf lists what is in it. The name's ending and the compression must match.",
+      "label": "webapp.{ext} is a {kind} tar of the whole folder", "ifNotMet": "sudo file shows how it is compressed, and sudo tar -tf lists what is in it. The name's ending and the compression must match.",
       "args": {
-        "path": "/root/backup/webapp.tar.bz2",
-        "kind": "bzip2",
+        "path": "/root/backup/webapp.{ext}",
+        "kind": "{kind}",
         "source": "/srv/webapp"
       }
     },
@@ -49,14 +52,14 @@
     }
   ],
   "learningObjectives": [
-    "Create gzip and bzip2 archives",
+    "Create gzip and {kind} archives",
     "List an archive and extract one member"
   ],
   "hints": [
     "One program makes, lists and unpacks archives. The compression is one more letter.",
-    "tar -c creates, -t lists, -x extracts, -f names the archive. -z is gzip, -j bzip2, -J xz.",
+    "tar -c creates, -t lists, -x extracts, -f names the archive. -z is gzip, -j {kind}, -J xz.",
     "List the old archive with tar -tf to learn the exact name of the member, then give that name when extracting. -C chooses where.",
-    "sudo mkdir /root/backup /root/restore ; sudo tar -cjf /root/backup/webapp.tar.bz2 /srv/webapp ; sudo tar -czf /root/backup/ssh-config.tar.gz /etc/ssh ; sudo tar -xf /root/old-release.tar.xz -C /root/restore release/conf/settings.ini"
+    "sudo mkdir /root/backup /root/restore ; sudo tar -c{flag}f /root/backup/webapp.{ext} /srv/webapp ; sudo tar -czf /root/backup/ssh-config.tar.gz /etc/ssh ; sudo tar -xf /root/old-release.tar.xz -C /root/restore release/conf/settings.ini"
   ],
   "rootCause": "Each compressor has its own tar letter, and a single member can be extracted by its name.",
   "takeaways": [
@@ -72,7 +75,7 @@
   ],
   "solution": [
     "sudo mkdir /root/backup /root/restore",
-    "sudo tar -cjf /root/backup/webapp.tar.bz2 /srv/webapp",
+    "sudo tar -c{flag}f /root/backup/webapp.{ext} /srv/webapp",
     "sudo tar -czf /root/backup/ssh-config.tar.gz /etc/ssh",
     "sudo tar -xf /root/old-release.tar.xz -C /root/restore release/conf/settings.ini"
   ]

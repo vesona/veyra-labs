@@ -19,7 +19,12 @@
     "permissions",
     "sudo"
   ],
-  "ticket": "noa starts tomorrow and wants zsh and wget. servera has no internet, and dnf fails with the repository file /etc/yum.repos.d/lab.repo that someone wrote for the media in /mnt/disc. Fix it so that both BaseOS and AppStream work with signature checking on, and install both packages. Create the group webdev with the group ID 4500 and the account noa with the user ID 2700, a member of webdev, with zsh as login shell and the first password Cedar-Kite-27, to be changed at the first login. Create /srv/webdev, owned by root and the group webdev, where members' new files belong to webdev and others cannot get in. noa must be able to run /usr/sbin/tuned-adm with sudo without a password, and nothing else as root.",
+  "ticket": "{who} starts tomorrow and wants zsh and wget. servera has no internet, and dnf fails with the repository file /etc/yum.repos.d/lab.repo that someone wrote for the media in /mnt/disc. Fix it so that both BaseOS and AppStream work with signature checking on, and install both packages. Create the group {group} with the group ID {gid} and the account {who} with the user ID {uid}, a member of {group}, with zsh as login shell and the first password {password}, to be changed at the first login. Create /srv/{group}, owned by root and the group {group}, where members' new files belong to {group} and others cannot get in. {who} must be able to run /usr/sbin/tuned-adm with sudo without a password, and nothing else as root.",
+  "variables": {
+    "who|uid": ["noa|2700", "ben|2800", "ria|2900"],
+    "group|gid": ["webdev|4500", "apidev|4600", "opsdev|4700"],
+    "password": ["Cedar-Kite-27", "Olive-Crane-53", "Amber-Heron-84"]
+  },
   "operations": [
     {
       "op": "rhcsa_software_lab",
@@ -78,72 +83,72 @@
     {
       "id": "group",
       "type": "rhcsa_accounts_group",
-      "label": "The group webdev exists with group ID 4500",
+      "label": "The group {group} exists with group ID {gid}",
       "args": {
-        "name": "webdev",
-        "gid": "4500"
+        "name": "{group}",
+        "gid": "{gid}"
       }
     },
     {
       "id": "account",
       "type": "rhcsa_accounts_account",
-      "label": "noa exists with user ID 2700",
+      "label": "{who} exists with user ID {uid}",
       "args": {
-        "name": "noa",
-        "uid": "2700"
+        "name": "{who}",
+        "uid": "{uid}"
       }
     },
     {
       "id": "member",
       "type": "rhcsa_accounts_member",
-      "label": "noa is in webdev",
+      "label": "{who} is in {group}",
       "args": {
-        "user": "noa",
-        "group": "webdev"
+        "user": "{who}",
+        "group": "{group}"
       }
     },
     {
       "id": "shell",
       "type": "rhcsa_combined_shell",
-      "label": "noa's login shell is zsh",
+      "label": "{who}'s login shell is zsh",
       "args": {
-        "user": "noa",
+        "user": "{who}",
         "name": "zsh"
       }
     },
     {
       "id": "password",
       "type": "rhcsa_accounts_password",
-      "label": "noa's first password is set",
+      "label": "{who}'s first password is set",
       "args": {
-        "user": "noa",
-        "password": "Cedar-Kite-27"
+        "user": "{who}",
+        "password": "{password}"
       }
     },
     {
       "id": "change",
       "type": "rhcsa_accounts_mustchange",
-      "label": "noa must change it at the first login",
+      "label": "{who} must change it at the first login",
       "args": {
-        "user": "noa"
+        "user": "{who}"
       }
     },
     {
       "id": "folder",
       "type": "rhcsa_combined_group_folder",
-      "label": "/srv/webdev is a shared folder for webdev only",
+      "label": "/srv/{group} is a shared folder for {group} only",
       "args": {
-        "path": "/srv/webdev",
-        "group": "webdev",
-        "member": "noa"
+        "path": "/srv/{group}",
+        "group": "{group}",
+        "member": "{who}"
       }
     },
     {
       "id": "sudo",
       "type": "rhcsa_accounts_sudo",
-      "label": "noa may run tuned-adm with sudo without a password",
+      "label": "{who} may run tuned-adm with sudo without a password",
       "args": {
-        "user": "noa",
+        "user": "{who}",
         "command": "/usr/sbin/tuned-adm",
         "nopasswd": "yes"
       }
@@ -151,9 +156,9 @@
     {
       "id": "shellroot",
       "type": "rhcsa_accounts_sudo",
-      "label": "noa may not start a root shell",
+      "label": "{who} may not start a root shell",
       "args": {
-        "user": "noa",
+        "user": "{who}",
         "command": "/usr/bin/bash",
         "allowed": "no"
       }
@@ -181,13 +186,13 @@
     "The order matters: what has to work before anything can be installed?",
     "Read the package tool's errors one at a time. Then group, account, password, folder and sudo rule.",
     "Correct the folder name, the key name, enabled and the key file in lab.repo. The shared folder needs the setgid bit. The sudo rule goes in its own file in /etc/sudoers.d.",
-    "After the repository and packages: groupadd -g 4500 webdev; useradd -u 2700 -G webdev -s /bin/zsh noa; chpasswd; chage -d 0 noa; mkdir, chgrp and chmod 2770; a one-line file in /etc/sudoers.d."
+    "After the repository and packages: groupadd -g {gid} {group}; useradd -u {uid} -G {group} -s /bin/zsh {who}; chpasswd; chage -d 0 {who}; mkdir, chgrp and chmod 2770; a one-line file in /etc/sudoers.d."
   ],
-  "rootCause": "The repository file had several mistakes, and nothing for noa had been set up.",
+  "rootCause": "The repository file had several mistakes, and nothing for {who} had been set up.",
   "takeaways": [
     "Set the password before forcing a change with chage -d 0.",
     "A sudo rule should name the one command that is needed, with its full path.",
-    "Prove it: how do you know it is all there for noa's first day? dnf repolist, id noa, getent passwd noa, chage -l noa, ls -ld /srv/webdev and sudo -l -U noa."
+    "Prove it: how do you know it is all there for {who}'s first day? dnf repolist, id {who}, getent passwd {who}, chage -l {who}, ls -ld /srv/{group} and sudo -l -U {who}."
   ],
   "cause": "A broken repository file, and an account still to be made",
   "causeOthers": [
@@ -198,14 +203,14 @@
   "solution": [
     "sudo sed -i 's/disc\\/baseos/disc\\/BaseOS/; s/baseURL/baseurl/; s/enabled=0/enabled=1/; s/Rocky-10-lab/Rocky-10/' /etc/yum.repos.d/lab.repo",
     "sudo dnf install -y zsh wget",
-    "sudo groupadd -g 4500 webdev",
-    "sudo useradd -u 2700 -G webdev -s /bin/zsh noa",
-    "echo 'noa:Cedar-Kite-27' | sudo chpasswd",
-    "sudo chage -d 0 noa",
-    "sudo mkdir /srv/webdev",
-    "sudo chgrp webdev /srv/webdev",
-    "sudo chmod 2770 /srv/webdev",
-    "echo 'noa ALL=(ALL) NOPASSWD: /usr/sbin/tuned-adm' | sudo tee /etc/sudoers.d/noa",
-    "sudo chmod 440 /etc/sudoers.d/noa"
+    "sudo groupadd -g {gid} {group}",
+    "sudo useradd -u {uid} -G {group} -s /bin/zsh {who}",
+    "echo '{who}:{password}' | sudo chpasswd",
+    "sudo chage -d 0 {who}",
+    "sudo mkdir /srv/{group}",
+    "sudo chgrp {group} /srv/{group}",
+    "sudo chmod 2770 /srv/{group}",
+    "echo '{who} ALL=(ALL) NOPASSWD: /usr/sbin/tuned-adm' | sudo tee /etc/sudoers.d/{who}",
+    "sudo chmod 440 /etc/sudoers.d/{who}"
   ]
 }

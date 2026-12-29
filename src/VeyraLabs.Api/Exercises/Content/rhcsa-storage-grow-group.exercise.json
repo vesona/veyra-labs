@@ -16,7 +16,10 @@
     "storage",
     "lvm"
   ],
-  "ticket": "/data (volume data in group vg0) needs to be about 2 GiB, between 2 and 2.2 GiB, but the group has almost no free space. The disk /dev/vdc is empty and yours to use. Nothing on /data may be lost. This is graded after a restart, as in the exam.",
+  "ticket": "/data (volume data in group vg0) needs to be about {about}, {range}, but the group has almost no free space. The disk /dev/vdc is empty and yours to use. Nothing on /data may be lost. This is graded after a restart, as in the exam.",
+  "variables": {
+    "about|range|low|size": ["2 GiB|between 2 and 2.2 GiB|2048|2G", "2.5 GiB|between 2.5 and 2.7 GiB|2560|2560M", "3 GiB|between 3 and 3.2 GiB|3072|3G"]
+  },
   "operations": [
     {
       "op": "rhcsa_storage_volume",
@@ -36,11 +39,11 @@
     {
       "id": "volume",
       "type": "rhcsa_storage_lv",
-      "label": "The volume is at least 2 GiB",
+      "label": "The volume is at least {about}",
       "args": {
         "group": "vg0",
         "volume": "data",
-        "min": "2048",
+        "min": "{low}",
         "max": "7000"
       }
     },
@@ -50,7 +53,7 @@
       "label": "The filesystem uses the new space",
       "args": {
         "folder": "/data",
-        "min": "2048"
+        "min": "{low}"
       }
     },
     {
@@ -89,7 +92,7 @@
     "vgs shows how much the group has free.",
     "A group grows by taking another disk or partition.",
     "vgextend adds a device to a group. Then extend the volume as usual.",
-    "sudo vgextend vg0 /dev/vdc; sudo lvextend -r -L 2G /dev/vg0/data"
+    "sudo vgextend vg0 /dev/vdc; sudo lvextend -r -L {size} /dev/vg0/data"
   ],
   "rootCause": "A volume can only take space its group has. Adding a disk to the group gives it more.",
   "takeaways": [
@@ -100,6 +103,6 @@
   "cause": "No room left in the volume group",
   "solution": [
     "sudo vgextend vg0 /dev/vdc",
-    "sudo lvextend -r -L 2G /dev/vg0/data"
+    "sudo lvextend -r -L {size} /dev/vg0/data"
   ]
 }

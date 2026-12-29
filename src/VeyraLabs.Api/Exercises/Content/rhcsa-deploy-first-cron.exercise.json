@@ -16,16 +16,11 @@
     "cron",
     "scheduling"
   ],
-  "ticket": "cron runs commands on a timetable. Each user has a table of jobs, called a crontab, and each line is five time fields and then a command. Make the script /usr/local/bin/{name} run as {user} every day at 22:30. Keep the job that {user} already has. 1: look at the table. 2: add your line. 3: look again.",
+  "ticket": "cron runs commands on a timetable. Each user has a table of jobs, called a crontab, and each line is five time fields and then a command. Make the script /usr/local/bin/{name} run as {user} every day at {at}. Keep the job that {user} already has. 1: look at the table. 2: add your line. 3: look again.",
   "variables": {
-    "user": [
-      "lina",
-      "marek"
-    ],
-    "name": [
-      "usage-report",
-      "stock-export"
-    ]
+    "user": ["lina", "marek"],
+    "name": ["usage-report", "stock-export"],
+    "at|m|h": ["22:30|30|22", "21:15|15|21", "23:40|40|23"]
   },
   "operations": [
     {
@@ -51,12 +46,12 @@
     {
       "id": "job",
       "type": "rhcsa_system_cron",
-      "label": "The script runs as {user} every day at 22:30",
+      "label": "The script runs as {user} every day at {at}",
       "args": {
         "user": "{user}",
         "path": "/usr/local/bin/{name}",
-        "minute": "30",
-        "hour": "22",
+        "minute": "{m}",
+        "hour": "{h}",
         "days": "0-6"
       }
     },
@@ -78,8 +73,8 @@
   "hints": [
     "The five time fields are, in order: minute, hour, day of the month, month and day of the week. A star means every one.",
     "The command is crontab. It can list or edit the table of another user when you run it with sudo.",
-    "sudo crontab -u {user} -l lists the table and -e edits it. For 22:30 every day the minute is 30, the hour is 22 and the other three are stars.",
-    "Run sudo crontab -u {user} -e, add the line 30 22 * * * /usr/local/bin/{name}, save, then run sudo crontab -u {user} -l"
+    "sudo crontab -u {user} -l lists the table and -e edits it. For {at} every day the minute is {m}, the hour is {h} and the other three are stars.",
+    "Run sudo crontab -u {user} -e, add the line {m} {h} * * * /usr/local/bin/{name}, save, then run sudo crontab -u {user} -l"
   ],
   "rootCause": "The script had no line in the user's crontab.",
   "takeaways": [
@@ -89,7 +84,7 @@
   ],
   "solution": [
     "sudo crontab -u {user} -l > /tmp/jobs",
-    "echo '30 22 * * * /usr/local/bin/{name}' >> /tmp/jobs",
+    "echo '{m} {h} * * * /usr/local/bin/{name}' >> /tmp/jobs",
     "sudo crontab -u {user} /tmp/jobs",
     "sudo crontab -u {user} -l"
   ],

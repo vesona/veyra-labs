@@ -16,7 +16,10 @@
     "storage",
     "lvm"
   ],
-  "ticket": "The /scratch volume is no longer used. Remove its logical volume, its volume group vgold, the physical volume and the partition on /dev/vdc, so that the whole disk is free again. /data must keep working. This is graded after a restart, as in the exam.",
+  "ticket": "The /{where} volume is no longer used. Remove its logical volume, its volume group {gone}, the physical volume and the partition on /dev/vdc, so that the whole disk is free again. /data must keep working. This is graded after a restart, as in the exam.",
+  "variables": {
+    "gone|oldvol|where|file": ["vgold|old|scratch|notes.txt", "vgtemp|spool|spool|queue.txt", "vgtrial|trial|trial|draft.txt"]
+  },
   "operations": [
     {
       "op": "rhcsa_storage_volume",
@@ -36,12 +39,12 @@
       "args": {
         "disk": "vdc",
         "pvmib": "1024",
-        "group": "vgold",
-        "volume": "old",
+        "group": "{gone}",
+        "volume": "{oldvol}",
         "mib": "500",
         "fs": "xfs",
-        "folder": "/scratch",
-        "file": "notes.txt"
+        "folder": "/{where}",
+        "file": "{file}"
       }
     }
   ],
@@ -49,17 +52,17 @@
     {
       "id": "folder",
       "type": "rhcsa_storage_no_mount",
-      "label": "/scratch is not mounted and not in /etc/fstab",
+      "label": "/{where} is not mounted and not in /etc/fstab",
       "args": {
-        "folder": "/scratch"
+        "folder": "/{where}"
       }
     },
     {
       "id": "group",
       "type": "rhcsa_storage_no_vg",
-      "label": "The volume group vgold is gone",
+      "label": "The volume group {gone} is gone",
       "args": {
-        "group": "vgold"
+        "group": "{gone}"
       }
     },
     {
@@ -114,7 +117,7 @@
     "Work from the top down: what uses the volume, then the volume, then what is under it.",
     "Something in /etc/fstab still points at this volume.",
     "umount, then lvremove, vgremove and pvremove, then delete the partition with parted or fdisk.",
-    "sudo umount /scratch; remove its line from /etc/fstab; sudo vgremove -y vgold; sudo pvremove /dev/vdc1; sudo parted -s /dev/vdc rm 1"
+    "sudo umount /{where}; remove its line from /etc/fstab; sudo vgremove -y {gone}; sudo pvremove /dev/vdc1; sudo parted -s /dev/vdc rm 1"
   ],
   "rootCause": "Storage is stacked: filesystem, logical volume, group, physical volume, partition. It comes apart from the top.",
   "takeaways": [
@@ -124,10 +127,10 @@
   ],
   "cause": "An old volume still holding a disk",
   "solution": [
-    "sudo umount /scratch",
-    "sudo sed -i '/scratch/d' /etc/fstab",
-    "sudo lvremove -y /dev/vgold/old",
-    "sudo vgremove vgold",
+    "sudo umount /{where}",
+    "sudo sed -i '/{where}/d' /etc/fstab",
+    "sudo lvremove -y /dev/{gone}/{oldvol}",
+    "sudo vgremove {gone}",
     "sudo pvremove /dev/vdc1",
     "sudo parted -s /dev/vdc rm 1"
   ]

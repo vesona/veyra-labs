@@ -16,18 +16,11 @@
     "cron",
     "scheduling"
   ],
-  "ticket": "Run the script /usr/local/bin/{name} as {user} at 02:30, Monday to Friday. Keep the jobs {user} already has.",
+  "ticket": "Run the script /usr/local/bin/{name} as {user} at {at}, Monday to Friday. Keep the jobs {user} already has.",
   "variables": {
-    "user": [
-      "nora",
-      "felix",
-      "priya"
-    ],
-    "name": [
-      "disk-report",
-      "db-dump",
-      "purge-cache"
-    ]
+    "user": ["nora", "felix", "priya"],
+    "name": ["disk-report", "db-dump", "purge-cache"],
+    "at|m|h": ["02:30|30|2", "03:45|45|3", "01:15|15|1"]
   },
   "operations": [
     {
@@ -53,12 +46,12 @@
     {
       "id": "job",
       "type": "rhcsa_system_cron",
-      "label": "The script runs as {user} at 02:30 on weekdays, and only then",
+      "label": "The script runs as {user} at {at} on weekdays, and only then",
       "args": {
         "user": "{user}",
         "path": "/usr/local/bin/{name}",
-        "minute": "30",
-        "hour": "2",
+        "minute": "{m}",
+        "hour": "{h}",
         "days": "1-5"
       }
     },
@@ -81,7 +74,7 @@
     "cron is the tool for work that repeats on a timetable.",
     "sudo crontab -u {user} -e edits that user's table. The five fields are minute, hour, day of month, month and day of week.",
     "Monday to Friday is 1-5 in the last field.",
-    "Add this line with sudo crontab -u {user} -e: 30 2 * * 1-5 /usr/local/bin/{name}"
+    "Add this line with sudo crontab -u {user} -e: {m} {h} * * 1-5 /usr/local/bin/{name}"
   ],
   "rootCause": "No job had been scheduled for the script.",
   "takeaways": [
@@ -97,7 +90,7 @@
   ],
   "solution": [
     "sudo crontab -u {user} -l > /tmp/jobs",
-    "echo '30 2 * * 1-5 /usr/local/bin/{name}' >> /tmp/jobs",
+    "echo '{m} {h} * * 1-5 /usr/local/bin/{name}' >> /tmp/jobs",
     "sudo crontab -u {user} /tmp/jobs",
     "sudo crontab -u {user} -l"
   ]

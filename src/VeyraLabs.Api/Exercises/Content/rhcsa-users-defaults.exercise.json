@@ -16,12 +16,27 @@
     "password aging",
     "default settings"
   ],
-  "ticket": "From now on, every new account must get these rules: the password lasts at most {max} days, cannot be changed again for 1 day, and users are warned 14 days before it expires. Every new home folder must also contain a file called SECURITY.txt. Then create the account hana to prove it works. Existing accounts are not to be changed.",
+  "ticket": "From now on, every new account must get these rules: the password lasts at most {max} days, cannot be changed again for {wait}, and users are warned {warn} days before it expires. Every new home folder must also contain a file called SECURITY.txt. Then create the account {who} to prove it works. Existing accounts are not to be changed.",
   "variables": {
     "max": [
       "60",
       "90",
       "120"
+    ],
+    "who": [
+      "hana",
+      "ivan",
+      "dina"
+    ],
+    "warn": [
+      "14",
+      "10",
+      "7"
+    ],
+    "min|wait": [
+      "1|1 day",
+      "2|2 days",
+      "3|3 days"
     ]
   },
   "operations": [
@@ -34,7 +49,8 @@
     {
       "id": "maxd",
       "type": "rhcsa_accounts_logindefs",
-      "label": "New passwords last at most {max} days", "ifNotMet": "grep PASS_ /etc/login.defs shows the defaults. Read the lines that do not start with #.",
+      "label": "New passwords last at most {max} days",
+      "ifNotMet": "grep PASS_ /etc/login.defs shows the defaults. Read the lines that do not start with #.",
       "args": {
         "key": "PASS_MAX_DAYS",
         "value": "{max}"
@@ -43,25 +59,28 @@
     {
       "id": "mind",
       "type": "rhcsa_accounts_logindefs",
-      "label": "New passwords cannot be changed for 1 day", "ifNotMet": "grep PASS_ /etc/login.defs shows the defaults. Read the lines that do not start with #.",
+      "label": "New passwords cannot be changed for {wait}",
+      "ifNotMet": "grep PASS_ /etc/login.defs shows the defaults. Read the lines that do not start with #.",
       "args": {
         "key": "PASS_MIN_DAYS",
-        "value": "1"
+        "value": "{min}"
       }
     },
     {
       "id": "warnd",
       "type": "rhcsa_accounts_logindefs",
-      "label": "New users are warned 14 days before", "ifNotMet": "grep PASS_ /etc/login.defs shows the defaults. Read the lines that do not start with #.",
+      "label": "New users are warned {warn} days before",
+      "ifNotMet": "grep PASS_ /etc/login.defs shows the defaults. Read the lines that do not start with #.",
       "args": {
         "key": "PASS_WARN_AGE",
-        "value": "14"
+        "value": "{warn}"
       }
     },
     {
       "id": "skel",
       "type": "rhcsa_accounts_file",
-      "label": "The skeleton folder has SECURITY.txt", "ifNotMet": "ls -a /etc/skel shows what every new home folder starts with. Check the name, capitals included.",
+      "label": "The skeleton folder has SECURITY.txt",
+      "ifNotMet": "ls -a /etc/skel shows what every new home folder starts with. Check the name, capitals included.",
       "args": {
         "path": "/etc/skel/SECURITY.txt"
       }
@@ -69,9 +88,10 @@
     {
       "id": "max",
       "type": "rhcsa_accounts_aging",
-      "label": "hana got the maximum of {max} days", "ifNotMet": "sudo chage -l hana shows what hana really got. An account made before the change keeps the old values.",
+      "label": "{who} got the maximum of {max} days",
+      "ifNotMet": "sudo chage -l hana shows what hana really got. An account made before the change keeps the old values.",
       "args": {
-        "user": "hana",
+        "user": "{who}",
         "field": "max",
         "value": "{max}"
       }
@@ -79,36 +99,40 @@
     {
       "id": "min",
       "type": "rhcsa_accounts_aging",
-      "label": "hana got the minimum of 1 day", "ifNotMet": "sudo chage -l hana shows what hana really got. An account made before the change keeps the old values.",
+      "label": "{who} got the minimum of {wait}",
+      "ifNotMet": "sudo chage -l hana shows what hana really got. An account made before the change keeps the old values.",
       "args": {
-        "user": "hana",
+        "user": "{who}",
         "field": "min",
-        "value": "1"
+        "value": "{min}"
       }
     },
     {
       "id": "warn",
       "type": "rhcsa_accounts_aging",
-      "label": "hana got the warning of 14 days", "ifNotMet": "sudo chage -l hana shows what hana really got. An account made before the change keeps the old values.",
+      "label": "{who} got the warning of {warn} days",
+      "ifNotMet": "sudo chage -l hana shows what hana really got. An account made before the change keeps the old values.",
       "args": {
-        "user": "hana",
+        "user": "{who}",
         "field": "warn",
-        "value": "14"
+        "value": "{warn}"
       }
     },
     {
       "id": "home",
       "type": "rhcsa_accounts_file",
-      "label": "hana's home has SECURITY.txt", "ifNotMet": "sudo ls -a /home/hana. The skeleton is copied only at the moment the account is made.",
+      "label": "{who}'s home has SECURITY.txt",
+      "ifNotMet": "sudo ls -a /home/hana. The skeleton is copied only at the moment the account is made.",
       "args": {
-        "path": "/home/hana/SECURITY.txt",
-        "owner": "hana"
+        "path": "/home/{who}/SECURITY.txt",
+        "owner": "{who}"
       }
     },
     {
       "id": "old",
       "type": "rhcsa_accounts_aging",
-      "label": "The existing account student is unchanged", "ifNotMet": "An existing account was changed. The ticket asks for new accounts only.",
+      "label": "The existing account student is unchanged",
+      "ifNotMet": "An existing account was changed. The ticket asks for new accounts only.",
       "args": {
         "user": "student",
         "field": "max",
@@ -124,14 +148,14 @@
   "hints": [
     "The defaults for new accounts are settings in files, not options you give each time. The order matters.",
     "Look at /etc/login.defs for password aging, and at the folder /etc/skel.",
-    "Edit the three PASS_ settings in /etc/login.defs and put the file in /etc/skel before you create hana.",
-    "Set PASS_MAX_DAYS {max}, PASS_MIN_DAYS 1, PASS_WARN_AGE 14 in /etc/login.defs; sudo touch /etc/skel/SECURITY.txt; sudo useradd hana"
+    "Edit the three PASS_ settings in /etc/login.defs and put the file in /etc/skel before you create {who}.",
+    "Set PASS_MAX_DAYS {max}, PASS_MIN_DAYS {min}, PASS_WARN_AGE {warn} in /etc/login.defs; sudo touch /etc/skel/SECURITY.txt; sudo useradd {who}"
   ],
   "rootCause": "The defaults still allowed passwords that never expire.",
   "takeaways": [
     "login.defs and /etc/skel only affect accounts made afterwards.",
     "Use chage to change accounts that already exist.",
-    "Prove it: how do you know the next account gets the rules too? grep PASS_ /etc/login.defs, ls -a /etc/skel, then chage -l hana and ls -a /home/hana."
+    "Prove it: how do you know the next account gets the rules too? grep PASS_ /etc/login.defs, ls -a /etc/skel, then chage -l {who} and ls -a /home/{who}."
   ],
   "cause": "The system defaults for new accounts had never been set",
   "causeOthers": [
@@ -141,9 +165,9 @@
   ],
   "solution": [
     "sudo sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS {max}/' /etc/login.defs",
-    "sudo sed -i 's/^PASS_MIN_DAYS.*/PASS_MIN_DAYS 1/' /etc/login.defs",
-    "sudo sed -i 's/^PASS_WARN_AGE.*/PASS_WARN_AGE 14/' /etc/login.defs",
+    "sudo sed -i 's/^PASS_MIN_DAYS.*/PASS_MIN_DAYS {min}/' /etc/login.defs",
+    "sudo sed -i 's/^PASS_WARN_AGE.*/PASS_WARN_AGE {warn}/' /etc/login.defs",
     "sudo touch /etc/skel/SECURITY.txt",
-    "sudo useradd hana"
+    "sudo useradd {who}"
   ]
 }

@@ -17,7 +17,11 @@
     "repositories",
     "dnf"
   ],
-  "ticket": "Staff will get some apps through Flatpak. Install flatpak on servera, add the lab's repository at http://repo.lab.example.com/flatpak as a remote named lab for the whole system, and install the app org.example.Notes for everyone. The lab repository is not signed.",
+  "ticket": "Staff will get some apps through Flatpak. Install flatpak on servera, add the lab's repository at http://repo.lab.example.com/flatpak as a remote named {remote} for the whole system, and install the app org.example.{app} for everyone. The lab repository is not signed.",
+  "variables": {
+    "remote": ["lab", "school", "campus"],
+    "app": ["Notes", "Calculator"]
+  },
   "operations": [
     {
       "op": "rhcsa_software_flatpak_lab",
@@ -38,9 +42,9 @@
     {
       "id": "remote",
       "type": "rhcsa_software_flatpak_remote",
-      "label": "The system has the remote lab",
+      "label": "The system has the remote {remote}",
       "args": {
-        "name": "lab",
+        "name": "{remote}",
         "url": "http://repo.lab.example.com/flatpak",
         "scope": "system"
       }
@@ -48,9 +52,9 @@
     {
       "id": "app",
       "type": "rhcsa_software_flatpak_app",
-      "label": "Notes is installed for everyone",
+      "label": "{app} is installed for everyone",
       "args": {
-        "app": "org.example.Notes",
+        "app": "org.example.{app}",
         "scope": "system"
       }
     },
@@ -72,7 +76,7 @@
     "Flatpak is a second way to install apps. It is a package of its own and starts with no remotes (places to get apps from).",
     "Look at flatpak remote-add and flatpak install.",
     "An unsigned repository needs --no-gpg-verify. System-wide changes need sudo.",
-    "sudo flatpak remote-add --no-gpg-verify lab http://repo.lab.example.com/flatpak, then sudo flatpak install lab org.example.Notes"
+    "sudo flatpak remote-add --no-gpg-verify {remote} http://repo.lab.example.com/flatpak, then sudo flatpak install {remote} org.example.{app}"
   ],
   "rootCause": "Flatpak was not installed and had no remote.",
   "takeaways": [
@@ -88,7 +92,7 @@
   ],
   "solution": [
     "sudo dnf install -y flatpak",
-    "sudo flatpak remote-add --no-gpg-verify lab http://repo.lab.example.com/flatpak",
-    "sudo flatpak install -y lab org.example.Notes"
+    "sudo flatpak remote-add --no-gpg-verify {remote} http://repo.lab.example.com/flatpak",
+    "sudo flatpak install -y {remote} org.example.{app}"
   ]
 }

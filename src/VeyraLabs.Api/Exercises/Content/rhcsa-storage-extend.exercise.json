@@ -16,7 +16,10 @@
     "storage",
     "lvm"
   ],
-  "ticket": "/data is nearly full. It is the logical volume data in the group vg0. Make the volume and its filesystem about 1 GiB, between 900 and 1100 MiB, without losing what is on it. This is graded after a restart, as in the exam.",
+  "ticket": "/data is nearly full. It is the logical volume data in the group vg0. Make the volume and its filesystem about {about}, between {low} and {high} MiB, without losing what is on it. This is graded after a restart, as in the exam.",
+  "variables": {
+    "about|low|high|size|more": ["1 GiB|900|1100|1G|424", "1.5 GiB|1450|1600|1536M|936", "800 MiB|780|860|800M|200"]
+  },
   "operations": [
     {
       "op": "rhcsa_storage_volume",
@@ -36,12 +39,12 @@
     {
       "id": "volume",
       "type": "rhcsa_storage_lv",
-      "label": "The volume is about 1 GiB",
+      "label": "The volume is about {about}",
       "args": {
         "group": "vg0",
         "volume": "data",
-        "min": "900",
-        "max": "1100"
+        "min": "{low}",
+        "max": "{high}"
       }
     },
     {
@@ -50,7 +53,7 @@
       "label": "The filesystem uses the new space",
       "args": {
         "folder": "/data",
-        "min": "900"
+        "min": "{low}"
       }
     },
     {
@@ -87,8 +90,8 @@
   "hints": [
     "vgs shows whether the group has free space. df -h shows what the filesystem has.",
     "Growing is two steps: the volume, then the filesystem inside it. One option does both.",
-    "lvextend with -r grows the filesystem too. -L 1G sets the size, -L +400M adds to it.",
-    "sudo lvextend -r -L 1G /dev/vg0/data"
+    "lvextend with -r grows the filesystem too. -L {size} sets the size, -L +400M adds to it.",
+    "sudo lvextend -r -L {size} /dev/vg0/data"
   ],
   "rootCause": "The volume had room to grow in its group. A bigger volume helps only once the filesystem has grown into it.",
   "takeaways": [
@@ -98,6 +101,6 @@
   ],
   "cause": "Make a full volume larger",
   "solution": [
-    "sudo lvextend -r -L 1G /dev/vg0/data"
+    "sudo lvextend -r -L {size} /dev/vg0/data"
   ]
 }

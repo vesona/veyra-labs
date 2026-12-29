@@ -6,8 +6,8 @@
         "mounted"
       ],
       "run": [
-        "sudo vgcreate -s 16M {group} /dev/vdb",
-        "sudo lvcreate -n {volume} -l 60 {group}",
+        "sudo vgcreate -s {pe}M {group} /dev/{disk}",
+        "sudo lvcreate -n {volume} -l {count} {group}",
         "sudo mkfs.xfs /dev/{group}/{volume}",
         "sudo mkdir /mnt/{volume}",
         "sudo mount /dev/{group}/{volume} /mnt/{volume}"
@@ -19,7 +19,7 @@
         "size"
       ],
       "run": [
-        "sudo vgcreate -s 16M {group} /dev/vdb",
+        "sudo vgcreate -s {pe}M {group} /dev/{disk}",
         "sudo lvcreate -n {volume} -L 600M {group}"
       ]
     }

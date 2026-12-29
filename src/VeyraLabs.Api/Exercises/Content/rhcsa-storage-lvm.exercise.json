@@ -16,18 +16,13 @@
     "storage",
     "lvm"
   ],
-  "ticket": "On /dev/vdb, make a volume group called {group} with a physical extent size of 16 MiB. In it, make a logical volume called {volume} that is exactly 60 extents. Put an XFS filesystem on it and mount it on /mnt/{volume}, by UUID, so that it is there after every restart. This is graded after a restart, as in the exam.",
+  "ticket": "On /dev/{disk}, make a volume group called {group} with a physical extent size of {pe} MiB. In it, make a logical volume called {volume} that is exactly {count} extents. Put an XFS filesystem on it and mount it on /mnt/{volume}, by UUID, so that it is there after every restart. This is graded after a restart, as in the exam.",
   "variables": {
-    "group": [
-      "vgdata",
-      "vgapps",
-      "vgstore"
-    ],
-    "volume": [
-      "lvdata",
-      "lvweb",
-      "lvdocs"
-    ]
+    "group": ["vgdata", "vgapps", "vgstore"],
+    "volume": ["lvdata", "lvweb", "lvdocs"],
+    "disk": ["vdb", "vdc"],
+    "pe": ["16", "8", "32"],
+    "count": ["60", "45", "75"]
   },
   "operations": [
     {
@@ -38,20 +33,20 @@
     {
       "id": "group",
       "type": "rhcsa_storage_vg",
-      "label": "The group {group} has 16 MiB extents",
+      "label": "The group {group} has {pe} MiB extents",
       "args": {
         "group": "{group}",
-        "extent": "16"
+        "extent": "{pe}"
       }
     },
     {
       "id": "size",
       "type": "rhcsa_storage_lv_extents",
-      "label": "The volume {volume} is 60 extents",
+      "label": "The volume {volume} is {count} extents",
       "args": {
         "group": "{group}",
         "volume": "{volume}",
-        "extents": "60"
+        "extents": "{count}"
       }
     },
     {
@@ -80,7 +75,7 @@
     "The order is: physical volume, volume group, logical volume, filesystem, mount point, fstab.",
     "vgcreate -s sets the extent size. lvcreate -l counts extents, -L takes a size, in MiB unless you add a unit.",
     "After editing fstab, run sudo mount -a: an error there is one you would otherwise meet at the next start.",
-    "sudo vgcreate -s 16M {group} /dev/vdb; sudo lvcreate -n {volume} -l 60 {group}; sudo mkfs.xfs /dev/{group}/{volume}; sudo mkdir /mnt/{volume}; add UUID=... /mnt/{volume} xfs defaults 0 0 to /etc/fstab; sudo mount -a."
+    "sudo vgcreate -s {pe}M {group} /dev/{disk}; sudo lvcreate -n {volume} -l {count} {group}; sudo mkfs.xfs /dev/{group}/{volume}; sudo mkdir /mnt/{volume}; add UUID=... /mnt/{volume} xfs defaults 0 0 to /etc/fstab; sudo mount -a."
   ],
   "rootCause": "Nothing was broken: this is the whole path from an empty disk to a mounted volume.",
   "takeaways": [
@@ -90,8 +85,8 @@
   ],
   "cause": "A new volume group and volume",
   "solution": [
-    "sudo vgcreate -s 16M {group} /dev/vdb",
-    "sudo lvcreate -n {volume} -l 60 {group}",
+    "sudo vgcreate -s {pe}M {group} /dev/{disk}",
+    "sudo lvcreate -n {volume} -l {count} {group}",
     "sudo mkfs.xfs /dev/{group}/{volume}",
     "sudo mkdir /mnt/{volume}",
     "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{group}/{volume}) /mnt/{volume} xfs defaults 0 0\" | sudo tee -a /etc/fstab",

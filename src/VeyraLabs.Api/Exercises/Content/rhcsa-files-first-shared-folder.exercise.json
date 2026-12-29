@@ -16,7 +16,7 @@
     "permissions",
     "groups"
   ],
-  "ticket": "Permissions say who may read (r), write (w) and enter or run (x): the owner, the group, and everyone else. Set up a folder for a web team. 1: create the group webteam. 2: add student to it, keeping the groups student already has. 3: create /srv/webteam, owned by root and the group webteam. 4: let the owner and the group do everything there, and others nothing. 5: make new files in it belong to webteam by themselves.",
+  "ticket": "Permissions say who may read (r), write (w) and enter or run (x): the owner, the group, and everyone else. Set up a folder that a team shares. 1: create the group {team}. 2: add student to it, keeping the groups student already has. 3: create /srv/{team}, owned by root and the group {team}. 4: let the owner and the group do everything there, and others nothing. 5: make new files in it belong to {team} by themselves.",
   "operations": [
     {
       "op": "rhcsa_server",
@@ -27,19 +27,21 @@
     {
       "id": "member",
       "type": "rhcsa_accounts_member",
-      "label": "student is a member of webteam", "ifNotMet": "id student shows every group. usermod without its append option replaces the groups student had.",
+      "label": "student is a member of {team}",
+      "ifNotMet": "id student shows every group. usermod without its append option replaces the groups student had.",
       "args": {
         "user": "student",
-        "group": "webteam"
+        "group": "{team}"
       }
     },
     {
       "id": "folder",
       "type": "rhcsa_combined_group_folder",
-      "label": "/srv/webteam is a shared folder for webteam only", "ifNotMet": "ls -ld /srv/webteam shows owner, group and mode. Compare each of the three sets of letters with the ticket, and look for the s that hands the group to new files.",
+      "label": "/srv/{team} is a shared folder for {team} only",
+      "ifNotMet": "ls -ld /srv/webteam shows owner, group and mode. Compare each of the three sets of letters with the ticket, and look for the s that hands the group to new files.",
       "args": {
-        "path": "/srv/webteam",
-        "group": "webteam",
+        "path": "/srv/{team}",
+        "group": "{team}",
         "member": "student"
       }
     }
@@ -52,20 +54,27 @@
     "There are separate commands for the group, the membership, the folder, its group and its permissions.",
     "Look at groupadd, usermod, mkdir, chgrp and chmod.",
     "usermod -aG adds a group. In a mode like 2770, the 2 is setgid (new files take the folder's group), 7 is for the owner, 7 for the group and 0 for others.",
-    "sudo groupadd webteam ; sudo usermod -aG webteam student ; sudo mkdir /srv/webteam ; sudo chgrp webteam /srv/webteam ; sudo chmod 2770 /srv/webteam"
+    "sudo groupadd {team} ; sudo usermod -aG {team} student ; sudo mkdir /srv/{team} ; sudo chgrp {team} /srv/{team} ; sudo chmod 2770 /srv/{team}"
   ],
   "rootCause": "Nothing was broken: the team had no folder yet.",
   "takeaways": [
     "r is 4, w is 2 and x is 1; add them for each of owner, group and others.",
     "Without -a, usermod -G replaces every other group.",
-    "Prove it: how do you know the folder works? ls -ld /srv/webteam, then su - student, make a file there and check its group with ls -l."
+    "Prove it: how do you know the folder works? ls -ld /srv/{team}, then su - student, make a file there and check its group with ls -l."
   ],
   "solution": [
-    "sudo groupadd webteam",
-    "sudo usermod -aG webteam student",
-    "sudo mkdir /srv/webteam",
-    "sudo chgrp webteam /srv/webteam",
-    "sudo chmod 2770 /srv/webteam"
+    "sudo groupadd {team}",
+    "sudo usermod -aG {team} student",
+    "sudo mkdir /srv/{team}",
+    "sudo chgrp {team} /srv/{team}",
+    "sudo chmod 2770 /srv/{team}"
   ],
-  "cause": "A first shared folder"
+  "cause": "A first shared folder",
+  "variables": {
+    "team": [
+      "webteam",
+      "mediateam",
+      "docsteam"
+    ]
+  }
 }

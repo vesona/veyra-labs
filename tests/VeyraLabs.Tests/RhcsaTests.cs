@@ -30,7 +30,7 @@ public sealed class RhcsaTests
             // Variables with the same number of values are lists that go together, so one place in all of them.
             var picked = definition with { Variables = definition.Variables.ToDictionary(v => v.Key, v => new[] { v.Value[i % v.Value.Length] }) };
             var exercise = ExerciseLibrary.Instantiate(picked, 0);
-            string[] Filled(string[] lines) => [.. lines.Select(l => picked.Variables.Aggregate(l, (text, v) => text.Replace("{" + v.Key + "}", v.Value[0])))];
+            string[] Filled(string[] lines) => Fill(exercise, lines);
 
             Assert.Contains(await Failing(exercise, []), c => !exercise.Checks.Single(x => x.Id == c).Collateral);
             Assert.Equal("", i + " solution: " + string.Join(", ", await Failing(exercise, exercise.Solution)) is var said && said.EndsWith(": ", StringComparison.Ordinal) ? "" : said);
@@ -42,6 +42,9 @@ public sealed class RhcsaTests
             }
         }
     }
+
+    internal static string[] Fill(ExerciseDefinition filled, string[] lines) =>
+        [.. lines.Select(l => filled.Variables.Aggregate(l, (text, v) => text.Replace("{" + v.Key + "}", v.Value[0])))];
 
     internal static async Task<List<string>> Failing(ExerciseDefinition exercise, string[] lines)
     {

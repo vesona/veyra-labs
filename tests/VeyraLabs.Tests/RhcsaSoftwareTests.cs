@@ -11,7 +11,7 @@ public sealed class RhcsaSoftwareTests
 
     private static (ExerciseDefinition Exercise, SimulatedLab Lab) Start(string id)
     {
-        var exercise = ExerciseLibrary.Instantiate(Library.Find(id)!, 1);
+        var exercise = ExerciseLibrary.Instantiate(Library.Find(id)!, 0);
         var lab = new SimulatedLab();
         foreach (var step in exercise.Operations) lab.Machine.Apply(step);
         return (exercise, lab);

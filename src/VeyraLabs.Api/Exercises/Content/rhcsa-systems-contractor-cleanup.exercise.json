@@ -19,7 +19,12 @@
     "user accounts",
     "sudo"
   ],
-  "ticket": "rowan's contract has ended, but his program sync-cache is still using the processor. Keep his account and home folder for the audit. Make sure that: nobody can log in as rowan; nothing of his is running or scheduled, now or after a restart; he is no longer in the group deploy but stays in developers; and he has no sudo rights left.",
+  "ticket": "{user}'s contract has ended, but their program {program} is still using the processor. Keep their account and home folder for the audit. Make sure that: nobody can log in as {user}; nothing of theirs is running or scheduled, now or after a restart; they are no longer in the group deploy but stay in developers; and they have no sudo rights left.",
+  "variables": {
+    "user": ["rowan", "sasha", "kim"],
+    "program": ["sync-cache", "mirror-feed", "pull-orders"],
+    "time": ["23:30", "22:45", "21:15"]
+  },
   "operations": [
     {
       "op": "rhcsa_accounts_group",
@@ -36,7 +41,7 @@
     {
       "op": "rhcsa_accounts_user",
       "args": {
-        "name": "rowan",
+        "name": "{user}",
         "groups": "developers,deploy",
         "password": "Copper-Trail-93"
       }
@@ -44,32 +49,32 @@
     {
       "op": "rhcsa_accounts_homefile",
       "args": {
-        "user": "rowan",
+        "user": "{user}",
         "file": "notes.txt"
       }
     },
     {
       "op": "rhcsa_combined_sudo",
       "args": {
-        "user": "rowan",
+        "user": "{user}",
         "command": "/usr/bin/systemctl"
       }
     },
     {
       "op": "rhcsa_system_program",
       "args": {
-        "name": "sync-cache",
+        "name": "{program}",
         "kind": "cpu",
         "start": "cron",
-        "user": "rowan"
+        "user": "{user}"
       }
     },
     {
       "op": "rhcsa_combined_at",
       "args": {
-        "user": "rowan",
-        "path": "/usr/local/bin/sync-cache",
-        "time": "23:30"
+        "user": "{user}",
+        "path": "/usr/local/bin/{program}",
+        "time": "{time}"
       }
     }
   ],
@@ -77,33 +82,33 @@
     {
       "id": "closed",
       "type": "rhcsa_combined_no_login",
-      "label": "Nobody can log in as rowan",
+      "label": "Nobody can log in as {user}",
       "args": {
-        "user": "rowan"
+        "user": "{user}"
       }
     },
     {
       "id": "stopped",
       "type": "rhcsa_system_no_process",
-      "label": "sync-cache is not running after a restart",
+      "label": "{program} is not running after a restart",
       "args": {
-        "name": "sync-cache"
+        "name": "{program}"
       }
     },
     {
       "id": "scheduled",
       "type": "rhcsa_combined_no_jobs",
-      "label": "Nothing is scheduled for rowan",
+      "label": "Nothing is scheduled for {user}",
       "args": {
-        "user": "rowan"
+        "user": "{user}"
       }
     },
     {
       "id": "deploy",
       "type": "rhcsa_accounts_member",
-      "label": "rowan is not in deploy",
+      "label": "{user} is not in deploy",
       "args": {
-        "user": "rowan",
+        "user": "{user}",
         "group": "deploy",
         "member": "no"
       }
@@ -111,9 +116,9 @@
     {
       "id": "developers",
       "type": "rhcsa_accounts_member",
-      "label": "rowan is still in developers",
+      "label": "{user} is still in developers",
       "args": {
-        "user": "rowan",
+        "user": "{user}",
         "group": "developers"
       },
       "collateral": true
@@ -121,9 +126,9 @@
     {
       "id": "sudo",
       "type": "rhcsa_accounts_sudo",
-      "label": "rowan has no sudo rights",
+      "label": "{user} has no sudo rights",
       "args": {
-        "user": "rowan",
+        "user": "{user}",
         "command": "/usr/bin/systemctl",
         "allowed": "no"
       }
@@ -131,9 +136,9 @@
     {
       "id": "account",
       "type": "rhcsa_accounts_account",
-      "label": "rowan's account is still there",
+      "label": "{user}'s account is still there",
       "args": {
-        "name": "rowan"
+        "name": "{user}"
       },
       "collateral": true
     },
@@ -142,7 +147,7 @@
       "type": "rhcsa_accounts_file",
       "label": "His files are still there",
       "args": {
-        "path": "/home/rowan/notes.txt"
+        "path": "/home/{user}/notes.txt"
       },
       "collateral": true
     },
@@ -159,16 +164,16 @@
     "Take away one group and keep the others"
   ],
   "hints": [
-    "Make a list first: what is rowan running, what will start later, and what may he do?",
+    "Make a list first: what is {user} running, what will start later, and what may he do?",
     "There is more than one way to schedule work. Look at his processes, both kinds of scheduled job, his groups and the files in /etc/sudoers.d.",
     "Remove his crontab and his waiting one-time job, end his processes, lock and expire the account, take him out of deploy only, and remove his sudo rule.",
-    "sudo crontab -r -u rowan; sudo atq and atrm; sudo pkill -9 -u rowan; sudo usermod -L -e 1 rowan; sudo gpasswd -d rowan deploy; sudo rm /etc/sudoers.d/rowan"
+    "sudo crontab -r -u {user}; sudo atq and atrm; sudo pkill -9 -u {user}; sudo usermod -L -e 1 {user}; sudo gpasswd -d {user} deploy; sudo rm /etc/sudoers.d/{user}"
   ],
-  "rootCause": "rowan still had a program started at boot, a waiting job, a group and a sudo rule.",
+  "rootCause": "{user} still had a program started at boot, a waiting job, a group and a sudo rule.",
   "takeaways": [
     "Locking a password stops neither running programs nor scheduled jobs.",
     "gpasswd -d takes away one group; usermod -G without -a replaces the whole list.",
-    "Prove it: how do you know nothing of his comes back? pgrep -u rowan after a restart, sudo crontab -u rowan -l, sudo atq, id rowan and sudo -l -U rowan."
+    "Prove it: how do you know nothing of his comes back? pgrep -u {user} after a restart, sudo crontab -u {user} -l, sudo atq, id {user} and sudo -l -U {user}."
   ],
   "cause": "The account was left with work and rights of its own",
   "causeOthers": [
@@ -178,12 +183,12 @@
   ],
   "solution": [
     "sudo -i",
-    "crontab -r -u rowan",
-    "atrm $(atq | grep rowan | cut -f1)",
-    "pkill -9 -u rowan",
-    "usermod -L -e 1 rowan",
-    "gpasswd -d rowan deploy",
-    "rm /etc/sudoers.d/rowan",
+    "crontab -r -u {user}",
+    "atrm $(atq | grep {user} | cut -f1)",
+    "pkill -9 -u {user}",
+    "usermod -L -e 1 {user}",
+    "gpasswd -d {user} deploy",
+    "rm /etc/sudoers.d/{user}",
     "exit"
   ]
 }

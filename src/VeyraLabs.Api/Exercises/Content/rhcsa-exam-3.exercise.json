@@ -1,0 +1,910 @@
+{
+  "id": "rhcsa-exam-3",
+  "os": "rocky",
+  "version": 1,
+  "title": "Mock exam 3",
+  "category": "RHCSA",
+  "difficulty": 4,
+  "estimatedMinutes": 150,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "The RHCSA practice tasks"
+  ],
+  "skills": [
+    "storage",
+    "lvm"
+  ],
+  "ticket": "servera was left half finished by someone else, and parts of it are broken. Some tasks depend on others. Everything must still work after the server is restarted.",
+  "operations": [
+    {
+      "op": "rhcsa_storage_volume",
+      "args": {
+        "disk": "vdb",
+        "pvmib": "700",
+        "group": "vgsrv",
+        "volume": "shared",
+        "mib": "600",
+        "fs": "xfs",
+        "folder": "/srv/shared",
+        "file": "index.db"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "gwen",
+        "password": "Violet-Ridge-86"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_broken",
+      "args": {
+        "user": "gwen",
+        "password": "Violet-Ridge-86"
+      }
+    },
+    {
+      "op": "rhcsa_software_lab",
+      "args": {
+        "at": "/mnt/disc",
+        "baseos": "tree,zsh",
+        "appstream": "wget"
+      }
+    },
+    {
+      "op": "rhcsa_software_offline"
+    },
+    {
+      "op": "rhcsa_software_broken_repo",
+      "args": {
+        "at": "/mnt/disc"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "sam",
+        "password": "Harbor-Stone-12"
+      }
+    },
+    {
+      "op": "rhcsa_system_crontab",
+      "args": {
+        "user": "sam"
+      }
+    },
+    {
+      "op": "rhcsa_system_program",
+      "args": {
+        "name": "log-scraper",
+        "kind": "stubborn",
+        "start": "cron",
+        "user": "sam"
+      }
+    },
+    {
+      "op": "rhcsa_system_script",
+      "args": {
+        "name": "backup-check"
+      }
+    },
+    {
+      "op": "rhcsa_system_stopped",
+      "args": {
+        "unit": "chronyd.service"
+      }
+    },
+    {
+      "op": "rhcsa_system_volatile_journal"
+    },
+    {
+      "op": "rhcsa_selinux_web",
+      "args": {
+        "root": "/srv/status",
+        "port": "84"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_off",
+      "args": {
+        "unit": "httpd"
+      }
+    },
+    {
+      "op": "rhcsa_network_profile",
+      "args": {
+        "name": "backup-net",
+        "device": "enp2s0",
+        "address": "192.168.50.200/24",
+        "autoconnect": "no"
+      }
+    },
+    {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/shares/projects"
+      }
+    },
+    {
+      "op": "rhcsa_network_autofs_installed"
+    },
+    {
+      "op": "rhcsa_network_remote_user",
+      "args": {
+        "user": "operator1"
+      }
+    },
+    {
+      "op": "rhcsa_network_key_setup",
+      "args": {
+        "user": "student",
+        "to": "operator1"
+      }
+    },
+    {
+      "op": "rhcsa_network_remote_mode",
+      "args": {
+        "user": "operator1",
+        "path": "/home/operator1/.ssh/authorized_keys",
+        "mode": "666"
+      }
+    },
+    {
+      "op": "rhcsa_tools_archive"
+    },
+    {
+      "op": "rhcsa_tools_plain"
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "reporter",
+        "password": "Slate-Harbor-52"
+      }
+    },
+    {
+      "op": "rhcsa_tools_broken_report"
+    },
+    {
+      "op": "rhcsa_systems_target",
+      "args": {
+        "target": "graphical.target"
+      }
+    },
+    {
+      "op": "rhcsa_tools_redirect"
+    },
+    {
+      "op": "rhcsa_systems_lock_root"
+    }
+  ],
+  "checks": [
+    {
+      "id": "root-1",
+      "type": "rhcsa_systems_root_password",
+      "label": "The root password is set",
+      "args": {
+        "password": "Copper-Lantern-27"
+      }
+    },
+    {
+      "id": "root-2",
+      "type": "rhcsa_accounts_sudo",
+      "label": "student may use sudo again",
+      "args": {
+        "user": "student",
+        "command": "/usr/bin/bash",
+        "nopasswd": "yes"
+      }
+    },
+    {
+      "id": "root-3",
+      "type": "rhcsa_accounts_sudoers",
+      "label": "The sudo rules are valid"
+    },
+    {
+      "id": "grow-1",
+      "type": "rhcsa_storage_lv",
+      "label": "The volume is about 2 GiB",
+      "args": {
+        "group": "vgsrv",
+        "volume": "shared",
+        "min": "1900",
+        "max": "2150"
+      }
+    },
+    {
+      "id": "grow-2",
+      "type": "rhcsa_storage_fs_size",
+      "label": "The file system uses the new space",
+      "args": {
+        "folder": "/srv/shared",
+        "min": "1900"
+      }
+    },
+    {
+      "id": "grow-3",
+      "type": "rhcsa_storage_file",
+      "label": "The files are still there",
+      "args": {
+        "folder": "/srv/shared",
+        "file": "index.db"
+      }
+    },
+    {
+      "id": "swap-1",
+      "type": "rhcsa_storage_swap",
+      "label": "1 GiB of new swap is in use",
+      "args": {
+        "min": "1000",
+        "max": "1050"
+      }
+    },
+    {
+      "id": "swap-2",
+      "type": "rhcsa_storage_partition",
+      "label": "It is a swap partition on /dev/vdc",
+      "args": {
+        "disk": "vdc",
+        "type": "swap",
+        "min": "1000",
+        "max": "1050"
+      }
+    },
+    {
+      "id": "login-1",
+      "type": "rhcsa_accounts_login",
+      "label": "gwen can log in",
+      "args": {
+        "user": "gwen",
+        "password": "Violet-Ridge-86"
+      }
+    },
+    {
+      "id": "ops-1",
+      "type": "rhcsa_accounts_group",
+      "label": "oncall has group ID 4600",
+      "args": {
+        "name": "oncall",
+        "gid": "4600"
+      }
+    },
+    {
+      "id": "ops-2",
+      "type": "rhcsa_accounts_member",
+      "label": "gwen is in oncall",
+      "args": {
+        "user": "gwen",
+        "group": "oncall"
+      }
+    },
+    {
+      "id": "ops-3",
+      "type": "rhcsa_accounts_sudo",
+      "label": "oncall may use sudo, with a password",
+      "args": {
+        "user": "gwen",
+        "command": "/usr/bin/bash",
+        "nopasswd": "no"
+      }
+    },
+    {
+      "id": "ops-4",
+      "type": "rhcsa_accounts_sudoers",
+      "label": "The sudo rules are valid"
+    },
+    {
+      "id": "umask-1",
+      "type": "rhcsa_accounts_umask",
+      "label": "gwen gets 027",
+      "args": {
+        "user": "gwen",
+        "value": "0027"
+      }
+    },
+    {
+      "id": "umask-2",
+      "type": "rhcsa_accounts_umask",
+      "label": "student gets 027",
+      "args": {
+        "user": "student",
+        "value": "0027"
+      }
+    },
+    {
+      "id": "umask-3",
+      "type": "rhcsa_accounts_umask",
+      "label": "root gets 027",
+      "args": {
+        "user": "root",
+        "value": "0027"
+      }
+    },
+    {
+      "id": "repo-1",
+      "type": "rhcsa_software_repo",
+      "label": "BaseOS from the disc, signature checked",
+      "args": {
+        "url": "file:///mnt/disc/BaseOS",
+        "gpg": "yes"
+      }
+    },
+    {
+      "id": "repo-2",
+      "type": "rhcsa_software_repo",
+      "label": "AppStream from the disc, signature checked",
+      "args": {
+        "url": "file:///mnt/disc/AppStream",
+        "gpg": "yes"
+      }
+    },
+    {
+      "id": "repo-3",
+      "type": "rhcsa_software_installed",
+      "label": "tree is installed",
+      "args": {
+        "name": "tree"
+      }
+    },
+    {
+      "id": "repo-4",
+      "type": "rhcsa_software_installed",
+      "label": "wget is installed",
+      "args": {
+        "name": "wget"
+      }
+    },
+    {
+      "id": "stubborn-1",
+      "type": "rhcsa_system_no_process",
+      "label": "log-scraper is gone",
+      "args": {
+        "name": "log-scraper"
+      }
+    },
+    {
+      "id": "stubborn-2",
+      "type": "rhcsa_system_cron_line",
+      "label": "sam's other job is still there",
+      "args": {
+        "user": "sam",
+        "path": "/usr/bin/find"
+      }
+    },
+    {
+      "id": "cron-1",
+      "type": "rhcsa_system_cron",
+      "label": "backup-check is scheduled",
+      "args": {
+        "user": "sam",
+        "path": "/usr/local/bin/backup-check",
+        "minute": "40",
+        "hour": "1",
+        "days": "1-5"
+      }
+    },
+    {
+      "id": "time-1",
+      "type": "rhcsa_system_chrony",
+      "label": "Time comes from time.example.com",
+      "args": {
+        "server": "time.example.com"
+      }
+    },
+    {
+      "id": "journal-1",
+      "type": "rhcsa_system_journal_persistent",
+      "label": "The journal is kept on disk"
+    },
+    {
+      "id": "web-1",
+      "type": "rhcsa_selinux_page",
+      "label": "The site is served on port 84",
+      "args": {
+        "root": "/srv/status",
+        "port": "84"
+      }
+    },
+    {
+      "id": "web-2",
+      "type": "rhcsa_selinux_unit",
+      "label": "httpd runs and starts at boot",
+      "args": {
+        "unit": "httpd"
+      }
+    },
+    {
+      "id": "web-3",
+      "type": "rhcsa_selinux_firewall",
+      "label": "The firewall lets port 84 in",
+      "args": {
+        "port": "84"
+      }
+    },
+    {
+      "id": "web-4",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing",
+      "args": {
+        "mode": "enforcing"
+      }
+    },
+    {
+      "id": "web-5",
+      "type": "rhcsa_selinux_closed",
+      "label": "Nothing was opened to everybody",
+      "args": {
+        "root": "/srv/status"
+      }
+    },
+    {
+      "id": "network-1",
+      "type": "rhcsa_network_address",
+      "label": "enp2s0 has the right address",
+      "args": {
+        "device": "enp2s0",
+        "address": "192.168.50.57/24"
+      }
+    },
+    {
+      "id": "network-2",
+      "type": "rhcsa_network_static",
+      "label": "The address is set by hand",
+      "args": {
+        "device": "enp2s0"
+      }
+    },
+    {
+      "id": "network-3",
+      "type": "rhcsa_network_search",
+      "label": "lab.example is searched",
+      "args": {
+        "domain": "lab.example"
+      }
+    },
+    {
+      "id": "network-4",
+      "type": "rhcsa_network_address",
+      "label": "The first card is unchanged",
+      "args": {
+        "device": "enp1s0",
+        "address": "172.25.250.10/24"
+      }
+    },
+    {
+      "id": "autodata-1",
+      "type": "rhcsa_network_automounted",
+      "label": "The share appears on /data/projects",
+      "args": {
+        "target": "/data/projects",
+        "source": "serverb:/shares/projects"
+      }
+    },
+    {
+      "id": "keyfix-1",
+      "type": "rhcsa_network_key_login",
+      "label": "Key sign-in works",
+      "args": {
+        "user": "student",
+        "to": "operator1"
+      }
+    },
+    {
+      "id": "backup-1",
+      "type": "rhcsa_accounts_account",
+      "label": "webbackup cannot log in",
+      "args": {
+        "name": "webbackup",
+        "shell": "nologin"
+      }
+    },
+    {
+      "id": "backup-2",
+      "type": "rhcsa_combined_private",
+      "label": "The folder is private to webbackup",
+      "args": {
+        "path": "/var/backups/web",
+        "owner": "webbackup"
+      }
+    },
+    {
+      "id": "backup-3",
+      "type": "rhcsa_combined_backup",
+      "label": "The service makes the archive",
+      "args": {
+        "unit": "backup-web.service",
+        "user": "webbackup",
+        "archive": "/var/backups/web/web.tar.gz",
+        "source": "/srv/webapp"
+      }
+    },
+    {
+      "id": "backup-4",
+      "type": "rhcsa_combined_logs",
+      "label": "The line reaches the journal",
+      "args": {
+        "unit": "backup-web.service",
+        "text": "web-backup-complete"
+      }
+    },
+    {
+      "id": "backup-5",
+      "type": "rhcsa_combined_daily",
+      "label": "It runs every day",
+      "args": {
+        "path": "/usr/local/bin/backup-web"
+      }
+    },
+    {
+      "id": "pathinfo-1",
+      "type": "rhcsa_tools_path_types",
+      "label": "Each kind of path is named"
+    },
+    {
+      "id": "pathinfo-2",
+      "type": "rhcsa_tools_path_usage",
+      "label": "With no argument it explains and exits with 2"
+    },
+    {
+      "id": "reporter-1",
+      "type": "rhcsa_tools_report_runs",
+      "label": "The report runs as reporter"
+    },
+    {
+      "id": "reporter-2",
+      "type": "rhcsa_tools_report_safe",
+      "label": "The password file stays protected"
+    },
+    {
+      "id": "target-1",
+      "type": "rhcsa_systems_default_target",
+      "label": "multi-user.target is the default",
+      "args": {
+        "target": "multi-user.target"
+      }
+    },
+    {
+      "id": "audit-1",
+      "type": "rhcsa_tools_conf_list",
+      "label": "The files are listed"
+    },
+    {
+      "id": "audit-2",
+      "type": "rhcsa_tools_conf_errors",
+      "label": "The errors are kept apart"
+    },
+    {
+      "id": "audit-3",
+      "type": "rhcsa_tools_audit_line",
+      "label": "The line is added"
+    },
+    {
+      "id": "boots",
+      "type": "rhcsa_storage_boots",
+      "label": "The server starts by itself after a restart",
+      "collateral": true
+    }
+  ],
+  "learningObjectives": [
+    "Do a whole set of administration tasks alone, against the clock"
+  ],
+  "hints": [],
+  "rootCause": "A mock exam: there is no fault to find, only tasks to do.",
+  "cause": "A mock exam",
+  "exam": {
+    "minutes": 150,
+    "tasks": [
+      {
+        "id": "root",
+        "area": "systems",
+        "text": "Nobody knows the root password of servera, and your account can no longer use sudo. Start here. Get in from the boot menu at the console and set the root password to Copper-Lantern-27. Then let student use sudo for every command again, without a password. SELinux must stay enforcing.",
+        "checks": [
+          "root-1",
+          "root-2",
+          "root-3"
+        ],
+        "solution": [
+          "reboot",
+          "e",
+          "rd.break",
+          "boot",
+          "",
+          "mount -o remount,rw /sysroot",
+          "chroot /sysroot",
+          "passwd",
+          "Copper-Lantern-27",
+          "Copper-Lantern-27",
+          "touch /.autorelabel",
+          "exit",
+          "exit",
+          "su -",
+          "Copper-Lantern-27",
+          "echo 'student ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/student",
+          "chmod 0440 /etc/sudoers.d/student",
+          "exit"
+        ]
+      },
+      {
+        "id": "grow",
+        "area": "files",
+        "text": "/srv/shared must have about 2 GiB, between 1900 and 2150 MiB, keeping its files. Its volume group does not have the room.",
+        "checks": [
+          "grow-1",
+          "grow-2",
+          "grow-3"
+        ],
+        "solution": [
+          "sudo parted -s /dev/vdb mkpart more 702MiB 2752MiB set 2 lvm on",
+          "sudo vgextend vgsrv /dev/vdb2",
+          "sudo lvextend -r -L 2G /dev/vgsrv/shared"
+        ]
+      },
+      {
+        "id": "swap",
+        "area": "storage",
+        "text": "Add 1 GiB of swap, on a new partition of type swap on /dev/vdc, without disturbing what the server already uses.",
+        "checks": [
+          "swap-1",
+          "swap-2"
+        ],
+        "solution": [
+          "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB 1025MiB",
+          "sudo mkswap /dev/vdc1",
+          "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc1) none swap defaults 0 0\" | sudo tee -a /etc/fstab",
+          "sudo swapon -a"
+        ]
+      },
+      {
+        "id": "login",
+        "area": "users",
+        "text": "gwen cannot log in, although the password Violet-Ridge-86 is right. Fix every reason, without making a new account or changing the password.",
+        "checks": [
+          "login-1"
+        ],
+        "solution": [
+          "sudo usermod -U gwen",
+          "sudo chage -E -1 gwen",
+          "sudo usermod -s /bin/bash gwen"
+        ]
+      },
+      {
+        "id": "ops",
+        "area": "users",
+        "text": "Create the group oncall with group ID 4600 and add gwen to it without removing other groups. Members of oncall may run any command with sudo after typing their password.",
+        "checks": [
+          "ops-1",
+          "ops-2",
+          "ops-3",
+          "ops-4"
+        ],
+        "solution": [
+          "sudo groupadd -g 4600 oncall",
+          "sudo usermod -aG oncall gwen",
+          "echo '%oncall ALL=(ALL) ALL' | sudo tee /etc/sudoers.d/oncall",
+          "sudo chmod 0440 /etc/sudoers.d/oncall"
+        ]
+      },
+      {
+        "id": "umask",
+        "area": "security",
+        "text": "Make 027 the default umask for everyone who logs in, including accounts made later.",
+        "checks": [
+          "umask-1",
+          "umask-2",
+          "umask-3"
+        ],
+        "solution": [
+          "echo 'umask 027' | sudo tee /etc/profile.d/umask.sh"
+        ]
+      },
+      {
+        "id": "repo",
+        "area": "software",
+        "text": "dnf fails on servera, which has no internet. Repair /etc/yum.repos.d/lab.repo so that BaseOS and AppStream from /mnt/disc work with signature checking on, then install tree and wget.",
+        "checks": [
+          "repo-1",
+          "repo-2",
+          "repo-3",
+          "repo-4"
+        ],
+        "solution": [
+          "sudo sed -i 's/disc\\/baseos/disc\\/BaseOS/; s/baseURL/baseurl/; s/enabled=0/enabled=1/; s/Rocky-10-lab/Rocky-10/' /etc/yum.repos.d/lab.repo",
+          "sudo dnf install -y tree wget"
+        ]
+      },
+      {
+        "id": "stubborn",
+        "area": "systems",
+        "text": "A program called log-scraper keeps running under the user sam. End it, keep it from starting again, and keep sam's other scheduled work.",
+        "checks": [
+          "stubborn-1",
+          "stubborn-2"
+        ],
+        "solution": [
+          "sudo crontab -u sam -l | grep -v log-scraper | sudo crontab -u sam -",
+          "sudo pkill -9 -f /usr/local/bin/log-scraper"
+        ]
+      },
+      {
+        "id": "cron",
+        "area": "deploy",
+        "text": "Run /usr/local/bin/backup-check as sam at 01:40, Monday to Friday, keeping sam's other jobs.",
+        "checks": [
+          "cron-1"
+        ],
+        "solution": [
+          "sudo crontab -u sam -l > /tmp/jobs",
+          "echo '40 1 * * 1-5 /usr/local/bin/backup-check' >> /tmp/jobs",
+          "sudo crontab -u sam /tmp/jobs"
+        ]
+      },
+      {
+        "id": "time",
+        "area": "deploy",
+        "text": "servera's clock must follow time.example.com and no other source, after every restart.",
+        "checks": [
+          "time-1"
+        ],
+        "solution": [
+          "sudo sed -i 's/^pool .*/server time.example.com iburst/' /etc/chrony.conf",
+          "sudo systemctl enable --now chronyd",
+          "sudo systemctl restart chronyd"
+        ]
+      },
+      {
+        "id": "journal",
+        "area": "systems",
+        "text": "Nothing logged before a restart can be read afterwards. Change that.",
+        "checks": [
+          "journal-1"
+        ],
+        "solution": [
+          "sudo mkdir -p /etc/systemd/journald.conf.d",
+          "printf '[Journal]\\nStorage=persistent\\n' | sudo tee /etc/systemd/journald.conf.d/keep.conf",
+          "sudo systemctl restart systemd-journald",
+          "sudo journalctl --flush"
+        ]
+      },
+      {
+        "id": "web",
+        "area": "security",
+        "text": "The web server should serve /srv/status on port 84 to other machines, with SELinux enforcing. Nothing about it is in order.",
+        "checks": [
+          "web-1",
+          "web-2",
+          "web-3",
+          "web-4",
+          "web-5"
+        ],
+        "solution": [
+          "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
+          "sudo setenforce 1",
+          "sudo semanage port -a -t http_port_t -p tcp 84",
+          "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/status(/.*)?'",
+          "sudo restorecon -Rv /srv/status",
+          "sudo systemctl enable --now httpd",
+          "sudo firewall-cmd --permanent --add-port=84/tcp",
+          "sudo firewall-cmd --reload"
+        ]
+      },
+      {
+        "id": "network",
+        "area": "network",
+        "text": "servera cannot be reached on its second network after a restart. The connection for enp2s0 is called backup-net. It should have 192.168.50.57/24, set by hand, and search lab.example. Make it work, now and after a restart.",
+        "checks": [
+          "network-1",
+          "network-2",
+          "network-3",
+          "network-4"
+        ],
+        "solution": [
+          "sudo nmcli connection modify backup-net ipv4.addresses 192.168.50.57/24 ipv4.dns-search lab.example connection.autoconnect yes",
+          "sudo nmcli connection up backup-net"
+        ]
+      },
+      {
+        "id": "autodata",
+        "area": "files",
+        "text": "serverb shares /shares/projects. Set up autofs so that it appears on /data/projects when somebody uses that path. Do not add it to /etc/fstab.",
+        "checks": [
+          "autodata-1"
+        ],
+        "solution": [
+          "echo '/- /etc/auto.data' | sudo tee /etc/auto.master.d/data.autofs",
+          "echo '/data/projects -rw serverb:/shares/projects' | sudo tee /etc/auto.data",
+          "sudo systemctl enable --now autofs"
+        ]
+      },
+      {
+        "id": "keyfix",
+        "area": "security",
+        "text": "Key sign-in from student on servera to operator1 on serverb used to work, but now it asks for a password. Find out why and fix it. The password of operator1 on serverb is redhat-lab.",
+        "checks": [
+          "keyfix-1"
+        ],
+        "solution": [
+          "ssh operator1@serverb chmod 600 .ssh/authorized_keys",
+          "redhat-lab"
+        ]
+      },
+      {
+        "id": "backup",
+        "area": "scripts",
+        "text": "Set up a daily backup of /srv/webapp. Create the account webbackup with a shell that refuses logins, and the folder /var/backups/web, which belongs to webbackup and which no other account but root can enter. The script /usr/local/bin/backup-web puts a gzip compressed tar of /srv/webapp into /var/backups/web/web.tar.gz and then reports the line web-backup-complete to the system journal. A service backup-web.service runs the script as webbackup, and a timer backup-web.timer runs that service once a day, also after a restart.",
+        "checks": [
+          "backup-1",
+          "backup-2",
+          "backup-3",
+          "backup-4",
+          "backup-5"
+        ],
+        "solution": [
+          "sudo useradd -r -s /sbin/nologin webbackup",
+          "sudo mkdir -p /var/backups/web",
+          "sudo chown webbackup:webbackup /var/backups/web",
+          "sudo chmod 700 /var/backups/web",
+          "printf '#!/bin/bash\\nset -e\\ntar -czf /var/backups/web/web.tar.gz -C /srv webapp\\necho web-backup-complete\\n' | sudo tee /usr/local/bin/backup-web",
+          "sudo chmod 755 /usr/local/bin/backup-web",
+          "printf '[Unit]\\nDescription=Web backup\\n\\n[Service]\\nType=oneshot\\nUser=webbackup\\nExecStart=/usr/local/bin/backup-web\\n' | sudo tee /etc/systemd/system/backup-web.service",
+          "printf '[Unit]\\nDescription=Daily web backup\\n\\n[Timer]\\nOnCalendar=daily\\nPersistent=true\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/backup-web.timer",
+          "sudo systemctl daemon-reload",
+          "sudo systemctl enable --now backup-web.timer"
+        ]
+      },
+      {
+        "id": "pathinfo",
+        "area": "scripts",
+        "text": "Write /usr/local/bin/pathinfo. Given one path it prints exactly one word: directory, file or missing. Run with no argument, it prints \"usage: pathinfo PATH\" to standard error and exits with status 2.",
+        "checks": [
+          "pathinfo-1",
+          "pathinfo-2"
+        ],
+        "solution": [
+          "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"usage: pathinfo PATH\" >&2; exit 2; fi\\nif [ -d \"$1\" ]; then echo directory; elif [ -e \"$1\" ]; then echo file; else echo missing; fi\\n' | sudo tee /usr/local/bin/pathinfo",
+          "sudo chmod 755 /usr/local/bin/pathinfo"
+        ]
+      },
+      {
+        "id": "reporter",
+        "area": "files",
+        "text": "The user reporter runs /opt/reports/collect.sh every night, and it fails. Make it run as reporter. /etc/reports/db.conf holds a password: only root and the group reporter may read it. Do not make anything writable by everyone.",
+        "checks": [
+          "reporter-1",
+          "reporter-2"
+        ],
+        "solution": [
+          "sudo chmod 755 /opt/reports /opt/reports/collect.sh",
+          "sudo chgrp reporter /etc/reports/db.conf",
+          "sudo chmod 640 /etc/reports/db.conf",
+          "sudo chown reporter /var/lib/reports"
+        ]
+      },
+      {
+        "id": "target",
+        "area": "systems",
+        "text": "servera starts into the graphical target, but nobody uses a desktop on it. Make it start into the multi-user target from now on.",
+        "checks": [
+          "target-1"
+        ],
+        "solution": [
+          "sudo systemctl set-default multi-user.target"
+        ]
+      },
+      {
+        "id": "audit",
+        "area": "tools",
+        "text": "As student, without sudo, find every file ending in .conf under /srv/configs and save the full paths in conf-list.txt in your home folder. Save the error messages about folders you may not enter in conf-errors.txt, not in the list. Then add the line \"search done\" to the end of audit.txt in your home folder, keeping what it already says.",
+        "checks": [
+          "audit-1",
+          "audit-2",
+          "audit-3"
+        ],
+        "solution": [
+          "find /srv/configs -name \"*.conf\" > ~/conf-list.txt 2> ~/conf-errors.txt",
+          "echo \"search done\" >> ~/audit.txt"
+        ]
+      }
+    ]
+  }
+}

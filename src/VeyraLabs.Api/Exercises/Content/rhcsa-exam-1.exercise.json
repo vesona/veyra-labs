@@ -15,19 +15,7 @@
     "storage",
     "lvm"
   ],
-  "ticket": "You are setting up servera for a new team. Do the tasks in any order. Everything must still work after the server is restarted. Your account may use sudo.",
-  "variables": {
-    "group": [
-      "vgexam",
-      "vgwork",
-      "vgteam"
-    ],
-    "label": [
-      "TRANSFER",
-      "EXCHANGE",
-      "HANDOVER"
-    ]
-  },
+  "ticket": "You are setting up servera for a new team. Do the tasks in any order unless one depends on another. Everything must still work after the server is restarted. Your account may use sudo.",
   "operations": [
     {
       "op": "rhcsa_storage_volume",
@@ -41,11 +29,112 @@
         "folder": "/data",
         "file": "report.txt"
       }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "sam",
+        "password": "Harbor-Stone-12"
+      }
+    },
+    {
+      "op": "rhcsa_software_package",
+      "args": {
+        "name": "flatpak",
+        "state": "present"
+      }
+    },
+    {
+      "op": "rhcsa_software_package",
+      "args": {
+        "name": "nmap-ncat",
+        "state": "present"
+      }
+    },
+    {
+      "op": "rhcsa_software_lab",
+      "args": {
+        "at": "/mnt/disc",
+        "baseos": "tree,zsh",
+        "appstream": "wget"
+      }
+    },
+    {
+      "op": "rhcsa_software_offline"
+    },
+    {
+      "op": "rhcsa_software_flatpak_lab",
+      "args": {
+        "at": "web"
+      }
+    },
+    {
+      "op": "rhcsa_system_script",
+      "args": {
+        "name": "team-report"
+      }
+    },
+    {
+      "op": "rhcsa_system_stopped",
+      "args": {
+        "unit": "chronyd.service"
+      }
+    },
+    {
+      "op": "rhcsa_system_volatile_journal"
+    },
+    {
+      "op": "rhcsa_system_tuned",
+      "args": {
+        "profile": "powersave"
+      }
+    },
+    {
+      "op": "rhcsa_system_stopped",
+      "args": {
+        "unit": "tuned.service"
+      }
+    },
+    {
+      "op": "rhcsa_system_program",
+      "args": {
+        "name": "indexer",
+        "kind": "cpu"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_web",
+      "args": {
+        "root": "/var/www/html",
+        "port": "80"
+      }
+    },
+    {
+      "op": "rhcsa_selinux_moved",
+      "args": {
+        "root": "/var/www/html",
+        "page": "status.html"
+      }
+    },
+    {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/shares/projects"
+      }
+    },
+    {
+      "op": "rhcsa_tools_plain"
+    },
+    {
+      "op": "rhcsa_tools_names"
+    },
+    {
+      "op": "rhcsa_tools_archive"
     }
   ],
   "checks": [
     {
-      "id": "swap",
+      "id": "swap-1",
       "type": "rhcsa_storage_swap",
       "label": "768 MiB of new swap is in use",
       "args": {
@@ -54,36 +143,47 @@
       }
     },
     {
-      "id": "vg",
-      "type": "rhcsa_storage_vg",
-      "label": "The group {group} has 8 MiB extents",
+      "id": "swap-2",
+      "type": "rhcsa_storage_partition",
+      "label": "It is a swap partition on /dev/vdb",
       "args": {
-        "group": "{group}",
+        "disk": "vdb",
+        "type": "swap",
+        "min": "750",
+        "max": "790"
+      }
+    },
+    {
+      "id": "volume-1",
+      "type": "rhcsa_storage_vg",
+      "label": "The group vgteam has 8 MiB extents",
+      "args": {
+        "group": "vgteam",
         "extent": "8"
       }
     },
     {
-      "id": "lv",
+      "id": "volume-2",
       "type": "rhcsa_storage_lv_extents",
       "label": "lvarchive is 100 extents",
       "args": {
-        "group": "{group}",
+        "group": "vgteam",
         "volume": "lvarchive",
         "extents": "100"
       }
     },
     {
-      "id": "archive",
+      "id": "volume-3",
       "type": "rhcsa_storage_mounted",
       "label": "ext4 is mounted on /mnt/archive",
       "args": {
         "folder": "/mnt/archive",
         "fs": "ext4",
-        "device": "{group}/lvarchive"
+        "device": "vgteam/lvarchive"
       }
     },
     {
-      "id": "size",
+      "id": "grow-1",
       "type": "rhcsa_storage_lv",
       "label": "The volume is about 1 GiB",
       "args": {
@@ -94,7 +194,7 @@
       }
     },
     {
-      "id": "filesystem",
+      "id": "grow-2",
       "type": "rhcsa_storage_fs_size",
       "label": "The file system uses the new space",
       "args": {
@@ -103,7 +203,7 @@
       }
     },
     {
-      "id": "kept",
+      "id": "grow-3",
       "type": "rhcsa_storage_file",
       "label": "The files that were there are still there",
       "args": {
@@ -112,16 +212,517 @@
       }
     },
     {
-      "id": "transfer",
+      "id": "vfat-1",
       "type": "rhcsa_storage_mounted",
-      "label": "A VFAT file system labelled {label} is mounted on /mnt/transfer, by label",
+      "label": "A VFAT file system labelled TRANSFER is mounted on /mnt/transfer, by label",
       "args": {
         "folder": "/mnt/transfer",
         "fs": "vfat",
         "on": "vdb",
         "by": "label",
-        "label": "{label}"
+        "label": "TRANSFER"
       }
+    },
+    {
+      "id": "vfat-2",
+      "type": "rhcsa_storage_fs_size",
+      "label": "The file system is about 512 MiB",
+      "args": {
+        "folder": "/mnt/transfer",
+        "min": "480"
+      }
+    },
+    {
+      "id": "team-1",
+      "type": "rhcsa_accounts_group",
+      "label": "research has group ID 4400",
+      "args": {
+        "name": "research",
+        "gid": "4400"
+      }
+    },
+    {
+      "id": "team-2",
+      "type": "rhcsa_accounts_account",
+      "label": "dana has user ID 3201",
+      "args": {
+        "name": "dana",
+        "uid": "3201"
+      }
+    },
+    {
+      "id": "team-3",
+      "type": "rhcsa_accounts_member",
+      "label": "dana is in research",
+      "args": {
+        "user": "dana",
+        "group": "research"
+      }
+    },
+    {
+      "id": "team-4",
+      "type": "rhcsa_accounts_member",
+      "label": "eli is in research",
+      "args": {
+        "user": "eli",
+        "group": "research"
+      }
+    },
+    {
+      "id": "team-5",
+      "type": "rhcsa_accounts_account",
+      "label": "svcbackup cannot log in",
+      "args": {
+        "name": "svcbackup",
+        "shell": "nologin"
+      }
+    },
+    {
+      "id": "team-6",
+      "type": "rhcsa_accounts_password",
+      "label": "dana has the password",
+      "args": {
+        "user": "dana",
+        "password": "Quartz-Meadow-58"
+      }
+    },
+    {
+      "id": "team-7",
+      "type": "rhcsa_accounts_password",
+      "label": "eli has the password",
+      "args": {
+        "user": "eli",
+        "password": "Quartz-Meadow-58"
+      }
+    },
+    {
+      "id": "team-8",
+      "type": "rhcsa_accounts_password",
+      "label": "svcbackup has the password",
+      "args": {
+        "user": "svcbackup",
+        "password": "Quartz-Meadow-58"
+      }
+    },
+    {
+      "id": "sudo-1",
+      "type": "rhcsa_accounts_sudo",
+      "label": "dana may run systemctl without a password",
+      "args": {
+        "user": "dana",
+        "command": "/usr/bin/systemctl",
+        "nopasswd": "yes"
+      }
+    },
+    {
+      "id": "sudo-2",
+      "type": "rhcsa_accounts_sudo",
+      "label": "eli may run systemctl without a password",
+      "args": {
+        "user": "eli",
+        "command": "/usr/bin/systemctl",
+        "nopasswd": "yes"
+      }
+    },
+    {
+      "id": "sudo-3",
+      "type": "rhcsa_accounts_sudo",
+      "label": "research gets no root shell",
+      "args": {
+        "user": "dana",
+        "command": "/usr/bin/bash",
+        "allowed": "no"
+      }
+    },
+    {
+      "id": "sudo-4",
+      "type": "rhcsa_accounts_sudoers",
+      "label": "The sudo rules are valid"
+    },
+    {
+      "id": "umask-1",
+      "type": "rhcsa_accounts_umask",
+      "label": "dana's umask is 027",
+      "args": {
+        "user": "dana",
+        "value": "0027"
+      }
+    },
+    {
+      "id": "umask-2",
+      "type": "rhcsa_accounts_umask",
+      "label": "student's umask is unchanged",
+      "args": {
+        "user": "student",
+        "value": "0022"
+      }
+    },
+    {
+      "id": "aging-1",
+      "type": "rhcsa_accounts_aging",
+      "label": "Maximum age 30 days",
+      "args": {
+        "user": "sam",
+        "field": "max",
+        "value": "30"
+      }
+    },
+    {
+      "id": "aging-2",
+      "type": "rhcsa_accounts_aging",
+      "label": "Minimum age 1 day",
+      "args": {
+        "user": "sam",
+        "field": "min",
+        "value": "1"
+      }
+    },
+    {
+      "id": "aging-3",
+      "type": "rhcsa_accounts_aging",
+      "label": "Warning 7 days",
+      "args": {
+        "user": "sam",
+        "field": "warn",
+        "value": "7"
+      }
+    },
+    {
+      "id": "repo-1",
+      "type": "rhcsa_software_repo",
+      "label": "BaseOS from the disc, signature checked",
+      "args": {
+        "url": "file:///mnt/disc/BaseOS",
+        "gpg": "yes"
+      }
+    },
+    {
+      "id": "repo-2",
+      "type": "rhcsa_software_repo",
+      "label": "AppStream from the disc, signature checked",
+      "args": {
+        "url": "file:///mnt/disc/AppStream",
+        "gpg": "yes"
+      }
+    },
+    {
+      "id": "repo-3",
+      "type": "rhcsa_software_gpg_global",
+      "label": "Signature checking stays on for all"
+    },
+    {
+      "id": "packages-1",
+      "type": "rhcsa_software_installed",
+      "label": "zsh is installed",
+      "args": {
+        "name": "zsh"
+      }
+    },
+    {
+      "id": "packages-2",
+      "type": "rhcsa_software_installed",
+      "label": "wget is installed",
+      "args": {
+        "name": "wget"
+      }
+    },
+    {
+      "id": "packages-3",
+      "type": "rhcsa_software_absent",
+      "label": "nmap-ncat is gone",
+      "args": {
+        "name": "nmap-ncat"
+      }
+    },
+    {
+      "id": "flatpak-1",
+      "type": "rhcsa_software_flatpak_remote",
+      "label": "The remote campus is there",
+      "args": {
+        "name": "campus",
+        "url": "http://repo.lab.example.com/flatpak",
+        "scope": "system"
+      }
+    },
+    {
+      "id": "flatpak-2",
+      "type": "rhcsa_software_flatpak_app",
+      "label": "Calculator is installed for everyone",
+      "args": {
+        "app": "org.example.Calculator",
+        "scope": "system"
+      }
+    },
+    {
+      "id": "cron-1",
+      "type": "rhcsa_system_cron",
+      "label": "sam runs team-report daily at 22:10",
+      "args": {
+        "user": "sam",
+        "path": "/usr/local/bin/team-report",
+        "minute": "10",
+        "hour": "22",
+        "days": "0-6"
+      }
+    },
+    {
+      "id": "time-1",
+      "type": "rhcsa_system_chrony",
+      "label": "Time comes from ntp.example.com",
+      "args": {
+        "server": "ntp.example.com"
+      }
+    },
+    {
+      "id": "time-2",
+      "type": "rhcsa_system_timezone",
+      "label": "The time zone is Asia/Tokyo",
+      "args": {
+        "zone": "Asia/Tokyo"
+      }
+    },
+    {
+      "id": "journal-1",
+      "type": "rhcsa_system_journal_persistent",
+      "label": "The journal is kept on disk"
+    },
+    {
+      "id": "tuned-1",
+      "type": "rhcsa_system_tuned",
+      "label": "throughput-performance is in use",
+      "args": {
+        "profile": "throughput-performance"
+      }
+    },
+    {
+      "id": "runaway-1",
+      "type": "rhcsa_system_unit_off",
+      "label": "The program is stopped and stays off",
+      "args": {
+        "unit": "indexer.service"
+      }
+    },
+    {
+      "id": "runaway-2",
+      "type": "rhcsa_system_file_has",
+      "label": "Its name is in /root/runaway.txt",
+      "args": {
+        "path": "/root/runaway.txt",
+        "text": "indexer"
+      }
+    },
+    {
+      "id": "grep-1",
+      "type": "rhcsa_system_file_has",
+      "label": "The nologin accounts are listed",
+      "args": {
+        "path": "/root/nologin.txt",
+        "text": ":/sbin/nologin"
+      }
+    },
+    {
+      "id": "grep-2",
+      "type": "rhcsa_system_file_lacks",
+      "label": "No other accounts are listed",
+      "args": {
+        "path": "/root/nologin.txt",
+        "text": ":/bin/bash"
+      }
+    },
+    {
+      "id": "grep-3",
+      "type": "rhcsa_system_file_has",
+      "label": "chrony is listed",
+      "args": {
+        "path": "/root/nologin.txt",
+        "text": "chrony:x:"
+      }
+    },
+    {
+      "id": "grep-4",
+      "type": "rhcsa_system_file_has",
+      "label": "polkitd is listed",
+      "args": {
+        "path": "/root/nologin.txt",
+        "text": "polkitd:x:"
+      }
+    },
+    {
+      "id": "grep-5",
+      "type": "rhcsa_system_file_has",
+      "label": "systemd-oom is listed",
+      "args": {
+        "path": "/root/nologin.txt",
+        "text": "systemd-oom:x:"
+      }
+    },
+    {
+      "id": "links-1",
+      "type": "rhcsa_tools_hard_link",
+      "label": "hosts.keep is the same file as /etc/hosts",
+      "args": {
+        "path": "/root/hosts.keep",
+        "of": "/etc/hosts"
+      }
+    },
+    {
+      "id": "links-2",
+      "type": "rhcsa_tools_link_to",
+      "label": "logs leads to /var/log",
+      "args": {
+        "path": "/home/student/logs",
+        "target": "/var/log"
+      }
+    },
+    {
+      "id": "page-1",
+      "type": "rhcsa_selinux_page",
+      "label": "status.html is served",
+      "args": {
+        "root": "/var/www/html",
+        "port": "80",
+        "page": "status.html"
+      }
+    },
+    {
+      "id": "page-2",
+      "type": "rhcsa_selinux_mode",
+      "label": "SELinux is enforcing",
+      "args": {
+        "mode": "enforcing"
+      }
+    },
+    {
+      "id": "page-3",
+      "type": "rhcsa_selinux_firewall",
+      "label": "The firewall lets web traffic in",
+      "args": {
+        "port": "80"
+      }
+    },
+    {
+      "id": "page-4",
+      "type": "rhcsa_selinux_closed",
+      "label": "Nothing was opened to everybody",
+      "args": {
+        "root": "/var/www/html"
+      }
+    },
+    {
+      "id": "boolean-1",
+      "type": "rhcsa_selinux_boolean",
+      "label": "The web server may send mail",
+      "args": {
+        "name": "httpd_can_sendmail",
+        "value": "on"
+      }
+    },
+    {
+      "id": "boolean-2",
+      "type": "rhcsa_selinux_boolean",
+      "label": "It may not connect to everything",
+      "args": {
+        "name": "httpd_can_network_connect",
+        "value": "off"
+      }
+    },
+    {
+      "id": "link2-1",
+      "type": "rhcsa_network_address",
+      "label": "enp2s0 has the address",
+      "args": {
+        "device": "enp2s0",
+        "address": "192.168.50.31/24"
+      }
+    },
+    {
+      "id": "link2-2",
+      "type": "rhcsa_network_static",
+      "label": "The address is set by hand",
+      "args": {
+        "device": "enp2s0"
+      }
+    },
+    {
+      "id": "link2-3",
+      "type": "rhcsa_network_dns",
+      "label": "The DNS server is set",
+      "args": {
+        "server": "192.168.50.1"
+      }
+    },
+    {
+      "id": "link2-4",
+      "type": "rhcsa_network_connection",
+      "label": "The connection is called lab-net",
+      "args": {
+        "device": "enp2s0",
+        "name": "lab-net"
+      }
+    },
+    {
+      "id": "link2-5",
+      "type": "rhcsa_network_address",
+      "label": "The first card is unchanged",
+      "args": {
+        "device": "enp1s0",
+        "address": "172.25.250.10/24"
+      }
+    },
+    {
+      "id": "name-1",
+      "type": "rhcsa_network_hostname",
+      "label": "The host name is build7.lab.example",
+      "args": {
+        "name": "build7.lab.example"
+      }
+    },
+    {
+      "id": "name-2",
+      "type": "rhcsa_network_resolves",
+      "label": "files.lab.example leads to 172.25.250.11",
+      "args": {
+        "name": "files.lab.example",
+        "address": "172.25.250.11"
+      }
+    },
+    {
+      "id": "nfs-1",
+      "type": "rhcsa_network_mounted",
+      "label": "The share is mounted on /mnt/projects",
+      "args": {
+        "target": "/mnt/projects",
+        "source": "serverb:/shares/projects"
+      }
+    },
+    {
+      "id": "keys-1",
+      "type": "rhcsa_tools_key_login",
+      "label": "Key sign-in to serverb works",
+      "args": {
+        "user": "student",
+        "host": "serverb"
+      }
+    },
+    {
+      "id": "script-1",
+      "type": "rhcsa_tools_users_checked",
+      "label": "The script reports each name correctly"
+    },
+    {
+      "id": "archive-1",
+      "type": "rhcsa_tools_archive_holds",
+      "label": "The bzip2 archive holds /srv/webapp",
+      "args": {
+        "path": "/root/backup/webapp.tar.bz2",
+        "kind": "bzip2",
+        "source": "/srv/webapp"
+      }
+    },
+    {
+      "id": "archive-2",
+      "type": "rhcsa_tools_restored",
+      "label": "settings.ini is restored"
     },
     {
       "id": "boots",
@@ -142,9 +743,10 @@
       {
         "id": "swap",
         "area": "storage",
-        "text": "Add 768 MiB of swap space on /dev/vdb. Do not remove or change anything that is already there.",
+        "text": "Add 768 MiB of swap space, on a new partition of type swap on /dev/vdb. Do not remove or change anything that is already there.",
         "checks": [
-          "swap"
+          "swap-1",
+          "swap-2"
         ],
         "solution": [
           "sudo parted -s /dev/vdb mkpart swap linux-swap 2049MiB 2817MiB",
@@ -156,18 +758,18 @@
       {
         "id": "volume",
         "area": "storage",
-        "text": "On the disk /dev/vdc, create a volume group named {group} with a physical extent size of 8 MiB. In it, create a logical volume named lvarchive of 100 extents. Format it with ext4 and have it mounted on /mnt/archive.",
+        "text": "On the disk /dev/vdc, create a volume group named vgteam with a physical extent size of 8 MiB. In it, create a logical volume named lvarchive of 100 extents. Format it with ext4 and have it mounted on /mnt/archive.",
         "checks": [
-          "vg",
-          "lv",
-          "archive"
+          "volume-1",
+          "volume-2",
+          "volume-3"
         ],
         "solution": [
-          "sudo vgcreate -s 8M {group} /dev/vdc",
-          "sudo lvcreate -n lvarchive -l 100 {group}",
-          "sudo mkfs.ext4 /dev/{group}/lvarchive",
+          "sudo vgcreate -s 8M vgteam /dev/vdc",
+          "sudo lvcreate -n lvarchive -l 100 vgteam",
+          "sudo mkfs.ext4 /dev/vgteam/lvarchive",
           "sudo mkdir -p /mnt/archive",
-          "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{group}/lvarchive) /mnt/archive ext4 defaults 0 0\" | sudo tee -a /etc/fstab",
+          "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgteam/lvarchive) /mnt/archive ext4 defaults 0 0\" | sudo tee -a /etc/fstab",
           "sudo mount -a"
         ]
       },
@@ -176,9 +778,9 @@
         "area": "files",
         "text": "The file system on /data is too small. Make it about 1 GiB, between 900 and 1100 MiB, and keep the files in it.",
         "checks": [
-          "size",
-          "filesystem",
-          "kept"
+          "grow-1",
+          "grow-2",
+          "grow-3"
         ],
         "solution": [
           "sudo lvextend -r -L 1G /dev/vg0/data"
@@ -187,16 +789,322 @@
       {
         "id": "vfat",
         "area": "files",
-        "text": "Create a 512 MiB VFAT file system on /dev/vdb with the label {label}. It must be mounted on /mnt/transfer, found by its label.",
+        "text": "On a new partition of /dev/vdb, create a 512 MiB VFAT file system with the label TRANSFER. It must be mounted on /mnt/transfer, found by its label.",
         "checks": [
-          "transfer"
+          "vfat-1",
+          "vfat-2"
         ],
         "solution": [
           "sudo parted -s /dev/vdb mkpart transfer fat32 2817MiB 3329MiB",
-          "sudo mkfs.vfat -n {label} /dev/vdb3",
+          "sudo mkfs.vfat -n TRANSFER /dev/vdb3",
           "sudo mkdir -p /mnt/transfer",
-          "echo \"LABEL={label} /mnt/transfer vfat defaults 0 0\" | sudo tee -a /etc/fstab",
+          "echo \"LABEL=TRANSFER /mnt/transfer vfat defaults 0 0\" | sudo tee -a /etc/fstab",
           "sudo mount -a"
+        ]
+      },
+      {
+        "id": "team",
+        "area": "users",
+        "text": "Create a group research with group ID 4400. Create the users dana, with user ID 3201, and eli. Both are also members of research. Create the user svcbackup, who must not be able to log in interactively. All three get the password Quartz-Meadow-58.",
+        "checks": [
+          "team-1",
+          "team-2",
+          "team-3",
+          "team-4",
+          "team-5",
+          "team-6",
+          "team-7",
+          "team-8"
+        ],
+        "solution": [
+          "sudo groupadd -g 4400 research",
+          "sudo useradd -u 3201 -G research dana",
+          "sudo useradd -G research eli",
+          "sudo useradd -s /sbin/nologin svcbackup",
+          "printf 'dana:Quartz-Meadow-58\\neli:Quartz-Meadow-58\\nsvcbackup:Quartz-Meadow-58\\n' | sudo chpasswd"
+        ]
+      },
+      {
+        "id": "sudo",
+        "area": "users",
+        "text": "Members of research may run /usr/bin/systemctl as root without being asked for a password, and nothing else as root. Do not change /etc/sudoers itself.",
+        "checks": [
+          "sudo-1",
+          "sudo-2",
+          "sudo-3",
+          "sudo-4"
+        ],
+        "solution": [
+          "echo '%research ALL=(root) NOPASSWD: /usr/bin/systemctl' | sudo tee /etc/sudoers.d/research",
+          "sudo chmod 0440 /etc/sudoers.d/research"
+        ]
+      },
+      {
+        "id": "umask",
+        "area": "security",
+        "text": "New files that dana creates must not be readable by users outside the owner and group, with a umask of 027, in every new login. Other users keep theirs.",
+        "checks": [
+          "umask-1",
+          "umask-2"
+        ],
+        "solution": [
+          "echo 'umask 027' | sudo tee -a /home/dana/.bashrc"
+        ]
+      },
+      {
+        "id": "aging",
+        "area": "users",
+        "text": "The password of the existing user sam must be changed every 30 days at the latest, may not be changed again for 1 day, and sam is warned 7 days before it runs out.",
+        "checks": [
+          "aging-1",
+          "aging-2",
+          "aging-3"
+        ],
+        "solution": [
+          "sudo chage -M 30 -m 1 -W 7 sam"
+        ]
+      },
+      {
+        "id": "repo",
+        "area": "software",
+        "text": "servera has no internet. A copy of the installation media is in /mnt/disc, with a BaseOS and an AppStream folder. Set up both as repositories with signature checking on. The signing key is /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10.",
+        "checks": [
+          "repo-1",
+          "repo-2",
+          "repo-3"
+        ],
+        "solution": [
+          "printf '[disc-baseos]\\nname=BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n[disc-appstream]\\nname=AppStream\\nbaseurl=file:///mnt/disc/AppStream\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n' | sudo tee /etc/yum.repos.d/disc.repo"
+        ]
+      },
+      {
+        "id": "packages",
+        "area": "software",
+        "text": "Install the packages zsh and wget, and remove the package nmap-ncat.",
+        "checks": [
+          "packages-1",
+          "packages-2",
+          "packages-3"
+        ],
+        "solution": [
+          "sudo dnf install -y zsh wget",
+          "sudo dnf remove -y nmap-ncat"
+        ]
+      },
+      {
+        "id": "flatpak",
+        "area": "software",
+        "text": "Add the Flatpak repository at http://repo.lab.example.com/flatpak, which is not signed, as a remote named campus for the whole system, and install the app org.example.Calculator for everyone.",
+        "checks": [
+          "flatpak-1",
+          "flatpak-2"
+        ],
+        "solution": [
+          "sudo flatpak remote-add --no-gpg-verify campus http://repo.lab.example.com/flatpak",
+          "sudo flatpak install -y campus org.example.Calculator"
+        ]
+      },
+      {
+        "id": "cron",
+        "area": "deploy",
+        "text": "Run the script /usr/local/bin/team-report every day at 22:10 as the user sam.",
+        "checks": [
+          "cron-1"
+        ],
+        "solution": [
+          "echo '10 22 * * * /usr/local/bin/team-report' | sudo crontab -u sam -"
+        ]
+      },
+      {
+        "id": "time",
+        "area": "deploy",
+        "text": "servera must take its time from ntp.example.com and no other source, and use the time zone Asia/Tokyo.",
+        "checks": [
+          "time-1",
+          "time-2"
+        ],
+        "solution": [
+          "sudo sed -i 's/^pool .*/server ntp.example.com iburst/' /etc/chrony.conf",
+          "sudo systemctl enable --now chronyd",
+          "sudo systemctl restart chronyd",
+          "sudo timedatectl set-timezone Asia/Tokyo"
+        ]
+      },
+      {
+        "id": "journal",
+        "area": "systems",
+        "text": "Keep the system journal across restarts.",
+        "checks": [
+          "journal-1"
+        ],
+        "solution": [
+          "sudo mkdir -p /etc/systemd/journald.conf.d",
+          "printf '[Journal]\\nStorage=persistent\\n' | sudo tee /etc/systemd/journald.conf.d/keep.conf",
+          "sudo systemctl restart systemd-journald",
+          "sudo journalctl --flush"
+        ]
+      },
+      {
+        "id": "tuned",
+        "area": "systems",
+        "text": "Make servera use the tuning profile throughput-performance.",
+        "checks": [
+          "tuned-1"
+        ],
+        "solution": [
+          "sudo systemctl enable --now tuned",
+          "sudo tuned-adm profile throughput-performance"
+        ]
+      },
+      {
+        "id": "runaway",
+        "area": "systems",
+        "text": "One program is taking almost all the processor time. Stop it, keep it from starting again after a restart, and write its name into /root/runaway.txt.",
+        "checks": [
+          "runaway-1",
+          "runaway-2"
+        ],
+        "solution": [
+          "sudo systemctl disable --now indexer",
+          "echo indexer | sudo tee /root/runaway.txt"
+        ]
+      },
+      {
+        "id": "grep",
+        "area": "tools",
+        "text": "Save every line of /etc/passwd whose login shell is /sbin/nologin into /root/nologin.txt, and no others.",
+        "checks": [
+          "grep-1",
+          "grep-2",
+          "grep-3",
+          "grep-4",
+          "grep-5"
+        ],
+        "solution": [
+          "grep ':/sbin/nologin$' /etc/passwd | sudo tee /root/nologin.txt"
+        ]
+      },
+      {
+        "id": "links",
+        "area": "tools",
+        "text": "Make /root/hosts.keep a hard link to /etc/hosts, and make /home/student/logs a symbolic link to /var/log.",
+        "checks": [
+          "links-1",
+          "links-2"
+        ],
+        "solution": [
+          "sudo ln /etc/hosts /root/hosts.keep",
+          "ln -s /var/log /home/student/logs"
+        ]
+      },
+      {
+        "id": "page",
+        "area": "security",
+        "text": "The web server on servera refuses to show /status.html. Make it serve that page, without switching off any protection. Other machines must be able to reach the web server.",
+        "checks": [
+          "page-1",
+          "page-2",
+          "page-3",
+          "page-4"
+        ],
+        "solution": [
+          "sudo restorecon -v /var/www/html/status.html",
+          "sudo firewall-cmd --permanent --add-service=http",
+          "sudo firewall-cmd --reload"
+        ]
+      },
+      {
+        "id": "boolean",
+        "area": "security",
+        "text": "A web application on servera must be able to send mail. Allow that, and only that.",
+        "checks": [
+          "boolean-1",
+          "boolean-2"
+        ],
+        "solution": [
+          "sudo setsebool -P httpd_can_sendmail on"
+        ]
+      },
+      {
+        "id": "link2",
+        "area": "network",
+        "text": "On the second network card, enp2s0, make a connection called lab-net with the address 192.168.50.31/24, set by hand, and the DNS server 192.168.50.1. It must come up at every start. Do not change the card you are connected through.",
+        "checks": [
+          "link2-1",
+          "link2-2",
+          "link2-3",
+          "link2-4",
+          "link2-5"
+        ],
+        "solution": [
+          "sudo nmcli connection add con-name lab-net ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.31/24 ipv4.dns 192.168.50.1",
+          "sudo nmcli connection up lab-net"
+        ]
+      },
+      {
+        "id": "name",
+        "area": "network",
+        "text": "Give servera the host name build7.lab.example. Make the name files.lab.example lead to 172.25.250.11 without changing any DNS server.",
+        "checks": [
+          "name-1",
+          "name-2"
+        ],
+        "solution": [
+          "sudo hostnamectl set-hostname build7.lab.example",
+          "echo '172.25.250.11 files.lab.example' | sudo tee -a /etc/hosts"
+        ]
+      },
+      {
+        "id": "nfs",
+        "area": "files",
+        "text": "serverb shares /shares/projects over NFS. Have it mounted on /mnt/projects after every restart.",
+        "checks": [
+          "nfs-1"
+        ],
+        "solution": [
+          "sudo mkdir -p /mnt/projects",
+          "echo 'serverb:/shares/projects /mnt/projects nfs defaults 0 0' | sudo tee -a /etc/fstab",
+          "sudo mount -a"
+        ]
+      },
+      {
+        "id": "keys",
+        "area": "security",
+        "text": "student on servera must be able to log in to student@serverb with a key, asked for no password and no passphrase. student's password on serverb is student.",
+        "checks": [
+          "keys-1"
+        ],
+        "solution": [
+          "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519",
+          "ssh-copy-id student@serverb",
+          "yes",
+          "student"
+        ]
+      },
+      {
+        "id": "script",
+        "area": "scripts",
+        "text": "Write /usr/local/bin/check-users. It takes a file with one user name per line and prints, for each name in order, \"NAME: present\" or \"NAME: missing\". /root/names.txt is an example, but any such file must work.",
+        "checks": [
+          "script-1"
+        ],
+        "solution": [
+          "printf '#!/bin/bash\\nfor n in $(cat \"$1\"); do\\n  if id \"$n\" &>/dev/null; then echo \"$n: present\"; else echo \"$n: missing\"; fi\\ndone\\n' | sudo tee /usr/local/bin/check-users",
+          "sudo chmod +x /usr/local/bin/check-users"
+        ]
+      },
+      {
+        "id": "archive",
+        "area": "tools",
+        "text": "Make /root/backup/webapp.tar.bz2, a bzip2 compressed tar of /srv/webapp. Then restore only the file settings.ini from /root/old-release.tar.xz somewhere under /root/restore.",
+        "checks": [
+          "archive-1",
+          "archive-2"
+        ],
+        "solution": [
+          "sudo mkdir -p /root/backup /root/restore",
+          "sudo tar -cjf /root/backup/webapp.tar.bz2 /srv/webapp",
+          "sudo tar -xf /root/old-release.tar.xz -C /root/restore release/conf/settings.ini"
         ]
       }
     ]

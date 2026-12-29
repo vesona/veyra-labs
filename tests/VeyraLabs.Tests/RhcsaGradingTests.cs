@@ -93,6 +93,8 @@ public sealed class RhcsaGradingTests
             "echo '/dev/vgswap/more none swap defaults 0 0' | sudo tee -a /etc/fstab", "sudo swapon -a"]),
         ["autofs map with -fstype=nfs"] = new("network-autofs-direct", ["echo '/- /etc/auto.data' | sudo tee -a /etc/auto.master",
             "echo '/data/{share} -fstype=nfs,rw serverb:/shares/{share}' | sudo tee /etc/auto.data", "sudo systemctl enable --now autofs"]),
+        ["umask in /etc/bashrc"] = new("users-shared-umask", ["echo 'umask {mask}' | sudo tee -a /etc/bashrc"]),
+        ["a sudo rule file with mode 0644"] = new("users-sudo-group", ["sudo groupadd {group}", "sudo gpasswd -a {who} {group}", "echo '%{group} ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/{group}"]),
     };
 
     /// <summary>Wrong, incomplete or temporary results. Something must fail, and every check named here.</summary>
@@ -159,6 +161,10 @@ public sealed class RhcsaGradingTests
         ["/etc/hosts replaced instead of added to"] = new("network-hostname", ["sudo hostnamectl set-hostname {name}.lab.example", "echo '172.25.250.11 files.lab.example' | sudo tee /etc/hosts"], "hosts"),
         ["everything let in"] = new("network-firewall-ports", ["sudo firewall-cmd --set-default-zone=trusted"], "narrow"),
         ["everything let in, first task"] = new("network-firewall-first", ["sudo firewall-cmd --set-default-zone=trusted"], "narrow"),
+        ["one command more than asked"] = new("users-sudo-commands", ["echo '{who} ALL=(root) NOPASSWD: /usr/sbin/useradd, /usr/bin/passwd, /usr/bin/vim' | sudo tee /etc/sudoers.d/{who}"], "only"),
+        ["the new developer may edit files as root"] = new("software-new-developer", [Solution, "echo '{who} ALL=(ALL) NOPASSWD: /usr/sbin/tuned-adm, /usr/bin/vi' | sudo tee /etc/sudoers.d/{who}"], "only"),
+        ["the old owner's password locked, a key still works"] = new("users-handover", ["sudo usermod -L {old}"], "closed"),
+        ["umask in each home that exists today"] = new("users-shared-umask", ["for u in omar student; do echo 'umask {mask}' | sudo tee -a /home/$u/.bashrc; done", "echo 'umask {mask}' | sudo tee -a /root/.bashrc"], "later"),
     };
 
     /// <summary>A mock exam with one task done this way and every other task done by its own solution.</summary>

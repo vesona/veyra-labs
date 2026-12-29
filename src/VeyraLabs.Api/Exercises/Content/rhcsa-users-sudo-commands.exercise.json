@@ -72,6 +72,17 @@
       "collateral": true
     },
     {
+      "id": "only",
+      "type": "rhcsa_accounts_sudo_only",
+      "label": "The rule gives {who} no other command",
+      "args": {
+        "user": "{who}",
+        "commands": "/usr/sbin/useradd,/usr/bin/passwd"
+      },
+      "collateral": true,
+      "ifNotMet": "sudo -l -U {who} lists every command {who} may run. Compare the list with the ticket."
+    },
+    {
       "id": "usermod",
       "type": "rhcsa_accounts_sudo",
       "label": "The rule does not let {who} run usermod", "ifNotMet": "`sudo -l -U {who}` shows the rule is wider than the two commands.",

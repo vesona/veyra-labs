@@ -59,7 +59,7 @@ public sealed class RhcsaAccountsTests
 
     public static TheoryData<string, string[]> OtherWays() => new()
     {
-        { "rhcsa-users-handover", ["sudo -i", "gpasswd -a daniel releases", "chown root:releases /srv/releases", "chmod u=rwx,g=rwxs,o= /srv/releases", "chown daniel /srv/releases/release.log", "echo '30 1 * * mon-fri daniel /usr/local/bin/release-report' > /etc/cron.d/release", "crontab -r -u priya", "passwd -l priya"] },
+        { "rhcsa-users-handover", ["sudo -i", "gpasswd -a daniel releases", "chown root:releases /srv/releases", "chmod u=rwx,g=rwxs,o= /srv/releases", "chown daniel /srv/releases/release.log", "echo '30 1 * * mon-fri daniel /usr/local/bin/release-report' > /etc/cron.d/release", "crontab -r -u priya", "chage -E 0 priya"] },
         { "rhcsa-users-new-colleague", ["sudo -i", "groupadd --gid=4200 design", "adduser mira", "usermod -c 'New designer' -a -G design mira", "printf 'mira:Harbor-Lamp-41\\n' | chpasswd"] },
         { "rhcsa-users-password-aging", ["sudo passwd -n 2 -x {max} -w 10 -i 5 kenji"] },
         { "rhcsa-users-sudo-group", ["sudo -i", "groupadd sysops", "gpasswd -a rafael sysops", "echo '%sysops ALL = (ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-ops", "chmod 440 /etc/sudoers.d/90-ops"] },
@@ -91,7 +91,7 @@ public sealed class RhcsaAccountsTests
     [InlineData("rhcsa-users-private-files", "farah", "sudo su - farah -c 'umask 077'")]
     // A dot in the name makes sudo pass the file by.
     [InlineData("rhcsa-users-sudo-group", "sudo", "sudo groupadd sysops; sudo usermod -aG sysops rafael; echo '%sysops ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/sysops.conf")]
-    [InlineData("rhcsa-users-sudo-group", "sudoers", "sudo groupadd sysops; sudo usermod -aG sysops rafael; echo '%sysops ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/sysops")]
+    [InlineData("rhcsa-users-sudo-group", "sudoers", "sudo groupadd sysops; sudo usermod -aG sysops rafael; echo '%sysops ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/sysops; sudo chmod 666 /etc/sudoers.d/sysops")]
     [InlineData("rhcsa-users-sudo-commands", "shell", "echo 'theo ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/theo")]
     [InlineData("rhcsa-users-new-colleague", "password", "sudo groupadd -g 4200 design; sudo useradd -c 'New designer' -G design -p Harbor-Lamp-41 mira")]
     [InlineData("rhcsa-users-defaults", "max", "sudo useradd hana; sudo sed -i 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS 90/' /etc/login.defs")]

@@ -21,9 +21,21 @@
   ],
   "ticket": "{user}'s contract has ended, but their program {program} is still using the processor. Keep their account and home folder for the audit. Make sure that: nobody can log in as {user}; nothing of theirs is running or scheduled, now or after a restart; they are no longer in the group deploy but stay in developers; and they have no sudo rights left.",
   "variables": {
-    "user": ["rowan", "sasha", "kim"],
-    "program": ["sync-cache", "mirror-feed", "pull-orders"],
-    "time": ["23:30", "22:45", "21:15"]
+    "user": [
+      "rowan",
+      "sasha",
+      "kim"
+    ],
+    "program": [
+      "sync-cache",
+      "mirror-feed",
+      "pull-orders"
+    ],
+    "time": [
+      "23:30",
+      "22:45",
+      "21:15"
+    ]
   },
   "operations": [
     {
@@ -85,7 +97,8 @@
       "label": "Nobody can log in as {user}",
       "args": {
         "user": "{user}"
-      }
+      },
+      "ifNotMet": "sudo passwd -S and sudo chage -l show whether the account can still be used. A locked password alone does not stop a key sign-in."
     },
     {
       "id": "stopped",
@@ -93,7 +106,8 @@
       "label": "{program} is not running after a restart",
       "args": {
         "name": "{program}"
-      }
+      },
+      "ifNotMet": "ps -u rowan shows what runs. If it comes back, something starts it: a service or a scheduled job."
     },
     {
       "id": "scheduled",
@@ -101,7 +115,8 @@
       "label": "Nothing is scheduled for {user}",
       "args": {
         "user": "{user}"
-      }
+      },
+      "ifNotMet": "There are two ways to schedule: sudo crontab -u rowan -l and sudo atq."
     },
     {
       "id": "deploy",
@@ -111,7 +126,8 @@
         "user": "{user}",
         "group": "deploy",
         "member": "no"
-      }
+      },
+      "ifNotMet": "id with the user name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "developers",
@@ -121,7 +137,8 @@
         "user": "{user}",
         "group": "developers"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "id with the user name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "sudo",
@@ -131,7 +148,8 @@
         "user": "{user}",
         "command": "/usr/bin/systemctl",
         "allowed": "no"
-      }
+      },
+      "ifNotMet": "sudo -l -U rowan shows what is left. Rules can name a user or a group."
     },
     {
       "id": "account",
@@ -140,7 +158,8 @@
       "args": {
         "name": "{user}"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "getent passwd shows whether the account is there."
     },
     {
       "id": "files",
@@ -149,12 +168,14 @@
       "args": {
         "path": "/home/{user}/notes.txt"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "ls -la on his home folder shows what is there."
     },
     {
       "id": "sudoers",
       "type": "rhcsa_accounts_sudoers",
       "label": "The sudo rules have no mistakes and safe file permissions",
+      "ifNotMet": "sudo visudo -c checks the rules and file permissions.",
       "args": {},
       "collateral": true
     }

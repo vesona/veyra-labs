@@ -48,7 +48,7 @@
     {
       "id": "address",
       "type": "rhcsa_network_address",
-      "label": "enp2s0 has 192.168.50.{host}/24 after a restart",
+      "label": "enp2s0 has 192.168.50.{host}/24 after a restart", "ifNotMet": "nmcli connection show with the profile name lists every setting. Look at the address and at whether it connects by itself at start.",
       "args": {
         "device": "enp2s0",
         "address": "192.168.50.{host}/24"
@@ -57,7 +57,7 @@
     {
       "id": "static",
       "type": "rhcsa_network_static",
-      "label": "The address is set by hand",
+      "label": "The address is set by hand", "ifNotMet": "ipv4.method must be manual.",
       "args": {
         "device": "enp2s0"
       }
@@ -65,7 +65,7 @@
     {
       "id": "search",
       "type": "rhcsa_network_search",
-      "label": "lab.example is searched",
+      "label": "lab.example is searched", "ifNotMet": "cat /etc/resolv.conf shows the search line. It comes from the ipv4.dns-search setting of a profile.",
       "args": {
         "domain": "lab.example"
       }
@@ -73,7 +73,7 @@
     {
       "id": "management",
       "type": "rhcsa_network_address",
-      "label": "enp1s0 keeps its address",
+      "label": "enp1s0 keeps its address", "ifNotMet": "enp1s0 should keep its own settings.",
       "args": {
         "device": "enp1s0",
         "address": "172.25.250.10/24"
@@ -83,7 +83,7 @@
     {
       "id": "boots",
       "type": "rhcsa_systems_boots",
-      "label": "The server starts by itself after a restart",
+      "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. findmnt --verify checks /etc/fstab, and journalctl -xb shows what the start waited for.",
       "collateral": true
     }
   ],

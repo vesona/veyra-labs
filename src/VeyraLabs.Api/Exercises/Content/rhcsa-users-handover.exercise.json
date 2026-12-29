@@ -20,9 +20,21 @@
   ],
   "ticket": "{old} has moved to another team and {new} takes over the release report. Make sure that: {new} is also in the group releases and loses no other group; the folder /srv/releases belongs to root and the group releases, members can create files in it that belong to releases, and others cannot get in; the script /usr/local/bin/release-report, which {old}'s crontab runs at {at} Monday to Friday, runs as {new} at those times instead and keeps adding to /srv/releases/release.log without losing its history; {old} cannot log in, but the account stays.",
   "variables": {
-    "old": ["priya", "meera", "jonas"],
-    "new": ["daniel", "oskar", "lucy"],
-    "at|h|m": ["01:30|1|30", "02:15|2|15", "00:45|0|45"]
+    "old": [
+      "priya",
+      "meera",
+      "jonas"
+    ],
+    "new": [
+      "daniel",
+      "oskar",
+      "lucy"
+    ],
+    "at|h|m": [
+      "01:30|1|30",
+      "02:15|2|15",
+      "00:45|0|45"
+    ]
   },
   "operations": [
     {
@@ -95,7 +107,8 @@
       "args": {
         "user": "{new}",
         "group": "releases"
-      }
+      },
+      "ifNotMet": "id with the user name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "finance",
@@ -105,7 +118,8 @@
         "user": "{new}",
         "group": "finance"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "id with the user name shows all groups. A change to the group list takes effect at the next login. An option of usermod adds groups; without it the list is replaced."
     },
     {
       "id": "folder",
@@ -115,7 +129,8 @@
         "path": "/srv/releases",
         "group": "releases",
         "member": "{new}"
-      }
+      },
+      "ifNotMet": "ls -ld shows the owner, group and mode. The setgid bit shows as s in the group's place."
     },
     {
       "id": "schedule",
@@ -127,7 +142,8 @@
         "minute": "{m}",
         "hour": "{h}",
         "days": "1-5"
-      }
+      },
+      "ifNotMet": "sudo crontab -u with the user name and -l shows each user's jobs. Read the time fields and the path."
     },
     {
       "id": "runs",
@@ -137,12 +153,14 @@
         "user": "{new}",
         "path": "/usr/local/bin/release-report",
         "file": "/srv/releases/release.log"
-      }
+      },
+      "ifNotMet": "Run the script as daniel and read the error. ls -l shows who may write the log."
     },
     {
       "id": "history",
       "type": "rhcsa_system_file_has",
       "label": "The history in release.log is still there",
+      "ifNotMet": "release.log has lost lines. A single > replaces a file.",
       "args": {
         "path": "/srv/releases/release.log",
         "text": "release-history-start"
@@ -156,7 +174,8 @@
       "args": {
         "user": "{old}",
         "path": "/usr/local/bin/release-report"
-      }
+      },
+      "ifNotMet": "sudo crontab -u priya -l should no longer list the report."
     },
     {
       "id": "closed",
@@ -164,7 +183,8 @@
       "label": "{old} cannot log in",
       "args": {
         "user": "{old}"
-      }
+      },
+      "ifNotMet": "sudo passwd -S and sudo chage -l show whether the account can still be used. A locked password alone does not stop a key sign-in."
     },
     {
       "id": "account",
@@ -173,7 +193,8 @@
       "args": {
         "name": "{old}"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "getent passwd shows whether the account is there."
     }
   ],
   "learningObjectives": [

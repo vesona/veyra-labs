@@ -18,8 +18,16 @@
   ],
   "ticket": "{user} cannot log in, although they are sure the password is {password}. Find every reason and fix it without creating a new account. The password should stay the same.",
   "variables": {
-    "user|uid": ["gabriel|2700", "lucia|2710", "mateo|2720"],
-    "password": ["Winter-Gate-64", "Autumn-Path-18", "Summer-Creek-37"]
+    "user|uid": [
+      "gabriel|2700",
+      "lucia|2710",
+      "mateo|2720"
+    ],
+    "password": [
+      "Winter-Gate-64",
+      "Autumn-Path-18",
+      "Summer-Creek-37"
+    ]
   },
   "operations": [
     {
@@ -53,7 +61,8 @@
       "args": {
         "user": "{user}",
         "password": "{password}"
-      }
+      },
+      "ifNotMet": "There can be more than one reason. sudo passwd -S, sudo chage -l and getent passwd each show a part, and sudo tail /var/log/secure shows the refusal."
     },
     {
       "id": "same",
@@ -63,7 +72,8 @@
         "name": "{user}",
         "uid": "{uid}"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "id and getent passwd show the account. A new account is not the same one."
     },
     {
       "id": "files",
@@ -73,7 +83,8 @@
         "path": "/home/{user}/report.txt",
         "owner": "{user}"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "ls -la on his home folder shows what is there."
     }
   ],
   "learningObjectives": [

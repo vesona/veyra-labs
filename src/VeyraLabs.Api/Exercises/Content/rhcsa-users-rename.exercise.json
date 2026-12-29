@@ -18,8 +18,16 @@
   ],
   "ticket": "The user with the login {old} now wants to be called {new}. Give them the login name {new}, the home folder /home/{new} with all their files in it, and the user ID {uid}. Also add them to the group docs, without taking away any group they are already in.",
   "variables": {
-    "old|new": ["pat|patricia", "alex|alexandra", "chris|christine"],
-    "uid": ["2600", "2650", "2700"]
+    "old|new": [
+      "pat|patricia",
+      "alex|alexandra",
+      "chris|christine"
+    ],
+    "uid": [
+      "2600",
+      "2650",
+      "2700"
+    ]
   },
   "operations": [
     {
@@ -59,7 +67,8 @@
         "name": "{new}",
         "uid": "{uid}",
         "home": "/home/{new}"
-      }
+      },
+      "ifNotMet": "getent passwd shows the name, ID and home."
     },
     {
       "id": "old",
@@ -67,7 +76,8 @@
       "label": "The login {old} is gone",
       "args": {
         "user": "{old}"
-      }
+      },
+      "ifNotMet": "getent passwd pat should print nothing."
     },
     {
       "id": "files",
@@ -76,7 +86,8 @@
       "args": {
         "path": "/home/{new}/budget.txt",
         "owner": "{new}"
-      }
+      },
+      "ifNotMet": "ls -ln on the new home shows the files and their owner ID."
     },
     {
       "id": "docs",
@@ -85,7 +96,8 @@
       "args": {
         "user": "{new}",
         "group": "docs"
-      }
+      },
+      "ifNotMet": "id with the user name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "finance",
@@ -94,7 +106,8 @@
       "args": {
         "user": "{new}",
         "group": "finance"
-      }
+      },
+      "ifNotMet": "id with the user name shows all groups. A change to the group list takes effect at the next login."
     },
     {
       "id": "password",
@@ -103,7 +116,8 @@
       "args": {
         "user": "{new}",
         "password": "Amber-Field-42"
-      }
+      },
+      "ifNotMet": "The password should not be set again. A rename keeps it."
     }
   ],
   "learningObjectives": [

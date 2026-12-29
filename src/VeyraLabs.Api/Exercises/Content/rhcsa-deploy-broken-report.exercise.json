@@ -20,8 +20,16 @@
   ],
   "ticket": "{user}'s sales report, /usr/local/bin/sales-report, should add a line to /var/log/sales/report.log every day at {at}, run by cron as {user}. Nothing has arrived for days. Find and fix every reason. Do not make anything writable by everyone, and keep {user}'s other scheduled job.",
   "variables": {
-    "user": ["mara", "kiran", "edda"],
-    "hour|minute|at": ["5|20|05:20", "6|40|06:40", "4|15|04:15"]
+    "user": [
+      "mara",
+      "kiran",
+      "edda"
+    ],
+    "hour|minute|at": [
+      "5|20|05:20",
+      "6|40|06:40",
+      "4|15|04:15"
+    ]
   },
   "operations": [
     {
@@ -77,7 +85,8 @@
         "minute": "{minute}",
         "hour": "{hour}",
         "days": "0-6"
-      }
+      },
+      "ifNotMet": "sudo crontab -u mara -l shows the line, with minute before hour. systemctl is-enabled and is-active show the scheduler."
     },
     {
       "id": "runs",
@@ -87,12 +96,14 @@
         "user": "{user}",
         "path": "/usr/local/bin/sales-report",
         "file": "/var/log/sales/report.log"
-      }
+      },
+      "ifNotMet": "Run the command from the table as mara and read the error. ls -l on the script and the log folder shows what she may do."
     },
     {
       "id": "folder",
       "type": "rhcsa_combined_not_world_writable",
       "label": "/var/log/sales is not writable by everyone",
+      "ifNotMet": "Something here can be written by everybody. ls -l shows the permissions.",
       "args": {
         "path": "/var/log/sales"
       },
@@ -102,6 +113,7 @@
       "id": "script",
       "type": "rhcsa_combined_not_world_writable",
       "label": "The script is not writable by everyone",
+      "ifNotMet": "Something here can be written by everybody. ls -l shows the permissions.",
       "args": {
         "path": "/usr/local/bin/sales-report"
       },
@@ -115,7 +127,8 @@
         "user": "{user}",
         "path": "/usr/bin/find"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "An old job is gone from the table. crontab followed by a file or - replaces the whole table."
     }
   ],
   "learningObjectives": [

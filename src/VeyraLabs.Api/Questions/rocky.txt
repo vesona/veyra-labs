@@ -34,7 +34,7 @@ h Think about restorecon.
 e chcon changes the file only. semanage fcontext changes what the policy expects, so relabeling keeps it.
 = rocky-port-label 2
 ? A service moved to a new port gets "Permission denied" at start, even as root. What is a likely cause?
-+ SELinux has no label for that port and service
++ SELinux does not let it use that port
 - Ports above 1024 cannot be used by services
 - The firewall is switched off on that server
 - The disk that holds the logs is full

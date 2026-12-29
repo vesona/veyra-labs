@@ -74,6 +74,11 @@ function arranged(show: Show, rows: [string, string][][]) {
   return [...head, ...out.slice(Math.max(head.length, out.length - (show.last ?? 0)))]
 }
 
+/** What Measure-Object prints when it only counted. */
+const measured = (count: number) => ['', `Count    : ${count}`, ...['Average', 'Sum', 'Maximum', 'Minimum', 'Property'].map((name) => `${name.padEnd(8)} :`), '']
+/** By name without regard to case, the order Windows lists them in. */
+const byName = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base' })
+
 /** A table, or a list when the pipe asks for one or for only some of the values. */
 const shown = (show: Show, all: [string, string][][], columns: string[]) => {
   used.add(show)
@@ -82,7 +87,7 @@ const shown = (show: Show, all: [string, string][][], columns: string[]) => {
   const unknown = all.length ? asked.find((p) => !all[0].some(([name]) => name.toLowerCase() === p.toLowerCase())) : undefined
   if (unknown) return [`This server does not keep the property ${unknown}. It keeps: ${all[0].map(([name]) => name).join(', ')}.`]
   const rows = arranged(show, show.where ? all.filter((row) => show.where!.passes((p) => valueOf(row, p))) : all)
-  if (show.count) return show.count === 'number' ? [String(rows.length)] : ['', `Count : ${rows.length}`, '']
+  if (show.count) return show.count === 'number' ? [String(rows.length)] : measured(rows.length)
   // -ExpandProperty prints the values alone.
   if (show.expand) return rows.map((row) => valueOf(row, show.expand!))
   const named = show.only?.includes('*') ? undefined : show.only
@@ -281,7 +286,7 @@ function piped(show: Show, lines: string[]) {
   const found = show.match === undefined ? lines : lines.filter((line) => wildcardless(show.match!, line))
   const head = show.first === undefined && show.last === undefined ? found
     : [...found.slice(0, show.first ?? 0), ...found.slice(Math.max(show.first ?? 0, found.length - (show.last ?? 0)))]
-  return show.count ? (show.count === 'number' ? [String(head.length)] : ['', `Count : ${head.length}`, '']) : head
+  return show.count ? (show.count === 'number' ? [String(head.length)] : measured(head.length)) : head
 }
 const wildcardless = (pattern: string, line: string) => { try { return new RegExp(pattern, 'i').test(line) } catch { return false } }
 
@@ -317,7 +322,7 @@ const params: Record<string, [string[], string[]?]> = {
 function cmdlet(site: Site, name: string, { named, loose }: Args, show: Show, vars: Record<string, string>,
   say: (out: string[], next?: Site) => Shell, fail: (...out: string[]) => Shell, cwd: string): Shell {
   const first = named.name ?? loose[0]
-  const noShare = () => fail('No MSFT_SMBShare objects found with property \'Name\' equal to that. Get-SmbShare lists the shares.')
+  const noShare = () => fail(`No MSFT_SMBShare objects found with property 'Name' equal to '${first ?? ''}'.  Verify the value of the property and retry.`)
   const isShare = () => (first ?? '').toLowerCase() === 'projects'
   const noUser = (who?: string) => fail(`User ${who || '(none given)'} was not found.`)
 
@@ -338,7 +343,8 @@ function cmdlet(site: Site, name: string, { named, loose }: Args, show: Show, va
     for (const one of who as string[]) {
       if (name === 'grant-smbshareaccess') {
         const right = rights[(named.accessright ?? 'full').toLowerCase()]
-        if (!right) return fail('-AccessRight is Read, Change or Full.')
+        if (named.accessright?.toLowerCase() === 'custom') return fail('This server does not simulate Custom rights. Use Read, Change or Full.')
+        if (!right) return fail(`Cannot process argument transformation on parameter 'AccessRight'. Cannot convert value "${named.accessright}". Specify one of the following enumerator names and try again: Full, Change, Read, Custom`)
         access = { ...access, [one]: right }
       } else {
         if (!access[one]) return fail(`${one} has no entry on this share.`)
@@ -451,27 +457,27 @@ function services(site: Site, name: string, named: Args['named'], first: string 
   // Several names, with commas, and * for any letters.
   const asked = list(named.displayname ?? first).map((a) => a.toLowerCase())
   const found = asked.map((one) => Object.keys(all).filter((k) => [k, serviceNames[k]].some((n) => wildcard(one).test(n))))
-  const keys = [...new Set(found.flat())]
-  const missing = asked.find((one, i) => !found[i].length && !/[*?]/.test(one))
+  const keys = [...new Set(found.flat())].sort(byName)
+  // Each name that is not there is an error of its own, and the others are still dealt with.
+  const errors = asked.filter((one, i) => !found[i].length && !/[*?]/.test(one))
+    .flatMap((one) => fail(name === 'set-service' ? `Service ${one} was not found on computer '.'.` : `Cannot find any service with service name '${one}'.`).out)
   const rows = (some: string[], from: Site) => shown(show, some.map((k): [string, string][] => {
     const s = from.devices.server.services![k]
     return [['Status', capital(s.state)], ['Name', k], ['DisplayName', serviceNames[k]], ['StartType', startNames[s.start]]]
   }), ['Status', 'Name', 'DisplayName'])
-  if (name === 'get-service' && !asked.length) return say(rows(Object.keys(all), site))
-  if (missing) return fail(`Cannot find any service with service name '${missing}'.`)
-  if (name === 'get-service') return say(rows(keys, site))
-  if (!keys.length) return fail(asked.length ? `Cannot find any service with service name '${asked[0]}'.` : `Name the service, for example: Get-Service ${Object.keys(all)[0]}`)
+  if (name === 'get-service') return say(!asked.length ? rows(Object.keys(all).sort(byName), site) : [...errors, ...(keys.length ? rows(keys, site) : [])])
+  if (!keys.length) return errors.length ? say(errors) : fail(asked.length ? `Cannot find any service with service name '${asked[0]}'.` : `Name the service, for example: Get-Service ${Object.keys(all)[0]}`)
 
   const start = (Object.keys(startNames) as Service['start'][]).find((s) => startNames[s].toLowerCase() === named.startuptype?.toLowerCase())
   const wantedState = named.status?.toLowerCase()
   if (name === 'set-service') {
-    if (named.startuptype && !start) return fail('-StartupType is Automatic, Manual or Disabled.')
+    if (named.startuptype && !start) return fail(`Cannot process argument transformation on parameter 'StartupType'. Cannot convert value "${named.startuptype}". Specify one of the following enumerator names and try again: Boot, System, Automatic, Manual, Disabled`)
     if (wantedState && wantedState !== 'running' && wantedState !== 'stopped') return fail('-Status is Running or Stopped.')
     if (!start && !wantedState) return fail('Say what to set, for example -StartupType Automatic.')
   }
   const stop = name === 'stop-service' || wantedState === 'stopped'
   let next = site
-  const out: string[] = []
+  const out: string[] = [...errors]
   for (const key of keys) {
     if (start && name === 'set-service') next = setService(next, 'server', key, { start })
     if (name === 'set-service' && !wantedState) continue
@@ -489,18 +495,24 @@ function tasks(site: Site, name: string, named: Args['named'], first: string | u
   const names = list(named.name ?? first).map((n) => n.toLowerCase().replace(/\.exe$/, ''))
   const asked = names.join(', ')
   const all = processes(site)
-  const found = named.id ? all.filter((p) => String(p.id) === named.id) : asked ? all.filter((p) => names.some((n) => wildcard(n).test(p.name))) : all
-  if ((named.id || names.some((n) => !/[*?]/.test(n))) && !found.length) return fail(named.id ? `Cannot find a process with the process identifier ${named.id}.` : `Cannot find a process with the name "${asked}".`)
-  if (name === 'get-process') return say(shown(show, found.map((p): [string, string][] => [['Id', String(p.id)], ['ProcessName', p.name]]), ['Id', 'ProcessName']))
+  const found = (named.id ? all.filter((p) => String(p.id) === named.id) : asked ? all.filter((p) => names.some((n) => wildcard(n).test(p.name))) : all)
+    .sort((a, b) => byName(a.name, b.name))
+  if (named.id && !found.length) return fail(`Cannot find a process with the process identifier ${named.id}.`)
+  const errors = named.id ? [] : names.filter((n) => !/[*?]/.test(n) && !all.some((p) => wildcard(n).test(p.name)))
+    .flatMap((n) => fail(`Cannot find a process with the name "${n}". Verify the process name and call the cmdlet again.`).out)
+  if (errors.length && !found.length) return say(errors)
+  if (name === 'get-process') return say([...errors, ...shown(show, found.map((p): [string, string][] => [['Id', String(p.id)], ['ProcessName', p.name]]), ['Id', 'ProcessName'])])
   if (!asked && !named.id) return fail('Name the process, for example: Stop-Process -Name ClinicStock')
-  return say([], found.reduce((next, p) => setService(next, 'server', p.service, { state: 'stopped' }), site))
+  return say(errors, found.reduce((next, p) => setService(next, 'server', p.service, { state: 'stopped' }), site))
 }
 
 function nslookup(site: Site, name?: string): string[] {
   if (!name) return ['Say which name, for example: nslookup intranet']
   const found = lookUp(site, name)
-  if ('error' in found) return [`Server:  ${dnsOf(site)}`, '', `*** ${found.error}`, '']
-  return [`Server:  ${dnsOf(site)}`, '', `Name:    ${name}`, `Address:  ${found.address}`, '']
+  // This DNS server has no name of its own to show, which Windows words as UnKnown.
+  const asked = ['Server:  UnKnown', `Address:  ${dnsOf(site)}`, '']
+  if ('error' in found) return [...asked, /no name/.test(found.error) ? `*** UnKnown can't find ${name}: Non-existent domain` : `*** ${found.error}`, '']
+  return [...asked, `Name:    ${name}`, `Address:  ${found.address}`, '']
 }
 
 /** net start and net stop, by either name. */
@@ -508,7 +520,7 @@ function netService(site: Site, rest: string[], vars: Record<string, string>): S
   const [verb, ...words] = rest, asked = words.join(' ').toLowerCase()
   const say = (out: string[], next = site): Shell => ({ site: next, out, vars })
   const all = site.devices.server.services ?? {}
-  if (!asked) return say(['These Windows services are started:', '', ...Object.keys(all).filter((k) => all[k].state === 'running').map((k) => `   ${serviceNames[k]}`), ...completed])
+  if (!asked) return say(['These Windows services are started:', '', ...Object.keys(all).filter((k) => all[k].state === 'running').map((k) => serviceNames[k]).sort(byName).map((title) => `   ${title}`), ...completed])
   const key = Object.keys(all).find((k) => k.toLowerCase() === asked || serviceNames[k].toLowerCase() === asked)
   if (!key) return say(helpMsg(2185, 'The service name is invalid.'))
   const stop = verb.toLowerCase() === 'stop', service = all[key], title = serviceNames[key]
@@ -534,10 +546,11 @@ function ping(site: Site, name?: string): string[] {
 }
 
 function ipconfig(site: Site, all = false): string[] {
-  const address = site.devices.server.address, ip = addressOf(site, 'server')
+  const address = site.devices.server.address, ip = addressOf(site, 'server'), dhcp = 'dhcp' in address
   const row = (name: string, value: string) => `   ${name.padEnd(34, ' .')}: ${value}`
-  return ['', 'Windows IP Configuration', '', 'Ethernet adapter Ethernet:', '', row('IPv4 Address', ip),
-    row('Subnet Mask', 'dhcp' in address ? '255.255.255.0' : address.mask), row('Default Gateway', 'dhcp' in address ? routerOf(site) : address.gateway), ...(all ? [row('DNS Servers', dnsOf(site))] : []), '']
+  return ['', 'Windows IP Configuration', '', ...(all ? [row('Host Name', 'SERVER')] : []), '', 'Ethernet adapter Ethernet:', '',
+    ...(all ? [row('DHCP Enabled', dhcp ? 'Yes' : 'No')] : []), row('IPv4 Address', all ? `${ip}(Preferred)` : ip),
+    row('Subnet Mask', dhcp ? '255.255.255.0' : address.mask), row('Default Gateway', dhcp ? routerOf(site) : address.gateway), ...(all ? [row('DNS Servers', dnsOf(site))] : []), '']
 }
 
 /** netsh interface ip set address "Ethernet" dhcp, or static <address> <mask> <gateway>. */
@@ -637,7 +650,10 @@ function net(site: Site, rest: string[], vars: Record<string, string>): Shell {
   }
 
   if (what.toLowerCase() === 'share') {
-    if (!who) return say(['', 'Share name   Resource', '-'.repeat(60), 'C$           C:\\', 'IPC$', 'ADMIN$       C:\\Windows', `Projects     ${FOLDER}`, ...completed])
+    if (!who) {
+      const line = (share: string, path: string, remark = '') => `${share.padEnd(13)}${path.padEnd(32)}${remark}`.trimEnd()
+      return say(['', line('Share name', 'Resource', 'Remark'), '-'.repeat(79), line('C$', 'C:\\', 'Default share'), line('IPC$', '', 'Remote IPC'), line('ADMIN$', 'C:\\Windows', 'Remote Admin'), line('Projects', FOLDER), ...completed])
+    }
     if (who.toLowerCase() !== 'projects') return say(helpMsg(2310, 'This shared resource does not exist.'))
     if (options.length) return say(['An existing share is not changed with net share here. Use Grant-SmbShareAccess.'])
     const allowed = Object.entries(site.shares.Projects.access).map(([w, right], i) => `${(i ? '' : 'Permission').padEnd(18)}${full(w)}, ${right.toUpperCase()}`)

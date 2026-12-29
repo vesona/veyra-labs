@@ -53,7 +53,7 @@ const table = (head: string[], rows: string[][]) => {
 export function taskCommand(site: Site, name: string, { named, loose }: Args, fail: (...out: string[]) => Result, run: Run): Result {
   const wanted = named.taskname ?? loose[0]
   const task = wanted ? find(site, wanted) : undefined
-  if (wanted && !task) return fail(`No MSFT_ScheduledTask objects found with property 'TaskName' equal to '${wanted}'.`)
+  if (wanted && !task) return fail(`No MSFT_ScheduledTask objects found with property 'TaskName' equal to '${wanted}'.  Verify the value of the property and retry.`)
   if (name === 'get-scheduledtask') {
     const all = task ? [task] : tasksOf(site)
     return { site, out: all.length ? table(['TaskPath', 'TaskName', 'State'], all.map((t) => ['\\', t.name, stateOf(t)])) : [] }

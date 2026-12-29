@@ -20,7 +20,7 @@ test('Where-Object filters, in both of its forms', () => {
     expect(typed(line).out).toContain('Clinic Stock')
     expect(typed(line).out).not.toContain('LanmanServer')
   }
-  expect(typed('Get-LocalUser | Where-Object { -not $_.Enabled } | Measure-Object').out).toContain('Count : 1')
+  expect(typed('Get-LocalUser | Where-Object { -not $_.Enabled } | Measure-Object').out).toContain('Count    : 1')
   expect(typed('(Get-Service ClinicStock).Status').out).toBe('Stopped')
 })
 
@@ -58,14 +58,16 @@ test('names with * and lists, and a service handed on to Start-Service', () => {
 
 test('the network is asked the PowerShell way', () => {
   expect(typed('Test-NetConnection server -Port 445').out).toContain('TcpTestSucceeded : True')
-  expect(typed('Test-NetConnection server -Port 81').out).toContain('TcpTestSucceeded : False')
+  expect(typed('Test-NetConnection server -Port 81').out).toMatch(/TcpTestSucceeded +: False/)
   expect(typed('Resolve-DnsName intranet').out).toContain('192.168.10.10')
   expect(typed('ipconfig /flushdns').out).toContain('Successfully flushed')
   expect(typed('ipconfig /flushdns').out).not.toContain('IPv4 Address')
 })
 
-test('sc.exe changes a service and wants its space', () => {
-  expect(typed('sc.exe config ClinicStock start=auto').site.devices.server.services!.ClinicStock.start).toBe('manual')
+test('sc.exe changes a service, with or without the space after start=', () => {
+  expect(typed('sc.exe config ClinicStock start=auto').site.devices.server.services!.ClinicStock.start).toBe('auto')
+  expect(typed('sc.exe config ClinicStock start auto').site.devices.server.services!.ClinicStock.start).toBe('manual')
+  expect(typed('sc.exe config ClinicStock start=sometimes').out).toContain('Invalid start= field')
   const fixed = typed('sc.exe config ClinicStock start= auto', 'sc.exe start ClinicStock')
   expect(fixed.site.devices.server.services!.ClinicStock).toEqual({ state: 'running', start: 'auto' })
 })
@@ -84,4 +86,14 @@ test('events and firewall rules can be filtered, and > is refused plainly', () =
   expect(typed('Get-NetFirewallRule -DisplayName File*').out).toContain('SMB-In')
   expect(typed('Get-Service > C:\\x.txt').out).toContain('does not simulate writing output')
   expect(typed('Get-LocalUser jmorgan | Format-List *').out).toMatch(/SID +: S-1-5-21-/)
+})
+
+test('a name that is not there does not hide the ones that are', () => {
+  const found = typed('Get-Service Nothing, ClinicStock').out
+  expect(found).toContain("Cannot find any service with service name 'nothing'")
+  expect(found).toContain('Clinic Stock')
+  expect(typed('Start-Service Nothing, ClinicStock').site.devices.server.services!.ClinicStock.state).toBe('running')
+  expect(typed('Set-Service Nothing -StartupType Manual').out).toContain("was not found on computer '.'")
+  const all = typed('Get-Service').out
+  expect(all.indexOf('ClinicStock')).toBeLessThan(all.indexOf('LanmanServer'))
 })

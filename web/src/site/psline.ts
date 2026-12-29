@@ -196,7 +196,7 @@ export function unknownCommand(words: string[], help = 'man') {
   const typed = typedName(words)
   if (real.has(words[0])) return [`${typed} is a real command, but it is not simulated on this server.`, `Type ${help} for the ones that are.`]
   return [
-    `${typed} : The term '${typed}' is not recognized as the name of a cmdlet, function, script file, or operable program.`,
+    `${typed} : The term '${typed}' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.`,
     `If Windows has this command, it is not simulated here. Type ${help} for the ones that are.`,
   ]
 }

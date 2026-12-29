@@ -100,7 +100,7 @@ export default function ClearData() {
       </div>
       {usable.some((p) => p.id === 'key') && (
         <p className="mt-1 text-sm text-muted">
-          Everything keeps the lab SSH key, because without it your lab VMs cannot be reached. To delete it too, tick Lab SSH key at the bottom.
+          “Everything” does not tick the lab SSH key, because without it your lab VMs cannot be reached. To delete it too, tick Lab SSH key at the bottom.
         </p>
       )}
 

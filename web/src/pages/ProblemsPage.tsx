@@ -14,6 +14,7 @@ import { difficultyName, post, request, skillName, useApi, type Attempt, type Ex
 import { usePrefs } from '../lib/prefs'
 import { useRemembered } from '../lib/remember'
 import { simulationOf, systemName } from '../lib/systems'
+import ServerJobs from '../winserver/ServerJobs'
 
 export default function ProblemsPage() {
   const { prefs } = usePrefs()
@@ -147,6 +148,7 @@ export default function ProblemsPage() {
       }>
       <SectionTabs set="Problems" />
       {drilling || asking ? <Questions /> : <>
+      {system === 'windows' && <ServerJobs />}
       <div className="mb-8">
         <Filters search={(toggle) => <ProblemSearch found={setFound}>{toggle}</ProblemSearch>}
           chosen={[level ? difficultyName(level) : '', tool]}
@@ -202,7 +204,7 @@ export default function ProblemsPage() {
           </label>
           {!lab && !simulation && (
             <p className="note text-sm [--note:var(--warn)]">
-              {systemName(system)} problems need your own {systemName(system)} VM: the built-in simulator only imitates Linux.{' '}
+              {systemName(system)} problems need your own {systemName(system)} VM.{' '}
               <Link to="/settings" className="link">Set one up in Settings</Link>.
             </p>
           )}

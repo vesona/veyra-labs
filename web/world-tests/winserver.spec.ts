@@ -1,0 +1,228 @@
+/** The practice Windows Server's jobs, done by typing: two ways that work and one that does not, for each. */
+import { expect, test } from '@playwright/test'
+import { jobs, verdict } from '../src/winserver/jobs'
+import { run, type Shell } from '../src/winserver/shell'
+
+function type(id: string, lines: string[]) {
+  const job = jobs.find((j) => j.id === id)!
+  let shell: Shell = { server: job.start(), out: [], vars: {} }
+  const out: string[] = []
+  for (const line of lines) {
+    shell = run(shell.server, line, shell.pending, shell.vars)
+    out.push(...shell.out)
+  }
+  const failed = job.tasks.filter((t) => !t.ok(shell.server)).map((t) => t.name)
+  return { server: shell.server, out: out.join('\n'), how: verdict(job, shell.server), failed }
+}
+/** Every line must be one the server understands. */
+function solves(id: string, lines: string[]) {
+  const result = type(id, lines)
+  expect(result.out).not.toMatch(/ : |not recognized|does not simulate/)
+  expect(result.failed).toEqual([])
+  expect(result.how).toBe('fixed')
+}
+
+test('every job starts unfinished', () => {
+  for (const job of jobs) expect(verdict(job, job.start()), job.id).toBe('broken')
+})
+
+const password = '(ConvertTo-SecureString "Tulip-Harbour-42" -AsPlainText -Force)'
+const staff = (dept: string) => `"OU=${dept},OU=Staff,DC=corp,DC=example"`
+
+test('new starters: all at once', () => {
+  solves('starters', [
+    `New-ADUser -Name "Priya Shah" -SamAccountName priya.shah -Path ${staff('Accounts')} -AccountPassword ${password} -Enabled $true -ChangePasswordAtLogon $true`,
+    `New-ADUser -Name "Tom Reid" -SamAccountName tom.reid -Path ${staff('Warehouse')} -AccountPassword ${password} -Enabled $true -ChangePasswordAtLogon $true`,
+    'Add-ADGroupMember -Identity GG-Accounts -Members priya.shah',
+    'Add-ADGroupMember GG-Warehouse tom.reid',
+  ])
+})
+
+test('new starters: made bare, then finished, with passwords typed when asked', () => {
+  solves('starters', [
+    'New-ADUser "Priya Shah" -SamAccountName priya.shah', 'New-ADUser "Tom Reid" -SamAccountName tom.reid',
+    'Set-ADAccountPassword priya.shah -Reset', 'Tulip-Harbour-42',
+    '$pw = Read-Host -AsSecureString', 'Orchard-Lantern-7', 'Set-ADAccountPassword -Identity tom.reid -Reset -NewPassword $pw',
+    'Enable-ADAccount priya.shah; Enable-ADAccount tom.reid',
+    'Get-ADUser -Filter "Name -like \'*r*\'" -SearchBase "CN=Users,DC=corp,DC=example" | Where-Object { $_.SamAccountName -like "*.*" } | Set-ADUser -ChangePasswordAtLogon $true',
+    'Get-ADUser priya.shah | Move-ADObject -TargetPath "OU=Accounts,OU=Staff,DC=corp,DC=example"',
+    'Get-ADUser tom.reid | Move-ADObject -TargetPath "OU=Warehouse,OU=Staff,DC=corp,DC=example"',
+    'Add-ADPrincipalGroupMembership priya.shah -MemberOf GG-Accounts', 'Add-ADPrincipalGroupMembership tom.reid -MemberOf GG-Warehouse',
+  ])
+})
+
+test('new starters: a weak password and Domain Admins do not pass', () => {
+  const result = type('starters', [
+    `New-ADUser -Name "Priya Shah" -SamAccountName priya.shah -Path ${staff('Accounts')} -AccountPassword (ConvertTo-SecureString "welcome" -AsPlainText -Force) -Enabled $true`,
+    'Add-ADGroupMember "Domain Admins" priya.shah',
+  ])
+  expect(result.out).toContain('password does not meet')
+  expect(result.server.users.find((u) => u.sam === 'priya.shah')?.enabled).toBe(false)
+  expect(result.how).toBe('broken')
+})
+
+const leave = 'Get-ADUser sam.ortiz | Move-ADObject -TargetPath "OU=Leavers,DC=corp,DC=example"'
+
+test('leaver: restored by a filter and off-boarded group by group', () => {
+  solves('leaver', [
+    'Get-ADObject -Filter \'SamAccountName -eq "dana.wells"\' -IncludeDeletedObjects | Restore-ADObject',
+    'Disable-ADAccount sam.ortiz',
+    'Remove-ADGroupMember GG-Warehouse -Members sam.ortiz -Confirm:$false',
+    'Remove-ADGroupMember GG-Stock-Managers sam.ortiz',
+    leave,
+  ])
+})
+
+test('leaver: restored by name and off-boarded in pipes', () => {
+  solves('leaver', [
+    '$gone = Get-ADObject -Filter "isDeleted -eq $true" -IncludeDeletedObjects', 'Restore-ADObject -Identity $gone.ObjectGUID',
+    'Get-ADPrincipalGroupMembership sam.ortiz | Where-Object Name -ne "Domain Users" | ForEach-Object { Remove-ADGroupMember $_.Name -Members sam.ortiz -Confirm:$false }',
+    'Set-ADUser sam.ortiz -Enabled $false', leave,
+  ])
+})
+
+test('leaver: deleting Sam and remaking Dana does not pass', () => {
+  const result = type('leaver', ['Remove-ADUser sam.ortiz -Confirm:$false', 'New-ADUser "Dana Wells" -SamAccountName dana.wells'])
+  expect(result.how).toBe('broken')
+  expect(result.failed).toContain('Sam’s account is kept, in the Leavers unit')
+})
+
+const groups = ['New-ADGroup DL-HR-Modify -GroupScope DomainLocal', 'Add-ADGroupMember DL-HR-Modify GG-HR', 'New-Item D:\\Shares\\HR -ItemType Directory']
+
+test('HR share: inherited entries copied and trimmed', () => {
+  solves('hr-share', [
+    ...groups,
+    'icacls D:\\Shares\\HR /inheritance:d', 'icacls D:\\Shares\\HR /remove Users', 'icacls D:\\Shares\\HR /grant "CORP\\DL-HR-Modify:(OI)(CI)M"',
+    'New-SmbShare -Name HR -Path D:\\Shares\\HR -ChangeAccess CORP\\DL-HR-Modify -FullAccess Administrators',
+  ])
+})
+
+test('HR share: inheritance removed, and a wide share that the folder holds', () => {
+  solves('hr-share', [
+    ...groups,
+    'icacls D:\\Shares\\HR /inheritance:r /grant Administrators:(OI)(CI)F SYSTEM:(OI)(CI)F DL-HR-Modify:(OI)(CI)M',
+    'New-SmbShare HR D:\\Shares\\HR', 'Grant-SmbShareAccess -Name HR -AccountName Everyone -AccessRight Full -Force',
+  ])
+})
+
+test('HR share: leaving Users on the folder does not pass', () => {
+  const result = type('hr-share', [...groups, 'icacls D:\\Shares\\HR /grant DL-HR-Modify:(OI)(CI)M', 'New-SmbShare -Name HR -Path D:\\Shares\\HR -ChangeAccess DL-HR-Modify'])
+  expect(result.how).toBe('unsafe')
+})
+
+const options = 'Set-DhcpServerv4OptionValue -ScopeId 192.168.30.0 -Router 192.168.30.1 -DnsServer 192.168.10.10 -DnsDomain corp.example'
+const reserve = 'Add-DhcpServerv4Reservation -ScopeId 192.168.30.0 -IPAddress 192.168.30.50 -ClientId 00-1A-4B-7F-22-09 -Name Printer2'
+
+test('DHCP: a range with an exclusion', () => {
+  solves('dhcp', [
+    'Add-DhcpServerv4Scope -Name "Floor 2" -StartRange 192.168.30.100 -EndRange 192.168.30.199 -SubnetMask 255.255.255.0',
+    'Add-DhcpServerv4ExclusionRange -ScopeId 192.168.30.0 -StartRange 192.168.30.100 -EndRange 192.168.30.109',
+    options, reserve,
+  ])
+})
+
+test('DHCP: a narrower range, made inactive and then switched on', () => {
+  solves('dhcp', [
+    'Add-DhcpServerv4Scope -Name Floor2 -StartRange 192.168.30.110 -EndRange 192.168.30.199 -SubnetMask 255.255.255.0 -State InActive',
+    'Set-DhcpServerv4OptionValue -ScopeId 192.168.30.0 -OptionId 3 -Value 192.168.30.1',
+    'Set-DhcpServerv4OptionValue -ScopeId 192.168.30.0 -OptionId 6 -Value 192.168.10.10',
+    'Set-DhcpServerv4OptionValue -ScopeId 192.168.30.0 -OptionId 15 -Value corp.example',
+    reserve.replace('00-1A-4B-7F-22-09', '001a.4b7f.2209').replace('001a.4b7f.2209', '00:1A:4B:7F:22:09'),
+    'Set-DhcpServerv4Scope -ScopeId 192.168.30.0 -State Active',
+  ])
+})
+
+test('DHCP: handing out the door controllers’ addresses is unsafe', () => {
+  const result = type('dhcp', ['Add-DhcpServerv4Scope -Name F2 -StartRange 192.168.30.100 -EndRange 192.168.30.199 -SubnetMask 255.255.255.0', options, reserve])
+  expect(result.how).toBe('unsafe')
+})
+
+const oldRecord = 'Remove-DnsServerResourceRecord -ZoneName corp.example -Name intranet -RRType A -Force'
+const alias = 'Add-DnsServerResourceRecordCName -ZoneName corp.example -Name www -HostNameAlias intranet.corp.example'
+
+test('DNS: records replaced and the forwarder set', () => {
+  solves('dns', [
+    oldRecord, 'Add-DnsServerResourceRecordA -ZoneName corp.example -Name intranet -IPv4Address 192.168.10.25 -CreatePtr', alias,
+    'Set-DnsServerForwarder -IPAddress 192.168.10.1',
+  ])
+})
+
+test('DNS: the general cmdlet, a reverse record by hand, and a second forwarder', () => {
+  solves('dns', [
+    'Get-DnsServerResourceRecord -ZoneName corp.example -Name intranet | Remove-DnsServerResourceRecord -ZoneName corp.example -Force',
+    'Add-DnsServerResourceRecord -ZoneName corp.example -A -Name intranet -IPv4Address 192.168.10.25',
+    'Add-DnsServerResourceRecordPtr -ZoneName 10.168.192.in-addr.arpa -Name 25 -PtrDomainName intranet.corp.example',
+    alias, 'Add-DnsServerForwarder -IPAddress 192.168.10.1', 'Resolve-DnsName www.corp.example',
+  ])
+})
+
+test('DNS: a second address beside the old one does not pass', () => {
+  const result = type('dns', ['Add-DnsServerResourceRecordA -ZoneName corp.example -Name intranet -IPv4Address 192.168.10.25 -CreatePtr', alias, 'Set-DnsServerForwarder 192.168.10.1'])
+  expect(result.how).toBe('broken')
+})
+
+const lockout = 'Set-ADDefaultDomainPasswordPolicy -Identity corp.example -LockoutThreshold 5 -LockoutDuration 00:15:00 -LockoutObservationWindow 00:15:00'
+const lockKey = 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System'
+const updateKey = 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU'
+const updates = (gpo: string) => [['NoAutoUpdate', 0], ['AUOptions', 4], ['ScheduledInstallDay', 0], ['ScheduledInstallTime', 3]]
+  .map(([name, value]) => `Set-GPRegistryValue -Name "${gpo}" -Key "${updateKey}" -ValueName ${name} -Type DWord -Value ${value}`)
+const servers = '"OU=Servers,DC=corp,DC=example"', desks = '"OU=Workstations,DC=corp,DC=example"'
+
+test('policy: two GPOs, each linked to its unit', () => {
+  solves('policy', [
+    lockout,
+    'New-GPO -Name "Screen lock"', `Set-GPRegistryValue -Name "Screen lock" -Key "${lockKey}" -ValueName InactivityTimeoutSecs -Type DWord -Value 600`, `New-GPLink -Name "Screen lock" -Target ${desks}`,
+    'New-GPO -Name "Server updates"', ...updates('Server updates'), `New-GPLink -Name "Server updates" -Target ${servers}`,
+  ])
+})
+
+test('policy: made and linked in one pipe, with the lock set for the whole domain', () => {
+  solves('policy', [
+    'Get-ADDomain | Set-ADDefaultDomainPasswordPolicy -LockoutThreshold 5 -LockoutObservationWindow 0.00:15:00 -LockoutDuration 0.00:15:00',
+    'New-GPO Lock | New-GPLink -Target "DC=corp,DC=example"', `Set-GPRegistryValue -Name Lock -Key ${lockKey} -ValueName InactivityTimeoutSecs -Type DWord -Value 600`,
+    'New-GPO Updates', `New-GPLink Updates ${servers}`, ...updates('Updates'),
+  ])
+})
+
+test('policy: the update timetable for the whole domain is unsafe', () => {
+  const result = type('policy', [
+    lockout, 'New-GPO All', `New-GPLink All "DC=corp,DC=example"`, `Set-GPRegistryValue -Name All -Key ${lockKey} -ValueName InactivityTimeoutSecs -Type DWord -Value 600`, ...updates('All'),
+  ])
+  expect(result.how).toBe('unsafe')
+})
+
+const install = 'Install-WindowsFeature Windows-Server-Backup'
+
+test('backup: files by path, then the saved policy run', () => {
+  solves('backup', [
+    install, '$p = New-WBPolicy', 'Add-WBSystemState -Policy $p', '$f = New-WBFileSpec -FileSpec D:\\Shares', 'Add-WBFileSpec -Policy $p -FileSpec $f',
+    '$t = New-WBBackupTarget -VolumePath E:', 'Add-WBBackupTarget -Policy $p -Target $t', 'Set-WBSchedule -Policy $p -Schedule 23:00',
+    'Set-WBPolicy -Policy $p -Force', 'Start-WBBackup -Policy (Get-WBPolicy)', 'Get-WBSummary',
+  ])
+})
+
+test('backup: the whole data volume with bare metal recovery', () => {
+  solves('backup', [
+    'Add-WindowsFeature -Name Windows-Server-Backup -IncludeManagementTools', '$policy=New-WBPolicy', 'Add-WBBareMetalRecovery $policy',
+    'Add-WBVolume -Policy $policy -Volume (Get-WBVolume -VolumePath D:)', 'Add-WBBackupTarget -Policy $policy -Target (New-WBBackupTarget -VolumePath "E:")',
+    'Set-WBSchedule $policy 23:00', 'Start-WBBackup -Policy $policy', 'Set-WBPolicy $policy',
+  ])
+})
+
+test('backup: a schedule with no files and no run does not pass', () => {
+  const result = type('backup', [install, '$p = New-WBPolicy', 'Add-WBSystemState -Policy $p', 'Add-WBBackupTarget -Policy $p -Target (New-WBBackupTarget -VolumePath E:)', 'Set-WBSchedule -Policy $p -Schedule 23:00', 'Set-WBPolicy -Policy $p'])
+  expect(result.how).toBe('broken')
+})
+
+test('-WhatIf changes nothing, and unknown commands say so', () => {
+  const result = type('leaver', ['Remove-ADUser sam.ortiz -WhatIf', 'Get-Mailbox', 'Get-ADUser -Identity nobody'])
+  expect(result.server.users.some((u) => u.sam === 'sam.ortiz')).toBe(true)
+  expect(result.out).toContain('What if')
+  expect(result.out).toContain('not recognized')
+  expect(result.out).toContain('Cannot find an object')
+})
+
+test('a password is not kept in what is saved', () => {
+  const result = type('starters', ['New-ADUser a.b -AccountPassword (ConvertTo-SecureString "Tulip-Harbour-42" -AsPlainText -Force)'])
+  expect(JSON.stringify(result.server)).not.toContain('Tulip-Harbour')
+})

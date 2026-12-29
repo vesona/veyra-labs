@@ -93,7 +93,7 @@ export default function DashboardPage() {
             )}
             {prefs.system === 'windows' && !labs?.length && (
               <p className="note mt-4 text-sm [--note:var(--warn)]">
-                Windows Server problems need your own Windows Server VM.{prefs.tabPlaces && <> Without one, you can still practice in{' '}
+                Most Windows Server problems need your own Windows Server VM. Some jobs under <Link to="/problems" className="link">Problems</Link> are simulated.{prefs.tabPlaces && <> You can also practice in{' '}
                 <Link to="/places#clinic" className="link">the clinic</Link>, a simulated office.</>}
               </p>
             )}

@@ -38,6 +38,13 @@ passed on Windows.
   `data-formats` and `sql-records`, and five questions. Not done: a real VM (all three jobs are
   simulated only), log search with regex, XML.
 
+## Windows Server jobs (not pushed)
+
+Seven jobs on a simulated domain controller (`web/src/winserver`), listed on Problems when Windows Server is chosen:
+new accounts, a deleted account and a leaver, a department share, DHCP, DNS, domain rules and Group Policy, and
+backup. Cmdlet names and behaviour were checked in part against Microsoft Learn; nothing was run on a real Windows
+Server. Solved jobs are kept in the browser only and do not count toward skills. Updates appear only as a policy to set.
+
 ## Next, in order
 
 1. Your own laptop: you work from it and connect to servers (SSH for Linux, Remote Desktop or PowerShell remoting for

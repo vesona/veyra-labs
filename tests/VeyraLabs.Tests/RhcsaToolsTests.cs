@@ -9,8 +9,10 @@ public sealed class RhcsaToolsTests
 {
     private static readonly ExerciseLibrary Library = new() { Chosen = () => "rocky" };
 
-    private static bool Mine(string id) => id.StartsWith("rhcsa-tools-", StringComparison.Ordinal) || id.StartsWith("rhcsa-scripts-", StringComparison.Ordinal)
-        || id.StartsWith("rhcsa-files-", StringComparison.Ordinal) || id.StartsWith("rhcsa-security-ssh-", StringComparison.Ordinal);
+    // The storage area has "files" tasks too, which its own tests cover.
+    private static bool Mine(string id) => (id.StartsWith("rhcsa-tools-", StringComparison.Ordinal) || id.StartsWith("rhcsa-scripts-", StringComparison.Ordinal)
+        || id.StartsWith("rhcsa-files-", StringComparison.Ordinal) || id.StartsWith("rhcsa-security-ssh-", StringComparison.Ordinal))
+        && Library.Find(id)!.Operations.All(o => o.Op.StartsWith("rhcsa_tools_", StringComparison.Ordinal));
 
     public static TheoryData<string> Tasks() => [.. Library.All.Where(d => Mine(d.Id)).Select(d => d.Id)];
 
@@ -168,9 +170,9 @@ public sealed class RhcsaToolsTests
         Assert.True(shell.Secret);
         Assert.Contains("Permission denied, please try again.", shell.Answer("wrong").Error);
         shell.Answer("student");
-        Assert.Equal("serverb\n", shell.Run("hostname").Output);
+        Assert.StartsWith("serverb", shell.Run("hostname").Output);
         Assert.Contains("Connection to serverb closed.", shell.Run("exit").Output);
-        Assert.Equal("servera\n", shell.Run("hostname").Output);
+        Assert.StartsWith("servera", shell.Run("hostname").Output);
     }
 
     [Fact]

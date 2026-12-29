@@ -33,11 +33,18 @@ public sealed partial class AttemptService
     };
 
     /// <summary>Another go at a task that was missed the last time it was worked.</summary>
-    private bool IsBlindRetry(AttemptRecord attempt)
+    private bool IsBlindRetry(AttemptRecord attempt) =>
+        library.Find(attempt.ExerciseId) is { } exercise && MissedLast(exercise, attempt);
+
+    /// <summary>Whether the next go at a task would be blind, for a list of the tasks due for a retry.</summary>
+    public bool NextGoIsBlind(string exerciseId) => library.Find(exerciseId) is { } exercise && MissedLast(exercise, null);
+
+    // The newest go that counts, before the given one if there is one.
+    private bool MissedLast(ExerciseDefinition exercise, AttemptRecord? before)
     {
-        if (library.Find(attempt.ExerciseId) is not { } exercise || !IsRhcsaTask(exercise)) return false;
+        if (!IsRhcsaTask(exercise)) return false;
         var last = store.Attempts()
-            .Where(a => a.ExerciseId == attempt.ExerciseId && a.Id != attempt.Id && a.StartedAt < attempt.StartedAt
+            .Where(a => a.ExerciseId == exercise.Id && (before is null || a.Id != before.Id && a.StartedAt < before.StartedAt)
                         && (a.Status is "completed" or "walked" || Missed(a, exercise)))
             .MaxBy(a => a.StartedAt);
         return last is not null && Missed(last, exercise);

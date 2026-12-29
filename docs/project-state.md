@@ -17,7 +17,7 @@ passed on Windows.
 
 Four decision incidents on the Network operations page (`web/src/noc/incidents`), tested by their rules only
 (`web/world-tests/noc-incidents.spec.ts`). A passed one counts toward the networking skill on the Progress page (`noc-*` in
-`PlaceJobs.cs`). Sources for the facts are in `web/src/noc/incidents/sources.json`.
+`PlaceJobs.cs`). Sources for the facts are in `sources/noc-incidents.json`, which gives the answers away.
 
 ## What 0.6.4 added
 

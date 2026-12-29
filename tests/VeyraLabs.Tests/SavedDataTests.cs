@@ -18,7 +18,7 @@ public sealed partial class SavedDataTests : IDisposable
         Directory.Delete(_folder, recursive: true);
     }
 
-    private static string Repository()
+    internal static string Repository()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "VeyraLabs.slnx"))) folder = folder.Parent;

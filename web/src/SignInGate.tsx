@@ -47,7 +47,7 @@ export default function SignInGate({ children }: { children: ReactNode }) {
           </li>
         </ol>
         <p className="mt-4 text-muted">Or start Veyra Labs again the way you usually do. It opens a page that is already signed in.</p>
-        <Alert>{failure}</Alert>
+        <div className="mt-3 empty:hidden"><Alert>{failure}</Alert></div>
       </form>
     </main>
   )

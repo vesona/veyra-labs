@@ -15,7 +15,7 @@
       "text": [
         "An IPv4 address has two parts. The front names the **network**, and the rest names one computer on it. The number after the `/`, called the **prefix length**, says where the line is.",
         "An address is 32 bits (ones and zeros), and each of the four numbers is 8 of them. In `192.168.1.42/24` the first 24 bits, `192.168.1`, name the network. The last 8 bits name the computer.",
-        "The same thing written as a **subnet mask** is `255.255.255.0`: 255 where the bits belong to the network, 0 where they belong to the computer."
+        "The same thing written as a **subnet mask** is `255.255.255.0`: 255 where all 8 bits belong to the network, 0 where all belong to the computer. A number in between, such as 192 in a `/26`, means the line falls inside that part."
       ],
       "walk": [
         {
@@ -28,7 +28,7 @@
     {
       "title": "Straight there, or through the router",
       "text": [
-        "Before it sends anything, a computer asks: is the destination in my own network? If it is, it sends straight there. If not, it sends to the **gateway**, the router that knows the way out.",
+        "Before it sends anything, a computer asks: is the destination in my own network? If it is, it sends straight there. If not, it sends to a router, usually the **default gateway**, the one that knows the way out.",
         "The computer's **routing table** holds that decision, one rule to a line."
       ],
       "walk": [
@@ -94,11 +94,11 @@
       "prompt": "One PC reaches the internet, but not a printer at `192.168.1.200`. The PC is `192.168.1.20/25` and everyone else uses `/24`. What is wrong?",
       "answer": "Its `/25` leaves the printer outside its network",
       "wrong": [
-        "Its address is too low a number to be able to reach the printer",
+        "The printer's address is not a real one, because `.200` is too big",
         "A `/25` network cannot use a router",
         "The printer needs a public address before this PC can use it"
       ],
-      "why": "A `/25` here covers only `.0` to `.127`. The printer at `.200` looks far away to this PC, though it is in the same room."
+      "why": "A `/25` here covers only `.0` to `.127`. The PC thinks the printer at `.200` is far away and sends to the router. Here, that does not get it to the printer."
     }
   ],
   "practice": [],

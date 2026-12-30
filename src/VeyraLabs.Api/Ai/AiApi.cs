@@ -40,6 +40,8 @@ public static class AiApi
             await StreamText(context, helper.ReplyAsync(prepared, context.RequestAborted));
         });
 
+        api.MapGet("/ai/usage", (string? turn, Helper helper, AiClient ai) => new AiUsage(helper.Used(turn), ai.Total));
+
         api.MapGet("/machine", (LocalModels models, CancellationToken cancel) => models.ReadAsync(cancel));
         api.MapGet("/ai/models", (LocalModels models, CancellationToken cancel) => models.ListAsync(cancel));
         api.MapPost("/ai/models/load", (ModelRequest r, LocalModels models) => models.LoadAsync(r.Model));
@@ -51,7 +53,7 @@ public static class AiApi
     // Each choice of server keeps its own address and key, so switching back and forth loses nothing.
     private static AiSettings Merge(AiRequest r, AiSettings saved)
     {
-        var next = new AiSettings(r.Endpoint, r.Model, r.Temperature, r.MaxTokens, r.TimeoutSeconds, r.ApiKey ?? "").Validated();
+        var next = new AiSettings(r.Endpoint, r.Model, r.Temperature, r.MaxTokens, r.TimeoutSeconds, r.ApiKey ?? "", Effort: r.Effort ?? saved.Effort).Validated();
         var server = r.Server is "lmstudio" or "unsloth" or "basalt" or "other" or "cloud" ? r.Server : ChoiceOf(saved);
         var kept = Choices(saved);
         var at = Authority(next.Endpoint);
@@ -79,5 +81,5 @@ public static class AiApi
     private static SavedServer[] Choices(AiSettings s) =>
         [.. (s.Saved ?? []).Where(k => k.Server != ChoiceOf(s)), new SavedServer(ChoiceOf(s), s.Endpoint, s.ApiKey)];
     private static AiView Show(AiSettings s) => new(s.Endpoint, s.Model, s.Temperature, s.MaxTokens, s.TimeoutSeconds, s.ApiKey.Length > 0, ChoiceOf(s),
-        [.. Choices(s).Select(k => new AiChoice(k.Server, k.Endpoint, k.ApiKey.Length > 0))], CloudProviders.All, KeyVault.Encrypts);
+        [.. Choices(s).Select(k => new AiChoice(k.Server, k.Endpoint, k.ApiKey.Length > 0))], CloudProviders.All, KeyVault.Encrypts, s.ThinkingLevel());
 }

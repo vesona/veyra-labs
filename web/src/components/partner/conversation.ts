@@ -14,9 +14,14 @@ type State = {
   allowed: string
   /** The conversation whose reply is being written, or empty. */
   running: string
+  /** Tokens used by each conversation, as the server reported them. Cleared with the conversation. */
+  spent?: Record<string, Spent>
 }
+export type Usage = { reported: boolean; sent: number; cached: number; received: number }
+export type Spent = { sent: number; cached: number; received: number; silent: number; answers: number }
 
 const THREADS = 'veyralabs.partner.threads'
+const SPENT = 'veyralabs.partner.spent'
 const INCLUDE = 'veyralabs.partner.include'
 const ALLOWED = 'veyralabs.partner.allowed-records'
 
@@ -36,19 +41,39 @@ const now = (): State => (state ??= {
   include: stored<Include>(localStorage, INCLUDE, { ticket: true, hypothesis: true, terminal: true }),
   allowed: stored(localStorage, ALLOWED, ''),
   running: '',
+  spent: stored<Record<string, Spent>>(sessionStorage, SPENT, {}),
 })
 
 export function put(change: Partial<State>) {
   state = { ...now(), ...change }
   // A reply still being written is saved once it ends.
   if (!state.running) sessionStorage.setItem(THREADS, JSON.stringify(state.threads, (name, value) => (name === 'sent' ? undefined : value)))
+  if (change.spent) sessionStorage.setItem(SPENT, JSON.stringify(state.spent))
   if (change.include) localStorage.setItem(INCLUDE, JSON.stringify(state.include))
   if (change.allowed !== undefined) localStorage.setItem(ALLOWED, JSON.stringify(state.allowed))
   listeners.forEach((listener) => listener())
 }
 
+// Old messages are dropped four at a time, so that where the server starts reading stays put between questions.
+const newest = (list: Msg[]) => list.slice(Math.ceil(Math.max(0, list.length - 40) / 4) * 4)
+
 export const update = (thread: string, change: (list: Msg[]) => Msg[]) =>
-  put({ threads: { ...now().threads, [thread]: change(now().threads[thread] ?? []).slice(-40) } })
+  put({ threads: { ...now().threads, [thread]: newest(change(now().threads[thread] ?? [])) } })
+
+export function count(thread: string, used: Usage) {
+  const spent = now().spent ?? {}
+  const before = spent[thread] ?? { sent: 0, cached: 0, received: 0, silent: 0, answers: 0 }
+  put({ spent: { ...spent, [thread]: {
+    sent: before.sent + used.sent, cached: before.cached + used.cached, received: before.received + used.received,
+    silent: before.silent + (used.reported ? 0 : 1), answers: before.answers + 1,
+  } } })
+}
+
+export function clear(thread: string) {
+  const { [thread]: _, ...spent } = now().spent ?? {}
+  put({ spent })
+  update(thread, () => [])
+}
 
 /** Stops the reply being written, from whichever window is showing it. */
 export const turn: { stop?: AbortController } = {}

@@ -57,7 +57,7 @@ public sealed class ClaudeTests
         Assert.False(headers.ContainsKey("authorization"));
         Assert.Equal("server-side-fallback-2026-07-01", headers["anthropic-beta"]);
         Assert.Equal("default", body!["fallbacks"]!.GetValue<string>());
-        Assert.Equal("high", body["output_config"]!["effort"]!.GetValue<string>());
+        Assert.Equal("medium", body["output_config"]!["effort"]!.GetValue<string>());
         Assert.Equal(16000, body["max_tokens"]!.GetValue<int>());
         foreach (var field in new[] { "temperature", "thinking", "max_completion_tokens" }) Assert.Null(body[field]);
         // The instructions and the turns before the newest question are what may be cached.

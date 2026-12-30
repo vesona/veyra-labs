@@ -2,6 +2,10 @@
 
 ## Not released yet
 
+- You can choose how hard Claude thinks, in Advanced settings. Short answers from the lab partner now think less with Claude too.
+- The lab partner shows the tokens each chat has used, and Advanced settings shows the total since the app started. The numbers
+  are the AI server's own.
+- Long chats let the AI server reuse more of what it has already read.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
 - Today offers something to do before something to read once you have started, and shows the jobs you left open.
 - A new look for Today, the problem list and the workbench. Today shows the office beside your ticket, with a cable from the server in

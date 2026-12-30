@@ -18,7 +18,8 @@ import { askSettings, mayBeSetting } from '../../lib/settings'
 import { useSettingChanges } from '../../lib/useSettingChanges'
 import SettingChanges from '../SettingChanges'
 import type { Explain } from './LabPartner'
-import { put, turn, update, useConversations, type Include, type Msg, type Sent } from './conversation'
+import { clear, count, put, turn, update, useConversations, type Include, type Msg, type Sent, type Usage } from './conversation'
+import { tokenLine } from '../../lib/tokens'
 
 type Context = { server: string; local: boolean; phase: 'none' | 'open' | 'finished'; title: string; ticket: string; hypothesis: string; hints: string[] }
 
@@ -36,7 +37,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
 }) {
   // One conversation per problem and per lesson, and one for everywhere else.
   const key = attemptId ?? (lessonId ? `lesson:${lessonId}` : 'general')
-  const { threads, include, allowed, running } = useConversations()
+  const { threads, include, allowed, running, spent } = useConversations()
   const setInclude = (include: Include) => put({ include })
   const setAllowed = (allowed: string) => put({ allowed })
   const [context, setContext] = useState<Context>()
@@ -125,6 +126,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
           appearance: `theme ${prefs.theme}, accent ${prefs.accent}, text size ${prefs.textSize}, pointer ${prefs.pointer}, scrolling ${prefs.scrolling}, motion ${prefs.reduceMotion ? 'reduced' : 'full'}`,
           allowRemote: remote && screenAllowed,
           history: earlier.map((m) => ({ role: m.role, content: m.text })),
+          turn: reply,
         }),
       })
       const used = decodeURIComponent(response.headers.get('X-Partner-Used') ?? '').split('\n').filter(Boolean)
@@ -143,6 +145,11 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       if (!answer && !abort.signal.aborted && mode === 'ask' && earlier === messages) runtime.thread.composer.setText(question)
       turn.stop = undefined
       put({ running: '' })
+      // A stopped answer is left to the count in Settings: its numbers may not have arrived yet.
+      if (!abort.signal.aborted) {
+        void request<{ turn: Usage | null }>(`/api/ai/usage?turn=${reply}`)
+          .then(({ turn: used }) => used && count(thread, used), () => {})
+      }
       refresh()
     }
   }
@@ -273,7 +280,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
             <Button size="sm" variant="secondary" disabled={!!running || !ai.ready} onClick={() => void send('What’s on my screen?', 'screen')}>What’s on my screen?</Button>
             {needsHypothesis && <span className="text-sm text-muted">Save a hypothesis first.</span>}
             {messages.length > 0 && !running && (
-              <Button size="sm" variant="ghost" className="ml-auto px-0" onClick={() => update(key, () => [])}>Clear</Button>
+              <Button size="sm" variant="ghost" className="ml-auto px-0" onClick={() => clear(key)}>Clear</Button>
             )}
           </div>
           <div className="mb-2 flex items-center text-sm">
@@ -293,6 +300,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
             )}
           </ComposerPrimitive.Root>
           <p className="mt-1.5 text-xs text-muted">Answers come from your AI model and can be wrong.</p>
+          {spent?.[key] && <p className="text-xs text-muted">{tokenLine('This chat', spent[key], spent[key].answers)}</p>}
         </div>
       </ThreadPrimitive.Root>
     </AssistantRuntimeProvider>

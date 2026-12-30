@@ -283,7 +283,7 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
 
     private ChatMessage[] Conversation(string sessionId, bool vision, string text, string image)
     {
-        var history = store.ChatMessages(sessionId).TakeLast(HistoryMessages).ToList();
+        var history = Helper.Recent(store.ChatMessages(sessionId).ToArray(), HistoryMessages).ToList();
         // Only the newest picture is worth its context, and only a model that reads pictures gets one.
         var pictureAt = image.Length > 0 || !vision ? -1 : history.FindLastIndex(m => m.Image.Length > 0);
         var messages = new List<ChatMessage> { new("system", Instructions()) };

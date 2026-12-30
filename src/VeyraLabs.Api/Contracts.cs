@@ -32,9 +32,11 @@ public sealed record LabState(string Id, string Name, bool Running, bool Baselin
 public sealed record GuestAddress(string Address);
 public sealed record AiStatus(bool Connected, string Message);
 public sealed record AiRequest(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, string? ApiKey = null, string? Server = null,
-    bool Confirmed = false);
+    bool Confirmed = false, string? Effort = null);
 public sealed record AiView(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, bool HasApiKey, string Server, AiChoice[] Servers,
-    Ai.CloudProvider[] Providers, bool KeysEncrypted);
+    Ai.CloudProvider[] Providers, bool KeysEncrypted, string Effort);
+/// <summary>The tokens of one lab partner answer, when asked for by its id, and of everything since the app started.</summary>
+public sealed record AiUsage(Ai.TokenUsage? Turn, Ai.TokenTotal Total);
 public sealed record AiChoice(string Server, string Endpoint, bool HasApiKey);
 public sealed record RegisterRequest(string Name, string VmxPath, string Host, int Port, string User, string? KeyPath = null);
 /// <summary>The system being shown, and those with content to choose from.</summary>
@@ -95,6 +97,7 @@ public sealed record SystemStatus(bool VmrunFound, bool KeyExists, string KeyPat
 [JsonSerializable(typeof(AiSettings))]
 [JsonSerializable(typeof(AiRequest))]
 [JsonSerializable(typeof(AiView))]
+[JsonSerializable(typeof(AiUsage))]
 [JsonSerializable(typeof(ServerReport))]
 [JsonSerializable(typeof(FoundServer[]))]
 [JsonSerializable(typeof(Review))]

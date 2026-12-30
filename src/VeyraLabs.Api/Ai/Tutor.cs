@@ -101,7 +101,7 @@ public sealed class Tutor(AiClient ai, Store store, AttemptService attempts, Exe
 
                 Their explanation at submission: {attempt.Explanation}
                 """),
-            .. store.TutorMessages(attemptId).TakeLast(HistoryMessages).Select(m => new ChatMessage(m.Role, m.Content)),
+            .. Helper.Recent(store.TutorMessages(attemptId).ToArray(), HistoryMessages).Select(m => new ChatMessage(m.Role, m.Content)),
             new("user", text),
         ];
 

@@ -14,8 +14,10 @@ public sealed record SavedServer(string Server, string Endpoint, string ApiKey)
 
 /// <summary>Where and how to reach a model. Any OpenAI-compatible server works; LM Studio is the default.</summary>
 public sealed record AiSettings(string Endpoint = "http://localhost:1234/v1", string Model = "", double Temperature = 0.2,
-    int MaxTokens = 2000, int TimeoutSeconds = 180, string ApiKey = "", string Server = "", SavedServer[]? Saved = null)
+    int MaxTokens = 2000, int TimeoutSeconds = 180, string ApiKey = "", string Server = "", SavedServer[]? Saved = null, string Effort = "medium")
 {
+    /// <summary>How hard Claude is asked to think. Settings saved before there was a choice read as medium.</summary>
+    public string ThinkingLevel() => Effort is "low" or "high" ? Effort : "medium";
     public AiSettings Validated()
     {
         if (!Uri.TryCreate(Endpoint?.Trim(), UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || uri.UserInfo.Length > 0)
@@ -57,6 +59,20 @@ public sealed record ModelCapabilities(string Model, bool Known, bool Vision, bo
 public sealed partial class AiClient(HttpMessageHandler handler)
 {
     private readonly HttpClient _http = new(handler) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+    private readonly Lock _counting = new();
+    private TokenTotal _total = new(0, 0, 0, 0, 0);
+
+    /// <summary>The tokens of every request since the app started.</summary>
+    public TokenTotal Total { get { lock (_counting) return _total; } }
+
+    private void Record(TokenCount count, bool claude, Action<TokenUsage>? counted = null)
+    {
+        var used = count.Result(claude);
+        lock (_counting)
+            _total = new(_total.Requests + 1, _total.Silent + (used.Reported ? 0 : 1), _total.Sent + used.Sent,
+                _total.Cached + used.Cached, _total.Received + used.Received);
+        counted?.Invoke(used);
+    }
 
     /// <summary>Why no model may be asked anything at the moment, or null. Every question to a model passes it.</summary>
     public Func<string?> Closed { get; set; } = () => null;
@@ -403,6 +419,9 @@ public sealed partial class AiClient(HttpMessageHandler handler)
             if (enforce && (int)response.StatusCode is 400 or 422) continue;
             await RequireSuccessAsync(response, limit.Token);
             using var json = await ParseAsync(response, limit.Token);
+            var count = new TokenCount();
+            count.OpenAi(json.RootElement);
+            Record(count, claude: false);
             var text = json.RootElement.TryGetProperty("choices", out var choices) && choices.GetArrayLength() > 0
                        && choices[0].TryGetProperty("message", out var message) && message.TryGetProperty("content", out var content)
                 ? content.GetString() ?? "" : "";
@@ -429,44 +448,68 @@ public sealed partial class AiClient(HttpMessageHandler handler)
 
     /// <summary>Yields reply text as it is generated. Cancelling stops the request, and so the generation.</summary>
     public async IAsyncEnumerable<string> StreamAsync(AiSettings settings, string model, ChatMessage[] messages,
-        [EnumeratorCancellation] CancellationToken cancel, bool think = true)
+        [EnumeratorCancellation] CancellationToken cancel, bool think = true, Action<TokenUsage>? counted = null)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
         var other = await RequireLoadedAsync(settings, model, limit.Token);
         if (IsClaude(settings))
         {
-            await foreach (var part in ClaudeStreamAsync(settings, model, messages, think, limit, cancel)) yield return part;
+            await foreach (var part in ClaudeStreamAsync(settings, model, messages, think, limit, counted, cancel)) yield return part;
             yield break;
         }
-        var body = Body(settings, model, messages, stream: true);
-        if (!think && settings.Cloud() is null) NoThinking(body, other);
-        using var response = await SendAsync(Request(settings, HttpMethod.Post, "/chat/completions", body),
-            HttpCompletionOption.ResponseHeadersRead, limit.Token, cancel);
+        // A streamed reply carries token numbers only when asked. A server that refuses the question is asked without it.
+        async Task<HttpResponseMessage> Ask(bool numbers)
+        {
+            var body = Body(settings, model, messages, stream: true);
+            if (!think && settings.Cloud() is null) NoThinking(body, other);
+            if (numbers) body["stream_options"] = new JsonObject { ["include_usage"] = true };
+            return await SendAsync(Request(settings, HttpMethod.Post, "/chat/completions", body),
+                HttpCompletionOption.ResponseHeadersRead, limit.Token, cancel);
+        }
+        var first = await Ask(numbers: true);
+        if ((int)first.StatusCode is 400 or 422)
+        {
+            first.Dispose();
+            first = await Ask(numbers: false);
+        }
+        using var response = first;
         await RequireSuccessAsync(response, limit.Token);
         using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(limit.Token));
         bool said = false, thought = false, cut = false;
-        while (await reader.ReadLineAsync(limit.Token) is { } line)
+        var count = new TokenCount();
+        try
         {
-            // The limit is on silence: a model that thinks before it answers is still sending.
-            limit.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
-            if (!line.StartsWith("data:", StringComparison.Ordinal)) continue;
-            var data = line[5..].Trim();
-            if (data == "[DONE]") break;
-            string? piece = null;
-            using (var json = ParseLine(data))
-                if (json.RootElement.TryGetProperty("choices", out var choices) && choices.GetArrayLength() > 0)
+            while (await reader.ReadLineAsync(limit.Token) is { } line)
+            {
+                // The limit is on silence: a model that thinks before it answers is still sending.
+                limit.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
+                if (!line.StartsWith("data:", StringComparison.Ordinal)) continue;
+                var data = line[5..].Trim();
+                if (data == "[DONE]") break;
+                string? piece = null;
+                using (var json = ParseLine(data))
                 {
-                    cut |= CutOff(choices[0]);
-                    if (choices[0].TryGetProperty("delta", out var delta))
+                    count.OpenAi(json.RootElement);
+                    if (json.RootElement.TryGetProperty("choices", out var choices) && choices.GetArrayLength() > 0)
                     {
-                        thought |= Thought(delta);
-                        if (delta.TryGetProperty("content", out var content)) piece = content.GetString();
+                        cut |= CutOff(choices[0]);
+                        if (choices[0].TryGetProperty("delta", out var delta))
+                        {
+                            thought |= Thought(delta);
+                            if (delta.TryGetProperty("content", out var content)) piece = content.GetString();
+                        }
                     }
                 }
             if (string.IsNullOrEmpty(piece)) continue;
-            said = true;
-            yield return piece;
+                said = true;
+                yield return piece;
+            }
+        }
+        finally
+        {
+            // Also when the learner presses Stop: what was used up to then is still used.
+            Record(count, claude: false, counted);
         }
         // Online services mostly keep their thinking to themselves: nothing said and cut off means the same.
         if (!said && cut && (thought || settings.Cloud() is not null)) throw new LabException(ThoughtTooLong, 502);

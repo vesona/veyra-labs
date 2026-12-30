@@ -17,7 +17,7 @@ public sealed record HelperTurn(string Role, string Content);
 /// </summary>
 public sealed record HelperRequest(string Mode, string Question, HelperTurn[]? History = null, string? AttemptId = null,
     string? Page = null, bool Ticket = true, bool Hypothesis = true, string? Terminal = null,
-    bool AllowRemote = false, bool Records = true, string? Appearance = null, bool Succinct = false, string? LessonId = null,
+    bool AllowRemote = false, bool Records = true, string? Appearance = null, bool Succinct = false, string? LessonId = null, string? Turn = null,
     string? Screen = null, string? Picture = null);
 
 /// <summary>A question ready to send, with the names of what was looked up for it.</summary>
@@ -25,6 +25,8 @@ public sealed record Prepared(AiSettings Settings, string Model, ChatMessage[] M
 {
     /// <summary>Set where an answer must be read whole before it is shown: what to show in its place, or itself.</summary>
     public Func<string, string>? Guard { get; init; }
+    /// <summary>The page's id for the answer, under which its token numbers can be asked for.</summary>
+    public string? Turn { get; init; }
 }
 
 /// <summary>What the partner would read from the server's side, shown to the learner before anything is sent.</summary>
@@ -39,6 +41,17 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
     public const int MaximumQuestion = 2000, MaximumTerminal = 4000, MaximumPicture = 2_000_000;
     // A succinct answer also carries less of the conversation, as both cost tokens.
     private const int HistoryTurns = 8, SuccinctHistoryTurns = 4;
+
+    /// <summary>
+    /// The newest of a conversation, never more than <paramref name="max"/>. Where it starts moves a few messages at a
+    /// time, not with every question, so that a server can reuse what it has already read of a long chat.
+    /// </summary>
+    public static IEnumerable<T> Recent<T>(IReadOnlyCollection<T> all, int max)
+    {
+        // A quarter of the most, in whole exchanges.
+        var step = Math.Max(2, max / 4 * 2);
+        return all.Skip((Math.Max(0, all.Count - max) + step - 1) / step * step);
+    }
     private const int RhcsaCommands = 20;
 
     public HelperContext Context(string? attemptId)
@@ -84,7 +97,9 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         var model = await ai.ResolveModelAsync(settings, cancel);
 
         // Reasoning is most of what a thinking model writes, so a succinct answer goes without it where that is a choice.
-        var think = !request.Succinct || !(await ai.CapabilitiesAsync(settings, model, cancel)).Thinking;
+        // An online service says nothing about its models, and Claude takes a short answer as a reason to think less.
+        var think = !request.Succinct
+            || (settings.Cloud() is null && !(await ai.CapabilitiesAsync(settings, model, cancel)).Thinking);
 
         if (picture.Length > 0 && !(await ai.CapabilitiesAsync(settings, model, cancel)).Vision) picture = "";
         // With no attempt named, as in the office, an unsolved problem may still be on the screen.
@@ -112,8 +127,8 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             + (somethingOpen ? "\nA problem they have not solved is open. " + NoAnswers : "")
             + (screen.Length + picture.Length > 0 ? "\n" + LookingAtScreen(picture.Length > 0) : ""))];
         // Only the two speaking roles are accepted, so history cannot smuggle in new instructions as the system.
-        messages.AddRange((request.History ?? []).Where(t => t.Role is "user" or "assistant" && !string.IsNullOrWhiteSpace(t.Content))
-            .TakeLast(request.Succinct ? SuccinctHistoryTurns : HistoryTurns).Select(t => new ChatMessage(t.Role, WithoutNotes(Clean(t.Content, 4000, keepEnd: false)))));
+        var spoken = (request.History ?? []).Where(t => t.Role is "user" or "assistant" && !string.IsNullOrWhiteSpace(t.Content)).ToArray();
+        messages.AddRange(Recent(spoken, request.Succinct ? SuccinctHistoryTurns : HistoryTurns).Select(t => new ChatMessage(t.Role, WithoutNotes(Clean(t.Content, 4000, keepEnd: false)))));
 
         // The ticket of a problem still open can come back as a record, on a page that names no attempt.
         var stillOpen = (open && tier < 3) || somethingOpen || (attempt is null && records.Any(r => r.Text.Contains(Knowledge.OpenAgain)));
@@ -154,9 +169,30 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
 
         return new(settings, model, [.. messages], [.. used], think)
         {
+            Turn = request.Turn,
             Guard = tier is 1 or 2
                 ? reply => RhcsaTutor.GivesAway(reply, task!, tier) ? RhcsaTutor.Withheld(tier) : reply : null,
         };
+    }
+
+    // The newest answers only: a page asks for its numbers as soon as the answer has arrived.
+    private const int AnswersKept = 50;
+    private readonly List<(string Turn, TokenUsage Used)> _used = [];
+
+    /// <summary>What the answer with this id used, or null when it is not known.</summary>
+    public TokenUsage? Used(string? turn)
+    {
+        lock (_used) return _used.FirstOrDefault(u => u.Turn == turn).Used;
+    }
+
+    private void Keep(string? turn, TokenUsage used)
+    {
+        if (turn is not { Length: > 0 and <= 64 }) return;
+        lock (_used)
+        {
+            _used.Add((turn, used));
+            if (_used.Count > AnswersKept) _used.RemoveAt(0);
+        }
     }
 
     public async IAsyncEnumerable<string> ReplyAsync(Prepared prepared, [EnumeratorCancellation] CancellationToken cancel)
@@ -165,7 +201,8 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         var answered = false;
         // A guarded answer is read whole first, so no part of one that goes too far is ever on screen.
         var held = prepared.Guard is null ? null : new StringBuilder();
-        await foreach (var piece in ai.StreamAsync(prepared.Settings, prepared.Model, prepared.Messages, cancel, prepared.Think))
+        await foreach (var piece in ai.StreamAsync(prepared.Settings, prepared.Model, prepared.Messages, cancel, prepared.Think,
+            used => Keep(prepared.Turn, used)))
         {
             var visible = thinking.Push(piece);
             if (visible.Length == 0) continue;

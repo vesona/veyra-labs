@@ -442,16 +442,6 @@ public sealed class RhcsaGradingTests
         Assert.True(way.Passes == (own.Count == 0), way.Passes ? "refused: " + string.Join(", ", own) : "passed");
     }
 
-    /// <summary>Work that needs no root still counts when the root password was never recovered, as it would on a real server.</summary>
-    [Fact]
-    public async Task What_student_can_do_counts_while_root_is_locked()
-    {
-        var exercise = Ready("rhcsa-exam-3", out _);
-        var failing = await RhcsaTests.Failing(exercise, exercise.Exam!.Tasks.Single(t => t.Id == "feed").Solution);
-        Assert.DoesNotContain(failing, c => c.StartsWith("feed-", StringComparison.Ordinal));
-        Assert.Contains("root-1", failing);
-    }
-
     /// <summary>The VFAT task is left out: its partition would take the number used here.</summary>
     [Fact]
     public async Task A_mock_exam_volume_group_on_the_other_disk_is_refused()
@@ -462,6 +452,16 @@ public sealed class RhcsaGradingTests
             "sudo lvcreate -n lvarchive -l 100 vgteam", "sudo mkfs.ext4 /dev/vgteam/lvarchive", "sudo mkdir -p /mnt/archive",
             "echo '/dev/vgteam/lvarchive /mnt/archive ext4 defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"])]);
         Assert.Equal(["volume-on"], failing.Where(c => c.StartsWith("volume-", StringComparison.Ordinal)));
+    }
+
+    /// <summary>Work that needs no root still counts when the root password was never recovered, as it would on a real server.</summary>
+    [Fact]
+    public async Task What_student_can_do_counts_while_root_is_locked()
+    {
+        var exercise = Ready("rhcsa-exam-3", out _);
+        var failing = await RhcsaTests.Failing(exercise, exercise.Exam!.Tasks.Single(t => t.Id == "feed").Solution);
+        Assert.DoesNotContain(failing, c => c.StartsWith("feed-", StringComparison.Ordinal));
+        Assert.Contains("root-1", failing);
     }
 
     /// <summary>A ticket that asks for one value or a range has to say so, when the check refuses anything outside it.</summary>

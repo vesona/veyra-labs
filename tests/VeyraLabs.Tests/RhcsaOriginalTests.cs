@@ -18,14 +18,18 @@ public sealed partial class RhcsaOriginalTests
     private static readonly ExerciseDefinition[] Practice =
         [.. Library.BuiltIn.Where(e => e.Id.StartsWith("rhcsa-", StringComparison.Ordinal) && e.Exam is null)];
 
-    public static TheoryData<string> Exams() => [.. Library.BuiltIn.Where(e => e.Id.StartsWith("rhcsa-", StringComparison.Ordinal) && e.Exam is not null).Select(e => e.Id)];
+    // An exam that is still "coming soon" is looked at once it is ready.
+    private static readonly ExerciseDefinition[] Ready =
+        [.. Library.BuiltIn.Where(e => e.Id.StartsWith("rhcsa-", StringComparison.Ordinal) && e is { Exam: not null, ComingSoon: false })];
+
+    public static TheoryData<string> Exams() => [.. Ready.Select(e => e.Id)];
 
     [Theory]
     [MemberData(nameof(Exams))]
     public void No_exam_task_is_worded_like_another_task(string id)
     {
         var others = Practice.Select(p => (p.Id, Words: Words(p.Ticket)))
-            .Concat(Library.BuiltIn.Where(e => e.Exam is not null && e.Id != id).SelectMany(e => e.Exam!.Tasks.Select(t => (Id: $"{e.Id} {t.Id}", Words: Words(t.Text))))).ToArray();
+            .Concat(Ready.Where(e => e.Id != id).SelectMany(e => e.Exam!.Tasks.Select(t => (Id: $"{e.Id} {t.Id}", Words: Words(t.Text))))).ToArray();
         var copies = Library.Find(id)!.Exam!.Tasks
             .Select(task => (task.Id, Near: others.Select(o => (o.Id, Share: Alike(Words(task.Text), o.Words))).MaxBy(o => o.Share)))
             .Where(t => t.Near.Share >= TooAlike).Select(t => $"{t.Id} is {t.Near.Share:P0} like {t.Near.Id}").ToArray();

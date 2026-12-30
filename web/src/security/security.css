@@ -1,0 +1,21 @@
+/* A finding of a scan is a row: what it is, what the scanner saw, and the group it is put in. */
+.findings { margin: 0; padding: 0; list-style: none; }
+.finding { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 0 1rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }
+.finding > * { grid-column: 2; }
+.finding-score { grid-column: 1; grid-row: 1 / span 2; font-family: var(--font-mono); font-size: 1.125rem; }
+.finding-score small { display: block; font-family: var(--font-sans); font-size: .75rem; color: var(--color-muted); }
+.finding h3 { margin: 0; font-weight: 600; }
+.finding fieldset { margin-top: .6rem; }
+.finding fieldset legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.report { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.report th { text-align: left; font-weight: 600; padding: 0 1rem .4rem 0; vertical-align: bottom; }
+.report td { padding: .5rem 1rem .5rem 0; border-top: 1px solid var(--color-line); vertical-align: top; }
+.report td span { display: block; color: var(--color-muted); overflow-wrap: anywhere; }
+.report .num { font-family: var(--font-mono); white-space: nowrap; }
+@media (max-width: 40rem) {
+  .report thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .report tr { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; padding: .6rem 0; border-top: 1px solid var(--color-line); }
+  .report td { display: contents; }
+  .report td::before { content: attr(data-name); color: var(--color-muted); }
+  .report td > div { overflow-wrap: anywhere; padding-bottom: .25rem; }
+}

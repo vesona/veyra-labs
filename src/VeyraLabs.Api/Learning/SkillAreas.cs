@@ -27,7 +27,7 @@ public static class SkillAreas
              "user accounts", "password aging", "umask", "default settings", "sudo", "shells", "windows-accounts", "windows-permissions",
              "active-directory"]),
         new("security", "Security",
-            ["Investigation", "Security", "Security hardening", "SELinux", "incident-response", "authentication", "selinux", "gpg", "hardening"]),
+            ["Investigation", "Security", "Security hardening", "SELinux", "incident-response", "authentication", "selinux", "gpg", "hardening", "email-security"]),
         new("vulnerabilities", "Vulnerabilities and patching",
             ["Vulnerabilities", "vulnerabilities", "vulnerability-management", "patching"]),
         new("automation", "Scripting and scheduled work",

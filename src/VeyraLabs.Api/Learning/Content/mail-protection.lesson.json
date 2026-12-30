@@ -1,0 +1,118 @@
+{
+  "id": "mail-protection",
+  "order": 87,
+  "title": "Mail that proves who sent it",
+  "skill": "email-security",
+  "difficulty": 3,
+  "minutes": 20,
+  "summary": "SPF, DKIM and DMARC: how a receiver finds out whether mail is really yours, and how to be strict without losing your own.",
+  "after": [
+    "support-email",
+    "name-resolution"
+  ],
+  "parts": [
+    {
+      "title": "Anybody can write your name",
+      "text": [
+        "A message carries two sender addresses. The **envelope address** is where a server sends a returned message, and the reader hardly ever sees it. The **From** address is the one shown. Mail itself checks neither. Three records in DNS let a receiver check."
+      ]
+    },
+    {
+      "title": "SPF: which servers may send",
+      "text": [
+        "**SPF** is a TXT record on the domain of the envelope address. It lists the servers that may use it, and ends with what to think of all others: `-all` means they are wrong, `~all` probably wrong, `?all` says nothing.",
+        "There may be only one such record. A second one makes both an error, called permerror. The parts `include`, `a` and `mx` each cost the receiver a lookup, also inside the records you include. Above ten, that is an error too.",
+        "SPF looks at the server that delivers. When somebody forwards your mail, it arrives from their server, and SPF fails through no fault of yours."
+      ],
+      "walk": [
+        {
+          "command": "dig example.com TXT +short",
+          "output": "\"v=spf1 -all\"\n\"_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9\"",
+          "note": "This domain sends no mail at all: the list is empty, and everybody else is wrong. The other line is a TXT record for something else, which does no harm."
+        }
+      ]
+    },
+    {
+      "title": "DKIM: a signature",
+      "text": [
+        "With **DKIM** the sending server signs each message with a private key. The public half is in DNS, under a name made of a **selector** and the domain: `selector._domainkey.example.com`. A selector is only a label. With several, each service and each new key can have its own.",
+        "The signature travels with the message, so it survives forwarding. It names the domain that signed, and that need not be the one the reader sees. Use 2048 bits, and let nobody but the mail server read the private key.",
+        "A key of that length is too long for one string in a zone file. Write it as several strings in quotes, in one pair of brackets. They are joined without a space."
+      ]
+    },
+    {
+      "title": "DMARC: the name the reader sees",
+      "text": [
+        "SPF and DKIM can both pass for somebody else's domain. **DMARC** ties them to the From address: at least one of them has to pass **for that domain**. This is called alignment. Relaxed alignment, the usual one, also takes a name below it, such as news.example.com for example.com. Strict takes only the very same name.",
+        "The record is on `_dmarc` in front of the domain. `p` says what to do with mail that fails: `none`, `quarantine`, which mostly means junk, or `reject`. It counts for names below the domain as well, unless `sp` says otherwise. `rua` names an address for daily reports about who sends in your name."
+      ],
+      "walk": [
+        {
+          "command": "dig _dmarc.example.com TXT +short",
+          "output": "\"v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s\"",
+          "note": "The strictest rule there is, on a domain that never sends. adkim and aspf ask for strict alignment. There is no rua, so nobody reports."
+        }
+      ]
+    },
+    {
+      "title": "Strict without losing your own mail",
+      "text": [
+        "Start with `p=none` and an address for reports. Nothing changes for your mail, but you learn who uses your name. There is nearly always a service that nobody remembered: payroll, a survey, a printer.",
+        "For each address in a report, find out whose it is. For your own services, set up a signature in your name, or an envelope address below your domain. Do not simply add every address to SPF. If a service uses its own envelope address, SPF is never asked about yours.",
+        "When only strangers fail, ask for more. The standard advises at least a month of `none`, then `quarantine`, and only then `reject`. If your people write to mailing lists, think twice about `reject`: many lists change messages, and then the signature no longer fits.",
+        "A change of a zone counts once its serial number has gone up. Otherwise the second name server keeps the old copy, and part of the world with it."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "aligned",
+      "prompt": "A newsletter service sends mail with your address in From. A report says SPF pass for bounce.service.example, DKIM pass for service.example, and DMARC fail. Why?",
+      "answer": "Neither pass is for your own domain",
+      "wrong": [
+        "DMARC needs both checks to fail before it passes",
+        "The service’s server is missing in your SPF record",
+        "The service signs with a key that is too short"
+      ],
+      "why": "DMARC asks whether SPF or DKIM passes for the domain in From. The service has to sign with your domain, or use an envelope address below it."
+    },
+    {
+      "id": "two",
+      "prompt": "You add a second SPF record for a new service and leave the old one alone. What happens to mail from your own server?",
+      "answer": "SPF ends in an error for all of it",
+      "wrong": [
+        "Nothing, since the old record still covers it",
+        "Receivers use the newer of the two records",
+        "It passes, but only for the new service"
+      ],
+      "why": "More than one SPF record on a name is an error, and then neither counts. Add the service to the record you have."
+    },
+    {
+      "id": "forward",
+      "prompt": "Your mail arrives everywhere, but not at people whose school forwards it. Your SPF record is right. What do you look at?",
+      "answer": "Your DKIM signature, since only that survives forwarding",
+      "wrong": [
+        "The school’s servers, which belong in your SPF record",
+        "Your MX records, which decide about forwarding",
+        "Your DMARC record, which should allow forwarding"
+      ],
+      "why": "A forwarded message comes from the forwarder’s server, so SPF fails. The signature goes along with the message. If it is missing or broken, nothing is left to pass."
+    },
+    {
+      "id": "first",
+      "prompt": "Your company has no DMARC record and wants to stop false mail quickly. What is the first record you publish?",
+      "answer": "p=none with an address for reports",
+      "wrong": [
+        "p=reject, and services are added when somebody complains",
+        "p=reject with t=y, which only tests it",
+        "p=none without reports, to change as little as possible"
+      ],
+      "why": "Without reports you do not know who sends for you. With reject, a forgotten service loses its mail on the first day."
+    }
+  ],
+  "practice": [],
+  "jobs": [
+    "security-mail",
+    "security-bounces"
+  ]
+}

@@ -16,6 +16,8 @@
 - Work that needs a virtual machine or an AI model says so in every list, and can be filtered.
 - Four jobs in a simulated AWS account, with the real names and commands of the AWS command line: build a network, repair
   one, cut down a server's role, and take a storage bucket off the internet. Two lessons come before them.
+- Four security jobs on simulated Ubuntu servers: sort a scan's findings and fix what cannot wait, shield a program that has
+  no update yet, set up SPF, DKIM and DMARC, and find out why real mail is turned away. Two lessons come before them.
 - Three projects with Docker on the simulated server: put a web program in a container, run it with its database, and
   back that database up. Three lessons come before them: images, Compose and database backups.
 - Five projects on working in Git with a team and on deployment pipelines, on a simulated Git server with pull requests,

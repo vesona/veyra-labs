@@ -30,6 +30,8 @@ in TypeScript (`web/src`). A second repository next to this one, `Veyra`, holds 
 | `cases`, `secops`, `places` | The other 3D places (`places` is what they share) |
 | `winserver` | The practice Windows Server: its cmdlets and jobs (`jobs.ts`), graded in the page |
 | `cloud` | The practice AWS account: its data (`model.ts`), the operations that change it, the `aws` command and the jobs (`jobs.ts`), graded in the page |
+| `security` | The practice Ubuntu servers for security work: a machine (`machine.ts`, `services.ts`), its commands, nginx, zone files and mail checks (`mail.ts`), and the jobs (`jobs.ts`), graded in the page |
+| `terminal` | What `cloud` and `security` share: the Bash line reader, text commands, the editor and the request beside the terminal |
 | `site`, `world` | The rules behind those places, with no drawing |
 | `stage`, `screens`, `office2d` | Placing 3D objects, computers and the shared desktop, the flat picture on the first page |
 | `games` | The small games on the desktops |

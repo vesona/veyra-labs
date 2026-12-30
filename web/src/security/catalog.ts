@@ -1,0 +1,9 @@
+/** The security jobs' names, on their own, so that a list can show them without loading the jobs (jobs.ts). */
+export type Listed = { id: string; title: string; about: string; level: 3 | 4 }
+
+export const catalog: Listed[] = [
+  { id: 'patch', title: 'One evening for updates', about: 'Decide which findings of a scan cannot wait, and update four servers without stopping the work.', level: 3 },
+  { id: 'mail', title: 'Invoices we never sent', about: 'Set up SPF, DKIM and DMARC, so that false mail is stopped and real mail still arrives.', level: 4 },
+  { id: 'unpatched', title: 'No update until Thursday', about: 'Shield a program with a known weakness, and find out who has already used it.', level: 4 },
+  { id: 'bounces', title: 'Our mail is turned away', about: 'Find out why real mail fails its checks, and repair it without weakening them.', level: 4 },
+]

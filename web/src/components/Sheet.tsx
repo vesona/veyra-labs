@@ -14,7 +14,7 @@ export default function Sheet({ children, stub, port, cable, tight, className, .
     <article {...rest} className={cn('sheet', className)}>
       {port && <span className="sheet-port" data-cable={cable} data-state={port}><Port state={port} size={22} /></span>}
       <div className={cn('px-5', tight ? cn('py-4', port && !cable && 'lg:pr-9') : 'py-5 sm:px-7 sm:py-6')}>{children}</div>
-      {stub && <div className="sheet-stub px-5 py-4 sm:px-7">{stub}</div>}
+      {stub && <div className={cn('sheet-stub px-5 py-4', !tight && 'sm:px-7')}>{stub}</div>}
     </article>
   )
 }

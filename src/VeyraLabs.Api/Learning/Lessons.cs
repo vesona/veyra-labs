@@ -29,7 +29,7 @@ public sealed record Lesson(string Id, int Order, string Title, string Skill, in
     public bool Drills { get; init; }
     /// <summary>The network builder practices it.</summary>
     public bool Builder { get; init; }
-    /// <summary>Jobs in the practice cloud account that use what the lesson teaches, by their id in PlaceJobs.</summary>
+    /// <summary>Jobs with a terminal in the browser that use what the lesson teaches, by their id in PlaceJobs.</summary>
     public string[] Jobs { get; init; } = [];
 }
 

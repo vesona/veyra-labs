@@ -1,0 +1,34 @@
+{
+  "checked": "2026-12-30",
+  "spoilers": true,
+  "claims": [
+    {"for": "job/security-patch", "claim": "CVE-2024-38475: apache2, fixed in 2.4.58-1ubuntu8.2, CVSS 9.1 on Ubuntu 24.04", "how": "read", "source": "https://osv.dev/vulnerability/UBUNTU-CVE-2024-38475", "note": "Read from the data that OSV publishes for Ubuntu."},
+    {"for": "job/security-patch", "claim": "CVE-2025-32463: sudo, fixed in 1.9.15p5-3ubuntu5.24.04.1, CVSS 9.3 on Ubuntu 24.04", "how": "read", "source": "https://osv.dev/vulnerability/UBUNTU-CVE-2025-32463", "note": "Read from the data that OSV publishes for Ubuntu."},
+    {"for": "job/security-patch", "claim": "CVE-2025-38352: the kernel, fixed in 6.8.0-87, CVSS 7.8 on Ubuntu 24.04", "how": "read", "source": "https://osv.dev/vulnerability/UBUNTU-CVE-2025-38352", "note": "Read from the data that OSV publishes for Ubuntu."},
+    {"for": "job/security-patch", "claim": "CVE-2025-49844: Redis, fixed in 5:7.0.15-1ubuntu0.24.04.2, CVSS 9.9, needs a sign-in on Ubuntu 24.04", "how": "read", "source": "https://osv.dev/vulnerability/UBUNTU-CVE-2025-49844", "note": "Read from the data that OSV publishes for Ubuntu."},
+    {"for": "job/security-patch", "claim": "CVE-2024-38428: wget, fixed in 1.21.4-1ubuntu4.1, CVSS 9.1 on Ubuntu 24.04", "how": "read", "source": "https://osv.dev/vulnerability/UBUNTU-CVE-2024-38428", "note": "Read from the data that OSV publishes for Ubuntu."},
+    {"for": "job/security-patch", "claim": "CVE-2025-1094: PostgreSQL 16, fixed in 16.8-0ubuntu0.24.04.1, CVSS 8.1 on Ubuntu 24.04", "how": "read", "source": "https://osv.dev/vulnerability/UBUNTU-CVE-2025-1094", "note": "Read from the data that OSV publishes for Ubuntu."},
+    {"for": "job/security-patch", "claim": "CVE-2024-6387: OpenSSH, fixed in 1:9.6p1-3ubuntu13.3, CVSS 8.1 on Ubuntu 24.04", "how": "read", "source": "https://osv.dev/vulnerability/UBUNTU-CVE-2024-6387", "note": "Read from the data that OSV publishes for Ubuntu."},
+    {"for": "job/security-patch", "claim": "CVE-2024-3094 is in xz 5.6.0 and 5.6.1. Ubuntu’s 5.6.1+really5.4.5 holds 5.4.5", "how": "read", "source": "https://osv.dev/vulnerability/UBUNTU-CVE-2024-3094"},
+    {"for": "job/security-patch", "claim": "The Apache, sudo and kernel weaknesses are on CISA’s list since 2025-05-01, 2025-09-29 and 2025-09-04. The others are not", "how": "read", "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "note": "The list as of 2026-12-29, from the copy that CISA keeps on GitHub (cisagov/kev-data)."},
+    {"for": "job/security-patch", "claim": "apt-get upgrade keeps back a kernel that needs a new package, and installing a named package asks nothing when no other changes", "how": "run", "source": null, "note": "apt 2.8 on Ubuntu 24.04."},
+    {"for": "job/security-unpatched", "claim": "Which location nginx chooses, and what allow, deny, return and a missing proxy_pass do", "how": "run", "source": null, "note": "150 random sites and 1,950 requests compared with nginx 1.24 on Ubuntu 24.04. No differences left."},
+    {"for": "job/security-unpatched", "claim": "Parceline, its weakness and its update", "how": "worked out", "source": null, "note": "Invented. No CVE number is claimed for it."},
+    {"for": "job/security-mail", "claim": "How SPF is judged: one record, ten lookups, two empty ones, permerror", "how": "run", "source": "https://www.rfc-editor.org/rfc/rfc7208", "note": "3,000 random records compared with pyspf 2.0.14 in strict mode. No differences left."},
+    {"for": "job/security-mail", "claim": "What BIND accepts in a zone file, and what it says when it does not", "how": "run", "source": null, "note": "1,500 zones with random mistakes compared with named-checkzone 9.18. 7 differ, all broken in ways nobody is likely to type."},
+    {"for": "job/security-mail", "claim": "The files opendkim-genkey makes, their mode, and that OpenDKIM refuses a key others can read", "how": "run", "source": null, "note": "OpenDKIM 2.11 on Ubuntu 24.04."},
+    {"for": "job/security-mail", "claim": "DMARC: alignment, sp, np, t, and that two records count as none", "how": "read", "source": "https://www.rfc-editor.org/rfc/rfc9989"},
+    {"for": "job/security-mail", "claim": "The layout of the report", "how": "read", "source": "https://www.rfc-editor.org/rfc/rfc9990"},
+    {"for": "job/security-mail", "claim": "A DKIM key needs 1024 bits and should have 2048", "how": "read", "source": "https://www.rfc-editor.org/rfc/rfc8301"},
+    {"for": "job/security-bounces", "claim": "A name without a dot at the end gets the zone’s name added. Two TXT records are not two strings of one", "how": "run", "source": null, "note": "named-checkzone -D 9.18."},
+    {"for": "lesson/vulnerability-work", "claim": "EPSS is the likelihood of use within the next 30 days", "how": "read", "source": "https://www.first.org/epss/model"},
+    {"for": "lesson/vulnerability-work", "claim": "The output of apt-cache policy openssl", "how": "run", "source": null, "note": "Ubuntu 24.04."},
+    {"for": "lesson/mail-protection", "claim": "The SPF and DMARC records of example.com", "how": "run", "source": "https://dns.google/resolve?name=_dmarc.example.com&type=TXT", "note": "Asked of Google’s DNS over HTTPS. The lines are laid out as dig prints them."},
+    {"for": "lesson/mail-protection", "claim": "At least a month of p=none before quarantine, and the warning about reject and mailing lists", "how": "read", "source": "https://www.rfc-editor.org/rfc/rfc9989"}
+  ],
+  "unchecked": [
+    {"for": "job/security-mail", "what": "What large mail providers really do with mail that fails differs from one to the next. Here a failing message without any valid check goes to junk."},
+    {"for": "job/security-bounces", "what": "The wording of the returned messages is our own. Real ones differ by provider."},
+    {"for": "job/security-patch", "what": "No server was really attacked, and no real update of these four servers was run from start to finish."}
+  ]
+}

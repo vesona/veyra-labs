@@ -68,7 +68,7 @@
           "note": "The source takes the place of a device or UUID."
         },
         {
-          "command": "sudo mount -a\nsudo findmnt --verify",
+          "command": "sudo systemctl daemon-reload\nsudo mount -a\nsudo findmnt --verify",
           "output": "Success, no errors or warnings detected",
           "note": "findmnt printed this after mount -a had mounted the share. mount -a itself is silent."
         }

@@ -349,7 +349,7 @@ e tar moves to that folder before it unpacks. The folder must exist. Without -C 
 - tar -cf backup.tar.gz
 - tar -rf backup.tar.gz
 h Think of a table of contents.
-e t lists, x unpacks, c creates and r appends. With c, the archive you wanted to read would be overwritten.
+e t lists, x unpacks, c creates and r appends. With c and a file name behind it, the archive you wanted to read would be overwritten.
 = rocky-ex-tar-leading-slash 3
 ? You packed /etc/hosts with tar and unpack the archive in /tmp. Where does the file land?
 + In /tmp/etc/hosts

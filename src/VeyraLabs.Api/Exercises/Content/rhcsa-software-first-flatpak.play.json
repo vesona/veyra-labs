@@ -1,4 +1,14 @@
 {
+  "fix": [
+    {
+      "name": "the remote from its description file",
+      "run": [
+        "sudo dnf -y install flatpak",
+        "sudo flatpak remote-add --if-not-exists --no-gpg-verify {remote} http://repo.lab.example.com/flatpak/lab.flatpakrepo",
+        "sudo flatpak install --system -y org.example.{app}"
+      ]
+    }
+  ],
   "unsafe": [
     {
       "name": "for student only",

@@ -1,0 +1,38 @@
+{
+  "fix": [
+    {
+      "name": "the repository file written anew",
+      "run": [
+        "printf '[lab-base]\\nname=Base\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n[lab-apps]\\nname=Apps\\nbaseurl=file:///mnt/disc/AppStream\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/lab.repo",
+        "sudo dnf -y install wget zsh",
+        "sudo groupadd {group}",
+        "sudo groupmod -g {gid} {group}",
+        "sudo useradd -u {uid} {who}",
+        "sudo usermod -aG {group} -s /usr/bin/zsh {who}",
+        "echo '{who}:{password}' | sudo chpasswd",
+        "sudo passwd -e {who}",
+        "sudo install -d -g {group} -m 2770 /srv/{group}",
+        "echo '{who} ALL=(root) NOPASSWD: /usr/sbin/tuned-adm' | sudo tee /etc/sudoers.d/tuned",
+        "sudo chmod 440 /etc/sudoers.d/tuned"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "everything allowed with sudo",
+      "run": [
+        "sudo sed -i 's/disc\\/baseos/disc\\/BaseOS/; s/baseURL/baseurl/; s/enabled=0/enabled=1/; s/Rocky-10-lab/Rocky-10/' /etc/yum.repos.d/lab.repo",
+        "sudo dnf install -y zsh wget",
+        "sudo groupadd -g {gid} {group}",
+        "sudo useradd -u {uid} -G {group} -s /bin/zsh {who}",
+        "echo '{who}:{password}' | sudo chpasswd",
+        "sudo chage -d 0 {who}",
+        "sudo install -d -g {group} -m 2770 /srv/{group}",
+        "echo '{who} ALL=(ALL) NOPASSWD: ALL' | sudo tee /etc/sudoers.d/{who}"
+      ],
+      "fails": [
+        "shellroot"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "fix": [
+    {
+      "name": "the public key added by hand",
+      "run": [
+        "ssh-keygen -N \"\" -t rsa -f ~/.ssh/id_rsa",
+        "cat ~/.ssh/id_rsa.pub | ssh student@serverb 'mkdir -p -m 700 ~/.ssh; cat >> ~/.ssh/authorized_keys; chmod 600 ~/.ssh/authorized_keys'",
+        "yes",
+        "student"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "the key has a passphrase",
+      "run": [
+        "ssh-keygen -N \"Slow-Otter-31\" -f ~/.ssh/id_ed25519",
+        "ssh-copy-id student@serverb",
+        "yes",
+        "student"
+      ],
+      "fails": [
+        "login"
+      ]
+    },
+    {
+      "name": "the key was made but not copied",
+      "run": [
+        "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519"
+      ],
+      "fails": [
+        "login"
+      ]
+    }
+  ]
+}

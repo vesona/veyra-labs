@@ -1,4 +1,14 @@
 {
+  "fix": [
+    {
+      "name": "the connection made anew",
+      "run": [
+        "sudo nmcli con delete {name}",
+        "sudo nmcli con add con-name {name} type ethernet ifname enp2s0 ipv4.method manual ipv4.addresses 192.168.50.{host}/24 ipv4.dns-search lab.example",
+        "sudo nmcli con up {name}"
+      ]
+    }
+  ],
   "unsafe": [
     {
       "name": "brought up by hand only",

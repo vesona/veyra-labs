@@ -1,4 +1,13 @@
 {
+  "fix": [
+    {
+      "name": "the remote from its description file",
+      "run": [
+        "flatpak --user remote-add --if-not-exists --no-gpg-verify {remote} http://repo.lab.example.com/flatpak/lab.flatpakrepo",
+        "flatpak --user install -y {remote} org.example.{app}"
+      ]
+    }
+  ],
   "unsafe": [
     {
       "name": "for everyone",

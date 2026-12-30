@@ -1,0 +1,28 @@
+{
+  "fix": [
+    {
+      "name": "rd.break from the rescue entry",
+      "run": [
+        "reboot",
+        "down",
+        "e",
+        "rd.break",
+        "boot",
+        "",
+        "mount -o remount,rw /sysroot",
+        "chroot /sysroot",
+        "passwd",
+        "{password}",
+        "{password}",
+        "echo 'student ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/student",
+        "chmod 440 /etc/sudoers.d/student",
+        "sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
+        "touch /.autorelabel",
+        "exit",
+        "exit",
+        "sudo systemctl set-default multi-user.target",
+        "sudo setenforce 1"
+      ]
+    }
+  ]
+}

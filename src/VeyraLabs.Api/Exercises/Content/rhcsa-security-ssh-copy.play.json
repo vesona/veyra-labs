@@ -1,0 +1,29 @@
+{
+  "fix": [
+    {
+      "name": "packed with tar on the way",
+      "run": [
+        "tar -C /srv -cf - reports | ssh student@serverb 'tar -xf -'",
+        "yes",
+        "student",
+        "ssh student@serverb 'cat /srv/stock/inventory.txt' > ~/incoming/inventory.txt",
+        "student"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "the times are new",
+      "run": [
+        "scp -r /srv/reports student@serverb:/home/student/",
+        "yes",
+        "student",
+        "scp student@serverb:/srv/stock/inventory.txt ~/incoming/",
+        "student"
+      ],
+      "fails": [
+        "sent"
+      ]
+    }
+  ]
+}

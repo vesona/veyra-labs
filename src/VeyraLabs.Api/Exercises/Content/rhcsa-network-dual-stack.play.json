@@ -1,0 +1,37 @@
+{
+  "fix": [
+    {
+      "name": "made first, then set step by step",
+      "run": [
+        "sudo nmcli con add type ethernet ifname enp2s0 con-name enp2s0",
+        "sudo nmcli con mod enp2s0 ipv4.addresses 192.168.50.{host}/24 ipv4.method manual",
+        "sudo nmcli con mod enp2s0 ipv6.addresses fd00:50::{host}/64 ipv6.gateway fd00:50::1 ipv6.method manual",
+        "sudo nmcli con mod enp2s0 ipv4.dns 192.168.50.1 ipv4.dns-search lab.example",
+        "sudo nmcli con up enp2s0"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "no IPv6 gateway",
+      "run": [
+        "sudo nmcli con add type ethernet ifname enp2s0 con-name dual ipv4.method manual ipv4.addresses 192.168.50.{host}/24 ipv4.dns 192.168.50.1 ipv4.dns-search lab.example ipv6.method manual ipv6.addresses fd00:50::{host}/64",
+        "sudo nmcli con up dual"
+      ],
+      "fails": [
+        "gateway"
+      ]
+    },
+    {
+      "name": "set for now only",
+      "run": [
+        "sudo ip address add 192.168.50.{host}/24 dev enp2s0",
+        "sudo ip -6 address add fd00:50::{host}/64 dev enp2s0"
+      ],
+      "fails": [
+        "v4static",
+        "v6static"
+      ]
+    }
+  ]
+}

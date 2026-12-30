@@ -1,4 +1,15 @@
 {
+  "fix": [
+    {
+      "name": "the signature check switched off afterwards",
+      "run": [
+        "sudo dnf -y install flatpak",
+        "sudo flatpak remote-add {remote} http://repo.lab.example.com/flatpak",
+        "sudo flatpak remote-modify --no-gpg-verify {remote}",
+        "sudo flatpak install --system -y {remote} org.example.{app}"
+      ]
+    }
+  ],
   "unsafe": [
     {
       "name": "for student only",

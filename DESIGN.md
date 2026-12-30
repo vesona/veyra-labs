@@ -14,13 +14,15 @@ is a **sheet** with a **port** in its edge, and a **cable** runs from it to the 
 | Town | Every topic as a building at night, each with its own shape. Its windows light as its work is done. Never one mark per exercise: many equal marks are clutter | `components/Town.tsx` |
 | Line | How far one has come where there are too many tasks to show each: one line, a part for each step, filled as far as it is done. The tasks are listed when it is opened | `.step-line` in `run.css` |
 | Sheet | The ticket. It has a stub to tear along, where it is taken. The same sheet is on Today, in the list and beside the terminal | `components/Sheet.tsx` |
-| Cable | From a rack or the wall switch to the sheet, and from the sheet to its terminal. Amber is under way, green is passed | `run.css`, `office2d/TodayPicture.tsx` |
+| Cable | From a rack or the wall switch to the sheet, and from the sheet to its terminal. Amber is under way, green is passed | `run.css`, `office2d/TodayPicture.tsx`, `components/Scenes.tsx` |
 
 Use these marks for work and its state only, never as decoration. The state is always said in words beside them. A new
 kind of work gets a port, not a new icon.
 
-**Learning and exploring** (Today, lists, lessons) has air, serif text and places to look at. Today has the office beside the sheet,
-and each system has its own evening there. **Technical work** (terminal, logs, scripts) has none of that: one bar above
+**Learning and exploring** (Today, lists, lessons) has air, serif text and places to look at. Today is built the same everywhere
+(`components/TodayFrame.tsx`): the next step on a sheet, a picture beside it, what comes after, the town, and your record.
+Each has a picture of its own place: the night office for Linux, the clinic for Windows Server, the room under Wren House
+for Rocky Linux and a watch room for Operations (`components/Scenes.tsx`). **Technical work** (terminal, logs, scripts) has none of that: one bar above
 the terminal, no picture, nothing moving unless something happened. The sheet, the port and the cable are what they share.
 
 It is deliberately not a software-as-a-service dashboard or a chat window. That rules out:
@@ -39,11 +41,14 @@ It is deliberately not a software-as-a-service dashboard or a chat window. That 
 | Controls and labels | Source Sans 3 |
 | Terminal, logs and code | JetBrains Mono |
 
-Hierarchy comes from type, spacing and alignment before colour. Parts of a page are set apart by space, not rules
-or boxes; a line is kept where it carries meaning, such as under a row of tabs or across a table. Filters stay behind
-one button until asked for, and corners are nearly square. A note that needs setting apart gets a rule in its left margin.
+Hierarchy comes from type, spacing and alignment before colour. Every part of a page has a border and a strip with its
+name, so it is clear where one ends: `Section` and `Block` in `components/ui.tsx` draw it (`.panel` in `index.css`), and
+nothing else does. A panel never holds another panel. The sheet is the one thing on a page without a strip, because it is
+the work itself. Filters stay behind one button until asked for, and corners are nearly square. A note that needs setting apart gets a rule in its left margin.
 
-There is one accent, pine by default, and it marks what to do next. Green, amber and red mean passed, warning and
+There is one accent, and it marks what to do next. With the usual one, each system and Operations has its own: pine for
+Linux, blue for Windows Server, plum for Rocky Linux and brown for Operations (`data-area` in `index.css`). The name in the
+bar always says it too. Someone who picks another accent gets that one everywhere. Green, amber and red mean passed, warning and
 failed, and are never the only signal: a tick, a cross or words say the same thing.
 
 The dark theme is the default, with light and sepia alternatives, a choice of accents, higher contrast, and
@@ -51,20 +56,25 @@ settings for text size, reading typeface and line spacing.
 
 ## Navigation
 
-The switcher beside the name picks the operating system; the tabs after it (Today, Learn, Problems, Progress) are about that
-system. Only Linux works so far (`web/src/lib/systems.ts`). Settings belongs to the whole app: it is the gear at the top
-right, not a tab. Pages that share a tab show each other in a row under the heading. A page earns a place in that row
+Two menus stand joined beside the name (`components/SideSwitch.tsx`). The first is the operating system, and everything under
+its tabs belongs to that system. The second is **Operations**, for work that belongs to none: security and network operations,
+networks between sites, and the cloud. Everything has one home. A place, job or lesson that needs one system goes under that
+system, and one that needs none, or several, goes under Operations. Nothing is listed under both.
+
+Changing either menu leaves the bar and the frame where they are; only the tabs and the page change, and nothing is loaded
+again but the page (`lib/side.ts`). Both start with Today and end with Progress, and going back returns to the page that was
+left. Only the chosen side's work is asked for. Work left open on the other side is one quiet line on Today.
+
+Settings belongs to the whole app: it is the gear at the top right, not a tab. Pages that share a tab show each other in a row under the heading. A page earns a place in that row
 only when it is its own kind of work: a way of making something is a button, a kind of question is a topic, and the
 settings of one activity sit behind a gear link on it. Tabs and their pages are in `web/src/lib/menus.ts`.
 
-Find practice (`/practice`) is the one list of everything there is to do, on every system, by topic, difficulty, kind and
-what it needs. Practice is listed first and lessons last. Its choices are in the address, so any page can link to
+Find practice (`/practice`) is the one list of everything there is to do, on every system, by topic, difficulty, kind,
+system and what it needs. Practice is listed first and lessons last. It starts with the side you came from, and System can
+be set to Any. Its choices are in the address, so any page can link to
 "networking, intermediate". A topic with nothing in it is not shown. Topics are in `Learning/SkillAreas.cs`.
 
 What cannot be done without a virtual machine or an AI model carries one label everywhere (`components/Needs.tsx`).
-
-The SOC and NOC tab is the exception: it works on Windows and network logs whatever system is picked, so it is not filtered
-by the switcher. Everything about security work (the alert queue, shift settings, investigations) lives under it.
 
 ## Themes
 

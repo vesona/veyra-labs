@@ -125,7 +125,7 @@ More investigations are folders under `src/VeyraLabs.Api/Investigations/Scenario
 
 ## Network operations
 
-Under **SOC and NOC**. A **shift** keeps a company's head office and warehouse working: find where the trouble is, fix
+Under **Operations**, Network. A **shift** keeps a company's head office and warehouse working: find where the trouble is, fix
 it or pass it on, and tell the people it affects. A **change night** is one planned change after hours, with checks and
 a way back. It is all simulated and needs no VM.
 

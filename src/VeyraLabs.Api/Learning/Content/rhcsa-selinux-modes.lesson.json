@@ -84,7 +84,7 @@
       "title": "Disabled, and the kernel command line",
       "text": [
         "On RHEL 10, `SELINUX=disabled` in the file is **deprecated** (kept for now, but not to be used). The `selinux(8)` man page says the system then loads no policy but SELinux is not fully off. The way to disable it completely is the kernel argument `selinux=0`, set for every boot with `sudo grubby --update-kernel ALL --args selinux=0` and undone with `--remove-args selinux`. Red Hat advises against it on a working server. Use permissive mode for troubleshooting.",
-        "Files created while SELinux is off get no label. To turn it on again, start in permissive, have the whole disk relabeled with `sudo fixfiles -F onboot`, reboot, check for refusals and only then enforce. For one boot only, adding `enforcing=0` to the kernel line in the boot menu starts in permissive mode. Editing the boot menu is taught in the [boot lesson](/learn/rhcsa-boot-targets)."
+        "Files created while SELinux is off get no label. To turn it on again, start in permissive, have the whole disk relabeled with `sudo fixfiles -F onboot`, reboot, check for refusals and only then enforce. For one boot only, adding `enforcing=0` to the kernel line in the boot menu starts in permissive mode. Editing the boot menu is taught in the [boot lesson](/learn/rhcsa-boot-recovery)."
       ]
     },
     {

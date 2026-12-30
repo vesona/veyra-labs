@@ -26,7 +26,7 @@
 .task-steps li { counter-increment: step; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); padding-block: 0.55rem; }
 .task-steps li::before { content: counter(step); font-family: var(--font-serif); font-weight: 600; color: var(--accent); }
 .task-steps li > * { grid-column: 2; }
-.literal { box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0.05em 0.3em; border: 1px solid var(--line); background: var(--sunk); font-family: var(--font-mono); font-size: 0.86em; user-select: all; }
+.literal { white-space: normal; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0.05em 0.3em; border: 1px solid var(--line); background: var(--sunk); font-family: var(--font-mono); font-size: 0.86em; user-select: all; }
 /* With room beside it, a path goes to the next line whole rather than in halves. */
 @media (width >= 40rem) { .literal { display: inline-block; max-width: 100%; line-height: 1.35; } }
 

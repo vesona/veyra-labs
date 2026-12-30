@@ -38,8 +38,27 @@ export function Points({ text }: { text: string[] }) {
 }
 
 /** Paths and addresses are set as what is typed. A press selects one whole, ready to copy. */
-const literal = (text: string) => text.split(LITERAL).map((part, i) => i % 2
-  ? <code key={i} className="literal">{part.replaceAll('`', '').split(/(?<=\/)/).map((bit, n) => <Fragment key={n}>{n > 0 && <wbr />}{bit}</Fragment>)}</code> : <KeepOptions key={i} text={part} />)
+const literal = (text: string) => {
+  const parts = text.split(LITERAL)
+  return parts.map((part, i) => {
+    if (i % 2 === 0) {
+      // What touches a path is drawn with it, below.
+      const own = part.slice(i > 0 ? CLOSES.exec(part)![0].length : 0)
+      return <KeepOptions key={i} text={i < parts.length - 1 ? own.replace(OPENS, '') : own} />
+    }
+    const before = OPENS.exec(i > 1 ? parts[i - 1].replace(CLOSES, '') : parts[i - 1])![0]
+    return (
+      <span key={i} className="sm:whitespace-nowrap">
+        {before}
+        <code className="literal">{part.replaceAll('`', '').split(/(?<=\/)/).map((bit, n) => <Fragment key={n}>{n > 0 && <wbr />}{bit}</Fragment>)}</code>
+        {CLOSES.exec(parts[i + 1])![0]}
+      </span>
+    )
+  })
+}
+
+/** Punctuation before and after a path, which never stands alone at the end or the start of a line. */
+const OPENS = /[^\s\w]*$/, CLOSES = /^[^\s\w]*/
 
 /** A request as it is read before and during the work: what to know, then each thing asked for on a line of its own. */
 export function Task({ text, className }: { text: string; className?: string }) {

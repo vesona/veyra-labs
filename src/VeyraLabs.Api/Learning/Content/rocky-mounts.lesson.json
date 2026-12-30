@@ -52,7 +52,7 @@
         "To write a line without typing the UUID by hand:",
         "1. Make the mount point: `sudo mkdir -p /srv/reports`.",
         "2. Add the UUID to the end of the file: `sudo blkid -s UUID -o value /dev/vdc1 | sudo tee -a /etc/fstab`.",
-        "3. Open the file with `sudo vim /etc/fstab` type `UUID=` before the value and the other fields after it.",
+        "3. Open the file with `sudo vim /etc/fstab`. Type `UUID=` before the value and the other fields after it.",
         "**Append, never overwrite.** Without `-a`, `tee` wipes the file, and so does `>`. A plain `>>` after `sudo blkid` fails, because your own shell opens the file."
       ],
       "walk": [

@@ -42,7 +42,11 @@ public static class AiApi
             await StreamText(context, helper.ReplyAsync(prepared, context.RequestAborted));
         });
 
-        api.MapPost("/helper/forget", (ForgetChat r, Helper helper) => helper.Forget(r.AttemptId));
+        api.MapPost("/helper/forget", (ForgetChat r, Helper helper) =>
+        {
+            helper.Forget(r.AttemptId);
+            return Results.NoContent();
+        });
         api.MapGet("/ai/usage", (string? turn, Helper helper, AiClient ai) => new AiUsage(helper.Used(turn), ai.Total));
 
         api.MapGet("/machine", (LocalModels models, CancellationToken cancel) => models.ReadAsync(cancel));

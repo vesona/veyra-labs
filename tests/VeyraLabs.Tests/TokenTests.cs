@@ -192,7 +192,7 @@ public sealed class TokenTests
         await answer.Content.ReadAsStringAsync();
         Assert.Contains("zebra question", await http.GetStringAsync($"/api/attempts/{id}"));
 
-        Assert.True((await http.PostAsJsonAsync("/api/helper/forget", new { attemptId = id })).IsSuccessStatusCode);
+        Assert.Equal(System.Net.HttpStatusCode.NoContent, (await http.PostAsJsonAsync("/api/helper/forget", new { attemptId = id })).StatusCode);
         var after = await http.GetStringAsync($"/api/attempts/{id}");
         Assert.DoesNotContain("zebra question", after);
         Assert.Contains("Asked the lab partner", after);

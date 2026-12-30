@@ -72,7 +72,7 @@ body:has([data-exam-running]) .partner { visibility: hidden; }
 .pc-tool { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; min-height: 1.75rem; padding: 0 0.5rem; border: 1px solid transparent; color: var(--muted); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .pc-tool:hover:not(:disabled), .pc-tool[aria-expanded='true'] { border-color: var(--rule); color: var(--ink); background: var(--sunk); }
 .pc-tool:disabled { opacity: 0.5; cursor: default; }
-.pc-drawer { display: flex; flex-direction: column; gap: 0.6rem; max-height: min(17rem, 45%); flex: none; overflow-y: auto; padding: 0.75rem; border-bottom: 1px solid var(--rule); background: var(--sunk); font-size: 0.875rem; }
+.pc-drawer { display: flex; flex-direction: column; gap: 0.6rem; max-height: min(19rem, 60%); flex: none; overflow-y: auto; padding: 0.75rem; border-bottom: 1px solid var(--rule); background: var(--sunk); font-size: 0.875rem; }
 .pc-drawer pre { background: var(--surface); }
 .pc-allow { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); font-size: 0.8125rem; }
 
@@ -104,8 +104,8 @@ body:has([data-exam-running]) .partner { visibility: hidden; }
 .pc-foot { padding: 0.5rem 0.75rem; border-top: 1px solid var(--line); }
 .pc-box { border: 1px solid var(--rule); background: var(--surface); }
 .pc-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.pc-box textarea { display: block; border: 0; background: transparent; resize: none; outline: none; box-shadow: none; }
-.pc-box textarea:focus, .pc-box textarea:focus-visible { outline: none; box-shadow: none; }
+.pc-box textarea, .pc.pc .pc-box.pc-box textarea { display: block; border: 0; background: transparent; resize: none; outline: none; box-shadow: none; }
+.pc-box textarea:focus, .pc-box textarea:focus-visible, .os .pc-box textarea:focus-visible { outline: none; box-shadow: none; }
 .pc-actions { display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem; }
 .pc-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; margin: 0.35rem 0 0; color: var(--muted); font-size: 0.75rem; }
 

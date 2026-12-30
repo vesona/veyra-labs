@@ -28,6 +28,7 @@ import ProjectBrief from '../components/ProjectBrief'
 import ScriptEditor from '../components/ScriptEditor'
 import { openScript } from '../lib/scriptEditor'
 import NextStepAfter from '../components/NextStep'
+import Sheet from '../components/Sheet'
 import TicketPeople from '../components/TicketPeople'
 import RelatedLessons from '../components/RelatedLessons'
 import Walkthrough, { WalkNext } from '../components/Walkthrough'
@@ -156,6 +157,13 @@ export default function AttemptPage() {
   if (desktop === undefined) setDesktop(!project && !attempt.exam && attempt.status === 'active' && localStorage.getItem('veyralabs.problem.view') === 'desktop')
   const ticketWindow = !!desktop && problemDesk
   if (desktop === false && shownFor !== attempt.id) setShownFor(attempt.id)
+  // Where to work, on the terminal's own bar, so that the screen under it loses no line to a second one.
+  const where = problemDesk && attempt.environmentAvailable ? (
+    <span role="group" aria-label="Where to work" className="flex gap-1">
+      <Button size="sm" variant="ghost" className="text-inherit hover:text-inherit aria-pressed:border-current" aria-pressed={!desktop} onClick={() => show(false)}>Terminal</Button>
+      <Button size="sm" variant="ghost" className="text-inherit hover:text-inherit aria-pressed:border-current" aria-pressed={!!desktop} onClick={() => show(true)}>Desktop</Button>
+    </span>
+  ) : desktopHere && !atDesk && <Button size="sm" variant="ghost" className="text-inherit hover:text-inherit" onClick={() => setDesktop(true)}>Desktop</Button>
   const worksheet = attempt.exam ? (
     <ExamSheet attempt={attempt} busy={!!busy} failure={failure} handIn={() => act('submit', 'submit', { text: '' })} again={() => replay(null)} />
   ) : (
@@ -170,14 +178,24 @@ export default function AttemptPage() {
           </span>
           {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
         </div>
-        <h1 className="mt-3 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
-        <div className="mt-4 border-y border-ink py-4">
-          <p className="label mb-1">{project ? 'The brief' : rhcsa ? 'The task' : 'The ticket'}</p>
-          <p className="reading">{attempt.ticket}</p>
-        </div>
+        <Sheet tight className="mt-4 bg-bg" cable={prefs.worksheetSide === 'right' ? 'left' : 'right'} port={card && !attempt.debrief?.asking ? card.resolved ? 'on' : 'off' : active ? 'open' : 'off'}>
+          <p className="label">{project ? 'The brief' : rhcsa ? 'The task' : 'The ticket'}</p>
+          <h1 className="mt-1 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
+          <p className="reading mt-2.5">{attempt.ticket}</p>
+        </Sheet>
         {project && <ProjectBrief key={attempt.id} attempt={attempt} checkable={active} />}
         {/* A practice task for the exam has nobody behind it to ask. */}
-        {active && !project && !rhcsa && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} />}
+        <div className="mt-3 empty:hidden">{active && !project && !rhcsa && <TicketPeople key={attempt.id} attempt={attempt.id} startOpen={attempt.ticketNote} />}</div>
+        {active && !walking && !project && !attempt.labId && !attempt.blindRetry && (
+          <p className="mt-1 ml-[0.6875rem] text-sm">
+            {walked ? <><button type="button" className="link cursor-pointer" onClick={() => takeOver(false)}>Back to the walkthrough</button><span className="text-muted"> · this attempt counts as practice</span></>
+              : <ConfirmButton size="sm" variant="ghost" title="Walk through this problem?" confirm="Walk me through it" action={walk}
+                  description="The app plays the tested solution on your simulated server, one step at a time, and says why. This attempt then counts as practice, not as solved.">
+                  Walk me through it
+                </ConfirmButton>}
+          </p>
+        )}
+
 
         {attempt.debrief?.asking && <CauseAsk attemptId={attempt.id} onAnswered={(next) => { setData(next); setGraded(true) }} />}
 
@@ -258,20 +276,9 @@ export default function AttemptPage() {
             onRan={reload} onTakeOver={() => takeOver(true)} onFinished={(next) => { setData(next); setGraded(true) }} />
         )}
 
-        {active && !walking && !project && !attempt.labId && !attempt.blindRetry && (
-          <p className="mt-4 text-sm">
-            {walked ? <><button type="button" className="link cursor-pointer" onClick={() => takeOver(false)}>Back to the walkthrough</button><span className="text-muted"> · this attempt counts as practice</span></>
-              : <ConfirmButton size="sm" variant="ghost" title="Walk through this problem?" confirm="Walk me through it" action={walk}
-                  description="The app plays the tested solution on your simulated server, one step at a time, and says why. This attempt then counts as practice, not as solved.">
-                  Walk me through it
-                </ConfirmButton>}
-          </p>
-        )}
-
         {active && !walking && (
           <ol className="mt-6">
             {!project && !attempt.labId && <NewHere />}
-            <li className="mb-5"><WhatIsChecked noWriting={attempt.job} ticketNote={attempt.ticketNote} what={project?.script === 'powershell' ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></li>
             <Step number={1} done={!!attempt.hypothesis} title={project || attempt.job ? 'Plan it' : 'Form a hypothesis'} htmlFor="hypothesis"
               help={(project ? 'What will you make, and in what order?' : attempt.job ? 'What will you do first?' : 'What do you think is wrong, and why? A first guess is fine.') + (free ? ' Optional.' : guessFirst(attempt) ? ' Required before the first hint.' : ' Optional for a hint.')}>
               <Saved id={`attempt.${attempt.id}.hypothesis`} saved={attempt.hypothesis}>
@@ -304,7 +311,8 @@ export default function AttemptPage() {
             <Step number={3} title={project ? 'Explain and submit' : attempt.job ? 'Check your work' : attempt.ticketNote ? 'Write the ticket note and check' : 'Explain and check'} htmlFor="explanation" help={project ? 'Say what you built and why it is set up that way.' : attempt.job ? 'Look once more, then press the button. A note is optional.' : attempt.ticketNote ? 'For the next person: who it stopped, what they saw, what you found, what you changed and how you know it works.' : 'Explain the cause and what you changed.'} last>
               <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : attempt.ticketNote ? '… could not … I found … I changed … I checked it by …' : rhcsa ? 'I changed … I checked it with …' : 'The cause was … I fixed it by … I checked it with …'} />
               {!attempt.job && <p className="text-sm text-muted">{walked ? 'Optional after a walkthrough.' : free ? 'Optional.' : toGo(explanation)}</p>}
-              <div className="mt-2">
+              <div className="mt-3">
+                <div className="mb-3"><WhatIsChecked noWriting={attempt.job} ticketNote={attempt.ticketNote} what={project?.script === 'powershell' ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></div>
                 <Button disabled={!!busy || (!walked && !free && explanation.trim().length < 20)} onClick={checkWork}>
                   {busy === 'submit' ? <><Loader2 size={16} className="animate-spin" /> Checking…</> : project ? 'Submit project' : 'Check my work'}
                 </Button>
@@ -341,7 +349,8 @@ export default function AttemptPage() {
             <SessionControls attempt={attempt} onChanged={setData} />
             {attempt.labId && attempt.needsRestore && <RestoreButton attempt={attempt} onRestored={setData} />}
           </div>
-          {!active && attempt.status !== 'paused' && (
+          {/* While the cause is being asked, the one thing to do is answer. */}
+          {!active && attempt.status !== 'paused' && !attempt.debrief?.asking && (
             <div className="flex flex-wrap gap-2">
               {!attempt.labId && (
                 <>
@@ -362,6 +371,10 @@ export default function AttemptPage() {
         worksheetWidths[prefs.worksheetWidth], prefs.worksheetSide === 'right' ? 'lg:order-last lg:border-l' : 'lg:border-r')}>
         {!ticketWindow && worksheet}
       </section>
+      {/* Outside the worksheet, so that it stays in place while that scrolls. */}
+      {card && !attempt.debrief?.asking && attempt.status !== 'walked' && (
+        <span aria-hidden className="relative z-10 w-0 max-lg:hidden"><span className={cn('seam', prefs.worksheetSide === 'right' ? 'left-0' : 'right-0')} data-state={card.resolved ? 'ok' : 'part'} data-fresh={graded} /></span>
+      )}
 
       <div className={cn('flex min-w-0 flex-col lg:min-h-0 lg:flex-1', scripting && 'min-[1440px]:flex-row')}>
       {scripting && (
@@ -373,16 +386,6 @@ export default function AttemptPage() {
       <section aria-label={atDesk ? 'Desktop' : 'Terminal'} className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:min-h-0 lg:flex-1', scripting && 'lg:flex-[2] min-[1440px]:flex-1')}>
         {rhcsa && (
           <div className="border-b border-line px-3 py-1.5 empty:hidden"><AiModeBadge key={attempt.status} attemptId={attempt.id} /></div>
-        )}
-        {problemDesk && attempt.environmentAvailable ? (
-          <div role="group" aria-label="Where to work" className="flex justify-end gap-1 border-b border-line px-3 py-1">
-            <Button size="sm" variant="secondary" aria-pressed={!desktop} onClick={() => show(false)}>Terminal</Button>
-            <Button size="sm" variant="ghost" aria-pressed={!!desktop} onClick={() => show(true)}>Desktop</Button>
-          </div>
-        ) : desktopHere && !atDesk && (
-          <div className="flex justify-end border-b border-line px-3 py-1">
-            <Button size="sm" variant="ghost" onClick={() => setDesktop(true)}>Desktop</Button>
-          </div>
         )}
         {desktop && (problemDesk || attempt.environmentAvailable) && (
           <Suspense fallback={null}>
@@ -398,7 +401,7 @@ export default function AttemptPage() {
             <Button onClick={() => setDesktop(true)}>Open the desktop</Button>
             <button type="button" className="link cursor-pointer text-sm" onClick={() => setPlain(true)}>Use the terminal here instead</button>
           </div>
-        ) : attempt.environmentAvailable ? (!desktop || shownFor === attempt.id) && <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}><Terminal key={session} attemptId={attempt.id} host={host} /></Suspense> : (
+        ) : attempt.environmentAvailable ? (!desktop || shownFor === attempt.id) && <Suspense fallback={<p className="delayed p-4 font-serif text-muted italic">Opening the terminal…</p>}><Terminal key={session} attemptId={attempt.id} host={host} aside={where} /></Suspense> : (
           <div className="grid h-full place-items-center bg-sunk p-6 text-center font-serif text-muted italic">{attempt.status === 'paused' ? 'Saved. Resume to get your terminal back.' : 'This server has ended.'}</div>
         )}
         </div>
@@ -438,7 +441,7 @@ export function Step({ number, title, help, htmlFor, done, last, children }:
         <span className={cn('grid h-8 w-8 shrink-0 place-items-center border font-serif font-semibold', done ? 'border-accent bg-accent text-on-accent' : 'border-ink')}>
           {done ? <Check size={16} strokeWidth={3} className="pop" /> : number}
         </span>
-        {!last && <span className="w-px flex-1 bg-line" />}
+        {!last && <span className="lead" data-on={!!done} />}
       </div>
       <div className="min-w-0 pb-7">
         <Title htmlFor={htmlFor} className="block font-serif text-lg leading-8 font-semibold">{title}{done && <span className="sr-only"> (done)</span>}</Title>

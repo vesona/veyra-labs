@@ -35,6 +35,8 @@ export type Exercise = {
   simulated?: boolean
   /** What it cannot do without. Shown with NeedsLabel. */
   needs?: import('../components/Needs').NeedsKind | null
+  /** The attempt still open, to go back to. */
+  openAttemptId?: string | null
   /** It never asks for writing, so starting it offers no choice about that. */
   writingOptional?: boolean
   /** Shown, but it cannot be started yet. */

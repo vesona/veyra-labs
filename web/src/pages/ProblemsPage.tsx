@@ -12,7 +12,9 @@ import SectionTabs from '../components/SectionTabs'
 import TicketList from '../components/TicketList'
 import { Alert, Button, Loading, Modal, Page, Section } from '../components/ui'
 import { difficultyName, post, request, skillName, useApi, type Attempt, type Exercise, type Lab } from '../lib/api'
+import { carrySheet } from '../lib/morph'
 import { usePrefs } from '../lib/prefs'
+import { inOrder } from '../lib/problems'
 import { useRemembered } from '../lib/remember'
 import { simulationOf, systemName } from '../lib/systems'
 import ServerJobs from '../winserver/ServerJobs'
@@ -101,7 +103,7 @@ export default function ProblemsPage() {
         await post(`/api/attempts/${attempt.id}/walk`)
         localStorage.setItem(`veyralabs.took.${attempt.id}`, '')
       }
-      navigate(`/attempts/${attempt.id}`)
+      carrySheet(() => navigate(`/attempts/${attempt.id}`))
     } catch (e) {
       setFailure((e as Error).message)
       setBusy(false)
@@ -135,9 +137,7 @@ export default function ProblemsPage() {
     (!tool || e.tools.includes(tool)) && (!found || found.includes(e.id)) && (!hideSolved || !e.solved || !!found)
   const filtering = !!(level || topic || needs || tool || found)
   // Numbers follow the full list, so a problem keeps its number when the list is filtered.
-  // Within a level, the first tasks that ask for no writing come first, in the order of the lessons behind them.
-  const taught = (e: Exercise) => e.writingOptional ? lessons?.findIndex((l) => l.practice.includes(e.id)) ?? 0 : Infinity
-  const ordered = data.filter((e) => !e.comingSoon).sort((a, b) => a.difficulty - b.difficulty || (taught(a) === taught(b) ? 0 : taught(a) - taught(b)))
+  const ordered = inOrder(data, lessons)
   const matching = ordered.filter(match)
   // A search lists its results in one run, best first; otherwise problems are grouped by difficulty.
   const groups = found

@@ -17,6 +17,8 @@ public sealed record ExerciseSummary(string Id, string Title, string Category, i
     public bool ComingSoon { get; init; }
     /// <summary>"vm", "ai" or nothing. See <see cref="Exercises.Needs"/>.</summary>
     public string? Needs { get; init; }
+    /// <summary>The newest attempt still open, so a list can lead back to it.</summary>
+    public string? OpenAttemptId { get; init; }
 }
 
 public sealed record HintView(int Level, string Text, DateTimeOffset RequestedAt);
@@ -158,11 +160,13 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
 
     public ExerciseSummary[] Exercises()
     {
-        var attempts = store.Attempts().Where(a => a.Status == "completed").ToLookup(a => a.ExerciseId);
+        var every = store.Attempts();
+        var attempts = every.Where(a => a.Status == "completed").ToLookup(a => a.ExerciseId);
+        var open = every.Where(a => a.Status is "active" or "paused").ToLookup(a => a.ExerciseId);
         // The ticket is previewed with the first variable values; each attempt gets its own.
         return library.All.Concat(library.ComingSoon).Select(d => ExerciseLibrary.Instantiate(d, 0)).Select(d => new ExerciseSummary(d.Id, d.Title, d.Category,
             d.Difficulty, d.EstimatedMinutes, d.Ticket, d.Prerequisites, attempts[d.Id].Count(), attempts[d.Id].Any(a => a.Resolved),
-            attempts[d.Id].Max(a => a.Score), library.IsCustom(d.Id), Families.Tools(d), Families.Skills(d), d.Simulated) { WritingOptional = d.WritingOptional, ComingSoon = d.ComingSoon, Needs = Needs.Of(d) }).ToArray();
+            attempts[d.Id].Max(a => a.Score), library.IsCustom(d.Id), Families.Tools(d), Families.Skills(d), d.Simulated) { WritingOptional = d.WritingOptional, ComingSoon = d.ComingSoon, Needs = Needs.Of(d), OpenAttemptId = open[d.Id].MaxBy(a => a.StartedAt)?.Id }).ToArray();
     }
 
     public ProjectSummary[] Projects()

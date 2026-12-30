@@ -1,10 +1,14 @@
 import { Check } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { carried } from '../lib/morph'
 import { useRemembered } from '../lib/remember'
 import { difficultyName, skillName, useApi, type Dashboard, type Exercise } from '../lib/api'
 import type { LessonList, LessonSummary } from '../lib/lessons'
 import { NeedsLabel } from './Needs'
 import MoreDelete from './MoreDelete'
+import { PatchPanel, Port, stateOf } from './Ports'
+import Sheet from './Sheet'
 import { Block, Button, Difficulty, cn } from './ui'
 
 const wide = '(min-width: 1024px)'
@@ -62,7 +66,11 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
   const beside = useWide()
   const { data: dashboard } = useApi<Dashboard>('/api/dashboard')
   const lessons = useApi<LessonList>('/api/lessons').data?.lessons
-  const [picked, setPicked] = useRemembered<string | undefined>('problems.ticket', undefined)
+  const [kept, setPicked] = useRemembered<string | undefined>('problems.ticket', undefined)
+  // A link can name the ticket to show, as the panel on Today does. It counts until another one is chosen.
+  const [search, setSearch] = useSearchParams()
+  const linked = search.get('ticket')
+  const picked = linked ?? kept
   const next = suggest && lessons ? suggestions(all, lessons, dashboard) : []
   const shown = groups.flatMap((g) => g.entries)
   // Beside the list something is always open; under a row only what was asked for.
@@ -74,6 +82,7 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
 
   const choose = (id: string) => {
     setPicked(id === selected?.id && !beside ? undefined : id)
+    if (linked) setSearch({}, { replace: true, preventScrollReset: true })
     requestAnimationFrame(() => document.getElementById(beside ? 'ticket' : `row-${id}`)?.scrollIntoView({ block: 'nearest' }))
   }
 
@@ -83,22 +92,28 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
     return (
       <li key={exercise.id} id={`row-${exercise.id}`} className="[content-visibility:auto] [contain-intrinsic-size:auto_3.75rem]">
         <button type="button" aria-expanded={beside ? undefined : open} aria-current={open || undefined} onClick={() => choose(exercise.id)}
-          className={cn('grid w-full cursor-pointer grid-cols-[1.75rem_minmax(0,1fr)_auto] items-baseline gap-x-3 rounded-[3px] px-3 py-2.5 text-left',
+          className={cn('grid w-full cursor-pointer grid-cols-[1.125rem_minmax(0,1fr)_auto] items-baseline gap-x-3 rounded-[3px] px-3 py-2.5 text-left',
             open ? 'bg-surface shadow-[inset_3px_0_0_var(--accent)]' : 'hover:bg-sunk')}>
-          <span className="text-sm text-muted tabular-nums" aria-hidden>{number(exercise)}</span>
+          <Port state={stateOf(exercise)} className="translate-y-0.5" />
           <span>
             <span className="block font-serif leading-snug font-semibold">{exercise.title}</span>
-            <span className="block text-sm text-muted">{detail}</span>
+            <span className="block text-sm text-muted"><span className="tabular-nums">No. {number(exercise)}</span> · {detail}</span>
             {/* Said on the row only where some of the list can do without. */}
             {mixed && <NeedsLabel needs={exercise.needs} className="mt-1" />}
           </span>
           <span className="text-sm text-muted">
-            {exercise.solved ? <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Solved</span> : exercise.attempts ? 'Tried' : ''}
+            {exercise.openAttemptId ? <span className="font-semibold text-warn">In progress</span> : exercise.solved ? <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Solved</span> : exercise.attempts ? 'Tried' : ''}
           </span>
         </button>
         {!beside && open && <Ticket exercise={exercise} take={take} remove={remove} />}
       </li>
     )
+  }
+
+  // From the panel the list is brought along, so the row and its neighbours are seen too.
+  const plugged = (exercise: Exercise) => {
+    choose(exercise.id)
+    requestAnimationFrame(() => document.getElementById(`row-${exercise.id}`)?.scrollIntoView({ block: 'nearest' }))
   }
 
   return (
@@ -117,8 +132,13 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
       </div>
       {beside && selected && (
         <div className="min-w-0">
-          <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto" data-lenis-prevent>
+          <div className="sticky top-4 max-h-[calc(100vh-2rem)] space-y-8 overflow-y-auto" data-lenis-prevent>
             <Ticket key={selected.id} exercise={selected} take={take} remove={remove} heading />
+            {shown.length > 1 && (
+              <Block title="All of them" label="Panel">
+                <PatchPanel problems={shown} number={number} current={selected.id} choose={plugged} />
+              </Block>
+            )}
           </div>
         </div>
       )}
@@ -127,8 +147,19 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
 }
 
 function Ticket({ exercise, take, remove, heading }: { exercise: Exercise; take: (e: Exercise) => void; remove: (id: string) => Promise<void>; heading?: boolean }) {
+  const navigate = useNavigate()
   return (
-    <article id="ticket" aria-label={exercise.title} className="appear border border-line bg-surface px-5 py-5 sm:px-7 sm:py-6">
+    <Sheet id="ticket" aria-label={exercise.title} className="appear" stub={
+      <div className="flex items-center justify-between gap-3">
+        {exercise.openAttemptId ? (
+          <span className="flex flex-wrap items-center gap-2">
+            <Button asChild><Link to={`/attempts/${exercise.openAttemptId}`} onClick={(e) => carried(e, () => navigate(`/attempts/${exercise.openAttemptId}`))}>Resume your work</Link></Button>
+            <Button variant="ghost" onClick={() => take(exercise)}>Start another</Button>
+          </span>
+        ) : <Button onClick={() => take(exercise)}>{exercise.attempts ? 'Try again' : exercise.category === 'RHCSA' ? 'Take this task' : 'Take this ticket'}</Button>}
+        <MoreDelete title={exercise.title} action={() => remove(exercise.id)} />
+      </div>
+    }>
       {heading && <h2 className="font-serif text-2xl leading-snug font-semibold">{exercise.title}</h2>}
       <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
         <span>{exercise.category}</span>
@@ -143,10 +174,6 @@ function Ticket({ exercise, take, remove, heading }: { exercise: Exercise; take:
         <div><dt className="inline font-semibold">You will practice: </dt><dd className="inline">{exercise.skills.map(skillName).join(', ')}</dd></div>
         {exercise.prerequisites.length > 0 && <div><dt className="inline font-semibold">You should know: </dt><dd className="inline">{exercise.prerequisites.join(', ')}</dd></div>}
       </dl>
-      <div className="mt-6 flex items-center justify-between gap-3">
-        <Button onClick={() => take(exercise)}>{exercise.attempts ? 'Try again' : exercise.category === 'RHCSA' ? 'Take this task' : 'Take this ticket'}</Button>
-        <MoreDelete title={exercise.title} action={() => remove(exercise.id)} />
-      </div>
-    </article>
+    </Sheet>
   )
 }

@@ -217,4 +217,29 @@ test('Find practice: choose a topic and a difficulty, start, and come back to th
   await expect(page).not.toHaveURL(/\/practice/)
   await page.goBack()
   await expect(page.getByLabel('Difficulty')).toHaveValue('2')
+  // What was opened may belong to another system, and the tests after this one expect Linux.
+  await page.request.patch('/api/preferences', { data: { system: 'linux' } })
+})
+
+test('the panel: one Tab stop, arrows walk it, and a port opens its ticket', async ({ page }) => {
+  await page.goto('/problems')
+  const panel = page.getByRole('toolbar', { name: 'All problems by difficulty' })
+  const ports = panel.getByRole('button')
+  await expect(panel.locator('[tabindex="0"]')).toHaveCount(1)
+  await ports.first().focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(ports.nth(1)).toBeFocused()
+  await page.keyboard.press('Enter')
+  const name = (await ports.nth(1).getAttribute('aria-label'))!.replace(/^\d+\. /, '').replace(/, [^,]+$/, '')
+  await expect(page.locator('#ticket')).toHaveAttribute('aria-label', name)
+})
+
+test('a problem left open is resumed from the list', async ({ page }) => {
+  await page.goto('/problems?start=files-change-setting')
+  await page.getByRole('button', { name: 'Start problem' }).click()
+  await page.waitForURL(/\/attempts\//)
+  const attempt = page.url()
+  await page.goto('/problems?ticket=files-change-setting')
+  await page.locator('#ticket').getByRole('link', { name: 'Resume your work' }).click()
+  await expect(page).toHaveURL(attempt)
 })

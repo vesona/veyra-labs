@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import { useApi, type Dashboard, type Exercise, type PathStep } from '../lib/api'
-import { Button, Difficulty } from './ui'
+import { useApi, type Dashboard, type PathStep } from '../lib/api'
+import { Button } from './ui'
 
 export const stepLink = (step: PathStep) =>
   step.kind === 'lesson' ? `/learn/${step.id}` : step.kind === 'review' ? '/problems?view=questions' : step.kind === 'exam' ? '/#mock-exams' : `/problems?start=${step.id}`
@@ -34,13 +34,5 @@ export default function NextStepAfter({ current }: { current: string }) {
         {step.kind === 'problem' && instead?.kind === 'lesson' && <Link to={stepLink(instead)} className="link text-sm">Read the lesson first</Link>}
       </span>
     </section>
-  )
-}
-
-export function StepDetails({ exercise }: { exercise: Exercise }) {
-  return (
-    <p className="mt-2 flex flex-wrap items-center gap-x-4 text-sm text-muted">
-      <span>{exercise.category}</span><Difficulty level={exercise.difficulty} />
-    </p>
   )
 }

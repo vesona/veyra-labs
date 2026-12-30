@@ -11,7 +11,13 @@ import MoreDelete from './MoreDelete'
 import ListAndSheet, { RowStatus, useWide, type Row } from './ListAndSheet'
 import { stateOf } from './Ports'
 import Sheet from './Sheet'
+import AtHand from './AtHand'
+import { Task } from './Prose'
+import { isRhcsa, topicName } from '../lib/rhcsa'
 import { Button, Difficulty } from './ui'
+
+/** What a problem is about. Every RHCSA task is in one category, so there the exam topic says more. */
+const about = (e: Exercise) => isRhcsa(e.id) ? topicName(e.id.split('-')[1]) : e.category
 
 /** One or two unsolved tickets to take next, each with why. */
 function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dashboard) {
@@ -106,7 +112,7 @@ export default function TicketList({ all, groups, number, suggest, jobs, take, r
         }] : [],
         ...rest.map(({ title, entries, listed }) => ({
           title, aside: `${entries.filter((e) => e.solved).length} of ${entries.length} solved`,
-          rows: listed.map((e) => row(e, `${e.category}${e.custom ? ' · made by you' : ''}`)),
+          rows: listed.map((e) => row(e, `${about(e)}${e.custom ? ' · made by you' : ''}`)),
         })),
       ]}
       sheet={(id, titled) => served.some((j) => j.id === id) ? <ServerJob key={id} job={served.find((j) => j.id === id)!} heading={titled} /> : <Ticket key={id} exercise={shown.find((e) => e.id === id)!} take={take} remove={remove} heading={titled} />} />
@@ -141,18 +147,19 @@ function Ticket({ exercise, take, remove, heading }: { exercise: Exercise; take:
     }>
       {heading && <h2 className="font-serif text-2xl leading-snug font-semibold">{exercise.title}</h2>}
       <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
-        <span>{exercise.category}</span>
+        <span>{exercise.category === 'RHCSA' ? `RHCSA · ${about(exercise)}` : exercise.category}</span>
         <Difficulty level={exercise.difficulty} />
         <span className="sr-only">{difficultyName(exercise.difficulty)}</span>
         <NeedsLabel needs={exercise.needs} />
         {exercise.solved && <span className="font-semibold text-good">Solved · best {exercise.bestScore}</span>}
       </p>
       <p className="label mt-6 mb-1.5">{exercise.category === 'RHCSA' ? 'The task' : 'The ticket'}</p>
-      <p className="reading">{exercise.ticket}</p>
+      <Task text={exercise.ticket} />
       <dl className="mt-5 space-y-1 text-sm text-muted">
         <div><dt className="inline font-semibold">You will practice: </dt><dd className="inline">{exercise.skills.map(skillName).join(', ')}</dd></div>
         {exercise.prerequisites.length > 0 && <div><dt className="inline font-semibold">You should know: </dt><dd className="inline">{exercise.prerequisites.join(', ')}</dd></div>}
       </dl>
+      <AtHand exercise={exercise.id} skills={exercise.skills} className="mt-5" />
     </Sheet>
   )
 }

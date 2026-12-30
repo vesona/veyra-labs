@@ -42,7 +42,7 @@ test('a lesson: step through it, try the model, pass the check', async ({ page }
   await page.getByRole('button', { name: 'Check my answers' }).click()
   await expect(page.getByText('Passed. This lesson is complete.')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Ask to have this explained another way' }).first().click()
+  await page.getByRole('button', { name: 'Explain it another way' }).first().click()
   await expect(page.getByRole('textbox', { name: 'Ask your lab partner' })).toHaveValue(/explain "Three questions, asked three times" another way/)
   await page.goto('/learn')
   await expect(page.getByText('Completed', { exact: true })).toBeVisible()
@@ -59,6 +59,29 @@ test('a failed lesson check keeps its answers until they are asked for', async (
   await expect(page.getByText('Answer', { exact: true })).toHaveCount(4)
   await page.getByRole('button', { name: 'Show the answers' }).click()
   await expect(page.getByText('Answer', { exact: true })).toHaveCount(5)
+})
+
+test('a lesson named in a lesson is a link, and the way back leads to the same part', async ({ page }) => {
+  await page.goto('/learn/rhcsa-first-commands')
+  await page.locator('#part-2').getByRole('button', { name: 'Show what it prints' }).click()
+  await expect(page.locator('#part-2')).toContainText('Command 2 of')
+  await page.getByRole('link', { name: 'sudo lesson' }).click()
+  await expect(heading(page, 'Running commands as root with sudo')).toBeVisible()
+  await page.getByRole('link', { name: 'Back to Your first commands on Rocky Linux' }).click()
+  await expect(page).toHaveURL(/rhcsa-first-commands#part-6$/)
+  await expect(page.locator('#part-6')).toBeInViewport()
+  await expect(page.locator('#part-2')).toContainText('Command 2 of')
+})
+
+test('the description stands at the middle of a tall window', async ({ page }) => {
+  await page.setViewportSize({ width: 1830, height: 1400 })
+  for (const path of ['/problems', '/projects', '/noc', '/operations/cloud', '/operations/security']) {
+    await page.goto(path)
+    const middle = async () => { const box = await page.locator('main .sheet').first().boundingBox(); return box ? Math.round((box.y + box.height / 2) / 14) : 0 }
+    // Out of 100, from the top.
+    await expect.poll(middle, { message: path }).toBeGreaterThan(44)
+    expect(await middle(), path).toBeLessThan(62)
+  }
 })
 
 test('a missed question is due, on the question page and on Today', async ({ page }) => {

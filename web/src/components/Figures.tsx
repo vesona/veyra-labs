@@ -48,6 +48,39 @@ function Mono({ children, className }: { children: string; className?: string })
   )
 }
 
+/** One line from a terminal, with each piece of it named. */
+function Named({ title, says, line, after }: { title: string; says: string[]; line: { text: string; name?: ReactNode; does?: ReactNode }[]; after?: ReactNode }) {
+  const named = line.filter((part) => part.name)
+  return (
+    <Drawing title={title} says={says}>
+      <p className="flex flex-wrap items-stretch bg-[#0c1210] px-4 py-3 font-mono text-lg text-[#d5e4d9] @xl:text-xl">
+        {line.map((part, i) => <span key={i} className={cn('whitespace-pre', part.name && 'border-b-3 border-[#8fe0b0] pb-1')}>{part.text}</span>)}
+      </p>
+      <div className="mt-3 grid gap-x-3 gap-y-2 @xl:grid-flow-col @xl:auto-cols-fr">
+        {named.map((part) => (
+          <div key={part.text} className={cn(box, 'flex items-baseline gap-3 @xl:block')}>
+            <Mono className="font-bold text-accent">{part.text.trim()}</Mono>
+            <p><b className="block">{part.name}</b><span className="text-muted">{part.does}</span></p>
+          </div>
+        ))}
+      </div>
+      {after}
+    </Drawing>
+  )
+}
+
+const Prompt = () => (
+  <Named title="How to read the prompt" says={['`student` is the account.', '`servera` is the machine.', '`~` is the folder you are in, here your own.', '`$` at the end means an ordinary account, and `#` means root.']}
+    line={[{ text: '[' }, { text: 'student', name: 'Account', does: 'who you are' }, { text: '@' }, { text: 'servera', name: 'Machine', does: 'where you are' },
+      { text: ' ' }, { text: '~', name: 'Folder', does: 'your own folder' }, { text: ']' }, { text: '$', name: 'Kind of account', does: <>ordinary; <Mono>#</Mono> is root</> }]} />
+)
+
+const Command = () => (
+  <Named title="The parts of a command" says={['`ls` is the name: which program to run.', '`-l` is an option: how it behaves.', '`Documents` is an argument: what to work on.']}
+    line={[{ text: 'ls', name: 'Name', does: 'which program to run' }, { text: ' ' }, { text: '-l', name: 'Option', does: 'how it behaves' }, { text: ' ' },
+      { text: 'Documents', name: 'Argument', does: 'what to work on' }]} />
+)
+
 /** Disk to mounted folder. The rows are read from the bottom, the way the layers are built. */
 function Volumes() {
   const layers: { name: string; made: string; cells: { text: ReactNode; span?: boolean; empty?: boolean }[] }[] = [
@@ -350,7 +383,7 @@ function Autofs() {
 }
 
 const figures = {
-  volumes: Volumes, links: Links, umask: Umask, 'special-bits': SpecialBits, boot: Boot,
+  prompt: Prompt, command: Command, volumes: Volumes, links: Links, umask: Umask, 'special-bits': SpecialBits, boot: Boot,
   'selinux-labels': SelinuxLabels, 'firewall-rules': FirewallRules, autofs: Autofs,
 }
 

@@ -4,9 +4,6 @@
 .partner-room { padding-right: var(--partner-space, 0px); }
 /* The strip the closed tab stands in. A page that fills the window keeps all of it. */
 body:has(.partner:not([data-hidden])) .partner-room:not(:has(main[data-fill])) { padding-right: max(var(--partner-space, 0px), var(--partner-gutter)); }
-/* A picture that runs across the page goes on beneath that strip. */
-body:has(.partner:not([data-hidden])) .bleed { margin-right: calc(-1 * max(var(--partner-space, 0px), var(--partner-gutter))); }
-body:has(.partner:not([data-hidden])) .bleed > header { right: max(var(--partner-space, 0px), var(--partner-gutter)); }
 
 .partner[data-hidden] { visibility: hidden; }
 /* A mock exam has no help. */

@@ -9,7 +9,7 @@ import { PatchPanel, Port } from '../components/Ports'
 import Sheet from '../components/Sheet'
 import { leading, stepAction, stepLink } from '../components/NextStep'
 import SessionControls from '../components/SessionControls'
-import { Block, Button, Difficulty, Loading, Mastery, Meter, cn } from '../components/ui'
+import { Block, Button, Difficulty, Loading, Mastery, Meter, Page, cn } from '../components/ui'
 import type { ListedJob } from '../lib/jobList'
 import type { LessonList } from '../lib/lessons'
 import { carried } from '../lib/morph'
@@ -90,24 +90,17 @@ export default function DashboardPage() {
   const ticket = active?.ticket ?? exercise?.ticket
 
   return (
-    <main id="main" className="appear pb-20">
-      {/* The office stands behind the sheet, so the day starts in a place and not at a form. It is always night there. */}
-      <div className="relative bleed h-[clamp(13rem,min(42vh,62vw),24rem)] overflow-hidden border-b border-line bg-[#0a0f19]">
-        <Suspense fallback={null}>
-          <TodayPicture key={prefs.system} attempts={attempts ?? []} next={about} sheet={!studying} />
-        </Suspense>
-        <header className="pointer-events-none absolute inset-x-0 top-0 z-10 pt-1.5 text-[#e8e6dd]">
-          <div className="mx-auto flex w-full max-w-5xl flex-wrap items-baseline gap-x-4 px-5 sm:px-8 2xl:max-w-6xl">
-            <h1 className="font-serif text-xl leading-tight font-semibold">Today</h1>
-            <p className="text-sm text-[#b9c4cf]">{studying ? 'Today’s study for the Red Hat Certified System Administrator (RHCSA) exam.' : data.completed === 0 && !active ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}</p>
-          </div>
-        </header>
-      </div>
-      <div className="mx-auto w-full max-w-5xl px-5 sm:px-8 2xl:max-w-6xl">
-      <div className={cn('grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_16rem]', studying && 'pt-10')}>
-        <div className="min-w-0 space-y-12">
+    <Page title="Today" subtitle={studying ? 'Today’s study for the Red Hat Certified System Administrator (RHCSA) exam.' : data.completed === 0 && !active ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}>
+      <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[auto_1fr]">
+        {/* The office stands beside the sheet, so the day starts in a place and the work is still the first thing read. */}
+        <div className="relative h-24 border border-line bg-[#0a0f19] sm:h-36 lg:col-start-2 lg:aspect-video lg:h-auto lg:self-start">
+          <Suspense fallback={null}>
+            <TodayPicture key={prefs.system} attempts={attempts ?? []} next={about} sheet={!studying} />
+          </Suspense>
+        </div>
+        <div className="min-w-0 space-y-12 max-lg:mt-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {studying ? <RhcsaTrack exercises={exercises ?? []} attempts={attempts ?? []} /> : (
-          <Sheet aria-labelledby="next-title" port={active ? 'open' : 'off'} className="z-10 -mt-15 max-sm:-mt-8" stub={
+          <Sheet aria-labelledby="next-title" port={active ? 'open' : 'off'} stub={
             <>
               <div className="flex flex-wrap items-center gap-2">
                 <Button asChild size="lg">
@@ -256,7 +249,7 @@ export default function DashboardPage() {
           </Block>
         </div>
 
-        <aside aria-label="Your record" className="space-y-10 lg:pt-8">
+        <aside aria-label="Your record" className="mt-10 space-y-10 lg:col-start-2">
           <section>
             <p className="label">Your record</p>
             <p className="mt-2 flex items-baseline justify-between">
@@ -295,7 +288,6 @@ export default function DashboardPage() {
           </section>
         </aside>
       </div>
-      </div>
-    </main>
+    </Page>
   )
 }

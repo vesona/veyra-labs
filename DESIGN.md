@@ -18,7 +18,7 @@ is a **sheet** with a **port** in its edge, and a **cable** runs from it to the 
 Use these marks for work and its state only, never as decoration. The state is always said in words beside them. A new
 kind of work gets a port, not a new icon.
 
-**Learning and exploring** (Today, lists, lessons) has air, serif text and places to look at. Today opens in the office,
+**Learning and exploring** (Today, lists, lessons) has air, serif text and places to look at. Today has the office beside the sheet,
 and each system has its own evening there. **Technical work** (terminal, logs, scripts) has none of that: one bar above
 the terminal, no picture, nothing moving unless something happened. The sheet, the port and the cable are what they share.
 

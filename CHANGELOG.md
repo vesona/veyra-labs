@@ -4,7 +4,7 @@
 
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
 - Today offers something to do before something to read once you have started, and shows the jobs you left open.
-- A new look for Today, the problem list and the workbench. Today opens in the office, with a cable from the server in
+- A new look for Today, the problem list and the workbench. Today shows the office beside your ticket, with a cable from the server in
   trouble to its ticket. The ticket moves with you to the terminal, and a panel of ports shows what you have solved.
 - Projects, lessons, Find practice, skills and history follow the same look. A project is read in full beside the list
   before you start it, lessons run along a cable to their practice, and each lesson ends with one thing to do.

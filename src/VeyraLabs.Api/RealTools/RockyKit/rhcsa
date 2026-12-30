@@ -1,0 +1,108 @@
+#!/bin/bash
+# RHCSA practice kit. Run "sudo rhcsa" to see the commands.
+KIT=/opt/rhcsa-kit
+. "$KIT/lib.sh"
+
+usage() {
+  cat <<'END'
+rhcsa list             all exercises, with your best times
+rhcsa start <name>     prepare an exercise and print the task
+rhcsa task <name>      print the task again
+rhcsa check <name>     grade it (after a reboot, where the task says so)
+rhcsa drill [area]     start a random exercise, the ones you pass least come first
+rhcsa giveup           undo lockouts from the current exercise
+END
+}
+
+[ "$(id -u)" = 0 ] || { echo "Run it as root: sudo rhcsa ..."; exit 1; }
+[ -f "$CONF" ] || { echo "The kit is not installed yet. Run install.sh first."; exit 1; }
+mkdir -p "$STATE"; touch "$STATE/results.log"
+
+load() {
+  ID=$1
+  [ -f "$KIT/exercises/$ID.sh" ] || { echo "No exercise called '$ID'. See: rhcsa list"; exit 1; }
+  unset -f setup task check giveup after_pass
+  MINUTES=10 REBOOT=yes SERVERB=no
+  . "$KIT/exercises/$ID.sh"
+}
+
+passes() { grep -c "^$1 pass " "$STATE/results.log"; }
+best() { awk -v id="$1" '$1==id && $2=="pass" && (b=="" || $3<b) {b=$3} END {if (b!="") printf "%d:%02d", b/60, b%60}' "$STATE/results.log"; }
+boot_id() { cat /proc/sys/kernel/random/boot_id; }
+
+show_task() {
+  [ -f "$STATE/$ID.env" ] || { echo "Start it first: sudo rhcsa start $ID"; exit 1; }
+  . "$STATE/$ID.env"
+  echo; echo "== $TITLE ($ID) =="; echo "Aim for $MINUTES minutes."; echo
+  task
+  echo
+  if [ "$REBOOT" = yes ]; then
+    verify_habit "$AREA"
+    echo "It must survive a reboot. Reboot, then run: sudo rhcsa check $ID"
+  else
+    echo "When you are done, run: sudo rhcsa check $ID"
+  fi
+}
+
+case "${1:-}" in
+  list)
+    printf '%-28s %-8s %-6s %-6s %s\n' NAME AREA PASSED BEST TITLE
+    for f in "$KIT"/exercises/*.sh; do
+      load "$(basename "$f" .sh)"
+      printf '%-28s %-8s %-6s %-6s %s\n' "$ID" "$AREA" "$(passes "$ID")" "$(best "$ID")" "$TITLE"
+    done ;;
+  start)
+    load "${2:?name of the exercise}"
+    [ "$SERVERB" = yes ] && need_serverb
+    rm -f "$STATE/$ID.env"
+    echo "Preparing..."
+    restore_access
+    [ "$ROLE" = servera ] && { lab_net || echo "(The practice network card could not be reset.)"; }
+    setup || { echo "Preparing failed."; exit 1; }
+    remember STARTED "$(date +%s)"
+    remember BOOT "$(boot_id)"
+    echo "$ID" > "$STATE/current"
+    show_task ;;
+  task)
+    load "${2:-$(cat "$STATE/current")}"; show_task ;;
+  check)
+    load "${2:-$(cat "$STATE/current")}"
+    [ -f "$STATE/$ID.env" ] || { echo "Start it first: sudo rhcsa start $ID"; exit 1; }
+    . "$STATE/$ID.env"
+    if [ "$REBOOT" = yes ] && [ "$BOOT" = "$(boot_id)" ]; then
+      echo "You have not rebooted since you started this exercise."
+      echo "The exam grades the machine after a reboot, so reboot first."
+      exit 2
+    fi
+    seconds=$(( $(date +%s) - STARTED ))
+    check
+    boot_health
+    echo
+    if [ "$FAILED" = 0 ]; then
+      if declare -f after_pass >/dev/null; then after_pass; fi
+      echo "PASS in $((seconds / 60)) min $((seconds % 60)) s (aim: $MINUTES min)"
+      echo "$ID pass $seconds $(date +%F)" >> "$STATE/results.log"
+    else
+      echo "NOT YET: $FAILED of $((PASSED + FAILED)) checks failed. Fix them and check again."
+      echo "$ID fail $seconds $(date +%F)" >> "$STATE/results.log"
+      if [ "$REBOOT" = yes ]; then
+        echo "After your fixes, reboot again before the next check."
+        sed -i '/^BOOT=/d' "$STATE/$ID.env"; echo "BOOT=$(boot_id)" >> "$STATE/$ID.env"
+      fi
+      exit 1
+    fi ;;
+  drill)
+    area=${2:-}
+    choice=$(for f in "$KIT"/exercises/*.sh; do
+      load "$(basename "$f" .sh)"
+      [ -n "$area" ] && [ "$AREA" != "$area" ] && continue
+      [ "$SERVERB" = yes ] && ! ping -c1 -W2 serverb >/dev/null 2>&1 && continue
+      echo "$(passes "$ID") $RANDOM $ID"
+    done | sort -n -k1 -k2 | head -1 | awk '{print $3}')
+    [ -n "$choice" ] || { echo "No exercise for that area."; exit 1; }
+    exec "$0" start "$choice" ;;
+  giveup)
+    load "$(cat "$STATE/current")"
+    if declare -f giveup >/dev/null; then giveup; echo "Undone."; else echo "Nothing to undo."; fi ;;
+  *) usage ;;
+esac

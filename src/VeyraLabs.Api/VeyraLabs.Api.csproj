@@ -70,6 +70,8 @@
     <EmbeddedResource Include="..\..\content-checks.json" LogicalName="content-checks.json" />
     <EmbeddedResource Include="Ai\Guide.md" LogicalName="VeyraLabs.Api.Ai.Guide.md" />
     <EmbeddedResource Include="..\..\deploy\lab-box.sh" LogicalName="lab-box.sh" />
+    <EmbeddedResource Include="RealTools\Content\*.real.json" />
+    <EmbeddedResource Include="RealTools\RockyKit\**\*" Exclude="RealTools\RockyKit\README.md" LogicalName="rocky-kit/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Added investigations: what the app shows is built in, and Veyra reads the scenario files beside the app. -->

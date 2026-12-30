@@ -1,0 +1,337 @@
+using System.Formats.Tar;
+using System.IO.Compression;
+using System.Net;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
+using VeyraLabs.Api;
+using VeyraLabs.Api.Data;
+using VeyraLabs.Api.Learning;
+using VeyraLabs.Api.Labs.Provisioning;
+using VeyraLabs.Api.Labs.Vmware;
+using VeyraLabs.Api.RealTools;
+
+namespace VeyraLabs.Tests;
+
+public sealed class RealToolsTests : IDisposable
+{
+    private const string Id = "rhcsa-two-machines";
+    private const string Key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample veyralabs-lab-key";
+
+    private readonly string _data = Path.Combine(Path.GetTempPath(), "veyralabs-real-" + Guid.NewGuid().ToString("n"));
+    private readonly FakeHost _host = new();
+    private readonly FakeMachines _machines = new();
+
+    public RealToolsTests()
+    {
+        Directory.CreateDirectory(Path.Combine(_data, "ssh"));
+        File.WriteAllText(KeyPath, "private");
+        File.WriteAllText(KeyPath + ".pub", Key + "\n");
+    }
+
+    public void Dispose()
+    {
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        Directory.Delete(_data, true);
+    }
+
+    private string KeyPath => Path.Combine(_data, "ssh", "veyralabs_ed25519");
+    private string VmFolder => Path.Combine(_data, "vms");
+    private static RealExercise Exercise => RealExercise.Get(Id);
+
+    private PcCheck Pc => new(_machines, _host, _ => "/usr/bin/ssh-keygen");
+    private static RockyKit Kit(string folder = "unused") => new(new RockyImage(new Published(), folder));
+
+    private RealLabs Real()
+    {
+        var store = new Store(Path.Combine(_data, "veyralabs.db"));
+        var labs = new VmwareLabs(_machines, _machines, store, _ => true);
+        var image = new UbuntuImage(new Published(), Path.Combine(_data, "images"));
+        var provisioner = new Provisioner(labs, _machines, _host, image, null!, store, _ => true, _data, KeyPath);
+        provisioner.Save(new(false, VmFolder, new VmLimits(1, 0, 5, 0)));
+        return new RealLabs([Kit(Path.Combine(_data, "images"))], provisioner, Pc, labs, _machines, _host, _machines, _data, KeyPath)
+        {
+            PollInterval = TimeSpan.Zero,
+            SetupPolls = 5,
+        };
+    }
+
+    private string OwnDisc()
+    {
+        var path = Path.Combine(_data, "rocky.iso");
+        File.WriteAllText(path, "rocky");
+        return path;
+    }
+
+    [Fact]
+    public void Every_real_exercise_has_a_kit_and_every_task_a_name()
+    {
+        Assert.All(RealExercise.All, e => Assert.Equal("rocky", e.Kit));
+        var tasks = Kit().Tasks;
+        Assert.Equal(23, tasks.Length);
+        Assert.All(tasks, t =>
+        {
+            Assert.NotEmpty(t.Title);
+            Assert.NotEmpty(t.Area);
+            Assert.InRange(t.Minutes, 1, 60);
+        });
+        Assert.False(tasks.Single(t => t.Id == "tools-jobs").Restart);
+        Assert.Contains(tasks, t => t.Restart);
+    }
+
+    [Fact]
+    public async Task The_install_disc_holds_the_key_and_the_whole_kit()
+    {
+        var disc = Kit().Disc("servera", Key);
+        Assert.Equal("CD001", Encoding.ASCII.GetString(disc, 16 * 2048 + 1, 5));
+        Assert.Equal("OEMDRV", Encoding.ASCII.GetString(disc, 16 * 2048 + 40, 32).Trim());
+
+        var script = Encoding.UTF8.GetString(disc, 25 * 2048, disc.Length - 25 * 2048).TrimEnd('\0');
+        Assert.Contains($"sshkey --username=student \"{Key}\"", script);
+        Assert.Contains("install.sh servera --yes", script);
+        // The minimal disc lacks it, and the installer stops to ask about a package it cannot find.
+        Assert.DoesNotContain("open-vm-tools", script[script.IndexOf("%packages")..script.IndexOf("%end", script.IndexOf("%packages"))]);
+        Assert.DoesNotContain("@", script.Split('\n').First(l => l.StartsWith("sshkey")).Replace("veyralabs", ""));
+        Assert.DoesNotContain("@ROLE@", script);
+        Assert.DoesNotContain("@KIT@", script);
+        Assert.DoesNotContain("\r", script);
+
+        var packed = script.Split("<<'KIT' | tar xz -C /root/rhcsa-kit\n")[1].Split("\nKIT\n")[0];
+        using var zip = new GZipStream(new MemoryStream(Convert.FromBase64String(packed)), CompressionMode.Decompress);
+        using var tar = new TarReader(zip);
+        var files = new List<string>();
+        while (await tar.GetNextEntryAsync() is { } entry) files.Add(entry.Name);
+        Assert.Contains("install.sh", files);
+        Assert.Contains("rhcsa", files);
+        Assert.Contains("serverb/setup-serverb.sh", files);
+        Assert.Equal(Kit().Tasks.Length, files.Count(f => f.StartsWith("exercises/", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void A_key_that_could_change_the_install_script_is_refused() =>
+        Assert.Throws<LabException>(() => Kit().Disc("servera", "ssh-ed25519 AAAA\"\n%post\nrm -rf /"));
+
+    [Fact]
+    public void The_computer_is_checked_before_anything_is_made()
+    {
+        var limits = new VmLimits();
+        var fine = Pc.Check(Exercise, VmFolder, limits, hasSystemDisc: false);
+        Assert.Equal("", fine.Blocker);
+        Assert.Equal("", fine.Warning);
+        Assert.All(fine.Lines, l => Assert.True(l.Ok, l.Label));
+
+        _host.FreeMb = 5000; // the machines fit, but the learner keeps 4.8 GB free
+        var tight = Pc.Check(Exercise, VmFolder, limits, false);
+        Assert.Equal("", tight.Blocker);
+        Assert.Contains("Your limit keeps", tight.Warning);
+
+        _host.FreeMb = 3000;
+        Assert.Contains("Close some programs", Pc.Check(Exercise, VmFolder, limits, false).Blocker);
+
+        _host.FreeMb = 20000;
+        _host.DiskFreeMb = 8000;
+        Assert.Contains("Free some space", Pc.Check(Exercise, VmFolder, limits, false).Blocker);
+
+        _machines.Installed = false;
+        var none = Pc.Check(Exercise, "", limits, false);
+        Assert.Contains("VMware Workstation was not found", none.Blocker);
+        Assert.Contains(none.Lines, l => !l.Ok && l.Link is not null);
+    }
+
+    [Fact]
+    public async Task The_app_makes_the_machines_and_grades_on_them()
+    {
+        var real = Real();
+        Assert.Equal("none", real.View(Id).Setup);
+
+        var view = await real.CreateAsync(Id, false, OwnDisc(), CancellationToken.None);
+        Assert.Equal("ready", view.Setup);
+        Assert.True(view.Made);
+        Assert.Equal([20, 20, 5, 5], _host.Disks);
+        Assert.Equal(2, _machines.Snapshots);
+        Assert.All(view.Machines, vmx =>
+        {
+            var settings = File.ReadAllText(vmx);
+            Assert.Contains("ethernet1.connectionType = \"pvn\"", settings);
+            Assert.DoesNotContain("cdrom-image", settings); // the discs are out once installed
+        });
+        var segments = view.Machines.Select(v => File.ReadAllLines(v).Single(l => l.StartsWith("ethernet1.pvnID"))).Distinct();
+        Assert.Single(segments);
+        Assert.Contains(_machines.Commands, c => c.EndsWith("systemctl poweroff"));
+
+        await real.PowerOnAsync(Id, CancellationToken.None);
+        Assert.Equal(["nogui", "gui"], _machines.Starts.TakeLast(2));
+
+        _machines.CheckAnswer = new(1, "ok  the job is running\nNO  it has ended\n\nNOT YET: 1 of 2 checks failed.\n", "");
+        var failed = await real.CheckAsync(Id, "tools-jobs", CancellationToken.None);
+        Assert.False(failed.Passed);
+        Assert.Equal([new("the job is running", true), new("it has ended", false)], failed.Checks);
+        Assert.StartsWith("NOT YET", failed.Text);
+
+        _machines.CheckAnswer = new(0, "ok  the job is running\n\nPASS in 2 min 3 s (aim: 6 min)\n", "");
+        Assert.True((await real.CheckAsync(Id, "tools-jobs", CancellationToken.None)).Passed);
+        Assert.True(real.View(Id).Tasks.Single(t => t.Id == "tools-jobs").Passed);
+        Assert.Contains("sudo -S -p '' rhcsa check tools-jobs", _machines.Commands);
+
+        // A task name is never put in a command unless the kit has it.
+        await Assert.ThrowsAsync<LabException>(() => real.CheckAsync(Id, "x; reboot", CancellationToken.None));
+
+        // Forgetting deletes nothing, and what was passed is kept.
+        var forgotten = await real.ForgetAsync(Id);
+        Assert.Equal("none", forgotten.Setup);
+        Assert.All(view.Machines, vmx => Assert.True(File.Exists(vmx)));
+        Assert.Contains(forgotten.Tasks, t => t.Passed);
+
+        // Made again, they go beside the earlier ones.
+        var again = await real.CreateAsync(Id, false, OwnDisc(), CancellationToken.None);
+        Assert.All(again.Machines, vmx => Assert.DoesNotContain(vmx, view.Machines));
+    }
+
+    [Fact]
+    public async Task A_build_that_fails_removes_only_what_it_made()
+    {
+        var mine = Path.Combine(VmFolder, "veyra-rocky-serverb");
+        Directory.CreateDirectory(mine);
+        File.WriteAllText(Path.Combine(mine, "keep.txt"), "mine");
+        _machines.NeverReady = "servera";
+
+        var real = Real();
+        var error = await Assert.ThrowsAsync<LabException>(() => real.CreateAsync(Id, false, OwnDisc(), CancellationToken.None));
+        Assert.Contains("servera", error.Message);
+        Assert.Equal([mine], Directory.GetDirectories(VmFolder));
+        Assert.True(File.Exists(Path.Combine(mine, "keep.txt")));
+        Assert.Equal("none", real.View(Id).Setup);
+    }
+
+    [Fact]
+    public async Task A_limit_stops_the_build_until_the_learner_allows_it()
+    {
+        _host.FreeMb = 4700;
+        var real = Real();
+        var error = await Assert.ThrowsAsync<LabException>(() => real.CreateAsync(Id, false, OwnDisc(), CancellationToken.None));
+        Assert.Equal(VmPolicy.LimitStatus, error.Status);
+        Assert.Empty(_host.Disks);
+        Assert.Equal("ready", (await real.CreateAsync(Id, true, OwnDisc(), CancellationToken.None)).Setup);
+    }
+
+    [Fact]
+    public async Task A_hand_made_machine_is_reached_only_on_your_own_network()
+    {
+        var real = Real();
+        foreach (var address in (string[])["8.8.8.8", "127.0.0.1", "example.com", ""])
+            await Assert.ThrowsAsync<LabException>(() => real.ConnectAsync(Id, address, CancellationToken.None));
+        Assert.Empty(_machines.Commands);
+
+        var view = await real.ConnectAsync(Id, "192.168.40.128", CancellationToken.None);
+        Assert.Equal("ready", view.Setup);
+        Assert.False(view.Made);
+        Assert.Contains(Key, view.KeyCommand);
+        // The app starts and changes no machine it did not make.
+        await Assert.ThrowsAsync<LabException>(() => real.PowerOnAsync(Id, CancellationToken.None));
+        Assert.Empty(_machines.Starts);
+    }
+
+    [Fact]
+    public async Task The_exercise_is_in_find_practice_and_its_disc_can_be_downloaded()
+    {
+        using var app = new AppFactory();
+        var http = app.CreateClient(new() { BaseAddress = new Uri("http://localhost") });
+        var listed = await http.GetFromJsonAsync("/api/practice", PracticeJson.Default.PracticeView);
+        var item = Assert.Single(listed!.Items, i => i.From == "machines");
+        Assert.Equal(("vm", $"/real/{Id}", "rocky"), (item.Needs, item.To, item.Os));
+
+        var view = await http.GetFromJsonAsync($"/api/real/{Id}", RealToolsJson.Default.RealView);
+        Assert.Equal(23, view!.Tasks.Length);
+        Assert.Equal(HttpStatusCode.BadRequest, (await http.PostAsJsonAsync($"/api/real/{Id}/create", new { confirmed = false })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync($"/api/real/{Id}/disc/other")).StatusCode);
+    }
+
+    private sealed class Published : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+        {
+            var sum = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("an iso")));
+            var text = request.RequestUri!.AbsolutePath.EndsWith("CHECKSUM")
+                ? $"# {RockyImage.FileName}: 6 bytes\nSHA256 ({RockyImage.FileName}) = {sum}\n"
+                : "an iso";
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(text) });
+        }
+    }
+
+    [Fact]
+    public async Task The_system_image_is_checked_against_the_published_checksum()
+    {
+        var image = new RockyImage(new Published(), Path.Combine(_data, "images"));
+        await image.DownloadAsync(_ => { }, CancellationToken.None);
+        await image.VerifyAsync(CancellationToken.None);
+        Assert.Equal("an iso", File.ReadAllText(image.FilePath));
+    }
+
+    private sealed class FakeHost : IVmHost
+    {
+        public long FreeMb = 20000, DiskFreeMb = 800_000;
+        public List<int> Disks { get; } = [];
+        public HostMemory Memory() => new(32768, FreeMb);
+        public int Processors => 16;
+        public HostDisk Disk(string folder) => new(1_000_000, DiskFreeMb);
+        public string DefaultVmFolder => Path.GetTempPath();
+        public string? MissingTool => null;
+        public bool CanMakeDisks => true;
+        public Task ImportAsync(string ova, string vmx, CancellationToken cancel) => throw new NotSupportedException();
+        public Task GrowDiskAsync(string vmdk, int gigabytes, CancellationToken cancel) => throw new NotSupportedException();
+
+        public Task CreateDiskAsync(string vmdk, int gigabytes, CancellationToken cancel)
+        {
+            Disks.Add(gigabytes);
+            File.WriteAllText(vmdk, "disk");
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <summary>VMware and the machines in one: a started machine runs until it is told to power off.</summary>
+    private sealed class FakeMachines : IVmrun, ISshConnector, ISshConnection
+    {
+        private readonly List<string> _running = [];
+        private string _latest = "";
+        public bool Installed = true;
+        public string NeverReady = "none";
+        public int Snapshots;
+        public List<string> Starts { get; } = [];
+        public List<string> Commands { get; } = [];
+        public SshResult CheckAnswer = new(0, "", "");
+        public bool Available => Installed;
+        public string Fingerprint => "SHA256:fake";
+
+        public Task<string> RunAsync(CancellationToken cancel, params string[] args)
+        {
+            var output = "";
+            switch (args[0])
+            {
+                case "start":
+                    Starts.Add(args[2]);
+                    _latest = args[1];
+                    if (!_running.Contains(_latest)) _running.Add(_latest);
+                    break;
+                case "stop": _running.Remove(args[1]); break;
+                case "list": output = $"Total running VMs: {_running.Count}\n{string.Join('\n', _running)}\n"; break;
+                case "getGuestIPAddress": output = "192.168.40.130\n"; break;
+                case "snapshot": Snapshots++; break;
+            }
+            return Task.FromResult(output);
+        }
+
+        public Task<ISshConnection> ConnectAsync(SshTarget target, CancellationToken cancel) => Task.FromResult<ISshConnection>(this);
+
+        public Task<SshResult> RunAsync(string command, CancellationToken cancel, string? input = null)
+        {
+            Commands.Add(command);
+            if (command.EndsWith("systemctl poweroff")) _running.Remove(_latest);
+            if (command.StartsWith("test -f /etc/rhcsa-kit.conf")) return Result(_latest.Contains(NeverReady) ? 1 : 0);
+            return Task.FromResult(command.Contains("rhcsa check") ? CheckAnswer : new SshResult(0, "", ""));
+        }
+
+        private static Task<SshResult> Result(int code) => Task.FromResult(new SshResult(code, "", ""));
+        public ITerminalSession OpenShell(int columns, int rows, Action<string> output, Action closed) => throw new NotSupportedException();
+        public void Dispose() { }
+    }
+}

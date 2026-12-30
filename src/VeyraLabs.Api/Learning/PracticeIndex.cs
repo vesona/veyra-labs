@@ -3,6 +3,7 @@ using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Drills;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Investigations;
+using VeyraLabs.Api.RealTools;
 using VeyraLabs.Api.Services;
 using VeyraLabs.Api.Soc;
 
@@ -10,7 +11,7 @@ namespace VeyraLabs.Api.Learning;
 
 /// <summary>One thing to do, of any kind and for any system.</summary>
 /// <param name="Kind">What the work is: "fix", "build", "shift", "investigate", "drill" or "read".</param>
-/// <param name="From">The part of the app it comes from: "ticket", "task", "project", "job", "alerts", "investigation", "tuning", "drills" or "lesson".</param>
+/// <param name="From">The part of the app it comes from: "ticket", "task", "project", "job", "alerts", "investigation", "tuning", "drills", "machines" or "lesson".</param>
 /// <param name="Title">Empty for a job, whose title and address the page knows by its id (web/src/lib/jobList.ts).</param>
 /// <param name="Areas">The topics it belongs to (<see cref="SkillAreas"/>), the main one first.</param>
 /// <param name="State">"new", "begun" or "done".</param>
@@ -32,7 +33,7 @@ public sealed partial class PracticeJson : JsonSerializerContext;
 /// </summary>
 public static class PracticeIndex
 {
-    public static PracticeView View(Store store, ExerciseLibrary library, TuningService tuning, bool scriptsHere)
+    public static PracticeView View(Store store, ExerciseLibrary library, TuningService tuning, bool scriptsHere, RealLabs real)
     {
         var attempts = store.Attempts().ToLookup(a => a.ExerciseId);
         var runs = store.LessonRuns().ToLookup(r => r.LessonId);
@@ -65,7 +66,16 @@ public static class PracticeIndex
             SkillAreas.Of([l.Skill]), l.Difficulty, runs[l.Id].Any(r => r.Passed) ? "done" : runs[l.Id].Any() ? "begun" : "new",
             $"/learn/{Uri.EscapeDataString(l.Id)}", l.Os));
 
-        PracticeItem[] items = [.. work.Concat(jobs).Append(alerts).Concat(cases).Concat(rules).Concat(drills).OrderBy(i => i.Difficulty), .. lessons];
+        var machines = RealExercise.All.Select(e => new PracticeItem(e.Id, "build", "machines", e.Title, SkillAreas.Of(e.Skills), e.Difficulty,
+            StateOf(e), $"/real/{e.Id}", e.Os, Needs.Vm));
+        string StateOf(RealExercise e)
+        {
+            var state = real.State(e.Id);
+            var passed = state?.Passed?.Length ?? 0;
+            return passed >= real.Kit(e).Tasks.Length ? "done" : passed > 0 || state?.Ready == true ? "begun" : "new";
+        }
+
+        PracticeItem[] items = [.. work.Concat(jobs).Append(alerts).Concat(cases).Concat(rules).Concat(drills).Concat(machines).OrderBy(i => i.Difficulty), .. lessons];
         var used = items.SelectMany(i => i.Areas).ToHashSet();
         return new([.. SkillAreas.All.Where(a => used.Contains(a.Id)).Select(a => new PracticeTopic(a.Id, a.Name, a.Names))], items);
     }
@@ -95,5 +105,6 @@ public static class PracticeIndex
         : "shift";
 
     public static void MapPractice(this IEndpointRouteBuilder api) => api.MapGet("/practice",
-        (Store store, ExerciseLibrary library, TuningService tuning, AttemptService attempts) => View(store, library, tuning, attempts.Key is not null));
+        (Store store, ExerciseLibrary library, TuningService tuning, AttemptService attempts, RealLabs real) =>
+            View(store, library, tuning, attempts.Key is not null, real));
 }

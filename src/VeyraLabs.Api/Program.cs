@@ -15,6 +15,7 @@ using VeyraLabs.Api.Labs.Provisioning;
 using VeyraLabs.Api.Labs.Vmware;
 using VeyraLabs.Api.Preferences;
 using VeyraLabs.Api.Questions;
+using VeyraLabs.Api.RealTools;
 using VeyraLabs.Api.Services;
 using VeyraLabs.Api.Services.Updating;
 
@@ -99,6 +100,7 @@ builder.Services.AddSingleton<JobLog>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, VmJson.Default));
 builder.Services.AddSingleton<TerminalRegistry>();
 builder.Services.AddProvisioning(dataDirectory, keyPath);
+builder.Services.AddRealTools(dataDirectory, keyPath);
 builder.Services.AddSingleton(p =>
 {
     var labs = p.GetRequiredService<VmwareLabs>();
@@ -242,6 +244,7 @@ api.MapSettings();
 api.MapVms();
 api.MapGet("/activity", (JobLog log) => log.List());
 api.MapProvisioning();
+api.MapRealTools();
 api.MapInvestigations();
 api.MapSoc();
 api.MapPost("/logs/explain", (ExplainRecord r, SocAssistant a, HttpContext context) => StreamText(context, a.ExplainRecordAsync(r, context.RequestAborted)));

@@ -59,6 +59,8 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
     // Which tuning goals were met.
     private IEnumerable<string> Tuning => Existing("tuning.json");
     private IEnumerable<string> VmSettings => Existing("auto-vm.json");
+    // Which machines the real exercises use, and which tasks were passed on them.
+    private IEnumerable<string> RealMachines => Existing("real-tools.json");
     // Also the one in a folder the learner chose, when this app is what put it there.
     private IEnumerable<string> Image => Existing(Path.Combine("images", UbuntuImage.FileName), Path.Combine("images", UbuntuImage.FileName + ".part"))
         .Concat(new[] { download.FilePath, Path.Combine(download.Folder, UbuntuImage.FileName + ".part") }
@@ -138,7 +140,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
                     : "Back to defaults, including 3D keys, sound and picture.",
                 store.Measure("settings", "key", preferences).Bytes + Size(VmSettings), preferences.Count == 0 && restored == 0 && Size(VmSettings) == 0),
             new("ai", Setup, "AI settings and API key", ai.Rows == 0 ? "Not set" : "Server, model and key", "The models themselves are not touched.", ai.Bytes, ai.Rows == 0),
-            new("labs", Setup, "Lab VM registrations", Count(registered, "VM"), "Veyra Labs forgets the VMs. The VMs and their snapshots are not deleted.", store.Measure("labs").Bytes, registered == 0),
+            new("labs", Setup, "Lab VM registrations", Count(registered, "VM"), "Veyra Labs forgets the VMs. The VMs and their snapshots are not deleted.", store.Measure("labs").Bytes + Size(RealMachines), registered == 0 && !RealMachines.Any()),
             new("activity", Setup, "Activity log", Count(logged, "entry", "entries"), "The list of what ran in the background, and logs of a VM that failed to build.",
                 ActivityTables.Sum(t => store.Measure(t).Bytes) + Size(FailedBuilds), logged == 0 && !FailedBuilds.Any()),
             new("image", Files, "Downloaded Ubuntu image", Image.Any() ? "Downloaded" : "Not downloaded", "Creating a VM automatically downloads it again.", Size(Image), !Image.Any()),
@@ -182,6 +184,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
             var files = new List<string>();
             if (chosen.Contains("investigations")) files.AddRange(CaseFiles.Concat(Tuning));
             if (chosen.Contains("preferences")) files.AddRange(VmSettings);
+            if (chosen.Contains("labs")) files.AddRange(RealMachines);
             if (chosen.Contains("image")) files.AddRange(Image);
             if (chosen.Contains("before-update")) files.AddRange(BeforeUpdate);
             if (chosen.Contains("key")) files.AddRange(Key);

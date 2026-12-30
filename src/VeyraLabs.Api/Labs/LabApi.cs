@@ -17,13 +17,7 @@ public static class LabApi
         api.MapPost("/system/ssh-key", async (CancellationToken cancel) =>
         {
             if (File.Exists(keyPath)) throw new LabException("The lab key already exists.", 409);
-            Directory.CreateDirectory(Path.GetDirectoryName(keyPath)!);
-            var tool = Programs.Find("ssh-keygen") ?? throw new LabException("ssh-keygen was not found. Is the OpenSSH client installed?");
-            var start = new ProcessStartInfo(tool) { CreateNoWindow = true, RedirectStandardOutput = true };
-            foreach (var arg in new[] { "-q", "-t", "ed25519", "-N", "", "-C", "veyralabs-lab-key", "-f", keyPath }) start.ArgumentList.Add(arg);
-            using var process = Process.Start(start) ?? throw new LabException("ssh-keygen could not be started.");
-            await process.WaitForExitAsync(cancel);
-            if (process.ExitCode != 0) throw new LabException("ssh-keygen failed. Is the OpenSSH client installed?");
+            await MakeKeyAsync(keyPath, cancel);
             return new SystemStatus(true, true, keyPath, File.ReadAllText(keyPath + ".pub").Trim(), dataDirectory, VmwareLabs.Snapshot);
         });
 
@@ -92,5 +86,17 @@ public static class LabApi
             }
             return states.ToArray();
         });
+    }
+
+    /// <summary>Makes the key the app signs in to its VMs with.</summary>
+    public static async Task MakeKeyAsync(string keyPath, CancellationToken cancel)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(keyPath)!);
+        var tool = Programs.Find("ssh-keygen") ?? throw new LabException("ssh-keygen was not found. Is the OpenSSH client installed?");
+        var start = new ProcessStartInfo(tool) { CreateNoWindow = true, RedirectStandardOutput = true };
+        foreach (var arg in new[] { "-q", "-t", "ed25519", "-N", "", "-C", "veyralabs-lab-key", "-f", keyPath }) start.ArgumentList.Add(arg);
+        using var process = Process.Start(start) ?? throw new LabException("ssh-keygen could not be started.");
+        await process.WaitForExitAsync(cancel);
+        if (process.ExitCode != 0) throw new LabException("ssh-keygen failed. Is the OpenSSH client installed?");
     }
 }

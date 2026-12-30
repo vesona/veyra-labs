@@ -38,6 +38,12 @@ Veyra Labs is a single-user tool for your own computer.
     without the AI settings. Delete data lists it, as it still holds work you delete elsewhere.
 - The Ubuntu image for a new lab VM is checked against the checksum list on `cloud-images.ubuntu.com`, fetched over
   HTTPS. The list's signature is not checked.
+- The Rocky Linux install disc for the real machines is checked against the checksum list on `download.rockylinux.org`,
+  fetched over HTTPS. A disc you give yourself is not checked.
+- The real machines of the RHCSA tasks are throwaway ones with known passwords (`student`, root `redhat`). Unlike lab VMs
+  for problems they are on **NAT**, as their tasks install packages, so they can reach the internet; other computers
+  cannot reach them. The app signs in with the lab key, only to a private address, and remembers the host key. It deletes
+  no machine that finished installing.
 - A VM can be registered with an SSH key other than the lab key, as `tools/play.mjs` does. The app uses it only to sign
   in to that VM.
 - The 3D places keep their progress and reports in your browser. Delete data and progress export include them.

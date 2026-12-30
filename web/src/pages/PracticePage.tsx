@@ -21,6 +21,7 @@ const KINDS: { id: PracticeKind; name: string; note: string }[] = [
 
 /** What an item is, in a word or two. */
 const fromName: Record<string, string> = {
+  machines: 'Real machines',
   ticket: 'Ticket', task: 'RHCSA task', project: 'Project', alerts: 'Alert queue', investigation: 'Investigation', tuning: 'Rule tuning', drills: 'Networking drills', lesson: 'Lesson',
 }
 

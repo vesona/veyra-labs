@@ -2,6 +2,8 @@
 
 ## Not released yet
 
+- RHCSA on two real Rocky servers: the app checks your computer, then makes the two machines in VMware for you, or
+  gives you their install discs and the steps. Its 23 tasks are started from the app and checked on the machine.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
 - Today offers something to do before something to read once you have started, and shows the jobs you left open.
 - A new look for Today, the problem list and the workbench. Today opens in the office, with a cable from the server in

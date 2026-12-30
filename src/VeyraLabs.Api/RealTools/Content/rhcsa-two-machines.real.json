@@ -1,0 +1,23 @@
+{
+  "id": "rhcsa-two-machines",
+  "title": "RHCSA on two real Rocky servers",
+  "summary": "Practice what a simulator cannot show you: the boot menu, real restarts, real manual pages and vim. Each task is checked on the machine itself.",
+  "os": "rocky",
+  "difficulty": 3,
+  "skills": ["Boot process", "Storage", "Networking", "SELinux"],
+  "kit": "rocky",
+  "tools": ["vmware", "openssh"],
+  "machines": [
+    { "name": "serverb", "note": "The second server. It shares files and packages.", "cpus": 2, "memoryMb": 2048, "disksGb": [20] },
+    { "name": "servera", "note": "The server you practice on.", "cpus": 2, "memoryMb": 2048, "disksGb": [20, 5, 5] }
+  ],
+  "download": { "name": "Rocky Linux 10 minimal install disc", "sizeMb": 1520, "from": "download.rockylinux.org" },
+  "steps": [
+    { "title": "Get the install discs", "text": "Download Rocky Linux 10 minimal (x86_64), and one disc from this page for each server. The server's own disc holds the practice tasks and the key this app signs in with.", "link": "https://rockylinux.org/download" },
+    { "title": "Make serverb", "text": "In VMware, make a new VM: Red Hat Enterprise Linux 10 64-bit, 2 processors, 2048 MB, one 20 GB disk, network NAT. Add a second network adapter on a LAN segment called rhcsa. Add two CD drives, one with the Rocky disc and one with the serverb disc." },
+    { "title": "Make servera", "text": "The same, with the servera disc, and add two more disks of 5 GB each." },
+    { "title": "Let them install", "text": "Power on each one and leave it. It installs and restarts by itself, then needs the internet once. Wait for the line that starts with Done." },
+    { "title": "Take a snapshot", "text": "Shut both down, disconnect the CD drives and take a snapshot of each. Then start both." },
+    { "title": "Tell the app where servera is", "text": "On servera's console, run hostname -I and enter the first address below." }
+  ]
+}

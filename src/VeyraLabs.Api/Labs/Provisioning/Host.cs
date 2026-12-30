@@ -15,6 +15,10 @@ public interface IVmHost
     string? MissingTool { get; }
     Task ImportAsync(string ova, string vmx, CancellationToken cancel);
     Task GrowDiskAsync(string vmdk, int gigabytes, CancellationToken cancel);
+    /// <summary>True when VMware's disk tool is installed.</summary>
+    bool CanMakeDisks { get; }
+    /// <summary>Makes an empty disk that grows as it fills.</summary>
+    Task CreateDiskAsync(string vmdk, int gigabytes, CancellationToken cancel);
 }
 
 public sealed partial class VmHost(IConfiguration configuration) : IVmHost
@@ -91,6 +95,11 @@ public sealed partial class VmHost(IConfiguration configuration) : IVmHost
     public Task GrowDiskAsync(string vmdk, int gigabytes, CancellationToken cancel) =>
         RunAsync(DiskManager, cancel, "-x", $"{gigabytes}GB", vmdk);
 
+    public bool CanMakeDisks => Find(DiskManager) is not null;
+
+    public Task CreateDiskAsync(string vmdk, int gigabytes, CancellationToken cancel) =>
+        RunAsync(DiskManager, cancel, "-c", "-s", $"{gigabytes}GB", "-a", "lsilogic", "-t", "0", vmdk);
+
     private async Task RunAsync(string tool, CancellationToken cancel, params string[] args)
     {
         var start = new ProcessStartInfo(Find(tool) ?? throw new LabException($"VMware's {Path.GetFileName(tool)} was not found."))
@@ -116,12 +125,15 @@ public sealed partial class VmHost(IConfiguration configuration) : IVmHost
     }
 }
 
-/// <summary>Ubuntu's official cloud image, downloaded once and checked against Ubuntu's published checksum.</summary>
-public sealed class UbuntuImage(HttpMessageHandler handler, string folder, Func<string?>? chosen = null, Action<string>? made = null)
+/// <summary>
+/// One system image from its maker, downloaded once and checked against the checksum they publish.
+/// <paramref name="checksums"/> is the file in <paramref name="release"/> that lists them, one image to a line.
+/// </summary>
+public abstract class OsImage(string system, string fileName, string release, string checksums,
+    HttpMessageHandler handler, string folder, Func<string?>? chosen, Action<string>? made)
 {
-    public const string FileName = "ubuntu-26.04-server-cloudimg-amd64.ova";
-    private const string Release = "https://cloud-images.ubuntu.com/releases/26.04/release/";
-    public const int ApproximateMb = 775;
+    /// <summary>The checksum on this line when it is about the file, or null.</summary>
+    protected abstract string? ChecksumOf(string line, string file);
 
     private readonly HttpClient _http = new(handler) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
 
@@ -129,8 +141,8 @@ public sealed class UbuntuImage(HttpMessageHandler handler, string folder, Func<
     public string Folder => chosen?.Invoke() is { Length: > 0 } other ? other : folder;
 
     // An image downloaded before the folder was changed is still used where it is.
-    public string FilePath => new[] { Path.Combine(Folder, FileName), Path.Combine(folder, FileName) }.FirstOrDefault(File.Exists)
-        ?? Path.Combine(Folder, FileName);
+    public string FilePath => new[] { Path.Combine(Folder, fileName), Path.Combine(folder, fileName) }.FirstOrDefault(File.Exists)
+        ?? Path.Combine(Folder, fileName);
     public bool Ready => File.Exists(FilePath);
 
     // A second request (a reload, another tab) waits: it would otherwise delete the first one's partial file.
@@ -144,7 +156,7 @@ public sealed class UbuntuImage(HttpMessageHandler handler, string folder, Func<
     }
 
     // Kept in the data folder, not beside the image, which may be in a folder that others can write to.
-    private string Kept => Path.Combine(folder, FileName + ".sha256");
+    private string Kept => Path.Combine(folder, fileName + ".sha256");
 
     private void Keep(string checksum)
     {
@@ -154,15 +166,14 @@ public sealed class UbuntuImage(HttpMessageHandler handler, string folder, Func<
 
     private async Task<string> PublishedAsync(CancellationToken cancel)
     {
-        var sums = await _http.GetStringAsync(Release + "SHA256SUMS", cancel);
-        return sums.Split('\n').Select(l => l.Split([' ', '*'], StringSplitOptions.RemoveEmptyEntries))
-            .FirstOrDefault(p => p.Length == 2 && p[1].Trim() == FileName)?[0]
-            ?? throw new LabException("Ubuntu's checksum list does not include the image.", 502);
+        var sums = await _http.GetStringAsync(release + checksums, cancel);
+        return sums.Split('\n').Select(l => ChecksumOf(l.Trim(), fileName)).FirstOrDefault(c => c is not null)
+            ?? throw new LabException($"{system}'s checksum list does not include the image.", 502);
     }
 
     /// <summary>
-    /// Refuses an image that is not the one Ubuntu published, before a VM is made from it. An image that was checked
-    /// when it was downloaded needs no internet again; any other is compared with Ubuntu's current list.
+    /// Refuses an image that is not the one its maker published, before a VM is made from it. An image that was checked
+    /// when it was downloaded needs no internet again; any other is compared with their current list.
     /// </summary>
     public async Task VerifyAsync(CancellationToken cancel)
     {
@@ -172,23 +183,23 @@ public sealed class UbuntuImage(HttpMessageHandler handler, string folder, Func<
         if (File.Exists(Kept) && found.Equals(File.ReadAllText(Kept).Trim(), StringComparison.OrdinalIgnoreCase)) return;
         string published;
         try { published = await PublishedAsync(cancel); }
-        catch (HttpRequestException) { throw new LabException("The Ubuntu image could not be checked. Connect to the internet, then try again.", 502); }
+        catch (HttpRequestException) { throw new LabException($"The {system} image could not be checked. Connect to the internet, then try again.", 502); }
         if (!found.Equals(published, StringComparison.OrdinalIgnoreCase))
-            throw new LabException($"{FilePath} is not the image Ubuntu publishes now. Delete it, then download it again.", 409);
+            throw new LabException($"{FilePath} is not the image {system} publishes now. Delete it, then download it again.", 409);
         Keep(published);
     }
 
     private async Task FetchAsync(Action<int> percent, CancellationToken cancel)
     {
         if (Ready) return;
-        var target = Path.Combine(Folder, FileName);
+        var target = Path.Combine(Folder, fileName);
         var partial = target + ".part";
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             var expected = await PublishedAsync(cancel);
 
-            using var response = await _http.GetAsync(Release + FileName, HttpCompletionOption.ResponseHeadersRead, cancel);
+            using var response = await _http.GetAsync(release + fileName, HttpCompletionOption.ResponseHeadersRead, cancel);
             response.EnsureSuccessStatusCode();
             var length = response.Content.Headers.ContentLength ?? 0;
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -210,7 +221,7 @@ public sealed class UbuntuImage(HttpMessageHandler handler, string folder, Func<
                 }
             }
             if (!Convert.ToHexString(hash.GetHashAndReset()).Equals(expected, StringComparison.OrdinalIgnoreCase))
-                throw new LabException("The downloaded image does not match Ubuntu's checksum. It was deleted; try again.", 502);
+                throw new LabException($"The downloaded image does not match {system}'s checksum. It was deleted; try again.", 502);
             File.Move(partial, target);
             made?.Invoke(target);
             Keep(expected);
@@ -218,12 +229,24 @@ public sealed class UbuntuImage(HttpMessageHandler handler, string folder, Func<
         catch (Exception e) when (e is HttpRequestException or IOException or UnauthorizedAccessException)
         {
             throw new LabException(e is HttpRequestException
-                ? "The Ubuntu image could not be downloaded. Check your internet connection, then try again."
-                : "The Ubuntu image could not be saved. Check the free space on the drive, then try again.", 502);
+                ? $"The {system} image could not be downloaded. Check your internet connection, then try again."
+                : $"The {system} image could not be saved. Check the free space on the drive, then try again.", 502);
         }
         finally
         {
             if (File.Exists(partial)) File.Delete(partial);
         }
     }
+}
+
+/// <summary>Ubuntu's official cloud image.</summary>
+public sealed class UbuntuImage(HttpMessageHandler handler, string folder, Func<string?>? chosen = null, Action<string>? made = null)
+    : OsImage("Ubuntu", FileName, "https://cloud-images.ubuntu.com/releases/26.04/release/", "SHA256SUMS", handler, folder, chosen, made)
+{
+    public const string FileName = "ubuntu-26.04-server-cloudimg-amd64.ova";
+    public const int ApproximateMb = 775;
+
+    // "<checksum> *<file>"
+    protected override string? ChecksumOf(string line, string file) =>
+        line.Split([' ', '*'], StringSplitOptions.RemoveEmptyEntries) is [var sum, var name] && name == file ? sum : null;
 }

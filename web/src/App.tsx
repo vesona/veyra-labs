@@ -42,6 +42,7 @@ const LearnPage = preloaded(() => import('./pages/LearnPage'))
 const LessonPage = preloaded(() => import('./pages/LessonPage'))
 const RoomsPage = preloaded(() => import('./pages/RoomsPage'))
 const PracticePage = preloaded(() => import('./pages/PracticePage'))
+const RealPage = preloaded(() => import('./pages/RealPage'))
 const ProjectsPage = preloaded(() => import('./pages/ProjectsPage'))
 const SettingsPage = preloaded(() => import('./pages/SettingsPage'))
 const StoragePage = preloaded(() => import('./pages/StoragePage'))
@@ -144,6 +145,7 @@ export default function App() {
           <Route path="/security/:id" element={<SecurityPage />} />
           <Route path="/ask" element={<AskPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/real/:id" element={<RealPage />} />
           <Route path="/create" element={<CreatePage />} />
           <Route path="/night" element={<OfficeNeedsCard><NightPage /></OfficeNeedsCard>} />
           <Route path="/building" element={<BuildingPage />} />

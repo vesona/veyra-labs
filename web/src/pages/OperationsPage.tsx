@@ -11,7 +11,8 @@ const AREAS = [
 
 export default function OperationsPage() {
   return (
-    <Page title="SOC and NOC" subtitle="A SOC (security operations center) watches for attacks. A NOC (network operations center) keeps a network working.">
+    <Page title="SOC and NOC" subtitle="A SOC (security operations center) watches for attacks. A NOC (network operations center) keeps a network working."
+      actions={<Link to="/practice" className="link text-sm">Find practice by topic</Link>}>
       {/* The three share their rows, so the buttons line up whatever the length of the text. */}
       <div className="grid gap-x-10 gap-y-10 md:grid-cols-3 md:grid-rows-[auto_auto_auto_auto] md:gap-y-0">
         {AREAS.map((a) => (

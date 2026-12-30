@@ -201,3 +201,20 @@ test('an open problem lights its Today rack and opens from there', async ({ page
   await rack.click()
   await expect(page).toHaveURL(new RegExp(`/attempts/${attempt}$`))
 })
+
+test('Find practice: choose a topic and a difficulty, start, and come back to the same list', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Find practice by topic and difficulty' }).click()
+  await page.getByRole('navigation', { name: 'Topics' }).getByRole('button', { name: /^Networking/ }).click()
+  await page.getByLabel('Difficulty').selectOption('Intermediate')
+  await expect(page).toHaveURL(/topic=networking&level=2/)
+  // Work comes before reading, and one thing is offered to start with.
+  const start = page.getByRole('region', { name: 'Start here' })
+  const title = await start.locator('p').nth(1).innerText()
+  await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('Build and set up')
+  await start.getByRole('button', { name: 'Start' }).click()
+  await expect(page.getByText(title).first()).toBeVisible()
+  await expect(page).not.toHaveURL(/\/practice/)
+  await page.goBack()
+  await expect(page.getByLabel('Difficulty')).toHaveValue('2')
+})

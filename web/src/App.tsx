@@ -41,6 +41,7 @@ const CreatePage = preloaded(() => import('./pages/CreatePage'))
 const LearnPage = preloaded(() => import('./pages/LearnPage'))
 const LessonPage = preloaded(() => import('./pages/LessonPage'))
 const RoomsPage = preloaded(() => import('./pages/RoomsPage'))
+const PracticePage = preloaded(() => import('./pages/PracticePage'))
 const ProjectsPage = preloaded(() => import('./pages/ProjectsPage'))
 const SettingsPage = preloaded(() => import('./pages/SettingsPage'))
 const StoragePage = preloaded(() => import('./pages/StoragePage'))
@@ -130,6 +131,7 @@ export default function App() {
         <Suspense fallback={<Loading />}>
         <Routes location={location}>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/practice" element={<PracticePage />} />
           <Route path="/learn" element={<LearnPage />} />
           <Route path="/learn/:id" element={<LessonPage />} />
           <Route path="/rooms" element={<Navigate to="/learn" replace />} />

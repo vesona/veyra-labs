@@ -7,6 +7,7 @@ import { skillName, useApi } from '../lib/api'
 import { askPartner } from '../lib/labContext'
 import type { LessonList } from '../lib/lessons'
 import { useRemembered } from '../lib/remember'
+import { practiceLink } from '../lib/practice'
 import type { Room } from '../lib/rooms'
 
 export default function LearnPage() {
@@ -23,7 +24,8 @@ export default function LearnPage() {
   }
 
   return (
-    <Page title="Learn" subtitle="From your first command to fixing real faults. No experience needed.">
+    <Page title="Learn" subtitle="From your first command to fixing real faults. No experience needed."
+      actions={<Link to="/practice" className="link text-sm">Skip to the practice</Link>}>
       {data.next && (
         <Section title="Start here">
           <p className="font-serif text-xl font-semibold"><Link to={`/learn/${data.next.id}`} className="hover:text-accent">{data.next.title}</Link></p>
@@ -59,6 +61,7 @@ export default function LearnPage() {
         return (
           <Section key={skill} id={skill} title={skillName(skill)} aside={<>
             <p>{lessons.filter((l) => l.completed).length} of {lessons.length} completed</p>
+            <p className="mt-1"><Link to={practiceLink(skill)} className="link">Practice this topic</Link></p>
             {rooms?.filter((r) => r.skill === skill).sort((a, b) => a.part - b.part).map((r) => (
               <p key={r.id} className="mt-1"><Link to={`/rooms/${r.id}`} className="link">{r.parts > 1 ? `Practice set ${r.part}` : 'Practice set'}</Link>
                 <span className="block">{r.done} of {r.tasks.length} tasks done</span></p>

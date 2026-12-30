@@ -1,13 +1,14 @@
 import { Check, RotateCcw } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import ConfirmButton from '../components/ConfirmButton'
 import { Hint } from '../components/disclosure'
 import GettingStarted from '../components/GettingStarted'
 import RhcsaTrack from '../components/RhcsaTrack'
-import { StepDetails, stepAction, stepLink } from '../components/NextStep'
+import { StepDetails, leading, stepAction, stepLink } from '../components/NextStep'
 import SessionControls from '../components/SessionControls'
 import { Block, Button, Loading, Mastery, Meter, Page, cn } from '../components/ui'
+import type { ListedJob } from '../lib/jobList'
 import { usePrefs } from '../lib/prefs'
 import { post, skillName, statusName, useApi, when, type Attempt, type Dashboard, type Exercise, type LabState } from '../lib/api'
 
@@ -32,6 +33,14 @@ function unsolved(attempts: Attempt[]) {
   return [...latest.values()]
 }
 
+/** Jobs begun in a place, the builder or at a desk. They are kept in this browser, so the attempts do not hold them. */
+function useBegunJobs(known: Set<string>) {
+  const [jobs, setJobs] = useState<ListedJob[]>([])
+  // Fetched after the page, which most days needs only their names.
+  useEffect(() => { void import('../lib/jobList').then(({ jobList }) => setJobs(jobList().filter((j) => j.begun)), () => {}) }, [])
+  return jobs.filter((j) => !known.has(j.id))
+}
+
 /** How many past problems are listed at once: a long list after a break reads as a debt. */
 const REVIEWS = 3
 
@@ -44,6 +53,8 @@ export default function DashboardPage() {
   const { data: labs, reload: reloadLabs } = useApi<LabState[]>('/api/labs/status')
   const { data: exercises } = useApi<Exercise[]>('/api/exercises')
   const [every, setEvery] = useState(false)
+  // A job in a place that is also a problem has an attempt of its own.
+  const begun = useBegunJobs(new Set(attempts?.map((a) => a.exerciseId)))
   if (!data) return <Loading error={error} />
 
   // What has been earned, and the next two to aim for. The rest are one press away.
@@ -54,8 +65,7 @@ export default function DashboardPage() {
   const active = open[0]
   // With Rocky Linux chosen the day's work comes from the RHCSA study plan, not the general path.
   const studying = prefs.system === 'rocky'
-  const step = data.path?.step
-  const instead = data.path?.instead
+  const { step, instead, both } = leading(data.path, data.completed > 0)
   // The next step and anything open already have their place above.
   const shown = new Set([...open.map((a) => a.exerciseId), ...(!active && step ? [step.id] : [])])
   const review = [...unsolved(attempts ?? []), ...dueForReview(attempts ?? [])].filter((a) => !shown.has(a.exerciseId))
@@ -83,12 +93,11 @@ export default function DashboardPage() {
               <Button asChild size="lg">
                 <Link to={active ? `/attempts/${active.id}` : step ? stepLink(step) : '/problems'}>{active ? active.environment === 'Investigation' ? 'Resume the investigation' : 'Resume your work' : step ? stepAction(step) : 'Open problems'}</Link>
               </Button>
-              {/* A beginner gets one next step. The other way in appears once they have solved something. */}
-              {data.resolved > 0 && <Button asChild size="lg" variant="secondary"><Link to="/ask">Make me a problem</Link></Button>}
+              {!active && instead && both && <Button asChild size="lg" variant="secondary"><Link to={stepLink(instead)}>{instead.kind === 'lesson' ? 'Read the lesson first' : 'Try a ticket instead'}</Link></Button>}
               {active && <SessionControls attempt={active} onChanged={() => { reload(); reloadLabs() }} />}
             </div>
-            {data.completed === 0 && <p className="mt-3"><Link to="/learn" className="link">See everything you will learn</Link></p>}
-            {!active && instead && (
+            <p className="mt-3">Know what you are after? <Link to="/practice" className="link">Find practice by topic and difficulty</Link></p>
+            {!active && instead && !both && (
               <p className="mt-3 text-sm text-muted">{instead.why} <Link to={stepLink(instead)} className="link">{instead.title}</Link></p>
             )}
             {prefs.system === 'windows' && !labs?.length && (
@@ -122,13 +131,19 @@ export default function DashboardPage() {
             </Suspense>
           )}
 
-          {open.length > (studying ? 0 : 1) && (
-            <Block title={studying ? 'Open now' : 'Also open'}>
+          {(open.length > (studying ? 0 : 1) || begun.length > 0) && (
+            <Block title={studying || !active ? 'Open now' : 'Also open'}>
               <ul>
                 {open.slice(studying ? 0 : 1).map((a) => (
                   <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
                     <Link to={`/attempts/${a.id}`} className="link">{a.title}</Link>
                     <span className="text-sm text-muted">{a.environment} · {outcome(a)}</span>
+                  </li>
+                ))}
+                {begun.map((j) => (
+                  <li key={j.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
+                    <Link to={j.to} className="link">{j.title}</Link>
+                    <span className="text-sm text-muted">{j.where} · In progress</span>
                   </li>
                 ))}
               </ul>

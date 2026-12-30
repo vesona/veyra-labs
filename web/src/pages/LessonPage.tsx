@@ -123,7 +123,10 @@ function Lesson({ id }: { id: string }) {
   const tryIn = lesson.practice.find((p) => p.id.startsWith('rhcsa-'))
 
   return (
-    <Page title={lesson.title} subtitle={lesson.summary.replaceAll('`', '')} actions={<Link to="/learn" className="link text-sm">All lessons</Link>}>
+    <Page title={lesson.title} subtitle={lesson.summary.replaceAll('`', '')} actions={<span className="flex gap-4 text-sm">
+        {lesson.practice.length > 0 && <a href="#practice" className="link">Go to the practice</a>}
+        <Link to="/learn" className="link">All lessons</Link>
+      </span>}>
       <p className="mb-6 flex flex-wrap items-center gap-x-4 text-sm text-muted">
         <span>{skillName(lesson.skill)}</span>
         <Difficulty level={lesson.difficulty} />
@@ -150,7 +153,7 @@ function Lesson({ id }: { id: string }) {
         <KnowledgeCheck key={go} lesson={lesson} again={() => { setGo(go + 1); reload() }} />
       </Section>
 
-      <Section title={lesson.practice.length ? 'Now do it' : 'What next'} aside={lesson.practice.length ? 'Where this shows up for real' : undefined}>
+      <Section id="practice" title={lesson.practice.length ? 'Now do it' : 'What next'} aside={lesson.practice.length ? 'Where this shows up for real' : undefined}>
         <ul>
           {lesson.practice.map((p) => (
             <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0">

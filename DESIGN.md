@@ -42,6 +42,12 @@ right, not a tab. Pages that share a tab show each other in a row under the head
 only when it is its own kind of work: a way of making something is a button, a kind of question is a topic, and the
 settings of one activity sit behind a gear link on it. Tabs and their pages are in `web/src/lib/menus.ts`.
 
+Find practice (`/practice`) is the one list of everything there is to do, on every system, by topic, difficulty, kind and
+what it needs. Practice is listed first and lessons last. Its choices are in the address, so any page can link to
+"networking, intermediate". A topic with nothing in it is not shown. Topics are in `Learning/SkillAreas.cs`.
+
+What cannot be done without a virtual machine or an AI model carries one label everywhere (`components/Needs.tsx`).
+
 The SOC and NOC tab is the exception: it works on Windows and network logs whatever system is picked, so it is not filtered
 by the switcher. Everything about security work (the alert queue, shift settings, investigations) lives under it.
 

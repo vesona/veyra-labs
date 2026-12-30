@@ -4,6 +4,7 @@ import { Loader2, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Hint } from '../components/disclosure'
+import { AiNeeded, NeedsSelect, meets, needsFilterName, type NeedsFilter } from '../components/Needs'
 import Filters from '../components/Filters'
 import ProblemSearch from '../components/ProblemSearch'
 import Questions from '../components/Questions'
@@ -26,11 +27,13 @@ export default function ProblemsPage() {
   const removed = useApi<{ id: string; title: string }[]>('/api/exercises/removed')
   const [wantedLevel, setLevel] = useRemembered('problems.level', problemLevel)
   const [tool, setTool] = useRemembered('problems.tool', '')
+  const [wantedTopic, setTopic] = useRemembered('problems.topic', '')
+  const [needs, setNeeds] = useRemembered<NeedsFilter>('problems.needs', '')
   // Ids from a search, best first. Undefined while nothing has been searched for.
   const [found, setFound] = useRemembered<string[] | undefined>('problems.found', undefined)
   const [chosen, setChosen] = useState<Exercise>()
   // A few problems of the other systems have a simulation of their own.
-  const simulation = simulationOf(system) ?? (chosen?.simulated ? systemName(system) : undefined)
+  const simulation = chosen?.needs === 'vm' ? undefined : simulationOf(system) ?? (chosen?.simulated ? systemName(system) : undefined)
   const [picked, setLabId] = useState('')
   const [approved, setApproved] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -126,9 +129,11 @@ export default function ProblemsPage() {
   const tools = [...new Set(data.flatMap((e) => e.tools))].sort()
   // A difficulty this system has no problem of filters nothing.
   const level = levels.includes(wantedLevel) ? wantedLevel : 0
-  const match = (e: Exercise) => (!level || e.difficulty === level) &&
+  const topics = [...new Set(data.map((e) => e.category))].sort()
+  const topic = topics.includes(wantedTopic) ? wantedTopic : ''
+  const match = (e: Exercise) => (!topic || e.category === topic) && meets(e, needs) && (!level || e.difficulty === level) &&
     (!tool || e.tools.includes(tool)) && (!found || found.includes(e.id)) && (!hideSolved || !e.solved || !!found)
-  const filtering = !!(level || tool || found)
+  const filtering = !!(level || topic || needs || tool || found)
   // Numbers follow the full list, so a problem keeps its number when the list is filtered.
   // Within a level, the first tasks that ask for no writing come first, in the order of the lessons behind them.
   const taught = (e: Exercise) => e.writingOptional ? lessons?.findIndex((l) => l.practice.includes(e.id)) ?? 0 : Infinity
@@ -144,15 +149,27 @@ export default function ProblemsPage() {
   return (
     <Page title="Problems" subtitle={drilling ? (system === 'linux' ? 'Read Linux network output and work with IPv4.' : 'Work with IPv4 addresses and subnets.') : asking ? 'Short questions on what you have practiced.' : system === 'rocky' ? 'Practice tasks and broken things to fix. Do the work on the server, then check it.' : 'Each problem is a ticket: a report of something broken. Find the cause, fix it, explain it.'}
       actions={
-        !asking && !drilling && <Button asChild><Link to="/ask"><Plus size={16} aria-hidden /> Make me a problem</Link></Button>
+        !asking && !drilling && <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <Link to="/practice" className="link text-sm">Find practice by topic</Link>
+          <Button asChild><Link to="/ask"><Plus size={16} aria-hidden /> Make me a problem</Link></Button>
+        </span>
       }>
       <SectionTabs set="Problems" />
       {drilling || asking ? <Questions /> : <>
       {system === 'windows' && <ServerJobs />}
       <div className="mb-8">
         <Filters search={(toggle) => <ProblemSearch found={setFound}>{toggle}</ProblemSearch>}
-          chosen={[level ? difficultyName(level) : '', tool]}
-          clear={() => { setLevel(0); setTool('') }}>
+          chosen={[topic, level ? difficultyName(level) : '', needsFilterName(needs), tool]}
+          clear={() => { setLevel(0); setTopic(''); setNeeds(''); setTool('') }}>
+          {topics.length > 1 && (
+            <label className="flex items-center gap-2">
+              Topic
+              <select className="w-44" value={topic} onChange={(e) => setTopic(e.target.value)}>
+                <option value="">Any</option>
+                {topics.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </label>
+          )}
           <label className="flex items-center gap-2">
             Difficulty
             <select className="w-36" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
@@ -167,12 +184,13 @@ export default function ProblemsPage() {
               {tools.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </label>
+          <NeedsSelect entries={data} value={needs} change={setNeeds} />
         </Filters>
       </div>
-      <div key={`${level} ${tool} ${found?.join()}`} className="appear">
+      <div key={`${level} ${topic} ${needs} ${tool} ${found?.join()}`} className="appear">
       {hideSolved && !found && data.some((e) => e.solved) && <p className="pb-5 text-sm text-muted">Solved problems are hidden. <Link to="/settings/all?q=hideSolved" className="link">Change</Link></p>}
       {data.length === 0 && <p className="reading pb-7">No problems left. <Link to="/ask" className="link">Make a new one</Link>, or restore a deleted one below.</p>}
-      {filtering && data.length > 0 && matching.length === 0 && <p className="pb-7 text-muted" role="status">No problem matches. Try other words in the search, or set the filters to Any. Investigations are under <Link to="/soc?view=investigations" className="link">SOC and NOC</Link>.</p>}
+      {filtering && data.length > 0 && matching.length === 0 && <p className="pb-7 text-muted" role="status">No problem matches. Try other words in the search, or set the filters to Any. Work of every other kind is under <Link to="/practice" className="link">Find practice</Link>.</p>}
       <TicketList all={data} groups={groups} number={(e) => ordered.indexOf(e) + 1} suggest={!filtering} take={open} remove={remove} />
       {!filtering && !!deleted.length && <div className="mt-8" />}
       {!filtering && !!deleted.length && (
@@ -202,9 +220,10 @@ export default function ProblemsPage() {
               {labs?.map((l) => <option key={l.id} value={l.id}>Real VM: {l.name} ({l.host})</option>)}
             </select>
           </label>
+          {chosen && <AiNeeded needs={chosen.needs} />}
           {!lab && !simulation && (
             <p className="note text-sm [--note:var(--warn)]">
-              {systemName(system)} problems need your own {systemName(system)} VM.{' '}
+              This problem needs your own {systemName(system)} VM.{' '}
               <Link to="/settings" className="link">Set one up in Settings</Link>.
             </p>
           )}

@@ -33,6 +33,8 @@ export type Review = { verdict: string; causeScore: number; strengths: string; g
 export type Exercise = {
   /** Has a simulation although its system mostly does not. */
   simulated?: boolean
+  /** What it cannot do without. Shown with NeedsLabel. */
+  needs?: import('../components/Needs').NeedsKind | null
   /** It never asks for writing, so starting it offers no choice about that. */
   writingOptional?: boolean
   /** Shown, but it cannot be started yet. */
@@ -41,7 +43,7 @@ export type Exercise = {
   prerequisites: string[]; attempts: number; solved: boolean; bestScore: number | null; custom: boolean; tools: string[]; skills: string[]
 }
 export type Skill = { skill: string; proficiency: number; attempts: number; resolved: number; hints: number; lastPracticed: string | null; questions: number; questionsRight: number; solved: number; work: number; known: number; bank: number; ceiling: number; read: number; lessons: number }
-export type PathStep = { kind: 'lesson' | 'problem' | 'exam' | 'review'; id: string; title: string; why: string; minutes: number }
+export type PathStep = { kind: 'lesson' | 'problem' | 'exam' | 'review'; id: string; title: string; why: string; minutes: number; needs?: string | null }
 export type Dashboard = {
   xp: number; level: number; xpIntoLevel: number; xpForLevel: number; resolved: number; completed: number
   streakDays: number; daysPracticed: number; time: { short: PathStep | null; long: PathStep | null } | null; minutesPracticed: number; path: { step: PathStep; instead: PathStep | null } | null; skills: Skill[]

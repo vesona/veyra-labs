@@ -35,7 +35,7 @@ export default function Networking() {
   const { data: all, error } = useApi<Kind[]>('/api/drills')
   const { system } = usePrefs().prefs
   const kinds = useMemo(() => (system === 'linux' ? all : all?.filter((k) => k.topic === 'Subnetting')), [all, system])
-  const [pick, setPick] = useState(() => localStorage.getItem(PICKED) ?? '')
+  const [pick, setPick] = useState(() => new URLSearchParams(window.location.search).get('drill') ?? localStorage.getItem(PICKED) ?? '')
   const [drill, setDrill] = useState<Drill>()
   const [answers, setAnswers] = useState<string[]>([])
   const [result, setResult] = useState<Result>()

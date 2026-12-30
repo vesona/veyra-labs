@@ -2,6 +2,9 @@
 
 ## Not released yet
 
+- Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
+- Today offers something to do before something to read once you have started, and shows the jobs you left open.
+- Work that needs a virtual machine or an AI model says so in every list, and can be filtered.
 - Network operations has four incidents to work by decisions: a flapping line, large downloads that stall, a new
   name that cannot be found, and a site that goes dark before a handover. Each ends with a short review.
 - Seven jobs on a simulated Windows Server: new accounts, a shared folder, DNS, DHCP, group policy, a leaver and backups.

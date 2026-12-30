@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { useRemembered } from '../lib/remember'
 import { difficultyName, skillName, useApi, type Dashboard, type Exercise } from '../lib/api'
 import type { LessonList, LessonSummary } from '../lib/lessons'
+import { NeedsLabel } from './Needs'
 import MoreDelete from './MoreDelete'
 import { Block, Button, Difficulty, cn } from './ui'
 
@@ -76,6 +77,7 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
     requestAnimationFrame(() => document.getElementById(beside ? 'ticket' : `row-${id}`)?.scrollIntoView({ block: 'nearest' }))
   }
 
+  const mixed = all.some((e) => e.needs) && all.some((e) => !e.needs)
   const row = (exercise: Exercise, detail: string) => {
     const open = exercise.id === selected?.id
     return (
@@ -87,6 +89,8 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
           <span>
             <span className="block font-serif leading-snug font-semibold">{exercise.title}</span>
             <span className="block text-sm text-muted">{detail}</span>
+            {/* Said on the row only where some of the list can do without. */}
+            {mixed && <NeedsLabel needs={exercise.needs} className="mt-1" />}
           </span>
           <span className="text-sm text-muted">
             {exercise.solved ? <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Solved</span> : exercise.attempts ? 'Tried' : ''}
@@ -130,6 +134,7 @@ function Ticket({ exercise, take, remove, heading }: { exercise: Exercise; take:
         <span>{exercise.category}</span>
         <Difficulty level={exercise.difficulty} />
         <span className="sr-only">{difficultyName(exercise.difficulty)}</span>
+        <NeedsLabel needs={exercise.needs} />
         {exercise.solved && <span className="font-semibold text-good">Solved · best {exercise.bestScore}</span>}
       </p>
       <p className="label mt-6 mb-1.5">{exercise.category === 'RHCSA' ? 'The task' : 'The ticket'}</p>

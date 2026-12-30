@@ -36,7 +36,7 @@ export default function NewProject({ written }: { written: () => void }) {
         <Button type="submit" variant="secondary" disabled={busy || !ai.ready}>
           {busy ? <><Loader2 size={16} className="animate-spin" /> Writing…</> : 'Make me a project'}
         </Button>
-        {!ai.ready && <p className="text-sm text-muted">No model ready, so no new project can be written. The projects below work without one.</p>}
+        {!ai.ready && <p className="text-sm text-muted">No model ready, so no new project can be written. The projects above work without one.</p>}
         <p role="status" className="text-sm font-semibold text-good empty:hidden">{done ? 'Added to the list below.' : ''}</p>
         <Alert>{failure}</Alert>
       </form>

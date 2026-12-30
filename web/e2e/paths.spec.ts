@@ -167,13 +167,13 @@ test('a place keeps the hints you asked for when the phone is put away, and its 
   await phone.getByRole('button', { name: /Put away/ }).click()
   await page.getByRole('button', { name: /Raise the phone/ }).click()
   await expect(phone.getByRole('list', { name: 'Hints' }).getByRole('listitem')).toHaveCount(1)
-  // Escape steps back one screen on the phone before it puts the phone away.
-  await phone.getByRole('button', { name: 'Messages', exact: true }).click()
-  await phone.getByRole('button', { name: /Lab partner/ }).click()
-  await phone.getByRole('heading', { name: 'Lab partner' }).click()
+  // The first Escape only leaves the box you write in. The next one puts the phone away.
+  await phone.getByRole('button', { name: 'Partner', exact: true }).click()
+  await phone.getByRole('textbox', { name: 'Ask your lab partner' }).click()
   await page.keyboard.press('Escape')
-  await expect(phone.getByRole('heading', { name: 'Messages' })).toBeVisible()
-  await phone.getByRole('button', { name: /Put away/ }).click()
+  await expect(phone.getByRole('heading', { name: 'Lab partner' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: /Raise the phone/ })).toBeVisible()
 
   await page.getByRole('button', { name: 'Menu Esc' }).click()
   const menu = page.getByRole('dialog', { name: 'Menu' })

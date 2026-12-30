@@ -226,12 +226,18 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   // The newest answer says how many earlier messages did not go with its question.
   const leftOut = messages.findLast((m) => m.role === 'assistant')?.leftOut ?? 0
   const toggle = (which: 'reading' | 'options') => setDrawer(drawer === which ? undefined : which)
+  // Escape closes the open drawer first, also from the button that opened it.
+  const shut = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Escape' || !drawer) return
+    e.stopPropagation()
+    setDrawer(undefined)
+  }
   const stuck = () => void send('I’m stuck.', 'stuck')
   const lookAtScreen = () => void send('What’s on my screen?', 'screen')
 
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <div className="pc-strip partner-row" style={{ '--row': 1 } as React.CSSProperties}>
+      <div className="pc-strip partner-row" onKeyDown={shut} style={{ '--row': 1 } as React.CSSProperties}>
         <p className="pc-model" title={ai.ready ? model : ai.reason}>
           <span className="pc-dot" data-ready={ai.ready || undefined} aria-hidden />
           <span className="truncate">{ai.ready ? model || 'AI model' : 'No model ready'}</span>
@@ -247,7 +253,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
         </div>
       </div>
       {drawer === 'reading' && (
-        <div className="pc-drawer" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setDrawer(undefined) } }}>
+        <div className="pc-drawer" onKeyDown={shut}>
           <p className="font-semibold">{reading.length ? `Reading ${reading.join(', ')}` : 'Reading only what you type'}</p>
           {inProblem && (
             <>
@@ -268,7 +274,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
         </div>
       )}
       {drawer === 'options' && (
-        <div className="pc-drawer" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setDrawer(undefined) } }}>
+        <div className="pc-drawer" onKeyDown={shut}>
           <div className="flex items-center">
             <label className="flex items-center gap-2 font-semibold">
               <input type="checkbox" checked={prefs.aiSuccinct} onChange={(e) => set({ aiSuccinct: e.target.checked })} />

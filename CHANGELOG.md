@@ -24,7 +24,7 @@
 - Clear in the lab partner now also takes what you asked out of the problem's timeline.
 - The work phone has a clear frame, a title bar on every screen, a back button, framed messages and one screen for talking to
   people. Drag it by the handle at its top to anywhere along the bottom; it comes back there. Shift with the arrow keys moves it too.
-- The phone in the Wren House Operations Room now has the lab partner, under Messages.
+- The lab partner has its own app on the phone, in every place, the Wren House Operations Room included.
 - The terminal has one bar instead of two, so more lines fit. A problem in progress can be resumed from the list.
 - Work that needs a virtual machine or an AI model says so in every list, and can be filtered.
 - Four jobs in a simulated AWS account, with the real names and commands of the AWS command line: build a network, repair

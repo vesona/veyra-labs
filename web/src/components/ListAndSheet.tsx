@@ -46,7 +46,7 @@ export default function ListAndSheet({ groups, selected, choose, sheet }: {
     return () => { watch.disconnect(); window.removeEventListener('resize', place) }
   }, [])
   return (
-    <div className="grid gap-x-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+    <div className="grid gap-x-10 not-last:mb-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
       <div className="min-w-0 space-y-8">
         {groups.map(({ title, aside, rows }) => (
           <Block key={title} flush title={title} aside={aside && <span className="text-sm text-muted">{aside}</span>}>

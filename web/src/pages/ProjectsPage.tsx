@@ -1,3 +1,4 @@
+import { Task } from '../components/Prose'
 import { WritingChoice } from '../components/Written'
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -159,7 +160,7 @@ export default function ProjectsPage() {
                   {project.completed && <span className="font-semibold text-good">Completed · best {project.bestScore}</span>}
                 </p>
                 <p className="label mt-6 mb-1.5">The brief</p>
-                <p className="reading">{project.brief}</p>
+                <Task text={project.brief} />
                 {project.onThisComputer && <p className="mt-3 text-sm text-muted">A {project.program} script that runs on this computer, whichever system is picked at the top.{project.program === 'Python' && ' It needs Python 3.10 or newer, from python.org.'}</p>}
                 <dl className="mt-5 space-y-1 text-sm text-muted">
                   <div><dt className="inline font-semibold">You will practice: </dt><dd className="inline">{project.skills.map(skillName).join(', ')}</dd></div>

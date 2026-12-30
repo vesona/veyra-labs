@@ -2,7 +2,7 @@
 import { Fragment } from 'react'
 import { LITERAL, rowsOf, taskOf } from '../lib/prose'
 import { formatted } from './Debrief'
-import { cn } from './ui'
+import { cn, KeepOptions } from './ui'
 import './prose.css'
 
 /** Each line is a thing and what it means when all are written as "thing: meaning", and a plain point otherwise. */
@@ -39,7 +39,7 @@ export function Points({ text }: { text: string[] }) {
 
 /** Paths and addresses are set as what is typed. A press selects one whole, ready to copy. */
 const literal = (text: string) => text.split(LITERAL).map((part, i) => i % 2
-  ? <code key={i} className="literal">{part.replaceAll('`', '').split(/(?<=\/)/).map((bit, n) => <Fragment key={n}>{n > 0 && <wbr />}{bit}</Fragment>)}</code> : part)
+  ? <code key={i} className="literal">{part.replaceAll('`', '').split(/(?<=\/)/).map((bit, n) => <Fragment key={n}>{n > 0 && <wbr />}{bit}</Fragment>)}</code> : <KeepOptions key={i} text={part} />)
 
 /** A request as it is read before and during the work: what to know, then each thing asked for on a line of its own. */
 export function Task({ text, className }: { text: string; className?: string }) {

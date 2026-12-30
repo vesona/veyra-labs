@@ -1,3 +1,4 @@
+import { Task } from '../components/Prose'
 import { Check, Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -182,7 +183,7 @@ export default function AskPage() {
               <span>{lab.systemName}</span>
               <Difficulty level={lab.difficulty} />
             </p>
-            <p className="reading mt-4">{lab.ticket}</p>
+            <Task text={lab.ticket} className="mt-4" />
             <p className="mt-2 text-sm text-muted">{lab.ticketBy ? `Ticket written by ${lab.ticketBy} just now.` : 'Ticket written by Veyra Labs.'}</p>
             {lab.skills.length > 0 && <p className="mt-4 text-sm text-muted"><span className="font-semibold">Skills:</span> {lab.skills.map(skillName).join(', ')}</p>}
             <p className="mt-4 flex gap-2 text-sm">

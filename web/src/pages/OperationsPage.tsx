@@ -1,4 +1,5 @@
 /** Today under Operations, on the same frame as a system's own. Built from the list of everything to practice. */
+import { Task } from '../components/Prose'
 import { Link } from 'react-router'
 import { NeedsLabel } from '../components/Needs'
 import { WatchRoom } from '../components/Scenes'
@@ -56,7 +57,7 @@ export default function OperationsPage() {
           {item && <span className="flex flex-wrap items-center gap-x-4 text-sm text-muted"><span>{item.where ?? kind?.name}</span><Difficulty level={item.difficulty} /><NeedsLabel needs={item.needs} /></span>}
         </p>
         <h2 id="next-title" className="mt-2 font-serif text-3xl leading-tight font-semibold">{title}</h2>
-        {active?.ticket && <p className="reading mt-3">{active.ticket}</p>}
+        {active?.ticket && <Task text={active.ticket} className="mt-3" />}
         <p className="mt-3 text-muted">{begun ? 'It is as you left it.' : kind?.note}</p>
       </Sheet>
 

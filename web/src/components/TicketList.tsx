@@ -1,17 +1,14 @@
-import { Check } from 'lucide-react'
-import { useSyncExternalStore } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { carried } from '../lib/morph'
 import { useRemembered } from '../lib/remember'
 import { difficultyName, skillName, useApi, type Dashboard, type Exercise } from '../lib/api'
 import type { LessonList, LessonSummary } from '../lib/lessons'
+import { NeedsLabel } from './Needs'
 import MoreDelete from './MoreDelete'
-import { Block, Button, Difficulty, cn } from './ui'
-
-const wide = '(min-width: 1024px)'
-const useWide = () => useSyncExternalStore((changed) => {
-  const query = window.matchMedia(wide)
-  query.addEventListener('change', changed)
-  return () => query.removeEventListener('change', changed)
-}, () => window.matchMedia(wide).matches)
+import ListAndSheet, { RowStatus, useWide, type Row } from './ListAndSheet'
+import { stateOf } from './Ports'
+import Sheet from './Sheet'
+import { Button, Difficulty } from './ui'
 
 /** One or two unsolved tickets to take next, each with why. */
 function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dashboard) {
@@ -47,10 +44,7 @@ function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dash
   return [...found.values()]
 }
 
-/**
- * The tickets as short rows, with one of them open beside the list (under its row on a narrow screen), so that
- * hundreds can be looked through and the request itself is read before it is taken.
- */
+/** The tickets of one system: what to take next first, then all of them by difficulty. */
 export default function TicketList({ all, groups, number, suggest, take, remove }: {
   all: Exercise[]; groups: { title: string; entries: Exercise[] }[]
   /** A problem keeps its number however the list is filtered. */
@@ -61,7 +55,11 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
   const beside = useWide()
   const { data: dashboard } = useApi<Dashboard>('/api/dashboard')
   const lessons = useApi<LessonList>('/api/lessons').data?.lessons
-  const [picked, setPicked] = useRemembered<string | undefined>('problems.ticket', undefined)
+  const [kept, setPicked] = useRemembered<string | undefined>('problems.ticket', undefined)
+  // A link can name the ticket to show, as the panel on Today does. It counts until another one is chosen.
+  const [search, setSearch] = useSearchParams()
+  const linked = search.get('ticket')
+  const picked = linked ?? kept
   const next = suggest && lessons ? suggestions(all, lessons, dashboard) : []
   const shown = groups.flatMap((g) => g.entries)
   // Beside the list something is always open; under a row only what was asked for.
@@ -73,63 +71,54 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
 
   const choose = (id: string) => {
     setPicked(id === selected?.id && !beside ? undefined : id)
+    if (linked) setSearch({}, { replace: true, preventScrollReset: true })
     requestAnimationFrame(() => document.getElementById(beside ? 'ticket' : `row-${id}`)?.scrollIntoView({ block: 'nearest' }))
   }
 
-  const row = (exercise: Exercise, detail: string) => {
-    const open = exercise.id === selected?.id
-    return (
-      <li key={exercise.id} id={`row-${exercise.id}`} className="[content-visibility:auto] [contain-intrinsic-size:auto_3.75rem]">
-        <button type="button" aria-expanded={beside ? undefined : open} aria-current={open || undefined} onClick={() => choose(exercise.id)}
-          className={cn('grid w-full cursor-pointer grid-cols-[1.75rem_minmax(0,1fr)_auto] items-baseline gap-x-3 rounded-[3px] px-3 py-2.5 text-left',
-            open ? 'bg-surface shadow-[inset_3px_0_0_var(--accent)]' : 'hover:bg-sunk')}>
-          <span className="text-sm text-muted tabular-nums" aria-hidden>{number(exercise)}</span>
-          <span>
-            <span className="block font-serif leading-snug font-semibold">{exercise.title}</span>
-            <span className="block text-sm text-muted">{detail}</span>
-          </span>
-          <span className="text-sm text-muted">
-            {exercise.solved ? <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Solved</span> : exercise.attempts ? 'Tried' : ''}
-          </span>
-        </button>
-        {!beside && open && <Ticket exercise={exercise} take={take} remove={remove} />}
-      </li>
-    )
-  }
+  const mixed = all.some((e) => e.needs) && all.some((e) => !e.needs)
+  const row = (exercise: Exercise, detail: string): Row => ({
+    id: exercise.id, state: stateOf(exercise), title: exercise.title,
+    detail: <>
+      <span className="tabular-nums">No. {number(exercise)}</span> · {detail}
+      {/* Said on the row only where some of the list can do without. */}
+      {mixed && exercise.needs && <span className="block pt-1"><NeedsLabel needs={exercise.needs} /></span>}
+    </>,
+    status: <RowStatus open={!!exercise.openAttemptId} done={exercise.solved && 'Solved'} tried={exercise.attempts > 0} />,
+  })
 
   return (
-    <div className="grid gap-x-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-      <div className="min-w-0 space-y-8">
-        {next.length > 0 && (
-          <Block title="Suggested next">
-            <ol>{next.map(({ exercise, why }) => row(exercise, why))}</ol>
-          </Block>
-        )}
-        {rest.map(({ title, entries, listed }) => (
-          <Block key={title} title={title} aside={<span className="text-sm text-muted">{entries.filter((e) => e.solved).length} of {entries.length} solved</span>}>
-            <ol>{listed.map((exercise) => row(exercise, `${exercise.category}${exercise.custom ? ' · made by you' : ''}`))}</ol>
-          </Block>
-        ))}
-      </div>
-      {beside && selected && (
-        <div className="min-w-0">
-          <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto" data-lenis-prevent>
-            <Ticket key={selected.id} exercise={selected} take={take} remove={remove} heading />
-          </div>
-        </div>
-      )}
-    </div>
+    <ListAndSheet selected={selected?.id} choose={choose}
+      groups={[
+        ...next.length ? [{ title: 'Suggested next', rows: next.map(({ exercise, why }) => row(exercise, why)) }] : [],
+        ...rest.map(({ title, entries, listed }) => ({
+          title, aside: `${entries.filter((e) => e.solved).length} of ${entries.length} solved`,
+          rows: listed.map((e) => row(e, `${e.category}${e.custom ? ' · made by you' : ''}`)),
+        })),
+      ]}
+      sheet={(id, titled) => <Ticket key={id} exercise={shown.find((e) => e.id === id)!} take={take} remove={remove} heading={titled} />} />
   )
 }
 
 function Ticket({ exercise, take, remove, heading }: { exercise: Exercise; take: (e: Exercise) => void; remove: (id: string) => Promise<void>; heading?: boolean }) {
+  const navigate = useNavigate()
   return (
-    <article id="ticket" aria-label={exercise.title} className="appear border border-line bg-surface px-5 py-5 sm:px-7 sm:py-6">
+    <Sheet id="ticket" aria-label={exercise.title} className="appear" stub={
+      <div className="flex items-center justify-between gap-3">
+        {exercise.openAttemptId ? (
+          <span className="flex flex-wrap items-center gap-2">
+            <Button asChild><Link to={`/attempts/${exercise.openAttemptId}`} onClick={(e) => carried(e, () => navigate(`/attempts/${exercise.openAttemptId}`))}>Resume your work</Link></Button>
+            <Button variant="ghost" onClick={() => take(exercise)}>Start another</Button>
+          </span>
+        ) : <Button onClick={() => take(exercise)}>{exercise.attempts ? 'Try again' : exercise.category === 'RHCSA' ? 'Take this task' : 'Take this ticket'}</Button>}
+        <MoreDelete title={exercise.title} action={() => remove(exercise.id)} />
+      </div>
+    }>
       {heading && <h2 className="font-serif text-2xl leading-snug font-semibold">{exercise.title}</h2>}
       <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
         <span>{exercise.category}</span>
         <Difficulty level={exercise.difficulty} />
         <span className="sr-only">{difficultyName(exercise.difficulty)}</span>
+        <NeedsLabel needs={exercise.needs} />
         {exercise.solved && <span className="font-semibold text-good">Solved · best {exercise.bestScore}</span>}
       </p>
       <p className="label mt-6 mb-1.5">{exercise.category === 'RHCSA' ? 'The task' : 'The ticket'}</p>
@@ -138,10 +127,6 @@ function Ticket({ exercise, take, remove, heading }: { exercise: Exercise; take:
         <div><dt className="inline font-semibold">You will practice: </dt><dd className="inline">{exercise.skills.map(skillName).join(', ')}</dd></div>
         {exercise.prerequisites.length > 0 && <div><dt className="inline font-semibold">You should know: </dt><dd className="inline">{exercise.prerequisites.join(', ')}</dd></div>}
       </dl>
-      <div className="mt-6 flex items-center justify-between gap-3">
-        <Button onClick={() => take(exercise)}>{exercise.attempts ? 'Try again' : exercise.category === 'RHCSA' ? 'Take this task' : 'Take this ticket'}</Button>
-        <MoreDelete title={exercise.title} action={() => remove(exercise.id)} />
-      </div>
-    </article>
+    </Sheet>
   )
 }

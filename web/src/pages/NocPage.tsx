@@ -1,13 +1,15 @@
 /** The network desk: a board of what people need at two sites, and the tools to get it back when it stops. */
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import NetworkMap from '../components/NetworkMap'
 import BackToOperations from '../components/BackToOperations'
-import { Button, Loading, Modal, Page, Section, cn } from '../components/ui'
+import ListAndSheet, { useWide } from '../components/ListAndSheet'
+import Sheet from '../components/Sheet'
+import { Button, Loading, Modal, Page, cn } from '../components/ui'
 import { dev } from '../lib/dev'
 import { CHECKS, type Check } from '../noc/checks'
 import { SITES, type SiteId } from '../noc/company'
 import { grade } from '../noc/grade'
-import { IncidentDesk, IncidentList } from '../noc/incidents/Incidents'
+import { IncidentDesk, incidentWork } from '../noc/incidents/Incidents'
 import { useIncident } from '../noc/incidents/useIncident'
 import { finish, gradeNight, NIGHT, startNight, changeOf, WINDOW } from '../noc/night'
 import NightPanel, { FinishNight } from '../noc/NightPanel'
@@ -42,28 +44,46 @@ export default function NocPage() {
   // For the headless playthrough only; left out of a release build.
   useEffect(() => dev('noc', { get: () => shift, set: setShift }))
   const seed = () => Math.floor(Math.random() * 2 ** 31)
-  const begin = () => setShift(start(seed()))
   const again = () => { localStorage.removeItem(KEY); setShift(undefined) }
   const incident = useIncident()
   if (!shift && incident.run) return <IncidentDesk key={incident.run.incident} run={incident.run} setRun={incident.setRun} leave={incident.leave} />
   if (!shift) {
-    return (
-      <Page title="Network operations" subtitle="The work of a NOC (network operations center): keep Kestrel Freight’s head office and warehouse working." back={<BackToOperations />}>
-        <Section title="Day shift" aside="No virtual machine (VM) needed.">
-          <p className="reading">The board shows what people need at each site. When something stops or turns slow, find out where the trouble really is, then fix it or pass it on, and tell the people it affects.</p>
-          <p className="mt-2 mb-4 text-sm text-muted">Reading costs no time. The clock moves when you change something, ask somebody to, or press Wait.</p>
-          <Button onClick={begin}>Start the shift</Button>
-        </Section>
-        <Section title="Change night" aside="One planned change, after hours.">
-          <p className="reading">Nobody is there to complain, so run the checks yourself. Make the change. If you cannot get it to work, undo it.</p>
-          <p className="mt-2 mb-4 text-sm text-muted">Running the checks takes time on the clock too.</p>
-          <Button variant="secondary" onClick={() => setShift(startNight(seed()))}>Start a change night</Button>
-        </Section>
-        <IncidentList begin={incident.setRun} />
-      </Page>
-    )
+    return <ChooseWork incidents={incidentWork(incident.setRun)} day={() => setShift(start(seed()))} night={() => setShift(startNight(seed()))} />
   }
   return <Desk key={shift.seed} shift={shift} setShift={setShift} again={again} />
+}
+
+type Work = { id: string; title: string; line: string; text: ReactNode; note: string; start: { label: string; says?: string; go: () => void } }
+
+/** What there is to do here: a shift by day, a change by night, or one incident. */
+function ChooseWork({ incidents, day, night }: { incidents: Work[]; day: () => void; night: () => void }) {
+  const beside = useWide()
+  const [picked, setPicked] = useState<string>()
+  const shifts: Work[] = [
+    { id: 'day', title: 'Day shift', line: 'Keep both sites working', note: 'Reading costs no time. The clock moves when you change something, ask somebody to, or press Wait.', start: { label: 'Start the shift', go: day },
+      text: <p className="reading">The board shows what people need at each site. When something stops or turns slow, find out where the trouble really is, then fix it or pass it on, and tell the people it affects.</p> },
+    { id: 'night', title: 'Change night', line: 'One planned change, after hours', note: 'Running the checks takes time on the clock too.', start: { label: 'Start a change night', go: night },
+      text: <p className="reading">Nobody is there to complain, so run the checks yourself. Make the change. If you cannot get it to work, undo it.</p> },
+  ]
+  const all = [...shifts, ...incidents]
+  const selected = picked ?? (beside ? 'day' : undefined)
+  const rows = (list: Work[]) => list.map((w) => ({ id: w.id, title: w.title, detail: w.line }))
+  return (
+    <Page title="Network operations" subtitle="The work of a NOC (network operations center): keep Kestrel Freight’s head office and warehouse working." back={<BackToOperations />}>
+      <ListAndSheet selected={selected} choose={(id) => setPicked(id === selected && !beside ? undefined : id)}
+        groups={[{ title: 'Shifts', rows: rows(shifts) }, { title: 'Incidents', rows: rows(incidents) }]}
+        sheet={(id, titled) => {
+          const w = all.find((x) => x.id === id)!
+          return (
+            <Sheet key={id} aria-label={w.title} className="appear" stub={<Button aria-label={w.start.says} onClick={w.start.go}>{w.start.label}</Button>}>
+              {titled && <h2 className="mb-3 font-serif text-2xl leading-snug font-semibold">{w.title}</h2>}
+              {w.text}
+              <p className="mt-4 text-sm text-muted">{w.note} No virtual machine (VM) needed.</p>
+            </Sheet>
+          )
+        }} />
+    </Page>
+  )
 }
 
 function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift) => void; again: () => void }) {

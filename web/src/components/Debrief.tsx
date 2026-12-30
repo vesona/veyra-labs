@@ -1,10 +1,11 @@
-import { Loader2, Square } from 'lucide-react'
+import { Square } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import CopyButton from './CopyButton'
 import { useAiReady } from '../lib/models'
 import ModelPicker, { ModelNeeded } from './ModelPicker'
 import { post, reach, words, type Attempt, type Review } from '../lib/api'
 import { Alert, Button, cn } from './ui'
+import { AiWaiting } from './Working'
 
 /** The model's view of the written explanation. The machine checks above stay authoritative. */
 export function ExplanationReview({ attempt, onReviewed }: { attempt: Attempt; onReviewed: (review: Review) => void }) {
@@ -52,7 +53,7 @@ export function ExplanationReview({ attempt, onReviewed }: { attempt: Attempt; o
       <div className="mt-3 flex gap-2">
         {busy ? (
           <>
-            <Button size="sm" variant="secondary" disabled><Loader2 size={14} className="animate-spin" /> Thinking…</Button>
+            <Button size="sm" variant="secondary" disabled><AiWaiting size={14}>Thinking…</AiWaiting></Button>
             <Button size="sm" variant="ghost" onClick={() => request.current?.abort()}>Cancel</Button>
           </>
         ) : <Button size="sm" variant="secondary" disabled={!ai.ready} onClick={run}>{review ? 'Grade again' : 'Grade my explanation'}</Button>}
@@ -114,7 +115,7 @@ export function TutorChat({ attempt, onAnswered }: { attempt: Attempt; onAnswere
 
   const messages = [
     ...attempt.tutor,
-    ...(pending ? [{ role: 'user', content: pending.question }, { role: 'assistant', content: pending.answer || '…' }] : []),
+    ...(pending ? [{ role: 'user', content: pending.question }, { role: 'assistant', content: pending.answer }] : []),
   ]
   return (
     <section aria-labelledby="tutor-title" className="mt-7 border-t border-ink pt-4">
@@ -123,7 +124,7 @@ export function TutorChat({ attempt, onAnswered }: { attempt: Attempt; onAnswere
         {messages.map((m, i) => (
           <div key={i} className={cn('appear border-l-3 pl-3', m.role === 'user' ? 'border-line' : 'border-accent')}>
             <p className="label">{m.role === 'user' ? 'You' : 'Tutor'}</p>
-            <p className={cn('whitespace-pre-wrap', m.role !== 'user' && 'reading-face')}>{m.role === 'user' ? m.content : formatted(m.content)}</p>
+            <p className={cn('whitespace-pre-wrap', m.role !== 'user' && 'reading-face')}>{m.role === 'user' ? m.content : m.content ? formatted(m.content) : <AiWaiting>Thinking…</AiWaiting>}</p>
           </div>
         ))}
       </div>

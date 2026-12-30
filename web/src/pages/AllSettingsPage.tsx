@@ -1,4 +1,3 @@
-import { Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ModelNeeded } from '../components/ModelPicker'
@@ -8,6 +7,7 @@ import { Alert, Button, Loading, Page, Section, SearchField } from '../component
 import { useApi } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { usePrefs } from '../lib/prefs'
+import { AiWaiting } from '../components/Working'
 import { askSettings, preview, settings, type Proposal, type Setting, type Value } from '../lib/settings'
 import { useSettingChanges } from '../lib/useSettingChanges'
 
@@ -114,7 +114,7 @@ export default function AllSettingsPage() {
           <label className="min-w-0 flex-1">Ask your AI model to change something
             <input className="mt-1" maxLength={200} placeholder="Make the terminal text bigger" value={wish} onChange={(e) => setWish(e.target.value)} />
           </label>
-          <Button type="submit" disabled={!wish.trim() || asking || !ai.ready}>{asking && <Loader2 size={16} className="animate-spin" />} Ask</Button>
+          <Button type="submit" disabled={!wish.trim() || asking || !ai.ready}>{asking ? <AiWaiting>Thinking…</AiWaiting> : 'Ask'}</Button>
         </form>
         <div className="empty:hidden"><ModelNeeded /></div>
         <SearchField aria-label="Search settings" placeholder="Search settings: timer, terminal, hypothesis…" value={query}

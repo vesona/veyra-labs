@@ -1,12 +1,14 @@
-import { Check, Loader2, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { post, request, skillName } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { ModelNeeded } from './ModelPicker'
 import Networking from './Networking'
+import Sheet from './Sheet'
 import SourceLink from './SourceLink'
 import { Alert, Button, Difficulty, Section, cn } from './ui'
+import { AiWaiting } from './Working'
 
 type Question = { id: string; category: string; difficulty: number; prompt: string; options: string[]; reason: string; source: string; hint: string }
 type QuestionSet = { categories: { id: string; count: number }[]; fromHistory: number; questions: Question[]; answered: number; correct: number; held: number; writing: boolean; every: number; due: number }
@@ -22,7 +24,8 @@ export default function Questions() {
   const [at, setAt] = useState(0)
   const [choice, setChoice] = useState('')
   const [result, setResult] = useState<Result>()
-  const [right, setRight] = useState(0)
+  // Whether each answer of this round was right, in order.
+  const [went, setWent] = useState<boolean[]>([])
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
   const [writing, setWriting] = useState(false)
@@ -47,7 +50,7 @@ export default function Questions() {
       setChoice('')
       setResult(undefined)
       setHinted('')
-      setRight(0)
+      setWent([])
     }, (e: Error) => mine === turn.current && setFailure(e.message))
   }, [])
   useEffect(() => { if (!drilling) load(topic, wanted) }, [load, topic, wanted, drilling])
@@ -67,7 +70,7 @@ export default function Questions() {
     try {
       const answered = await post<Result>('/api/questions/answer', { id: question.id, choice, hinted: hinted === question.id })
       setResult(answered)
-      if (answered.correct) setRight((n) => n + 1)
+      setWent((all) => [...all, answered.correct])
     } catch (e) {
       setFailure((e as Error).message)
     }
@@ -116,7 +119,7 @@ export default function Questions() {
   )
   if (drilling) return (
     <div className="appear">
-      <div className="mb-3 text-sm font-semibold text-muted">{picker}</div>
+      <div className="mb-3 flex text-sm font-semibold text-muted">{picker}</div>
       <Networking />
     </div>
   )
@@ -144,12 +147,28 @@ export default function Questions() {
       )}
 
       {question && (
-        <Section key={question.id} title={`Question ${at + 1} of ${set.questions.length}`} className="appear"
-          aside={<>{skillName(question.category)}<br /><Difficulty level={question.difficulty} /></>}>
-          <form onSubmit={check}>
-            {question.reason && <p className="mb-2 text-sm text-muted">{question.reason}.</p>}
+        <form key={question.id} onSubmit={check} className="appear max-w-3xl">
+          <p className="flex items-center gap-3 text-sm font-semibold text-muted">
+            <span>Question {at + 1} of {set.questions.length}</span>
+            {/* How this round has gone so far. The words below say it for the one just answered. */}
+            <span aria-hidden className="round-line">{set.questions.map((q, i) => <span key={q.id} data-went={went[i] === undefined ? undefined : went[i] ? 'right' : 'wrong'} data-now={i === at || undefined} />)}</span>
+          </p>
+          <Sheet aria-label={`Question ${at + 1}`} className="mt-3" stub={
+            <div>
+              {result
+                ? <Button key="next" type="button" onClick={next} autoFocus>{at + 1 < set.questions.length ? 'Next question' : 'Finish'}</Button>
+                : <Button key="check" type="submit" disabled={!choice || busy}>Check answer</Button>}
+              {!result && question.hint && hinted !== question.id && (
+                <Button type="button" variant="ghost" className="ml-2" onClick={() => setHinted(question.id)}>Show a hint</Button>
+              )}
+            </div>
+          }>
+            <p className="mb-3 flex flex-wrap items-center gap-x-4 text-sm text-muted">
+              <span>{skillName(question.category)}</span><Difficulty level={question.difficulty} />
+              {question.reason && <span>{question.reason}.</span>}
+            </p>
             <fieldset disabled={busy || !!result}>
-              <legend className="reading mb-3 font-semibold">{question.prompt}</legend>
+              <legend className="mb-4 font-serif text-xl leading-snug font-semibold">{question.prompt}</legend>
               {question.options.map((option) => {
                 const is = result && option === result.answer
                 const missed = result && !result.correct && option === choice
@@ -176,33 +195,25 @@ export default function Questions() {
               <p className="mt-2 text-sm text-muted">Task and answer adapted from <a className="underline" href="https://github.com/tldr-pages/tldr" target="_blank" rel="noreferrer">tldr-pages</a>, <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</p>
             )}
             {question.source === 'model' && <p className="mt-2 text-sm text-muted">Situation written by your model. The answers are the app’s own.</p>}
-            <div className="mt-4">
-              {result
-                ? <Button key="next" type="button" onClick={next} autoFocus>{at + 1 < set.questions.length ? 'Next question' : 'Finish'}</Button>
-                : <Button key="check" type="submit" disabled={!choice || busy}>Check answer</Button>}
-              {!result && question.hint && hinted !== question.id && (
-                <Button type="button" variant="ghost" className="ml-2" onClick={() => setHinted(question.id)}>Show a hint</Button>
-              )}
-            </div>
-          </form>
-        </Section>
+          </Sheet>
+        </form>
       )}
 
       {done && (
-        <Section title="Done">
-          <p className="reading" role="status">You got {right} of {set.questions.length} right.</p>
-          <Button className="mt-3" onClick={() => load(topic)}>More questions</Button>
-        </Section>
+        <Sheet aria-label="Done" className="appear max-w-3xl" stub={<Button onClick={() => load(topic)}>More questions</Button>}>
+          <h2 className="font-serif text-2xl font-semibold">Done</h2>
+          <p className="reading mt-2" role="status">You got {went.filter(Boolean).length} of {set.questions.length} right.</p>
+        </Sheet>
       )}
 
       <Alert>{failure}</Alert>
       {set.held > 0 && <p className="mt-4 text-sm text-muted">Some questions are held back while a problem is open, so they cannot give it away.</p>}
 
-      <Section title="New questions" aside="Optional" className="mt-4">
+      <Section title="New questions" aside="Optional" className="mt-10">
         <p className="reading">Your loaded model can put this topic’s questions into new situations. It writes only the situation; the answers stay the ones checked by hand.</p>
         <ModelNeeded placement="above" />
         <Button className="mt-3" variant="secondary" onClick={() => void write()} disabled={!ready || writing}>
-          {writing ? <><Loader2 size={16} className="animate-spin" /> Writing and checking…</> : 'Write new questions'}
+          {writing ? <AiWaiting>Writing and checking…</AiWaiting> : 'Write new questions'}
         </Button>
         {note && <p className="mt-2 text-sm text-muted" role="status">{note}</p>}
         <label className="mt-4 flex items-start gap-3">

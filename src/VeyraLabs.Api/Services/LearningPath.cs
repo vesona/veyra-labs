@@ -5,7 +5,11 @@ using VeyraLabs.Api.Learning;
 namespace VeyraLabs.Api.Services;
 
 /// <summary>One thing to do, and why it is the one. <c>Kind</c> is "lesson", "problem", "exam" or "review" (the due questions).</summary>
-public sealed record PathStep(string Kind, string Id, string Title, string Why, int Minutes = 0);
+public sealed record PathStep(string Kind, string Id, string Title, string Why, int Minutes = 0)
+{
+    /// <summary>For a problem: "vm", "ai" or nothing. See <see cref="Exercises.Needs"/>.</summary>
+    public string? Needs { get; init; }
+}
 
 /// <summary>Something for a short sit-down and something for a long one. Either may be missing.
 /// The minutes in content are a rough size that tells short work from long. They are never shown.</summary>
@@ -89,7 +93,7 @@ public static class LearningPath
         var tried = checks.Select(r => r.LessonId).ToHashSet();
 
         PathStep Read(Lesson l, string why) => new("lesson", l.Id, l.Title, why);
-        PathStep Solve(ExerciseDefinition e, string why) => new("problem", e.Id, e.Title, why);
+        PathStep Solve(ExerciseDefinition e, string why) => new("problem", e.Id, e.Title, why) { Needs = Needs.Of(e) };
         ExerciseDefinition[] Practice(Lesson l) => [.. problems.Where(e => l.Practice.Contains(e.Id))];
 
         // Something tried and not solved comes first, with the lesson behind it if that is still unread.
@@ -115,10 +119,12 @@ public static class LearningPath
                 : passed.Count == 0 && solved.Count == 0 ? "Start here. It explains what the first problems ask of you."
                 : practice is null ? "The next lesson on the path. Answer its questions at the end to finish it."
                 : "The next lesson on the path. Answer its questions, then try its problem.";
-            // A lesson on the very basics has no problem of its own, so someone who knows it is offered the way past.
-            var past = practice is null ? open.FirstOrDefault(l => l != lesson && l.Practice.Length > 0 && l.After.All(passed.Contains)) : null;
-            return new(Read(lesson, why), practice is not null ? Solve(practice, "Or try a problem that uses it first.")
-                : past is null ? null : Read(past, "Know this already?"));
+            // A lesson on the very basics has no problem of its own. The next one that has is offered to someone who would
+            // rather do something than read.
+            var other = practice ?? open.SelectMany(Practice).FirstOrDefault(e => !solved.Contains(e.Id));
+            return new(Read(lesson, why), other is null ? null
+                : Solve(other, practice is null ? "The next problem on the path. There is a lesson to read first if you like."
+                    : $"It practices \"{lesson.Title}\". Read the lesson first if that is new to you."));
         }
 
         return problems.FirstOrDefault(e => !solved.Contains(e.Id)) is { } left

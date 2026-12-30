@@ -3,17 +3,19 @@ import { overlayHost } from '../lib/overlayHost'
 import { Search } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { post, request, skillName, type Exercise } from '../lib/api'
+import { difficultyName, post, request, skillName, type Exercise } from '../lib/api'
 import type { InvestigationList } from '../lib/investigation'
 import type { LessonList } from '../lib/lessons'
 import { sections } from '../lib/menus'
 import { useAiReady } from '../lib/models'
+import { practiceLink, type Practice } from '../lib/practice'
 import { usePrefs } from '../lib/prefs'
 import { settings } from '../lib/settings'
+import { AiWaiting } from './Working'
 import { cn } from './ui'
 
 type Entry = { kind: string; title: string; note: string; to: string; words?: string; wraps?: boolean }
-type Project = { id: string; title: string; category: string; openAttemptId: string | null }
+type Project = { id: string; title: string; category: string; difficulty: number; openAttemptId: string | null }
 type QuestionEntry = { id: string; category: string; prompt: string }
 
 // Pages come from the tab menus, so a new area appears here without being listed again.
@@ -23,10 +25,15 @@ const settingEntries: Entry[] = settings.map((s) => ({ kind: 'Setting', title: s
 
 /** Everything that can be opened, asked for afresh each time so new content is there without any list to keep. */
 const sources: (() => Promise<Entry[]>)[] = [
+  () => request<Practice>('/api/practice').then(({ topics }) => topics.map((t) => ({
+    kind: 'Practice', title: `Practice: ${t.name}`, note: 'Every kind of work on this topic', to: practiceLink(t.id), words: t.names.map(skillName).join(' '),
+  }))),
+  // Jobs in the places, the builder and at the desks. Their code is fetched the first time.
+  () => import('../lib/jobList').then(({ jobList }) => jobList().map((j) => ({ kind: 'Job', title: j.title, note: j.where, to: j.to }))),
   () => request<Exercise[]>('/api/exercises').then((all) =>
-    all.filter((e) => !e.comingSoon).map((e) => ({ kind: 'Problem', title: e.title, note: e.category, to: `/problems?start=${encodeURIComponent(e.id)}` }))),
+    all.filter((e) => !e.comingSoon).map((e) => ({ kind: 'Problem', title: e.title, note: e.category, to: `/problems?start=${encodeURIComponent(e.id)}`, words: difficultyName(e.difficulty) }))),
   () => request<Project[]>('/api/projects').then((all) => all.map((p) => ({
-    kind: 'Project', title: p.title, note: p.category, to: p.openAttemptId ? `/attempts/${p.openAttemptId}` : `/projects?start=${encodeURIComponent(p.id)}`,
+    kind: 'Project', title: p.title, note: p.category, words: difficultyName(p.difficulty), to: p.openAttemptId ? `/attempts/${p.openAttemptId}` : `/projects?start=${encodeURIComponent(p.id)}`,
   }))),
   () => request<LessonList>('/api/lessons').then((all) =>
     all.lessons.map((l) => ({ kind: 'Lesson', title: l.title, note: skillName(l.skill), to: `/learn/${encodeURIComponent(l.id)}` }))),
@@ -126,7 +133,7 @@ export default function CommandPalette() {
   const words = matching(entries, query)
   const answer = current?.failure ?? (current?.picks?.length === 0 ? 'Your model found nothing for that.' : '')
   const ask: Entry = {
-    kind: 'AI', to: 'ask', wraps: true, title: current?.busy ? 'Looking…' : 'Ask your model to find this',
+    kind: 'AI', to: 'ask', wraps: true, title: current?.busy ? 'Looking' : 'Ask your model to find this',
     note: current?.busy ? 'This can take a while. Esc stops it.' : answer || 'For when you do not know the name',
   }
   const found = current?.picks?.length ? current.picks : ai.ready && query.trim().length > 3 && loaded ? [...words, ask] : words
@@ -186,10 +193,10 @@ export default function CommandPalette() {
           </div>
           <ul id="palette-list" role="listbox" aria-label="Results" className="min-h-0 overflow-y-auto" data-lenis-prevent>
             {found.map((entry, i) => (
-              <li key={entry.to} id={`palette-${i}`} role="option" aria-selected={i === chosen} onClick={() => go(entry)} onMouseMove={() => setAt(i)}
+              <li key={`${entry.to} ${entry.title}`} id={`palette-${i}`} role="option" aria-selected={i === chosen} onClick={() => go(entry)} onMouseMove={() => setAt(i)}
                 className={cn('grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-l-3 border-b-line px-3 py-2',
                   i === chosen ? 'border-l-accent bg-sunk' : 'border-l-transparent')}>
-                <span className="truncate font-serif font-semibold">{entry.title}</span>
+                <span className="truncate font-serif font-semibold">{entry.to === 'ask' && current?.busy ? <AiWaiting>Looking…</AiWaiting> : entry.title}</span>
                 <span className="text-xs text-muted">{entry.kind}</span>
                 {entry.note && <span className={cn('col-span-2 text-sm text-muted', !entry.wraps && 'truncate')}>{entry.note}</span>}
               </li>

@@ -3,8 +3,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-const pages = ['/', '/learn', '/learn/file-permissions', '/learn/rhcsa-boot-recovery', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects', '/winserver/starters',
-  '/skills', '/history', '/create', '/operations', '/soc', '/builder', '/building', '/case/win-share-cannot-save', '/places', '/settings', '/settings/appearance', '/settings/advanced', '/settings/storage', '/settings/all']
+const pages = ['/', '/practice', '/practice?topic=networking&level=2', '/learn', '/learn/file-permissions', '/learn/rhcsa-boot-recovery', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects', '/winserver/starters',
+  '/skills', '/history', '/create', '/operations', '/soc', '/soc?view=investigations', '/soc?view=tuning', '/noc', '/builder', '/building', '/case/win-share-cannot-save', '/places', '/settings', '/settings/appearance', '/settings/advanced', '/settings/storage', '/settings/all']
 
 // Screens that only appear after doing something. The tests share one database, so a shift is started once.
 let shift = ''
@@ -25,8 +25,16 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole('button', { name: 'Start problem' }).click()
     await expect(page.getByText('Connected', { exact: true })).toBeVisible()
   },
+  'the RHCSA study plan': async (page) => {
+    await page.request.patch('/api/preferences', { data: { system: 'rocky' } })
+    await page.goto('/')
+    await page.locator('summary', { hasText: 'Documentation' }).click()
+    // The checks after this one expect Linux. The open page stays as it is.
+    await page.request.patch('/api/preferences', { data: { system: 'linux' } })
+  },
   'a network incident': async (page) => {
     await page.goto('/noc')
+    await page.getByRole('button', { name: /^The line that keeps coming back/ }).click()
     await page.getByRole('button', { name: 'Start: The line that keeps coming back' }).click()
     await page.getByRole('button', { name: /Tell Dana/ }).click()
   },

@@ -11,7 +11,7 @@ import { useAiReady } from '../../lib/models'
 import { ModelNeeded } from '../ModelPicker'
 import { formatted } from '../Debrief'
 import { Fold, Hint } from '../disclosure'
-import Working from '../Working'
+import { AiWaiting } from '../Working'
 import { Alert, Button } from '../ui'
 import { usePrefs } from '../../lib/prefs'
 import { askSettings, mayBeSetting } from '../../lib/settings'
@@ -332,7 +332,7 @@ function Answered({ used }: { used?: string[] }) {
       <div className="reading-face whitespace-pre-wrap">
         <MessagePrimitive.Parts>
           {({ part }) => part.type !== 'text' ? null : part.text ? formatted(part.text)
-            : <span className="text-accent" role="status"><Working size={18} label="Thinking" /></span>}
+            : <AiWaiting size={18}>Thinking…</AiWaiting>}
         </MessagePrimitive.Parts>
       </div>
       {!!used?.length && <p className="mt-1 text-xs text-muted">Looked up: {used.join(' · ')}</p>}

@@ -1,8 +1,8 @@
-import { Loader2 } from 'lucide-react'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { post } from '../lib/api'
 import { useRemembered } from '../lib/remember'
 import { Alert, Button, SearchField } from './ui'
+import { AiWaiting } from './Working'
 
 /** Plain-words search. The local model reads the request; without one the server matches words and says so. */
 export default function ProblemSearch({ found, children }: { found: (ids?: string[]) => void; children?: ReactNode }) {
@@ -49,7 +49,7 @@ export default function ProblemSearch({ found, children }: { found: (ids?: strin
         {/* The buttons come when there is something for them to do. Enter searches too. */}
         {(query.trim() || busy) && (
           <Button type="submit" variant="secondary" disabled={busy}>
-            {busy && <Loader2 size={16} className="animate-spin" />} Search
+            {busy ? <AiWaiting>Searching…</AiWaiting> : 'Search'}
           </Button>
         )}
         {(asked || busy) && <Button type="button" variant="ghost" onClick={clear}>Clear search</Button>}

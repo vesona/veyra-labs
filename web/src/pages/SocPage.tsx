@@ -7,7 +7,8 @@ import BackToOperations from '../components/BackToOperations'
 import SectionTabs from '../components/SectionTabs'
 import { WritingChoice } from '../components/Written'
 import Tuning from '../components/Tuning'
-import { Alert, Button, Difficulty, Loading, Page, Section, cn } from '../components/ui'
+import Sheet from '../components/Sheet'
+import { Alert, Block, Button, Difficulty, Loading, Page, Section, cn } from '../components/ui'
 import { post, request, skillName, useApi, when, type Attempt } from '../lib/api'
 import type { InvestigationList } from '../lib/investigation'
 import { useAiReady } from '../lib/models'
@@ -53,24 +54,28 @@ export default function SocPage() {
     <Page title="SOC" subtitle="SOC means security operations center. This is the daily work of its analysts, on Windows, network and cloud logs." back={<BackToOperations />}>
       <SectionTabs set="SOC" />
 
-      {view === 'queue' && <Section title="Alert queue" aside={<>
-        <p>No virtual machine (VM) needed.</p>
-        <Link to="/soc?view=settings" className="mt-2 inline-flex items-center gap-1.5 font-semibold hover:text-ink"><Gear size={15} aria-hidden />Shift settings</Link>
-      </>}>
-        <p className="reading">
-          A shift puts alerts from several companies in one queue. Some are attacks and some only look like one. Search each
-          company's logs (records of what its computers did), close the false alarms and escalate the rest (report them as real).
-          Then build a timeline and write up what you found.
-        </p>
-        <p className="mt-3 flex flex-wrap items-center gap-x-4 text-sm text-muted">
-          {!easy && <Difficulty level={data.difficulty} />}
-          <span>{easy ? 'Two companies, the easiest cases' : respond ? 'Two or three companies' : `${prefs.socCompanies} ${prefs.socCompanies === 1 ? 'company' : 'companies'}`}</span>
-          {data.completed > 0 && <span>{data.completed} finished · best {data.bestScore}</span>}
-        </p>
-        <p className="mt-2 text-sm text-muted"><span className="font-semibold">Skills:</span> {data.skills.map(skillName).join(', ')}</p>
-        {story && !data.openAttemptId && <p className="reading mt-3 border-l-3 border-accent pl-4">{story}</p>}
-        <Alert>{failure}</Alert>
-        {!data.available && <p className="note mt-3 text-sm [--note:var(--warn)]">The alert queue needs Veyra, which this copy of Veyra Labs was built without. To add it, clone Veyra beside Veyra Labs and build again, as the README describes. Lessons and problems work without it.</p>}
+      {view === 'queue' && <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <Sheet aria-labelledby="queue-title" stub={
+          <div className="flex flex-wrap items-center justify-between gap-3">
+          {data.openAttemptId ? (
+            <Button asChild><Link to={`/attempts/${data.openAttemptId}`}>Continue your shift</Link></Button>
+          ) : (
+            <Button disabled={!data.available || busy} onClick={start}>
+              {busy ? <><Loader2 size={16} className="animate-spin" /> Generating the logs…</> : 'Start a shift'}
+            </Button>
+          )}
+            <Link to="/soc?view=settings" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Gear size={15} aria-hidden />Shift settings</Link>
+          </div>
+        }>
+          <h2 id="queue-title" className="font-serif text-2xl leading-snug font-semibold">Alert queue</h2>
+          <p className="reading mt-3">
+            A shift puts alerts from several companies in one queue. Some are attacks and some only look like one. Search each
+            company's logs (records of what its computers did), close the false alarms and escalate the rest (report them as real).
+            Then build a timeline and write up what you found.
+          </p>
+          {story && !data.openAttemptId && <p className="reading mt-3 border-l-3 border-accent pl-4">{story}</p>}
+          <Alert>{failure}</Alert>
+          {!data.available && <p className="note mt-3 text-sm [--note:var(--warn)]">The alert queue needs Veyra, which this copy of Veyra Labs was built without. To add it, clone Veyra beside Veyra Labs and build again, as the README describes. Lessons and problems work without it.</p>}
         {data.available && !data.openAttemptId && <div className="mt-4"><WritingChoice label="Require a written handover note" /></div>}
         {data.available && !data.openAttemptId && first && (
           <label className="mt-3 flex items-start gap-2.5">
@@ -95,27 +100,20 @@ export default function SocPage() {
               <span className="block text-sm text-muted">Time passes and the attack can get further. Off, all the logs are there from the start and you only choose what to do.</span></span>
           </label>
         )}
-        <div className="mt-4">
-          {data.openAttemptId ? (
-            <Button asChild><Link to={`/attempts/${data.openAttemptId}`}>Continue your shift</Link></Button>
-          ) : (
-            <Button disabled={!data.available || busy} onClick={start}>
-              {busy ? <><Loader2 size={16} className="animate-spin" /> Generating the logs…</> : 'Start a shift'}
-            </Button>
-          )}
-        </div>
-      </Section>}
-
-      {view === 'settings' && <Settings prefs={prefs} set={set} planned={(options, written) => {
-        set({
-          socCompanies: options.companies, socMix: options.mix, socHardest: options.hardest, socAlerts: options.maxAlerts,
-          socHints: options.hints, socGuidance: options.guidance,
-        })
-        setStory(written)
-      }} />}
-
-      {view === 'queue' && past.length > 0 && (
-        <Section title="Past shifts">
+        </Sheet>
+        <aside aria-label="About this shift" className="space-y-10">
+          <section>
+            <p className="label">{data.openAttemptId ? 'Your shifts' : 'This shift'}</p>
+            <ul className="mt-2 space-y-1.5 text-muted">
+              {!easy && <li><Difficulty level={data.difficulty} /></li>}
+              <li>{easy ? 'Two companies, the easiest cases' : respond ? 'Two or three companies' : `${prefs.socCompanies} ${prefs.socCompanies === 1 ? 'company' : 'companies'}`}</li>
+              <li>{data.skills.map(skillName).join(', ')}</li>
+              <li>No virtual machine (VM) needed</li>
+              {data.completed > 0 && <li>{data.completed} finished · best {data.bestScore}</li>}
+            </ul>
+          </section>
+          {past.length > 0 && (
+            <Block title="Past shifts">
           <ul>
             {past.slice(0, 10).map((a) => (
               <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0">
@@ -126,8 +124,18 @@ export default function SocPage() {
               </li>
             ))}
           </ul>
-        </Section>
-      )}
+            </Block>
+          )}
+        </aside>
+      </div>}
+
+      {view === 'settings' && <Settings prefs={prefs} set={set} planned={(options, written) => {
+        set({
+          socCompanies: options.companies, socMix: options.mix, socHardest: options.hardest, socAlerts: options.maxAlerts,
+          socHints: options.hints, socGuidance: options.guidance,
+        })
+        setStory(written)
+      }} />}
 
       {view === 'investigations' && <SingleCases />}
       {view === 'tuning' && <Tuning />}

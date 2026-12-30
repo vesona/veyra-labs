@@ -2,11 +2,26 @@
 
 How Veyra Labs looks and behaves, and why. Read this before adding or changing a screen.
 
-## Direction: a lab manual
+## Direction: a lab manual, wired to real equipment
 
 Veyra Labs is a place to study for long stretches, so it reads like a well set technical manual: paper and ink,
-ruled lines, headings in the margin and text set for reading. The learning content is the centrepiece, and the
-interface around it stays quiet.
+headings in the margin and text set for reading. What makes it ours is that the paper is plugged in. Every piece of work
+is a **sheet** with a **port** in its edge, and a **cable** runs from it to the machine it is about.
+
+| Mark | What it is | Where |
+| --- | --- | --- |
+| Port | One piece of work, drawn as a network socket. Empty is not begun, a light is under way, filled is done | `components/Ports.tsx` |
+| Town | Every topic as a building at night, each with its own shape. Its windows light as its work is done. Never one mark per exercise: many equal marks are clutter | `components/Town.tsx` |
+| Line | How far one has come where there are too many tasks to show each: one line, a part for each step, filled as far as it is done. The tasks are listed when it is opened | `.step-line` in `run.css` |
+| Sheet | The ticket. It has a stub to tear along, where it is taken. The same sheet is on Today, in the list and beside the terminal | `components/Sheet.tsx` |
+| Cable | From a rack or the wall switch to the sheet, and from the sheet to its terminal. Amber is under way, green is passed | `run.css`, `office2d/TodayPicture.tsx` |
+
+Use these marks for work and its state only, never as decoration. The state is always said in words beside them. A new
+kind of work gets a port, not a new icon.
+
+**Learning and exploring** (Today, lists, lessons) has air, serif text and places to look at. Today has the office beside the sheet,
+and each system has its own evening there. **Technical work** (terminal, logs, scripts) has none of that: one bar above
+the terminal, no picture, nothing moving unless something happened. The sheet, the port and the cable are what they share.
 
 It is deliberately not a software-as-a-service dashboard or a chat window. That rules out:
 
@@ -41,6 +56,12 @@ system. Only Linux works so far (`web/src/lib/systems.ts`). Settings belongs to 
 right, not a tab. Pages that share a tab show each other in a row under the heading. A page earns a place in that row
 only when it is its own kind of work: a way of making something is a button, a kind of question is a topic, and the
 settings of one activity sit behind a gear link on it. Tabs and their pages are in `web/src/lib/menus.ts`.
+
+Find practice (`/practice`) is the one list of everything there is to do, on every system, by topic, difficulty, kind and
+what it needs. Practice is listed first and lessons last. Its choices are in the address, so any page can link to
+"networking, intermediate". A topic with nothing in it is not shown. Topics are in `Learning/SkillAreas.cs`.
+
+What cannot be done without a virtual machine or an AI model carries one label everywhere (`components/Needs.tsx`).
 
 The SOC and NOC tab is the exception: it works on Windows and network logs whatever system is picked, so it is not filtered
 by the switcher. Everything about security work (the alert queue, shift settings, investigations) lives under it.
@@ -89,10 +110,19 @@ API so it appears there without being added by hand. The terminal keeps Ctrl+K f
 
 ## Motion
 
+The turning star (`components/Working.tsx`) means that a model is preparing an answer, or that something runs in the background.
+Use `AiWaiting` wherever a model is asked. It goes when the first words arrive. Other waits keep the plain spinner.
+
 All motion is CSS (and one short count-up for a new score). There is no animation library.
 
 Motion shows that something arrived, left or opened. It is short, never makes anyone wait, and is turned off by the
-system's reduced-motion setting or the one under Settings, Appearance. Loading words appear only when something is
+system's reduced-motion setting or the one under Settings, Appearance. Three moments get more, because something real changed:
+
+- Taking a ticket carries its sheet from the page to the workbench (`lib/morph.ts`, drawn by the browser).
+- Opening Today lays the cable from the server in trouble to its ticket, once.
+- A passed check sends power up the seam between the worksheet and the terminal: green when solved, amber when not yet.
+
+Everything else stays under 250 ms and moves only opacity and transform. Loading words appear only when something is
 actually slow. A score counts up once, when it is earned.
 
 ## Pointer and scroll bars

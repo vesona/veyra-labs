@@ -1,10 +1,10 @@
-import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { post, skillName, useApi, when } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { ModelNeeded } from './ModelPicker'
 import { Alert, Button, Section } from './ui'
+import { AiWaiting } from './Working'
 
 type Count = { id: string; answered: number; right: number; hinted: number; tried: number; total: number }
 type State = { summary: { strengths: string[]; improvements: string[]; at: string } | null; outdated: boolean; hasResults: boolean }
@@ -87,7 +87,7 @@ export function AiSummary() {
       {data && !data.hasResults && <p className="mb-3 text-muted">Finish a problem or answer a question first.</p>}
       <ModelNeeded />
       <Button className="mt-2" variant="secondary" onClick={() => void write()} disabled={!ready || busy || !data?.hasResults}>
-        {busy ? <><Loader2 size={16} className="animate-spin" /> Summing up…</> : data?.summary ? 'Write it again' : 'Sum up my progress'}
+        {busy ? <AiWaiting>Summing up…</AiWaiting> : data?.summary ? 'Write it again' : 'Sum up my progress'}
       </Button>
       <Alert>{failure || error}</Alert>
     </Section>

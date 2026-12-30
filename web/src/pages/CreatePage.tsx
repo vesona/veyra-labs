@@ -1,4 +1,4 @@
-import { ImagePlus, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { ImagePlus, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import ConfirmButton from '../components/ConfirmButton'
@@ -6,6 +6,7 @@ import { Hint } from '../components/disclosure'
 import DraftSheet from '../components/DraftSheet'
 import BackToProblems from '../components/BackToProblems'
 import { Alert, Button, Loading, Page, cn } from '../components/ui'
+import { AiWaiting } from '../components/Working'
 import { post, request, useApi, when } from '../lib/api'
 import ModelPicker from '../components/ModelPicker'
 import { useAiReady, useModels } from '../lib/models'
@@ -250,9 +251,9 @@ function Conversation({ id, changed }: { id: string; changed: () => void }) {
         {sending && (
           <>
             <li className="note appear"><p className="label">You asked</p><p className="mt-1 whitespace-pre-wrap">{sending}</p></li>
-            <li className="appear flex flex-wrap items-center gap-3 text-muted" role="status">
-              <Loader2 size={18} className="animate-spin" aria-hidden />
-              <span>The model is drafting… {seconds}s{seconds >= 15 && ' (the first request also loads the model)'}</span>
+            <li className="appear flex flex-wrap items-center gap-3 text-muted">
+              <AiWaiting size={18}>The model is drafting…</AiWaiting>
+              <span>{seconds}s{seconds >= 15 && ' (the first request also loads the model)'}</span>
               <Button variant="secondary" size="sm" onClick={() => abort.current?.abort()}>Stop</Button>
             </li>
           </>

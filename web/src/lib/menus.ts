@@ -17,9 +17,10 @@ export const placeOf = (system: string) => ({ linux: '/datacenter', rocky: '/bas
  */
 export const sections = [
   {
-    tab: 'today', label: 'Today', to: '/', paths: ['/'],
+    tab: 'today', label: 'Today', to: '/', paths: ['/', '/practice'],
     items: [
       { to: '/', label: 'Today', note: 'What to work on next' },
+      { to: '/practice', label: 'Find practice', note: 'Every kind of work, by topic and difficulty' },
       { to: '/history', label: 'Recent attempts', note: 'Pick up or review past work' },
       { to: '/skills', label: 'Your skills', note: 'Where you stand' },
     ],

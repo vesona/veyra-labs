@@ -1,26 +1,17 @@
 /** The incident list on the network operations page, and the desk that works one. */
 import { useEffect, useRef, useState } from 'react'
 import BackToOperations from '../../components/BackToOperations'
-import { Button, Page, Section, cn } from '../../components/ui'
+import { Button, Page, cn } from '../../components/ui'
 import { ShiftReport } from '../../places/Ending'
 import { act, clock, end, report, start, wait, type Act, type Incident, type Run } from './engine'
 import { INCIDENTS } from './index'
 import Overlay from '../Overlay'
 
-export function IncidentList({ begin }: { begin: (run: Run) => void }) {
-  return (
-    <Section title="Incidents" aside="One problem at a time. Your decisions.">
-      <ul className="flex max-w-3xl flex-col gap-3">
-        {INCIDENTS.map((i) => (
-          <li key={i.id} className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="min-w-0 flex-1 basis-72"><span className="block font-semibold">{i.title}</span><span className="text-sm text-muted">{i.about}</span></span>
-            <Button variant="secondary" size="sm" aria-label={`Start: ${i.title}`} onClick={() => begin(start(i))}>Start</Button>
-          </li>
-        ))}
-      </ul>
-    </Section>
-  )
-}
+/** The incidents as work to choose, for the list on the NOC page. */
+export const incidentWork = (begin: (run: Run) => void) => INCIDENTS.map((i) => ({
+  id: i.id, title: i.title, line: i.about, text: <p className="reading">{i.about}</p>, note: 'One problem at a time. The decisions are yours.',
+  start: { label: 'Start', says: `Start: ${i.title}`, go: () => begin(start(i)) },
+}))
 
 // Runs being sent right now, so a redraw does not send one twice.
 const sending = new Set<string>()

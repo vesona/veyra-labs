@@ -51,7 +51,7 @@ var keyPath = Path.Combine(dataDirectory, "ssh", "veyralabs_ed25519");
 if (SingleFile.Active)
 {
     var own = builder.Configuration.GetValue("SignIn", true) ? new SignIn(dataDirectory) : null;
-    if (await SecondCopy.StopsHereAsync(builder.Configuration["Urls"] ?? "http://localhost:5180", Console.WriteLine,
+    if (await SecondCopy.StopsHereAsync(builder.Configuration["Urls"] ?? "http://localhost:5180", ConsoleLines.Say,
         builder.Configuration.GetValue("OpenBrowser", true) ? address => TryOpen(own?.Open(address) ?? address) : null,
         own is null ? null : own.Proof))
         return;
@@ -60,6 +60,9 @@ if (SingleFile.Active)
     // (A test build has already set its own.)
     builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 }
+
+// The app says in its own words when it is ready.
+builder.Logging.AddFilter("Microsoft.Hosting.Lifetime", LogLevel.Warning);
 
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJson.Default));
 builder.Services.AddSignalR(o => o.MaximumReceiveMessageSize = 128 * 1024)
@@ -136,6 +139,7 @@ builder.Services.AddSingleton<SettingsAssistant>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, SettingsJson.Default));
 builder.Services.AddSingleton<ProgressTransfer>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, BuildingJson.Default));
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, PracticeJson.Default));
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, ProgressJson.Default));
 
 // One copy per data folder: a second one would close the first one's work as if it had crashed.
@@ -151,7 +155,7 @@ try
 // A lock that could not even be made is a problem with the folder, not a second copy.
 catch (IOException) when (File.Exists(lockFile))
 {
-    Console.WriteLine($"Veyra Labs is already running with the data in {dataDirectory}. Close it first.");
+    ConsoleLines.Say($"Veyra Labs is already running with the data in {dataDirectory}. Close it first.");
     return;
 }
 using var held = running;
@@ -214,6 +218,7 @@ var api = app.MapGroup("/api");
 
 api.MapDrills();
 api.MapBuilding();
+api.MapPractice();
 api.MapPlaceJobs();
 api.MapGeneral();
 
@@ -265,13 +270,17 @@ var updater = app.Services.GetRequiredService<Updater>();
 if (app.Services.GetRequiredService<InstallSetup>().Program is { } program) new ProgramFiles(program).Tidy();
 var listening = "http://localhost:5180";
 // An address for every interface is reached through this computer's own.
-app.Lifetime.ApplicationStarted.Register(() => listening = (app.Urls.FirstOrDefault() ?? listening)
-    .Replace("0.0.0.0", "localhost").Replace("[::]", "localhost").Replace("*", "localhost").Replace("+", "localhost"));
+app.Lifetime.ApplicationStarted.Register(() =>
+{
+    listening = (app.Urls.FirstOrDefault() ?? listening)
+        .Replace("0.0.0.0", "localhost").Replace("[::]", "localhost").Replace("*", "localhost").Replace("+", "localhost");
+    ConsoleLines.Ready(Updates.Here().Current, listening);
+});
 app.Run();
 // An update has put the new program in place. By now the port, the database and the lock are free for it.
 if (updater.Swapped is { } files)
     Environment.ExitCode = await Restart.RunAsync(files, updater.Installing, listening, args,
-        signIn is null ? null : signIn.Proof, Console.WriteLine);
+        signIn is null ? null : signIn.Proof, ConsoleLines.Say);
 
 static bool TryOpen(string url)
 {

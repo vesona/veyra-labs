@@ -1,12 +1,15 @@
 import { WritingChoice } from './Written'
-import { Check, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { difficultyName, post, skillName, useApi, type Attempt } from '../lib/api'
 import type { InvestigationList } from '../lib/investigation'
+import { useRemembered } from '../lib/remember'
+import ListAndSheet, { RowStatus, useWide } from './ListAndSheet'
 import { useListFilter } from './ListFilter'
 import MoreDelete from './MoreDelete'
-import { Alert, Button, Difficulty, Section } from './ui'
+import Sheet from './Sheet'
+import { Alert, Button, Difficulty } from './ui'
 
 /** The log investigations on the SOC page. Without Veyra they are shown greyed out, with how to turn them on. */
 export default function Investigations({ deleted, remove, shown }:
@@ -15,10 +18,25 @@ export default function Investigations({ deleted, remove, shown }:
   const [busy, setBusy] = useState('')
   const [failure, setFailure] = useState('')
   const navigate = useNavigate()
+  const { hash } = useLocation()
+  const beside = useWide()
+  const [picked, setPicked] = useRemembered<string | undefined>('investigations.sheet', undefined)
   const listed = data?.investigations.filter((i) => !deleted.includes(i.id) && shown(i)) ?? []
   const filter = useListFilter('investigations', listed, (i) => `${i.title} ${i.teaser} ${i.skills.map(skillName).join(' ')} ${difficultyName(i.difficulty)}`)
   if (!data) return <Alert>{error}</Alert>
   if (listed.length === 0) return null
+
+  const levels = [...new Set(listed.map((i) => i.difficulty))].sort()
+  // The easiest first, as they are listed.
+  const inOrder = levels.flatMap((level) => filter.shown.filter((i) => i.difficulty === level))
+  // A link such as #veyra.brute-force names the one to show, until another is chosen.
+  const selected = inOrder.find((i) => i.id === hash.slice(1)) ?? inOrder.find((i) => i.id === picked)
+    ?? (beside ? inOrder.find((i) => i.openAttemptId) ?? inOrder.find((i) => !i.solved) ?? inOrder[0] : undefined)
+  const choose = (id: string) => {
+    setPicked(id === selected?.id && !beside ? undefined : id)
+    if (hash) navigate('/soc?view=investigations', { replace: true, preventScrollReset: true })
+    requestAnimationFrame(() => document.getElementById(beside ? id : `row-${id}`)?.scrollIntoView({ block: 'nearest' }))
+  }
 
   const start = async (id: string) => {
     setBusy(id)
@@ -33,7 +51,8 @@ export default function Investigations({ deleted, remove, shown }:
   }
 
   return (
-    <Section id="investigations" title="Investigations" aside="Read the logs, work out what happened. No VM needed.">
+    <section id="investigations" aria-label="Investigations">
+      <p className="reading mb-4">Read the logs and work out what happened. No VM needed.</p>
       {!data.available && (
         <p className="note mb-4 text-sm [--note:var(--warn)]">
           Investigations need Veyra, which this copy of Veyra Labs was built without. Put a Veyra checkout in a folder named
@@ -43,26 +62,39 @@ export default function Investigations({ deleted, remove, shown }:
       {data.available && <div className="mb-4"><WritingChoice /></div>}
       <Alert>{failure}</Alert>
       {filter.box}
-      <ul>
-        {filter.shown.map((i) => (
-          <li key={i.id} id={i.id} className={data.available ? 'py-5 first:pt-0 last:pb-0' : 'py-5 opacity-55 first:pt-0 last:pb-0'}>
-            <h3 className="font-serif text-xl leading-snug font-semibold">{i.title}</h3>
-            <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
-              <Difficulty level={i.difficulty} />
-              {i.solved && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Solved · best {i.bestScore}</span>}
-            </p>
-            <p className="reading mt-2">{i.teaser}</p>
-            <p className="mt-2 text-sm text-muted"><span className="font-semibold">Skills:</span> {i.skills.map(skillName).join(', ')}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              {i.openAttemptId && <Button onClick={() => navigate(`/attempts/${i.openAttemptId}`)}>Continue</Button>}
-              <Button variant={i.openAttemptId || i.solved ? 'secondary' : 'primary'} disabled={!data.available || !!busy} onClick={() => start(i.id)}>
-                {busy === i.id ? <><Loader2 size={16} className="animate-spin" /> Generating the logs…</> : i.openAttemptId || i.attempts ? 'Start a new one' : 'Investigate'}
-              </Button>
-              <span className="ml-auto"><MoreDelete title={i.title} action={() => remove(i.id)} /></span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Section>
+      <ListAndSheet selected={selected?.id} choose={choose}
+        groups={levels.map((level) => ({
+          title: difficultyName(level),
+          aside: `${listed.filter((i) => i.difficulty === level && i.solved).length} of ${listed.filter((i) => i.difficulty === level).length} solved`,
+          rows: filter.shown.filter((i) => i.difficulty === level).map((i) => ({
+            id: i.id, title: i.title, state: i.openAttemptId ? 'open' as const : i.solved ? 'on' as const : i.attempts ? 'open' as const : 'off' as const,
+            detail: i.skills.map(skillName).join(', '),
+            status: <RowStatus open={!!i.openAttemptId} done={i.solved && 'Solved'} tried={i.attempts > 0} />,
+          })),
+        })).filter((g) => g.rows.length)}
+        sheet={(id, titled) => {
+          const i = filter.shown.find((x) => x.id === id)!
+          return (
+            <Sheet key={id} id={id} aria-label={i.title} className="appear" stub={
+              <div className="flex flex-wrap items-center gap-2">
+                {i.openAttemptId && <Button onClick={() => navigate(`/attempts/${i.openAttemptId}`)}>Continue</Button>}
+                <Button variant={i.openAttemptId || i.solved ? 'secondary' : 'primary'} disabled={!data.available || !!busy} onClick={() => start(id)}>
+                  {busy === id ? <><Loader2 size={16} className="animate-spin" /> Generating the logs…</> : i.openAttemptId || i.attempts ? 'Start a new one' : 'Investigate'}
+                </Button>
+                <span className="ml-auto"><MoreDelete title={i.title} action={() => remove(id)} /></span>
+              </div>
+            }>
+              {titled && <h2 className="font-serif text-2xl leading-snug font-semibold">{i.title}</h2>}
+              <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-muted">
+                <Difficulty level={i.difficulty} />
+                {i.solved && <span className="font-semibold text-good">Solved · best {i.bestScore}</span>}
+              </p>
+              <p className="label mt-6 mb-1.5">What is known</p>
+              <p className="reading">{i.teaser}</p>
+              <p className="mt-5 text-sm text-muted"><span className="font-semibold">You will practice:</span> {i.skills.map(skillName).join(', ')}</p>
+            </Sheet>
+          )
+        }} />
+    </section>
   )
 }

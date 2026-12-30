@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router'
 import { useRemembered } from '../lib/remember'
-import { SearchField } from './ui'
+import { SearchField, cn } from './ui'
 
 /** Below this many entries a list is quicker to read than to filter. */
 const worthIt = 8
@@ -13,16 +13,16 @@ export function hasWords(text: string, typed: string) {
 
 /**
  * A box that narrows a long list as you type. `text` is what a person can see of an entry. The entry a link points to
- * stays in view whatever was typed.
+ * stays in view whatever was typed. `wide` fills the row, for a box with its filters beside it.
  */
-export function useListFilter<T extends { id: string }>(name: string, all: T[], text: (entry: T) => string) {
+export function useListFilter<T extends { id: string }>(name: string, all: T[], text: (entry: T) => string, wide = false) {
   const [typed, setTyped] = useRemembered(`${name}.find`, '')
   const linked = useLocation().hash.slice(1)
   const offered = all.length >= worthIt || !!typed
   const shown = typed.trim() ? all.filter((e) => e.id === linked || hasWords(text(e), typed.trim())) : all
   const box = offered && (
-    <div className="mb-5">
-      <SearchField className="max-w-md" aria-label={`Filter ${name}`} placeholder={`Filter ${name}`} value={typed}
+    <div className={cn(!wide && 'mb-5')}>
+      <SearchField className={wide ? undefined : 'max-w-md'} aria-label={`Filter ${name}`} placeholder={`Filter ${name}`} value={typed}
         onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setTyped('') }} />
       <p className="sr-only" role="status">{typed.trim() ? `${shown.length} of ${all.length} shown` : ''}</p>
       {typed.trim() && shown.length === 0 && (

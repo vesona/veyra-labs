@@ -49,6 +49,12 @@ project on that tab makes a new one from the same kinds of part; say what you wa
 
 To find text in a problem's terminal, press Find above it or Ctrl+Shift+F.
 
+## Find practice
+Words: practice browse kinds difficulty tag label
+Find practice (`/practice`, linked from Today, Problems, Projects and SOC and NOC) lists every kind of work for every
+system, narrowed by topic, difficulty, kind, system and what it needs. "Virtual machine only" marks what is not
+simulated, and "AI only" what needs a loaded model. Problems and Projects have the same filters for their own lists.
+
 ## Questions
 Words: question questions quiz test review practice revise topic multiple choice recall
 Problems has a Questions tab (networking drills with typed answers are one of its topics): short multiple-choice questions, chosen from your past problems, mistakes, hints and

@@ -10,6 +10,8 @@ public sealed record PlaceJob(string Id, int Difficulty, string[] Skills, string
 {
     /// <summary>Played again and again and scored out of 100, like a SOC shift, not just solved once.</summary>
     public bool Scored { get; init; }
+    /// <summary>"vm", "ai" or nothing. See <see cref="Exercises.Needs"/>.</summary>
+    public string? Needs { get; init; }
 }
 
 public static class PlaceJobs

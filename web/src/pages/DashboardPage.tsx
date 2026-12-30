@@ -1,13 +1,19 @@
-import { Check, RotateCcw } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
-import { Link } from 'react-router'
+import { RotateCcw } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import ConfirmButton from '../components/ConfirmButton'
 import { Hint } from '../components/disclosure'
 import GettingStarted from '../components/GettingStarted'
 import RhcsaTrack from '../components/RhcsaTrack'
-import { StepDetails, stepAction, stepLink } from '../components/NextStep'
+import { Port } from '../components/Ports'
+import Sheet from '../components/Sheet'
+import { leading, stepAction, stepLink } from '../components/NextStep'
 import SessionControls from '../components/SessionControls'
-import { Block, Button, Loading, Mastery, Meter, Page, cn } from '../components/ui'
+import { Block, Button, Difficulty, Loading, Mastery, Meter, Page, cn } from '../components/ui'
+import type { ListedJob } from '../lib/jobList'
+import { carried } from '../lib/morph'
+import Town from '../components/Town'
+import { useTopics } from '../lib/topics'
 import { usePrefs } from '../lib/prefs'
 import { post, skillName, statusName, useApi, when, type Attempt, type Dashboard, type Exercise, type LabState } from '../lib/api'
 
@@ -32,18 +38,30 @@ function unsolved(attempts: Attempt[]) {
   return [...latest.values()]
 }
 
+/** Jobs begun in a place, the builder or at a desk. They are kept in this browser, so the attempts do not hold them. */
+function useBegunJobs(known: Set<string>) {
+  const [jobs, setJobs] = useState<ListedJob[]>([])
+  // Fetched after the page, which most days needs only their names.
+  useEffect(() => { void import('../lib/jobList').then(({ jobList }) => setJobs(jobList().filter((j) => j.begun)), () => {}) }, [])
+  return jobs.filter((j) => !known.has(j.id))
+}
+
 /** How many past problems are listed at once: a long list after a break reads as a debt. */
 const REVIEWS = 3
 
 const again = (id: string) => id === 'soc.shift' ? '/soc' : id.startsWith('veyra.') ? `/soc?view=investigations#${id}` : `/problems?start=${id}`
 
 export default function DashboardPage() {
+  const topics = useTopics()
   const { prefs } = usePrefs()
   const { data, error } = useApi<Dashboard>('/api/dashboard')
   const { data: attempts, reload } = useApi<Attempt[]>('/api/attempts')
   const { data: labs, reload: reloadLabs } = useApi<LabState[]>('/api/labs/status')
   const { data: exercises } = useApi<Exercise[]>('/api/exercises')
+  const navigate = useNavigate()
   const [every, setEvery] = useState(false)
+  // A job in a place that is also a problem has an attempt of its own.
+  const begun = useBegunJobs(new Set(attempts?.map((a) => a.exerciseId)))
   if (!data) return <Loading error={error} />
 
   // What has been earned, and the next two to aim for. The rest are one press away.
@@ -54,8 +72,7 @@ export default function DashboardPage() {
   const active = open[0]
   // With Rocky Linux chosen the day's work comes from the RHCSA study plan, not the general path.
   const studying = prefs.system === 'rocky'
-  const step = data.path?.step
-  const instead = data.path?.instead
+  const { step, instead, both } = leading(data.path, data.completed > 0)
   // The next step and anything open already have their place above.
   const shown = new Set([...open.map((a) => a.exerciseId), ...(!active && step ? [step.id] : [])])
   const review = [...unsolved(attempts ?? []), ...dueForReview(attempts ?? [])].filter((a) => !shown.has(a.exerciseId))
@@ -66,40 +83,60 @@ export default function DashboardPage() {
     ['Minutes practiced', data.minutesPracticed],
   ]
 
+  const about = active ? undefined : step?.kind === 'problem' ? step.id : undefined
+  const title = active?.title ?? step?.title ?? (data.completed ? 'You have solved everything here' : 'No problems available')
+  const ticket = active?.ticket ?? exercise?.ticket
+
   return (
-    <Page title="Today" subtitle={studying ? 'Today’s study for the Red Hat Certified System Administrator (RHCSA) exam.' : data.completed === 0 ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}>
-      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="min-w-0 space-y-12">
+    <Page title="Today" subtitle={studying ? 'Today’s study for the Red Hat Certified System Administrator (RHCSA) exam.' : data.completed === 0 && !active ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}>
+      <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]">
+        {/* The office stands beside the sheet, so the day starts in a place and the work is still the first thing read. */}
+        <div className="relative h-36 border border-line bg-[#0a0f19] sm:h-52 lg:col-start-2 lg:aspect-video lg:h-auto lg:self-start">
+          <Suspense fallback={null}>
+            <TodayPicture key={prefs.system} attempts={attempts ?? []} next={about} sheet={!studying} />
+          </Suspense>
+        </div>
+        <div className="min-w-0 space-y-12 max-lg:mt-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {studying ? <RhcsaTrack exercises={exercises ?? []} attempts={attempts ?? []} /> : (
-          <article aria-labelledby="next-title">
-            <p className="label text-accent">{active ? 'Where you left off' : 'Your next step'}</p>
-            <h2 id="next-title" className="mt-2 font-serif text-3xl leading-tight font-semibold">{active?.title ?? step?.title ?? (data.completed ? 'You have solved everything here' : 'No problems available')}</h2>
-            {exercise && <StepDetails exercise={exercise} />}
-            {(active?.ticket ?? exercise?.ticket) && <p className="reading mt-4 border-l-3 border-accent pl-4">{active?.ticket ?? exercise?.ticket}</p>}
+          <Sheet aria-labelledby="next-title" port={active ? 'open' : 'off'} stub={
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button asChild size="lg">
+                  <Link to={active ? `/attempts/${active.id}` : step ? stepLink(step) : '/problems'} onClick={(e) => { if (active) carried(e, () => navigate(`/attempts/${active.id}`)) }}>{active ? active.environment === 'Investigation' ? 'Resume the investigation' : 'Resume your work' : step ? stepAction(step) : 'Open problems'}</Link>
+                </Button>
+                {!active && instead && both && <Button asChild size="lg" variant="secondary"><Link to={stepLink(instead)}>{instead.kind === 'lesson' ? 'Read the lesson first' : 'Try a ticket instead'}</Link></Button>}
+                {active && <span className="flex flex-wrap gap-2 sm:ml-auto"><SessionControls size="sm" attempt={active} onChanged={() => { reload(); reloadLabs() }} /></span>}
+              </div>
+              {!active && instead && !both && (
+                <p className="mt-3 text-sm text-muted">{instead.why} <Link to={stepLink(instead)} className="link">{instead.title}</Link></p>
+              )}
+            </>
+          }>
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="label text-accent">{active ? 'Where you left off' : 'Your next step'}</span>
+              {exercise && <span className="flex items-center gap-x-4 text-sm text-muted"><span>{exercise.category}</span><Difficulty level={exercise.difficulty} /></span>}
+            </p>
+            <h2 id="next-title" className="mt-2 font-serif text-3xl leading-tight font-semibold">{title}</h2>
+            {ticket && <p className="reading mt-3">{ticket}</p>}
             {active?.hypothesis && <p className="reading mt-3"><span className="font-semibold">You suspected:</span> {active.hypothesis}</p>}
-            <p className="mt-4 text-muted">{!active ? step?.why ?? 'Run any problem again to keep it fresh.'
+            <p className="mt-3 text-muted">{!active ? step?.why ?? 'Run any problem again to keep it fresh.'
               : `Started ${when(active.startedAt)}. ${active.status === 'paused' ? 'Open it to load it back onto the VM.' : active.investigation ? 'Your answers are as you left them.' : 'Your server is as you left it.'}`}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <Button asChild size="lg">
-                <Link to={active ? `/attempts/${active.id}` : step ? stepLink(step) : '/problems'}>{active ? active.environment === 'Investigation' ? 'Resume the investigation' : 'Resume your work' : step ? stepAction(step) : 'Open problems'}</Link>
-              </Button>
-              {/* A beginner gets one next step. The other way in appears once they have solved something. */}
-              {data.resolved > 0 && <Button asChild size="lg" variant="secondary"><Link to="/ask">Make me a problem</Link></Button>}
-              {active && <SessionControls attempt={active} onChanged={() => { reload(); reloadLabs() }} />}
-            </div>
-            {data.completed === 0 && <p className="mt-3"><Link to="/learn" className="link">See everything you will learn</Link></p>}
-            {!active && instead && (
-              <p className="mt-3 text-sm text-muted">{instead.why} <Link to={stepLink(instead)} className="link">{instead.title}</Link></p>
-            )}
-            {prefs.system === 'windows' && !labs?.length && (
-              <p className="note mt-4 text-sm [--note:var(--warn)]">
-                Most Windows Server problems need your own Windows Server VM. Some jobs under <Link to="/problems" className="link">Problems</Link> are simulated.{prefs.tabPlaces && <> You can also practice in{' '}
-                <Link to="/places#clinic" className="link">the clinic</Link>, a simulated office.</>}
-              </p>
-            )}
-          </article>
+          </Sheet>
           )}
 
+          {prefs.system === 'windows' && !labs?.length && (
+            <p className="note text-sm [--note:var(--warn)]">
+              Most Windows Server problems need your own Windows Server VM. Some jobs under <Link to="/problems" className="link">Problems</Link> are simulated.{prefs.tabPlaces && <> You can also practice in{' '}
+              <Link to="/places#clinic" className="link">the clinic</Link>, a simulated office.</>}
+            </p>
+          )}
+
+          {!studying && topics && (
+            <Block title="Your town" aside={<Link to="/practice" className="link text-sm">Find practice by topic and difficulty</Link>}>
+              <p className="mb-4 text-sm text-muted">Every topic is a building. Its lights come on as you finish its work.</p>
+              <Town topics={topics} />
+            </Block>
+          )}
           {!studying && prefs.todayChoices && (data.daysPracticed > 0 || open.length > 0) && (data.time?.short || data.time?.long) && (
             <Block title="Something short or long">
               <ul>
@@ -116,19 +153,19 @@ export default function DashboardPage() {
             </Block>
           )}
 
-          {prefs.system === 'linux' && (
-            <Suspense fallback={<div aria-label="Office picture loading" className="aspect-[16/9] border border-line bg-[#0a0f19]" />}>
-              <TodayPicture attempts={attempts ?? []} />
-            </Suspense>
-          )}
-
-          {open.length > (studying ? 0 : 1) && (
-            <Block title={studying ? 'Open now' : 'Also open'}>
+          {(open.length > (studying ? 0 : 1) || begun.length > 0) && (
+            <Block title={studying || !active ? 'Open now' : 'Also open'}>
               <ul>
                 {open.slice(studying ? 0 : 1).map((a) => (
                   <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
                     <Link to={`/attempts/${a.id}`} className="link">{a.title}</Link>
                     <span className="text-sm text-muted">{a.environment} · {outcome(a)}</span>
+                  </li>
+                ))}
+                {begun.map((j) => (
+                  <li key={j.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
+                    <Link to={j.to} className="link">{j.title}</Link>
+                    <span className="text-sm text-muted">{j.where} · In progress</span>
                   </li>
                 ))}
               </ul>
@@ -209,7 +246,7 @@ export default function DashboardPage() {
           </Block>
         </div>
 
-        <aside aria-label="Your record" className="space-y-10">
+        <aside aria-label="Your record" className="mt-10 space-y-10 lg:col-start-2">
           <section>
             <p className="label">Your record</p>
             <p className="mt-2 flex items-baseline justify-between">
@@ -232,9 +269,7 @@ export default function DashboardPage() {
             <ul className="mt-3 space-y-3">
               {achievements.map((a) => (
                 <li key={a.id} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-2.5">
-                  <span aria-hidden className={cn('mt-0.5 grid h-5 w-5 place-items-center border', a.earned ? 'border-accent bg-accent text-on-accent' : 'border-dashed border-rule')}>
-                    {a.earned && <Check size={13} strokeWidth={3} />}
-                  </span>
+                  <Port state={a.earned ? 'on' : 'off'} size={18} className="mt-0.5" />
                   <span>
                     <span className={cn('block leading-snug font-semibold', !a.earned && 'text-muted')}>{a.title}<span className="sr-only">{a.earned ? ' (earned)' : ' (locked)'}</span></span>
                     <span className="block text-sm leading-snug text-muted">{a.description}</span>

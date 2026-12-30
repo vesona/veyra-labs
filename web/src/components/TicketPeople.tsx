@@ -3,6 +3,7 @@ import { post, useApi } from '../lib/api'
 import { useRemembered } from '../lib/remember'
 import { Fold } from './disclosure'
 import { Alert, Button } from './ui'
+import { AiWaiting } from './Working'
 
 type Person = { id: 'user' | 'manager'; name: string; role: string; questions: { id: string; text: string; again?: boolean }[]; asked: { question: string; answer: string; learned?: string }[] }
 
@@ -31,10 +32,13 @@ function One({ person, attempt, answered }: { person: Person; attempt: string; a
   // Remembered, so switching between terminal and desktop does not drop a half-typed question.
   const [text, setText] = useRemembered(`ask.${attempt}.${person.id}`, '')
   const [busy, setBusy] = useState(false)
+  // A question in one's own words, while the model finds what it is about.
+  const [said, setSaid] = useState('')
   const [error, setError] = useState('')
   const ask = async (body: { topic?: string; text?: string }) => {
     setBusy(true)
     setError('')
+    setSaid(body.text ?? '')
     try {
       answered(await post<Person[]>(`/api/attempts/${attempt}/people`, { person: person.id, ...body }))
       if (body.text) setText('')
@@ -42,6 +46,7 @@ function One({ person, attempt, answered }: { person: Person; attempt: string; a
       setError(e instanceof Error ? e.message : String(e))
     } finally {
       setBusy(false)
+      setSaid('')
     }
   }
   const send = (event: FormEvent) => {
@@ -60,6 +65,12 @@ function One({ person, attempt, answered }: { person: Person; attempt: string; a
             <dd>{a.answer}</dd>
           </div>
         ))}
+        {said && (
+          <div className="delayed mt-2">
+            <dt className="text-sm text-muted">{said}</dt>
+            <dd><AiWaiting>{`${person.name} is answering…`}</AiWaiting></dd>
+          </div>
+        )}
       </dl>
       <div className="mt-2 flex flex-wrap gap-2">
         {unasked.map((q) => <Button key={q.id} size="sm" variant="secondary" className="h-auto py-1 whitespace-normal" disabled={busy} onClick={() => void ask({ topic: q.id })}>{q.text}</Button>)}

@@ -41,6 +41,7 @@ const CreatePage = preloaded(() => import('./pages/CreatePage'))
 const LearnPage = preloaded(() => import('./pages/LearnPage'))
 const LessonPage = preloaded(() => import('./pages/LessonPage'))
 const RoomsPage = preloaded(() => import('./pages/RoomsPage'))
+const PracticePage = preloaded(() => import('./pages/PracticePage'))
 const ProjectsPage = preloaded(() => import('./pages/ProjectsPage'))
 const SettingsPage = preloaded(() => import('./pages/SettingsPage'))
 const StoragePage = preloaded(() => import('./pages/StoragePage'))
@@ -90,6 +91,8 @@ export default function App() {
   useKeptPlace()
   return (
     <div className="flex min-h-screen flex-col [--masthead:3.5rem]">
+      {/* Filled by AiWaiting. */}
+      <p id="ai-waiting" aria-live="polite" className="sr-only" />
       <a href="#main" className="sr-only z-50 bg-accent px-3 py-2 font-semibold text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
       <header id="masthead" className="flex min-h-(--masthead) flex-wrap items-stretch gap-x-3 xl:gap-x-6 border-b border-line bg-surface px-5 sm:px-8">
         <NavLink to="/" className="flex h-(--masthead) items-center gap-2.5" aria-label="Veyra Labs, today">
@@ -130,6 +133,7 @@ export default function App() {
         <Suspense fallback={<Loading />}>
         <Routes location={location}>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/practice" element={<PracticePage />} />
           <Route path="/learn" element={<LearnPage />} />
           <Route path="/learn/:id" element={<LessonPage />} />
           <Route path="/rooms" element={<Navigate to="/learn" replace />} />

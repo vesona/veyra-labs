@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { post, request, useApi } from '../lib/api'
 import { answered as counted, beats, clock, emptyRound, finished, ROUND, type Round } from '../lib/drillRound'
 import { usePrefs } from '../lib/prefs'
-import { Alert, Button, Section, cn } from './ui'
+import Sheet from './Sheet'
+import { Alert, Button, cn } from './ui'
 
 type Kind = { id: string; topic: string; title: string }
 type Field = { label: string; kind: 'text' | 'number' | 'ipv4' | 'choice'; choices: string[] | null }
@@ -35,7 +36,7 @@ export default function Networking() {
   const { data: all, error } = useApi<Kind[]>('/api/drills')
   const { system } = usePrefs().prefs
   const kinds = useMemo(() => (system === 'linux' ? all : all?.filter((k) => k.topic === 'Subnetting')), [all, system])
-  const [pick, setPick] = useState(() => localStorage.getItem(PICKED) ?? '')
+  const [pick, setPick] = useState(() => new URLSearchParams(window.location.search).get('drill') ?? localStorage.getItem(PICKED) ?? '')
   const [drill, setDrill] = useState<Drill>()
   const [answers, setAnswers] = useState<string[]>([])
   const [result, setResult] = useState<Result>()
@@ -164,8 +165,14 @@ export default function Networking() {
       </div>
 
       {drill && (
-        <Section key={`${drill.id} ${drill.seed}`} title={drill.title} aside={drill.topic} className="appear">
-          <form ref={form} onSubmit={check}>
+        <form key={`${drill.id} ${drill.seed}`} ref={form} onSubmit={check} className="appear max-w-3xl">
+          <Sheet aria-label={drill.title} stub={<>
+              {result
+                ? <Button key="next" type="button" onClick={() => { moved.current = true; load(kinds, picked) }} disabled={busy} autoFocus>Next</Button>
+                : <Button key="check" type="submit" disabled={!complete || busy}>Check</Button>}
+          </>}>
+            <p className="label">{drill.topic}</p>
+            <h2 className="mt-1 mb-3 font-serif text-2xl leading-snug font-semibold">{drill.title}</h2>
             <p id="drill-prompt" className="reading font-semibold whitespace-pre-line">{drill.prompt}</p>
             {drill.output && (
               <pre tabIndex={0} aria-label="Command output" className="mt-3 overflow-x-auto border border-line bg-sunk p-3 font-mono text-sm leading-relaxed break-words whitespace-pre-wrap">{drill.output}</pre>
@@ -216,13 +223,8 @@ export default function Networking() {
                 {round.record ? 'Your best so far.' : best ? `Your best is ${best.right} of ${ROUND} in ${clock(best.ms)}.` : ''}
               </p>
             )}
-            <div className="mt-4">
-              {result
-                ? <Button key="next" type="button" onClick={() => { moved.current = true; load(kinds, picked) }} disabled={busy} autoFocus>Next</Button>
-                : <Button key="check" type="submit" disabled={!complete || busy}>Check</Button>}
-            </div>
-          </form>
-        </Section>
+          </Sheet>
+        </form>
       )}
 
       <Alert>{failure}</Alert>

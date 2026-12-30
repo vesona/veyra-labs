@@ -2,7 +2,8 @@ import { ArrowLeft } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Button, Loading, NoRoom, Page, cn } from '../components/ui'
-import { difficultyName, request, skillName, useApi } from '../lib/api'
+import { difficultyName, skillName, useApi } from '../lib/api'
+import { useOpenItem } from '../lib/practice'
 import { usePrefs } from '../lib/prefs'
 import { stateName, tally, type Floor, type Item, type Wall } from '../building/layout'
 import { BuildingScene, type Anchors, type Hit, type Placed } from '../building/scene'
@@ -26,19 +27,6 @@ const count = (items: Item[]) => {
 }
 const about = (item: Item) => [heading(item.group), item.difficulty ? difficultyName(item.difficulty) : '', stateName[item.state]].filter(Boolean).join(' · ')
 
-/** Opens an item the normal way, first switching the app to the system it belongs to. */
-function useOpen() {
-  const { prefs, set } = usePrefs()
-  const navigate = useNavigate()
-  return async (item: Item) => {
-    if (!item.os || item.os === prefs.system) return navigate(item.to)
-    set({ system: item.os })
-    // Saved first, then loaded afresh, as the system switcher does, so every page asks for that system's content.
-    await request('/api/preferences', 'PATCH', { system: item.os })
-    window.location.assign(item.to)
-  }
-}
-
 export default function BuildingPage() {
   const { data, error } = useApi<{ floors: Floor[] }>('/api/building')
   const [able] = useState(hardware)
@@ -53,7 +41,7 @@ export default function BuildingPage() {
 
 /** The same building as headings and links: each floor closed until asked for, so thousands of items cost nothing. */
 function ListView({ floors, scene }: { floors: Floor[]; scene?: () => void }) {
-  const open = useOpen()
+  const open = useOpenItem()
   const navigate = useNavigate()
   const [shown, setShown] = useState<Set<string>>(new Set())
   return (
@@ -93,7 +81,7 @@ type Tip = { x: number; y: number; title: string; note: string }
 
 function SceneView({ floors, list }: { floors: Floor[]; list: () => void }) {
   const { prefs } = usePrefs()
-  const open = useOpen()
+  const open = useOpenItem()
   const navigate = useNavigate()
   const [search, setSearch] = useSearchParams()
   const index = floors.findIndex((f) => f.id === search.get('floor'))

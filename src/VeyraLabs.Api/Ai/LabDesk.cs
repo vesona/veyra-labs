@@ -193,7 +193,8 @@ public sealed class LabDesk(AiClient ai, Store store, ExerciseLibrary library, S
             definition = FaultCatalog.Compose(id, title, story, faults);
         }
 
-        var simulated = OperatingSystems.Get(definition.Os).Simulated;
+        // Only a system with a full simulation can have a problem rehearsed.
+        var simulated = OperatingSystems.Get(definition.Os).Simulated && definition.Needs != Needs.Vm;
         await say(new("prove", simulated ? "Breaking a simulated server and proving it can be repaired" : "Checking the problem (it cannot be rehearsed here)", reading));
         string proof;
         try

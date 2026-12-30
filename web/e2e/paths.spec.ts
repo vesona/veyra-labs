@@ -76,6 +76,8 @@ test('writing turned off: nothing typed, and no empty explanation afterwards', a
   await page.getByRole('link', { name: /Investigations/ }).or(page.getByRole('tab', { name: /Investigations/ })).first().click()
   const choice = page.getByRole('checkbox', { name: /Require a written/ })
   await choice.uncheck()
+  // One that no other test has tried, so its button offers a first go.
+  await page.getByRole('button', { name: /^A noisy night on the build server/ }).click()
   await page.getByRole('button', { name: 'Investigate' }).first().click()
   await page.waitForURL(/\/attempts\//)
   await page.getByRole('button', { name: 'Submit my conclusions' }).click()
@@ -111,7 +113,8 @@ test('a full shift timeline says so, instead of dropping what is added', async (
 test('a project: start it and see what is left to build', async ({ page }) => {
   await page.goto('/projects')
   // A project with a server behind it: PowerShell tasks have no terminal.
-  await page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Is the service up?' }) }).getByRole('button', { name: 'Start project' }).click()
+  await page.getByRole('button', { name: /^Is the service up\?/ }).click()
+  await page.getByRole('article', { name: 'Is the service up?' }).getByRole('button', { name: 'Start project' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Start project' }).click()
   await page.waitForURL(/\/attempts\//)
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()

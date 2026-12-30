@@ -37,7 +37,7 @@
       "run": [
         "sudo systemctl enable --now atd",
         "echo /usr/local/bin/{name} > /tmp/job",
-        "sudo at -f /tmp/job {time} today"
+        "sudo at -f /tmp/job {time}"
       ]
     }
   ]

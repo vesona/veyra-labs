@@ -78,7 +78,7 @@ public sealed class RhcsaSystemTests
     [InlineData("rhcsa-systems-journal-errors", "sudo journalctl -b -t {name} -p 3 --no-pager | sudo tee /root/errors.txt")]
     [InlineData("rhcsa-systems-journal-errors", "sudo grep '{name}.*error' /var/log/messages | sudo tee /root/errors.txt")]
     [InlineData("rhcsa-deploy-cron", "echo '30 2 * * mon-fri /usr/local/bin/{name}' | sudo tee /etc/cron.d/{name}; echo '30 2 * * mon-fri {user} /usr/local/bin/{name}' | sudo tee /etc/cron.d/{name}")]
-    [InlineData("rhcsa-deploy-at", "sudo systemctl enable atd; sudo systemctl start atd; sudo at -f /usr/local/bin/{name} 11pm; echo 'sh /usr/local/bin/{name}' | sudo at 23:00 today")]
+    [InlineData("rhcsa-deploy-at", "sudo systemctl enable atd; sudo systemctl start atd; sudo at -f /usr/local/bin/{name} 11pm; echo 'sh /usr/local/bin/{name}' | sudo at 23:00")]
     [InlineData("rhcsa-deploy-timer", "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/x.service; printf '[Timer]\\nOnBootSec=1min\\nOnUnitActiveSec=10min\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/x.timer; sudo systemctl enable --now x.timer")]
     [InlineData("rhcsa-deploy-time", "printf 'server {server} iburst\\ndriftfile /var/lib/chrony/drift\\n' | sudo tee /etc/chrony.conf; sudo systemctl enable --now chronyd; sudo ln -sf /usr/share/zoneinfo/{zone} /etc/localtime")]
     [InlineData("rhcsa-deploy-cron-access", "printf 'root\\n{user}\\n' | sudo tee /etc/cron.allow; printf '15 6 * * * /usr/local/bin/{name}\\n' | sudo crontab -u {user} -")]

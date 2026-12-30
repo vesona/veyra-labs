@@ -15,7 +15,7 @@ import { screenPicture } from '../../screens/picture'
 
 /** The programs on the control desk's computer, in the dock's order. */
 const DESK_TILES = ['#6ea2f5', '#252b3a', '#7a5a9e', '#23806f', '#5a7a3c', '#a6543f']
-import { blue, COLOR, FONT, green, INK, jobFront, jobRecess, off, shownBy } from './front'
+import { blue, COLOR, FONT, green, jobFronts, jobRecess, jobRows, off, serviceBoard, shownBy } from './front'
 import { jobs, type Shown } from './jobs'
 import * as props from '../dataprops'
 import { deskPhone } from '../equipment'
@@ -59,8 +59,13 @@ export const security = { door: { x: 0.2, z: 3.2, width: 1.5 }, camera: { x: 0.2
 const ROWS = [{ x: -4.85, face: 1 }, { x: -2.05, face: -1 }, { x: 2.45, face: 1 }, { x: 5.25, face: -1 }]
 const AISLES = [-3.45, 3.85]
 const SLOTS = Array.from({ length: 8 }, (_, i) => -3.45 + i * 0.64)
-/** Which row and slot each job's server is in. */
-const HOME: Record<string, [number, number]> = { 'disk-deleted-log': [0, 4], 'web-wrong-address': [1, 5], 'process-runaway': [2, 3] }
+/** Which row and slot each job's server is in: every other one, so that no two screens stand side by side. */
+const HOME: Record<string, [row: number, slot: number]> = {
+  'boot-stops-early': [0, 0], 'boot-wrong-target': [0, 2], 'disk-deleted-log': [0, 4], 'project-site-recovery': [0, 6],
+  'change-not-as-approved': [1, 1], 'project-server-after-move': [1, 3], 'web-wrong-address': [1, 5], 'project-harden-inventory': [1, 7],
+  'route-one-host': [2, 1], 'process-runaway': [2, 3], 'route-no-internet': [2, 5], 'project-nightly-backup': [2, 7],
+  'project-self-healing': [3, 0], 'project-page-behind-firewall': [3, 4], 'project-offboard-leaver': [3, 6],
+}
 
 const wall = 0x8b96a6, frame = 0x8a98a5, rackColor = 0x29323b
 // The hall is kept dim and lamp-lit, so the far end falls away into deep blue.
@@ -447,27 +452,17 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   let site: Hall | undefined, painted2 = '', clock: number | undefined
   const time = () => clock ?? Date.now()
   let shown: Record<string, Shown> = {}, last = 0
-  const changing = fronts.map(({ job, at, turn }) => ({ job, ...jobFront(scene, job, at, turn) }))
+  const changing = jobFronts(scene, fronts)
 
   // The control room's two screens: the job board, and the plan of the floor with a mark where each job's server is.
   const drawBoard = (g: CanvasRenderingContext2D) => {
     g.fillStyle = '#0f1f2b'
     g.fillRect(0, 0, 860, 500)
-    g.textBaseline = 'top'
-    g.fillStyle = '#eef3f6'
-    g.font = '700 52px ' + FONT
-    g.fillText('CUSTOMER SERVICES', 36, 30)
-    jobs.forEach((job, i) => {
-      const look = shownBy(shown, job).look
-      g.fillStyle = INK[look]
-      g.font = '700 50px ' + FONT
-      g.fillText(`${job.service} · ${job.server}`, 36, 120 + i * 90, 580)
-      g.fillText(look === 'healthy' ? 'UP' : job.down, 650, 120 + i * 90)
-    })
     const state = parts.health(time())
-    g.fillStyle = state === 'healthy' ? '#35c97a' : state === 'lost' ? '#ff6b5f' : '#efb85f'
-    g.fillText(`Shared files · ${FAILED.server}`, 36, 120 + jobs.length * 90, 580)
-    g.fillText(state === 'rebuilding' && site ? `${progress(site, time())}%` : state === 'healthy' ? 'UP' : state === 'lost' ? 'LOST' : 'AT RISK', 650, 120 + jobs.length * 90)
+    serviceBoard(g, { w: 860, h: 500, pad: 32, ink: '#eef3f6' }, 'CUSTOMER SERVICES', [...jobRows(jobs, shown), {
+      service: 'Shared files', server: FAILED.server, ink: state === 'healthy' ? '#35c97a' : state === 'lost' ? '#ff6b5f' : '#efb85f',
+      state: state === 'rebuilding' && site ? `${progress(site, time())}%` : state === 'healthy' ? 'UP' : state === 'lost' ? 'LOST' : 'AT RISK',
+    }])
   }
   const board = painted(860, 500, drawBoard)
   let night: Shift['screen'], shownNight = ''
@@ -576,7 +571,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   // The night shift's things on the desk, and a place to make coffee.
   const put = (made: Parameters<typeof props.put>[1] & { group: THREE.Group }, x: number, y: number, z: number, turn?: number) => prop(props.put(scene, made, x, y, z, turn))
   stage.prop('mug on the control desk', small.mug(0x3a5f8a), [5.2, 0.77, 4.45], 0.6, { mass: 0.35, name: 'the mug' })
-  stage.prop('clipboard', small.clipboard(['HANDOVER', 'THREE TICKETS']), [7.35, 0.77, 4.45], -0.2, { mass: 0.3, name: 'the clipboard' })
+  stage.prop('clipboard', small.clipboard(['HANDOVER', 'OPEN TICKETS']), [7.35, 0.77, 4.45], -0.2, { mass: 0.3, name: 'the clipboard' })
   put(small.stickyNotes(['db-01', 'FULL AGAIN']), 6.3, 0.77, 4.5)
   stage.prop('can', small.bottle(0x4c789c, 0.12, 0.033), [6.2, 0.77, 4.15], 0, { mass: 0.35, name: 'the can' })
   put(small.coffeeMachine(), 7.7, 0.9, 8.6, Math.PI)
@@ -633,7 +628,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   flat(0.82, 0.47, screenMaterial(deskRight.texture, 0.95), 6.85, 1.2, 4.12)
 
   const spots: Spot[] = [
-    ...changing.map(({ job, spot }): Spot => ({ kind: 'job', id: job.id, name: `${job.server}: ${job.title}`, ...spot() })),
+    ...changing.fronts.map(({ job, spot }): Spot => ({ kind: 'job', id: job.id, name: `${job.server}: ${job.title}`, ...spot() })),
     { kind: 'desk', name: 'Control desk', at: [6.3, 1.2, 4.14], box: [2.1, 0.56, 0.14] },
     ...hands.spots.map(({ id, name, at, box }): Spot => ({ kind: 'hand', id, name, at, box })),
   ]
@@ -695,7 +690,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
       board.paint()
       plan.paint()
       deskAnew()
-      for (const c of changing) c.set(shownBy(next, c.job))
+      for (const front of changing.fronts) front.set(shownBy(next, front.job))
     },
     tick(now: number) {
       const t = now / 1000
@@ -730,7 +725,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
         e.lens.color.set(0x3a1512).lerp(hue.set(amberBeat ? 0xff8c00 : 0xff5a45), beat || amberBeat)
       }
       if (ledMesh.instanceColor) ledMesh.instanceColor.needsUpdate = true
-      for (const c of changing) c.tick(t)
+      changing.tick(t)
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       for (const move of moving) move(dt)

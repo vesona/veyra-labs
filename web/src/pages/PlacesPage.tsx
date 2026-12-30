@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { ShiftReport } from '../places/Ending'
 import { useReports } from '../places/reports'
 import { Told } from '../places/Told'
-import { when } from '../lib/api'
+import { difficultyName, when } from '../lib/api'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Button, Page } from '../components/ui'
@@ -24,7 +24,8 @@ function Place({ place }: { place: PlaceEntry }) {
       <div>
         <h2 className="font-serif text-xl font-semibold">{place.name}{place.system === prefs.system && <span className="ml-3 text-sm font-normal text-muted">suggested for your system</span>}</h2>
         <p className="text-sm text-muted">{place.size} place. {place.note}</p>
-        <fieldset className="mt-2">
+        {/* A place with many jobs keeps its list to itself, so the next place is not a long way down. */}
+        <fieldset className={place.jobs.length > 8 ? 'mt-2 max-h-96 overflow-y-auto border-y border-line pr-3' : 'mt-2'}>
           <legend className="sr-only">Jobs in {place.name}</legend>
           {place.jobs.map((job) => {
             const progress = stateOf(job.id)
@@ -32,7 +33,7 @@ function Place({ place }: { place: PlaceEntry }) {
               <label key={job.id} className="flex cursor-pointer items-baseline gap-3 py-2">
                 <input type="radio" name={place.id} checked={chosen.id === job.id} onChange={() => setChosen(job)} />
                 <span className="grow"><b>{job.title}</b> <span className="text-sm text-muted">{job.brief}</span>
-                  {job.vm && <span className="block text-sm text-muted">{job.vm === 'needed' ? <strong className="text-warn">Needs your Rocky VM</strong> : 'No VM needed'}</span>}</span>
+                  {(job.level || job.vm === 'needed') && <span className="block text-sm text-muted">{job.level && difficultyName(job.level)}{job.vm === 'needed' && <strong className="text-warn"> · Virtual machine only</strong>}</span>}</span>
                 <span className={progress === 'done' ? 'shrink-0 text-sm font-semibold text-good' : 'shrink-0 text-sm text-muted'}>{progress === 'done' ? 'Done' : progress ? 'In progress' : 'Not started'}</span>
               </label>
             )

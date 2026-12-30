@@ -24,7 +24,7 @@ import SessionControls from '../components/SessionControls'
 import { Desktop } from '../screens/Desktop'
 import { Button, NoRoom } from '../components/ui'
 import { JobHelp } from '../components/JobHelp'
-import { post, request, type Attempt, type Lab } from '../lib/api'
+import { difficultyName, post, request, type Attempt, type Lab } from '../lib/api'
 import { preloaded } from '../lib/preload'
 import { useFill } from '../lib/useFill'
 import { reached } from '../places/progress'
@@ -49,15 +49,18 @@ function harm(before: Held, next: Held) {
   return ''
 }
 type Held = Pick<NonNullable<ReturnType<ReturnType<typeof createDataCenter>['held']>>, 'drive' | 'feed'>
+/** The RHCSA tasks run on the practice server only, which keeps the name the tasks call it by. */
+const isRhcsa = (job: Job) => job.id.startsWith('rhcsa-')
+const RHCSA_NAME = 'This is an RHCSA practice task. In its terminal the server calls itself servera, and serverb is a second server beside it.'
 const words: Record<Look, string> = { broken: 'Needs work', healthy: 'Healthy' }
 const about = {
   hall: {
-    jobs, real: false, title: 'Tidewater Colocation', line: 'Ubuntu · three servers with a ticket',
+    jobs, real: false, title: 'Tidewater Colocation', line: `Ubuntu · ${jobs.length} servers with a ticket`,
     note: 'Each job is a server with something wrong. Pick one here for directions, then walk to its rack. The building is scenery, and the servers are the app’s simulated Ubuntu ones.',
   },
   basement: {
-    jobs: rockyJobs, real: true, title: 'Wren House Lower Ground', line: 'Rocky Linux · one job needs no VM',
-    note: 'Each job is a server with something wrong. Pick one here for directions, then walk to its cabinet. These jobs run on your own Rocky Linux virtual machine. The firewall job on edge-01 also runs on a simulated server, so you can do that one without a VM.',
+    jobs: rockyJobs, real: true, title: 'Wren House Lower Ground', line: `Rocky Linux · ${rockyJobs.filter((j) => j.simulated).length} of ${rockyJobs.length} jobs need no VM`,
+    note: 'Each job is a server with something wrong. Pick one here for directions, then walk to its cabinet. Most run on a simulated Rocky server. The ones marked “Virtual machine only” need your own Rocky Linux VM.',
   },
 }
 
@@ -120,7 +123,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
   // The job on a server that was picked, here or on the Places page. It is walked to: only somebody standing at the
   // server gets its screen, so coming in or coming back always starts in the room.
   const [sentTo, setSentTo] = useState(() => jobs.find((j) => j.id === asked.get('job')))
-  const [open, setOpen] = useState<string | undefined>(() => sentTo ? undefined : asked.get('job') ?? 'brief')
+  const [open, setOpen] = useState<string | undefined>(() => sentTo ? undefined : asked.get('job') === 'shift' ? 'brief' : asked.get('job') ?? 'brief')
   const aim = useAim<Spot>()
   const [locked, setLocked] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -169,6 +172,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
     else localStorage.removeItem(NIGHT)
   }, [night])
   const ended = !!night && night.state.night.ended !== 'no'
+  useEffect(() => { if (running) reached('hall-shift', 'started') }, [running])
   const last = useRef(night)
   useEffect(() => { last.current = night })
   useEffect(() => dev<shift.State | undefined>('night', { get: () => last.current?.state, set: (next) => keep((was) => next(was) ?? was), rules: () => import('../site/night') }), [keep])
@@ -417,25 +421,25 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
             {place === 'hall' && (
               <button type="button" onClick={() => { if (night) return setOpen(ended ? 'report' : undefined); const state = nextNight(); setNight({ state, calm: state }); setOpen(undefined) }} className="flex cursor-pointer justify-between gap-3 border border-warn px-3 py-2 text-left text-sm hover:border-ink">
                 <span><strong>One good copy</strong> · the long night shift</span>
-                <span className="shrink-0 text-muted">{night ? ended ? 'Ended' : 'Running' : 'Start'}</span>
+                <span className="shrink-0 text-muted">{difficultyName(3)} · {night ? ended ? 'Ended' : 'Running' : 'Start'}</span>
               </button>
             )}
             {jobs.map((j) => (
               <button key={j.id} type="button" onClick={() => walkTo(j)} className="flex cursor-pointer justify-between gap-3 border border-line px-3 py-2 text-left text-sm hover:border-ink">
-                <span><strong className="font-mono">{j.server}</strong> · {j.title}</span>
-                <span className="shrink-0 text-muted">{words[stateOf(j).look]}</span>
+                <span><strong className="font-mono">{j.server}</strong> · {j.title}{real && !j.simulated && <strong className="text-warn"> · Virtual machine only</strong>}</span>
+                <span className="shrink-0 text-muted">{difficultyName(j.level)} · {words[stateOf(j).look]}</span>
               </button>
             ))}
             {place === 'hall' && (
               <button type="button" onClick={() => setOpen('drive')} className="flex cursor-pointer justify-between gap-3 border border-line px-3 py-2 text-left text-sm hover:border-ink">
                 <span><strong className="font-mono">{FAILED.server}</strong> · A drive has failed (by hand)</span>
-                <span className="shrink-0 text-muted">{driveDone ? 'Healthy' : 'Needs work'}</span>
+                <span className="shrink-0 text-muted">{difficultyName(2)} · {driveDone ? 'Healthy' : 'Needs work'}</span>
               </button>
             )}
             {place === 'hall' && (
               <button type="button" onClick={() => setOpen('power')} className="flex cursor-pointer justify-between gap-3 border border-line px-3 py-2 text-left text-sm hover:border-ink">
                 <span><strong className="font-mono">cage 2</strong> · Power feed B is lost (by hand)</span>
-                <span className="shrink-0 text-muted">{powerDone ? 'Healthy' : 'Needs work'}</span>
+                <span className="shrink-0 text-muted">{difficultyName(2)} · {powerDone ? 'Healthy' : 'Needs work'}</span>
               </button>
             )}
           </div>
@@ -501,6 +505,7 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
             <>
               <p className="text-sm font-semibold">{job.title}</p>
               <p className="text-sm">{attempt.ticket}</p>
+              {isRhcsa(job) && <p className="text-sm text-muted">{RHCSA_NAME}</p>}
               <JobHelp attempt={attempt} server={job.server} working={stateOf(job).look === 'healthy'} broke={health[attempt.id]?.broke}
                 changed={(next) => setAttempts((all) => all.map((a) => a.id === next.id ? next : a))} />
               {attempt.labId && <div className="flex gap-2" style={{ colorScheme: 'dark' }}><SessionControls size="sm" attempt={attempt} onChanged={() => void reload()} /></div>}
@@ -513,21 +518,22 @@ export default function DataCenterPage({ place }: { place: PlaceName }) {
           <header className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-serif text-xl font-semibold"><span className="font-mono">{job.server}</span> · {job.title}</h2>
-              <p className="text-sm text-muted">{!real ? 'Simulated Ubuntu server' : job.simulated ? 'Simulated server, or your Rocky Linux VM' : 'Real Rocky Linux VM'} · {words[stateOf(job).look]}</p>
+              <p className="text-sm text-muted">{!real ? 'Simulated Ubuntu server' : isRhcsa(job) ? 'Simulated Rocky server' : job.simulated ? 'Simulated server, or your Rocky Linux VM' : 'Real Rocky Linux VM'} · {words[stateOf(job).look]}</p>
             </div>
             <Button size="sm" variant="secondary" onClick={() => setOpen(undefined)}>Close</Button>
           </header>
-          <p className="text-sm">{job.look}</p>
+          <p className="text-sm">{job.look} {difficultyName(job.level)}.</p>
+          {isRhcsa(job) && <p className="text-sm text-muted">{RHCSA_NAME}</p>}
           {trouble && <p role="alert" className="text-sm text-warn">{trouble}</p>}
           {(!real || job.simulated) && <Button disabled={starting} onClick={() => void startJob(job, false)}>{starting ? 'Starting…' : real ? 'Start on a simulated server' : 'Start this job'}</Button>}
           {real && !job.simulated && rocky && !rocky.length && (
             <>
               <p className="note text-sm [--note:var(--warn)]">This job needs your own Rocky Linux virtual machine. <Link to="/settings" className="link">Set one up in Settings</Link>.</p>
-              <p className="text-sm">Without one, you can do the firewall job on edge-01: it runs on a simulated server.</p>
-              <Button variant="secondary" onClick={() => walkTo(jobs.find((j) => j.simulated)!)}>Do the job on edge-01</Button>
+              <p className="text-sm">Most jobs here run on a simulated server and do not need one.</p>
+              <Button variant="secondary" onClick={() => setOpen('desk')}>See the other jobs</Button>
             </>
           )}
-          {real && lab && (
+          {real && lab && !isRhcsa(job) && (
             <>
               {rocky!.length > 1 && (
                 <label className="block text-sm font-semibold">Virtual machine

@@ -19,7 +19,7 @@ import { screenPicture } from '../../screens/picture'
 import * as props from '../dataprops'
 import { badgeReader, securityCamera, slidingDoor } from '../fittings'
 import * as small from '../smallprops'
-import { FONT, INK, jobFront, jobRecess, off, shownBy } from './front'
+import { FONT, jobFronts, jobRecess, jobRows, off, serviceBoard, shownBy } from './front'
 import { rockyJobs, type Shown } from './jobs'
 import { paint } from './lowpoly'
 import type { Spot } from './place'
@@ -185,10 +185,10 @@ export function build(scene: THREE.Scene) {
     g.textBaseline = 'top'
     g.fillStyle = '#8a3b1c'
     g.font = '700 62px ' + FONT
-    ;['ONE JOB NEEDS', 'NO ROCKY VM'].forEach((t, i) => g.fillText(t, 40, 40 + i * 70))
+    ;['MOST JOBS NEED', 'NO ROCKY VM'].forEach((t, i) => g.fillText(t, 40, 40 + i * 70))
     g.fillStyle = '#2a2723'
     g.font = '500 40px ' + FONT
-    ;['edge-01, the firewall job,', 'also runs on a simulated', 'server. Start there.', '', 'The other jobs need your', 'own Rocky VM. Set it up', 'in Settings, Real lab VMs.'].forEach((t, i) => g.fillText(t, 40, 220 + i * 52))
+    ;['They run on a simulated', 'server. Start with edge-01', 'in the cage.', '', 'vault-01 and web-02 need', 'your own Rocky VM. Set it', 'up in Settings, Real lab VMs.'].forEach((t, i) => g.fillText(t, 40, 220 + i * 52))
   })
   flat(0.82, 0.87, screenMaterial(notice.texture, 0.85), door.x + 0.09, 1.5, door.z - 1.25, Math.PI / 2)
 
@@ -226,15 +226,16 @@ export function build(scene: THREE.Scene) {
     return at
   }
   // Row one faces south, row two faces north, across an aisle.
-  const fronts = [
-    { job: rockyJobs[0], x: -2.9, z: -1.7, turn: 0 },
-    { job: rockyJobs[1], x: -0.9, z: 2, turn: Math.PI },
-    { job: rockyJobs[2], x: 6.3, z: -3.6, turn: 0 },
-  ]
-  for (const [x, w, h, c] of [[-4.95, 0.8, 2, beige], [-4.02, 0.95, 2.2, 0x35332f], [-1.9, 1, 1.6, 0x596a73], [-0.95, 0.75, 2.1, beige]] as const) cabinet(x, -1.7, 0, w, h, c, false)
-  for (const [x, w, h, c] of [[-4.6, 1.1, 1.3, 0x8f8a7e], [-3.4, 0.8, 2.15, 0x35332f], [-2.35, 1.05, 1.95, beige], [0.2, 0.9, 2.2, 0x596a73], [1.2, 0.95, 1.5, 0x35332f]] as const) cabinet(x, 2, Math.PI, w, h, c, false)
+  const HOME: Record<string, [x: number, z: number, turn: number]> = {
+    'rocky-volume-full': [-2.9, -1.7, 0], 'rhcsa-storage-missing-data': [-4.02, -1.7, 0], 'rhcsa-storage-failing-disk': [-4.95, -1.7, 0], 'rhcsa-storage-will-not-start': [-0.95, -1.7, 0],
+    'rocky-web-port': [-0.9, 2, Math.PI], 'rhcsa-security-selinux-web-broken': [0.2, 2, Math.PI], 'rhcsa-systems-only-until-restart': [-2.35, 2, Math.PI], 'rhcsa-deploy-broken-backup': [-3.4, 2, Math.PI],
+    'rhcsa-systems-locked-out': [5.2, -3.6, 0], 'rocky-zone': [6.3, -3.6, 0], 'rhcsa-network-new-server': [7.4, -3.6, 0],
+  }
+  const fronts = rockyJobs.map((job) => { const [x, z, turn] = HOME[job.id]; return { job, x, z, turn } })
+  for (const [x, w, h, c] of [[-1.9, 0.98, 1.6, 0x596a73]] as const) cabinet(x, -1.7, 0, w, h, c, false)
+  for (const [x, w, h, c] of [[-4.6, 1.1, 1.3, 0x8f8a7e], [1.2, 0.95, 1.5, 0x35332f]] as const) cabinet(x, 2, Math.PI, w, h, c, false)
   const jobAt = fronts.map(({ job, x, z, turn }, i) => {
-    const at = cabinet(x, z, turn, 0.86, 2.1, [0x35332f, beige, 0x596a73][i], true)
+    const at = cabinet(x, z, turn, 0.86, 2.1, [0x35332f, beige, 0x596a73, 0x8f8a7e][i % 4], true)
     jobRecess(at, 0.79)
     // The stalk under the beacon.
     at.box(0, 2.09, 0.32, 0.05, 0.13, 0.05, dark, { surface: 'metal' })
@@ -271,8 +272,6 @@ export function build(scene: THREE.Scene) {
   badgeReader(scene, 4.34, 1.28, -2.2, -Math.PI / 2).set(true)
   kit.box(4.39, 2.33, -1.4, 0.04, 0.37, 0.94, dark, { surface: 'metal' })
   board(0.9, 0.24, 'CAGE · EDGE', '#c9a227', '#201c12', 4.36, 2.76, -1.4, -Math.PI / 2)
-  cabinet(5.2, -3.6, 0, 0.9, 1.8, 0x35332f, false)
-  cabinet(7.4, -3.6, 0, 0.8, 1.4, beige, false)
 
   // Old kit that has its own parts: an open cabinet, a cooler, the door controller, and a lifted floor tile.
   const old = props.put(scene, props.oldCabinet(), 2.4, 0, -4.05)
@@ -445,24 +444,14 @@ export function build(scene: THREE.Scene) {
   })
   scene.add(ledMesh)
 
-  const changing = jobAt.map(({ job, at, turn }) => ({ job, ...jobFront(scene, job, at, turn) }))
+  const changing = jobFronts(scene, jobAt)
 
   let shown: Record<string, Shown> = {}, last = 0
   let listed = ''
   const drawList = (g: CanvasRenderingContext2D) => {
     g.fillStyle = '#171a12'
     g.fillRect(0, 0, 680, 460)
-    g.textBaseline = 'top'
-    g.fillStyle = '#e8e2cc'
-    g.font = '700 46px ' + FONT
-    g.fillText('WHAT PEOPLE CAN USE', 34, 30)
-    rockyJobs.forEach((job, i) => {
-      const look = shownBy(shown, job).look
-      g.fillStyle = INK[look]
-      g.font = '700 40px ' + FONT
-      g.fillText(`${job.service} · ${job.server}`, 34, 130 + i * 100, 440)
-      g.fillText(look === 'healthy' ? 'UP' : job.down, 490, 130 + i * 100, 130)
-    })
+    serviceBoard(g, { w: 680, h: 460, pad: 26, ink: '#e8e2cc' }, 'WHAT PEOPLE CAN USE', jobRows(rockyJobs, shown))
   }
   const list = screenPicture(() => ({
     system: 'linux', name: 'Bench', tiles: ['#6ea2f5', '#252b3a', '#2f6fc4'],
@@ -484,7 +473,7 @@ export function build(scene: THREE.Scene) {
   const unbake = bakeLights(scene, new THREE.Box3(new THREE.Vector3(-6.2, -0.2, -4.7), new THREE.Vector3(8.2, HEIGHT + 0.2, 9.2)), lamps)
 
   const spots: Spot[] = [
-    ...changing.map(({ job, spot }): Spot => ({ kind: 'job', id: job.id, name: `${job.server}: ${job.title}`, ...spot() })),
+    ...changing.fronts.map(({ job, spot }): Spot => ({ kind: 'job', id: job.id, name: `${job.server}: ${job.title}`, ...spot() })),
     { kind: 'desk', name: 'Ticket screen', at: [bench.x, 1.25, 8.5], box: [0.74, 0.54, 0.1] },
     { kind: 'desk', name: 'About the Rocky VM', at: [door.x + 0.09, 1.5, door.z - 1.25], box: [0.1, 0.87, 0.82] },
   ]
@@ -508,13 +497,13 @@ export function build(scene: THREE.Scene) {
       shown = next
       const looks = rockyJobs.map((job) => shownBy(shown, job).look).join()
       if (looks !== listed) { listed = looks; list.paint() }
-      for (const c of changing) c.set(shownBy(next, c.job))
+      for (const front of changing.fronts) front.set(shownBy(next, front.job))
     },
     tick(now: number) {
       const t = now / 1000
       for (let i = 0; i < leds.length; i++) ledMesh.setColorAt(i, tint.set(Math.sin(t * 3 + leds[i].phase) > -0.6 ? leds[i].color : off))
       if (ledMesh.instanceColor) ledMesh.instanceColor.needsUpdate = true
-      for (const c of changing) c.tick(t)
+      changing.tick(t)
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       for (const move of moving) move(dt)

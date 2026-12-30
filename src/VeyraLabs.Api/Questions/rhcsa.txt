@@ -699,7 +699,7 @@ e The umask is used at the moment a file or folder is made. For existing files u
 - Until another user changes it
 - For all your sessions from now on
 h Compare it with a variable you set at the prompt.
-e It belongs to the running shell. To keep it, write the line in ~/.bashrc for one user, or in a file in /etc/profile.d for everyone who signs in.
+e It belongs to the running shell. To keep it, write the line in ~/.bashrc for one user, or in a file /etc/profile.d/NAME.sh for everyone who signs in.
 = rocky-ex-umask-dir 2
 ? The umask is 077. What mode does a new folder get?
 + 700
@@ -780,7 +780,7 @@ e chmod +x hello.sh fixes it. ./ already says where the script is, so PATH does 
 - The variable must stand without its quotes
 - The word then must stand on its own line
 h [ is a command with arguments.
-e Without the spaces the shell looks for a command called [start]. Write [ "$1" = "start" ].
+e Without a space the bracket and the word become one name: with start as its argument the script says "[start: command not found". Write [ "$1" = "start" ].
 = rocky-ex-num-compare 2
 ? Which test is true only if the number in $n is larger than 10?
 + [ "$n" -gt 10 ]

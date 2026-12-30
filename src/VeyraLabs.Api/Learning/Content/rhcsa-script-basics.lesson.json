@@ -17,13 +17,13 @@
       "title": "A script is a file of commands",
       "text": [
         "A **shell script** is a text file holding commands that the shell runs from top to bottom. The first line, `#!/bin/bash`, is called the **shebang**. It names the program that reads the file. Other lines starting with `#` are comments.",
-        "You can run it as `bash hello.sh`, which only needs read permission. To run it by name, give it execute permission with `chmod +x` and type `./hello.sh`."
+        "You can run it as `bash hello.sh`, which only needs read permission. To start it directly it must **also** be executable: `chmod +x hello.sh`, then type `./hello.sh`."
       ],
       "walk": [
         {
           "command": "cat hello.sh",
           "output": "#!/bin/bash\n# Greet whoever runs the script\necho \"Hello, $USER\"\necho \"This host is $(hostname)\"",
-          "note": "`$USER` is a variable. `$(hostname)` is replaced by what that command prints."
+          "note": "Write this file with an editor first. `$USER` is a variable. `$(hostname)` is replaced by what that command prints."
         },
         {
           "command": "./hello.sh",
@@ -45,7 +45,7 @@
     {
       "title": "Where to keep it, and variables",
       "text": [
-        "A script for one user can go in `~/bin`, and one for every user in `/usr/local/bin`. Both are normally in `$PATH` on Rocky, so the name alone is enough. Read an exam task closely for the exact path it asks for.",
+        "A script for one user can go in `~/bin`; make that folder first with `mkdir ~/bin`. One for every user goes in `/usr/local/bin`. Both are in `$PATH` when you log in, so the name alone is enough. With `sudo`, or after `sudo -i`, type the full path: `/usr/local/bin` is not searched there. Read an exam task closely for the exact path it asks for.",
         "Set a variable with `name=value`, with **no spaces** around `=`. Read it with `$name` or `${name}`. Put it in double quotes, `\"$name\"`, so that a value with spaces stays one word. Single quotes keep text exactly as written, so `'$name'` prints a dollar sign and the name."
       ]
     },
@@ -100,15 +100,15 @@
     {
       "title": "Deciding with if and test",
       "text": [
-        "`if` runs a command and looks at its exit status. `[ ... ]` is a command too, another spelling of `test`, so it needs a **space after `[` and before `]`**. The form is `if ...; then`, then `elif ...; then`, `else`, and `fi` at the end.",
-        "Five tests cover most scripts. `[ -f \"$f\" ]`: it is a regular file. `[ -d \"$f\" ]`: it is a folder. `[ \"$a\" = yes ]`: the text is the same. `[ -z \"$a\" ]`: the text is empty. `[ \"$n\" -eq 3 ]`: the number is equal. Put `!` in front to reverse a test.",
+        "`if` runs a command and looks at its exit status. `[ ... ]` is a command too, another spelling of `test`, so it needs a **space after `[`, before `]` and on both sides of `=`**. `[ \"$a\"=yes ]` is always true. The form is `if ...; then`, then `elif ...; then`, `else`, and `fi` at the end.",
+        "Five tests cover most scripts. `[ -f \"$f\" ]`: it is a regular file. `[ -d \"$f\" ]`: it is a folder. `[ \"$a\" = yes ]`: the text is the same. `[ -z \"$a\" ]`: the text is empty. `[ \"$n\" -eq 3 ]`: the number is equal. `[ ! -d \"$f\" ]`, with spaces around `!`, reverses a test.",
         "The others work the same way. Files: `-e` exists, `-r` `-w` `-x` readable, writable, executable, `-s` not empty. Text: `!=` differs, `-n` not empty. Whole numbers: `-ne` not equal, `-lt` less than, `-le` less or equal, `-gt` greater than, `-ge` greater or equal. `help test` lists them all.",
         "You will also meet `[[ ... ]]`, a bash form that is more forgiving about quotes."
       ],
       "walk": [
         {
           "command": "cat check.sh",
-          "output": "#!/bin/bash\nif [ $# -ne 1 ]; then\n    echo \"usage: $0 FILE\" >&2\n    exit 2\nfi\n\nif [ -d \"$1\" ]; then\n    echo \"$1 is a directory\"\nelif [ -f \"$1\" ]; then\n    echo \"$1 is a regular file\"\nelse\n    echo \"$1 does not exist\"\n    exit 1\nfi",
+          "output": "#!/bin/bash\nif [ $# -ne 1 ]; then\n    echo \"usage: $0 FILE\" >&2\n    exit 2\nfi\n\nif [ -d \"$1\" ]; then\n    echo \"$1 is a directory\"\nelif [ -f \"$1\" ]; then\n    echo \"$1 is a regular file\"\nelse\n    echo \"$1: no regular file or directory\"\n    exit 1\nfi",
           "note": "It checks its input first. `>&2` sends the usage line to standard error. Run `chmod +x check.sh` before you start it."
         },
         {
@@ -118,8 +118,8 @@
         },
         {
           "command": "./check.sh /tmp/nothing; echo $?",
-          "output": "/tmp/nothing does not exist\n1",
-          "note": "A failure that another script can detect."
+          "output": "/tmp/nothing: no regular file or directory\n1",
+          "note": "A failure that another script can detect. A device such as `/dev/null` ends here too."
         },
         {
           "command": "./check.sh; echo $?",
@@ -134,7 +134,7 @@
         {
           "command": "x='two words'; [ $x = 'two words' ]",
           "output": "bash: [: too many arguments",
-          "note": "Without quotes the value splits into two words. Write `\"$x\"`."
+          "note": "Without quotes the value splits into two words. With an empty value, `[ -f $x ]` would even be true. Write `\"$x\"`."
         }
       ]
     },
@@ -142,12 +142,12 @@
       "title": "Asking for input, and finding mistakes",
       "text": [
         "`read name` waits for a line and stores it in `name`. `-p` shows a prompt, `-s` hides what is typed, and `-r` keeps backslashes as they are. `help read` lists the options.",
-        "`bash -n script.sh` checks the syntax without running anything. `bash -x script.sh` prints each command as it runs, with variables filled in. A script saved with Windows line endings fails with `cannot execute: required file not found`, and `cat -A` shows `^M` at the ends of its lines. Test a script with good input, bad input and no input, and check `echo $?` each time."
+        "`bash -n script.sh` checks the syntax without running anything. `bash -x script.sh` prints each command as it runs, with variables filled in. `cannot execute: required file not found` means that the program in the first line does not exist. Look for a typing mistake there, or for Windows line endings: `cat -A` shows them as `^M`, and `sed -i 's/\\r$//' script.sh` removes them. Test a script with good input, bad input and no input, and check `echo $?` each time."
       ],
       "walk": [
         {
           "command": "cat ask.sh",
-          "output": "#!/bin/bash\nread -p \"Service name: \" name\nif systemctl is-active --quiet \"$name\"; then\n    echo \"$name is running\"\nelse\n    echo \"$name is not running\"\nfi",
+          "output": "#!/bin/bash\nread -r -p \"Service name: \" name\nif systemctl is-active --quiet \"$name\"; then\n    echo \"$name is running\"\nelse\n    echo \"$name is not running\"\nfi",
           "note": "`if` uses the status of any command, not only of `[ ]`. `systemctl is-active` asks whether a background program is running. The services lesson covers it. Run `chmod +x ask.sh` before you start it."
         },
         {
@@ -158,7 +158,7 @@
         {
           "command": "bash -n broken.sh",
           "output": "broken.sh: line 4: syntax error: unexpected end of file",
-          "note": "An `if` without its `fi`."
+          "note": "An `if` without its `fi`, in a file of three lines. The number is the end of the file, not the place of the mistake."
         },
         {
           "command": "bash -x check.sh /etc/hosts",
@@ -198,14 +198,14 @@
       "wrong": [
         "exit 0",
         "echo error",
-        "return to shell"
+        "status=1"
       ],
-      "why": "A non-zero exit status means failure. Printing a message alone changes nothing about the status."
+      "why": "A non-zero exit status means failure. `echo` itself succeeds, so a script that only prints a message ends with 0."
     },
     {
       "id": "space",
-      "prompt": "A line reads `if [$1 = start]; then` and fails with command not found. What is wrong?",
-      "answer": "There are no spaces inside the square brackets",
+      "prompt": "A line reads `if [\"$1\" = start]; then` and fails with command not found. What is wrong?",
+      "answer": "A space is missing after `[` and before `]`",
       "wrong": [
         "`if` needs round brackets here",
         "`=` must be written as `-eq` for words",

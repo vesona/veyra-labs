@@ -7,7 +7,7 @@
   "category": "Git and pipelines",
   "difficulty": 4,
   "estimatedMinutes": 60,
-  "ticket": "Until now, someone builds the staff start page by hand and starts it with ./deploy.sh. Twice, a version went live that did not work. Write a pipeline in .github/workflows/ that does it. It tests every pull request, and what is merged into main goes live at http://localhost:8080 by itself. A new version that does not work must not cost us the page that does: the page is fine when /health.txt answers ok. Your copy is in ~/start-page. The team keeps the repository ops/start-page on its Git server, where main takes changes through a pull request only, and only when the job test has passed. The gh command opens and merges pull requests. gh help shows how. The pipeline runs on this server, on a runner with the label self-hosted that has Docker. There are no other runners.",
+  "ticket": "Until now, someone builds the staff start page by hand and starts it with ./deploy.sh. Twice, a version went live that did not work. Write a pipeline in .github/workflows/ that does it. It tests every pull request, and what is merged into main goes live at http://localhost:8080 by itself. A new version that does not work must not cost us the page that does: the page is fine when /health.txt answers ok. Your copy is in ~/start-page. main takes changes through pull requests only, and only after their job test has passed. The gh command opens and merges them (see gh help). The only runner is this server: its label is self-hosted, and it has Docker.",
   "learningObjectives": [
     "Write a pipeline with a test and a deployment",
     "Check a new version before people depend on it",
@@ -75,7 +75,7 @@
       "id": "empty",
       "type": "team_git_sick_stays_off",
       "label": "The same for a version that starts but is not healthy",
-      "ifNotMet": "A container that is running can still serve a broken page. Try it: leave site/health.txt out of the image with a .dockerignore file.",
+      "ifNotMet": "A container that is running can still serve a broken page. Try it: add site/health.txt to .dockerignore, so that it is missing from the image.",
       "args": {
         "how": "empty"
       }

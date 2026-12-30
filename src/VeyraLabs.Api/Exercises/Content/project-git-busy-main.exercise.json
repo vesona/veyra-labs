@@ -7,7 +7,7 @@
   "category": "Git and pipelines",
   "difficulty": 3,
   "estimatedMinutes": 35,
-  "ticket": "Two days ago you made a branch, holidays, for the staff start page. It adds the closing days in December and a line for urgent questions. Mira and Tom have changed main since then. Get your change into main, so that everyone sees it at http://localhost:8080. Your copy is in ~/start-page. The team keeps the repository ops/start-page on its Git server, where main takes changes through a pull request only, and only when the job test has passed. The gh command opens and merges pull requests. gh help shows how.",
+  "ticket": "Two days ago you made a branch, holidays, for the staff start page. It adds the closing days in December and a line for urgent questions. Mira and Tom have changed main since then. Get your change into main, so that everyone sees it at http://localhost:8080. Your copy is in ~/start-page. main takes changes through pull requests only, and only after their job test has passed. The gh command opens and merges them (see gh help).",
   "learningObjectives": [
     "Bring a branch up to date with a main that has moved on",
     "Solve a conflict so that both changes do what they were made for",

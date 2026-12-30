@@ -7,7 +7,7 @@
   "category": "Git and pipelines",
   "difficulty": 4,
   "estimatedMinutes": 45,
-  "ticket": "Since Tom merged pull request 2, the new layout, people who use large text cannot read the start page. Take the layout off http://localhost:8080 now. What others merged after it has to stay. Tom will repair the text on the branch new-layout tomorrow, and then merge that branch into main again. Leave new-layout so that this brings back the whole layout. Your copy is in ~/start-page. The team keeps the repository ops/start-page on its Git server, where main takes changes through a pull request only, and only when the job test has passed. The gh command opens and merges pull requests. gh help shows how.",
+  "ticket": "Since Tom merged pull request 2, the new layout, people who use large text cannot read the start page. Take the layout off http://localhost:8080 now. What others merged after it has to stay. Tom will repair the text on the branch new-layout tomorrow, and then merge that branch into main again. Leave new-layout so that this brings back the whole layout. Your copy is in ~/start-page. main takes changes through pull requests only, and only after their job test has passed. The gh command opens and merges them (see gh help).",
   "learningObjectives": [
     "Undo a merge on a branch that others use",
     "Keep the work that came later",

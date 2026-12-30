@@ -16,7 +16,7 @@
       "text": [
         "A clean shutdown stops services and unmounts filesystems, so data reaches the disk. Do not pull the power or reset a virtual machine as a habit.",
         "`systemctl reboot` restarts. `systemctl poweroff` turns the machine off. `systemctl halt` stops the system but may leave the power on. Over SSH all three need `sudo` or root. Someone signed in at the machine's own screen may restart it without either.",
-        "`shutdown` can also wait. `shutdown -r +10 'message'` reboots in 10 minutes, `shutdown -h 22:30` powers off at that time, and `shutdown -c` cancels. `shutdown -h now` powers off at once. With no time at all, `shutdown` waits one minute."
+        "`shutdown` can also wait. `shutdown -r +10 'message'` reboots in 10 minutes, `shutdown -h 22:30` powers off at that time, and `shutdown -c` cancels. `shutdown -h now` powers off at once. With no time at all, `shutdown` waits one minute. A new plan replaces the old one."
       ],
       "walk": [
         {
@@ -32,7 +32,7 @@
         {
           "command": "shutdown --show",
           "output": "No scheduled shutdown.",
-          "note": "Ask whether one is still waiting."
+          "note": "Ask whether one is still waiting. The answer goes to standard error, so `> file` alone does not catch it. Use `2> file`."
         }
       ]
     },
@@ -158,5 +158,5 @@
       "why": "Rescue mode signs you in as root, so it needs root's password. The next lesson shows how to get in without it."
     }
   ],
-  "practice": ["rhcsa-systems-boot-target", "rhcsa-systems-rescue-once"]
+  "practice": ["rhcsa-systems-boot-target", "rhcsa-systems-planned-restart", "rhcsa-systems-rescue-once"]
 }

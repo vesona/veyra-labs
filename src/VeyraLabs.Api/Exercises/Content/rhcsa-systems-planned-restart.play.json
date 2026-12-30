@@ -1,0 +1,34 @@
+{
+  "fix": [
+    {
+      "name": "over the old plan, in long form",
+      "run": [
+        "sudo shutdown --reboot {time} '{message}'",
+        "sudo sh -c 'shutdown --show > /root/{file} 2>&1'"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "a power-off at that time",
+      "fails": [
+        "plan"
+      ],
+      "run": [
+        "sudo shutdown -c",
+        "sudo shutdown {time} \"{message}\"",
+        "shutdown --show 2>&1 | sudo tee /root/{file}"
+      ]
+    },
+    {
+      "name": "only what went to standard output",
+      "fails": [
+        "plan"
+      ],
+      "run": [
+        "sudo shutdown -r {time} \"{message}\"",
+        "shutdown --show | sudo tee /root/{file}"
+      ]
+    }
+  ]
+}

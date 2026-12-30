@@ -81,7 +81,7 @@ treated them, and a report at the end explains what happened.
 </tr>
 <tr>
 <td align="center" width="50%"><img src="docs/media/hall.jpg" alt="The glass entrance to a server floor, with aisles of racks behind it" width="420"><br><b>Tidewater Colocation</b><br>Ubuntu servers with something wrong, and a failed drive to swap.</td>
-<td align="center" width="50%"><img src="docs/media/basement.jpg" alt="A small brick server room under warm lamps" width="420"><br><b>Wren House Lower Ground</b><br>Rocky Linux. Two of its three jobs need your own Rocky VM.</td>
+<td align="center" width="50%"><img src="docs/media/basement.jpg" alt="A small brick server room under warm lamps" width="420"><br><b>Wren House Lower Ground</b><br>Rocky Linux servers with something wrong. A few need your own Rocky VM.</td>
 </tr>
 </table>
 

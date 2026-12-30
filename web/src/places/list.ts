@@ -39,6 +39,7 @@ export const places: PlaceEntry[] = [
       { id: 'secops-access', level: 2, title: 'Home by remote desktop', brief: 'Let one colleague work from home without letting anyone else in.', to: '/secops?job=access' },
       { id: 'secops-beacon', title: 'The server that calls out', brief: 'Find how someone got in, then shut them out.', to: '/secops?job=beacon' },
       { id: 'secops-bay-box', level: 2, title: 'The box in the loading bay', brief: 'A lost badge, a gap in the footage and a strange device.', to: '/secops?job=bay' },
+      { id: 'secops-scan', level: 4, title: 'The scan report', brief: 'Eight findings, four machines. Close what matters and keep the firm working.', to: '/secops?job=scan' },
     ],
   },
   {

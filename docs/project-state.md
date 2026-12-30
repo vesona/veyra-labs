@@ -44,6 +44,16 @@ Four decision incidents on the Network operations page (`web/src/noc/incidents`)
   `data-formats` and `sql-records`, and five questions. Not done: a real VM (all three jobs are
   simulated only), log search with regex, XML.
 
+## More work in the 3D places (not pushed)
+
+- **Data centers:** 12 more servers at Tidewater and 8 more in Lower Ground. They are exercises that were already on
+  Problems, now worked at a rack that shows the fault and the repair.
+- **Warehouse:** `warehouse-switch` (level 3) and `warehouse-router` (level 4, access lists). **Clinic:** `clinic-network`
+  and `clinic-backup` (level 3). **Security room:** `secops-scan` (level 4, a vulnerability scan). Their rules are tested
+  in `web/world-tests`, and each was played to its end once in a browser with software graphics.
+- Sources are in `sources/places.json`, which gives answers away. Not done: a run on Windows, a real graphics card, a
+  real switch or router, and a second person trying them.
+
 ## Windows Server jobs (not pushed)
 
 Seven jobs on a simulated domain controller (`web/src/winserver`), listed on Problems when Windows Server is chosen:

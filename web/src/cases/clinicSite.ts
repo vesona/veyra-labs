@@ -235,7 +235,7 @@ export const jobs: Record<JobId, Pick<Scenario, 'site' | 'tasks'>> = {
     // The old copy went to a disk that died. The new disk is in the server, as it came out of the box.
     site: clinicSite,
     tasks: [
-      task('The new disk can hold files', (s) => !!dataVolume(s), 'A new disk is offline. It has to be brought online, initialized, given a partition with a letter, and formatted.'),
+      task('The new disk can hold files', (s) => !!dataVolume(s), 'The new disk is offline. It has to be brought online, initialized, given a partition with a letter, and formatted.'),
       task('Tonight, today’s letter is copied', (s) => afterTonight(s).letter, 'We wrote a new letter into Projects and let the night go by. It is not on the second disk. The task must run between 19:00 and 07:00, and copy the whole folder every time, new files too.'),
       task('Tonight, the changed stock list is copied', (s) => afterTonight(s).stock, 'We changed the stock list and let the night go by. The second disk has no copy with the change in it. A task that copies once and then finds the old file in its way is not enough.'),
       task('The copy has run once and worked', (s) => nightly(s).length > 0 && nightly(s).every((t) => t.ok), 'A backup nobody has tried is only a hope. Run each task once by hand and look at its result.'),

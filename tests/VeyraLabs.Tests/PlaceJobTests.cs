@@ -19,6 +19,7 @@ public sealed class PlaceJobTests : IDisposable
     [InlineData("secops-access", "linux")]
     [InlineData("secops-bay-box", "linux")]
     [InlineData("secops-beacon", "linux")]
+    [InlineData("secops-scan", "linux")]
     [InlineData("hall-drive", "linux")]
     [InlineData("hall-power", "linux")]
     [InlineData("hall-shift", "linux")]

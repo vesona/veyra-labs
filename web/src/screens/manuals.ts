@@ -25,6 +25,33 @@ const server = [
 ]
 
 export const books: Record<string, Command[]> = {
+  'linux-host': [
+    cmd('ss -tlnp', 'Lists what listens for connections, and on which port.'),
+    cmd('systemctl status <service>', 'Shows whether a service runs, and since when.', 'systemctl status sshd'),
+    cmd('systemctl restart <service>', 'Stops a service and starts it again, with everything it needs loaded afresh.'),
+    cmd('systemctl reload <service>', 'Has a running service read its settings again. The program itself goes on.'),
+    cmd('systemctl stop <service>', 'Stops a service. start starts it.'), cmd('systemctl start <service>', 'Starts a service.'),
+    cmd('needs-restarting -s', 'Lists the services that still use files from before an update.'),
+    cmd('rpm -q <package>', 'Shows the installed version. --changelog shows what was fixed in it, --last when it was installed.', 'rpm -q --changelog bash'),
+    cmd('dnf updateinfo list --installed --cve <CVE>', 'Lists the installed update that fixes a known hole, if there is one.'),
+    cmd('firewall-cmd --list-all', 'Shows what a zone lets in. Add --zone=<name> for another zone, and --permanent for the saved rules.'),
+    cmd('firewall-cmd --remove-service=<service>', 'Stops letting a service in. --add-service, --add-port and --remove-port work the same way.', 'firewall-cmd --permanent --remove-service=http'),
+    cmd('firewall-cmd --add-rich-rule=<rule>', 'Lets in one address on one port.', 'firewall-cmd --permanent --add-rich-rule=\'rule family="ipv4" source address="192.0.2.7" port port="22" protocol="tcp" accept\''),
+    cmd('firewall-cmd --add-source=<address>', 'Handles everything from an address by the rules of the zone you name.', 'firewall-cmd --permanent --zone=internal --add-source=192.0.2.0/24'),
+    cmd('firewall-cmd --reload', 'Starts using the saved rules. Rules that were not saved are lost.'),
+    cmd('firewall-cmd --runtime-to-permanent', 'Saves the rules as they are now.'),
+    cmd('firewall-cmd <options>', 'Reads and changes the server’s own firewall. Without --permanent a change is lost at a reload or restart.'),
+    cmd('rpm <options>', 'Asks about installed packages. Only questions (-q) are simulated.'),
+    cmd('dnf <options>', 'Asks about updates.'),
+    cmd('reboot', 'Restarts the server.'),
+  ],
+  'file-server': [
+    cmd('Get-SmbServerConfiguration', 'Shows which versions of Windows file sharing are switched on.'),
+    cmd('Set-SmbServerConfiguration -EnableSMB1Protocol <value>', 'Switches SMB 1 on or off. The value is $true or $false.'),
+    cmd('Set-SmbServerConfiguration -AuditSmb1Access <value>', 'Writes down every use of SMB 1 from now on.'),
+    cmd('Get-WinEvent -LogName <log>', 'Reads a log. SMB 1 use is in Microsoft-Windows-SMBServer/Audit.', 'Get-WinEvent -LogName Microsoft-Windows-SMBServer/Audit'),
+    cmd('Get-SmbShare', 'Lists the shared folders.'),
+  ],
   nightdesk: [
     cmd('status', 'Shows both breakers for cage 2, the state of files-02 and any backup.'),
     cmd('smart <bay>', 'Reads a drive’s own health counters. A passing drive can still be failing.', 'smart 4'),

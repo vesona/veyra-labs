@@ -35,6 +35,7 @@ import Arrival from '../places/Arrival'
 
 // The warehouse is only loaded by somebody who walks over to it.
 const BaySearch = lazy(() => import('../secops/BaySearch'))
+const ScanJob = lazy(() => import('../secops/ScanJob'))
 
 const key = 'veyralabs.secops'
 let starting: Promise<string> | undefined
@@ -60,6 +61,7 @@ export default function SecOpsPage() {
   const [asked] = useSearchParams()
   // The remote access job goes on by itself and needs no case file, so it has a page of its own.
   // So does the server that calls out. The warehouse's case is still the older, still one.
+  if (asked.get('job') === 'scan') return <Suspense fallback={<Loading />}><ScanJob /></Suspense>
   return asked.get('job') === 'access' ? <AccessJob /> : asked.get('job') === 'bay' ? <Calls /> : <Incident />
 }
 

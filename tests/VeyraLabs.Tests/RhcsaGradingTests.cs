@@ -228,15 +228,16 @@ public sealed class RhcsaGradingTests
             "touch /.autorelabel", "exec /usr/sbin/init"]),
         ["E3 only some of the lines asked for"] = new(1, "grep", false, [
             "grep -E '^(chrony|polkitd|systemd-oom):' /etc/passwd | sudo tee /root/nologin.txt"]),
-        ["E4 the whole archive restored"] = new(1, "archive", false, [
-            "sudo mkdir -p /root/backup /root/restore", "sudo tar -cjf /root/backup/webapp.tar.bz2 /srv/webapp",
-            "sudo tar -xf /root/old-release.tar.xz -C /root/restore"]),
         ["E5 a second command as root"] = new(1, "sudo", false, [
             "echo '%research ALL=(root) NOPASSWD: /usr/bin/systemctl, /usr/sbin/useradd' | sudo tee /etc/sudoers.d/research",
             "sudo chmod 0440 /etc/sudoers.d/research"]),
         ["E5 rules for the members instead of the group"] = new(1, "sudo", false, [
             "printf 'dana ALL=(root) NOPASSWD: /usr/bin/systemctl\\neli ALL=(root) NOPASSWD: /usr/bin/systemctl\\n' | sudo tee /etc/sudoers.d/research",
             "sudo chmod 0440 /etc/sudoers.d/research"]),
+        ["sudo: a rules file others can read works too"] = new(1, "sudo", true, [
+            "echo '%research ALL=(root) NOPASSWD: /usr/bin/systemctl' | sudo tee /etc/sudoers.d/research"]),
+        ["sudo: the right rule, but in /etc/sudoers"] = new(1, "sudo", false, [
+            "echo '%research ALL=(root) NOPASSWD: /usr/bin/systemctl' | sudo tee -a /etc/sudoers"]),
         ["N2 short nmcli property names in an exam"] = new(1, "link2", true, [
             "sudo nmcli con add con-name lab-net ifname enp2s0 type ethernet ipv4.meth manual ipv4.address 192.168.50.31/24 ipv4.dns 192.168.50.1",
             "sudo nmcli con up lab-net"]),
@@ -253,14 +254,155 @@ public sealed class RhcsaGradingTests
             "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=172.25.250.0/24 port port=5432 protocol=tcp accept'", "sudo firewall-cmd --reload"]),
         ["new: a rule that is only in force until a restart"] = new(2, "restrict", false, [
             "sudo firewall-cmd --add-rich-rule='rule family=ipv4 source address=172.25.250.11 port port=5432 protocol=tcp accept'"]),
-        ["new: a Flatpak app removed with remove"] = new(2, "oldapp", true, ["sudo flatpak remove -y org.example.Timer"]),
-        ["new: a package upgraded"] = new(2, "update", true, ["sudo dnf upgrade -y expat"]),
-        ["new: files copied with rsync"] = new(3, "transfer", true, [
-            "rsync -a /srv/reports student@serverb:/home/student/", "yes", "student", "rsync student@serverb:/srv/stock/inventory.txt ~/incoming/", "student"]),
-        ["new: files copied without their times"] = new(3, "transfer", false, [
-            "scp -r /srv/reports student@serverb:/home/student/", "yes", "student", "scp student@serverb:/srv/stock/inventory.txt ~/incoming/", "student"]),
-        ["new: a user removed with the long option"] = new(3, "leaver", true, ["sudo userdel --remove olduser"]),
-        ["new: a user removed but not the home folder"] = new(3, "leaver", false, ["sudo userdel olduser"]),
+        // Mock exam 1.
+        ["grow: to a full size, the file system on its own"] = new(1, "grow", true, ["sudo lvresize -L 1000M vg0/data", "sudo xfs_growfs /data"]),
+        ["grow: the volume but not the file system"] = new(1, "grow", false, ["sudo lvextend -L +400M /dev/vg0/data"]),
+        ["repo: added and switched off by hand"] = new(1, "repo", true, [
+            "printf '[local-base]\\nname=a\\nbaseurl=file:///mnt/disc/BaseOS\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/a.repo",
+            "printf '[local-apps]\\nname=b\\nbaseurl=file:///mnt/disc/AppStream/\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/b.repo",
+            "sudo sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/vendor.repo"]),
+        ["repo: the old one deleted"] = new(1, "repo", false, [Solution, "sudo rm /etc/yum.repos.d/vendor.repo"]),
+        ["repo: the old one left on"] = new(1, "repo", false, [Solution, "sudo dnf config-manager --set-enabled vendor"]),
+        ["repo: signatures not checked"] = new(1, "repo", false, [Solution, "sudo sed -i 's/^gpgcheck=1/gpgcheck=0/' /etc/yum.repos.d/disc.repo"]),
+        ["flatpak: with remove, and the remote from its file name"] = new(1, "flatpak", true, [
+            "sudo flatpak remove -y org.example.Timer", "sudo flatpak remote-add --if-not-exists --no-gpg-verify campus http://repo.lab.example.com/flatpak", "sudo flatpak install -y campus org.example.Calculator"]),
+        ["flatpak: the old remote taken away as well"] = new(1, "flatpak", false, [Solution, "sudo flatpak remote-delete --force oldapps"]),
+        ["journal: in the main file, with a smaller limit"] = new(1, "journal", true, [
+            "printf '[Journal]\\nStorage=persistent\\nSystemMaxUse=250M\\n' | sudo tee /etc/systemd/journald.conf", "sudo systemctl restart systemd-journald"]),
+        ["rescue: gone there with systemctl, every state listed"] = new(1, "rescue", true, [
+            "sudo systemctl isolate rescue.target", "Linen-Harbor-46", "systemctl list-units -t service > /root/repair-services.txt", "systemctl default"]),
+        ["rescue: the list of a normal start"] = new(1, "rescue", false, ["sudo systemctl list-units --type=service --state=running | sudo tee /root/repair-services.txt"]),
+        ["rescue: saved as the default"] = new(1, "rescue", false, [
+            "sudo systemctl set-default rescue.target", "sudo systemctl reboot", "boot", "Linen-Harbor-46",
+            "systemctl list-units --type=service --state=running > /root/repair-services.txt", "exit"]),
+        ["journal: kept, but without a limit"] = new(1, "journal", false, ["echo 'Storage=persistent' | sudo tee -a /etc/systemd/journald.conf", "sudo systemctl restart systemd-journald"]),
+        ["boolean: everything allowed"] = new(1, "boolean", false, [Solution, "sudo setsebool -P httpd_can_network_connect on"]),
+        ["boolean: only until a restart"] = new(1, "boolean", false, ["sudo setsebool httpd_use_nfs on"]),
+        ["link2: never the default route, said outright"] = new(1, "link2", true, [
+            "sudo nmcli con add type ethernet ifname enp2s0 con-name lab-net ip4 192.168.50.31/24", "sudo nmcli con mod lab-net ipv4.dns 192.168.50.1 ipv4.never-default yes", "sudo nmcli con up lab-net"]),
+        ["link2: a gateway on the storage network"] = new(1, "link2", false, [Solution, "sudo nmcli con mod lab-net ipv4.gateway 192.168.50.1", "sudo nmcli con up lab-net"]),
+        ["nfs: mounted when it is used"] = new(1, "nfs", true, [
+            "sudo mkdir -p /mnt/projects", "echo 'serverb:/shares/projects /mnt/projects nfs4 ro,noauto,x-systemd.automount 0 0' | sudo tee -a /etc/fstab",
+            "sudo systemctl daemon-reload", "sudo systemctl restart remote-fs.target"]),
+        ["nfs: a start waits for serverb"] = new(1, "nfs", false, ["sudo mkdir -p /mnt/projects", "echo 'serverb:/shares/projects /mnt/projects nfs ro 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"]),
+        ["nfs: files can be changed"] = new(1, "nfs", false, ["sudo mkdir -p /mnt/projects", "echo 'serverb:/shares/projects /mnt/projects nfs nofail 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"]),
+        ["keys: an RSA key, copied by hand"] = new(1, "keys", true, [
+            "sudo -u dana ssh-keygen -q -t rsa -N '' -f /home/dana/.ssh/id_rsa", "sudo cat /home/dana/.ssh/id_rsa.pub | ssh student@serverb 'mkdir -p -m 700 .ssh; cat >> .ssh/authorized_keys; chmod 600 .ssh/authorized_keys'", "yes", "student"]),
+        ["keys: a key of student instead"] = new(1, "keys", false, ["ssh-keygen -N '' -f ~/.ssh/id_ed25519", "ssh-copy-id student@serverb", "yes", "student"]),
+        ["keys: a passphrase on the key"] = new(1, "keys", false, ["sudo su - dana", "ssh-keygen -N 'long words' -f ~/.ssh/id_ed25519", "ssh-copy-id student@serverb", "yes", "student", "exit"]),
+        ["time: a file of its own, asked more often"] = new(1, "time", true, [
+            "sudo timedatectl set-timezone Asia/Tokyo", "sudo sed -i '/^pool/d; /^sourcedir/d' /etc/chrony.conf", "echo 'pool ntp.example.com iburst minpoll 4 maxpoll 5' | sudo tee -a /etc/chrony.conf", "sudo systemctl enable --now chronyd", "sudo systemctl restart chronyd"]),
+        ["time: asked less and less often"] = new(1, "time", false, [
+            "sudo timedatectl set-timezone Asia/Tokyo", "sudo sed -i 's/^pool .*/server ntp.example.com iburst/' /etc/chrony.conf", "sudo systemctl enable --now chronyd", "sudo systemctl restart chronyd"]),
+        ["script: written with awk"] = new(1, "script", true, [
+            "printf '#!/bin/bash\\n[ -n \"$1\" ] || { echo \"which group?\" >&2; exit 2; }\\ngrep -q \"^$1:\" /etc/group || { echo \"unknown group\" >&2; exit 3; }\\ngrep \"^$1:\" /etc/group | awk -F: \"{print \\\\$4}\" | tr \",\" \"\\\\n\" | sort | grep .\\nexit 0\\n' | sudo tee /usr/local/bin/grouplist",
+            "sudo chmod 755 /usr/local/bin/grouplist"]),
+        ["script: not in order"] = new(1, "script", false, [Solution, "sudo sed -i 's/ | sort$//' /usr/local/bin/grouplist"]),
+        ["archive: made in the folder, as dana"] = new(1, "archive", true, [
+            "cd /srv", "sudo tar --create --bzip2 --file /mnt/archive/webapp.tar.bz2 --exclude static webapp", "sudo chmod 644 /mnt/archive/webapp.tar.bz2",
+            "sudo -u dana tar -xjf /mnt/archive/webapp.tar.bz2 -C /home/dana", "sudo chgrp -R research /home/dana/webapp", "cd"]),
+        ["archive: static left in"] = new(1, "archive", false, ["sudo tar -cjf /mnt/archive/webapp.tar.bz2 -C /srv webapp", "sudo tar -xf /mnt/archive/webapp.tar.bz2 -C /home/dana", "sudo chown -R dana:research /home/dana/webapp"]),
+        ["archive: names with the whole path"] = new(1, "archive", false, ["sudo tar -cjf /mnt/archive/webapp.tar.bz2 --exclude=/srv/webapp/static /srv/webapp", "sudo cp -r /srv/webapp /home/dana/", "sudo rm -r /home/dana/webapp/static", "sudo chown -R dana:research /home/dana/webapp"]),
+        ["archive: compressed the wrong way"] = new(1, "archive", false, [Solution, "sudo tar -czf /mnt/archive/webapp.tar.bz2 -C /srv --exclude=static webapp"]),
+        // Mock exam 2.
+        ["remove: the partition left behind"] = new(2, "remove", false, [
+            "sudo cp -a /scratch /srv/reports/old", "sudo umount /scratch", "sudo sed -i '/ \\/scratch /d' /etc/fstab", "sudo vgremove -y vgold", "sudo pvremove /dev/vdb1"]),
+        ["remove: the physical volume left behind"] = new(2, "remove", false, [
+            "sudo cp -a /scratch /srv/reports/old", "sudo umount /scratch", "sudo sed -i '/ \\/scratch /d' /etc/fstab", "sudo vgremove -y vgold"]),
+        ["remove: the label wiped, the partition with fdisk"] = new(2, "remove", true, [
+            "sudo cp -a /scratch /srv/reports/old", "sudo umount /scratch", "sudo sed -i '/ \\/scratch /d' /etc/fstab", "sudo vgremove -y vgold", "sudo wipefs -a /dev/vdb1", "printf 'd\\nw\\n' | sudo fdisk /dev/vdb"]),
+        ["defaults: the accounts that were there changed too"] = new(2, "defaults", false, [Solution, "sudo chage -M 90 student"]),
+        ["swap: by its UUID, in extents"] = new(2, "swap", true, [
+            "sudo lvcreate -l 24 -n s1 vgapp", "sudo mkswap -L extra /dev/vgapp/s1", "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgapp/s1) swap swap defaults 0 0\" | sudo tee -a /etc/fstab", "sudo swapon -a"]),
+        ["swap: on a new partition"] = new(2, "swap", false, [
+            "sudo parted -s /dev/vdb mkpart swap linux-swap 1537MiB 1921MiB", "sudo mkswap /dev/vdb2", "echo '/dev/vdb2 none swap defaults 0 0' | sudo tee -a /etc/fstab", "sudo swapon -a"]),
+        ["remove: the files not copied"] = new(2, "remove", false, [Solution, "sudo rm -r /srv/reports/old"]),
+        ["repo2: the second one left on"] = new(2, "repo", false, [Solution, "sudo dnf config-manager --set-enabled lab-apps"]),
+        ["flatpak2: only the remote taken away"] = new(2, "flatpak", false, [
+            "sudo flatpak remote-delete --force oldapps", "flatpak remote-add --user --no-gpg-verify own http://repo.lab.example.com/flatpak", "flatpak install --user -y own org.example.Notes"]),
+        ["sshport: in the main settings file"] = new(2, "sshport", true, [
+            "sudo sed -i 's/^#Port 22$/Port 22\\nPort 2202/' /etc/ssh/sshd_config", "sudo semanage port -a -t ssh_port_t -p tcp 2202", "sudo systemctl restart sshd",
+            "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 port port=2202 protocol=tcp accept'", "sudo firewall-cmd --reload"]),
+        ["sshport: port 22 lost"] = new(2, "sshport", false, [Solution, "sudo sed -i '/^Port 22$/d' /etc/ssh/sshd_config.d/20-ports.conf", "sudo systemctl restart sshd"]),
+        ["sshport: SELinux not told"] = new(2, "sshport", false, ["printf 'Port 22\\nPort 2202\\n' | sudo tee /etc/ssh/sshd_config.d/20-ports.conf", "sudo firewall-cmd --permanent --add-port=2202/tcp", "sudo firewall-cmd --reload"]),
+        ["addresses: one property at a time"] = new(2, "addresses", true, [
+            "sudo nmcli con mod storage ipv4.addresses '192.168.50.20/24,192.168.50.144/24'", "sudo nmcli con mod storage ipv6.addresses fd00:50::144/64 ipv6.method manual", "sudo nmcli con mod storage +ipv4.dns-search plant.example", "sudo nmcli con up storage"]),
+        ["addresses: the old one replaced"] = new(2, "addresses", false, [
+            "sudo nmcli con mod storage ipv4.addresses 192.168.50.144/24 ipv6.addresses fd00:50::144/64 ipv6.method manual ipv4.dns-search plant.example", "sudo nmcli con up storage"]),
+        ["shares: in the master file, over NFS 4"] = new(2, "shares", true, [
+            "sudo sed -i '1i /projects /etc/auto.shares --timeout=60' /etc/auto.master", "echo '* -fstype=nfs4,rw serverb:/shares/&' | sudo tee /etc/auto.shares", "sudo systemctl enable --now autofs"]),
+        ["shares: only the ones there today"] = new(2, "shares", false, [
+            "echo '/projects /etc/auto.projects' | sudo tee /etc/auto.master.d/projects.autofs", "printf 'atlas -rw serverb:/shares/atlas\\nborealis -rw serverb:/shares/borealis\\n' | sudo tee /etc/auto.projects", "sudo systemctl enable --now autofs"]),
+        ["grub: only the default kernel"] = new(2, "grub", false, [
+            "sudo sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=12/' /etc/default/grub", "sudo grub2-mkconfig -o /boot/grub2/grub.cfg", "sudo grubby --update-kernel=DEFAULT --remove-args=mitigations=off"]),
+        ["shelve: a loop that counts"] = new(2, "shelve", true, [
+            "printf '#!/bin/bash\\ncd \"$1\" || exit 1\\n[ -d old ] || mkdir old\\nn=0\\nwhile IFS= read -r f; do\\n  mv \"$f\" old/\\n  n=$((n+1))\\ndone < <(find . -maxdepth 1 -type f -mtime +\"$2\")\\necho \"$n files moved\"\\n' | sudo tee /usr/local/bin/shelve",
+            "sudo chmod 755 /usr/local/bin/shelve", "sudo /usr/local/bin/shelve /srv/queue 30"]),
+        ["shelve: files of other folders moved too"] = new(2, "shelve", false, [
+            "printf '#!/bin/bash\\nmkdir -p \"$1/old\"\\ncount=$(find \"$1\" -type f -mtime +\"$2\" | wc -l)\\nfind \"$1\" -type f -mtime +\"$2\" -exec mv {} \"$1/old/\" \\\\;\\necho \"$count files moved\"\\n' | sudo tee /usr/local/bin/shelve",
+            "sudo chmod 755 /usr/local/bin/shelve", "sudo /usr/local/bin/shelve /srv/queue 30"]),
+        ["shelve: never run"] = new(2, "shelve", false, [Solution, "sudo sh -c 'mv /srv/queue/old/* /srv/queue/'"]),
+        ["nice: always started again"] = new(2, "nice", true, [
+            "sudo sed -i 's/^\\[Service\\]$/[Service]\\nNice=12\\nRestart=always\\nRestartSec=2/' /etc/systemd/system/media-pack.service", "sudo systemctl daemon-reload", "sudo systemctl restart media-pack"]),
+        ["nice: not started again"] = new(2, "nice", false, [Solution, "sudo sed -i '/^Restart=/d' /etc/systemd/system/media-pack.service.d/nice.conf", "sudo systemctl daemon-reload", "sudo systemctl restart media-pack"]),
+        ["site: owned by a member's group with new files kept in it"] = new(2, "site", true, [Solution, "sudo chmod 2775 /srv/portal"]),
+        ["site: open to everybody"] = new(2, "site", false, [Solution, "sudo chmod 777 /srv/portal"]),
+        ["depot: files found another way"] = new(2, "depot", true, [
+            "sudo find /srv/depot -type f -perm /002 -print0 | sudo xargs -0 chmod o-w", "sudo find /srv/depot -group trainees | while read -r f; do sudo chgrp crew \"$f\"; done", "sudo sh -c 'find /srv/depot -type f -perm /4000 | sort > /root/setuid.txt'"]),
+        ["depot: folders changed as well"] = new(2, "depot", false, [Solution, "sudo chmod -R o-w /srv/depot"]),
+        ["inbox: with letters"] = new(2, "inbox", true, ["sudo install -d -o root -g crew /srv/inbox", "sudo chmod u=rwx,g=rwxs,o=wx,+t /srv/inbox"]),
+        ["inbox: everybody can look"] = new(2, "inbox", false, ["sudo install -d -g crew -m 3777 /srv/inbox"]),
+        ["inbox: anybody can delete"] = new(2, "inbox", false, ["sudo install -d -g crew -m 2773 /srv/inbox"]),
+        ["runfolder: made once by hand"] = new(2, "runfolder", false, ["sudo install -d -g crew -m 770 /run/crewtool"]),
+        ["keysonly: in the main settings file"] = new(2, "keysonly", true, [
+            "ssh-keygen -N '' -t rsa -f ~/.ssh/id_rsa", "ssh-copy-id student@serverb", "yes", "student", "ssh student@serverb", "sudo sed -i 's/^#\\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config", "sudo systemctl restart sshd", "exit"]),
+        ["keysonly: passwords still taken"] = new(2, "keysonly", false, ["ssh-keygen -N '' -f ~/.ssh/id_ed25519", "ssh-copy-id student@serverb", "yes", "student"]),
+        ["patch: upgraded, the name without its architecture"] = new(2, "patch", true, ["sudo dnf upgrade -y expat", "rpm -q --qf '%{NAME}-%{VERSION}-%{RELEASE}\\n' expat | sudo tee /root/patched.txt"]),
+        ["patch: the old name written down"] = new(2, "patch", false, ["rpm -q expat | sudo tee /root/patched.txt", "sudo dnf update -y expat"]),
+        // Mock exam 3.
+        ["login: with chsh and chage"] = new(3, "login", true, ["sudo chsh -s /bin/bash gwen", "sudo chage -E -1 gwen", "sudo chown -R gwen:gwen /home/gwen"]),
+        ["login: a home folder for everybody"] = new(3, "login", false, ["sudo usermod -s /bin/bash -e '' gwen", "sudo chmod 777 /home/gwen"]),
+        ["repo3: a new file instead"] = new(3, "repo", true, [
+            "sudo rm /etc/yum.repos.d/media.repo", "printf '[b]\\nname=b\\nbaseurl=file:///mnt/disc/BaseOS\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n[a]\\nname=a\\nbaseurl=file:///mnt/disc/AppStream\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo",
+            "sudo dnf install -y --setopt=excludepkgs= unzip lftp"]),
+        ["repo3: signatures not checked"] = new(3, "repo", false, [Solution, "sudo sed -i 's/^gpgcheck=1/gpgcheck=0/' /etc/yum.repos.d/media.repo"]),
+        ["time3: nobody preferred"] = new(3, "time", false, [Solution, "sudo sed -i 's/ prefer$//' /etc/chrony.conf", "sudo systemctl restart chronyd"]),
+        ["time3: the old pool kept"] = new(3, "time", false, [Solution, "echo 'pool 2.rocky.pool.ntp.org iburst' | sudo tee -a /etc/chrony.conf", "sudo systemctl restart chronyd"]),
+        ["journal3: a month"] = new(3, "journal", true, [
+            "printf '[Journal]\\nStorage=persistent\\nMaxRetentionSec=1month\\n' | sudo tee /etc/systemd/journald.conf", "sudo systemctl restart systemd-journald"]),
+        ["lines: the old one still comes up"] = new(3, "lines", false, [
+            "sudo nmcli con mod line-b connection.autoconnect yes connection.autoconnect-priority 10 ipv4.dns 192.168.50.1", "sudo nmcli con up line-b"]),
+        ["lines: the old one deleted"] = new(3, "lines", false, [Solution, "sudo nmcli con delete line-a"]),
+        ["autofiles: written anew"] = new(3, "autofiles", true, [
+            "sudo rm /etc/auto.master.d/files.autofs /etc/auto.files", "echo '/- /etc/auto.direct' | sudo tee /etc/auto.master.d/direct.autofs",
+            "printf '/files/manuals -fstype=nfs4,ro serverb:/shares/manuals\\n/files/drop -fstype=nfs4,rw serverb:/shares/drop\\n' | sudo tee /etc/auto.direct", "sudo systemctl enable --now autofs"]),
+        ["autofiles: both can be changed"] = new(3, "autofiles", false, [Solution, "sudo sed -i 's/ -ro / -rw /' /etc/auto.files", "sudo systemctl restart autofs"]),
+        ["nickname: with the address"] = new(3, "nickname", true, [
+            "ssh-keygen -q -N '' -f ~/.ssh/depot", "ssh student@serverb", "yes", "student", "sudo rm /etc/ssh/sshd_config.d/10-lab.conf", "sudo systemctl restart sshd", "exit",
+            "ssh-copy-id -i ~/.ssh/depot operator1@serverb", "redhat-lab", "printf 'Host depot\\nHostname 172.25.250.11\\nUser operator1\\nIdentityFile /home/student/.ssh/depot\\nIdentitiesOnly yes\\nStrictHostKeyChecking accept-new\\n' > ~/.ssh/config", "chmod 600 ~/.ssh/config"]),
+        ["nickname: no key named"] = new(3, "nickname", false, [Solution, "sed -i '/IdentityFile/d' ~/.ssh/config"]),
+        ["pulse: counted from the last run"] = new(3, "pulse", true, [
+            "sudo useradd --system --shell /usr/sbin/nologin pulse", "sudo mkdir /var/lib/pulse", "sudo touch /var/lib/pulse/pulse.log", "sudo chown -R pulse:oncall /var/lib/pulse", "sudo chmod 750 /var/lib/pulse", "sudo chmod 640 /var/lib/pulse/pulse.log",
+            "printf '[Service]\\nUser=pulse\\nType=oneshot\\nExecStart=/usr/local/bin/pulse\\n' | sudo tee /etc/systemd/system/pulse.service",
+            "printf '[Timer]\\nOnBootSec=1min\\nOnUnitActiveSec=20min\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/pulse.timer", "sudo systemctl daemon-reload", "sudo systemctl enable --now pulse.timer"]),
+        ["pulse: run by root"] = new(3, "pulse", false, [Solution, "sudo sed -i '/^User=/d' /etc/systemd/system/pulse.service", "sudo systemctl daemon-reload"]),
+        ["pulse: everybody can read the log"] = new(3, "pulse", false, [Solution, "sudo chmod 755 /var/lib/pulse", "sudo chmod 644 /var/lib/pulse/pulse.log"]),
+        ["hits: with grep over all files"] = new(3, "hits", true, [
+            "printf '#!/bin/bash\\n[ $# -eq 2 ] || { echo \"two arguments, please\" >&2; exit 2; }\\n[ -d \"$1\" ] || { echo \"no folder $1\" >&2; exit 3; }\\ncd \"$1\"\\nfor f in *.log; do\\n  [ -f \"$f\" ] || continue\\n  n=$(grep -i \"$2\" \"$f\" | wc -l)\\n  if [ $n -ne 0 ]; then echo \"$f: $n\"; fi\\ndone\\n' | sudo tee /usr/local/bin/hits",
+            "sudo chmod +x /usr/local/bin/hits"]),
+        ["hits: every word counted instead of the lines"] = new(3, "hits", false, [Solution, "sudo sed -i 's/grep -ic -- \"$2\" \"$file\"/grep -io -- \"$2\" \"$file\" | wc -l/' /usr/local/bin/hits"]),
+        ["handbook: open to everybody"] = new(3, "handbook", false, ["sudo chmod -R 777 /srv/handbook"]),
+        ["start: atd only stopped"] = new(3, "start", false, ["sudo systemctl set-default multi-user.target", "sudo systemctl disable --now atd"]),
+        ["feed: with cat and a pipe"] = new(3, "feed", true, [
+            "cat /srv/stock/parts.txt | stockcheck 2>>parts-bad.txt >parts-good.txt", "grep -E '^[A-Z]{2}-(.*[0-9])?$' /srv/stock/parts.txt | grep '[0-9]$' | wc -l > parts-count.txt"]),
+        ["feed: the old line lost"] = new(3, "feed", false, [Solution, "stockcheck < /srv/stock/parts.txt 2> ~/parts-bad.txt > ~/parts-good.txt"]),
+        ["exchange: with rsync"] = new(3, "exchange", true, [
+            "sudo rsync -a student@serverb:/srv/forms/ /srv/shared/forms/", "yes", "student", "rsync -a --mkpath /etc/fstab /etc/hosts student@serverb:/home/student/servera/", "yes", "student"]),
+        ["exchange: the times lost"] = new(3, "exchange", false, [Solution, "sudo touch /srv/shared/forms/order.txt"]),
+        ["exchange: copied too early"] = new(3, "exchange", false, [Solution, "echo '172.25.250.12 late.lab.example' | sudo tee -a /etc/hosts"]),
+        ["leaver: one file at a time"] = new(3, "leaver", true, ["sudo chown gwen: /srv/plans/budget.txt '/opt/tools/old plan.txt'", "sudo userdel --remove olduser"]),
+        ["leaver: the home folder left behind"] = new(3, "leaver", false, ["sudo find /srv /opt -user olduser -exec chown gwen {} +", "sudo userdel olduser"]),
+        ["leaver: a file forgotten"] = new(3, "leaver", false, ["sudo chown gwen /srv/plans/budget.txt", "sudo userdel -r olduser"]),
         ["new: a context read with stat"] = new(3, "context", true, ["stat -c %C /etc/shadow | sudo tee /root/shadow-context.txt"]),
     };
 
@@ -295,7 +437,7 @@ public sealed class RhcsaGradingTests
         var exercise = Ready("rhcsa-exam-" + way.Exam, out _);
         var tasks = exercise.Exam!.Tasks;
         Assert.Contains(tasks, t => t.Id == way.Task);
-        var failing = await RhcsaTests.Failing(exercise, [.. tasks.SelectMany(t => t.Id == way.Task ? way.Run : t.Solution)]);
+        var failing = await RhcsaTests.Failing(exercise, [.. tasks.SelectMany(t => t.Id == way.Task ? way.Run.SelectMany(l => l == Solution ? t.Solution : [l]) : t.Solution)]);
         var own = failing.Where(c => c.StartsWith(way.Task + "-", StringComparison.Ordinal) || c == "boots").ToList();
         Assert.True(way.Passes == (own.Count == 0), way.Passes ? "refused: " + string.Join(", ", own) : "passed");
     }
@@ -310,6 +452,16 @@ public sealed class RhcsaGradingTests
             "sudo lvcreate -n lvarchive -l 100 vgteam", "sudo mkfs.ext4 /dev/vgteam/lvarchive", "sudo mkdir -p /mnt/archive",
             "echo '/dev/vgteam/lvarchive /mnt/archive ext4 defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"])]);
         Assert.Equal(["volume-on"], failing.Where(c => c.StartsWith("volume-", StringComparison.Ordinal)));
+    }
+
+    /// <summary>Work that needs no root still counts when the root password was never recovered, as it would on a real server.</summary>
+    [Fact]
+    public async Task What_student_can_do_counts_while_root_is_locked()
+    {
+        var exercise = Ready("rhcsa-exam-3", out _);
+        var failing = await RhcsaTests.Failing(exercise, exercise.Exam!.Tasks.Single(t => t.Id == "feed").Solution);
+        Assert.DoesNotContain(failing, c => c.StartsWith("feed-", StringComparison.Ordinal));
+        Assert.Contains("root-1", failing);
     }
 
     /// <summary>A ticket that asks for one value or a range has to say so, when the check refuses anything outside it.</summary>

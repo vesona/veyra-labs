@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using VeyraLabs.Api.Exercises;
+using VeyraLabs.Api.Learning;
 using Xunit;
 
 namespace VeyraLabs.Tests;
@@ -30,12 +32,21 @@ public sealed class ExamTests(AppFactory factory) : IClassFixture<AppFactory>
         Assert.All(results, t => Assert.False(t.GetProperty("passed").GetBoolean()));
         Assert.Equal(0, done.GetProperty("debrief").GetProperty("card").GetProperty("score").GetInt32());
         Assert.All(results, t => Assert.NotEqual(0, t.GetProperty("solution").GetArrayLength()));
+        Assert.All(results, t => Assert.NotEqual("", t.GetProperty("lessons")[0].GetProperty("title").GetString()));
 
         // The areas it found weak reach Today, three at a time, one practice task each.
         var track = JsonDocument.Parse(await client.GetStringAsync("/api/rhcsa")).RootElement;
         var weak = track.GetProperty("weak").EnumerateArray().Select(t => t.GetString()!.Split('-')[1]).ToArray();
         var missed = results.Select(t => t.GetProperty("area").GetString()!).Distinct().ToArray();
         Assert.Equal(missed.Take(3), weak);
+    }
+
+    [Fact]
+    public void Every_task_names_lessons_to_read_again_when_it_is_missed()
+    {
+        var tasks = new ExerciseLibrary().BuiltIn.Where(e => e is { Exam: not null, ComingSoon: false }).SelectMany(e => e.Exam!.Tasks.Select(t => (Name: $"{e.Id} {t.Id}", t.Lessons)));
+        var without = tasks.Where(t => t.Lessons.Length == 0 || t.Lessons.Any(l => LessonLibrary.Find(l) is null)).Select(t => t.Name).ToArray();
+        Assert.True(without.Length == 0, "no lesson, or one that does not exist: " + string.Join(", ", without));
     }
 
     private static async Task<JsonElement> Post(HttpClient client, string path, object body)

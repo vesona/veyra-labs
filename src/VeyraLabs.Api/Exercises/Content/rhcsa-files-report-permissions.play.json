@@ -81,6 +81,19 @@
         "sudo chown reporter /var/lib/reports",
         "sudo chmod 644 /etc/reports/db.conf"
       ]
+    },
+    {
+      "name": "a folder in which reporter can replace the password file",
+      "fails": [
+        "safe"
+      ],
+      "run": [
+        "sudo chgrp reporter /opt/reports /opt/reports/collect.sh /etc/reports /etc/reports/db.conf",
+        "sudo chmod 750 /opt/reports /opt/reports/collect.sh",
+        "sudo chmod 770 /etc/reports",
+        "sudo chmod 640 /etc/reports/db.conf",
+        "sudo chown reporter /var/lib/reports"
+      ]
     }
   ]
 }

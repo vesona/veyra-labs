@@ -88,24 +88,24 @@
       "id": "plan",
       "type": "rhcsa_cover_mode",
       "label": "{plan}: {planrule}",
-      "ifNotMet": "`ls -l /srv/{team}/{plan}` shows three sets of letters after the first dash: owner, group, others. Compare each set with the ticket, and then the two names.",
+      "ifNotMet": "`ls -l /srv/{team}/{plan}` shows three sets of letters after the first dash: owner, group, others. Compare each set with the ticket, and then the two names. The folder must stay as it was: `ls -ld /srv/{team}` shows an x in every set.",
       "args": {
         "path": "/srv/{team}/{plan}",
         "owner": "{user}",
         "group": "{team}",
-        "mode": "{planmode}"
+        "mode": "{planmode}", "reach": "yes"
       }
     },
     {
       "id": "tool",
       "type": "rhcsa_cover_mode",
       "label": "{tool}: {toolrule}",
-      "ifNotMet": "`ls -l /srv/{team}/{tool}` shows three sets of letters after the first dash: owner, group, others. Compare each set with the ticket, and then the two names.",
+      "ifNotMet": "`ls -l /srv/{team}/{tool}` shows three sets of letters after the first dash: owner, group, others. Compare each set with the ticket, and then the two names. The folder must stay as it was: `ls -ld /srv/{team}` shows an x in every set.",
       "args": {
         "path": "/srv/{team}/{tool}",
         "owner": "{user}",
         "group": "{team}",
-        "mode": "{toolmode}"
+        "mode": "{toolmode}", "reach": "yes"
       }
     }
   ],

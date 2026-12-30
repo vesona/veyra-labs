@@ -50,6 +50,18 @@
         "sudo groupadd -U amira,bogdan editors",
         "sudo install -d -o root -g editors -m 3775 /srv/editors"
       ]
+    },
+    {
+      "name": "their own group replaced",
+      "fails": [
+        "group"
+      ],
+      "run": [
+        "sudo groupadd editors",
+        "sudo usermod -g editors amira",
+        "sudo usermod -g editors bogdan",
+        "sudo install -d -o root -g editors -m 3770 /srv/editors"
+      ]
     }
   ]
 }

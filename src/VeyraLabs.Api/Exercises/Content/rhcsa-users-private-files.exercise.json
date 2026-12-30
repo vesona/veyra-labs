@@ -41,7 +41,7 @@
       "id": "plain",
       "type": "rhcsa_accounts_umask",
       "label": "So do {who}'s commands and uploads over ssh",
-      "ifNotMet": "These start a shell that is no login shell: `sudo su {who} -c 'bash -ic umask'` shows what it gets. `man bash` says under INVOCATION which file each kind of shell reads.",
+      "ifNotMet": "These start a shell that is no login shell: the last line of `sudo su {who} -c 'bash -ic umask'` shows what it gets. `man bash` says under INVOCATION which file each kind of shell reads.",
       "args": {
         "user": "{who}",
         "value": "0077",
@@ -58,6 +58,14 @@
         "value": "0022"
       },
       "collateral": true
+    },
+    {
+      "id": "later",
+      "type": "rhcsa_accounts_umask_new",
+      "label": "So do accounts created later",
+      "ifNotMet": "A new account would start with another `umask`. Look at what you changed in `/etc`: only {who}'s own files should change.",
+      "args": { "value": "0022" },
+      "collateral": true
     }
   ],
   "learningObjectives": [
@@ -71,7 +79,7 @@
   ],
   "rootCause": "New files followed the system default `umask` of 022, which lets everyone read them.",
   "takeaways": [
-    "`umask` removes permissions from new files; 077 leaves only the owner.",
+    "`umask` removes permissions from new files; 077 leaves only the owner. A copy that keeps its permissions, as with `scp -p`, is not changed.",
     "A line in `~/.bashrc` makes it last for one user. `~/.bash_profile` is not enough: an ssh command or an sftp upload does not read it.",
     "Prove it: how do you know it lasts past this session? Start a new login with `sudo su - {who}`, then `umask`, `touch` a file and `ls -l`."
   ],

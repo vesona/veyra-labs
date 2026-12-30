@@ -75,7 +75,7 @@
         "comment": "Night+shift"
       },
       "collateral": true,
-      "ifNotMet": "`getent passwd {user}` shows the account: its number and its comment, Night shift, must still be there. A new account is not the same one."
+      "ifNotMet": "`getent passwd {user}` shows the account: something it had before is gone. A new account is not the same one."
     },
     {
       "id": "files",

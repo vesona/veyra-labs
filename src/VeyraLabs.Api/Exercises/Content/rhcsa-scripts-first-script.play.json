@@ -49,6 +49,18 @@
         "printf '%s\\n' '#!/bin/bash' 'echo \"{word}, student\"' | sudo tee /usr/local/bin/{script}",
         "sudo chmod 755 /usr/local/bin/{script}"
       ]
+    },
+    {
+      "name": "only for its owner",
+      "fails": [
+        "student",
+        "team"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\necho \"{word}, $1\"\\n' > {script}",
+        "chmod 744 {script}",
+        "sudo mv {script} /usr/local/bin/"
+      ]
     }
   ]
 }

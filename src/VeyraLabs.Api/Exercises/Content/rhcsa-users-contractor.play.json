@@ -51,6 +51,18 @@
         "echo {password} | sudo passwd --stdin {who}",
         "sudo chage -E {date} -d 0 {who}"
       ]
+    },
+    {
+      "name": "a home folder that belongs to root",
+      "fails": [
+        "account"
+      ],
+      "run": [
+        "sudo useradd -M -s /bin/bash -e {date} {who}",
+        "sudo mkdir /home/{who}",
+        "echo '{who}:{password}' | sudo chpasswd",
+        "sudo chage -d 0 {who}"
+      ]
     }
   ]
 }

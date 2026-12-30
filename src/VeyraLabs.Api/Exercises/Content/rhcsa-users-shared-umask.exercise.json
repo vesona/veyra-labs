@@ -16,7 +16,7 @@
     "umask",
     "default settings"
   ],
-  "ticket": "New files on this server must no longer be readable by people outside the owner and the group. Make a umask of {mask} the default for every user who logs in, also for accounts created later, and keep it after a restart.",
+  "ticket": "New files on this server must no longer be readable by people outside the owner and the group. Make a umask of {mask} the default for every user, in a login and for commands and uploads over ssh, also for accounts created later, and keep it after a restart.",
   "operations": [
     {
       "op": "rhcsa_accounts_user",
@@ -75,7 +75,7 @@
         "value": "0{mask}",
         "shell": "plain"
       },
-      "ifNotMet": "`sudo su omar -c 'bash -ic umask'` shows what these get. They start no login shell, and only login shells read `/etc/profile`."
+      "ifNotMet": "The last line of `sudo su omar -c 'bash -ic umask'` shows what these get. They start no login shell, and only login shells read `/etc/profile`."
     }
   ],
   "learningObjectives": [
@@ -83,13 +83,13 @@
   ],
   "hints": [
     "A setting for one user will not do: this has to come from a system file.",
-    "Look at `/etc/login.defs`, or at the scripts in `/etc/profile.d` that every shell reads when it starts.",
+    "Look at `/etc/login.defs`, or at the scripts in `/etc/profile.d` that every login and every new terminal reads.",
     "Either change the UMASK line in `/etc/login.defs` or add a small file in `/etc/profile.d` that runs `umask`. Its name ends in `.sh`, and everyone must be able to read it.",
     "echo 'umask {mask}' | sudo tee /etc/profile.d/umask.sh, then sudo chmod 644 /etc/profile.d/umask.sh. Or set UMASK {mask} in /etc/login.defs."
   ],
   "rootCause": "The system default `umask` was 022.",
   "takeaways": [
-    "`/etc/profile.d/*.sh` is read by every shell that starts, if its user may read the file (mode 644). UMASK in `/etc/login.defs` is the system default.",
+    "`/etc/profile.d/*.sh` is read by every login and every new terminal, not by scripts or cron jobs. The user must be allowed to read the file (mode 644). UMASK in `/etc/login.defs` is the system default.",
     "Test with `sudo su - NAME -c umask`.",
     "Prove it: how do you know new logins and new accounts get it? `sudo su - student -c umask`, and the same for root and for another user."
   ],

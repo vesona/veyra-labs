@@ -45,7 +45,7 @@
       "id": "account",
       "type": "rhcsa_accounts_account",
       "label": "The account {who} exists and has all it needs for a login",
-      "ifNotMet": "`getent passwd {who}` shows the account. It needs a login shell such as `/bin/bash`, and its home folder must be there.",
+      "ifNotMet": "`getent passwd {who}` shows the account. It needs a login shell such as `/bin/bash`, and a home folder that belongs to {who}.",
       "args": {
         "name": "{who}",
         "shell": "login"

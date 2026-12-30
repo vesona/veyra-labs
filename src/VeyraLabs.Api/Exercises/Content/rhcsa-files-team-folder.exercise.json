@@ -25,7 +25,7 @@
     {
       "id": "group",
       "type": "rhcsa_tools_team_group",
-      "label": "Both are in the group editors", "ifNotMet": "`id amira` and `id bogdan` show their groups."
+      "label": "Both are in the group editors", "ifNotMet": "`id amira` and `id bogdan` show their groups. After gid= must still stand their own group: `-g` changes it."
     },
     {
       "id": "folder",

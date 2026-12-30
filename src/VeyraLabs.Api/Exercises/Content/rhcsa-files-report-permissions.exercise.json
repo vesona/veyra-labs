@@ -31,7 +31,7 @@
       "id": "safe",
       "type": "rhcsa_tools_report_safe",
       "label": "Only root and the group reporter can read the password file, and nothing is writable by everyone",
-      "ifNotMet": "`ls -l` on the password file: root must own it, and the group reporter needs r, no more. `find` with `-perm -o+w` lists what everybody can write."
+      "ifNotMet": "`ls -l` on the password file: root must own it, and the group reporter needs r, no more. Who may write in its folder can replace it: `ls -ld /etc/reports`. `find` with `-perm -o+w` lists what everybody can write."
     }
   ],
   "learningObjectives": [

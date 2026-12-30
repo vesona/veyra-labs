@@ -41,6 +41,15 @@
       "run": [
         "sudo su - {who} -c 'umask 077'"
       ]
+    },
+    {
+      "name": "for later accounts too",
+      "fails": [
+        "later"
+      ],
+      "run": [
+        "echo 'umask 077' | sudo tee -a /home/{who}/.bashrc /etc/skel/.bashrc"
+      ]
     }
   ]
 }

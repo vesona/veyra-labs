@@ -35,7 +35,7 @@
       "id": "student",
       "type": "rhcsa_first_script",
       "label": "{script} student prints \"{word}, student\"",
-      "ifNotMet": "Run `{script} student` yourself. Permission denied means that you may not run or read the file: look at it with `ls -l`. command not found means that its name or its folder is wrong.",
+      "ifNotMet": "Run `{script} student` yourself, without sudo. Permission denied means that you may not run or read the file: `ls -l` must show r and x in all three sets. command not found means that its name or its folder is wrong.",
       "args": {
         "path": "/usr/local/bin/{script}",
         "arg": "student",

@@ -25,7 +25,7 @@
     {
       "id": "types",
       "type": "rhcsa_tools_path_types",
-      "label": "It tells folders, files and missing paths apart", "ifNotMet": "Run it on a folder, on a file and on a path that does not exist. Also try a folder with a space in its name, and check your quotes. Every user must be able to run it: `ls -l` shows that."
+      "label": "It tells folders, files and missing paths apart", "ifNotMet": "Run it on a folder, on a file and on a path that does not exist. Also try a folder and a file with a space in the name, and check your quotes. Every user must be able to run it: `ls -l` shows that."
     },
     {
       "id": "usage",

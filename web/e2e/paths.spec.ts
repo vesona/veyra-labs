@@ -167,6 +167,12 @@ test('a place keeps the hints you asked for when the phone is put away, and its 
   await phone.getByRole('button', { name: /Put away/ }).click()
   await page.getByRole('button', { name: /Raise the phone/ }).click()
   await expect(phone.getByRole('list', { name: 'Hints' }).getByRole('listitem')).toHaveCount(1)
+  // Escape steps back one screen on the phone before it puts the phone away.
+  await phone.getByRole('button', { name: 'Messages', exact: true }).click()
+  await phone.getByRole('button', { name: /Lab partner/ }).click()
+  await phone.getByRole('heading', { name: 'Lab partner' }).click()
+  await page.keyboard.press('Escape')
+  await expect(phone.getByRole('heading', { name: 'Messages' })).toBeVisible()
   await phone.getByRole('button', { name: /Put away/ }).click()
 
   await page.getByRole('button', { name: 'Menu Esc' }).click()

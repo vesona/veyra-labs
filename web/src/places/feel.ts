@@ -98,12 +98,16 @@ export function keyOf(e: KeyboardEvent) {
 /** Focus is somewhere that is not the room: the lab partner, the search, the bar along the top, a chat on the phone. */
 export const elsewhere = (target: EventTarget | null) => target instanceof HTMLElement && target !== document.body && (!target.closest('main') || !!target.closest('textarea, [data-own-keys]'))
 
+/** The back button of the screen that is showing on the raised phone. While there is one, Escape belongs to it and not to the room. */
+export const BACK = '.phone-up [data-page][aria-hidden=false] [data-steps-back]'
+
 /**
  * Every key a 3D place acts on comes through here. While the focus is outside the room nothing reaches it, and Escape
  * gives the room back. Returns what stops listening.
  */
 export function roomKeys(handler: (e: KeyboardEvent) => void, capture = false) {
   const press = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && document.querySelector(BACK)) return
     if (!elsewhere(e.target)) handler(e)
     else if (e.key === 'Escape') (e.target as HTMLElement).blur()
   }

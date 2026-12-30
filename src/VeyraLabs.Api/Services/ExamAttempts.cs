@@ -40,8 +40,10 @@ public sealed partial class AttemptService
         return new(exam.Minutes, attempt.StartedAt.AddMinutes(exam.Minutes), [.. exam.Tasks.Select(task =>
         {
             if (results is null) return new ExamTaskView(task.Id, task.Area, task.Text, null, [], [], "", []);
-            var failed = task.Checks.Where(c => !results[c].Passed).Select(c => results[c].Label).ToArray();
-            return new ExamTaskView(task.Id, task.Area, task.Text, failed.Length == 0, failed, task.Solution, task.AnswerNote,
+            // An update may have added checks since this exam was handed in. Only those that were graded then count.
+            var graded = task.Checks.Where(results.ContainsKey).Select(c => results[c]).ToArray();
+            var failed = graded.Where(c => !c.Passed).Select(c => c.Label).ToArray();
+            return new ExamTaskView(task.Id, task.Area, task.Text, graded.Length > 0 && failed.Length == 0, failed, task.Solution, task.AnswerNote,
                 [.. task.Lessons.Select(LessonLibrary.Find).OfType<Lesson>().Select(l => new ExamLesson(l.Id, l.Title))]);
         })]);
     }

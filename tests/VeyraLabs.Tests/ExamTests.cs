@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
+using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Learning;
 using Xunit;
@@ -39,6 +42,16 @@ public sealed class ExamTests(AppFactory factory) : IClassFixture<AppFactory>
         var weak = track.GetProperty("weak").EnumerateArray().Select(t => t.GetString()!.Split('-')[1]).ToArray();
         var missed = results.Select(t => t.GetProperty("area").GetString()!).Distinct().ToArray();
         Assert.Equal(missed.Take(3), weak);
+
+        // An update may add a check to an exam that somebody has sat already. The old result can still be opened.
+        var store = factory.Services.GetRequiredService<Store>();
+        var kept = store.FindAttempt(id!)!;
+        var saved = JsonNode.Parse(kept.ResultJson)!;
+        var card = saved["Card"] ?? saved["card"]!;
+        (card["Checks"] ?? card["checks"])!.AsArray().RemoveAt(0);
+        store.SaveAttempt(kept with { ResultJson = saved.ToJsonString() });
+        Assert.Equal(results.Length, (await Get(client, $"/api/attempts/{id}")).GetProperty("exam").GetProperty("tasks").GetArrayLength());
+        await Get(client, "/api/dashboard");
     }
 
     [Fact]
@@ -48,6 +61,9 @@ public sealed class ExamTests(AppFactory factory) : IClassFixture<AppFactory>
         var without = tasks.Where(t => t.Lessons.Length == 0 || t.Lessons.Any(l => LessonLibrary.Find(l) is null)).Select(t => t.Name).ToArray();
         Assert.True(without.Length == 0, "no lesson, or one that does not exist: " + string.Join(", ", without));
     }
+
+    private static async Task<JsonElement> Get(HttpClient client, string path) =>
+        JsonDocument.Parse(await client.GetStringAsync(path)).RootElement;
 
     private static async Task<JsonElement> Post(HttpClient client, string path, object body)
     {

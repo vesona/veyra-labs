@@ -34,6 +34,12 @@ in [`third-party/rhcsa-man-sources.tar.xz`](https://github.com/vesona/veyra/tree
 repository, and the complete source packages are at <https://dl.rockylinux.org/pub/rocky/10/>. Rocky Linux is a
 trademark of the Rocky Enterprise Software Foundation; Veyra Labs is not affiliated with it or with Red Hat.
 
+### Names of products that are simulated
+
+The practice AWS account, the router commands, `docker`, `gh`, PostgreSQL and the Windows tools are simulations written
+for Veyra Labs, and hold no code of the products they imitate. AWS, Cisco, Docker, GitHub, PostgreSQL, Microsoft and
+VMware are trademarks of their owners. Veyra Labs is not affiliated with them.
+
 ### IANA port registry (CC0 1.0)
 
 Port numbers and service names in `Questions/ports.txt` come from the

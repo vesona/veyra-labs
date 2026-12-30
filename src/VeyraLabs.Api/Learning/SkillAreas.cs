@@ -30,7 +30,7 @@ public static class SkillAreas
             ["Investigation", "Security", "Security hardening", "SELinux", "incident-response", "authentication", "selinux", "gpg", "hardening", "email-security"]),
         new("vulnerabilities", "Vulnerabilities and patching",
             ["Vulnerabilities", "vulnerabilities", "vulnerability-management", "patching"]),
-        new("automation", "Scripting and scheduled work",
+        new("automation", "Scripting, Git and automation",
             ["Scripting", "Scheduled jobs", "Scheduled tasks", "Automation", "scheduling", "cron", "at", "timers", "systemd timers", "shell scripts", "scripts",
              "loops", "conditions", "command substitution", "windows-powershell", "windows-scheduling", "scripting", "automation", "git", "pipelines", "Git and pipelines", "apis", "debugging", "testing"]),
         new("commands", "Files and the command line",

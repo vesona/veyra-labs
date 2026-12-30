@@ -13,6 +13,13 @@ places. On Windows, 0.6.6 had 1865 engine tests and 97 browser tests pass, and 2
 passed when run again alone. Sections below that say "not pushed" or "not released" and date from before 12-30 are in
 0.6.6, unless they are listed under unfinished work.
 
+## Next: 0.6.7, combined and not released
+
+On top of 0.6.6: the new look and Your town on Today, containers with Compose and PostgreSQL, a team's Git server with
+pipelines, a practice AWS account, networks across sites, server security, SQL and Python tasks, more jobs in the 3D
+places, and RHCSA tasks on real machines. It has 95 tickets, 21 build projects, 26 scripting tasks, 162 lessons and 13
+terminal jobs. The parts are described below under their own headings. **Not tried on Windows or in VMware yet.**
+
 ## Not released yet: NOC incidents
 
 Four decision incidents on the Network operations page (`web/src/noc/incidents`), tested by their rules only

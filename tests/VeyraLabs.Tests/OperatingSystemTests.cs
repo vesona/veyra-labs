@@ -8,6 +8,8 @@ using VeyraLabs.Api.Services;
 
 namespace VeyraLabs.Tests;
 
+// Some tests here add a system of their own for a moment, which any other test that lists the systems would see.
+[Collection("alone")]
 public class OperatingSystemTests
 {
     private static readonly HashSet<string> LegacyWindowsLessons = ["account-changes", "cleared-logs", "missing-evidence"];

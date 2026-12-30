@@ -12,7 +12,7 @@ export type LessonView = {
   checks: { id: string; prompt: string; options: string[] }[]
   practice: { id: string; title: string; difficulty: number; project: boolean; solved: boolean; investigation?: boolean }[]
   after: { id: string; title: string }[]; following: { id: string; title: string } | null
-  completed: boolean; points: number; source: string; drills: boolean; builder?: boolean; jobs?: string[]
+  completed: boolean; points: number; source: string; drills: boolean; builder?: boolean; jobs?: { id: string; solved: boolean }[]
 }
 export type LessonResult = {
   right: number; total: number; answers: { correct: boolean; answer: string; why: string }[]

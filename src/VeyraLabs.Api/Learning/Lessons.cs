@@ -45,10 +45,12 @@ public sealed record NextLesson(string Id, string Title, string Reason);
 public sealed record LessonList(LessonSummary[] Lessons, NextLesson? Next);
 public sealed record CheckQuestion(string Id, string Prompt, string[] Options);
 public sealed record Practice(string Id, string Title, int Difficulty, bool Project, bool Solved, bool Investigation = false);
+/// <summary>A job of the lesson. The page names it.</summary>
+public sealed record LessonJob(string Id, bool Solved);
 public sealed record LessonLink(string Id, string Title);
 public sealed record LessonView(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
     LessonPart[] Parts, CheckQuestion[] Checks, Practice[] Practice, LessonLink[] After, LessonLink? Following,
-    bool Completed, int Points, string Source, bool Drills, bool Builder, string[] Jobs);
+    bool Completed, int Points, string Source, bool Drills, bool Builder, LessonJob[] Jobs);
 public sealed record CheckRequest(string[] Choices);
 public sealed record CheckedAnswer(bool Correct, string Answer, string Why);
 public sealed record LessonResult(int Right, int Total, CheckedAnswer[] Answers, string Skill, double Before, double After);
@@ -146,10 +148,12 @@ public sealed class LessonService(Store store, ExerciseLibrary library)
         // A lesson of the RHCSA plan leads to the next one of its day. After the last one come the day's tasks.
         var course = RhcsaStudy.Plan.Days.FirstOrDefault(d => d.Lessons?.Contains(id) == true)?.Lessons!.Select(Get).ToArray() ?? LessonLibrary.For(lesson.Os);
         var index = Array.IndexOf(course, lesson);
+        var runs = store.LessonRuns();
         return new(lesson.Id, lesson.Title, lesson.Skill, lesson.Difficulty, lesson.Minutes, lesson.Summary, lesson.Parts, checks, practice,
             lesson.After.Select(a => new LessonLink(a, Get(a).Title)).ToArray(),
             index + 1 < course.Length ? new(course[index + 1].Id, course[index + 1].Title) : null,
-            store.LessonRuns().Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, Sources.Lesson(lesson.Id), lesson.Drills, lesson.Builder, lesson.Jobs);
+            runs.Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, Sources.Lesson(lesson.Id), lesson.Drills, lesson.Builder,
+            lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray());
     }
 
     public LessonResult Check(string id, CheckRequest request)

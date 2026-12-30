@@ -121,19 +121,25 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
 type Practice = LessonView['practice'][number]
 const kindOf = (p: Practice) => p.investigation ? 'Investigation' : p.project ? 'Project' : 'Problem'
 const practiceTo = (p: Practice) => p.investigation ? `/soc?view=investigations#${p.id}` : p.project ? `/projects#${p.id}` : `/problems?start=${p.id}`
+/** Everything to do after the lesson, the jobs with a terminal of their own among it. */
+const workOf = (lesson: LessonView) => [
+  ...lesson.practice.map((p) => ({ id: p.id, title: p.title, solved: p.solved, kind: kindOf(p), to: practiceTo(p) })),
+  ...(lesson.jobs ?? []).flatMap(({ id, solved }) => terminalJobs.filter((j) => j.id === id).map((j) => ({ id, title: j.title, solved, kind: j.where, to: j.to }))),
+]
 
 function Lesson({ id }: { id: string }) {
   const { data: lesson, error, reload } = useApi<LessonView>(`/api/lessons/${id}`)
   const [go, setGo] = useState(0)
   if (!lesson) return <Loading error={error} />
   // The first one still to do is put forward; the rest are listed under it.
-  const first = lesson.practice.find((p) => !p.solved)
+  const work = workOf(lesson)
+  const first = work.find((w) => !w.solved)
   // A task on a simulated server has a terminal that anybody can open while reading.
   const tryIn = lesson.practice.find((p) => p.id.startsWith('rhcsa-'))
 
   return (
     <Page title={lesson.title} subtitle={lesson.summary.replaceAll('`', '')} actions={<span className="flex gap-4 text-sm">
-        {lesson.practice.length + (lesson.jobs?.length ?? 0) > 0 && <a href="#practice" className="link">Go to the practice</a>}
+        {work.length > 0 && <a href="#practice" className="link">Go to the practice</a>}
         <Link to="/learn" className="link">All lessons</Link>
       </span>}>
       <p className="mb-6 flex flex-wrap items-center gap-x-4 text-sm text-muted">
@@ -162,30 +168,27 @@ function Lesson({ id }: { id: string }) {
         <KnowledgeCheck key={go} lesson={lesson} again={() => { setGo(go + 1); reload() }} />
       </Section>
 
-      <Section id="practice" title={lesson.practice.length || lesson.jobs?.length ? 'Now do it' : 'What next'} aside={lesson.practice.length || lesson.jobs?.length ? 'Where this shows up for real' : undefined}>
+      <Section id="practice" title={work.length ? 'Now do it' : 'What next'} aside={work.length ? 'Where this shows up for real' : undefined}>
         {first && (
           <Sheet tight port="off" className="mb-5">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
               <div className="min-w-0 flex-1 basis-60">
-                <p className="text-sm text-muted">{kindOf(first)}</p>
+                <p className="text-sm text-muted">{first.kind}</p>
                 <p className="font-serif text-xl leading-snug font-semibold">{first.title}</p>
               </div>
-              <Button asChild><Link to={practiceTo(first)}>Start it</Link></Button>
+              <Button asChild><Link to={first.to}>Start it</Link></Button>
             </div>
           </Sheet>
         )}
         <ul>
-          {lesson.practice.filter((p) => p !== first).map((p) => (
+          {work.filter((w) => w !== first).map((p) => (
             <li key={p.id} className="grid grid-cols-[1.125rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-2">
               <Port state={p.solved ? 'on' : 'off'} className="translate-y-0.5" />
-              <Link to={practiceTo(p)} className="link justify-self-start">{p.title}</Link>
-              <span className="text-sm text-muted">{kindOf(p)}{p.solved && ' · solved'}</span>
+              <Link to={p.to} className="link justify-self-start">{p.title}</Link>
+              <span className="text-sm text-muted">{p.kind}{p.solved && ' · solved'}</span>
             </li>
           ))}
         </ul>
-        {lesson.jobs?.map((id) => terminalJobs.find((j) => j.id === id)).map((job) => job && (
-          <p key={job.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0"><Link to={job.to} className="link">{job.title}</Link> <span className="text-sm text-muted">{job.where}</span></p>
-        ))}
         {lesson.drills && <p><Link to="/problems?view=networking" className="link">Networking drills</Link> <span className="text-sm text-muted">New numbers every time</span></p>}
         {lesson.builder && <p><Link to="/builder" className="link">Network builder</Link> <span className="text-sm text-muted">Build a network yourself and test it</span></p>}
         <p className="mt-3"><Link to={`/problems?view=questions&topic=${lesson.skill}`} className="link">Questions on {skillName(lesson.skill)}</Link></p>

@@ -12,16 +12,18 @@ working: you find out why and put it right. Then what you did is checked, includ
 
 ## What is in it
 
-- **94 troubleshooting tickets** for Linux, Windows Server and Rocky Linux, and seven jobs on a simulated Windows Server
-- **RHCSA practice** on a simulated Rocky Linux 10 server: 176 practice tasks and five timed mock exams
+- **95 troubleshooting tickets** for Linux, Windows Server and Rocky Linux, and seven jobs on a simulated Windows Server
+- **13 jobs in a terminal in your browser**: a practice AWS account, networks across several sites, and server security
+- **RHCSA practice** on a simulated Rocky Linux 10 server: 176 practice tasks and five timed mock exams, and 23 tasks on
+  two real servers of your own
 - **33 security investigations**, SOC shifts with a queue of alerts, and four network incidents
-- **145 lessons** and **over 800 review questions**
-- **13 build projects** and **20 scripting tasks** in Bash, PowerShell and Python
+- **162 lessons** and **over 800 review questions**
+- **21 build projects** and **26 scripting tasks** in Bash, PowerShell and Python
 - **6 places in 3D** to walk through, network operations shifts and a network builder
 
 Topics include Linux permissions, services and logs, SSH and sudo, DNS, DHCP, subnets, VLANs, routing, firewalls,
-Windows Server, Active Directory, Group Policy, Microsoft 365, SELinux, backups, containers, VPN, Wi-Fi, email and
-printers. The app shows one system at a time: switch between Linux, Windows Server and Rocky Linux from the menu at
+Windows Server, Active Directory, Group Policy, Microsoft 365, SELinux, backups, Git, pipelines, containers, databases,
+AWS, patching, VPN, Wi-Fi, email and printers. The app shows one system at a time: switch between Linux, Windows Server and Rocky Linux from the menu at
 the top.
 
 ## Who it is for
@@ -172,7 +174,7 @@ version of Veyra that this version of Veyra Labs was built and tested with:
 
 ```powershell
 git clone https://github.com/vesona/Veyra
-git -C Veyra checkout 7f355ea
+git -C Veyra checkout e0e40a9
 git clone https://github.com/vesona/veyra-labs
 cd veyra-labs
 .\start.ps1

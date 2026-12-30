@@ -34,7 +34,8 @@
       "op": "rhcsa_system_errors",
       "args": {
         "name": "{name}",
-        "code": "{code}"
+        "code": "{code}",
+        "other": "E5530"
       }
     }
   ],
@@ -42,19 +43,19 @@
     {
       "id": "found",
       "type": "rhcsa_system_file_has",
-      "label": "/root/errors.txt holds the error the job logged", "ifNotMet": "cat your file. It must hold the error the job itself logged, so narrow the journal to that unit.",
+      "label": "/root/errors.txt holds the error the job logged", "ifNotMet": "`sudo cat` your file. It must hold the error the job itself logged, so narrow the journal to that unit.",
       "args": {
         "path": "/root/errors.txt",
-        "text": "{code}"
+        "text": "failed+with+error+{code}"
       }
     },
     {
       "id": "only",
       "type": "rhcsa_system_file_lacks",
-      "label": "/root/errors.txt leaves out the ordinary messages", "ifNotMet": "Ordinary messages are in your file too. `journalctl` can show only one priority and worse.",
+      "label": "/root/errors.txt leaves out all other lines", "ifNotMet": "Other lines are in your file too. Narrow the journal to the unit, and to one priority and worse.",
       "args": {
         "path": "/root/errors.txt",
-        "text": "finished,starting,connected"
+        "text": "finished,Finished,starting,Starting,connected,E5530"
       }
     }
   ],
@@ -72,7 +73,7 @@
   "takeaways": [
     "`journalctl -p err` filters by priority.",
     "`-u` and `-p` can be used together.",
-    "Prove it: how do you know the file holds errors and nothing else? `cat /root/errors.txt` and compare with `journalctl -p err`."
+    "Prove it: how do you know the file holds errors and nothing else? `sudo cat /root/errors.txt` and compare with `sudo journalctl -u {name} -p err`."
   ],
   "cause": "The job logged an error because a price list was locked",
   "causeOthers": [

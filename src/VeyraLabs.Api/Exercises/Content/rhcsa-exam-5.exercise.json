@@ -8,7 +8,6 @@
  "estimatedMinutes": 180,
  "simulated": true,
  "writingOptional": true,
- "comingSoon": true,
  "prerequisites": [
   "Mock exam 4"
  ],
@@ -68,9 +67,9 @@
    "oldsync|2650|2660|quayteam|thibault|Walnut-Crane-17"
   ],
   "leaver|lastday|expires|leaverpw": [
-   "signe|31 August 2027|2027-09-01|Velvet-Shore-29",
-   "ilse|30 June 2027|2027-07-01|Paper-Gull-74",
-   "anton|31 December 2027|2028-01-01|Linen-Reef-65"
+   "signe|31 August 2030|2030-09-01|Velvet-Shore-29",
+   "ilse|30 June 2030|2030-07-01|Paper-Gull-74",
+   "anton|31 December 2030|2031-01-01|Linen-Reef-65"
   ],
   "feed": [
    "tide",
@@ -318,7 +317,8 @@
    "op": "rhcsa_exam_hidden_package",
    "args": {
     "at": "/mnt/disc",
-    "name": "{hidden}"
+    "name": "{hidden}",
+    "unwanted": "wget"
    }
   },
   {
@@ -347,6 +347,14 @@
    "id": "target-1",
    "type": "rhcsa_systems_default_target",
    "label": "servera starts into text mode by itself",
+   "args": {
+    "target": "multi-user.target"
+   }
+  },
+  {
+   "id": "target-2",
+   "type": "rhcsa_exam_reached",
+   "label": "It got there after the restart",
    "args": {
     "target": "multi-user.target"
    }
@@ -582,6 +590,15 @@
    "label": "TCP port 3306 is closed",
    "args": {
     "port": "3306"
+   }
+  },
+  {
+   "id": "firewall-7",
+   "type": "rhcsa_network_firewall_closed",
+   "label": "The DHCPv6 client is closed",
+   "args": {
+    "port": "546",
+    "proto": "udp"
    }
   },
   {
@@ -969,6 +986,14 @@
    "label": "dnf checks signatures"
   },
   {
+   "id": "package-3",
+   "type": "rhcsa_exam_still_refused",
+   "label": "dnf still refuses to install wget",
+   "args": {
+    "name": "wget"
+   }
+  },
+  {
    "id": "boots",
    "type": "rhcsa_storage_boots",
    "label": "The server starts by itself after a restart",
@@ -1003,6 +1028,7 @@
      "touch /.autorelabel",
      "exec /usr/sbin/init"
     ],
+    "answerNote": "`reset` starts the server again, so that the boot menu comes up. There, press `e`. On a real server you add `init=/bin/bash` to the end of the line that starts with `linux`, and press Ctrl+X. Here you type it on a line of its own, and `boot` starts the server. `passwd` asks for the new password twice.",
     "lessons": [
      "rhcsa-boot-recovery"
     ]
@@ -1012,13 +1038,15 @@
     "area": "systems",
     "text": "At every start, servera must reach the multi-user target by itself, with nobody at the console.",
     "checks": [
-     "target-1"
+     "target-1",
+     "target-2"
     ],
     "solution": [
      "{rootpw}",
      "systemctl set-default multi-user.target",
      "systemctl default"
     ],
+    "answerNote": "The server still stops before the login prompt and asks for the root password first.",
     "lessons": [
      "rhcsa-boot-targets"
     ]
@@ -1112,7 +1140,7 @@
    {
     "id": "share",
     "area": "files",
-    "text": "serverb shares the folder /shares/{share}. Mount it read-only on /mnt/{share} at every start.",
+    "text": "The files in /shares/{share} on serverb are needed on servera too. Every start of servera must mount that network folder on /mnt/{share}, read-only.",
     "checks": [
      "share-1",
      "share-2"
@@ -1154,13 +1182,17 @@
      "firewall-3",
      "firewall-4",
      "firewall-5",
-     "firewall-6"
+     "firewall-6",
+     "firewall-7"
     ],
     "solution": [
      "sudo firewall-cmd --set-default-zone=public",
      "sudo firewall-cmd --permanent --zone=public --add-port=5000/tcp",
-     "sudo firewall-cmd --permanent --zone=public --remove-service=cockpit",
+     "sudo firewall-cmd --permanent --zone=public --remove-service=cockpit --remove-service=dhcpv6-client",
      "sudo firewall-cmd --reload"
+    ],
+    "lessons": [
+     "rocky-firewalld"
     ]
    },
    {
@@ -1262,7 +1294,7 @@
    {
     "id": "rule",
     "area": "users",
-    "text": "Members of the group {team} may run \"systemctl restart {feed}-feed.service\" as root without a password, and nothing else as root. A rule for this exists, but it has no effect.",
+    "text": "A sudo rule for the group {team} exists, but it has no effect. It should let every member run \"systemctl restart {feed}-feed.service\" as root without typing a password. Make it work, and give the group no other rights as root.",
     "checks": [
      "rule-1",
      "rule-2",
@@ -1297,7 +1329,7 @@
    {
     "id": "nightly",
     "area": "deploy",
-    "text": "systemd must start {feed}-feed.service every day at {at}. If servera was off at that time, the service must be started soon after the next start of servera.",
+    "text": "Nobody should have to start {feed}-feed.service by hand. Let systemd do it every day at {at}. When servera is switched off at {at}, that day's start must be made up for as soon as servera is running again.",
     "checks": [
      "nightly-1"
     ],
@@ -1355,7 +1387,7 @@
     "solution": [
      "echo {watch} | sudo tee -a /etc/at.allow",
      "sudo systemctl enable --now atd",
-     "sudo -u {watch} at -f /usr/local/bin/gauge-report {once}"
+     "sudo -iu {watch} at -f /usr/local/bin/gauge-report {once}"
     ],
     "lessons": [
      "rhcsa-scheduling"
@@ -1417,13 +1449,15 @@
    {
     "id": "package",
     "area": "software",
-    "text": "Install the package named {hidden}. dnf does not find it at the moment, although its repositories are set up and in order. dnf must go on checking the signatures of packages.",
+    "text": "Install the package named {hidden}. dnf does not find it at the moment, although its repositories are set up and in order. dnf must go on checking the signatures of packages, and it must go on refusing to install wget.",
     "checks": [
      "package-1",
-     "package-2"
+     "package-2",
+     "package-3"
     ],
     "solution": [
-     "sudo sed -i '/^excludepkgs/d' /etc/dnf/dnf.conf",
+     "grep excludepkgs /etc/dnf/dnf.conf",
+     "sudo sed -i 's/^excludepkgs=.*/excludepkgs=wget*/' /etc/dnf/dnf.conf",
      "sudo dnf install -y {hidden}"
     ],
     "lessons": [

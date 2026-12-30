@@ -9,6 +9,36 @@
         "printf '#!/bin/bash\\n[ -n \"$1\" ] || exit 1\\nn=$(basename \"$1\")\\necho \"$n: small\"\\n' | sudo tee /usr/local/bin/sizecheck",
         "sudo chmod 755 /usr/local/bin/sizecheck"
       ]
+    },
+    {
+      "name": "no quotes",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then exit 1; fi\\nfor f in $@; do\\n  n=$(basename $f)\\n  if [ ! -f $f ]; then echo \"$n: missing\"\\n  elif [ $(stat -Lc %%s $f) -gt 1024 ]; then echo \"$n: large\"\\n  else echo \"$n: small\"\\n  fi\\ndone\\n' | sudo tee /usr/local/bin/sizecheck",
+        "sudo chmod 755 /usr/local/bin/sizecheck"
+      ]
+    },
+    {
+      "name": "1024 counted as large",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then exit 1; fi\\nfor f in \"$@\"; do\\n  n=$(basename \"$f\")\\n  if [ ! -f \"$f\" ]; then echo \"$n: missing\"\\n  elif [ $(stat -Lc %%s \"$f\") -ge 1024 ]; then echo \"$n: large\"\\n  else echo \"$n: small\"\\n  fi\\ndone\\n' | sudo tee /usr/local/bin/sizecheck",
+        "sudo chmod 755 /usr/local/bin/sizecheck"
+      ]
+    },
+    {
+      "name": "the size of the link itself",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then exit 1; fi\\nfor f in \"$@\"; do\\n  n=$(basename \"$f\")\\n  if [ ! -f \"$f\" ]; then echo \"$n: missing\"\\n  elif [ $(stat -c %%s \"$f\") -gt 1024 ]; then echo \"$n: large\"\\n  else echo \"$n: small\"\\n  fi\\ndone\\n' | sudo tee /usr/local/bin/sizecheck",
+        "sudo chmod +x /usr/local/bin/sizecheck"
+      ]
     }
   ],
   "fix": [
@@ -16,6 +46,13 @@
       "name": "find and wc",
       "run": [
         "printf '#!/bin/bash\\n[ \"$#\" -gt 0 ] || { echo usage >&2; exit 1; }\\nfor f in \"$@\"; do\\n  n=${f##*/}\\n  if [ -e \"$f\" ]; then\\n    s=$(wc -c < \"$f\")\\n    if (( s > 1024 )); then echo \"$n: large\"; else echo \"$n: small\"; fi\\n  else\\n    echo \"$n: missing\"\\n  fi\\ndone\\n' | sudo tee /usr/local/bin/sizecheck",
+        "sudo chmod 755 /usr/local/bin/sizecheck"
+      ]
+    },
+    {
+      "name": "the last test decides the status",
+      "run": [
+        "printf '#!/bin/bash\\n[ $# -gt 0 ] || exit 1\\nfor f in \"$@\"; do\\n  n=$(basename \"$f\")\\n  [ -f \"$f\" ] || echo \"$n: missing\"\\n  [ -f \"$f\" ] && [ $(stat -Lc %%s \"$f\") -le 1024 ] && echo \"$n: small\"\\n  [ -f \"$f\" ] && [ $(stat -Lc %%s \"$f\") -gt 1024 ] && echo \"$n: large\"\\ndone\\n' | sudo tee /usr/local/bin/sizecheck",
         "sudo chmod 755 /usr/local/bin/sizecheck"
       ]
     }

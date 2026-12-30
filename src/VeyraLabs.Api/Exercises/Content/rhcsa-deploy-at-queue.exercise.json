@@ -111,5 +111,6 @@
   "solution": [
     "sudo atrm $(sudo atq | awk '{print $1}')",
     "echo /usr/local/bin/{new} | sudo -u {user} at 02:15"
-  ]
+  ],
+  "answerNote": "`atrm` takes the number of a job, and `sudo atq` shows it. The first line here removes every job in the queue. That is safe here, with only one. On a server with more jobs, give atrm the number of the one to remove."
 }

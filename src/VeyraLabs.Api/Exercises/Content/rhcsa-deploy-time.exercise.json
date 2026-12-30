@@ -16,7 +16,7 @@
     "time",
     "chrony"
   ],
-  "ticket": "servera must take its time from {server} and from no other time server, and its time zone must be {zone}. Both must still be true after a restart.",
+  "ticket": "servera must take its time from {server} and from no other time server, and its time zone must be {zone}. Both must still be true after a restart. The lab may not reach that time server, so only the settings are graded.",
   "variables": {
     "server": [
       "time.example.com",

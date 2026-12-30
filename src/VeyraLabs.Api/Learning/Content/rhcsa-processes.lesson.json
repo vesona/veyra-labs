@@ -15,7 +15,7 @@
       "title": "Seeing what runs",
       "text": [
         "A **process** is a running program with a number, the **PID**. `ps aux` lists all of them once. `ps -eo pid,user,ni,%cpu,%mem,comm` picks columns, and `--sort=-%cpu` or `--sort=-%mem` puts the hungriest first (the minus means descending).",
-        "`top` shows the same live. Inside it, `P` sorts by CPU, `M` by memory, `k` kills, `r` changes the priority (the nice value, explained below) and `q` quits. `pgrep -u NAME -l` or `pgrep -l PATTERN` finds PIDs by user or name.",
+        "`top` is live: its `%CPU` is the use right now, while `ps` gives the average since the process started. Inside `top`, `P` sorts by CPU, `M` by memory, `k` kills, `r` changes the priority (the nice value, explained below) and `q` quits. `pgrep -u NAME -l` or `pgrep -l PATTERN` finds PIDs by user or name.",
         "`pgrep` looks at the short process name only, and that name holds 15 characters. A script may run under the name of the program that reads it, such as `bash` or `python3`. `-f` searches the whole command line instead, and `-a` prints it. `pkill` accepts `-f` and `-u NAME` too."
       ],
       "walk": [
@@ -26,7 +26,7 @@
         },
         {
           "command": "ps aux --sort=-%mem | head -3",
-          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         133  0.1  0.2 127388 42000 ?        Ssl  17:31   0:00 /usr/bin/python3 -sP /usr/sbin/firewalld --nofork --nopid\nroot         200  0.1  0.1 256620 27988 ?        Ssl  17:31   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P",
+          "output": "USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\nroot         133  0.1  0.7 127388 42000 ?        Ssl  17:31   0:00 /usr/bin/python3 -sP /usr/sbin/firewalld --nofork --nopid\nroot         200  0.1  0.4 256620 27988 ?        Ssl  17:31   0:00 /usr/bin/python3 -Es /usr/sbin/tuned -l -P",
           "note": "Sorted by memory. `RSS` is the memory really in use, in KiB."
         },
         {
@@ -37,7 +37,7 @@
         {
           "command": "pgrep -af collect",
           "output": "7743 sudo -u student python3 /home/student/collect.py\n7754 python3 /home/student/collect.py",
-          "note": "Two matches: the script, and the `sudo` that started it. Read the list before you send a signal."
+          "note": "The script, and the `sudo` that started it. In a terminal you see two `sudo` lines. Read the list before you send a signal."
         }
       ]
     },
@@ -58,9 +58,10 @@
     {
       "title": "Stopping processes",
       "text": [
-        "`kill PID` sends a **signal**, a short message to a process. The default is `TERM` (15), which asks it to stop and lets it tidy up. `kill -9` (`KILL`) ends it at once and cannot be caught, so use it only when `TERM` fails. `HUP` (1) often means reread your settings. `STOP` pauses and `CONT` resumes. `kill -l` lists them. `USR1` and `USR2` have no fixed meaning: each program decides what they do, and its manual or its first lines say so.",
+        "`kill PID` sends a **signal**, a short message to a process. The default is `TERM` (15), which asks it to stop and lets it tidy up. Programs that it started may go on. `kill -9` (`KILL`) ends it at once and cannot be caught, so use it only when `TERM` fails.",
+        "`HUP` (1) often means reread your settings. `STOP` pauses and `CONT` resumes; a paused process obeys `TERM` only after `CONT`. `USR1` and `USR2` mean what the program's manual or first lines say. A program that is not prepared for them, or for `HUP`, is ended. `kill -l` lists all signals.",
         "`pkill NAME` and `killall NAME` signal by name; another signal goes in front, as in `pkill -HUP NAME`. Check with `pgrep -l` first, because a short pattern can match more than you meant. A service should be stopped with `systemctl stop`, or systemd may start it again.",
-        "If a process is back after a restart, something starts it. Look in two places: a service (`systemctl status PID` names the unit) and a user's scheduled jobs (`sudo crontab -u NAME -l`, where `@reboot` means at every start). `sudo crontab -u NAME -e` edits them; remove only the line in question. Scheduling has its own lesson later."
+        "If a process is back after a restart, something starts it. Look in three places: a service (`systemctl status PID` names the unit), a user's scheduled jobs (`sudo crontab -u NAME -l`, where `@reboot` means at every start) and those of the system (`/etc/crontab` and `/etc/cron.d`). `sudo crontab -u NAME -e` edits the jobs of a user; remove only the line in question. Scheduling has its own lesson later."
       ],
       "walk": [
         {
@@ -78,8 +79,8 @@
     {
       "title": "nice and renice",
       "text": [
-        "The **nice value** tells the scheduler how willing a process is to give way, from `-20` (highest priority) to `19` (lowest). The default is 0. It matters only when processes compete for CPU.",
-        "`nice -n 10 COMMAND` starts a program with that value. `renice -n 5 -p PID` changes a running one, and `renice -n 5 -u NAME` all of a user's. Ordinary users may only raise the number of their own processes. Root can lower it. In `top`, `NI` is the nice value and `PR` is 20 plus it. `ps` counts its `PRI` column in another way, so compare `NI`, which is the same in both. The `PRI` column of `ps` is counted the other way: a nicer process shows a smaller number.",
+        "The **nice value** tells the scheduler how willing a process is to give way, from `-20` (highest priority) to `19` (lowest). The default is 0. It matters only when processes compete for CPU, and it has no effect on another login session (`man 7 sched`).",
+        "`nice -n 10 COMMAND` starts a program with that value. `renice -n 5 -p PID` changes a running one, but not the programs it has already started, and `renice -n 5 -u NAME` changes all of a user's. Ordinary users may only raise the number of their own processes. Root can lower it. In `top`, `NI` is the nice value and `PR` is 20 plus it. `ps` counts its `PRI` column in another way, so compare `NI`, which is the same in both.",
         "A nice value lasts as long as the process. To make it permanent for a service, set `Nice=` in the unit."
       ],
       "walk": [
@@ -103,8 +104,8 @@
     {
       "title": "Other scheduling controls",
       "text": [
-        "`chrt` shows or sets the **scheduling policy**. Normal processes use `SCHED_OTHER`, where nice applies. Real-time policies such as `SCHED_FIFO` and `SCHED_RR` run ahead of normal work, and setting one needs root. `man chrt` and `man nice` give the details.",
-        "A command ending in `&` runs in the background. `jobs` lists your shell's background work, `fg` brings one forward and `bg` resumes a paused one."
+        "`chrt` shows or sets the **scheduling policy**. Normal processes use `SCHED_OTHER`, where nice applies. Real-time policies such as `SCHED_FIFO` and `SCHED_RR` run ahead of normal work, and setting one needs root: `sudo chrt -r -p 10 PID` sets one, `sudo chrt -o -p 0 PID` takes it back. `man chrt` and `man 7 sched` give the details.",
+        "A command ending in `&` runs in the background. `jobs` lists your shell's background work, `fg` brings one forward, Ctrl+Z pauses it and `bg` lets it go on in the background."
       ],
       "walk": [
         {
@@ -156,7 +157,7 @@
       "wrong": [
         "It works because they own the job",
         "It works if they run nice again",
-        "It is refused until the job ends"
+        "It works while the job is paused"
       ],
       "why": "Without extra rights a user can only make their processes nicer."
     },

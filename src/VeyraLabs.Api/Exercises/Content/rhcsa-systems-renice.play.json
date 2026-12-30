@@ -1,0 +1,59 @@
+{
+  "unsafe": [
+    {
+      "name": "started again with the new priority",
+      "fails": [
+        "same"
+      ],
+      "run": [
+        "sudo mkdir -p /etc/systemd/system/{name}.service.d",
+        "printf '[Service]\\nNice={nice}\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl restart {name}",
+        "ps -C {name} -o pid,ni,cmd | sudo tee /root/priority.txt"
+      ]
+    },
+    {
+      "name": "saved before the change",
+      "fails": [
+        "report"
+      ],
+      "run": [
+        "ps -C {name} -o pid,ni,cmd | sudo tee /root/priority.txt",
+        "sudo renice -n {nice} -p $(pgrep {name})"
+      ]
+    },
+    {
+      "name": "no process number",
+      "fails": [
+        "report"
+      ],
+      "run": [
+        "sudo renice -n {nice} -p $(pgrep {name})",
+        "ps -C {name} -o ni,cmd | sudo tee /root/priority.txt"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "what renice says",
+      "run": [
+        "sudo renice -n {nice} -p $(pgrep {name}) | sudo tee /root/priority.txt"
+      ]
+    },
+    {
+      "name": "the niceness first",
+      "run": [
+        "sudo renice -n {nice} -p $(pgrep {name})",
+        "ps -o ni,pid -p $(pgrep {name}) | sudo tee /root/priority.txt"
+      ]
+    },
+    {
+      "name": "the list of top",
+      "run": [
+        "sudo renice {nice} $(systemctl show -P MainPID {name})",
+        "top -b -n 1 -p $(pgrep {name}) | sudo tee /root/priority.txt"
+      ]
+    }
+  ]
+}

@@ -41,8 +41,8 @@ plays it through the app. Add wrong fixes that must be refused to `<id>.play.jso
 - `lessons`: lesson ids to read after a miss, for a task that no lesson lists under `practice`.
 - `approaches`, only for more than one sound fix: `[{ "how": "", "when": "", "solution": [""] }]`. Each is tested.
 - `pitfalls`: `[{ "tried": "", "why": "" }]`. Ways that look right and fall short, shown after the good ones.
-- `ifNotMet`, on a check: shown under it while it fails, also at "Check progress". Say how to see what is wrong, never
-  the answer.
+- `answerNote`, for an RHCSA task whose `solution` alone explains too little: a sentence or two shown below the commands of
+  "Show answer", such as which lines are typed answers. `rhcsa-users-switch.exercise.json` is an example. A task of a mock exam takes one too.
 - `judgment`, for difficulty 4: `[{ "question": "", "best": "", "others": [""], "why": "" }]`. Asked after submitting,
   unscored: order of work, risk, what to tell the user. See `inventory-port-and-firewall.exercise.json`.
 - `interview` and `ticketNote`, for a problem that is about asking: `support-vague-report.exercise.json` is the example,

@@ -15,19 +15,24 @@
       "title": "Reading ls -l",
       "text": [
         "Each file has an **owner**, a **group** and three sets of rights: for the owner (`u`), the group (`g`) and others (`o`). `ls -l` shows them as ten characters. The first is the type (`-` file, `d` folder, `l` link), then three times `rwx`.",
-        "On a file, `r` reads it, `w` changes it, `x` runs it. On a folder, `r` lists the names, `w` creates, deletes and renames entries, and `x` lets you enter and reach what is inside.",
+        "On a file, `r` reads it, `w` changes it, `x` runs it (a script needs `r` too). On a folder, `r` lists the names, `w` creates, deletes and renames entries, and `x` lets you enter and reach what is inside.",
         "Only **one** set applies to you. If you are the owner, the owner set counts, even if the group set is more generous. Otherwise, group membership decides between the group set and others. `ls -ld FOLDER` shows the folder itself."
       ],
       "walk": [
         {
-          "command": "sudo -i\nmkdir -p /srv/demo/archive\ncd /srv/demo\nprintf '#!/bin/bash\\necho hello\\n' > hello.sh\necho 'plan text' > plan.txt",
+          "command": "sudo -i",
           "output": "",
-          "note": "Make a practice folder in a root shell. Then the examples below can be typed as they are."
+          "note": "Open a root shell and stay in it for all examples."
+        },
+        {
+          "command": "mkdir -p /srv/demo/archive\ncd /srv/demo\nprintf '#!/bin/bash\\necho hello\\n' > hello.sh\necho 'plan text' > plan.txt",
+          "output": "",
+          "note": "Make a practice folder. Then the examples below can be typed as they are."
         },
         {
           "command": "ls -l",
           "output": "total 8\ndrwxr-xr-x. 2 root root  6 Dec 29 17:33 archive\n-rw-r--r--. 1 root root 23 Dec 29 17:33 hello.sh\n-rw-r--r--. 1 root root 10 Dec 29 17:33 plan.txt",
-          "note": "A folder and two files. `hello.sh` has no `x` yet. The examples here run in a root shell (`sudo -i`), so that `su NAME` can test as other users without a password."
+          "note": "A folder and two files. `hello.sh` has no `x` yet. From a root shell, `su NAME` can test as other users without a password."
         }
       ]
     },
@@ -73,24 +78,24 @@
         {
           "command": "groupadd garden\nuseradd -G garden ana\nuseradd -G garden ben\nchmod 644 plan.txt",
           "output": "",
-          "note": "In a root shell. If a user or the group exists already, skip that line."
+          "note": "If the group exists already, skip that line. If ana or ben exists, run `usermod -aG garden NAME` instead."
         },
         {
-          "command": "sudo chown ben:garden plan.txt\nsudo chown :ana plan.txt\nls -l plan.txt",
-          "output": "-rw-rw-r--. 1 ben ana 10 Dec 29 17:33 plan.txt",
+          "command": "chown ben:garden plan.txt\nchown :ana plan.txt\nls -l plan.txt",
+          "output": "-rw-r--r--. 1 ben ana 10 Dec 29 17:33 plan.txt",
           "note": "The second command changed only the group."
         },
         {
-          "command": "su ana -c 'chown ben plan.txt'",
+          "command": "su ben -c 'chown ana plan.txt'",
           "output": "chown: changing ownership of 'plan.txt': Operation not permitted",
-          "note": "An ordinary user cannot hand a file to someone else."
+          "note": "Even its owner cannot hand a file to someone else."
         }
       ]
     },
     {
       "title": "Folders: the parts people get wrong",
       "text": [
-        "Reading a file needs `r` on the file **and** `x` on every folder above it. Deleting a file needs `w` and `x` on its folder, not any right on the file.",
+        "Reading a file needs `r` on the file **and** `x` on every folder above it. Creating, renaming or deleting a file needs `w` and `x` on its folder, not any right on the file.",
         "`r` without `x` shows names but nothing can be opened. `x` without `r` lets you open a file whose name you know, but not list the folder."
       ],
       "walk": [
@@ -114,8 +119,8 @@
     {
       "title": "Diagnosing \"Permission denied\"",
       "text": [
-        "Work in this order:",
-        "1. Who is asking? `id NAME` shows the groups.",
+        "Test as that person with `su NAME`, not as root: root reads and writes whatever the bits say. Then work in this order:",
+        "1. Who is asking? `id NAME` shows the groups. A new group counts only after a new login.",
         "2. What does each folder on the way allow? `namei -l PATH` shows them all.",
         "3. Which of the three sets applies to that person?",
         "4. Change the smallest thing: usually one group or one bit. `chmod 777` is not a fix."
@@ -132,7 +137,7 @@
           "note": "ana is in `garden`. The file and `june` allow the group. `reports` does not."
         },
         {
-          "command": "sudo chmod g+x /srv/reports\nsu ana -c 'cat /srv/reports/june/sum.txt'",
+          "command": "chmod g+x /srv/reports\nsu ana -c 'cat /srv/reports/june/sum.txt'",
           "output": "total",
           "note": "One bit on one folder."
         }
@@ -141,7 +146,7 @@
     {
       "title": "When the bits look right",
       "text": [
-        "Sometimes the mode allows it and the answer is still no. `lsattr` shows file **attributes**: `i` (immutable) blocks changes and deletion even for root, and `chattr -i` clears it. A `+` after the mode means an extra access list; `getfacl` shows it. A `.` means an SELinux label, and SELinux can refuse access that the bits allow; the SELinux lessons cover that."
+        "Sometimes the mode allows it and the answer is still no. `lsattr` (`lsattr -d` for a folder) shows file **attributes**: `i` (immutable) blocks changes and deletion even for root, and `chattr -i` clears it. A `+` after the mode means an extra access list; `getfacl` shows it. A `.` means an SELinux label, and SELinux can refuse access that the bits allow; the SELinux lessons cover that."
       ],
       "walk": [
         {
@@ -182,14 +187,14 @@
     },
     {
       "id": "delete",
-      "prompt": "A file is mode 400 and owned by root. It sits in a folder that you can write to and enter. Can you delete it?",
+      "prompt": "A file is mode 400 and owned by root. It sits in your own folder, which has mode 700. Can you delete it?",
       "answer": "Yes, deleting depends on the folder's rights",
       "wrong": [
         "No, a file without w is protected from removal",
         "No, only its owner is able to remove it",
         "Yes, but only after you change its mode"
       ],
-      "why": "Removing a name changes the folder, not the file. `rm` may ask first. The sticky bit changes this rule."
+      "why": "Removing a name changes the folder, not the file. `rm` may ask first. In `/tmp` you could not: with its sticky bit, you must own the file."
     },
     {
       "id": "owner",

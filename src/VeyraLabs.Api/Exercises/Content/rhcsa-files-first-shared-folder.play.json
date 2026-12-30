@@ -1,0 +1,65 @@
+{
+  "fix": [
+    {
+      "name": "the group with its member, the folder in one command",
+      "run": [
+        "sudo groupadd -U student {team}",
+        "sudo install -d -o root -g {team} -m 2770 /srv/{team}"
+      ]
+    },
+    {
+      "name": "letters instead of a number",
+      "run": [
+        "sudo groupadd {team}",
+        "sudo gpasswd -a student {team}",
+        "sudo mkdir /srv/{team}",
+        "sudo chgrp {team} /srv/{team}",
+        "sudo chmod g+rwxs,o= /srv/{team}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "the first group changed instead of one added",
+      "fails": [
+        "own"
+      ],
+      "run": [
+        "sudo groupadd {team}",
+        "sudo usermod -g {team} student",
+        "sudo install -d -o root -g {team} -m 2770 /srv/{team}"
+      ]
+    },
+    {
+      "name": "the other groups lost",
+      "fails": [
+        "groups"
+      ],
+      "run": [
+        "sudo groupadd {team}",
+        "sudo install -d -o root -g {team} -m 2770 /srv/{team}",
+        "sudo usermod -G {team} student"
+      ]
+    },
+    {
+      "name": "members cannot tidy up after each other",
+      "fails": [
+        "folder"
+      ],
+      "run": [
+        "sudo groupadd -U student {team}",
+        "sudo install -d -o root -g {team} -m 3770 /srv/{team}"
+      ]
+    },
+    {
+      "name": "the owner shut out",
+      "fails": [
+        "folder"
+      ],
+      "run": [
+        "sudo groupadd -U student {team}",
+        "sudo install -d -o root -g {team} -m 2070 /srv/{team}"
+      ]
+    }
+  ]
+}

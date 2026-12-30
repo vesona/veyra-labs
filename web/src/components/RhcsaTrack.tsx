@@ -182,7 +182,7 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
         </Block>
       )}
 
-      <Exams list={all.filter(isExam)} sat={sat} open={openAttempt} />
+      <Exams list={all.filter(isExam).sort((a, b) => a.id.localeCompare(b.id))} sat={sat} open={openAttempt} />
     </div>
   )
 }

@@ -14,10 +14,12 @@ public sealed partial class RhcsaVariantTests
     private static readonly ExerciseLibrary Library = new();
 
     // Changes a check does not see: the journal task and mock exam 4 ask for a number, and the program and the time only
-    // say where it is.
+    // say where it is. Mock exam 4 sets a limit for the journal, so a smaller one is right too.
     private static readonly (string, string)[] NotGraded =
     [
-        ("rhcsa-exam-4", "logger"),
+        ("rhcsa-exam-4", "logger"), ("rhcsa-exam-4", "journal"),
+        // What people are told is gone with the plan when the server restarts.
+        ("rhcsa-systems-planned-restart", "message"),
         ("rhcsa-systems-journal-window", "name"), ("rhcsa-systems-journal-window", "from|to|at"),
     ];
 

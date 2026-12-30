@@ -34,6 +34,18 @@
         "sudo chown {user}:{team} /srv/{team}/{plan} /srv/{team}/{tool}",
         "sudo chmod 777 /srv/{team}/{plan} /srv/{team}/{tool}"
       ]
+    },
+    {
+      "name": "the folder closed too",
+      "fails": [
+        "plan",
+        "tool"
+      ],
+      "run": [
+        "sudo chown -R {user}:{team} /srv/{team}",
+        "sudo chmod -R {planmode} /srv/{team}",
+        "sudo chmod {toolmode} /srv/{team}/{tool}"
+      ]
     }
   ]
 }

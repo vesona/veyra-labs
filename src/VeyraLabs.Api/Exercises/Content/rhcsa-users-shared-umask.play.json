@@ -1,0 +1,53 @@
+{
+  "fix": [
+    {
+      "name": "the default in login.defs",
+      "run": [
+        "sudo sed -i 's/^UMASK.*/UMASK {mask}/' /etc/login.defs"
+      ]
+    },
+    {
+      "name": "in the file that every .bashrc reads",
+      "run": [
+        "echo 'umask {mask}' | sudo tee -a /etc/bashrc"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "a file that only root can read",
+      "fails": [
+        "omar",
+        "student",
+        "later",
+        "plain"
+      ],
+      "run": [
+        "umask 077",
+        "echo 'umask {mask}' | sudo tee /etc/profile.d/umask.sh"
+      ]
+    },
+    {
+      "name": "only for logins",
+      "fails": [
+        "plain"
+      ],
+      "run": [
+        "echo 'umask {mask}' | sudo tee -a /etc/profile"
+      ]
+    },
+    {
+      "name": "a name that no shell reads",
+      "fails": [
+        "omar",
+        "student",
+        "root",
+        "later",
+        "plain"
+      ],
+      "run": [
+        "echo 'umask {mask}' | sudo tee /etc/profile.d/umask"
+      ]
+    }
+  ]
+}

@@ -9,6 +9,26 @@
         "sudo pkill -f {name}",
         "echo {name} | sudo tee /root/memory.txt"
       ]
+    },
+    {
+      "name": "the wrong name",
+      "fails": [
+        "named"
+      ],
+      "run": [
+        "sudo systemctl disable --now {name}",
+        "echo {busy} | sudo tee /root/memory.txt"
+      ]
+    },
+    {
+      "name": "a line of the process list",
+      "fails": [
+        "named"
+      ],
+      "run": [
+        "ps aux --sort=-%mem | grep {name} | head -1 | sudo tee /root/memory.txt",
+        "sudo systemctl disable --now {name}"
+      ]
     }
   ],
   "fix": [
@@ -18,6 +38,15 @@
         "sudo systemctl stop {name}",
         "sudo systemctl disable {name}",
         "echo {name} | sudo tee /root/memory.txt"
+      ]
+    },
+    {
+      "name": "the unit file removed",
+      "run": [
+        "ps -eo args --sort=-%mem | grep -m1 -o '/usr/local/bin/.*' | sudo tee /root/memory.txt",
+        "sudo systemctl disable --now {name}",
+        "sudo rm /etc/systemd/system/{name}.service",
+        "sudo systemctl daemon-reload"
       ]
     }
   ]

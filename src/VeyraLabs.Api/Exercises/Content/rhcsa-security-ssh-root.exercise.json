@@ -66,5 +66,6 @@
     "sudo sshd -t",
     "sudo systemctl reload sshd",
     "exit"
-  ]
+  ],
+  "answerNote": "The lines yes and student are not commands. They are your answers: yes when ssh asks whether to trust serverb, and student when it asks for the password. The commands after that run on serverb, until exit."
 }

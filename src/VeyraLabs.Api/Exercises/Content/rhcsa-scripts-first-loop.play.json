@@ -6,6 +6,13 @@
         "printf '#!/bin/bash\\nwhile [ $# -gt 0 ]; do\\n  echo \"{word} $1\"\\n  shift\\ndone\\n' | sudo tee /usr/local/bin/{script}",
         "sudo chmod 755 /usr/local/bin/{script}"
       ]
+    },
+    {
+      "name": "for without a list",
+      "run": [
+        "printf '#!/bin/bash\\nfor name; do echo \"{word} $name\"; done\\n' | sudo tee /usr/local/bin/{script}",
+        "sudo chmod 755 /usr/local/bin/{script}"
+      ]
     }
   ],
   "unsafe": [
@@ -27,6 +34,36 @@
       ],
       "run": [
         "printf '#!/bin/bash\\nfor name in \"$@\"; do\\n  echo \"{word} $name\"\\ndone\\n' | sudo tee /usr/local/bin/{script}"
+      ]
+    },
+    {
+      "name": "no first line",
+      "fails": [
+        "first-line"
+      ],
+      "run": [
+        "printf 'for name in \"$@\"; do\\n  echo \"{word} $name\"\\ndone\\n' | sudo tee /usr/local/bin/{script}",
+        "sudo chmod 755 /usr/local/bin/{script}"
+      ]
+    },
+    {
+      "name": "names split at their spaces",
+      "fails": [
+        "many"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\nfor name in $@; do echo \"{word} $name\"; done\\n' | sudo tee /usr/local/bin/{script}",
+        "sudo chmod 755 /usr/local/bin/{script}"
+      ]
+    },
+    {
+      "name": "four names and no more",
+      "fails": [
+        "many"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\nfor name in \"$1\" \"$2\" \"$3\" \"$4\"; do\\n  if [ -n \"$name\" ]; then echo \"{word} $name\"; fi\\ndone\\n' | sudo tee /usr/local/bin/{script}",
+        "sudo chmod 755 /usr/local/bin/{script}"
       ]
     }
   ]

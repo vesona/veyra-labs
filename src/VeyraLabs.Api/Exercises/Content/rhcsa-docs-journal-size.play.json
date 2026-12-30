@@ -28,9 +28,47 @@
       "run": [
         "sudo mkdir -p /etc/systemd/journald.conf.d",
         "printf '[Journal]\\nSystemMaxUse=100M\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf"
-      ],
+      ]
+    },
+    {
+      "name": "under a heading that does not exist",
       "fails": [
         "limit"
+      ],
+      "run": [
+        "sudo mkdir -p /etc/systemd/journald.conf.d",
+        "printf '[Journald]\\nSystemMaxUse={mib}M\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf",
+        "sudo systemctl restart systemd-journald"
+      ]
+    },
+    {
+      "name": "overruled by a later file",
+      "fails": [
+        "limit"
+      ],
+      "run": [
+        "sudo mkdir -p /etc/systemd/journald.conf.d",
+        "printf '[Journal]\\nSystemMaxUse={mib}M\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf",
+        "printf '[Journal]\\nSystemMaxUse=1G\\n' | sudo tee /etc/systemd/journald.conf.d/zz-local.conf",
+        "sudo systemctl restart systemd-journald"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "written with blanks",
+      "run": [
+        "sudo mkdir -p /etc/systemd/journald.conf.d",
+        "printf '[Journal]\\n  SystemMaxUse = {mib} M\\n' | sudo tee /etc/systemd/journald.conf.d/size.conf",
+        "sudo systemctl restart systemd-journald"
+      ]
+    },
+    {
+      "name": "in a copy of the main file",
+      "run": [
+        "sudo cp /usr/lib/systemd/journald.conf /etc/systemd/journald.conf",
+        "sudo sed -i 's/^#SystemMaxUse=.*/SystemMaxUse={mib}M/' /etc/systemd/journald.conf",
+        "sudo systemctl restart systemd-journald"
       ]
     }
   ]

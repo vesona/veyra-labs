@@ -16,7 +16,7 @@
     "processes",
     "priority"
   ],
-  "ticket": "{name} is in the middle of a long run and must not be restarted. Lower its priority to a niceness of {nice} now. Then save the output of a command that shows the new niceness of that process to /root/priority.txt.",
+  "ticket": "{name} is in the middle of a long run and must not be restarted. Lower its priority to a niceness of {nice} now. Then save the output of a command that shows the process number and the new niceness of {name} to /root/priority.txt.",
   "variables": {
     "name": [
       "night-audit",
@@ -34,7 +34,7 @@
       "op": "rhcsa_system_program",
       "args": {
         "name": "{name}",
-        "kind": "cpu"
+        "kind": "cpu", "notes": "yes"
       }
     }
   ],
@@ -42,12 +42,22 @@
     {
       "id": "report",
       "type": "rhcsa_system_nice_report",
-      "label": "/root/priority.txt shows {name} at niceness {nice}", "ifNotMet": "`cat` the file. It must show the process of the program in the ticket with its niceness column, so compare the number with the ticket.",
+      "label": "/root/priority.txt shows {name} at niceness {nice}", "ifNotMet": "Read the file with `sudo cat`. It must show the process number and the niceness of {name}, as it runs now.",
       "args": {
         "path": "/root/priority.txt",
         "name": "{name}",
         "nice": "{nice}"
       }
+    },
+    {
+      "id": "same",
+      "type": "rhcsa_system_not_restarted",
+      "label": "{name} was not restarted",
+      "ifNotMet": "The program was started again, which the ticket rules out. A new process does not carry on where the old one was. Start the task again to have another go.",
+      "args": {
+        "name": "{name}"
+      },
+      "collateral": true
     }
   ],
   "learningObjectives": [
@@ -63,8 +73,8 @@
   "rootCause": "The job ran at the normal priority and competed with everything else.",
   "takeaways": [
     "`renice -n VALUE -p PID` sets the niceness to that value.",
-    "`ps -o pid,ni,cmd` shows it.",
-    "Prove it: how do you know the process you changed is still the same one? `ps -o pid,ni,lstart,cmd -p` with its number, then `cat /root/priority.txt`."
+    "`ps -o pid,ni,cmd -p PID` shows it. Without `-p`, `ps` lists only what runs in your own terminal.",
+    "Prove it: how do you know the process you changed is still the same one? `ps -o pid,ni,lstart,cmd -p` with its number, then `sudo cat /root/priority.txt`."
   ],
   "cause": "The job ran with the same priority as everything else",
   "causeOthers": [

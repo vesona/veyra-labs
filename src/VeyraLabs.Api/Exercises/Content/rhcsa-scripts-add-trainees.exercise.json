@@ -18,7 +18,7 @@
     "conditions"
   ],
   "lessons": ["rhcsa-script-loops", "rhcsa-script-basics", "rhcsa-groups"],
-  "ticket": "Write the script /usr/local/bin/add-trainees and make it executable. It is given a file with one user name per line. It creates every account that does not exist yet and makes each listed user a member of the group trainees, which already exists. Running it again with the same file must succeed. Run with no argument, it must exit with a status other than 0.",
+  "ticket": "Write the script /usr/local/bin/add-trainees and make it executable. It is given a file with one user name per line. It creates every account that does not exist yet and adds each listed user to the group trainees, which already exists. The users keep their other groups. Running it again with the same file must succeed. Run with no argument, it must exit with a status other than 0. Run it as `sudo /usr/local/bin/add-trainees`: sudo does not look in /usr/local/bin.",
   "operations": [
     {
       "op": "rhcsa_accounts_group",
@@ -32,7 +32,7 @@
       "id": "script",
       "type": "rhcsa_depth_script_accounts",
       "label": "add-trainees creates the listed accounts, also a second time",
-      "ifNotMet": "Try the script with a list of two new names, then once more with the same list, and then without a list. `echo $?` shows the status each time, and `id` the groups of a user.",
+      "ifNotMet": "Try the script with a list of one user that exists, in another group, and one new name. Then run it once more with the same list, and then without a list. `echo $?` shows the status each time, and `id` the groups of a user.",
       "args": {
         "path": "/usr/local/bin/add-trainees"
       }
@@ -46,11 +46,12 @@
     "The list is different each time, so the script reads it.",
     "Check the argument, loop over the lines, ask whether each account exists, and add the group without removing others.",
     "`for name in $(cat \"$1\")` walks the list, `id NAME` fails for a missing account, and `usermod -aG` adds a group.",
-    "[ -f \"$1\" ] || exit 1; for u in $(cat \"$1\"); do id \"$u\" &>/dev/null || useradd \"$u\"; usermod -aG trainees \"$u\"; done"
+    "In the file: [ -f \"$1\" ] || exit 1; for u in $(cat \"$1\"); do id \"$u\" &>/dev/null || useradd \"$u\"; usermod -aG trainees \"$u\"; done"
   ],
   "rootCause": "Creating accounts one by one does not scale.",
   "takeaways": [
     "`useradd` fails if the account exists, so ask first.",
+    "`usermod -G` without `-a` takes the user out of all other groups.",
     "Run your own test list twice before you call it done.",
     "Prove it: how do you know the accounts are right? id for each name in your test list."
   ],

@@ -15,16 +15,16 @@
       "title": "What umask does", "figure": "umask",
       "text": [
         "Programs ask for a mode when they create something: usually `666` for a file and `777` for a folder. The **umask** is the set of bits that gets removed from that. It takes away and never adds, so a new plain file is not executable whatever the umask.",
-        "With `022`, files become `644` and folders `755`. With `027`, `640` and `750`. With `077`, `600` and `700`. Think of it bit by bit: remove what the mask names. It is not arithmetic, so `666` with mask `027` is `640`, not `639`.",
+        "With `022`, files become `644` and folders `755`. With `027`, `640` and `750`. With `077`, `600` and `700`. Think of it bit by bit: remove what the mask names. So `666` with mask `027` is `640`, not `639`. To find a mask, take the wanted folder mode from `777`: `750` needs `027`.",
         "Mask `027` on a new file: the owner's `rw-` loses nothing, the group's `rw-` loses `w`, and others lose everything. What is left is `rw-r-----`, or `640`.",
-        "`umask` prints the value (four digits, the first is for special bits) and `umask -S` shows it as what stays allowed.",
+        "`umask` prints the value with a leading zero (`0027` is `027`), and `umask -S` shows it as what stays allowed.",
         "The examples use `ana` and `ben` from the permissions lesson. `sudo useradd ana` makes a user if you do not have one."
       ],
       "walk": [
         {
           "command": "su - ana -c 'umask; umask -S'",
           "output": "0022\nu=rwx,g=rx,o=rx",
-          "note": "The Rocky default."
+          "note": "The Rocky default. Run in a root shell (`sudo -i`)."
         },
         {
           "command": "su - ana",
@@ -38,8 +38,8 @@
         },
         {
           "command": "rm -r a d\numask 002\ntouch a; mkdir d\nls -ld a d",
-          "output": "-rw-rw-r--. 1 ana ana 0 Dec 29 17:33 b\ndrwxrwxr-x. 2 ana ana 6 Dec 29 17:33 e",
-          "note": "A mask changes new files, so the old ones are removed first. Group members can now write."
+          "output": "-rw-rw-r--. 1 ana ana 0 Dec 29 17:33 a\ndrwxrwxr-x. 2 ana ana 6 Dec 29 17:33 d",
+          "note": "A mask changes new files, so the old ones are removed first. The group (`ana`, not `garden`) can now write."
         },
         {
           "command": "exit",
@@ -52,7 +52,7 @@
       "title": "Making it last",
       "text": [
         "`umask 027` typed at a prompt lasts until that shell ends. To keep it, put the line in a file the shell reads.",
-        "For **one user**, add it to their `~/.bashrc` (or `~/.bash_profile`, read at login). For **every user**, create a file such as `/etc/profile.d/umask.sh` containing `umask 027`. A line in the user's own `.bashrc` is read later and wins over the system file."
+        "For **one user**, add it at the end of their `~/.bashrc`; a login reads that too. For **every user**, root too, create a file such as `/etc/profile.d/umask.sh` containing `umask 027`. The name must end in `.sh`, and everyone must be able to read it (`644`). A line in the user's own `.bashrc` is read later and wins over the system file."
       ],
       "walk": [
         {
@@ -64,13 +64,18 @@
           "command": "echo 'umask 007' > /etc/profile.d/zz-umask.sh\nsu - ben -c umask\nsu - ana -c umask",
           "output": "0007\n0027",
           "note": "Everyone gets the system file, except where their own file sets something later."
+        },
+        {
+          "command": "rm -f /etc/profile.d/zz-umask.sh\nsu - ben -c umask",
+          "output": "0022",
+          "note": "Clean up. The system file changes root too: files that root makes with `007` are closed to services and other users."
         }
       ]
     },
     {
       "title": "The system-wide default in login.defs",
       "text": [
-        "At login, a small sign-in helper called `pam_umask` sets the starting umask from the `UMASK` line in `/etc/login.defs`. Changing that line changes the default for later logins. `man pam_umask` and `man login.defs` describe it.",
+        "At login, a small sign-in helper called `pam_umask` sets the starting umask from the `UMASK` line in `/etc/login.defs`. Changing that line changes the default for later logins, unless a shell file sets a umask: that is read later and wins. `man pam_umask` and `man login.defs` describe it.",
         "`useradd` uses `HOME_MODE` for new home folders, and `UMASK` only if `HOME_MODE` is unset. Rocky ships `HOME_MODE 0700`, so home folders stay private whatever you choose for `UMASK`."
       ],
       "walk": [
@@ -80,9 +85,14 @@
           "note": "The shipped values."
         },
         {
-          "command": "sudo useradd dina\nls -ld /home/dina",
+          "command": "sed -i 's/^UMASK.*/UMASK 027/' /etc/login.defs\nsu - ben -c umask",
+          "output": "0027",
+          "note": "Run in a root shell. The next login gets the new mask."
+        },
+        {
+          "command": "useradd dina\nls -ld /home/dina\nsed -i 's/^UMASK.*/UMASK 022/' /etc/login.defs",
           "output": "drwx------. 2 dina dina 62 Dec 29 17:33 /home/dina",
-          "note": "Run while `UMASK` was 027: the home mode still follows `HOME_MODE`."
+          "note": "`UMASK` is 027 here, but the home mode follows `HOME_MODE`. The last line restores the default."
         }
       ]
     },
@@ -90,7 +100,7 @@
       "title": "Verify and watch out",
       "text": [
         "A umask affects only files made **after** it is set. Existing files keep their mode; use `chmod` for those. To check your work, open a fresh login with `su - NAME`, run `umask`, create a file and look at it.",
-        "Services do not read shell files. A service's umask comes from its unit setting `UMask=`. Some programs also ask for a tighter mode than `666`, and copies made with `cp -p` keep the old mode."
+        "Services do not read shell files. A service's umask comes from its unit setting `UMask=`. Some programs ask for a tighter mode than `666`. `cp` starts from the mode of the original, and `cp -p` keeps it whatever the mask."
       ]
     }
   ],
@@ -108,14 +118,14 @@
     },
     {
       "id": "persist",
-      "prompt": "A user must always create files that only they can read, also after a reboot. Where do you put `umask 077`?",
+      "prompt": "In every new login, also after a reboot, a user's new files must be private. Where do you put `umask 077`?",
       "answer": "In that user's ~/.bashrc",
       "wrong": [
         "At that user's prompt once",
         "In the file /etc/fstab",
         "In a root shell before su"
       ],
-      "why": "A command typed at a prompt is gone when the shell ends. The file is read by each new shell."
+      "why": "A command typed at a prompt is gone when the shell ends. The file is read at each login and by each new terminal."
     },
     {
       "id": "old",

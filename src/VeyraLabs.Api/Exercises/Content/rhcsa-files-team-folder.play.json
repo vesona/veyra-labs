@@ -1,0 +1,67 @@
+{
+  "fix": [
+    {
+      "name": "the group with its members, the folder in one command",
+      "run": [
+        "sudo groupadd -U amira,bogdan editors",
+        "sudo install -d -o root -g editors -m 3770 /srv/editors"
+      ]
+    },
+    {
+      "name": "letters instead of a number",
+      "run": [
+        "sudo groupadd editors",
+        "sudo gpasswd -M amira,bogdan editors",
+        "sudo mkdir /srv/editors",
+        "sudo chgrp editors /srv/editors",
+        "sudo chmod g+rwxs,o=,+t /srv/editors"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "no sticky bit",
+      "fails": [
+        "sticky"
+      ],
+      "run": [
+        "sudo groupadd -U amira,bogdan editors",
+        "sudo install -d -o root -g editors -m 2770 /srv/editors"
+      ]
+    },
+    {
+      "name": "no setgid",
+      "fails": [
+        "folder",
+        "works"
+      ],
+      "run": [
+        "sudo groupadd -U amira,bogdan editors",
+        "sudo install -d -o root -g editors -m 1770 /srv/editors"
+      ]
+    },
+    {
+      "name": "others may look in",
+      "fails": [
+        "folder",
+        "works"
+      ],
+      "run": [
+        "sudo groupadd -U amira,bogdan editors",
+        "sudo install -d -o root -g editors -m 3775 /srv/editors"
+      ]
+    },
+    {
+      "name": "their own group replaced",
+      "fails": [
+        "group"
+      ],
+      "run": [
+        "sudo groupadd editors",
+        "sudo usermod -g editors amira",
+        "sudo usermod -g editors bogdan",
+        "sudo install -d -o root -g editors -m 3770 /srv/editors"
+      ]
+    }
+  ]
+}

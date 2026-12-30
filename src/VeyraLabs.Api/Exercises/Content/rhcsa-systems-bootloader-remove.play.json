@@ -8,6 +8,32 @@
       "run": [
         "cat /proc/cmdline"
       ]
+    },
+    {
+      "name": "only in the entries of today",
+      "fails": [
+        "arg"
+      ],
+      "run": [
+        "sudo sh -c \"sed -i 's/ {arg}//' /boot/loader/entries/*.conf\""
+      ]
+    },
+    {
+      "name": "only for the kernel that starts by default",
+      "fails": [
+        "arg"
+      ],
+      "run": [
+        "sudo grubby --update-kernel=DEFAULT --remove-args={arg}"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "by hand, in the entries and for the next kernel",
+      "run": [
+        "sudo sh -c \"sed -i 's/ {arg}//' /boot/loader/entries/*.conf /etc/kernel/cmdline /etc/default/grub\""
+      ]
     }
   ]
 }

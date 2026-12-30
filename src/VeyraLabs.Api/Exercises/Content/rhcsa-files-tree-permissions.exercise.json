@@ -134,6 +134,17 @@
         "text": "first-plan"
       },
       "collateral": true
+    },
+    {
+      "id": "old",
+      "type": "rhcsa_depth_content",
+      "label": "old.txt is unchanged",
+      "ifNotMet": "The text of a file has changed or the file is gone. Only owners and modes were to change.",
+      "args": {
+        "path": "/srv/{tree}/drafts/2026/old.txt",
+        "text": "old-plan"
+      },
+      "collateral": true
     }
   ],
   "learningObjectives": [
@@ -150,13 +161,13 @@
   "takeaways": [
     "`chmod -R` with an x for everything also makes ordinary files executable.",
     "A capital X in `chmod` adds x to folders, and to files that already have an x somewhere.",
-    "Prove it: how do you know no file was missed? `sudo find /srv/<tree> -type` f ! `-perm 640` must print nothing. Do the same for folders."
+    "Prove it: how do you know no file was missed? `sudo find /srv/{tree} -type f ! -perm 640` must print nothing. Do the same for folders."
   ],
   "cause": "Owners and modes were inconsistent",
   "causeOthers": [
     "The disk was read-only",
     "The files were links",
-    "The group was empty"
+    "The group did not exist"
   ],
   "solution": [
     "sudo chown -R {user}:{group} /srv/{tree}",

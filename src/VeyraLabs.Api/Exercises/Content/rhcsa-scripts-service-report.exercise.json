@@ -29,7 +29,7 @@
       "id": "script",
       "type": "rhcsa_depth_script_services",
       "label": "svc-report reports each service and ends with the right status",
-      "ifNotMet": "Try the script on a list with a running service, a stopped one, an empty line and a line that starts with #. `echo $?` shows the status.",
+      "ifNotMet": "Try the script on a list with a running service, one that exists but is stopped, an empty line and a line that starts with #. Whether a service is enabled does not say whether it runs. `echo $?` shows the status.",
       "args": {
         "path": "/usr/local/bin/svc-report"
       }
@@ -43,11 +43,12 @@
     "Read the list line by line, and decide for each line whether it counts.",
     "You need a loop that reads a file, a test for comments, and a variable that remembers whether anything was down.",
     "while `read -r` s; do ... done < \"$1\" reads lines. `systemctl is-active --quiet NAME` answers with its exit status.",
-    "bad=0; while read -r s; do case $s in ''|'#'*) continue;; esac; if systemctl is-active --quiet \"$s\"; then echo \"$s: up\"; else echo \"$s: down\"; bad=1; fi; done < \"$1\"; exit $bad"
+    "In the file: bad=0; while read -r s; do case $s in ''|'#'*) continue;; esac; if systemctl is-active --quiet \"$s\"; then echo \"$s: up\"; else echo \"$s: down\"; bad=1; fi; done < \"$1\"; exit $bad"
   ],
   "rootCause": "The check had to work for any list.",
   "takeaways": [
     "A loop fed by a pipe runs in its own shell, so a variable set inside is lost. Feed it with < file instead.",
+    "`read` answers no at a last line without a line end, although it has read it. `|| [ -n \"$s\" ]` keeps that line.",
     "exit at the end of the script decides the status, whatever the last command did.",
     "Prove it: how do you know the status is right? Run it with a good list and with a bad one, and `echo $?` each time."
   ],
@@ -58,7 +59,7 @@
     "systemctl was missing"
   ],
   "solution": [
-    "printf '#!/bin/bash\\nbad=0\\nwhile read -r s; do\\n  if [ -z \"$s\" ] || [ \"${s:0:1}\" = \"#\" ]; then continue; fi\\n  if systemctl is-active --quiet \"$s\"; then\\n    echo \"$s: up\"\\n  else\\n    echo \"$s: down\"\\n    bad=1\\n  fi\\ndone < \"$1\"\\nexit $bad\\n' | sudo tee /usr/local/bin/svc-report",
+    "printf '#!/bin/bash\\n[ -f \"$1\" ] || exit 1\\nbad=0\\nwhile read -r s || [ -n \"$s\" ]; do\\n  if [ -z \"$s\" ] || [ \"${s:0:1}\" = \"#\" ]; then continue; fi\\n  if systemctl is-active --quiet \"$s\"; then\\n    echo \"$s: up\"\\n  else\\n    echo \"$s: down\"\\n    bad=1\\n  fi\\ndone < \"$1\"\\nexit $bad\\n' | sudo tee /usr/local/bin/svc-report",
     "sudo chmod +x /usr/local/bin/svc-report"
   ]
 }

@@ -362,6 +362,17 @@
   },
   {
    "task": "firewall",
+   "name": "a service nobody asked for stays",
+   "passes": false,
+   "run": [
+    "sudo firewall-cmd --set-default-zone=public",
+    "sudo firewall-cmd --permanent --add-port=5000/tcp",
+    "sudo firewall-cmd --permanent --remove-service=cockpit",
+    "sudo firewall-cmd --reload"
+   ]
+  },
+  {
+   "task": "firewall",
    "name": "the port is open only for now",
    "passes": false,
    "run": [
@@ -659,7 +670,7 @@
     "sudo rm /etc/at.allow",
     "sudo touch /etc/at.deny",
     "sudo systemctl enable --now atd",
-    "sudo -u {watch} at -f /usr/local/bin/gauge-report {once}"
+    "sudo -iu {watch} at -f /usr/local/bin/gauge-report {once}"
    ]
   },
   {
@@ -669,7 +680,7 @@
    "run": [
     "echo {watch} | sudo tee -a /etc/at.allow",
     "sudo systemctl start atd",
-    "sudo -u {watch} at -f /usr/local/bin/gauge-report {once}"
+    "sudo -iu {watch} at -f /usr/local/bin/gauge-report {once}"
    ]
   },
   {
@@ -748,6 +759,15 @@
   },
   {
    "task": "package",
+   "name": "nothing is refused any more",
+   "passes": false,
+   "run": [
+    "sudo sed -i '/^excludepkgs/d' /etc/dnf/dnf.conf",
+    "sudo dnf install -y {hidden}"
+   ]
+  },
+  {
+   "task": "package",
    "name": "the exclusion lifted once",
    "passes": true,
    "run": [
@@ -759,7 +779,7 @@
    "name": "signatures are not checked any more",
    "passes": false,
    "run": [
-    "sudo sed -i 's/^gpgcheck=.*/gpgcheck=0/; /^excludepkgs/d' /etc/dnf/dnf.conf",
+    "sudo sed -i 's/^gpgcheck=.*/gpgcheck=0/; s/^excludepkgs=.*/excludepkgs=wget*/' /etc/dnf/dnf.conf",
     "sudo dnf install -y {hidden}"
    ]
   }

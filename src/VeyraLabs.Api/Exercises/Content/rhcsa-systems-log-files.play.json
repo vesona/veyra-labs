@@ -17,13 +17,40 @@
       "run": [
         "sudo grep refused /var/log/secure | sudo tee /root/refused.txt"
       ]
+    },
+    {
+      "name": "a search that finds itself",
+      "fails": [
+        "other"
+      ],
+      "run": [
+        "sudo grep '{name}.*refused' /var/log/secure",
+        "sudo grep '{name}.*refused' /var/log/secure | sudo tee /root/refused.txt"
+      ]
+    },
+    {
+      "name": "the ticket number alone",
+      "fails": [
+        "line"
+      ],
+      "run": [
+        "echo ticket={code} | sudo tee /root/refused.txt"
+      ]
     }
   ],
   "fix": [
     {
-      "name": "two greps",
+      "name": "from the journal",
       "run": [
-        "sudo grep {name} /var/log/secure | grep refused | sudo tee /root/refused.txt"
+        "sudo journalctl -t {name} -g refused | sudo tee /root/refused.txt"
+      ]
+    },
+    {
+      "name": "in a root shell",
+      "run": [
+        "sudo -i",
+        "grep '{name}.*refused' /var/log/secure > /root/refused.txt",
+        "exit"
       ]
     }
   ]

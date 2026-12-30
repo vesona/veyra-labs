@@ -103,5 +103,6 @@
     "sudo -u {user} mkdir /home/{user}/inbox",
     "sudo -u {user} sh -c 'echo ready > /home/{user}/inbox/note.txt'",
     "sudo -u {user} sh -c 'id > /home/{user}/inbox/id.txt'"
-  ]
+  ],
+  "answerNote": "To switch as the ticket says, run `su - {user}` and type the password. Then the same work needs no sudo: `mkdir inbox`, `echo ready > inbox/note.txt`, `id > inbox/id.txt`, `exit`."
 }

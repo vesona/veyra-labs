@@ -37,13 +37,24 @@
     {
       "id": "groups",
       "type": "rhcsa_accounts_member",
-      "label": "student is still in the groups they had",
+      "label": "student is still in the group wheel",
       "args": {
         "user": "student",
         "group": "wheel"
       },
       "collateral": true,
       "ifNotMet": "`id student` shows every group. `usermod` without its append option replaces the groups student had."
+    },
+    {
+      "id": "own",
+      "type": "rhcsa_accounts_member",
+      "label": "student is still in the group student",
+      "args": {
+        "user": "student",
+        "group": "student"
+      },
+      "collateral": true,
+      "ifNotMet": "`id student` shows every group. `-g` changes the first one, which student already had. An extra group needs another option of `usermod`."
     },
     {
       "id": "folder",
@@ -53,7 +64,8 @@
       "args": {
         "path": "/srv/{team}",
         "group": "{team}",
-        "member": "student"
+        "member": "student",
+        "mode": "2770"
       }
     }
   ],
@@ -71,7 +83,7 @@
   "takeaways": [
     "r is 4, w is 2 and x is 1; add them for each of owner, group and others.",
     "Without `-a`, `usermod -G` replaces every other group.",
-    "Prove it: how do you know the folder works? `ls -ld /srv/{team}`, then `su - student`, make a file there and check its group with `ls -l`."
+    "Prove it: how do you know the folder works? `ls -ld /srv/{team}`, then `sudo su - student`, because a new group counts only after a new login. Make a file there and check its group with `ls -l`."
   ],
   "solution": [
     "sudo groupadd {team}",

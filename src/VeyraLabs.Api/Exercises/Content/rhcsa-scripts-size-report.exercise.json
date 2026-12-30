@@ -29,7 +29,7 @@
       "id": "script",
       "type": "rhcsa_depth_script_args",
       "label": "sizecheck reports each file and fails without one",
-      "ifNotMet": "Try the script on a small file, a large one, one of exactly 1024 bytes and one that is missing, then with nothing. `echo $?` shows the status.",
+      "ifNotMet": "Try the script on a small file, a large one, one of exactly 1024 bytes, one with a space in its name, a link and one that is missing, then with nothing. `echo $?` shows the status.",
       "args": {
         "path": "/usr/local/bin/sizecheck"
       }
@@ -42,10 +42,11 @@
   "hints": [
     "The script has to work for any number of paths.",
     "You need a test for no arguments, a loop over all of them, a test that the file exists, and its size.",
-    "`$#` counts the arguments, \"$@\" is all of them, basename drops the folders and `stat -c %s` gives the size.",
-    "if [ $# -eq 0 ]; then exit 1; fi; for f in \"$@\"; do n=$(basename \"$f\"); if [ ! -f \"$f\" ]; then echo \"$n: missing\"; elif [ $(stat -c %s \"$f\") -gt 1024 ]; then echo \"$n: large\"; else echo \"$n: small\"; fi; done"
+    "`$#` counts the arguments, \"$@\" is all of them, basename drops the folders and `stat -Lc %s` gives the size; for a link, the size of the file it points to.",
+    "In the file: if [ $# -eq 0 ]; then exit 1; fi; for f in \"$@\"; do n=$(basename \"$f\"); if [ ! -f \"$f\" ]; then echo \"$n: missing\"; elif [ $(stat -Lc %s \"$f\") -gt 1024 ]; then echo \"$n: large\"; else echo \"$n: small\"; fi; done"
   ],
   "rootCause": "The job had to be a script that handles any list of files.",
+  "answerNote": "The double percent sign is for `printf` only. In the file it is a single one: `stat -Lc %s`.",
   "takeaways": [
     "Keep \"$@\" and \"$f\" in quotes, or a name with a space breaks.",
     "Test your script with one file of each kind, and with none.",
@@ -58,7 +59,7 @@
     "The PATH was empty"
   ],
   "solution": [
-    "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then exit 1; fi\\nfor f in \"$@\"; do\\n  n=$(basename \"$f\")\\n  if [ ! -f \"$f\" ]; then echo \"$n: missing\"\\n  elif [ $(stat -c %%s \"$f\") -gt 1024 ]; then echo \"$n: large\"\\n  else echo \"$n: small\"\\n  fi\\ndone\\n' | sudo tee /usr/local/bin/sizecheck",
+    "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then exit 1; fi\\nfor f in \"$@\"; do\\n  n=$(basename \"$f\")\\n  if [ ! -f \"$f\" ]; then echo \"$n: missing\"\\n  elif [ $(stat -Lc %%s \"$f\") -gt 1024 ]; then echo \"$n: large\"\\n  else echo \"$n: small\"\\n  fi\\ndone\\n' | sudo tee /usr/local/bin/sizecheck",
     "sudo chmod +x /usr/local/bin/sizecheck"
   ]
 }

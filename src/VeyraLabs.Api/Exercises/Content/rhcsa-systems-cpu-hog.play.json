@@ -1,0 +1,53 @@
+{
+  "unsafe": [
+    {
+      "name": "killed only",
+      "fails": [
+        "off"
+      ],
+      "run": [
+        "sudo pkill -9 {name}",
+        "echo {name} | sudo tee /root/hog.txt"
+      ]
+    },
+    {
+      "name": "a line of the process list",
+      "fails": [
+        "named"
+      ],
+      "run": [
+        "ps -C {name} -o user,pid,%cpu,args --no-headers | sudo tee /root/hog.txt",
+        "sudo systemctl disable --now {name}"
+      ]
+    },
+    {
+      "name": "two names to choose from",
+      "fails": [
+        "named"
+      ],
+      "run": [
+        "sudo systemctl disable --now {name}",
+        "echo 'metrics-agent or {name}' | sudo tee /root/hog.txt"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "one step at a time, named with its folder",
+      "run": [
+        "sudo systemctl stop {name}",
+        "sudo systemctl disable {name}",
+        "echo /usr/local/bin/{name} | sudo tee /root/hog.txt"
+      ]
+    },
+    {
+      "name": "with its boot setting taken out",
+      "run": [
+        "sudo systemctl disable --now {name}",
+        "sudo sed -i '/^\\[Install\\]/,$d' /etc/systemd/system/{name}.service",
+        "sudo systemctl daemon-reload",
+        "echo {name}.service | sudo tee /root/hog.txt"
+      ]
+    }
+  ]
+}

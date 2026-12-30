@@ -16,7 +16,7 @@
     "networking",
     "firewalld"
   ],
-  "ticket": "The web server on port 80 is only for serverb (172.25.250.11). Set the firewall so that serverb can read it and no other address can. It must hold after a restart, and SSH must keep working for everyone.",
+  "ticket": "The web server on port 80 is only for serverb (172.25.250.11). Set the firewall so that serverb can read it and no other address can. It must hold after a restart, and SSH must keep working for everyone. student's password on serverb is student.",
   "operations": [
     {
       "op": "rhcsa_network_web",

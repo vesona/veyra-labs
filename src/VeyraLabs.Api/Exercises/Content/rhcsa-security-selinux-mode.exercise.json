@@ -56,5 +56,6 @@
   "solution": [
     "sudo sed -i 's/^SELINUX=.*/SELINUX={mode}/' /etc/selinux/config",
     "sudo setenforce $(echo {mode} | sed 's/enforcing/1/;s/permissive/0/')"
-  ]
+  ],
+  "answerNote": "By hand you type `sudo setenforce 1` for enforcing or `sudo setenforce 0` for permissive. The second line works the number out from the mode."
 }

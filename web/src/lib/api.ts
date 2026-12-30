@@ -10,7 +10,7 @@ export const statusName: Record<Attempt['status'], string> = { preparing: 'Setti
 /** What a button or question calls this attempt. */
 export const kindName = (a: Attempt) => a.investigation ? 'investigation' : a.project ? 'project' : 'problem'
 
-export type ExamTask = { id: string; area: string; text: string; passed: boolean | null; failed: string[]; solution: string[]; lessons: string[] }
+export type ExamTask = { id: string; area: string; text: string; passed: boolean | null; failed: string[]; solution: string[]; answerNote: string; lessons: { id: string; title: string }[] }
 export type Attempt = {
   /** A timed mock exam: its clock and tasks. */
   exam?: { minutes: number; endsAt: string; tasks: ExamTask[] } | null

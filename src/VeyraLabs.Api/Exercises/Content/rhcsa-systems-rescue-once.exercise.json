@@ -51,6 +51,12 @@
       }
     },
     {
+      "id": "start",
+      "type": "rhcsa_cover_rescue_start",
+      "label": "The server was started in rescue mode from the boot menu",
+      "ifNotMet": "The journal shows no start with a rescue option on the kernel's line. Restart the server and add the option in the boot menu's editor. The menu entry with 0-rescue in its name is a spare boot entry, not rescue mode."
+    },
+    {
       "id": "default",
       "type": "rhcsa_systems_default_target",
       "label": "It still starts into multi-user.target",
@@ -91,7 +97,7 @@
   "rootCause": "Nothing was broken: a line edited in the boot menu counts for one start.",
   "takeaways": [
     "`systemd.unit=` on the kernel line beats the default target, for that start.",
-    "`systemctl isolate rescue.target` goes to the same state without a restart. Use it at the console, because it ends SSH sessions.",
+    "`systemctl isolate rescue.target` goes to the same state without a restart. Use it at the console: the rescue shell opens there, and nobody can sign in over SSH any more.",
     "Prove it: how do you know the next start is a normal one? `systemctl get-default`, and `sudo grubby --info=ALL` shows no systemd.unit."
   ],
   "cause": "One start in rescue mode",
@@ -103,5 +109,6 @@
     "{password}",
     "systemctl list-units --type=target > /root/{file}",
     "exit"
-  ]
+  ],
+  "answerNote": "At the boot menu, press e. On a real server you add `systemd.unit=rescue.target` to the end of the line that starts with linux, and press Ctrl+X. Here you type it on a line of its own, and `boot` starts the server. Rescue mode then asks for the root password."
 }

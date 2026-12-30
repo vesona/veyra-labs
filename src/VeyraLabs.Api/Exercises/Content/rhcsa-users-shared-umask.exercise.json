@@ -16,7 +16,7 @@
     "umask",
     "default settings"
   ],
-  "ticket": "New files on this server must no longer be readable by people outside the owner and the group. Make a umask of {mask} the default for every user who logs in, also for accounts created later, and keep it after a restart.",
+  "ticket": "New files on this server must no longer be readable by people outside the owner and the group. Make a umask of {mask} the default for every user, in a login and for commands and uploads over ssh, also for accounts created later, and keep it after a restart.",
   "operations": [
     {
       "op": "rhcsa_accounts_user",
@@ -31,7 +31,7 @@
       "id": "omar",
       "type": "rhcsa_accounts_umask",
       "label": "omar's login starts with umask 0{mask}",
-      "ifNotMet": "`sudo su - omar -c umask` shows what a new login gets. A line in a user's own file wins over the system file.",
+      "ifNotMet": "`sudo su - omar -c umask` shows what a new login gets. Does root get it but not omar? Then look with `ls -l` whether everyone can read your file. A line in a user's own file also wins over the system file.",
       "args": {
         "user": "omar",
         "value": "0{mask}"
@@ -65,6 +65,17 @@
         "value": "0{mask}"
       },
       "ifNotMet": "Settings in the home folders of today's users do not reach the next one. Look for a place that every login reads."
+    },
+    {
+      "id": "plain",
+      "type": "rhcsa_accounts_umask",
+      "label": "Commands and uploads over ssh get umask 0{mask} too",
+      "args": {
+        "user": "omar",
+        "value": "0{mask}",
+        "shell": "plain"
+      },
+      "ifNotMet": "The last line of `sudo su omar -c 'bash -ic umask'` shows what these get. They start no login shell, and only login shells read `/etc/profile`."
     }
   ],
   "learningObjectives": [
@@ -72,15 +83,15 @@
   ],
   "hints": [
     "A setting for one user will not do: this has to come from a system file.",
-    "Look at `/etc/login.defs`, or at the scripts in `/etc/profile.d` that every login shell reads.",
-    "Either change the UMASK line in `/etc/login.defs` or add a small file in `/etc/profile.d` that runs `umask`.",
-    "echo 'umask {mask}' > /etc/profile.d/umask.sh (with sudo), or set UMASK {mask} in /etc/login.defs."
+    "Look at `/etc/login.defs`, or at the scripts in `/etc/profile.d` that every login and every new terminal reads.",
+    "Either change the UMASK line in `/etc/login.defs` or add a small file in `/etc/profile.d` that runs `umask`. Its name ends in `.sh`, and everyone must be able to read it.",
+    "echo 'umask {mask}' | sudo tee /etc/profile.d/umask.sh, then sudo chmod 644 /etc/profile.d/umask.sh. Or set UMASK {mask} in /etc/login.defs."
   ],
   "rootCause": "The system default `umask` was 022.",
   "takeaways": [
-    "`/etc/profile.d/*.sh` is read by every login shell; UMASK in `login.defs` is the system default.",
-    "Test with `su - user -c umask`.",
-    "Prove it: how do you know new logins and new accounts get it? `su - student -c umask`, and the same as root and as another user."
+    "`/etc/profile.d/*.sh` is read by every login and every new terminal, not by scripts or cron jobs. The user must be allowed to read the file (mode 644). UMASK in `/etc/login.defs` is the system default.",
+    "Test with `sudo su - NAME -c umask`.",
+    "Prove it: how do you know new logins and new accounts get it? `sudo su - student -c umask`, and the same for root and for another user."
   ],
   "cause": "The system default umask was 022",
   "causeOthers": [
@@ -89,7 +100,8 @@
     "The umask was only set for root"
   ],
   "solution": [
-    "echo 'umask {mask}' | sudo tee /etc/profile.d/umask.sh"
+    "echo 'umask {mask}' | sudo tee /etc/profile.d/umask.sh",
+    "sudo chmod 644 /etc/profile.d/umask.sh"
   ],
   "variables": {
     "mask": [

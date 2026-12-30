@@ -73,8 +73,8 @@
   ],
   "rootCause": "Nothing was broken.",
   "takeaways": [
-    "`/etc/default/grub` does nothing until `grub.cfg` is made again.",
-    "Prove it: how do you know the next start uses them? `grubby --info=ALL`, `grep timeout /boot/grub2/grub.cfg`, and `cat /proc/cmdline` after a reboot."
+    "`/etc/default/grub` does nothing until `grub.cfg` is made again. Kernel options are in the boot entries: change those with `grubby`.",
+    "Prove it: how do you know the next start uses them? `sudo grubby --info=ALL`, `sudo grep timeout /boot/grub2/grub.cfg`, and `cat /proc/cmdline` after a reboot."
   ],
   "cause": "Boot loader settings",
   "solution": [

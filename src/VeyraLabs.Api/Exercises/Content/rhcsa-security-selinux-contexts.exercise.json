@@ -72,5 +72,6 @@
   "solution": [
     "echo httpd_sys_content_t > /home/student/folder-type.txt",
     "echo httpd_t > /home/student/process-type.txt"
-  ]
+  ],
+  "answerNote": "To see the two types yourself: `ls -dZ /var/www/html` shows the context of the folder, and `ps -eZ | grep httpd` that of the web server. The type is the third part, the one that ends in _t."
 }

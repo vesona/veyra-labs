@@ -1,0 +1,40 @@
+{
+  "fix": [
+    {
+      "name": "getent, read line by line",
+      "run": [
+        "printf '#!/bin/bash\\nwhile read -r n; do\\n  getent passwd \"$n\" > /dev/null && echo \"$n: present\" || echo \"$n: missing\"\\ndone < \"$1\"\\n' | sudo tee /usr/local/bin/check-users",
+        "sudo chmod 755 /usr/local/bin/check-users"
+      ]
+    },
+    {
+      "name": "the names cut out of the file",
+      "run": [
+        "printf '#!/bin/bash\\nfor n in $(cat \"$1\"); do\\n  if cut -d: -f1 /etc/passwd | grep -qx \"$n\"; then echo \"$n: present\"; else echo \"$n: missing\"; fi\\ndone\\n' | sudo tee /usr/local/bin/check-users",
+        "sudo chmod 755 /usr/local/bin/check-users"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "any word of the file counts",
+      "fails": [
+        "users"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\nfor n in $(cat \"$1\"); do\\n  if grep -qw \"$n\" /etc/passwd; then echo \"$n: present\"; else echo \"$n: missing\"; fi\\ndone\\n' | sudo tee /usr/local/bin/check-users",
+        "sudo chmod 755 /usr/local/bin/check-users"
+      ]
+    },
+    {
+      "name": "the names of the example",
+      "fails": [
+        "users"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\nfor n in $(cat /root/names.txt); do\\n  if id \"$n\" &>/dev/null; then echo \"$n: present\"; else echo \"$n: missing\"; fi\\ndone\\n' | sudo tee /usr/local/bin/check-users",
+        "sudo chmod 755 /usr/local/bin/check-users"
+      ]
+    }
+  ]
+}

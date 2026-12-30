@@ -46,7 +46,7 @@
       "night.txt"
     ]
   },
-  "ticket": "servera has been started again since the {name} job last ran at night. Save the errors that {name} logged during the start before the one that is running now to /root/{file}. No ordinary messages, and no errors from any other start.",
+  "ticket": "servera has been started again since the {name} job last ran at night. Save the errors that {name} logged during the start before the one that is running now to /root/{file}. No ordinary messages, and no errors from any other start. The start that is meant stays the same if you restart servera yourself.",
   "operations": [
     {
       "op": "rhcsa_system_errors",
@@ -69,6 +69,7 @@
       "id": "found",
       "type": "rhcsa_system_file_has",
       "label": "/root/{file} holds the error from the start before this one",
+      "ifNotMet": "`journalctl --list-boots` numbers the starts. Every restart moves the numbers on by one, so look again which one you need.",
       "args": {
         "path": "/root/{file}",
         "text": "{last}"
@@ -78,6 +79,7 @@
       "id": "now",
       "type": "rhcsa_system_file_lacks",
       "label": "/root/{file} leaves out the error from the start that is running now",
+      "ifNotMet": "`journalctl --list-boots` numbers the starts. Every restart moves the numbers on by one, so look again which one you need.",
       "args": {
         "path": "/root/{file}",
         "text": "{now}"
@@ -98,7 +100,7 @@
       "label": "/root/{file} leaves out the ordinary messages",
       "args": {
         "path": "/root/{file}",
-        "text": "finished"
+        "text": "starting,connected,finished"
       }
     }
   ],

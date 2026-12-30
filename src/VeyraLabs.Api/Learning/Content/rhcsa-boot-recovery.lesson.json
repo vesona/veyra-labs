@@ -16,8 +16,8 @@
       "text": [
         "**GRUB** is the boot loader: the small program that loads the kernel. You need the machine's console (the screen and keyboard, or the virtual machine window). SSH is not running yet.",
         "Restart the machine. At its own screen you may type `systemctl reboot` without `sudo`, and `Ctrl+Alt+Del` works even when nobody can sign in. When the menu appears, press an arrow key to stop the countdown. Highlight the normal entry and press `e`.",
-        "Find the line that starts with `linux`. It is long and may wrap over two screen lines. Move to it and press `Ctrl+e` to jump to its end. Type what you want to add, then press `Ctrl+x` to boot. The edit is used once and not saved.",
-        "Kernel messages and the shell go to the last `console=` on that line. If it names a serial port such as `console=ttyS0` and you are watching a screen, also add `console=tty0` after it."
+        "Find the line that starts with `linux`. It is long and may wrap over two screen lines. Move to it and press `Ctrl+e` to jump to its end. Type a space and what you want to add, then press `Ctrl+x` to boot. The edit is used once and not saved.",
+        "Kernel messages go to every `console=` on that line, but the `init=/bin/bash` shell only to the last one. If that is a serial port such as `console=ttyS0` and you are watching a screen, also add `console=tty0` after it."
       ],
       "walk": [
         {
@@ -42,7 +42,7 @@
         {
           "command": "mount -o remount,rw /\npasswd root\ntouch /.autorelabel\nexec /usr/sbin/init",
           "output": "New password: \nRetype new password: \npasswd: password updated successfully",
-          "note": "All four lines together. Nothing shows while you type the password. The messages of the boot that follows are left out here."
+          "note": "Enter each line on its own: `passwd` throws away lines pasted behind it. Nothing shows while you type the password. The boot messages that follow are left out."
         }
       ]
     },
@@ -51,7 +51,7 @@
       "text": [
         "The **initramfs** is a small temporary system in memory that finds and mounts your real disk. `rd.break` stops it just before it hands over.",
         "Choose the entry with `0-rescue` in its name, press `e`, add `rd.break` to the `linux` line and boot. Press Enter at `Press Enter for maintenance`. No password is asked, whether root is locked or not.",
-        "A trap: on the normal entry of an installed system, `rd.break` asks `Give root password for maintenance`, even if root was locked after the installation. That is no help when the password is lost. Use the rescue entry, or `init=/bin/bash`.",
+        "A trap: on the normal entry of an installed system, `rd.break` asks `Give root password for maintenance`. If root was locked during the installation, it says that the root account is locked. Neither helps you. Use the rescue entry, or `init=/bin/bash`.",
         "Your real root filesystem is mounted at `/sysroot`, read-only (`ro`). Remount it, then use `chroot` to treat it as `/` so that `passwd` changes your real system. Then type `touch /.autorelabel`, as in the first method, and `exit` twice."
       ],
       "walk": [
@@ -82,7 +82,7 @@
       "text": [
         "**SELinux** checks a label on each file. In both of these shells SELinux is not loaded, so the new `/etc/shadow` (the password file) is written without its label. After a normal boot, programs are then not allowed to read it, and sign-in fails with `Login incorrect` although the password is right.",
         "The fix is `touch /.autorelabel`, typed before you leave the shell. At the next boot the system sees that file, gives every file its proper label, removes the file and restarts by itself. This takes minutes. Do not interrupt it.",
-        "Then sign in as root with the new password to prove it."
+        "Then sign in as root at the console to prove it. Over SSH, root's password is refused by default."
       ],
       "walk": [
         {
@@ -106,7 +106,7 @@
       "title": "A bad line in /etc/fstab",
       "text": [
         "`/etc/fstab` is the list of disks to attach at every boot. Each line names a disk, often by its **UUID** (a long identifier stored on it), and the folder where its files appear. The lesson \"Disks that are there after a reboot\" explains the lines. For now, know that one bad line can stop the boot, and how to get back in.",
-        "If a filesystem in `/etc/fstab` cannot be mounted, the boot stops in **emergency mode** and asks for the root password. (If you do not know it, reset it first as above.)",
+        "If a filesystem in `/etc/fstab` cannot be mounted, the boot stops in **emergency mode** and asks for the root password. (If you do not know it, or root is locked, boot with `init=/bin/bash` as above and correct the line in that shell, before step 4.)",
         "Check whether `/` can be written with `findmnt /`. If it says `ro`, run `mount -o remount,rw /`. Fix or remove the line, run `systemctl daemon-reload`, check with `findmnt --verify` and `mount -a`, then `systemctl reboot`. `journalctl -xb` shows which mount failed.",
         "Before you remove a line, find out which part of it is wrong. `lsblk -f` shows the filesystems that exist, with their type and UUID. If the disk is there and the line has the wrong UUID or type, correct the line. If the disk is really gone, take the line out or put `#` in front of it."
       ],

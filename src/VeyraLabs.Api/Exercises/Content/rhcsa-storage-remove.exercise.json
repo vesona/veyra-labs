@@ -16,7 +16,7 @@
     "storage",
     "lvm"
   ],
-  "ticket": "The /{where} volume is no longer used. Remove its logical volume, its volume group {gone}, the physical volume and the partition on /dev/vdc, so that the whole disk is free again. /data must keep working. This is graded after a restart, as in the exam.",
+  "ticket": "The /{where} volume is no longer used, and nothing on it is needed. Remove its logical volume, its volume group {gone}, the physical volume and the partition on /dev/vdc, so that the whole disk is free again. /data must keep working. This is graded after a restart, as in the exam.",
   "variables": {
     "gone|oldvol|where|file": [
       "vgold|old|scratch|notes.txt",

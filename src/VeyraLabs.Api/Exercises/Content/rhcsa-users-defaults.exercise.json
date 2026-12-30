@@ -16,7 +16,7 @@
     "password aging",
     "default settings"
   ],
-  "ticket": "From now on, every new account must get these rules: the password lasts at most {max} days, cannot be changed again for {wait}, and users are warned {warn} days before it expires. Every new home folder must also contain a file called SECURITY.txt. Then create the account {who} to prove it works. Existing accounts are not to be changed.",
+  "ticket": "From now on, every new account must get these rules: the password lasts at most {max} days, cannot be changed again for {wait}, and users are warned {warn} days before it expires. Every new home folder must also contain a file called SECURITY.txt; its text is up to you. Then create the account {who} to prove it works. Existing accounts are not to be changed.",
   "variables": {
     "max": [
       "60",

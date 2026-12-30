@@ -8,14 +8,8 @@
   "estimatedMinutes": 150,
   "simulated": true,
   "writingOptional": true,
-  "comingSoon": true,
-  "prerequisites": [
-    "The RHCSA practice tasks"
-  ],
-  "skills": [
-    "storage",
-    "lvm"
-  ],
+  "prerequisites": ["The RHCSA practice tasks"],
+  "skills": ["storage", "lvm"],
   "ticket": "servera was left half finished by someone else, and parts of it are broken. Some tasks depend on others. Everything must still work after the server is restarted.",
   "variables": {
     "diska|diskb": ["vdb|vdc", "vdc|vdb"],
@@ -30,16 +24,19 @@
     "program": ["log-scraper", "old-collect", "gather-stats"],
     "check": ["backup-check", "disk-check", "mail-check"],
     "at|m|h": ["01:40|40|1", "02:20|20|2", "03:10|10|3"],
-    "server": ["time.example.com", "ntp.example.com", "classroom.example.com"],
     "site": ["status", "board", "catalog"],
     "port": ["84", "82", "8282"],
-    "net": ["backup-net", "storage-net", "lab-net"],
     "addr": ["57", "35", "74"],
-    "share": ["projects", "media", "reports"],
     "remoteuser": ["operator1", "backup1", "deploy1"],
-    "account": ["webbackup", "backupweb", "archiver"],
-    "marker": ["web-backup-complete", "webapp-backup-done", "backup-finished"],
-    "leaver": ["olduser", "pvries", "tnolan"]
+    "leaver": ["olduser", "pvries", "tnolan"],
+    "server|second": ["time.example.com|ntp.example.com", "ntp.example.com|classroom.example.com", "classroom.example.com|time.example.com"],
+    "pkga|pkgb": ["unzip|lftp", "dos2unix|whois"],
+    "lineold|linenew": ["line-a|line-b", "old-office|new-office"],
+    "docs|drop": ["manuals|drop", "guides|incoming"],
+    "nick": ["depot", "vault"],
+    "beat|beatevery": ["pulse|20", "heartbeat|30"],
+    "hits": ["hits", "linecount"],
+    "writers": ["editors", "authors"]
   },
   "operations": [
     {
@@ -53,34 +50,6 @@
         "fs": "xfs",
         "folder": "/srv/shared",
         "file": "index.db"
-      }
-    },
-    {
-      "op": "rhcsa_accounts_user",
-      "args": {
-        "name": "{who}",
-        "password": "{password}"
-      }
-    },
-    {
-      "op": "rhcsa_accounts_broken",
-      "args": {
-        "user": "{who}",
-        "password": "{password}"
-      }
-    },
-    {
-      "op": "rhcsa_software_lab",
-      "args": {
-        "at": "/mnt/disc",
-        "baseos": "tree,zsh",
-        "appstream": "wget"
-      }
-    },
-    {
-      "op": "rhcsa_software_broken_repo",
-      "args": {
-        "at": "/mnt/disc"
       }
     },
     {
@@ -134,21 +103,6 @@
       }
     },
     {
-      "op": "rhcsa_network_profile",
-      "args": {
-        "name": "{net}",
-        "device": "enp2s0",
-        "address": "192.168.50.200/24",
-        "autoconnect": "no"
-      }
-    },
-    {
-      "op": "rhcsa_network_export",
-      "args": {
-        "path": "/shares/{share}"
-      }
-    },
-    {
       "op": "rhcsa_network_autofs_installed"
     },
     {
@@ -158,53 +112,302 @@
       }
     },
     {
-      "op": "rhcsa_network_key_setup",
-      "args": {
-        "user": "student",
-        "to": "{remoteuser}"
-      }
-    },
-    {
-      "op": "rhcsa_network_remote_mode",
-      "args": {
-        "user": "{remoteuser}",
-        "path": "/home/{remoteuser}/.ssh/authorized_keys",
-        "mode": "666"
-      }
-    },
-    {
-      "op": "rhcsa_tools_archive"
-    },
-    {
-      "op": "rhcsa_tools_plain"
-    },
-    {
-      "op": "rhcsa_accounts_user",
-      "args": {
-        "name": "reporter",
-        "password": "Slate-Harbor-52"
-      }
-    },
-    {
-      "op": "rhcsa_tools_broken_report"
-    },
-    {
       "op": "rhcsa_systems_target",
       "args": {
         "target": "graphical.target"
       }
     },
     {
-      "op": "rhcsa_tools_redirect"
-    },
-    {
-      "op": "rhcsa_tools_ssh_copy"
-    },
-    {
       "op": "rhcsa_accounts_user",
       "args": {
         "name": "{leaver}",
         "password": "Maple-Ridge-19"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_group",
+      "args": {
+        "name": "{writers}"
+      }
+    },
+    {
+      "op": "rhcsa_accounts_user",
+      "args": {
+        "name": "{who}",
+        "password": "{password}",
+        "groups": "{writers}"
+      }
+    },
+    {
+      "op": "rhcsa_mock_account",
+      "args": {
+        "user": "{who}",
+        "shell": "/bin/bsh",
+        "expire": "1"
+      }
+    },
+    {
+      "op": "rhcsa_mock_folder",
+      "args": {
+        "path": "/home/{who}",
+        "mode": "700"
+      }
+    },
+    {
+      "op": "rhcsa_software_package",
+      "args": {
+        "name": "at",
+        "state": "present"
+      }
+    },
+    {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/shares/{docs}"
+      }
+    },
+    {
+      "op": "rhcsa_network_export",
+      "args": {
+        "path": "/shares/{drop}"
+      }
+    },
+    {
+      "op": "rhcsa_software_lab",
+      "args": {
+        "at": "/mnt/disc",
+        "baseos": "unzip,dos2unix",
+        "appstream": "lftp,whois"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/etc/yum.repos.d/media.repo",
+        "text": "%5Bmedia-base%5D%0Aname=Media+BaseOS%0Abaseurl=file://mnt/disc/BaseOS%0Aenabled=1%0Agpgcheck=1%0Agpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10%0A%0A%5Bmedia-apps%5D%0Aname=Media+AppStream%0Amirrorlist=file:///mnt/disc/AppStream%0Aenabled=1%0Agpgcheck=0%0Agpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/etc/dnf/dnf.conf",
+        "text": "excludepkgs={pkgb}%2A",
+        "append": "yes"
+      }
+    },
+    {
+      "op": "rhcsa_network_profile",
+      "args": {
+        "name": "{linenew}",
+        "device": "enp2s0",
+        "address": "192.168.50.{addr}/24",
+        "autoconnect": "no"
+      }
+    },
+    {
+      "op": "rhcsa_network_profile",
+      "args": {
+        "name": "{lineold}",
+        "device": "enp2s0",
+        "address": "192.168.50.200/24",
+        "up": "yes"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/etc/auto.master.d/files.autofs",
+        "text": "/files+/etc/auto.file"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/etc/auto.files",
+        "text": "{docs}+-ro+serverb:/share/{docs}%0A{drop}+-rw+serverb:/shares/{drop}"
+      }
+    },
+    {
+      "op": "rhcsa_network_remote_sshd",
+      "args": {
+        "key": "DenyUsers",
+        "value": "{remoteuser}",
+        "file": "10-lab"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/usr/local/bin/{beat}",
+        "text": "%23%21/bin/bash%0Adate+%3E%3E+/var/lib/{beat}/{beat}.log",
+        "mode": "755"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/srv/samples/alpha.log",
+        "text": "Error:+no+paper%0Aall+is+well%0Aan+error+again%0AERROR+ERROR"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/srv/samples/beta.log",
+        "text": "all+is+well"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/srv/samples/gamma+ray.log",
+        "text": "one+error+here"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/srv/samples/notes.txt",
+        "text": "error+in+the+notes"
+      }
+    },
+    {
+      "op": "rhcsa_mock_folder",
+      "args": {
+        "path": "/srv/samples/old.log"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/var/lib/veyralab/hits/alpha.log",
+        "text": "Error:+no+paper%0Aall+is+well%0Aan+error+again%0AERROR+ERROR"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/var/lib/veyralab/hits/beta.log",
+        "text": "all+is+well"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/var/lib/veyralab/hits/gamma+ray.log",
+        "text": "one+error+here"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/var/lib/veyralab/hits/notes.txt",
+        "text": "error+in+the+notes"
+      }
+    },
+    {
+      "op": "rhcsa_mock_folder",
+      "args": {
+        "path": "/var/lib/veyralab/hits/old.log"
+      }
+    },
+    {
+      "op": "rhcsa_mock_folder",
+      "args": {
+        "path": "/srv/handbook",
+        "group": "{writers}",
+        "mode": "640"
+      }
+    },
+    {
+      "op": "rhcsa_mock_folder",
+      "args": {
+        "path": "/srv/handbook/chapters",
+        "mode": "750"
+      }
+    },
+    {
+      "op": "rhcsa_mock_folder",
+      "args": {
+        "path": "/srv/handbook/drafts",
+        "group": "{writers}",
+        "mode": "750"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/srv/handbook/index.txt",
+        "text": "Handbook%0A1+One",
+        "mode": "640"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/srv/handbook/chapters/one.txt",
+        "text": "Chapter+one",
+        "group": "{writers}",
+        "mode": "600"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/usr/local/bin/stockcheck",
+        "text": "%23%21/bin/bash%0A%23+Reads+part+numbers+from+standard+input,+one+on+each+line.%0Awhile+read+-r+part%3B+do%0A++if+%5B%5B+%24part+=%7E+%5E%5BA-Z%5D%7B2%7D-%5B0-9%5D%2B%24+%5D%5D%3B+then+echo+%22%24part+is+fine%22%0A++else+echo+%22%24part+is+not+a+part+number%22+%3E%262%3B+fi%0Adone",
+        "mode": "755"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/srv/stock/parts.txt",
+        "text": "AB-1042%0Aab-77%0AKL-9%0AKL-9x%0AM-12%0AZZ-310%0ARS-4b7%0AQT-"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/home/student/parts-bad.txt",
+        "text": "Bad+parts,+last+week:+none",
+        "owner": "student"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "host": "serverb",
+        "path": "/srv/forms/order.txt",
+        "text": "Order+form",
+        "days": "50"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "host": "serverb",
+        "path": "/srv/forms/2026/return.txt",
+        "text": "Return+form",
+        "days": "90"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/srv/plans/budget.txt",
+        "text": "Budget+2027",
+        "owner": "{leaver}",
+        "mode": "640"
+      }
+    },
+    {
+      "op": "rhcsa_mock_file",
+      "args": {
+        "path": "/opt/tools/old+plan.txt",
+        "text": "Old+plan",
+        "owner": "{leaver}",
+        "mode": "600"
       }
     },
     {
@@ -298,6 +501,28 @@
       }
     },
     {
+      "id": "login-2",
+      "type": "rhcsa_mock_access",
+      "label": "{who} can use the home folder",
+      "args": {
+        "user": "{who}",
+        "path": "/home/{who}",
+        "read": "yes",
+        "write": "yes",
+        "enter": "yes"
+      }
+    },
+    {
+      "id": "login-3",
+      "type": "rhcsa_mock_access",
+      "label": "Others cannot look into it",
+      "args": {
+        "user": "student",
+        "path": "/home/{who}",
+        "read": "no"
+      }
+    },
+    {
       "id": "ops-1",
       "type": "rhcsa_accounts_group",
       "label": "{group} has group ID {gid}",
@@ -378,17 +603,17 @@
     {
       "id": "repo-3",
       "type": "rhcsa_software_installed",
-      "label": "tree is installed",
+      "label": "{pkga} is installed",
       "args": {
-        "name": "tree"
+        "name": "{pkga}"
       }
     },
     {
       "id": "repo-4",
       "type": "rhcsa_software_installed",
-      "label": "wget is installed",
+      "label": "{pkgb} is installed",
       "args": {
-        "name": "wget"
+        "name": "{pkgb}"
       }
     },
     {
@@ -422,16 +647,25 @@
     },
     {
       "id": "time-1",
-      "type": "rhcsa_system_chrony",
-      "label": "Time comes from {server}",
+      "type": "rhcsa_mock_time_servers",
+      "label": "Time comes from these two, the first preferred",
       "args": {
-        "server": "{server}"
+        "servers": "{server},{second}",
+        "prefer": "{server}"
       }
     },
     {
       "id": "journal-1",
       "type": "rhcsa_system_journal_persistent",
       "label": "The journal is kept on disk"
+    },
+    {
+      "id": "journal-2",
+      "type": "rhcsa_mock_journal_age",
+      "label": "Entries go after 30 days",
+      "args": {
+        "days": "30"
+      }
     },
     {
       "id": "web-1",
@@ -475,33 +709,52 @@
       }
     },
     {
-      "id": "network-1",
+      "id": "lines-1",
+      "type": "rhcsa_network_connection",
+      "label": "{linenew} is in use on enp2s0",
+      "args": {
+        "device": "enp2s0",
+        "name": "{linenew}"
+      }
+    },
+    {
+      "id": "lines-2",
       "type": "rhcsa_network_address",
-      "label": "enp2s0 has the right address",
+      "label": "enp2s0 has its address",
       "args": {
         "device": "enp2s0",
         "address": "192.168.50.{addr}/24"
       }
     },
     {
-      "id": "network-2",
-      "type": "rhcsa_network_static",
-      "label": "The address is set by hand",
+      "id": "lines-3",
+      "type": "rhcsa_network_dns",
+      "label": "It brings its DNS server",
       "args": {
+        "server": "192.168.50.1",
         "device": "enp2s0"
       }
     },
     {
-      "id": "network-3",
-      "type": "rhcsa_network_search",
-      "label": "lab.example is searched",
+      "id": "lines-4",
+      "type": "rhcsa_network_profile_untouched",
+      "label": "{lineold} is still there",
       "args": {
-        "domain": "lab.example",
-        "device": "enp2s0"
+        "name": "{lineold}",
+        "address": "192.168.50.200/24"
       }
     },
     {
-      "id": "network-4",
+      "id": "lines-5",
+      "type": "rhcsa_mock_autoconnect",
+      "label": "{lineold} does not come up by itself",
+      "args": {
+        "name": "{lineold}",
+        "value": "no"
+      }
+    },
+    {
+      "id": "lines-6",
       "type": "rhcsa_network_address",
       "label": "The first card is unchanged",
       "args": {
@@ -510,91 +763,199 @@
       }
     },
     {
-      "id": "autodata-1",
+      "id": "autofiles-1",
       "type": "rhcsa_network_automounted",
-      "label": "The share appears on /data/{share}",
+      "label": "{docs} appears",
       "args": {
-        "target": "/data/{share}",
-        "source": "serverb:/shares/{share}"
+        "target": "/files/{docs}",
+        "source": "serverb:/shares/{docs}"
       }
     },
     {
-      "id": "keyfix-1",
-      "type": "rhcsa_network_key_login",
-      "label": "Key sign-in works",
+      "id": "autofiles-2",
+      "type": "rhcsa_network_automounted",
+      "label": "{drop} appears",
+      "args": {
+        "target": "/files/{drop}",
+        "source": "serverb:/shares/{drop}"
+      }
+    },
+    {
+      "id": "autofiles-3",
+      "type": "rhcsa_mock_mount_option",
+      "label": "{docs} can only be read",
+      "args": {
+        "folder": "/files/{docs}",
+        "option": "ro"
+      }
+    },
+    {
+      "id": "autofiles-4",
+      "type": "rhcsa_mock_mount_option",
+      "label": "{drop} can be written",
+      "args": {
+        "folder": "/files/{drop}",
+        "option": "rw"
+      }
+    },
+    {
+      "id": "nickname-1",
+      "type": "rhcsa_mock_ssh",
+      "label": "ssh {nick} opens a session as {remoteuser}",
       "args": {
         "user": "student",
-        "to": "{remoteuser}"
+        "target": "{nick}",
+        "host": "serverb",
+        "as": "{remoteuser}"
       }
     },
     {
-      "id": "backup-1",
+      "id": "pulse-1",
       "type": "rhcsa_accounts_account",
-      "label": "{account} cannot log in",
+      "label": "{beat} cannot log in",
       "args": {
-        "name": "{account}",
+        "name": "{beat}",
         "shell": "nologin"
       }
     },
     {
-      "id": "backup-2",
-      "type": "rhcsa_combined_private",
-      "label": "The folder is private to {account}",
+      "id": "pulse-2",
+      "type": "rhcsa_mock_service_writes",
+      "label": "The service runs as {beat} and writes the log",
       "args": {
-        "path": "/var/backups/web",
-        "owner": "{account}"
+        "unit": "{beat}.service",
+        "path": "/var/lib/{beat}/{beat}.log",
+        "owner": "{beat}"
       }
     },
     {
-      "id": "backup-3",
-      "type": "rhcsa_combined_backup",
-      "label": "The service makes the archive",
+      "id": "pulse-3",
+      "type": "rhcsa_system_timer",
+      "label": "It runs every {beatevery} minutes",
       "args": {
-        "unit": "backup-web.service",
-        "user": "{account}",
-        "archive": "/var/backups/web/web.tar.gz",
-        "source": "/srv/webapp"
+        "path": "/usr/local/bin/{beat}",
+        "minutes": "{beatevery}"
       }
     },
     {
-      "id": "backup-4",
-      "type": "rhcsa_combined_logs",
-      "label": "The line reaches the journal",
+      "id": "pulse-4",
+      "type": "rhcsa_mock_access",
+      "label": "A member of {group} can read the log",
       "args": {
-        "unit": "backup-web.service",
-        "text": "{marker}"
+        "user": "{who}",
+        "path": "/var/lib/{beat}/{beat}.log",
+        "read": "yes",
+        "write": "no"
       }
     },
     {
-      "id": "backup-5",
-      "type": "rhcsa_combined_daily",
-      "label": "It runs every day",
+      "id": "pulse-5",
+      "type": "rhcsa_mock_access",
+      "label": "Others cannot",
       "args": {
-        "path": "/usr/local/bin/backup-web"
+        "user": "student",
+        "path": "/var/lib/{beat}/{beat}.log",
+        "read": "no"
       }
     },
     {
-      "id": "pathinfo-1",
-      "type": "rhcsa_tools_path_types",
-      "label": "Each kind of path is named"
+      "id": "hits-1",
+      "type": "rhcsa_mock_prints",
+      "label": "It counts the lines of each file",
+      "args": {
+        "run": "/usr/local/bin/{hits}+/var/lib/veyralab/hits+error",
+        "lines": "alpha.log:+3%0Agamma+ray.log:+1",
+        "code": "0"
+      }
     },
     {
-      "id": "pathinfo-2",
-      "type": "rhcsa_tools_path_usage",
-      "label": "With no argument it explains and exits with 2"
+      "id": "hits-2",
+      "type": "rhcsa_mock_prints",
+      "label": "One argument: status 2",
+      "args": {
+        "run": "/usr/local/bin/{hits}+/srv/samples",
+        "lines": "",
+        "code": "2",
+        "complains": "yes"
+      }
     },
     {
-      "id": "reporter-1",
-      "type": "rhcsa_tools_report_runs",
-      "label": "The report runs as reporter"
+      "id": "hits-3",
+      "type": "rhcsa_mock_prints",
+      "label": "No such folder: status 3",
+      "args": {
+        "run": "/usr/local/bin/{hits}+/srv/nothing+error",
+        "lines": "",
+        "code": "3",
+        "complains": "yes"
+      }
     },
     {
-      "id": "reporter-2",
-      "type": "rhcsa_tools_report_safe",
-      "label": "The password file stays protected"
+      "id": "handbook-1",
+      "type": "rhcsa_mock_access",
+      "label": "Members can read and change index.txt",
+      "args": {
+        "user": "{who}",
+        "path": "/srv/handbook/index.txt",
+        "read": "yes",
+        "write": "yes"
+      }
     },
     {
-      "id": "target-1",
+      "id": "handbook-2",
+      "type": "rhcsa_mock_access",
+      "label": "Members can read the chapters, but not change them",
+      "args": {
+        "user": "{who}",
+        "path": "/srv/handbook/chapters/one.txt",
+        "read": "yes",
+        "write": "no"
+      }
+    },
+    {
+      "id": "handbook-3",
+      "type": "rhcsa_mock_access",
+      "label": "Members can add files to drafts",
+      "args": {
+        "user": "{who}",
+        "path": "/srv/handbook/drafts",
+        "read": "yes",
+        "write": "yes",
+        "enter": "yes"
+      }
+    },
+    {
+      "id": "handbook-4",
+      "type": "rhcsa_mock_access",
+      "label": "Members can list the chapters",
+      "args": {
+        "user": "{who}",
+        "path": "/srv/handbook/chapters",
+        "read": "yes",
+        "enter": "yes"
+      }
+    },
+    {
+      "id": "handbook-5",
+      "type": "rhcsa_mock_access",
+      "label": "Others cannot list the handbook",
+      "args": {
+        "user": "student",
+        "path": "/srv/handbook",
+        "read": "no",
+        "enter": "no"
+      }
+    },
+    {
+      "id": "handbook-6",
+      "type": "rhcsa_combined_not_world_writable",
+      "label": "Nothing in it is writable by everyone",
+      "args": {
+        "path": "/srv/handbook"
+      }
+    },
+    {
+      "id": "start-1",
       "type": "rhcsa_systems_default_target",
       "label": "multi-user.target is the default",
       "args": {
@@ -602,32 +963,110 @@
       }
     },
     {
-      "id": "audit-1",
-      "type": "rhcsa_tools_conf_list",
-      "label": "The files are listed"
+      "id": "start-2",
+      "type": "rhcsa_mock_masked",
+      "label": "atd cannot be started",
+      "args": {
+        "unit": "atd.service"
+      }
     },
     {
-      "id": "audit-2",
-      "type": "rhcsa_tools_conf_errors",
-      "label": "The errors are kept apart"
+      "id": "start-3",
+      "type": "rhcsa_software_installed",
+      "label": "Its package is still installed",
+      "args": {
+        "name": "at"
+      }
     },
     {
-      "id": "audit-3",
-      "type": "rhcsa_tools_audit_line",
-      "label": "The line is added"
+      "id": "feed-1",
+      "type": "rhcsa_mock_lines",
+      "label": "The good parts are saved",
+      "args": {
+        "path": "/home/student/parts-good.txt",
+        "lines": "AB-1042+is+fine%0AKL-9+is+fine%0AZZ-310+is+fine"
+      }
     },
     {
-      "id": "transfer-1",
-      "type": "rhcsa_tools_sent_reports",
-      "label": "The reports arrived on serverb with their times"
+      "id": "feed-2",
+      "type": "rhcsa_mock_lines",
+      "label": "The error messages were added below",
+      "args": {
+        "path": "/home/student/parts-bad.txt",
+        "lines": "Bad+parts,+last+week:+none%0Aab-77+is+not+a+part+number%0AKL-9x+is+not+a+part+number%0AM-12+is+not+a+part+number%0ARS-4b7+is+not+a+part+number%0AQT-+is+not+a+part+number"
+      }
     },
     {
-      "id": "transfer-2",
-      "type": "rhcsa_tools_fetched",
-      "label": "The inventory was fetched"
+      "id": "feed-3",
+      "type": "rhcsa_mock_lines",
+      "label": "The number is right",
+      "args": {
+        "path": "/home/student/parts-count.txt",
+        "lines": "4"
+      }
+    },
+    {
+      "id": "feed-4",
+      "type": "rhcsa_mock_owned",
+      "label": "student did it without sudo",
+      "args": {
+        "path": "/home/student/parts-good.txt",
+        "owner": "student"
+      }
+    },
+    {
+      "id": "exchange-1",
+      "type": "rhcsa_mock_same_on",
+      "label": "The forms are on servera with their times",
+      "args": {
+        "host": "serverb",
+        "there": "/srv/forms",
+        "here": "/srv/shared/forms",
+        "times": "yes"
+      }
+    },
+    {
+      "id": "exchange-2",
+      "type": "rhcsa_mock_same_on",
+      "label": "serverb has the final fstab",
+      "args": {
+        "host": "serverb",
+        "there": "/home/student/servera/fstab",
+        "here": "/etc/fstab"
+      }
+    },
+    {
+      "id": "exchange-3",
+      "type": "rhcsa_mock_same_on",
+      "label": "serverb has the final hosts file",
+      "args": {
+        "host": "serverb",
+        "there": "/home/student/servera/hosts",
+        "here": "/etc/hosts"
+      }
     },
     {
       "id": "leaver-1",
+      "type": "rhcsa_mock_owned",
+      "label": "One file went to {who}",
+      "args": {
+        "path": "/srv/plans/budget.txt",
+        "owner": "{who}",
+        "mode": "640"
+      }
+    },
+    {
+      "id": "leaver-2",
+      "type": "rhcsa_mock_owned",
+      "label": "The other file went to {who}",
+      "args": {
+        "path": "/opt/tools/old+plan.txt",
+        "owner": "{who}",
+        "mode": "600"
+      }
+    },
+    {
+      "id": "leaver-3",
       "type": "rhcsa_accounts_absent",
       "label": "{leaver} is gone",
       "args": {
@@ -662,7 +1101,8 @@
       {
         "id": "root",
         "area": "systems",
-        "text": "Nobody knows the root password of servera, and your account can no longer use sudo. Start here. Get in from the boot menu at the console and set the root password to {rootpass}. Then let student use sudo for every command again, without a password. SELinux must stay enforcing.",
+        "text": "Start here: nobody knows the root password any more, and your account can no longer use sudo. You are at the console, so you can get in while servera starts. Set the root password to {rootpass}, then let student use sudo for every command again, without a password. SELinux is still enforcing at the end.",
+        "lessons": ["rhcsa-boot-recovery", "rhcsa-sudo"],
         "checks": [
           "root-1",
           "root-2",
@@ -684,12 +1124,14 @@
           "echo 'student ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/student",
           "chmod 0440 /etc/sudoers.d/student",
           "exit"
-        ]
+        ],
+        "answerNote": "At the boot menu, press `e`. On a real server you add `init=/bin/bash` to the end of the line that starts with `linux`, and press Ctrl+X. Here you type it on a line of its own, and `boot` starts the server. `passwd` asks for the new password twice, and `su -` asks for it once."
       },
       {
         "id": "grow",
         "area": "files",
         "text": "/srv/shared must have about {about}, between {low} and {high} MiB, keeping its files. Its volume group does not have the room.",
+        "lessons": ["rhcsa-volumes", "rocky-lvm"],
         "checks": [
           "grow-1",
           "grow-2",
@@ -704,7 +1146,8 @@
       {
         "id": "swap",
         "area": "storage",
-        "text": "Add {swap} of swap, on a new partition of type swap on /dev/{diskb}, without disturbing what the server already uses.",
+        "text": "servera runs short of memory now and then. Give it {swap} of swap space on top of what it uses already, from a new partition of /dev/{diskb} that is marked as swap.",
+        "lessons": ["rhcsa-swap", "rhcsa-partitions"],
         "checks": [
           "swap-1",
           "swap-2"
@@ -719,20 +1162,23 @@
       {
         "id": "login",
         "area": "users",
-        "text": "{who} cannot log in, although the password {password} is right. Fix every reason, without making a new account or changing the password.",
+        "text": "{who} cannot work on servera. Every login fails, although {password} is the right password. Put the account in order, so that {who} can log in and save files in the home folder again. Do not make the account anew, and leave its password alone.",
+        "lessons": ["rhcsa-users", "rhcsa-permissions"],
         "checks": [
-          "login-1"
+          "login-1",
+          "login-2",
+          "login-3"
         ],
         "solution": [
-          "sudo usermod -U {who}",
-          "sudo chage -E -1 {who}",
-          "sudo usermod -s /bin/bash {who}"
+          "sudo usermod -s /bin/bash -e \"\" {who}",
+          "sudo chown {who}:{who} /home/{who}"
         ]
       },
       {
         "id": "ops",
         "area": "users",
         "text": "Create the group {group} with group ID {gid} and add {who} to it without removing other groups. Members of {group} may run any command with sudo after typing their password.",
+        "lessons": ["rhcsa-groups", "rhcsa-sudo"],
         "checks": [
           "ops-1",
           "ops-2",
@@ -750,6 +1196,7 @@
         "id": "umask",
         "area": "security",
         "text": "Make {mask} the default umask for everyone who logs in, including accounts made later.",
+        "lessons": ["rhcsa-default-permissions"],
         "checks": [
           "umask-1",
           "umask-2",
@@ -762,7 +1209,8 @@
       {
         "id": "repo",
         "area": "software",
-        "text": "dnf fails on servera, which has no internet. Repair /etc/yum.repos.d/lab.repo so that BaseOS and AppStream from /mnt/disc work with signature checking on, then install tree and wget.",
+        "text": "Nothing can be installed on servera. It has no internet and should use the installation media in /mnt/disc, as laid down in /etc/yum.repos.d/media.repo. Find all that is in the way and correct it. The packages from both folders there, BaseOS and AppStream, must be checked against their signatures. In the end {pkga} and {pkgb} are installed.",
+        "lessons": ["rhcsa-repositories", "rocky-dnf"],
         "checks": [
           "repo-1",
           "repo-2",
@@ -770,27 +1218,30 @@
           "repo-4"
         ],
         "solution": [
-          "sudo sed -i 's/disc\\/baseos/disc\\/BaseOS/; s/baseURL/baseurl/; s/enabled=0/enabled=1/; s/Rocky-10-lab/Rocky-10/' /etc/yum.repos.d/lab.repo",
-          "sudo dnf install -y tree wget"
+          "sudo sed -i 's|file://mnt|file:///mnt|; s/^gpgcheck=0/gpgcheck=1/; s/^mirrorlist=/baseurl=/' /etc/yum.repos.d/media.repo",
+          "sudo sed -i '/^excludepkgs=/d' /etc/dnf/dnf.conf",
+          "sudo dnf install -y {pkga} {pkgb}"
         ]
       },
       {
         "id": "stubborn",
         "area": "systems",
-        "text": "A program called {program} keeps running under the user {worker}. End it, keep it from starting again, and keep {worker}'s other scheduled work.",
+        "text": "{program} was replaced long ago, but it still runs under the account {worker}, does not end when it is asked to, and is back after every restart. Get rid of it for good. What else {worker} has scheduled goes on as before.",
+        "lessons": ["rhcsa-processes", "rhcsa-scheduling"],
         "checks": [
           "stubborn-1",
           "stubborn-2"
         ],
         "solution": [
           "sudo crontab -u {worker} -l | grep -v {program} | sudo crontab -u {worker} -",
-          "sudo pkill -9 -f /usr/local/bin/{program}"
+          "sudo pkill -9 -u {worker} -f {program}"
         ]
       },
       {
         "id": "cron",
         "area": "deploy",
-        "text": "Run /usr/local/bin/{check} as {worker} at {at}, Monday to Friday, keeping {worker}'s other jobs.",
+        "text": "At {at}, from Monday to Friday, the account {worker} has to run /usr/local/bin/{check}. The jobs {worker} has already stay.",
+        "lessons": ["rhcsa-scheduling"],
         "checks": [
           "cron-1"
         ],
@@ -803,12 +1254,13 @@
       {
         "id": "time",
         "area": "deploy",
-        "text": "servera's clock must follow {server} and no other source, after every restart.",
+        "text": "servera must take its time from two servers, {server} and {second}, and prefer the first. It may use no other source, and all this must hold after every restart.",
+        "lessons": ["rhcsa-time"],
         "checks": [
           "time-1"
         ],
         "solution": [
-          "sudo sed -i 's/^pool .*/server {server} iburst/' /etc/chrony.conf",
+          "sudo sed -i 's/^pool .*/server {server} iburst prefer\\nserver {second} iburst/; s/^sourcedir/#&/' /etc/chrony.conf",
           "sudo systemctl enable --now chronyd",
           "sudo systemctl restart chronyd"
         ]
@@ -816,13 +1268,15 @@
       {
         "id": "journal",
         "area": "systems",
-        "text": "Nothing logged before a restart can be read afterwards. Change that.",
+        "text": "Nothing that was logged before a restart can be read afterwards. Change that. Entries of the journal that are older than 30 days must be thrown away by themselves.",
+        "lessons": ["rhcsa-logs"],
         "checks": [
-          "journal-1"
+          "journal-1",
+          "journal-2"
         ],
         "solution": [
           "sudo mkdir -p /etc/systemd/journald.conf.d",
-          "printf '[Journal]\\nStorage=persistent\\n' | sudo tee /etc/systemd/journald.conf.d/keep.conf",
+          "printf '[Journal]\\nStorage=persistent\\nMaxRetentionSec=30day\\n' | sudo tee /etc/systemd/journald.conf.d/keep.conf",
           "sudo systemctl restart systemd-journald",
           "sudo journalctl --flush"
         ]
@@ -831,6 +1285,7 @@
         "id": "web",
         "area": "security",
         "text": "The web server should serve /srv/{site} on port {port} to other machines, with SELinux enforcing. Nothing about it is in order.",
+        "lessons": ["rocky-web-server", "rocky-selinux", "rocky-selinux-ports", "rocky-firewalld"],
         "checks": [
           "web-1",
           "web-2",
@@ -839,8 +1294,6 @@
           "web-5"
         ],
         "solution": [
-          "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
-          "sudo setenforce 1",
           "sudo semanage port -a -t http_port_t -p tcp {port}",
           "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?'",
           "sudo restorecon -Rv /srv/{site}",
@@ -850,146 +1303,185 @@
         ]
       },
       {
-        "id": "network",
+        "id": "lines",
         "area": "network",
-        "text": "servera cannot be reached on its second network after a restart. The connection for enp2s0 is called {net}. It should have 192.168.50.{addr}/24, set by hand, and search lab.example. Make it work, now and after a restart.",
+        "text": "There are two connections for enp2s0, {lineold} and {linenew}, and after a restart the wrong one is in use. {linenew} is the right one. It must be used after every start, and ask 192.168.50.1 for names as well. Keep {lineold} with its settings, but it may no longer come up by itself.",
+        "lessons": ["rhcsa-addresses"],
         "checks": [
-          "network-1",
-          "network-2",
-          "network-3",
-          "network-4"
+          "lines-1",
+          "lines-2",
+          "lines-3",
+          "lines-4",
+          "lines-5",
+          "lines-6"
         ],
         "solution": [
-          "sudo nmcli connection modify {net} ipv4.addresses 192.168.50.{addr}/24 ipv4.dns-search lab.example connection.autoconnect yes",
-          "sudo nmcli connection up {net}"
+          "sudo nmcli connection modify {lineold} connection.autoconnect no",
+          "sudo nmcli connection modify {linenew} connection.autoconnect yes ipv4.dns 192.168.50.1",
+          "sudo nmcli connection up {linenew}"
         ]
       },
       {
-        "id": "autodata",
+        "id": "autofiles",
         "area": "files",
-        "text": "serverb shares /shares/{share}. Set up autofs so that it appears on /data/{share} when somebody uses that path. Do not add it to /etc/fstab.",
+        "text": "Opening /files/{docs} or /files/{drop} on servera should bring up the folder of the same name that serverb has under /shares. Someone began to set up autofs for this and gave up. Finish it. {docs} can only be read from servera, while files can be saved in {drop}. /etc/fstab stays out of this.",
+        "lessons": ["rhcsa-autofs"],
         "checks": [
-          "autodata-1"
+          "autofiles-1",
+          "autofiles-2",
+          "autofiles-3",
+          "autofiles-4"
         ],
         "solution": [
-          "echo '/- /etc/auto.data' | sudo tee /etc/auto.master.d/data.autofs",
-          "echo '/data/{share} -rw serverb:/shares/{share}' | sudo tee /etc/auto.data",
+          "sudo sed -i 's|auto.file$|auto.files|' /etc/auto.master.d/files.autofs",
+          "sudo sed -i 's|:/share/|:/shares/|' /etc/auto.files",
           "sudo systemctl enable --now autofs"
         ]
       },
       {
-        "id": "keyfix",
+        "id": "nickname",
         "area": "security",
-        "text": "Key sign-in from student on servera to {remoteuser} on serverb used to work, but now it asks for a password. Find out why and fix it. The password of {remoteuser} on serverb is redhat-lab.",
+        "text": "When student on servera types ssh {nick}, a session as {remoteuser} on serverb must open, with nothing asked. The key pair for it is kept in ~/.ssh/{nick}. The password of {remoteuser} on serverb is redhat-lab, but serverb turns {remoteuser} away at the moment. student can log in there with the password student and use sudo.",
+        "lessons": ["rhcsa-ssh-keys", "rhcsa-ssh"],
         "checks": [
-          "keyfix-1"
+          "nickname-1"
         ],
         "solution": [
-          "ssh {remoteuser}@serverb chmod 600 .ssh/authorized_keys",
-          "redhat-lab"
-        ]
-      },
-      {
-        "id": "backup",
-        "area": "scripts",
-        "text": "Set up a daily backup of /srv/webapp. Create the account {account} with a shell that refuses logins, and the folder /var/backups/web, which belongs to {account} and which no other account but root can enter. The script /usr/local/bin/backup-web puts a gzip compressed tar of /srv/webapp into /var/backups/web/web.tar.gz and then reports the line {marker} to the system journal. A service backup-web.service runs the script as {account}, and a timer backup-web.timer runs that service once a day, also after a restart.",
-        "checks": [
-          "backup-1",
-          "backup-2",
-          "backup-3",
-          "backup-4",
-          "backup-5"
-        ],
-        "solution": [
-          "sudo useradd -r -s /sbin/nologin {account}",
-          "sudo mkdir -p /var/backups/web",
-          "sudo chown {account}:{account} /var/backups/web",
-          "sudo chmod 700 /var/backups/web",
-          "printf '#!/bin/bash\\nset -e\\ntar -czf /var/backups/web/web.tar.gz -C /srv webapp\\necho {marker}\\n' | sudo tee /usr/local/bin/backup-web",
-          "sudo chmod 755 /usr/local/bin/backup-web",
-          "printf '[Unit]\\nDescription=Web backup\\n\\n[Service]\\nType=oneshot\\nUser={account}\\nExecStart=/usr/local/bin/backup-web\\n' | sudo tee /etc/systemd/system/backup-web.service",
-          "printf '[Unit]\\nDescription=Daily web backup\\n\\n[Timer]\\nOnCalendar=daily\\nPersistent=true\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/backup-web.timer",
-          "sudo systemctl daemon-reload",
-          "sudo systemctl enable --now backup-web.timer"
-        ]
-      },
-      {
-        "id": "pathinfo",
-        "area": "scripts",
-        "text": "Write /usr/local/bin/pathinfo. Given one path it prints exactly one word: directory, file or missing. Run with no argument, it prints \"usage: pathinfo PATH\" to standard error and exits with status 2.",
-        "checks": [
-          "pathinfo-1",
-          "pathinfo-2"
-        ],
-        "solution": [
-          "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"usage: pathinfo PATH\" >&2; exit 2; fi\\nif [ -d \"$1\" ]; then echo directory; elif [ -e \"$1\" ]; then echo file; else echo missing; fi\\n' | sudo tee /usr/local/bin/pathinfo",
-          "sudo chmod 755 /usr/local/bin/pathinfo"
-        ]
-      },
-      {
-        "id": "reporter",
-        "area": "files",
-        "text": "The user reporter runs /opt/reports/collect.sh every night, and it fails. Make it run as reporter. /etc/reports/db.conf holds a password: only root and the group reporter may read it. Do not make anything writable by everyone.",
-        "checks": [
-          "reporter-1",
-          "reporter-2"
-        ],
-        "solution": [
-          "sudo chmod 755 /opt/reports /opt/reports/collect.sh",
-          "sudo chgrp reporter /etc/reports/db.conf",
-          "sudo chmod 640 /etc/reports/db.conf",
-          "sudo chown reporter /var/lib/reports"
-        ]
-      },
-      {
-        "id": "target",
-        "area": "systems",
-        "text": "servera starts into the graphical target, but nobody uses a desktop on it. Make it start into the multi-user target from now on.",
-        "checks": [
-          "target-1"
-        ],
-        "solution": [
-          "sudo systemctl set-default multi-user.target"
-        ]
-      },
-      {
-        "id": "audit",
-        "area": "tools",
-        "text": "As student, without sudo, find every file ending in .conf under /srv/configs and save the full paths in conf-list.txt in your home folder. Save the error messages about folders you may not enter in conf-errors.txt, not in the list. Then add the line \"search done\" to the end of audit.txt in your home folder, keeping what it already says.",
-        "checks": [
-          "audit-1",
-          "audit-2",
-          "audit-3"
-        ],
-        "solution": [
-          "find /srv/configs -name \"*.conf\" > ~/conf-list.txt 2> ~/conf-errors.txt",
-          "echo \"search done\" >> ~/audit.txt"
-        ]
-      },
-      {
-        "id": "transfer",
-        "area": "tools",
-        "text": "Copy the folder /srv/reports from servera to /home/student/reports on serverb, keeping the modification times. Then fetch /srv/stock/inventory.txt from serverb into /home/student/incoming on servera. student's password on serverb is student.",
-        "checks": [
-          "transfer-1",
-          "transfer-2"
-        ],
-        "solution": [
-          "scp -rp /srv/reports student@serverb:/home/student/",
+          "ssh student@serverb",
           "yes",
           "student",
-          "scp student@serverb:/srv/stock/inventory.txt ~/incoming/",
+          "sudo sed -i '/^DenyUsers/d' /etc/ssh/sshd_config.d/10-lab.conf",
+          "sudo systemctl reload sshd",
+          "exit",
+          "ssh-keygen -N \"\" -f ~/.ssh/{nick}",
+          "ssh-copy-id -i ~/.ssh/{nick}.pub {remoteuser}@serverb",
+          "redhat-lab",
+          "printf 'Host {nick}\\n  HostName serverb\\n  User {remoteuser}\\n  IdentityFile ~/.ssh/{nick}\\n' >> ~/.ssh/config",
+          "chmod 600 ~/.ssh/config"
+        ]
+      },
+      {
+        "id": "pulse",
+        "area": "scripts",
+        "text": "Each time /usr/local/bin/{beat} runs, it adds a line to /var/lib/{beat}/{beat}.log. Have systemd run it every {beatevery} minutes, with {beat}.service and {beat}.timer, as a new account {beat} that cannot log in.\nThe members of {group} can read the log. Apart from them only root and {beat} can.",
+        "lessons": ["rhcsa-timers", "rhcsa-services"],
+        "checks": [
+          "pulse-1",
+          "pulse-2",
+          "pulse-3",
+          "pulse-4",
+          "pulse-5"
+        ],
+        "solution": [
+          "sudo useradd -r -s /sbin/nologin {beat}",
+          "sudo install -d -o {beat} -g {group} -m 2750 /var/lib/{beat}",
+          "sudo tee /etc/systemd/system/{beat}.service > /dev/null <<'EOF'\n[Unit]\nDescription={beat}\n\n[Service]\nType=oneshot\nUser={beat}\nExecStart=/usr/local/bin/{beat}\nEOF",
+          "sudo tee /etc/systemd/system/{beat}.timer > /dev/null <<'EOF'\n[Unit]\nDescription={beat}\n\n[Timer]\nOnCalendar=*:0/{beatevery}\n\n[Install]\nWantedBy=timers.target\nEOF",
+          "sudo systemctl daemon-reload",
+          "sudo systemctl enable --now {beat}.timer",
+          "sudo systemctl start {beat}.service"
+        ]
+      },
+      {
+        "id": "hits",
+        "area": "scripts",
+        "text": "Write the script /usr/local/bin/{hits}, which is given a folder and a word. For each file in that folder whose name ends in .log, in alphabetical order, it prints the name of the file without the folder and in how many of its lines the word occurs, in capitals or not, like this: \"web.log: 3\". Files without the word are left out.\nGiven anything but two arguments it ends with status 2, and with status 3 if there is no such folder. In both cases it says why, on standard error only.\n/srv/samples has files to try it on.",
+        "lessons": ["rhcsa-script-basics", "rhcsa-script-loops"],
+        "checks": [
+          "hits-1",
+          "hits-2",
+          "hits-3"
+        ],
+        "solution": [
+          "sudo tee /usr/local/bin/{hits} > /dev/null <<'EOF'\n#!/bin/bash\nif [ $# -ne 2 ]; then echo \"use: $0 FOLDER WORD\" >&2; exit 2; fi\nif [ ! -d \"$1\" ]; then echo \"$1 is not a folder\" >&2; exit 3; fi\nfor file in \"$1\"/*.log; do\n  if [ -f \"$file\" ]; then\n    count=$(grep -ic -- \"$2\" \"$file\")\n    if [ \"$count\" -gt 0 ]; then echo \"$(basename \"$file\"): $count\"; fi\n  fi\ndone\nEOF",
+          "sudo chmod 755 /usr/local/bin/{hits}"
+        ]
+      },
+      {
+        "id": "handbook",
+        "area": "files",
+        "text": "The group {writers}, which {who} is in, keeps the handbook in /srv/handbook. Its members must be able to read all of it, to change index.txt, and to add files to the folder drafts. They may not change the chapters. People outside the group may not even list the folder.\nPut the owners and permissions right, so that this is so.",
+        "lessons": ["rhcsa-permissions", "rhcsa-groups"],
+        "checks": [
+          "handbook-1",
+          "handbook-2",
+          "handbook-3",
+          "handbook-4",
+          "handbook-5",
+          "handbook-6"
+        ],
+        "solution": [
+          "sudo chmod 750 /srv/handbook",
+          "sudo chgrp {writers} /srv/handbook/index.txt",
+          "sudo chmod 660 /srv/handbook/index.txt",
+          "sudo chgrp {writers} /srv/handbook/chapters",
+          "sudo chmod 640 /srv/handbook/chapters/one.txt",
+          "sudo chmod 2770 /srv/handbook/drafts"
+        ]
+      },
+      {
+        "id": "start",
+        "area": "systems",
+        "text": "Change two things about how servera starts.\n1) It must come up in the target for a server that several people use over the network, without a graphical login.\n2) atd must not be able to run any more, neither by itself nor when somebody starts it, while its package stays installed.",
+        "lessons": ["rhcsa-boot-targets", "rhcsa-services"],
+        "checks": [
+          "start-1",
+          "start-2",
+          "start-3"
+        ],
+        "solution": [
+          "sudo systemctl set-default multi-user.target",
+          "sudo systemctl mask --now atd.service"
+        ]
+      },
+      {
+        "id": "feed",
+        "area": "tools",
+        "text": "The program /usr/local/bin/stockcheck reads part numbers from its standard input. As student, without sudo, give it the file /srv/stock/parts.txt that way. Save what it prints in ~/parts-good.txt. Add its error messages to the end of ~/parts-bad.txt, below the line that is there already.\nThen write into ~/parts-count.txt, as a number only, how many lines of parts.txt start with two capital letters and a dash and end in a digit.",
+        "lessons": ["rhcsa-redirection", "rhcsa-grep"],
+        "checks": [
+          "feed-1",
+          "feed-2",
+          "feed-3",
+          "feed-4"
+        ],
+        "solution": [
+          "/usr/local/bin/stockcheck < /srv/stock/parts.txt > ~/parts-good.txt 2>> ~/parts-bad.txt",
+          "grep -c '^[A-Z][A-Z]-.*[0-9]$' /srv/stock/parts.txt > ~/parts-count.txt"
+        ]
+      },
+      {
+        "id": "exchange",
+        "area": "tools",
+        "text": "serverb has the folder /srv/forms. Bring it to servera as /srv/shared/forms, each file with the time it was last changed.\nWhen all your other work on servera is done, also put a copy of servera's /etc/fstab and /etc/hosts into the folder /home/student/servera on serverb. They must be the same as the ones servera has in the end. The password of student on serverb is student.",
+        "lessons": ["rhcsa-ssh", "rhcsa-archives"],
+        "checks": [
+          "exchange-1",
+          "exchange-2",
+          "exchange-3"
+        ],
+        "solution": [
+          "sudo scp -rp student@serverb:/srv/forms /srv/shared/",
+          "yes",
+          "student",
+          "ssh student@serverb mkdir servera",
+          "student",
+          "scp /etc/fstab /etc/hosts student@serverb:servera/",
           "student"
         ]
       },
       {
         "id": "leaver",
         "area": "users",
-        "text": "The user {leaver} has left. Remove the account together with its home folder.",
+        "text": "{leaver} has left. Some files of that account outside its home folder are still needed. Find them and give them to {who}, with their permissions as they are. Then remove the account and its home folder.",
+        "lessons": ["rhcsa-files", "rhcsa-users"],
         "checks": [
-          "leaver-1"
+          "leaver-1",
+          "leaver-2",
+          "leaver-3"
         ],
         "solution": [
+          "sudo find / -user {leaver} -type f ! -path '/home/*' ! -path '/var/spool/*' ! -path '/proc/*' -exec chown {who} {} +",
           "sudo userdel -r {leaver}"
         ]
       },
@@ -997,6 +1489,7 @@
         "id": "context",
         "area": "security",
         "text": "Write the SELinux context of the file /etc/shadow into /root/shadow-context.txt.",
+        "lessons": ["rocky-selinux"],
         "checks": [
           "context-1"
         ],

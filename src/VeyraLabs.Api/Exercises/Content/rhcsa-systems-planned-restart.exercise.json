@@ -1,0 +1,80 @@
+{
+  "id": "rhcsa-systems-planned-restart",
+  "os": "rocky",
+  "version": 1,
+  "title": "Restart, do not switch off",
+  "category": "RHCSA",
+  "difficulty": 2,
+  "estimatedMinutes": 10,
+  "simulated": true,
+  "writingOptional": true,
+  "prerequisites": [
+    "Basic Linux commands",
+    "sudo"
+  ],
+  "skills": [
+    "systemd",
+    "boot-process"
+  ],
+  "ticket": "Somebody planned to switch servera off in a few hours. The team wants a restart in its place: at {time}, with the message \"{message}\" for everyone who is logged in. Change the plan. Then save the line in which the server tells its new plan (\"... scheduled for ...\") in /root/{file}, and leave the plan in place.",
+  "variables": {
+    "time": [
+      "03:30",
+      "04:15",
+      "02:45"
+    ],
+    "message": [
+      "Kernel update",
+      "New disk firmware",
+      "Monthly restart"
+    ],
+    "file": [
+      "plan.txt",
+      "restart-plan.txt",
+      "tonight.txt"
+    ]
+  },
+  "operations": [
+    {
+      "op": "rhcsa_server"
+    },
+    {
+      "op": "rhcsa_cover_power_off_plan"
+    }
+  ],
+  "checks": [
+    {
+      "id": "plan",
+      "type": "rhcsa_cover_restart_plan",
+      "label": "`/root/{file}` says that a restart is planned for {time}",
+      "ifNotMet": "`shutdown --show` prints the plan. It must say Reboot and the time of the ticket. Without the option for a restart, `shutdown` switches the server off. If the file is empty, the text went to standard error and not into the file. The message is not in that line: `cat /run/systemd/shutdown/scheduled` shows it.",
+      "args": {
+        "path": "/root/{file}",
+        "time": "{time}"
+      }
+    }
+  ],
+  "learningObjectives": [
+    "Plan a restart and cancel a plan",
+    "See what is planned"
+  ],
+  "hints": [
+    "The command that switches a server off can also wait until a time you give it.",
+    "`shutdown` has options to restart in place of switching off, to cancel a plan and to show it. `man shutdown` lists them.",
+    "`sudo shutdown -r {time} \"{message}\"` plans a restart. `shutdown --show` tells the plan, but on standard error.",
+    "sudo shutdown -c ; sudo shutdown -r {time} \"{message}\" ; shutdown --show 2>&1 | sudo tee /root/{file}"
+  ],
+  "rootCause": "The plan in place would have switched the server off.",
+  "takeaways": [
+    "`shutdown` with a time and nothing else switches off. `-r` makes it a restart.",
+    "A plan is lost when the server restarts for another reason: it is kept in `/run`.",
+    "Prove it: how do you know what will happen tonight? `shutdown --show`."
+  ],
+  "cause": "A power-off was planned where a restart was wanted",
+  "solution": [
+    "shutdown --show",
+    "sudo shutdown -c",
+    "sudo shutdown -r {time} \"{message}\"",
+    "shutdown --show 2>&1 | sudo tee /root/{file}"
+  ]
+}

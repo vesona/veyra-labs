@@ -56,5 +56,6 @@
     "yes",
     "student"
   ],
+  "answerNote": "The lines yes and student are not commands. They are your answers: yes when ssh asks whether to trust serverb, and student when it asks for the password.",
   "cause": "A first SSH key"
 }

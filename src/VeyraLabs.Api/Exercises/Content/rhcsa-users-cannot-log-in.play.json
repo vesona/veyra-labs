@@ -1,0 +1,58 @@
+{
+  "fix": [
+    {
+      "name": "all with one command",
+      "run": [
+        "sudo usermod -U -e '' -s /bin/bash {user}"
+      ]
+    },
+    {
+      "name": "passwd and chsh",
+      "run": [
+        "sudo passwd -u {user}",
+        "sudo chage -E -1 {user}",
+        "sudo chsh -s /bin/bash {user}"
+      ]
+    },
+    {
+      "name": "the default shell",
+      "run": [
+        "sudo usermod -U -e '' -s '' {user}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "only unlocked",
+      "fails": [
+        "login"
+      ],
+      "run": [
+        "sudo usermod -U {user}"
+      ]
+    },
+    {
+      "name": "a new password forced at the login",
+      "fails": [
+        "login"
+      ],
+      "run": [
+        "sudo usermod -U {user}",
+        "sudo chage -E -1 {user}",
+        "sudo usermod -s /bin/bash {user}",
+        "sudo chage -d 0 {user}"
+      ]
+    },
+    {
+      "name": "a new account with the old number",
+      "fails": [
+        "same"
+      ],
+      "run": [
+        "sudo userdel {user}",
+        "sudo useradd -u {uid} {user}",
+        "echo {password} | sudo passwd --stdin {user}"
+      ]
+    }
+  ]
+}

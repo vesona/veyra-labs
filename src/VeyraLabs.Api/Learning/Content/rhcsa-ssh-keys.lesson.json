@@ -29,7 +29,8 @@
       "title": "Install the public key",
       "text": [
         "`ssh-copy-id user@host` appends your public key to that account's `authorized_keys` and sets the permissions. It needs password sign-in to work at that moment. `-i file.pub` picks a key.",
-        "Then test. It should not ask for the account's password."
+        "Then test. It should not ask for the account's password.",
+        "An account without a password cannot be reached that way, but an administrator of the server can place the key by hand. Bring the `.pub` file over with `scp`, make `.ssh` in the account's home folder, and add the line to `authorized_keys`. Give both to that account, not to root. `sudo install -d -m 700 -o NAME -g NAME FOLDER` makes a folder with its owner and mode in one step, and `sudo install -m 600 -o NAME -g NAME FILE NEWFILE` does the same for a file. Finish with `sudo restorecon -R` on the folder."
       ],
       "walk": [
         {
@@ -150,5 +151,5 @@
       "why": "The agent keeps the unlocked key for the session."
     }
   ],
-  "practice": ["rhcsa-security-ssh-first-key", "rhcsa-security-ssh-keys", "rhcsa-security-ssh-copy", "rhcsa-security-ssh-keys-only"]
+  "practice": ["rhcsa-security-ssh-first-key", "rhcsa-security-ssh-keys", "rhcsa-security-ssh-copy", "rhcsa-security-ssh-no-password", "rhcsa-security-ssh-keys-only"]
 }

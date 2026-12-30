@@ -1,0 +1,47 @@
+{
+  "unsafe": [
+    {
+      "name": "under the wrong heading",
+      "fails": [
+        "nice"
+      ],
+      "run": [
+        "sudo mkdir -p /etc/systemd/system/{name}.service.d",
+        "printf '[Unit]\\nNice={nice}\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl restart {name}"
+      ]
+    },
+    {
+      "name": "the other way round",
+      "fails": [
+        "nice"
+      ],
+      "run": [
+        "sudo mkdir -p /etc/systemd/system/{name}.service.d",
+        "printf '[Service]\\nNice=-{nice}\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl restart {name}"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "in the unit file itself",
+      "run": [
+        "sudo sed -i '/^\\[Service\\]/a Nice={nice}' /etc/systemd/system/{name}.service",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl restart {name}"
+      ]
+    },
+    {
+      "name": "started through nice",
+      "run": [
+        "sudo mkdir -p /etc/systemd/system/{name}.service.d",
+        "printf '[Service]\\nExecStart=\\nExecStart=/usr/bin/nice -n {nice} /usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl restart {name}"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "unsafe": [
+    {
+      "name": "only the folder",
+      "fails": [
+        "kept"
+      ],
+      "run": [
+        "sudo mkdir -p /var/log/journal",
+        "sudo systemctl restart systemd-journald",
+        "sudo journalctl --flush"
+      ]
+    },
+    {
+      "name": "without its heading",
+      "fails": [
+        "kept"
+      ],
+      "run": [
+        "sudo mkdir -p /etc/systemd/journald.conf.d",
+        "echo Storage=persistent | sudo tee /etc/systemd/journald.conf.d/persist.conf",
+        "sudo systemctl restart systemd-journald",
+        "sudo journalctl --flush"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "the line changed where it stands",
+      "run": [
+        "sudo grep -rl '^Storage=volatile' /etc/systemd | xargs sudo sed -i 's/^Storage=volatile/Storage=persistent/'",
+        "sudo systemctl restart systemd-journald",
+        "sudo journalctl --flush"
+      ]
+    }
+  ]
+}

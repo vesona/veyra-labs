@@ -29,7 +29,7 @@
       "id": "script",
       "type": "rhcsa_depth_script_copy",
       "label": "keep-configs copies the .conf files and prints how many",
-      "ifNotMet": "Try the script on a folder that holds other files too, and on a folder that does not exist. It must print one number and nothing else.",
+      "ifNotMet": "Try the script on a folder that holds other files too, on one without .conf files (it prints 0), and on a path that is not a folder (it fails). For a folder it prints one number and nothing else.",
       "args": {
         "path": "/usr/local/bin/keep-configs"
       }
@@ -43,11 +43,12 @@
     "The two folders come from the command line.",
     "Test the first argument, make the second, then copy one file at a time while counting.",
     "`[ -d \"$1\" ]` tests for a folder, `mkdir -p` creates one, and `$((n+1))` adds to a number.",
-    "[ -d \"$1\" ] || exit 1; mkdir -p \"$2\"; n=0; for f in \"$1\"/*.conf; do cp \"$f\" \"$2\"/; n=$((n+1)); done; echo $n"
+    "In the file: [ -d \"$1\" ] || exit 1; mkdir -p \"$2\" || exit 1; n=0; for f in \"$1\"/*.conf; do [ -f \"$f\" ] && cp \"$f\" \"$2\"/ && n=$((n+1)); done; echo $n"
   ],
   "rootCause": "Copying by hand is easy to get wrong.",
   "takeaways": [
     "`$1` and `$2` are the first and second argument.",
+    "Stop when `mkdir` fails. With a forgotten second argument, \"$2\"/ is `/`, and the files would land there.",
     "If no file matches a pattern, bash keeps the pattern itself. Test that the file exists.",
     "Prove it: how do you know the number is true? Compare it with `ls` of the target folder."
   ],
@@ -58,7 +59,7 @@
     "The files were empty"
   ],
   "solution": [
-    "printf '#!/bin/bash\\n[ -d \"$1\" ] || exit 1\\nmkdir -p \"$2\"\\nn=0\\nfor f in \"$1\"/*.conf; do\\n  [ -f \"$f\" ] || continue\\n  cp \"$f\" \"$2\"/\\n  n=$((n+1))\\ndone\\necho $n\\n' | sudo tee /usr/local/bin/keep-configs",
+    "printf '#!/bin/bash\\n[ -d \"$1\" ] || exit 1\\nmkdir -p \"$2\" || exit 1\\nn=0\\nfor f in \"$1\"/*.conf; do\\n  [ -f \"$f\" ] || continue\\n  cp \"$f\" \"$2\"/ && n=$((n+1))\\ndone\\necho $n\\n' | sudo tee /usr/local/bin/keep-configs",
     "sudo chmod +x /usr/local/bin/keep-configs"
   ]
 }

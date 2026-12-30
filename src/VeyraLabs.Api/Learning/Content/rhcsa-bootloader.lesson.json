@@ -46,15 +46,15 @@
     {
       "title": "Add and remove kernel options",
       "text": [
-        "`grubby --update-kernel=ALL --args=\"name=value\"` adds an option to each entry. `--remove-args=\"name\"` takes it away. `ALL` also records the option for kernels installed later. `DEFAULT` changes one entry and leaves the others.",
-        "The change takes effect at the next boot, so `/proc/cmdline` does not change until you reboot. Verify with `grubby --info=ALL` now and `cat /proc/cmdline` after the restart.",
+        "`grubby --update-kernel=ALL --args=\"name=value\"` adds an option to each entry, or replaces its value. Several options go in the same quotes, with spaces between. `--remove-args=\"name\"` takes it away. `ALL` also records the option for kernels installed later. `DEFAULT` changes one entry and leaves the others.",
+        "The change takes effect at the next boot, so `/proc/cmdline` does not change until you reboot. Verify with `sudo grubby --info=ALL` now and `cat /proc/cmdline` after the restart.",
         "To choose which kernel boots, use `grubby --set-default=/boot/vmlinuz-...` with a path shown by `--info=ALL`."
       ],
       "walk": [
         {
           "command": "sudo grubby --update-kernel=ALL --args=panic=30",
           "output": "",
-          "note": "No output means success. `panic=30` restarts 30 seconds after a kernel crash."
+          "note": "No output means success. `panic=30` restarts 30 seconds after a kernel crash, unless kdump is on."
         },
         {
           "command": "sudo grubby --info=DEFAULT | grep args",
@@ -77,7 +77,7 @@
       "title": "Menu settings and grub2-mkconfig",
       "text": [
         "Settings such as `GRUB_TIMEOUT=5` (seconds the menu waits) go in `/etc/default/grub`. They do nothing until you rebuild the file with `sudo grub2-mkconfig -o /boot/grub2/grub.cfg`. On Rocky 10 that path is right for BIOS and UEFI machines alike. Do not write over `/boot/efi/EFI/rocky/grub.cfg`, a short file that points to it.",
-        "Kernel options are different. `GRUB_CMDLINE_LINUX` is in the same file, but a plain `grub2-mkconfig` does not copy it into the entries. Use `grubby`, or add `--update-bls-cmdline` to `grub2-mkconfig`. That option replaces the options in the entries with the ones in the file, so anything missing from the file is dropped. `info grub` and `grub2-mkconfig --help` are the references."
+        "Kernel options are different. `GRUB_CMDLINE_LINUX` (on Rocky's cloud image `GRUB_CMDLINE_LINUX_DEFAULT`) is in the same file, but a plain `grub2-mkconfig` does not copy it into the entries. Use `grubby`, or add `--update-bls-cmdline` to `grub2-mkconfig`. That option replaces the options in the entries with the ones in the file, so anything missing from the file is dropped. `info grub2` and `grub2-mkconfig --help` are the references."
       ],
       "walk": [
         {

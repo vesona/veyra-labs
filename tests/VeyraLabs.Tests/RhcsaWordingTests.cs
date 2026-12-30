@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Questions;
 using Xunit;
@@ -17,5 +18,15 @@ public class RhcsaWordingTests
             Assert.True(task.WritingOptional);
             Assert.Null(QuestionBank.Recall("a", task, new Random(1)));
         }
+    }
+
+    // An account that has already expired cannot log in, so a date that has passed makes its task unsolvable.
+    [Fact]
+    public void Dates_in_RHCSA_tasks_lie_years_ahead()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "../../../../..", "src", "VeyraLabs.Api", "Exercises", "Content");
+        var near = Directory.GetFiles(folder, "rhcsa-*.exercise.json")
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"\b202[6-9]-\d\d-\d\d\b").Select(date => $"{Path.GetFileName(file)}: {date.Value}"));
+        Assert.Empty(near);
     }
 }

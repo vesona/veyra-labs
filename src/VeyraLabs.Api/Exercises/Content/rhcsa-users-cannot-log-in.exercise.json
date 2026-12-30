@@ -35,6 +35,7 @@
       "args": {
         "name": "{user}",
         "uid": "{uid}",
+        "comment": "Night+shift",
         "password": "{password}"
       }
     },
@@ -70,10 +71,11 @@
       "label": "It is still the same account",
       "args": {
         "name": "{user}",
-        "uid": "{uid}"
+        "uid": "{uid}",
+        "comment": "Night+shift"
       },
       "collateral": true,
-      "ifNotMet": "`id` and `getent passwd` show the account. A new account is not the same one."
+      "ifNotMet": "`getent passwd {user}` shows the account: something it had before is gone. A new account is not the same one."
     },
     {
       "id": "files",
@@ -94,7 +96,7 @@
   "hints": [
     "An account can be refused for more than one reason. Look at everything the server keeps about {user}, not only at the password.",
     "`getent passwd {user}`, `sudo passwd -S {user}` and `sudo chage -l {user}` each show part of the answer.",
-    "Each of those three commands shows a problem. `usermod` and `chage` can put them right: read their `--help`.",
+    "Each of those three commands shows a problem. `usermod` and `chage` can put them right. `man chage` tells how to remove an end date.",
     "sudo usermod -U {user}; sudo chage -E -1 {user}; sudo usermod -s /bin/bash {user}"
   ],
   "rootCause": "The password was locked, the account had expired and the login shell was `nologin`.",
@@ -102,7 +104,7 @@
   "takeaways": [
     "`passwd -S` shows L for a locked password; `chage -l` shows the account end date; `getent passwd` shows the shell.",
     "Each must be fixed separately.",
-    "Prove it: how do you know {user} can get in, and not only that one fault is gone? `su - {user}` from an ordinary account, then `passwd -S`, `chage -l` and `getent passwd`."
+    "Prove it: how do you know {user} can get in, and not only that one fault is gone? `su - {user}` from an ordinary account. With sudo it proves nothing, because root gets in although the account is locked."
   ],
   "cause": "Locked password, expired account and no login shell",
   "causeOthers": [

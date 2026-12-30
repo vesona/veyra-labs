@@ -50,7 +50,7 @@
       "ifNotMet": "The refusal is not in your file. rsyslog sorts messages into several files under `/var/log`.",
       "args": {
         "path": "/root/refused.txt",
-        "text": "ticket={code}"
+        "text": ":+refused+user=root+ticket={code}"
       }
     },
     {
@@ -70,7 +70,7 @@
       "ifNotMet": "Lines are in the file that do not belong there. Read it with `sudo cat`, and compare each line with the ticket.",
       "args": {
         "path": "/root/refused.txt",
-        "text": "other-app"
+        "text": "other-app,COMMAND="
       }
     }
   ],
@@ -81,13 +81,13 @@
     "rsyslog sorts messages into different files by their kind.",
     "`/etc/rsyslog.conf` says which kind goes where. Messages about signing in are kept apart from the rest.",
     "`/var/log/messages` holds general messages and `/var/log/secure` those about signing in. Use `grep` with two conditions.",
-    "sudo grep '{name}.*refused' /var/log/secure | sudo tee /root/refused.txt"
+    "sudo grep {name} /var/log/secure | grep refused | sudo tee /root/refused.txt"
   ],
   "rootCause": "Messages about signing in go to a file of their own.",
   "takeaways": [
     "Only root can read these files.",
-    "`grep -r NAME /var/log` searches every log file when you do not know where to look.",
-    "Prove it: how do you know it is the right line? Read the file, and count its lines with `wc -l`."
+    "`sudo grep -r NAME /var/log` searches every log file when you do not know where to look.",
+    "Prove it: how do you know it is the right line? Read the file, and count its lines with `sudo wc -l`. sudo logs your commands in `/var/log/secure` too, so a search can find itself."
   ],
   "cause": "The message was in the log for sign-ins",
   "causeOthers": [
@@ -96,6 +96,6 @@
     "The clock was wrong"
   ],
   "solution": [
-    "sudo grep '{name}.*refused' /var/log/secure | sudo tee /root/refused.txt"
+    "sudo grep {name} /var/log/secure | grep refused | sudo tee /root/refused.txt"
   ]
 }

@@ -2,7 +2,7 @@
 .plan { display: block; width: 100%; touch-action: none; user-select: none; }
 /* On a phone, or zoomed in, the plan keeps its full size, so that names and buttons can be read, and a finger scrolls along it. */
 @media (width < 48rem) { .plan { width: 1040px; height: auto !important; touch-action: pan-x pan-y; } }
-.plan-room { fill: none; stroke: var(--line); stroke-width: 2; }
+.plan-room { fill: var(--bg); stroke: var(--edge); stroke-width: 3; }
 .plan-room-name { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
 .plan-device, .plan-box { cursor: pointer; }
 .plan-box { fill: var(--surface); }
@@ -45,3 +45,5 @@
 .plan g:focus { outline: none; }
 .plan g:focus-visible > rect, .plan g:focus-visible > .wire { stroke: var(--accent); stroke-width: 3; }
 .plan-port:focus-visible > circle { stroke: var(--accent); stroke-width: 2; }
+/* The numbers and the network of each socket are printed on the switch, which is dark in every theme. */
+.plan-port .plan-num { fill: #d5dcd8; stroke: #1b242b; }

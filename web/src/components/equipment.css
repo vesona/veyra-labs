@@ -1,0 +1,13 @@
+/* Drawn network equipment (Equipment.tsx): the case, its screen, and lights that are green while it has a link. */
+.eq-case { fill: var(--sunk); stroke: var(--ink); stroke-width: 1.25; }
+.eq-screen { fill: #10202b; stroke: none; }
+.eq-line { fill: none; stroke: #7fa8b8; stroke-width: 1.5; }
+.eq-edge { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
+.eq-paper { fill: var(--surface); stroke: var(--ink); stroke-width: 1.1; }
+.eq-light { fill: #5fc48a; }
+[data-off] > .eq-light, [data-off] g > .eq-light { fill: var(--bad); }
+[data-off] > .eq-line, [data-off] g > .eq-line { stroke: #44566a; }
+/* The front of a switch: a plate with its sockets, and a light over each. */
+.eq-plate { fill: #1b242b; stroke: var(--ink); }
+.eq-socket { fill: #0b1014; stroke: #66757f; }
+.eq-plate-name { fill: #e4e7e2; }

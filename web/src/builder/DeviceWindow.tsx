@@ -30,8 +30,8 @@ export default function DeviceWindow({ w, job, id, console: kept, keep, change, 
   const parts = n.kind === 'pc' ? 'Computer' : n.kind === 'socket' ? 'The way to the internet' : n.kind === 'printer' ? 'Network printer' : n.kind === 'router' ? (n.line === undefined ? 'Between your office and the provider' : 'Joins this office to the others') : 'Joins the office together'
   return (
     <div ref={box} role="dialog" aria-label={n.name} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close() } }}
-      className="appear border border-line bg-surface text-sm">
-      <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
+      className="appear panel text-sm">
+      <div className="panel-head">
         <div>
           <h3 className="font-serif text-lg leading-tight font-semibold">{n.name}</h3>
           <p className="text-muted">{parts}</p>

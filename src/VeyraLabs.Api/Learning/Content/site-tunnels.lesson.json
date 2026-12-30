@@ -1,0 +1,97 @@
+{
+  "id": "site-tunnels",
+  "order": 89,
+  "title": "A private line through the internet",
+  "skill": "vpn",
+  "difficulty": 3,
+  "minutes": 15,
+  "summary": "Two offices can use the internet between them as if it were their own cable. See what both ends must agree on, and how to tell where it stops.",
+  "after": [
+    "router-rules",
+    "support-vpn"
+  ],
+  "parts": [
+    {
+      "title": "A packet inside a packet",
+      "text": [
+        "A **tunnel** takes a whole packet, wraps it in a new one, and sends that to the other router. On the way, everybody sees only the two routers’ outside addresses. At the far end the wrapping comes off, and the first packet goes on as if nothing had happened.",
+        "**IPsec** encrypts what is inside and notices if somebody changed it. The sealed packets are called **ESP**. ESP is a protocol beside TCP and UDP, so it has no port number, and a filter has to allow it by name.",
+        "On the router, the tunnel looks like one more interface with an address of its own. Routes point to it like to any other. That makes this kind, a route-based tunnel, easy to read."
+      ]
+    },
+    {
+      "title": "Two agreements",
+      "text": [
+        "Before anything is encrypted, the routers talk to each other over UDP port 500. This talk is called **IKE**, and version 2 is the current one. It has two results.",
+        "First they agree how to protect the talk itself: the encryption, the integrity check and the **group**, which says how they work out a shared secret. Each side sends a **proposal**, and they need at least one choice in common for each part. Then each proves who it is, with a key that both know or with certificates.",
+        "Second they agree how to protect the traffic: the **transform set**, and whether later keys are worked out anew. That last one is called perfect forward secrecy. An attacker who gets one key then cannot open what older or later keys have sealed.",
+        "Both ends have to say the same thing, seen from their own side. The address that one calls its own is the address the other must expect. Most mistakes are here: a digit in an address, a letter in the key, one of three choices that differs."
+      ]
+    },
+    {
+      "title": "Where does it stop?",
+      "text": [
+        "Ask in the order in which it happens. **Can they hear each other?** No answer at all points to an address, a route or a filter on UDP 500. **Do they agree?** An error about a proposal, an identity or authentication means that they talk, and that the settings differ. Then compare both sides, line by line.",
+        "**Is the traffic sent into it?** A tunnel can be up and empty. Each side needs a route that says the other network is behind the tunnel. **Does the answer come back?** The routers count what they sealed and what they opened. If one counter grows and the other does not, look at the far end: its route, or a filter that stops ESP.",
+        "The wrapping makes packets longer. If small tests work and large files hang, the packets no longer fit. That is why tunnels are often given a smaller packet size, such as 1400 bytes."
+      ]
+    },
+    {
+      "title": "Do not weaken it to make it work",
+      "text": [
+        "It is tempting to offer every method until something fits. Then the two ends may settle on an old one, and nobody notices, because it works. Old methods such as DES, MD5 and group 2 are no longer safe enough. Write down what was agreed, offer only that, and correct the side that differs.",
+        "A tunnel also joins two networks. Whoever is inside one office can now reach the other. Decide what they should reach, and filter the rest as you would anywhere else."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "silent",
+      "prompt": "Two routers should build a tunnel. The log on one says that nobody answered, again and again. What do you check first?",
+      "answer": "Whether UDP port 500 reaches the other router’s outside address",
+      "wrong": [
+        "Whether both sides use the same transform set",
+        "Whether the route to the other office points to the tunnel",
+        "Whether perfect forward secrecy is on at both ends"
+      ],
+      "why": "No answer comes before any agreement. Settings that differ would give an error, not silence."
+    },
+    {
+      "id": "empty",
+      "prompt": "The tunnel is up at both ends. Nothing gets from one office to the other, and both counters stay at zero. What is missing?",
+      "answer": "A route to the other office through the tunnel",
+      "wrong": [
+        "The same key on both routers",
+        "A common group in both proposals",
+        "A line that allows UDP port 500"
+      ],
+      "why": "The tunnel is up, so the agreement worked. Counters at zero mean that no packet was ever sent into it."
+    },
+    {
+      "id": "weak",
+      "prompt": "One end offers group 19, the other group 2. The agreed sheet says 19. A colleague suggests offering both on both sides. What do you do?",
+      "answer": "Correct the one end to group 19, and offer nothing else",
+      "wrong": [
+        "Offer both, since the routers always pick the stronger one",
+        "Use group 2 on both, since every router knows it",
+        "Leave the group out, since the key protects the tunnel"
+      ],
+      "why": "Offering an old method means that it can be chosen. The sheet is right, so the end that differs is corrected."
+    },
+    {
+      "id": "esp",
+      "prompt": "A filter on the internet side now allows UDP 500. The routers agree on their keys, but no traffic arrives. What does the filter still stop?",
+      "answer": "ESP, which is a protocol of its own",
+      "wrong": [
+        "TCP port 500 for the encrypted traffic",
+        "The answers to UDP 500",
+        "Pings between the two routers"
+      ],
+      "why": "The talk about keys uses UDP 500. The sealed packets are ESP, which is neither TCP nor UDP."
+    }
+  ],
+  "practice": [],
+  "jobs": [
+    "networks-tunnel"
+  ]
+}

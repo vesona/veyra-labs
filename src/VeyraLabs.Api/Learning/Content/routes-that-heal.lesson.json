@@ -1,0 +1,125 @@
+{
+  "id": "routes-that-heal",
+  "order": 90,
+  "title": "Routes that find their own way",
+  "skill": "networking",
+  "difficulty": 3,
+  "minutes": 20,
+  "summary": "With more than one way to a place, somebody has to notice when one fails. Routers can do it, inside a company with OSPF and between companies with BGP.",
+  "after": [
+    "router-rules",
+    "routes"
+  ],
+  "parts": [
+    {
+      "title": "Why routers talk to each other",
+      "text": [
+        "A route typed by hand stays as it is, even when the line behind it is dead. Routers that share what they know change their routes within seconds. The table still works as before: the most exact route wins, and between two sources for the same network the one that is trusted more."
+      ]
+    },
+    {
+      "title": "OSPF: a map of the inside",
+      "text": [
+        "With **OSPF**, each router tells all the others which networks and neighbours it has. Everybody ends up with the same map and works out the shortest way on it. The length of a way is the sum of the **costs** of the interfaces that a packet leaves through. A fast interface costs less.",
+        "Routers first have to become **neighbours**. They greet each other on every shared network, and they must agree on its address and mask, the area, and how often they greet. Each also needs an id of its own. If one of these differs, the other router is simply not listed.",
+        "Two fast lines can cost the same as one slow one, or more. Nobody but you knows that a line is expensive or bad, so give it a higher cost. Each end decides only about what *it* sends, so set it at both ends."
+      ],
+      "walk": [
+        {
+          "command": "show ip ospf neighbor",
+          "output": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.9.9.2          1 Full/DR         7.438s            32.562s 10.9.0.2        eth0:10.9.0.1                        1     0     0",
+          "where": "On a Linux router with FRR",
+          "note": "FRR is a free router program for Linux. A Cisco router prints nearly the same. Full means that the two have exchanged their maps. If it stays at Init, one side does not hear the other. If it stays at ExStart, compare the packet size (MTU). An empty list means that no greeting was accepted."
+        }
+      ]
+    },
+    {
+      "title": "What to tell, and to whom",
+      "text": [
+        "OSPF does not pass on a default route by itself. The router with the internet line has to be told to announce it.",
+        "Greet only where routers are. A desk network should be announced, but nobody there should be able to join. A **passive** interface does exactly that.",
+        "A line can fail in the middle, so that both ends still show it as up. Then only the missing greetings tell. With the usual timers that takes 40 seconds."
+      ]
+    },
+    {
+      "title": "BGP: between companies",
+      "text": [
+        "The internet is made of networks that belong to different owners. Each has a number, its **AS number**. **BGP** is how they tell each other which addresses they can reach, and through whom. Nobody has a map. Each hears only a list of paths, and decides which one it likes.",
+        "A neighbour is not found but written down, with its address and AS number, on both sides. A network is announced only if it stands in the routing table with exactly that size. If yours is cut into smaller parts, add a route for the whole that leads nowhere. The smaller ones are more exact, so they still win.",
+        "The first things compared are the **local preference**, where higher wins, and then the number of AS numbers in the path, where shorter wins. The first is yours, for what you send. For what others send you, you can only ask: naming your own AS several times makes a path look longer."
+      ],
+      "walk": [
+        {
+          "command": "show ip bgp",
+          "output": "BGP table version is 1, local router ID is 10.9.9.1, vrf id 0\nDefault local pref 100, local AS 64496\nStatus codes:  s suppressed, d damped, h history, * valid, > best, = multipath,\n               i internal, r RIB-failure, S Stale, R Removed\nNexthop codes: @NNN nexthop's vrf id, < announce-nh-self\nOrigin codes:  i - IGP, e - EGP, ? - incomplete\nRPKI validation codes: V valid, I invalid, N Not found\n\n   Network          Next Hop            Metric LocPrf Weight Path\n*  198.51.100.0/24  203.0.113.17                           0 64505 64506 i\n*>                  203.0.113.21             0             0 64506 i\n\nDisplayed  1 routes and 2 total paths",
+          "where": "On a Linux router with FRR",
+          "note": "Two ways to one network. The one with > is used. Read a path from the left: the first number is the neighbour, the last is the owner."
+        }
+      ]
+    },
+    {
+      "title": "A filter is part of the job",
+      "text": [
+        "Without a filter, a router tells each neighbour everything it has learned from the others. A company with two providers would then offer itself as a road between them, and their traffic would fill its lines. Such **route leaks** have disturbed large parts of the internet. Announce your own addresses, and nothing else.",
+        "A policy counts only for what is said after it. After a change, ask for everything to be said again (`clear ip bgp * soft`), and then look at what the neighbour is really told."
+      ]
+    },
+    {
+      "title": "Prove it",
+      "text": [
+        "A spare way that nobody has tried is a hope. Take each line away in turn, at a time when it may go wrong, and try everything from both sides. Look at the way an answer takes as well as the question. They need not be the same."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "cost",
+      "prompt": "Site A reaches site B over a radio link of cost 1, or over two fibres of cost 1 each. The radio should be the spare. What do you change?",
+      "answer": "The cost of the radio, at both ends, to more than 2",
+      "wrong": [
+        "The cost of both fibres to 0",
+        "The cost of the radio at A to 2",
+        "The greeting interval on the radio to 60 seconds"
+      ],
+      "why": "The way around costs 2. A cost of 2 would be equal, and both would be used. B’s answers follow B’s own cost."
+    },
+    {
+      "id": "neighbour",
+      "prompt": "Two routers share a line and can ping each other. OSPF runs on both, but neither lists the other. What is a likely reason?",
+      "answer": "They greet each other at different intervals",
+      "wrong": [
+        "One of them has a higher cost on the line",
+        "One of them has no default route",
+        "Their packet sizes (MTU) differ"
+      ],
+      "why": "The timers have to agree before a neighbour is listed. A different MTU shows later: they are listed and stay at ExStart."
+    },
+    {
+      "id": "leak",
+      "prompt": "A company with two providers sets up BGP with both and adds no filters. Everything works. Why is it not finished?",
+      "answer": "Each provider may send traffic for the other through it",
+      "wrong": [
+        "Its own addresses are announced twice",
+        "It can use only one of the two lines",
+        "The providers cannot tell its AS number"
+      ],
+      "why": "Without a filter it passes on what it learns. Then it looks like a road between the two."
+    },
+    {
+      "id": "incoming",
+      "prompt": "You prefer provider A with a higher local preference. Customers still reach you through B. Why?",
+      "answer": "Local preference decides only about what you send",
+      "wrong": [
+        "Local preference has to be lower to win",
+        "B has the shorter routes to you in OSPF",
+        "The preference counts only after a restart"
+      ],
+      "why": "Others choose their own way to you. A longer looking path through B is a way to ask them."
+    }
+  ],
+  "practice": [],
+  "jobs": [
+    "networks-ring",
+    "networks-providers"
+  ]
+}

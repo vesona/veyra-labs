@@ -39,7 +39,7 @@ export function startTask(site: Site, name: string, run: Run): Site {
   // A task that works the scheduler could start itself for ever.
   const nested = /schtasks|scheduledtask/i.test(line)
   const ran = nested ? { site, out: ['refused'] } : run(site, line)
-  const failed = nested || ran.out.some((l) => /^\S+ : |is not recognized|is not simulated|^System error|syntax of this command/i.test(l))
+  const failed = nested || ran.out.some((l) => /^\S+ : |^ERROR|is not recognized|is not simulated|^System error|syntax of this command/i.test(l))
   const now = find(ran.site, name)
   return now ? change(ran.site, now, { lastRun: ran.site.clock, ok: !failed }) : ran.site
 }

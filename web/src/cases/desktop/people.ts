@@ -4,15 +4,19 @@
  */
 import { useEffect, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import type { Message } from '../../places/Inbox'
-import { heard, pending, stranger, type PeopleState } from '../../places/talk'
+import { heard, pending, stranger, type Character, type PeopleState } from '../../places/talk'
 import type { Site } from '../../site/model'
 import { moments } from '../talk/moments'
-import { accountTalk, type reports } from '../talk/others'
+import type { reports } from '../talk/others'
+import type { CaseWorld } from '../talk/cannotSave'
+import type { JobId } from '../clinicSite'
 import type { SpotName } from '../types'
 
-export function useDeskPeople({ on, site, found, report, reported, people, setPeople, setMessages }: {
+export function useDeskPeople({ on, job, characters, site, found, report, reported, people, setPeople, setMessages }: {
   /** Whether somebody is sitting at the desktop. */
   on: boolean
+  job: JobId | undefined
+  characters: Record<string, Character<CaseWorld>>
   site: Site | undefined
   found: SpotName[]
   report: (typeof reports)[string] | undefined
@@ -23,12 +27,12 @@ export function useDeskPeople({ on, site, found, report, reported, people, setPe
   setMessages: Dispatch<SetStateAction<Message[]>>
 }) {
   useEffect(() => {
-    if (!on || !site) return
+    if (!on || !site || !job) return
     const due = window.setTimeout(() => {
-      for (const [id, list] of Object.entries(moments.account)) {
-        const moment = pending({ ...accountTalk[id], moments: list }, { site, read: found, waiting: 0 }, people[id] ?? stranger)
+      for (const [id, list] of Object.entries(moments[job])) {
+        const moment = pending({ ...characters[id], moments: list }, { site, read: found, waiting: 0 }, people[id] ?? stranger)
         if (!moment) continue
-        const from = id === 'ana' ? 'Ana' : id === 'okafor' ? 'Dr. Okafor' : accountTalk[id].name
+        const from = id === 'ana' ? 'Ana' : id === 'okafor' ? 'Dr. Okafor' : characters[id].name
         const message: Message = { from, text: moment.say }
         message.replies = moment.replies.map(([ask, answer, mood]) => ({ text: ask, pick: () => {
           setMessages((had) => [...had.map((m) => m === message ? { from, text: m.text } : m), { from, text: ask, mine: true }, { from, text: answer }])
@@ -40,7 +44,7 @@ export function useDeskPeople({ on, site, found, report, reported, people, setPe
       }
     }, 4000)
     return () => window.clearTimeout(due)
-  }, [on, site, found, people, setPeople, setMessages])
+  }, [on, job, characters, site, found, people, setPeople, setMessages])
 
   // A report on what changed, once things have been still long enough for a repair in several steps to be finished.
   const told = useRef(site)

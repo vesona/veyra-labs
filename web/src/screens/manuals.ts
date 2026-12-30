@@ -114,6 +114,7 @@ export const books: Record<string, Command[]> = {
     cmd('New-Item <path> -ItemType <File|Directory>', 'Makes a file or a folder.'),
     cmd('Rename-Item <path> -NewName <name>', 'Gives a file or folder another name.'),
     cmd('Copy-Item <path> -Destination <path>', 'Copies a file or folder. Move-Item moves it.'),
+    cmd('robocopy <folder> <folder> /E', 'Copies a folder with all it holds. Run again, it copies only what changed. /MIR also deletes what the first folder no longer has.', 'robocopy C:\\Shares E:\\Shares /E'),
     cmd('Remove-Item <path>', 'Deletes a file or folder. Add -Recurse for a folder that is not empty.'),
     cmd('nslookup <name>', 'Asks the DNS server what address a name has.', 'nslookup intranet'),
     cmd('Resolve-DnsName <name>', 'The PowerShell way to ask. -Server names another DNS server.', 'Resolve-DnsName intranet'),

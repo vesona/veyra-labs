@@ -10,6 +10,7 @@ import { firewallCommand, firewallNames, firewallParams, firewallSteps } from '.
 import { schtasks, taskCommand, taskNames, taskParams, taskSteps } from './pstasks'
 import { diskCommand, diskNames, diskParams, diskSteps } from './psdisks'
 import { netCommand, netNames, netParams, sc } from './psnet'
+import { robocopy } from './psrobocopy'
 import { fileAliases, fileCommand, fileParams, fileTitles } from './psfiles'
 import { full as fullPath, nameOf, children } from '../site/disk'
 import { args, flatten, list, parse, reshapes, unknownCommand, wildcard, type Args, type Show, type Statement } from '../site/psline'
@@ -243,6 +244,7 @@ function command(site: Site, words: string[], show: Show, vars: Record<string, s
   if (name === 'ping') return say(ping(site, rest.filter((w) => !w.startsWith('-')).at(-1)))
   if (name === 'netsh') return netsh(site, rest, vars)
   if (name === 'schtasks' || name === 'schtasks.exe') return { vars, ...schtasks(site, rest, run) }
+  if (name === 'robocopy' || name === 'robocopy.exe') { const made = robocopy(site, rest, cwd); return say(made.out, made.site) }
   // icacls and Get-Acl take a path from the folder the window is in.
   if (name === 'icacls') return icacls(site, rest[0] && !rest[0].startsWith('/') ? [fullPath(rest[0], cwd), ...rest.slice(1)] : rest, vars)
   if (name === 'whoami') return say(rest.length ? [`whoami ${rest.join(' ')} is not simulated on this server.`] : ['server\\practiceadmin'])
@@ -764,7 +766,7 @@ export function done(before: Site, after: Site): Step[] {
 function fileSteps(before: Site, after: Site, put: (command: string, click: string) => void) {
   const was = before.devices.server?.disk ?? {}, is = after.devices.server?.disk ?? {}
   const top = (paths: string[]) => paths.filter((p) => !paths.some((q) => p !== q && p.startsWith(`${q}\\`)))
-  for (const p of top(Object.keys(was).filter((p) => !(p in is)))) put(`Remove-Item "${p}" -Recurse`, `Files: delete ${nameOf(p)}`)
-  for (const p of top(Object.keys(is).filter((p) => !(p in was)))) put('dir' in is[p] ? `New-Item "${p}" -ItemType Directory` : `New-Item "${p}" -ItemType File`, `Files: make ${nameOf(p)}${children(after, 'server', p).length ? ' and what is in it' : ''}`)
+  for (const p of top(Object.keys(was).filter((p) => !(p in is) && p.length > 3))) put(`Remove-Item "${p}" -Recurse`, `Files: delete ${nameOf(p)}`)
+  for (const p of top(Object.keys(is).filter((p) => !(p in was) && p.length > 3))) put('dir' in is[p] ? `New-Item "${p}" -ItemType Directory` : `New-Item "${p}" -ItemType File`, `Files: make ${nameOf(p)}${children(after, 'server', p).length ? ' and what is in it' : ''}`)
   for (const [p, e] of Object.entries(is)) if (p in was && 'text' in e && 'text' in was[p] && e.text !== (was[p] as { text: string }).text) put(`Set-Content "${p}" -Value "…"`, `Text Editor: save ${nameOf(p)}`)
 }

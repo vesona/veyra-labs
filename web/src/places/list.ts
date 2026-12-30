@@ -19,6 +19,8 @@ export const places: PlaceEntry[] = [
       { id: 'win-share-cannot-save', level: 2, title: 'The clinic that cannot save', brief: 'The team opens the share, but every save is refused.', to: '/case/win-share-cannot-save' },
       { id: 'win-account-blocked', level: 2, title: 'Back from leave, locked out', brief: 'A colleague cannot sign in and has stock work to do.', to: '/case/win-account-blocked' },
       { id: 'new-starter', level: 2, title: 'A new starter on Monday', brief: 'Make an account for a new nurse, and set up the laptop.', to: '/case/new-starter' },
+      { id: 'clinic-network', level: 3, title: 'The server nobody can find', brief: 'The server is back from the workshop, and no computer can reach it.', to: '/case/clinic-network' },
+      { id: 'clinic-backup', level: 3, title: 'Three weeks without a copy', brief: 'Set up a new disk and a nightly copy that works without anybody.', to: '/case/clinic-backup' },
     ],
   },
   {

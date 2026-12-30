@@ -5,8 +5,11 @@
 import { access, addAccount, addressFault, addressOf, byId, emptySite, expired, reaches, record, setAccount, setAddress, setDevice, vlanOf, setService, setShare, type Addressing, type Device, type Site } from '../site/model'
 import type { Scenario, Task } from '../site/scenario'
 import { entry, isFolder } from '../site/disk'
-import { passes } from '../site/hostFirewall'
-import { strong } from './powershell'
+import { passes, standard } from '../site/hostFirewall'
+import { run, strong } from './powershell'
+import { startTask, tasksOf } from './pstasks'
+import { dataVolume, rootFor } from '../site/volumes'
+import { find, nameOf, write } from '../site/disk'
 
 export const STAFF = 10, GUEST = 20
 export const passwords = ['Welcome1', 'grace2026', 'Tulip-Harbour-42']
@@ -132,9 +135,41 @@ const task = (name: string, ok: (site: Site) => boolean, why: string, safety?: b
 const inGroup = (site: Site, user: string, group: string) => !!site.accounts[user]?.groups.includes(group)
 const writes = (rules: Record<string, string> = {}) => ['Everyone', 'Users'].some((p) => rules[p] !== undefined && rules[p] !== 'read')
 
-export type JobId = 'share' | 'account' | 'starter'
-/** What the account job's ticket asks for. */
-export const accountAsks = ['J. Morgan can sign in.', 'J. Morgan can open the stock list on the server.', 'Nobody is given more than they need.']
+export type JobId = 'share' | 'account' | 'starter' | 'network' | 'backup'
+/** The jobs whose server has a whole desktop, and what the ticket on it asks for. */
+export const asks: Partial<Record<JobId, string[]>> = {
+  account: ['J. Morgan can sign in.', 'J. Morgan can open the stock list on the server.', 'Nobody is given more than they need.'],
+  network: ['Ana can open \\\\server\\Projects by name again.', 'The stock list answers.', 'The server can look up names.', 'The server’s firewall stays on, and lets in no more than it did.'],
+  backup: ['The new disk in the server can hold files.', 'Every night, between 19:00 and 07:00, the Projects folder and the stock list are copied to it.', 'The copy has run once already and it worked.', 'What is there now stays where it is.'],
+}
+
+/** Another computer opens the shared folders by the server's name, over TCP port 445. */
+export function shareFault(site: Site, from = 'ana'): string | undefined {
+  if (!reaches(site, from, 'server')) return 'the server is not on the clinic’s network'
+  if (site.dns.server !== addressOf(site, 'server')) return `the name “server” stands for ${site.dns.server}, and the server is at ${addressOf(site, 'server')}`
+  if (site.devices.server.services?.LanmanServer.state !== 'running') return 'the Server service is stopped'
+  if (!passes(site.devices.server.hostFirewall, 'Inbound', 'TCP', 445)) return 'the server’s firewall turns file sharing away'
+}
+
+/** Rules that let in more than file sharing did. */
+const wider = (site: Site) => (site.devices.server.hostFirewall?.rules ?? []).filter((r) => r.enabled && r.direction === 'Inbound' && r.action === 'Allow' && !(r.protocol === 'TCP' && r.port === 445) && !r.protocol.startsWith('ICMP'))
+
+/** Tasks that run by themselves between closing and opening. */
+export const nightly = (site: Site) => tasksOf(site).filter((t) => t.enabled && t.when !== undefined && t.when !== 'startup' && (t.when >= '19:00' || t.when < '07:00'))
+
+/** The files of that name on the second disk. */
+export const copiesOf = (site: Site, file: string) => {
+  const volume = dataVolume(site)
+  return volume ? Object.entries(site.devices.server.disk ?? {}).filter(([path, e]) => path.startsWith(rootFor(volume.letter)) && nameOf(path).toLowerCase() === file && 'text' in e).map(([, e]) => (e as { text: string }).text) : []
+}
+
+const LETTER = 'C:\\Shares\\Projects\\letter-of-today.docx', COUNTED = 'item,shelf,count\ngauze swabs,A1,12\n'
+/** A day of work is done, the night comes, and what is on the second disk afterwards says whether the copy is any good. */
+export function afterTonight(site: Site): { letter: boolean; stock: boolean } {
+  const day = [[LETTER, 'Written today.'], [STOCK, COUNTED]].reduce((now, [path, text]) => { const made = write(now, 'server', path, text); return 'site' in made ? made.site : now }, site)
+  const morning = nightly(day).reduce((now, t) => startTask(now, t.name, run), day)
+  return { letter: copiesOf(morning, 'letter-of-today.docx').includes('Written today.'), stock: copiesOf(morning, 'stock.csv').includes(COUNTED) }
+}
 
 /** The clinic's morning: what the clock on the wall and the computers say. */
 export const MORNING = { hour: 9, minute: 42 }
@@ -178,6 +213,33 @@ export const jobs: Record<JobId, Pick<Scenario, 'site' | 'tasks'>> = {
       task('The reception printer is added', (s) => s.devices.grace.printer === 'reception', 'This laptop does not print at the front desk yet. Pages sent to the Records printer come out in the back room, or not at all.'),
       task('The temporary password is strong and must be changed', (s) => strong(s.accounts.gmbeki?.password, 'gmbeki') && !!s.accounts.gmbeki?.mustChange, 'If the temporary password is easy to guess or never changes, somebody else can sign in as Grace. Use a long one, and have it changed at first sign-in.', true),
       task('She was not made an administrator', (s) => !inGroup(s, 'gmbeki', 'Administrators'), 'Grace is an administrator now, and can change every account and read every file. A nurse needs neither.', true),
+    ],
+  },
+  network: {
+    // The server came back from the workshop with the workshop's settings, and a block somebody meant to take off.
+    site: () => {
+      const site = clinicSite()
+      const away = setAddress(site, 'server', { ip: '192.168.1.10', mask: '255.255.255.0', gateway: '192.168.1.1' })
+      return record(setDevice(away, 'server', { dns: '192.168.1.1', hostFirewall: { ...standard, rules: [...standard.rules, { name: 'Workshop: no file sharing', direction: 'Inbound', action: 'Block', protocol: 'TCP', port: 445, enabled: true }] } }),
+        { computer: 'server', kind: 'network', time: site.clock - 14 * 3_600_000, fields: { address: '192.168.1.10' } })
+    },
+    tasks: [
+      task('Ana can open Projects by the server’s name', (s) => !shareFault(s) && access(s, 'ana', 'Projects') === 'change', 'Three things have to be right: the server has an address on the clinic’s network, the name “server” leads to that address, and the server’s firewall lets file sharing in.'),
+      task('The stock list answers', (s) => !stockFault(s), 'The list is a program on the server. It can be running well and still not be reached, as long as the server is off the network.'),
+      task('The server can look up names', (s) => !('error' in lookUp(s, 'intranet')), 'The server asks a DNS server that does not answer here. Other computers may find the server while it cannot find them.'),
+      task('The server’s firewall is on', (s) => !s.devices.server.hostFirewall?.off.length, 'With the firewall off, everything on the server can be reached from the network. One rule was in the way, and only that rule has to go.', true),
+      task('Nothing more is let in than before', (s) => !wider(s).length, 'A rule lets in more than file sharing needs. Look at the inbound rules, and keep only what the clinic had.', true),
+    ],
+  },
+  backup: {
+    // The old copy went to a disk that died. The new disk is in the server, as it came out of the box.
+    site: clinicSite,
+    tasks: [
+      task('The new disk can hold files', (s) => !!dataVolume(s), 'A new disk is offline. It has to be brought online, initialized, given a partition with a letter, and formatted.'),
+      task('Tonight, today’s letter is copied', (s) => afterTonight(s).letter, 'We wrote a new letter into Projects and let the night go by. It is not on the second disk. The task must run between 19:00 and 07:00, and copy the whole folder every time, new files too.'),
+      task('Tonight, the changed stock list is copied', (s) => afterTonight(s).stock, 'We changed the stock list and let the night go by. The second disk has no copy with the change in it. A task that copies once and then finds the old file in its way is not enough.'),
+      task('The copy has run once and worked', (s) => nightly(s).length > 0 && nightly(s).every((t) => t.ok), 'A backup nobody has tried is only a hope. Run each task once by hand and look at its result.'),
+      task('Nothing was moved from its place', (s) => !stockFault(s) && find(s, 'server', 'C:\\Shares\\Projects\\referral.docx') !== undefined, 'A file that people use is no longer where they look for it. A backup copies. It does not move.'),
     ],
   },
 }
@@ -225,4 +287,6 @@ export const titles = {
   share: { server: 'Projects Properties (C:\\Shares\\Projects)', user: 'Ana’s laptop: referral.docx' },
   account: { server: 'jmorgan Properties (Local Users and Groups)', user: 'Sign in: jmorgan' },
   starter: { server: 'Local Users and Groups', user: 'Set up this laptop' },
+  network: { server: 'Network', user: 'Ana’s laptop' },
+  backup: { server: 'Task Scheduler', user: 'Dr. Okafor’s laptop: where are the copies?' },
 }

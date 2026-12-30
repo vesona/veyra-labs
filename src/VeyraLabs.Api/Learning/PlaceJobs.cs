@@ -33,6 +33,8 @@ public static class PlaceJobs
         new("secops-access", 2, ["authentication", "incident-response"]),
         new("secops-bay-box", 2, ["log-analysis", "incident-response"]),
         new("new-starter", 2, ["windows-accounts", "windows-permissions"], OperatingSystems.Windows),
+        new("clinic-network", 3, ["networking", "windows-firewall"], OperatingSystems.Windows),
+        new("clinic-backup", 3, ["windows-storage", "windows-scheduling"], OperatingSystems.Windows),
         // The practice Windows Server (web/src/winserver), one entry for each of its jobs.
         new("winserver-starters", 1, ["windows-accounts"], OperatingSystems.Windows),
         new("winserver-leaver", 2, ["windows-accounts"], OperatingSystems.Windows),

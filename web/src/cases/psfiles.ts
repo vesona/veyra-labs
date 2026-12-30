@@ -53,6 +53,32 @@ function listed(site: Site, folder: string, named: Args['named']): FileResult {
   return { site, out: all.flatMap((at) => listing(site, at, fits)), rows }
 }
 
+/**
+ * Copy-Item. A file replaces the one of its name. A folder without -Recurse is only its own empty folder, and one that
+ * is there already is filled again, with a complaint unless -Force is given.
+ */
+function copied(site: Site, real: string, to: string, recurse: boolean, force: boolean, fail: (...out: string[]) => FileResult): FileResult {
+  const into = isFolder(entry(site, 'server', to))
+  const target = into ? join(to, to.toLowerCase() === parent(real).toLowerCase() ? freeName(site, 'server', to, nameOf(real)) : nameOf(real)) : to
+  const e = entry(site, 'server', real)!
+  if (target.toLowerCase() === real.toLowerCase()) return fail(`Cannot overwrite the item ${real} with itself.`)
+  if (!isFolder(e)) {
+    const made = write(site, 'server', target, e.text)
+    return 'error' in made ? fail(made.error) : { site: made.site, out: [] }
+  }
+  if (target.toLowerCase().startsWith(`${real.toLowerCase()}\\`)) return fail('The destination folder is a subfolder of the source folder.')
+  const there = find(site, 'server', target)
+  const made = there === undefined ? create(site, 'server', target, { dir: true }) : { site }
+  if ('error' in made) return fail(made.error)
+  let now: FileResult = { site: made.site, out: there === undefined || force ? [] : fail(`An item with the specified name ${target} already exists.`).out }
+  if (recurse) for (const p of children(site, 'server', real)) {
+    const next = copied(now.site, p, join(target, nameOf(p)), true, true, fail)
+    // A folder of that name was already looked into, so it must not be put inside itself.
+    now = { site: next.site, out: [...now.out, ...next.out] }
+  }
+  return now
+}
+
 /** One file command, run in the folder `cwd`. `fail` words an error as that command's. */
 export function fileCommand(site: Site, name: string, { named, loose }: Args, cwd: string, fail: (...out: string[]) => FileResult): FileResult {
   const same: FileResult = { site, out: [] }
@@ -98,6 +124,15 @@ export function fileCommand(site: Site, name: string, { named, loose }: Args, cw
     return 'error' in change ? fail(change.error) : { site: change.site, out: listing(change.site, find(change.site, 'server', parent(at))!).filter((l, i) => i < 5 || l.endsWith(`  ${nameOf(at)}`)) }
   }
   if (given === undefined) return fail('Name the file or folder.')
+  // C:\Stock\* is everything in the folder, not the folder.
+  if (name === 'copy-item' && nameOf(path) === '*' && find(site, 'server', parent(path)) !== undefined) {
+    const to = named.destination ?? loose[named.path === undefined ? 1 : 0]
+    if (!to) return fail('Say where to with -Destination.')
+    return children(site, 'server', parent(path)).reduce<FileResult>((now, p) => {
+      const next = copied(now.site, p, full(to, cwd), 'recurse' in named, 'force' in named, fail)
+      return { site: next.site, out: [...now.out, ...next.out] }
+    }, same)
+  }
   if (real === undefined) return missing()
   if (name === 'rename-item') {
     const to = named.newname ?? loose[named.path === undefined ? 1 : 0]
@@ -108,9 +143,10 @@ export function fileCommand(site: Site, name: string, { named, loose }: Args, cw
     const to = named.destination ?? loose[named.path === undefined ? 1 : 0]
     if (!to) return fail('Say where to with -Destination.')
     let target = full(to, cwd)
+    if (name === 'copy-item') return copied(site, real, target, 'recurse' in named, 'force' in named, fail)
     // Into a folder keeps the name; anything else is the new name.
-    if (isFolder(entry(site, 'server', target))) target = join(target, name === 'copy-item' && target.toLowerCase() === parent(real).toLowerCase() ? freeName(site, 'server', target, nameOf(real)) : nameOf(real))
-    return done(transfer(site, 'server', real, target, name === 'move-item'))
+    if (isFolder(entry(site, 'server', target))) target = join(target, nameOf(real))
+    return done(transfer(site, 'server', real, target, true))
   }
   const e = entry(site, 'server', real)
   if (isFolder(e) && children(site, 'server', real).length && !('recurse' in named)) return fail(`The folder ${real} is not empty. Add -Recurse to delete it and all it holds.`)

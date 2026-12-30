@@ -23,6 +23,8 @@ public sealed class PlaceJobTests : IDisposable
     [InlineData("hall-power", "linux")]
     [InlineData("hall-shift", "linux")]
     [InlineData("new-starter", "windows")]
+    [InlineData("clinic-network", "windows")]
+    [InlineData("clinic-backup", "windows")]
     [InlineData("winserver-starters", "windows")]
     [InlineData("winserver-leaver", "windows")]
     [InlineData("winserver-hr-share", "windows")]

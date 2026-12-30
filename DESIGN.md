@@ -12,6 +12,7 @@ is a **sheet** with a **port** in its edge, and a **cable** runs from it to the 
 | --- | --- | --- |
 | Port | One piece of work, drawn as a network socket. Empty is not begun, a light is under way, filled is done | `components/Ports.tsx` |
 | Town | Every topic as a building at night, each with its own shape. Its windows light as its work is done. Never one mark per exercise: many equal marks are clutter | `components/Town.tsx` |
+| Line | How far one has come where there are too many tasks to show each: one line, a part for each step, filled as far as it is done. The tasks are listed when it is opened | `.step-line` in `run.css` |
 | Sheet | The ticket. It has a stub to tear along, where it is taken. The same sheet is on Today, in the list and beside the terminal | `components/Sheet.tsx` |
 | Cable | From a rack or the wall switch to the sheet, and from the sheet to its terminal. Amber is under way, green is passed | `run.css`, `office2d/TodayPicture.tsx` |
 

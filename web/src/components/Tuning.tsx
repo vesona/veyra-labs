@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { post, useApi } from '../lib/api'
 import { stamp, type LogEvent } from '../lib/investigation'
-import { Alert, Button, Loading, Section, cn } from './ui'
+import Sheet from './Sheet'
+import { Alert, Block, Button, Loading, cn } from './ui'
 
 type Setting = { id: string; label: string; choices: { value: string; label: string }[]; default: string }
 type Goal = { id: string; text: string }
@@ -23,13 +24,13 @@ export default function Tuning() {
   const open = data.rules.find((r) => r.rule.id === chosen) ?? data.rules[0]
 
   return (
-    <>
-      <Section title="Rule tuning" aside="No VM needed.">
+    <div className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      <section aria-label="Rules">
         <p className="reading">
           A detection rule that never misses often raises too many false alarms. Change a rule, run it on several days of
           logs, and find settings that meet the goal. Any settings that meet it are right.
         </p>
-        <p className="mt-2 text-sm text-muted">New to this? <Link to="/learn/tuning-rules" className="link">Read the short lesson.</Link></p>
+        <p className="mt-2 text-sm text-muted">New to this? <Link to="/learn/tuning-rules" className="link">Read the short lesson.</Link> No VM needed.</p>
         {!data.available && <p className="note mt-3 text-sm [--note:var(--warn)]">This needs Veyra, which this copy of Veyra Labs was built without.</p>}
         <ul className="mt-4">
           {data.rules.map(({ rule, solved }) => (
@@ -43,10 +44,11 @@ export default function Tuning() {
             </li>
           ))}
         </ul>
-      </Section>
-      <Bench key={open.rule.id} rule={open.rule} solved={open.solved} available={data.available}
-        record={reload} />
-    </>
+      </section>
+      <div className="min-w-0">
+        <Bench key={open.rule.id} rule={open.rule} solved={open.solved} available={data.available} record={reload} />
+      </div>
+    </div>
   )
 }
 
@@ -83,8 +85,17 @@ function Bench({ rule, solved, available, record }: { rule: Rule; solved: string
 
   return (
     <>
-      <Section title={rule.title}>
-        <p className="reading">{rule.about}</p>
+      <Sheet aria-label={rule.title} className="appear" stub={
+        <div className="flex flex-wrap items-center gap-3">
+          <Button disabled={!available || busy} onClick={() => run(result?.seed)}>
+            {busy ? <><Loader2 size={16} className="animate-spin" /> Running…</> : 'Run the rule'}
+          </Button>
+          {result && <Button variant="secondary" disabled={busy} onClick={() => run()}>Try other days</Button>}
+          {stale && <span className="text-sm text-muted" role="status">Settings changed. Run again to see the effect.</span>}
+        </div>
+      }>
+        <h2 className="font-serif text-2xl leading-snug font-semibold">{rule.title}</h2>
+        <p className="reading mt-3">{rule.about}</p>
         <div className="mt-4 grid gap-x-10 gap-y-2 sm:grid-cols-2">
           {rule.settings.map((s) => (
             <label key={s.id} className="flex flex-wrap items-center justify-between gap-x-3 text-sm font-semibold">
@@ -98,7 +109,7 @@ function Bench({ rule, solved, available, record }: { rule: Rule; solved: string
         <ul className="mt-4 space-y-1">
           {rule.goals.map((g) => (
             <li key={g.id} className="flex items-start gap-2">
-              <span className="w-24 shrink-0 text-sm font-semibold">
+              <span className="w-24 shrink-0 pt-0.5 text-sm font-semibold">
                 {result?.passed.includes(g.id) && !stale ? <span className="text-good">Passes</span>
                   : met.includes(g.id) ? <span className="text-muted">Met before</span> : <span className="text-muted">Goal</span>}
               </span>
@@ -106,19 +117,12 @@ function Bench({ rule, solved, available, record }: { rule: Rule; solved: string
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button disabled={!available || busy} onClick={() => run(result?.seed)}>
-            {busy ? <><Loader2 size={16} className="animate-spin" /> Running…</> : 'Run the rule'}
-          </Button>
-          {result && <Button variant="secondary" disabled={busy} onClick={() => run()}>Try other days</Button>}
-          {stale && <span className="text-sm text-muted" role="status">Settings changed. Run again to see the effect.</span>}
-        </div>
         <Alert>{failure}</Alert>
-      </Section>
+      </Sheet>
 
       {result && (
-        <div ref={shown} className={cn('scroll-mt-4', stale && 'opacity-60')}>
-          <Section title="Result" aside={`${result.organization} · ${result.days} days · ${result.events.toLocaleString()} records`}>
+        <div ref={shown} className={cn('mt-8 space-y-8 scroll-mt-4', stale && 'opacity-60')}>
+          <Block title="Result" aside={<span className="text-sm text-muted">{`${result.organization} · ${result.days} days · ${result.events.toLocaleString()} records`}</span>}>
             <p className="text-lg font-semibold" role="status">
               Caught {result.caught} of {result.attacks} attacks, with {result.falseAlarms} false {result.falseAlarms === 1 ? 'alarm' : 'alarms'}
               <span className="font-normal text-muted"> ({result.alerts} {result.alerts === 1 ? 'alert' : 'alerts'} in all)</span>
@@ -133,11 +137,11 @@ function Bench({ rule, solved, available, record }: { rule: Rule; solved: string
                 <Episodes list={quiet} />
               </details>
             )}
-          </Section>
+          </Block>
           {result.explanation.length > 0 && (
-            <Section title="The trade-off">
+            <Block title="The trade-off">
               <ul className="reading space-y-2">{result.explanation.map((line) => <li key={line}>{line}</li>)}</ul>
-            </Section>
+            </Block>
           )}
         </div>
       )}

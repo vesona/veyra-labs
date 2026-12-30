@@ -67,3 +67,19 @@
 .town-building:is(:hover, :focus-visible) .t-wall { fill: #223047; } .town-building:is(:hover, :focus-visible) .t-wall2 { fill: #2d3d55; }
 .town-label { display: block; padding: 6px 3px 12px; font-size: 0.8125rem; line-height: 1.25; font-weight: 600; }
 .town-label > span { display: block; } .town-label > :last-child { color: #97a3af; font-weight: 400; }
+
+/* A topic of the RHCSA plan as one line: a part for each step, filled as far as its tasks are solved. */
+.step-line { display: flex; gap: 3px; height: 5px; }
+.step-line > span { flex-basis: 0; background: var(--rule); }
+.step-line > span > span { display: block; height: 100%; background: var(--good); transition: width 300ms ease; }
+
+/* The three rooms on SOC and NOC (pages/OperationsPage.tsx), one cable running through them. Night in every theme, like the town. */
+.watch { display: block; width: 100%; height: auto; background: #0a0f19; }
+.watch-lit { fill: #f3c676; } .watch-cool { fill: #6fa8a0; } .watch-dim { fill: #35445a; } .watch-screen { fill: #0d1522; }
+.watch-cable { fill: none; stroke: #e0a03c; stroke-width: 3; stroke-linejoin: round; }
+.watch-net { fill: none; stroke: #4f6c80; stroke-width: 2; }
+
+/* A round of questions: one stroke each, colored once answered. */
+.round-line { display: flex; gap: 4px; }
+.round-line > span { width: 1.5rem; height: 3px; background: var(--rule); transition: background-color 200ms ease; }
+.round-line > [data-now] { background: var(--ink); } .round-line > [data-went='right'] { background: var(--good); } .round-line > [data-went='wrong'] { background: var(--warn); }

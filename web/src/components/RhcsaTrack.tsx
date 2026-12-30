@@ -6,7 +6,8 @@ import type { LessonList } from '../lib/lessons'
 import ConfirmButton from './ConfirmButton'
 import { usePrefs } from '../lib/prefs'
 import { TOPICS } from '../lib/rhcsa'
-import { Fold } from './disclosure'
+import { Chevron, Fold } from './disclosure'
+import Sheet from './Sheet'
 import { Block, Button, Loading, cn } from './ui'
 
 type PlanDay = { title: string; lessons?: string[]; tasks?: string[]; exam?: string; note?: string }
@@ -128,17 +129,21 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
 
   return (
     <div className="space-y-12">
-      <article aria-labelledby="plan-title">
+      <Sheet aria-labelledby="plan-title" stub={next && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button asChild size="lg"><Link to={next.to}>Do this next</Link></Button>
+          <span className="min-w-0 text-sm text-muted">{next.title}</span>
+        </div>
+      )}>
         <p className="label text-accent">{today ? `RHCSA study plan, day ${at + 1} of ${days.length}` : 'RHCSA study plan'}</p>
         <h2 id="plan-title" className="mt-2 font-serif text-3xl leading-tight font-semibold">
           {today?.title ?? (track.days.length ? 'Every day of the plan is done' : 'The study plan is not written yet')}
         </h2>
         {pace && <p className={cn('mt-2 text-sm', track.pace.state === 'short' || track.pace.state === 'late' ? 'note [--note:var(--warn)]' : 'text-muted')} role="status">{pace}</p>}
-        <div className="mt-1"><Dates saved={reload} /></div>
         {today?.note && <p className="reading mt-3">{today.note}</p>}
         {!today && !track.days.length && <p className="mt-3 text-muted">All the tasks are listed by topic below.</p>}
         {today && (
-          <ol className="mt-4 divide-y divide-line border-y border-line">
+          <ol className="my-4 divide-y divide-line border-y border-line">
             {days[at].map((item) => (
               <li key={item.kind + item.id} className="grid grid-cols-[1.25rem_3rem_minmax(0,1fr)] items-baseline gap-x-2 py-2 sm:grid-cols-[1.25rem_3rem_minmax(0,1fr)_auto]">
                 {item.done ? <Check size={15} strokeWidth={3} aria-label="Done" className="self-center text-good" /> : <span />}
@@ -149,8 +154,8 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
             ))}
           </ol>
         )}
-        {next && <Button asChild size="lg" className="mt-4"><Link to={next.to}>Do this next</Link></Button>}
-      </article>
+        <Dates saved={reload} />
+      </Sheet>
 
       {retries.length > 0 && (
         <Block title="Try again without help">
@@ -175,7 +180,7 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
 
       {topics.length > 0 && (
         <Block title="Topics">
-          <p className="mb-1 text-sm text-muted">Each square is a task, numbered by its step: 1 guided, 2 on your own, 3 exam level, 4 beyond the exam. A dashed green square was solved with help, a solid one alone, and a filled one alone again on a later day.</p>
+          <p className="mb-1 text-sm text-muted">Each line has four parts: guided, on your own, exam level and beyond the exam. It fills as you solve the tasks. Open a topic to see them all.</p>
           <ul className="divide-y divide-line">
             {topics.map(({ name, list }) => <Topic key={name} name={name} list={list} marks={marks} />)}
           </ul>
@@ -187,38 +192,47 @@ export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercis
   )
 }
 
-const SQUARES = {
-  help: { says: 'solved with help', look: 'border-dashed border-good text-good' },
-  alone: { says: 'solved alone', look: 'border-good text-good' },
-  later: { says: 'solved alone again on a later day', look: 'border-good bg-good font-semibold text-surface' },
+const MARKS = {
+  help: 'Solved with help',
+  alone: 'Solved alone',
+  later: 'Solved alone again on a later day',
 }
 
-/** A topic's tasks by step, from guided to beyond the exam. It opens to its next task. */
-function Topic({ name, list, marks }: { name: string; list: Exercise[]; marks: Map<string, keyof typeof SQUARES> }) {
+/** A topic as one line in four parts, a part for each step and as long as its number of tasks. It opens to the tasks. */
+function Topic({ name, list, marks }: { name: string; list: Exercise[]; marks: Map<string, keyof typeof MARKS> }) {
   const solved = list.filter((e) => e.solved).length
   const next = list.find((e) => !e.solved)
+  const steps = STEPS.map((says, i) => ({ says, tasks: list.filter((e) => e.difficulty === i + 1) })).filter((s) => s.tasks.length)
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1.5 py-3">
-      <span>
-        <b>{name}</b>
-        {next && <span className="block text-sm text-muted">Next: <Link to={taskLink(next.id)} className="link">{next.title}</Link></span>}
-      </span>
-      <ul className="order-last col-span-2 flex flex-wrap gap-1" aria-label={`${name}, tasks by step`}>
-        {list.map((e) => {
-          const mark = marks.get(e.id) ?? (e.solved ? 'help' : undefined)
-          const state = mark ? SQUARES[mark].says : 'not solved'
-          return (
-            <li key={e.id}>
-              <Link to={taskLink(e.id)} title={`Step ${e.difficulty} of 4: ${e.title}, ${state}`}
-                aria-label={`Step ${e.difficulty}: ${e.title}, ${state}`}
-                className={cn('grid h-6 w-6 place-items-center border text-xs', mark ? SQUARES[mark].look : 'border-rule text-muted')}>
-                {e.difficulty}
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-      <span className="text-right text-sm text-muted tabular-nums">{solved} of {list.length}</span>
+    <li className="py-3">
+      <details className="group/fold peer">
+        <summary className="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 py-1 hover:text-accent sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,14rem)_4.5rem] [&::-webkit-details-marker]:hidden">
+          <Chevron />
+          <b>{name}</b>
+          <span aria-hidden className="step-line max-sm:order-last max-sm:col-span-full">
+            {steps.map(({ says, tasks }) => (
+              <span key={says} style={{ flexGrow: tasks.length }}><span style={{ width: `${(tasks.filter((e) => e.solved).length / tasks.length) * 100}%` }} /></span>
+            ))}
+          </span>
+          <span className="text-right text-sm text-muted tabular-nums">{solved} of {list.length}<span className="sr-only"> solved</span></span>
+        </summary>
+        <div className="space-y-4 pt-2 pb-3 pl-6">
+          {steps.map(({ says, tasks }) => (
+            <section key={says} aria-label={`${name}: ${says}`}>
+              <p className="label">{says}</p>
+              <ul>
+                {tasks.map((e) => (
+                  <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1">
+                    <Link to={taskLink(e.id)} className="link">{e.title}</Link>
+                    {e.solved && <span className="inline-flex items-center gap-1 text-sm text-good"><Check size={14} strokeWidth={3} aria-hidden />{MARKS[marks.get(e.id) ?? 'help']}</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </details>
+      {next && <p className="pl-6 text-sm text-muted peer-open:hidden">Next: <Link to={taskLink(next.id)} className="link">{next.title}</Link></p>}
     </li>
   )
 }

@@ -76,6 +76,8 @@ test('writing turned off: nothing typed, and no empty explanation afterwards', a
   await page.getByRole('link', { name: /Investigations/ }).or(page.getByRole('tab', { name: /Investigations/ })).first().click()
   const choice = page.getByRole('checkbox', { name: /Require a written/ })
   await choice.uncheck()
+  // One that no other test has tried, so its button offers a first go.
+  await page.getByRole('button', { name: /^A noisy night on the build server/ }).click()
   await page.getByRole('button', { name: 'Investigate' }).first().click()
   await page.waitForURL(/\/attempts\//)
   await page.getByRole('button', { name: 'Submit my conclusions' }).click()

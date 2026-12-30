@@ -9,6 +9,8 @@
   far you are: every topic is a building whose lights come on as you finish its work.
 - Projects, lessons, Find practice, skills and history follow the same look. A project is read in full beside the list
   before you start it, lessons run along a cable to their practice, and each lesson ends with one thing to do.
+- The RHCSA study plan on Today is one sheet, and each topic is one line that fills as you solve its tasks. Investigations
+  and the work in network operations are read beside their list, and a round of questions shows how it is going.
 - The same turning star shows everywhere that the AI is preparing an answer, and leaves when the first words arrive.
 - The terminal has one bar instead of two, so more lines fit. A problem in progress can be resumed from the list.
 - Work that needs a virtual machine or an AI model says so in every list, and can be filtered.

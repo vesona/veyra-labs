@@ -11,7 +11,7 @@ export const useWide = () => useSyncExternalStore((changed) => {
   return () => query.removeEventListener('change', changed)
 }, () => window.matchMedia(wide).matches)
 
-export type Row = { id: string; state: PortState; title: string; detail: ReactNode; /** At the end of the row, in words. */ status?: ReactNode }
+export type Row = { id: string; /** Left out where nothing is kept of how it went. */ state?: PortState; title: string; detail: ReactNode; /** At the end of the row, in words. */ status?: ReactNode }
 
 /** The words for work that is open, done or only tried. */
 export const RowStatus = ({ open, done, tried }: { open?: boolean; /** Such as Solved. */ done?: string | false; tried?: boolean }) =>
@@ -47,9 +47,9 @@ export default function ListAndSheet({ groups, selected, choose, sheet }: {
                 return (
                   <li key={row.id} id={`row-${row.id}`} className="[content-visibility:auto] [contain-intrinsic-size:auto_3.75rem]">
                     <button type="button" aria-expanded={beside ? undefined : open} aria-current={open || undefined} onClick={() => choose(row.id)}
-                      className={cn('grid w-full cursor-pointer grid-cols-[1.125rem_minmax(0,1fr)_auto] items-baseline gap-x-3 rounded-[3px] px-3 py-2.5 text-left',
+                      className={cn('grid w-full cursor-pointer items-baseline', row.state ? 'grid-cols-[1.125rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]', 'gap-x-3 rounded-[3px] px-3 py-2.5 text-left',
                         open ? 'bg-surface shadow-[inset_3px_0_0_var(--accent)]' : 'hover:bg-sunk')}>
-                      <Port state={row.state} className="translate-y-0.5" />
+                      {row.state && <Port state={row.state} className="translate-y-0.5" />}
                       <span>
                         <span className="block font-serif leading-snug font-semibold">{row.title}</span>
                         <span className="block text-sm text-muted">{row.detail}</span>

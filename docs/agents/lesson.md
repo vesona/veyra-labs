@@ -5,6 +5,10 @@
 **Start** with `.\vl new lesson <id>`: a blank lesson where every `TODO` is yours to write. For Windows add `"os": "windows"`.
 Look at `ports.lesson.json` for a finished one.
 
+- In `text`, `**bold**` marks a new term, which then stands beside its row. A paragraph with lines that start with `- `
+  is a list; when every line is `thing: what it does`, it becomes two columns.
+- Name another lesson as a link: `the [SSH lesson](/learn/rhcsa-ssh)`. This works in every text of the app except a mock
+  exam, and a test fails when a lesson is named without one or the link leads nowhere.
 - `order` places it in the list. `after`: ids of lessons with a **lower** order.
 - `parts`: `title`, `text` (paragraphs), and optionally `walk`: a `command`, its real `output` and a `note`.
   `demo` names a model to try (`web/src/components/Demos.tsx`) and `figure` a drawing (`web/src/components/Figures.tsx`, which

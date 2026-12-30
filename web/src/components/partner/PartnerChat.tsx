@@ -236,13 +236,15 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
           <span className="pc-dot" data-ready={ai.ready || undefined} aria-hidden />
           <span className="truncate">{ai.ready ? model || 'AI model' : 'No model ready'}</span>
         </p>
-        <button type="button" className="pc-tool" aria-expanded={drawer === 'reading'} onClick={() => toggle('reading')}
-          title={reading.length ? `Reading ${reading.join(', ')}` : 'Reading only what you type'}>
-          <BookOpen size={14} aria-hidden /> What it reads
-        </button>
-        <button type="button" className="pc-tool" aria-expanded={drawer === 'options'} onClick={() => toggle('options')}>
-          <SlidersHorizontal size={14} aria-hidden /> Options
-        </button>
+        <div className="flex gap-1">
+          <button type="button" className="pc-tool" aria-expanded={drawer === 'reading'} onClick={() => toggle('reading')}
+            title={reading.length ? `Reading ${reading.join(', ')}` : 'Reading only what you type'}>
+            <BookOpen size={14} aria-hidden /> What it reads
+          </button>
+          <button type="button" className="pc-tool" aria-expanded={drawer === 'options'} onClick={() => toggle('options')}>
+            <SlidersHorizontal size={14} aria-hidden /> Options
+          </button>
+        </div>
       </div>
       {drawer === 'reading' && (
         <div className="pc-drawer" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setDrawer(undefined) } }}>

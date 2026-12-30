@@ -87,8 +87,8 @@
           "note": "A small file to try it on. Each line holds a name and a team."
         },
         {
-          "command": "bash sizes.sh staff.txt /nothing /etc/hosts",
-          "output": "staff.txt: 3\nskipping /nothing\n/etc/hosts: 2\ntotal: 5",
+          "command": "bash sizes.sh staff.txt /nothing hosts.sh",
+          "output": "staff.txt: 3\nskipping /nothing\nhosts.sh: 4\ntotal: 7",
           "note": "A missing file is reported and passed over."
         }
       ]
@@ -98,7 +98,7 @@
       "text": [
         "`$(command)` is **command substitution**: the shell runs the command and puts its output in its place. Store it in a variable, put it inside a string, or loop over it.",
         "A `for` loop splits that output at spaces and line ends, so use it for single words such as user names. Cut the output down first with tools like `grep` and `cut`. `wc -l < file` prints just the number, without the file name.",
-        "A script that writes a report usually has to start it afresh on each run. Put the commands between `{` and `}` and redirect the whole group with one `>`. `stat -c %s FILE` prints a file's size in bytes, handy in a test."
+        "A script that writes a report usually has to start it afresh on each run. Put the commands between `{` and `}` and redirect the whole group with one `>`. On one line, leave a space after `{` and put a `;` before `}`. `stat -c %s FILE` prints a file's size in bytes, handy in a test."
       ],
       "walk": [
         {
@@ -123,7 +123,7 @@
         },
         {
           "command": "bash status.sh; bash status.sh; cat /tmp/status.txt",
-          "output": "taken: 2026-12-29\nlogged in: 0",
+          "output": "taken: 2026-12-29\nlogged in: 1",
           "note": "Run twice, still two lines."
         }
       ]
@@ -131,7 +131,7 @@
     {
       "title": "while: line by line",
       "text": [
-        "`while command; do ... done` repeats as long as the command succeeds. `read` fails at the end of input, so `while read -r line; do ... done < file` handles a file one line at a time. `-r` leaves backslashes alone. `IFS=:` before `read` splits each line at `:`, and `read name team` puts the first piece in `name` and the rest in `team`.",
+        "`while command; do ... done` repeats as long as the command succeeds. `read` fails at the end of input, so `while read -r line; do ... done < file` handles a file one line at a time. A last line without a line end is skipped. `-r` leaves backslashes alone. `IFS=:` before `read` splits each line at `:`, and `read name team` puts the first piece in `name` and the rest in `team`.",
         "`until` is the reverse of `while`: it repeats until the command succeeds. A loop whose condition never changes runs forever; stop it with Ctrl+C.",
         "Lists written by people often hold blank lines and comments. Filter them out with `grep` before the loop sees them."
       ],
@@ -172,8 +172,8 @@
         },
         {
           "command": "cat folders.sh",
-          "output": "#!/bin/bash\nbad=0\nfor folder in $(grep -Ev '^\\s*(#|$)' \"$1\"); do\n    if [ ! -d \"$folder\" ]; then\n        echo \"no folder $folder\"\n        bad=1\n    fi\ndone\nexit $bad",
-          "note": "It checks each folder named in a list."
+          "output": "#!/bin/bash\n[ -r \"$1\" ] || exit 2\nbad=0\nfor folder in $(grep -Ev '^\\s*(#|$)' \"$1\"); do\n    if [ ! -d \"$folder\" ]; then\n        echo \"no folder $folder\"\n        bad=1\n    fi\ndone\nexit $bad",
+          "note": "It checks each folder named in a list. The names must not hold spaces."
         },
         {
           "command": "printf '# folders to check\\n\\n/srv/none\\n/etc\\n' > folders.txt",

@@ -15,14 +15,14 @@
       "title": "Shut down and reboot",
       "text": [
         "A clean shutdown stops services and unmounts filesystems, so data reaches the disk. Do not pull the power or reset a virtual machine as a habit.",
-        "`systemctl reboot` restarts. `systemctl poweroff` turns the machine off. `systemctl halt` stops the system but may leave the power on. Over SSH all three need `sudo` or root. Someone signed in at the machine's own screen may restart it without either.",
+        "`systemctl reboot` restarts. `systemctl poweroff` turns the machine off. `systemctl halt` stops the system but may leave the power on. Over SSH use `sudo`: without it, `systemctl` asks for an administrator's password. Someone signed in at the machine's own screen may restart it without either.",
         "`shutdown` can also wait. `shutdown -r +10 'message'` reboots in 10 minutes, `shutdown -h 22:30` powers off at that time, and `shutdown -c` cancels. `shutdown -h now` powers off at once. With no time at all, `shutdown` waits one minute. A new plan replaces the old one."
       ],
       "walk": [
         {
           "command": "sudo shutdown +15 Maintenance",
           "output": "Shutdown scheduled for Tue 2026-12-29 18:28:28 UTC, use 'shutdown -c' to cancel.",
-          "note": "Signed-in users are warned. Nothing happens until that time."
+          "note": "Signed-in users are warned. In the last five minutes only root can still sign in."
         },
         {
           "command": "sudo shutdown -c",
@@ -83,7 +83,7 @@
     {
       "title": "Switch now, or for one boot",
       "text": [
-        "`systemctl isolate rescue.target` switches the running system now: it starts what the target needs and stops the rest. The change is gone at the next boot. Isolating rescue over SSH cuts your own connection, so do it from the console. `systemctl default` goes back to the default target, and in the rescue shell `exit` does the same.",
+        "`systemctl isolate rescue.target` switches the running system now: it starts what the target needs and stops the rest. The change is gone at the next boot. Isolating rescue stops the SSH service: your open session may stay, but nobody can sign in again. So do it from the console. `systemctl default` goes back to the default target, and in the rescue shell `exit` does the same.",
         "Only targets that allow it can be isolated. Others are refused.",
         "To pick a target for one boot, edit the GRUB menu entry and add `systemd.unit=rescue.target` to the end of the `linux` line. The lesson \"Recover a system that will not let you in\" shows how to edit that line. Rescue and emergency mode ask for the root password. If the root account is locked, you get `Cannot open access to console, the root account is locked.` and no shell."
       ],

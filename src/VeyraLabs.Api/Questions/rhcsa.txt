@@ -1009,7 +1009,7 @@ e -b 0 or just -b is the boot you are in, -b -1 the one before. Without a journa
 - Keeps logs in memory and never writes them to disk
 - Keeps logs on disk only while there is enough room
 h The setting looks for a folder.
-e persistent makes the folder, volatile uses only memory. With auto, a new folder counts from the next start or journalctl --flush. Rocky Linux 10 comes with one.
+e persistent makes the folder, volatile uses only memory. With auto, a new folder counts from the next start or journalctl --flush. Rocky's cloud images come with one.
 = rocky-ex-journal-follow 1
 ? What does  journalctl -f -u sshd  do?
 + Shows new messages of sshd as they arrive
@@ -1043,7 +1043,7 @@ e get-default prints the default target and set-default changes it. isolate swit
 - default=rescue.target
 - set-default rescue.target
 - isolate=rescue.target
-h It names the unit that systemd starts first.
+h It names the unit that systemd brings up at boot.
 e systemd.unit= names the target for this start only. systemctl set-default would change every later start.
 = rocky-ex-grub-edit-key 1
 ? At the GRUB menu, which key opens the selected entry for editing?

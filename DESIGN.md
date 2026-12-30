@@ -16,6 +16,11 @@ is a **sheet** with a **port** in its edge, and a **cable** runs from it to the 
 | Sheet | The ticket. It has a stub to tear along, where it is taken. The same sheet is on Today, in the list and beside the terminal | `components/Sheet.tsx` |
 | Cable | From a rack or the wall switch to the sheet, and from the sheet to its terminal. Amber is under way, green is passed | `run.css`, `office2d/TodayPicture.tsx`, `components/Scenes.tsx` |
 
+A job with a terminal in the browser is a **job desk** (`terminal/JobDesk.tsx`): the request on its sheet at the left, the
+machine in a panel at the right, and what people outside meet below it. A running shift or the network builder has one bar
+at the top (`.desk-bar` in `run.css`) with the clock and what can be done now, and every part below it is a `Block`.
+Network devices are drawn the same everywhere (`components/Equipment.tsx`), a switch as the plate with its sockets.
+
 Use these marks for work and its state only, never as decoration. The state is always said in words beside them. A new
 kind of work gets a port, not a new icon.
 
@@ -114,6 +119,8 @@ what to write; the example must not give away an exercise's answer.
 A passed machine check is marked quietly: one line in which the server turns from failing to healthy. A finished
 investigation or shift shows the attack as a path of joined, numbered steps, and a false alarm says there is none.
 Neither is shown before the work is submitted.
+
+Once the server has ended, the review stands in its place beside the score, each part of it a panel (`.review` in `run.css`).
 
 Ctrl+K finds any page, problem, question, lesson, project or investigation. New content must be listed by its own
 API so it appears there without being added by hand. The terminal keeps Ctrl+K for the shell.

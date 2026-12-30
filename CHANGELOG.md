@@ -6,6 +6,9 @@
   cloud). Each has its own tabs, and switching changes only the page. Going back returns to where you were.
 - Today and the other pages have the same layout on every system. Every part has a clear border, and each system has its own
   color and its own picture.
+- Jobs, shifts and results follow the same look. The cloud, security, router and Windows Server jobs keep the request beside
+  the machine. Network maps show drawn devices and a switch with its sockets. After a solved problem the review fills the half
+  of the screen where the server was. Change records, storage and the list of all settings have borders too.
 - Places, tickets, jobs and lessons are listed once, under the system they need or under Operations.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
 - Today offers something to do before something to read once you have started, and shows the jobs you left open.

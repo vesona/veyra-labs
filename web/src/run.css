@@ -32,12 +32,6 @@
 .port[data-state='open'] .port-light { fill: var(--warn); }
 .port[data-state='on'] .port-light { fill: var(--on-accent); }
 
-/* A panel of ports. The one pointed at or reached with the keyboard steps forward. */
-.panel-port { display: grid; place-items: center; width: 1.375rem; height: 1.5rem; cursor: pointer; border-radius: 2px; }
-.panel-port .port { transition: translate 120ms var(--move-ease), fill 200ms ease, stroke 200ms ease; }
-.panel-port:is(:hover, :focus-visible) .port { translate: 0 -2px; stroke: var(--ink); }
-.panel-port[aria-current='true'] { background: var(--sunk); box-shadow: inset 0 -2px 0 var(--accent); }
-
 /* A cable is laid once when it appears, then stays. */
 .cable { fill: none; stroke-width: 3; stroke-linecap: butt; stroke-linejoin: round; stroke-dasharray: 1; animation: lay 650ms var(--move-ease) 200ms backwards; }
 @keyframes lay { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -60,3 +54,16 @@
 /* The old words are gone before the new ones come, so no two texts lie over each other on the way. */
 ::view-transition-old(sheet) { animation-duration: 90ms; }
 ::view-transition-new(sheet) { animation-duration: 180ms; animation-delay: 90ms; animation-fill-mode: both; }
+
+/* The town on Today (components/Town.tsx). It is night there in every theme, as in the office picture. */
+.town { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr)); row-gap: 0; 
+  background: radial-gradient(circle at 50% 7%, #cfd8e6 0 7px, transparent 8px),
+    radial-gradient(circle at 12% 6%, #7f8da3 0 1px, transparent 1.5px), radial-gradient(circle at 31% 4%, #56637a 0 1px, transparent 1.5px), radial-gradient(circle at 86% 4%, #7f8da3 0 1px, transparent 1.5px),
+    radial-gradient(circle at 57% 3%, #56637a 0 1px, transparent 1.5px), radial-gradient(circle at 72% 6%, #7f8da3 0 1px, transparent 1.5px), #0a0f19; border: 1px solid var(--line); padding: 14px 10px 4px; }
+.town-building { display: block; color: #cfd6dd; text-align: center; }
+.town-building svg { display: block; width: 100%; height: auto; border-bottom: 2px solid #2b3648; }
+.t-wall { fill: #1a2331; } .t-wall2 { fill: #243042; } .t-line { fill: none; stroke: #3a4a61; stroke-width: 2; }
+.t-window { fill: #0f1621; transition: fill 300ms ease; } .t-window[data-on] { fill: #f3c676; }
+.town-building:is(:hover, :focus-visible) .t-wall { fill: #223047; } .town-building:is(:hover, :focus-visible) .t-wall2 { fill: #2d3d55; }
+.town-label { display: block; padding: 6px 3px 12px; font-size: 0.8125rem; line-height: 1.25; font-weight: 600; }
+.town-label > span { display: block; } .town-label > :last-child { color: #97a3af; font-weight: 400; }

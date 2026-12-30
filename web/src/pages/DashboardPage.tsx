@@ -5,16 +5,15 @@ import ConfirmButton from '../components/ConfirmButton'
 import { Hint } from '../components/disclosure'
 import GettingStarted from '../components/GettingStarted'
 import RhcsaTrack from '../components/RhcsaTrack'
-import { PatchPanel, Port } from '../components/Ports'
+import { Port } from '../components/Ports'
 import Sheet from '../components/Sheet'
 import { leading, stepAction, stepLink } from '../components/NextStep'
 import SessionControls from '../components/SessionControls'
 import { Block, Button, Difficulty, Loading, Mastery, Meter, Page, cn } from '../components/ui'
 import type { ListedJob } from '../lib/jobList'
-import type { LessonList } from '../lib/lessons'
 import { carried } from '../lib/morph'
-import { inOrder } from '../lib/problems'
-import { systemName } from '../lib/systems'
+import Town from '../components/Town'
+import { useTopics } from '../lib/topics'
 import { usePrefs } from '../lib/prefs'
 import { post, skillName, statusName, useApi, when, type Attempt, type Dashboard, type Exercise, type LabState } from '../lib/api'
 
@@ -53,12 +52,12 @@ const REVIEWS = 3
 const again = (id: string) => id === 'soc.shift' ? '/soc' : id.startsWith('veyra.') ? `/soc?view=investigations#${id}` : `/problems?start=${id}`
 
 export default function DashboardPage() {
+  const topics = useTopics()
   const { prefs } = usePrefs()
   const { data, error } = useApi<Dashboard>('/api/dashboard')
   const { data: attempts, reload } = useApi<Attempt[]>('/api/attempts')
   const { data: labs, reload: reloadLabs } = useApi<LabState[]>('/api/labs/status')
   const { data: exercises } = useApi<Exercise[]>('/api/exercises')
-  const lessons = useApi<LessonList>('/api/lessons').data?.lessons
   const navigate = useNavigate()
   const [every, setEvery] = useState(false)
   // A job in a place that is also a problem has an attempt of its own.
@@ -85,15 +84,14 @@ export default function DashboardPage() {
   ]
 
   const about = active ? undefined : step?.kind === 'problem' ? step.id : undefined
-  const ordered = inOrder(exercises ?? [], lessons)
   const title = active?.title ?? step?.title ?? (data.completed ? 'You have solved everything here' : 'No problems available')
   const ticket = active?.ticket ?? exercise?.ticket
 
   return (
     <Page title="Today" subtitle={studying ? 'Today’s study for the Red Hat Certified System Administrator (RHCSA) exam.' : data.completed === 0 && !active ? 'Welcome. No experience needed: start with the step below.' : 'Where you are, and what to work on next.'}>
-      <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[auto_1fr]">
+      <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]">
         {/* The office stands beside the sheet, so the day starts in a place and the work is still the first thing read. */}
-        <div className="relative h-24 border border-line bg-[#0a0f19] sm:h-36 lg:col-start-2 lg:aspect-video lg:h-auto lg:self-start">
+        <div className="relative h-36 border border-line bg-[#0a0f19] sm:h-52 lg:col-start-2 lg:aspect-video lg:h-auto lg:self-start">
           <Suspense fallback={null}>
             <TodayPicture key={prefs.system} attempts={attempts ?? []} next={about} sheet={!studying} />
           </Suspense>
@@ -133,13 +131,12 @@ export default function DashboardPage() {
             </p>
           )}
 
-          {!studying && ordered.length > 0 && (
-            <Block title="Your panel" aside={<Link to="/practice" className="link text-sm">Find practice by topic and difficulty</Link>}>
-              <p className="mb-4 text-sm text-muted">Every {systemName(prefs.system)} problem is a port. It lights when you solve it.</p>
-              <PatchPanel problems={ordered} number={(e) => ordered.indexOf(e) + 1} current={active?.exerciseId ?? about} choose={(e) => navigate(`/problems?ticket=${e.id}`)} />
+          {!studying && topics && (
+            <Block title="Your town" aside={<Link to="/practice" className="link text-sm">Find practice by topic and difficulty</Link>}>
+              <p className="mb-4 text-sm text-muted">Every topic is a building. Its lights come on as you finish its work.</p>
+              <Town topics={topics} />
             </Block>
           )}
-
           {!studying && prefs.todayChoices && (data.daysPracticed > 0 || open.length > 0) && (data.time?.short || data.time?.long) && (
             <Block title="Something short or long">
               <ul>

@@ -6,9 +6,9 @@ import type { LessonList, LessonSummary } from '../lib/lessons'
 import { NeedsLabel } from './Needs'
 import MoreDelete from './MoreDelete'
 import ListAndSheet, { RowStatus, useWide, type Row } from './ListAndSheet'
-import { PatchPanel, stateOf } from './Ports'
+import { stateOf } from './Ports'
 import Sheet from './Sheet'
-import { Block, Button, Difficulty } from './ui'
+import { Button, Difficulty } from './ui'
 
 /** One or two unsolved tickets to take next, each with why. */
 function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dashboard) {
@@ -86,12 +86,6 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
     status: <RowStatus open={!!exercise.openAttemptId} done={exercise.solved && 'Solved'} tried={exercise.attempts > 0} />,
   })
 
-  // From the panel the list is brought along, so the row and its neighbours are seen too.
-  const plugged = (exercise: Exercise) => {
-    choose(exercise.id)
-    requestAnimationFrame(() => document.getElementById(`row-${exercise.id}`)?.scrollIntoView({ block: 'nearest' }))
-  }
-
   return (
     <ListAndSheet selected={selected?.id} choose={choose}
       groups={[
@@ -101,12 +95,7 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
           rows: listed.map((e) => row(e, `${e.category}${e.custom ? ' · made by you' : ''}`)),
         })),
       ]}
-      sheet={(id, titled) => <Ticket key={id} exercise={shown.find((e) => e.id === id)!} take={take} remove={remove} heading={titled} />}
-      below={shown.length > 1 && (
-        <Block title="All of them" label="Panel">
-          <PatchPanel problems={shown} number={number} current={selected?.id} choose={plugged} />
-        </Block>
-      )} />
+      sheet={(id, titled) => <Ticket key={id} exercise={shown.find((e) => e.id === id)!} take={take} remove={remove} heading={titled} />} />
   )
 }
 

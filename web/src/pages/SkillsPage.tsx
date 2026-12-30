@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import { Hint } from '../components/disclosure'
 import SectionTabs from '../components/SectionTabs'
-import { PortCount } from '../components/Ports'
 import { AiSummary, QuestionCounts } from '../components/SkillSummaries'
 import { Loading, Mastery, Page, Section, band } from '../components/ui'
 import { skillName, useApi, when, type Dashboard, type Skill } from '../lib/api'
@@ -27,10 +26,7 @@ function SkillList({ skills }: { skills: Skill[] }) {
             ].filter(Boolean).join(' · ')}
           </p>
           {s.work > 0 && (
-            <div className="mt-3">
-              <PortCount done={s.solved} total={s.work} />
-              <p className="mt-1.5 flex flex-wrap gap-x-4 text-sm text-muted"><span>{s.solved} of {s.work} problems, projects and investigations solved</span><Link to={practiceLink(s.skill)} className="link">Practice this</Link></p>
-            </div>
+              <p className="flex flex-wrap gap-x-4 text-sm text-muted"><span>{s.solved} of {s.work} problems, projects and investigations solved</span><Link to={practiceLink(s.skill)} className="link">Practice this</Link></p>
           )}
         </li>
       ))}

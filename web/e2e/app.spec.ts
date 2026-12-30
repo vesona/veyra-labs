@@ -221,17 +221,12 @@ test('Find practice: choose a topic and a difficulty, start, and come back to th
   await page.request.patch('/api/preferences', { data: { system: 'linux' } })
 })
 
-test('the panel: one Tab stop, arrows walk it, and a port opens its ticket', async ({ page }) => {
-  await page.goto('/problems')
-  const panel = page.getByRole('toolbar', { name: 'All problems by difficulty' })
-  const ports = panel.getByRole('button')
-  await expect(panel.locator('[tabindex="0"]')).toHaveCount(1)
-  await ports.first().focus()
-  await page.keyboard.press('ArrowRight')
-  await expect(ports.nth(1)).toBeFocused()
-  await page.keyboard.press('Enter')
-  const name = (await ports.nth(1).getAttribute('aria-label'))!.replace(/^\d+\. /, '').replace(/, [^,]+$/, '')
-  await expect(page.locator('#ticket')).toHaveAttribute('aria-label', name)
+test('the town on Today: a building for each topic, which opens its practice', async ({ page }) => {
+  await page.goto('/')
+  const building = page.getByRole('link', { name: /^Networking \d+ of \d+ done$/ })
+  await building.click()
+  await expect(heading(page, 'Find practice')).toBeVisible()
+  await expect(page).toHaveURL(/topic=networking/)
 })
 
 test('a problem left open is resumed from the list', async ({ page }) => {

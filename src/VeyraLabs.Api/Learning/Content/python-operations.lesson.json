@@ -1,0 +1,97 @@
+{
+  "id": "python-operations",
+  "order": 86,
+  "title": "Python for everyday operations work",
+  "skill": "scripting",
+  "summary": "When to use Python instead of the shell, and how to read data that is not perfect.",
+  "after": [
+    "data-and-automation"
+  ],
+  "parts": [
+    {
+      "title": "When the shell is no longer enough",
+      "text": [
+        "The shell is good at starting programs and joining them. Once a job has to understand data, such as JSON, times or tables with commas inside, Python is shorter and safer. It comes with modules for all of these: `json`, `csv`, `datetime`, `pathlib`.",
+        "A script on a server is often better without extra packages. There is then nothing to install, and nothing to update later."
+      ]
+    },
+    {
+      "title": "One bad line",
+      "text": [
+        "Real files have lines that were cut off, or that somebody edited. Decide what happens then before it happens. Put only the reading of **one** line inside `try`, name the errors you expect, and say what you left out.",
+        "`ValueError` covers text that is no number, no date or no JSON. `KeyError` is a missing field."
+      ],
+      "walk": [
+        {
+          "command": "cat read.py",
+          "output": "import json\nfrom pathlib import Path\n\nfor path in sorted(Path(\"logs\").glob(\"*.jsonl\")):\n    with path.open(encoding=\"utf-8\") as lines:\n        for number, line in enumerate(lines, start=1):\n            try:\n                row = json.loads(line)\n            except ValueError as problem:\n                print(f\"{path.name} line {number}: {problem}\")\n                continue\n            print(row[\"at\"], row[\"disk\"])",
+          "note": "`with` closes the file, also after an error. Reading line by line works for files of any size."
+        },
+        {
+          "command": "python3 read.py",
+          "output": "2026-04-02T06:00:00+00:00 71\nweb.jsonl line 2: Invalid control character at: line 1 column 25 (char 24)\n2026-04-02T09:00:00+02:00 74",
+          "note": "The second line was cut off. The third still counts."
+        }
+      ]
+    },
+    {
+      "title": "Times",
+      "text": [
+        "`+02:00` at the end of a time is its distance from UTC, so 09:00+02:00 and 07:00+00:00 are the same moment. As text they differ. `datetime.fromisoformat` reads both, and then they compare as they should.",
+        "A `Z` at the end means UTC. Python reads it since version 3.11."
+      ],
+      "walk": [
+        {
+          "command": "python3 -c \"from datetime import datetime as d; print(d.fromisoformat('2026-04-02T07:00:00+00:00') == d.fromisoformat('2026-04-02T09:00:00+02:00'))\"",
+          "output": "True",
+          "note": "The same moment, written on two servers."
+        }
+      ]
+    },
+    {
+      "title": "Fit in with other programs",
+      "text": [
+        "Whoever starts your script, such as cron or a pipeline, sees only what it prints and its exit code. Print results with `print`, and messages for people with `print(..., file=sys.stderr)`. End with `sys.exit(0)` when all is well and with another number when it is not. A script that ends in an error it did not catch exits with 1.",
+        "`sys.argv[1:]` holds the words after the script’s name."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "try",
+      "prompt": "A script reads 10,000 log lines inside one `try`, with `except ValueError` after the loop. Line 12 is broken. What happens?",
+      "answer": "It stops reading at line 12 and goes on after the loop",
+      "wrong": [
+        "Only line 12 is left out",
+        "Python repairs the line",
+        "It starts again from the first line"
+      ],
+      "why": "An error leaves the whole `try` block. To lose one line only, the `try` has to be inside the loop."
+    },
+    {
+      "id": "time",
+      "prompt": "Two servers write `10:00:00+02:00` and `08:30:00+00:00` on the same day. Which was first?",
+      "answer": "The one with +02:00, because it is 08:00 in UTC",
+      "wrong": [
+        "The one with +00:00, because 08:30 is before 10:00",
+        "They were at the same time",
+        "That cannot be known"
+      ],
+      "why": "Take the offset away to get UTC: 10:00 minus 2 hours is 08:00."
+    },
+    {
+      "id": "exit",
+      "prompt": "A nightly script prints “Could not read the list” and ends normally. The monitoring says that all is well. Why?",
+      "answer": "Its exit code was 0, and that is what the monitoring looks at",
+      "wrong": [
+        "Monitoring cannot watch Python",
+        "It printed too little",
+        "The message was in English"
+      ],
+      "why": "People read messages. Programs read the exit code."
+    }
+  ],
+  "practice": [
+    "script-py-slow-service"
+  ]
+}

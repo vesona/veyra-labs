@@ -1,0 +1,1661 @@
+{
+  "id": "script-py-accounts",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Make the accounts match the staff list",
+  "category": "Scripting",
+  "difficulty": 4,
+  "estimatedMinutes": 75,
+  "ticket": "Every Friday somebody goes through the staff list by hand and creates, changes and switches off accounts in the booking system. Last week a person who had left could still sign in, and somebody new had two accounts. Write accounts.py to do it, so that running it twice, or on a bad day of the network, does no harm.",
+  "learningObjectives": [
+    "Bring a system to a wanted state and change only what differs",
+    "Show a plan before changing anything",
+    "Repeat a failed change without doing it twice",
+    "Stop when the input looks wrong"
+  ],
+  "skills": [
+    "scripting",
+    "apis",
+    "user accounts"
+  ],
+  "prerequisites": [
+    "Reading a list from an API page by page"
+  ],
+  "deliverables": [
+    "python accounts.py wanted.csv prints what would change: create EMAIL, update EMAIL or disable EMAIL, in order of the address",
+    "With --apply it also makes the changes, and prints the same lines"
+  ],
+  "constraints": [
+    "wanted.csv has the columns email, name and department, and is right about who works here. The address says who somebody is, and capitals in it do not matter. Print and create addresses in small letters",
+    "API_URL, API_TOKEN and the header Authorization: Bearer TOKEN. GET /accounts lists the accounts page by page, as {\"items\": [...], \"next\": address or null}",
+    "POST /accounts with email, name, department and active creates an account. It does not refuse a second one with the same address. PATCH /accounts/ID changes the fields you send and leaves the others",
+    "Never touch an account where managed is false. Never delete: an account of someone who left gets active false, and active true again when the person is back on the list",
+    "If more than a quarter of the active managed accounts would be disabled, change nothing and exit 3",
+    "Any answer can get lost, and a request can fail. After 429, 500 and up or 5 seconds of silence, try again, at most 4 times. Exit 0 when all is done, 1 when it could not be. Use only what comes with Python"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "language": "python",
+    "file": "/home/student/accounts.py",
+    "starter": "import csv\nimport json\nimport os\nimport sys\nimport urllib.request\n",
+    "command": "python accounts.py wanted.csv",
+    "setup": "",
+    "cases": [
+      {
+        "id": "plan",
+        "label": "Without --apply it prints the plan and changes nothing",
+        "files": [
+          {
+            "path": "wanted.csv",
+            "text": "email,name,department\nana.costa@veyra.internal,Ana Costa,Sales\nben.okoye@veyra.internal,Ben Okoye,Purchasing\ncleo.marsh@veyra.internal,Cleo Marsh,IT\ndev.patel@veyra.internal,Dev Patel,Sales\ngita.rao@veyra.internal,Gita Rao,Finance\n"
+          }
+        ],
+        "runs": [
+          [
+            "wanted.csv"
+          ]
+        ],
+        "api": {
+          "collection": "accounts",
+          "items": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "pageSize": 4,
+          "writes": true,
+          "new": {
+            "managed": true,
+            "note": ""
+          },
+          "left": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "mostChanges": 0
+        },
+        "exitCode": 0,
+        "output": "update ben.okoye@veyra.internal\ndisable eva.lind@veyra.internal\ncreate gita.rao@veyra.internal\n"
+      },
+      {
+        "id": "apply",
+        "label": "With --apply the accounts match the list",
+        "files": [
+          {
+            "path": "wanted.csv",
+            "text": "email,name,department\nana.costa@veyra.internal,Ana Costa,Sales\nben.okoye@veyra.internal,Ben Okoye,Purchasing\ncleo.marsh@veyra.internal,Cleo Marsh,IT\ndev.patel@veyra.internal,Dev Patel,Sales\ngita.rao@veyra.internal,Gita Rao,Finance\n"
+          }
+        ],
+        "runs": [
+          [
+            "wanted.csv",
+            "--apply"
+          ]
+        ],
+        "api": {
+          "collection": "accounts",
+          "items": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "pageSize": 4,
+          "writes": true,
+          "new": {
+            "managed": true,
+            "note": ""
+          },
+          "left": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Purchasing",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "gita.rao@veyra.internal",
+              "name": "Gita Rao",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": ""
+            }
+          ]
+        },
+        "exitCode": 0,
+        "output": "update ben.okoye@veyra.internal\ndisable eva.lind@veyra.internal\ncreate gita.rao@veyra.internal\n"
+      },
+      {
+        "id": "again",
+        "label": "A second run finds nothing to do",
+        "files": [
+          {
+            "path": "wanted.csv",
+            "text": "email,name,department\nana.costa@veyra.internal,Ana Costa,Sales\nben.okoye@veyra.internal,Ben Okoye,Purchasing\ncleo.marsh@veyra.internal,Cleo Marsh,IT\ndev.patel@veyra.internal,Dev Patel,Sales\ngita.rao@veyra.internal,Gita Rao,Finance\n"
+          }
+        ],
+        "runs": [
+          [
+            "wanted.csv",
+            "--apply"
+          ],
+          [
+            "wanted.csv",
+            "--apply"
+          ]
+        ],
+        "api": {
+          "collection": "accounts",
+          "items": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "pageSize": 4,
+          "writes": true,
+          "new": {
+            "managed": true,
+            "note": ""
+          },
+          "left": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Purchasing",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "gita.rao@veyra.internal",
+              "name": "Gita Rao",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": ""
+            }
+          ],
+          "mostChanges": 3
+        },
+        "exitCode": 0,
+        "output": "update ben.okoye@veyra.internal\ndisable eva.lind@veyra.internal\ncreate gita.rao@veyra.internal\n"
+      },
+      {
+        "id": "back",
+        "label": "Somebody who comes back gets the old account again, not a second one",
+        "files": [
+          {
+            "path": "wanted.csv",
+            "text": "email,name,department\nana.costa@veyra.internal,Ana Costa,Sales\nben.okoye@veyra.internal,Ben Okoye,Finance\ncleo.marsh@veyra.internal,Cleo Marsh,IT\ndev.patel@veyra.internal,Dev Patel,Sales\neva.lind@veyra.internal,Eva Lind,Warehouse\nfinn.hale@veyra.internal,Finn Hale,Warehouse\n"
+          }
+        ],
+        "runs": [
+          [
+            "wanted.csv",
+            "--apply"
+          ]
+        ],
+        "api": {
+          "collection": "accounts",
+          "items": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "pageSize": 4,
+          "writes": true,
+          "new": {
+            "managed": true,
+            "note": ""
+          },
+          "left": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ]
+        },
+        "exitCode": 0,
+        "output": "update finn.hale@veyra.internal\n"
+      },
+      {
+        "id": "capitals",
+        "label": "An address in capitals is the same person",
+        "files": [
+          {
+            "path": "wanted.csv",
+            "text": "email,name,department\nana.costa@veyra.internal,Ana Costa,Sales\nBEN.OKOYE@veyra.internal,Ben Okoye,Finance\ncleo.marsh@veyra.internal,Cleo Marsh,IT\ndev.patel@veyra.internal,Dev Patel,Sales\neva.lind@veyra.internal,Eva Lind,Warehouse\n"
+          }
+        ],
+        "runs": [
+          [
+            "wanted.csv",
+            "--apply"
+          ]
+        ],
+        "api": {
+          "collection": "accounts",
+          "items": [
+            {
+              "email": "Ana.Costa@Veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "pageSize": 4,
+          "writes": true,
+          "new": {
+            "managed": true,
+            "note": ""
+          },
+          "left": [
+            {
+              "email": "Ana.Costa@Veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "mostChanges": 0
+        },
+        "exitCode": 0,
+        "output": ""
+      },
+      {
+        "id": "lost",
+        "label": "An answer that got lost does not lead to a second account",
+        "files": [
+          {
+            "path": "wanted.csv",
+            "text": "email,name,department\nana.costa@veyra.internal,Ana Costa,Sales\nben.okoye@veyra.internal,Ben Okoye,Finance\ncleo.marsh@veyra.internal,Cleo Marsh,IT\ndev.patel@veyra.internal,Dev Patel,Sales\neva.lind@veyra.internal,Eva Lind,Warehouse\ngita.rao@veyra.internal,Gita Rao,Finance\nhugo.stein@veyra.internal,Hugo Stein,Finance\nivy.moss@veyra.internal,Ivy Moss,Finance\n"
+          }
+        ],
+        "runs": [
+          [
+            "wanted.csv",
+            "--apply"
+          ]
+        ],
+        "api": {
+          "collection": "accounts",
+          "items": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "pageSize": 4,
+          "writes": true,
+          "new": {
+            "managed": true,
+            "note": ""
+          },
+          "left": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "gita.rao@veyra.internal",
+              "name": "Gita Rao",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "hugo.stein@veyra.internal",
+              "name": "Hugo Stein",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ivy.moss@veyra.internal",
+              "name": "Ivy Moss",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": ""
+            }
+          ],
+          "troubles": [
+            {
+              "request": 2,
+              "status": 504,
+              "writes": true,
+              "done": true
+            }
+          ]
+        },
+        "exitCode": 0,
+        "tip": "A POST can have worked although its answer never came. Look before you send it again."
+      },
+      {
+        "id": "failed",
+        "label": "A change that failed is made after all",
+        "files": [
+          {
+            "path": "wanted.csv",
+            "text": "email,name,department\nana.costa@veyra.internal,Ana Costa,Sales\nben.okoye@veyra.internal,Ben Okoye,Finance\ncleo.marsh@veyra.internal,Cleo Marsh,IT\ndev.patel@veyra.internal,Dev Patel,Sales\neva.lind@veyra.internal,Eva Lind,Warehouse\ngita.rao@veyra.internal,Gita Rao,Finance\nhugo.stein@veyra.internal,Hugo Stein,Finance\nivy.moss@veyra.internal,Ivy Moss,Finance\n"
+          }
+        ],
+        "runs": [
+          [
+            "wanted.csv",
+            "--apply"
+          ]
+        ],
+        "api": {
+          "collection": "accounts",
+          "items": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "pageSize": 4,
+          "writes": true,
+          "new": {
+            "managed": true,
+            "note": ""
+          },
+          "left": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "gita.rao@veyra.internal",
+              "name": "Gita Rao",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "hugo.stein@veyra.internal",
+              "name": "Hugo Stein",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ivy.moss@veyra.internal",
+              "name": "Ivy Moss",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": ""
+            }
+          ],
+          "troubles": [
+            {
+              "request": 1,
+              "status": 503,
+              "writes": true
+            }
+          ]
+        },
+        "exitCode": 0
+      },
+      {
+        "id": "empty",
+        "label": "A list that would switch off too many people changes nothing and ends with 3",
+        "files": [
+          {
+            "path": "wanted.csv",
+            "text": "email,name,department\n"
+          }
+        ],
+        "runs": [
+          [
+            "wanted.csv",
+            "--apply"
+          ]
+        ],
+        "api": {
+          "collection": "accounts",
+          "items": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "pageSize": 4,
+          "writes": true,
+          "new": {
+            "managed": true,
+            "note": ""
+          },
+          "left": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "mostChanges": 0
+        },
+        "exitCode": 3
+      },
+      {
+        "id": "quarter",
+        "label": "Two of five is too many as well",
+        "files": [
+          {
+            "path": "wanted.csv",
+            "text": "email,name,department\nana.costa@veyra.internal,Ana Costa,Sales\nben.okoye@veyra.internal,Ben Okoye,Finance\ncleo.marsh@veyra.internal,Cleo Marsh,IT\ngita.rao@veyra.internal,Gita Rao,Finance\nhugo.stein@veyra.internal,Hugo Stein,Finance\nivy.moss@veyra.internal,Ivy Moss,Finance\n"
+          }
+        ],
+        "runs": [
+          [
+            "wanted.csv",
+            "--apply"
+          ]
+        ],
+        "api": {
+          "collection": "accounts",
+          "items": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "pageSize": 4,
+          "writes": true,
+          "new": {
+            "managed": true,
+            "note": ""
+          },
+          "left": [
+            {
+              "email": "ana.costa@veyra.internal",
+              "name": "Ana Costa",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "ben.okoye@veyra.internal",
+              "name": "Ben Okoye",
+              "department": "Finance",
+              "active": true,
+              "managed": true,
+              "note": "Keeps the safe key"
+            },
+            {
+              "email": "cleo.marsh@veyra.internal",
+              "name": "Cleo Marsh",
+              "department": "IT",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "dev.patel@veyra.internal",
+              "name": "Dev Patel",
+              "department": "Sales",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "eva.lind@veyra.internal",
+              "name": "Eva Lind",
+              "department": "Warehouse",
+              "active": true,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "finn.hale@veyra.internal",
+              "name": "Finn Hale",
+              "department": "Warehouse",
+              "active": false,
+              "managed": true,
+              "note": ""
+            },
+            {
+              "email": "backup.job@veyra.internal",
+              "name": "Backup Job",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            },
+            {
+              "email": "break.glass@veyra.internal",
+              "name": "Break Glass",
+              "department": "IT",
+              "active": true,
+              "managed": false,
+              "note": ""
+            }
+          ],
+          "mostChanges": 0
+        },
+        "exitCode": 3,
+        "tip": "Count before the first change, not on the way."
+      }
+    ],
+    "solution": "import csv\nimport json\nimport os\nimport sys\nimport time\nimport urllib.error\nimport urllib.request\n\nFIELDS = (\"name\", \"department\", \"active\")\n\n\ndef send(method, path, body=None):\n    \"\"\"One request. OSError when it failed or its answer was lost.\"\"\"\n    request = urllib.request.Request(\n        os.environ[\"API_URL\"] + path, method=method,\n        data=None if body is None else json.dumps(body).encode(),\n        headers={\"Authorization\": \"Bearer \" + os.environ[\"API_TOKEN\"], \"Content-Type\": \"application/json\"})\n    with urllib.request.urlopen(request, timeout=5) as answer:\n        return json.load(answer)\n\n\ndef patiently(work, tries=4):\n    for attempt in range(1, tries + 1):\n        try:\n            return work()\n        except OSError as error:\n            refused = isinstance(error, urllib.error.HTTPError) and error.code < 500 and error.code != 429\n            if refused or attempt == tries:\n                raise\n            time.sleep(float(getattr(error, \"headers\", None) and error.headers.get(\"Retry-After\") or 0.2 * attempt))\n\n\ndef accounts():\n    found, path = {}, \"/accounts\"\n    while path:\n        page = patiently(lambda: send(\"GET\", path))\n        found.update((account[\"email\"].lower(), account) for account in page[\"items\"])\n        path = page[\"next\"]\n    return found\n\n\ndef create(email, wanted):\n    def once():\n        # An earlier try may have worked although its answer was lost.\n        if email not in accounts():\n            send(\"POST\", \"/accounts\", {\"email\": email, **wanted})\n    patiently(once)\n\n\ndef main():\n    with open(sys.argv[1], newline=\"\", encoding=\"utf-8\") as file:\n        people = {row[\"email\"].strip().lower(): {\"name\": row[\"name\"], \"department\": row[\"department\"], \"active\": True}\n                  for row in csv.DictReader(file)}\n    present = accounts()\n\n    plan = []\n    for email in sorted(people.keys() | present.keys()):\n        account, wanted = present.get(email), people.get(email)\n        if account is None:\n            plan.append((\"create\", email, wanted))\n        elif not account[\"managed\"]:\n            continue\n        elif wanted is None:\n            if account[\"active\"]:\n                plan.append((\"disable\", email, {\"active\": False}))\n        elif any(account[field] != wanted[field] for field in FIELDS):\n            plan.append((\"update\", email, wanted))\n\n    active = sum(1 for a in present.values() if a[\"managed\"] and a[\"active\"])\n    leaving = sum(1 for step in plan if step[0] == \"disable\")\n    if leaving * 4 > active:\n        print(f\"{leaving} of {active} accounts would be switched off. Nothing was changed.\", file=sys.stderr)\n        return 3\n\n    for what, email, change in plan:\n        if \"--apply\" in sys.argv:\n            if what == \"create\":\n                create(email, change)\n            else:\n                patiently(lambda: send(\"PATCH\", f\"/accounts/{present[email]['id']}\", change))\n        print(what, email)\n    return 0\n\n\nsys.exit(main())\n"
+  },
+  "hints": [
+    "Write the plan first and leave --apply for later: read both sides into dictionaries by address in small letters, then compare them.",
+    "Four questions decide it for each address: is there an account, is it managed, is the person on the list, does a field differ?",
+    "Count the accounts to disable in the finished plan, before the first change.",
+    "A PATCH that sets fields can be sent twice without harm. A POST cannot: read the accounts again before you repeat it."
+  ],
+  "rootCause": "One way:\n\nimport csv\nimport json\nimport os\nimport sys\nimport time\nimport urllib.error\nimport urllib.request\n\nFIELDS = (\"name\", \"department\", \"active\")\n\n\ndef send(method, path, body=None):\n    \"\"\"One request. OSError when it failed or its answer was lost.\"\"\"\n    request = urllib.request.Request(\n        os.environ[\"API_URL\"] + path, method=method,\n        data=None if body is None else json.dumps(body).encode(),\n        headers={\"Authorization\": \"Bearer \" + os.environ[\"API_TOKEN\"], \"Content-Type\": \"application/json\"})\n    with urllib.request.urlopen(request, timeout=5) as answer:\n        return json.load(answer)\n\n\ndef patiently(work, tries=4):\n    for attempt in range(1, tries + 1):\n        try:\n            return work()\n        except OSError as error:\n            refused = isinstance(error, urllib.error.HTTPError) and error.code < 500 and error.code != 429\n            if refused or attempt == tries:\n                raise\n            time.sleep(float(getattr(error, \"headers\", None) and error.headers.get(\"Retry-After\") or 0.2 * attempt))\n\n\ndef accounts():\n    found, path = {}, \"/accounts\"\n    while path:\n        page = patiently(lambda: send(\"GET\", path))\n        found.update((account[\"email\"].lower(), account) for account in page[\"items\"])\n        path = page[\"next\"]\n    return found\n\n\ndef create(email, wanted):\n    def once():\n        # An earlier try may have worked although its answer was lost.\n        if email not in accounts():\n            send(\"POST\", \"/accounts\", {\"email\": email, **wanted})\n    patiently(once)\n\n\ndef main():\n    with open(sys.argv[1], newline=\"\", encoding=\"utf-8\") as file:\n        people = {row[\"email\"].strip().lower(): {\"name\": row[\"name\"], \"department\": row[\"department\"], \"active\": True}\n                  for row in csv.DictReader(file)}\n    present = accounts()\n\n    plan = []\n    for email in sorted(people.keys() | present.keys()):\n        account, wanted = present.get(email), people.get(email)\n        if account is None:\n            plan.append((\"create\", email, wanted))\n        elif not account[\"managed\"]:\n            continue\n        elif wanted is None:\n            if account[\"active\"]:\n                plan.append((\"disable\", email, {\"active\": False}))\n        elif any(account[field] != wanted[field] for field in FIELDS):\n            plan.append((\"update\", email, wanted))\n\n    active = sum(1 for a in present.values() if a[\"managed\"] and a[\"active\"])\n    leaving = sum(1 for step in plan if step[0] == \"disable\")\n    if leaving * 4 > active:\n        print(f\"{leaving} of {active} accounts would be switched off. Nothing was changed.\", file=sys.stderr)\n        return 3\n\n    for what, email, change in plan:\n        if \"--apply\" in sys.argv:\n            if what == \"create\":\n                create(email, change)\n            else:\n                patiently(lambda: send(\"PATCH\", f\"/accounts/{present[email]['id']}\", change))\n        print(what, email)\n    return 0\n\n\nsys.exit(main())",
+  "takeaways": [
+    "A run that can be repeated safely needs no perfect network.",
+    "Compare and change only what differs. The log then says what really happened.",
+    "An empty input file is more often a broken export than a company without staff. Give every script that takes things away a limit.",
+    "Switch off first and delete much later. It can be undone."
+  ],
+  "pitfalls": [
+    {
+      "tried": "Switching everybody off and then on again for those on the list",
+      "why": "People lose access in between, and a failure halfway leaves them without it."
+    },
+    {
+      "tried": "Sending a failed POST again straight away",
+      "why": "The first one may have worked. That is how one person gets two accounts."
+    }
+  ],
+  "approaches": [
+    {
+      "how": "Read, compare and change in rounds until nothing is left to do.",
+      "when": "When many things can fail on the way. Tools that keep systems in a wanted state work like this.",
+      "solution": [
+        "import csv, json, os, sys, time",
+        "from urllib.error import HTTPError",
+        "from urllib.request import Request, urlopen",
+        "",
+        "def call(method, path, body=None):",
+        "    request = Request(os.environ[\"API_URL\"] + path, None if body is None else json.dumps(body).encode(), method=method)",
+        "    request.add_header(\"Authorization\", \"Bearer \" + os.environ[\"API_TOKEN\"])",
+        "    with urlopen(request, timeout=5) as answer:",
+        "        return json.load(answer)",
+        "",
+        "def read_all():",
+        "    items, path = [], \"/accounts\"",
+        "    while path:",
+        "        page = call(\"GET\", path)",
+        "        items += page[\"items\"]",
+        "        path = page[\"next\"]",
+        "    return {item[\"email\"].lower(): item for item in items}",
+        "",
+        "with open(sys.argv[1], newline=\"\", encoding=\"utf-8\") as file:",
+        "    wanted = {r[\"email\"].lower(): dict(name=r[\"name\"], department=r[\"department\"], active=True) for r in csv.DictReader(file)}",
+        "",
+        "def differences(present):",
+        "    steps = {}",
+        "    for email, fields in wanted.items():",
+        "        if email not in present:",
+        "            steps[email] = (\"create\", {\"email\": email, **fields})",
+        "        elif present[email][\"managed\"]:",
+        "            changed = {k: v for k, v in fields.items() if present[email][k] != v}",
+        "            if changed:",
+        "                steps[email] = (\"update\", changed)",
+        "    for email, account in present.items():",
+        "        if account[\"managed\"] and account[\"active\"] and email not in wanted:",
+        "            steps[email] = (\"disable\", {\"active\": False})",
+        "    return steps",
+        "",
+        "# Every round reads the accounts afresh and does what is still missing, so a lost answer needs no care of its own.",
+        "plan = None",
+        "for attempt in range(5):",
+        "    try:",
+        "        present = read_all()",
+        "        steps = differences(present)",
+        "        if plan is None:",
+        "            plan = steps",
+        "            active = sum(a[\"managed\"] and a[\"active\"] for a in present.values())",
+        "            if sum(kind == \"disable\" for kind, _ in plan.values()) > active / 4:",
+        "                sys.exit(3)",
+        "        if \"--apply\" in sys.argv:",
+        "            for email, (kind, body) in steps.items():",
+        "                if kind == \"create\":",
+        "                    call(\"POST\", \"/accounts\", body)",
+        "                else:",
+        "                    call(\"PATCH\", f\"/accounts/{present[email]['id']}\", body)",
+        "        break",
+        "    except OSError as error:",
+        "        if isinstance(error, HTTPError) and error.code < 500 and error.code != 429:",
+        "            raise",
+        "        time.sleep(int(error.headers.get(\"Retry-After\") or 1) if isinstance(error, HTTPError) else 1)",
+        "else:",
+        "    sys.exit(1)",
+        "for email in sorted(plan):",
+        "    print(plan[email][0], email)"
+      ]
+    }
+  ],
+  "lessons": [
+    "using-an-api"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "checked": "2026-12-30",
+  "spoilers": true,
+  "claims": [
+    {
+      "for": "lesson/python-operations",
+      "claim": "The outputs of read.py and of the time comparison",
+      "how": "run",
+      "source": null,
+      "note": "Ran with Python 3.13 on Linux."
+    },
+    {
+      "for": "lesson/python-operations",
+      "claim": "fromisoformat reads a Z at the end since Python 3.11",
+      "how": "read",
+      "source": "https://github.com/python/cpython/blob/3.14/Doc/library/datetime.rst"
+    },
+    {
+      "for": "lesson/python-operations",
+      "claim": "sys.exit(0) is success and any other number is not",
+      "how": "read",
+      "source": "https://github.com/python/cpython/blob/3.14/Doc/library/sys.rst"
+    },
+    {
+      "for": "lesson/using-an-api",
+      "claim": "The answers of the example API and of get.py",
+      "how": "run",
+      "source": null,
+      "note": "Ran with Python 3.13 on Linux."
+    },
+    {
+      "for": "lesson/using-an-api",
+      "claim": "429 means too many requests",
+      "how": "read",
+      "source": "https://www.rfc-editor.org/rfc/rfc6585.txt"
+    },
+    {
+      "for": "lesson/using-an-api",
+      "claim": "Retry-After is seconds or a date; which methods are idempotent; 401 and 403",
+      "how": "read",
+      "source": "https://datatracker.ietf.org/doc/html/rfc9110",
+      "note": "Read in the text the RFC is made from: github.com/httpwg/http-core, draft-ietf-httpbis-semantics-latest.xml."
+    },
+    {
+      "for": "lesson/using-an-api",
+      "claim": "urlopen has no timeout of its own, and HTTPError carries the headers",
+      "how": "read",
+      "source": "https://github.com/python/cpython/blob/3.14/Doc/library/urllib.request.rst"
+    },
+    {
+      "for": "lesson/debugging-scripts",
+      "claim": "The outputs of most.py and test_half.py",
+      "how": "run",
+      "source": null,
+      "note": "Ran with Python 3.13 on Linux. The path in the traceback was shortened to a made-up home folder."
+    },
+    {
+      "for": "lesson/debugging-scripts",
+      "claim": "The last line of a Python error says what happened",
+      "how": "read",
+      "source": "https://github.com/python/cpython/blob/3.14/Doc/tutorial/errors.rst"
+    },
+    {
+      "for": "lesson/query-plans",
+      "claim": "All outputs",
+      "how": "run",
+      "source": null,
+      "note": "Ran with sqlite3 3.45.1."
+    },
+    {
+      "for": "lesson/query-plans",
+      "claim": "SCAN reads all rows and SEARCH visits a part of them",
+      "how": "read",
+      "source": "https://sqlite.org/eqp.html"
+    },
+    {
+      "for": "lesson/query-plans",
+      "claim": "PostgreSQL calls them Seq Scan and Index Scan",
+      "how": "read",
+      "source": "https://github.com/postgres/postgres/blob/master/doc/src/sgml/perform.sgml"
+    },
+    {
+      "for": "problem/database-slow-desk",
+      "claim": "An index on an expression is used when the query has the same expression",
+      "how": "read",
+      "source": "https://www.sqlite.org/expridx.html",
+      "note": "Also run, with the plans of all five accepted ways."
+    },
+    {
+      "for": "project/script-py-nightly",
+      "claim": "utf-8-sig skips the mark at the start of a file when it is there",
+      "how": "read",
+      "source": "https://github.com/python/cpython/blob/3.14/Doc/library/codecs.rst"
+    },
+    {
+      "for": "project/script-py-service",
+      "claim": "HTTPServer takes one request at a time and ThreadingHTTPServer uses threads",
+      "how": "read",
+      "source": "https://github.com/python/cpython/blob/3.14/Doc/library/http.server.rst"
+    }
+  ]
+}

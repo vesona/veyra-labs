@@ -30,7 +30,7 @@ public static class JobLimits
         var error = new Win32Exception(Marshal.GetLastWin32Error()).Message;
         job.Dispose();
         process.Kill(entireProcessTree: true);
-        throw new LabException($"PowerShell was stopped, because Windows could not limit it: {error}", 500);
+        throw new LabException($"The script was stopped, because Windows could not limit it: {error}", 500);
     }
 
     [StructLayout(LayoutKind.Sequential)]

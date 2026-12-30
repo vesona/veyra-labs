@@ -3,17 +3,18 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 're
 import { keepScriptCode, post, request, sendOnClose } from '../lib/api'
 import { openScript } from '../lib/scriptEditor'
 import { useSaveOnClose } from '../lib/useSaveOnClose'
-import { Alert, Button } from './ui'
+import { Alert, Button, cn } from './ui'
 
-type Ran = { text: string; output: string; error: string; code: number }
-type File = { path: string; text: string; command: string; language: 'bash' | 'powershell'; samples: string[] | null; available: boolean; allowed: boolean; unlocked: boolean; codeFile: string | null }
+type OneFile = { path: string; text: string | null; from?: string | null }
+type Ran = { text: string; output: string; error: string; code: number; files: OneFile[] | null }
+type File = { path: string; text: string; command: string; language: 'bash' | 'powershell' | 'python'; samples: OneFile[] | null; available: boolean; allowed: boolean; unlocked: boolean; codeFile: string | null; missing: string | null }
 
 const INDENT = '    '
 
 /**
  * The script of a scripting task, beside the terminal. It is the file on the server: what is typed here is saved
- * there after a pause, and changes made in the terminal show up when the editor is next used. A PowerShell script
- * runs on this computer, so it waits for a yes first.
+ * there after a pause, and changes made in the terminal show up when the editor is next used. A PowerShell or
+ * Python script runs on this computer, so it waits for a yes first, and the files it will find can be read beside it.
  */
 export default function ScriptEditor({ attemptId }: { attemptId: string }) {
   const url = `/api/attempts/${attemptId}/script`
@@ -26,6 +27,8 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
   const [code, setCode] = useState('')
   const [failure, setFailure] = useState('')
   const [unsaved, setUnsaved] = useState(false)
+  // The sample file that is open for reading, or none while the script is.
+  const [reading, setReading] = useState<OneFile>()
   const latest = useRef('')
   const dirty = useRef(false)
   const queue = useRef<Promise<unknown>>(Promise.resolve())
@@ -35,7 +38,7 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
   const load = useCallback(async () => {
     try {
       const file = await request<File>(url)
-      real.current = file.language === 'powershell'
+      real.current = file.language !== 'bash'
       setFile(file)
       if (dirty.current) return
       latest.current = file.text
@@ -98,9 +101,11 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
     setUnsaved(true)
   }
 
-  const powershell = file?.language === 'powershell'
-  const blocked = powershell && !(file.available && file.allowed && file.unlocked)
-  const asking = blocked && file.available
+  const here = !!file && file.language !== 'bash'
+  const samples = file?.samples ?? []
+  const program = file?.language === 'python' ? 'Python' : 'PowerShell'
+  const blocked = here && !(file.available && file.allowed && file.unlocked && !file.missing)
+  const asking = blocked && file.available && !file.missing
   const allow = async () => {
     const pasted = code.trim()
     if (!file?.unlocked && !pasted) return
@@ -148,16 +153,29 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
     } else if (event.key !== 'Shift') leaving.current = false
   }
 
+  const scriptName = file?.path.slice(file.path.lastIndexOf('/') + 1)
   const lines = (text ?? '').split('\n').length
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex items-baseline justify-between gap-3 border-b border-line px-3 py-1.5">
-        <label htmlFor="script" className="min-w-0 truncate font-mono text-sm">{powershell ? file.path.slice(file.path.lastIndexOf('/') + 1) : file?.path}</label>
+        <label htmlFor="script" className={cn('min-w-0 truncate font-mono text-sm', samples.length > 0 && 'sr-only')}>{here ? scriptName : file?.path}</label>
+        {samples.length > 0 && (
+          <div role="group" aria-label="Files" className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 font-mono text-sm">
+            {[undefined, ...samples].map((sample) => (
+              <button key={sample?.path ?? ''} type="button" aria-pressed={reading?.path === sample?.path} onClick={() => setReading(sample)}
+                className="cursor-pointer border-b-2 border-transparent text-muted hover:text-ink aria-pressed:border-accent aria-pressed:font-semibold aria-pressed:text-ink">
+                {sample?.path ?? scriptName}
+              </button>
+            ))}
+          </div>
+        )}
         <span role="status" className="ml-auto text-sm text-muted">{unsaved ? failure ? 'Not saved' : 'Saving…' : text === undefined ? failure ? 'Could not open' : 'Opening…' : 'Saved'}</span>
         {/* The box is off until the file is here, so trying again needs a button of its own. */}
         {text === undefined && failure && <button type="button" className="link cursor-pointer text-sm" onClick={() => { setFailure(''); void load() }}>Try again</button>}
       </div>
-      <div className="flex min-h-0 flex-1 bg-surface font-mono text-sm leading-6">
+      {/* Only to be read: each run starts with these files as they are. */}
+      {reading && <pre tabIndex={0} aria-label={`${reading.path}, to read`} className="m-0 min-h-0 flex-1 overflow-auto bg-surface px-3 py-2 font-mono text-sm leading-6">{reading.text}</pre>}
+      <div className={cn('flex min-h-0 flex-1 bg-surface font-mono text-sm leading-6', reading && 'hidden')}>
         <pre ref={numbers} aria-hidden className="m-0 shrink-0 overflow-hidden border-r border-line py-2 pr-2 pl-3 text-right font-mono text-muted select-none">
           {Array.from({ length: lines }, (_, i) => i + 1).join('\n') + '\n\n'}
         </pre>
@@ -174,13 +192,18 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
           {running ? <Loader2 size={15} aria-hidden className="animate-spin" /> : <Play size={15} aria-hidden />} Run
         </Button>
       </form>
-      {powershell && (!file.available ? (
+      {here && (!file.available ? (
         <p className="note m-0 text-sm [--note:var(--warn)]">
-          Running PowerShell is switched off, because this copy of Veyra Labs can be reached from other computers.
+          Running {program} is switched off, because this copy of Veyra Labs can be reached from other computers.
         </p>
+      ) : file.missing ? (
+        <div className="note text-sm [--note:var(--warn)]">
+          <p>{file.missing} You can already write the script here.</p>
+          <Button size="sm" variant="secondary" className="mt-2" onClick={() => void load()}>Look again</Button>
+        </div>
       ) : asking ? (
         <form className="note text-sm [--note:var(--warn)]" onSubmit={(e) => { e.preventDefault(); void allow() }}>
-          <p><b>PowerShell runs on this computer, as you.</b> A script can read, change or delete anything you can. Run, Check progress and Submit all run it in a new temporary folder, which does not protect your other files.</p>
+          <p><b>{program} runs on this computer, as you.</b> A script can read, change or delete anything you can. Run, Check progress and Submit all run it in a new temporary folder, which does not protect your other files.</p>
           {!file.unlocked && (
             <>
               <label htmlFor="script-code" className="mt-2 block">Paste the code from <span className="font-mono break-all select-all">{file.codeFile}</span>. Only your account can read that file. The code is new each time Veyra Labs starts.</label>
@@ -192,15 +215,23 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
           <Alert>{failure}</Alert>
         </form>
       ) : (
-        <p className="m-0 border-t border-line px-3 py-1 text-sm text-muted">Runs on this computer. Each run gets a new folder holding {file.samples?.join(', ')}</p>
+        <p className="m-0 border-t border-line px-3 py-1 text-sm text-muted">{program} runs on this computer. Each run gets a new folder{samples.length ? ' with the files above' : ''}.</p>
       ))}
       <div role="log" aria-label="Output of the last run" className="h-28 shrink-0 overflow-auto border-t border-line bg-sunk px-3 py-2 font-mono text-sm min-[1440px]:h-40">
         {ran ? (
           <>
             <p className="text-muted">$ {ran.command}</p>
             {ran.output && <pre className="m-0 font-mono whitespace-pre-wrap">{ran.output.replace(/\n$/, '')}</pre>}
-            {ran.error && <pre className="m-0 font-mono whitespace-pre-wrap text-bad">{ran.error.replace(/\n$/, '')}</pre>}
+            {ran.error && <pre className={`m-0 font-mono whitespace-pre-wrap${ran.code === 0 ? '' : ' text-bad'}`}>{ran.error.replace(/\n$/, '')}</pre>}
             <p className="mt-1 text-muted">Exit code {ran.code}</p>
+            {ran.files?.map((left) => left.text === null
+              ? <p key={left.path} className="mt-2 text-muted">{left.from ? `${left.from} was moved to ${left.path}.` : `${left.path} is gone.`}</p>
+              : (
+                <div key={left.path} className="mt-2">
+                  <p className="text-muted">{left.path} now holds:</p>
+                  <pre className="m-0 font-mono whitespace-pre-wrap">{left.text.replace(/\n$/, '')}</pre>
+                </div>
+              ))}
           </>
         ) : <p className="text-muted">Run the script to see what it prints and its exit code.</p>}
         {!asking && <Alert>{failure}</Alert>}

@@ -14,6 +14,11 @@
   one, cut down a server's role, and take a storage bucket off the internet. Two lessons come before them.
 - Four security jobs on simulated Ubuntu servers: sort a scan's findings and fix what cannot wait, shield a program that has
   no update yet, set up SPF, DKIM and DMARC, and find out why real mail is turned away. Two lessons come before them.
+- Six Python tasks: report which services kept their goals, fetch a list from a web API, keep accounts in step through an
+  API, repair a script somebody else wrote, write the test that catches a mistake, and change a small web service. They
+  run on your own computer after you allow it, and need Python 3.10 or newer.
+- A problem with a slow database: read the plans of three queries and make them fast. Four lessons come before all of these.
+- In a script task that runs on your computer you can read the sample files beside the script, and see what a run wrote.
 - Seven jobs on a simulated Windows Server: new accounts, a shared folder, DNS, DHCP, group policy, a leaver and backups.
 - Six new cases in the alert queue and investigations, three of them in company email and cloud accounts. Your first
   shift can be a small one.

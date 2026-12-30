@@ -1,0 +1,981 @@
+{
+  "id": "script-py-device-list",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "The list stops after the first page",
+  "category": "Scripting",
+  "difficulty": 3,
+  "estimatedMinutes": 45,
+  "ticket": "The network team keeps its devices in an inventory with a web API. Somebody exported them by hand, and most of them are missing. Write devices.py, which fetches the whole list and writes it to devices.csv, every night and with nobody watching.",
+  "learningObjectives": [
+    "Call a web API with a token",
+    "Follow a list from page to page",
+    "Tell a failure worth trying again from one that is not",
+    "Keep the last good file when a run fails"
+  ],
+  "skills": [
+    "scripting",
+    "apis",
+    "automation"
+  ],
+  "prerequisites": [
+    "Loops, dictionaries and functions in Python"
+  ],
+  "deliverables": [
+    "python devices.py writes devices.csv with the columns name, site, model and serial",
+    "Every device in the inventory is in it, once"
+  ],
+  "constraints": [
+    "The address is in the environment variable API_URL and the token in API_TOKEN. Send the header Authorization: Bearer TOKEN, and never print or save the token",
+    "GET /devices answers {\"items\": [...], \"next\": \"/devices?cursor=...\"}. Ask for the address in next until it is null. A site can be null: leave it empty",
+    "429 means too many requests. When an answer has a Retry-After header, wait at least that many seconds before you ask again",
+    "Try a request at most 4 times when the API answers 429 or 500 and up, or does not answer within 5 seconds. Any other error ends the run at once",
+    "Two devices with the same serial are the same device",
+    "When the list cannot be fetched, exit 1 and leave the old devices.csv as it was. Otherwise exit 0. Use only what comes with Python"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "language": "python",
+    "file": "/home/student/devices.py",
+    "starter": "import json\nimport os\nimport urllib.request\n\naddress = os.environ[\"API_URL\"]\ntoken = os.environ[\"API_TOKEN\"]\n",
+    "command": "python devices.py",
+    "setup": "",
+    "cases": [
+      {
+        "id": "all",
+        "label": "Every device is in devices.csv, not only the first page",
+        "runs": [
+          []
+        ],
+        "api": {
+          "collection": "devices",
+          "items": [
+            {
+              "name": "sw-01",
+              "site": "Leeds",
+              "model": "C9200",
+              "serial": "FX1001"
+            },
+            {
+              "name": "sw-02",
+              "site": "Leeds",
+              "model": "C9200",
+              "serial": "FX1002"
+            },
+            {
+              "name": "ap-01",
+              "site": "Leeds",
+              "model": "MR46",
+              "serial": "QA2001"
+            },
+            {
+              "name": "rt-01",
+              "site": "York",
+              "model": "ISR1100",
+              "serial": "FG3001"
+            },
+            {
+              "name": "fw-01",
+              "site": "York",
+              "model": "FG-60F",
+              "serial": "FT4001"
+            },
+            {
+              "name": "ap-02",
+              "site": "York",
+              "model": "MR46",
+              "serial": "QA2002"
+            },
+            {
+              "name": "sw-03",
+              "site": null,
+              "model": "C9300",
+              "serial": "FX1003"
+            }
+          ],
+          "pageSize": 3
+        },
+        "table": {
+          "file": "devices.csv",
+          "columns": [
+            "name",
+            "site",
+            "model",
+            "serial"
+          ],
+          "rows": [
+            [
+              "sw-01",
+              "Leeds",
+              "C9200",
+              "FX1001"
+            ],
+            [
+              "sw-02",
+              "Leeds",
+              "C9200",
+              "FX1002"
+            ],
+            [
+              "ap-01",
+              "Leeds",
+              "MR46",
+              "QA2001"
+            ],
+            [
+              "rt-01",
+              "York",
+              "ISR1100",
+              "FG3001"
+            ],
+            [
+              "fw-01",
+              "York",
+              "FG-60F",
+              "FT4001"
+            ],
+            [
+              "ap-02",
+              "York",
+              "MR46",
+              "QA2002"
+            ],
+            [
+              "sw-03",
+              "",
+              "C9300",
+              "FX1003"
+            ]
+          ]
+        },
+        "exitCode": 0
+      },
+      {
+        "id": "short",
+        "label": "A list that fits on one page works too",
+        "runs": [
+          []
+        ],
+        "api": {
+          "collection": "devices",
+          "items": [
+            {
+              "name": "sw-01",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5001"
+            },
+            {
+              "name": "sw-02",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5002"
+            }
+          ],
+          "pageSize": 3
+        },
+        "table": {
+          "file": "devices.csv",
+          "columns": [
+            "name",
+            "site",
+            "model",
+            "serial"
+          ],
+          "rows": [
+            [
+              "sw-01",
+              "Hull",
+              "C9200L",
+              "JA5001"
+            ],
+            [
+              "sw-02",
+              "Bath",
+              "C9200L",
+              "JA5002"
+            ]
+          ]
+        },
+        "exitCode": 0
+      },
+      {
+        "id": "commas",
+        "label": "A site with a comma or a quote in its name stays one value",
+        "runs": [
+          []
+        ],
+        "api": {
+          "collection": "devices",
+          "items": [
+            {
+              "name": "ap-07",
+              "site": "Leeds, Hall B",
+              "model": "MR46",
+              "serial": "QA2007"
+            },
+            {
+              "name": "ap-08",
+              "site": "Leeds \"annex\"",
+              "model": "MR46",
+              "serial": "QA2008"
+            }
+          ],
+          "pageSize": 3
+        },
+        "table": {
+          "file": "devices.csv",
+          "columns": [
+            "name",
+            "site",
+            "model",
+            "serial"
+          ],
+          "rows": [
+            [
+              "ap-07",
+              "Leeds, Hall B",
+              "MR46",
+              "QA2007"
+            ],
+            [
+              "ap-08",
+              "Leeds \"annex\"",
+              "MR46",
+              "QA2008"
+            ]
+          ]
+        },
+        "exitCode": 0
+      },
+      {
+        "id": "twice",
+        "label": "A device that shows up on two pages is written once",
+        "runs": [
+          []
+        ],
+        "api": {
+          "collection": "devices",
+          "items": [
+            {
+              "name": "sw-01",
+              "site": "Leeds",
+              "model": "C9200",
+              "serial": "FX1001"
+            },
+            {
+              "name": "sw-02",
+              "site": "Leeds",
+              "model": "C9200",
+              "serial": "FX1002"
+            },
+            {
+              "name": "ap-01",
+              "site": "Leeds",
+              "model": "MR46",
+              "serial": "QA2001"
+            },
+            {
+              "name": "ap-01",
+              "site": "Leeds",
+              "model": "MR46",
+              "serial": "QA2001"
+            },
+            {
+              "name": "rt-01",
+              "site": "York",
+              "model": "ISR1100",
+              "serial": "FG3001"
+            },
+            {
+              "name": "fw-01",
+              "site": "York",
+              "model": "FG-60F",
+              "serial": "FT4001"
+            },
+            {
+              "name": "ap-02",
+              "site": "York",
+              "model": "MR46",
+              "serial": "QA2002"
+            },
+            {
+              "name": "sw-03",
+              "site": null,
+              "model": "C9300",
+              "serial": "FX1003"
+            }
+          ],
+          "pageSize": 3
+        },
+        "table": {
+          "file": "devices.csv",
+          "columns": [
+            "name",
+            "site",
+            "model",
+            "serial"
+          ],
+          "rows": [
+            [
+              "sw-01",
+              "Leeds",
+              "C9200",
+              "FX1001"
+            ],
+            [
+              "sw-02",
+              "Leeds",
+              "C9200",
+              "FX1002"
+            ],
+            [
+              "ap-01",
+              "Leeds",
+              "MR46",
+              "QA2001"
+            ],
+            [
+              "rt-01",
+              "York",
+              "ISR1100",
+              "FG3001"
+            ],
+            [
+              "fw-01",
+              "York",
+              "FG-60F",
+              "FT4001"
+            ],
+            [
+              "ap-02",
+              "York",
+              "MR46",
+              "QA2002"
+            ],
+            [
+              "sw-03",
+              "",
+              "C9300",
+              "FX1003"
+            ]
+          ]
+        },
+        "exitCode": 0,
+        "tip": "When somebody adds a device while you read, the list moves on by one and a page can start with something you have seen."
+      },
+      {
+        "id": "limit",
+        "label": "When the API says wait, the script waits that long and goes on",
+        "runs": [
+          []
+        ],
+        "api": {
+          "collection": "devices",
+          "items": [
+            {
+              "name": "sw-01",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5001"
+            },
+            {
+              "name": "sw-02",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5002"
+            },
+            {
+              "name": "sw-03",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5003"
+            },
+            {
+              "name": "sw-04",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5004"
+            },
+            {
+              "name": "sw-05",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5005"
+            },
+            {
+              "name": "sw-06",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5006"
+            },
+            {
+              "name": "sw-07",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5007"
+            },
+            {
+              "name": "sw-08",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5008"
+            }
+          ],
+          "pageSize": 3,
+          "troubles": [
+            {
+              "request": 2,
+              "status": 429,
+              "after": 1
+            },
+            {
+              "request": 3,
+              "status": 503,
+              "after": 2
+            }
+          ]
+        },
+        "table": {
+          "file": "devices.csv",
+          "columns": [
+            "name",
+            "site",
+            "model",
+            "serial"
+          ],
+          "rows": [
+            [
+              "sw-01",
+              "Hull",
+              "C9200L",
+              "JA5001"
+            ],
+            [
+              "sw-02",
+              "Bath",
+              "C9200L",
+              "JA5002"
+            ],
+            [
+              "sw-03",
+              "Hull",
+              "C9200L",
+              "JA5003"
+            ],
+            [
+              "sw-04",
+              "Bath",
+              "C9200L",
+              "JA5004"
+            ],
+            [
+              "sw-05",
+              "Hull",
+              "C9200L",
+              "JA5005"
+            ],
+            [
+              "sw-06",
+              "Bath",
+              "C9200L",
+              "JA5006"
+            ],
+            [
+              "sw-07",
+              "Hull",
+              "C9200L",
+              "JA5007"
+            ],
+            [
+              "sw-08",
+              "Bath",
+              "C9200L",
+              "JA5008"
+            ]
+          ]
+        },
+        "exitCode": 0
+      },
+      {
+        "id": "hiccup",
+        "label": "A failure that passes is tried again",
+        "runs": [
+          []
+        ],
+        "api": {
+          "collection": "devices",
+          "items": [
+            {
+              "name": "sw-01",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5001"
+            },
+            {
+              "name": "sw-02",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5002"
+            },
+            {
+              "name": "sw-03",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5003"
+            },
+            {
+              "name": "sw-04",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5004"
+            },
+            {
+              "name": "sw-05",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5005"
+            },
+            {
+              "name": "sw-06",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5006"
+            },
+            {
+              "name": "sw-07",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5007"
+            },
+            {
+              "name": "sw-08",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5008"
+            }
+          ],
+          "pageSize": 3,
+          "troubles": [
+            {
+              "request": 1,
+              "status": 503
+            },
+            {
+              "request": 3,
+              "status": 502
+            },
+            {
+              "request": 4,
+              "status": 500
+            }
+          ]
+        },
+        "table": {
+          "file": "devices.csv",
+          "columns": [
+            "name",
+            "site",
+            "model",
+            "serial"
+          ],
+          "rows": [
+            [
+              "sw-01",
+              "Hull",
+              "C9200L",
+              "JA5001"
+            ],
+            [
+              "sw-02",
+              "Bath",
+              "C9200L",
+              "JA5002"
+            ],
+            [
+              "sw-03",
+              "Hull",
+              "C9200L",
+              "JA5003"
+            ],
+            [
+              "sw-04",
+              "Bath",
+              "C9200L",
+              "JA5004"
+            ],
+            [
+              "sw-05",
+              "Hull",
+              "C9200L",
+              "JA5005"
+            ],
+            [
+              "sw-06",
+              "Bath",
+              "C9200L",
+              "JA5006"
+            ],
+            [
+              "sw-07",
+              "Hull",
+              "C9200L",
+              "JA5007"
+            ],
+            [
+              "sw-08",
+              "Bath",
+              "C9200L",
+              "JA5008"
+            ]
+          ]
+        },
+        "exitCode": 0
+      },
+      {
+        "id": "silent",
+        "label": "A request without an answer is given up after a few seconds and tried again",
+        "runs": [
+          []
+        ],
+        "api": {
+          "collection": "devices",
+          "items": [
+            {
+              "name": "sw-01",
+              "site": "Leeds",
+              "model": "C9200",
+              "serial": "FX1001"
+            },
+            {
+              "name": "sw-02",
+              "site": "Leeds",
+              "model": "C9200",
+              "serial": "FX1002"
+            },
+            {
+              "name": "ap-01",
+              "site": "Leeds",
+              "model": "MR46",
+              "serial": "QA2001"
+            },
+            {
+              "name": "rt-01",
+              "site": "York",
+              "model": "ISR1100",
+              "serial": "FG3001"
+            }
+          ],
+          "pageSize": 3,
+          "troubles": [
+            {
+              "request": 2,
+              "status": 0
+            }
+          ]
+        },
+        "table": {
+          "file": "devices.csv",
+          "columns": [
+            "name",
+            "site",
+            "model",
+            "serial"
+          ],
+          "rows": [
+            [
+              "sw-01",
+              "Leeds",
+              "C9200",
+              "FX1001"
+            ],
+            [
+              "sw-02",
+              "Leeds",
+              "C9200",
+              "FX1002"
+            ],
+            [
+              "ap-01",
+              "Leeds",
+              "MR46",
+              "QA2001"
+            ],
+            [
+              "rt-01",
+              "York",
+              "ISR1100",
+              "FG3001"
+            ]
+          ]
+        },
+        "exitCode": 0
+      },
+      {
+        "id": "down",
+        "label": "When the API stays down, the script ends with 1 and the old file is as it was",
+        "runs": [
+          []
+        ],
+        "api": {
+          "collection": "devices",
+          "items": [
+            {
+              "name": "sw-01",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5001"
+            },
+            {
+              "name": "sw-02",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5002"
+            },
+            {
+              "name": "sw-03",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5003"
+            },
+            {
+              "name": "sw-04",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5004"
+            },
+            {
+              "name": "sw-05",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5005"
+            },
+            {
+              "name": "sw-06",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5006"
+            },
+            {
+              "name": "sw-07",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5007"
+            },
+            {
+              "name": "sw-08",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5008"
+            }
+          ],
+          "pageSize": 3,
+          "mostRequests": 8,
+          "troubles": [
+            {
+              "request": 2,
+              "status": 503,
+              "always": true
+            }
+          ]
+        },
+        "exitCode": 1,
+        "files": [
+          {
+            "path": "devices.csv",
+            "text": "name,site,model,serial\nold-01,Leeds,C2960,ZZ0001\n"
+          }
+        ],
+        "table": {
+          "file": "devices.csv",
+          "columns": [
+            "name",
+            "site",
+            "model",
+            "serial"
+          ],
+          "rows": [
+            [
+              "old-01",
+              "Leeds",
+              "C2960",
+              "ZZ0001"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "refused",
+        "label": "An answer that trying again cannot change is not tried again",
+        "runs": [
+          []
+        ],
+        "api": {
+          "collection": "devices",
+          "items": [
+            {
+              "name": "sw-01",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5001"
+            },
+            {
+              "name": "sw-02",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5002"
+            },
+            {
+              "name": "sw-03",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5003"
+            },
+            {
+              "name": "sw-04",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5004"
+            },
+            {
+              "name": "sw-05",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5005"
+            },
+            {
+              "name": "sw-06",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5006"
+            },
+            {
+              "name": "sw-07",
+              "site": "Hull",
+              "model": "C9200L",
+              "serial": "JA5007"
+            },
+            {
+              "name": "sw-08",
+              "site": "Bath",
+              "model": "C9200L",
+              "serial": "JA5008"
+            }
+          ],
+          "pageSize": 3,
+          "mostRequests": 1,
+          "troubles": [
+            {
+              "request": 1,
+              "status": 403,
+              "always": true
+            }
+          ]
+        },
+        "exitCode": 1,
+        "files": [
+          {
+            "path": "devices.csv",
+            "text": "name,site,model,serial\nold-01,Leeds,C2960,ZZ0001\n"
+          }
+        ],
+        "table": {
+          "file": "devices.csv",
+          "columns": [
+            "name",
+            "site",
+            "model",
+            "serial"
+          ],
+          "rows": [
+            [
+              "old-01",
+              "Leeds",
+              "C2960",
+              "ZZ0001"
+            ]
+          ]
+        }
+      }
+    ],
+    "solution": "import csv\nimport json\nimport os\nimport sys\nimport time\nimport urllib.error\nimport urllib.request\n\nTRIES = 4\nTIMEOUT = 5\n\n\ndef get(path):\n    \"\"\"One page, tried again when it is worth it.\"\"\"\n    request = urllib.request.Request(os.environ[\"API_URL\"] + path,\n                                     headers={\"Authorization\": \"Bearer \" + os.environ[\"API_TOKEN\"]})\n    for attempt in range(1, TRIES + 1):\n        try:\n            with urllib.request.urlopen(request, timeout=TIMEOUT) as answer:\n                return json.load(answer)\n        except urllib.error.HTTPError as error:\n            # HTTPError is an OSError too, so it has to come first.\n            if error.code != 429 and error.code < 500:\n                raise\n            problem, wait = error, float(error.headers.get(\"Retry-After\") or 0.2 * attempt)\n        except OSError as error:\n            problem, wait = error, 0.2 * attempt\n        if attempt < TRIES:\n            time.sleep(wait)\n    raise problem\n\n\ndef main():\n    devices = {}\n    path = \"/devices\"\n    try:\n        while path:\n            page = get(path)\n            for device in page[\"items\"]:\n                devices[device[\"serial\"]] = device\n            path = page[\"next\"]\n    except (OSError, ValueError) as error:\n        print(f\"The list could not be read: {error}\", file=sys.stderr)\n        return 1\n\n    # Written beside the old file first, so a failure never leaves half a list.\n    with open(\"devices.csv.new\", \"w\", newline=\"\", encoding=\"utf-8\") as file:\n        table = csv.DictWriter(file, [\"name\", \"site\", \"model\", \"serial\"], extrasaction=\"ignore\")\n        table.writeheader()\n        table.writerows(devices.values())\n    os.replace(\"devices.csv.new\", \"devices.csv\")\n    return 0\n\n\nsys.exit(main())\n"
+  },
+  "hints": [
+    "Get one page first and print it. urllib.request.Request takes the address and headers, and json.load reads the answer.",
+    "Put one request in a function of its own that returns the page. The loop over the pages then stays three lines long.",
+    "urlopen raises HTTPError for an answer such as 429. The error has .code and .headers. Give urlopen a timeout, because without one it can wait for ever.",
+    "Collect the devices in a dictionary by serial. Write the file only when the last page is in."
+  ],
+  "rootCause": "One way:\n\nimport csv\nimport json\nimport os\nimport sys\nimport time\nimport urllib.error\nimport urllib.request\n\nTRIES = 4\nTIMEOUT = 5\n\n\ndef get(path):\n    \"\"\"One page, tried again when it is worth it.\"\"\"\n    request = urllib.request.Request(os.environ[\"API_URL\"] + path,\n                                     headers={\"Authorization\": \"Bearer \" + os.environ[\"API_TOKEN\"]})\n    for attempt in range(1, TRIES + 1):\n        try:\n            with urllib.request.urlopen(request, timeout=TIMEOUT) as answer:\n                return json.load(answer)\n        except urllib.error.HTTPError as error:\n            # HTTPError is an OSError too, so it has to come first.\n            if error.code != 429 and error.code < 500:\n                raise\n            problem, wait = error, float(error.headers.get(\"Retry-After\") or 0.2 * attempt)\n        except OSError as error:\n            problem, wait = error, 0.2 * attempt\n        if attempt < TRIES:\n            time.sleep(wait)\n    raise problem\n\n\ndef main():\n    devices = {}\n    path = \"/devices\"\n    try:\n        while path:\n            page = get(path)\n            for device in page[\"items\"]:\n                devices[device[\"serial\"]] = device\n            path = page[\"next\"]\n    except (OSError, ValueError) as error:\n        print(f\"The list could not be read: {error}\", file=sys.stderr)\n        return 1\n\n    # Written beside the old file first, so a failure never leaves half a list.\n    with open(\"devices.csv.new\", \"w\", newline=\"\", encoding=\"utf-8\") as file:\n        table = csv.DictWriter(file, [\"name\", \"site\", \"model\", \"serial\"], extrasaction=\"ignore\")\n        table.writeheader()\n        table.writerows(devices.values())\n    os.replace(\"devices.csv.new\", \"devices.csv\")\n    return 0\n\n\nsys.exit(main())",
+  "takeaways": [
+    "A list from an API is a page until proven otherwise. Look for next, a cursor or a total.",
+    "Try again only what may pass: too many requests, a server error, no answer. A refusal stays a refusal.",
+    "Without a timeout, one silent server stops a nightly job for good.",
+    "Write the new file only when all of it is there."
+  ],
+  "pitfalls": [
+    {
+      "tried": "Counting up page numbers or cursors yourself",
+      "why": "The API gives the next address. Guessing it breaks as soon as the list or the API changes."
+    },
+    {
+      "tried": "Trying again at once after 429",
+      "why": "It keeps you over the limit, and some providers lock such a client out."
+    },
+    {
+      "tried": "Opening devices.csv for writing before the first request",
+      "why": "The old list is gone the moment the file is opened, whether the new one arrives or not."
+    }
+  ],
+  "approaches": [
+    {
+      "how": "The lower level http.client, a list of waits, and a set of serials seen.",
+      "when": "When you want to see each step of the request, or keep the order of the API.",
+      "solution": [
+        "import csv, http.client, json, os, sys, time",
+        "from urllib.parse import urlsplit",
+        "",
+        "server = urlsplit(os.environ[\"API_URL\"]).netloc",
+        "headers = {\"Authorization\": f\"Bearer {os.environ['API_TOKEN']}\"}",
+        "",
+        "def fetch(path):",
+        "    for wait in (0.1, 0.3, 1, None):",
+        "        connection = http.client.HTTPConnection(server, timeout=4)",
+        "        try:",
+        "            connection.request(\"GET\", path, headers=headers)",
+        "            answer = connection.getresponse()",
+        "            body = answer.read()",
+        "            if answer.status == 200:",
+        "                return json.loads(body)",
+        "            if answer.status != 429 and answer.status < 500:",
+        "                sys.exit(f\"The API answered {answer.status} {answer.reason}\")",
+        "            wait = wait and max(wait, int(answer.getheader(\"Retry-After\", 0)))",
+        "        except (OSError, http.client.HTTPException):",
+        "            pass",
+        "        finally:",
+        "            connection.close()",
+        "        if wait is None:",
+        "            sys.exit(\"The API stays unreachable\")",
+        "        time.sleep(wait)",
+        "",
+        "rows, seen, path = [], set(), \"/devices\"",
+        "while path is not None:",
+        "    page = fetch(path)",
+        "    for d in page[\"items\"]:",
+        "        if d[\"serial\"] not in seen:",
+        "            seen.add(d[\"serial\"])",
+        "            rows.append([d[\"name\"], d[\"site\"] or \"\", d[\"model\"], d[\"serial\"]])",
+        "    path = page[\"next\"]",
+        "",
+        "with open(\"devices.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as file:",
+        "    csv.writer(file).writerows([[\"name\", \"site\", \"model\", \"serial\"], *rows])"
+      ]
+    }
+  ],
+  "lessons": [
+    "using-an-api"
+  ]
+}

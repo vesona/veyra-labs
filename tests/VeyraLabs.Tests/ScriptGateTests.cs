@@ -48,7 +48,7 @@ public sealed class ScriptGateTests : IDisposable
         await Assert.ThrowsAsync<LabException>(() => attempts.SubmitAsync(id, "I wrote a script that lists big files."));
         // A run takes the script that is on screen, never only the saved one.
         await Assert.ThrowsAsync<LabException>(() => attempts.RunScriptAsync(id, run with { Text = null }, code));
-        if (PowerShellRunner.Find() is null) return;
+        if (ScriptProgram.PowerShell.Find() is null) return;
         Assert.Equal("x\n", (await attempts.RunScriptAsync(id, run, code)).Output);
         Assert.False((await attempts.SubmitAsync(id, "I wrote a script that lists big files.", code)).Debrief!.Card!.Resolved);
     }
@@ -83,7 +83,7 @@ public sealed class ScriptGateTests : IDisposable
 
         // Once it has been read with the code it is on screen, and is graded.
         await attempts.ReadScriptAsync(id, code);
-        if (PowerShellRunner.Find() is null) return;
+        if (ScriptProgram.PowerShell.Find() is null) return;
         await attempts.CheckProgressAsync(id, code);
         Assert.True(File.Exists(mark));
     }

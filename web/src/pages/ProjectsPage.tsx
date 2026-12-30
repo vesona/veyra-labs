@@ -18,7 +18,7 @@ import { simulationOf, systemName } from '../lib/systems'
 type Project = {
   id: string; title: string; category: string; difficulty: number; estimatedMinutes: number; brief: string
   prerequisites: string[]; requirements: number; skills: string[]; attempts: number; completed: boolean
-  bestScore: number | null; openAttemptId: string | null; custom: boolean; wholeVm: boolean; onThisComputer: boolean
+  bestScore: number | null; openAttemptId: string | null; custom: boolean; wholeVm: boolean; onThisComputer: boolean; program: string | null
   needs?: NeedsKind | null
 }
 
@@ -31,7 +31,7 @@ export default function ProjectsPage() {
   const [chosen, setChosen] = useState<Project>()
   const [picked, setLabId] = useState('')
   const simulation = chosen?.needs === 'vm' ? undefined : simulationOf(system)
-  // A PowerShell script runs on this computer, so there is nowhere to choose.
+  // A PowerShell or Python script runs on this computer, so there is nowhere to choose.
   const here = !!chosen?.onThisComputer
   // Without a simulation the only place to build is a VM, so the first one is chosen.
   const labId = here ? '' : picked || (simulation ? '' : labs?.[0]?.id ?? '')
@@ -130,7 +130,7 @@ export default function ProjectsPage() {
                   </p>
                   <p className="reading mt-2">{project.brief}</p>
                   <p className="mt-2 text-sm text-muted"><span className="font-semibold">Skills:</span> {project.skills.map(skillName).join(', ')}</p>
-                  {project.onThisComputer && <p className="mt-1 text-sm text-muted">A PowerShell script that runs on this computer, whichever system is picked at the top.</p>}
+                  {project.onThisComputer && <p className="mt-1 text-sm text-muted">A {project.program} script that runs on this computer, whichever system is picked at the top.{project.program === 'Python' && ' It needs Python 3.10 or newer, from python.org.'}</p>}
                   <div className="mt-4 flex flex-col items-start gap-3">
                     <p className="text-sm text-muted">{project.prerequisites.length > 0 && <><span className="font-semibold">You should know:</span> {project.prerequisites.join(', ')}</>}</p>
                     <div className="flex flex-wrap gap-2">
@@ -155,7 +155,7 @@ export default function ProjectsPage() {
 
       <Modal open={!!chosen} onClose={() => !busy && setChosen(undefined)} title={chosen?.title ?? ''} description={here ? 'Your script runs on this computer.' : 'Choose where to build it.'}>
         <div className="space-y-4">
-          {here && <p className="text-sm text-muted">PowerShell on this computer runs it, as you, in a new temporary folder. It can change anything you can.</p>}
+          {here && <p className="text-sm text-muted">{chosen?.program} on this computer runs it, as you, in a new temporary folder. It can change anything you can.{chosen?.program === 'Python' && ' It needs Python 3.10 or newer, from python.org.'}</p>}
           {!here && <label className="block font-semibold">
             Environment
             <select className="mt-1 font-normal" value={labId} onChange={(e) => setLabId(e.target.value)} disabled={busy}>

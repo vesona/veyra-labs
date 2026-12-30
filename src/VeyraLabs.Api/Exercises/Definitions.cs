@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
@@ -84,8 +85,8 @@ public sealed record ExerciseDefinition
 }
 
 /// <summary>
-/// The script a learner is asked to write. A Bash task runs only on the simulated server. A PowerShell task runs real
-/// PowerShell on this computer, in a temporary folder, and only after the learner has allowed it.
+/// The script a learner is asked to write. A Bash task runs only on the simulated server. A PowerShell or Python
+/// task runs the real program on this computer, in a temporary folder, and only after the learner has allowed it.
 /// </summary>
 /// <param name="File">Where the editor keeps the script, on the simulated server.</param>
 /// <param name="Starter">What the editor holds at the start.</param>
@@ -95,17 +96,17 @@ public sealed record ExerciseDefinition
 /// <param name="Solution">One script that passes, so a test can prove the task can be done.</param>
 public sealed record ScriptTask(string File, string Starter, string Command, string Setup, ScriptCase[] Cases, string Solution)
 {
-    public const string PowerShell = "powershell";
+    public const string PowerShell = "powershell", Python = "python";
 
-    /// <summary>"powershell", or nothing for Bash.</summary>
+    /// <summary>"powershell", "python", or nothing for Bash.</summary>
     public string? Language { get; init; }
 
-    public bool OnThisComputer() => Language == PowerShell;
+    public bool OnThisComputer() => Language is PowerShell or Python;
 }
 
 /// <summary>
 /// One thing the script must get right. A Bash case is a test that runs as root, fails with a non-zero exit and says
-/// what differed. A PowerShell case is data: what is in the folder, how the script is run and what must come of it.
+/// what differed. A case on this computer is data: what is in the folder, how the script is run and what must come of it.
 /// </summary>
 public sealed record ScriptCase(string Id, string Label, string Test = "", string Setup = "")
 {
@@ -114,12 +115,71 @@ public sealed record ScriptCase(string Id, string Label, string Test = "", strin
     public string[][]? Runs { get; init; }
     /// <summary>What the runs print, taken together.</summary>
     public string? Output { get; init; }
+    /// <summary>
+    /// Files put in place of others first. With them the same runs must end with exit code 0, so that a learner's test which
+    /// always fails catches nothing. They are also what the learner sees and tries.
+    /// </summary>
+    public ScriptInput[]? PassesWith { get; init; }
     /// <summary>The runs end with an error. Otherwise each ends with exit code 0.</summary>
     public bool Fails { get; init; }
+    /// <summary>The exit code every run ends with, for a task that gives each code a meaning.</summary>
+    public int? ExitCode { get; init; }
     public ScriptTable? Table { get; init; }
     /// <summary>Every file each folder holds afterwards.</summary>
     public Dictionary<string, ScriptHeld[]>? Holds { get; init; }
     public string[]? Absent { get; init; }
+    /// <summary>The practice API that answers during this case. See PracticeApi.</summary>
+    public ApiSpec? Api { get; init; }
+    /// <summary>The script is a web service: it is started once, asked these, and stopped. It takes the place of the runs.</summary>
+    public ServiceCall[]? Calls { get; init; }
+    /// <summary>What to look into when the case fails. A fact about the situation, never the answer.</summary>
+    public string? Tip { get; init; }
+}
+
+/// <summary>
+/// The practice API of a case: one collection, such as /devices, that only this run of the script can reach. The script
+/// gets its address in API_URL and its token in API_TOKEN.
+/// </summary>
+public sealed record ApiSpec(string Collection, JsonObject[] Items)
+{
+    public int PageSize { get; init; } = 50;
+    /// <summary>The script may add and change items. Otherwise the API only reads.</summary>
+    public bool Writes { get; init; }
+    /// <summary>Fields the API fills in itself when an item is added without them.</summary>
+    public JsonObject? New { get; init; }
+    /// <summary>What goes wrong, by the number of the request that meets it.</summary>
+    public ApiTrouble[] Troubles { get; init; } = [];
+    /// <summary>The items there must be afterwards, without their ids and in any order.</summary>
+    public JsonObject[]? Left { get; init; }
+    /// <summary>How many changes the script may make, all runs together.</summary>
+    public int? MostChanges { get; init; }
+    /// <summary>How many requests the script may send, all runs together.</summary>
+    public int? MostRequests { get; init; }
+}
+
+/// <param name="Request">The number of the request, from 1. Only requests with a good token count.</param>
+/// <param name="Status">What it answers, or 0 for no answer at all.</param>
+/// <param name="After">With 429 or 503: the seconds to wait that the answer names.</param>
+/// <param name="Writes">Count only requests that change something.</param>
+/// <param name="Done">The change is made all the same, and only its answer is lost.</param>
+/// <param name="Always">Every request from this one on.</param>
+public sealed record ApiTrouble(int Request, int Status, int After = 0, bool Writes = false, bool Done = false, bool Always = false);
+
+/// <summary>One request to the learner's service and what it must answer.</summary>
+/// <param name="Path">Sent exactly as written, so it can hold what a browser would tidy up.</param>
+/// <param name="Status">The status code it must answer with.</param>
+/// <param name="Json">What the answer must hold: every field named here, with this value. Other fields may be there too.</param>
+public sealed record ServiceCall(string Method, string Path, int Status, JsonNode? Json = null)
+{
+    public string? Body { get; init; }
+    /// <summary>Send it this many times at the same moment.</summary>
+    public int Times { get; init; } = 1;
+    /// <summary>Something the answer must not hold.</summary>
+    public string? Without { get; init; }
+    /// <summary>While this is asked, another caller has connected and says nothing.</summary>
+    public bool BesideSilentCaller { get; init; }
+    /// <summary>Before asking, put this file in the folder. An empty text deletes it.</summary>
+    public ScriptInput? First { get; init; }
 }
 
 /// <summary>A file in the folder before a run. Days old is counted back from 10 March 2026.</summary>
@@ -376,15 +436,16 @@ public sealed partial class ExerciseLibrary
             Require(def.Project && def.Simulated, "a scripting task is a project that runs on the simulated server.");
             Require(script.Cases.Select(c => c.Id).Distinct().Count() == script.Cases.Length, "two cases share an id.");
             Require(def.Checks.All(c => c.Type == ScriptCheck), "a scripting task is checked by its cases.");
-            Require(script.Language is null or ScriptTask.PowerShell, "a script is Bash or PowerShell.");
+            Require(script.Language is null || script.OnThisComputer(), "a script is Bash, PowerShell or Python.");
             if (script.OnThisComputer())
             {
                 // These are made and read on the real disk, so none may point out of its temporary folder.
-                var paths = script.Cases.SelectMany(c => (c.Files ?? []).Select(f => f.Path).Concat(c.Holds?.Keys.AsEnumerable() ?? [])
-                    .Concat(c.Absent ?? []).Concat(c.Table is { } table ? [table.File] : [])).Append(Path.GetFileName(script.File));
+                var paths = script.Cases.SelectMany(c => (c.Files ?? []).Concat(c.PassesWith ?? []).Select(f => f.Path).Concat(c.Holds?.Keys.AsEnumerable() ?? [])
+                    .Concat(c.Absent ?? []).Concat(c.Table is { } table ? [table.File] : [])
+                    .Concat((c.Calls ?? []).Select(call => call.First?.Path).OfType<string>())).Append(Path.GetFileName(script.File));
                 Require(paths.All(p => p.Length > 0 && !Path.IsPathRooted(p) && !p.Split('/', '\\').Contains("..") && !p.Contains(':')),
-                    "a PowerShell task names only files inside its folder.");
-                Require(script.Cases.All(c => c.Runs is { Length: > 0 }), "each PowerShell case needs a run.");
+                    "a script on this computer names only files inside its folder.");
+                Require(script.Cases.All(c => c.Runs is { Length: > 0 } != c.Calls is { Length: > 0 }), "each case on this computer needs runs or calls.");
             }
         }
 

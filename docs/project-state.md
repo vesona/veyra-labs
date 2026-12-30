@@ -208,7 +208,8 @@ So a person can take over the code. Nothing the app does was meant to change.
 - **Network builder**: job 1 is released. Jobs 2 (visitors on their own VLAN) and 3 (a second office, with routes) are built and not released. Job 4 (find and fix faults), three routing drills, three packet capture drills and a timed drill round are built, not released, and not tried in a browser. Free building is not built. Do not show it as "coming soon".
 - **SOC responses** work on Windows attacks only. Linux responses are not started.
 - **Network operations**: a shift that could be a fault or an attack, together with the SOC, was never asked for.
-- **Scripting** is Bash and PowerShell. Python was planned after them and is not built.
+- **Scripting** is Bash, PowerShell and Python. The Python tasks were built on Linux. Finding Python on Windows (python.org, the
+  Store, the install manager) follows its documentation and was never tried there.
 - **Entry-level IT support gaps** (not planned yet): Windows 10 and 11 on a user's PC, Microsoft 365 and Entra
   accounts, Wi-Fi and VPN trouble, PC hardware, Outlook and Teams, security at the desk, ticket writing and people.
   The beginner path exists for Linux only.

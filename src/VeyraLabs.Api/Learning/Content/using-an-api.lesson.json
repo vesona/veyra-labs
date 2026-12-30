@@ -1,0 +1,115 @@
+{
+  "id": "using-an-api",
+  "order": 87,
+  "title": "Working with a web API",
+  "skill": "apis",
+  "summary": "Ask another program for data over the web, page by page, and stay calm when it says no.",
+  "after": [
+    "python-operations"
+  ],
+  "parts": [
+    {
+      "title": "A request and its answer",
+      "text": [
+        "A **web API** lets one program ask another over HTTP, the protocol that browsers use. A request has a method, an address and headers. `GET` reads, `POST` adds something, `PATCH` changes part of it and `DELETE` removes it. The answer has a status code, headers and usually a body in JSON.",
+        "The first digit of the status code says most: 2 worked, 4 means that the request was wrong, and 5 means that the server had a problem."
+      ],
+      "walk": [
+        {
+          "command": "curl -si http://127.0.0.1:8093/backups",
+          "output": "HTTP/1.1 200 OK\nServer: BaseHTTP/0.6 Python/3.13.18\nDate: Wed, 30 Dec 2026 09:29:59 GMT\nContent-Type: application/json\nContent-Length: 59\n\n{\"items\": [\"db-1\", \"db-2\"], \"next\": \"/backups?cursor=9c1f\"}",
+          "note": "`-i` shows the headers too. This API runs on the same computer."
+        }
+      ]
+    },
+    {
+      "title": "Tokens",
+      "text": [
+        "Most APIs want to know who is asking. A **token** is a long secret that stands for you or your program, often sent as `Authorization: Bearer TOKEN`. Treat it as a password. Take it from the environment or a secret store, and keep it out of the script, the log and the command line, where others can read it.",
+        "401 means that the token is missing or wrong. 403 means that it is known, but not allowed to do this."
+      ]
+    },
+    {
+      "title": "More than one page",
+      "text": [
+        "A long list comes in pages. The answer then says how to get the next: an address, a cursor or a page number. In the example above it is `next`. Ask until there is none, and do not build the next address yourself. A script that forgets this works in the test, where the list is short."
+      ]
+    },
+    {
+      "title": "When it says no",
+      "text": [
+        "**429** means too many requests. The header `Retry-After` says how long to wait, as seconds or as a date. A 5xx answer, or none at all, may pass, so try again a few times and wait a little longer each time. Other 4xx answers stay the same however often you ask.",
+        "Always set a timeout. Without one, `urlopen` in Python can wait for as long as the other side says nothing."
+      ],
+      "walk": [
+        {
+          "command": "cat get.py",
+          "output": "import urllib.error\nimport urllib.request\n\ntry:\n    urllib.request.urlopen(\"http://127.0.0.1:8093/backups?cursor=9c1f\", timeout=5)\nexcept urllib.error.HTTPError as error:\n    print(error.code, error.headers[\"Retry-After\"])",
+          "note": "`urlopen` raises `HTTPError` for such an answer. The error holds the code and the headers."
+        },
+        {
+          "command": "python3 get.py",
+          "output": "429 2",
+          "note": "Wait two seconds, then ask again."
+        }
+      ]
+    },
+    {
+      "title": "Did it work?",
+      "text": [
+        "A request can reach the server and do its work, and the answer can still get lost on the way back. For a `GET` that does no harm. For a `POST` it does: asking again may add the same thing twice. Look whether it is there first. Some APIs take a key that you choose, so that they recognize the same request.",
+        "Setting something to a value can be repeated safely. Adding one more cannot. The word for safe to repeat is **idempotent**."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "codes",
+      "prompt": "An API answers 403 to your script. What do you do?",
+      "answer": "Stop, and find out what the token is allowed to do",
+      "wrong": [
+        "Try again every second until it works",
+        "Wait for Retry-After",
+        "Send the same request as a POST"
+      ],
+      "why": "The API knows who asks and refuses. Asking again changes nothing."
+    },
+    {
+      "id": "page",
+      "prompt": "A report of all servers shows exactly 100, and there are more. What is the likely reason?",
+      "answer": "The script reads only the first page",
+      "wrong": [
+        "The token is wrong",
+        "The other servers are switched off",
+        "JSON cannot hold more than 100 items"
+      ],
+      "why": "A round number is a hint. With a wrong token there would be no list at all."
+    },
+    {
+      "id": "post",
+      "prompt": "Your script sends a POST that orders a new server, and gets no answer within 5 seconds. What now?",
+      "answer": "Look whether the server was ordered, and only then decide",
+      "wrong": [
+        "Send it again at once",
+        "Take it as done",
+        "Send it three times to be sure"
+      ],
+      "why": "It may have worked without the answer reaching you."
+    },
+    {
+      "id": "secret",
+      "prompt": "Where should a nightly script get its token from?",
+      "answer": "From the environment or a secret store, set for the account that runs it",
+      "wrong": [
+        "From a line in the script, in the shared repository",
+        "From its command line",
+        "From the log of the last run"
+      ],
+      "why": "A repository, a list of processes and a log are all read by more people than you think."
+    }
+  ],
+  "practice": [
+    "script-py-device-list",
+    "script-py-accounts"
+  ]
+}

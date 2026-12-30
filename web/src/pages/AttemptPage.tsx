@@ -138,8 +138,8 @@ export default function AttemptPage() {
   const walked = attempt.events.some((e) => e.action === 'Walkthrough started')
   const walking = active && walked && !took
   const scripting = active && !!project?.script && attempt.environmentAvailable
-  // PowerShell tasks run on this computer, so the Linux terminal has no part in them.
-  const terminal = project?.script !== 'powershell'
+  // PowerShell and Python tasks run on this computer, so the Linux terminal has no part in them.
+  const terminal = !project?.script || project.script === 'bash'
   // A terminal that started over, or was resumed, is a new one.
   const session = `${attempt.savedAt}-${attempt.events.filter((e) => e.action === 'Started over').length}`
   const desktopHere = !attempt.exam && attempt.environmentAvailable && !attempt.labId && !walking && !attempt.exerciseId.startsWith('win-')
@@ -291,7 +291,7 @@ export default function AttemptPage() {
               </Saved>
             </Step>
 
-            <Step number={2} title={project ? 'Build it' : rhcsa ? 'Do the task' : 'Investigate and repair'} help={project?.script === 'powershell' ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. ${attempt.blindRetry ? 'You missed this one last time, so it comes without hints. Use man pages and --help.' : 'A hint is there if you stall.'}`}>
+            <Step number={2} title={project ? 'Build it' : rhcsa ? 'Do the task' : 'Investigate and repair'} help={!terminal ? 'Write the script in the editor and run it on the sample files.' : project?.script ? 'Write the script in the editor and run it. The terminal is there to try commands.' : `Work ${project?.desktop && desktopHere ? 'on the desktop or ' : ''}in the terminal. ${attempt.blindRetry ? 'You missed this one last time, so it comes without hints. Use man pages and --help.' : 'A hint is there if you stall.'}`}>
                 {attempt.hints.map((h) => (
                   <p key={h.level} className="unroll note mb-2 reading-face whitespace-pre-line [--note:var(--accent)]">
                     <b className="font-sans text-sm text-accent">Hint {h.level}.</b>{' '}
@@ -312,7 +312,7 @@ export default function AttemptPage() {
               <textarea id="explanation" rows={5} value={explanation} onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} placeholder={project ? 'I made … I chose … because … I checked it with …' : attempt.ticketNote ? '… could not … I found … I changed … I checked it by …' : rhcsa ? 'I changed … I checked it with …' : 'The cause was … I fixed it by … I checked it with …'} />
               {!attempt.job && <p className="text-sm text-muted">{walked ? 'Optional after a walkthrough.' : free ? 'Optional.' : toGo(explanation)}</p>}
               <div className="mt-3">
-                <div className="mb-3"><WhatIsChecked noWriting={attempt.job} ticketNote={attempt.ticketNote} what={project?.script === 'powershell' ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></div>
+                <div className="mb-3"><WhatIsChecked noWriting={attempt.job} ticketNote={attempt.ticketNote} what={!terminal ? 'what your script does, in a new folder' : project?.script ? 'what your script does, on a fresh server' : 'the state of the machine'} /></div>
                 <Button disabled={!!busy || (!walked && !free && explanation.trim().length < 20)} onClick={checkWork}>
                   {busy === 'submit' ? <><Loader2 size={16} className="animate-spin" /> Checking…</> : project ? 'Submit project' : 'Check my work'}
                 </Button>
@@ -339,7 +339,8 @@ export default function AttemptPage() {
           )}
           {active && (
             <p className="text-sm text-muted">
-              {!attempt.labId ? 'This simulated server saves itself as you work.'
+              {!terminal ? 'Your script saves itself as you type.'
+                : !attempt.labId ? 'This simulated server saves itself as you work.'
                 : attempt.boxed ? 'Your work saves itself, in its own container.'
                 : attempt.savedAt ? `Last saved ${when(attempt.savedAt)}.` : 'Not saved yet. The VM keeps your work until it is restored.'}
             </p>

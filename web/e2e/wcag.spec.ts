@@ -91,7 +91,7 @@ test('no accessibility violations, light and dark at 1280px and light at 390px',
   expect(found.sort()).toEqual([])
 })
 
-// The study plan, a mock exam and its result need Rocky Linux chosen, so they come last.
+// The study plan, a mock exam and its result need Rocky Linux chosen. The 3D tests can come after this one, so Linux is chosen again.
 test('no accessibility violations in the RHCSA screens', async ({ browser, baseURL, request }) => {
   test.setTimeout(120_000)
   await request.patch('/api/preferences', { data: { theme: 'system', system: 'rocky' } })
@@ -117,5 +117,6 @@ test('no accessibility violations in the RHCSA screens', async ({ browser, baseU
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   await both('mock exam result')
   await context.close()
+  await request.patch('/api/preferences', { data: { system: 'linux' } })
   expect(found).toEqual([])
 })

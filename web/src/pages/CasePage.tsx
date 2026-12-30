@@ -42,7 +42,7 @@ const ServerDesktop = lazy(() => import('../cases/ServerDesktop').then((m) => ({
 
 export default function CasePage() {
   const { id = 'win-share-cannot-save' } = useParams()
-  const { data, error } = useApi<Exercise[]>('/api/exercises')
+  const { data, error } = useApi<Exercise[]>('/api/exercises?system=windows')
   if (cases[id]) return <Room key={id} story={cases[id]} />
   if (!data) return <Loading error={error} />
   // Only Windows Server problems belong in this building.

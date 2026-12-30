@@ -20,7 +20,7 @@ public static class GeneralApi
                 library.Os == "rocky" ? attempts.Track(DateTimeOffset.Now).Days : null));
         api.MapGet("/systems", (ExerciseLibrary library) => new SystemChoice(library.Os,
             OperatingSystems.Ids.Where(library.HasContent).ToArray()));
-        api.MapGet("/exercises", (AttemptService attempts) => attempts.Exercises());
+        api.MapGet("/exercises", (string? system, AttemptService attempts) => attempts.Exercises(system));
         api.MapGet("/projects", (AttemptService attempts) => attempts.Projects());
         api.MapPost("/projects/write", (ProjectRequest r, ProjectWriter writer, CancellationToken cancel) => writer.WriteAsync(r, cancel));
         api.MapPost("/ask", async (AskRequest r, LabDesk desk, HttpContext context) =>

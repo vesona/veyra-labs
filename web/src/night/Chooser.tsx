@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Alert, Button } from '../components/ui'
 import { difficultyName, useApi, type Exercise } from '../lib/api'
-import { suits } from './rackList'
+import { rackProblems, suits } from './rackList'
 import type { Server } from './useServer'
 
 /**
@@ -9,7 +9,7 @@ import type { Server } from './useServer'
  * was on the rack stays open in History.
  */
 export default function Chooser({ server, done }: { server: Server; done: () => void }) {
-  const { data, error } = useApi<Exercise[]>('/api/exercises')
+  const { data, error } = useApi<Exercise[]>(rackProblems)
   const [query, setQuery] = useState('')
   const [busy, setBusy] = useState(false)
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)

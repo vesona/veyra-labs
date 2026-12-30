@@ -150,11 +150,12 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         foreach (var id in ids) _simulated.TryRemove(id, out _);
     }
 
-    public ExerciseSummary[] Exercises()
+    /// <summary>The problems of the chosen system, or of the one a place always works on.</summary>
+    public ExerciseSummary[] Exercises(string? system = null)
     {
         var attempts = store.Attempts().Where(a => a.Status == "completed").ToLookup(a => a.ExerciseId);
         // The ticket is previewed with the first variable values; each attempt gets its own.
-        return library.All.Concat(library.ComingSoon).Select(d => ExerciseLibrary.Instantiate(d, 0)).Select(d => new ExerciseSummary(d.Id, d.Title, d.Category,
+        return (system is null ? library.All.Concat(library.ComingSoon) : library.On(system)).Select(d => ExerciseLibrary.Instantiate(d, 0)).Select(d => new ExerciseSummary(d.Id, d.Title, d.Category,
             d.Difficulty, d.EstimatedMinutes, d.Ticket, d.Prerequisites, attempts[d.Id].Count(), attempts[d.Id].Any(a => a.Resolved),
             attempts[d.Id].Max(a => a.Score), library.IsCustom(d.Id), Families.Tools(d), Families.Skills(d), d.Simulated) { WritingOptional = d.WritingOptional, ComingSoon = d.ComingSoon }).ToArray();
     }

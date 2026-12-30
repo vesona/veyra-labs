@@ -30,6 +30,7 @@
 - The code for PowerShell tasks is new each time the app starts, so you paste it again.
 - Settings says how your AI key is saved, beside every box for one. A key you remove is wiped from the file too.
 - "Delete data" now lists the copy of your work made before an update. New copies leave out the AI settings.
+- The servers in the Wren House Operations Room can be started whichever operating system you have chosen.
 - Commands on the simulated server that start themselves again without end now stop with a message. Some of them closed the app.
 
 ## 0.6.5 (2026-12-29, pre-release)

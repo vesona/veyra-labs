@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { post, request, type Attempt, type Exercise } from '../lib/api'
-import { suits, type Real } from './rackList'
+import { rackProblems, suits, type Real } from './rackList'
 
 /**
  * The attempt behind a real server, and whether it works right now. It is an ordinary attempt at an ordinary problem:
@@ -123,7 +123,7 @@ type Health = { status: string; healthy: boolean; ticket?: string; off?: boolean
  * the difficulty reached on this rack (one step up for every two solved).
  */
 async function choose(machine: Real, previous?: string) {
-  const all = (await request<Exercise[]>('/api/exercises')).filter((e) => suits(machine, e.id))
+  const all = (await request<Exercise[]>(rackProblems)).filter((e) => suits(machine, e.id))
   const level = 1 + Math.floor(all.filter((e) => e.solved).length / 2)
   const others = all.filter((e) => e.id !== previous)
   const fresh = others.filter((e) => !e.solved)

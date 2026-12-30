@@ -38,6 +38,9 @@ export const realMachines = machines.filter((m): m is Real => !!m.real)
  */
 const inTheHall = ['disk-deleted-log', 'web-wrong-address', 'process-runaway']
 
+/** Every server here runs Ubuntu, whichever system is chosen in the top bar. */
+export const rackProblems = '/api/exercises?system=linux'
+
 export const suits = (machine: Pick<Real, 'real'>, exercise: string) => !inTheHall.includes(exercise) && new RegExp(machine.real.suits).test(exercise)
 
 /** Where the front face of the row puts each rack. The row has room for six. */

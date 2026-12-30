@@ -25,6 +25,15 @@ public sealed class NightOfficeTests : IDisposable
         return [.. new ExerciseLibrary().All.Where(e => e.Os == OperatingSystems.Linux && !e.Project && suits.Any(s => s.IsMatch(e.Id))).Select(e => e.Id)];
     }
 
+    [Fact]
+    public void The_office_has_its_problems_whichever_system_is_chosen()
+    {
+        var store = new Store(Path.Combine(_directory, "night.sqlite"));
+        var attempts = new AttemptService(store, new ExerciseLibrary { Chosen = () => "rocky" }, new VmwareLabs(null!, null!, store, _ => false));
+        Assert.Equal(new ExerciseLibrary().All.Select(e => e.Id), attempts.Exercises(OperatingSystems.Linux).Select(e => e.Id));
+        Assert.All(attempts.Exercises(), e => Assert.Equal("rocky", new ExerciseLibrary().Find(e.Id)!.Os));
+    }
+
     [Theory]
     [MemberData(nameof(Faults))]
     public async Task A_fault_reads_as_broken_until_it_is_fixed(string exercise)

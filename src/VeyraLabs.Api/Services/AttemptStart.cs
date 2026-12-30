@@ -32,8 +32,8 @@ public sealed partial class AttemptService
         {
             if (labId is null)
             {
-                if (!OperatingSystems.Get(exercise.Os).Simulated && !definition.Simulated)
-                    throw new LabException($"{OperatingSystems.Get(exercise.Os).Name} problems need a real VM.", 409);
+                if (Needs.Of(definition) == Needs.Vm)
+                    throw new LabException($"This one needs a real {OperatingSystems.Get(exercise.Os).Name} VM.", 409);
                 var sim = new SimulatedLab();
                 foreach (var step in exercise.Operations) sim.Machine.Apply(step);
                 StartScript(sim.Machine, exercise);

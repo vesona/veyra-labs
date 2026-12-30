@@ -1,0 +1,97 @@
+using System.Text.Json.Serialization;
+using VeyraLabs.Api.Data;
+using VeyraLabs.Api.Drills;
+using VeyraLabs.Api.Exercises;
+using VeyraLabs.Api.Investigations;
+using VeyraLabs.Api.Services;
+using VeyraLabs.Api.Soc;
+
+namespace VeyraLabs.Api.Learning;
+
+/// <summary>One thing to do, of any kind and for any system.</summary>
+/// <param name="Kind">What the work is: "fix", "build", "shift", "investigate", "drill" or "read".</param>
+/// <param name="From">The part of the app it comes from: "ticket", "task", "project", "job", "alerts", "investigation", "tuning", "drills" or "lesson".</param>
+/// <param name="Title">Empty for a job, whose title and address the page knows by its id (web/src/lib/jobList.ts).</param>
+/// <param name="Areas">The topics it belongs to (<see cref="SkillAreas"/>), the main one first.</param>
+/// <param name="State">"new", "begun" or "done".</param>
+/// <param name="To">The page that opens it, and <paramref name="Os"/> the system to switch to first.</param>
+/// <param name="Needs">"vm", "ai" or nothing. See <see cref="Exercises.Needs"/>.</param>
+public sealed record PracticeItem(string Id, string Kind, string From, string Title, string[] Areas, int Difficulty, string State, string To,
+    string? Os = null, string? Needs = null);
+/// <param name="Names">The skills in it, so that a page about one skill can link to its topic.</param>
+public sealed record PracticeTopic(string Id, string Name, string[] Names);
+public sealed record PracticeView(PracticeTopic[] Topics, PracticeItem[] Items);
+
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSerializable(typeof(PracticeView))]
+public sealed partial class PracticeJson : JsonSerializerContext;
+
+/// <summary>
+/// Everything that can be practiced, in one list with one set of topics, so that someone who wants "networking, a bit
+/// harder" need not know which tab holds it. Built from the content itself: a new exercise is in it at once.
+/// </summary>
+public static class PracticeIndex
+{
+    public static PracticeView View(Store store, ExerciseLibrary library, TuningService tuning, bool scriptsHere)
+    {
+        var attempts = store.Attempts().ToLookup(a => a.ExerciseId);
+        var runs = store.LessonRuns().ToLookup(r => r.LessonId);
+        var removed = store.RemovedExercises().ToHashSet();
+
+        string Attempted(string id) => attempts[id].Any(a => a.Status == "completed" && a.Resolved) ? "done" : attempts[id].Any() ? "begun" : "new";
+        string Open(string id, string otherwise) =>
+            attempts[id].LastOrDefault(a => a.Status is "active" or "paused") is { } open ? $"/attempts/{open.Id}" : otherwise;
+
+        var work = library.Offering.Where(d => d.Exam is null && (scriptsHere || d.Script?.OnThisComputer() != true))
+            .Select(d => ExerciseLibrary.Instantiate(d, 0)).Select(d => Work(d, Attempted(d.Id), Open));
+
+        var jobs = PlaceJobs.All.Select(j => new PracticeItem(j.Id, KindOf(j), "job", "", SkillAreas.Of(j.Skills), j.Difficulty,
+            runs[PlaceJobs.Prefix + j.Id].Any(r => !j.Scored || r.Right >= PlaceJobs.PassMark) ? "done" : runs[PlaceJobs.Prefix + j.Id].Any() ? "begun" : "new",
+            "", j.Os, j.Needs));
+
+        var cases = InvestigationKind.All.Where(k => !removed.Contains(k.ExerciseId)).Select(k => new PracticeItem(k.ExerciseId, "investigate", "investigation",
+            k.Title, SkillAreas.Of(["Investigation", .. k.Skills]), k.Difficulty, Attempted(k.ExerciseId),
+            Open(k.ExerciseId, $"/soc?view=investigations#{k.ExerciseId}")));
+        var shift = InvestigationKind.Shift;
+        var alerts = new PracticeItem(shift.ExerciseId, "shift", "alerts", shift.Title, SkillAreas.Of(["Investigation", .. shift.Skills]), shift.Difficulty,
+            Attempted(shift.ExerciseId), Open(shift.ExerciseId, "/soc"));
+        var rules = tuning.List().Rules.Select(r => new PracticeItem($"tuning.{r.Rule.Id}", "investigate", "tuning", r.Rule.Title, ["security", "logs"], 2,
+            r.Solved.Length >= r.Rule.Goals.Length ? "done" : r.Solved.Length > 0 ? "begun" : "new", "/soc?view=tuning"));
+
+        var drills = Drills.Drills.All.GroupBy(d => d.Topic).Select(g => new PracticeItem($"drills.{g.Key}", "drill", "drills", g.Key,
+            ["networking"], 2, "new", $"/problems?view=networking&drill={Uri.EscapeDataString($"topic:{g.Key}")}"));
+
+        var lessons = LessonLibrary.All.OrderBy(l => l.Difficulty).ThenBy(l => l.Order).Select(l => new PracticeItem(l.Id, "read", "lesson", l.Title,
+            SkillAreas.Of([l.Skill]), l.Difficulty, runs[l.Id].Any(r => r.Passed) ? "done" : runs[l.Id].Any() ? "begun" : "new",
+            $"/learn/{Uri.EscapeDataString(l.Id)}", l.Os));
+
+        PracticeItem[] items = [.. work.Concat(jobs).Append(alerts).Concat(cases).Concat(rules).Concat(drills).OrderBy(i => i.Difficulty), .. lessons];
+        var used = items.SelectMany(i => i.Areas).ToHashSet();
+        return new([.. SkillAreas.All.Where(a => used.Contains(a.Id)).Select(a => new PracticeTopic(a.Id, a.Name, a.Names))], items);
+    }
+
+    /// <summary>
+    /// A ticket is listed by its category and by skills that are safe to show before it is solved. A task or project says
+    /// what to do, so all its own skills count.
+    /// </summary>
+    private static PracticeItem Work(ExerciseDefinition d, string state, Func<string, string, string> open)
+    {
+        // The skills of a kind of fault are broad, so they place a ticket only when its category does not.
+        var byCategory = SkillAreas.Of([d.Category]);
+        var areas = d.Project || d.WritingOptional ? SkillAreas.Of([d.Category, .. d.Skills])
+            : byCategory.Length > 0 ? byCategory : SkillAreas.Of(Families.Skills(d));
+        var page = d.Project ? "projects" : "problems";
+        return new(d.Id, d.Project || d.WritingOptional ? "build" : "fix", d.Project ? "project" : d.WritingOptional ? "task" : "ticket", d.Title,
+            areas.Length > 0 ? areas : ["servers"], d.Difficulty, state, open(d.Id, $"/{page}?start={Uri.EscapeDataString(d.Id)}"), d.Os, Needs.Of(d));
+    }
+
+    // Jobs name themselves after the part of the app they are in.
+    private static string KindOf(PlaceJob job) =>
+        job.Id == "noc-shift" ? "shift"
+        : job.Id.StartsWith("noc-", StringComparison.Ordinal) ? "fix"
+        : job.Id.StartsWith("network-", StringComparison.Ordinal) || job.Id.StartsWith("winserver-", StringComparison.Ordinal) ? "build"
+        : "shift";
+
+    public static void MapPractice(this IEndpointRouteBuilder api) => api.MapGet("/practice",
+        (Store store, ExerciseLibrary library, TuningService tuning, AttemptService attempts) => View(store, library, tuning, attempts.Key is not null));
+}

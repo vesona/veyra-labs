@@ -15,6 +15,8 @@ public sealed record ExerciseSummary(string Id, string Title, string Category, i
     /// <summary>It never asks for writing, whatever the setting says, so starting it offers no choice.</summary>
     public bool WritingOptional { get; init; }
     public bool ComingSoon { get; init; }
+    /// <summary>"vm", "ai" or nothing. See <see cref="Exercises.Needs"/>.</summary>
+    public string? Needs { get; init; }
 }
 
 public sealed record HintView(int Level, string Text, DateTimeOffset RequestedAt);
@@ -48,7 +50,11 @@ public sealed record Debrief(ScoreCard Card, string RootCause, string[] Learning
 public sealed record ProjectBrief(string[] Deliverables, string[] Constraints, string[] Requirements, string? Script, bool Desktop);
 
 public sealed record ProjectSummary(string Id, string Title, string Category, int Difficulty, int EstimatedMinutes, string Brief,
-    string[] Prerequisites, int Requirements, string[] Skills, int Attempts, bool Completed, int? BestScore, string? OpenAttemptId, bool Custom, bool WholeVm, bool OnThisComputer);
+    string[] Prerequisites, int Requirements, string[] Skills, int Attempts, bool Completed, int? BestScore, string? OpenAttemptId, bool Custom, bool WholeVm, bool OnThisComputer)
+{
+    /// <summary>"vm", "ai" or nothing. See <see cref="Exercises.Needs"/>.</summary>
+    public string? Needs { get; init; }
+}
 
 public sealed record AttemptView(string Id, string ExerciseId, string Title, int Difficulty, string Ticket, int Seed,
     string Environment, string? LabId, string Status, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, string Hypothesis,
@@ -156,7 +162,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         // The ticket is previewed with the first variable values; each attempt gets its own.
         return library.All.Concat(library.ComingSoon).Select(d => ExerciseLibrary.Instantiate(d, 0)).Select(d => new ExerciseSummary(d.Id, d.Title, d.Category,
             d.Difficulty, d.EstimatedMinutes, d.Ticket, d.Prerequisites, attempts[d.Id].Count(), attempts[d.Id].Any(a => a.Resolved),
-            attempts[d.Id].Max(a => a.Score), library.IsCustom(d.Id), Families.Tools(d), Families.Skills(d), d.Simulated) { WritingOptional = d.WritingOptional, ComingSoon = d.ComingSoon }).ToArray();
+            attempts[d.Id].Max(a => a.Score), library.IsCustom(d.Id), Families.Tools(d), Families.Skills(d), d.Simulated) { WritingOptional = d.WritingOptional, ComingSoon = d.ComingSoon, Needs = Needs.Of(d) }).ToArray();
     }
 
     public ProjectSummary[] Projects()
@@ -169,7 +175,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
             return new ProjectSummary(d.Id, d.Title, d.Category, d.Difficulty, d.EstimatedMinutes, d.Ticket, d.Prerequisites,
                 d.Checks.Length, d.Skills, done.Length, done.Any(a => a.Resolved), done.Max(a => a.Score),
                 attempts[d.Id].LastOrDefault(a => a.Status == "active")?.Id, library.IsCustom(d.Id), d.WholeVm,
-                d.Script?.OnThisComputer() == true);
+                d.Script?.OnThisComputer() == true) { Needs = Needs.Of(d) };
         }).ToArray();
     }
 

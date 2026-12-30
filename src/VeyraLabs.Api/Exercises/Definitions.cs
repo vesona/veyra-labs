@@ -29,6 +29,8 @@ public sealed record ExerciseDefinition
     public bool WholeVm { get; init; }
     /// <summary>Also runs on the built-in simulated server, though its operating system mostly does not.</summary>
     public bool Simulated { get; init; }
+    /// <summary>"vm" for a virtual machine only, "ai" for AI only, or nothing. Read it through <see cref="Exercises.Needs.Of"/>.</summary>
+    public string? Needs { get; init; }
     /// <summary>A project: the learner builds something, and its checks are the requirements, shown from the start.</summary>
     public bool Project { get; init; }
     public string[] Deliverables { get; init; } = [];
@@ -362,6 +364,8 @@ public sealed partial class ExerciseLibrary
         Require(def.Exam is null ? def.Hints.Length > 0 : def.Hints.Length == 0, "needs a hint ladder, and an exam has none.");
         if (def.Exam is { } exam) ExamSpec.Validate(def, exam, Require);
         Require(def.Skills.Length > 0, "needs at least one skill.");
+        Require(Exercises.Needs.Known(def.Needs), "\"needs\" is \"vm\", \"ai\" or left out.");
+        Require(def.Needs != Exercises.Needs.Vm || !def.Simulated, "it cannot need a virtual machine and also be simulated.");
         Require(!def.Project || def.Deliverables.Length > 0, "a project needs deliverables.");
         Require(def.Variables.Values.All(v => v.Length > 0), "a variable has no values.");
         Require(def.Variables.All(v => !v.Key.Contains('|') || v.Value.All(value => value.Split('|').Length == v.Key.Split('|').Length)),

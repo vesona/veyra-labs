@@ -136,6 +136,7 @@ builder.Services.AddSingleton<SettingsAssistant>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, SettingsJson.Default));
 builder.Services.AddSingleton<ProgressTransfer>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, BuildingJson.Default));
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, PracticeJson.Default));
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, ProgressJson.Default));
 
 // One copy per data folder: a second one would close the first one's work as if it had crashed.
@@ -214,6 +215,7 @@ var api = app.MapGroup("/api");
 
 api.MapDrills();
 api.MapBuilding();
+api.MapPractice();
 api.MapPlaceJobs();
 api.MapGeneral();
 

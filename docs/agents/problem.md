@@ -38,6 +38,10 @@ plays it through the app. Add wrong fixes that must be refused to `<id>.play.jso
 - `ticket` needs a `{name}` filled from `variables` (the base may supply it), so another try reads differently.
 - `difficulty` is 1 to 4. Four `hints`, from vague to exact.
 - `ifNotMet` on a check: shown when it fails. Say how to look for what is wrong, never the answer. Commands, options and paths in hints, `ifNotMet` and takeaways go between backticks, so they stand out from the words around them.
+- `needs`: `"vm"` or `"ai"`, only for what cannot be simulated or checked without a virtual machine or an AI model. Lists
+  then say "Virtual machine only" or "AI only" and can filter by it. A job in a place sets `Needs` in `Learning/PlaceJobs.cs`.
+- `skills`: a new skill goes under its topic in `Learning/SkillAreas.cs`, or a test fails. Find practice then lists it. Add it to
+  `skillNames` in `web/src/lib/api.ts` only when its id does not read well by itself.
 - `lessons`: lesson ids to read after a miss, for a task that no lesson lists under `practice`.
 - `approaches`, only for more than one sound fix: `[{ "how": "", "when": "", "solution": [""] }]`. Each is tested.
 - `pitfalls`: `[{ "tried": "", "why": "" }]`. Ways that look right and fall short, shown after the good ones.

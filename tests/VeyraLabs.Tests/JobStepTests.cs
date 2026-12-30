@@ -117,6 +117,39 @@ public sealed class JobStepTests : IDisposable
         Assert.False(_attempts.Get(id).Untouched);
     }
 
+    public static TheoryData<string> PracticeTasks() =>
+        [.. new ExerciseLibrary().BuiltIn.Where(e => e.Id.StartsWith("rhcsa-", StringComparison.Ordinal) && e.Exam is null).Select(e => e.Id)];
+
+    // "Check my work" once told people who had solved a task that nothing on the server had changed.
+    [Theory]
+    [MemberData(nameof(PracticeTasks))]
+    public async Task The_answer_of_an_RHCSA_task_counts_as_a_change(string exercise)
+    {
+        var attempt = await _attempts.StartAsync(exercise, null, 1, false);
+        await Type(attempt.Id, ExerciseLibrary.Instantiate(new ExerciseLibrary().Find(exercise)!, attempt.Seed).Solution);
+
+        Assert.False(_attempts.Get(attempt.Id).Untouched);
+    }
+
+    [Fact]
+    public async Task Looking_around_on_either_practice_server_is_no_change()
+    {
+        var id = await Start("rhcsa-network-ssh-broken");
+        await Type(id, "id", "sudo cat /etc/shadow", "ls -Z /var/www", "ssh student@serverb hostname", "student");
+
+        Assert.True(_attempts.Get(id).Untouched, string.Join("; ", _store.Steps(id).SelectMany(s => s.Changes)));
+    }
+
+    [Fact]
+    public async Task Changes_to_groups_passwords_and_the_second_server_are_named()
+    {
+        var id = await Start("rhcsa-network-ssh-broken");
+        await Type(id, "sudo groupadd paint", "sudo groupmod -g 4100 paint", "sudo chage -M 40 student", "ssh student@serverb touch /tmp/note", "student");
+
+        Assert.Equal(["New group paint", "Changed the group paint", "Changed the password settings of student", "On serverb: New file /tmp/note"],
+            _store.Steps(id).SelectMany(s => s.Changes).Where(c => !c.Contains("known_hosts", StringComparison.Ordinal) && !c.Contains(".ssh", StringComparison.Ordinal)));
+    }
+
     [Fact]
     public async Task Starting_over_drops_the_steps_of_the_server_that_is_gone()
     {

@@ -359,6 +359,12 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
             (repaired, broke) = JobSteps.Moved(RunChecksAsync(earlier, exercise).GetAwaiter().GetResult(),
                 RunChecksAsync(lab, exercise).GetAwaiter().GetResult());
         }
+        // An answer to a question comes without words, as it may be a password. What it caused belongs to the command that asked.
+        if (did.Length == 0)
+        {
+            if (changes.Length == 0) return;
+            did = store.Steps(id).LastOrDefault()?.Did ?? "Answered a question";
+        }
         store.AddStep(id, new(DateTimeOffset.UtcNow, JobSteps.Shorten(did), changes, repaired, broke), wait: false);
     }
 

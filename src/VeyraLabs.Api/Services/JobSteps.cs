@@ -41,6 +41,7 @@ public static class JobSteps
         if ((before.AccountExpiry ?? []).Count != (after.AccountExpiry ?? []).Count
             || (after.AccountExpiry ?? []).Any(a => before.AccountExpiry?.GetValueOrDefault(a.Key) != a.Value))
             said.Add("Changed when an account expires");
+        Accounts(said, before, after);
 
         said.AddRange(Kept(before, after));
         bool New(string folder) => after.Files.TryGetValue(folder, out var f) && f.IsDirectory && !before.Files.ContainsKey(folder);
@@ -57,14 +58,41 @@ public static class JobSteps
             if (was.Content != file.Content || was.Link != file.Link) said.Add($"Changed {path}");
             if (was.Mode != file.Mode) said.Add($"Permissions of {path}: {Mode(was.Mode)} to {Mode(file.Mode)}");
             if (was.Owner != file.Owner || was.Group != file.Group) said.Add($"Owner of {path}: {was.Owner}:{was.Group} to {file.Owner}:{file.Group}");
+            if (was.Label != file.Label) said.Add($"SELinux label of {path} changed");
         }
         said.AddRange(before.Files.Keys.Where(p => !after.Files.ContainsKey(p) && !Ignored(p)).Select(p => $"Removed {p}"));
+        foreach (var (name, peer) in after.Peers ?? [])
+            if (before.Peers?.GetValueOrDefault(name) is { } was) said.AddRange(Changes(was, peer).Select(c => $"On {name}: {c}"));
 
         // A copy of a whole folder would otherwise fill the review.
         return said.Count <= Listed ? [.. said] : [.. said.Take(Listed), $"and {said.Count - Listed} more changes"];
     }
 
-    // The account files are rewritten from the lists compared above, so they would only say the same thing again.
+    /// <summary>What the lists above do not hold, such as groups and passwords of the practice server: read from the account files.</summary>
+    private static void Accounts(List<string> said, SimState before, SimState after)
+    {
+        foreach (var (path, what) in (ReadOnlySpan<(string, string)>)[("/etc/group", "group"), ("/etc/passwd", "account"), ("/etc/shadow", "password settings of")])
+        {
+            // A server has no account files until its first command, and then they are not news.
+            if (!before.Files.TryGetValue(path, out var old) || !after.Files.TryGetValue(path, out var file) || old.Content == file.Content) continue;
+            var (had, has) = (ByName(old.Content), ByName(file.Content));
+            foreach (var name in had.Keys.Union(has.Keys))
+            {
+                var (was, now) = (had.GetValueOrDefault(name), has.GetValueOrDefault(name));
+                if (was == now || said.Any(s => s.Split(' ', ':').Contains(name))) continue;
+                said.Add(what != "group" || (was is not null && now is not null) ? $"Changed the {what} {name}" : was is null ? $"New group {name}" : $"Removed the group {name}");
+            }
+        }
+    }
+
+    private static Dictionary<string, string> ByName(string accounts)
+    {
+        var lines = new Dictionary<string, string>();
+        foreach (var line in accounts.Split('\n', StringSplitOptions.RemoveEmptyEntries)) lines[line.Split(':')[0]] = line;
+        return lines;
+    }
+
+    // Said in words by Accounts and the lists above, so that they are not told twice.
     private static bool Ignored(string path) => path.StartsWith("/var/log/", StringComparison.Ordinal)
         || path is "/run/selinux" or "/run/sysctl" || path.StartsWith("/run/selinux/", StringComparison.Ordinal) || path.StartsWith("/run/sysctl/", StringComparison.Ordinal)
         || path.StartsWith("/run/veyra/", StringComparison.Ordinal) || path.StartsWith("/var/lib/veyralab/", StringComparison.Ordinal)
@@ -79,6 +107,7 @@ public static class JobSteps
         ("/run/veyra/firewalld", "The running firewall changed"), ("/run/veyra/net/", "The running network settings changed"),
         ("/run/selinux/", "The running SELinux settings changed"), ("/run/sysctl/", "The running kernel settings changed"),
         ("/run/veyra/tuned", "The tuning profile changed"), ("/run/veyra/proc/", "The running programs changed"), ("/var/lib/veyralab/disks", "The disks changed"),
+        ("/var/lib/veyralab/boots", "The server was restarted"),
     ];
 
     private static IEnumerable<string> Kept(SimState before, SimState after)

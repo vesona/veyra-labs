@@ -38,7 +38,7 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
   const end = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   // After the screen it sits on has taken the focus for itself.
-  useEffect(() => { const next = requestAnimationFrame(() => input.current?.focus()); return () => cancelAnimationFrame(next) }, [])
+  useEffect(() => { const next = requestAnimationFrame(() => input.current?.focus({ preventScroll: true })); return () => cancelAnimationFrame(next) }, [])
   // Only the log scrolls: scrollIntoView would move the whole page along when the window is near an edge.
   useEffect(() => { const log = end.current?.parentElement; if (log) log.scrollTop = log.scrollHeight }, [lines, notes])
 

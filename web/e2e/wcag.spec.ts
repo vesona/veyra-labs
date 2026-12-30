@@ -102,6 +102,8 @@ test('no accessibility violations, light and dark at 1280px and light at 390px',
     }
   }))
   for (const { page, label } of looks) {
+    // A page of one system chooses that system, and the screens below start from Linux.
+    await request.patch('/api/preferences', { data: { system: 'linux' } })
     for (const [name, open] of Object.entries(screens)) {
       await open(page)
       found.push(...await violations(page, `${label} ${name}`))

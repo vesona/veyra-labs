@@ -16,3 +16,6 @@ export function load(job: Job): Server {
 }
 
 export const save = (job: Job, server: Server) => localStorage.setItem(key(job), JSON.stringify(server))
+
+/** Whether something was already done on it. */
+export const begun = (job: Job) => localStorage.getItem(key(job)) !== null

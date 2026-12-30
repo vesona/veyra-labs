@@ -10,14 +10,16 @@ import '../screens/desktop.css'
 
 type Note = { after: number; lines: string[] }
 
-export default function Computer({ prompt, lines, send, side, book: named, more = [], secret, raw }:
+export default function Computer({ prompt, lines, send, side, book: named, more = [], secret, raw, completes }:
   { prompt: string; lines: string[]; send: (line: string) => void; side?: string; book?: string
     /** Commands this one machine answers on top of its book's. */
     more?: Command[]
     /** The next line is a password: it is not shown, kept or checked against the manual. */
     secret?: boolean
     /** The next line goes on from the one before, so it is for the machine alone. */
-    raw?: boolean }) {
+    raw?: boolean
+    /** For a machine that reads lines in its own way: what Tab can put in place of the last word. It says itself what is wrong. */
+    completes?: (line: string) => string[] }) {
   const name = named ?? bookFor(prompt)
   const book = [...books[name] ?? [], ...more]
   // A switch takes words cut short; the other consoles want them whole.
@@ -46,7 +48,7 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
 
   const say = (line: string, out: string[]) => setNotes((had) => [...had.slice(-100), { after: lines.length, lines: [`${prompt} ${line}`, ...out] }])
 
-  const look = name === 'server' || name === 'domain' || name === 'clinic' || name === 'winserver' ? 'term-windows' : name === 'switch' || name === 'small-switch' ? 'term-switch' : 'term-appliance'
+  const look = name === 'server' || name === 'domain' || name === 'clinic' || name === 'winserver' ? 'term-windows' : name === 'switch' || name === 'small-switch' || completes ? 'term-switch' : 'term-appliance'
 
   const manual = (topic: string) => {
     if (!topic) return ['Commands here. Type man and a command for more.', ...book.map((c) => `  ${c.use}`), '  man <command>   history   clear']
@@ -66,11 +68,11 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
       sessionStorage.setItem(historyKey, JSON.stringify(next))
     }
     const word = first.toLowerCase()
-    if (word === 'clear' || word === 'cls' || word === 'clear-host') { setFrom(lines.length + 0.5); setNotes([]); return }
+    if ((word === 'clear' && !(completes && rest.length)) || word === 'cls' || word === 'clear-host') { setFrom(lines.length + 0.5); setNotes([]); return }
     // PowerShell's own way of asking is answered from the same pages.
     if (word === 'man' || (name === 'clinic' && (word === 'help' || word === 'get-help'))) return say(said, manual(rest.join(' ')))
     if (word === 'history') return say(said, sent.map((s, i) => `${String(i + 1).padStart(4)}  ${s}`))
-    if (said && !known(book, said, short)) {
+    if (said && !completes && !known(book, said, short)) {
       const near = closest(book, said)
       // PowerShell knows ls and ps as other names for dir and Get-Process.
       if (elsewhere.includes(word) && !(look === 'term-windows' && (word === 'ls' || word === 'ps')) && !book.some((c) => c.use.toLowerCase().split(' ')[0] === word)) {
@@ -99,7 +101,7 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
   }
 
   const tab = () => {
-    const found = complete(book, typed, lines, short)
+    const found = completes?.(typed) ?? complete(book, typed, lines, short)
     const stem = typed.replace(/\S*$/, '')
     if (!found.length) return setHint('Nothing to complete here.')
     if (found.length === 1) { setTyped(`${stem}${found[0]} `); return setHint('') }
@@ -148,7 +150,7 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
           <button type="button" onClick={() => void navigator.clipboard.writeText(shown.map((l) => l.text).join('\n'))}>Copy all</button>
         </div>
         <div className="term-log" role="log" tabIndex={0} aria-label="Output" data-lenis-prevent onMouseUp={() => { if (!String(getSelection())) input.current?.focus() }}>
-          {shown.map((l, i) => <div key={i} className={l.text.startsWith(`${prompt} `) || /^PS [A-Z]:\\[^>]*> /.test(l.text) ? 'term-said' : /^[|+]|^-{12,}$/.test(l.text) ? 'term-table' : /^%|not recogni[sz]ed|not simulated|^Cannot|not found|^[\w-]+ : /.test(l.text) ? 'term-bad' : undefined}>{l.text || ' '}</div>)}
+          {shown.map((l, i) => <div key={i} className={l.text.startsWith(`${prompt} `) || (completes && /^[\w-]+(\([\w-]+\))?[#>] /.test(l.text)) || /^PS [A-Z]:\\[^>]*> /.test(l.text) ? 'term-said' : /^[|+]|^-{12,}$/.test(l.text) ? 'term-table' : /^%|not recogni[sz]ed|not simulated|^Cannot|not found|^[\w-]+ : /.test(l.text) ? 'term-bad' : undefined}>{l.text || ' '}</div>)}
           <div ref={end} />
         </div>
         <p className="term-hint" role="status">{hint}</p>

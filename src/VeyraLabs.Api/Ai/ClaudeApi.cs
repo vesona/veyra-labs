@@ -20,9 +20,12 @@ public sealed partial class AiClient
 
     private static bool IsClaude(AiSettings settings) => settings.Cloud() is { OwnApi: true };
 
-    /// <summary>How hard Claude thinks: most for what the learner reads with care, least for quick sorting jobs.</summary>
+    /// <summary>
+    /// How hard Claude thinks: as the learner chose, or medium, which is Claude's own default. A short answer and a
+    /// quick sorting job get the least.
+    /// </summary>
     private static string Effort(AiSettings settings, bool think) =>
-        settings.MaxTokens < QuickJob ? "low" : think ? "high" : "medium";
+        settings.MaxTokens < QuickJob || !think ? "low" : settings.ThinkingChoice() is "low" or "high" ? settings.ThinkingChoice() : "medium";
 
     // Models from before effort existed refuse the field.
     private static bool TakesEffort(string model) =>
@@ -97,6 +100,9 @@ public sealed partial class AiClient
             if (enforce && (int)response.StatusCode == 400) continue;
             await RequireSuccessAsync(response, limit);
             using var json = await ParseAsync(response, limit);
+            var count = new TokenCount();
+            count.Claude(json.RootElement);
+            Record(count, claude: true);
             var stop = Named(json.RootElement, "stop_reason");
             if (stop == "refusal") throw Declined();
             // After a hand-over to another model, only the last piece of text is its whole answer.
@@ -109,7 +115,7 @@ public sealed partial class AiClient
     }
 
     private async IAsyncEnumerable<string> ClaudeStreamAsync(AiSettings settings, string model, ChatMessage[] messages, bool think,
-        CancellationTokenSource limit, [EnumeratorCancellation] CancellationToken caller)
+        CancellationTokenSource limit, Action<TokenUsage>? counted, [EnumeratorCancellation] CancellationToken caller)
     {
         using var response = await SendAsync(ClaudeRequest(settings, model, messages, stream: true, think),
             HttpCompletionOption.ResponseHeadersRead, limit.Token, caller);
@@ -117,28 +123,38 @@ public sealed partial class AiClient
         using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(limit.Token));
         bool said = false, finished = false;
         var stop = "";
-        while (!finished && await reader.ReadLineAsync(limit.Token) is { } line)
+        var count = new TokenCount();
+        try
         {
-            // The limit is on silence: while Claude thinks it keeps sending signs of life.
-            limit.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
-            if (!line.StartsWith("data:", StringComparison.Ordinal)) continue;
-            var piece = "";
-            using (var json = ParseLine(line[5..].Trim()))
+            while (!finished && await reader.ReadLineAsync(limit.Token) is { } line)
             {
-                var root = json.RootElement;
-                var type = Named(root, "type");
-                if (type == "error")
-                    throw new AiServerException(ClaudeTrouble(0, root.TryGetProperty("error", out var error) ? error : default, ""), 502);
-                finished = type == "message_stop";
-                if (root.TryGetProperty("delta", out var delta))
+                // The limit is on silence: while Claude thinks it keeps sending signs of life.
+                limit.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
+                if (!line.StartsWith("data:", StringComparison.Ordinal)) continue;
+                var piece = "";
+                using (var json = ParseLine(line[5..].Trim()))
                 {
-                    if (type == "content_block_delta" && Named(delta, "type") == "text_delta") piece = Named(delta, "text");
-                    if (type == "message_delta") stop = Named(delta, "stop_reason");
+                    var root = json.RootElement;
+                    var type = Named(root, "type");
+                    if (type == "error")
+                        throw new AiServerException(ClaudeTrouble(0, root.TryGetProperty("error", out var error) ? error : default, ""), 502);
+                    finished = type == "message_stop";
+                // The numbers come with the first event, and again, counted up, with the last.
+                count.Claude(type == "message_start" && root.TryGetProperty("message", out var opening) ? opening : root);
+                    if (root.TryGetProperty("delta", out var delta))
+                    {
+                        if (type == "content_block_delta" && Named(delta, "type") == "text_delta") piece = Named(delta, "text");
+                        if (type == "message_delta") stop = Named(delta, "stop_reason");
+                    }
                 }
+                if (piece.Length == 0) continue;
+                said = true;
+                yield return piece;
             }
-            if (piece.Length == 0) continue;
-            said = true;
-            yield return piece;
+        }
+        finally
+        {
+            Record(count, claude: true, counted);
         }
         if (stop == "refusal") throw Declined();
         if (!said && stop == "max_tokens") throw new LabException(ThoughtTooLong, 502);

@@ -2,15 +2,15 @@ import {
   ActionBarPrimitive, AssistantRuntimeProvider, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useExternalStoreRuntime,
   type AppendMessage, type ThreadMessageLike,
 } from '@assistant-ui/react'
-import { ArrowDown, ArrowUp, Check, Copy, RotateCcw, Square } from 'lucide-react'
+import { ArrowDown, ArrowUp, BookOpen, Check, Copy, RotateCcw, SlidersHorizontal, Square } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { reach, request, words } from '../../lib/api'
+import { reach, request, useApi, words } from '../../lib/api'
 import { readTerminal } from '../../lib/labContext'
 import { asksAboutScreen, hasPicture, screenPicture, screenText } from '../../lib/screen'
-import { useAiReady } from '../../lib/models'
+import { useAiReady, useModels } from '../../lib/models'
 import { ModelNeeded } from '../ModelPicker'
 import { formatted } from '../Debrief'
-import { Fold, Hint } from '../disclosure'
+import { Hint } from '../disclosure'
 import { AiWaiting } from '../Working'
 import { Alert, Button } from '../ui'
 import { usePrefs } from '../../lib/prefs'
@@ -18,7 +18,10 @@ import { askSettings, mayBeSetting } from '../../lib/settings'
 import { useSettingChanges } from '../../lib/useSettingChanges'
 import SettingChanges from '../SettingChanges'
 import type { Explain } from './LabPartner'
-import { put, turn, update, useConversations, type Include, type Msg, type Sent } from './conversation'
+import './partner.css'
+import { clear, count, put, turn, update, useConversations, type Include, type Msg, type Sent, type Usage } from './conversation'
+import { tokenLine, tokensShort } from '../../lib/tokens'
+import ThinkingSelect from './ThinkingSelect'
 
 type Context = { server: string; local: boolean; phase: 'none' | 'open' | 'finished'; title: string; ticket: string; hypothesis: string; hints: string[] }
 
@@ -36,7 +39,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
 }) {
   // One conversation per problem and per lesson, and one for everywhere else.
   const key = attemptId ?? (lessonId ? `lesson:${lessonId}` : 'general')
-  const { threads, include, allowed, running } = useConversations()
+  const { threads, include, allowed, running, spent } = useConversations()
   const setInclude = (include: Include) => put({ include })
   const setAllowed = (allowed: string) => put({ allowed })
   const [context, setContext] = useState<Context>()
@@ -46,6 +49,9 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   const records = include.records ?? true
   const { prefs, set } = usePrefs()
   const ai = useAiReady()
+  const model = useModels()?.current
+  // Which of the two drawers under the top strip is open.
+  const [drawer, setDrawer] = useState<'reading' | 'options'>()
   const { propose } = useSettingChanges()
   // Text put in the box from the screen. A message holding any of it is never read as a wish to change a setting.
   const fromScreen = useRef<string[]>([])
@@ -121,14 +127,16 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       const response = await reach('/api/helper/chat', {
         method: 'POST', signal: abort.signal, headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mode: mode === 'screen' ? 'ask' : mode, screen: sent?.text, picture: sent?.picture || undefined, question, attemptId, lessonId, page, terminal: lines, ticket: include.ticket, hypothesis: include.hypothesis, records, succinct: prefs.aiSuccinct,
+          mode: mode === 'screen' ? 'ask' : mode, screen: sent?.text, picture: sent?.picture || undefined, question, attemptId, lessonId, page, terminal: lines, ticket: include.ticket, hypothesis: include.hypothesis, records, succinct: prefs.aiSuccinct, keep: prefs.aiHistory,
           appearance: `theme ${prefs.theme}, accent ${prefs.accent}, text size ${prefs.textSize}, pointer ${prefs.pointer}, scrolling ${prefs.scrolling}, motion ${prefs.reduceMotion ? 'reduced' : 'full'}`,
           allowRemote: remote && screenAllowed,
           history: earlier.map((m) => ({ role: m.role, content: m.text })),
+          turn: reply,
         }),
       })
       const used = decodeURIComponent(response.headers.get('X-Partner-Used') ?? '').split('\n').filter(Boolean)
-      update(thread, (list) => list.map((m) => (m.id === reply ? { ...m, used } : m)))
+      const leftOut = Number(response.headers.get('X-Partner-Left-Out') ?? 0)
+      update(thread, (list) => list.map((m) => (m.id === reply ? { ...m, used, leftOut } : m)))
       for await (const piece of words(response)) {
         answer += piece
         const text = answer
@@ -143,8 +151,21 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       if (!answer && !abort.signal.aborted && mode === 'ask' && earlier === messages) runtime.thread.composer.setText(question)
       turn.stop = undefined
       put({ running: '' })
+      // A stopped answer is left to the count in Settings: its numbers may not have arrived yet.
+      if (!abort.signal.aborted) {
+        void request<{ turn: Usage | null }>(`/api/ai/usage?turn=${reply}`)
+          .then(({ turn: used }) => used && count(thread, reply, used), () => {})
+      }
       refresh()
     }
+  }
+
+  // Clear takes the chat away here, and the words typed about a problem out of its timeline.
+  const forget = async () => {
+    setFailure('')
+    fromScreen.current = []
+    clear(key)
+    if (attemptId) await request('/api/helper/forget', 'POST', { attemptId }).catch((e: Error) => setFailure(e.message))
   }
 
   const runtime = useExternalStoreRuntime<Msg>({
@@ -202,56 +223,101 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
     records && screenAllowed && 'app records as needed',
   ].filter(Boolean)
   const needsHypothesis = context?.phase === 'open' && !context.hypothesis
+  // The newest answer says how many earlier messages did not go with its question.
+  const leftOut = messages.findLast((m) => m.role === 'assistant')?.leftOut ?? 0
+  const toggle = (which: 'reading' | 'options') => setDrawer(drawer === which ? undefined : which)
+  const stuck = () => void send('I’m stuck.', 'stuck')
+  const lookAtScreen = () => void send('What’s on my screen?', 'screen')
 
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <div className="partner-row border-b border-line px-4 py-2 text-sm" style={{ '--row': 1 } as React.CSSProperties}>
-        <Fold id="partner.reading" title={reading.length ? `Reading ${reading.join(', ')}` : 'Reading only what you type'} titleClassName="text-sm">
-          <div className="max-h-[min(13rem,calc(var(--partner-h,100vh)*0.25))] space-y-2 overflow-y-auto pb-1">
-            {inProblem && (
-              <>
-                <Switch label="Ticket and hints you have seen" on={include.ticket} set={(ticket) => setInclude({ ...include, ticket })}
-                  preview={[context.ticket, ...context.hints].join('\n')} />
-                <Switch label="Your hypothesis" on={include.hypothesis} set={(hypothesis) => setInclude({ ...include, hypothesis })}
-                  preview={context.hypothesis || 'Not written yet.'} />
-              </>
-            )}
-            <Switch label="Terminal, last 40 lines" on={include.terminal} set={(on) => { setInclude({ ...include, terminal: on }); setTerminal(readTerminal()) }}
-              preview={terminal || 'No terminal open.'} />
-            <label className="flex items-start gap-2 font-semibold"><input type="checkbox" className="mt-0.5 shrink-0" checked={records} onChange={(e) => setInclude({ ...include, records: e.target.checked })} />Your progress, problems, VMs, activity and settings</label>
-            <p className="text-muted">Only what a question is about is looked up, and each answer lists it. API keys are never read.</p>
-            <p className="text-muted">
-              Sent to {context?.server ?? 'your AI server'} only when you ask. Things that look like passwords or keys are blanked first, but check before sending.
-              {context?.phase === 'open' && ' The answer to this problem is not included.'}
-            </p>
-          </div>
-        </Fold>
-        {remote && (
-          <label className="mt-1 flex items-start gap-2">
-            <input type="checkbox" checked={screenAllowed} onChange={(e) => setAllowed(e.target.checked ? context.server : '')} />
-            <span>Your AI server is not on this computer. Allow sending terminal text and app records to {context.server}.</span>
-          </label>
-        )}
+      <div className="pc-strip partner-row" style={{ '--row': 1 } as React.CSSProperties}>
+        <p className="pc-model" title={ai.ready ? model : ai.reason}>
+          <span className="pc-dot" data-ready={ai.ready || undefined} aria-hidden />
+          <span className="truncate">{ai.ready ? model || 'AI model' : 'No model ready'}</span>
+        </p>
+        <button type="button" className="pc-tool" aria-expanded={drawer === 'reading'} onClick={() => toggle('reading')}
+          title={reading.length ? `Reading ${reading.join(', ')}` : 'Reading only what you type'}>
+          <BookOpen size={14} aria-hidden /> What it reads
+        </button>
+        <button type="button" className="pc-tool" aria-expanded={drawer === 'options'} onClick={() => toggle('options')}>
+          <SlidersHorizontal size={14} aria-hidden /> Options
+        </button>
       </div>
+      {drawer === 'reading' && (
+        <div className="pc-drawer" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setDrawer(undefined) } }}>
+          <p className="font-semibold">{reading.length ? `Reading ${reading.join(', ')}` : 'Reading only what you type'}</p>
+          {inProblem && (
+            <>
+              <Switch label="Ticket and hints you have seen" on={include.ticket} set={(ticket) => setInclude({ ...include, ticket })}
+                preview={[context.ticket, ...context.hints].join('\n')} />
+              <Switch label="Your hypothesis" on={include.hypothesis} set={(hypothesis) => setInclude({ ...include, hypothesis })}
+                preview={context.hypothesis || 'Not written yet.'} />
+            </>
+          )}
+          <Switch label="Terminal, last 40 lines" on={include.terminal} set={(on) => { setInclude({ ...include, terminal: on }); setTerminal(readTerminal()) }}
+            preview={terminal || 'No terminal open.'} />
+          <label className="flex items-start gap-2 font-semibold"><input type="checkbox" className="mt-0.5 shrink-0" checked={records} onChange={(e) => setInclude({ ...include, records: e.target.checked })} />Your progress, problems, VMs, activity and settings</label>
+          <p className="text-muted">Only what a question is about is looked up, and each answer lists it. API keys are never read.</p>
+          <p className="text-muted">
+            Sent to {context?.server ?? 'your AI server'} only when you ask. Things that look like passwords or keys are blanked first, but check before sending.
+            {context?.phase === 'open' && ' The answer to this problem is not included.'}
+          </p>
+        </div>
+      )}
+      {drawer === 'options' && (
+        <div className="pc-drawer" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setDrawer(undefined) } }}>
+          <div className="flex items-center">
+            <label className="flex items-center gap-2 font-semibold">
+              <input type="checkbox" checked={prefs.aiSuccinct} onChange={(e) => set({ aiSuccinct: e.target.checked })} />
+              Short answers
+            </label>
+            <Hint about="short answers">Brief, to-the-point answers that use fewer tokens.</Hint>
+          </div>
+          <Thinking model={model ?? ''} />
+          {spent?.[key] && <p className="text-muted">{tokenLine('This chat', spent[key], spent[key].answers)}</p>}
+          {messages.length > 0 && !running && (
+            <div><Button size="sm" variant="secondary" onClick={() => { setDrawer(undefined); void forget() }}>Clear this chat</Button></div>
+          )}
+        </div>
+      )}
+      {remote && (
+        <label className="pc-allow">
+          <input type="checkbox" className="mt-0.5 shrink-0" checked={screenAllowed} onChange={(e) => setAllowed(e.target.checked ? context.server : '')} />
+          <span>Your AI server is not on this computer. Allow sending terminal text and app records to {context.server}.</span>
+        </label>
+      )}
 
-      <ThreadPrimitive.Root className="partner-row flex min-h-0 flex-1 flex-col" style={{ '--row': 2 } as React.CSSProperties}>
-        <ThreadPrimitive.Viewport className="relative min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-3">
+      <ThreadPrimitive.Root className="pc partner-row" style={{ '--row': 2 } as React.CSSProperties}>
+        <ThreadPrimitive.Viewport className="pc-scroll">
           {messages.length === 0 && (
-            <div className="font-serif text-muted">
-              <p>Ask about what is in front of you. Select a command, an error or a log line and choose <b>Ask about this</b> to put it in your message.</p>
-              {context?.phase === 'open' && <p className="mt-2">While a problem is open I help you think it through, and leave finding the cause to you.</p>}
+            <div className="pc-start">
+              <h3>Ask about what is in front of you</h3>
+              <p>{context?.phase === 'open' ? 'I help you think it through, and leave finding the cause to you.' : 'Highlight a command, an error or a log line and choose Ask about this.'}</p>
+              <button type="button" disabled={!!running || !ai.ready} onClick={lookAtScreen}>What’s on my screen?</button>
+              <button type="button" disabled={!!running || needsHypothesis || !ai.ready} onClick={stuck}>I’m stuck</button>
+              {needsHypothesis && <p>Save a hypothesis first to say you are stuck.</p>}
             </div>
           )}
           <ThreadPrimitive.Messages>
             {({ message }) => {
-              const found = messages.find((m) => m.id === message.id)
-              if (message.role === 'user') return <Asked sent={found?.sent} />
-              if (!found?.settings) return <Answered used={found?.used} />
+              const at = messages.findIndex((m) => m.id === message.id)
+              const found = messages[at]
               return (
-                <div className="appear border-l-3 border-accent pl-3" aria-live="polite">
-                  <p className="label">Partner</p>
-                  <SettingChanges proposal={found.settings} onChange={(settings) => update(key, (list) => list.map((m) => (m.id === found.id ? { ...m, settings } : m)))} />
-                </div>
+                <>
+                  {/* The question and answer at the end are not earlier messages of themselves. */}
+                  {leftOut > 0 && at === leftOut && <p className="pc-cut">Messages above are no longer sent</p>}
+                  {message.role === 'user' ? <Asked sent={found?.sent} />
+                    : !found?.settings ? <Answered used={found?.used} />
+                    : (
+                      <div className="pc-answer appear" aria-live="polite">
+                        <div className="pc-head"><p>Partner</p></div>
+                        <div className="pc-text">
+                          <SettingChanges proposal={found.settings} onChange={(settings) => update(key, (list) => list.map((m) => (m.id === found.id ? { ...m, settings } : m)))} />
+                        </div>
+                      </div>
+                    )}
+                </>
               )
             }}
           </ThreadPrimitive.Messages>
@@ -260,7 +326,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
           </ThreadPrimitive.ScrollToBottom>
         </ThreadPrimitive.Viewport>
 
-        <div className="border-t border-line px-4 pt-2 pb-3">
+        <div className="pc-foot">
           <Alert>{failure}</Alert>
           {picked && (
             <div className="appear mb-2 flex items-center gap-2 text-sm">
@@ -268,34 +334,54 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
               <Button size="sm" variant="secondary" onClick={onExplainPicked}>Add to message</Button>
             </div>
           )}
-          <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Button size="sm" variant="secondary" disabled={!!running || needsHypothesis || !ai.ready} onClick={() => void send('I’m stuck.', 'stuck')}>I’m stuck</Button>
-            <Button size="sm" variant="secondary" disabled={!!running || !ai.ready} onClick={() => void send('What’s on my screen?', 'screen')}>What’s on my screen?</Button>
-            {needsHypothesis && <span className="text-sm text-muted">Save a hypothesis first.</span>}
-            {messages.length > 0 && !running && (
-              <Button size="sm" variant="ghost" className="ml-auto px-0" onClick={() => update(key, () => [])}>Clear</Button>
-            )}
-          </div>
-          <div className="mb-2 flex items-center text-sm">
-            <label className="flex items-center gap-2 font-semibold">
-              <input type="checkbox" checked={prefs.aiSuccinct} onChange={(e) => set({ aiSuccinct: e.target.checked })} />
-              Short answers
-            </label>
-            <Hint about="short answers">Brief, to-the-point answers that use fewer tokens.</Hint>
-          </div>
           <div className="mb-2 empty:hidden"><ModelNeeded placement="above" /></div>
-          <ComposerPrimitive.Root className="flex items-end gap-2">
+          <ComposerPrimitive.Root className="pc-box">
             <ComposerPrimitive.Input ref={input} rows={1} maxRows={6} maxLength={2000} autoFocus={false} placeholder="Ask your lab partner" aria-label="Ask your lab partner" />
-            {running === key ? (
-              <ComposerPrimitive.Cancel asChild><Button variant="secondary" aria-label="Stop" title="Stop"><Square size={13} aria-hidden /></Button></ComposerPrimitive.Cancel>
-            ) : (
-              <ComposerPrimitive.Send asChild><Button aria-label="Send" title="Send (Enter)"><ArrowUp size={16} aria-hidden /></Button></ComposerPrimitive.Send>
-            )}
+            <div className="pc-actions">
+              {messages.length > 0 && (
+                <>
+                  <button type="button" className="pc-tool" disabled={!!running || needsHypothesis || !ai.ready} title={needsHypothesis ? 'Save a hypothesis first' : undefined} onClick={stuck}>I’m stuck</button>
+                  <button type="button" className="pc-tool" disabled={!!running || !ai.ready} title="What’s on my screen?" onClick={lookAtScreen}>My screen</button>
+                </>
+              )}
+              {prefs.aiSuccinct && <span className="text-xs text-muted">Short answers</span>}
+              <span className="ml-auto" />
+              {running === key ? (
+                <ComposerPrimitive.Cancel asChild><Button size="sm" variant="secondary" aria-label="Stop" title="Stop"><Square size={13} aria-hidden /></Button></ComposerPrimitive.Cancel>
+              ) : (
+                <ComposerPrimitive.Send asChild><Button size="sm" aria-label="Send" title="Send (Enter)"><ArrowUp size={16} aria-hidden /></Button></ComposerPrimitive.Send>
+              )}
+            </div>
           </ComposerPrimitive.Root>
-          <p className="mt-1.5 text-xs text-muted">Answers come from your AI model and can be wrong.</p>
+          <p className="pc-note">
+            <span>AI answers can be wrong.</span>
+            {spent?.[key] && <span title={tokenLine('This chat', spent[key], spent[key].answers)}>{tokensShort(spent[key], spent[key].answers)}</span>}
+          </p>
         </div>
       </ThreadPrimitive.Root>
     </AssistantRuntimeProvider>
+  )
+}
+
+/** The same choice as in Settings, saved as soon as it is made. */
+function Thinking({ model }: { model: string }) {
+  const saved = useApi<{ thinking: string }>('/api/ai/settings')
+  const [failure, setFailure] = useState('')
+  if (!saved.data) return null
+  const choose = async (thinking: string) => {
+    setFailure('')
+    try {
+      await request('/api/settings/apply', 'POST', { changes: { aiThinking: thinking }, confirmed: false })
+      saved.setData({ ...saved.data!, thinking })
+    } catch (e) {
+      setFailure((e as Error).message)
+    }
+  }
+  return (
+    <>
+      <ThinkingSelect id="partner-thinking" key={model} model={model} value={saved.data.thinking} onChange={(v) => void choose(v)} />
+      <Alert>{failure}</Alert>
+    </>
   )
 }
 
@@ -310,8 +396,8 @@ function Switch({ label, on, set, preview }: { label: string; on: boolean; set: 
 
 function Asked({ sent }: { sent?: Sent }) {
   return (
-    <MessagePrimitive.Root className="appear border-l-3 border-line pl-3">
-      <p className="label">You</p>
+    <MessagePrimitive.Root className="pc-asked appear">
+      <p className="sr-only">You</p>
       <p className="whitespace-pre-wrap"><MessagePrimitive.Parts>{({ part }) => (part.type === 'text' ? part.text : null)}</MessagePrimitive.Parts></p>
       {sent && (
         <details className="mt-1 text-sm text-muted">
@@ -327,23 +413,30 @@ function Asked({ sent }: { sent?: Sent }) {
 
 function Answered({ used }: { used?: string[] }) {
   return (
-    <MessagePrimitive.Root className="appear group/answer border-l-3 border-accent pl-3" aria-live="polite">
-      <p className="label">Partner</p>
-      <div className="reading-face whitespace-pre-wrap">
+    <MessagePrimitive.Root className="pc-answer appear" aria-live="polite">
+      <div className="pc-head">
+        <p>Partner</p>
+        <ActionBarPrimitive.Root hideWhenRunning className="flex">
+          <ActionBarPrimitive.Copy className="pc-icon group/copy" aria-label="Copy answer" title="Copy answer">
+            <Copy size={14} aria-hidden className="group-data-[copied]/copy:hidden" /><Check size={14} aria-hidden className="pop hidden group-data-[copied]/copy:block" />
+          </ActionBarPrimitive.Copy>
+          <ActionBarPrimitive.Reload className="pc-icon disabled:hidden" aria-label="Answer again" title="Answer again">
+            <RotateCcw size={14} aria-hidden />
+          </ActionBarPrimitive.Reload>
+        </ActionBarPrimitive.Root>
+      </div>
+      <div className="pc-text reading-face whitespace-pre-wrap">
         <MessagePrimitive.Parts>
           {({ part }) => part.type !== 'text' ? null : part.text ? formatted(part.text)
             : <AiWaiting size={18}>Thinking…</AiWaiting>}
         </MessagePrimitive.Parts>
       </div>
-      {!!used?.length && <p className="mt-1 text-xs text-muted">Looked up: {used.join(' · ')}</p>}
-      <ActionBarPrimitive.Root hideWhenRunning className="mt-1 flex gap-1 text-muted">
-        <ActionBarPrimitive.Copy className="group/copy grid h-7 w-7 cursor-pointer place-items-center hover:bg-sunk hover:text-ink" aria-label="Copy answer" title="Copy answer">
-          <Copy size={14} aria-hidden className="group-data-[copied]/copy:hidden" /><Check size={14} aria-hidden className="pop hidden group-data-[copied]/copy:block" />
-        </ActionBarPrimitive.Copy>
-        <ActionBarPrimitive.Reload className="grid h-7 w-7 cursor-pointer place-items-center hover:bg-sunk hover:text-ink disabled:hidden" aria-label="Answer again" title="Answer again">
-          <RotateCcw size={14} aria-hidden />
-        </ActionBarPrimitive.Reload>
-      </ActionBarPrimitive.Root>
+      {!!used?.length && (
+        <details className="pc-used">
+          <summary>Looked up {used.length === 1 ? '1 thing' : `${used.length} things`}</summary>
+          <p>{used.join(' · ')}</p>
+        </details>
+      )}
     </MessagePrimitive.Root>
   )
 }

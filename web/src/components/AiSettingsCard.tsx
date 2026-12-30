@@ -1,6 +1,8 @@
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { post, request, useApi } from '../lib/api'
+import { tokenLine, type Tokens } from '../lib/tokens'
+import ThinkingSelect from './partner/ThinkingSelect'
 import { Hint } from './disclosure'
 import ModelAbilities from './ModelAbilities'
 import QuickConnect, { KeyStorage, type Found } from './QuickConnect'
@@ -9,8 +11,21 @@ import { Alert, Button, Section } from './ui'
 type Server = 'lmstudio' | 'unsloth' | 'basalt' | 'cloud' | 'other'
 type Provider = { name: string; endpoint: string; note: string }
 type Settings = { endpoint: string; model: string; temperature: number; maxTokens: number; timeoutSeconds: number; hasApiKey: boolean
-  server: Server; servers: { server: Server; endpoint: string; hasApiKey: boolean }[]; providers: Provider[]; keysEncrypted: boolean }
+  server: Server; servers: { server: Server; endpoint: string; hasApiKey: boolean }[]; providers: Provider[]; keysEncrypted: boolean
+  thinking: string }
 type Report = { ok: boolean; problem: string; message: string; models: string[] }
+
+function TokensUsed() {
+  const usage = useApi<{ total: Tokens & { requests: number } }>('/api/ai/usage')
+  const total = usage.data?.total
+  if (!total) return null
+  return (
+    <p className="mt-3 text-sm text-muted">
+      {total.requests === 0 ? 'No AI requests since Veyra Labs started.'
+        : tokenLine(`Since Veyra Labs started (${total.requests} AI request${total.requests === 1 ? '' : 's'})`, total, total.requests)}
+    </p>
+  )
+}
 
 /** Connection settings by default; `advanced` shows the generation limits instead. Saving either keeps the other. */
 export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
@@ -159,6 +174,10 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
         {number('temperature', 'Temperature', 'How varied the replies are. Low values are steadier, which suits grading.', 0, 2, 0.1)}
         {number('maxTokens', 'Max output tokens', 'The longest reply allowed. A token is about three quarters of a word.', 200, 32000, 100)}
         {number('timeoutSeconds', 'Timeout (seconds)', 'How long to wait for a reply before giving up.', 10, 900, 10)}
+        {/* What can be chosen depends on the model that is saved, not on what is typed in the other card. */}
+        <div className="sm:col-span-3">
+          <ThinkingSelect id="ai-thinking" key={`${saved.data?.endpoint}|${saved.data?.model}`} model={saved.data?.model ?? ''} value={form.thinking} onChange={(thinking) => setForm({ ...form, thinking })} />
+        </div>
         </>}
         {!advanced && <>
         <label className="sm:col-span-3">{cloud ? `Your ${provider?.name} key` : 'Key, if the server asks for one'} {keyed && <span className="text-muted">(one is saved; leave blank to keep it)</span>}
@@ -212,6 +231,7 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
       </p>
       {advanced || saved.data?.server === 'cloud' ? byHand
         : <QuickConnect current={saved.data ?? form} onConnected={(next) => saved.setData(next as Settings)}>{byHand}</QuickConnect>}
+      {advanced && <TokensUsed />}
     </Section>
   )
 }

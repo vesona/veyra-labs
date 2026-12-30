@@ -42,6 +42,7 @@ public sealed class SettingsService(Store store, Provisioner vms, Updates update
         var update = store.UpdateState();
         return SettingsRegistry.All.ToDictionary(s => s.Id, s => s.Id switch
         {
+            "aiThinking" => Element(ai.ThinkingChoice()),
             "aiTemperature" => Element(ai.Temperature),
             "aiMaxTokens" => Element(ai.MaxTokens),
             "aiTimeout" => Element(ai.TimeoutSeconds),
@@ -104,6 +105,7 @@ public sealed class SettingsService(Store store, Provisioner vms, Updates update
                     Temperature = to.TryGetValue("aiTemperature", out var t) ? Math.Round(t.GetDouble(), 1) : ai.Temperature,
                     MaxTokens = Int("aiMaxTokens", ai.MaxTokens),
                     TimeoutSeconds = Int("aiTimeout", ai.TimeoutSeconds),
+                    Thinking = to.TryGetValue("aiThinking", out var thought) ? thought.GetString()! : ai.Thinking,
                 }).Validated());
             }
             if (Kept("idle"))
@@ -183,6 +185,7 @@ public sealed class SettingsService(Store store, Provisioner vms, Updates update
     }
     private static JsonElement Element(bool value) => Element(JsonValue.Create(value));
     private static JsonElement Element(int value) => Element(JsonValue.Create(value));
+    private static JsonElement Element(string value) => Element(JsonValue.Create(value));
     private static JsonElement Element(double value) => Element(JsonValue.Create(value));
 
     private static string Cut(string text) => text.Length > 40 ? text[..40] : text;

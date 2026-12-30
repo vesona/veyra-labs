@@ -16,7 +16,7 @@
     "selinux",
     "log-analysis"
   ],
-  "ticket": "Since a clean-up, three things fail after a restart: http://localhost/{first} and http://localhost/{second} do not show, and nothing can connect to SSH on its second port, {sshport}. All three must work after every restart, the SSH port from the network too. SELinux stays enforcing.",
+  "ticket": "Since a clean-up, three things fail after a restart: http://localhost/{first} and http://localhost/{second} do not show, and nothing can connect to SSH on its second port, {sshport}. All three must work after every restart, the SSH port from the network too. SELinux stays enforcing, and no page may be writable by everyone.",
   "variables": {
     "first": [
       "report.html",

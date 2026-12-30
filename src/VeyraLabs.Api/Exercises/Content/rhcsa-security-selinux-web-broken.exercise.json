@@ -16,7 +16,7 @@
     "selinux",
     "log-analysis"
   ],
-  "ticket": "Hand-over note: the website lives in /srv/{site} and must answer on port {port}, from this server and from the network, after every restart. SELinux must be enforcing. The note's author switched things off until the errors stopped. Put it right.",
+  "ticket": "Hand-over note: the website lives in /srv/{site} and must answer on port {port}, from this server and from the network, after every restart. SELinux must be enforcing, and the firewall must not let everything in. The note's author switched things off until the errors stopped. Put it right.",
   "variables": {
     "site": [
       "website",

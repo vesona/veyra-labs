@@ -1369,7 +1369,7 @@
       {
         "id": "temp",
         "area": "users",
-        "text": "{temp} is here for a limited time. The account must stop working on {ends}. Stop {stopped} from logging in, but keep that account and its files.",
+        "text": "{temp} is here for a limited time. The account must stop working on {ends}. Stop {stopped} from logging in, with a password or with a key, but keep that account and its files.",
         "lessons": ["rhcsa-users"],
         "checks": [
           "temp-1",

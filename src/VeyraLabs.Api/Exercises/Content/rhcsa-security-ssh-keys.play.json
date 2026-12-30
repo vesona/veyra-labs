@@ -35,6 +35,7 @@
         "student",
         "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519",
         "ssh-copy-id -i ~/.ssh/id_ed25519.pub student@serverb",
+        "student",
         "printf 'Host {alias}\\nHostName serverb\\n' > ~/.ssh/config",
         "chmod 600 ~/.ssh/config"
       ],

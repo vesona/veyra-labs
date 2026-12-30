@@ -99,7 +99,7 @@
     {
       "title": "Checking from the outside in",
       "text": [
-        "Test with `curl http://localhost/`, then from another machine. On a fresh install with no `index.html`, Rocky shows its test page with status 403, which is expected. Otherwise a 403 points at file permissions (the `apache` user needs `x` on each folder of the path and `r` on the file) or at SELinux: the files need a web content type. A port without a label gives no 403: `httpd` does not start."
+        "Test with `curl http://localhost/`, then from another machine. On a fresh install with no `index.html`, Rocky shows its test page with status 403, which is expected. Otherwise a 403 points at file permissions (the `apache` user needs `x` on each folder of the path and `r` on the file) or at SELinux: the files need a web content type. A port that SELinux does not allow for the web gives no 403: `httpd` does not start."
       ],
       "walk": [
         {

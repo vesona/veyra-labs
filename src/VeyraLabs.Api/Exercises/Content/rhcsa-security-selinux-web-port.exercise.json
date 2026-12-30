@@ -16,7 +16,7 @@
     "selinux",
     "log-analysis"
   ],
-  "ticket": "The web server was told to use port {port} and has not started since. Make http://localhost:{port}/ show the page. The web server must start at boot, and the network must be able to reach it. Keep port {port}. SELinux stays enforcing.",
+  "ticket": "The web server was told to use port {port} and has not started since. Make http://localhost:{port}/ show the page. The web server must start at boot, and the network must be able to reach it. The firewall must not let everything in. Keep port {port}. SELinux stays enforcing.",
   "variables": {
     "port": [
       "82",

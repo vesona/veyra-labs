@@ -2519,7 +2519,7 @@ e The server could read and send the page, so mode, label and folder are fine. L
 - The gateway of the network
 - The DNS name of the server
 h The web server is running and answers, but may not read something.
-e Compare ls -Z with matchpathcon, or just run restorecon -Rv on the folder. ausearch -m avc -ts recent shows the refusal.
+e Compare ls -Z with matchpathcon, or run restorecon -Rv on the folder. A folder outside /var/www first needs a rule: semanage fcontext. ausearch -m avc -ts recent shows the refusal.
 # log-analysis
 = rocky-ex-last 1
 ? Which command shows recent sign-ins with where they came from?

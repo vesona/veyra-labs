@@ -29,7 +29,7 @@
         "others"
       ],
       "run": [
-        "cp /dev/null /etc/fstab",
+        "truncate -s 0 /etc/fstab",
         "systemctl reboot"
       ]
     }

@@ -55,7 +55,7 @@
         "to": "reports",
         "named": "yes"
       },
-      "ifNotMet": "As collector, ssh reports@serverb true must return without asking anything."
+      "ifNotMet": "As collector, ssh reports@serverb true must return without asking anything. Add -i and the key file if the key has a name of its own."
     },
     {
       "id": "cron",
@@ -90,7 +90,7 @@
         "file": "/home/collector/inbox.log",
         "from": "/home/reports/daily.txt"
       },
-      "ifNotMet": "Run the script as collector and look at the end of inbox.log. What is in daily.txt on serverb at that moment has to be added each time."
+      "ifNotMet": "Run the script as collector and look at the end of inbox.log. What is in daily.txt on serverb at that moment has to be added each time, below the lines that are there."
     },
     {
       "id": "boots",

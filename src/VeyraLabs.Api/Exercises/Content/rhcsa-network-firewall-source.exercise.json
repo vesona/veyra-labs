@@ -92,7 +92,7 @@
   "rootCause": "The web server was closed to everyone; it needed to be open to one machine only.",
   "takeaways": [
     "A zone with a source takes that source\u2019s traffic over from the interface\u2019s zone.",
-    "Prove it: how do you know only serverb gets in? `sudo firewall-cmd --list-all-zones` after a reload: no zone that others reach may list http."
+    "Prove it: how do you know only serverb gets in? `sudo firewall-cmd --list-all-zones` after a reload: in a zone that others reach, http may stand only in a rich rule for 172.25.250.11."
   ],
   "cause": "A rule limited by source",
   "solution": [

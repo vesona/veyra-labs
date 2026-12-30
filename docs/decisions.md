@@ -418,3 +418,15 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
   does not. It then stays, idle, so that the window it was started in still closes the app.
 - **Where to look.** `Services/Updating`, `tools/release-key.cs`, `tools/update-rehearsal.mjs`.
 
+
+## Exercises on real tools
+
+- **Problem.** Some things cannot be simulated or graded well (a boot menu, real restarts, later Kubernetes or Terraform).
+- **Chosen.** A content file says what an exercise needs; `PcCheck` compares the computer before anything is fetched; the
+  learner follows steps or lets the app build it after confirming sizes; the real thing grades itself. What is particular
+  to one kind of exercise is one class (`IRealKit`). The Rocky kit is the first.
+- **The install disc** is written by the app (`Iso.cs`, one kickstart file with the kit inside it), so that it can hold the
+  lab key and nothing has to be shipped beside the app or installed to make it.
+- **Network.** NAT, unlike the host-only lab VMs: the tasks install packages, and the machines are throwaway.
+- **Considered.** Registering them as lab VMs, whose rules (host-only, one machine, a snapshot restored per problem) do
+  not fit.

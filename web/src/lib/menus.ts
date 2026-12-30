@@ -36,7 +36,7 @@ export const sections = [
     ],
   },
   {
-    tab: 'problems', label: 'Problems', to: '/problems', paths: ['/problems', '/ask', '/create', '/cloud', '/networks', '/security'],
+    tab: 'problems', label: 'Problems', to: '/problems', paths: ['/problems', '/ask', '/create', '/cloud', '/networks', '/security', '/real'],
     items: [
       { to: '/problems', label: 'Tickets', note: 'Reports of something broken, to fix' },
       { to: '/problems?view=questions', label: 'Questions', note: 'Short checks on what you practiced' },
@@ -44,6 +44,7 @@ export const sections = [
       { to: '/problems#cloud', label: 'Cloud', note: 'Networks, access rights and storage in AWS' },
       { to: '/problems#networks', label: 'Networks', note: 'Routers, NAT, tunnels and routing' },
       { to: '/problems#security', label: 'Security engineering', note: 'Weaknesses in servers, and false mail' },
+      { to: '/real/rhcsa-two-machines', label: 'Real machines', note: 'RHCSA tasks on two Rocky servers in VMware' },
       { to: '/ask', label: 'Make me a problem', note: 'Create one: describe it, or choose the faults' },
       { to: '/create', label: 'Make a problem by chat', note: 'In a conversation with your AI model' },
     ],

@@ -55,6 +55,14 @@ Find practice (`/practice`, linked from Today, Problems, Projects and SOC and NO
 system, narrowed by topic, difficulty, kind, system and what it needs. "Virtual machine only" marks what is not
 simulated, and "AI only" what needs a loaded model. Problems and Projects have the same filters for their own lists.
 
+## Real machines
+Words: real machine vmware rocky rhcsa servera serverb boot disc connect
+Problems, Real machines (`/real/rhcsa-two-machines`) has 23 RHCSA tasks on two real Rocky Linux servers in VMware. The
+page shows what the machines need and checks this computer. Either Veyra Labs makes them (it asks first, downloads the
+Rocky install disc of about 1.5 GB unless you give your own, and takes about half an hour), or you make them yourself from
+the steps and two discs on the page and then enter servera's address. Start prepares a task, which clears earlier ones.
+Work on servera's console, then use Check my work; some tasks want a restart first. Forget the machines deletes nothing.
+
 ## Questions
 Words: question questions quiz test review practice revise topic multiple choice recall
 Problems has a Questions tab (networking drills with typed answers are one of its topics): short multiple-choice questions, chosen from your past problems, mistakes, hints and

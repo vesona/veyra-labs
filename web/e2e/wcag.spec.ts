@@ -3,8 +3,14 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-const pages = ['/', '/practice', '/practice?topic=networking&level=2', '/learn', '/learn/file-permissions', '/learn/rhcsa-boot-recovery', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects', '/winserver/starters', '/cloud/repair', '/security/patch', '/security/bounces', '/networks/ring', '/networks/rules',
-  '/skills', '/history', '/create', '/operations', '/soc', '/soc?view=investigations', '/soc?view=tuning', '/noc', '/builder', '/building', '/case/win-share-cannot-save', '/places', '/settings', '/settings/appearance', '/settings/advanced', '/settings/storage', '/settings/all']
+const pages = [
+  '/', '/practice', '/practice?topic=networking&level=2', '/learn', '/learn/file-permissions',
+  '/learn/rhcsa-boot-recovery', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects',
+  '/winserver/starters', '/cloud/repair', '/security/patch', '/security/bounces', '/networks/ring',
+  '/networks/rules', '/skills', '/history', '/create', '/operations', '/soc', '/soc?view=investigations',
+  '/soc?view=tuning', '/noc', '/builder', '/building', '/case/win-share-cannot-save', '/places', '/settings',
+  '/settings/appearance', '/settings/advanced', '/settings/storage', '/settings/all', '/real/rhcsa-two-machines',
+]
 
 // Screens that only appear after doing something. The tests share one database, so a shift is started once.
 let shift = ''

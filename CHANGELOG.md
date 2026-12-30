@@ -33,6 +33,8 @@
 - The web browser on the server's desktop follows links and sends forms.
 - More work in the 3D places: 12 more servers at Tidewater, 8 more in the Rocky basement, a switch and a router in the
   warehouse, a lost server and a nightly copy in the clinic, and a vulnerability scan in the security room.
+- **Real machines**: 23 RHCSA tasks on two real Rocky Linux servers in VMware. Veyra Labs can make both servers for you, or
+  you make them yourself with the steps on the page. Each task is checked on the machine itself.
 
 ## 0.6.6 (2026-12-30, pre-release)
 

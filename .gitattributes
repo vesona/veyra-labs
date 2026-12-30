@@ -2,3 +2,5 @@
 *.sh text eol=lf
 # Veyra rejects scenario files with CRLF line endings.
 src/VeyraLabs.Api/Investigations/Scenarios/** text eol=lf
+# The practice kit runs on Linux, also the files without .sh.
+src/VeyraLabs.Api/RealTools/RockyKit/** text eol=lf

@@ -80,6 +80,7 @@ $env:VEYRALABS_DATA="$env:TEMP\veyralabs-try"; dotnet run --project src/VeyraLab
 | A new kind of fault or check | `../Veyra/docs/agents/linux-fault.md` |
 | A cloud (AWS) job | [cloud-job.md](docs/agents/cloud-job.md) |
 | A network job on simulated routers (access lists, NAT, VPN, OSPF, BGP) | [networks-job.md](docs/agents/networks-job.md) |
+| An exercise on real tools or virtual machines | [real-exercise.md](docs/agents/real-exercise.md) |
 | A security job on simulated servers (updates, shielding, mail protection) | [security-job.md](docs/agents/security-job.md) |
 | A question | [question.md](docs/agents/question.md) |
 | A lesson | [lesson.md](docs/agents/lesson.md) |

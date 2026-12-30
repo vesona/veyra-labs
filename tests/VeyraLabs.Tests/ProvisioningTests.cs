@@ -361,6 +361,8 @@ public sealed class ProvisioningTests : IDisposable
         public HostDisk Disk(string folder) => new(1_000_000, 800_000);
         public string DefaultVmFolder => Path.GetTempPath();
         public string? MissingTool => null;
+        public bool CanMakeDisks => true;
+        public Task CreateDiskAsync(string vmdk, int gigabytes, CancellationToken cancel) => Task.CompletedTask;
 
         public Task ImportAsync(string ova, string vmx, CancellationToken cancel)
         {

@@ -40,7 +40,7 @@ public static class Rooms
         var bank = QuestionBank.All.Where(q => q.Os == os).GroupBy(q => q.Skill).ToDictionary(g => g.Key, g => g.Count());
 
         var rooms = new List<Room>();
-        foreach (var skill in LessonLibrary.For(os).OrderBy(l => l.Order).GroupBy(l => l.Skill))
+        foreach (var skill in LessonLibrary.ListedFor(os).OrderBy(l => l.Order).GroupBy(l => l.Skill))
         {
             var parts = skill.Chunk(LessonsPerRoom).ToArray();
             var used = new HashSet<string>(); // so one problem is not asked for twice in a topic

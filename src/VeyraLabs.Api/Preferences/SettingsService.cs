@@ -172,7 +172,7 @@ public sealed class SettingsService(Store store, Provisioner vms, Updates update
 
     private static JsonElement? Usable(Setting setting, JsonElement value)
     {
-        try { return setting.Check(value); }
+        try { return setting.Check(setting.WithoutGone(value)); }
         catch (LabException) { return null; }
     }
 

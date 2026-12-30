@@ -1,6 +1,7 @@
 {
   "id": "cloud-networks",
   "order": 84,
+  "operations": true,
   "title": "Networks in AWS",
   "skill": "cloud-networking",
   "difficulty": 3,

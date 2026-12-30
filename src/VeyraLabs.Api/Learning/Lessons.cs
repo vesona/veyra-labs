@@ -25,6 +25,8 @@ public sealed record Lesson(string Id, int Order, string Title, string Skill, in
     /// <summary>Investigations that use what the lesson teaches, by folder name.</summary>
     public string[] Investigations { get; init; } = [];
     public string Os { get; init; } = OperatingSystems.Linux;
+    /// <summary>Its practice is under Operations, so it is listed there and not with its system. It still counts under <see cref="Os"/>.</summary>
+    public bool Operations { get; init; }
     /// <summary>The networking drills practice it.</summary>
     public bool Drills { get; init; }
     /// <summary>The network builder practices it.</summary>
@@ -50,7 +52,7 @@ public sealed record LessonJob(string Id, bool Solved);
 public sealed record LessonLink(string Id, string Title);
 public sealed record LessonView(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
     LessonPart[] Parts, CheckQuestion[] Checks, Practice[] Practice, LessonLink[] After, LessonLink? Following,
-    bool Completed, int Points, string Source, bool Drills, bool Builder, LessonJob[] Jobs);
+    bool Completed, int Points, string Source, bool Drills, bool Builder, LessonJob[] Jobs, bool Operations);
 public sealed record CheckRequest(string[] Choices);
 public sealed record CheckedAnswer(bool Correct, string Answer, string Why);
 public sealed record LessonResult(int Right, int Total, CheckedAnswer[] Answers, string Skill, double Before, double After);
@@ -70,7 +72,12 @@ public static class LessonLibrary
 
     public static Lesson? Find(string id) => All.FirstOrDefault(l => l.Id == id);
 
+    /// <summary>The lessons that count under a system.</summary>
     public static Lesson[] For(string os) => All.Where(l => l.Os == os).ToArray();
+
+    /// <summary>The lessons a system's pages list and suggest.</summary>
+    public static Lesson[] ListedFor(string os) => All.Where(l => l.Os == os && !l.Operations).ToArray();
+    public static readonly Lesson[] ForOperations = All.Where(l => l.Operations).ToArray();
 
     private static Lesson[] Load()
     {
@@ -96,10 +103,10 @@ public sealed class LessonService(Store store, ExerciseLibrary library)
 {
     private static Lesson Get(string id) => LessonLibrary.Find(id) ?? throw new LabException("There is no lesson of that name.", 404);
 
-    public LessonList List()
+    public LessonList List(bool operations = false)
     {
         var runs = store.LessonRuns().ToLookup(r => r.LessonId);
-        var lessons = LessonLibrary.For(library.Os).Select(l => new LessonSummary(l.Id, l.Title, l.Skill, l.Difficulty, l.Minutes, l.Summary,
+        var lessons = (operations ? LessonLibrary.ForOperations : LessonLibrary.ListedFor(library.Os)).Select(l => new LessonSummary(l.Id, l.Title, l.Skill, l.Difficulty, l.Minutes, l.Summary,
             runs[l.Id].Any(r => r.Passed), runs[l.Id].Any(), l.Practice)).ToArray();
         return new(lessons, Next(lessons));
     }
@@ -146,14 +153,15 @@ public sealed class LessonService(Store store, ExerciseLibrary library)
         var checks = lesson.Checks.Select(c => new CheckQuestion(c.Id, c.Prompt,
             c.Wrong.Append(c.Answer).OrderBy(_ => Random.Shared.Next()).ToArray())).ToArray();
         // A lesson of the RHCSA plan leads to the next one of its day. After the last one come the day's tasks.
-        var course = RhcsaStudy.Plan.Days.FirstOrDefault(d => d.Lessons?.Contains(id) == true)?.Lessons!.Select(Get).ToArray() ?? LessonLibrary.For(lesson.Os);
+        var course = RhcsaStudy.Plan.Days.FirstOrDefault(d => d.Lessons?.Contains(id) == true)?.Lessons!.Select(Get).ToArray()
+            ?? (lesson.Operations ? LessonLibrary.ForOperations : LessonLibrary.ListedFor(lesson.Os));
         var index = Array.IndexOf(course, lesson);
         var runs = store.LessonRuns();
         return new(lesson.Id, lesson.Title, lesson.Skill, lesson.Difficulty, lesson.Minutes, lesson.Summary, lesson.Parts, checks, practice,
             lesson.After.Select(a => new LessonLink(a, Get(a).Title)).ToArray(),
             index + 1 < course.Length ? new(course[index + 1].Id, course[index + 1].Title) : null,
             runs.Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, Sources.Lesson(lesson.Id), lesson.Drills, lesson.Builder,
-            lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray());
+            lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations);
     }
 
     public LessonResult Check(string id, CheckRequest request)
@@ -182,7 +190,7 @@ public static class LessonApi
 {
     public static void MapLessons(this IEndpointRouteBuilder api)
     {
-        api.MapGet("/lessons", (LessonService lessons) => lessons.List());
+        api.MapGet("/lessons", (LessonService lessons, bool? operations) => lessons.List(operations == true));
         api.MapGet("/lessons/{id}", (string id, LessonService lessons) => lessons.View(id));
         api.MapPost("/lessons/{id}/check", (string id, CheckRequest r, LessonService lessons) => lessons.Check(id, r));
         api.MapRhcsaStudy();

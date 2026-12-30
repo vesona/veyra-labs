@@ -3,8 +3,10 @@
 
 ## The pages
 Words: page pages where find navigate section menu app veyralabs today skills history
-The top bar has Today (what is in progress and what to try next), Places (rooms to walk into), Learn, Problems,
-Projects, SOC and NOC, and Progress (skill estimates and every attempt). Settings is the gear at the top right, beside
+The top bar has two menus side by side. The first picks the operating system; its tabs are Today (what is in progress and
+what to try next), Places (rooms to walk into), Learn, Problems, Projects and Progress (skill estimates and every attempt).
+The second, Operations, holds the work that belongs to no one system; its tabs are Today, Places, Learn, Security, Network,
+Cloud and Progress. Going back to a menu returns to the page that was left. Settings is the gear at the top right, beside
 Activity, which shows background work.
 
 ## Places
@@ -51,7 +53,7 @@ To find text in a problem's terminal, press Find above it or Ctrl+Shift+F.
 
 ## Find practice
 Words: practice browse kinds difficulty tag label
-Find practice (`/practice`, linked from Today, Problems, Projects and SOC and NOC) lists every kind of work for every
+Find practice (`/practice`, linked from Today, Problems and Projects) lists every kind of work for every
 system, narrowed by topic, difficulty, kind, system and what it needs. "Virtual machine only" marks what is not
 simulated, and "AI only" what needs a loaded model. Problems and Projects have the same filters for their own lists.
 
@@ -65,7 +67,7 @@ Work on servera's console, then use Check my work; some tasks want a restart fir
 
 ## Questions
 Words: question questions quiz test review practice revise topic multiple choice recall
-Problems has a Questions tab (networking drills with typed answers are one of its topics): short multiple-choice questions, chosen from your past problems, mistakes, hints and
+Problems has a Questions tab (networking drills with typed answers are under Operations, Network): short multiple-choice questions, chosen from your past problems, mistakes, hints and
 weaker skills; each has a hint, which halves what a right answer adds. A switch there lets a loaded model add questions now and then, at most as often as you choose beside it (every 5 minutes to once a day). Questions you get right come back after longer and longer gaps, missed ones right away, and Today shows how many are due. Without any history, general questions take turns. Pick a topic or From your history. Scores are out of everything there is to do in the app, so 100 overall means all of it is done, and each skill can
 reach only its own share; a question is one
 point, and a problem, project or investigation five per difficulty level. Every
@@ -118,7 +120,7 @@ questions and submit. Answers are compared with what really happened, not judged
 
 ## The SOC alert queue
 Words: soc alert alerts queue shift triage analyst escalate close false positive alarm timeline incident report
-The SOC and NOC tab has the alert queue, and Network operations: a shift keeping a company's network working, or a change night making one planned switch change that can be rolled back. A shift puts alerts from several simulated companies in one queue. Search each
+Under Operations, Security has the alert queue, investigations, rule tuning and security engineering, and Network has the network desk (NOC), the network builder, routers and networking drills. The network desk has a shift keeping a company's network working, or a change night making one planned switch change that can be rolled back. A shift puts alerts from several simulated companies in one queue. Search each
 company's logs, then Escalate or Close as false alarm, with a reason. Open a record and choose Add to the timeline.
 An escalated alert opens a short incident report. Submit the shift once every alert is decided; closing a real threat
 means it is not solved.

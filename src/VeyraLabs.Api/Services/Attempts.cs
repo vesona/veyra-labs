@@ -66,6 +66,8 @@ public sealed record AttemptView(string Id, string ExerciseId, string Title, int
     AttemptEvent[] Events, SkillChange[] SkillChanges, bool Boxed, bool Investigation = false)
 {
     public ProjectBrief? Project { get; init; }
+    /// <summary>The operating system its problem belongs to. Nothing for an investigation or a shift, which are under Operations.</summary>
+    public string? Os { get; init; }
     /// <summary>The write-up is a note on the ticket.</summary>
     public bool TicketNote { get; init; }
     public bool WritingOptional { get; init; }

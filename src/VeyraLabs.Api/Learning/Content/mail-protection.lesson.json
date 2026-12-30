@@ -1,6 +1,7 @@
 {
   "id": "mail-protection",
   "order": 87,
+  "operations": true,
   "title": "Mail that proves who sent it",
   "skill": "email-security",
   "difficulty": 3,

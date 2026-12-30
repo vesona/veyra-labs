@@ -5,6 +5,8 @@ import CopyButton from '../components/CopyButton'
 import { formatted } from '../components/Debrief'
 import Demo from '../components/Demos'
 import Figure from '../components/Figures'
+import { Port } from '../components/Ports'
+import Sheet from '../components/Sheet'
 import { Alert, Button, Difficulty, Loading, Page, Section, cn } from '../components/ui'
 import { post, skillName, useApi } from '../lib/api'
 import { askPartner } from '../lib/labContext'
@@ -115,10 +117,16 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
   )
 }
 
+type Practice = LessonView['practice'][number]
+const kindOf = (p: Practice) => p.investigation ? 'Investigation' : p.project ? 'Project' : 'Problem'
+const practiceTo = (p: Practice) => p.investigation ? `/soc?view=investigations#${p.id}` : p.project ? `/projects#${p.id}` : `/problems?start=${p.id}`
+
 function Lesson({ id }: { id: string }) {
   const { data: lesson, error, reload } = useApi<LessonView>(`/api/lessons/${id}`)
   const [go, setGo] = useState(0)
   if (!lesson) return <Loading error={error} />
+  // The first one still to do is put forward; the rest are listed under it.
+  const first = lesson.practice.find((p) => !p.solved)
   // A task on a simulated server has a terminal that anybody can open while reading.
   const tryIn = lesson.practice.find((p) => p.id.startsWith('rhcsa-'))
 
@@ -154,11 +162,23 @@ function Lesson({ id }: { id: string }) {
       </Section>
 
       <Section id="practice" title={lesson.practice.length ? 'Now do it' : 'What next'} aside={lesson.practice.length ? 'Where this shows up for real' : undefined}>
+        {first && (
+          <Sheet tight port="off" className="mb-5">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <div className="min-w-0 flex-1 basis-60">
+                <p className="text-sm text-muted">{kindOf(first)}</p>
+                <p className="font-serif text-xl leading-snug font-semibold">{first.title}</p>
+              </div>
+              <Button asChild><Link to={practiceTo(first)}>Start it</Link></Button>
+            </div>
+          </Sheet>
+        )}
         <ul>
-          {lesson.practice.map((p) => (
-            <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0">
-              <Link to={p.investigation ? `/soc?view=investigations#${p.id}` : p.project ? `/projects#${p.id}` : `/problems?start=${p.id}`} className="link">{p.title}</Link>
-              <span className="text-sm text-muted">{p.investigation ? 'Investigation' : p.project ? 'Project' : 'Problem'}{p.solved && ' · solved'}</span>
+          {lesson.practice.filter((p) => p !== first).map((p) => (
+            <li key={p.id} className="grid grid-cols-[1.125rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-2">
+              <Port state={p.solved ? 'on' : 'off'} className="translate-y-0.5" />
+              <Link to={practiceTo(p)} className="link justify-self-start">{p.title}</Link>
+              <span className="text-sm text-muted">{kindOf(p)}{p.solved && ' · solved'}</span>
             </li>
           ))}
         </ul>

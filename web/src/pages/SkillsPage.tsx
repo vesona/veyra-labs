@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
 import { Hint } from '../components/disclosure'
 import SectionTabs from '../components/SectionTabs'
+import { PortCount } from '../components/Ports'
 import { AiSummary, QuestionCounts } from '../components/SkillSummaries'
 import { Loading, Mastery, Page, Section, band } from '../components/ui'
 import { skillName, useApi, when, type Dashboard, type Skill } from '../lib/api'
+import { practiceLink } from '../lib/practice'
 import { usePrefs } from '../lib/prefs'
 
 function SkillList({ skills }: { skills: Skill[] }) {
@@ -19,12 +21,17 @@ function SkillList({ skills }: { skills: Skill[] }) {
           <p className="mt-2 text-sm text-muted">
             {[
               s.lessons > 0 && `${s.read} of ${s.lessons} lessons completed`,
-              s.work > 0 && `${s.solved} of ${s.work} problems, projects and investigations solved`,
               s.bank > 0 && `${s.known} of ${s.bank} questions known`,
               s.hints > 0 && `${s.hints} ${s.hints === 1 ? 'hint' : 'hints'} used`,
               s.lastPracticed && `last ${when(s.lastPracticed)}`,
             ].filter(Boolean).join(' · ')}
           </p>
+          {s.work > 0 && (
+            <div className="mt-3">
+              <PortCount done={s.solved} total={s.work} />
+              <p className="mt-1.5 flex flex-wrap gap-x-4 text-sm text-muted"><span>{s.solved} of {s.work} problems, projects and investigations solved</span><Link to={practiceLink(s.skill)} className="link">Practice this</Link></p>
+            </div>
+          )}
         </li>
       ))}
     </ul>

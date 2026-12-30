@@ -111,7 +111,8 @@ test('a full shift timeline says so, instead of dropping what is added', async (
 test('a project: start it and see what is left to build', async ({ page }) => {
   await page.goto('/projects')
   // A project with a server behind it: PowerShell tasks have no terminal.
-  await page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Is the service up?' }) }).getByRole('button', { name: 'Start project' }).click()
+  await page.getByRole('button', { name: /^Is the service up\?/ }).click()
+  await page.getByRole('article', { name: 'Is the service up?' }).getByRole('button', { name: 'Start project' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Start project' }).click()
   await page.waitForURL(/\/attempts\//)
   await expect(page.getByText('Connected', { exact: true })).toBeVisible()

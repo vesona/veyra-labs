@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { difficultyName, type Exercise } from '../lib/api'
 import { cn } from './ui'
 
@@ -67,5 +67,20 @@ export function PatchPanel({ problems, number, current, choose, className }: {
         {named ? <><b className="text-ink">{named.title}</b> · {portWord[stateOf(named)]}</> : `${solved} of ${order.length} solved`}
       </p>
     </div>
+  )
+}
+
+/** Work that is only counted, as a row of ports with the finished ones lit. The numbers are said in words beside it. */
+export const PortCount = ({ done, total, className }: { done: number; total: number; className?: string }) => (
+  <div aria-hidden className={cn('flex flex-wrap gap-1.5', className)}>{Array.from({ length: total }, (_, i) => <Port key={i} state={i < done ? 'on' : 'off'} size={12} />)}</div>
+)
+
+/** One stop on a run of cable down the margin: its port, what stands beside it, and the cable on to the next. */
+export function RunStop({ state, last, children }: { state: PortState; last?: boolean; children: ReactNode }) {
+  return (
+    <li className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-4">
+      <span aria-hidden className="flex flex-col items-center pt-1"><Port state={state} size={18} />{!last && <span className="lead" data-on={state === 'on'} />}</span>
+      <div className={cn('min-w-0', !last && 'pb-5')}>{children}</div>
+    </li>
   )
 }

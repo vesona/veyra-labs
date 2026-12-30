@@ -1,5 +1,3 @@
-import { Check } from 'lucide-react'
-import { useSyncExternalStore } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { carried } from '../lib/morph'
 import { useRemembered } from '../lib/remember'
@@ -7,16 +5,10 @@ import { difficultyName, skillName, useApi, type Dashboard, type Exercise } from
 import type { LessonList, LessonSummary } from '../lib/lessons'
 import { NeedsLabel } from './Needs'
 import MoreDelete from './MoreDelete'
-import { PatchPanel, Port, stateOf } from './Ports'
+import ListAndSheet, { RowStatus, useWide, type Row } from './ListAndSheet'
+import { PatchPanel, stateOf } from './Ports'
 import Sheet from './Sheet'
-import { Block, Button, Difficulty, cn } from './ui'
-
-const wide = '(min-width: 1024px)'
-const useWide = () => useSyncExternalStore((changed) => {
-  const query = window.matchMedia(wide)
-  query.addEventListener('change', changed)
-  return () => query.removeEventListener('change', changed)
-}, () => window.matchMedia(wide).matches)
+import { Block, Button, Difficulty } from './ui'
 
 /** One or two unsolved tickets to take next, each with why. */
 function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dashboard) {
@@ -52,10 +44,7 @@ function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dash
   return [...found.values()]
 }
 
-/**
- * The tickets as short rows, with one of them open beside the list (under its row on a narrow screen), so that
- * hundreds can be looked through and the request itself is read before it is taken.
- */
+/** The tickets of one system: what to take next first, then all of them by difficulty. */
 export default function TicketList({ all, groups, number, suggest, take, remove }: {
   all: Exercise[]; groups: { title: string; entries: Exercise[] }[]
   /** A problem keeps its number however the list is filtered. */
@@ -87,28 +76,15 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
   }
 
   const mixed = all.some((e) => e.needs) && all.some((e) => !e.needs)
-  const row = (exercise: Exercise, detail: string) => {
-    const open = exercise.id === selected?.id
-    return (
-      <li key={exercise.id} id={`row-${exercise.id}`} className="[content-visibility:auto] [contain-intrinsic-size:auto_3.75rem]">
-        <button type="button" aria-expanded={beside ? undefined : open} aria-current={open || undefined} onClick={() => choose(exercise.id)}
-          className={cn('grid w-full cursor-pointer grid-cols-[1.125rem_minmax(0,1fr)_auto] items-baseline gap-x-3 rounded-[3px] px-3 py-2.5 text-left',
-            open ? 'bg-surface shadow-[inset_3px_0_0_var(--accent)]' : 'hover:bg-sunk')}>
-          <Port state={stateOf(exercise)} className="translate-y-0.5" />
-          <span>
-            <span className="block font-serif leading-snug font-semibold">{exercise.title}</span>
-            <span className="block text-sm text-muted"><span className="tabular-nums">No. {number(exercise)}</span> · {detail}</span>
-            {/* Said on the row only where some of the list can do without. */}
-            {mixed && <NeedsLabel needs={exercise.needs} className="mt-1" />}
-          </span>
-          <span className="text-sm text-muted">
-            {exercise.openAttemptId ? <span className="font-semibold text-warn">In progress</span> : exercise.solved ? <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Solved</span> : exercise.attempts ? 'Tried' : ''}
-          </span>
-        </button>
-        {!beside && open && <Ticket exercise={exercise} take={take} remove={remove} />}
-      </li>
-    )
-  }
+  const row = (exercise: Exercise, detail: string): Row => ({
+    id: exercise.id, state: stateOf(exercise), title: exercise.title,
+    detail: <>
+      <span className="tabular-nums">No. {number(exercise)}</span> · {detail}
+      {/* Said on the row only where some of the list can do without. */}
+      {mixed && exercise.needs && <span className="block pt-1"><NeedsLabel needs={exercise.needs} /></span>}
+    </>,
+    status: <RowStatus open={!!exercise.openAttemptId} done={exercise.solved && 'Solved'} tried={exercise.attempts > 0} />,
+  })
 
   // From the panel the list is brought along, so the row and its neighbours are seen too.
   const plugged = (exercise: Exercise) => {
@@ -117,32 +93,20 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
   }
 
   return (
-    <div className="grid gap-x-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-      <div className="min-w-0 space-y-8">
-        {next.length > 0 && (
-          <Block title="Suggested next">
-            <ol>{next.map(({ exercise, why }) => row(exercise, why))}</ol>
-          </Block>
-        )}
-        {rest.map(({ title, entries, listed }) => (
-          <Block key={title} title={title} aside={<span className="text-sm text-muted">{entries.filter((e) => e.solved).length} of {entries.length} solved</span>}>
-            <ol>{listed.map((exercise) => row(exercise, `${exercise.category}${exercise.custom ? ' · made by you' : ''}`))}</ol>
-          </Block>
-        ))}
-      </div>
-      {beside && selected && (
-        <div className="min-w-0">
-          <div className="sticky top-4 max-h-[calc(100vh-2rem)] space-y-8 overflow-y-auto" data-lenis-prevent>
-            <Ticket key={selected.id} exercise={selected} take={take} remove={remove} heading />
-            {shown.length > 1 && (
-              <Block title="All of them" label="Panel">
-                <PatchPanel problems={shown} number={number} current={selected.id} choose={plugged} />
-              </Block>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+    <ListAndSheet selected={selected?.id} choose={choose}
+      groups={[
+        ...next.length ? [{ title: 'Suggested next', rows: next.map(({ exercise, why }) => row(exercise, why)) }] : [],
+        ...rest.map(({ title, entries, listed }) => ({
+          title, aside: `${entries.filter((e) => e.solved).length} of ${entries.length} solved`,
+          rows: listed.map((e) => row(e, `${e.category}${e.custom ? ' · made by you' : ''}`)),
+        })),
+      ]}
+      sheet={(id, titled) => <Ticket key={id} exercise={shown.find((e) => e.id === id)!} take={take} remove={remove} heading={titled} />}
+      below={shown.length > 1 && (
+        <Block title="All of them" label="Panel">
+          <PatchPanel problems={shown} number={number} current={selected?.id} choose={plugged} />
+        </Block>
+      )} />
   )
 }
 

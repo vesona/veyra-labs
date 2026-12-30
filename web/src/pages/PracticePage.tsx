@@ -2,6 +2,8 @@ import { ArrowRight, Check } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { NeedsLabel, NeedsSelect, meets, type NeedsFilter } from '../components/Needs'
+import { Port } from '../components/Ports'
+import Sheet from '../components/Sheet'
 import { Block, Button, Difficulty, Loading, Page, SearchField, cn } from '../components/ui'
 import { hasWords } from '../components/ListFilter'
 import { difficultyName } from '../lib/api'
@@ -26,6 +28,7 @@ const fromName: Record<string, string> = {
 
 /** How many of a group are shown before the rest is asked for. */
 const SHOWN = 6
+const portOf = { new: 'off', begun: 'open', done: 'on' } as const
 const begunFirst = { begun: 0, new: 1, done: 2 }
 
 export default function PracticePage() {
@@ -137,7 +140,8 @@ const about = (item: PracticeItem) => [item.where ?? fromName[item.from], item.o
 function Start({ item }: { item: PracticeItem }) {
   const open = useOpenItem()
   return (
-    <section aria-label="Start here" className="border-l-3 border-accent bg-surface px-5 py-4">
+    <section aria-label="Start here">
+    <Sheet tight port={item.state === 'begun' ? 'open' : 'off'}>
       <p className="label text-accent">{item.state === 'begun' ? 'Carry on with' : 'A good one to do now'}</p>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1 basis-60">
@@ -146,6 +150,7 @@ function Start({ item }: { item: PracticeItem }) {
         </div>
         <Button onClick={() => void open(item)}>{item.state === 'begun' ? 'Continue' : 'Start'} <ArrowRight size={16} aria-hidden /></Button>
       </div>
+    </Sheet>
     </section>
   )
 }
@@ -162,12 +167,13 @@ function Group({ kind, items, whole }: { kind: (typeof KINDS)[number]; items: Pr
       <ul>
         {shown.map((item) => (
           <li key={`${item.from} ${item.id}`} className="[content-visibility:auto] [contain-intrinsic-size:auto_3.5rem]">
-            <a href={item.to} onClick={(e) => void open(item, e)} className="group -mx-3 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 rounded-[3px] px-3 py-2 hover:bg-sunk">
+            <a href={item.to} onClick={(e) => void open(item, e)} className="group -mx-3 grid grid-cols-[1.125rem_minmax(0,1fr)_auto] items-baseline gap-x-3 rounded-[3px] px-3 py-2 hover:bg-sunk">
+              <Port state={portOf[item.state]} className="translate-y-0.5" />
               <span className="font-serif leading-snug font-semibold group-hover:underline">{item.title}</span>
               <span className="text-sm text-muted">
                 {item.state === 'done' ? <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Done</span> : item.state === 'begun' ? <span className="font-semibold text-accent">In progress</span> : ''}
               </span>
-              <span className="col-span-2 flex flex-wrap items-center gap-x-4 text-sm text-muted">
+              <span className="col-span-2 col-start-2 flex flex-wrap items-center gap-x-4 text-sm text-muted">
                 <span>{about(item)}</span>
                 {item.kind !== 'drill' && <Difficulty level={item.difficulty} />}
                 <NeedsLabel needs={item.needs} />

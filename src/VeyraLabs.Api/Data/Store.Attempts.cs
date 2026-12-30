@@ -51,6 +51,14 @@ public sealed partial class Store
         "INSERT INTO events(attempt_id, at, action, result, failed) VALUES($a,$t,$n,$r,$f)",
         ("$a", attemptId), ("$t", Text(at ?? DateTimeOffset.UtcNow)), ("$n", action), ("$r", result), ("$f", failed));
 
+    public void ForgetEventText(string attemptId, string action)
+    {
+        // SQLite leaves what it replaced in the file, and in the log beside it. The words must be gone from both.
+        Execute("PRAGMA secure_delete=ON; UPDATE events SET result='' WHERE attempt_id=$a AND action=$n",
+            ("$a", attemptId), ("$n", action));
+        Execute("PRAGMA wal_checkpoint(TRUNCATE)");
+    }
+
     public AttemptEvent[] Events(string attemptId) => Query("SELECT at, action, result, failed FROM events WHERE attempt_id=$a ORDER BY seq",
         r => new AttemptEvent(Time(r.GetString(0)), r.GetString(1), r.GetString(2), r.GetBoolean(3)), ("$a", attemptId)).ToArray();
 

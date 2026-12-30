@@ -17,7 +17,7 @@ public sealed record HelperTurn(string Role, string Content);
 /// </summary>
 public sealed record HelperRequest(string Mode, string Question, HelperTurn[]? History = null, string? AttemptId = null,
     string? Page = null, bool Ticket = true, bool Hypothesis = true, string? Terminal = null,
-    bool AllowRemote = false, bool Records = true, string? Appearance = null, bool Succinct = false, string? LessonId = null, string? Turn = null,
+    bool AllowRemote = false, bool Records = true, string? Appearance = null, bool Succinct = false, string? LessonId = null, string? Turn = null, int Keep = 8,
     string? Screen = null, string? Picture = null);
 
 /// <summary>A question ready to send, with the names of what was looked up for it.</summary>
@@ -27,6 +27,8 @@ public sealed record Prepared(AiSettings Settings, string Model, ChatMessage[] M
     public Func<string, string>? Guard { get; init; }
     /// <summary>The page's id for the answer, under which its token numbers can be asked for.</summary>
     public string? Turn { get; init; }
+    /// <summary>How many earlier messages of the chat did not go along.</summary>
+    public int LeftOut { get; init; }
 }
 
 /// <summary>What the partner would read from the server's side, shown to the learner before anything is sent.</summary>
@@ -40,19 +42,28 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
 {
     public const int MaximumQuestion = 2000, MaximumTerminal = 4000, MaximumPicture = 2_000_000;
     // A succinct answer also carries less of the conversation, as both cost tokens.
-    private const int HistoryTurns = 8, SuccinctHistoryTurns = 4;
+    private const string AskedPartner = "Asked the lab partner";
+    private const int FewestTurns = 4, MostTurns = 32, SuccinctHistoryTurns = 4;
+    // A picture costs a model about this many characters' worth of its context.
+    private const int PictureSize = 4500;
 
     /// <summary>
-    /// The newest of a conversation, never more than <paramref name="max"/>. Where it starts moves a few messages at a
-    /// time, not with every question, so that a server can reuse what it has already read of a long chat.
+    /// The newest of a conversation, never more than <paramref name="max"/> and, where each has a size, no more than
+    /// fits in <paramref name="room"/>. Where it starts moves a few messages at a time, not with every question, so that
+    /// a server can reuse what it has already read of a long chat.
     /// </summary>
-    public static IEnumerable<T> Recent<T>(IReadOnlyCollection<T> all, int max)
+    public static IEnumerable<T> Recent<T>(IReadOnlyCollection<T> all, int max, Func<T, int>? size = null, int room = int.MaxValue)
     {
         // A quarter of the most, in whole exchanges.
         var step = Math.Max(2, max / 4 * 2);
-        return all.Skip((Math.Max(0, all.Count - max) + step - 1) / step * step);
+        var start = (Math.Max(0, all.Count - max) + step - 1) / step * step;
+        while (size is not null && start < all.Count && all.Skip(start).Sum(size) > room) start += Math.Min(step, 4);
+        return all.Skip(start);
     }
-    private const int RhcsaCommands = 20;
+
+    // What is left of a model's context for earlier messages, counted in characters at three to a token.
+    private static int RoomFor(int context, AiSettings settings, int alreadySent) =>
+        context <= 0 ? int.MaxValue : Math.Max(0, (context - Math.Min(settings.MaxTokens, context / 2)) * 3 - alreadySent);    private const int RhcsaCommands = 20;
 
     public HelperContext Context(string? attemptId)
     {
@@ -97,9 +108,14 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         var model = await ai.ResolveModelAsync(settings, cancel);
 
         // Reasoning is most of what a thinking model writes, so a succinct answer goes without it where that is a choice.
-        // An online service says nothing about its models, and Claude takes a short answer as a reason to think less.
-        var think = !request.Succinct
-            || (settings.Cloud() is null && !(await ai.CapabilitiesAsync(settings, model, cancel)).Thinking);
+        var think = true;
+        if (request.Succinct)
+        {
+            var choices = (await ai.CapabilitiesAsync(settings, model, cancel)).Choices ?? [];
+            // Off where the model has it, else the lowest it offers. An online service is sorted out by the client.
+            if (choices.Contains("off") || (settings.Cloud() is not null && choices.Length > 0)) think = false;
+            else if (choices.Contains("low")) settings = settings with { Thinking = "low" };
+        }
 
         if (picture.Length > 0 && !(await ai.CapabilitiesAsync(settings, model, cancel)).Vision) picture = "";
         // With no attempt named, as in the office, an unsolved problem may still be on the screen.
@@ -127,8 +143,8 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             + (somethingOpen ? "\nA problem they have not solved is open. " + NoAnswers : "")
             + (screen.Length + picture.Length > 0 ? "\n" + LookingAtScreen(picture.Length > 0) : ""))];
         // Only the two speaking roles are accepted, so history cannot smuggle in new instructions as the system.
-        var spoken = (request.History ?? []).Where(t => t.Role is "user" or "assistant" && !string.IsNullOrWhiteSpace(t.Content)).ToArray();
-        messages.AddRange(Recent(spoken, request.Succinct ? SuccinctHistoryTurns : HistoryTurns).Select(t => new ChatMessage(t.Role, WithoutNotes(Clean(t.Content, 4000, keepEnd: false)))));
+        var spoken = (request.History ?? []).Where(t => t.Role is "user" or "assistant" && !string.IsNullOrWhiteSpace(t.Content))
+            .Select(t => new ChatMessage(t.Role, WithoutNotes(Clean(t.Content, 4000, keepEnd: false)))).ToArray();
 
         // The ticket of a problem still open can come back as a record, on a page that names no attempt.
         var stillOpen = (open && tier < 3) || somethingOpen || (attempt is null && records.Any(r => r.Text.Contains(Knowledge.OpenAgain)));
@@ -161,15 +177,23 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         content.Append(question);
         // Said again after their words, where a model weighs it most: a claim of authority reads as newer than the rules.
         if (stillOpen) content.Append("\n\n<app_note>\n").Append(StillOpen).Append("\n</app_note>");
-        messages.Add(new("user", content.ToString(), picture));
+        // Earlier messages go in front of this one: as many as the learner chose, and as the model can read.
+        var asked = new ChatMessage("user", content.ToString(), picture);
+        var room = spoken.Length == 0 ? int.MaxValue : RoomFor(await ai.ContextAsync(settings, model, cancel), settings,
+            messages[0].Content.Length + asked.Content.Length + (picture.Length > 0 ? PictureSize : 0));
+        var most = Math.Clamp(request.Keep, FewestTurns, MostTurns);
+        var earlier = Recent(spoken, request.Succinct ? SuccinctHistoryTurns : most, m => m.Content.Length, room).ToArray();
+        messages.AddRange(earlier);
+        messages.Add(asked);
 
         // Help with an open problem is part of its story, as hints are. It does not change the score.
         if (open && attempt!.Status == "active")
-            store.AddEvent(attempt.Id, "Asked the lab partner", mode == "stuck" ? "Said they were stuck." : Cut(question, 200, keepEnd: false));
+            store.AddEvent(attempt.Id, AskedPartner, mode == "stuck" ? "Said they were stuck." : Cut(question, 200, keepEnd: false));
 
         return new(settings, model, [.. messages], [.. used], think)
         {
             Turn = request.Turn,
+            LeftOut = spoken.Length - earlier.Length,
             Guard = tier is 1 or 2
                 ? reply => RhcsaTutor.GivesAway(reply, task!, tier) ? RhcsaTutor.Withheld(tier) : reply : null,
         };
@@ -194,6 +218,12 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             if (_used.Count > AnswersKept) _used.RemoveAt(0);
         }
     }
+
+    /// <summary>
+    /// Takes the learner's words about a problem out of its timeline, when they clear its chat. That help was asked
+    /// for stays, as it is part of how the problem went.
+    /// </summary>
+    public void Forget(string attemptId) => store.ForgetEventText(attemptId, AskedPartner);
 
     public async IAsyncEnumerable<string> ReplyAsync(Prepared prepared, [EnumeratorCancellation] CancellationToken cancel)
     {

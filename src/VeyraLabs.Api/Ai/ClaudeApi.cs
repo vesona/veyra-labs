@@ -21,11 +21,11 @@ public sealed partial class AiClient
     private static bool IsClaude(AiSettings settings) => settings.Cloud() is { OwnApi: true };
 
     /// <summary>
-    /// How hard Claude thinks: as the learner chose, and less for a short answer. Quick sorting jobs always get the least.
+    /// How hard Claude thinks: as the learner chose, or medium, which is Claude's own default. A short answer and a
+    /// quick sorting job get the least.
     /// </summary>
     private static string Effort(AiSettings settings, bool think) =>
-        settings.MaxTokens < QuickJob ? "low" : think ? settings.ThinkingLevel()
-        : settings.ThinkingLevel() == "high" ? "medium" : "low";
+        settings.MaxTokens < QuickJob || !think ? "low" : settings.ThinkingChoice() is "low" or "high" ? settings.ThinkingChoice() : "medium";
 
     // Models from before effort existed refuse the field.
     private static bool TakesEffort(string model) =>

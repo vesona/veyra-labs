@@ -74,17 +74,17 @@ public sealed class TokenTests
     }
 
     [Theory]
-    [InlineData("medium", true, 2000, "medium")]
-    [InlineData("medium", false, 2000, "low")]
+    [InlineData("default", true, 2000, "medium")]
+    [InlineData("default", false, 2000, "low")]
     [InlineData("high", true, 2000, "high")]
-    [InlineData("high", false, 2000, "medium")]
+    [InlineData("high", false, 2000, "low")]
     [InlineData("low", true, 2000, "low")]
     [InlineData("high", true, 400, "low")]
-    [InlineData("nonsense", true, 2000, "medium")]
+    [InlineData("off", true, 2000, "medium")]
     public async Task Claude_thinks_as_hard_as_the_learner_chose(string chosen, bool think, int longest, string sent)
     {
         var stand = new Stand((200, "data: {\"type\":\"message_stop\"}\n\n"));
-        await Stream(new AiClient(stand), Claude with { Effort = chosen, MaxTokens = longest }, think);
+        await Stream(new AiClient(stand), Claude with { Thinking = chosen, MaxTokens = longest }, think);
         Assert.Equal(sent, Assert.Single(stand.Sent)["output_config"]!["effort"]!.GetValue<string>());
     }
 
@@ -108,7 +108,7 @@ public sealed class TokenTests
     public async Task The_page_gets_the_numbers_of_its_own_answer_and_the_total()
     {
         var stand = new Stand((200, Words + "data: {\"choices\":[],\"usage\":{\"prompt_tokens\":70,\"completion_tokens\":5}}\n\ndata: [DONE]\n\n"));
-        var model = new FakeModels(stand);
+        var model = new Lists("""{"data":[{"id":"m"}]}""", stand);
         using var app = new AppFactory();
         var http = app.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<HttpMessageHandler>(model)))
             .CreateClient(new() { BaseAddress = new Uri("http://localhost") });
@@ -122,18 +122,93 @@ public sealed class TokenTests
         Assert.Null(JsonNode.Parse(await http.GetStringAsync("/api/ai/usage?turn=another"))!["turn"]);
 
         // The choice is a setting like the others, and saving the server's own form keeps it.
-        var changed = await http.PostAsJsonAsync("/api/settings/apply", new { changes = new { aiEffort = "high" } });
+        var changed = await http.PostAsJsonAsync("/api/settings/apply", new { changes = new { aiThinking = "high" } });
         Assert.True(changed.IsSuccessStatusCode, await changed.Content.ReadAsStringAsync());
         await http.PutAsJsonAsync("/api/ai/settings", new { endpoint = "http://localhost:1234/v1", model = "m", temperature = 0.2, maxTokens = 2000, timeoutSeconds = 30 });
-        Assert.Equal("high", JsonNode.Parse(await http.GetStringAsync("/api/ai/settings"))!["effort"]!.GetValue<string>());
+        Assert.Equal("high", JsonNode.Parse(await http.GetStringAsync("/api/ai/settings"))!["thinking"]!.GetValue<string>());
     }
 
-    // Lists one model, and leaves everything else to the stand-in.
-    private sealed class FakeModels(HttpMessageHandler next) : DelegatingHandler(next)
+    [Theory]
+    [InlineData("off", """{"models":[{"key":"m","type":"llm","capabilities":{"reasoning":{"allowed_options":["off","on"]}}}]}""", "none")]
+    [InlineData("high", """{"models":[{"key":"m","type":"llm","capabilities":{"reasoning":{"allowed_options":["off","low","medium","high"]}}}]}""", "high")]
+    [InlineData("high", """{"models":[{"key":"m","type":"llm","capabilities":{"reasoning":{"allowed_options":["off","on"]}}}]}""", null)]
+    [InlineData("low", """{"data":[{"id":"m","reasoning":{"supported_efforts":["xhigh","high","low","none"],"default_effort":"high"}}]}""", "low")]
+    [InlineData("medium", """{"data":[{"id":"m","reasoning":{"supported_efforts":["xhigh","high","low","none"]}}]}""", null)]
+    [InlineData("off", """{"data":[{"id":"m","reasoning":{"supported_efforts":["xhigh","high","low","none"]}}]}""", "none")]
+    [InlineData("off", """{"data":[{"id":"m"}]}""", null)]
+    [InlineData("default", """{"data":[{"id":"m","reasoning":{"supported_efforts":["high","low","none"]}}]}""", null)]
+    public async Task A_local_model_is_asked_only_for_what_it_offers(string chosen, string models, string? sent)
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel) =>
-            request.RequestUri!.AbsolutePath == "/v1/models"
-                ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"data":[{"id":"m"}]}""") })
-                : base.SendAsync(request, cancel);
+        var stand = new Stand((200, Words + "data: [DONE]\n\n"));
+        await Stream(new AiClient(new Lists(models, stand)), Local with { Thinking = chosen });
+        Assert.Equal(sent, Assert.Single(stand.Sent)["reasoning_effort"]?.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("https://api.openai.com/v1", "gpt-5.5", "low,medium,high")]
+    [InlineData("https://api.openai.com/v1", "gpt-4.1", "")]
+    [InlineData("https://generativelanguage.googleapis.com/v1beta/openai", "models/gemini-2.5-flash", "off,low,medium,high")]
+    [InlineData("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-4-carbon", "low,medium,high")]
+    [InlineData("https://api.anthropic.com/v1", "claude-opus-5-6", "low,medium,high")]
+    [InlineData("https://api.anthropic.com/v1", "claude-haiku-4-5", "")]
+    public async Task An_online_model_offers_what_its_service_documents(string at, string model, string choices)
+    {
+        var can = await new AiClient(new Stand((200, ""))).CapabilitiesAsync(new(at, model), model, default);
+        Assert.Equal(choices, string.Join(',', can.Choices!));
+    }
+
+    [Fact]
+    public async Task A_model_that_refuses_the_choice_still_answers()
+    {
+        var stand = new Stand((400, "{}"), (200, Words + "data: [DONE]\n\n"));
+        var cloud = new AiSettings("https://api.openai.com/v1", "gpt-5.5", ApiKey: "k", Thinking: "high");
+        await Stream(new AiClient(stand), cloud);
+        Assert.Equal("high", stand.Sent[0]["reasoning_effort"]!.GetValue<string>());
+        Assert.Null(stand.Sent[1]["reasoning_effort"]);
+    }
+
+    [Fact]
+    public void A_small_model_is_sent_less_of_a_chat()
+    {
+        var chat = Enumerable.Range(0, 12).Select(i => new string('x', 100)).ToArray();
+        Assert.Equal(8, Helper.Recent(chat, 8, m => m.Length).Count());
+        Assert.Equal(4, Helper.Recent(chat, 8, m => m.Length, 500).Count());
+        Assert.Empty(Helper.Recent(chat, 8, m => m.Length, 0));
+    }
+
+    [Fact]
+    public async Task Clearing_a_chat_takes_its_words_out_of_the_problem()
+    {
+        var model = new Lists("""{"data":[{"id":"m"}]}""", new Stand((200, Words + "data: [DONE]\n\n")));
+        using var app = new AppFactory();
+        var http = app.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<HttpMessageHandler>(model)))
+            .CreateClient(new() { BaseAddress = new Uri("http://localhost") });
+        var attempt = JsonNode.Parse(await (await http.PostAsJsonAsync("/api/attempts", new { exerciseId = "inventory-offline", seed = 1 })).Content.ReadAsStringAsync())!;
+        var id = attempt["id"]!.GetValue<string>();
+
+        var history = Enumerable.Range(1, 12).Select(i => new { role = i % 2 == 1 ? "user" : "assistant", content = $"turn {i}" });
+        var answer = await http.PostAsJsonAsync("/api/helper/chat", new { mode = "ask", question = "zebra question", attemptId = id, history });
+        Assert.Equal("4", answer.Headers.GetValues("X-Partner-Left-Out").Single());
+        await answer.Content.ReadAsStringAsync();
+        Assert.Contains("zebra question", await http.GetStringAsync($"/api/attempts/{id}"));
+
+        Assert.True((await http.PostAsJsonAsync("/api/helper/forget", new { attemptId = id })).IsSuccessStatusCode);
+        var after = await http.GetStringAsync($"/api/attempts/{id}");
+        Assert.DoesNotContain("zebra question", after);
+        Assert.Contains("Asked the lab partner", after);
+    }
+
+    // A server with this model list, and no other way of describing its models.
+    private sealed class Lists(string models, HttpMessageHandler next) : DelegatingHandler(next)
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            var studio = models.StartsWith("{\"models\"", StringComparison.Ordinal);
+            if (request.Method != HttpMethod.Get) return base.SendAsync(request, cancel);
+            return Task.FromResult(path == (studio ? "/api/v1/models" : "/v1/models")
+                ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(models) }
+                : new HttpResponseMessage(HttpStatusCode.NotFound));
+        }
     }
 }

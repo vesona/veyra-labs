@@ -157,6 +157,8 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
         if (think && capabilities.Thinking) roomy = await ForThinkingAsync(roomy, model, messages, cancel);
         JsonDocument answered;
         var gaveUpThinking = false;
+        // “Think first”, ticked here, counts for more than Off in Settings.
+        if (request.Think && roomy.ThinkingChoice() == "off") roomy = roomy with { Thinking = "default" };
         try { answered = await ai.CompleteJsonAsync(roomy, model, messages, "exercise_turn", Schema, cancel, think); }
         // A small model can go round in circles until the limit, and more room does not help it. Without thinking it
         // answers in seconds, so ask again that way.

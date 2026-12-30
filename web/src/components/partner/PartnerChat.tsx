@@ -122,7 +122,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       const response = await reach('/api/helper/chat', {
         method: 'POST', signal: abort.signal, headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mode: mode === 'screen' ? 'ask' : mode, screen: sent?.text, picture: sent?.picture || undefined, question, attemptId, lessonId, page, terminal: lines, ticket: include.ticket, hypothesis: include.hypothesis, records, succinct: prefs.aiSuccinct,
+          mode: mode === 'screen' ? 'ask' : mode, screen: sent?.text, picture: sent?.picture || undefined, question, attemptId, lessonId, page, terminal: lines, ticket: include.ticket, hypothesis: include.hypothesis, records, succinct: prefs.aiSuccinct, keep: prefs.aiHistory,
           appearance: `theme ${prefs.theme}, accent ${prefs.accent}, text size ${prefs.textSize}, pointer ${prefs.pointer}, scrolling ${prefs.scrolling}, motion ${prefs.reduceMotion ? 'reduced' : 'full'}`,
           allowRemote: remote && screenAllowed,
           history: earlier.map((m) => ({ role: m.role, content: m.text })),
@@ -130,7 +130,8 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
         }),
       })
       const used = decodeURIComponent(response.headers.get('X-Partner-Used') ?? '').split('\n').filter(Boolean)
-      update(thread, (list) => list.map((m) => (m.id === reply ? { ...m, used } : m)))
+      const leftOut = Number(response.headers.get('X-Partner-Left-Out') ?? 0)
+      update(thread, (list) => list.map((m) => (m.id === reply ? { ...m, used, leftOut } : m)))
       for await (const piece of words(response)) {
         answer += piece
         const text = answer
@@ -148,10 +149,18 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       // A stopped answer is left to the count in Settings: its numbers may not have arrived yet.
       if (!abort.signal.aborted) {
         void request<{ turn: Usage | null }>(`/api/ai/usage?turn=${reply}`)
-          .then(({ turn: used }) => used && count(thread, used), () => {})
+          .then(({ turn: used }) => used && count(thread, reply, used), () => {})
       }
       refresh()
     }
+  }
+
+  // Clear takes the chat away here, and the words typed about a problem out of its timeline.
+  const forget = async () => {
+    setFailure('')
+    fromScreen.current = []
+    clear(key)
+    if (attemptId) await request('/api/helper/forget', 'POST', { attemptId }).catch((e: Error) => setFailure(e.message))
   }
 
   const runtime = useExternalStoreRuntime<Msg>({
@@ -280,7 +289,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
             <Button size="sm" variant="secondary" disabled={!!running || !ai.ready} onClick={() => void send('What’s on my screen?', 'screen')}>What’s on my screen?</Button>
             {needsHypothesis && <span className="text-sm text-muted">Save a hypothesis first.</span>}
             {messages.length > 0 && !running && (
-              <Button size="sm" variant="ghost" className="ml-auto px-0" onClick={() => clear(key)}>Clear</Button>
+              <Button size="sm" variant="ghost" className="ml-auto px-0" onClick={() => void forget()}>Clear</Button>
             )}
           </div>
           <div className="mb-2 flex items-center text-sm">
@@ -300,6 +309,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
             )}
           </ComposerPrimitive.Root>
           <p className="mt-1.5 text-xs text-muted">Answers come from your AI model and can be wrong.</p>
+          {!!messages.findLast((m) => m.role === 'assistant')?.leftOut && <p className="text-xs text-muted">Older messages in this chat are no longer sent to the model.</p>}
           {spent?.[key] && <p className="text-xs text-muted">{tokenLine('This chat', spent[key], spent[key].answers)}</p>}
         </div>
       </ThreadPrimitive.Root>

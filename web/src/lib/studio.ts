@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { request } from './api'
 
-export type Capabilities = { model: string; known: boolean; vision: boolean; thinking: boolean; contextLength: number }
+export type Capabilities = { model: string; known: boolean; vision: boolean; thinking: boolean; contextLength: number; choices: string[] | null; note: string }
 export type Draft = {
   title: string; ticket: string; category: string; difficulty: number; estimatedMinutes: number
   faults: string[]; rootCause: string; exerciseId: string; removed: boolean

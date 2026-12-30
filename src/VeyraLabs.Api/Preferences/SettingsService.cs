@@ -42,7 +42,7 @@ public sealed class SettingsService(Store store, Provisioner vms, Updates update
         var update = store.UpdateState();
         return SettingsRegistry.All.ToDictionary(s => s.Id, s => s.Id switch
         {
-            "aiEffort" => Element(ai.ThinkingLevel()),
+            "aiThinking" => Element(ai.ThinkingChoice()),
             "aiTemperature" => Element(ai.Temperature),
             "aiMaxTokens" => Element(ai.MaxTokens),
             "aiTimeout" => Element(ai.TimeoutSeconds),
@@ -105,7 +105,7 @@ public sealed class SettingsService(Store store, Provisioner vms, Updates update
                     Temperature = to.TryGetValue("aiTemperature", out var t) ? Math.Round(t.GetDouble(), 1) : ai.Temperature,
                     MaxTokens = Int("aiMaxTokens", ai.MaxTokens),
                     TimeoutSeconds = Int("aiTimeout", ai.TimeoutSeconds),
-                    Effort = to.TryGetValue("aiEffort", out var effort) ? effort.GetString()! : ai.Effort,
+                    Thinking = to.TryGetValue("aiThinking", out var thought) ? thought.GetString()! : ai.Thinking,
                 }).Validated());
             }
             if (Kept("idle"))

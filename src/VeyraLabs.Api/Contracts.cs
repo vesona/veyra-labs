@@ -32,9 +32,10 @@ public sealed record LabState(string Id, string Name, bool Running, bool Baselin
 public sealed record GuestAddress(string Address);
 public sealed record AiStatus(bool Connected, string Message);
 public sealed record AiRequest(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, string? ApiKey = null, string? Server = null,
-    bool Confirmed = false, string? Effort = null);
+    bool Confirmed = false, string? Thinking = null);
 public sealed record AiView(string Endpoint, string Model, double Temperature, int MaxTokens, int TimeoutSeconds, bool HasApiKey, string Server, AiChoice[] Servers,
-    Ai.CloudProvider[] Providers, bool KeysEncrypted, string Effort);
+    Ai.CloudProvider[] Providers, bool KeysEncrypted, string Thinking);
+public sealed record ForgetChat(string AttemptId);
 /// <summary>The tokens of one lab partner answer, when asked for by its id, and of everything since the app started.</summary>
 public sealed record AiUsage(Ai.TokenUsage? Turn, Ai.TokenTotal Total);
 public sealed record AiChoice(string Server, string Endpoint, bool HasApiKey);
@@ -98,6 +99,7 @@ public sealed record SystemStatus(bool VmrunFound, bool KeyExists, string KeyPat
 [JsonSerializable(typeof(AiRequest))]
 [JsonSerializable(typeof(AiView))]
 [JsonSerializable(typeof(AiUsage))]
+[JsonSerializable(typeof(ForgetChat))]
 [JsonSerializable(typeof(ServerReport))]
 [JsonSerializable(typeof(FoundServer[]))]
 [JsonSerializable(typeof(Review))]

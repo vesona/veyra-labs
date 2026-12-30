@@ -154,8 +154,11 @@ Words: partner helper assistant panel window dock float shortcut explain stuck
 
 Ctrl+J or the Lab partner button at the bottom right opens the lab partner; Esc closes it. It can be docked or dragged out as a window.
 Select text and choose Ask about this to put it in the message box, then type a question or just send it. There is also I'm stuck. The line under its title shows what it reads, with switches.
-Tick Succinct answers for shorter answers that use fewer tokens.
+Tick Short answers for shorter answers that use fewer tokens.
+A new question takes the newest messages of the chat along, 8 unless you choose otherwise in Settings, and fewer when the
+model cannot read that many. Clear removes the chat, and what you typed about a problem leaves its timeline.
 Under the box, each chat shows the tokens it has used, as the AI server reports them. Advanced settings shows the total since
-the app started, and has the choice of how hard Claude thinks.
+the app started, and has the Thinking choice. What the
+model does not offer there is greyed out.
 It can recall past attempts, such as "what was the problem I did yesterday?".
 While a problem is open it is not given the answer.

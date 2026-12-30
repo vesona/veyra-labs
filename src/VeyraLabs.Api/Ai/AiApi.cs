@@ -1,3 +1,4 @@
+using System.Globalization;
 using VeyraLabs.Api.Data;
 using static VeyraLabs.Api.Streaming;
 
@@ -37,9 +38,11 @@ public static class AiApi
             var prepared = await helper.PrepareAsync(r, context.RequestAborted);
             // What was looked up travels ahead of the answer, so the learner can see it.
             context.Response.Headers["X-Partner-Used"] = Uri.EscapeDataString(string.Join("\n", prepared.Used));
+            context.Response.Headers["X-Partner-Left-Out"] = prepared.LeftOut.ToString(CultureInfo.InvariantCulture);
             await StreamText(context, helper.ReplyAsync(prepared, context.RequestAborted));
         });
 
+        api.MapPost("/helper/forget", (ForgetChat r, Helper helper) => helper.Forget(r.AttemptId));
         api.MapGet("/ai/usage", (string? turn, Helper helper, AiClient ai) => new AiUsage(helper.Used(turn), ai.Total));
 
         api.MapGet("/machine", (LocalModels models, CancellationToken cancel) => models.ReadAsync(cancel));
@@ -53,7 +56,7 @@ public static class AiApi
     // Each choice of server keeps its own address and key, so switching back and forth loses nothing.
     private static AiSettings Merge(AiRequest r, AiSettings saved)
     {
-        var next = new AiSettings(r.Endpoint, r.Model, r.Temperature, r.MaxTokens, r.TimeoutSeconds, r.ApiKey ?? "", Effort: r.Effort ?? saved.Effort).Validated();
+        var next = new AiSettings(r.Endpoint, r.Model, r.Temperature, r.MaxTokens, r.TimeoutSeconds, r.ApiKey ?? "", Thinking: r.Thinking ?? saved.Thinking).Validated();
         var server = r.Server is "lmstudio" or "unsloth" or "basalt" or "other" or "cloud" ? r.Server : ChoiceOf(saved);
         var kept = Choices(saved);
         var at = Authority(next.Endpoint);
@@ -81,5 +84,5 @@ public static class AiApi
     private static SavedServer[] Choices(AiSettings s) =>
         [.. (s.Saved ?? []).Where(k => k.Server != ChoiceOf(s)), new SavedServer(ChoiceOf(s), s.Endpoint, s.ApiKey)];
     private static AiView Show(AiSettings s) => new(s.Endpoint, s.Model, s.Temperature, s.MaxTokens, s.TimeoutSeconds, s.ApiKey.Length > 0, ChoiceOf(s),
-        [.. Choices(s).Select(k => new AiChoice(k.Server, k.Endpoint, k.ApiKey.Length > 0))], CloudProviders.All, KeyVault.Encrypts, s.ThinkingLevel());
+        [.. Choices(s).Select(k => new AiChoice(k.Server, k.Endpoint, k.ApiKey.Length > 0))], CloudProviders.All, KeyVault.Encrypts, s.ThinkingChoice());
 }

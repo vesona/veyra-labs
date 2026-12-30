@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Proposal } from '../../lib/settings'
 
-export type Msg = { id: string; role: 'user' | 'assistant'; text: string; running?: boolean; mode?: string; used?: string[]; settings?: Proposal; wish?: string; sent?: Sent }
+export type Msg = { id: string; role: 'user' | 'assistant'; text: string; running?: boolean; mode?: string; used?: string[]; settings?: Proposal; wish?: string; sent?: Sent; leftOut?: number }
 /** What went with a question about the screen: shown under it, and never stored. */
 export type Sent = { text: string; picture: string; note: string }
 export type Include = { ticket: boolean; hypothesis: boolean; terminal: boolean; records?: boolean; succinct?: boolean }
@@ -54,13 +54,15 @@ export function put(change: Partial<State>) {
   listeners.forEach((listener) => listener())
 }
 
-// Old messages are dropped four at a time, so that where the server starts reading stays put between questions.
-const newest = (list: Msg[]) => list.slice(Math.ceil(Math.max(0, list.length - 40) / 4) * 4)
+// Old messages are dropped sixteen at a time, so that where the server starts reading stays put between questions.
+const newest = (list: Msg[]) => list.slice(Math.ceil(Math.max(0, list.length - 48) / 16) * 16)
 
 export const update = (thread: string, change: (list: Msg[]) => Msg[]) =>
   put({ threads: { ...now().threads, [thread]: newest(change(now().threads[thread] ?? [])) } })
 
-export function count(thread: string, used: Usage) {
+export function count(thread: string, reply: string, used: Usage) {
+  // A chat cleared since the question was asked stays empty.
+  if (!now().threads[thread]?.some((m) => m.id === reply)) return
   const spent = now().spent ?? {}
   const before = spent[thread] ?? { sent: 0, cached: 0, received: 0, silent: 0, answers: 0 }
   put({ spent: { ...spent, [thread]: {

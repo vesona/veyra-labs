@@ -2,6 +2,7 @@ import { CheckCircle2, Loader2 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { post, request, useApi } from '../lib/api'
 import { tokenLine, type Tokens } from '../lib/tokens'
+import { useCapabilities } from '../lib/studio'
 import { Hint } from './disclosure'
 import ModelAbilities from './ModelAbilities'
 import QuickConnect, { KeyStorage, type Found } from './QuickConnect'
@@ -11,8 +12,28 @@ type Server = 'lmstudio' | 'unsloth' | 'basalt' | 'cloud' | 'other'
 type Provider = { name: string; endpoint: string; note: string }
 type Settings = { endpoint: string; model: string; temperature: number; maxTokens: number; timeoutSeconds: number; hasApiKey: boolean
   server: Server; servers: { server: Server; endpoint: string; hasApiKey: boolean }[]; providers: Provider[]; keysEncrypted: boolean
-  effort: 'low' | 'medium' | 'high' }
+  thinking: string }
 type Report = { ok: boolean; problem: string; message: string; models: string[] }
+
+const THINKING = [['off', 'Off'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']]
+
+/** How much the model thinks. What the model does not offer is greyed out, with the reason under it. */
+function ThinkingSelect({ model, value, onChange }: { model: string; value: string; onChange: (value: string) => void }) {
+  const { data, error } = useCapabilities(model)
+  const choices = data?.choices ?? []
+  const note = error ? 'The AI server did not answer, so it is not known what the model offers.' : data?.note
+  const kept = !!data && value !== 'default' && !choices.includes(value)
+  return (
+    <div className="sm:col-span-3">
+      <label htmlFor="ai-thinking">Thinking</label><Hint about="thinking">How much the model thinks before it answers. More can give better answers, but is slower, and an online service charges for it. Short answers from the lab partner always think the least.</Hint>
+      <select id="ai-thinking" className="mt-1 block disabled:opacity-60" value={value} disabled={!choices.length && value === 'default'} onChange={(e) => onChange(e.target.value)}>
+        <option value="default">Model’s own</option>
+        {THINKING.map(([id, label]) => <option key={id} value={id} disabled={!choices.includes(id)}>{label}</option>)}
+      </select>
+      {(note || kept) && <p className="mt-1 text-sm text-muted">{note}{kept && ' Your choice is kept for models that offer it.'}</p>}
+    </div>
+  )
+}
 
 function TokensUsed() {
   const usage = useApi<{ total: Tokens & { requests: number } }>('/api/ai/usage')
@@ -173,14 +194,8 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
         {number('temperature', 'Temperature', 'How varied the replies are. Low values are steadier, which suits grading.', 0, 2, 0.1)}
         {number('maxTokens', 'Max output tokens', 'The longest reply allowed. A token is about three quarters of a word.', 200, 32000, 100)}
         {number('timeoutSeconds', 'Timeout (seconds)', 'How long to wait for a reply before giving up.', 10, 900, 10)}
-        <div>
-          <label htmlFor="ai-effort">How hard Claude thinks</label><Hint about="how hard Claude thinks">For Anthropic’s Claude only. More can give better answers, but is slower and costs more. Short answers from the lab partner think less.</Hint>
-          <select id="ai-effort" className="mt-1" value={form.effort} onChange={(e) => setForm({ ...form, effort: e.target.value as Settings['effort'] })}>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </select>
-        </div>
+        {/* What can be chosen depends on the model that is saved, not on what is typed in the other card. */}
+        <ThinkingSelect key={`${saved.data?.endpoint}|${saved.data?.model}`} model={saved.data?.model ?? ''} value={form.thinking} onChange={(thinking) => setForm({ ...form, thinking })} />
         </>}
         {!advanced && <>
         <label className="sm:col-span-3">{cloud ? `Your ${provider?.name} key` : 'Key, if the server asks for one'} {keyed && <span className="text-muted">(one is saved; leave blank to keep it)</span>}

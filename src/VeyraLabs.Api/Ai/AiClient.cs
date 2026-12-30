@@ -14,10 +14,10 @@ public sealed record SavedServer(string Server, string Endpoint, string ApiKey)
 
 /// <summary>Where and how to reach a model. Any OpenAI-compatible server works; LM Studio is the default.</summary>
 public sealed record AiSettings(string Endpoint = "http://localhost:1234/v1", string Model = "", double Temperature = 0.2,
-    int MaxTokens = 2000, int TimeoutSeconds = 180, string ApiKey = "", string Server = "", SavedServer[]? Saved = null, string Effort = "medium")
+    int MaxTokens = 2000, int TimeoutSeconds = 180, string ApiKey = "", string Server = "", SavedServer[]? Saved = null, string Thinking = "default")
 {
-    /// <summary>How hard Claude is asked to think. Settings saved before there was a choice read as medium.</summary>
-    public string ThinkingLevel() => Effort is "low" or "high" ? Effort : "medium";
+    /// <summary>The learner's choice: off, low, medium, high, or default to leave the model as it is.</summary>
+    public string ThinkingChoice() => Thinking is "off" or "low" or "medium" or "high" ? Thinking : "default";
     public AiSettings Validated()
     {
         if (!Uri.TryCreate(Endpoint?.Trim(), UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || uri.UserInfo.Length > 0)
@@ -52,7 +52,8 @@ public sealed record ChatMessage(string Role, string Content, string Image = "")
 /// What a model can do beyond plain text, as its server reports it. When the server does not say
 /// (<see cref="Known"/> is false), nothing extra is offered.
 /// </summary>
-public sealed record ModelCapabilities(string Model, bool Known, bool Vision, bool Thinking, int ContextLength);
+public sealed record ModelCapabilities(string Model, bool Known, bool Vision, bool Thinking, int ContextLength,
+    string[]? Choices = null, string Note = "");
 
 /// <summary>A minimal chat client with no tool calling: models only ever return text. It speaks the OpenAI style,
 /// and Claude's own API to Anthropic (ClaudeApi.cs).</summary>
@@ -226,8 +227,9 @@ public sealed partial class AiClient(HttpMessageHandler handler)
 
     internal const string ThoughtTooLong = "The model used its whole reply limit on thinking. Raise the longest reply in Settings, or pick a model that thinks less.";
 
-    private static bool Thought(JsonElement message) =>
-        message.TryGetProperty("reasoning_content", out var r) && r.ValueKind == JsonValueKind.String && r.GetString()!.Length > 0;
+    // Basalt, llama.cpp and LM Studio send thinking apart from the answer under the first name, Ollama under the second.
+    private static bool Thought(JsonElement message) => new[] { "reasoning_content", "reasoning" }.Any(name =>
+        message.TryGetProperty(name, out var r) && r.ValueKind == JsonValueKind.String && r.GetString()!.Length > 0);
     private static bool CutOff(JsonElement choice) =>
         choice.TryGetProperty("finish_reason", out var f) && f.ValueKind == JsonValueKind.String && f.GetString() == "length";
 
@@ -247,8 +249,8 @@ public sealed partial class AiClient(HttpMessageHandler handler)
     /// </summary>
     public async Task<ModelCapabilities> CapabilitiesAsync(AiSettings settings, string model, CancellationToken cancel)
     {
-        var unknown = new ModelCapabilities(model, false, false, false, 0);
-        if (settings.Cloud() is not null) return unknown;
+        var unknown = new ModelCapabilities(model, false, false, false, 0, [], CannotSay);
+        if (settings.Cloud() is { } cloud) return CloudCapabilities(cloud, model);
         var root = settings with { Endpoint = new Uri(settings.Endpoint).GetLeftPart(UriPartial.Authority) };
         foreach (var path in new[] { "/api/v1/models", "/api/v0/models" })
         {
@@ -262,7 +264,28 @@ public sealed partial class AiClient(HttpMessageHandler handler)
             using (json)
                 if (Describe(json.RootElement, model) is { } found) return found;
         }
-        return unknown;
+        using var listLimit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        listLimit.CancelAfter(TimeSpan.FromSeconds(10));
+        using var listed = await SendAsync(Request(settings, HttpMethod.Get, "/models"), HttpCompletionOption.ResponseContentRead, listLimit.Token, cancel);
+        if (!listed.IsSuccessStatusCode) return unknown;
+        try
+        {
+            using var json = JsonDocument.Parse(await listed.Content.ReadAsStringAsync(listLimit.Token));
+            return FromModelList(json.RootElement, model) ?? unknown;
+        }
+        catch (JsonException) { return unknown; }
+    }
+
+    /// <summary>
+    /// How many tokens the model can read at once, as far as its server says, or 0 where it does not. An online
+    /// service reads far more than a chat here comes to.
+    /// </summary>
+    public async Task<int> ContextAsync(AiSettings settings, string model, CancellationToken cancel)
+    {
+        if (settings.Cloud() is not null) return 0;
+        // LM Studio says what the model was loaded with, which is less than what the model could be loaded with.
+        var loaded = (await ManagedModelsAsync(settings, cancel))?.FirstOrDefault(m => m.Key == model || m.Instances.Contains(model));
+        return loaded?.LoadedContext > 0 ? loaded.LoadedContext : (await CapabilitiesAsync(settings, model, cancel)).ContextLength;
     }
 
     private static AiSettings Root(AiSettings settings) =>
@@ -336,16 +359,17 @@ public sealed partial class AiClient(HttpMessageHandler handler)
             if (!newer)
             {
                 var type = Text(entry, "type");
-                return type.Length == 0 ? null : new ModelCapabilities(model, true, type == "vlm", false, Number(entry, "max_context_length"));
+                return type.Length == 0 ? null
+                    : new ModelCapabilities(model, true, type == "vlm", false, Number(entry, "max_context_length"), [], CannotSay);
             }
             if (!entry.TryGetProperty("capabilities", out var can) || can.ValueKind != JsonValueKind.Object) return null;
             var vision = can.TryGetProperty("vision", out var v) && v.ValueKind == JsonValueKind.True;
+            string[] allowed = can.TryGetProperty("reasoning", out var r) && r.ValueKind == JsonValueKind.Object
+                && r.TryGetProperty("allowed_options", out var options) && options.ValueKind == JsonValueKind.Array
+                ? options.EnumerateArray().Where(o => o.ValueKind == JsonValueKind.String).Select(o => o.GetString()!).ToArray() : [];
             // Thinking is only a choice when the model lets it be switched off as well as on.
-            var thinking = can.TryGetProperty("reasoning", out var r) && r.ValueKind == JsonValueKind.Object
-                           && r.TryGetProperty("allowed_options", out var options) && options.ValueKind == JsonValueKind.Array
-                           && options.EnumerateArray().Any(o => o.ValueKind == JsonValueKind.String && o.GetString() == "off")
-                           && options.GetArrayLength() > 1;
-            return new ModelCapabilities(model, true, vision, thinking, Number(entry, "max_context_length"));
+            var (choices, note) = allowed.Length > 1 ? FromLmStudio(allowed) : ([], NoSwitch);
+            return new ModelCapabilities(model, true, vision, choices.Contains("off"), Number(entry, "max_context_length"), choices, note);
         }
         return null;
     }
@@ -403,19 +427,21 @@ public sealed partial class AiClient(HttpMessageHandler handler)
         var other = await RequireLoadedAsync(settings, model, limit.Token);
         if (IsClaude(settings)) return await ClaudeJsonAsync(settings, model, messages, schema, think, limit.Token, cancel);
 
+        var thinking = await ThinkingFieldsAsync(settings, model, think, other, limit.Token);
         foreach (var enforce in new[] { true, false })
         {
-            var body = Body(settings, model, messages, stream: false);
-            // An online service refuses fields it does not know.
-            if (!think && settings.Cloud() is null) NoThinking(body, other);
-            if (enforce)
-                body["response_format"] = new JsonObject
-                {
-                    ["type"] = "json_schema",
-                    ["json_schema"] = new JsonObject { ["name"] = schemaName, ["strict"] = true, ["schema"] = schema.DeepClone() },
-                };
-            using var response = await SendAsync(Request(settings, HttpMethod.Post, "/chat/completions", body),
-                HttpCompletionOption.ResponseContentRead, limit.Token, cancel);
+            JsonObject Asking()
+            {
+                var body = Body(settings, model, messages, stream: false);
+                if (enforce)
+                    body["response_format"] = new JsonObject
+                    {
+                        ["type"] = "json_schema",
+                        ["json_schema"] = new JsonObject { ["name"] = schemaName, ["strict"] = true, ["schema"] = schema.DeepClone() },
+                    };
+                return body;
+            }
+            using var response = await ChatAsync(settings, Asking, thinking, HttpCompletionOption.ResponseContentRead, limit.Token, cancel);
             if (enforce && (int)response.StatusCode is 400 or 422) continue;
             await RequireSuccessAsync(response, limit.Token);
             using var json = await ParseAsync(response, limit.Token);
@@ -458,22 +484,11 @@ public sealed partial class AiClient(HttpMessageHandler handler)
             await foreach (var part in ClaudeStreamAsync(settings, model, messages, think, limit, counted, cancel)) yield return part;
             yield break;
         }
-        // A streamed reply carries token numbers only when asked. A server that refuses the question is asked without it.
-        async Task<HttpResponseMessage> Ask(bool numbers)
-        {
-            var body = Body(settings, model, messages, stream: true);
-            if (!think && settings.Cloud() is null) NoThinking(body, other);
-            if (numbers) body["stream_options"] = new JsonObject { ["include_usage"] = true };
-            return await SendAsync(Request(settings, HttpMethod.Post, "/chat/completions", body),
-                HttpCompletionOption.ResponseHeadersRead, limit.Token, cancel);
-        }
-        var first = await Ask(numbers: true);
-        if ((int)first.StatusCode is 400 or 422)
-        {
-            first.Dispose();
-            first = await Ask(numbers: false);
-        }
-        using var response = first;
+        // A streamed reply carries token numbers only when asked.
+        var extra = await ThinkingFieldsAsync(settings, model, think, other, limit.Token);
+        extra["stream_options"] = new JsonObject { ["include_usage"] = true };
+        using var response = await ChatAsync(settings, () => Body(settings, model, messages, stream: true), extra,
+            HttpCompletionOption.ResponseHeadersRead, limit.Token, cancel);
         await RequireSuccessAsync(response, limit.Token);
         using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(limit.Token));
         bool said = false, thought = false, cut = false;

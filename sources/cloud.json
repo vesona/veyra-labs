@@ -1,0 +1,21 @@
+{
+  "checked": "2026-12-30",
+  "spoilers": true,
+  "claims": [
+    {"for": "lesson/cloud-networks", "claim": "A route's state is blackhole when its target is not available", "how": "read", "source": "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_Route.html"},
+    {"for": "lesson/cloud-networks", "claim": "The routes in the table, one of them a blackhole", "how": "worked out", "source": "https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-route-tables.html", "note": "The values are those of AWS's own example. The table was drawn from them by the formatter of the real command line tool."},
+    {"for": "lesson/cloud-networks", "claim": "Security groups are stateful and only allow. Network ACLs are stateless, are read from the lowest number, and need rules for the answers", "how": "read", "source": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"},
+    {"for": "lesson/cloud-networks", "claim": "A NAT gateway uses ports 1024 to 65535", "how": "read", "source": "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html"},
+    {"for": "lesson/cloud-access", "claim": "Listing with a condition on s3:prefix is asked of the bucket, reading and writing of the objects", "how": "read", "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/walkthrough1.html"},
+    {"for": "lesson/cloud-access", "claim": "What each of the four Block Public Access settings does, and that AWS service principals keep their access", "how": "read", "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"},
+    {"for": "job/cloud-brochures", "claim": "The bucket policy for a distribution with an origin access control, limited with AWS:SourceArn", "how": "read", "source": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"},
+    {"for": "job/cloud-brochures", "claim": "Block Public Access alone leaves CloudFront reading everything while the old policy stands", "how": "worked out", "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html", "note": "The page says that the setting still lets in AWS service principals. Not tried in a real account."},
+    {"for": "job/cloud-role", "claim": "Which permissions the script needs", "how": "worked out", "source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/walkthrough1.html", "note": "aws s3 ls lists, and aws s3 cp first looks at the object and then reads it. Both need s3:GetObject."},
+    {"for": "job/cloud-network", "claim": "Names, options and required options of the 114 commands", "how": "run", "source": null, "note": "Made from the models in botocore 1.43.62 by tools/aws-shapes.py."},
+    {"for": "job/cloud-network", "claim": "The layout of answers as JSON, text and tables, and the wording of common errors", "how": "run", "source": null, "note": "About 100 commands were given to the real tool (awscli 1.46.3) with the mock server moto, and compared. Version 2 words some errors differently."}
+  ],
+  "unchecked": [
+    {"for": null, "what": "Nothing was tried in a real AWS account. Where the mock server was known to be looser than AWS, AWS's documented behaviour was used."},
+    {"for": "job/cloud-network", "what": "The exact wording of messages from AWS that neither the documentation nor the mock server shows"}
+  ]
+}

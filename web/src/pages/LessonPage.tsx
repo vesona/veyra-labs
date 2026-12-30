@@ -1,3 +1,5 @@
+import { catalog as cloudJobs } from '../cloud/catalog'
+import { jobId } from '../cloud/saved'
 import { Check, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
@@ -124,7 +126,7 @@ function Lesson({ id }: { id: string }) {
 
   return (
     <Page title={lesson.title} subtitle={lesson.summary.replaceAll('`', '')} actions={<span className="flex gap-4 text-sm">
-        {lesson.practice.length > 0 && <a href="#practice" className="link">Go to the practice</a>}
+        {lesson.practice.length + (lesson.jobs?.length ?? 0) > 0 && <a href="#practice" className="link">Go to the practice</a>}
         <Link to="/learn" className="link">All lessons</Link>
       </span>}>
       <p className="mb-6 flex flex-wrap items-center gap-x-4 text-sm text-muted">
@@ -153,7 +155,7 @@ function Lesson({ id }: { id: string }) {
         <KnowledgeCheck key={go} lesson={lesson} again={() => { setGo(go + 1); reload() }} />
       </Section>
 
-      <Section id="practice" title={lesson.practice.length ? 'Now do it' : 'What next'} aside={lesson.practice.length ? 'Where this shows up for real' : undefined}>
+      <Section id="practice" title={lesson.practice.length || lesson.jobs?.length ? 'Now do it' : 'What next'} aside={lesson.practice.length || lesson.jobs?.length ? 'Where this shows up for real' : undefined}>
         <ul>
           {lesson.practice.map((p) => (
             <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0">
@@ -162,6 +164,9 @@ function Lesson({ id }: { id: string }) {
             </li>
           ))}
         </ul>
+        {lesson.jobs?.map((id) => cloudJobs.find((j) => jobId(j.id) === id)).map((job) => job && (
+          <p key={job.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0"><Link to={`/cloud/${job.id}`} className="link">{job.title}</Link> <span className="text-sm text-muted">Job in the practice AWS account</span></p>
+        ))}
         {lesson.drills && <p><Link to="/problems?view=networking" className="link">Networking drills</Link> <span className="text-sm text-muted">New numbers every time</span></p>}
         {lesson.builder && <p><Link to="/builder" className="link">Network builder</Link> <span className="text-sm text-muted">Build a network yourself and test it</span></p>}
         <p className="mt-3"><Link to={`/problems?view=questions&topic=${lesson.skill}`} className="link">Questions on {skillName(lesson.skill)}</Link></p>

@@ -29,6 +29,8 @@ public sealed record Lesson(string Id, int Order, string Title, string Skill, in
     public bool Drills { get; init; }
     /// <summary>The network builder practices it.</summary>
     public bool Builder { get; init; }
+    /// <summary>Jobs in the practice cloud account that use what the lesson teaches, by their id in PlaceJobs.</summary>
+    public string[] Jobs { get; init; } = [];
 }
 
 /// <summary>One go at a lesson's knowledge check.</summary>
@@ -46,7 +48,7 @@ public sealed record Practice(string Id, string Title, int Difficulty, bool Proj
 public sealed record LessonLink(string Id, string Title);
 public sealed record LessonView(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
     LessonPart[] Parts, CheckQuestion[] Checks, Practice[] Practice, LessonLink[] After, LessonLink? Following,
-    bool Completed, int Points, string Source, bool Drills, bool Builder);
+    bool Completed, int Points, string Source, bool Drills, bool Builder, string[] Jobs);
 public sealed record CheckRequest(string[] Choices);
 public sealed record CheckedAnswer(bool Correct, string Answer, string Why);
 public sealed record LessonResult(int Right, int Total, CheckedAnswer[] Answers, string Skill, double Before, double After);
@@ -147,7 +149,7 @@ public sealed class LessonService(Store store, ExerciseLibrary library)
         return new(lesson.Id, lesson.Title, lesson.Skill, lesson.Difficulty, lesson.Minutes, lesson.Summary, lesson.Parts, checks, practice,
             lesson.After.Select(a => new LessonLink(a, Get(a).Title)).ToArray(),
             index + 1 < course.Length ? new(course[index + 1].Id, course[index + 1].Title) : null,
-            store.LessonRuns().Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, Sources.Lesson(lesson.Id), lesson.Drills, lesson.Builder);
+            store.LessonRuns().Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, Sources.Lesson(lesson.Id), lesson.Drills, lesson.Builder, lesson.Jobs);
     }
 
     public LessonResult Check(string id, CheckRequest request)

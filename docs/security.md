@@ -39,7 +39,7 @@ Veyra Labs is a single-user tool for your own computer.
 - The Ubuntu image for a new lab VM is checked against the checksum list on `cloud-images.ubuntu.com`, fetched over
   HTTPS. The list's signature is not checked.
 - The Rocky Linux install disc for the real machines is checked against the checksum list on `download.rockylinux.org`,
-  fetched over HTTPS. A disc you give yourself is not checked.
+  fetched over HTTPS. A disc you give yourself is not checked. Making and starting them looks at free memory and disk first.
 - The real machines of the RHCSA tasks are throwaway ones with known passwords (`student`, root `redhat`). Unlike lab VMs
   for problems they are on **NAT**, as their tasks install packages, so they can reach the internet; other computers
   cannot reach them. The app signs in with the lab key, only to a private address, and remembers the host key. It deletes

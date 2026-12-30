@@ -161,8 +161,13 @@ public sealed class RealToolsTests : IDisposable
         Assert.Single(segments);
         Assert.Contains(_machines.Commands, c => c.EndsWith("systemctl poweroff"));
 
-        await real.PowerOnAsync(Id, CancellationToken.None);
+        await real.PowerOnAsync(Id, false, CancellationToken.None);
         Assert.Equal(["nogui", "gui"], _machines.Starts.TakeLast(2));
+
+        // Machines that are on need no more room.
+        _host.FreeMb = 600;
+        await real.PowerOnAsync(Id, false, CancellationToken.None);
+        _host.FreeMb = new FakeHost().FreeMb;
 
         _machines.CheckAnswer = new(1, "ok  the job is running\nNO  it has ended\n\nNOT YET: 1 of 2 checks failed.\n", "");
         var failed = await real.CheckAsync(Id, "tools-jobs", CancellationToken.None);
@@ -217,6 +222,26 @@ public sealed class RealToolsTests : IDisposable
     }
 
     [Fact]
+    public async Task Machines_start_only_when_their_memory_is_free()
+    {
+        var real = Real();
+        await real.CreateAsync(Id, false, OwnDisc(), CancellationToken.None);
+        var before = _machines.Starts.Count;
+
+        _host.FreeMb = 4000;
+        var full = await Assert.ThrowsAsync<LabException>(() => real.PowerOnAsync(Id, true, CancellationToken.None));
+        Assert.Contains("Close some programs first", full.Message);
+
+        _host.FreeMb = 4700;
+        var limit = await Assert.ThrowsAsync<LabException>(() => real.PowerOnAsync(Id, false, CancellationToken.None));
+        Assert.Equal(VmPolicy.LimitStatus, limit.Status);
+        Assert.Equal(before, _machines.Starts.Count);
+
+        await real.PowerOnAsync(Id, true, CancellationToken.None);
+        Assert.Equal(before + 2, _machines.Starts.Count);
+    }
+
+    [Fact]
     public async Task A_hand_made_machine_is_reached_only_on_your_own_network()
     {
         var real = Real();
@@ -229,7 +254,7 @@ public sealed class RealToolsTests : IDisposable
         Assert.False(view.Made);
         Assert.Contains(Key, view.KeyCommand);
         // The app starts and changes no machine it did not make.
-        await Assert.ThrowsAsync<LabException>(() => real.PowerOnAsync(Id, CancellationToken.None));
+        await Assert.ThrowsAsync<LabException>(() => real.PowerOnAsync(Id, false, CancellationToken.None));
         Assert.Empty(_machines.Starts);
     }
 

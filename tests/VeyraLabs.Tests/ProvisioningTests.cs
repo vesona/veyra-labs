@@ -324,6 +324,16 @@ public sealed class ProvisioningTests : IDisposable
     }
 
     [Fact]
+    public void The_Rocky_disc_the_app_downloaded_can_be_removed_too()
+    {
+        var disc = Path.Combine(_root, "images", VeyraLabs.Api.RealTools.RockyImage.FileName);
+        Directory.CreateDirectory(Path.GetDirectoryName(disc)!);
+        File.WriteAllText(disc, "rocky");
+        var view = new StorageView(_root, _store, _provisioner);
+        Assert.True(view.Report().Items.Single(i => i.Id == disc).Removable);
+    }
+
+    [Fact]
     public async Task An_image_that_Ubuntu_did_not_publish_is_refused()
     {
         var images = Path.Combine(_root, "planted");

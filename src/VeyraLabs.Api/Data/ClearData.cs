@@ -29,7 +29,7 @@ public sealed partial class DataJson : JsonSerializerContext;
 /// never touched.
 /// </summary>
 public sealed partial class DataCleaner(string folder, Store store, ExerciseLibrary library, AttemptService attempts,
-    CaseStore cases, VmwareLabs labs, TerminalRegistry terminals, JobLog jobs, UbuntuImage download)
+    CaseStore cases, VmwareLabs labs, TerminalRegistry terminals, JobLog jobs, UbuntuImage ubuntu, RealTools.RockyImage rocky)
 {
     public const string Phrase = "delete my data";
 
@@ -62,8 +62,9 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
     // Which machines the real exercises use, and which tasks were passed on them.
     private IEnumerable<string> RealMachines => Existing("real-tools.json");
     // Also the one in a folder the learner chose, when this app is what put it there.
-    private IEnumerable<string> Image => Existing(Path.Combine("images", UbuntuImage.FileName), Path.Combine("images", UbuntuImage.FileName + ".part"))
-        .Concat(new[] { download.FilePath, Path.Combine(download.Folder, UbuntuImage.FileName + ".part") }
+    private IEnumerable<string> Image => ImageOf(ubuntu, UbuntuImage.FileName).Concat(ImageOf(rocky, RealTools.RockyImage.FileName));
+    private IEnumerable<string> ImageOf(OsImage download, string name) => Existing(Path.Combine("images", name), Path.Combine("images", name + ".part"))
+        .Concat(new[] { download.FilePath, Path.Combine(download.Folder, name + ".part") }
             .Where(f => File.Exists(f) && MadeFiles.Contains(folder, f)))
         .Distinct(StringComparer.OrdinalIgnoreCase);
     private IEnumerable<string> FailedBuilds =>
@@ -143,7 +144,7 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
             new("labs", Setup, "Lab VM registrations", Count(registered, "VM"), "Veyra Labs forgets the VMs. The VMs and their snapshots are not deleted.", store.Measure("labs").Bytes + Size(RealMachines), registered == 0 && !RealMachines.Any()),
             new("activity", Setup, "Activity log", Count(logged, "entry", "entries"), "The list of what ran in the background, and logs of a VM that failed to build.",
                 ActivityTables.Sum(t => store.Measure(t).Bytes) + Size(FailedBuilds), logged == 0 && !FailedBuilds.Any()),
-            new("image", Files, "Downloaded Ubuntu image", Image.Any() ? "Downloaded" : "Not downloaded", "Creating a VM automatically downloads it again.", Size(Image), !Image.Any()),
+            new("image", Files, "Downloaded system images", Image.Any() ? "Downloaded" : "Not downloaded", "Ubuntu and Rocky Linux, to make VMs from. They are downloaded again when needed.", Size(Image), !Image.Any()),
             new("before-update", Files, "Copy from before the last update", BeforeUpdate.Any() ? "Present" : "Not made",
                 "Holds your work and app setup as they were then, even what you delete above.", Size(BeforeUpdate), !BeforeUpdate.Any()),
             new("key", Files, "Lab SSH key", Key.Any() ? "Present" : "Not made", "", Size(Key), !Key.Any(),

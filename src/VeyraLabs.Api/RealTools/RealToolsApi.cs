@@ -6,12 +6,14 @@ namespace VeyraLabs.Api.RealTools;
 
 public sealed record RealCreate(bool Confirmed = false, bool OverrideLimits = false, string? SystemDisc = null);
 public sealed record RealConnect(string? Address);
+public sealed record RealPower(bool OverrideLimits = false);
 
 [JsonSerializable(typeof(RealExercise))]
 [JsonSerializable(typeof(RealView))]
 [JsonSerializable(typeof(RealResult))]
 [JsonSerializable(typeof(RealCreate))]
 [JsonSerializable(typeof(RealConnect))]
+[JsonSerializable(typeof(RealPower))]
 [JsonSerializable(typeof(Dictionary<string, RealState>))]
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip)]
 public sealed partial class RealToolsJson : JsonSerializerContext;
@@ -42,7 +44,7 @@ public static class RealToolsApi
             : throw new LabException("Creating machines needs your explicit approval."));
         api.MapPost("/real/{id}/connect", (string id, RealConnect r, RealLabs real, CancellationToken cancel) => real.ConnectAsync(id, r.Address, cancel));
         api.MapDelete("/real/{id}", (string id, RealLabs real) => real.ForgetAsync(id));
-        api.MapPost("/real/{id}/power", (string id, RealLabs real) => real.PowerOnAsync(id, CancellationToken.None));
+        api.MapPost("/real/{id}/power", (string id, RealPower r, RealLabs real) => real.PowerOnAsync(id, r.OverrideLimits, CancellationToken.None));
         api.MapPost("/real/{id}/restart", (string id, RealLabs real) => real.RestartAsync(id, CancellationToken.None));
         api.MapPost("/real/{id}/tasks/{task}/start", (string id, string task, RealLabs real) => real.StartTaskAsync(id, task, CancellationToken.None));
         api.MapPost("/real/{id}/tasks/{task}/check", (string id, string task, RealLabs real) => real.CheckAsync(id, task, CancellationToken.None));

@@ -136,6 +136,9 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
                 labs.Activity.Step("Checking the install disc.");
                 await kit.System.VerifyAsync(cancel);
                 own = kit.System.FilePath;
+                // A download takes a while, and other programs may have taken the room meanwhile.
+                report = pc.Check(exercise, chosen.Folder!, chosen.Limits!, hasSystemDisc: true);
+                if (report.Blocker.Length > 0) throw new LabException(report.Blocker, 409);
             }
             await BuildAsync(exercise, kit, chosen.Folder!, own, key, state?.Passed, cancel);
         }
@@ -145,12 +148,14 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
 
     private async Task BuildAsync(RealExercise exercise, IRealKit kit, string root, string systemDisc, string key, string[]? passed, CancellationToken cancel)
     {
-        // Names and folders nobody has: an earlier VM, finished or not, is left as it is.
+        // Names and folders nobody has: an earlier VM, finished or not, is left as it is. They are made at once, so that
+        // what is deleted after a failure is never a folder someone else made in the meantime.
         var folders = exercise.Machines.Select(machine =>
         {
             var name = $"veyra-{kit.Id}-{machine.Name}";
             var free = name;
             for (var i = 2; Directory.Exists(Path.Combine(root, free)); i++) free = $"{name}-{i}";
+            Directory.CreateDirectory(Path.Combine(root, free));
             return (machine, Name: free, Folder: Path.Combine(root, free), Vmx: Path.Combine(root, free, free + ".vmx"));
         }).ToArray();
         var segment = MachineFile.NewSegment();
@@ -163,7 +168,6 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
             foreach (var (machine, name, folder, file) in folders)
             {
                 labs.Activity.Step($"Making {machine.Name}: {machine.Cpus} processors, {machine.MemoryMb} MB memory.");
-                Directory.CreateDirectory(folder);
                 for (var i = 0; i < machine.DisksGb.Length; i++)
                     await host.CreateDiskAsync(Path.Combine(folder, MachineFile.Disk(i)), machine.DisksGb[i], cancel);
                 var disc = Path.Combine(folder, "kit.iso");
@@ -280,16 +284,24 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
     }
 
     /// <summary>Starts the machines the app made. The one to work on opens in its own window, for its console.</summary>
-    public Task<RealView> PowerOnAsync(string id, CancellationToken cancel) => AloneAsync(async () =>
+    public Task<RealView> PowerOnAsync(string id, bool overrideLimits, CancellationToken cancel) => AloneAsync(async () =>
     {
         var (exercise, kit, state) = Ready(id);
         if (state.Vmx.Length == 0) throw new LabException("Start your machines in the program you made them with.", 409);
+        var off = new List<(RealMachine Machine, string Vmx)>();
         foreach (var (machine, vmx) in exercise.Machines.Zip(state.Vmx))
         {
             if (!File.Exists(vmx)) throw new LabException($"{machine.Name} is no longer at {vmx}. Forget the machines, then make them again.", 409);
-            if (!await labs.IsRunningAsync(vmx, cancel))
-                await vmrun.RunAsync(cancel, "start", vmx, machine.Name == kit.WorkOn ? "gui" : "nogui");
+            if (!await labs.IsRunningAsync(vmx, cancel)) off.Add((machine, vmx));
         }
+        if (off.Count > 0)
+        {
+            var room = pc.Memory(off.Sum(m => m.Machine.MemoryMb), settings.Settings().Limits!);
+            if (room.Blocker.Length > 0) throw new LabException(room.Blocker, 409);
+            if (!overrideLimits && room.Warning.Length > 0) throw new LabException(room.Warning, VmPolicy.LimitStatus);
+        }
+        foreach (var (machine, vmx) in off)
+            await vmrun.RunAsync(cancel, "start", vmx, machine.Name == kit.WorkOn ? "gui" : "nogui");
         return View(id);
     });
 

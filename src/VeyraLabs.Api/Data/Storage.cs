@@ -153,11 +153,12 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
         {
             var name = Path.GetFileName(path);
             var folder = Path.GetDirectoryName(path)!;
-            var ubuntu = name.StartsWith(UbuntuImage.FileName, StringComparison.OrdinalIgnoreCase);
+            var downloaded = name.StartsWith(UbuntuImage.FileName, StringComparison.OrdinalIgnoreCase)
+                || name.StartsWith(RealTools.RockyImage.FileName, StringComparison.OrdinalIgnoreCase);
             // The data folder can be any folder, so even there only the file the app downloads counts.
-            var made = ubuntu && (string.Equals(folder, Path.GetFullPath(own), StringComparison.OrdinalIgnoreCase) || MadeFiles.Contains(dataDirectory, path));
+            var made = downloaded && (string.Equals(folder, Path.GetFullPath(own), StringComparison.OrdinalIgnoreCase) || MadeFiles.Contains(dataDirectory, path));
             if (name.EndsWith(".part", StringComparison.OrdinalIgnoreCase) && !made) continue;
-            var note = made ? "New automatic VMs start from it. Safe to remove; it is downloaded again when needed."
+            var note = made ? "New VMs are made from it. Safe to remove; it is downloaded again when needed."
                 : name.Equals("veyra-setup.iso", StringComparison.OrdinalIgnoreCase)
                     ? "The setup disc for this VM. Not needed once the VM is set up and the disc is disconnected."
                     : "Veyra Labs did not download this. An installer image is only needed to install another VM from it.";

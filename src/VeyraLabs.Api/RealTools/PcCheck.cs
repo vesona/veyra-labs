@@ -48,21 +48,10 @@ public sealed class PcCheck(IVmrun vmrun, IVmHost host, Func<string, string?> fi
         }
 
         var downloadMb = hasSystemDisc ? 0 : exercise.Download?.SizeMb ?? 0;
-        try
-        {
-            var memory = host.Memory();
-            var keep = limits.MemoryKeepMb(memory);
-            var fits = memory.FreeMb >= exercise.MemoryMb + VmPolicy.HostFloorMb;
-            var within = memory.FreeMb - keep >= exercise.MemoryMb;
-            lines.Add(new("Free memory", within, $"{Gb(memory.FreeMb)} free. The machines use {Gb(exercise.MemoryMb)} while they run."));
-            if (!fits) blockers.Add($"Only {Gb(memory.FreeMb)} of memory is free and the machines need {Gb(exercise.MemoryMb)}. Close some programs first.");
-            else if (!within) warnings.Add($"The machines would leave {Gb(memory.FreeMb - exercise.MemoryMb)} of memory free. Your limit keeps {Gb(keep)} free.");
-        }
-        catch (LabException e)
-        {
-            lines.Add(new("Free memory", false, e.Message));
-            blockers.Add(e.Message);
-        }
+        var memory = Memory(exercise.MemoryMb, limits);
+        lines.AddRange(memory.Lines);
+        if (memory.Blocker.Length > 0) blockers.Add(memory.Blocker);
+        if (memory.Warning.Length > 0) warnings.Add(memory.Warning);
 
         if (vmFolder.Length == 0)
         {
@@ -85,6 +74,22 @@ public sealed class PcCheck(IVmrun vmrun, IVmHost host, Func<string, string?> fi
         }
 
         return new([.. lines], string.Join(' ', blockers), string.Join(' ', warnings));
+    }
+
+    /// <summary>Whether machines that use this much memory together may be started now.</summary>
+    public PcReport Memory(int neededMb, VmLimits limits)
+    {
+        try
+        {
+            var memory = host.Memory();
+            var keep = limits.MemoryKeepMb(memory);
+            var fits = memory.FreeMb >= neededMb + VmPolicy.HostFloorMb;
+            var within = memory.FreeMb - keep >= neededMb;
+            return new([new("Free memory", within, $"{Gb(memory.FreeMb)} free. The machines use {Gb(neededMb)} while they run.")],
+                fits ? "" : $"Only {Gb(memory.FreeMb)} of memory is free and the machines need {Gb(neededMb)}. Close some programs first.",
+                within ? "" : $"The machines would leave {Gb(Math.Max(0, memory.FreeMb - neededMb))} of memory free. Your limit keeps {Gb(keep)} free.");
+        }
+        catch (LabException e) { return new([new("Free memory", false, e.Message)], e.Message, ""); }
     }
 
     private static string Gb(long mb) => $"{mb / 1024.0:0.#} GB";

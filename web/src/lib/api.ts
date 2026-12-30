@@ -71,7 +71,7 @@ export async function reach(url: string, init?: RequestInit, failure?: string): 
   })
   if (!response.ok) {
     const problem = await response.json().catch(() => null)
-    throw new Error(problem?.error ?? failure ?? `That did not work (error ${response.status}). Try again, and restart Veyra Labs if it happens again.`)
+    throw new Error(problem?.error ?? failure ?? `That did not work (error ${response.status}). Try again, and restart Veyra Labs if it happens again.`, { cause: response.status })
   }
   // Only a server without this route answers with the app's own page.
   if (response.headers.get('content-type')?.includes('text/html')) throw new Error(restartNeeded)
@@ -100,13 +100,16 @@ function scriptCodeHeader(url: string): Record<string, string> {
   return code ? { 'X-Script-Code': code } : {}
 }
 
-/** A last save as the page closes: the browser finishes sending it, and nobody is left to read the reply. */
 /** Whether a hint waits for a written guess: not when writing is off, and not on a first-level problem. */
 export const guessFirst = (attempt: { writingOptional?: boolean; difficulty: number }) => !attempt.writingOptional && attempt.difficulty > 1
 
+/** A last save as the page closes: the browser finishes sending it, and nobody is left to read the reply. */
 export function sendOnClose(url: string, method: string, body: unknown) {
   void fetch(url, { method, keepalive: true, headers: { 'Content-Type': 'application/json', ...scriptCodeHeader(url) }, body: JSON.stringify(body) })
 }
+
+/** The status of a refusal that only the learner's own limits ask for, so they may allow it. */
+export const overLimit = 428
 
 export async function request<T>(url: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
   const response = await reach(url, {

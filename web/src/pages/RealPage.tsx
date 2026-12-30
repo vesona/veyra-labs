@@ -6,7 +6,7 @@ import CopyButton from '../components/CopyButton'
 import { NeedsLabel } from '../components/Needs'
 import { Port } from '../components/Ports'
 import { Alert, Button, KeepOptions, Loading, Modal, Page, Section } from '../components/ui'
-import { post, request, useApi } from '../lib/api'
+import { overLimit, post, request, useApi } from '../lib/api'
 
 type Machine = { name: string; note: string; cpus: number; memoryMb: number; disksGb: number[] }
 type Exercise = {
@@ -204,9 +204,17 @@ function Tasks({ data, url, busy, run }: Part) {
   const [open, setOpen] = useState('')
   const [text, setText] = useState<Record<string, string>>({})
   const [results, setResults] = useState<Record<string, Result>>({})
+  const [overLimits, setOverLimits] = useState('')
   const areas = [...new Set(data.tasks.map((t) => t.area))]
   const done = data.tasks.filter((t) => t.passed).length
 
+  const power = (overrideLimits: boolean) => run('power', async () => {
+    setOverLimits('')
+    await post(`${url}/power`, { overrideLimits }).catch((e: Error) => {
+      if (e.cause !== overLimit) throw e
+      setOverLimits(e.message)
+    })
+  })
   const start = (task: Task) => run(`start ${task.id}`, async () => {
     const started = await post<Result>(`${url}/tasks/${task.id}/start`)
     setText((t) => ({ ...t, [task.id]: started.text }))
@@ -226,13 +234,19 @@ function Tasks({ data, url, busy, run }: Part) {
         {data.made && data.machines.map((m) => <code key={m} className="mt-1 block text-sm break-all text-muted">{m}</code>)}
         <p className="mt-1 text-sm text-muted">The account is student with the password student. The root password is redhat.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {data.made && <Button variant="secondary" disabled={!!busy} onClick={() => void run('power', () => post(`${url}/power`))}><Spinner on={busy === 'power'} /> Start the machines</Button>}
+          {data.made && <Button variant="secondary" disabled={!!busy} onClick={() => void power(false)}><Spinner on={busy === 'power'} /> Start the machines</Button>}
           <ConfirmButton title="Restart servera?" confirm="Restart" description="Work that is not saved on it is lost, as with any restart."
             action={() => run('restart', () => post(`${url}/restart`))}>Restart servera</ConfirmButton>
           <ConfirmButton variant="ghost" title="Forget these machines?" confirm="Forget them"
             description="Veyra Labs stops using them. Nothing is deleted: remove them in VMware if you no longer want them."
             action={() => run('forget', () => request(url, 'DELETE'))}>Forget the machines</ConfirmButton>
         </div>
+        <Modal open={!!overLimits} onClose={() => setOverLimits('')} title="Start them anyway?" description={overLimits}>
+          <div className="mt-4 flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setOverLimits('')}>Cancel</Button>
+            <Button variant="danger" onClick={() => void power(true)}>Start them anyway</Button>
+          </div>
+        </Modal>
       </Section>
 
       <Section title="Tasks" aside={<p>{done} of {data.tasks.length} passed</p>}>

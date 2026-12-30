@@ -34,7 +34,7 @@
     "zone": ["Asia/Tokyo", "Europe/Lisbon", "America/Toronto"],
     "profile": ["throughput-performance", "virtual-guest", "balanced"],
     "runaway": ["indexer", "calc-worker", "pdf-render"],
-    "keep": ["hosts.keep", "hosts.saved", "hosts.copy"],
+    "keep": ["services.keep", "services.saved", "services.copy"],
     "loglink": ["logs", "logview", "system-logs"],
     "port": ["8008", "8443", "9000"],
     "page": ["status.html", "news.html", "hours.html"],
@@ -700,10 +700,10 @@
     {
       "id": "links-1",
       "type": "rhcsa_tools_hard_link",
-      "label": "{keep} is the same file as /etc/hosts",
+      "label": "{keep} is the same file as /etc/services",
       "args": {
         "path": "/root/{keep}",
-        "of": "/etc/hosts"
+        "of": "/etc/services"
       }
     },
     {
@@ -1247,14 +1247,14 @@
       {
         "id": "links",
         "area": "tools",
-        "text": "Make /root/{keep} a hard link to /etc/hosts, and make /home/student/{loglink} a symbolic link to /var/log.",
+        "text": "Make /root/{keep} a hard link to /etc/services, and make /home/student/{loglink} a symbolic link to /var/log.",
         "lessons": ["rhcsa-links"],
         "checks": [
           "links-1",
           "links-2"
         ],
         "solution": [
-          "sudo ln /etc/hosts /root/{keep}",
+          "sudo ln /etc/services /root/{keep}",
           "ln -s /var/log /home/student/{loglink}"
         ]
       },

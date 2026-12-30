@@ -437,7 +437,7 @@ public sealed class RhcsaGradingTests
         ["second: cron in the system crontab folder"] = new(1, "cron", true, ["echo '10 22 * * * sam /usr/local/bin/team-report' | sudo tee /etc/cron.d/team-report"]),
         ["second: slow stopped, then masked"] = new(1, "slow", true, ["sudo systemctl stop indexer", "sudo systemctl disable indexer", "sudo systemctl mask indexer", "echo 'indexer' | sudo tee /root/runaway.txt", "sudo systemctl start tuned", "sudo systemctl enable tuned", "sudo tuned-adm profile throughput-performance"]),
         ["second: grep read field by field with awk"] = new(1, "grep", true, ["awk -F: '$7 == \"/sbin/nologin\"' /etc/passwd | sudo tee /root/nologin.txt"]),
-        ["second: links made with cp -l and as root"] = new(1, "links", true, ["sudo cp -l /etc/hosts /root/hosts.keep", "sudo ln -s /var/log/ /home/student/logs"]),
+        ["second: links made with cp -l and as root"] = new(1, "links", true, ["sudo cp -l /etc/services /root/services.keep", "sudo ln -s /var/log/ /home/student/logs"]),
         ["second: page the whole folder relabelled, port opened now and saved"] = new(1, "page", true, ["sudo restorecon -R /var/www/html", "sudo firewall-cmd --add-port=8008/tcp", "sudo firewall-cmd --runtime-to-permanent"]),
         ["second: boolean set with semanage"] = new(1, "boolean", true, ["sudo semanage boolean -m --on httpd_use_nfs"]),
         ["second: name written into the files"] = new(1, "name", true, ["echo build7.lab.example | sudo tee /etc/hostname", "sudo hostname build7.lab.example", "sudo sed -i '$a 172.25.250.11   files.lab.example files' /etc/hosts"]),

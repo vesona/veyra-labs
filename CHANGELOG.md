@@ -1,6 +1,6 @@
 # What's new
 
-## Not released yet
+## 0.6.6 (2026-12-30, pre-release)
 
 - An RHCSA track on a simulated Rocky Linux 10 server: a study plan, lessons, practice tasks, daily questions and five
   timed mock exams.

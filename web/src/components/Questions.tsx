@@ -1,17 +1,22 @@
-import { Check, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Check, Volume2, VolumeX, X } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { post, request, skillName } from '../lib/api'
 import { useAiReady } from '../lib/models'
+import { usePrefs } from '../lib/prefs'
+import { cue } from '../lib/sounds'
+import { Fold } from './disclosure'
 import { ModelNeeded } from './ModelPicker'
+import { Port } from './Ports'
+import QuestionPicture from './QuestionPicture'
 import Sheet from './Sheet'
 import SourceLink from './SourceLink'
-import { Alert, Button, Difficulty, Section, cn } from './ui'
+import { Alert, Button, Difficulty, cn } from './ui'
 import { AiWaiting } from './Working'
 
-type Question = { id: string; category: string; difficulty: number; prompt: string; options: string[]; reason: string; source: string; hint: string }
+type Question = { id: string; category: string; difficulty: number; prompt: string; options: string[]; reason: string; source: string; hint: string; picture: string }
 type QuestionSet = { categories: { id: string; count: number }[]; fromHistory: number; questions: Question[]; answered: number; correct: number; held: number; writing: boolean; every: number; due: number }
-type Result = { correct: boolean; answer: string; explanation: string; skill: string; before: number; after: number; source: string }
+type Result = { correct: boolean; answer: string; explanation: string; skill: string; before: number; after: number; source: string; picture: string }
 
 const TOPIC = 'veyralabs.questions.topic'
 const frequencies = [[5, '5 minutes'], [10, '10 minutes'], [20, '20 minutes'], [60, 'hour'], [240, '4 hours'], [1440, 'day']] as const
@@ -23,14 +28,15 @@ export default function Questions() {
   const [at, setAt] = useState(0)
   const [choice, setChoice] = useState('')
   const [result, setResult] = useState<Result>()
-  // Whether each answer of this round was right, in order.
-  const [went, setWent] = useState<boolean[]>([])
+  // What came of each answer of this round, in order.
+  const [went, setWent] = useState<{ right: boolean; answer: string }[]>([])
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
   const [writing, setWriting] = useState(false)
   const [note, setNote] = useState('')
   const [hinted, setHinted] = useState('')
   const { ready } = useAiReady()
+  const { prefs, set: setPrefs } = usePrefs()
   // The finder (Ctrl+K) links to one question, which is then asked first.
   const [search, setSearch] = useSearchParams()
   const wanted = search.get('id') ?? ''
@@ -66,7 +72,8 @@ export default function Questions() {
     try {
       const answered = await post<Result>('/api/questions/answer', { id: question.id, choice, hinted: hinted === question.id })
       setResult(answered)
-      setWent((all) => [...all, answered.correct])
+      setWent((all) => [...all, { right: answered.correct, answer: answered.answer }])
+      cue(answered.correct ? 'right' : 'wrong')
     } catch (e) {
       setFailure((e as Error).message)
     }
@@ -96,7 +103,13 @@ export default function Questions() {
       setFailure((e as Error).message)
     }
   }
+  const pick = (option: string) => {
+    if (option === choice) return
+    setChoice(option)
+    cue('plug')
+  }
   const next = () => {
+    if (at + 1 === set!.questions.length) cue('done')
     setAt(at + 1)
     setChoice('')
     setResult(undefined)
@@ -120,7 +133,12 @@ export default function Questions() {
     <div className="appear">
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-muted">
         {picker}
-        {set.answered > 0 && <span className="tabular-nums">{set.correct} of {set.answered} answered right so far{set.due > 0 && ` · ${set.due} due for review`}</span>}
+        <span className="flex flex-wrap items-center gap-4">
+          {set.answered > 0 && <span className="tabular-nums">{set.correct} of {set.answered} answered right so far{set.due > 0 && ` · ${set.due} due for review`}</span>}
+          <button type="button" className="inline-flex cursor-pointer items-center gap-1.5 hover:text-ink" aria-pressed={prefs.appSounds} onClick={() => setPrefs({ appSounds: !prefs.appSounds })}>
+            {prefs.appSounds ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />} Sounds {prefs.appSounds ? 'on' : 'off'}
+          </button>
+        </span>
       </div>
 
       {set.answered === 0 && (
@@ -136,11 +154,17 @@ export default function Questions() {
       )}
 
       {question && (
-        <form key={question.id} onSubmit={check} className="appear max-w-3xl">
-          <p className="flex items-center gap-3 text-sm font-semibold text-muted">
+        <form key={question.id} onSubmit={check} onKeyDown={(e) => {
+          // 1 to 4 choose, as the keys beside the answers say.
+          const option = !result && !e.ctrlKey && !e.metaKey && !e.altKey ? question.options[Number(e.key) - 1] : undefined
+          if (!option) return
+          e.preventDefault()
+          pick(option)
+          e.currentTarget.querySelectorAll<HTMLInputElement>('input[name="answer"]')[Number(e.key) - 1].focus()
+        }} className="appear max-w-3xl">
+          <p className="flex flex-wrap items-center gap-4 text-sm font-semibold text-muted">
             <span>Question {at + 1} of {set.questions.length}</span>
-            {/* How this round has gone so far. The words below say it for the one just answered. */}
-            <span aria-hidden className="round-line">{set.questions.map((q, i) => <span key={q.id} data-went={went[i] === undefined ? undefined : went[i] ? 'right' : 'wrong'} data-now={i === at || undefined} />)}</span>
+            <Round questions={set.questions} went={went} at={at} />
           </p>
           <Sheet aria-label={`Question ${at + 1}`} className="mt-3" stub={
             <div>
@@ -158,22 +182,12 @@ export default function Questions() {
             </p>
             <fieldset disabled={busy || !!result}>
               <legend className="mb-4 font-serif text-xl leading-snug font-semibold">{question.prompt}</legend>
-              {question.options.map((option) => {
-                const is = result && option === result.answer
-                const missed = result && !result.correct && option === choice
-                return (
-                  <label key={option} className={cn('-mx-3 flex cursor-pointer items-start gap-3 rounded-[3px] px-3 py-2 hover:bg-sunk', result && 'cursor-default', is && 'text-good', missed && 'text-bad')}>
-                    <input type="radio" name="answer" className="mt-1.5" checked={choice === option} onChange={() => setChoice(option)} />
-                    <span className="min-w-0 flex-1 font-serif break-words">{option}</span>
-                    {is && <span className="inline-flex items-center gap-1 text-sm font-semibold"><Check size={16} strokeWidth={3} aria-hidden /> Answer</span>}
-                    {missed && <span className="inline-flex items-center gap-1 text-sm font-semibold"><X size={16} strokeWidth={3} aria-hidden /> Yours</span>}
-                  </label>
-                )
-              })}
+              {(result?.picture || question.picture) && <QuestionPicture key={result?.picture || question.picture} spec={result?.picture || question.picture} />}
+              <Answers options={question.options} choice={choice} result={result} pick={pick} />
             </fieldset>
             {hinted === question.id && <p className="note appear mt-3 reading [--note:var(--accent)]" role="status">{question.hint}</p>}
             {result && (
-              <div role="status" className={cn('note appear mt-3', result.correct ? '[--note:var(--good)]' : '[--note:var(--warn)]')}>
+              <div role="status" className={cn('note cue-after mt-3', result.correct ? '[--note:var(--good)]' : '[--note:var(--warn)]')} style={{ '--i': 3 } as React.CSSProperties}>
                 <p className="font-semibold">{result.correct ? 'Right.' : 'Not quite.'}</p>
                 <p className="reading">{result.explanation}</p>
                 <SourceLink url={result.source} />
@@ -191,14 +205,27 @@ export default function Questions() {
       {done && (
         <Sheet aria-label="Done" className="appear max-w-3xl" stub={<Button onClick={() => load(topic)}>More questions</Button>}>
           <h2 className="font-serif text-2xl font-semibold">Done</h2>
-          <p className="reading mt-2" role="status">You got {went.filter(Boolean).length} of {set.questions.length} right.</p>
+          <p className="reading mt-1" role="status">You got {went.filter((w) => w.right).length} of {set.questions.length} right.</p>
+          <ol className="verdicts mt-4">
+            {set.questions.map((q, i) => (
+              <li key={q.id} className="cue-after flex gap-3 border-t border-line py-2.5" style={{ '--i': i * 2 } as React.CSSProperties}>
+                <span className="pt-1"><span className="cue-lit block" style={{ animationDelay: `${i * 140 + 200}ms` }}><Port state={went[i]?.right ? 'on' : 'open'} size={16} /></span></span>
+                <span className="min-w-0">
+                  <span className="block font-serif break-words">{q.prompt}</span>
+                  {went[i]?.right
+                    ? <span className="text-sm text-muted">Right</span>
+                    : <span className="block text-sm break-words text-muted">Missed. The answer: <span className="text-ink">{went[i]?.answer}</span></span>}
+                </span>
+              </li>
+            ))}
+          </ol>
         </Sheet>
       )}
 
       <Alert>{failure}</Alert>
       {set.held > 0 && <p className="mt-4 text-sm text-muted">Some questions are held back while a problem is open, so they cannot give it away.</p>}
 
-      <Section title="New questions" aside="Optional" className="mt-10">
+      <Fold id="new-questions" title="New questions from your model" note="Optional" className="mt-10 max-w-3xl border-t border-line pt-3">
         <p className="reading">Your loaded model can put this topic’s questions into new situations. It writes only the situation; the answers stay the ones checked by hand.</p>
         <ModelNeeded placement="above" />
         <Button className="mt-3" variant="secondary" onClick={() => void write()} disabled={!ready || writing}>
@@ -218,7 +245,71 @@ export default function Questions() {
             {frequencies.map(([minutes, label]) => <option key={minutes} value={minutes}>{label}</option>)}
           </select>
         </label>
-      </Section>
+      </Fold>
+    </div>
+  )
+}
+
+type Went = { right: boolean; answer: string }
+
+/** The round as a row of ports: each lights as its question is answered. The words beside the answer say the same. */
+function Round({ questions, went, at }: { questions: Question[]; went: Went[]; at: number }) {
+  return (
+    <span aria-hidden className="plate">
+      {questions.map((q, i) => (
+        <span key={q.id} data-done={went[i] ? true : undefined} data-now={i === at || undefined}>
+          {/* A new key when it lights, so that the light comes on after the cable has reached it. */}
+          <span key={went[i] ? 'lit' : 'off'} className={went[i] ? 'cue-lit flex' : 'flex'} style={{ animationDelay: '320ms' }}>
+            <Port state={went[i] ? (went[i].right ? 'on' : 'open') : 'off'} size={18} />
+          </span>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/**
+ * The answers, each with a socket. A patch lead runs from the question into the one chosen. Once checked, power runs
+ * down it: the right socket lights, and a wrong plug comes out.
+ */
+function Answers({ options, choice, result, pick }: { options: string[]; choice: string; result?: Result; pick: (option: string) => void }) {
+  const rows = useRef<(HTMLLabelElement | null)[]>([])
+  const [drop, setDrop] = useState(0)
+  const at = options.indexOf(choice)
+  // The lead ends level with the chosen socket. Measured again whenever the rows change size.
+  useLayoutEffect(() => {
+    const row = rows.current[at]
+    if (!row) return setDrop(0)
+    const socket = row.querySelector<HTMLElement>('.jack')!
+    const measure = () => setDrop(row.offsetTop + socket.offsetTop + socket.offsetHeight / 2 + 10)
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(row.parentElement!)
+    return () => watch.disconnect()
+  }, [at, result])
+  const went = result ? (result.correct ? 'right' : 'wrong') : undefined
+  return (
+    <div className="relative pl-8">
+      {drop > 0 && <span className="patch" data-went={went} style={{ height: drop }} aria-hidden>{result && <span className="patch-power cue-run" />}</span>}
+      {options.map((option, i) => {
+        const is = result && option === result.answer
+        const missed = result && !result.correct && option === choice
+        return (
+          <label key={option} ref={(row) => { rows.current[i] = row }} data-picked={option === choice || undefined}
+            className={cn('choice relative -mr-3 flex cursor-pointer items-start gap-3 rounded-[3px] py-2 pr-3 pl-1 hover:bg-sunk', result && 'cursor-default', is && 'text-good', missed && 'cue-refuse text-bad')}
+            style={missed ? { animationDelay: '300ms' } : undefined}>
+            <span className="jack">
+              <Port state={is ? 'on' : missed ? 'open' : 'off'} size={18} />
+              {is && <span aria-hidden className="cue-ring absolute inset-0" style={{ animationDelay: result.correct ? '300ms' : '480ms' }} />}
+              <input type="radio" name="answer" checked={choice === option} onChange={() => pick(option)} />
+            </span>
+            <span className="min-w-0 flex-1 font-serif break-words">{option}</span>
+            {!result && <kbd aria-hidden>{i + 1}</kbd>}
+            {is && <span className="inline-flex items-center gap-1 text-sm font-semibold"><Check size={16} strokeWidth={3} aria-hidden /> Answer</span>}
+            {missed && <span className="inline-flex items-center gap-1 text-sm font-semibold"><X size={16} strokeWidth={3} aria-hidden /> Yours</span>}
+          </label>
+        )
+      })}
     </div>
   )
 }

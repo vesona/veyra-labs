@@ -79,6 +79,14 @@ public sealed class QuestionTests : IDisposable
     }
 
     [Fact]
+    public void Every_picture_belongs_to_a_question_and_only_a_walk_shows_before_the_answer()
+    {
+        Assert.All(QuestionBank.Pictures, picture => Assert.Contains(QuestionBank.All, q => q.Id == picture.Key && q.Picture == picture.Value));
+        Assert.All(QuestionBank.Pictures.Values, spec => Assert.Matches(@"^(path \S+ \S+|new \S+ \S+|mode [0-7]{3,4}|flow .+ (->|-x) .+)$", spec));
+        Assert.All(QuestionBank.All, q => Assert.True(q.Opening.Length == 0 || q.Opening == string.Join(' ', q.Picture.Split(' ')[..2]) && q.Picture.StartsWith("path ", StringComparison.Ordinal), q.Id));
+    }
+
+    [Fact]
     public void Command_questions_are_credited()
     {
         Assert.True(QuestionBank.All.Count(q => q.Id.StartsWith("bank.tldr-")) >= 40);

@@ -8,6 +8,7 @@ import type { Button } from '../places/pad/buttons'
 import { copy } from './copy'
 import { themes, type ThemeId } from './themes'
 import { carried } from './carried'
+import { setSounds } from './sounds'
 
 export type Prefs = {
   /** Saved choices from before the newer themes keep their meaning: 'dark' is Night and 'light' is Paper. */
@@ -45,6 +46,7 @@ export type Prefs = {
   terminalScrollback: number
   reduceMotion: boolean
   celebrations: boolean
+  appSounds: boolean
   /** Which main tabs show, and their order as ids separated by spaces. Settings always shows, last. */
   tabToday: boolean
   tabPlaces: boolean
@@ -242,6 +244,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   }, [reload])
 
   useEffect(() => setFeel(prefs as unknown as Partial<Feel>), [prefs])
+  useEffect(() => setSounds(prefs.appSounds), [prefs.appSounds])
   // The places change their own sound with the keys, so those come back here to be kept.
   useEffect(() => onAsked((patch) => { Object.assign(changed.current, patch); setPrefs((p) => ({ ...p, ...patch })) }), [])
 

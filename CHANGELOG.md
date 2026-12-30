@@ -23,6 +23,8 @@
   before you start it, lessons run along a cable to their practice, and each lesson ends with one thing to do.
 - The RHCSA study plan on Today is one sheet, and each topic is one line that fills as you solve its tasks. Investigations
   and the work in network operations are read beside their list, and a round of questions shows how it is going.
+- Questions answer you: a lead runs to the answer you choose, some explanations are drawn, and the end of a round lists what
+  you missed. Keys 1 to 4 choose an answer. The quiet sounds that go with it can be turned off on the page and in Settings.
 - The same turning star shows everywhere that the AI is preparing an answer, and leaves when the first words arrive.
 - The lab partner has a calmer look: framed answers, one box to write in, and everything else behind two buttons.
 - Advanced settings has a Thinking choice for every AI server: the model's own, off, low, medium or high. What the model does not

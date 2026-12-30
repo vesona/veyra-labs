@@ -6,7 +6,7 @@ export const reveal = (element: HTMLElement | null) => {
   element?.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' })
 }
 
-const still = () => document.documentElement.dataset.motion === 'reduced' || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+export const still = () => document.documentElement.dataset.motion === 'reduced' || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** A score out of 100 that counts up when it has just been earned, and is simply there when looked at again. */
 export function Score({ value, fresh }: { value: number; fresh: boolean }) {

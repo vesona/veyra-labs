@@ -83,11 +83,6 @@
 .site-box { position: relative; }
 .site-box[aria-pressed='true'] { background: var(--sunk); box-shadow: inset 0 3px 0 var(--accent); }
 
-/* A round of questions: one stroke each, colored once answered. */
-.round-line { display: flex; gap: 4px; }
-.round-line > span { width: 1.5rem; height: 3px; background: var(--rule); transition: background-color 200ms ease; }
-.round-line > [data-now] { background: var(--ink); } .round-line > [data-went='right'] { background: var(--good); } .round-line > [data-went='wrong'] { background: var(--warn); }
-
 /* The review of a finished job: each part of it is a panel, with its own heading as the head. */
 .review { display: grid; gap: 1.25rem; max-width: 60rem; margin-inline: auto; }
 .review > * { position: relative; min-width: 0; margin: 0; padding: 0 1.125rem 0.875rem; border: 1px solid var(--edge); background: var(--surface); }

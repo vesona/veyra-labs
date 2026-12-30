@@ -103,10 +103,11 @@ export default function AppearancePage() {
         </div>
       </Section>
 
-      <Section title="Motion">
+      <Section title="Motion and sound">
         <div className="space-y-4">
           <Toggle label="Reduce motion" checked={prefs.reduceMotion} onChange={(reduceMotion) => set({ reduceMotion })} />
           <Toggle label="Celebrate solved problems" checked={prefs.celebrations} onChange={(celebrations) => set({ celebrations })} />
+          <Toggle label="App sounds" help="Short, quiet sounds when you answer a question." checked={prefs.appSounds} onChange={(appSounds) => set({ appSounds })} />
         </div>
       </Section>
     </Page>

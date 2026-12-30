@@ -150,6 +150,13 @@ system's reduced-motion setting or the one under Settings, Appearance. Three mom
 Everything else stays under 250 ms and moves only opacity and transform. Loading words appear only when something is
 actually slow. A score counts up once, when it is earned.
 
+### Answering
+
+What answers the learner's own action is one set, used anywhere (`web/src/cue.css`, `web/src/lib/sounds.ts`): power runs
+down a cable, a port lights, a plug that does not fit comes out, and each has a soft sound from one chord. A sound never
+says anything the screen does not, and one setting turns them all off. Questions show the reason where they can
+(`Questions/pictures.txt`): folders walked, permission bits, what gets through.
+
 ## Pointer and scroll bars
 
 The pointer is drawn in the theme's ink and accent: an arrow, and a pen nib over anything clickable. It is a native

@@ -18,7 +18,7 @@ public sealed record QuestionAnswer(string QuestionId, string Skill, int Difficu
 public sealed record QuestionCategory(string Id, int Count);
 /// <summary>How one topic's questions have gone. <c>Tried</c> and <c>Total</c> count different questions.</summary>
 public sealed record QuestionCount(string Id, int Answered, int Right, int Hinted, int Tried, int Total);
-public sealed record QuestionView(string Id, string Category, int Difficulty, string Prompt, string[] Options, string Reason, string Source, string Hint);
+public sealed record QuestionView(string Id, string Category, int Difficulty, string Prompt, string[] Options, string Reason, string Source, string Hint, string Picture);
 /// <summary>
 /// <c>Held</c> counts questions kept back because they would give away a problem that is still open. <c>Due</c> counts
 /// answered ones that are ready for review.
@@ -36,7 +36,7 @@ public sealed record WritingSetting(bool Automatic, int Minutes = WritingSetting
 public sealed record QuestionEntry(string Id, string Category, string Prompt);
 public sealed record DueQuestions(int Due);
 public sealed record AnswerRequest(string Id, string Choice, bool Hinted = false);
-public sealed record AnswerResult(bool Correct, string Answer, string Explanation, string Skill, double Before, double After, string Source);
+public sealed record AnswerResult(bool Correct, string Answer, string Explanation, string Skill, double Before, double After, string Source, string Picture);
 public sealed record GenerateRequest(string Category = "");
 public sealed record GenerateResult(int Added, int Dropped);
 
@@ -257,7 +257,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
         store.MarkShown(picked.Select(c => c.Question.Id), store.ShownQuestions().Values.DefaultIfEmpty().Max() + 1);
         var questions = picked.Select(c => new QuestionView(c.Question.Id, c.Question.Skill,
             c.Question.Difficulty, c.Question.Prompt,
-            c.Question.Wrong.Append(c.Question.Answer).OrderBy(_ => Random.Shared.Next()).ToArray(), c.Reason, c.Source, c.Question.Hint)).ToArray();
+            c.Question.Wrong.Append(c.Question.Answer).OrderBy(_ => Random.Shared.Next()).ToArray(), c.Reason, c.Source, c.Question.Hint, c.Question.Opening)).ToArray();
         return new QuestionSet(offered.GroupBy(c => c.Question.Skill).OrderBy(g => g.Key).Select(g => new QuestionCategory(g.Key, g.Count())).ToArray(),
             offered.Count(c => c.FromHistory), questions, answers.Count, answers.Count(a => a.Correct), held, store.QuestionWriting().Automatic, store.QuestionWriting().Minutes,
             offered.Count(c => c.Review(DateTimeOffset.UtcNow)));
@@ -309,7 +309,7 @@ public sealed class QuestionService(Store store, ExerciseLibrary library, CaseSt
         var before = Proficiency();
         var correct = request.Choice == q.Answer;
         store.AddQuestionAnswer(new(q.Id, q.Skill, q.Difficulty, correct, DateTimeOffset.UtcNow, q.Prompt, request.Choice, q.Answer, found.Source, request.Hinted));
-        return new(correct, q.Answer, q.Explanation, q.Skill, before, Proficiency(), Sources.Question(q.Id));
+        return new(correct, q.Answer, q.Explanation, q.Skill, before, Proficiency(), Sources.Question(q.Id), q.Picture);
     }
 
     /// <summary>Newest first.</summary>

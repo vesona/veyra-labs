@@ -4,7 +4,7 @@
 
 - The work phone has a clear frame, a title bar on every screen, a back button, framed messages and one screen for talking to
   people. Drag it by the handle at its top to anywhere along the bottom; it comes back there. Shift with the arrow keys moves it too.
-- The phone in the Wren House Operations Room now has the lab partner, under Messages.
+- The lab partner has its own app on the phone, in every place, the Wren House Operations Room included.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
 - Today offers something to do before something to read once you have started, and shows the jobs you left open.
 - A new look for Today, the problem list and the workbench. Today shows the office beside your ticket, with a cable from the server in

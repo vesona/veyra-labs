@@ -10,8 +10,8 @@ Activity, which shows background work.
 ## Places
 Words: places place building room walk 3d clinic warehouse security hosting hall basement datacenter wren tidewater colocation lower ground operations job jobs phone
 Places, in the top bar, lists six places: Wren House Operations Room, the clinic, the warehouse, the security room,
-Tidewater Colocation and Wren House Lower Ground. Choose a job and press Start. You walk in first person. The work phone has calls, messages and
-hints. Two jobs in Wren House Lower Ground need your own Rocky Linux VM. The 3D places are simulations with simplified networks.
+Tidewater Colocation and Wren House Lower Ground. Choose a job and press Start. You walk in first person. The work phone has calls, messages,
+hints and the lab partner, each an app along its bottom. Drag the phone by the handle at its top to move it. Two jobs in Wren House Lower Ground need your own Rocky Linux VM. The 3D places are simulations with simplified networks.
 Progress and reports for the places are kept in the browser. Keys, mouse, sound and picture quality are under Settings,
 All settings. If a place is slow, lower 3D quality there.
 

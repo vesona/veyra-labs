@@ -4,7 +4,7 @@ import PhoneShell, { type PhoneTab } from './PhoneShell'
 import { Words } from './Help'
 import { keyName, keyOf, walkNames, roomKeys } from './feel'
 import { usePrefs } from '../lib/prefs'
-import { Inbox, useUnread, type Message } from './Inbox'
+import { Inbox, PartnerScreen, useUnread, type Message } from './Inbox'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SoundControls, ViewControls } from './SoundLevels'
 import type { Levels } from './sound'
@@ -73,7 +73,8 @@ export function Phone({ title, task, hints: offered, messages, check, sound, clo
   )
   const pages: Partial<Record<PhoneTab, ReactNode>> = {
     ticket: task_,
-    messages: <Inbox messages={messages} from={from} shown={app === 'messages'} />,
+    messages: <Inbox messages={messages} from={from} shown={app === 'messages'} partner={false} />,
+    partner: <PartnerScreen shown={app === 'partner'} />,
     ...(people ? { call: <><PhoneBar title="Call" />{people}</> } : {}),
     ...(sound ? {
       music: <><PhoneBar title="Music and sound" /><div className="phone-block"><SoundControls change={sound} /></div></>,

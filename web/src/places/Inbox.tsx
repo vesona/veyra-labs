@@ -71,26 +71,38 @@ export function useUnread(messages: Message[]) {
 const PARTNER = 'Lab partner'
 
 /**
- * The list of conversations, newest first, and the one that is open. The lab partner is always there to ask, marked as
- * the AI helper so that nobody takes it for a person in the story.
+ * The chat with the lab partner, marked as the AI helper so that nobody takes it for a person in the story. It has its
+ * own app on the phone; on a computer in a place it is one of the conversations. The chat loads when first looked at.
  */
-export function Inbox({ messages, from, shown = true, attemptId = null }: { messages: Message[]; from?: string; shown?: boolean; attemptId?: string | null }) {
+export function PartnerScreen({ attemptId = null, shown, back }: { attemptId?: string | null; shown: boolean; back?: () => void }) {
+  const [opened, setOpened] = useState(shown)
+  if (shown && !opened) setOpened(true)
+  return (
+    <div data-own-keys className="flex min-h-0 grow flex-col gap-2">
+      <PhoneBar title={PARTNER} note="AI helper" back={back && { to: 'messages', go: back }} />
+      <div className="phone-chat">
+        {opened && (
+          <Suspense fallback={<p className="p-3 text-muted">Loading…</p>}>
+            <PartnerChat attemptId={attemptId} lessonId={null} page="main" open={shown} explain={null} picked="" onExplained={() => {}} onExplainPicked={() => {}} />
+          </Suspense>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The list of conversations, newest first, and the one that is open. `partner` adds the lab partner to it, for the
+ * computers, which have no app of its own for it.
+ */
+export function Inbox({ messages, from, shown = true, partner = true }: { messages: Message[]; from?: string; shown?: boolean; partner?: boolean }) {
   const [who, setWho] = useState(from)
   useEffect(() => { if (from) setWho(from) }, [from])
   const unread = useUnread(messages)
   const count = messages.filter((m) => m.from === who && !m.mine).length
   useEffect(() => { if (shown && who && who !== PARTNER) mark(who, count) }, [shown, who, count])
   const list = () => setWho(undefined)
-  if (who === PARTNER) return (
-    <div data-own-keys className="flex min-h-0 grow flex-col gap-2">
-      <PhoneBar title={PARTNER} note="AI helper" back={{ to: 'messages', go: list }} />
-      <div className="phone-chat">
-        <Suspense fallback={<p className="p-3 text-muted">Loading…</p>}>
-          <PartnerChat attemptId={attemptId} lessonId={null} page="main" open={shown} explain={null} picked="" onExplained={() => {}} onExplainPicked={() => {}} />
-        </Suspense>
-      </div>
-    </div>
-  )
+  if (who === PARTNER && partner) return <PartnerScreen shown={shown} back={list} />
   if (who) return <Thread who={who} lines={messages.filter((m) => m.from === who)} back={list} />
   // Newest conversation first.
   const threads = [...new Set([...messages].reverse().map((m) => m.from))]
@@ -113,7 +125,7 @@ export function Inbox({ messages, from, shown = true, attemptId = null }: { mess
           const last = messages.findLast((m) => m.from === t)!
           return row(t, `${last.mine ? 'You: ' : ''}${last.text}`, undefined, unread.of(t))
         })}
-        {row(PARTNER, 'Ask about the job. Not one of the people here.', 'AI helper')}
+        {partner && row(PARTNER, 'Ask about the job. Not one of the people here.', 'AI helper')}
       </ul>
       {threads.length === 0 && <p className="text-muted">No messages from anyone yet.</p>}
     </>

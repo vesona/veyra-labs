@@ -7,7 +7,7 @@ import HudReading from './HudReading'
 import type { Server } from './useServer'
 import { useTicket } from './useTicket'
 import PhoneBar from '../places/PhoneBar'
-import { Inbox, type Message } from '../places/Inbox'
+import { Inbox, PartnerScreen, type Message } from '../places/Inbox'
 import PhoneShell, { PhoneButton, type PhoneTab } from '../places/PhoneShell'
 import { keyName, keyOf, padUse } from '../places/feel'
 
@@ -156,8 +156,9 @@ export default function HudPhone({ up, setUp, still, servers, current, onPick, s
         {up && app === 'settings' ? <div className="flex flex-col items-stretch gap-3">{settings}</div> : null}
       </>
     ),
-    // The same conversations screen as in every other place, with the lab partner in it.
-    messages: <Inbox messages={tickets} attemptId={current.attempt?.id} shown={up && app === 'messages'} />,
+    // The same conversations screen as in every other place.
+    messages: <Inbox messages={tickets} shown={up && app === 'messages'} partner={false} />,
+    partner: <PartnerScreen attemptId={current.attempt?.id} shown={up && app === 'partner'} />,
   }
 
   return (

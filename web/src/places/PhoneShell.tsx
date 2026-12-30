@@ -1,4 +1,4 @@
-import { GripHorizontal, MessageSquare, Music, PhoneCall, Server, Settings, Smartphone, Ticket, Map as MapIcon } from 'lucide-react'
+import { GripHorizontal, MessageCircleQuestion, MessageSquare, Music, PhoneCall, Server, Settings, Smartphone, Ticket, Map as MapIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../components/ui'
 import { keyName } from './feel'
@@ -14,6 +14,7 @@ const tabs = [
   { id: 'call', name: 'Call', icon: PhoneCall },
   { id: 'music', name: 'Music', icon: Music },
   { id: 'messages', name: 'Messages', icon: MessageSquare },
+  { id: 'partner', name: 'Partner', icon: MessageCircleQuestion },
   { id: 'settings', name: 'Settings', icon: Settings },
 ] as const
 
@@ -55,7 +56,9 @@ export default function PhoneShell({ up, title, pages, unread, app, setApp, put,
   const latest = useRef<(e: KeyboardEvent) => void>(undefined)
   latest.current = (e) => {
     if (!up || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !e.key.startsWith('Arrow')) return
-    if (e.target instanceof Element && e.target.closest('input:not([type=range], [type=checkbox]), textarea, select, [contenteditable=true], .xterm')) return
+    // An empty message box has no use for them, so the arrows still lead out of the lab partner.
+    const empty = e.target instanceof HTMLTextAreaElement && !e.target.value && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+    if (!empty && e.target instanceof Element && e.target.closest('input:not([type=range], [type=checkbox]), textarea, select, [contenteditable=true], .xterm')) return
     localStorage.setItem('veyralabs.night.phone', 'used')
     setLearned(true)
     // With Shift the arrows carry the phone itself along the bottom.
@@ -102,8 +105,8 @@ export default function PhoneShell({ up, title, pages, unread, app, setApp, put,
         <nav aria-label="Phone apps" className="phone-dock relative flex p-1.5">
           <span aria-hidden className="phone-marker" style={{ width: `calc((100% - 0.75rem) / ${apps.length})`, transform: `translateX(${at * 100}%)` }} />
           {apps.map((a, i) => (
-            <button key={a.id} type="button" aria-current={i === at} onClick={() => setApp(a.id)} className={cn('relative flex flex-1 cursor-pointer flex-col items-center gap-0.5 py-1.5 text-[0.6875rem]', i === at ? 'text-ink' : 'text-muted hover:text-ink')}>
-              <a.icon size={17} aria-hidden /> {a.name}
+            <button key={a.id} type="button" aria-current={i === at} title={a.name} onClick={() => setApp(a.id)} className={cn('relative flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 py-1.5', apps.length > 6 ? 'text-[0.625rem]' : 'text-[0.6875rem]', i === at ? 'text-ink' : 'text-muted hover:text-ink')}>
+              <a.icon size={17} aria-hidden className={a.id === 'partner' && i !== at ? 'text-accent' : undefined} /> <span className="phone-tab-name">{a.name}</span>
               {a.id === 'messages' && unread && <span aria-label="new" className="absolute top-0 right-3 h-2 w-2 rounded-full bg-warn" />}
             </button>
           ))}

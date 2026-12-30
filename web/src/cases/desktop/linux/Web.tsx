@@ -1,10 +1,13 @@
-/** A web browser on the server: it fetches a page the way curl does, so it sees what the server itself sees. */
+/**
+ * A web browser on the server: it fetches a page the way curl does, so it sees what the server itself sees. Links and
+ * forms work the same way, each as one more curl.
+ */
 import { useState } from 'react'
 import { Icon } from '../../../screens/os/kit'
-import type { Machine } from './machine'
+import { run, type Machine, type Ran } from './machine'
 import { OnMachine } from './parts'
 import { useOutput } from './program'
-import { pageOf, unreached, urlOf } from './page'
+import { followed, pageOf, sending, unreached, urlOf } from './page'
 
 export default function Web({ attempt }: { attempt: string }) {
   const [trail, setTrail] = useState<{ pages: string[]; at: number }>({ pages: ['http://localhost/'], at: 0 })
@@ -29,7 +32,8 @@ export default function Web({ attempt }: { attempt: string }) {
               }} />
             <button type="button" className="os-btn" aria-pressed={source} onClick={() => setSource(!source)}>Headers</button>
           </div>
-          <Page attempt={attempt} machine={machine} url={url} again={again} source={source} />
+          <Page attempt={attempt} machine={machine} url={url} again={again} source={source}
+            open={(to) => { show(to); setAgain(again + 1) }} />
         </>
       )}
     </OnMachine>
@@ -37,21 +41,53 @@ export default function Web({ attempt }: { attempt: string }) {
 }
 
 // The simulated server has no internet, so its page must not fetch a picture or a style from the real one.
-const nothingFromOutside = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">`
+const nothingFromOutside = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data:">`
 
-function Page({ attempt, machine, url, again, source }: { attempt: string; machine: Machine; url: string; again: number; source: boolean }) {
-  const ran = useOutput(attempt, `curl -sS -i --max-time 5 '${url}'`, machine, again)
+function Page({ attempt, machine, url, again, source, open }: { attempt: string; machine: Machine; url: string; again: number; source: boolean; open: (url: string) => void }) {
+  const got = useOutput(attempt, `curl -sS -i --max-time 5 '${url}'`, machine, again)
+  // What a form was answered with, when that was not "now look at this page". It goes when another page is opened.
+  const [reply, setReply] = useState<{ url: string; again: number; ran: Ran }>()
+  const ran = reply?.url === url && reply.again === again ? reply.ran : got
   if (!ran) return <p className="lx-scroll" role="status">Loading…</p>
   if (ran.code) {
     const { why, code } = unreached(url, ran.code, ran.error)
     return <div className="lx-scroll"><h3>This site can’t be reached</h3><p>{why}</p><p><code>{code}</code></p></div>
   }
   const { status, headers, body, html } = pageOf(ran.output)
+
+  const send = async (form: HTMLFormElement) => {
+    if (!form.reportValidity()) return
+    const { address, command } = sending(url, form.getAttribute('action'), form.method, [...new FormData(form)].map(([name, value]) => [name, String(value)]))
+    if (!address) return
+    if (!command) return open(address)
+    const answer = await run(attempt, command)
+    const next = followed(address, pageOf(answer.output).headers)
+    if (next) open(next)
+    else setReply({ url, again, ran: answer })
+  }
+  // The page itself runs nothing, so its links and forms are followed from out here.
+  const listen = (page: Document | null) => {
+    page?.addEventListener('click', (e) => {
+      const on = e.target as Element
+      const link = on.closest('a[href]'), button = on.closest<HTMLButtonElement | HTMLInputElement>('button, input[type=submit]')
+      if (link) {
+        e.preventDefault()
+        const to = followed(url, `location: ${link.getAttribute('href')}`)
+        if (to) open(to)
+      } else if (button?.type === 'submit' && button.form) { e.preventDefault(); void send(button.form) }
+    })
+    page?.addEventListener('keydown', (e) => {
+      const box = e.target as HTMLInputElement
+      if (e.key !== 'Enter' || box.tagName !== 'INPUT' || box.type === 'submit' || !box.form) return
+      e.preventDefault()
+      void send(box.form)
+    })
+  }
   return (
     <>
       {source ? <pre className="lx-text lx-fill" tabIndex={0}>{`${headers}\n\n${body}`}</pre>
-        // No scripts and no way out: the page is only drawn.
-        : html ? <iframe className="lx-page" title="Page" sandbox="" srcDoc={nothingFromOutside + body} />
+        // No scripts and no way out: the page is only drawn, and "allow-same-origin" lets this window hear its clicks.
+        : html ? <iframe className="lx-page" title="Page" sandbox="allow-same-origin" srcDoc={nothingFromOutside + body} onLoad={(e) => listen(e.currentTarget.contentDocument)} />
           : <pre className="lx-text lx-fill" tabIndex={0} aria-label="Page">{body}</pre>}
       <p className="os-status" role="status">{status}</p>
     </>

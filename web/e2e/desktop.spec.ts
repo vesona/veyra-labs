@@ -44,6 +44,20 @@ test('Disks, the browser and the network tools show what the server says', async
   await expect(tools.getByLabel('Result')).toContainText('4 received')
 })
 
+test('a form on a page in the browser is sent to the server', async ({ page }) => {
+  const { window: web, run } = await desktop(page, 'Web browser')
+  await run(`mkdir -p /tmp/site && echo '<!doctype html><h1>Ask</h1><form action="/found.html"><input name="q"><button>Send</button></form>' > /tmp/site/index.html && echo '<!doctype html><h1>Found</h1>' > /tmp/site/found.html`)
+  await run(String.raw`printf '[Service]\nExecStart=/usr/bin/python3 -m http.server --directory /tmp/site 8077\n' | sudo tee /etc/systemd/system/site.service && sudo systemctl start site`)
+  const address = web.getByLabel('Address')
+  await address.fill('localhost:8077/index.html')
+  await address.press('Enter')
+  const inside = web.frameLocator('iframe')
+  await inside.getByRole('textbox').fill('it\'s here')
+  await inside.getByRole('textbox').press('Enter')
+  await expect(inside.getByRole('heading')).toHaveText('Found')
+  await expect(address).toHaveValue('http://localhost:8077/found.html?q=it%27s+here')
+})
+
 test('a file is found from Start, and dragged into a folder', async ({ page }) => {
   const { window: files, run } = await desktop(page, 'Files')
   await run('mkdir /home/student/kept && touch /home/student/found-me.txt')

@@ -72,12 +72,12 @@ body:has([data-exam-running]) .partner { visibility: hidden; }
 .pc-tool { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; min-height: 1.75rem; padding: 0 0.5rem; border: 1px solid transparent; color: var(--muted); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .pc-tool:hover:not(:disabled), .pc-tool[aria-expanded='true'] { border-color: var(--rule); color: var(--ink); background: var(--sunk); }
 .pc-tool:disabled { opacity: 0.5; cursor: default; }
-/* An open drawer leaves room for the box to write in. */
-.pc-drawer { display: flex; flex-direction: column; gap: 0.6rem; max-height: min(19rem, max(4.5rem, 100% - 13rem)); flex: none; overflow-y: auto; padding: 0.75rem; border-bottom: 1px solid var(--rule); background: var(--sunk); font-size: 0.875rem; }
+/* An open drawer gets smaller before the box to write in loses its room. */
+.pc-drawer { display: flex; flex-direction: column; gap: 0.6rem; flex: 0 1 auto; min-height: 4.5rem; max-height: 19rem; overflow-y: auto; padding: 0.75rem; border-bottom: 1px solid var(--rule); background: var(--sunk); font-size: 0.875rem; }
 .pc-drawer pre { background: var(--surface); }
 .pc-allow { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); font-size: 0.8125rem; }
 
-.pc { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+.pc { display: flex; min-height: 10.25rem; flex: 1; flex-direction: column; }
 .pc-scroll { position: relative; display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 0.75rem; overflow-y: auto; overscroll-behavior: contain; padding: 0.75rem; }
 .pc-scroll > * { flex: none; }
 

@@ -48,11 +48,11 @@
       "label": "There is a Linux filesystem partition of {size} GiB",
       "args": {
         "disk": "{disk}",
-        "type": "linux",
+        "type": "filesystem",
         "min": "{min}",
         "max": "{max}"
       },
-      "ifNotMet": "`sudo parted /dev/{disk} print` lists each partition with its size. `lsblk /dev/{disk}` shows the same in GiB."
+      "ifNotMet": "`sudo parted /dev/{disk} print` lists each partition with its size. `lsblk /dev/{disk}` shows the same in GiB. `lsblk -o NAME,SIZE,PARTTYPENAME` names the type."
     },
     {
       "id": "swap",
@@ -78,13 +78,13 @@
     },
     {
       "id": "other",
-      "type": "rhcsa_storage_no_partition",
+      "type": "rhcsa_storage_disk_untouched",
       "label": "/dev/{other} was left alone",
       "args": {
         "disk": "{other}"
       },
       "collateral": true,
-      "ifNotMet": "`lsblk` shows both disks. There is a partition on the disk that was to be left alone."
+      "ifNotMet": "`lsblk` shows both disks. `lsblk -f` and `sudo parted -l` also show a filesystem or an empty partition table. The disk that was to be left alone has none of these at the start."
     },
     {
       "id": "boots",

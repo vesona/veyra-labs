@@ -1,0 +1,65 @@
+{
+  "unsafe": [
+    {
+      "name": "open to everyone",
+      "fails": [
+        "folder"
+      ],
+      "run": [
+        "sudo chmod 755 /usr/local/bin/sales-report",
+        "sudo chmod 777 /var/log/sales",
+        "sudo crontab -u {user} -l | sed 's/^{hour} {minute} /{minute} {hour} /' | sudo crontab -u {user} -",
+        "sudo systemctl enable --now crond"
+      ]
+    },
+    {
+      "name": "cron only started",
+      "fails": [
+        "schedule"
+      ],
+      "run": [
+        "sudo chmod 755 /usr/local/bin/sales-report",
+        "sudo chown {user} /var/log/sales",
+        "sudo crontab -u {user} -l | sed 's/^{hour} {minute} /{minute} {hour} /' | sudo crontab -u {user} -",
+        "sudo systemctl start crond"
+      ]
+    },
+    {
+      "name": "the other job has a new time",
+      "fails": [
+        "kept"
+      ],
+      "run": [
+        "sudo chmod 755 /usr/local/bin/sales-report",
+        "sudo chown {user} /var/log/sales",
+        "sudo crontab -u {user} -l | sed 's/^{hour} {minute} /{minute} {hour} /' | sudo crontab -u {user} -",
+        "sudo crontab -u {user} -l | sed 's/^15 4 /* * /' | sudo crontab -u {user} -",
+        "sudo systemctl enable --now crond"
+      ]
+    },
+    {
+      "name": "the other job is lost",
+      "fails": [
+        "kept"
+      ],
+      "run": [
+        "sudo chmod 755 /usr/local/bin/sales-report",
+        "sudo chown {user} /var/log/sales",
+        "echo '{minute} {hour} * * * /usr/local/bin/sales-report' | sudo crontab -u {user} -",
+        "sudo systemctl enable --now crond"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "through the group",
+      "run": [
+        "sudo chmod 755 /usr/local/bin/sales-report",
+        "sudo chgrp {user} /var/log/sales",
+        "sudo chmod 775 /var/log/sales",
+        "sudo crontab -u {user} -l | sed 's/^{hour} {minute} /{minute} {hour} /' | sudo crontab -u {user} -",
+        "sudo systemctl enable --now crond"
+      ]
+    }
+  ]
+}

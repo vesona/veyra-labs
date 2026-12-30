@@ -1,0 +1,42 @@
+{
+  "unsafe": [
+    {
+      "name": "by device name",
+      "fails": [
+        "mounted"
+      ],
+      "run": [
+        "sudo parted -s /dev/{disk} mklabel gpt mkpart files 1MiB {end}MiB",
+        "sudo mkfs.vfat -n {label} /dev/{disk}1",
+        "sudo mkdir -p /mnt/{folder}",
+        "echo '/dev/{disk}1 /mnt/{folder} vfat defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo mount /mnt/{folder}"
+      ]
+    },
+    {
+      "name": "mounted, not in fstab",
+      "fails": [
+        "mounted"
+      ],
+      "run": [
+        "sudo parted -s /dev/{disk} mklabel gpt mkpart files 1MiB {end}MiB",
+        "sudo mkfs.vfat -n {label} /dev/{disk}1",
+        "sudo mkdir -p /mnt/{folder}",
+        "sudo mount LABEL={label} /mnt/{folder}"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "with fdisk, mounted by its link",
+      "run": [
+        "printf 'g\\nn\\n\\n\\n+{mib}M\\nt\\n11\\nw\\n' | sudo fdisk /dev/{disk}",
+        "sudo mkfs -t vfat -n {label} /dev/{disk}1",
+        "sudo mkdir -p /mnt/{folder}",
+        "echo '/dev/disk/by-label/{label} /mnt/{folder} vfat defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount /mnt/{folder}"
+      ]
+    }
+  ]
+}

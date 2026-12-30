@@ -125,7 +125,10 @@
       "label": "{user}'s cleanup job is still scheduled",
       "args": {
         "user": "{user}",
-        "path": "/usr/bin/find"
+        "path": "/usr/bin/find",
+        "minute": "15",
+        "hour": "4",
+        "days": "0-0"
       },
       "collateral": true,
       "ifNotMet": "An old job is gone from the table. `crontab` followed by a file or - replaces the whole table."
@@ -146,7 +149,7 @@
   "takeaways": [
     "The five fields are minute, hour, day of month, month, day of week.",
     "Run a job's command as its own user before you trust the schedule.",
-    "Prove it: how do you know it will run tomorrow, also after a restart? `systemctl is-enabled crond`, `sudo crontab -u {user} -l`, and run the script with `runuser -u {user}`."
+    "Prove it: how do you know it will run tomorrow, also after a restart? `systemctl is-enabled crond`, `sudo crontab -u {user} -l`, and run the script with `sudo runuser -u {user}`."
   ],
   "cause": "Several faults in the scheduler, the timing and the permissions",
   "causeOthers": [

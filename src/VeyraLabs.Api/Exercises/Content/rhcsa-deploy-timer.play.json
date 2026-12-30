@@ -1,0 +1,63 @@
+{
+  "unsafe": [
+    {
+      "name": "only on working days",
+      "fails": [
+        "timer"
+      ],
+      "run": [
+        "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service",
+        "printf '[Timer]\\nOnCalendar=Mon..Fri *:0/{every}\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now {name}.timer"
+      ]
+    },
+    {
+      "name": "turned on until the next restart",
+      "fails": [
+        "timer"
+      ],
+      "run": [
+        "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service",
+        "printf '[Timer]\\nOnCalendar=*:0/{every}\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --runtime --now {name}.timer"
+      ]
+    },
+    {
+      "name": "no first run",
+      "fails": [
+        "timer"
+      ],
+      "run": [
+        "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service",
+        "printf '[Timer]\\nOnUnitActiveSec={every}min\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now {name}.timer"
+      ]
+    },
+    {
+      "name": "a service that stays active",
+      "fails": [
+        "timer"
+      ],
+      "run": [
+        "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\nRemainAfterExit=yes\\n' | sudo tee /etc/systemd/system/{name}.service",
+        "printf '[Timer]\\nOnCalendar=*:0/{every}\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now {name}.timer"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "counted from the last run",
+      "run": [
+        "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service",
+        "printf '[Timer]\\nOnBootSec=1min\\nOnUnitActiveSec={every}min\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now {name}.timer"
+      ]
+    }
+  ]
+}

@@ -99,7 +99,10 @@
       "ifNotMet": "An old job is gone. Giving `crontab` a file or `-` replaces the whole table.",
       "args": {
         "user": "{user}",
-        "path": "/usr/bin/find"
+        "path": "/usr/bin/find",
+        "minute": "15",
+        "hour": "4",
+        "days": "0-0"
       },
       "collateral": true
     }

@@ -1546,7 +1546,7 @@ e at runs a job a single time. atq lists waiting jobs and atrm removes one. The 
 - Both of them, in this order
 - timers.target
 h One unit is the clock, the other the work.
-e systemctl enable --now backup.timer starts the clock and it starts the service. Enabling the service too would run the job at every boot.
+e systemctl enable --now backup.timer starts the clock, and the clock starts the service. Enabling the service too would run the job at every boot.
 = rocky-ex-timer-persistent 3
 ? A nightly timer has  Persistent=true  . The server was off at that time. What happens?
 + The job runs soon after the server starts

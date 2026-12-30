@@ -34,7 +34,7 @@
     ]
   },
   "lessons": ["rhcsa-scheduling"],
-  "ticket": "{user} has a one-time job waiting that would run /usr/local/bin/{old} at 23:30. It is no longer wanted: remove it. Instead, have /usr/local/bin/{new} run once at 02:15, as {user}.",
+  "ticket": "{user} has a one-time job waiting that would run /usr/local/bin/{old} at 23:30. It is no longer wanted: remove it. Instead, have /usr/local/bin/{new} run once, as {user}, the next time it is 02:15.",
   "operations": [
     {
       "op": "rhcsa_system_user",
@@ -78,11 +78,11 @@
       "id": "new",
       "type": "rhcsa_system_at",
       "label": "{new} is queued for 02:15",
-      "ifNotMet": "`sudo atq` shows the time and the owner of each waiting job, and `sudo at -c` with its number shows what it runs.",
+      "ifNotMet": "`sudo atq` shows the time and the owner of each waiting job, and `sudo at -c` with its number shows what it runs. Its cd line names the folder it starts in: {user} must be able to enter it, or the job ends at once.",
       "args": {
         "user": "{user}",
         "path": "/usr/local/bin/{new}",
-        "time": "02:15"
+        "time": "02:15", "within": "day"
       }
     }
   ],
@@ -94,7 +94,7 @@
     "One-time jobs sit in a queue that you can list and remove from.",
     "`atq` lists the queue and another at command removes a job by its number. root sees the jobs of all users, but the new job must be queued as {user}.",
     "`atrm` removes a job. `echo COMMAND | at 02:15` queues a new one.",
-    "sudo -u {user} atq; sudo -u {user} atrm NUMBER; echo /usr/local/bin/{new} | sudo -u {user} at 02:15"
+    "sudo -u {user} atq; sudo -u {user} atrm NUMBER; echo /usr/local/bin/{new} | sudo -iu {user} at 02:15"
   ],
   "rootCause": "The queue held the wrong job.",
   "takeaways": [
@@ -109,8 +109,8 @@
     "The user was locked"
   ],
   "solution": [
-    "sudo atrm $(sudo atq | awk '{print $1}')",
-    "echo /usr/local/bin/{new} | sudo -u {user} at 02:15"
+    "sudo -u {user} atrm $(sudo -u {user} atq | cut -f1)",
+    "echo /usr/local/bin/{new} | sudo -iu {user} at 02:15"
   ],
-  "answerNote": "`atrm` takes the number of a job, and `sudo atq` shows it. The first line here removes every job in the queue. That is safe here, with only one. On a server with more jobs, give atrm the number of the one to remove."
+  "answerNote": "`atrm` takes the number of a job, and `sudo atq` shows it. The first line here removes every job of {user}. That is safe here, with only one. When there are more, give atrm the number of the one to remove. In the second line, `-i` starts in the home folder of {user}. A job starts in the folder it was queued from, and {user} may not enter yours."
 }

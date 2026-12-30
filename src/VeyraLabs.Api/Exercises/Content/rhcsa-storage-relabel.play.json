@@ -23,5 +23,17 @@
         "sudo mount /data"
       ]
     }
+  ],
+  "fix": [
+    {
+      "name": "by its link, through a remount",
+      "run": [
+        "sudo umount /data",
+        "sudo xfs_admin -L {label} /dev/mapper/vg0-data",
+        "sudo sed -i 's#^[^ ]* /data #/dev/disk/by-label/{label} /data #' /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount /data"
+      ]
+    }
   ]
 }

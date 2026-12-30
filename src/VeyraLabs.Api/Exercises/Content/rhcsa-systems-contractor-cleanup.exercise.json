@@ -147,7 +147,6 @@
       "label": "{user} has no sudo rights",
       "args": {
         "user": "{user}",
-        "command": "/usr/bin/systemctl",
         "allowed": "no"
       },
       "ifNotMet": "`sudo -l -U {user}` shows what is left. Rules can name a user or a group."
@@ -187,9 +186,9 @@
   ],
   "hints": [
     "Make a list first: what is {user} running, what will start later, and what may that account do?",
-    "There is more than one way to schedule work. Look with `ps -u {user}`, `crontab -l -u {user}`, `atq`, `id {user}` and `sudo -l -U {user}`.",
+    "There is more than one way to schedule work. Look with `ps -u {user}`, `sudo crontab -l -u {user}`, `sudo atq`, `id {user}` and `sudo -l -U {user}`.",
     "`crontab`, `atrm` and `pkill` end the jobs and the processes. `usermod` can lock and expire the account, and `gpasswd` takes it out of one group. The sudo rule is a file in `/etc/sudoers.d`.",
-    "sudo crontab -r -u {user}; sudo atq and atrm; sudo pkill -9 -u {user}; sudo usermod -L -e 1 {user}; sudo gpasswd -d {user} deploy; sudo rm /etc/sudoers.d/{user}"
+    "sudo crontab -r -u {user}; sudo atq and atrm; sudo usermod -L -e 1 {user}; sudo pkill -u {user}, with -9 only if something stays; sudo gpasswd -d {user} deploy; sudo rm /etc/sudoers.d/{user}"
   ],
   "rootCause": "{user} still had a program started at boot, a waiting job, a group and a sudo rule.",
   "lessons": ["rhcsa-processes", "rhcsa-scheduling", "rhcsa-sudo", "rhcsa-users"],
@@ -208,8 +207,8 @@
     "sudo -i",
     "crontab -r -u {user}",
     "atrm $(atq | grep {user} | cut -f1)",
-    "pkill -9 -u {user}",
     "usermod -L -e 1 {user}",
+    "pkill -u {user}",
     "gpasswd -d {user} deploy",
     "rm -f /etc/sudoers.d/{user}",
     "exit"

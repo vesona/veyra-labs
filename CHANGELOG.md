@@ -2,6 +2,8 @@
 
 ## Not released yet
 
+- An RHCSA track on a simulated Rocky Linux 10 server: a study plan, lessons, practice tasks, daily questions and five
+  timed mock exams.
 - Network operations has four incidents to work by decisions: a flapping line, large downloads that stall, a new
   name that cannot be found, and a site that goes dark before a handover. Each ends with a short review.
 - Seven jobs on a simulated Windows Server: new accounts, a shared folder, DNS, DHCP, group policy, a leaver and backups.

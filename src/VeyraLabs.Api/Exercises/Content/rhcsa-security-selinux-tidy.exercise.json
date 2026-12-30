@@ -97,9 +97,9 @@
   ],
   "rootCause": "Permissions given for an old application were never taken back.",
   "takeaways": [
-    "`semanage port -l -C` and `semanage boolean -l -C` show only what differs from the defaults.",
+    "`semanage port -l -C` and `semanage boolean -l -C` show only what was changed on this server.",
     "Default port labels cannot be deleted, only the ones somebody added.",
-    "Prove it: how do you know both are gone for good? `getsebool` and `semanage port -l -C`, and again after a restart."
+    "Prove it: how do you know both are gone for good? `semanage boolean -l` shows the saved value beside the current one, and `semanage port -l -C` no longer lists the port."
   ],
   "cause": "Old SELinux permissions were still in place",
   "causeOthers": [

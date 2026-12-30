@@ -70,8 +70,8 @@
   ],
   "cause": "Nothing is broken: an auditor needs the labels",
   "solution": [
-    "echo httpd_sys_content_t > /home/student/folder-type.txt",
-    "echo httpd_t > /home/student/process-type.txt"
+    "ls -dZ /var/www/html | cut -d: -f3 > /home/student/folder-type.txt",
+    "ps -eZ | grep httpd$ | head -n 1 | cut -d: -f3 > /home/student/process-type.txt"
   ],
-  "answerNote": "To see the two types yourself: `ls -dZ /var/www/html` shows the context of the folder, and `ps -eZ | grep httpd` that of the web server. The type is the third part, the one that ends in _t."
+  "answerNote": "Run each command without `cut` first to see the whole context. The type is the third part, the one that ends in _t."
 }

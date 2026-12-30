@@ -30,7 +30,7 @@
       "title": "Where a label comes from",
       "text": [
         "The policy holds a list of path patterns and the type each should have. A **new** file normally takes the type of the folder it is created in. A **copied** file is new, so it gets the destination's type. A **moved** file keeps the type it had. `cp -a` also keeps it.",
-        "A **new filesystem** has no labels at all. Once it is mounted, its top folder shows `unlabeled_t`, and so does everything you create in it. A service such as the web server cannot read that. Run `sudo restorecon -Rv` on the folder right after you mount it.",
+        "A **new filesystem** has no labels at all. Once it is mounted, its top folder shows `unlabeled_t`, and so does everything you create in it. A service such as the web server cannot read that. Run `sudo restorecon -Rv` on the folder right after you mount it, before you put files there. A folder that the policy does not know, such as `/web`, needs a rule of its own first, as shown below.",
         "`matchpathcon path` prints what the policy expects. `man -k _selinux` finds pages such as `httpd_selinux` that list a service's types, after you install the package `selinux-policy-doc`."
       ],
       "walk": [
@@ -97,7 +97,7 @@
     {
       "title": "Same as another folder",
       "text": [
-        "Instead of naming a type, `semanage fcontext -a -e /var/www /srv/intranet` says: label this folder the same way as `/var/www`, including its special subfolders. The existing path comes first and yours second. Follow it with `restorecon` too.",
+        "Instead of naming a type, `semanage fcontext -a -e /var/www /srv/intranet` says: label this folder the same way as `/var/www`, including its special subfolders. The existing path comes first and yours second. Follow it with `restorecon` too. Use this or a rule with `-t` for a folder, not both: this one wins.",
         "For content that a web program must also **write**, the type is `httpd_sys_rw_content_t`. Give it only to the folder that needs writing. The ordinary permissions must allow the write as well."
       ],
       "walk": [

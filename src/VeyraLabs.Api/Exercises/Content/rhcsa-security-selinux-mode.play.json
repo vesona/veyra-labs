@@ -10,5 +10,14 @@
         "sudo setenforce 0"
       ]
     }
+  ],
+  "fix": [
+    {
+      "name": "the mode by its name",
+      "run": [
+        "sudo sed -i \"s/^SELINUX=.*/SELINUX={mode}/\" /etc/selinux/config",
+        "sudo setenforce {mode}"
+      ]
+    }
   ]
 }

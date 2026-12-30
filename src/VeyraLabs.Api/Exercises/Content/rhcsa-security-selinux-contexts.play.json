@@ -1,0 +1,33 @@
+{
+  "fix": [
+    {
+      "name": "with stat, and typed by hand",
+      "run": [
+        "stat -c %C /var/www/html | cut -d: -f3 | tee folder-type.txt",
+        "echo httpd_t > process-type.txt"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "the whole context",
+      "fails": [
+        "folder"
+      ],
+      "run": [
+        "stat -c %C /var/www/html > folder-type.txt",
+        "echo httpd_t > process-type.txt"
+      ]
+    },
+    {
+      "name": "the type of the program file",
+      "fails": [
+        "process"
+      ],
+      "run": [
+        "ls -dZ /var/www/html | cut -d: -f3 > folder-type.txt",
+        "echo httpd_exec_t > process-type.txt"
+      ]
+    }
+  ]
+}

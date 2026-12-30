@@ -28,6 +28,14 @@
         "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?'",
         "sudo restorecon -R /srv/{site}"
       ]
+    },
+    {
+      "name": "labelled like the usual web folder",
+      "run": [
+        "sudo semanage fcontext -d '/srv/{site}(/.*)?'",
+        "sudo semanage fcontext -a -e /var/www/html /srv/{site}",
+        "sudo restorecon -Rv /srv/{site}"
+      ]
     }
   ]
 }

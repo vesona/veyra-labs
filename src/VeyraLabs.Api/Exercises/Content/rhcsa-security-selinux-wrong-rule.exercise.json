@@ -99,7 +99,7 @@
   "rootCause": "A wrong rule gave the files a label that the web server may not read.",
   "takeaways": [
     "`chcon` would work until the next relabel. A rule lasts.",
-    "Adding a rule that already exists fails with `-a`. Use `-m` to change it.",
+    "`semanage fcontext -m` changes a rule that exists. With `-a` for the same path, Rocky 10 says so and changes it too.",
     "Prove it: how do you know it lasts? Run `restorecon -Rv` again. It must change nothing, and `curl` must still show the page."
   ],
   "cause": "The label rule for the folder was wrong",

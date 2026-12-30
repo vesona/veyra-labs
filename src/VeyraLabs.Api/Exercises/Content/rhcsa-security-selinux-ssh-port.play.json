@@ -23,6 +23,28 @@
         "sudo firewall-cmd --permanent --add-port={port}/tcp",
         "sudo firewall-cmd --reload"
       ]
+    },
+    {
+      "name": "the firewall open only until the restart",
+      "fails": [
+        "firewall"
+      ],
+      "run": [
+        "sudo semanage port -a -t ssh_port_t -p tcp {port}",
+        "sudo systemctl restart sshd",
+        "sudo firewall-cmd --add-port={port}/tcp"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "the running firewall first, then saved",
+      "run": [
+        "sudo semanage port -a -t ssh_port_t -p tcp {port}",
+        "sudo systemctl restart sshd",
+        "sudo firewall-cmd --add-port={port}/tcp",
+        "sudo firewall-cmd --runtime-to-permanent"
+      ]
     }
   ]
 }

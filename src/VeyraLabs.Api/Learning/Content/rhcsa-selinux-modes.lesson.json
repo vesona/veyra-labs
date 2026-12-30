@@ -69,14 +69,14 @@
       ],
       "walk": [
         {
-          "command": "grep -v '^#' /etc/selinux/config",
+          "command": "grep '^SELINUX' /etc/selinux/config",
           "output": "SELINUX=enforcing\nSELINUXTYPE=targeted",
-          "note": "The lines that are not comments."
+          "note": "The two settings. The other lines are comments."
         },
         {
           "command": "sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config\nsestatus | grep -i mode",
           "output": "Current mode:                   enforcing\nMode from config file:          permissive",
-          "note": "The file changed. The running system did not. An editor such as `vim` does the same job as `sed`, which the lesson on `grep` explains."
+          "note": "The file changed. The running system did not. Put `enforcing` back in the same way, or the next start is permissive. An editor such as `vim` does the same job as `sed`, which the lesson on `grep` explains."
         }
       ]
     },

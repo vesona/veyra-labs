@@ -113,7 +113,7 @@
         {
           "command": "sudo setsebool -P httpd_enable_homedirs on\nsudo semanage boolean -l | grep httpd_enable_homedirs",
           "output": "httpd_enable_homedirs          (on   ,   on)  Allow httpd to enable homedirs",
-          "note": "On now and saved."
+          "note": "On now and saved. To take it back: `sudo setsebool -P httpd_enable_homedirs off`."
         },
         {
           "command": "setsebool httpd_enable_homedirs on",

@@ -1,13 +1,13 @@
 /**
  * The jobs whose progress is kept in this browser: the 3D places, the network builder, the practice Windows
- * Server, the practice cloud account and the network desk. The server counts them by id (PlaceJobs.cs); their names, addresses and state are here.
+ * Server, the jobs with a terminal (terminalJobs.ts) and the network desk. The server counts them by id (PlaceJobs.cs);
+ * their names, addresses and state are here.
  */
 import { JOBS as buildJobs } from '../builder/jobs'
-import { catalog as cloudJobs } from '../cloud/catalog'
-import { jobId as cloudId, savedAt } from '../cloud/saved'
 import { INCIDENTS } from '../noc/incidents'
 import { places } from '../places/list'
 import { progressOf } from '../places/progress'
+import { terminalJobs } from './terminalJobs'
 import { jobs as serverJobs } from '../winserver/jobs'
 import { jobId } from '../winserver/saved'
 
@@ -31,9 +31,9 @@ export function jobList(): ListedJob[] {
       // Only a server somebody has typed at is saved.
       return { ...job, begun: !job.done && localStorage.getItem(`veyralabs.winserver.${j.id}`) !== null }
     }),
-    ...cloudJobs.map((j) => {
-      const job = place(cloudId(j.id), j.title, `/cloud/${j.id}`, 'Practice AWS account')
-      return { ...job, begun: !job.done && localStorage.getItem(savedAt(j.id)) !== null }
+    ...terminalJobs.map((j) => {
+      const job = place(j.id, j.title, j.to, j.where)
+      return { ...job, begun: !job.done && localStorage.getItem(j.savedAt) !== null }
     }),
     ...buildJobs.map((j, i) => {
       const kept = saved<{ step: number; done: boolean }>(i ? `veyralabs.builder.v2.${j.id}` : 'veyralabs.builder.v2')

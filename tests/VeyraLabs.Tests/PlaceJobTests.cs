@@ -34,6 +34,10 @@ public sealed class PlaceJobTests : IDisposable
     [InlineData("cloud-brochures", "windows")]
     [InlineData("cloud-network", "linux")]
     [InlineData("cloud-repair", "rocky")]
+    [InlineData("security-patch", "linux")]
+    [InlineData("security-mail", "windows")]
+    [InlineData("security-unpatched", "linux")]
+    [InlineData("security-bounces", "rocky")]
     [InlineData("win-share-cannot-save", "windows")]
     [InlineData("win-account-blocked", "windows")]
     public void A_solved_job_adds_to_each_of_its_skills_once(string job, string os)

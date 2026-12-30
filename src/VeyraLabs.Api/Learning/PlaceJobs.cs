@@ -46,6 +46,11 @@ public static class PlaceJobs
         new("cloud-brochures", 3, ["cloud-storage", "cloud-identity"]),
         new("cloud-network", 4, ["cloud-networking", "networking"]),
         new("cloud-repair", 4, ["cloud-networking", "networking"]),
+        // Security engineering on simulated Ubuntu servers (web/src/security).
+        new("security-patch", 3, ["vulnerability-management", "patching"]),
+        new("security-mail", 4, ["email-security"]),
+        new("security-unpatched", 4, ["vulnerability-management", "incident-response"]),
+        new("security-bounces", 4, ["email-security", "troubleshooting"]),
         new("hall-drive", 2, ["hardware"], OperatingSystems.Linux),
         new("hall-power", 2, ["hardware"], OperatingSystems.Linux),
         new("hall-shift", 3, ["hardware", "incident-response"], OperatingSystems.Linux),

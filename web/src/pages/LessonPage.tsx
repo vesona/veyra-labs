@@ -1,5 +1,4 @@
-import { catalog as cloudJobs } from '../cloud/catalog'
-import { jobId } from '../cloud/saved'
+import { terminalJobs } from '../lib/terminalJobs'
 import { Check, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
@@ -164,8 +163,8 @@ function Lesson({ id }: { id: string }) {
             </li>
           ))}
         </ul>
-        {lesson.jobs?.map((id) => cloudJobs.find((j) => jobId(j.id) === id)).map((job) => job && (
-          <p key={job.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0"><Link to={`/cloud/${job.id}`} className="link">{job.title}</Link> <span className="text-sm text-muted">Job in the practice AWS account</span></p>
+        {lesson.jobs?.map((id) => terminalJobs.find((j) => j.id === id)).map((job) => job && (
+          <p key={job.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 first:pt-0"><Link to={job.to} className="link">{job.title}</Link> <span className="text-sm text-muted">{job.where}</span></p>
         ))}
         {lesson.drills && <p><Link to="/problems?view=networking" className="link">Networking drills</Link> <span className="text-sm text-muted">New numbers every time</span></p>}
         {lesson.builder && <p><Link to="/builder" className="link">Network builder</Link> <span className="text-sm text-muted">Build a network yourself and test it</span></p>}

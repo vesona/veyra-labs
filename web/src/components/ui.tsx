@@ -99,10 +99,10 @@ export function Modal({ open, onClose, title, description, wide, children }:
   )
 }
 
-export function Page({ title, subtitle, actions, back, children }:
-  { title: string; subtitle?: string; actions?: ReactNode; back?: ReactNode; children: ReactNode }) {
+export function Page({ title, subtitle, actions, back, wide, children }:
+  { title: string; subtitle?: string; actions?: ReactNode; back?: ReactNode; /** For work beside a terminal with long lines. */ wide?: boolean; children: ReactNode }) {
   return (
-    <main id="main" className="appear mx-auto w-full max-w-5xl px-5 pt-10 pb-20 sm:px-8 2xl:max-w-6xl">
+    <main id="main" className={cn('appear mx-auto w-full px-5 pt-10 pb-20 sm:px-8', wide ? 'max-w-7xl' : 'max-w-5xl 2xl:max-w-6xl')}>
       {back}
       {/* Air sets the title apart; a row of tabs under it sits closer, as part of the same heading. */}
       <header className="mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 has-[+div>nav:first-child]:mb-6">

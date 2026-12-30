@@ -36,6 +36,10 @@
 - **Real machines**: 23 RHCSA tasks on two real Rocky Linux servers in VMware. Veyra Labs can make both servers for you, or
   you make them yourself with the steps on the page. Each task is checked on the machine itself.
 - A script no longer stops at its time limit because the computer is busy with other things: only its own time counts.
+- RHCSA study days 8 to 14 and the five mock exams were compared with a real Rocky Linux 10.3 server and corrected. More
+  right answers are accepted.
+- "Check my work" no longer says that nothing has changed after RHCSA tasks about groups, passwords, SELinux labels, a restart
+  or the second server.
 - A pipeline that pushes to its own branch no longer starts itself again and again.
 - Veyra Labs asks before it starts virtual machines that would leave this computer short of memory.
 - A virtual machine that installed is no longer deleted when its address cannot be found. VMware 26.5 can hide the address

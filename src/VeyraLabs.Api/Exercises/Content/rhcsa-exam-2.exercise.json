@@ -940,15 +940,6 @@
       }
     },
     {
-      "id": "addresses-5",
-      "type": "rhcsa_network_static",
-      "label": "IPv6 is set by hand",
-      "args": {
-        "device": "enp2s0",
-        "family": "ipv6"
-      }
-    },
-    {
       "id": "addresses-6",
       "type": "rhcsa_network_search",
       "label": "plant.example is searched",
@@ -1347,7 +1338,7 @@
         ],
         "solution": [
           "sudo chage -E {ends} {temp}",
-          "sudo usermod -L {stopped}"
+          "sudo usermod -L -e 1 {stopped}"
         ]
       },
       {
@@ -1362,7 +1353,7 @@
           "repo-4"
         ],
         "solution": [
-          "printf '[lab-base]\\nname=BaseOS\\nbaseurl=http://repo.lab.example.com/rocky/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n[lab-apps]\\nname=AppStream\\nbaseurl=http://repo.lab.example.com/rocky/AppStream\\nenabled=0\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n' | sudo tee /etc/yum.repos.d/lab.repo",
+          "sudo tee /etc/yum.repos.d/lab.repo > /dev/null <<'EOF'\n[lab-base]\nname=BaseOS\nbaseurl=http://repo.lab.example.com/rocky/BaseOS\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\n\n[lab-apps]\nname=AppStream\nbaseurl=http://repo.lab.example.com/rocky/AppStream\nenabled=0\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\nEOF",
           "sudo dnf install -y bc",
           "sudo dnf install -y --enablerepo=lab-apps lftp"
         ]
@@ -1395,8 +1386,8 @@
           "timer-1"
         ],
         "solution": [
-          "printf '[Unit]\\nDescription={sync}\\n\\n[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{sync}\\n' | sudo tee /etc/systemd/system/{sync}.service",
-          "printf '[Unit]\\nDescription={sync}\\n\\n[Timer]\\nOnCalendar=*:0/{every}\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{sync}.timer",
+          "sudo tee /etc/systemd/system/{sync}.service > /dev/null <<'EOF'\n[Unit]\nDescription={sync}\n\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/{sync}\nEOF",
+          "sudo tee /etc/systemd/system/{sync}.timer > /dev/null <<'EOF'\n[Unit]\nDescription={sync}\n\n[Timer]\nOnCalendar=*:0/{every}\n\n[Install]\nWantedBy=timers.target\nEOF",
           "sudo systemctl daemon-reload",
           "sudo systemctl enable --now {sync}.timer"
         ]
@@ -1527,7 +1518,6 @@
           "addresses-2",
           "addresses-3",
           "addresses-4",
-          "addresses-5",
           "addresses-6",
           "addresses-7"
         ],
@@ -1579,7 +1569,7 @@
           "shelve-4"
         ],
         "solution": [
-          "printf '#!/bin/bash\\nmkdir -p \"$1/old\"\\ncount=$(find \"$1\" -maxdepth 1 -type f -mtime +\"$2\" | wc -l)\\nfind \"$1\" -maxdepth 1 -type f -mtime +\"$2\" -exec mv {} \"$1/old/\" \\;\\necho \"$count files moved\"\\n' | sudo tee /usr/local/bin/{shelve}",
+          "sudo tee /usr/local/bin/{shelve} > /dev/null <<'EOF'\n#!/bin/bash\nmkdir -p \"$1/old\"\ncount=$(find \"$1\" -maxdepth 1 -type f -mtime +\"$2\" | wc -l)\nfind \"$1\" -maxdepth 1 -type f -mtime +\"$2\" -exec mv {} \"$1/old/\" \\;\necho \"$count files moved\"\nEOF",
           "sudo chmod +x /usr/local/bin/{shelve}",
           "sudo /usr/local/bin/{shelve} /srv/queue 30"
         ]

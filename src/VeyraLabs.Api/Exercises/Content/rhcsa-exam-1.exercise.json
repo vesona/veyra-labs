@@ -693,7 +693,8 @@
       "args": {
         "path": "/root/nologin.txt",
         "source": "/etc/passwd",
-        "ending": ":/sbin/nologin"
+        "ending": ":/sbin/nologin",
+        "later": "{service}:"
       }
     },
     {
@@ -1110,7 +1111,7 @@
           "repo-4"
         ],
         "solution": [
-          "printf '[{baseid}]\\nname=BaseOS\\nbaseurl=file:///mnt/disc/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n[{appsid}]\\nname=AppStream\\nbaseurl=file:///mnt/disc/AppStream\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n' | sudo tee /etc/yum.repos.d/disc.repo",
+          "sudo tee /etc/yum.repos.d/disc.repo > /dev/null <<'EOF'\n[{baseid}]\nname=BaseOS\nbaseurl=file:///mnt/disc/BaseOS\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\n\n[{appsid}]\nname=AppStream\nbaseurl=file:///mnt/disc/AppStream\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\nEOF",
           "sudo dnf config-manager --set-disabled vendor"
         ]
       },
@@ -1364,7 +1365,7 @@
           "script-4"
         ],
         "solution": [
-          "printf '#!/bin/bash\\nif [ $# -ne 1 ]; then echo \"use: $0 GROUP\" >&2; exit 2; fi\\nline=$(getent group \"$1\") || { echo \"no group $1\" >&2; exit 3; }\\nfor name in $(echo \"$line\" | cut -d: -f4 | tr , \" \"); do echo \"$name\"; done | sort\\n' | sudo tee /usr/local/bin/{lister}",
+          "sudo tee /usr/local/bin/{lister} > /dev/null <<'EOF'\n#!/bin/bash\nif [ $# -ne 1 ]; then echo \"use: $0 GROUP\" >&2; exit 2; fi\nline=$(getent group \"$1\") || { echo \"no group $1\" >&2; exit 3; }\nfor name in $(echo \"$line\" | cut -d: -f4 | tr , \" \"); do echo \"$name\"; done | sort\nEOF",
           "sudo chmod +x /usr/local/bin/{lister}"
         ]
       },

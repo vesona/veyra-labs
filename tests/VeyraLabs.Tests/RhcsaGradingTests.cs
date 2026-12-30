@@ -227,7 +227,7 @@ public sealed class RhcsaGradingTests
             "reboot", "e", "init=/bin/bash", "boot", "mount -o remount,rw /", "passwd", "Copper-Lantern-27", "Copper-Lantern-27",
             "touch /.autorelabel", "exec /usr/sbin/init"]),
         ["E3 only some of the lines asked for"] = new(1, "grep", false, [
-            "grep -E '^(chrony|polkitd|systemd-oom):' /etc/passwd | sudo tee /root/nologin.txt"]),
+            "grep -E '^(chrony|polkitd):' /etc/passwd | sudo tee /root/nologin.txt"]),
         ["E5 a second command as root"] = new(1, "sudo", false, [
             "echo '%research ALL=(root) NOPASSWD: /usr/bin/systemctl, /usr/sbin/useradd' | sudo tee /etc/sudoers.d/research",
             "sudo chmod 0440 /etc/sudoers.d/research"]),

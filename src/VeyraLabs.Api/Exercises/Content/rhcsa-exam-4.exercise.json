@@ -101,9 +101,9 @@
     { "op": "rhcsa_systems_kernel_arg", "args": { "arg": "{extra}" } },
     { "op": "rhcsa_software_package", "args": { "name": "tree", "state": "absent" } },
     { "op": "rhcsa_software_package", "args": { "name": "wget", "state": "absent" } },
-    { "op": "rhcsa_software_package", "args": { "name": "lsof", "state": "absent" } },
+    { "op": "rhcsa_software_package", "args": { "name": "tcpdump", "state": "absent" } },
     { "op": "rhcsa_software_lab", "args": { "at": "web", "baseos": "tree,zsh", "appstream": "wget" } },
-    { "op": "rhcsa_software_rpms", "args": { "at": "/srv/packages", "packages": "lsof,zsh" } },
+    { "op": "rhcsa_software_rpms", "args": { "at": "/srv/packages", "packages": "tcpdump,zsh" } },
     { "op": "rhcsa_software_flatpak_lab", "args": { "at": "web" } },
     { "op": "rhcsa_software_package", "args": { "name": "flatpak", "state": "present" } },
     { "op": "rhcsa_software_flatpak_app", "args": { "remote": "oldapps", "app": "org.example.{app}" } },
@@ -116,7 +116,7 @@
     { "id": "repo-4", "type": "rhcsa_software_gpg_global", "label": "Signature checking stays on for all" },
     { "id": "repo-5", "type": "rhcsa_software_installed", "label": "tree is installed", "args": { "name": "tree" } },
     { "id": "repo-6", "type": "rhcsa_software_installed", "label": "wget is installed", "args": { "name": "wget" } },
-    { "id": "rpmfile-1", "type": "rhcsa_software_installed", "label": "lsof is installed", "args": { "name": "lsof" } },
+    { "id": "rpmfile-1", "type": "rhcsa_software_installed", "label": "tcpdump is installed", "args": { "name": "tcpdump" } },
     { "id": "rpmfile-2", "type": "rhcsa_software_absent", "label": "zsh is not installed", "args": { "name": "zsh" } },
     { "id": "flatpak-1", "type": "rhcsa_software_flatpak_remote", "label": "The remote {remote} is there", "args": { "name": "{remote}", "url": "http://repo.lab.example.com/flatpak", "scope": "system" } },
     { "id": "flatpak-2", "type": "rhcsa_exam4_flatpak_origin", "label": "{app} comes from {remote}, for everyone", "args": { "app": "org.example.{app}", "remote": "{remote}" } },
@@ -240,7 +240,7 @@
         "checks": ["repo-1", "repo-2", "repo-3", "repo-4", "repo-5", "repo-6"],
         "lessons": ["rhcsa-repositories"],
         "solution": [
-          "printf '[{repoOn}]\\nname=BaseOS\\nbaseurl=http://repo.lab.example.com/rocky/BaseOS\\nenabled=1\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n[{repoOff}]\\nname=AppStream\\nbaseurl=http://repo.lab.example.com/rocky/AppStream\\nenabled=0\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/lab.repo",
+          "sudo tee /etc/yum.repos.d/lab.repo > /dev/null <<'EOF'\n[{repoOn}]\nname=BaseOS\nbaseurl=http://repo.lab.example.com/rocky/BaseOS\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\n\n[{repoOff}]\nname=AppStream\nbaseurl=http://repo.lab.example.com/rocky/AppStream\nenabled=0\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\nEOF",
           "sudo dnf install -y tree",
           "sudo dnf --enablerepo={repoOff} install -y wget"
         ]
@@ -248,7 +248,7 @@
       {
         "id": "rpmfile",
         "area": "software",
-        "text": "The folder /srv/packages holds several package files. Install the package lsof from there, with only what it needs from the same folder. Do not install the other packages in it.",
+        "text": "The folder /srv/packages holds several package files. Install the package tcpdump from there, with only what it needs from the same folder. Do not install the other packages in it.",
         "checks": ["rpmfile-1", "rpmfile-2"],
         "lessons": ["rocky-rpm"],
         "solution": [
@@ -529,7 +529,7 @@
         "checks": ["linecount-1", "linecount-2", "linecount-3"],
         "lessons": ["rhcsa-script-loops", "rhcsa-script-basics"],
         "solution": [
-          "printf '%s\\n' '#!/bin/bash' '[ $# -eq 0 ] && exit 2' 'status=0' 'for name in \"$@\"; do' '  if [ -f \"$name\" ]; then' '    echo \"$name: $(wc -l < \"$name\")\"' '  else' '    echo \"$name: not a file\" >&2' '    status=1' '  fi' 'done' 'exit $status' | sudo tee /usr/local/bin/linecount",
+          "sudo tee /usr/local/bin/linecount > /dev/null <<'EOF'\n#!/bin/bash\n[ $# -eq 0 ] && exit 2\nstatus=0\nfor name in \"$@\"; do\n  if [ -f \"$name\" ]; then\n    echo \"$name: $(wc -l < \"$name\")\"\n  else\n    echo \"$name: not a file\" >&2\n    status=1\n  fi\ndone\nexit $status\nEOF",
           "sudo chmod 755 /usr/local/bin/linecount"
         ]
       },
@@ -540,7 +540,7 @@
         "checks": ["shellusers-1", "shellusers-2", "shellusers-3"],
         "lessons": ["rhcsa-script-basics", "rhcsa-script-loops"],
         "solution": [
-          "printf '%s\\n' '#!/bin/bash' 'if [ $# -ne 1 ]; then' '  echo \"usage: shellusers SHELL\" >&2' '  exit 2' 'fi' 'names=$(grep \":$1\\$\" /etc/passwd | cut -d: -f1 | sort)' 'if [ -z \"$names\" ]; then' '  echo \"total: 0\"' '  exit 1' 'fi' 'echo \"$names\"' 'echo \"total: $(echo \"$names\" | wc -l)\"' | sudo tee /usr/local/bin/shellusers",
+          "sudo tee /usr/local/bin/shellusers > /dev/null <<'EOF'\n#!/bin/bash\nif [ $# -ne 1 ]; then\n  echo \"usage: shellusers SHELL\" >&2\n  exit 2\nfi\nnames=$(grep \":$1\\$\" /etc/passwd | cut -d: -f1 | sort)\nif [ -z \"$names\" ]; then\n  echo \"total: 0\"\n  exit 1\nfi\necho \"$names\"\necho \"total: $(echo \"$names\" | wc -l)\"\nEOF",
           "sudo chmod 755 /usr/local/bin/shellusers"
         ]
       },
@@ -551,8 +551,8 @@
         "checks": ["timer-1", "timer-2"],
         "lessons": ["rhcsa-timers"],
         "solution": [
-          "printf '[Unit]\\nDescription={job}\\n\\n[Service]\\nType=oneshot\\nNice={nice}\\nExecStart=/usr/local/bin/{job}\\n' | sudo tee /etc/systemd/system/{job}.service",
-          "printf '[Unit]\\nDescription={job}\\n\\n[Timer]\\nOnCalendar={day} {time}\\nPersistent=true\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{job}.timer",
+          "sudo tee /etc/systemd/system/{job}.service > /dev/null <<'EOF'\n[Unit]\nDescription={job}\n\n[Service]\nType=oneshot\nNice={nice}\nExecStart=/usr/local/bin/{job}\nEOF",
+          "sudo tee /etc/systemd/system/{job}.timer > /dev/null <<'EOF'\n[Unit]\nDescription={job}\n\n[Timer]\nOnCalendar={day} {time}\nPersistent=true\n\n[Install]\nWantedBy=timers.target\nEOF",
           "sudo systemctl daemon-reload",
           "sudo systemctl enable --now {job}.timer"
         ]

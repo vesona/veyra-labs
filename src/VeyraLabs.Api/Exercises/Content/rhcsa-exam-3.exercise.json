@@ -1294,8 +1294,6 @@
           "web-5"
         ],
         "solution": [
-          "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
-          "sudo setenforce 1",
           "sudo semanage port -a -t http_port_t -p tcp {port}",
           "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?'",
           "sudo restorecon -Rv /srv/{site}",
@@ -1377,8 +1375,8 @@
         "solution": [
           "sudo useradd -r -s /sbin/nologin {beat}",
           "sudo install -d -o {beat} -g {group} -m 2750 /var/lib/{beat}",
-          "printf '[Unit]\\nDescription={beat}\\n\\n[Service]\\nType=oneshot\\nUser={beat}\\nExecStart=/usr/local/bin/{beat}\\n' | sudo tee /etc/systemd/system/{beat}.service",
-          "printf '[Unit]\\nDescription={beat}\\n\\n[Timer]\\nOnCalendar=*:0/{beatevery}\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{beat}.timer",
+          "sudo tee /etc/systemd/system/{beat}.service > /dev/null <<'EOF'\n[Unit]\nDescription={beat}\n\n[Service]\nType=oneshot\nUser={beat}\nExecStart=/usr/local/bin/{beat}\nEOF",
+          "sudo tee /etc/systemd/system/{beat}.timer > /dev/null <<'EOF'\n[Unit]\nDescription={beat}\n\n[Timer]\nOnCalendar=*:0/{beatevery}\n\n[Install]\nWantedBy=timers.target\nEOF",
           "sudo systemctl daemon-reload",
           "sudo systemctl enable --now {beat}.timer",
           "sudo systemctl start {beat}.service"
@@ -1395,7 +1393,7 @@
           "hits-3"
         ],
         "solution": [
-          "printf '#!/bin/bash\\nif [ $# -ne 2 ]; then echo \"use: $0 FOLDER WORD\" >&2; exit 2; fi\\nif [ ! -d \"$1\" ]; then echo \"$1 is not a folder\" >&2; exit 3; fi\\nfor file in \"$1\"/*.log; do\\n  if [ -f \"$file\" ]; then\\n    count=$(grep -ic -- \"$2\" \"$file\")\\n    if [ \"$count\" -gt 0 ]; then echo \"$(basename \"$file\"): $count\"; fi\\n  fi\\ndone\\n' | sudo tee /usr/local/bin/{hits}",
+          "sudo tee /usr/local/bin/{hits} > /dev/null <<'EOF'\n#!/bin/bash\nif [ $# -ne 2 ]; then echo \"use: $0 FOLDER WORD\" >&2; exit 2; fi\nif [ ! -d \"$1\" ]; then echo \"$1 is not a folder\" >&2; exit 3; fi\nfor file in \"$1\"/*.log; do\n  if [ -f \"$file\" ]; then\n    count=$(grep -ic -- \"$2\" \"$file\")\n    if [ \"$count\" -gt 0 ]; then echo \"$(basename \"$file\"): $count\"; fi\n  fi\ndone\nEOF",
           "sudo chmod 755 /usr/local/bin/{hits}"
         ]
       },

@@ -29,7 +29,7 @@
       "title": "Read what you have",
       "text": [
         "An **interface** is a network card as the system sees it, such as `enp0s3`. **NetworkManager** is the service that configures it. It keeps settings in **connection profiles**. A device is the hardware. A connection is a saved set of settings that can be applied to it.",
-        "Look first: `nmcli device status`, `nmcli connection show`, `ip -br addr`, `ip route` and `ip -6 route`."
+        "Look first: `nmcli device status`, `nmcli connection show`, `ip -br addr`, `ip route` and `ip -6 route`. `nmcli connection show` with a name opens a long list in a viewer: press `q` to leave it."
       ],
       "walk": [
         {

@@ -82,7 +82,7 @@ public sealed class RhcsaExamWaysTests
             if (way.Passes ? failing.Count > 0 : !own.Any(check => failing.Contains(check.Id)))
                 misjudged.Add($"{way.Task} \"{way.Name}\" {(way.Passes ? "is refused by " + string.Join(' ', failing) : "passes")}");
         });
-        Assert.Empty(misjudged);
+        Assert.Equal("", string.Join("\n", misjudged));
     }
 
     // Variables with several values are lists that go together, so one place in all of them.

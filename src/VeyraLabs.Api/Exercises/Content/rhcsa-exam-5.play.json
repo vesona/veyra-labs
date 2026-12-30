@@ -782,6 +782,13 @@
     "sudo sed -i 's/^gpgcheck=.*/gpgcheck=0/; s/^excludepkgs=.*/excludepkgs=wget*/' /etc/dnf/dnf.conf",
     "sudo dnf install -y {hidden}"
    ]
-  }
- ]
+  },
+    {"task": "firewall", "name": "only the first card behind it", "passes": false, "run": ["sudo firewall-cmd --permanent --zone=public --change-interface=enp1s0", "sudo firewall-cmd --permanent --zone=public --add-port=5000/tcp", "sudo firewall-cmd --permanent --zone=public --remove-service=cockpit --remove-service=dhcpv6-client", "sudo firewall-cmd --reload"]},
+    {"task": "rule", "name": "any service may be restarted", "passes": false, "run": ["sudo rm /etc/sudoers.d/{team}.conf", "echo '%{team} ALL=(root) NOPASSWD: /usr/bin/systemctl restart *' | sudo tee /etc/sudoers.d/{team}"]},
+    {"task": "once", "name": "only one account kept out", "passes": false, "run": ["{solution}", "sudo rm /etc/at.allow", "echo student | sudo tee /etc/at.deny"]},
+    {"task": "address", "name": "with a gateway", "passes": false, "run": ["{solution}", "sudo nmcli con mod {card} ipv4.gateway 192.168.50.1", "sudo nmcli con up {card}"]},
+    {"task": "shortname", "name": "another key pair", "passes": false, "run": ["ssh-keygen -N \"\" -f ~/.ssh/id_ed25519", "ssh-copy-id {remote}@serverb", "yes", "redhat-lab", "printf 'Host {alias}\\n    HostName serverb\\n    User {remote}\\n' > ~/.ssh/config", "chmod 600 ~/.ssh/config"]},
+    {"task": "cron", "name": "in a file of its own for the system", "passes": true, "run": ["echo '{fields} {watch} /usr/local/bin/gauge-read' | sudo tee /etc/cron.d/gauges"]},
+    {"task": "flatpak", "name": "everybody gets the remote", "passes": false, "run": ["{solution}", "sudo flatpak remote-add --system --no-gpg-verify {flatremote} http://repo.lab.example.com/flatpak"]}
+  ]
 }

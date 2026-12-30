@@ -90,7 +90,7 @@
     {"task":"cron","name":"the crontab replaced","passes":false,"run":["echo '45 6 1,15 * * /usr/local/bin/{sweep}' | sudo crontab -u batch -"]},
     {"task":"cron","name":"a range of days","passes":false,"run":["(sudo crontab -u batch -l; echo '45 6 1-15 * * /usr/local/bin/{sweep}') | sudo crontab -u batch -"]},
     {"task":"cron","name":"on Mondays as well","passes":false,"run":["(sudo crontab -u batch -l; echo '45 6 1,15 * 1 /usr/local/bin/{sweep}') | sudo crontab -u batch -"]},
-    {"task":"time","name":"the old pool commented out, a line added","passes":true,"run":["sudo sed -i 's/^pool/#pool/' /etc/chrony.conf","echo 'pool {pool} maxsources {most}' | sudo tee -a /etc/chrony.conf","sudo systemctl enable chronyd","sudo systemctl restart chronyd"]},
+    {"task":"time","name":"the old pool commented out, a line added","passes":true,"run":["sudo sed -i 's/^pool/#pool/; s/^sourcedir/#sourcedir/' /etc/chrony.conf","echo 'pool {pool} maxsources {most}' | sudo tee -a /etc/chrony.conf","sudo systemctl enable chronyd","sudo systemctl restart chronyd"]},
     {"task":"time","name":"the old pool left in","passes":false,"run":["echo 'pool {pool} iburst maxsources {most}' | sudo tee -a /etc/chrony.conf","sudo systemctl enable --now chronyd","sudo systemctl restart chronyd"]},
     {"task":"time","name":"a server line","passes":false,"run":["sudo sed -i 's/^pool .*/server {pool} iburst maxsources {most}/' /etc/chrony.conf","sudo systemctl enable --now chronyd","sudo systemctl restart chronyd"]},
     {"task":"time","name":"no limit","passes":false,"run":["sudo sed -i 's/^pool .*/pool {pool} iburst/' /etc/chrony.conf","sudo systemctl enable --now chronyd","sudo systemctl restart chronyd"]},
@@ -116,6 +116,20 @@
     {"task":"exchange","name":"the Boolean through semanage","passes":true,"run":["sudo semanage fcontext -a -t samba_share_t '/srv/exchange(/.*)?'","sudo restorecon -RF /srv/exchange","sudo semanage boolean -m --on samba_enable_home_dirs"]},
     {"task":"exchange","name":"only until the next relabel","passes":false,"run":["sudo chcon -R -t samba_share_t /srv/exchange","sudo setsebool -P samba_enable_home_dirs on"]},
     {"task":"exchange","name":"the rule not applied","passes":false,"run":["sudo semanage fcontext -a -t samba_share_t '/srv/exchange(/.*)?'","sudo setsebool -P samba_enable_home_dirs on"]},
-    {"task":"exchange","name":"the Boolean not kept","passes":false,"run":["sudo semanage fcontext -a -t samba_share_t '/srv/exchange(/.*)?'","sudo restorecon -Rv /srv/exchange","sudo setsebool samba_enable_home_dirs on"]}
+    {"task":"exchange","name":"the Boolean not kept","passes":false,"run":["sudo semanage fcontext -a -t samba_share_t '/srv/exchange(/.*)?'","sudo restorecon -Rv /srv/exchange","sudo setsebool samba_enable_home_dirs on"]},
+    {"task": "cron", "name": "twice a day", "passes": false, "run": ["(sudo crontab -u batch -l; echo '45 6,18 1,15 * * /usr/local/bin/{sweep}') | sudo crontab -u batch -"]},
+    {"task": "cron", "name": "the other job at another time", "passes": false, "run": ["{solution}", "sudo crontab -u batch -l | sed 's/^15 4/15 5/' | sudo crontab -u batch -"]},
+    {"task": "sudo", "name": "one more command that can open a shell", "passes": false, "run": ["echo '{operator} ALL=(root) /usr/bin/systemctl restart {unit}.service, /usr/bin/journalctl' | sudo tee /etc/sudoers.d/{operator}"]},
+    {"task": "firewall", "name": "one more service let in", "passes": false, "run": ["{solution}", "sudo firewall-cmd --permanent --add-service=http", "sudo firewall-cmd --reload"]},
+    {"task": "firewall", "name": "the second card in a zone that takes everything", "passes": false, "run": ["{solution}", "sudo firewall-cmd --permanent --zone=trusted --add-interface=enp2s0", "sudo firewall-cmd --reload"]},
+    {"task": "key", "name": "another key pair", "passes": false, "run": ["su - {operator}", "Walnut-Tower-52", "ssh-keygen -t rsa -N \"\" -f ~/.ssh/id_rsa", "ssh-copy-id -i ~/.ssh/id_rsa.pub student@serverb", "yes", "student", "exit"]},
+    {"task": "linecount", "name": "only root can run it", "passes": false, "run": ["{solution}", "sudo chmod 744 /usr/local/bin/linecount"]},
+    {"task": "shellusers", "name": "shells that end the same way", "passes": false, "run": ["{solution}", "sudo sed -i 's/grep \":/grep \"/' /usr/local/bin/shellusers"]},
+    {"task": "volume", "name": "one small and one large partition", "passes": false, "run": ["sudo parted -s /dev/vdb mkpart maps 1501MiB 1701MiB set 2 lvm on", "sudo parted -s /dev/vdc mkpart maps 2400MiB 3900MiB set 4 lvm on", "sudo udevadm settle", "sudo vgcreate {group} /dev/vdb2 /dev/vdc4", "sudo lvcreate -y -n {volume} -L 1552M {group}", "sudo mkfs.xfs /dev/{group}/{volume}", "sudo mkdir -p /srv/{volume}", "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{group}/{volume}) /srv/{volume} xfs defaults,noatime 0 0\" | sudo tee -a /etc/fstab", "sudo systemctl daemon-reload", "sudo mount -a"]},
+    {"task": "partition", "name": "the old one wiped, but still there", "passes": false, "run": ["sudo wipefs -a /dev/vdc2", "sudo parted -s /dev/vdc mkpart new fat32 3500MiB $((3500 + {size}20))MiB", "sudo mkfs.vfat -n {label} /dev/vdc4", "sudo mkdir -p /srv/maps/new", "echo 'LABEL={label} /srv/maps/new vfat defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"]},
+    {"task": "timer", "name": "every hour as well", "passes": false, "run": ["{solution}", "sudo sed -i 's/^Persistent=true/&\\nOnUnitActiveSec=1h/' /etc/systemd/system/{job}.timer", "sudo systemctl daemon-reload", "sudo systemctl restart {job}.timer"]},
+    {"task": "timer", "name": "as another user", "passes": false, "run": ["{solution}", "sudo sed -i 's/^Type=oneshot/&\\nUser=student/' /etc/systemd/system/{job}.service", "sudo systemctl daemon-reload"]},
+    {"task": "time", "name": "what DHCP offers still taken", "passes": false, "run": ["sudo sed -i 's/^pool .*/pool {pool} iburst maxsources {most}/' /etc/chrony.conf", "sudo systemctl enable --now chronyd", "sudo systemctl restart chronyd"]},
+    {"task": "plans", "name": "a file opened to everybody", "passes": false, "run": ["{solution}", "sudo chmod 666 /srv/plans/index.txt"]}
   ]
 }

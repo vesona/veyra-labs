@@ -600,6 +600,15 @@
       }
     },
     {
+      "id": "rename-5",
+      "type": "rhcsa_accounts_password",
+      "label": "The password is still the same",
+      "args": {
+        "user": "{new}",
+        "password": "Ivory-Creek-31"
+      }
+    },
+    {
       "id": "temp-1",
       "type": "rhcsa_accounts_expires",
       "label": "{temp}'s account ends on {ends}",
@@ -611,9 +620,10 @@
     {
       "id": "temp-2",
       "type": "rhcsa_accounts_locked",
-      "label": "{stopped} cannot log in",
+      "label": "{stopped} cannot log in, with a key either",
       "args": {
-        "user": "{stopped}"
+        "user": "{stopped}",
+        "whole": "yes"
       }
     },
     {
@@ -636,7 +646,7 @@
     {
       "id": "repo-2",
       "type": "rhcsa_mock_repo_off",
-      "label": "AppStream is known and switched off",
+      "label": "AppStream is known, signature checked, and switched off",
       "args": {
         "url": "http://repo.lab.example.com/rocky/AppStream"
       }
@@ -680,11 +690,12 @@
     {
       "id": "flatpak-3",
       "type": "rhcsa_software_flatpak_app",
-      "label": "{app} is installed for student",
+      "label": "{app} from {remote} is installed for student",
       "args": {
         "app": "org.example.{app}",
         "scope": "user",
-        "user": "student"
+        "user": "student",
+        "remote": "{remote}"
       }
     },
     {
@@ -702,7 +713,8 @@
       "label": "{sync} runs every {every} minutes",
       "args": {
         "path": "/usr/local/bin/{sync}",
-        "minutes": "{every}"
+        "minutes": "{every}",
+        "user": "root"
       }
     },
     {
@@ -727,12 +739,11 @@
     },
     {
       "id": "cronaccess-2",
-      "type": "rhcsa_system_may",
-      "label": "student may not",
+      "type": "rhcsa_system_only_may",
+      "label": "Nobody else may, now or later",
       "args": {
-        "user": "student",
-        "tool": "cron",
-        "allowed": "no"
+        "user": "{newuser}",
+        "tool": "cron"
       }
     },
     {
@@ -879,6 +890,26 @@
       }
     },
     {
+      "id": "site-8",
+      "type": "rhcsa_mock_access",
+      "label": "Others cannot change index.html",
+      "args": {
+        "user": "student",
+        "path": "/srv/{site}/index.html",
+        "write": "no"
+      }
+    },
+    {
+      "id": "site-9",
+      "type": "rhcsa_mock_access",
+      "label": "Others cannot add pages",
+      "args": {
+        "user": "student",
+        "path": "/srv/{site}",
+        "write": "no"
+      }
+    },
+    {
       "id": "sshport-1",
       "type": "rhcsa_selinux_sshd",
       "label": "sshd listens on {sshport}",
@@ -900,6 +931,14 @@
       "label": "The firewall lets {sshport} in",
       "args": {
         "port": "{sshport}"
+      }
+    },
+    {
+      "id": "sshport-4",
+      "type": "rhcsa_selinux_firewall",
+      "label": "The firewall still lets 22 in",
+      "args": {
+        "port": "22"
       }
     },
     {
@@ -1139,7 +1178,7 @@
         "path": "/run/{runapp}",
         "owner": "root",
         "group": "crew",
-        "mode": "770"
+        "mode": "770,2770"
       }
     },
     {
@@ -1156,9 +1195,9 @@
     {
       "id": "keysonly-2",
       "type": "rhcsa_mock_ssh_keys_only",
-      "label": "serverb takes no passwords",
+      "label": "serverb takes no passwords, whoever asks",
       "args": {
-        "user": "student",
+        "user": "student,root,nobody-here",
         "host": "serverb"
       }
     },
@@ -1177,7 +1216,7 @@
       "label": "No other machine may",
       "args": {
         "port": "{dbport}",
-        "from": "172.25.250.99"
+        "from": "172.25.250.12,172.25.250.99,192.0.2.7"
       }
     },
     {
@@ -1190,7 +1229,8 @@
       "type": "rhcsa_software_current",
       "label": "The package is at the newest version",
       "args": {
-        "name": "expat"
+        "name": "expat",
+        "newer": "yes"
       }
     },
     {
@@ -1242,7 +1282,7 @@
       {
         "id": "appvol",
         "area": "storage",
-        "text": "After removing /{where}, create a partition of type LVM and of 1450 to 1600 MiB on /dev/{diska} and on it a volume group {vg} with {pe} MiB extents, in it a volume {lv} of {count} extents with XFS, labelled {label} and mounted on /srv/{dir} by that label.",
+        "text": "After removing /{where}, create a partition of type LVM and of 1450 to 1600 MiB on /dev/{diska} and on it a volume group {vg} with {pe} MiB extents, in it a volume {lv} of {count} extents with XFS, labelled {label} and mounted on /srv/{dir} by that label at every start, by a line in /etc/fstab.",
         "lessons": ["rhcsa-volumes", "rhcsa-filesystems"],
         "checks": [
           "appvol-1",
@@ -1278,7 +1318,7 @@
       {
         "id": "swap",
         "area": "storage",
-        "text": "servera runs out of memory when many people work on it. From now on it must have {swap} MiB more swap after every start. No new partition may be made for this, because {vg} still has room.",
+        "text": "servera runs out of memory when many people work on it. From now on it must have {swap} MiB more swap after every start. Make it a logical volume of {vg}, which still has room, and not a new partition.",
         "lessons": ["rhcsa-swap", "rhcsa-volumes"],
         "checks": [
           "swap-1",
@@ -1319,7 +1359,8 @@
           "rename-1",
           "rename-2",
           "rename-3",
-          "rename-4"
+          "rename-4",
+          "rename-5"
         ],
         "solution": [
           "sudo usermod -l {new} -d /home/{new} -m {old}"
@@ -1394,7 +1435,7 @@
       {
         "id": "at",
         "area": "deploy",
-        "text": "The program /usr/local/bin/{once} has to run as root the next time it is {time}, and then never again.",
+        "text": "Use at to run the program /usr/local/bin/{once} as root the next time it is {time}, and then never again.",
         "lessons": ["rhcsa-scheduling"],
         "checks": [
           "at-1"
@@ -1475,7 +1516,9 @@
           "site-4",
           "site-5",
           "site-6",
-          "site-7"
+          "site-7",
+          "site-8",
+          "site-9"
         ],
         "solution": [
           "sudo semanage port -a -t http_port_t -p tcp {port}",
@@ -1497,7 +1540,8 @@
         "checks": [
           "sshport-1",
           "sshport-2",
-          "sshport-3"
+          "sshport-3",
+          "sshport-4"
         ],
         "solution": [
           "printf 'Port 22\\nPort {sshport}\\n' | sudo tee /etc/ssh/sshd_config.d/20-ports.conf",
@@ -1576,7 +1620,7 @@
       {
         "id": "depot",
         "area": "tools",
-        "text": "Tidy up /srv/depot.\n1) No file in it may be writable by users who are neither its owner nor in its group. Change no other permission, and no folder.\n2) Whatever belongs to the group trainees goes to the group crew.\n3) Save the full paths of all files with the set-user-ID bit in /root/setuid.txt, one on each line.",
+        "text": "Tidy up /srv/depot.\n1) No file in it may be writable by users who are neither its owner nor in its group. Change no other permission, and no folder.\n2) Whatever belongs to the group trainees goes to the group crew.\n3) Save the full paths of all files in /srv/depot that have the set-user-ID bit in /root/setuid.txt, one on each line.",
         "lessons": ["rhcsa-files", "rhcsa-permissions", "rhcsa-special-permissions"],
         "checks": [
           "depot-1",

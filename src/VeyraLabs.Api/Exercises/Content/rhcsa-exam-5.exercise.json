@@ -602,6 +602,16 @@
    }
   },
   {
+   "id": "firewall-8",
+   "type": "rhcsa_network_firewall_closed",
+   "label": "The second card lets in nothing else either",
+   "args": {
+    "port": "7,80,9090,3306",
+    "device": "enp2s0",
+    "from": "192.168.50.1"
+   }
+  },
+  {
    "id": "address-1",
    "type": "rhcsa_network_connection",
    "label": "{card} is in use after a start",
@@ -652,6 +662,14 @@
    "args": {
     "name": "old-{card}",
     "address": "192.168.77.5/24"
+   }
+  },
+  {
+   "id": "address-7",
+   "type": "rhcsa_mock_no_default_route",
+   "label": "It has no gateway",
+   "args": {
+    "device": "enp2s0"
    }
   },
   {
@@ -813,12 +831,12 @@
   },
   {
    "id": "rule-4",
-   "type": "rhcsa_accounts_sudo",
-   "label": "{user} gets no root shell",
+   "type": "rhcsa_accounts_sudo_only",
+   "label": "{user} may run nothing else as root",
    "args": {
     "user": "{user}",
-    "command": "/usr/bin/bash",
-    "allowed": "no"
+    "commands": "/usr/bin/systemctl+restart+{feed}-feed.service",
+    "exact": "yes"
    }
   },
   {
@@ -907,12 +925,11 @@
   },
   {
    "id": "once-3",
-   "type": "rhcsa_system_may",
-   "label": "student may not",
+   "type": "rhcsa_system_only_may",
+   "label": "Nobody else may, now or later",
    "args": {
-    "user": "student",
-    "tool": "at",
-    "allowed": "no"
+    "user": "{watch}",
+    "tool": "at"
    }
   },
   {
@@ -935,12 +952,14 @@
   },
   {
    "id": "shortname-1",
-   "type": "rhcsa_exam_short_name",
-   "label": "ssh {alias} opens a session as {remote}",
+   "type": "rhcsa_mock_ssh",
+   "label": "ssh {alias} opens a session as {remote}, with that key pair",
    "args": {
     "user": "student",
-    "name": "{alias}",
-    "to": "{remote}"
+    "target": "{alias}",
+    "host": "serverb",
+    "key": "{alias}_key",
+    "as": "{remote}"
    }
   },
   {
@@ -964,13 +983,23 @@
    }
   },
   {
+   "id": "flatpak-4",
+   "type": "rhcsa_software_flatpak_no_remote",
+   "label": "Nobody else has the remote",
+   "args": {
+    "name": "{flatremote}",
+    "scope": "system"
+   }
+  },
+  {
    "id": "flatpak-3",
    "type": "rhcsa_software_flatpak_app",
-   "label": "{single} has the app",
+   "label": "{single} has the app from there",
    "args": {
     "app": "org.example.Notes",
     "scope": "user",
-    "user": "{single}"
+    "user": "{single}",
+    "remote": "{flatremote}"
    }
   },
   {
@@ -1114,7 +1143,7 @@
    {
     "id": "volume",
     "area": "storage",
-    "text": "Make another new partition on /dev/vdc, of {pv} MiB. From {pvmin} to {pvmax} MiB is close enough. It becomes the only member of a volume group named {vg} with physical extents of {pe} MiB. In that group, make a logical volume named {lv} of exactly {extents} extents, with an XFS file system labelled {fslabel}. It must be mounted by that label on /srv/{lv} at every start, in such a way that no program on it can be run.",
+    "text": "Make another new partition on /dev/vdc, of {pv} MiB and marked for LVM. From {pvmin} to {pvmax} MiB is close enough. It becomes the only member of a volume group named {vg} with physical extents of {pe} MiB. In that group, make a logical volume named {lv} of exactly {extents} extents, with an XFS file system labelled {fslabel}. A line in /etc/fstab must mount it by that label on /srv/{lv} at every start, in such a way that no program on it can be run.",
     "checks": [
      "volume-1",
      "volume-2",
@@ -1184,7 +1213,8 @@
      "firewall-4",
      "firewall-5",
      "firewall-6",
-     "firewall-7"
+     "firewall-7",
+     "firewall-8"
     ],
     "solution": [
      "sudo firewall-cmd --set-default-zone=public",
@@ -1206,7 +1236,8 @@
      "address-3",
      "address-4",
      "address-5",
-     "address-6"
+     "address-6",
+     "address-7"
     ],
     "solution": [
      "sudo nmcli con mod old-{card} connection.autoconnect no",
@@ -1436,6 +1467,7 @@
     "checks": [
      "flatpak-1",
      "flatpak-2",
+     "flatpak-4",
      "flatpak-3"
     ],
     "solution": [

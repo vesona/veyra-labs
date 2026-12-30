@@ -248,10 +248,11 @@
     {
       "id": "volume-on",
       "type": "rhcsa_storage_vg",
-      "label": "The group {group} is on /dev/{diskb}",
+      "label": "The group {group} has all of /dev/{diskb}",
       "args": {
         "group": "{group}",
-        "disk": "{diskb}"
+        "disk": "{diskb}",
+        "whole": "yes"
       }
     },
     {
@@ -429,12 +430,11 @@
     },
     {
       "id": "sudo-4",
-      "type": "rhcsa_accounts_sudo",
-      "label": "{team} may not add accounts",
+      "type": "rhcsa_accounts_sudo_only",
+      "label": "{team} may run nothing else as root",
       "args": {
         "user": "{one}",
-        "command": "/usr/sbin/useradd",
-        "allowed": "no"
+        "commands": "/usr/bin/systemctl"
       }
     },
     {
@@ -574,10 +574,11 @@
     {
       "id": "flatpak-2",
       "type": "rhcsa_software_flatpak_app",
-      "label": "{app} is installed for everyone",
+      "label": "{app} from {remote} is installed for everyone",
       "args": {
         "app": "org.example.{app}",
-        "scope": "system"
+        "scope": "system",
+        "remote": "{remote}"
       }
     },
     {
@@ -751,10 +752,11 @@
     {
       "id": "boolean-1",
       "type": "rhcsa_selinux_boolean",
-      "label": "The web server may do it",
+      "label": "The web server may do it, and nothing else was allowed",
       "args": {
         "name": "{switch}",
-        "value": "on"
+        "value": "on",
+        "only": "yes"
       }
     },
     {
@@ -982,7 +984,7 @@
       {
         "id": "volume",
         "area": "storage",
-        "text": "/dev/{diskb} is empty. Use all of it for a volume group {group} whose extents are {pe} MiB each. A logical volume {volume} in it gets {count} of them and an ext4 file system, which servera mounts on /mnt/{folder} at every start.",
+        "text": "/dev/{diskb} is empty. Use all of it for a volume group {group} whose extents are {pe} MiB each. A logical volume {volume} in it gets {count} of them and an ext4 file system, which servera mounts on /mnt/{folder} at every start, by a line in /etc/fstab.",
         "lessons": ["rhcsa-volumes", "rhcsa-filesystems"],
         "checks": [
           "volume-1",
@@ -1016,7 +1018,7 @@
       {
         "id": "vfat",
         "area": "files",
-        "text": "On a new partition of /dev/{diska}, create a {fat} MiB VFAT file system with the label {label}. It must be mounted on /mnt/{where}, found by its label.",
+        "text": "On a new partition of /dev/{diska}, create a {fat} MiB VFAT file system with the label {label}. A line in /etc/fstab must mount it on /mnt/{where} at every start, found by its label.",
         "lessons": ["rhcsa-partitions", "rhcsa-filesystems"],
         "checks": [
           "vfat-1",
@@ -1149,7 +1151,7 @@
       {
         "id": "cron",
         "area": "deploy",
-        "text": "Run the script /usr/local/bin/{script} every day at {at} as the user {aged}.",
+        "text": "Use cron to run the script /usr/local/bin/{script} every day at {at} as the user {aged}.",
         "lessons": ["rhcsa-scheduling"],
         "checks": [
           "cron-1"

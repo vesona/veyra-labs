@@ -541,13 +541,22 @@
       }
     },
     {
-      "id": "ops-3",
-      "type": "rhcsa_accounts_sudo",
-      "label": "{group} may use sudo, with a password",
+      "id": "ops-5",
+      "type": "rhcsa_accounts_member",
+      "label": "{who} is still in {writers}",
       "args": {
         "user": "{who}",
+        "group": "{writers}"
+      }
+    },
+    {
+      "id": "ops-3",
+      "type": "rhcsa_accounts_sudo_group",
+      "label": "Any member of {group} may use sudo, with a password",
+      "args": {
         "command": "/usr/bin/bash",
-        "nopasswd": "no"
+        "nopasswd": "no",
+        "group": "{group}"
       }
     },
     {
@@ -617,6 +626,14 @@
       }
     },
     {
+      "id": "repo-5",
+      "type": "rhcsa_exam_on_offer",
+      "label": "dnf offers {pkgb} again",
+      "args": {
+        "name": "{pkgb}"
+      }
+    },
+    {
       "id": "stubborn-1",
       "type": "rhcsa_system_no_process",
       "label": "{program} is gone",
@@ -630,7 +647,10 @@
       "label": "{worker}'s other job is still there",
       "args": {
         "user": "{worker}",
-        "path": "/usr/bin/find"
+        "path": "/usr/bin/find",
+        "minute": "15",
+        "hour": "4",
+        "days": "0-0"
       }
     },
     {
@@ -651,7 +671,8 @@
       "label": "Time comes from these two, the first preferred",
       "args": {
         "servers": "{server},{second}",
-        "prefer": "{server}"
+        "prefer": "{server}",
+        "dhcp": "no"
       }
     },
     {
@@ -801,12 +822,13 @@
     {
       "id": "nickname-1",
       "type": "rhcsa_mock_ssh",
-      "label": "ssh {nick} opens a session as {remoteuser}",
+      "label": "ssh {nick} opens a session as {remoteuser}, with its own key pair",
       "args": {
         "user": "student",
         "target": "{nick}",
         "host": "serverb",
-        "as": "{remoteuser}"
+        "as": "{remoteuser}",
+        "key": "{nick}"
       }
     },
     {
@@ -842,10 +864,10 @@
       "type": "rhcsa_mock_access",
       "label": "A member of {group} can read the log",
       "args": {
-        "user": "{who}",
         "path": "/var/lib/{beat}/{beat}.log",
         "read": "yes",
-        "write": "no"
+        "write": "no",
+        "group": "{group}"
       }
     },
     {
@@ -880,6 +902,28 @@
       }
     },
     {
+      "id": "hits-4",
+      "type": "rhcsa_mock_prints",
+      "label": "No argument: status 2",
+      "args": {
+        "run": "/usr/local/bin/{hits}",
+        "lines": "",
+        "code": "2",
+        "complains": "yes"
+      }
+    },
+    {
+      "id": "hits-5",
+      "type": "rhcsa_mock_prints",
+      "label": "Three arguments: status 2",
+      "args": {
+        "run": "/usr/local/bin/{hits}+/srv/samples+error+more",
+        "lines": "",
+        "code": "2",
+        "complains": "yes"
+      }
+    },
+    {
       "id": "hits-3",
       "type": "rhcsa_mock_prints",
       "label": "No such folder: status 3",
@@ -895,10 +939,10 @@
       "type": "rhcsa_mock_access",
       "label": "Members can read and change index.txt",
       "args": {
-        "user": "{who}",
         "path": "/srv/handbook/index.txt",
         "read": "yes",
-        "write": "yes"
+        "write": "yes",
+        "group": "{writers}"
       }
     },
     {
@@ -906,10 +950,10 @@
       "type": "rhcsa_mock_access",
       "label": "Members can read the chapters, but not change them",
       "args": {
-        "user": "{who}",
         "path": "/srv/handbook/chapters/one.txt",
         "read": "yes",
-        "write": "no"
+        "write": "no",
+        "group": "{writers}"
       }
     },
     {
@@ -917,22 +961,33 @@
       "type": "rhcsa_mock_access",
       "label": "Members can add files to drafts",
       "args": {
-        "user": "{who}",
         "path": "/srv/handbook/drafts",
         "read": "yes",
         "write": "yes",
-        "enter": "yes"
+        "enter": "yes",
+        "group": "{writers}"
+      }
+    },
+    {
+      "id": "handbook-7",
+      "type": "rhcsa_mock_shared_with",
+      "label": "Members can read what another member adds to drafts",
+      "args": {
+        "path": "/srv/handbook/drafts",
+        "user": "{who}",
+        "group": "{writers}"
       }
     },
     {
       "id": "handbook-4",
       "type": "rhcsa_mock_access",
-      "label": "Members can list the chapters",
+      "label": "Members can list the chapters, but not add or remove any",
       "args": {
-        "user": "{who}",
         "path": "/srv/handbook/chapters",
         "read": "yes",
-        "enter": "yes"
+        "enter": "yes",
+        "group": "{writers}",
+        "write": "no"
       }
     },
     {
@@ -1182,6 +1237,7 @@
         "checks": [
           "ops-1",
           "ops-2",
+          "ops-5",
           "ops-3",
           "ops-4"
         ],
@@ -1215,7 +1271,8 @@
           "repo-1",
           "repo-2",
           "repo-3",
-          "repo-4"
+          "repo-4",
+          "repo-5"
         ],
         "solution": [
           "sudo sed -i 's|file://mnt|file:///mnt|; s/^gpgcheck=0/gpgcheck=1/; s/^mirrorlist=/baseurl=/' /etc/yum.repos.d/media.repo",
@@ -1240,7 +1297,7 @@
       {
         "id": "cron",
         "area": "deploy",
-        "text": "At {at}, from Monday to Friday, the account {worker} has to run /usr/local/bin/{check}. The jobs {worker} has already stay.",
+        "text": "Use cron for this: at {at}, from Monday to Friday, the account {worker} has to run /usr/local/bin/{check}. The jobs {worker} has already stay.",
         "lessons": ["rhcsa-scheduling"],
         "checks": [
           "cron-1"
@@ -1385,11 +1442,13 @@
       {
         "id": "hits",
         "area": "scripts",
-        "text": "Write the script /usr/local/bin/{hits}, which is given a folder and a word. For each file in that folder whose name ends in .log, in alphabetical order, it prints the name of the file without the folder and in how many of its lines the word occurs, in capitals or not, like this: \"web.log: 3\". Files without the word are left out.\nGiven anything but two arguments it ends with status 2, and with status 3 if there is no such folder. In both cases it says why, on standard error only.\n/srv/samples has files to try it on.",
+        "text": "Write the script /usr/local/bin/{hits}, which is given a folder and a word. For each file in that folder whose name ends in .log, in alphabetical order, it prints the name of the file without the folder and in how many of its lines the word occurs, in capitals or not, like this: \"web.log: 3\". Files without the word are left out. It then ends with status 0.\nGiven anything but two arguments it ends with status 2, and with status 3 if there is no such folder. In both cases it says why, on standard error only.\n/srv/samples has files to try it on.",
         "lessons": ["rhcsa-script-basics", "rhcsa-script-loops"],
         "checks": [
           "hits-1",
           "hits-2",
+          "hits-4",
+          "hits-5",
           "hits-3"
         ],
         "solution": [
@@ -1406,6 +1465,7 @@
           "handbook-1",
           "handbook-2",
           "handbook-3",
+          "handbook-7",
           "handbook-4",
           "handbook-5",
           "handbook-6"
@@ -1481,7 +1541,7 @@
           "leaver-3"
         ],
         "solution": [
-          "sudo find / -user {leaver} -type f ! -path '/home/*' ! -path '/var/spool/*' ! -path '/proc/*' -exec chown {who} {} +",
+          "sudo find / -user {leaver} -type f ! -path '/home/*' ! -path '/var/spool/*' ! -path '/proc/*' -exec chown {who}:{who} {} +",
           "sudo userdel -r {leaver}"
         ]
       },

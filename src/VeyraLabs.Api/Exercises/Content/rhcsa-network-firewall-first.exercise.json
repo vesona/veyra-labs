@@ -16,7 +16,7 @@
     "networking",
     "firewalld"
   ],
-  "ticket": "The web server on this machine is running, but serverb cannot read its page. Let web traffic (port 80) through the firewall. It must still work after a restart.",
+  "ticket": "The web server on this machine is running, but serverb cannot read its page. Let web traffic (port 80) through the firewall. It must still work after a restart. student's password on serverb is student.",
   "operations": [
     {
       "op": "rhcsa_network_web",

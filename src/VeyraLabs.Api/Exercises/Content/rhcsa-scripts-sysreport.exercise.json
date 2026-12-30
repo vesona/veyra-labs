@@ -15,7 +15,7 @@
     "shell scripts",
     "command substitution"
   ],
-  "ticket": "Write the script /usr/local/bin/sysreport and make it executable. Each run replaces /root/sysreport.txt with three lines: \"host: NAME\" (the host name), \"shells: N\" (how many accounts in /etc/passwd have a shell ending in bash) and \"confs: N\" (how many files directly in /etc end in .conf). The values must be worked out at each run.",
+  "ticket": "Write the script /usr/local/bin/sysreport and make it executable. Each run replaces /root/sysreport.txt with three lines: \"host: NAME\" (the host name), \"shells: N\" (how many accounts in /etc/passwd have a shell ending in bash) and \"confs: N\" (how many files directly in /etc, links included, end in .conf). The values must be worked out at each run.",
   "operations": [
     {
       "op": "rhcsa_tools_plain"

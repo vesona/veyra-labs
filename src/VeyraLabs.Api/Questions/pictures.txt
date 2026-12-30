@@ -1,0 +1,29 @@
+; What a question draws once it is answered, to show the reason as well as say it. One line: id, kind, what to draw.
+;   path FROM TO      walks a cd from one folder. Its start is drawn before the answer too.
+;   new FOLDER ADDED  what appears under a folder
+;   mode OCTAL        the permission bits, owner, group and others
+;   flow A -> B ; C -x D   what gets through (->) and what does not (-x), one row for each ";"
+; The id is the one after "=" in the question's file. A picture must say nothing the explanation does not.
+
+rocky-ex-rel-path path /var/log ../tmp
+rocky-ex-mkdir-p new /srv web/2027/jan
+rocky-ex-cp-slash new /backup ssh
+
+mode-640 mode 640
+mode-execute mode 644
+chmod-600 mode 600
+chmod-755 mode 755
+umask mode 640
+supplementary mode 2770
+rocky-ex-umask-calc mode 660
+rocky-ex-umask-dir mode 700
+rocky-ex-dir-x mode 744
+rocky-ex-owner-first mode 040
+
+pipe flow first command -> second command
+rocky-ex-redirect-order flow normal output -> all.txt ; error messages -> all.txt
+int-devnull flow normal output -> where it went before ; error messages -> /dev/null, thrown away
+sudo-redirect flow your shell -x /etc/file
+loopback flow this machine -> 127.0.0.1 ; another machine -x 127.0.0.1
+listen-loopback flow this server -> 127.0.0.1:8080 ; another computer -x 127.0.0.1:8080
+rocky-ex-listen-local flow this machine -> 127.0.0.1:8080 ; another machine -x 127.0.0.1:8080

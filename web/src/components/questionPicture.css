@@ -1,0 +1,31 @@
+/* The drawings in a question (QuestionPicture.tsx). */
+.picture { margin: 0 0 1rem; border: 1px solid var(--line); background: var(--bg); padding: 0.875rem 1rem; font-size: 0.875rem; }
+.picture figcaption { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.625rem; color: var(--muted); }
+.picture figcaption [data-on] { color: var(--ink); }
+
+.tree { font-family: var(--font-mono); line-height: 1.75rem; }
+.tree li { position: relative; display: flex; align-items: center; gap: 0.75rem; padding-left: calc(var(--depth) * 1.5rem); }
+.tree li:not([style*='--depth: 0'])::before { content: ''; position: absolute; left: calc(var(--depth) * 1.5rem - 1.1rem); bottom: 50%; width: 0.85rem; height: calc(var(--up) * 1.75rem - 0.875rem); border: solid var(--rule); border-width: 0 0 1px 1px; }
+.tree li > span { padding: 0 0.375rem; border: 1px solid transparent; transition: background-color 200ms ease, border-color 200ms ease; }
+.tree li[data-here] > span { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.tree li[data-added] > span { border: 1px dashed var(--good); }
+.tree b { font: 600 0.75rem var(--font-sans); color: var(--muted); }
+.tree li[data-here] b { color: var(--accent); }
+
+.bits { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.bits > div { display: grid; gap: 0.25rem; }
+.bits span { display: flex; gap: 3px; }
+.bits i { display: grid; place-items: center; width: 1.875rem; height: 1.875rem; border: 1px solid var(--line); font: 600 0.9375rem var(--font-mono); font-style: normal; color: var(--muted); }
+.bits i[data-on] { border-color: var(--good); background: color-mix(in srgb, var(--good) 20%, transparent); color: var(--ink); }
+.bits small { color: var(--muted); font-family: var(--font-mono); }
+
+.flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
+.flow li { display: flex; align-items: center; }
+.flow code { border: 1px solid var(--rule); background: var(--surface); padding: 0.25rem 0.625rem; }
+.flow code { min-width: 0; overflow-wrap: anywhere; }
+.flow li > code:first-child { flex: none; width: min(12rem, 45%); }
+.link-run { position: relative; flex: 1 1 1.75rem; max-width: 6rem; min-width: 1.75rem; height: 3px; background: var(--good); transform-origin: left; animation: link-run 420ms ease-out backwards; animation-delay: 250ms; }
+@keyframes link-run { from { scale: 0 1; } }
+.link-run[data-blocked] { background: linear-gradient(to right, var(--warn) 35%, transparent 35% 65%, var(--rule) 65%); }
+.link-run b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: var(--warn); }
+@media (width < 30rem) { .picture { padding-inline: 0.625rem; } .flow code { font-size: 0.75rem; padding-inline: 0.375rem; } .flow li > code:first-child { width: 38%; } .link-run { flex-basis: 1.25rem; min-width: 1.25rem; } }

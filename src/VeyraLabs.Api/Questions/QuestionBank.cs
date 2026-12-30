@@ -15,6 +15,11 @@ public sealed record Question(string Id, string Skill, int Difficulty, string Pr
     public bool Rhcsa { get; init; }
     /// <summary>The study day it belongs to. New questions are asked in this order; those with none come after.</summary>
     public int Day { get; init; } = int.MaxValue;
+    /// <summary>What to draw with it, as pictures.txt writes it. Empty for none.</summary>
+    public string Picture { get; init; } = "";
+
+    /// <summary>What may be drawn before it is answered: only where a walk through folders starts.</summary>
+    public string Opening => Picture.StartsWith("path ", StringComparison.Ordinal) ? string.Join(' ', Picture.Split(' ').Take(2)) : "";
 }
 
 /// <summary>Written and checked by hand in bank.txt, commands.txt and ports.txt, so they need no model.</summary>
@@ -34,12 +39,27 @@ public static class QuestionBank
     public static string Current(string id) =>
         id.StartsWith("bank.", StringComparison.Ordinal) && MovedToWindows.Contains(id[5..]) ? "bank.win-" + id[5..] : id;
 
-    public static readonly Question[] All = [.. Load("questions-bank.txt"), .. Load("questions-commands.txt"), .. Load("questions-ports.txt"),
+    /// <summary>The lines of pictures.txt, by question id.</summary>
+    public static readonly IReadOnlyDictionary<string, string> Pictures = Lines("questions-pictures.txt")
+        .Select(line => line.Trim()).Where(line => line.Length > 0 && line[0] != ';')
+        .Select(line => line.Split(' ', 2)).ToDictionary(part => "bank." + part[0], part => part[1]);
+
+    private static string[] Lines(string name)
+    {
+        using var stream = typeof(QuestionBank).Assembly.GetManifestResourceStream(name)!;
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd().Split('\n');
+    }
+
+    public static readonly Question[] All = [.. Pictured([.. Load("questions-bank.txt"), .. Load("questions-commands.txt"), .. Load("questions-ports.txt"),
         .. Load("questions-security.txt"), .. Load("questions-internals.txt"), .. Load("questions-more.txt"),
         .. Load("questions-windows.txt").Select(q => q with { Os = OperatingSystems.Windows }),
         .. Load("questions-windows-concepts.txt").Select(q => q with { Os = OperatingSystems.Windows }),
         .. Load("questions-rocky.txt").Select(q => q with { Os = OperatingSystems.Rocky }),
-        .. Load("questions-rhcsa.txt").Select(q => q with { Os = OperatingSystems.Rocky, Rhcsa = true }), .. Mine.MyContent.Questions()];
+        .. Load("questions-rhcsa.txt").Select(q => q with { Os = OperatingSystems.Rocky, Rhcsa = true }), .. Mine.MyContent.Questions()])];
+
+    private static IEnumerable<Question> Pictured(Question[] questions) =>
+        questions.Select(q => Pictures.TryGetValue(q.Id, out var picture) ? q with { Picture = picture } : q);
 
     private static Question[] Load(string name)
     {

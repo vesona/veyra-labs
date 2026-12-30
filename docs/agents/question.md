@@ -30,3 +30,4 @@ e Why the answer is right
 - Check the fact against the man page or vendor documentation. Do not write it from memory alone.
 
 Once its facts are confirmed, record it: `.\vl checked <id> --version "..." --source <link or how>` (see [testing](testing.md)).
+- To draw the reason once it is answered (folders, permission bits, what gets through), add a line to `pictures.txt`. It must say nothing the explanation does not.

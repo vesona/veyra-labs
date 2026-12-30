@@ -1,0 +1,51 @@
+/*
+ * The motions that answer what the learner did, one set for the whole app. They share the sheet, port and cable: power
+ * runs down a cable, a port lights, a plug that does not fit comes out. Reduced motion (index.css) turns all of it off,
+ * and each ends in a state that reads without it. Sounds that go with them are in lib/sounds.ts.
+ */
+
+/* Power running down a cable, from the top. */
+@keyframes cue-run { from { clip-path: inset(0 100% 100% 0); } 40% { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.cue-run { animation: cue-run 320ms ease-in both; }
+/* A light coming on. Give it a delay to follow a cable. */
+@keyframes cue-lit { from { scale: 0.6; opacity: 0; } 70% { scale: 1.25; } }
+.cue-lit { animation: cue-lit 260ms ease-out backwards; }
+/* A ring that spreads once from a light. */
+@keyframes cue-ring { from { scale: 0.5; opacity: 0.9; } to { scale: 2.2; opacity: 0; } }
+.cue-ring { border: 2px solid var(--good); border-radius: 3px; opacity: 0; animation: cue-ring 600ms ease-out; pointer-events: none; }
+/* Refused: once, small. */
+@keyframes cue-refuse { 20% { translate: -5px; } 45% { translate: 4px; } 70% { translate: -2px; } }
+.cue-refuse { animation: cue-refuse 320ms ease-in-out; }
+/* Things that belong to one result arriving in order: set --i on each. */
+.cue-after { animation: appear 220ms ease-out backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+
+/* A row of ports, one for each step of a round, joined by a lead. */
+.plate { display: flex; align-items: center; }
+.plate > span { position: relative; display: flex; align-items: center; }
+.plate > span + span::before { content: ''; width: 0.875rem; height: 2px; background: var(--rule); margin-inline: 1px; }
+.plate > [data-done] + span::before { background: var(--ink); }
+.plate > [data-now]::after { content: ''; position: absolute; right: 0; width: 18px; bottom: -6px; height: 2px; background: var(--accent); }
+.plate .port[data-state='on'], .verdicts .port[data-state='on'] { fill: var(--good); stroke: var(--good); }
+
+/* The patch lead from a question to the answer chosen: down the margin, then into its socket. */
+.patch { position: absolute; left: 0.3rem; top: -0.625rem; width: 0.95rem; border: solid var(--rule); border-width: 0 0 3px 3px; border-bottom-left-radius: 9px; transition: height 180ms ease, width 200ms ease; pointer-events: none; }
+.patch::before { content: ''; position: absolute; left: -5px; top: -4px; width: 7px; height: 7px; background: var(--rule); }
+.patch-power { position: absolute; inset: 0 -0px -3px -3px; border: solid var(--good); border-width: 0 0 3px 3px; border-bottom-left-radius: 9px; }
+/* The plug at its end. */
+.patch::after { content: ''; position: absolute; right: -2px; bottom: -6px; width: 6px; height: 9px; background: var(--ink); }
+.patch[data-went='right']::after { background: var(--good); }
+/* A wrong one: the link does not come up, and the plug comes out of the socket. */
+.patch[data-went='wrong'] { width: 0.55rem; transition-delay: 280ms; }
+.patch[data-went='wrong']::after, .patch[data-went='wrong'] .patch-power { border-color: var(--warn); }
+.patch[data-went='wrong']::after { background: var(--warn); }
+
+/* An answer to choose: its socket, its words. */
+.jack { position: relative; display: flex; flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.2rem; align-items: center; justify-content: center; }
+.jack > .port { rotate: -90deg; }
+.jack > input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; }
+.jack > .port[data-state='on'] { fill: var(--good); stroke: var(--good); }
+.choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.choice[data-picked] { background: var(--sunk); }
+.choice[data-picked] .port[data-state='off'] { stroke: var(--ink); stroke-width: 2; }
+.choice kbd { font: 600 0.75rem var(--font-mono); color: var(--muted); border: 1px solid var(--line); border-radius: 2px; padding: 0 0.35rem; }
+@media (pointer: coarse) { .choice kbd { display: none; } }

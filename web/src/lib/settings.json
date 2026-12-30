@@ -6,6 +6,7 @@
   {"id":"highContrast","group":"Look","name":"Higher contrast","description":"Darker secondary text and stronger lines.","type":"toggle","default":false,"keywords":"accessibility readable"},
   {"id":"pointer","group":"Look","name":"Mouse pointer","description":"The app’s own pointer, or your system’s.","type":"choice","default":"lab","options":[{"value":"lab","label":"Veyra Labs"},{"value":"system","label":"System"}],"keywords":"cursor mouse"},
   {"id":"reduceMotion","group":"Look","name":"Reduce motion","description":"Turns off animation.","type":"toggle","default":false,"keywords":"animation animations movement"},
+  {"id":"appSounds","group":"Look","name":"App sounds","description":"Short, quiet sounds when you answer. The 3D places have their own.","type":"toggle","default":true,"keywords":"sound audio mute quiet silent volume noise"},
   {"id":"celebrations","group":"Look","name":"Celebrate solved problems","description":"A short animation when a fix passes.","type":"toggle","default":true,"keywords":"celebration confetti"},
   {"id":"tabToday","group":"Tabs","name":"Show the Today tab","description":"What to work on next.","type":"toggle","default":true,"keywords":"tabs menu navigation hide show today"},
   {"id":"tabPlaces","group":"Tabs","name":"Show the Places tab","description":"The 3D places. They are demanding, so hide this on a slower computer.","type":"toggle","default":true,"keywords":"tabs menu navigation hide show places 3d performance slow computer lite"},

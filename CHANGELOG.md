@@ -2,15 +2,6 @@
 
 ## Not released yet
 
-- Advanced settings has a Thinking choice for every AI server: the model's own, off, low, medium or high. What the model does not
-  offer is greyed out, with the reason. Short answers from the lab partner now think the least with online services too.
-- Basalt and its forks now say what their models can do.
-- The lab partner shows the tokens each chat has used, and Advanced settings shows the total since the app started. The numbers
-  are the AI server's own.
-- Long chats let the AI server reuse more of what it has already read.
-- You can choose how many earlier messages the lab partner reads. Fewer go along when the model cannot read that many, and the
-  chat says when older messages are no longer sent.
-- Clear in the lab partner now also takes what you asked out of the problem's timeline.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
 - Today offers something to do before something to read once you have started, and shows the jobs you left open.
 - A new look for Today, the problem list and the workbench. Today shows the office beside your ticket, with a cable from the server in
@@ -21,6 +12,19 @@
 - The RHCSA study plan on Today is one sheet, and each topic is one line that fills as you solve its tasks. Investigations
   and the work in network operations are read beside their list, and a round of questions shows how it is going.
 - The same turning star shows everywhere that the AI is preparing an answer, and leaves when the first words arrive.
+- The lab partner has a calmer look: framed answers, one box to write in, and everything else behind two buttons.
+- Advanced settings has a Thinking choice for every AI server: the model's own, off, low, medium or high. What the model does not
+  offer is greyed out, with the reason. Short answers from the lab partner now think the least with online services too.
+- Basalt and its forks now say what their models can do.
+- The lab partner shows the tokens each chat has used, and Advanced settings shows the total since the app started. The numbers
+  are the AI server's own.
+- Long chats let the AI server reuse more of what it has already read.
+- You can choose how many earlier messages the lab partner reads. Fewer go along when the model cannot read that many, and the
+  chat says when older messages are no longer sent.
+- Clear in the lab partner now also takes what you asked out of the problem's timeline.
+- The work phone has a clear frame, a title bar on every screen, a back button, framed messages and one screen for talking to
+  people. Drag it by the handle at its top to anywhere along the bottom; it comes back there. Shift with the arrow keys moves it too.
+- The phone in the Wren House Operations Room now has the lab partner, under Messages.
 - The terminal has one bar instead of two, so more lines fit. A problem in progress can be resumed from the list.
 - Work that needs a virtual machine or an AI model says so in every list, and can be filtered.
 - Four jobs in a simulated AWS account, with the real names and commands of the AWS command line: build a network, repair

@@ -1,10 +1,11 @@
 import { asked } from './hintsAsked'
+import PhoneBar from './PhoneBar'
 import PhoneShell, { type PhoneTab } from './PhoneShell'
 import { Words } from './Help'
 import { keyName, keyOf, walkNames, roomKeys } from './feel'
 import { usePrefs } from '../lib/prefs'
 import { Inbox, useUnread, type Message } from './Inbox'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SoundControls, ViewControls } from './SoundLevels'
 import type { Levels } from './sound'
 
@@ -46,14 +47,25 @@ export function Phone({ title, task, hints: offered, messages, check, sound, clo
     return () => cancelAnimationFrame(frame)
   }, [])
 
+  // A new hint, or the result of a check, is brought up under the title bar rather than left behind the buttons.
+  const newest = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const at = newest.current
+    if (at && (given || checked)) at.closest('.phone-page')?.scrollTo({ top: at.offsetTop - 56, behavior: prefs.reduceMotion ? 'instant' : 'smooth' })
+  }, [given, checked]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const task_ = (
     <>
-      <h2 className="hud-title">{title}</h2>
-      <p>{task}</p>
+      <PhoneBar title="Ticket" />
+      <div className="phone-block">
+        <h3 className="hud-title">{title}</h3>
+        <p>{task}</p>
+      </div>
       <Words text={`${title} ${task} ${hints.slice(0, given).join(' ')}`} />
+      {given > 0 && !checked && <div ref={newest} />}
       {given > 0 && <ol aria-label="Hints" className="flex flex-col gap-2">{hints.slice(0, given).map((h, i) => <li key={h} className="phone-card phone-in"><strong className="text-accent">Hint {i + 1}.</strong> {h}</li>)}</ol>}
-      {checked && check()}
-      <div className="mt-auto flex gap-2 pt-2 [&>button]:flex-1">
+      {checked && <div ref={newest} className="flex-none">{check()}</div>}
+      <div className="phone-actions">
         {given < hints.length && <button type="button" onClick={() => setGiven(given + 1)} className="phone-button">Hint {given + 1} of {hints.length} <kbd>{keyName('h')}</kbd></button>}
         <button type="button" onClick={() => setChecked(true)} className="phone-button phone-primary">Check my fix <kbd>{keyName('c')}</kbd></button>
       </div>
@@ -62,10 +74,10 @@ export function Phone({ title, task, hints: offered, messages, check, sound, clo
   const pages: Partial<Record<PhoneTab, ReactNode>> = {
     ticket: task_,
     messages: <Inbox messages={messages} from={from} shown={app === 'messages'} />,
-    ...(people ? { call: people } : {}),
+    ...(people ? { call: <><PhoneBar title="Call" />{people}</> } : {}),
     ...(sound ? {
-      music: <><h2 className="hud-title">Music and sound</h2><SoundControls change={sound} /></>,
-      settings: <><h2 className="hud-title">Settings</h2><ViewControls /></>,
+      music: <><PhoneBar title="Music and sound" /><div className="phone-block"><SoundControls change={sound} /></div></>,
+      settings: <><PhoneBar title="Settings" /><div className="phone-block"><ViewControls /></div></>,
     } : {}),
   }
   return (
@@ -77,7 +89,7 @@ export function Phone({ title, task, hints: offered, messages, check, sound, clo
   )
 }
 
-const keys = (): [string, string][] => [[walkNames(), 'Walk'], [keyName('shift'), 'Run, held while walking'], ['Mouse', 'Look (click first)'], [keyName('e'), 'Read, use or talk to what you look at'], ['1 to 4', 'Say something, while talking'], [keyName('p'), 'Work phone'], [keyName('h'), 'A hint, on the phone'], [keyName('c'), 'Check your fix, on the phone'], ['Tab', 'Notebook'], [keyName('m'), 'Music on or off'], ['?', 'These keys'], ['Esc', 'Put down what you hold, free the mouse']]
+const keys = (): [string, string][] => [[walkNames(), 'Walk'], [keyName('shift'), 'Run, held while walking'], ['Mouse', 'Look (click first)'], [keyName('e'), 'Read, use or talk to what you look at'], ['1 to 4', 'Say something, while talking'], [keyName('p'), 'Work phone'], ['Shift ← →', 'Move the phone, while it is up'], [keyName('h'), 'A hint, on the phone'], [keyName('c'), 'Check your fix, on the phone'], ['Tab', 'Notebook'], [keyName('m'), 'Music on or off'], ['?', 'These keys'], ['Esc', 'Put down what you hold, free the mouse']]
 
 export function KeyHelp({ close }: { close: () => void }) {
   return (

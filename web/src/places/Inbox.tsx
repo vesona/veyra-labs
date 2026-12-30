@@ -1,6 +1,9 @@
 /** The messages of a job, the same conversations whether they are read on the phone or on the computer. */
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
+import { ChevronRight } from 'lucide-react'
+import PhoneBar from './PhoneBar'
+
 const PartnerChat = lazy(() => import('../components/partner/PartnerChat'))
 
 /** One thing on the phone, oldest first: from somebody, or with `mine` the player's own words to them. */
@@ -32,11 +35,11 @@ function Thread({ who, lines, back }: { who: string; lines: Message[]; back: () 
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }) }, [shown])
   return (
     <>
-      <div className="flex items-center gap-2"><button type="button" onClick={back} className="link cursor-pointer">All messages</button><h2 className="font-semibold">{who}</h2></div>
-      <ul aria-label={`Conversation with ${who}`} className="flex flex-col gap-2">{lines.slice(0, shown).map((m, i) => (
-        <li key={i} className={m.mine ? 'ml-6 rounded-lg bg-accent/20 p-2' : 'mr-6 rounded-lg border border-line p-2'}>
+      <PhoneBar title={who} back={{ to: 'messages', go: back }} />
+      <ul aria-label={`Conversation with ${who}`} className="flex flex-col gap-2.5">{lines.slice(0, shown).map((m, i) => (
+        <li key={i} className={m.mine ? 'phone-say phone-say-mine' : 'phone-say'}>
           {m.note && <span className="block text-xs text-muted">{m.note}</span>}{m.mine && <span className="sr-only">You: </span>}{m.text}
-          {m.replies?.map((r) => <button key={r.text} type="button" onClick={r.pick} className="mt-1 block w-full cursor-pointer border border-line px-2 py-1 text-left hover:text-accent">{r.text}</button>)}
+          {m.replies?.map((r) => <button key={r.text} type="button" onClick={r.pick} className="phone-button mt-2 w-full">{r.text}</button>)}
         </li>
       ))}</ul>
       {shown < lines.length && <p className="text-muted">{who} is typing…</p>}
@@ -71,41 +74,46 @@ const PARTNER = 'Lab partner'
  * The list of conversations, newest first, and the one that is open. The lab partner is always there to ask, marked as
  * the AI helper so that nobody takes it for a person in the story.
  */
-export function Inbox({ messages, from, shown = true }: { messages: Message[]; from?: string; shown?: boolean }) {
+export function Inbox({ messages, from, shown = true, attemptId = null }: { messages: Message[]; from?: string; shown?: boolean; attemptId?: string | null }) {
   const [who, setWho] = useState(from)
   useEffect(() => { if (from) setWho(from) }, [from])
   const unread = useUnread(messages)
   const count = messages.filter((m) => m.from === who && !m.mine).length
   useEffect(() => { if (shown && who && who !== PARTNER) mark(who, count) }, [shown, who, count])
+  const list = () => setWho(undefined)
   if (who === PARTNER) return (
     <div data-own-keys className="flex min-h-0 grow flex-col gap-2">
-      <div className="flex items-center gap-2"><button type="button" onClick={() => setWho(undefined)} className="link cursor-pointer">All messages</button><h2 className="font-semibold">{PARTNER} <span className="text-xs text-muted">AI helper</span></h2></div>
-      <div className="flex min-h-0 grow flex-col">
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
-          <PartnerChat attemptId={null} lessonId={null} page="main" open explain={null} picked="" onExplained={() => {}} onExplainPicked={() => {}} />
+      <PhoneBar title={PARTNER} note="AI helper" back={{ to: 'messages', go: list }} />
+      <div className="phone-chat">
+        <Suspense fallback={<p className="p-3 text-muted">Loading…</p>}>
+          <PartnerChat attemptId={attemptId} lessonId={null} page="main" open={shown} explain={null} picked="" onExplained={() => {}} onExplainPicked={() => {}} />
         </Suspense>
       </div>
     </div>
   )
-  if (who) return <Thread who={who} lines={messages.filter((m) => m.from === who)} back={() => setWho(undefined)} />
+  if (who) return <Thread who={who} lines={messages.filter((m) => m.from === who)} back={list} />
   // Newest conversation first.
   const threads = [...new Set([...messages].reverse().map((m) => m.from))]
+  const row = (name: string, preview: string, note?: string, fresh = 0) => (
+    <li key={name}><button type="button" onClick={() => setWho(name)} className="phone-row">
+      <span aria-hidden className="phone-face">{name[0].toUpperCase()}</span>
+      <span className="min-w-0 grow">
+        <strong className="block">{name}{note && <span className="ml-1.5 text-xs font-normal text-muted">{note}</span>}</strong>
+        <span className="line-clamp-2 text-muted">{preview}</span>
+      </span>
+      {fresh > 0 && <span className="shrink-0 rounded-full bg-accent px-1.5 text-xs whitespace-nowrap text-on-accent">{fresh} new</span>}
+      <ChevronRight size={16} aria-hidden className="shrink-0 text-muted" />
+    </button></li>
+  )
   return (
     <>
-      <h2 className="hud-title">Messages</h2>
-      <ul className="flex flex-col gap-2">{threads.map((t) => {
-        const last = messages.findLast((m) => m.from === t)!
-        return (
-          <li key={t}><button type="button" onClick={() => setWho(t)} className="phone-card w-full cursor-pointer text-left">
-            <strong className="block">{t}{unread.of(t) > 0 && <span className="ml-2 rounded-full bg-accent px-1.5 text-xs text-on-accent">{unread.of(t)} new</span>}</strong>
-            <span className="line-clamp-2 text-muted">{last.mine ? 'You: ' : ''}{last.text}</span>
-          </button></li>
-        )
-      })}
-        <li><button type="button" onClick={() => setWho(PARTNER)} className="phone-card w-full cursor-pointer text-left">
-          <strong className="block">{PARTNER} <span className="text-xs text-muted">AI helper, not one of the people here</span></strong>
-          <span className="text-muted">Ask about the job.</span>
-        </button></li>
+      <PhoneBar title="Messages" />
+      <ul className="phone-list">
+        {threads.map((t) => {
+          const last = messages.findLast((m) => m.from === t)!
+          return row(t, `${last.mine ? 'You: ' : ''}${last.text}`, undefined, unread.of(t))
+        })}
+        {row(PARTNER, 'Ask about the job. Not one of the people here.', 'AI helper')}
       </ul>
       {threads.length === 0 && <p className="text-muted">No messages from anyone yet.</p>}
     </>

@@ -41,6 +41,11 @@ public static class PlaceJobs
         new("winserver-dns", 2, ["windows-dns", "networking"], OperatingSystems.Windows),
         new("winserver-policy", 2, ["windows-accounts", "windows-permissions"], OperatingSystems.Windows),
         new("winserver-backup", 2, ["windows-storage", "windows-scheduling"], OperatingSystems.Windows),
+        // The practice AWS account (web/src/cloud), one entry for each of its jobs. It belongs to no operating system.
+        new("cloud-role", 3, ["cloud-identity"]),
+        new("cloud-brochures", 3, ["cloud-storage", "cloud-identity"]),
+        new("cloud-network", 4, ["cloud-networking", "networking"]),
+        new("cloud-repair", 4, ["cloud-networking", "networking"]),
         new("hall-drive", 2, ["hardware"], OperatingSystems.Linux),
         new("hall-power", 2, ["hardware"], OperatingSystems.Linux),
         new("hall-shift", 3, ["hardware", "incident-response"], OperatingSystems.Linux),

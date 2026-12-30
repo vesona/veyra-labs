@@ -29,6 +29,7 @@ in TypeScript (`web/src`). A second repository next to this one, `Veyra`, holds 
 | `night`, `building` | The 3D office at night, and the whole app drawn as a building |
 | `cases`, `secops`, `places` | The other 3D places (`places` is what they share) |
 | `winserver` | The practice Windows Server: its cmdlets and jobs (`jobs.ts`), graded in the page |
+| `cloud` | The practice AWS account: its data (`model.ts`), the operations that change it, the `aws` command and the jobs (`jobs.ts`), graded in the page |
 | `site`, `world` | The rules behind those places, with no drawing |
 | `stage`, `screens`, `office2d` | Placing 3D objects, computers and the shared desktop, the flat picture on the first page |
 | `games` | The small games on the desktops |

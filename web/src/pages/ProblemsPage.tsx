@@ -17,6 +17,7 @@ import { usePrefs } from '../lib/prefs'
 import { inOrder } from '../lib/problems'
 import { useRemembered } from '../lib/remember'
 import { simulationOf, systemName } from '../lib/systems'
+import CloudJobs from '../cloud/CloudJobs'
 import ServerJobs from '../winserver/ServerJobs'
 
 export default function ProblemsPage() {
@@ -192,6 +193,7 @@ export default function ProblemsPage() {
       {data.length === 0 && <p className="reading pb-7">No problems left. <Link to="/ask" className="link">Make a new one</Link>, or restore a deleted one below.</p>}
       {filtering && data.length > 0 && matching.length === 0 && <p className="pb-7 text-muted" role="status">No problem matches. Try other words in the search, or set the filters to Any. Work of every other kind is under <Link to="/practice" className="link">Find practice</Link>.</p>}
       <TicketList all={data} groups={groups} number={(e) => ordered.indexOf(e) + 1} suggest={!filtering} take={open} remove={remove} />
+      {!filtering && <div className="mt-10"><CloudJobs /></div>}
       {!filtering && !!deleted.length && <div className="mt-8" />}
       {!filtering && !!deleted.length && (
         <Section title="Deleted" aside="Past results and skills are kept." fold={{ id: 'deleted-problems', summary: `${deleted.length} deleted` }}>

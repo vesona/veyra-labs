@@ -10,6 +10,8 @@
 - Work that needs a virtual machine or an AI model says so in every list, and can be filtered.
 - Network operations has four incidents to work by decisions: a flapping line, large downloads that stall, a new
   name that cannot be found, and a site that goes dark before a handover. Each ends with a short review.
+- Four jobs in a simulated AWS account, with the real names and commands of the AWS command line: build a network, repair
+  one, cut down a server's role, and take a storage bucket off the internet. Two lessons come before them.
 - Seven jobs on a simulated Windows Server: new accounts, a shared folder, DNS, DHCP, group policy, a leaver and backups.
 - Six new cases in the alert queue and investigations, three of them in company email and cloud accounts. Your first
   shift can be a small one.

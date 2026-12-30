@@ -78,6 +78,7 @@ $env:VEYRALABS_DATA="$env:TEMP\veyralabs-try"; dotnet run --project src/VeyraLab
 | A project (build something) | [project.md](docs/agents/project.md) |
 | A scripting task | [scripting-task.md](docs/agents/scripting-task.md) |
 | A new kind of fault or check | `../Veyra/docs/agents/linux-fault.md` |
+| A cloud (AWS) job | [cloud-job.md](docs/agents/cloud-job.md) |
 | A question | [question.md](docs/agents/question.md) |
 | A lesson | [lesson.md](docs/agents/lesson.md) |
 | An investigation | [investigation.md](docs/agents/investigation.md) |

@@ -83,6 +83,8 @@ plays it through the app. Add wrong fixes that must be refused to `<id>.play.jso
 | `add_unit_setting` | `setting`: `workdir`, `envfile` or `requires` |
 | `install_notice_board` (Docker, simulated server only) | `with`: `file`, `database` or `running`; `port` 8080 to 8099 |
 | `install_team_git` (Git server with pull requests and a pipeline, simulated server only) | `story`: `review`, `undo`, `lost`, `red` or `build`: what has happened before the learner comes |
+| `install_home_file` | `path` in the home folder, `text` |
+| `install_home_database` (simulated server only) | `path`, and the `sql` that makes it. For more rows than a file here should hold |
 | `install_ops_sudo_rule`, `install_handbook` (after `install_lab_user`) | see a `sudo-*` or `folder-*` problem |
 
 The exact arguments of every operation are the patterns in `../Veyra/src/Veyra.Labs/Environments/`.
@@ -95,6 +97,8 @@ Checks (`type`): `service_active`, `service_enabled`, `http_health` (port), `ser
 `shop_settings_kept`, `ops_can_restart`, `ops_no_root_shell`, `ops_no_other_service`, `handbook_readable`,
 `handbook_private`. For the notice board, each with `port`: the `board_…` checks in `../Veyra/src/Veyra.Labs/Environments/Board.cs`.
 For the team’s Git server: the `team_git_…` checks in `TeamGit.cs` beside it.
+For a database of the learner's: `home_sql_true` (`path`, `query` that answers 1) and `home_sql_fast` (`path`, `query` or `file`,
+`answer`, `most` steps, `before`): see `database-slow-desk.exercise.json`.
 A check that only guards against a
 side effect gets `"collateral": true`.
 

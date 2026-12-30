@@ -1,0 +1,201 @@
+{
+  "id": "database-slow-desk",
+  "version": 1,
+  "title": "The help desk gets slower every month",
+  "category": "Databases",
+  "difficulty": 3,
+  "estimatedMinutes": 30,
+  "ticket": "The help desk's ticket system gets slower as it fills up. Three pages are the worst: one customer's tickets, the tickets per city of one day, and the open tickets nobody has answered. The program is sold as it is, but it reads its three queries from files, so those may be changed. Everything is in the folder desk in your home folder: the database desk.db and the folder queries. Make all three fast. They must show the same as before, for customer {customer}, for {day} and for every other.",
+  "learningObjectives": [
+    "Measure the work of a query instead of guessing",
+    "Read a query plan and see why an index is not used",
+    "Choose indexes for the questions that are asked"
+  ],
+  "skills": [
+    "databases",
+    "sql"
+  ],
+  "lessons": [
+    "query-plans"
+  ],
+  "variables": {
+    "customer": [
+      "217",
+      "118",
+      "64"
+    ],
+    "day|next": [
+      "2026-03-10|2026-03-11",
+      "2026-02-17|2026-02-18",
+      "2026-01-22|2026-01-23"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_home_database",
+      "args": {
+        "path": "desk/desk.db",
+        "sql": "CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);\nCREATE TABLE tickets(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), opened TEXT NOT NULL, status TEXT NOT NULL, subject TEXT NOT NULL);\nCREATE TABLE replies(id INTEGER PRIMARY KEY, ticket_id INTEGER NOT NULL REFERENCES tickets(id), sent TEXT NOT NULL);\nWITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 250) INSERT INTO customers SELECT i, 'Customer ' || printf('%03d', i), CASE i % 4 WHEN 0 THEN 'Leeds' WHEN 1 THEN 'York' WHEN 2 THEN 'Hull' ELSE 'Bath' END FROM n;\nWITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 3000) INSERT INTO tickets SELECT i, 1 + (i * 7919 + i / 13) % 250, datetime('2025-09-01 06:00', '+' || (i * 95) || ' minutes'), CASE WHEN i > 2800 AND i % 3 > 0 OR i % 97 = 0 THEN 'open' ELSE 'closed' END, CASE i % 5 WHEN 0 THEN 'Cannot sign in' WHEN 1 THEN 'Invoice question' WHEN 2 THEN 'App is slow' WHEN 3 THEN 'New user' ELSE 'Printer' END FROM n;\nWITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 3600) INSERT INTO replies SELECT i, 1 + (i * 3571) % 2920, datetime('2025-09-01 08:00', '+' || (i * 80) || ' minutes') FROM n;\nCREATE INDEX tickets_status ON tickets(status);\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "desk/queries/customer.sql",
+        "text": "SELECT id, opened, status, subject\nFROM tickets\nWHERE customer_id = {customer}\nORDER BY opened DESC\nLIMIT 20;\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "desk/queries/day.sql",
+        "text": "SELECT c.city, count(*) AS tickets\nFROM tickets t\nJOIN customers c ON c.id = t.customer_id\nWHERE date(t.opened) = '{day}'\nGROUP BY c.city\nORDER BY c.city;\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "desk/queries/unanswered.sql",
+        "text": "SELECT t.id, t.opened\nFROM tickets t\nWHERE t.status = 'open'\nAND NOT EXISTS (SELECT 1 FROM replies r WHERE r.ticket_id = t.id)\nORDER BY t.opened, t.id;\n"
+      }
+    },
+    {
+      "op": "install_home_file",
+      "args": {
+        "path": "desk/README.txt",
+        "text": "The ticket system runs the files in queries as they are.\nEvery night an import adds about 500 tickets and as many replies. It has to be\nthrough before the desk opens, so at most three indexes of our own, please.\nThe index tickets_status came with the program and has to stay.\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "customer",
+      "type": "home_sql_fast",
+      "label": "The customer page needs little work",
+      "args": {
+        "path": "desk/desk.db",
+        "most": "1500",
+        "answer": "SELECT id, opened, status, subject FROM tickets WHERE customer_id = {customer} ORDER BY opened DESC LIMIT 20",
+        "file": "desk/queries/customer.sql"
+      },
+      "ifNotMet": "Measure it in the folder desk: `sqlite3 desk.db '.stats vmstep' \"$(cat queries/customer.sql)\"`. A few hundred steps are enough."
+    },
+    {
+      "id": "others",
+      "type": "home_sql_fast",
+      "label": "So does the page of any other customer",
+      "args": {
+        "path": "desk/desk.db",
+        "most": "1500",
+        "answer": "SELECT id, opened, status, subject FROM tickets WHERE customer_id = {customer} + 1 ORDER BY opened DESC LIMIT 20",
+        "query": "SELECT id, opened, status, subject FROM tickets WHERE customer_id = {customer} + 1 ORDER BY opened DESC LIMIT 20"
+      },
+      "ifNotMet": "An index that holds one customer only helps that customer."
+    },
+    {
+      "id": "day",
+      "type": "home_sql_fast",
+      "label": "The day page needs little work and counts the whole day",
+      "args": {
+        "path": "desk/desk.db",
+        "most": "3000",
+        "answer": "SELECT c.city, count(*) AS tickets FROM tickets t JOIN customers c ON c.id = t.customer_id WHERE date(t.opened) = '{day}' GROUP BY c.city ORDER BY c.city",
+        "file": "desk/queries/day.sql",
+        "before": "INSERT INTO tickets(customer_id, opened, status, subject) VALUES({customer}, '{day} 23:59:30', 'open', 'New user'), ({customer}, '{next} 00:00:00', 'open', 'New user'), ({customer}, '{day} 00:00:00', 'closed', 'New user')"
+      },
+      "ifNotMet": "Look at the plan. SCAN reads every row, whatever indexes there are. Then compare the counts with those of the first query, up to the last second of the day."
+    },
+    {
+      "id": "unanswered",
+      "type": "home_sql_fast",
+      "label": "The page of unanswered tickets needs little work",
+      "args": {
+        "path": "desk/desk.db",
+        "most": "60000",
+        "answer": "SELECT t.id, t.opened FROM tickets t WHERE t.status = 'open' AND NOT EXISTS (SELECT 1 FROM replies r WHERE r.ticket_id = t.id) ORDER BY t.opened, t.id",
+        "file": "desk/queries/unanswered.sql",
+        "before": "INSERT INTO replies(ticket_id, sent) SELECT id, '2026-03-29 09:00' FROM tickets WHERE status = 'open' AND id % 5 = 0"
+      },
+      "ifNotMet": "Look at the last lines of the plan: what is done once for each open ticket?"
+    },
+    {
+      "id": "few",
+      "type": "home_sql_true",
+      "label": "The import stays quick: at most three new indexes",
+      "args": {
+        "path": "desk/desk.db",
+        "query": "SELECT count(*) <= 3 FROM sqlite_master WHERE type = 'index' AND name <> 'tickets_status' AND name NOT LIKE 'sqlite_%'"
+      },
+      "collateral": true
+    },
+    {
+      "id": "index",
+      "type": "home_sql_true",
+      "label": "The index of the program is still there",
+      "args": {
+        "path": "desk/desk.db",
+        "query": "SELECT count(*) = 1 FROM sqlite_master WHERE type = 'index' AND name = 'tickets_status' AND tbl_name = 'tickets'"
+      },
+      "collateral": true
+    },
+    {
+      "id": "data",
+      "type": "home_sql_true",
+      "label": "Every ticket, customer and reply is as it was",
+      "args": {
+        "path": "desk/desk.db",
+        "query": "SELECT (SELECT count(*) || ':' || sum(id * (customer_id + length(status) + length(subject))) || ':' || min(opened) || ':' || max(opened) FROM tickets) || '/' || (SELECT count(*) || ':' || sum(id * length(name || city)) FROM customers) || '/' || (SELECT count(*) || ':' || sum(id * ticket_id) || ':' || max(sent) FROM replies) = '3000:641611525:2025-09-01 07:35:00:2026-03-18 04:00:00/250:509812/3600:9456554640:2026-03-20 08:00:00'"
+      },
+      "collateral": true
+    }
+  ],
+  "hints": [
+    "Measure first: `sqlite3 desk.db '.stats vmstep' \"$(cat queries/day.sql)\"` prints the steps under the rows. Do it for all three and write the numbers down.",
+    "Put `.eqp on` in front to see the plan. `SCAN` reads a whole table, and `SEARCH` goes straight to the rows through an index.",
+    "An index on `tickets(customer_id, opened)` finds one customer's tickets already in order. Think in the same way about how `replies` is asked for.",
+    "An index on `opened` holds the times as they are stored. `date(t.opened)` is something else, so ask for the range instead: `t.opened >= '{day}' AND t.opened < '{next}'`. Then `CREATE INDEX replies_ticket ON replies(ticket_id)` for the third."
+  ],
+  "rootCause": "Only the status of a ticket had an index. The customer page and the day page read every ticket, and the third page read all replies again for each open ticket. The day page also asked for date(opened), which an index on opened cannot answer.",
+  "takeaways": [
+    "Measure, change one thing, and measure again. Steps are the same on every computer, and seconds are not.",
+    "A condition that wraps a column in a function hides it from an ordinary index. Compare the column itself with a range.",
+    "In an index on two columns, put the one compared with = first, and the one you sort by after it.",
+    "Every index is one more thing to write for each new row. Add those that are needed and no more."
+  ],
+  "cause": "Queries read whole tables, because no index fitted what they asked for",
+  "causeOthers": [
+    "The disk of the server was almost full",
+    "The database file was damaged and had to be repaired",
+    "Too many people had the ticket system open at once"
+  ],
+  "solution": [
+    "cd desk && sqlite3 desk.db \"CREATE INDEX tickets_customer ON tickets(customer_id, opened); CREATE INDEX tickets_opened ON tickets(opened); CREATE INDEX replies_ticket ON replies(ticket_id)\" && sed -i \"s/date(t.opened) = '{day}'/t.opened >= '{day}' AND t.opened < '{next}'/\" queries/day.sql"
+  ],
+  "approaches": [
+    {
+      "how": "Indexes that fit the questions, and a range for the day.",
+      "when": "Whenever the query may be changed. The index on opened then serves every question about time."
+    },
+    {
+      "how": "Leave the files alone and put an index on the expression itself.",
+      "when": "When the program's queries cannot be changed. The index helps only a query that uses exactly the same expression.",
+      "solution": [
+        "sqlite3 desk/desk.db \"CREATE INDEX tickets_customer ON tickets(customer_id, opened); CREATE INDEX tickets_day ON tickets(date(opened)); CREATE INDEX replies_ticket ON replies(ticket_id)\""
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "tried": "An index on opened, with date(t.opened) left in the query",
+      "why": "The plan still says SCAN. The index has times, and the query asks for something worked out from them."
+    },
+    {
+      "tried": "t.opened <= '{day} 23:59' for the end of the day",
+      "why": "It leaves out the last minute. Up to, but not including, the next day is always right."
+    },
+    {
+      "tried": "An index on every column",
+      "why": "Each new ticket then has to be written to all of them, and most are never used."
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "id": "query-plans",
+  "order": 80,
+  "title": "Why a query is slow",
+  "skill": "sql",
+  "summary": "Measure the work of a query, read its plan, and add the index it needs.",
+  "after": [
+    "sql-records"
+  ],
+  "parts": [
+    {
+      "title": "Two ways to find a row",
+      "text": [
+        "A database can read a whole table and keep the rows that fit, or go straight to them through an **index**. An index is a sorted copy of one or more columns, with a pointer to each row, like the index at the back of a book.",
+        "With 50 rows nobody notices the difference. A table that grows every day makes the first way slower every day. That is why such a problem comes slowly, and why it does not show on a small test database."
+      ]
+    },
+    {
+      "title": "Measure first",
+      "text": [
+        "Seconds depend on the computer and on what else it does. SQLite can also count its own small steps, which are the same everywhere. `.stats vmstep` prints them after each query.",
+        "This `shop.db` has 5,000 sales in 40 shops."
+      ],
+      "walk": [
+        {
+          "command": "sqlite3 shop.db '.stats vmstep' \"SELECT sum(cents) FROM sales WHERE shop = 'shop-7'\"",
+          "output": "55725\nVM-steps: 15261",
+          "note": "About three steps for every row in the table, though only one row in 40 fits."
+        }
+      ]
+    },
+    {
+      "title": "Read the plan",
+      "text": [
+        "`EXPLAIN QUERY PLAN` in front of a query says how the database means to do it, without doing it. **SCAN** reads the whole table. **SEARCH** goes to the rows through an index or the key. Other databases have the same under other names: PostgreSQL has `EXPLAIN` and calls it a Seq Scan or an Index Scan.",
+        "A query over two tables has a line for each. A `SCAN` in the second line is the expensive kind, because it can be done again for every row of the first."
+      ],
+      "walk": [
+        {
+          "command": "sqlite3 shop.db \"EXPLAIN QUERY PLAN SELECT sum(cents) FROM sales WHERE shop = 'shop-7'\"",
+          "output": "QUERY PLAN\n`--SCAN sales",
+          "note": "No index helps here."
+        },
+        {
+          "command": "sqlite3 shop.db 'CREATE INDEX sales_shop ON sales(shop, sold)' '.eqp on' '.stats vmstep' \"SELECT sum(cents) FROM sales WHERE shop = 'shop-7'\"",
+          "output": "QUERY PLAN\n`--SEARCH sales USING INDEX sales_shop (shop=?)\n55725\nVM-steps: 638",
+          "note": "The same answer for a small part of the work. `.eqp on` prints the plan with each query."
+        }
+      ]
+    },
+    {
+      "title": "Which index",
+      "text": [
+        "An index on two columns is sorted by the first, and by the second within it. This one finds a shop, and a shop with its days in order. It does not help with a day alone, just as a phone book does not help to find a first name.",
+        "So put the column that is compared with `=` first, and the one you sort by or take a range of after it.",
+        "An index holds the column as it is stored. If the query wraps the column in a function, the index does not fit: compare the column itself, or index the expression."
+      ],
+      "walk": [
+        {
+          "command": "sqlite3 shop.db \"EXPLAIN QUERY PLAN SELECT * FROM sales WHERE sold = '2026-02-01'\"",
+          "output": "QUERY PLAN\n`--SCAN sales",
+          "note": "The day is the second column, and the first is not given."
+        },
+        {
+          "command": "sqlite3 shop.db \"EXPLAIN QUERY PLAN SELECT sum(cents) FROM sales WHERE upper(shop) = 'SHOP-7'\"",
+          "output": "QUERY PLAN\n`--SCAN sales",
+          "note": "The index holds shop, and not upper(shop)."
+        }
+      ]
+    },
+    {
+      "title": "What it costs",
+      "text": [
+        "Every new, changed or deleted row has to be written to each index as well, and each takes room. Add the ones your questions need, measure again, and leave the rest out."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "grow",
+      "prompt": "A page was quick a year ago and has become a little slower each month. Nothing in the program changed. What do you check first?",
+      "answer": "The plan of its query, to see whether it reads a whole table that has grown",
+      "wrong": [
+        "Whether the server needs a faster processor",
+        "Whether somebody changed the password of the database",
+        "Whether the page has too many pictures"
+      ],
+      "why": "Work that grows with the data, without any change to the program, is what a scan looks like."
+    },
+    {
+      "id": "order",
+      "prompt": "A page lists the last ten logins of one user. Which index fits best?",
+      "answer": "One on user, then time",
+      "wrong": [
+        "One on time, then user",
+        "One on time only",
+        "One on user and a second one on every other column"
+      ],
+      "why": "It goes straight to the user and finds the logins there already in order of time."
+    },
+    {
+      "id": "wrap",
+      "prompt": "There is an index on email, but the plan for `WHERE lower(email) = ?` says SCAN. Why?",
+      "answer": "The index holds email as it is stored, and not lower(email)",
+      "wrong": [
+        "The index is too old and has to be made again",
+        "Texts cannot be indexed",
+        "SCAN means that the index is being read"
+      ],
+      "why": "Store it in small letters and compare the column itself, or make an index on lower(email)."
+    },
+    {
+      "id": "many",
+      "prompt": "A colleague suggests an index on every column, to be safe. What is wrong with that?",
+      "answer": "Every write then has to update all of them, and most are never used",
+      "wrong": [
+        "A table can have only one index",
+        "Queries would give other results",
+        "Nothing, since indexes cost nothing"
+      ],
+      "why": "An index makes some reads faster and every write a little slower."
+    }
+  ],
+  "practice": [
+    "database-slow-desk"
+  ]
+}

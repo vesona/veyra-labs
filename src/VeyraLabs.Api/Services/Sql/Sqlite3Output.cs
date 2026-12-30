@@ -14,10 +14,13 @@ public sealed partial class Sqlite3Output
     [GeneratedRegex("""^(?:near "([^"]*)": syntax error|no such column: (\S+))""")]
     private static partial Regex NamedWord();
 
+    // What SQLite answers for EXPLAIN QUERY PLAN. A plain EXPLAIN is 1.
+    private const int PlanOnly = 2;
+
     private enum Mode { List, Column, Box }
 
     private Mode _mode = Mode.List;
-    private bool _headers;
+    private bool _headers, _plans, _steps;
 
     public StringBuilder Output { get; } = new();
     public StringBuilder Error { get; } = new();
@@ -88,15 +91,43 @@ public sealed partial class Sqlite3Output
 
     private SqlProblem? Sql(SandboxDatabase database, string sql)
     {
-        foreach (var (prepared, _, unready) in database.Statements(sql))
+        foreach (var (prepared, text, unready) in database.Statements(sql))
         {
             if (unready is not null) return unready;
+            var asked = SQLitePCL.raw.sqlite3_stmt_isexplain(prepared!) == PlanOnly;
+            if (_plans && !asked) Plan(database, text);
             var (table, problem) = database.Read(prepared!);
             if (problem is not null) return problem;
-            Print(table!);
+            if (asked) Tree(table!);
+            else Print(table!);
+            if (_steps) Output.Append($"{SimSqlite.Steps}{database.LastSteps}\n");
             if (Output.Length > LongestOutput) return new("the simulated server stops output this long", 1, true);
         }
         return null;
+    }
+
+    // Only what starts with these words has a plan. sqlite3 prints none for the rest either.
+    private void Plan(SandboxDatabase database, string sql)
+    {
+        var plan = database.Statements("EXPLAIN QUERY PLAN " + sql).FirstOrDefault().Prepared;
+        if (plan is not null && database.Read(plan).Table is { Rows.Count: > 0 } table) Tree(table);
+    }
+
+    /// <summary>The plan of a query as sqlite3 draws it. Each row names its own number, the one above it, and what is done.</summary>
+    private void Tree(SqlTable plan)
+    {
+        Output.Append("QUERY PLAN\n");
+        void Below(string parent, string indent)
+        {
+            var rows = plan.Rows.Where(r => r[1] == parent).ToList();
+            foreach (var row in rows)
+            {
+                var last = row == rows[^1];
+                Output.Append($"{indent}{(last ? "`--" : "|--")}{row[3]}\n");
+                Below(row[0], indent + (last ? "   " : "|  "));
+            }
+        }
+        Below("0", "");
     }
 
     // The statement again, with a mark under the word the message names, where it names one.
@@ -173,8 +204,14 @@ public sealed partial class Sqlite3Output
                 // Choosing column mode this way shows the names too.
                 if (words[1] == "column") _headers = true;
                 return null;
+            case [".eqp", "on" or "off"]:
+                _plans = words[1] == "on";
+                return null;
+            case [".stats", "vmstep" or "off"]:
+                _steps = words[1] == "vmstep";
+                return null;
             default:
-                return "The simulated sqlite3 has .tables, .schema, .headers on and .mode column or box.";
+                return "The simulated sqlite3 has .tables, .schema, .headers on, .mode column or box, .read, .eqp on and .stats vmstep.";
         }
     }
 

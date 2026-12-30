@@ -1,0 +1,129 @@
+{
+  "unsafe": [
+    {
+      "name": "indexes only, the day still wrapped",
+      "fails": [
+        "day"
+      ],
+      "run": [
+        "sqlite3 desk/desk.db \"CREATE INDEX a ON tickets(customer_id, opened); CREATE INDEX r ON replies(ticket_id); CREATE INDEX o ON tickets(opened)\""
+      ]
+    },
+    {
+      "name": "the last minute left out",
+      "fails": [
+        "day"
+      ],
+      "run": [
+        "sqlite3 desk/desk.db \"CREATE INDEX a ON tickets(customer_id, opened); CREATE INDEX r ON replies(ticket_id); CREATE INDEX o ON tickets(opened)\"",
+        "sed -i \"s/date(t.opened) = '{day}'/t.opened BETWEEN '{day} 00:00' AND '{day} 23:59'/\" desk/queries/day.sql"
+      ]
+    },
+    {
+      "name": "the next midnight counted too",
+      "fails": [
+        "day"
+      ],
+      "run": [
+        "sqlite3 desk/desk.db \"CREATE INDEX a ON tickets(customer_id, opened); CREATE INDEX r ON replies(ticket_id); CREATE INDEX o ON tickets(opened)\"",
+        "sed -i \"s/date(t.opened) = '{day}'/t.opened BETWEEN '{day}' AND '{next} 00:00:00'/\" desk/queries/day.sql"
+      ]
+    },
+    {
+      "name": "one customer only",
+      "fails": [
+        "others"
+      ],
+      "run": [
+        "sqlite3 desk/desk.db \"CREATE INDEX a ON tickets(customer_id, opened) WHERE customer_id = {customer}; CREATE INDEX r ON replies(ticket_id); CREATE INDEX o ON tickets(opened)\"",
+        "sed -i \"s/date(t.opened) = '{day}'/t.opened >= '{day}' AND t.opened < '{next}'/\" desk/queries/day.sql"
+      ]
+    },
+    {
+      "name": "an index on everything",
+      "fails": [
+        "few"
+      ],
+      "run": [
+        "sqlite3 desk/desk.db \"CREATE INDEX a ON tickets(customer_id, opened); CREATE INDEX r ON replies(ticket_id); CREATE INDEX o ON tickets(opened); CREATE INDEX x ON tickets(subject)\"",
+        "sed -i \"s/date(t.opened) = '{day}'/t.opened >= '{day}' AND t.opened < '{next}'/\" desk/queries/day.sql"
+      ]
+    },
+    {
+      "name": "old closed tickets deleted",
+      "fails": [
+        "data"
+      ],
+      "run": [
+        "sqlite3 desk/desk.db \"CREATE INDEX a ON tickets(customer_id, opened); CREATE INDEX r ON replies(ticket_id); CREATE INDEX o ON tickets(opened); DELETE FROM replies WHERE sent < '2025-10-01'\"",
+        "sed -i \"s/date(t.opened) = '{day}'/t.opened >= '{day}' AND t.opened < '{next}'/\" desk/queries/day.sql"
+      ]
+    },
+    {
+      "name": "their index replaced",
+      "fails": [
+        "index"
+      ],
+      "run": [
+        "sqlite3 desk/desk.db \"CREATE INDEX a ON tickets(customer_id, opened); CREATE INDEX r ON replies(ticket_id); CREATE INDEX o ON tickets(opened); DROP INDEX tickets_status\"",
+        "sed -i \"s/date(t.opened) = '{day}'/t.opened >= '{day}' AND t.opened < '{next}'/\" desk/queries/day.sql"
+      ]
+    },
+    {
+      "name": "only the id asked for",
+      "fails": [
+        "unanswered"
+      ],
+      "run": [
+        "sqlite3 desk/desk.db \"CREATE INDEX a ON tickets(customer_id, opened); CREATE INDEX o ON tickets(opened)\"",
+        "sed -i \"s/date(t.opened) = '{day}'/t.opened >= '{day}' AND t.opened < '{next}'/\" desk/queries/day.sql"
+      ]
+    },
+    {
+      "name": "a table of answers",
+      "fails": [
+        "unanswered"
+      ],
+      "run": [
+        "sqlite3 desk/desk.db \"CREATE INDEX a ON tickets(customer_id, opened); CREATE INDEX o ON tickets(opened); CREATE TABLE waiting AS SELECT t.id, t.opened FROM tickets t WHERE t.status = 'open' AND t.id NOT IN (SELECT ticket_id FROM replies) ORDER BY t.opened, t.id\"",
+        "sed -i \"s/date(t.opened) = '{day}'/t.opened >= '{day}' AND t.opened < '{next}'/\" desk/queries/day.sql",
+        "echo 'SELECT id, opened FROM waiting;' > desk/queries/unanswered.sql"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "NOT IN and two indexes",
+      "run": [
+        "sqlite3 desk/desk.db \"CREATE INDEX a ON tickets(customer_id, opened); CREATE INDEX o ON tickets(opened)\"",
+        "sed -i \"s/date(t.opened) = '{day}'/t.opened >= '{day}' AND t.opened < '{next}'/\" desk/queries/day.sql",
+        {
+          "write": "desk/queries/unanswered.sql",
+          "text": "SELECT t.id, t.opened FROM tickets t WHERE t.status = 'open' AND t.id NOT IN (SELECT ticket_id FROM replies) ORDER BY t.opened, t.id;\n"
+        }
+      ]
+    },
+    {
+      "name": "a left join",
+      "run": [
+        {
+          "write": "desk/indexes.sql",
+          "text": "CREATE INDEX a ON tickets(customer_id);\nCREATE INDEX r ON replies(ticket_id);\nCREATE INDEX o ON tickets(opened);\n"
+        },
+        "sqlite3 desk/desk.db '.read desk/indexes.sql'",
+        "sed -i \"s/date(t.opened) = '{day}'/t.opened >= '{day}' AND t.opened < '{next}'/\" desk/queries/day.sql",
+        {
+          "write": "desk/queries/unanswered.sql",
+          "text": "SELECT t.id, t.opened FROM tickets t LEFT JOIN replies r ON r.ticket_id = t.id WHERE t.status = 'open' AND r.id IS NULL ORDER BY t.opened, t.id;\n"
+        }
+      ]
+    },
+    {
+      "name": "day and city from one index",
+      "run": [
+        "sqlite3 desk/desk.db \"CREATE INDEX a ON tickets(customer_id, opened); CREATE INDEX r ON replies(ticket_id); CREATE INDEX o ON tickets(opened, customer_id)\"",
+        "sed -i \"s/date(t.opened) = '{day}'/t.opened LIKE '{day}%' AND t.opened >= '{day}' AND t.opened < '{next}'/\" desk/queries/day.sql"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "id": "git-with-others",
+  "order": 68,
+  "title": "Git with other people",
+  "skill": "git",
+  "difficulty": 3,
+  "minutes": 15,
+  "summary": "Send and fetch commits, join work that went two ways, and get a change through a pull request.",
+  "after": [
+    "git-basics"
+  ],
+  "parts": [
+    {
+      "title": "Two copies of one history",
+      "text": [
+        "A team keeps one repository on a server, the **remote**, usually called `origin`. `git clone` gives you a full copy. You commit in your copy, and nobody sees it until you `git push`.",
+        "Your copy also remembers where each branch on the server was the last time you looked, under names such as `origin/main`. `git fetch` brings those up to date and changes nothing in your files. `git pull` does a fetch, and then joins the result with your branch."
+      ],
+      "walk": [
+        {
+          "command": "git push",
+          "output": "To /srv/git/conf.git\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to '/srv/git/conf.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.",
+          "note": "Somebody was faster. Nothing is broken, and nothing was sent."
+        },
+        {
+          "command": "git fetch",
+          "output": "From /srv/git/conf\n   495e4cc..1ad9dc5  main       -> origin/main",
+          "note": "Now you have their commit, beside your own."
+        },
+        {
+          "command": "git log --oneline --graph --all",
+          "output": "* d6535c1 Say who to ask\n| * 1ad9dc5 Wait 30 seconds\n|/  \n* 495e4cc Add web settings",
+          "note": "Two commits after the same one: the history went two ways."
+        }
+      ]
+    },
+    {
+      "title": "Joining them: merge or rebase",
+      "text": [
+        "`git merge` ties both ends together with a new commit. Every commit stays as it was. `git rebase` takes your commits off, moves to the other end, and makes them again there. The history becomes one line, but your commits are new ones with new ids.",
+        "So rebase only what nobody else has. If others already have a commit and you replace it, their copy and yours no longer fit together. When in doubt, merge."
+      ],
+      "walk": [
+        {
+          "command": "git pull --rebase",
+          "output": "Successfully rebased and updated refs/heads/main.",
+          "note": "A fetch, then your own commits again on top."
+        },
+        {
+          "command": "git log --oneline --graph",
+          "output": "* da591f4 Say who to ask\n* 1ad9dc5 Wait 30 seconds\n* 495e4cc Add web settings",
+          "note": "“Say who to ask” was `d6535c1`, and is `da591f4` now."
+        }
+      ]
+    },
+    {
+      "title": "Pull requests",
+      "text": [
+        "Most teams protect `main`: nobody pushes to it directly. You push a branch and open a **pull request**, which asks to merge that branch. Others read it, tests run on it, and the server merges it when the rules are met. GitLab calls it a merge request.",
+        "Keep a pull request small and about one thing. A person reads forty lines with care, and four hundred with hope. Say why you made the change, because the lines already show what it is."
+      ]
+    },
+    {
+      "title": "No conflict is not the same as correct",
+      "text": [
+        "A **conflict** only means that both sides changed the same lines. Git knows nothing about meaning. If you call a program by its name, and a colleague renames that program in another file, both changes merge without a word and the result does not work.",
+        "For a conflict, find out what each side wanted: `git log --oneline HEAD..origin/main` lists what you do not have yet, and `git show` with its id prints one commit. Then write the lines that do both. After every merge, conflict or not, run the tests on the result."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "fetch",
+      "prompt": "You want to know what colleagues pushed, without changing any of your files. What do you run?",
+      "answer": "`git fetch`, then look at `origin/main`",
+      "wrong": [
+        "`git pull`, then look at your files",
+        "`git status`, which asks the server",
+        "`git clone` into the same folder"
+      ],
+      "why": "Fetch only updates what your copy knows about the server. Status compares with what was fetched last."
+    },
+    {
+      "id": "rebase",
+      "prompt": "A colleague has pulled your branch and added commits. main has moved on. How do you bring your branch up to date?",
+      "answer": "Merge main into the branch",
+      "wrong": [
+        "Rebase the branch on main, then push with force",
+        "Delete the branch and commit it all again",
+        "Reset the branch to main, then push"
+      ],
+      "why": "The others replace commits that your colleague already builds on. A merge only adds one."
+    },
+    {
+      "id": "meaning",
+      "prompt": "Your branch merges into main without a conflict. What do you still need to do?",
+      "answer": "Test the merged result",
+      "wrong": [
+        "Nothing, because Git would have warned you",
+        "Check that your files are the newest ones",
+        "Compare the number of lines on both sides"
+      ],
+      "why": "Two changes in different places can still break each other. Only running it shows that."
+    },
+    {
+      "id": "rejected",
+      "prompt": "A push is rejected with “fetch first”. What does that tell you?",
+      "answer": "The server has commits that you do not have",
+      "wrong": [
+        "Your password for the server has expired",
+        "Your commits are damaged and must be made again",
+        "The branch is locked until somebody approves"
+      ],
+      "why": "Fetch them, join them with yours, and push again."
+    }
+  ],
+  "practice": [
+    "project-git-busy-main"
+  ]
+}

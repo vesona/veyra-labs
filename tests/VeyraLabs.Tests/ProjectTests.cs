@@ -165,7 +165,8 @@ public sealed class ProjectTests
                 Run(shell, "sudo systemctl daemon-reload", "sudo systemctl restart status-page", "sudo systemctl enable --now health-check.timer");
                 break;
             // Mostly files to write, so the first way in the review is the reference build.
-            case "project-container-image" or "project-container-stack" or "project-database-backup":
+            case "project-container-image" or "project-container-stack" or "project-database-backup"
+                or "project-git-busy-main" or "project-git-take-back" or "project-git-lost-commits" or "project-pipeline-repair" or "project-pipeline-build":
                 Run(new SimCommands(lab.Machine) { Interactive = false }, project.Approaches[0].Solution!);
                 break;
             default: Assert.Fail($"No reference build for {project.Id}"); break;
@@ -199,13 +200,21 @@ public sealed class ProjectTests
     [InlineData("project-container-image")]
     [InlineData("project-container-stack")]
     [InlineData("project-database-backup")]
+    [InlineData("project-git-busy-main")]
+    [InlineData("project-git-take-back")]
+    [InlineData("project-git-lost-commits")]
+    [InlineData("project-pipeline-repair")]
+    [InlineData("project-pipeline-build")]
     public async Task Each_project_starts_unmet_and_a_reference_build_meets_every_requirement(string id)
     {
         for (var seed = 1; seed <= 6; seed++)
         {
             var (lab, project) = Start(id, seed);
             var before = await Check(lab, project);
-            Assert.All(project.Checks.Zip(before).Where(c => !c.First.Collateral), c => Assert.False(c.Second.Passed, c.First.Id));
+            // In a repository that others work in, most of what is asked for is there already and must survive. Scoring gives no
+            // points for that (MetAtStart), so those projects only have to start with something to do.
+            if (id.StartsWith("project-git-", StringComparison.Ordinal) || id.StartsWith("project-pipeline-", StringComparison.Ordinal)) Assert.Contains(before, c => !c.Passed);
+            else Assert.All(project.Checks.Zip(before).Where(c => !c.First.Collateral), c => Assert.False(c.Second.Passed, c.First.Id));
 
             Build(lab, project);
             // A saved and reloaded machine behaves the same.

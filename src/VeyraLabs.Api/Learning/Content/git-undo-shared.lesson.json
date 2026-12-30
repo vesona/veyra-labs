@@ -1,0 +1,125 @@
+{
+  "id": "git-undo-shared",
+  "order": 69,
+  "title": "Undoing when others have it too",
+  "skill": "git",
+  "difficulty": 3,
+  "minutes": 15,
+  "summary": "Take back a change that is already shared, and find commits that seem lost.",
+  "after": [
+    "git-with-others"
+  ],
+  "parts": [
+    {
+      "title": "Shared or not decides how you undo",
+      "text": [
+        "Before a push, a commit is yours. You may change it (`git commit --amend`), move the branch back (`git reset`) or rebase. After a push, others may have it. Then undo by adding: `git revert` makes a new commit with the opposite change. Everyone gets it with the next pull.",
+        "A push that is not simply an addition is refused, because it would drop commits. `--force` does it anyway, and drops whatever is there, also what a colleague pushed a minute ago. If you really must replace a branch that is yours, use `--force-with-lease`: it stops when the server has something that you have not fetched."
+      ]
+    },
+    {
+      "title": "Reverting a merge",
+      "text": [
+        "A merge commit has two parents: the branch it was made on, and the branch that came in. Git cannot know which of them you want to go back to, so you say it. `-m 1` keeps the first parent, usually main."
+      ],
+      "walk": [
+        {
+          "command": "git log --oneline --graph",
+          "output": "* c3b5beb Where the log is\n*   015e700 Merge branch 'bigger'\n|\\  \n| * 31ddcd5 Add a queue\n| * 20fd623 More workers\n|/  \n* da591f4 Say who to ask",
+          "note": "The branch `bigger` came in with 015e700."
+        },
+        {
+          "command": "git revert --no-edit 015e700",
+          "output": "error: commit 015e70033545d08c56e92d7a7bbab6c81824228e is a merge but no -m option was given.\nfatal: revert failed",
+          "note": "Git asks which side was the main line."
+        },
+        {
+          "command": "git revert -m 1 --no-edit 015e700",
+          "output": "[main 7f7a0bc] Revert \"Merge branch 'bigger'\"\n Date: Mon Dec 28 10:00:00 2026 +0000\n 1 file changed, 1 insertion(+), 2 deletions(-)",
+          "note": "Both changes of the branch are out again. “Where the log is” stays."
+        }
+      ]
+    },
+    {
+      "title": "What Git thinks you have",
+      "text": [
+        "A merge brings the commits that a branch does not have yet. A revert takes the changes out of the files, but the commits it undoes are still in the history. The manual of git revert says it like this: reverting a merge declares that you will never want those changes.",
+        "So a change that was reverted and should come back later needs some thought. Check with `git log main..branch` what a merge would bring. Then try the merge on a branch that you do not push, and look at the files."
+      ]
+    },
+    {
+      "title": "Commits that seem lost",
+      "text": [
+        "A branch is only a name that points to a commit. When the name moves, after a reset, a rebase or a forced push by someone else, the commits stay behind without a name. Git keeps such commits for weeks before it cleans up.",
+        "The **reflog** is a diary of where a name has been. `git reflog` shows it for `HEAD`, and `git reflog show origin/main` for what you last fetched. `HEAD@{1}` means: where HEAD was one move ago. It exists only in your own copy, and it knows commits only. A change that you never committed is not in it."
+      ],
+      "walk": [
+        {
+          "command": "git reset --hard HEAD~2",
+          "output": "HEAD is now at 015e700 Merge branch 'bigger'",
+          "note": "Two commits are gone from the branch."
+        },
+        {
+          "command": "git reflog -n 3",
+          "output": "015e700 HEAD@{0}: reset: moving to HEAD~2\n7f7a0bc HEAD@{1}: revert: Revert \"Merge branch 'bigger'\"\nc3b5beb HEAD@{2}: commit: Where the log is",
+          "note": "Each line is one move of HEAD, newest first."
+        },
+        {
+          "command": "git branch rescued HEAD@{1}",
+          "output": "",
+          "note": "A name for the old commit. Now it is safe, and you can take your time."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "shared",
+      "prompt": "A commit with a wrong setting is on main, and your team has pulled it. How do you take it back?",
+      "answer": "`git revert`, and send that like any change",
+      "wrong": [
+        "`git reset`, and push with force",
+        "`git commit --amend`, and push with force",
+        "Delete main on the server and push yours"
+      ],
+      "why": "The others all replace history that people already have. A revert is one more commit."
+    },
+    {
+      "id": "lease",
+      "prompt": "What does `--force-with-lease` protect against?",
+      "answer": "Dropping commits that you have not seen",
+      "wrong": [
+        "Pushing to a branch with the wrong name",
+        "Losing changes that you never committed",
+        "Sending passwords to the server"
+      ],
+      "why": "It compares the server with what you fetched last, and stops when they differ."
+    },
+    {
+      "id": "lost",
+      "prompt": "You reset a branch to the wrong commit, and three commits are gone from it. What do you do first?",
+      "answer": "Look in `git reflog` for the old position",
+      "wrong": [
+        "Clone the repository again",
+        "Write the three changes again",
+        "Run `git revert` three times"
+      ],
+      "why": "The commits are still in your copy. Give the old position a name, and nothing can happen to them."
+    },
+    {
+      "id": "uncommitted",
+      "prompt": "Which of these can the reflog not bring back?",
+      "answer": "An edit that was never committed",
+      "wrong": [
+        "A commit from before a rebase",
+        "A commit on a branch that was deleted",
+        "A commit that a reset left behind"
+      ],
+      "why": "The reflog lists commits. What was never committed was never kept."
+    }
+  ],
+  "practice": [
+    "project-git-take-back",
+    "project-git-lost-commits"
+  ]
+}

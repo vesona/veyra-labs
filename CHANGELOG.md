@@ -16,6 +16,8 @@
 - The review of an alert queue shift now always says whether the account in your report was right.
 - Three projects with Docker on the simulated server: put a web program in a container, run it with its database, and
   back that database up. Three lessons come before them: images, Compose and database backups.
+- Five projects on working in Git with a team and on deployment pipelines, on a simulated Git server with pull requests,
+  a protected branch, and a pipeline that builds and starts containers. Three lessons come before them.
 - The web browser on the server's desktop follows links and sends forms.
 - Two more IT support tickets and four scripting tasks.
 - The projects are rewritten. Their reviews show other ways to do the job and explain why common tries fall short.

@@ -32,7 +32,7 @@ public static class SkillAreas
             ["Vulnerabilities", "vulnerabilities", "vulnerability-management", "patching"]),
         new("automation", "Scripting and scheduled work",
             ["Scripting", "Scheduled jobs", "Scheduled tasks", "Automation", "scheduling", "cron", "at", "timers", "systemd timers", "shell scripts", "scripts",
-             "loops", "conditions", "command substitution", "windows-powershell", "windows-scheduling", "scripting", "automation", "git"]),
+             "loops", "conditions", "command substitution", "windows-powershell", "windows-scheduling", "scripting", "automation", "git", "pipelines", "Git and pipelines"]),
         new("commands", "Files and the command line",
             ["Files", "shell", "files", "linux-files", "links", "find", "grep", "regular expressions", "redirection", "tar", "archives",
              "compression", "documentation", "man"]),

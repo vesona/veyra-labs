@@ -1,0 +1,156 @@
+{
+  "id": "project-git-take-back",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Take a merged change off the page",
+  "category": "Git and pipelines",
+  "difficulty": 4,
+  "estimatedMinutes": 45,
+  "ticket": "Since Tom merged pull request 2, the new layout, people who use large text cannot read the start page. Take the layout off http://localhost:8080 now. What others merged after it has to stay. Tom will repair the text on the branch new-layout tomorrow, and then merge that branch into main again. Leave new-layout so that this brings back the whole layout. Your copy is in ~/start-page. The team keeps the repository ops/start-page on its Git server, where main takes changes through a pull request only, and only when the job test has passed. The gh command opens and merges pull requests. gh help shows how.",
+  "learningObjectives": [
+    "Undo a merge on a branch that others use",
+    "Keep the work that came later",
+    "Prepare a branch so that it can be merged a second time"
+  ],
+  "skills": [
+    "git",
+    "pipelines"
+  ],
+  "prerequisites": [
+    "Git: branches, merging and revert",
+    "Reading git log --graph"
+  ],
+  "deliverables": [
+    "The start page without the new layout, live",
+    "The branch new-layout on the Git server, ready for Tom"
+  ],
+  "constraints": [
+    "The history of main keeps every commit it has now",
+    "Do not repair the text yourself, and do not merge the layout again. That is for Tom"
+  ],
+  "variables": {},
+  "operations": [
+    {
+      "op": "install_team_git",
+      "args": {
+        "story": "undo"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "off",
+      "type": "team_git_undo_off",
+      "label": "The start page is live without the new layout",
+      "ifNotMet": "Compare what is live with the time before pull request 2: `curl -s http://localhost:8080/index.html`, and `git log --oneline --graph` for what came when. A change is live only once it is in main and its run has succeeded."
+    },
+    {
+      "id": "again",
+      "type": "team_git_undo_again",
+      "label": "When Tom adds a repair to new-layout and merges it, the whole layout comes back (the check does this on a copy)",
+      "ifNotMet": "Try what Tom will do, without pushing: make a branch from origin/main and merge origin/new-layout into it. Then look at site/index.html and site/style.css."
+    },
+    {
+      "id": "later",
+      "type": "team_git_undo_later",
+      "label": "The menu and the new hours are still live",
+      "ifNotMet": "`git diff` between main before and after your change shows everything you took out. It should name the files of the layout only."
+    },
+    {
+      "id": "history",
+      "type": "team_git_undo_history",
+      "label": "No commit has disappeared from main",
+      "ifNotMet": "`git reflog show origin/main` lists where main has been. Each of those commits should still be in `git log origin/main`."
+    },
+    {
+      "id": "live",
+      "type": "team_git_live_is_main",
+      "label": "The page at http://localhost:8080 shows what is in main",
+      "ifNotMet": "`gh run list` shows the runs, newest first. The last one on main has to be a success. `gh run view --log-failed` prints what went wrong in the newest run."
+    }
+  ],
+  "hints": [
+    "Draw the history first: git log --oneline --graph. Find the commit that brought the layout into main, and see what came after it.",
+    "To undo something on a branch that others use, add a commit that takes it out. A merge has two parents, so Git asks which side was the main line.",
+    "After that, try what Tom will do on a branch of your own that you do not push. Is the layout back? Think about which commits Git still has to bring over.",
+    "`git revert -m 1` on the merge, through a pull request (or `gh pr revert 2`). Then on new-layout: merge main, revert the revert, and push."
+  ],
+  "rootCause": "Tom’s branch came into main with a merge commit. A revert of that merge takes its changes out again, but the commits stay in the history of main. Git therefore counts them as merged for good. When Tom merges his branch again, only his newest commit comes along, and the layout stays away. His branch needs new commits that bring the layout: a revert of the revert, or the same commits made again.",
+  "approaches": [
+    {
+      "how": "Revert the merge. On Tom’s branch, merge main and revert the revert.",
+      "when": "Safe on every branch, because nothing is rewritten. Tom only has to pull.",
+      "solution": [
+        "cd ~/start-page",
+        "git switch -c layout-off",
+        "git log --oneline --merges -n 4",
+        "git revert -m 1 --no-edit $(git log --format=%h --merges --grep='#2 ' -n 1)",
+        "git push -u origin layout-off",
+        "gh pr create --fill",
+        "gh pr merge --merge",
+        "git switch main",
+        "git pull",
+        "git switch new-layout",
+        "git merge main",
+        "git revert --no-edit $(git log main --format=%h --no-merges --grep='^Revert' -n 1)",
+        "git push"
+      ]
+    },
+    {
+      "how": "Let the server make the revert, and make Tom’s commits again with a rebase.",
+      "when": "Good when Tom is the only one on the branch and knows about it. The branch gets new commits, so it needs a forced push, and Tom has to take over the new branch.",
+      "solution": [
+        "cd ~/start-page",
+        "gh pr revert 2",
+        "gh pr merge 5 --merge",
+        "git pull",
+        "git switch new-layout",
+        "git log --oneline main~4..new-layout",
+        "git rebase --no-ff new-layout~3",
+        "git push --force-with-lease"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "tried": "Reset main to the commit before the merge",
+      "why": "It takes away the menu and the new hours as well, and everyone who has main is suddenly somewhere else. The server refuses it on a protected branch."
+    },
+    {
+      "tried": "Only revert the merge",
+      "why": "The page is right today. Tomorrow Tom merges, sees “merged”, and gets only the repair. Git regards the layout as merged already."
+    },
+    {
+      "tried": "Copy the old files over the whole site",
+      "why": "The later changes to other pages go too. Take out what one merge brought, not everything since then."
+    }
+  ],
+  "takeaways": [
+    "On a shared branch, undo by adding a commit.",
+    "A merge brings the commits that a branch does not have yet. A revert takes changes out, not commits.",
+    "Before you call an undo finished, try the way back."
+  ],
+  "judgment": [
+    {
+      "question": "A bad version is live, and you do not yet know why it is bad. What do you do first?",
+      "best": "Go back to the last good version, then look for the cause",
+      "others": [
+        "Look for the cause on the live server until you have it",
+        "Write a repair and send it live as fast as possible",
+        "Ask everyone to stop merging and wait for the author"
+      ],
+      "why": "People have a working page again after minutes, and you can search in peace. Keep the bad version and its log, so that there is something to search in."
+    },
+    {
+      "question": "You have to force-push a branch that a colleague also uses. What comes first?",
+      "best": "Tell them, and use --force-with-lease",
+      "others": [
+        "Push with --force, because the new history is cleaner",
+        "Delete the branch on the server and push it again",
+        "Wait until night, when nobody is working"
+      ],
+      "why": "--force-with-lease refuses when the server has commits you have not seen. Your colleague still has to move their copy to the new history, so they need to know."
+    }
+  ]
+}

@@ -195,6 +195,14 @@ public sealed class RealToolsTests : IDisposable
     }
 
     [Fact]
+    public async Task A_machine_whose_tools_VMware_calls_stopped_is_still_found()
+    {
+        var real = Real();
+        _machines.ToolsCalledStopped = true;
+        Assert.Equal("ready", (await real.CreateAsync(Id, false, OwnDisc(), CancellationToken.None)).Setup);
+    }
+
+    [Fact]
     public async Task A_build_that_fails_removes_only_what_it_made()
     {
         var mine = Path.Combine(VmFolder, "veyra-rocky-serverb");
@@ -321,6 +329,7 @@ public sealed class RealToolsTests : IDisposable
         private readonly List<string> _running = [];
         private string _latest = "";
         public bool Installed = true;
+        public bool ToolsCalledStopped;
         public string NeverReady = "none";
         public int Snapshots;
         public List<string> Starts { get; } = [];
@@ -341,7 +350,8 @@ public sealed class RealToolsTests : IDisposable
                     break;
                 case "stop": _running.Remove(args[1]); break;
                 case "list": output = $"Total running VMs: {_running.Count}\n{string.Join('\n', _running)}\n"; break;
-                case "getGuestIPAddress": output = "192.168.40.130\n"; break;
+                case "getGuestIPAddress" when ToolsCalledStopped: throw new LabException("The VMware Tools are not running.");
+                case "getGuestIPAddress" or "readVariable": output = "192.168.40.130\n"; break;
                 case "snapshot": Snapshots++; break;
             }
             return Task.FromResult(output);

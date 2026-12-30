@@ -229,9 +229,19 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
 
     private async Task<string> AddressAsync(string vmx, CancellationToken cancel)
     {
-        var output = (await vmrun.RunAsync(cancel, "getGuestIPAddress", vmx)).Trim();
-        return IPAddress.TryParse(output, out var address) && Private(address) ? address.ToString()
-            : throw new LabException("VMware could not tell the machine's address. Check that it is on.", 409);
+        // After a restart from inside, VMware can call a Linux machine's tools "not running" although they are, and
+        // refuse the first question. The address the tools reported can still be read.
+        string[][] questions = [["getGuestIPAddress", vmx], ["readVariable", vmx, "guestVar", "ip"]];
+        foreach (var question in questions)
+        {
+            try
+            {
+                var output = (await vmrun.RunAsync(cancel, question)).Trim();
+                if (IPAddress.TryParse(output, out var address) && Private(address)) return address.ToString();
+            }
+            catch (LabException) { } // the next question may still answer
+        }
+        throw new LabException("VMware could not tell the machine's address. Check that it is on.", 409);
     }
 
     // Only for folders this build made, so nothing of the learner's is in them.

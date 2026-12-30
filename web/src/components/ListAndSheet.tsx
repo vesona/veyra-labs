@@ -32,12 +32,18 @@ export default function ListAndSheet({ groups, selected, choose, sheet }: {
   const beside = useWide()
   const middle = useCallback((box: HTMLDivElement | null) => {
     if (!box) return
-    // A list that fits in the window needs no following: its sheet stands level with its top.
-    const list = box.parentElement!.previousElementSibling as HTMLElement
-    const watch = new ResizeObserver(() => box.style.setProperty('--tall', list.offsetHeight > window.innerHeight * 0.8 ? `${box.offsetHeight}px` : '100vh'))
-    watch.observe(list)
+    // The sheet's middle stands at the middle of the window, where the eyes are: sticky while the list scrolls, and a
+    // space above it where the list starts higher or is too short to scroll.
+    const place = () => {
+      const tall = box.offsetHeight, start = box.parentElement!.getBoundingClientRect().top + window.scrollY
+      box.style.setProperty('--tall', `${tall}px`)
+      box.style.marginTop = `${Math.max(0, (window.innerHeight - tall) / 2 - start)}px`
+    }
+    const watch = new ResizeObserver(place)
     watch.observe(box)
-    return () => watch.disconnect()
+    watch.observe(document.documentElement)
+    window.addEventListener('resize', place)
+    return () => { watch.disconnect(); window.removeEventListener('resize', place) }
   }, [])
   return (
     <div className="grid gap-x-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">

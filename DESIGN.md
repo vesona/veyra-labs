@@ -89,10 +89,18 @@ terminal (on Match theme) follow. Body text, status colours and accents keep at 
 surface. Appearance choices are saved with the app's data (`/api/preferences`); the browser keeps a copy to draw the
 first screen.
 
+## Descriptions
+
+What is being read stands at the height of the eyes, the middle of the window, and not at its top edge: beside every list
+(`ListAndSheet`) and beside the terminal. What a request asks for is a list of numbered steps, and its paths are set as
+what is typed (`Task` in `Prose.tsx`). An RHCSA task names its lessons and manual pages (`lib/rhcsaHelp.ts`); a mock exam does not.
+
 ## Lessons
 
 A lesson reads top to bottom, one idea to a section, then a check and what to fix next. Its models and command
-walk-throughs sit in the text where the idea is, and nothing folds. Lessons and their answer keys are written by hand
+walk-throughs sit in the text where the idea is, and nothing folds. It must never look like a wall of text: a new term starts a
+row of its own with the term beside it, long paragraphs are cut between sentences, and lists are lists (`lib/prose.ts`,
+which changes no word). A lesson named in any text is a link, and that lesson offers the way back to the same part. Lessons and their answer keys are written by hand
 (`Learning/Content/*.lesson.json`), so they work with no model. The lab partner is the tutor: it is given the lesson on
 screen, and a lesson's "explain another way" only fills its message box. Lessons stay open while a problem is being
 worked on, like any reference, so they must teach the subject and never a particular exercise's answer.

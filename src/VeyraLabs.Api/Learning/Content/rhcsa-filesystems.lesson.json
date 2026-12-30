@@ -40,7 +40,7 @@
     {
       "title": "Mounting and using",
       "text": [
-        "`mount device folder` attaches a filesystem, and the folder must exist. Check with `findmnt folder` and `df -hT`. `umount folder` (one n) detaches it. `-o ro` mounts read-only, and `mount -o remount,rw folder` changes options in place. A hand mount is gone after a reboot; the lesson \"Disks that are there after a reboot\" covers `/etc/fstab`.",
+        "`mount device folder` attaches a filesystem, and the folder must exist. Check with `findmnt folder` and `df -hT`. `umount folder` (one n) detaches it. `-o ro` mounts read-only, and `mount -o remount,rw folder` changes options in place. A hand mount is gone after a reboot; the lesson [Disks that are there after a reboot](/learn/rocky-mounts) covers `/etc/fstab`.",
         "A new filesystem's top folder belongs to root. For XFS and ext4, give people access with `chown` or `chmod` after mounting, so the change is stored on the filesystem. VFAT cannot store owners, so set them as mount options, such as `-o uid=1000,gid=1000`."
       ],
       "walk": [

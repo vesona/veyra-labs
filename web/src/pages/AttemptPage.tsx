@@ -29,6 +29,8 @@ import ProjectBrief from '../components/ProjectBrief'
 import ScriptEditor from '../components/ScriptEditor'
 import { openScript } from '../lib/scriptEditor'
 import NextStepAfter from '../components/NextStep'
+import AtHand from '../components/AtHand'
+import { Task } from '../components/Prose'
 import Sheet from '../components/Sheet'
 import TicketPeople from '../components/TicketPeople'
 import RelatedLessons from '../components/RelatedLessons'
@@ -209,7 +211,9 @@ export default function AttemptPage() {
         <Sheet tight className="mt-4 bg-bg" cable={prefs.worksheetSide === 'right' ? 'left' : 'right'} port={card && !attempt.debrief?.asking ? card.resolved ? 'on' : 'off' : active ? 'open' : 'off'}>
           <p className="label">{project ? 'The brief' : rhcsa ? 'The task' : 'The ticket'}</p>
           <h1 className="mt-1 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
-          <p className="reading mt-2.5">{attempt.ticket}</p>
+          <Task text={attempt.ticket} className="mt-2.5" />
+          {/* A task that comes back is done from memory, so it names no lesson. */}
+          {active && !attempt.blindRetry && !walking && <AtHand during exercise={attempt.exerciseId} skills={[]} className="mt-4" />}
         </Sheet>
         {project && <ProjectBrief key={attempt.id} attempt={attempt} checkable={active} />}
         {/* A practice task for the exam has nobody behind it to ask. */}
@@ -373,6 +377,8 @@ export default function AttemptPage() {
   return (
     <main id="main" className="flex flex-col lg:h-[calc(100vh-var(--masthead)-1px)] lg:min-h-[600px] lg:flex-row">
       <section aria-label="Worksheet" className={cn('relative min-h-0 bg-surface px-5 py-6 sm:px-7 lg:shrink-0 lg:overflow-y-auto lg:border-line',
+        // On a tall screen the request starts lower, at the height of the eyes rather than at the top edge.
+        active && 'lg:pt-[clamp(1.5rem,calc(50vh-22rem),16rem)]',
         worksheetWidths[prefs.worksheetWidth], prefs.worksheetSide === 'right' ? 'lg:order-last lg:border-l' : 'lg:border-r')}>
         {!ticketWindow && worksheet}
       </section>

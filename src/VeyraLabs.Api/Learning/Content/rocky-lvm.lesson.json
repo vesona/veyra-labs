@@ -15,7 +15,7 @@
     {
       "title": "Three layers",
       "text": [
-        "A quick reminder from \"Creating and removing LVM volumes\": disks are pooled into a **volume group**, and **logical volumes** are cut from that pool. A filesystem sits on a logical volume.",
+        "A quick reminder from [Creating and removing LVM volumes](/learn/rhcsa-volumes): disks are pooled into a **volume group**, and **logical volumes** are cut from that pool. A filesystem sits on a logical volume.",
         "So a filesystem can be full while its volume group still has room. The sizes here do not continue from the last lesson."
       ],
       "walk": [

@@ -35,7 +35,7 @@
         {
           "command": "mkdir -p /srv/team",
           "output": "",
-          "note": "In a root shell. `garden` is the group from the permissions lesson, with `ana` and `ben` in it."
+          "note": "In a root shell. `garden` is the group from the [permissions lesson](/learn/rhcsa-permissions), with `ana` and `ben` in it."
         },
         {
           "command": "chgrp garden /srv/team\nchmod 2770 /srv/team\nls -ld /srv/team",

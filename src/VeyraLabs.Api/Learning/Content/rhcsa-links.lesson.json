@@ -113,7 +113,7 @@
       "text": [
         "Remove a link with `rm linkname`, without a trailing `/`. The target stays. To point an existing link to a folder somewhere else, use `ln -sfn newtarget linkname`. `-f` replaces a link that is already there. Without `-n`, `ln` treats a link to a folder as a folder and puts the new link inside it. If the name is already a **real** folder, the link always lands inside it, without an error. Check with `ls -ld linkname`.",
         "Plain `cp` of a soft link to a file copies the content. `cp -r` and `cp -a` copy a link as a link.",
-        "The system uses soft links everywhere. `systemctl enable` creates them (the services lesson), and `/etc` has several."
+        "The system uses soft links everywhere. `systemctl enable` creates them (the [services lesson](/learn/rhcsa-services)), and `/etc` has several."
       ],
       "walk": [
         {

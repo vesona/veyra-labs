@@ -1,0 +1,60 @@
+/* Lessons and tickets: short rows instead of blocks of text. */
+.points-of { container-type: inline-size; font-size: 1.0625rem; overflow-wrap: break-word; }
+.point { padding-block: 0.6rem; }
+.point:first-child { padding-top: 0.25rem; }
+.point + .point { border-top: 1px solid var(--line); }
+.point-term { display: none; }
+.point-text > * + * { margin-top: 0.55rem; }
+.point-text p { max-width: 68ch; }
+@container (width >= 34rem) {
+  .points-of[data-terms] .point { display: grid; grid-template-columns: 7.75rem minmax(0, 1fr); column-gap: 1.25rem; }
+  .points-of[data-terms] .point-term { display: flex; flex-direction: column; font-weight: 600; line-height: 1.35; padding-top: 0.2rem; color: var(--accent); overflow-wrap: anywhere; hyphens: auto; }
+}
+/* A thing and what it does, one to a line. */
+.meanings { margin-top: 0.5rem; }
+.meanings > div { display: grid; grid-template-columns: minmax(6.5rem, 9rem) minmax(0, 1fr); column-gap: 1rem; padding-block: 0.3rem; }
+.meanings > div + div { border-top: 1px dotted var(--line); }
+.meanings dt { font-weight: 600; }
+.points { list-style: none; margin-top: 0.5rem; }
+.points li { position: relative; padding: 0.2rem 0 0.2rem 1.25rem; }
+.points li::before { content: ''; position: absolute; left: 0.125rem; top: 0.85em; width: 0.5rem; height: 2px; background: var(--accent); }
+
+.task { font-size: 1.0625rem; overflow-wrap: break-word; }
+.task > * + * { margin-top: 0.65rem; }
+.task > p { max-width: 68ch; }
+.task-steps { counter-reset: step; list-style: none; border-top: 1px solid var(--line); }
+.task-steps li { counter-increment: step; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); padding-block: 0.55rem; }
+.task-steps li::before { content: counter(step); font-family: var(--font-serif); font-weight: 600; color: var(--accent); }
+.task-steps li > * { grid-column: 2; }
+.literal { box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0.05em 0.3em; border: 1px solid var(--line); background: var(--sunk); font-family: var(--font-mono); font-size: 0.86em; user-select: all; }
+/* With room beside it, a path goes to the next line whole rather than in halves. */
+@media (width >= 40rem) { .literal { display: inline-block; max-width: 100%; line-height: 1.35; } }
+
+/* A command and what it prints, in one frame: the terminal above, what it means below. */
+.shown { border: 1px solid var(--edge); background: var(--surface); }
+.shown-screen { background: #0c1210; color: #d5e4d9; color-scheme: dark; font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.6; }
+.shown-line { display: flex; align-items: flex-start; gap: 0.25rem; padding: 0.4rem 0.5rem 0.4rem 0.9rem; }
+.shown-line > code { min-width: 0; flex: 1; padding-block: 0.25rem; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.shown-line button { color: #93a89c; }
+.shown-line button:hover { color: #fff; }
+.shown-mark { color: #8fe0b0; user-select: none; }
+.shown-out { overflow-x: auto; margin: 0; padding: 0 0.9rem 0.7rem; color: #b9cabf; white-space: pre; }
+.shown-note { padding: 0.6rem 0.9rem; font-size: 1rem; }
+.shown-screen :focus-visible { outline-color: #8fe0b0; }
+
+/* Where you are in a lesson. The line fills as far as you have come. */
+.lesson-parts { border-left: 2px solid var(--line); }
+.lesson-parts a { position: relative; display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); padding: 0.35rem 0 0.35rem 0.8rem; line-height: 1.35; color: var(--muted); }
+.lesson-parts a:hover { color: var(--ink); }
+.lesson-parts li { position: relative; }
+.lesson-parts li::before { content: ''; position: absolute; left: -2px; top: 0; bottom: 0; width: 2px; background: var(--accent); transform: scaleY(0); transform-origin: top; transition: transform 200ms ease; }
+.lesson-parts li[data-read]::before { transform: scaleY(1); }
+.lesson-parts a[aria-current] { color: var(--ink); font-weight: 600; background: var(--sunk); }
+.lesson-place { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--edge); background: var(--surface); }
+.lesson-place::after { content: ''; position: absolute; left: 0; bottom: -1px; height: 3px; width: var(--read); background: var(--accent); }
+
+/* Where to look something up: the lesson and the manual, beside the request. */
+.at-hand { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.6rem 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line); font-size: 0.9375rem; }
+.at-hand h3 { padding-top: 0.2rem; }
+.at-hand li + li { margin-top: 0.4rem; }
+@media (width < 30rem) { .at-hand { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; } .at-hand > :nth-child(3) { margin-top: 0.6rem; } }

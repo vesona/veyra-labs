@@ -146,7 +146,7 @@
     {
       "title": "When the bits look right",
       "text": [
-        "Sometimes the mode allows it and the answer is still no. `lsattr` (`lsattr -d` for a folder) shows file **attributes**: `i` (immutable) blocks changes and deletion even for root, and `chattr -i` clears it. A `+` after the mode means an extra access list; `getfacl` shows it. A `.` means an SELinux label, and SELinux can refuse access that the bits allow; the SELinux lessons cover that."
+        "Sometimes the mode allows it and the answer is still no. `lsattr` (`lsattr -d` for a folder) shows file **attributes**: `i` (immutable) blocks changes and deletion even for root, and `chattr -i` clears it. A `+` after the mode means an extra access list; `getfacl` shows it. A `.` means an SELinux label, and SELinux can refuse access that the bits allow; the [SELinux lesson](/learn/rhcsa-selinux-modes) covers that."
       ],
       "walk": [
         {

@@ -65,7 +65,7 @@
       "title": "Changing the mode for every boot",
       "text": [
         "The file `/etc/selinux/config` holds the mode used at boot, on the line `SELINUX=`. Editing it changes nothing until a reboot. An exam task that says a mode must be set expects both: `setenforce` for now and the file for later. Check the spelling of that line carefully. Leave `SELINUXTYPE=targeted` alone.",
-        "If the file says `enforcing` and the machine still starts permissive, look at `cat /proc/cmdline`. A saved `enforcing=0` there wins over the file. `grubby` takes it away, as the boot loader lesson showed."
+        "If the file says `enforcing` and the machine still starts permissive, look at `cat /proc/cmdline`. A saved `enforcing=0` there wins over the file. `grubby` takes it away, as the [boot loader lesson](/learn/rhcsa-bootloader) showed."
       ],
       "walk": [
         {
@@ -76,7 +76,7 @@
         {
           "command": "sudo sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config\nsestatus | grep -i mode",
           "output": "Current mode:                   enforcing\nMode from config file:          permissive",
-          "note": "The file changed. The running system did not. Put `enforcing` back in the same way, or the next start is permissive. An editor such as `vim` does the same job as `sed`, which the lesson on `grep` explains."
+          "note": "The file changed. The running system did not. Put `enforcing` back in the same way, or the next start is permissive. An editor such as `vim` does the same job as `sed`, which the [lesson on searching text](/learn/rhcsa-grep) explains."
         }
       ]
     },
@@ -84,7 +84,7 @@
       "title": "Disabled, and the kernel command line",
       "text": [
         "On RHEL 10, `SELINUX=disabled` in the file is **deprecated** (kept for now, but not to be used). The `selinux(8)` man page says the system then loads no policy but SELinux is not fully off. The way to disable it completely is the kernel argument `selinux=0`, set for every boot with `sudo grubby --update-kernel ALL --args selinux=0` and undone with `--remove-args selinux`. Red Hat advises against it on a working server. Use permissive mode for troubleshooting.",
-        "Files created while SELinux is off get no label. To turn it on again, start in permissive, have the whole disk relabeled with `sudo fixfiles -F onboot`, reboot, check for refusals and only then enforce. For one boot only, adding `enforcing=0` to the kernel line in the boot menu starts in permissive mode. Editing the boot menu is taught in the boot lessons."
+        "Files created while SELinux is off get no label. To turn it on again, start in permissive, have the whole disk relabeled with `sudo fixfiles -F onboot`, reboot, check for refusals and only then enforce. For one boot only, adding `enforcing=0` to the kernel line in the boot menu starts in permissive mode. Editing the boot menu is taught in the [boot lesson](/learn/rhcsa-boot-targets)."
       ]
     },
     {

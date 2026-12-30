@@ -59,7 +59,7 @@
     {
       "title": "A service that will not start on a new port",
       "text": [
-        "**SELinux** allows some services to use only ports with the right label. A web server moved to an unusual port fails to start with `Permission denied`. That is not the firewall. The lesson about SELinux ports shows how to add the label."
+        "**SELinux** allows some services to use only ports with the right label. A web server moved to an unusual port fails to start with `Permission denied`. That is not the firewall. The [lesson about SELinux ports](/learn/rocky-selinux-ports) shows how to add the label."
       ],
       "walk": [
         {

@@ -48,7 +48,7 @@
       "title": "The account behind it",
       "text": [
         "Every service runs as some account, and can do what that account can. So two copies of the same program can behave differently when their accounts differ.",
-        "**LocalSystem** can do nearly anything on the computer. Services made to run with less limit what a fault or an attacker can reach. A later lesson compares the accounts."
+        "**LocalSystem** can do nearly anything on the computer. Services made to run with less limit what a fault or an attacker can reach. [A later lesson](/learn/windows-service-identities) compares the accounts."
       ]
     },
     {

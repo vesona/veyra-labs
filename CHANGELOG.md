@@ -9,6 +9,10 @@
 - Jobs, shifts and results follow the same look. The cloud, security, router and Windows Server jobs keep the request beside
   the machine. Network maps show drawn devices and a switch with its sockets. After a solved problem the review fills the half
   of the screen where the server was. Change records, storage and the list of all settings have borders too.
+- Lessons are laid out to be read: each term beside the sentence that explains it, lists as lists, commands with what they print
+  in one frame, and an overview that shows where you are. A lesson that is named in a text is a link, with a way back.
+- The description of a task stands at the height of your eyes, beside the list and beside the terminal, with its steps numbered
+  and its paths easy to copy. RHCSA tasks name their lesson and manual pages, except in a mock exam.
 - Places, tickets, jobs and lessons are listed once, under the system they need or under Operations.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
 - Today offers something to do before something to read once you have started, and shows the jobs you left open.

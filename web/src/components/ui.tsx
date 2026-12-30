@@ -1,3 +1,4 @@
+import { withLessons } from './LessonLink'
 import Without3d from './Without3d'
 import { Link } from 'react-router'
 import { useOverlayHost } from '../lib/overlayHost'
@@ -192,6 +193,10 @@ export const Unbroken = ({ text }: { text: string }) => <>{text.split(' ').map((
 
 /** Prose that names commands: an option such as --now is never broken across two lines. */
 export function KeepOptions({ text }: { text: string }) {
+  return <>{withLessons(text, (part) => <Kept text={part} />)}</>
+}
+
+function Kept({ text }: { text: string }) {
   // Odd pieces are the commands between backticks and the options.
   return <>{text.split(/(`[^`]+`|(?<=\s)--?[A-Za-z][\w-]*)/).map((piece, i) => (
     i % 2 === 0 ? piece : piece.startsWith('`') ? <code key={i} className="bg-sunk px-1 font-mono text-[0.9em]"><Unbroken text={piece.slice(1, -1)} /></code>

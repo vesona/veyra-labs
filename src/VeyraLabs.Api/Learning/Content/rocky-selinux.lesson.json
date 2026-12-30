@@ -15,7 +15,7 @@
       "title": "A second check",
       "text": [
         "File permissions say which **users** may open a file. SELinux also says which **programs** may, using a **label** on every file, process and port. Both must agree.",
-        "The examples use a web server, because it shows SELinux at work. On Rocky the program is `httpd`. It sends the files in `/var/www/html` to anyone who asks for them, and `curl http://localhost/` asks for a page from the terminal. The answer **403** means the server was not allowed to give you that file. The web server has its own lesson.",
+        "The examples use a web server, because it shows SELinux at work. On Rocky the program is `httpd`. It sends the files in `/var/www/html` to anyone who asks for them, and `curl http://localhost/` asks for a page from the terminal. The answer **403** means the server was not allowed to give you that file. The web server has [its own lesson](/learn/rocky-web-server).",
         "Red Hat systems run it in **enforcing** mode: what the policy does not allow is refused, and usually logged. Leave it enforcing and fix the label, port or setting instead. Modes are covered in SELinux modes and labels."
       ],
       "walk": [

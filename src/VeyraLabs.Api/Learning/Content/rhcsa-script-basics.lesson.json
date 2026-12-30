@@ -148,7 +148,7 @@
         {
           "command": "cat ask.sh",
           "output": "#!/bin/bash\nread -r -p \"Service name: \" name\nif systemctl is-active --quiet \"$name\"; then\n    echo \"$name is running\"\nelse\n    echo \"$name is not running\"\nfi",
-          "note": "`if` uses the status of any command, not only of `[ ]`. `systemctl is-active` asks whether a background program is running. The services lesson covers it. Run `chmod +x ask.sh` before you start it."
+          "note": "`if` uses the status of any command, not only of `[ ]`. `systemctl is-active` asks whether a background program is running. The [services lesson](/learn/rhcsa-services) covers it. Run `chmod +x ask.sh` before you start it."
         },
         {
           "command": "echo systemd-journald | ./ask.sh",

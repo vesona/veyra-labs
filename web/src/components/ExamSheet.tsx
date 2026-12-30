@@ -1,3 +1,4 @@
+import { Task } from './Prose'
 import { Check, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -26,7 +27,7 @@ export default function ExamSheet({ attempt, busy, failure, handIn, again }:
   return (
     <>
       <h1 ref={top} tabIndex={-1} className="outline-none! font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
-      <p className="reading mt-3 border-y border-ink py-4">{attempt.ticket}</p>
+      <Task text={attempt.ticket} className="mt-3 border-y border-ink py-4" />
       {running ? <Running attempt={attempt} busy={busy} handIn={handIn} />
         : attempt.debrief ? <Results tasks={exam.tasks} />
         : <p className="mt-4 text-muted">This exam has ended without being handed in.</p>}

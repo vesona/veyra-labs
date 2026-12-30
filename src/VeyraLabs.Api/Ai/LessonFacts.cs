@@ -32,7 +32,7 @@ public static partial class LessonFacts
     [
         .. LessonLibrary.All.SelectMany(l => l.Parts.Select(p =>
         {
-            var text = string.Join('\n', p.Text) + string.Concat((p.Walk ?? []).Select(w => $"\n{w.Typed()}\n{w.Output}\n{w.Note}"));
+            var text = LessonService.Plain(string.Join('\n', p.Text) + string.Concat((p.Walk ?? []).Select(w => $"\n{w.Typed()}\n{w.Output}\n{w.Note}")));
             return ($"Lesson: {l.Title}, {p.Title}", text, Words(text), Words($"{l.Title} {p.Title}"));
         })),
     ]);

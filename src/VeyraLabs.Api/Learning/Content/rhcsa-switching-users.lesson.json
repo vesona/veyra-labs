@@ -14,7 +14,7 @@
     {
       "title": "Getting a shell",
       "text": [
-        "A server usually runs the **multi-user target**: text mode with networking and many users, without a desktop. You log in with a name and a password at the console, or from another machine with `ssh user@host`. SSH has its own lesson.",
+        "A server usually runs the **multi-user target**: text mode with networking and many users, without a desktop. You log in with a name and a password at the console, or from another machine with `ssh user@host`. SSH has [its own lesson](/learn/rhcsa-ssh).",
         "A machine's console offers several **virtual terminals**. On a physical keyboard Ctrl+Alt+F1 to F6 move between them, so a second user can log in. `exit` or Ctrl+D ends the shell you are in.",
         "The prompt ends in `$` for an ordinary user and `#` for root. `whoami` prints your name, `id` adds your groups, and `who` lists who is logged in."
       ]

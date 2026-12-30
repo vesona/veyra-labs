@@ -29,7 +29,7 @@
     {
       "title": "Swap on a partition",
       "text": [
-        "Make a partition (see \"Partitions on a GPT disk\"), set its type to swap, then run `mkswap` on it and `swapon` to start using it. `mkswap` writes a signature and prints a UUID. It destroys what was on that device, so check the name twice."
+        "Make a partition (see [Partitions on a GPT disk](/learn/rhcsa-partitions)), set its type to swap, then run `mkswap` on it and `swapon` to start using it. `mkswap` writes a signature and prints a UUID. It destroys what was on that device, so check the name twice."
       ],
       "walk": [
         {

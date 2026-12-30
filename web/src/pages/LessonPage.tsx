@@ -1,46 +1,73 @@
 import { terminalJobs } from '../lib/terminalJobs'
 import { Check, X } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
+import { Link, useLocation, useParams } from 'react-router'
+import BackToProblems from '../components/BackToProblems'
+import type { CameFrom } from '../components/LessonLink'
+import { useRemembered } from '../lib/remember'
 import CopyButton from '../components/CopyButton'
 import { formatted } from '../components/Debrief'
 import Demo from '../components/Demos'
 import Figure from '../components/Figures'
+import { Points } from '../components/Prose'
 import { Port } from '../components/Ports'
 import Sheet from '../components/Sheet'
-import { Alert, Button, Difficulty, Loading, Page, Section, cn } from '../components/ui'
+import { Alert, Block, Button, Difficulty, Loading, Page, Section, cn } from '../components/ui'
 import { post, skillName, useApi } from '../lib/api'
 import { askPartner } from '../lib/labContext'
 import SourceLink from '../components/SourceLink'
 import type { LessonResult, LessonView, WalkStep } from '../lib/lessons'
 
-/** Each line typed at the prompt gets its own $. A script or a line that goes on is one command. */
-const prompted = (command: string) => /<<|\\\n|\n\s|^(for|while|if|case) /m.test(command) || (command.match(/'/g)?.length ?? 0) % 2
-  ? `$ ${command}` : command.split('\n').map((line) => `$ ${line}`).join('\n')
+/** What the shell writes in front of what is typed. */
+const promptOf = (lesson: LessonView) => lesson.id.startsWith('windows-') ? 'PS>' : '$'
+/** Each line typed at the prompt gets its own. A script or a line that goes on is one command. */
+const linesOf = (command: string) => /<<|\\\n|\n\s|^(for|while|if|case) /m.test(command) || (command.match(/'/g)?.length ?? 0) % 2 ? [command] : command.split('\n')
 
 /** Commands taken one at a time, so there is a moment to guess what each will print. */
-function Walk({ steps }: { steps: WalkStep[] }) {
-  const [run, setRun] = useState(0)
+function Walk({ id, steps, prompt }: { /** Under which what has been run is kept, for a reader who looks something up and comes back. */ id: string; steps: WalkStep[]; prompt: string }) {
+  const [run, setRun] = useRemembered(`walk.${id}`, 0)
   return (
-    <ol className="mt-4 space-y-4">
+    <ol aria-label="Commands" className="mt-4 space-y-4">
       {steps.slice(0, run + 1).map((step, i) => (
-        <li key={i} className="appear">
-          <div className="flex items-start gap-1 bg-sunk px-3 py-2">
-            <code tabIndex={0} className="block min-w-0 flex-1 overflow-x-auto py-1 font-mono text-sm whitespace-pre sm:break-all sm:whitespace-pre-wrap">{step.where ? <><span className="mr-3 font-sans text-muted">{step.where}</span>{step.command}</> : prompted(step.command)}</code>
-            {!step.where && <CopyButton text={step.command} />}
-          </div>
-          {i < run ? (
-            <div className="appear">
-              {step.output && <pre tabIndex={0} className="overflow-x-auto sm:break-all sm:whitespace-pre-wrap border-x border-b border-line px-3 py-2 font-mono text-sm">{step.output}</pre>}
-              <p className="reading mt-2">{formatted(step.note)}</p>
+        <li key={i} className="shown appear">
+          <div className="shown-screen">
+            <div className="shown-line">
+              <code tabIndex={0}>
+                {step.where ? <><span className="mr-3 font-sans opacity-80">{step.where}</span>{step.command}</>
+                  : linesOf(step.command).map((line, n) => <span key={n}>{n > 0 && '\n'}<span className="shown-mark">{prompt} </span>{line}</span>)}
+              </code>
+              {!step.where && <CopyButton text={step.command} />}
             </div>
-          ) : (
-            <Button size="sm" variant="secondary" className="mt-2" onClick={() => setRun(run + 1)}>{step.where ? 'Show what happens' : 'Show what it prints'}</Button>
+            {i < run && step.output && <pre tabIndex={0} className="shown-out appear">{step.output}</pre>}
+          </div>
+          {i < run ? <p className="shown-note reading-face appear">{formatted(step.note)}</p> : (
+            <div className="flex flex-wrap items-center gap-3 px-3.5 py-2.5">
+              <Button size="sm" variant="secondary" onClick={() => setRun(run + 1)}>{step.where ? 'Show what happens' : 'Show what it prints'}</Button>
+              {steps.length > 1 && <span className="text-sm text-muted">Command {i + 1} of {steps.length}</span>}
+            </div>
           )}
         </li>
       ))}
     </ol>
   )
+}
+
+/** The part being read: the last one whose top has come into the upper third of the window. */
+function useWhere(ids: string[]) {
+  const [at, setAt] = useState(0)
+  const key = ids.join(' ')
+  useEffect(() => {
+    const look = () => {
+      const tops = key.split(' ').map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity)
+      // At the foot of the page the last part counts, however short it is.
+      setAt(innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && scrollY > 0 ? tops.length - 1 : Math.max(0, tops.findLastIndex((top) => top < innerHeight / 3)))
+    }
+    look()
+    addEventListener('scroll', look, { passive: true })
+    addEventListener('resize', look)
+    return () => { removeEventListener('scroll', look); removeEventListener('resize', look) }
+  }, [key])
+  return at
 }
 
 /** One choice of a check, marked after checking as the answer or as the learner's miss. */
@@ -130,41 +157,68 @@ const workOf = (lesson: LessonView) => [
 function Lesson({ id }: { id: string }) {
   const { data: lesson, error, reload } = useApi<LessonView>(`/api/lessons/${id}`)
   const [go, setGo] = useState(0)
+  const places = [...(lesson?.parts ?? []).map((part, i) => ({ id: `part-${i + 1}`, title: part.title })),
+    { id: 'check', title: 'Check yourself' }, { id: 'practice', title: lesson && workOf(lesson).length ? 'Now do it' : 'What next' }]
+  const here = useLocation()
+  const from = (here.state as { from?: CameFrom } | null)?.from
+  const at = useWhere(places.map((p) => p.id))
   if (!lesson) return <Loading error={error} />
   // The first one still to do is put forward; the rest are listed under it.
   const work = workOf(lesson)
   const first = work.find((w) => !w.solved)
   // A task on a simulated server has a terminal that anybody can open while reading.
+  const prompt = promptOf(lesson)
   const tryIn = lesson.practice.find((p) => p.id.startsWith('rhcsa-'))
 
   return (
-    <Page title={lesson.title} subtitle={lesson.summary.replaceAll('`', '')} actions={<span className="flex gap-4 text-sm">
-        {work.length > 0 && <a href="#practice" className="link">Go to the practice</a>}
-        <Link to={lesson.operations ? '/operations/learn' : '/learn'} className="link">All lessons</Link>
-      </span>}>
-      <p className="mb-6 flex flex-wrap items-center gap-x-4 text-sm text-muted">
-        <span>{skillName(lesson.skill)}</span>
-        <Difficulty level={lesson.difficulty} />
-        {lesson.after.length > 0 && <span>Builds on {lesson.after.map((a, i) => <span key={a.id}>{i > 0 && ', '}<Link to={`/learn/${a.id}`} className="link">{a.title}</Link></span>)}</span>}
-        {lesson.completed && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Completed</span>}
-      </p>
-
+    <Page back={from && <BackToProblems to={from.to} name={`Back to ${from.title}`} />} title={lesson.title} subtitle={lesson.summary.replaceAll('`', '')} actions={
+      <Link to={lesson.operations ? '/operations/learn' : '/learn'} className="link text-sm">All lessons</Link>}>
+      <div className="lesson-place -mx-5 mb-5 px-5 py-2 text-sm sm:-mx-8 sm:px-8 lg:hidden" style={{ '--read': `${(at + 1) / places.length * 100}%` } as CSSProperties}>
+        <span className="text-muted tabular-nums">{at + 1} of {places.length}</span> <b className="ml-2">{places[at].title}</b>
+      </div>
+      <div className="grid gap-x-10 lg:grid-cols-[12.5rem_minmax(0,1fr)]">
+      <aside className="mb-6 text-sm lg:sticky lg:top-6 lg:mb-0 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
+        <nav aria-label="In this lesson" className="max-lg:hidden">
+          <p className="label mb-2">In this lesson</p>
+          <ol className="lesson-parts">
+            {places.map((place, i) => (
+              <li key={place.id} data-read={i <= at || undefined}>
+                <Link to={`#${place.id}`} state={here.state} replace aria-current={i === at ? 'step' : undefined}><span className="tabular-nums">{i < lesson.parts.length ? i + 1 : ''}</span><span>{place.title}</span></Link>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-muted lg:mt-5 lg:flex-col lg:items-start">
+          <span>{skillName(lesson.skill)}</span>
+          <Difficulty level={lesson.difficulty} />
+          {lesson.completed && <span className="inline-flex items-center gap-1 font-semibold text-good"><Check size={14} strokeWidth={3} aria-hidden /> Completed</span>}
+          {lesson.after.length > 0 && <span>Builds on {lesson.after.map((a, i) => <span key={a.id}>{i > 0 && ', '}<Link to={`/learn/${a.id}`} className="link">{a.title}</Link></span>)}</span>}
+        </div>
+        {/* The first lesson says this in its own text. */}
+        {lesson.id !== 'first-commands' && lesson.parts.some((p) => p.walk) && (
+          <div className="mt-5 border-t border-line pt-3 text-muted">
+            <p className="font-semibold text-ink">Type along</p>
+            <p className="mt-1">You type what follows <code className="font-mono">{prompt}</code>, in a terminal.{!tryIn && ' Every problem has one.'}</p>
+            {tryIn && <p className="mt-1.5"><a href={`/problems?start=${tryIn.id}`} target="_blank" rel="noreferrer" className="link">Open one in a new tab</a>. It comes with the task “{tryIn.title}”.</p>}
+          </div>
+        )}
+      </aside>
+      <div className="min-w-0 space-y-6">
       {lesson.parts.map((part, i) => (
-        <Section key={part.title} title={part.title}>
-          <div className="space-y-3">{part.text.map((text) => <p key={text} className="reading">{formatted(text)}</p>)}</div>
+        <Block key={part.title} id={`part-${i + 1}`} title={part.title} aside={
+          <Button size="sm" variant="ghost" className="-my-1 px-0 text-muted" title="Ask the lab partner to explain this part with an example"
+            onClick={() => askPartner(`In "${lesson.title}", explain "${part.title}" another way, with an example.`)}>
+            Explain it another way
+          </Button>}>
+          <Points text={part.text} />
           {part.figure && <Figure name={part.figure} />}
-          {/* The first lesson says this in its own text. */}
-          {lesson.id !== 'first-commands' && part.walk && i === lesson.parts.findIndex((other) => other.walk) && <p className="mt-4 text-sm text-muted">Commands are typed in a terminal, such as the one beside a problem. The $ only marks where you type, so leave it out.{tryIn && <> To try them as you read, open <a href={`/problems?start=${tryIn.id}`} target="_blank" rel="noreferrer" className="link">{tryIn.title}</a> in another tab and use its terminal.</>}</p>}
-          {part.walk && <Walk steps={part.walk} />}
+          {part.walk && <Walk id={`${lesson.id}.${i}`} steps={part.walk} prompt={prompt} />}
           {part.demo && <Demo name={part.demo} />}
-          <Button size="sm" variant="ghost" className="mt-3 px-0" onClick={() => askPartner(`In "${lesson.title}", explain "${part.title}" another way, with an example.`)}>
-            Ask to have this explained another way
-          </Button>
           {i === lesson.parts.length - 1 && <SourceLink url={lesson.source} />}
-        </Section>
+        </Block>
       ))}
 
-      <Section title="Check yourself" aside={`Pass on your first try to get ${lesson.points} points, or on a later try to get half`}>
+      <Section id="check" title="Check yourself" aside={`Pass on your first try to get ${lesson.points} points, or on a later try to get half`}>
         <KnowledgeCheck key={go} lesson={lesson} again={() => { setGo(go + 1); reload() }} />
       </Section>
 
@@ -197,6 +251,8 @@ function Lesson({ id }: { id: string }) {
           <Button asChild variant="secondary" className="mt-4 h-auto max-w-full py-1.5 whitespace-normal"><Link to={`/learn/${lesson.following.id}`}>Next lesson: {lesson.following.title}</Link></Button>
         )}
       </Section>
+      </div>
+      </div>
     </Page>
   )
 }

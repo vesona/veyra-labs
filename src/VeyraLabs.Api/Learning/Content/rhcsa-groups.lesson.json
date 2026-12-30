@@ -15,7 +15,7 @@
       "title": "Why groups exist",
       "text": [
         "A **group** is a named set of users with its own number, the **GID**. You give a file or a right to the group once, and membership decides who gets it.",
-        "Each user has one **primary group**, stored in `/etc/passwd`. New files they make belong to it, except in a folder with the set-GID bit, where they get the folder's group (the special permissions lesson covers that). Rocky gives every new user a private primary group of the same name. A user can also have **supplementary** (extra) groups, listed in `/etc/group` as `name:x:GID:members`."
+        "Each user has one **primary group**, stored in `/etc/passwd`. New files they make belong to it, except in a folder with the set-GID bit, where they get the folder's group (the [special permissions lesson](/learn/rhcsa-special-permissions) covers that). Rocky gives every new user a private primary group of the same name. A user can also have **supplementary** (extra) groups, listed in `/etc/group` as `name:x:GID:members`."
       ]
     },
     {

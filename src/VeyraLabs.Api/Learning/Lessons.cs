@@ -1,5 +1,6 @@
 using VeyraLabs.Api.Investigations;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Text.Json.Serialization;
 using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Exercises;
@@ -99,7 +100,7 @@ public static class LessonLibrary
 }
 
 /// <summary>Lessons, their knowledge checks and what to read next. Nothing here needs a model.</summary>
-public sealed class LessonService(Store store, ExerciseLibrary library)
+public sealed partial class LessonService(Store store, ExerciseLibrary library)
 {
     private static Lesson Get(string id) => LessonLibrary.Find(id) ?? throw new LabException("There is no lesson of that name.", 404);
 
@@ -180,10 +181,17 @@ public sealed class LessonService(Store store, ExerciseLibrary library)
         return new(right, answers.Length, answers, lesson.Skill, before, Proficiency());
     }
 
+    /// <summary>A text with only the words of its links: "the [SSH lesson](/learn/rhcsa-ssh)" is "the SSH lesson".</summary>
+    public static string Plain(string text) => LessonLink().Replace(text, "$1");
+
+    /// <summary>A lesson named in a text: the words at 1, the lesson's id at 2. <c>LessonLink.tsx</c> draws it.</summary>
+    [GeneratedRegex(@"\[([^\]]+)\]\(/learn/([\w-]+)\)")]
+    public static partial Regex LessonLink();
+
     /// <summary>The lesson as plain text, for the lab partner to teach from. The check's answers are left out.</summary>
-    public static string Text(Lesson lesson) => string.Join("\n\n", lesson.Parts.Select(p =>
+    public static string Text(Lesson lesson) => Plain(string.Join("\n\n", lesson.Parts.Select(p =>
         $"{p.Title}\n{string.Join('\n', p.Text)}" +
-        string.Concat((p.Walk ?? []).Select(w => $"\n{w.Typed()}\n{w.Output}"))).Prepend($"{lesson.Title}: {lesson.Summary}"));
+        string.Concat((p.Walk ?? []).Select(w => $"\n{w.Typed()}\n{w.Output}"))).Prepend($"{lesson.Title}: {lesson.Summary}")));
 }
 
 public static class LessonApi

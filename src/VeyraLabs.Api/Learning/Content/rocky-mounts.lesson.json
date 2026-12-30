@@ -67,7 +67,7 @@
       "title": "Test before you reboot",
       "text": [
         "Run `sudo systemctl daemon-reload` so systemd reads the new file. Then `sudo findmnt --verify` checks the lines, `sudo mount -a` mounts what is listed and not yet mounted, and `findmnt /srv/reports` shows the result. A mistake found at boot can stop the server in an emergency shell.",
-        "If that happens, log in there with the root password, fix `/etc/fstab`, and reboot. The lesson on boot recovery covers this."
+        "If that happens, log in there with the root password, fix `/etc/fstab`, and reboot. The [lesson on boot recovery](/learn/rhcsa-boot-recovery) covers this."
       ],
       "walk": [
         {

@@ -13,9 +13,12 @@
       "title": "The shell and the prompt",
       "text": [
         "Rocky Linux is a free operating system built to behave like Red Hat Enterprise Linux (RHEL), the system the RHCSA exam is about. You control a server mostly by typing. The program that reads what you type and runs it is the **shell**. On Rocky the usual shell is **bash**.",
-        "You reach a shell by signing in at the machine's own screen, by opening the Terminal program on a graphical desktop, or from another computer with `ssh student@servera` (the SSH lesson covers that). When the shell is ready it shows a **prompt**, such as `[student@servera ~]$`. It reads: the account `student`, on the machine `servera`, in the folder `~` (your own folder). Type after it and press Enter.",
-        "A `$` at the end means an ordinary account. A `#` means you are **root**, the administrator account that may change anything. In these lessons you type the command, not the prompt. `exit` or `Ctrl+D` signs out of the shell."
+        "There are three ways to reach a shell:\n- sign in at the machine's own screen\n- open the Terminal program on a graphical desktop\n- from another computer, run `ssh student@servera` (the [SSH lesson](/learn/rhcsa-ssh) covers that)",
+        "When the shell is ready it shows a **prompt**, such as `[student@servera ~]$`. Type after it and press Enter.",
+        "A `$` at the end means an ordinary account. A `#` means you are **root**, the administrator account that may change anything.",
+        "In these lessons you type the command, not the prompt. `exit` or `Ctrl+D` signs out of the shell."
       ],
+      "figure": "prompt",
       "walk": [
         {
           "command": "whoami",
@@ -30,7 +33,7 @@
         {
           "command": "id",
           "output": "uid=1000(student) gid=1000(student) groups=1000(student),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023",
-          "note": "Your user number, main group and other groups. `wheel` is the group whose members may act as administrator with `sudo`, shown at the end of this lesson. The last part, `context`, belongs to SELinux and is covered later."
+          "note": "Your user number, main group and other groups. `wheel` is the group whose members may act as administrator with `sudo`, shown at the end of this lesson. The last part, `context`, belongs to SELinux and is [covered later](/learn/rhcsa-selinux-modes)."
         }
       ]
     },
@@ -41,6 +44,7 @@
         "Short options can be joined: `-l -a` is the same as `-la`. Long options start with two dashes, such as `--all`. Capital letters matter everywhere: `ls`, `Ls` and `-A` against `-a` are all different things.",
         "An error message is information. Read it: it usually names the word it did not understand."
       ],
+      "figure": "command",
       "walk": [
         {
           "command": "ls",
@@ -50,7 +54,7 @@
         {
           "command": "ls -l",
           "output": "total 4\ndrwxr-xr-x. 2 student student  6 Dec 29 17:32 Documents\ndrwxr-xr-x. 2 student student  6 Dec 29 17:32 projects\n-rw-r--r--. 1 student student 26 Dec 29 17:32 todo.txt",
-          "note": "`-l` is the long form, one item per line. The first letter is `d` for a folder (directory) and `-` for a plain file. Then come permissions, a link count, owner, group, size in bytes, time of last change and name. The dot after the permissions (`drwxr-xr-x.`) means the item has an SELinux label, covered later."
+          "note": "`-l` is the long form, one item per line. The first letter is `d` for a folder (directory) and `-` for a plain file. Then come permissions, a link count, owner, group, size in bytes, time of last change and name. The dot after the permissions (`drwxr-xr-x.`) means the item has an SELinux label, [covered later](/learn/rhcsa-selinux-modes)."
         },
         {
           "command": "ls -a",
@@ -73,7 +77,8 @@
       "title": "Paths and moving around",
       "text": [
         "Files live in folders, also called **directories**, arranged as one tree that starts at `/`. A **path** is the route to a file. An **absolute path** starts with `/` and means the same from anywhere, such as `/var/log`. A **relative path** starts from the folder you are in, such as `Documents`.",
-        "`pwd` prints where you are. `cd` changes folder. `cd ..` goes up one level, `cd` alone or `cd ~` goes home, and `cd -` goes back to the folder you were in before. Your home folder is `/home/student`. The home of root is `/root`, which is not the same as `/`."
+        "Two commands are enough to move around:\n- `pwd`: prints where you are\n- `cd` and a path: changes to that folder\n- `cd ..`: goes up one level\n- `cd` or `cd ~`: goes home\n- `cd -`: goes back to the folder you were in before",
+        "Your home folder is `/home/student`. The home of root is `/root`, which is not the same as `/`."
       ],
       "walk": [
         {
@@ -113,7 +118,7 @@
         {
           "command": "echo \"a note\" > \"my notes.txt\"\ncat my notes.txt",
           "output": "cat: my: No such file or directory\ncat: notes.txt: No such file or directory",
-          "note": "The first line makes the file (`>` sends text to a file, covered soon). `cat` shows a file. Without quotes it looked for two files."
+          "note": "The first line makes the file (`>` sends text to a file, [covered soon](/learn/rhcsa-redirection)). `cat` shows a file. Without quotes it looked for two files."
         },
         {
           "command": "cat \"my notes.txt\"",
@@ -136,21 +141,21 @@
       "title": "Typing less and stopping things",
       "text": [
         "Press **Tab** to finish a command or file name that you have started. Press it twice to list the choices when more than one fits. It saves typing and proves the name exists.",
-        "The **up arrow** brings back earlier commands. `Ctrl+R` searches back through them: type a few letters. `history` lists them with numbers, and `!214` runs number 214 again. `Ctrl+A` jumps to the start of the line, `Ctrl+E` to the end and `Ctrl+L` clears the screen.",
+        "The **up arrow** brings back earlier commands. These help too:\n- `Ctrl+R`: searches back through them, type a few letters\n- `history`: lists them with numbers\n- `!214`: runs number 214 again\n- `Ctrl+A`: jumps to the start of the line\n- `Ctrl+E`: jumps to the end\n- `Ctrl+L`: clears the screen",
         "`Ctrl+C` stops a command that is still running, or throws away a half typed line. If the prompt changes to `>`, the shell thinks your command is not finished, most often because a quote was never closed: press `Ctrl+C` and type again."
       ],
       "walk": [
         {
           "command": "ls /etc/host*",
           "output": "/etc/host.conf  /etc/hostname  /etc/hosts",
-          "note": "`*` stands for any characters. The files lesson explains these patterns."
+          "note": "`*` stands for any characters. The [files lesson](/learn/rhcsa-files) explains these patterns."
         }
       ]
     },
     {
       "title": "Acting as the administrator",
       "text": [
-        "`sudo` in front of a command runs that one command as root, if your account is allowed. It asks for **your** password, and nothing shows on the screen while you type it. That is normal. The sudo lesson covers who is allowed and how.",
+        "`sudo` in front of a command runs that one command as root, if your account is allowed. It asks for **your** password, and nothing shows on the screen while you type it. That is normal. The [sudo lesson](/learn/rhcsa-sudo) covers who is allowed and how.",
         "Root is not protected from mistakes. Stay an ordinary user and add `sudo` only to the commands that need it. Before pressing Enter on such a command, read it again and check the prompt for the machine name."
       ],
       "walk": [

@@ -91,7 +91,7 @@ public sealed class ResponseTests : IDisposable
             var facts = new CaseFacts(kind, file, events, [.. shift.Alerts.Where(a => a.CaseId == one.Id)]);
             if (facts.Real.Length == 0) continue;
             work[one.Id] = new([.. facts.Real.Select(a => new Pin(a.Records[0], ""))],
-                facts.Addresses.FirstOrDefault() ?? "", facts.Accounts.FirstOrDefault() ?? "", facts.Hosts.FirstOrDefault() ?? "");
+                facts.Addresses.FirstOrDefault() ?? "", facts.Accounts.Concat(facts.Tried).FirstOrDefault() ?? "", facts.Hosts.FirstOrDefault() ?? "");
         }
         await Send<ShiftView>(HttpMethod.Put, $"/api/soc/shifts/{id}", new ShiftWork(decisions, work));
         var done = await Post<AttemptView>($"/api/soc/shifts/{id}/submit", new { explanation = "Handed over in full, with what was done." });

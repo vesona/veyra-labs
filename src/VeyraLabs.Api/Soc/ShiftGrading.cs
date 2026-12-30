@@ -10,7 +10,10 @@ namespace VeyraLabs.Api.Soc;
 public sealed class CaseFacts
 {
     public string[] Addresses { get; }
+    /// <summary>The accounts whose password the intruder had. None when every guess was wrong.</summary>
     public string[] Accounts { get; }
+    /// <summary>The accounts the intruder tried to sign in to and did not have the password for.</summary>
+    public string[] Tried { get; }
     public SocAlert[] Real { get; }
     /// <summary>Wrong passwords the intruder typed.</summary>
     public LogEvent[] Guesses { get; }
@@ -32,6 +35,8 @@ public sealed class CaseFacts
             : [.. bad.Where(e => e.EventId == 4624).Select(e => DetectionRules.Value(e, "TargetUserName"))
                 .Concat(bad.Where(e => e.Source == CloudCases.SignIn && DetectionRules.Value(e, "ResultType") is "0" or "50074" or "500121").Select(CaseReplay.Person))
                 .OfType<string>().Distinct()];
+        Tried = [.. bad.Where(e => e.EventId == 4625 || e.Source == CloudCases.SignIn).Select(CaseReplay.Person).OfType<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase).Except(Accounts, StringComparer.OrdinalIgnoreCase)];
 
         var byId = events.ToDictionary(e => e.Id);
         Real = marked is not null
@@ -92,7 +97,7 @@ public static class ShiftGrading
         if (facts.Real.Length == 0) return results;
         var work = shift.Work.GetValueOrDefault(of.Id) ?? new CaseWork([], "", "", "");
 
-        void Field(string id, string prompt, string type, string[] answers, string given)
+        void Field(string id, string prompt, string type, string[] answers, string given, string why = "")
         {
             if (answers.Length == 0) return;
             // The first record of a real alert, or wrong password, that names each answer, so the answer can be checked.
@@ -100,10 +105,14 @@ public static class ShiftGrading
             var proof = answers.Select(a => records.FirstOrDefault(e => type == "host" ? CaseFacts.Matches(type, a, e.Host)
                 : e.Fields.Any(f => CaseFacts.Matches(type, a, f.Value)))).OfType<LogEvent>().Distinct().Take(5).ToArray();
             results.Add(new($"{of.Id}-{id}", $"Report on {file.Organization}: {prompt}", answers.Any(a => CaseFacts.Matches(type, a, given)),
-                given, string.Join(" or ", answers), "", proof));
+                given, Named(answers), why, proof));
         }
         Field("address", "the intruder's address", "ipAddress", facts.Addresses, work.Address);
-        Field("account", "the account the intruder targeted", "account", facts.Accounts, work.Account);
+        if (facts.Accounts.Length == 0)
+            Field("account", "an account the intruder tried", "account", facts.Tried, work.Account, "None of the passwords the intruder tried was right.");
+        else
+            Field("account", "the account the intruder had the password for", "account", facts.Accounts, work.Account,
+                facts.Tried.Any(a => CaseFacts.Matches("account", a, work.Account)) ? "The intruder tried the account you named too, with a wrong password." : "");
         Field("host", "the computer affected", "host", facts.Hosts, work.Host);
 
         var pinned = work.Timeline.Select(p => p.Record).ToHashSet();
@@ -115,6 +124,10 @@ public static class ShiftGrading
         }
         return results;
     }
+
+    /// <summary>The right answers in one line. A long list of them shows the first few.</summary>
+    private static string Named(string[] answers) => answers.Length <= 4 ? string.Join(" or ", answers)
+        : $"{string.Join(", ", answers.Take(3))} or another of the {answers.Length}";
 
     /// <summary>What settles this alert, in the words of its own records.</summary>
     private static string Verdict(SocAlert alert, bool real, CaseFacts facts, Dictionary<string, LogEvent> byId)

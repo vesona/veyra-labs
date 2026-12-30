@@ -47,7 +47,7 @@ public sealed class SocTests : IDisposable
             }
             if (facts.Real.Length == 0) continue;
             work[one.Id] = new([.. facts.Real.Select(a => new Pin(a.Records[0], "Part of it"))],
-                facts.Addresses.FirstOrDefault() ?? "", facts.Accounts.FirstOrDefault() ?? "", facts.Hosts.FirstOrDefault() ?? "");
+                facts.Addresses.FirstOrDefault() ?? "", facts.Accounts.Concat(facts.Tried).FirstOrDefault() ?? "", facts.Hosts.FirstOrDefault() ?? "");
         }
         return (new(decisions, work), real, harmless);
     }
@@ -93,6 +93,35 @@ public sealed class SocTests : IDisposable
 
         var dashboard = (await _http.GetFromJsonAsync<Dashboard>("/api/dashboard"))!;
         Assert.Contains(dashboard.Skills, s => s.Skill == "incident-response" && s.Proficiency > 0);
+    }
+
+    /// <summary>The report asks for an account, so the review always says whether it was right, also when no password was.</summary>
+    [Fact]
+    public void The_review_says_whether_the_account_in_the_report_was_right()
+    {
+        var source = _app.Services.GetRequiredService<IInvestigationSource>();
+        foreach (var kind in InvestigationKind.All.Where(k => !k.Linux && k.Intruder is not null))
+        {
+            var made = source.Generate(kind, 7, CancellationToken.None);
+            var alerts = DetectionRules.Run("one", made.Events).Select((a, i) => a with { Id = $"A{i}" }).ToArray();
+            var facts = new CaseFacts(kind, made.File, made.Events, alerts);
+            if (facts.Real.Length == 0) continue;
+
+            QuestionResult Review(string account)
+            {
+                var one = new ShiftCase("one", kind.ExerciseId);
+                var shift = new Shift([one], alerts, alerts.ToDictionary(a => a.Id, _ => new AlertDecision("escalate", "")),
+                    new() { ["one"] = new([], "", account, "") });
+                return Assert.Single(ShiftGrading.Case(shift, one, made.File, made.Events, facts, out _), r => r.Id == "one-account");
+            }
+
+            var right = Review(facts.Accounts.Concat(facts.Tried).First());
+            Assert.True(right.Correct, kind.Id);
+            Assert.True(right.Evidence.Length > 0, $"{kind.Id}: no record names {right.Given}");
+            Assert.False(Review("nobody").Correct, kind.Id);
+            // Any account they tried is right only when they got into none.
+            Assert.All(facts.Tried, a => Assert.Equal(facts.Accounts.Length == 0, Review(a).Correct));
+        }
     }
 
     [Fact]

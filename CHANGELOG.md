@@ -7,6 +7,7 @@
 - Seven jobs on a simulated Windows Server: new accounts, a shared folder, DNS, DHCP, group policy, a leaver and backups.
 - Six new cases in the alert queue and investigations, three of them in company email and cloud accounts. Your first
   shift can be a small one.
+- The review of an alert queue shift now always says whether the account in your report was right.
 - Two more IT support tickets and four scripting tasks.
 - The projects are rewritten. Their reviews show other ways to do the job and explain why common tries fall short.
 - The RHCSA has its own score, so it does not lower your Rocky Linux score. Other scores can dip a little, because there is

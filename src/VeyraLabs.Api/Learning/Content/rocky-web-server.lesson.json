@@ -76,7 +76,7 @@
     {
       "title": "Firewall and SELinux",
       "text": [
-        "A running server can still be unreachable from other machines. Open the service or port in firewalld with `--permanent`, then `--reload`, because a permanent rule is not active until then. Zones are covered in the firewalld lesson."
+        "A running server can still be unreachable from other machines. Open the service or port in firewalld with `--permanent`, then `--reload`, because a permanent rule is not active until then. Zones are covered in the [firewalld lesson](/learn/rocky-firewalld)."
       ],
       "walk": [
         {

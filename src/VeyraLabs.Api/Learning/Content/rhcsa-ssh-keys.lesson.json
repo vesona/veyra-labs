@@ -90,7 +90,7 @@
     {
       "title": "Turning passwords off",
       "text": [
-        "Once keys work, a server can set `PasswordAuthentication no` in a drop-in file under `/etc/ssh/sshd_config.d`, then `sshd -t` and reload. Test a second connection with the key before you close the first one. Otherwise a mistake locks you out. The lesson \"Remote shells and secure file transfer\" covers the server settings."
+        "Once keys work, a server can set `PasswordAuthentication no` in a drop-in file under `/etc/ssh/sshd_config.d`, then `sshd -t` and reload. Test a second connection with the key before you close the first one. Otherwise a mistake locks you out. The lesson [Remote shells and secure file transfer](/learn/rhcsa-ssh) covers the server settings."
       ]
     }
   ],

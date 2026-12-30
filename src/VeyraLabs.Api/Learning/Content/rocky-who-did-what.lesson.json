@@ -54,7 +54,7 @@
     {
       "title": "The same from the journal",
       "text": [
-        "`journalctl -u sshd` shows the SSH service's messages, and `--since` and `--until` narrow them to the time you care about. Times can be written as `\"2026-12-29 17:00\"`, `yesterday` or `\"1 hour ago\"`. Keeping the journal across reboots is covered in the logs lesson.",
+        "`journalctl -u sshd` shows the SSH service's messages, and `--since` and `--until` narrow them to the time you care about. Times can be written as `\"2026-12-29 17:00\"`, `yesterday` or `\"1 hour ago\"`. Keeping the journal across reboots is covered in the [logs lesson](/learn/rhcsa-logs).",
         "`last` lists past logins and `lastb`, run with sudo, lists failed ones. `sudo -l` shows what your own account may run."
       ],
       "walk": [

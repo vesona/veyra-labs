@@ -83,7 +83,7 @@
       "text": [
         "`mv` moves and renames: `mv old new`, or `mv file folder/`. It needs no `-r`. `rm file` deletes a file and `rm -r folder` a folder with everything in it. `-f` asks nothing and ignores missing files. `rmdir` removes empty folders only.",
         "There is **no undo** and no trash can. Run `ls` with the same path or pattern first, and be very careful with `sudo rm -rf`. A space in the wrong place turns one target into two: `rm -rf ~/work /old` instead of `~/work/old` deletes the whole `work` folder.",
-        "SELinux trap: a moved file **keeps** its old security label, and so does a copy made with `cp -a`. A plain copy to a new name gets the label of the place it lands in. A file moved from `/tmp` into a website or service folder may then be refused. `sudo restorecon -Rv path` fixes the label. The SELinux lesson explains it."
+        "SELinux trap: a moved file **keeps** its old security label, and so does a copy made with `cp -a`. A plain copy to a new name gets the label of the place it lands in. A file moved from `/tmp` into a website or service folder may then be refused. `sudo restorecon -Rv path` fixes the label. The [SELinux lesson](/learn/rocky-selinux) explains it."
       ],
       "walk": [
         {

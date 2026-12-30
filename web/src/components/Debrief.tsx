@@ -1,5 +1,6 @@
 import { Square } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { withLessons } from './LessonLink'
 import CopyButton from './CopyButton'
 import { useAiReady } from '../lib/models'
 import ModelPicker, { ModelNeeded } from './ModelPicker'
@@ -71,10 +72,12 @@ const CodeBlock = ({ code }: { code: string }) => (
 )
 
 // Models often answer in Markdown. Only code and bold are styled; everything else stays as written, never as HTML.
-export const formatted = (text: string): React.ReactNode[] => text.split(/(```[\s\S]*?```|`[^`\n]+`|\*\*[^*\n]+\*\*)/).map((part, i) =>
+export const formatted = (text: string): React.ReactNode => withLessons(text, marked)
+
+const marked = (text: string): React.ReactNode[] => text.split(/(```[\s\S]*?```|`[^`\n]+`|\*\*[^*\n]+\*\*)/).map((part, i) =>
   part.startsWith('```') && part.length >= 6 ? <CodeBlock key={i} code={part.replace(/^```\w*\n?|\n?```$/g, '')} />
     : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? <code key={i} className="bg-sunk px-1"><Unbroken text={part.slice(1, -1)} /></code>
-    : part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <b key={i}>{formatted(part.slice(2, -2))}</b> : part)
+    : part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <b key={i}>{marked(part.slice(2, -2))}</b> : part)
 
 /** Follow-up questions after submission, streamed as the model writes. */
 export function TutorChat({ attempt, onAnswered }: { attempt: Attempt; onAnswered: () => void }) {

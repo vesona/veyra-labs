@@ -113,7 +113,7 @@
       "text": [
         "`a | b` sends the standard output of `a` to the standard input of `b`. Error messages do not go through the pipe unless you add `2>&1` before it. Chains of small tools answer questions.",
         "`sort` puts lines in order, and `sort -u` also drops repeats. `uniq -c` counts equal lines that stand next to each other, so sort first. `wc -l` counts lines.",
-        "`head` and `tail` keep the first or last lines. `cut -d: -f7` keeps the 7th piece of each line, cut at every `:`. `grep` keeps the lines with a word in them and has its own lesson.",
+        "`head` and `tail` keep the first or last lines. `cut -d: -f7` keeps the 7th piece of each line, cut at every `:`. `grep` keeps the lines with a word in them and has [its own lesson](/learn/rhcsa-grep).",
         "`tee` copies its input to a file and also passes it on, so you see the output and keep it."
       ],
       "walk": [

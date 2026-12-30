@@ -49,7 +49,7 @@
       "text": [
         "`semanage port -a -t TYPE -p tcp PORT` adds a port to a type. The change is stored and stays after a reboot. Restart the service afterward.",
         "Check first with `semanage port -l | grep -w PORT`. On Rocky 10, `-a` for a port that is already defined does not stop: it prints `already defined, modifying instead` and takes the port away from its old type. `-m` changes a defined port on purpose. `-d` removes a change you made; a port that comes with the policy cannot be deleted.",
-        "The firewall is a separate matter: SELinux decides what the program may listen on, firewalld decides who can reach it. SSH moved to a new port needs `ssh_port_t` in the same way. To let other machines in, open the port too: `sudo firewall-cmd --permanent --add-port=PORT/tcp`, then `sudo firewall-cmd --reload`. The firewalld lesson covers this.",
+        "The firewall is a separate matter: SELinux decides what the program may listen on, firewalld decides who can reach it. SSH moved to a new port needs `ssh_port_t` in the same way. To let other machines in, open the port too: `sudo firewall-cmd --permanent --add-port=PORT/tcp`, then `sudo firewall-cmd --reload`. The [firewalld lesson](/learn/rocky-firewalld) covers this.",
         "Afterwards, check that the program really took the port. `sudo ss -tlnp` lists each port that something listens on, with the program's name."
       ],
       "walk": [

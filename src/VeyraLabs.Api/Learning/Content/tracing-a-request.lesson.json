@@ -16,7 +16,7 @@
     {
       "title": "Five questions, in order",
       "text": [
-        "This is the journey from your first networking lesson, now with a command for each step. Does the **name** turn into the right address? Is there a **way** to that address? Is something **listening** there? Do the packets **get through**? Does the service **answer** properly?",
+        "This is the journey from your [first networking lesson](/learn/ip-basics), now with a command for each step. Does the **name** turn into the right address? Is there a **way** to that address? Is something **listening** there? Do the packets **get through**? Does the service **answer** properly?",
         "Stop at the first wrong answer, fix it, and start again from the top. Change nothing until you know which step fails: a change made on a guess can add a second fault."
       ]
     },

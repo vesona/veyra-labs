@@ -21,7 +21,7 @@
         {
           "command": "mkdir --help | head -n 12",
           "output": "Usage: mkdir [OPTION]... DIRECTORY...\nCreate the DIRECTORY(ies), if they do not already exist.\n\nMandatory arguments to long options are mandatory for short options too.\n  -m, --mode=MODE   set file mode (as in chmod), not a=rwx - umask\n  -p, --parents     no error if existing, make parent directories as needed,\n                    with their file modes unaffected by any -m option.\n  -v, --verbose     print a message for each created directory\n  -Z                   set SELinux security context of each created directory\n                         to the default type\n      --context[=CTX]  like -Z, or if CTX is specified then set the SELinux\n                         or SMACK security context to CTX",
-          "note": "`| head -n 12` keeps the first 12 lines. Pipes are covered in the redirection lesson."
+          "note": "`| head -n 12` keeps the first 12 lines. Pipes are covered in the [redirection lesson](/learn/rhcsa-redirection)."
         },
         {
           "command": "help cd | head -n 6",
@@ -104,7 +104,7 @@
       "title": "Files under /usr/share/doc",
       "text": [
         "Packages also leave README files, change notes and sample configurations in `/usr/share/doc/package-name`. It is worth a look when a man page is thin. Read text files with `less`.",
-        "`rpm -qd package` lists a package's documentation and `rpm -qc package` lists its configuration files. `rpm -qf /path` says which package owns a file, when you know a file but not its package. The RPM lesson goes further."
+        "`rpm -qd package` lists a package's documentation and `rpm -qc package` lists its configuration files. `rpm -qf /path` says which package owns a file, when you know a file but not its package. The [RPM lesson](/learn/rocky-rpm) goes further."
       ],
       "walk": [
         {

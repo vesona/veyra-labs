@@ -1,11 +1,12 @@
 using System.Net.Http.Json;
+using System.Text.RegularExpressions;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Learning;
 using VeyraLabs.Api.Services;
 
 namespace VeyraLabs.Tests;
 
-public sealed class LessonTests : IDisposable
+public sealed partial class LessonTests : IDisposable
 {
     private readonly AppFactory _app = new();
     private readonly HttpClient _http;
@@ -32,7 +33,7 @@ public sealed class LessonTests : IDisposable
             Assert.True(lesson.Minutes > 0, lesson.Id);
             Assert.NotEmpty(lesson.Parts);
             Assert.All(lesson.Parts, p => Assert.True(p.Demo is null or "permissions" or "service" or "resolver" or "ports", $"{lesson.Id}: {p.Demo}"));
-            Assert.All(lesson.Parts, p => Assert.True(p.Figure is null or "volumes" or "links" or "umask" or "special-bits" or "boot"
+            Assert.All(lesson.Parts, p => Assert.True(p.Figure is null or "prompt" or "command" or "volumes" or "links" or "umask" or "special-bits" or "boot"
                 or "selinux-labels" or "firewall-rules" or "autofs", $"{lesson.Id}: {p.Figure}"));
             Assert.NotEmpty(lesson.Checks);
             Assert.All(lesson.Checks, c => Assert.Equal(4, c.Wrong.Append(c.Answer).Distinct().Count()));
@@ -57,6 +58,47 @@ public sealed class LessonTests : IDisposable
     }
 
     private async Task<LessonList> List() => (await _http.GetFromJsonAsync<LessonList>("/api/lessons"))!;
+
+    /// <summary>Every text file with content that is built into the app.</summary>
+    private static string[] Texts()
+    {
+        var assembly = typeof(Lesson).Assembly;
+        return [.. assembly.GetManifestResourceNames().Where(n => n.EndsWith(".json", StringComparison.Ordinal)).Select(n =>
+        {
+            using var reader = new StreamReader(assembly.GetManifestResourceStream(n)!);
+            return reader.ReadToEnd();
+        })];
+    }
+
+    [Fact]
+    public void Every_lesson_named_in_a_text_is_a_link_to_a_lesson_that_exists()
+    {
+        foreach (var text in Texts())
+        {
+            Assert.All(LessonService.LessonLink().Matches(text), m => Assert.True(LessonLibrary.Find(m.Groups[2].Value) is not null, m.Value));
+            // No link is written in a way the app would show as plain characters.
+            Assert.DoesNotContain("](/learn/", LessonService.Plain(text));
+        }
+
+        // "the SSH lesson covers that" without a link sends the reader searching. "This lesson" and "a lesson" name none.
+        foreach (var lesson in LessonLibrary.All)
+            Assert.All(lesson.Parts.SelectMany(p => p.Text.Concat((p.Walk ?? []).Select(w => w.Note))).Concat(lesson.Checks.Select(c => c.Why)).Where(t => t is not null), text =>
+            {
+                // A title in quotes names one too.
+                Assert.DoesNotContain(LessonLibrary.All, l => text.Contains($"\"{l.Title}\""));
+                Assert.False(NamesALesson().IsMatch(Linked().Replace(text, "")), $"{lesson.Id}: {text}");
+            });
+    }
+
+    [GeneratedRegex(@"\b(?!(the )?later lessons)(the|its own|next|later) ((?!(last|this|each|every)\b)[\w-]+ ){0,3}lessons?\b(?! but one)|\bthe lesson (on|about|"")", RegexOptions.IgnoreCase)]
+    private static partial Regex NamesALesson();
+
+    [GeneratedRegex(@"(the lesson )?\[[^\]]+\]\(/learn/[\w-]+\)", RegexOptions.IgnoreCase)]
+    private static partial Regex Linked();
+
+    [Fact]
+    public void A_mock_exam_names_no_lesson_in_its_task() =>
+        Assert.All(new ExerciseLibrary().All.Where(e => e.Id.StartsWith("rhcsa-exam-", StringComparison.Ordinal)), e => Assert.DoesNotContain("/learn/", e.Ticket));
 
     [Fact]
     public async Task Passing_a_check_completes_the_lesson_and_moves_the_suggestion_on()

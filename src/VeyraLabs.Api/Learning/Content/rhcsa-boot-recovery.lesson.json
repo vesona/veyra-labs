@@ -105,7 +105,7 @@
     {
       "title": "A bad line in /etc/fstab",
       "text": [
-        "`/etc/fstab` is the list of disks to attach at every boot. Each line names a disk, often by its **UUID** (a long identifier stored on it), and the folder where its files appear. The lesson \"Disks that are there after a reboot\" explains the lines. For now, know that one bad line can stop the boot, and how to get back in.",
+        "`/etc/fstab` is the list of disks to attach at every boot. Each line names a disk, often by its **UUID** (a long identifier stored on it), and the folder where its files appear. The lesson [Disks that are there after a reboot](/learn/rocky-mounts) explains the lines. For now, know that one bad line can stop the boot, and how to get back in.",
         "If a filesystem in `/etc/fstab` cannot be mounted, the boot stops in **emergency mode** and asks for the root password. (If you do not know it, or root is locked, boot with `init=/bin/bash` as above and correct the line in that shell, before step 4.)",
         "Check whether `/` can be written with `findmnt /`. If it says `ro`, run `mount -o remount,rw /`. Fix or remove the line, run `systemctl daemon-reload`, check with `findmnt --verify` and `mount -a`, then `systemctl reboot`. `journalctl -xb` shows which mount failed.",
         "Before you remove a line, find out which part of it is wrong. `lsblk -f` shows the filesystems that exist, with their type and UUID. If the disk is there and the line has the wrong UUID or type, correct the line. If the disk is really gone, take the line out or put `#` in front of it."

@@ -38,7 +38,7 @@
       "text": [
         "Put new rules in a file of their own under `/etc/sudoers.d/`, edited with `sudo visudo -f /etc/sudoers.d/NAME`. `visudo` checks the syntax before saving. **Never edit these files with a plain editor**: one typo can cost you your sudo rights.",
         "sudo **skips** files in that folder whose name has a dot or ends in `~`, so `helpdesk.conf` does nothing. Commands need full paths, which `command -v NAME` shows. Separate several with commas. Add `NOPASSWD:` before the commands to stop the password question. When two rules match, the later one wins.",
-        "A rules file should belong to root with mode `0440`: root and its group may read it, and nobody else may do anything. The permissions lesson explains these numbers. For now, `sudo chmod 0440 FILE` sets it. On Rocky 10 a new file made with `visudo -f` can come out as `0640`, and one made with `tee` as `0644`. `visudo -c` without a file name checks the mode of each file as well as the syntax."
+        "A rules file should belong to root with mode `0440`: root and its group may read it, and nobody else may do anything. The [permissions lesson](/learn/rhcsa-permissions) explains these numbers. For now, `sudo chmod 0440 FILE` sets it. On Rocky 10 a new file made with `visudo -f` can come out as `0640`, and one made with `tee` as `0644`. `visudo -c` without a file name checks the mode of each file as well as the syntax."
       ],
       "walk": [
         {

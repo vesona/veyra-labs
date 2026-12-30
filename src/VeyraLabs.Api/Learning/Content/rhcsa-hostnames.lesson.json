@@ -75,8 +75,8 @@
     {
       "title": "Pointing at DNS servers",
       "text": [
-        "`/etc/resolv.conf` lists the DNS servers and the **search domains** (endings tried after a short name). NetworkManager generates it, so a hand edit is overwritten. Set the values on the connection: `ipv4.dns`, `ipv4.dns-search` and `ipv6.dns`, then `nmcli connection up`.",
-        "With DHCP, servers from the network are added to yours. `ipv4.ignore-auto-dns yes` keeps only your own."
+        "`/etc/resolv.conf` lists the DNS servers and the **search domains** (endings tried after a short name). NetworkManager generates it, so a hand edit is overwritten. Set the values on the connection: `ipv4.dns`, `ipv4.dns-search` and `ipv6.dns`, then `nmcli connection up NAME`.",
+        "With DHCP, servers from the network are added to yours. `ipv4.ignore-auto-dns yes` leaves out those that came over IPv4, and `ipv6.ignore-auto-dns yes` those that came over IPv6."
       ],
       "walk": [
         {
@@ -113,7 +113,7 @@
         "export HOSTNAME=db2.example.com in the shell",
         "nmcli con add con-name db2.example.com"
       ],
-      "why": "`hostnamectl` writes `/etc/hostname`. The others do not last."
+      "why": "`hostnamectl` writes `/etc/hostname`. The others do not set the name for good."
     },
     {
       "id": "resolv",

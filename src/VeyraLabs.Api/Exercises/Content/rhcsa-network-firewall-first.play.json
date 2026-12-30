@@ -17,6 +17,16 @@
       "fails": [
         "running"
       ]
+    },
+    {
+      "name": "a whole range of ports",
+      "run": [
+        "sudo firewall-cmd --permanent --add-port=1-3000/tcp",
+        "sudo firewall-cmd --reload"
+      ],
+      "fails": [
+        "narrow"
+      ]
     }
   ],
   "fix": [

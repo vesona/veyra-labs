@@ -16,7 +16,7 @@
     "networking",
     "linux-permissions"
   ],
-  "ticket": "Key sign-in from student on servera to {user} on serverb should work, but it asks for a password. The key was set up last week. Find out why and fix it. The password of {user} on serverb is redhat-lab.",
+  "ticket": "Key sign-in from student on servera to {user} on serverb should work, but it asks for a password. The key was set up last week. Find out why and fix it. The password of {user} on serverb is redhat-lab. student may use sudo there, with the password student.",
   "variables": {
     "user": [
       "operator1",
@@ -51,10 +51,11 @@
     {
       "id": "login",
       "type": "rhcsa_network_key_login",
-      "label": "student signs in to {user}@serverb with a key", "ifNotMet": "Run the `ssh` command as student and see what it asks for. On the server side, `sudo journalctl -u sshd` says why a key was refused, and `ls -ld` shows who can write the home folder, .ssh and authorized_keys.",
+      "label": "student signs in to {user}@serverb with a key", "ifNotMet": "Run the `ssh` command as student and see what it asks for. On the server side, `sudo journalctl -u sshd` says why a key was refused (sign in as student for that), and `ls -ld` shows who can write the home folder, .ssh and authorized_keys.",
       "args": {
         "user": "student",
-        "to": "{user}"
+        "to": "{user}",
+        "strict": "yes"
       }
     },
     {
@@ -70,7 +71,7 @@
   ],
   "hints": [
     "The server side decides whether it trusts a key file. It writes down why it refused.",
-    "Sign in to serverb with the password and look at `~/.ssh` there with `ls -la`. `man sshd_config` has a setting about the files sshd is willing to trust.",
+    "Sign in to serverb with the password and look at `~/.ssh` there with `ls -la`. `man sshd` says under FILES who may write to them.",
     "sshd ignores authorized_keys when others can change it, or the folders above it.",
     "ssh {user}@serverb chmod 600 .ssh/authorized_keys"
   ],

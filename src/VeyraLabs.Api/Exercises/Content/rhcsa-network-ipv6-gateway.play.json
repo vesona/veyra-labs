@@ -31,6 +31,18 @@
         "sudo ip -6 address add fd00:50::{host}/64 dev enp2s0",
         "sudo ip -6 route add default via fd00:50::1 dev enp2s0"
       ]
+    },
+    {
+      "name": "the DNS server on the other card",
+      "run": [
+        "sudo nmcli con mod {name} ipv6.method manual ipv6.addresses fd00:50::{host}/64 ipv6.gateway fd00:50::1",
+        "sudo nmcli con up {name}",
+        "sudo nmcli con mod enp1s0 +ipv6.dns fd00:50::1",
+        "sudo nmcli con up enp1s0"
+      ],
+      "fails": [
+        "dns"
+      ]
     }
   ]
 }

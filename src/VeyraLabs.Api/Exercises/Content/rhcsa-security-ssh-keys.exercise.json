@@ -75,7 +75,7 @@
     "ssh-copy-id -i ~/.ssh/{job}.pub student@serverb",
     "yes",
     "student",
-    "printf 'Host {alias}\\n  HostName serverb\\n  User student\\n  IdentityFile ~/.ssh/{job}\\n' > ~/.ssh/config",
+    "printf 'Host {alias}\\n  HostName serverb\\n  User student\\n  IdentityFile ~/.ssh/{job}\\n' >> ~/.ssh/config",
     "chmod 600 ~/.ssh/config"
   ],
   "answerNote": "The lines yes and student are not commands. They are your answers: yes when ssh asks whether to trust serverb, and student when it asks for the password."

@@ -95,7 +95,8 @@
       "title": "Limit who can connect",
       "text": [
         "Give a zone a source, and traffic from there follows that zone's rules instead. It now meets only the rules of `internal`, so open the port there with `--zone=internal` too.",
-        "A **rich rule** is one finer rule, such as one address to one port. `man firewalld.richlanguage` has the syntax. `--zone=internal --change-interface=NAME` moves a card to another zone."
+        "A **rich rule** is one finer rule, such as one address to one port. `man firewalld.richlanguage` has the syntax. `--zone=internal --change-interface=NAME` moves a card to another zone.",
+        "Do you work over SSH? Then first check that the zone your address or card moves to allows `ssh`. Otherwise you lock yourself out."
       ],
       "walk": [
         {
@@ -109,12 +110,12 @@
           "note": "After adding a source to `internal`."
         },
         {
-          "command": "sudo firewall-cmd --permanent --add-rich-rule='rule family=\"ipv4\" source address=\"198.51.100.2\" port port=\"7080\" protocol=\"tcp\" accept'",
-          "output": "success",
-          "note": "One machine may reach one port. Reload to apply."
+          "command": "sudo firewall-cmd --permanent --zone=internal --add-rich-rule='rule family=\"ipv4\" source address=\"198.51.100.2\" port port=\"7080\" protocol=\"tcp\" accept'\nsudo firewall-cmd --reload",
+          "output": "success\nsuccess",
+          "note": "One machine may reach one port. The rule goes into `internal`, since that zone now handles this address."
         },
         {
-          "command": "sudo firewall-cmd --list-rich-rules",
+          "command": "sudo firewall-cmd --zone=internal --list-rich-rules",
           "output": "rule family=\"ipv4\" source address=\"198.51.100.2\" port port=\"7080\" protocol=\"tcp\" accept",
           "note": "Read it back."
         }

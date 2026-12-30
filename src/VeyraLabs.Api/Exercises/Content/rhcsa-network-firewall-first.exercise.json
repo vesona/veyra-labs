@@ -47,7 +47,7 @@
       "type": "rhcsa_network_firewall_closed",
       "label": "Other ports are still closed",
       "args": {
-        "port": "3306"
+        "port": "25,81,3306,8000"
       },
       "collateral": true,
       "ifNotMet": "More was opened than the ticket asks. `firewall-cmd --get-active-zones` and `--list-all` show the zone in use and what it lets in."

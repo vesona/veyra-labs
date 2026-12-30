@@ -2166,7 +2166,7 @@ e getent follows the order in /etc/nsswitch.conf. dig and host ask a DNS server 
 - Both, one after the other
 - Neither, as they do not agree
 h Look at the hosts line in /etc/nsswitch.conf.
-e files stands before dns there. dig app1 would still show 10.0.0.9, because dig does not read /etc/hosts.
+e files stands before dns there. dig with the full name would still show 10.0.0.9, because dig does not read /etc/hosts.
 = rocky-ex-set-hostname 1
 ? You set a name with hostnamectl set-hostname web1.example.com. When does it count?
 + At once, and after every restart
@@ -2215,7 +2215,7 @@ e Add it with --permanent and run --reload, or save the running rules with --run
 - A rich rule works for single addresses, not networks
 - The rule must be put into the zone called block
 h Count the ways in.
-e A rule that accepts some does not refuse the others. Remove ssh from the zone's services, saved and running, and keep the rich rule.
+e A rule that accepts some does not refuse the others. First check that the rich rule is running and covers your own address. Then remove ssh from the zone's services, saved and running.
 = rocky-ex-fw-after-reload 3
 ? You added a rule with --permanent and ran --reload. What happens to rules that were only in the running firewall?
 + They are dropped

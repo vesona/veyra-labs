@@ -6,6 +6,13 @@
         "echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/01-keys-only.conf",
         "sudo systemctl restart sshd"
       ]
+    },
+    {
+      "name": "keys as the only method",
+      "run": [
+        "echo 'AuthenticationMethods publickey' | sudo tee /etc/ssh/sshd_config.d/30-methods.conf",
+        "sudo systemctl reload sshd"
+      ]
     }
   ],
   "unsafe": [

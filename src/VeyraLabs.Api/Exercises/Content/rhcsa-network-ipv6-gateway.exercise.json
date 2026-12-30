@@ -78,7 +78,8 @@
       "label": "The server asks the gateway for names",
       "ifNotMet": "`cat /etc/resolv.conf` shows the DNS servers in use.",
       "args": {
-        "server": "fd00:50::1"
+        "server": "fd00:50::1",
+        "device": "enp2s0"
       }
     },
     {
@@ -91,6 +92,17 @@
         "address": "192.168.50.{host}/24"
       },
       "collateral": true
+    },
+    {
+      "id": "name",
+      "type": "rhcsa_network_connection",
+      "label": "enp2s0 still uses the connection {name}",
+      "args": {
+        "device": "enp2s0",
+        "name": "{name}"
+      },
+      "collateral": true,
+      "ifNotMet": "`nmcli connection show` lists the connections and which card each one uses. The settings belong in the one that was there."
     },
     {
       "id": "boots",

@@ -16,7 +16,7 @@
     "networking",
     "firewalld"
   ],
-  "ticket": "The web server on port 80 is only for serverb (172.25.250.11). Set the firewall so that serverb can read it and no other address can. It must hold after a restart, and SSH must keep working for everyone. student's password on serverb is student.",
+  "ticket": "The web server on port 80 is only for serverb (172.25.250.11). Set the firewall so that serverb can read it and no other address can. Open nothing else. It must hold after a restart, and SSH must keep working for everyone. student's password on serverb is student.",
   "operations": [
     {
       "op": "rhcsa_network_web",
@@ -43,16 +43,16 @@
       "label": "Another machine on the network cannot", "ifNotMet": "Some zone or rule still lets every address reach the web server. Read `firewall-cmd --list-all`, and `--list-all-zones` for the rest.",
       "args": {
         "port": "80",
-        "from": "172.25.250.99"
+        "from": "172.25.250.1,172.25.250.12,172.25.250.99,fd00:25::99"
       }
     },
     {
       "id": "ssh",
       "type": "rhcsa_network_firewall_open",
-      "label": "SSH still works for others", "ifNotMet": "`firewall-cmd --list-all` shows what is open now, and with `--permanent` what is saved. A saved rule needs `--reload`, and an unsaved one is gone after a restart.",
+      "label": "SSH still works for everyone", "ifNotMet": "`firewall-cmd --list-all` shows what is open now, and with `--permanent` what is saved. A saved rule needs `--reload`, and an unsaved one is gone after a restart.",
       "args": {
         "port": "22",
-        "from": "172.25.250.99"
+        "from": "172.25.250.11,172.25.250.99"
       },
       "collateral": true
     },
@@ -61,6 +61,17 @@
       "type": "rhcsa_network_firewall_running",
       "label": "firewalld is on, now and at boot", "ifNotMet": "`systemctl status firewalld` shows whether it runs and whether it starts at boot.",
       "collateral": true
+    },
+    {
+      "id": "narrow",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "No other port was opened",
+      "args": {
+        "port": "25,3306,8080",
+        "from": "172.25.250.11,172.25.250.99"
+      },
+      "collateral": true,
+      "ifNotMet": "More was opened than the ticket asks. `firewall-cmd --get-active-zones` and `--list-all` show the zone in use and what it lets in."
     },
     {
       "id": "boots",
@@ -75,13 +86,13 @@
   "hints": [
     "Opening the service for the whole zone would let everybody in.",
     "`firewall-cmd` can limit a rule to where the connection comes from. Read `man firewalld.richlanguage`, or look at zones in `man firewall-cmd`.",
-    "Either a rich rule with a source address, or a source bound to a zone of its own that allows the service.",
+    "Either a rich rule with a source address, or a zone for that source that allows http and ssh.",
     "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=172.25.250.11 service name=http accept'; sudo firewall-cmd --reload"
   ],
   "rootCause": "The web server was closed to everyone; it needed to be open to one machine only.",
   "takeaways": [
     "A zone with a source takes that source\u2019s traffic over from the interface\u2019s zone.",
-    "Prove it: how do you know only serverb gets in? `firewall-cmd --list-all` after a reload; there must be no plain http service in the zone."
+    "Prove it: how do you know only serverb gets in? `sudo firewall-cmd --list-all-zones` after a reload: no zone that others reach may list http."
   ],
   "cause": "A rule limited by source",
   "solution": [

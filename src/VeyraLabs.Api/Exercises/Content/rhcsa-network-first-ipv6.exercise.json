@@ -74,6 +74,17 @@
       "collateral": true
     },
     {
+      "id": "name",
+      "type": "rhcsa_network_connection",
+      "label": "enp2s0 still uses the connection {name}",
+      "args": {
+        "device": "enp2s0",
+        "name": "{name}"
+      },
+      "collateral": true,
+      "ifNotMet": "`nmcli connection show` lists the connections and which card each one uses. The settings belong in the one that was there."
+    },
+    {
       "id": "boots",
       "type": "rhcsa_systems_boots",
       "label": "The server starts by itself after a restart",

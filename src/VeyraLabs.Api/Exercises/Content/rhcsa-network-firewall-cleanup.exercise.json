@@ -42,7 +42,8 @@
       "label": "ftp is closed",
       "ifNotMet": "`sudo firewall-cmd --list-all` shows what is open now, and with `--permanent` what will be open after a restart. Compare both with the ticket.",
       "args": {
-        "port": "21"
+        "port": "21",
+        "from": "172.25.250.11,172.25.250.99"
       }
     },
     {
@@ -51,7 +52,8 @@
       "label": "Port 8081 is closed",
       "ifNotMet": "`sudo firewall-cmd --list-all` shows what is open now, and with `--permanent` what will be open after a restart. Compare both with the ticket.",
       "args": {
-        "port": "8081"
+        "port": "8081",
+        "from": "172.25.250.11,172.25.250.99"
       }
     },
     {
@@ -79,6 +81,17 @@
       "label": "firewalld is on, now and at boot",
       "ifNotMet": "`systemctl status firewalld` shows whether the firewall runs and starts at boot.",
       "collateral": true
+    },
+    {
+      "id": "narrow",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "Other ports are still closed",
+      "args": {
+        "port": "5000,5002,6079,6081,7000,7002,3306",
+        "from": "172.25.250.11"
+      },
+      "collateral": true,
+      "ifNotMet": "More was opened than the ticket asks. `firewall-cmd --get-active-zones` and `--list-all` show the zone in use and what it lets in."
     },
     {
       "id": "boots",

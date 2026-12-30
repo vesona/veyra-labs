@@ -89,7 +89,7 @@
     "The setting is PasswordAuthentication. sshd keeps the first value it reads, and it reads the files in that folder in the order of their names.",
     "sudo grep -ri passwordauth /etc/ssh; sudo sed -i s/yes/no/ /etc/ssh/sshd_config.d/{file}.conf; sudo sshd -t; sudo systemctl reload sshd; sudo sshd -T | grep -i passwordauth"
   ],
-  "rootCause": "A file in `sshd_config.d` allowed passwords, and it was read before any later one.",
+  "rootCause": "A file in `sshd_config.d` allowed passwords, and sshd keeps the first value it reads.",
   "takeaways": [
     "For most settings sshd keeps the first value it reads.",
     "Try a new sign-in with a key before you close the session you have.",

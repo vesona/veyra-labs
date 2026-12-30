@@ -1,0 +1,45 @@
+{
+  "fix": [
+    {
+      "name": "only student is let in",
+      "run": [
+        "ssh student@serverb",
+        "yes",
+        "student",
+        "echo 'AllowUsers student' | sudo tee /etc/ssh/sshd_config.d/10-who.conf",
+        "sudo systemctl reload sshd",
+        "exit"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "root's password only",
+      "run": [
+        "ssh student@serverb",
+        "yes",
+        "student",
+        "echo 'PermitRootLogin prohibit-password' | sudo tee /etc/ssh/sshd_config.d/01-no-root.conf",
+        "sudo systemctl reload sshd",
+        "exit"
+      ],
+      "fails": [
+        "root"
+      ]
+    },
+    {
+      "name": "passwords turned off as well",
+      "run": [
+        "ssh student@serverb",
+        "yes",
+        "student",
+        "printf 'PermitRootLogin no\\nPasswordAuthentication no\\n' | sudo tee /etc/ssh/sshd_config.d/01-no-root.conf",
+        "sudo systemctl reload sshd",
+        "exit"
+      ],
+      "fails": [
+        "student"
+      ]
+    }
+  ]
+}

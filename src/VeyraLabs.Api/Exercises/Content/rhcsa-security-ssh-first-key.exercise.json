@@ -16,7 +16,7 @@
     "ssh",
     "keys"
   ],
-  "ticket": "SSH lets you log in to another machine. A key can replace the password: it is a pair of files, a private one that stays on servera and a public one that goes to serverb. Let student on servera log in to student@serverb with a key and no passphrase. 1: make the key pair. 2: copy the public key to serverb. 3: log in to check, then type exit. student's password on serverb is student.",
+  "ticket": "SSH lets you log in to another machine. A key can replace the password: it is a pair of files, a private one that stays on servera and a public one that goes to serverb. Let student on servera log in to student@serverb with a key and no passphrase, so that `ssh student@serverb` asks for nothing. 1: make the key pair. 2: copy the public key to serverb. 3: log in to check, then type exit. student's password on serverb is student.",
   "operations": [
     {
       "op": "rhcsa_tools_plain",
@@ -42,7 +42,7 @@
     "Run these as student, without sudo: the key belongs to the person who logs in.",
     "One command makes the key pair and another copies the public half to a server.",
     "`ssh-keygen` makes the pair; press Enter at each question. `ssh-copy-id` takes user@machine.",
-    "ssh-keygen ; ssh-copy-id student@serverb ; ssh student@serverb ; exit"
+    "ssh-keygen ; ssh-copy-id student@serverb ; ssh student@serverb. Then type exit to come back."
   ],
   "rootCause": "serverb did not yet hold a key of student.",
   "takeaways": [

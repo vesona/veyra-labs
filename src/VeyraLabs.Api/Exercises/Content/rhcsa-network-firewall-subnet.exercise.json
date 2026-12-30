@@ -26,7 +26,7 @@
   "lessons": [
     "rocky-firewalld"
   ],
-  "ticket": "A program on servera will use TCP port {port}. Only the network 192.168.50.0/24 may reach it. Everybody else must be kept out. SSH must keep working for everyone, and all of it must hold after a restart.",
+  "ticket": "A program on servera will use TCP port {port}. Only the network 192.168.50.0/24 may reach it. Everybody else must be kept out, and no other port may be opened. SSH must keep working for everyone, and all of it must hold after a restart.",
   "operations": [
     {
       "op": "rhcsa_server"
@@ -40,7 +40,7 @@
       "ifNotMet": "`sudo firewall-cmd --list-all` shows what is open now, and with `--permanent` what will be open after a restart. Check the number, the protocol and the addresses that are let in.",
       "args": {
         "port": "{port}",
-        "from": "192.168.50.77"
+        "from": "192.168.50.1,192.168.50.77,192.168.50.254"
       }
     },
     {
@@ -50,7 +50,7 @@
       "ifNotMet": "`sudo firewall-cmd --list-all` shows what is open now, and with `--permanent` what will be open after a restart. Compare both with the ticket.",
       "args": {
         "port": "{port}",
-        "from": "172.25.250.11"
+        "from": "172.25.250.11,fd00:60::77"
       },
       "collateral": true
     },
@@ -60,7 +60,7 @@
       "label": "A network with a similar address cannot reach port {port}",
       "args": {
         "port": "{port}",
-        "from": "192.168.60.77"
+        "from": "192.168.49.77,192.168.51.77,192.168.60.77"
       },
       "collateral": true,
       "ifNotMet": "More addresses are let in than the ticket names. Compare the prefix length in your rule with the one in the ticket."
@@ -93,6 +93,17 @@
       "label": "firewalld is on, now and at boot",
       "ifNotMet": "`systemctl status firewalld` shows whether the firewall runs and starts at boot.",
       "collateral": true
+    },
+    {
+      "id": "narrow",
+      "type": "rhcsa_network_firewall_closed",
+      "label": "No other port was opened",
+      "args": {
+        "port": "25,3306,8080",
+        "from": "192.168.50.77,172.25.250.11"
+      },
+      "collateral": true,
+      "ifNotMet": "More was opened than the ticket asks. `firewall-cmd --get-active-zones` and `--list-all` show the zone in use and what it lets in."
     },
     {
       "id": "boots",

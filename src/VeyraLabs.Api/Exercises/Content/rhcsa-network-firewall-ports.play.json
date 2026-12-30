@@ -19,6 +19,17 @@
       "fails": [
         "running"
       ]
+    },
+    {
+      "name": "a whole range of ports",
+      "run": [
+        "sudo firewall-cmd --permanent --add-port=8000-8999/tcp",
+        "sudo firewall-cmd --permanent --add-service=https",
+        "sudo firewall-cmd --reload"
+      ],
+      "fails": [
+        "narrow"
+      ]
     }
   ],
   "fix": [

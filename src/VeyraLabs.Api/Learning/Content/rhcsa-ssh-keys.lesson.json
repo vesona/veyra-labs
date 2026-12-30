@@ -28,9 +28,9 @@
     {
       "title": "Install the public key",
       "text": [
-        "`ssh-copy-id user@host` appends your public key to that account's `authorized_keys` and sets the permissions. It needs password sign-in to work at that moment. `-i file.pub` picks a key.",
+        "`ssh-copy-id user@host` appends your public key to that account's `authorized_keys`, and makes the file and its folder with safe permissions if they are missing. It needs password sign-in to work at that moment. `-i file.pub` picks a key.",
         "Then test. It should not ask for the account's password.",
-        "An account without a password cannot be reached that way, but an administrator of the server can place the key by hand. Bring the `.pub` file over with `scp`, make `.ssh` in the account's home folder, and add the line to `authorized_keys`. Give both to that account, not to root. `sudo install -d -m 700 -o NAME -g NAME FOLDER` makes a folder with its owner and mode in one step, and `sudo install -m 600 -o NAME -g NAME FILE NEWFILE` does the same for a file. Finish with `sudo restorecon -R` on the folder."
+        "An account without a password cannot be reached that way, but an administrator of the server can place the key by hand. Bring the `.pub` file over with `scp`, make `.ssh` in the account's home folder, and add the line to `authorized_keys`. Give both to that account, not to root. `sudo install -d -m 700 -o NAME -g NAME FOLDER` makes a folder with its owner and mode in one step, and `sudo install -m 600 -o NAME -g NAME FILE NEWFILE` does the same for a new file. It replaces a file that is already there, and every key in it, so add to that one with `sudo tee -a` instead. Finish with `sudo restorecon -R` on the folder."
       ],
       "walk": [
         {

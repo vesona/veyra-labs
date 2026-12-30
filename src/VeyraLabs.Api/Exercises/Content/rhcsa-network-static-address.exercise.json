@@ -36,8 +36,8 @@
   "checks": [
     {
       "id": "address",
-      "type": "rhcsa_network_address",
-      "label": "enp2s0 has 192.168.50.{host}/24 after a restart", "ifNotMet": "`nmcli connection show` with the profile name lists its settings, and `ip -br addr` shows what the card has now. A change to a profile takes effect with `nmcli connection up`.",
+      "type": "rhcsa_network_only_address",
+      "label": "enp2s0 has 192.168.50.{host}/24, and no other IPv4 address, after a restart", "ifNotMet": "`nmcli connection show` with the profile name lists its settings, and `ip -br addr` shows what the card has now. A change to a profile takes effect with `nmcli connection up`.",
       "args": {
         "device": "enp2s0",
         "address": "192.168.50.{host}/24"

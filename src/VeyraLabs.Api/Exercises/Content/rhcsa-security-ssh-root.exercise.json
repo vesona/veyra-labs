@@ -17,7 +17,7 @@
     "ssh",
     "sshd"
   ],
-  "ticket": "Security wants root to be unable to log in to serverb over SSH by any method, while student still can. Make the change in a file under /etc/ssh/sshd_config.d on serverb, have the running service use it, and make sure it stays after a restart. student's password on serverb is student.",
+  "ticket": "Security wants root to be unable to log in to serverb over SSH by any method, while student still can with the password. Make the change in a file under /etc/ssh/sshd_config.d on serverb, have the running service use it, and make sure it stays after a restart. student's password on serverb is student.",
   "operations": [
     {
       "op": "rhcsa_tools_plain"
@@ -32,7 +32,7 @@
     {
       "id": "student",
       "type": "rhcsa_tools_student_ssh",
-      "label": "student can still log in", "ifNotMet": "`ssh student@serverb` should still work. `sudo sshd -t` on serverb finds mistakes in the files.",
+      "label": "student can still log in with the password", "ifNotMet": "`ssh student@serverb` should still work. `sudo sshd -t` on serverb finds mistakes in the files.",
       "collateral": true
     }
   ],
@@ -44,13 +44,13 @@
     "The work is on serverb, so log in there first. Do not stop the SSH service.",
     "The setting is PermitRootLogin, and sshd must be told to read its configuration again.",
     "For each setting sshd keeps the first value it reads, so a low number at the start of the file name helps. `sshd -t` tests, `sshd -T` shows what is in effect.",
-    "ssh student@serverb ; echo \"PermitRootLogin no\" | sudo tee /etc/ssh/sshd_config.d/01-no-root.conf ; sudo sshd -t ; sudo systemctl reload sshd"
+    "First ssh student@serverb. Then, on serverb: echo \"PermitRootLogin no\" | sudo tee /etc/ssh/sshd_config.d/01-no-root.conf ; sudo sshd -t ; sudo systemctl reload sshd"
   ],
-  "rootCause": "By default root may log in with a key; only PermitRootLogin no closes that too.",
+  "rootCause": "By default root may log in with a key. `PermitRootLogin no` closes that too.",
   "takeaways": [
-    "Run `sshd -t` before reloading.",
+    "Run `sudo sshd -t` before reloading.",
     "Keep your session open until a new login has been tested.",
-    "Prove it: how do you know it holds after a restart of the service? `sshd -t`, `sshd -T` piped to `grep permitrootlogin`, then try to log in as root and as student."
+    "Prove it: how do you know it holds after a restart of the service? `sudo sshd -t`, `sudo sshd -T` piped to `grep permitrootlogin`, then try to log in as root and as student."
   ],
   "cause": "The SSH server still allowed root to log in with a key",
   "causeOthers": [

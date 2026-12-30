@@ -31,7 +31,7 @@
   "checks": [
     {
       "id": "v4",
-      "type": "rhcsa_network_address",
+      "type": "rhcsa_network_only_address",
       "label": "IPv4 address 192.168.50.{host}/24", "ifNotMet": "`nmcli connection show` with the profile name lists its settings, and `ip -br addr` shows what the card has now. A change to a profile takes effect with `nmcli connection up`.",
       "args": {
         "device": "enp2s0",

@@ -9,6 +9,39 @@
       "fails": [
         "others"
       ]
+    },
+    {
+      "name": "a zone for the source without ssh",
+      "run": [
+        "sudo firewall-cmd --permanent --new-zone=reports",
+        "sudo firewall-cmd --permanent --zone=reports --add-source=172.25.250.11",
+        "sudo firewall-cmd --permanent --zone=reports --add-service=http",
+        "sudo firewall-cmd --reload"
+      ],
+      "fails": [
+        "ssh"
+      ]
+    },
+    {
+      "name": "serverb trusted with everything",
+      "run": [
+        "sudo firewall-cmd --permanent --zone=trusted --add-source=172.25.250.11",
+        "sudo firewall-cmd --reload"
+      ],
+      "fails": [
+        "narrow"
+      ]
+    },
+    {
+      "name": "open, and refused for the other IPv4 addresses only",
+      "run": [
+        "sudo firewall-cmd --permanent --add-service=http",
+        "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source NOT address=172.25.250.11 service name=http reject'",
+        "sudo firewall-cmd --reload"
+      ],
+      "fails": [
+        "others"
+      ]
     }
   ],
   "fix": [
@@ -17,6 +50,15 @@
       "run": [
         "sudo firewall-cmd --permanent --zone=internal --add-source=172.25.250.11/32",
         "sudo firewall-cmd --permanent --zone=internal --add-service=http",
+        "sudo firewall-cmd --reload"
+      ]
+    },
+    {
+      "name": "a zone made for the source",
+      "run": [
+        "sudo firewall-cmd --permanent --new-zone=reports",
+        "sudo firewall-cmd --permanent --zone=reports --add-source=172.25.250.11",
+        "sudo firewall-cmd --permanent --zone=reports --add-service=http --add-service=ssh",
         "sudo firewall-cmd --reload"
       ]
     }

@@ -28,6 +28,16 @@
         "sudo nmcli connection modify {name} ipv6.addresses fd00:50::{host}/64",
         "sudo nmcli connection up {name}"
       ]
+    },
+    {
+      "name": "a new connection beside the old one",
+      "run": [
+        "sudo nmcli con add con-name both ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{host}/24 ipv6.method manual ipv6.addresses fd00:50::{host}/64 connection.autoconnect-priority 10",
+        "sudo nmcli con up both"
+      ],
+      "fails": [
+        "name"
+      ]
     }
   ]
 }

@@ -22,6 +22,31 @@
       "run": [
         "sudo systemctl disable --now firewalld"
       ]
+    },
+    {
+      "name": "closed for one machine only",
+      "run": [
+        "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=172.25.250.11 port port=8081 protocol=tcp reject'",
+        "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=172.25.250.11 service name=ftp reject'",
+        "sudo firewall-cmd --permanent --add-port={port}/tcp",
+        "sudo firewall-cmd --reload"
+      ],
+      "fails": [
+        "ftp",
+        "old"
+      ]
+    },
+    {
+      "name": "a whole range of ports",
+      "run": [
+        "sudo firewall-cmd --permanent --remove-service=ftp",
+        "sudo firewall-cmd --permanent --remove-port=8081/tcp",
+        "sudo firewall-cmd --permanent --add-port=5000-7999/tcp",
+        "sudo firewall-cmd --reload"
+      ],
+      "fails": [
+        "narrow"
+      ]
     }
   ],
   "fix": [

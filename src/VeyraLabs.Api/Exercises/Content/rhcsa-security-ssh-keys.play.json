@@ -25,6 +25,22 @@
       "fails": [
         "login"
       ]
+    },
+    {
+      "name": "the short name uses another key",
+      "run": [
+        "ssh-keygen -N \"\" -f ~/.ssh/{job}",
+        "ssh-copy-id -i ~/.ssh/{job}.pub student@serverb",
+        "yes",
+        "student",
+        "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519",
+        "ssh-copy-id -i ~/.ssh/id_ed25519.pub student@serverb",
+        "printf 'Host {alias}\\nHostName serverb\\n' > ~/.ssh/config",
+        "chmod 600 ~/.ssh/config"
+      ],
+      "fails": [
+        "login"
+      ]
     }
   ],
   "fix": [

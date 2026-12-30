@@ -71,7 +71,7 @@
       "type": "rhcsa_network_firewall_closed",
       "label": "Other ports are still closed",
       "args": {
-        "port": "3306"
+        "port": "3306,8007,8009,8079,8081,8442,8444"
       },
       "collateral": true,
       "ifNotMet": "More was opened than the ticket asks. `firewall-cmd --get-active-zones` and `--list-all` show the zone in use and what it lets in."
@@ -91,7 +91,7 @@
     "Try the page from the other machine first, so you know what failure looks like.",
     "`firewall-cmd` lists and changes the rules. firewalld keeps two sets: the ones in force and the ones it loads at start.",
     "A rule added without the permanent flag is gone after a restart, and a permanent one is not in force until a reload.",
-    "sudo firewall-cmd --permanent --add-port={port}/tcp; sudo firewall-cmd --permanent --add-service=https; sudo firewall-cmd --reload (one kind of rule in each command)"
+    "One kind of rule in each command: sudo firewall-cmd --permanent --add-port={port}/tcp; sudo firewall-cmd --permanent --add-service=https; sudo firewall-cmd --reload"
   ],
   "rootCause": "The firewall let only SSH and a few services in.",
   "takeaways": [

@@ -1,0 +1,29 @@
+{
+  "fix": [
+    {
+      "name": "only the right to write taken away",
+      "run": [
+        "ssh {user}@serverb",
+        "redhat-lab",
+        "chmod go-w ~/.ssh/authorized_keys",
+        "exit"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "sshd told not to look",
+      "run": [
+        "ssh student@serverb",
+        "yes",
+        "student",
+        "echo 'StrictModes no' | sudo tee /etc/ssh/sshd_config.d/01-modes.conf",
+        "sudo systemctl reload sshd",
+        "exit"
+      ],
+      "fails": [
+        "login"
+      ]
+    }
+  ]
+}

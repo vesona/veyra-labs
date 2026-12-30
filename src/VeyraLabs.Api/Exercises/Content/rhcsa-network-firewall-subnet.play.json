@@ -18,6 +18,36 @@
       "run": [
         "sudo firewall-cmd --add-rich-rule='rule family=ipv4 source address=192.168.50.0/24 port port={port} protocol=tcp accept'"
       ]
+    },
+    {
+      "name": "every port for that network",
+      "run": [
+        "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.50.0/24 accept'",
+        "sudo firewall-cmd --reload"
+      ],
+      "fails": [
+        "narrow"
+      ]
+    },
+    {
+      "name": "a prefix that is too short",
+      "run": [
+        "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.48.0/21 port port={port} protocol=tcp accept'",
+        "sudo firewall-cmd --reload"
+      ],
+      "fails": [
+        "near"
+      ]
+    },
+    {
+      "name": "half of the network",
+      "run": [
+        "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=192.168.50.0/25 port port={port} protocol=tcp accept'",
+        "sudo firewall-cmd --reload"
+      ],
+      "fails": [
+        "inside"
+      ]
     }
   ],
   "fix": [

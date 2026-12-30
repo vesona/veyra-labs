@@ -22,11 +22,6 @@
           "command": "ssh student@serverb",
           "output": "The authenticity of host 'serverb (172.18.0.3)' can't be established.\nED25519 key fingerprint is SHA256:5iaO1NS1E62mOAoHFePVK/3IkoK5WwsD3OczZHQ0NlY.\nThis key is not known by any other names.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? yes\nWarning: Permanently added 'serverb' (ED25519) to the list of known hosts.\nstudent@serverb's password: \n[student@serverb ~]$ hostname\nserverb\n[student@serverb ~]$ exit\nlogout\nConnection to serverb closed.",
           "note": "The prompt names the machine you are on. Look at it before you change anything."
-        },
-        {
-          "command": "ssh student@serverb ls -l report.txt /tmp/docs",
-          "output": "student@serverb's password: \n-rw-r--r--. 1 student student    6 Dec 29 18:30 report.txt\n\n/tmp/docs:\ntotal 4\n-rw-r--r--. 1 student student 2 Dec 29 18:30 a.txt",
-          "note": "With a command at the end, ssh runs it there and comes back."
         }
       ]
     },
@@ -45,6 +40,11 @@
           "command": "scp -r docs student@serverb:/tmp/",
           "output": "student@serverb's password: \na.txt                                                                                                                                                                 100%    2     9.6KB/s   00:00    ",
           "note": "A whole folder, into `/tmp`."
+        },
+        {
+          "command": "ssh student@serverb ls -l report.txt /tmp/docs",
+          "output": "student@serverb's password: \n-rw-r--r--. 1 student student    6 Dec 29 18:30 report.txt\n\n/tmp/docs:\ntotal 4\n-rw-r--r--. 1 student student 2 Dec 29 18:30 a.txt",
+          "note": "With a command at the end, ssh runs it there and comes back."
         }
       ]
     },
@@ -89,7 +89,7 @@
       "title": "The server side",
       "text": [
         "For others to reach a machine, `sshd` must run now and at boot (`sudo systemctl enable --now sshd`) and the firewall must allow the `ssh` service. `PermitRootLogin` decides about root: the default, `prohibit-password`, lets root in with a key but not with a password, and `no` keeps root out in every way.",
-        "Settings are in `/etc/ssh/sshd_config` and files in `/etc/ssh/sshd_config.d`. **The first value read wins**, the opposite of what most people expect, and those files are read in name order near the top. So put your own in a low-numbered file such as `10-local.conf`. Test with `sudo sshd -t`, then `sudo systemctl reload sshd`. `sudo sshd -T` prints what is really in force. A different port also needs a firewall rule and an SELinux port label.",
+        "Settings are in `/etc/ssh/sshd_config` and files in `/etc/ssh/sshd_config.d`. **The first value read wins**, the opposite of what most people expect, and those files are read in name order near the top. So put your own in a low-numbered file such as `10-local.conf`. Test with `sudo sshd -t`, then `sudo systemctl reload sshd`. Keep your session open and try a new sign-in before you close it. `sudo sshd -T` prints what is really in force. A different port also needs a firewall rule and an SELinux port label.",
         "`Port` sets where `sshd` listens. Port 22 is only the default, so a lone `Port 2200` line moves the service away from 22. To listen on both, write a `Port` line for each. `sudo sshd -T | grep ^port` shows the result before you reload."
       ],
       "walk": [
@@ -163,5 +163,8 @@
       "why": "For sshd the first value read wins."
     }
   ],
-  "practice": ["rhcsa-security-ssh-copy", "rhcsa-security-ssh-root"]
+  "practice": [
+    "rhcsa-security-ssh-copy",
+    "rhcsa-security-ssh-root"
+  ]
 }

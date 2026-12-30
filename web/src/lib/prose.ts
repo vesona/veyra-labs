@@ -6,7 +6,7 @@
 /** Bold words that stress a point. Any other short bold word is a term, and names the row it is explained in. */
 const STRESS = new Set(`a after also and any before both broken either every first for from how into is last least long most must never new no not now off old on
 once one only or other others own repeatedly same some that the then until way what when who why without your all contains costs deny keeps link reads sends
-first last changed default adds joins listens moved offers replaces requests see set signs skips use wait write writes miss drops conflict depend direct
+first last changed default adds joins listens moved copied offers replaces requests see set signs skips use wait write writes miss drops conflict depend direct
 2 3 4 5 8 0 1`.split(/\s+/))
 const isTerm = (bold: string) => bold.length > 2 && bold.length <= 30 && !/[.:?`/(]|^\d+$/.test(bold) && !/^(no|your|every|that|for|locks|keeps|empties|remember|get|how|what|writes) /i.test(bold) && !/ (is|are|you) /.test(bold) && !STRESS.has(bold.toLowerCase())
 

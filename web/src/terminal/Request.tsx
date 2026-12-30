@@ -1,6 +1,7 @@
 /** The left side of a job with a terminal: the request, what a check found and the hints. */
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { Task } from '../components/Prose'
 import Sheet from '../components/Sheet'
 import { Block, Button, cn, KeepOptions } from '../components/ui'
 import type { PortState } from '../components/Ports'
@@ -25,7 +26,7 @@ export default function Request({ ticket, hints, lesson, reading, port, how, tas
         <Button variant="ghost" onClick={again}>Start again</Button>
       </div>}>
         <p className="label mb-2 text-accent">The request</p>
-        <div className="reading flex flex-col gap-3">{ticket.map((line) => <p key={line}><KeepOptions text={line} /></p>)}</div>
+        <div className="flex flex-col gap-3">{ticket.map((line) => <Task key={line} text={line} />)}</div>
         <p className="mt-4 text-sm text-muted">{lesson && <>New to this? <Link to={`/learn/${lesson}`} className="link">Read the lesson</Link> first. It stays open to you while you work.</>}{reading && <>Worth reading with man: {reading.join(', ')}.</>}</p>
       </Sheet>
       {how && (

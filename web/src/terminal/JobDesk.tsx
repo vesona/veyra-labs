@@ -8,7 +8,8 @@ import './desk.css'
 
 export const JobDesk = ({ request, children }: { request: ReactNode; children: ReactNode }) => (
   <div className="grid items-start gap-x-8 gap-y-8 lg:grid-cols-[21rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]">
-    <div className="flex min-w-0 flex-col gap-8">{request}</div>
+    {/* On a tall window the request comes down to the height of the eyes. */}
+    <div className="flex min-w-0 flex-col gap-8 lg:pt-[clamp(0rem,calc(50vh-34rem),12rem)]">{request}</div>
     <div className="flex min-w-0 flex-col gap-8">{children}</div>
   </div>
 )

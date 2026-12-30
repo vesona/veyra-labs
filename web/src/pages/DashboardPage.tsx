@@ -1,3 +1,4 @@
+import { Task } from '../components/Prose'
 import { RotateCcw } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -96,7 +97,7 @@ export default function DashboardPage() {
           {exercise && <span className="flex flex-wrap items-center gap-x-4 text-sm text-muted"><span>{exercise.category}</span><Difficulty level={exercise.difficulty} />{!active && <NeedsLabel needs={exercise.needs} />}</span>}
         </p>
         <h2 id="next-title" className="mt-2 font-serif text-3xl leading-tight font-semibold">{next.title}</h2>
-        {ticket && <p className="reading mt-3">{ticket}</p>}
+        {ticket && <Task text={ticket} className="mt-3" />}
         {active?.hypothesis && <p className="reading mt-3"><span className="font-semibold">You suspected:</span> {active.hypothesis}</p>}
         <p className="mt-3 text-muted">{why}</p>
       </Sheet>

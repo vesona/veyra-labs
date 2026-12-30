@@ -4,7 +4,7 @@ import CopyButton from './CopyButton'
 import { useAiReady } from '../lib/models'
 import ModelPicker, { ModelNeeded } from './ModelPicker'
 import { post, reach, words, type Attempt, type Review } from '../lib/api'
-import { Alert, Button, cn } from './ui'
+import { Alert, Button, cn, Unbroken } from './ui'
 import { AiWaiting } from './Working'
 
 /** The model's view of the written explanation. The machine checks above stay authoritative. */
@@ -73,7 +73,7 @@ const CodeBlock = ({ code }: { code: string }) => (
 // Models often answer in Markdown. Only code and bold are styled; everything else stays as written, never as HTML.
 export const formatted = (text: string): React.ReactNode[] => text.split(/(```[\s\S]*?```|`[^`\n]+`|\*\*[^*\n]+\*\*)/).map((part, i) =>
   part.startsWith('```') && part.length >= 6 ? <CodeBlock key={i} code={part.replace(/^```\w*\n?|\n?```$/g, '')} />
-    : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? <code key={i} className="bg-sunk px-1">{part.slice(1, -1)}</code>
+    : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? <code key={i} className="bg-sunk px-1"><Unbroken text={part.slice(1, -1)} /></code>
     : part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <b key={i}>{formatted(part.slice(2, -2))}</b> : part)
 
 /** Follow-up questions after submission, streamed as the model writes. */

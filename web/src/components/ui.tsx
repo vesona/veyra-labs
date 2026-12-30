@@ -193,7 +193,7 @@ function Folding({ id, shell, columns, heading, fold, children }: {
 }
 
 /** A command breaks between its words. Only a word too long for a narrow column, such as a path, may break inside. */
-const Unbroken = ({ text }: { text: string }) => <>{text.split(' ').map((word, i) => (
+export const Unbroken = ({ text }: { text: string }) => <>{text.split(' ').map((word, i) => (
   <Fragment key={i}>{i > 0 && ' '}<span className={word.length < 24 ? 'whitespace-nowrap' : 'break-words'}>{word}</span></Fragment>
 ))}</>
 

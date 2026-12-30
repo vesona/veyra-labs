@@ -1388,7 +1388,7 @@
     "solution": [
      "echo {watch} | sudo tee -a /etc/at.allow",
      "sudo systemctl enable --now atd",
-     "sudo -u {watch} at -f /usr/local/bin/gauge-report {once}"
+     "sudo -iu {watch} at -f /usr/local/bin/gauge-report {once}"
     ],
     "lessons": [
      "rhcsa-scheduling"

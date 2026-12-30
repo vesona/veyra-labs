@@ -57,3 +57,6 @@
 ::view-transition-group(sheet) { animation-duration: 340ms; animation-timing-function: var(--move-ease); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
 ::view-transition-old(sheet), ::view-transition-new(sheet) { height: 100%; width: 100%; object-fit: cover; object-position: left top; overflow: clip; }
+/* The old words are gone before the new ones come, so no two texts lie over each other on the way. */
+::view-transition-old(sheet) { animation-duration: 90ms; }
+::view-transition-new(sheet) { animation-duration: 180ms; animation-delay: 90ms; animation-fill-mode: both; }

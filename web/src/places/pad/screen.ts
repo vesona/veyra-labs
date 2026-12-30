@@ -138,6 +138,8 @@ export function move(top: HTMLElement, stepX: number, stepY: number) {
   // Left and right change a slider or a list of choices.
   if (stepX && current instanceof HTMLInputElement && current.type === 'range') return slide(current, stepX)
   if (stepX && current instanceof HTMLSelectElement) return choose(current, stepX)
+  // Something that moves sideways itself, such as the phone by its grip.
+  if (stepX && current?.hasAttribute('data-pad-slides')) return void current.dispatchEvent(new KeyboardEvent('keydown', { key: stepX < 0 ? 'ArrowLeft' : 'ArrowRight', bubbles: true, cancelable: true }))
 
   // A label around a box or slider is not a second stop.
   const all = [...top.querySelectorAll<HTMLElement>(PRESSABLE)].filter((element) => canBeSeen(element) && !element.matches('label:has(input, select)'))

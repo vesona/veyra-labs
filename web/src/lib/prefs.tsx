@@ -146,6 +146,8 @@ export type Prefs = {
   aimOutline: boolean
   roomVolume: number
   callVolume: number
+  /** Where the work phone stands along the bottom: 0 left, 100 right. */
+  phoneAt: number
   incidentPace: 'calm' | 'normal' | 'fast'
   jobEnds?: boolean
   pauseHidden: boolean

@@ -1,7 +1,8 @@
-import { MessageSquare, Music, PhoneCall, Server, Settings, Smartphone, Ticket, Map as MapIcon } from 'lucide-react'
+import { GripHorizontal, MessageSquare, Music, PhoneCall, Server, Settings, Smartphone, Ticket, Map as MapIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../components/ui'
 import { keyName } from './feel'
+import { usePhonePlace } from './usePhonePlace'
 import '../night/hud.css'
 import '../night/phone.css'
 
@@ -43,6 +44,7 @@ export default function PhoneShell({ up, title, pages, unread, app, setApp, put,
   alert?: boolean; still?: boolean; className?: string
 }) {
   const body = useRef<HTMLDivElement>(null)
+  const { phone, move, grip } = usePhonePlace()
   const apps = tabs.filter((t) => pages[t.id] !== undefined)
   const at = Math.max(0, apps.findIndex((a) => a.id === app))
   // The keys go to the phone while it is up, not to the room behind it.
@@ -56,6 +58,11 @@ export default function PhoneShell({ up, title, pages, unread, app, setApp, put,
     if (e.target instanceof Element && e.target.closest('input:not([type=range], [type=checkbox]), textarea, select, [contenteditable=true], .xterm')) return
     localStorage.setItem('veyralabs.night.phone', 'used')
     setLearned(true)
+    // With Shift the arrows carry the phone itself along the bottom.
+    if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault()
+      return move(e.key === 'ArrowLeft' ? -1 : 1)
+    }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       // In a field or on a slider these two belong to it.
       if (e.target instanceof HTMLInputElement) return
@@ -76,11 +83,14 @@ export default function PhoneShell({ up, title, pages, unread, app, setApp, put,
   }, [])
 
   return (
-    <section role="dialog" aria-label="Work phone" inert={!up} className={cn('night-hud phone', up && 'phone-up', alert && 'phone-alert', still && 'phone-still', className)}>
+    <section ref={phone} role="dialog" aria-label="Work phone" inert={!up} className={cn('night-hud phone', up && 'phone-up', alert && 'phone-alert', still && 'phone-still', className)}>
       <div className="phone-glass">
-        <header className="hud-small flex items-center justify-between px-3.5 pt-2.5 pb-1.5 whitespace-nowrap text-muted">
+        <header className="phone-top hud-small">
           <span className="font-semibold text-accent">{title}</span>
-          <button type="button" onClick={put.away} className="flex cursor-pointer items-center gap-1.5 hover:text-ink">Put away <kbd>{put.key}</kbd></button>
+          <button type="button" {...grip} data-pad-slides aria-label="Move the phone. Left and right arrows move it, End puts it back." title="Drag to move. Double-click puts it back. Shift and the arrows also move it." className="phone-grip">
+            <GripHorizontal size={20} aria-hidden />
+          </button>
+          <button type="button" onClick={put.away} className="flex cursor-pointer items-center justify-self-end gap-1.5 hover:text-ink">Put away <kbd>{put.key}</kbd></button>
         </header>
         <div ref={body} data-phone-body tabIndex={-1} className="relative min-h-0 flex-1 overflow-hidden outline-none">
           {apps.map((a, i) => (
@@ -89,10 +99,10 @@ export default function PhoneShell({ up, title, pages, unread, app, setApp, put,
             </div>
           ))}
         </div>
-        <nav aria-label="Phone apps" className="phone-dock relative flex px-2 py-2">
-          <span aria-hidden className="phone-marker" style={{ width: `calc((100% - 1rem) / ${apps.length})`, transform: `translateX(${at * 100}%)` }} />
+        <nav aria-label="Phone apps" className="phone-dock relative flex p-1.5">
+          <span aria-hidden className="phone-marker" style={{ width: `calc((100% - 0.75rem) / ${apps.length})`, transform: `translateX(${at * 100}%)` }} />
           {apps.map((a, i) => (
-            <button key={a.id} type="button" aria-current={i === at} onClick={() => setApp(a.id)} className={cn('relative flex flex-1 cursor-pointer flex-col items-center gap-0.5 py-1 text-[0.6875rem]', i === at ? 'text-ink' : 'text-muted hover:text-ink')}>
+            <button key={a.id} type="button" aria-current={i === at} onClick={() => setApp(a.id)} className={cn('relative flex flex-1 cursor-pointer flex-col items-center gap-0.5 py-1.5 text-[0.6875rem]', i === at ? 'text-ink' : 'text-muted hover:text-ink')}>
               <a.icon size={17} aria-hidden /> {a.name}
               {a.id === 'messages' && unread && <span aria-label="new" className="absolute top-0 right-3 h-2 w-2 rounded-full bg-warn" />}
             </button>

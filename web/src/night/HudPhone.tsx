@@ -6,6 +6,8 @@ import type { SoundChoice } from './sound'
 import HudReading from './HudReading'
 import type { Server } from './useServer'
 import { useTicket } from './useTicket'
+import PhoneBar from '../places/PhoneBar'
+import { Inbox, type Message } from '../places/Inbox'
 import PhoneShell, { PhoneButton, type PhoneTab } from '../places/PhoneShell'
 import { keyName, keyOf, padUse } from '../places/feel'
 
@@ -27,6 +29,7 @@ export default function HudPhone({ up, setUp, still, servers, current, onPick, s
   const on = choice.music
   const level = (n: number) => choose({ ...choice, musicVolume: Math.round(Math.min(1, Math.max(0, n)) * 100) / 100 })
   const messages = servers.filter((s) => s.ticket)
+  const tickets: Message[] = messages.map((s) => ({ from: s.name, text: s.ticket!, replies: [{ text: 'Open the ticket', pick: () => { onPick(s.name); setApp('ticket') } }] }))
 
   // A message not yet looked at makes the little phone pulse.
   const [read, setRead] = useState('')
@@ -89,10 +92,13 @@ export default function HudPhone({ up, setUp, still, servers, current, onPick, s
   const pages: Partial<Record<PhoneTab, ReactNode>> = {
     ticket: (
       <>
+        <PhoneBar title="Ticket" />
+        <div className="phone-block">
         <p className="hud-small flex items-center gap-2 text-muted">{mark(current)} <span className="font-mono font-semibold text-ink">{name}</span> <span key={String(healthy)} className="phone-changed">{healthy ? real.well : real.trouble}</span></p>
-        <h2 className="hud-title">{attempt?.title ?? `${capital(real.thing)} on ${name}`}</h2>
+        <h3 className="hud-title">{attempt?.title ?? `${capital(real.thing)} on ${name}`}</h3>
         {current.ticket && <p className="font-semibold text-warn">{current.ticket}</p>}
         <p className="leading-relaxed">{attempt?.ticket ?? `Use the ${name} rack to open its terminal and read the ticket.`}</p>
+        </div>
         <HudReading server={current} live={up && app === 'ticket'} />
         {hints.length > 0 && (
           <ol aria-label="Hints" className="flex flex-col gap-2">
@@ -101,7 +107,7 @@ export default function HudPhone({ up, setUp, still, servers, current, onPick, s
         )}
         <p role="status" className={note ? 'phone-changed font-semibold' : 'sr-only'}>{note}</p>
         {attempt?.status === 'active' && (
-          <div className="sticky bottom-0 mt-auto flex gap-2 [&>button]:flex-1 [&>button]:whitespace-nowrap">
+          <div className="phone-actions [&>button]:whitespace-nowrap">
             {left > 0 && <button type="button" onClick={() => void hint()} className="phone-button">Hint <span key={hints.length} className="phone-changed">{hints.length + 1}</span> of {attempt.hintCount} <kbd>{keyName('h')}</kbd></button>}
             <button type="button" onClick={() => void check()} className="phone-button phone-primary">Check my fix <kbd>{keyName('c')}</kbd></button>
           </div>
@@ -110,7 +116,7 @@ export default function HudPhone({ up, setUp, still, servers, current, onPick, s
     ),
     servers: (
       <>
-        <h2 className="hud-title">Servers</h2>
+        <PhoneBar title="Servers" />
         {servers.map((s, i) => (
           <button key={s.name} type="button" aria-pressed={s.name === name} onClick={() => { onPick(s.name); setApp('ticket') }} className="phone-button">
             {mark(s)}
@@ -123,13 +129,13 @@ export default function HudPhone({ up, setUp, still, servers, current, onPick, s
     ),
     map: (
       <>
-        <h2 className="hud-title">Map</h2>
+        <PhoneBar title="Map" />
         {up && app === 'map' ? <div className="phone-map">{map}</div> : null}
       </>
     ),
     music: (
       <>
-        <h2 className="hud-title">Music</h2>
+        <PhoneBar title="Music" />
         <div aria-hidden className={cn('phone-wave', on && up && 'phone-playing')}>
           {Array.from({ length: 36 }, (_, i) => <span key={i} data-played={on && i / 36 < done} style={{ animationDelay: `${-((i * 7) % 11) * 0.13}s`, height: `${30 + ((i * 37) % 70)}%` }} />)}
         </div>
@@ -146,22 +152,12 @@ export default function HudPhone({ up, setUp, still, servers, current, onPick, s
     ),
     settings: (
       <>
-        <h2 className="hud-title">Settings</h2>
+        <PhoneBar title="Settings" />
         {up && app === 'settings' ? <div className="flex flex-col items-stretch gap-3">{settings}</div> : null}
       </>
     ),
-    messages: (
-      <>
-        <h2 className="hud-title">Messages</h2>
-        {messages.length === 0 && <p className="text-muted">No new messages. A quiet night so far.</p>}
-        {messages.map((s) => (
-          <button key={s.ticket} type="button" onClick={() => { onPick(s.name); setApp('ticket') }} className="phone-card phone-in cursor-pointer text-left">
-            <span className="hud-small flex items-center gap-2 text-muted">{mark(s)} <span className="font-mono">{s.name}</span></span>
-            <span className="block">{s.ticket}</span>
-          </button>
-        ))}
-      </>
-    ),
+    // The same conversations screen as in every other place, with the lab partner in it.
+    messages: <Inbox messages={tickets} attemptId={current.attempt?.id} shown={up && app === 'messages'} />,
   }
 
   return (

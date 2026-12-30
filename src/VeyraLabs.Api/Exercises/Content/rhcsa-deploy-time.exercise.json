@@ -43,7 +43,7 @@
       "type": "rhcsa_system_chrony",
       "label": "The time service starts at boot and uses only {server}", "ifNotMet": "`chronyc sources` lists every server in use. `grep -v '^#' /etc/chrony.conf` shows the active lines: a server or pool line that stays still counts, and sourcedir can add more. The service reads the file when it restarts, and `systemctl is-enabled chronyd` shows whether it starts at boot.",
       "args": {
-        "server": "{server}"
+        "server": "{server}", "dhcp": "no"
       }
     },
     {

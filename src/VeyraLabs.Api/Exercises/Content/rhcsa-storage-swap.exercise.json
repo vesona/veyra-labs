@@ -70,6 +70,7 @@
     "sudo parted -s /dev/{disk} mklabel gpt mkpart swap linux-swap 1MiB {end}MiB",
     "sudo mkswap /dev/{disk}1",
     "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{disk}1) none swap defaults 0 0\" | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
     "sudo swapon -a"
   ]
 }

@@ -119,6 +119,7 @@
     "sudo lvcreate -L {mib}M -n {lv} vg0",
     "sudo mkswap /dev/vg0/{lv}",
     "echo '/dev/vg0/{lv} none swap defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
     "sudo swapon -a"
   ]
 }

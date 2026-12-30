@@ -93,6 +93,7 @@
     "sudo mkfs.ext4 /dev/{group}/{volume}",
     "sudo mkdir -p /srv/{folder}",
     "echo '/dev/{group}/{volume} /srv/{folder} ext4 defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
     "sudo mount -a"
   ]
 }

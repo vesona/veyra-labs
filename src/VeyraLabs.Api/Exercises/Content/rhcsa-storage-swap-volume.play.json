@@ -10,6 +10,18 @@
         "sudo mkswap /dev/vg0/{lv}",
         "sudo swapon /dev/vg0/{lv}"
       ]
+    },
+    {
+      "name": "the old swap switched off for good",
+      "fails": [
+        "old"
+      ],
+      "run": [
+        "sudo lvcreate -L {mib}M -n {lv} vg0",
+        "sudo mkswap /dev/vg0/{lv}",
+        "sudo sed -i \"/ swap /d\" /etc/fstab",
+        "echo \"/dev/vg0/{lv} none swap defaults 0 0\" | sudo tee -a /etc/fstab"
+      ]
     }
   ],
   "fix": [

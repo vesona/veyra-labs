@@ -72,7 +72,7 @@
       "title": "Removing, in order",
       "text": [
         "Unmount the filesystem and remove its fstab line. Then `lvremove /dev/vg/lv`, `vgremove vg` and `pvremove device`. Removing a volume destroys its data, so LVM asks first. It refuses a volume with a mounted filesystem.",
-        "If `lvcreate` says an old filesystem signature was found and asks to wipe it, the space held data before. Answer `y` only if you meant to reuse it."
+        "If `lvcreate` says an old filesystem signature was found and asks to wipe it, the space held data before. `y` wipes the signature and makes the volume. `n` makes no volume. Answer `y` only if the old data is not needed."
       ],
       "walk": [
         {
@@ -83,7 +83,7 @@
         {
           "command": "sudo umount /srv/logs\nsudo lvremove /dev/lessonvg/logs",
           "output": "Do you really want to remove active logical volume lessonvg/logs? [y/n]: y\n  Logical volume \"logs\" successfully removed.",
-          "note": "-y answers for you, so read the name before using it. Between these examples `logs` was given a filesystem and mounted at `/srv/logs`."
+          "note": "-y answers for you, so read the name before using it. Before these examples `logs` was given a filesystem and mounted at `/srv/logs`."
         }
       ]
     }

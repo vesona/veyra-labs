@@ -3,7 +3,7 @@
     {
       "name": "info writes the file itself",
       "run": [
-        "info -o {program}-info.txt {program}",
+        "info --subnodes -o {program}-info.txt {program}",
         "echo {first} > option.txt"
       ]
     },

@@ -12,6 +12,18 @@
         "sudo pvremove /dev/vdc1",
         "sudo parted -s /dev/vdc rm 1"
       ]
+    },
+    {
+      "name": "only the partition deleted",
+      "fails": [
+        "pv"
+      ],
+      "run": [
+        "sudo umount /{where}",
+        "sudo sed -i \"/{where}/d\" /etc/fstab",
+        "sudo vgchange -an {gone}",
+        "sudo parted -s /dev/vdc rm 1"
+      ]
     }
   ],
   "fix": [

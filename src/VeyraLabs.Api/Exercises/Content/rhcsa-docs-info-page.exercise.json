@@ -17,10 +17,10 @@
   ],
   "ticket": "A colleague works on a server without info and needs the info page of {program}. Save the info page of {program}, not its man page, in the file /home/student/{program}-info.txt. Then read it and find the option that {does}. Save only that option, written as you would type it, in /home/student/option.txt.",
   "variables": {
-    "program|does|options|first|long": [
-      "ls|sorts the list by file size, the largest first|-S,--sort=size|-S|--sort=size",
-      "df|lists inodes in place of blocks|-i,--inodes|-i|--inodes",
-      "du|shows only one total for each folder you name|-s,--summarize|-s|--summarize"
+    "program|does|options|first|long|has|word": [
+      "ls|sorts the list by file size, the largest first|-S,--sort=size|-S|--sort=size|largest+first|largest",
+      "df|lists inodes in place of blocks|-i,--inodes|-i|--inodes|--inodes|inodes",
+      "du|shows only one total for each folder you name|-s,--summarize|-s|--summarize|--summarize|only a total"
     ]
   },
   "operations": [
@@ -36,10 +36,10 @@
       "id": "page",
       "type": "rhcsa_cover_info_page",
       "label": "The info page of {program} is in `{program}-info.txt`",
-      "ifNotMet": "The first line of an info page names its file and its node. A man page starts with the name of the command in capitals. Both programs can write into a file with `>`.",
+      "ifNotMet": "The first line of an info page names its file and its node. A man page starts with the name of the command in capitals. Both programs can write into a file with `>`. The option you look for must be in the file: `info -o` alone saves only the first part of a long page.",
       "args": {
         "path": "/home/student/{program}-info.txt",
-        "name": "{program}"
+        "name": "{program}", "has": "{has}"
       }
     },
     {
@@ -60,8 +60,8 @@
   "hints": [
     "Some programs have a second, longer manual next to the man page. Another command opens it.",
     "`info {program}` opens the page. On the screen you move with Space and the arrow keys, search with / and leave with q.",
-    "When the output of `info` goes into a file, it writes the page as plain text. `grep -i` finds a word in that file.",
-    "info {program} > ~/{program}-info.txt ; grep -n -i WORD ~/{program}-info.txt ; echo OPTION > ~/option.txt"
+    "When the output of `info` goes into a file, it writes the page as plain text. `grep -i -B2` finds a word in that file and also shows the two lines above it, where the option stands.",
+    "info {program} > ~/{program}-info.txt ; grep -n -i -B2 WORD ~/{program}-info.txt ; echo OPTION > ~/option.txt"
   ],
   "rootCause": "Nothing was broken: the answer was in the documentation.",
   "takeaways": [
@@ -72,7 +72,7 @@
   "cause": "The answer was in the info pages",
   "solution": [
     "info {program} > ~/{program}-info.txt",
-    "grep -n -e '-' ~/{program}-info.txt | head",
+    "grep -n -i -B2 '{word}' ~/{program}-info.txt",
     "echo {first} > ~/option.txt"
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "fix": [
+    {
+      "name": "sized in extents, mounted by UUID",
+      "run": [
+        "sudo pvcreate /dev/{disk}",
+        "sudo vgcreate {group} /dev/{disk}",
+        "sudo lvcreate -n {volume} -l $(({mib} / 4)) {group}",
+        "sudo mkfs -t ext4 /dev/{group}/{volume}",
+        "sudo mkdir -p /srv/{folder}",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{group}/{volume}) /srv/{folder} ext4 defaults 0 2\" | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount /srv/{folder}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "mounted by hand only",
+      "fails": [
+        "mounted"
+      ],
+      "run": [
+        "sudo vgcreate {group} /dev/{disk}",
+        "sudo lvcreate -n {volume} -L {mib}M {group}",
+        "sudo mkfs.ext4 /dev/{group}/{volume}",
+        "sudo mkdir -p /srv/{folder}",
+        "sudo mount /dev/{group}/{volume} /srv/{folder}"
+      ]
+    }
+  ]
+}

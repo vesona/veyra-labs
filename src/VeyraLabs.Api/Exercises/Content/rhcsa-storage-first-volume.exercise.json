@@ -93,6 +93,7 @@
     "sudo mkfs.xfs /dev/{group}/{volume}",
     "sudo mkdir /mnt/{volume}",
     "echo '/dev/{group}/{volume} /mnt/{volume} xfs defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
     "sudo mount -a"
   ]
 }

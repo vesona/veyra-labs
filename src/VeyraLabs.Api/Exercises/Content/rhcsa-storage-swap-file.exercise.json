@@ -37,11 +37,12 @@
     {
       "id": "swap",
       "type": "rhcsa_storage_swap",
-      "label": "{mib} MiB of new swap is in use after a restart",
+      "label": "/{file} is in use as {mib} MiB of swap after a restart",
       "ifNotMet": "`swapon --show` lists the swap in use. If it is there now but not after a restart, look at `/etc/fstab`.",
       "args": {
         "min": "{min}",
-        "max": "{max}"
+        "max": "{max}",
+        "path": "/{file}"
       }
     },
     {

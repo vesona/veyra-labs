@@ -141,6 +141,7 @@
   "solution": [
     "sudo umount /{old}",
     "sudo sed -i '/vg0-{old} /d' /etc/fstab",
+    "sudo systemctl daemon-reload",
     "sudo lvremove -y vg0/{old}",
     "sudo lvextend -r -L {mib}M vg0/data"
   ]

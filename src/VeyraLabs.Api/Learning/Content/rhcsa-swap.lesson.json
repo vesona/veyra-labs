@@ -66,7 +66,7 @@
     {
       "title": "Surviving a reboot",
       "text": [
-        "Add a line to `/etc/fstab`. The mount point is `none` and the type is `swap`. Use `UUID=` for a partition, the path for a file, and `/dev/vgname/lvname` or the UUID for a logical volume. Then test: `sudo swapoff -a` turns all swap off and `sudo swapon -a` turns on everything in fstab. What `swapon --show` lists afterwards is what you will get after a reboot."
+        "Add a line to `/etc/fstab`. The mount point is `none` and the type is `swap`. Use `UUID=` for a partition, the path for a file, and `/dev/vgname/lvname` or the UUID for a logical volume. Run `sudo systemctl daemon-reload`, so that systemd knows the new line. Then test: `sudo swapoff -a` turns all swap off and `sudo swapon -a` turns on everything in fstab. What `swapon --show` lists afterwards is what you will get after a reboot."
       ],
       "walk": [
         {
@@ -84,8 +84,8 @@
     {
       "title": "Priority and removal",
       "text": [
-        "**Priority** decides which swap is used first: a higher number wins. Set it with `swapon -p 5` or with `pri=5` in the options field of fstab. To remove swap, run `swapoff`, delete the fstab line, then delete the partition, volume or file. If `cat /proc/cmdline` shows `resume=` naming that swap, remove it too, with `sudo grubby --update-kernel=ALL --remove-args=\"resume=UUID=...\"`.",
-        "Before you remove swap, look in `cat /proc/cmdline`. If `resume=` names it, remove that option with `sudo grubby --update-kernel=ALL --remove-args=\"resume=UUID=...\"`, or the next boot may wait for a device that is gone."
+        "**Priority** decides which swap is used first: a higher number wins. Set it with `swapon -p 5` or with `pri=5` in the options field of fstab.",
+        "To remove swap, run `swapoff`, delete its fstab line and run `sudo systemctl daemon-reload`. Then look in `cat /proc/cmdline`: `resume=` may name this swap, and for a volume `rd.lvm.lv=` may too. Take those options out, or the next start waits for a device that is gone. For the volume swap in the group rl: `sudo grubby --update-kernel=ALL --remove-args=\"resume rd.lvm.lv=rl/swap\"`. Last, delete the partition, volume or file."
       ]
     }
   ],

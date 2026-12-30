@@ -349,7 +349,7 @@ e tar moves to that folder before it unpacks. The folder must exist. Without -C 
 - tar -cf backup.tar.gz
 - tar -rf backup.tar.gz
 h Think of a table of contents.
-e t lists, x unpacks, c creates and r appends. With c and a file name behind it, the archive you wanted to read would be overwritten.
+e t lists, x unpacks, c creates and r appends. With c and files named after it, the archive you wanted to read would be overwritten.
 = rocky-ex-tar-leading-slash 3
 ? You packed /etc/hosts with tar and unpack the archive in /tmp. Where does the file land?
 + In /tmp/etc/hosts
@@ -874,7 +874,7 @@ h You need the log of one unit.
 e journalctl -u shows what the service wrote. systemctl status NAME shows the last few lines too. systemctl cat shows the unit file.
 # processes
 = rocky-ex-pgrep 1
-? Which command prints the IDs of processes named sshd, with their names?
+? Which command prints the IDs and names of the processes with sshd in their name?
 + pgrep -l sshd
 - pkill -l sshd
 - ps -u sshd
@@ -1694,7 +1694,7 @@ e vgs shows free room in the column VFree. After vgextend the same lvextend work
 - lsblk --swap
 - mkswap -l
 h Ask the command that turns swap on.
-e swapon --show (or plain swapon -s) lists active swap. free shows only the total.
+e swapon --show lists active swap. The older swapon -s does too. free shows only the total.
 = rocky-ex-mkswap 1
 ? Which command prepares a partition for use as swap?
 + mkswap

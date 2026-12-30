@@ -23,5 +23,19 @@
         "sudo lvcreate -n {volume} -L 600M {group}"
       ]
     }
+  ],
+  "fix": [
+    {
+      "name": "step by step, the UUID from lsblk",
+      "run": [
+        "sudo pvcreate /dev/{disk}",
+        "sudo vgcreate --physicalextentsize {pe}M {group} /dev/{disk}",
+        "sudo lvcreate --extents {count} --name {volume} {group}",
+        "sudo mkfs.xfs /dev/{group}/{volume}",
+        "sudo mkdir -p /mnt/{volume}",
+        "echo \"UUID=$(sudo lsblk -no UUID /dev/{group}/{volume}) /mnt/{volume} xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo mount -a"
+      ]
+    }
   ]
 }

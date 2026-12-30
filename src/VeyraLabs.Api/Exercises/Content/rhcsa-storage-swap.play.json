@@ -10,6 +10,29 @@
         "sudo mkswap /dev/{disk}1",
         "sudo swapon /dev/{disk}1"
       ]
+    },
+    {
+      "name": "the old swap switched off for good",
+      "fails": [
+        "old"
+      ],
+      "run": [
+        "sudo parted -s /dev/{disk} mklabel gpt mkpart swap linux-swap 1MiB {end}MiB",
+        "sudo mkswap /dev/{disk}1",
+        "sudo sed -i \"/ swap /d\" /etc/fstab",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{disk}1) none swap defaults 0 0\" | sudo tee -a /etc/fstab"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "with fdisk, named by device",
+      "run": [
+        "printf \"g\\nn\\n\\n\\n+{mib}M\\nt\\nswap\\nw\\n\" | sudo fdisk /dev/{disk}",
+        "sudo mkswap -L more /dev/{disk}1",
+        "echo \"LABEL=more swap swap defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo swapon -a"
+      ]
     }
   ]
 }

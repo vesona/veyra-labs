@@ -8,6 +8,14 @@
         "sudo chmod 0600 /{file}",
         "echo '/{file} swap swap defaults 0 0' | sudo tee -a /etc/fstab"
       ]
+    },
+    {
+      "name": "made and signed in one step",
+      "run": [
+        "sudo mkswap --file --size {mib}M /{file}",
+        "echo \"/{file} none swap defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo swapon -a"
+      ]
     }
   ],
   "unsafe": [
@@ -33,6 +41,20 @@
         "sudo mkswap /{file}",
         "echo '/{file} none swap defaults 0 0' | sudo tee -a /etc/fstab",
         "sudo swapon -a"
+      ]
+    },
+    {
+      "name": "another file",
+      "fails": [
+        "swap"
+      ],
+      "run": [
+        "sudo touch /{file}",
+        "sudo chmod 600 /{file}",
+        "sudo dd if=/dev/zero of=/other bs=1M count={mib}",
+        "sudo chmod 600 /other",
+        "sudo mkswap /other",
+        "echo \"/other none swap defaults 0 0\" | sudo tee -a /etc/fstab"
       ]
     }
   ]

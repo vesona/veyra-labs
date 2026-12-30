@@ -53,10 +53,10 @@
     {
       "id": "full",
       "type": "rhcsa_depth_vg_full",
-      "label": "vg0 has no free space left",
-      "ifNotMet": "`sudo vgs` shows the free space of each group.",
+      "label": "{lv} takes all the space that was free in vg0",
+      "ifNotMet": "`sudo vgs` shows the free space of each group, and `sudo lvs` its volumes. One new volume should take all of it.",
       "args": {
-        "group": "vg0"
+        "group": "vg0", "volumes": "2"
       }
     },
     {
@@ -131,6 +131,7 @@
     "sudo mkfs.ext4 -L {label} /dev/vg0/{lv}",
     "sudo mkdir -p /srv/{lv}",
     "echo 'LABEL={label} /srv/{lv} ext4 defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
     "sudo mount -a"
   ]
 }

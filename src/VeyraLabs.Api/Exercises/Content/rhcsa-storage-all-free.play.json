@@ -23,6 +23,19 @@
         "sudo mkdir -p /srv/{lv}",
         "echo '/dev/vg0/{lv} /srv/{lv} ext4 defaults 0 0' | sudo tee -a /etc/fstab"
       ]
+    },
+    {
+      "name": "two new volumes share the space",
+      "fails": [
+        "full"
+      ],
+      "run": [
+        "sudo lvcreate -L 500M -n {lv} vg0",
+        "sudo lvcreate -l 100%FREE -n spare vg0",
+        "sudo mkfs.ext4 -L {label} /dev/vg0/{lv}",
+        "sudo mkdir -p /srv/{lv}",
+        "echo \"LABEL={label} /srv/{lv} ext4 defaults 0 0\" | sudo tee -a /etc/fstab"
+      ]
     }
   ],
   "fix": [

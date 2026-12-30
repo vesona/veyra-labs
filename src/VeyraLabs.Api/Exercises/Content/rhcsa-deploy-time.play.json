@@ -1,0 +1,49 @@
+{
+  "fix": [
+    {
+      "name": "its own file for the server",
+      "run": [
+        "printf \"server {server} iburst\\ndriftfile /var/lib/chrony/drift\\nmakestep 1.0 3\\nrtcsync\\n\" | sudo tee /etc/chrony.conf",
+        "sudo systemctl enable --now chronyd",
+        "sudo ln -sf /usr/share/zoneinfo/{zone} /etc/localtime"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "DHCP may still add servers",
+      "fails": [
+        "source"
+      ],
+      "run": [
+        "sudo sed -i \"s/^pool .*/server {server} iburst/\" /etc/chrony.conf",
+        "sudo systemctl enable --now chronyd",
+        "sudo timedatectl set-timezone {zone}"
+      ]
+    },
+    {
+      "name": "a file that chronyd does not read",
+      "fails": [
+        "source"
+      ],
+      "run": [
+        "sudo sed -i -e \"/^pool/d\" -e \"/^sourcedir/d\" /etc/chrony.conf",
+        "sudo mkdir -p /etc/chrony.d",
+        "echo \"server {server} iburst\" | sudo tee /etc/chrony.d/lab.conf",
+        "sudo systemctl enable --now chronyd",
+        "sudo timedatectl set-timezone {zone}"
+      ]
+    },
+    {
+      "name": "not started at boot",
+      "fails": [
+        "source"
+      ],
+      "run": [
+        "sudo sed -i -e \"s/^pool .*/server {server} iburst/\" -e \"/^sourcedir/d\" /etc/chrony.conf",
+        "sudo systemctl start chronyd",
+        "sudo timedatectl set-timezone {zone}"
+      ]
+    }
+  ]
+}

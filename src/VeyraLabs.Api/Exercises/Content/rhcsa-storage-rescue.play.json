@@ -12,5 +12,21 @@
         "systemctl reboot"
       ]
     }
+  ],
+  "fix": [
+    {
+      "name": "the line kept but not required, the file system grown by hand",
+      "run": [
+        "sed -i '/^UUID=0d6f2c1e/s/defaults/defaults,nofail/' /etc/fstab",
+        "parted -s /dev/vdc mklabel gpt mkpart lvm 1MiB 1537MiB mkpart swap linux-swap 1537MiB {end}MiB set 1 lvm on",
+        "vgextend vg0 /dev/vdc1",
+        "lvextend -L 2G /dev/vg0/data",
+        "mountpoint -q /data || mount /data",
+        "xfs_growfs /data",
+        "mkswap /dev/vdc2",
+        "echo \"UUID=$(blkid -s UUID -o value /dev/vdc2) none swap defaults 0 0\" >> /etc/fstab",
+        "systemctl reboot"
+      ]
+    }
   ]
 }

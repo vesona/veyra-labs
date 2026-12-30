@@ -13,5 +13,19 @@
         "sudo mount /dev/{group}/{volume} /mnt/{volume}"
       ]
     }
+  ],
+  "fix": [
+    {
+      "name": "sized in extents, mounted by UUID",
+      "run": [
+        "sudo vgcreate {group} /dev/{disk}",
+        "sudo lvcreate -l $(({mib} / 4)) -n {volume} {group}",
+        "sudo mkfs -t xfs /dev/{group}/{volume}",
+        "sudo mkdir -p /mnt/{volume}",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/{group}/{volume}) /mnt/{volume} xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount /mnt/{volume}"
+      ]
+    }
   ]
 }

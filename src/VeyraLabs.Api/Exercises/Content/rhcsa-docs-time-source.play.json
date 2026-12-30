@@ -9,6 +9,41 @@
         "echo 'server {server} iburst' | sudo tee -a /etc/chrony.conf",
         "sudo systemctl restart chronyd"
       ]
+    },
+    {
+      "name": "another server in a file that is read too",
+      "fails": [
+        "source"
+      ],
+      "run": [
+        "sudo sed -i \"s/^pool .*/server {server} iburst/\" /etc/chrony.conf",
+        "sudo mkdir -p /etc/chrony.d",
+        "echo \"confdir /etc/chrony.d\" | sudo tee -a /etc/chrony.conf",
+        "echo \"server ntp.example.com\" | sudo tee /etc/chrony.d/more.conf",
+        "sudo systemctl restart chronyd"
+      ]
+    },
+    {
+      "name": "no quick start",
+      "fails": [
+        "source"
+      ],
+      "run": [
+        "sudo sed -i \"s/^pool .*/server {server}/\" /etc/chrony.conf",
+        "sudo systemctl restart chronyd"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "in a file of its own",
+      "run": [
+        "sudo sed -i \"/^pool /d\" /etc/chrony.conf",
+        "sudo mkdir -p /etc/chrony.d",
+        "echo \"confdir /etc/chrony.d\" | sudo tee -a /etc/chrony.conf",
+        "echo \"server {server} iburst\" | sudo tee /etc/chrony.d/lab.conf",
+        "sudo systemctl restart chronyd"
+      ]
     }
   ]
 }

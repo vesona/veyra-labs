@@ -75,7 +75,7 @@
       "id": "pv",
       "type": "rhcsa_storage_no_pv",
       "label": "There is no physical volume on /dev/vdc",
-      "ifNotMet": "If the server did not start, look at the last check first. `sudo pvs` lists the physical volumes.",
+      "ifNotMet": "If the server did not start, look at the last check first. `sudo pvs` lists the physical volumes. A partition deleted before its physical volume was removed leaves the label on the disk, and it comes back with the next partition there.",
       "args": {
         "disk": "vdc"
       }
@@ -140,6 +140,7 @@
   "solution": [
     "sudo umount /{where}",
     "sudo sed -i '/{where}/d' /etc/fstab",
+    "sudo systemctl daemon-reload",
     "sudo lvremove -y /dev/{gone}/{oldvol}",
     "sudo vgremove {gone}",
     "sudo pvremove /dev/vdc1",

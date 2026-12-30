@@ -5,6 +5,9 @@ import { usePrefs } from '../lib/prefs'
 import { realMachines, suits } from '../night/rackList'
 import { createFlatOffice, lookOf, spots, type Fit, type FlatOffice, type FlatServer } from './draw'
 
+/** In pixels: WCAG 2.2, target size (minimum). */
+const smallestTarget = 24
+
 /** A quiet, interactive picture of the office. Open problems light their matching racks. */
 export default function TodayPicture({ attempts }: { attempts: Attempt[] }) {
   const { prefs } = usePrefs()
@@ -21,6 +24,8 @@ export default function TodayPicture({ attempts }: { attempts: Attempt[] }) {
   const office = useRef<FlatOffice>(undefined)
   const latest = useRef({ servers, still: reduced })
   useEffect(() => { latest.current = { servers, still: reduced } }, [rackStates, reduced])
+  // On a phone the racks are too narrow to press one of them. History lists the open problems too.
+  const pressable = !!fit && spots(servers).every((spot) => spot.width * fit.scale >= smallestTarget)
   const [look] = useState(() => ({ ...lookOf(1907), weather: 'rain' as const }))
 
   useEffect(() => {
@@ -35,9 +40,9 @@ export default function TodayPicture({ attempts }: { attempts: Attempt[] }) {
       <Link to="/places" aria-label="Go to places and jobs" aria-describedby="today-office-description" className="absolute inset-0 z-0 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent">
         <span ref={host} aria-hidden="true" className="absolute inset-0" />
       </Link>
-      <p id="today-office-description" className="sr-only">A drawn office at night: rain falls over a lit city outside, a clock shows the current time, and a cat rests by the server racks. The five racks show whether their matching problems are open. Select an open rack to resume its problem, or select elsewhere to visit places and jobs.</p>
+      <p id="today-office-description" className="sr-only">A drawn office at night: rain falls over a lit city outside, a clock shows the current time, and a cat rests by the server racks. The five racks show whether their matching problems are open. {pressable ? 'Select an open rack to resume its problem, or select elsewhere to visit places and jobs.' : 'Select the picture to visit places and jobs.'}</p>
       <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 z-10 border-l-3 border-accent bg-surface/90 px-4 py-2 font-serif text-lg font-semibold max-sm:px-2 max-sm:py-0.5 max-sm:text-sm">Wren House Operations Room <span className="ml-2 font-sans text-sm font-normal text-muted max-sm:hidden">Click to visit</span></span>
-      {fit && racks.map(({ machine, attempt }) => {
+      {pressable && racks.map(({ machine, attempt }) => {
         if (!attempt) return null
         const spot = spots(servers).find((candidate) => candidate.id === machine.name)!
         return (

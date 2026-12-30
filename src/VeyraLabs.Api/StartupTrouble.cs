@@ -13,7 +13,7 @@ public static class StartupTrouble
     public static void Explain(string dataDirectory) => AppDomain.CurrentDomain.UnhandledException += (_, unhandled) =>
     {
         if (unhandled.ExceptionObject is not Exception problem || Message(problem, dataDirectory) is not { } message) return;
-        Console.Error.WriteLine(message);
+        ConsoleLines.Trouble(message);
         Environment.Exit(1);
     };
 

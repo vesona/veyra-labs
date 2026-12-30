@@ -46,7 +46,7 @@
       "night.txt"
     ]
   },
-  "ticket": "servera has been started again since the {name} job last ran at night. Save the errors that {name} logged during the start before the one that is running now to /root/{file}. No ordinary messages, and no errors from any other start. If you restart servera yourself, go one start further back.",
+  "ticket": "servera has been started again since the {name} job last ran at night. Save the errors that {name} logged during the start before the one that is running now to /root/{file}. No ordinary messages, and no errors from any other start. The start that is meant stays the same if you restart servera yourself.",
   "operations": [
     {
       "op": "rhcsa_system_errors",

@@ -86,7 +86,7 @@
       "id": "risky",
       "type": "rhcsa_depth_unit_masked",
       "label": "{risky} cannot be started, not even by hand",
-      "ifNotMet": "A disabled service can still be started by hand. `systemctl is-enabled` must print masked, also after a restart.",
+      "ifNotMet": "A disabled service can still be started by hand. Look for something stronger than disabling, that also lasts after a restart.",
       "args": {
         "unit": "{risky}.service"
       }

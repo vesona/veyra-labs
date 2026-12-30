@@ -9,13 +9,33 @@
         "printf '#!/bin/bash\\n[ -d \"$1\" ] || exit 1\\nmkdir -p \"$2\"\\ncp \"$1\"/* \"$2\"\\nls \"$2\" | wc -l\\n' | sudo tee /usr/local/bin/keep-configs",
         "sudo chmod 755 /usr/local/bin/keep-configs"
       ]
+    },
+    {
+      "name": "counts what is in the target folder",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\n[ -d \"$1\" ] || exit 1\\nmkdir -p \"$2\"\\ncp \"$1\"/*.conf \"$2\"\\nls \"$2\" | wc -l\\n' | sudo tee /usr/local/bin/keep-configs",
+        "sudo chmod 755 /usr/local/bin/keep-configs"
+      ]
+    },
+    {
+      "name": "a file taken for a folder",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\n[ -e \"$1\" ] || exit 1\\nmkdir -p \"$2\"\\nn=0\\nfor f in \"$1\"/*.conf; do\\n  [ -f \"$f\" ] && cp \"$f\" \"$2\" && n=$((n+1))\\ndone\\necho $n\\n' | sudo tee /usr/local/bin/keep-configs",
+        "sudo chmod 755 /usr/local/bin/keep-configs"
+      ]
     }
   ],
   "fix": [
     {
-      "name": "count afterwards",
+      "name": "counted from what cp says",
       "run": [
-        "printf '#!/bin/bash\\nif [ ! -d \"$1\" ]; then echo \"no folder $1\" >&2; exit 1; fi\\nmkdir -p \"$2\"\\ncp \"$1\"/*.conf \"$2\"\\nls \"$2\" | wc -l\\n' | sudo tee /usr/local/bin/keep-configs",
+        "printf '#!/bin/bash\\nif [ ! -d \"$1\" ]; then echo \"no folder $1\" >&2; exit 1; fi\\nmkdir -p \"$2\" || exit 1\\ncp -v \"$1\"/*.conf \"$2\" 2>/dev/null | wc -l\\n' | sudo tee /usr/local/bin/keep-configs",
         "sudo chmod 755 /usr/local/bin/keep-configs"
       ]
     }

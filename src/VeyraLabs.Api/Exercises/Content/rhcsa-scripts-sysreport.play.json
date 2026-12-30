@@ -1,0 +1,43 @@
+{
+  "fix": [
+    {
+      "name": "one line after the other",
+      "run": [
+        "printf '#!/bin/bash\\necho \"host: $HOSTNAME\" > /root/sysreport.txt\\necho \"shells: $(cut -d: -f7 /etc/passwd | grep -c bash$)\" >> /root/sysreport.txt\\necho \"confs: $(ls -d /etc/*.conf | wc -l)\" >> /root/sysreport.txt\\n' | sudo tee /usr/local/bin/sysreport",
+        "sudo chmod 755 /usr/local/bin/sysreport"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "bash anywhere in the line",
+      "fails": [
+        "report"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\n{\\necho \"host: $(hostname)\"\\necho \"shells: $(grep -c bash /etc/passwd)\"\\necho \"confs: $(ls -d /etc/*.conf | wc -l)\"\\n} > /root/sysreport.txt\\n' | sudo tee /usr/local/bin/sysreport",
+        "sudo chmod 755 /usr/local/bin/sysreport"
+      ]
+    },
+    {
+      "name": "today's name written in",
+      "fails": [
+        "report"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\n{\\necho \"host: servera\"\\necho \"shells: $(grep -c \"bash$\" /etc/passwd)\"\\necho \"confs: $(ls -d /etc/*.conf | wc -l)\"\\n} > /root/sysreport.txt\\n' | sudo tee /usr/local/bin/sysreport",
+        "sudo chmod 755 /usr/local/bin/sysreport"
+      ]
+    },
+    {
+      "name": "added to the old report",
+      "fails": [
+        "report"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\n{\\necho \"host: $(hostname)\"\\necho \"shells: $(grep -c \"bash$\" /etc/passwd)\"\\necho \"confs: $(ls -d /etc/*.conf | wc -l)\"\\n} >> /root/sysreport.txt\\n' | sudo tee /usr/local/bin/sysreport",
+        "sudo chmod 755 /usr/local/bin/sysreport"
+      ]
+    }
+  ]
+}

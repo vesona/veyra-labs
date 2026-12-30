@@ -18,6 +18,36 @@
       "run": [
         "printf '#!/bin/bash\\n[ -f \"$1\" ] || exit 1\\nfor u in $(cat \"$1\"); do id $u || useradd $u; usermod -aG trainees $u; done\\n' | sudo tee /usr/local/bin/add-trainees"
       ]
+    },
+    {
+      "name": "the other groups lost",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\n[ -f \"$1\" ] || exit 1\\nfor u in $(cat \"$1\"); do\\n  id \"$u\" &>/dev/null || useradd \"$u\"\\n  usermod -G trainees \"$u\"\\ndone\\n' | sudo tee /usr/local/bin/add-trainees",
+        "sudo chmod 755 /usr/local/bin/add-trainees"
+      ]
+    },
+    {
+      "name": "users that exist left out",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\n[ -f \"$1\" ] || exit 1\\nfor u in $(cat \"$1\"); do\\n  id \"$u\" &>/dev/null || useradd -G trainees \"$u\"\\ndone\\n' | sudo tee /usr/local/bin/add-trainees",
+        "sudo chmod 755 /usr/local/bin/add-trainees"
+      ]
+    },
+    {
+      "name": "trainees as the main group",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\n[ -f \"$1\" ] || exit 1\\nfor u in $(cat \"$1\"); do\\n  id \"$u\" &>/dev/null || useradd \"$u\"\\n  usermod -g trainees \"$u\"\\ndone\\n' | sudo tee /usr/local/bin/add-trainees",
+        "sudo chmod +x /usr/local/bin/add-trainees"
+      ]
     }
   ],
   "fix": [
@@ -25,6 +55,13 @@
       "name": "while read",
       "run": [
         "printf '#!/bin/bash\\nif [ $# -ne 1 ]; then echo \"usage: add-trainees FILE\" >&2; exit 2; fi\\nwhile read -r u; do\\n  if ! id \"$u\" >/dev/null 2>&1; then useradd -G trainees \"$u\"; else gpasswd -a \"$u\" trainees; fi\\ndone < \"$1\"\\n' | sudo tee /usr/local/bin/add-trainees",
+        "sudo chmod 755 /usr/local/bin/add-trainees"
+      ]
+    },
+    {
+      "name": "the group first, else the account",
+      "run": [
+        "printf '#!/bin/bash\\n[ -f \"$1\" ] || exit 1\\nfor u in $(cat \"$1\"); do\\n  usermod -aG trainees \"$u\" 2>/dev/null || useradd -G trainees \"$u\"\\ndone\\n' | sudo tee /usr/local/bin/add-trainees",
         "sudo chmod 755 /usr/local/bin/add-trainees"
       ]
     }

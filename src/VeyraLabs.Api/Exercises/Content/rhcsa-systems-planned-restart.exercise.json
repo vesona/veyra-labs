@@ -16,7 +16,7 @@
     "systemd",
     "boot-process"
   ],
-  "ticket": "Somebody planned to switch servera off in a few hours. The team wants a restart in its place: at {time}, with the message \"{message}\" for everyone who is logged in. Change the plan. Then save what the server itself says about the new plan in /root/{file}, and leave the plan in place.",
+  "ticket": "Somebody planned to switch servera off in a few hours. The team wants a restart in its place: at {time}, with the message \"{message}\" for everyone who is logged in. Change the plan. Then save the line in which the server tells its new plan (\"... scheduled for ...\") in /root/{file}, and leave the plan in place.",
   "variables": {
     "time": [
       "03:30",
@@ -47,7 +47,7 @@
       "id": "plan",
       "type": "rhcsa_cover_restart_plan",
       "label": "`/root/{file}` says that a restart is planned for {time}",
-      "ifNotMet": "`shutdown --show` prints the plan. It must say Reboot and the time of the ticket. Without the option for a restart, `shutdown` switches the server off. If the file is empty, the text went to standard error and not into the file.",
+      "ifNotMet": "`shutdown --show` prints the plan. It must say Reboot and the time of the ticket. Without the option for a restart, `shutdown` switches the server off. If the file is empty, the text went to standard error and not into the file. The message is not in that line: `cat /run/systemd/shutdown/scheduled` shows it.",
       "args": {
         "path": "/root/{file}",
         "time": "{time}"

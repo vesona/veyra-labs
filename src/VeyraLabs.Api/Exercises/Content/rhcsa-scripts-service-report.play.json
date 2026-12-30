@@ -9,6 +9,26 @@
         "printf '#!/bin/bash\\nfor s in $(grep -Ev \"^(#|$)\" \"$1\"); do\\n  if systemctl -q is-active $s; then echo \"$s: up\"; else echo \"$s: down\"; fi\\ndone\\n' | sudo tee /usr/local/bin/svc-report",
         "sudo chmod 755 /usr/local/bin/svc-report"
       ]
+    },
+    {
+      "name": "enabled taken for running",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\nbad=0\\nfor s in $(grep -Ev \"^(#|$)\" \"$1\"); do\\n  if systemctl is-enabled --quiet \"$s\"; then echo \"$s: up\"; else echo \"$s: down\"; bad=1; fi\\ndone\\nexit $bad\\n' | sudo tee /usr/local/bin/svc-report",
+        "sudo chmod 755 /usr/local/bin/svc-report"
+      ]
+    },
+    {
+      "name": "the status lost in a pipe",
+      "fails": [
+        "script"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\nbad=0\\ngrep -Ev \"^(#|$)\" \"$1\" | while read -r s; do\\n  if systemctl is-active --quiet \"$s\"; then echo \"$s: up\"; else echo \"$s: down\"; bad=1; fi\\ndone\\nexit $bad\\n' | sudo tee /usr/local/bin/svc-report",
+        "sudo chmod 755 /usr/local/bin/svc-report"
+      ]
     }
   ],
   "fix": [
@@ -16,6 +36,13 @@
       "name": "grep and for",
       "run": [
         "printf '#!/bin/bash\\nrc=0\\nfor s in $(grep -Ev \"^(#|$)\" \"$1\"); do\\n  if systemctl -q is-active $s; then echo \"$s: up\"; else echo \"$s: down\"; rc=1; fi\\ndone\\nexit $rc\\n' | sudo tee /usr/local/bin/svc-report",
+        "sudo chmod 755 /usr/local/bin/svc-report"
+      ]
+    },
+    {
+      "name": "the word that systemctl prints",
+      "run": [
+        "printf '#!/bin/bash\\n[ -r \"$1\" ] || exit 2\\nbad=0\\nfor s in $(grep -v \"^#\" \"$1\"); do\\n  if [ \"$(systemctl is-active \"$s\")\" = active ]; then echo \"$s: up\"; else echo \"$s: down\"; bad=1; fi\\ndone\\nexit $bad\\n' | sudo tee /usr/local/bin/svc-report",
         "sudo chmod 755 /usr/local/bin/svc-report"
       ]
     }

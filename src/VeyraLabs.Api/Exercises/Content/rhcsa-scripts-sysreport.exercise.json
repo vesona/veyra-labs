@@ -15,7 +15,7 @@
     "shell scripts",
     "command substitution"
   ],
-  "ticket": "Write the script /usr/local/bin/sysreport and make it executable. Each run replaces /root/sysreport.txt with three lines: \"host: NAME\" (the host name), \"shells: N\" (how many accounts in /etc/passwd have a shell ending in bash) and \"confs: N\" (how many files directly in /etc, links included, end in .conf). The values must be worked out at each run.",
+  "ticket": "Write the script /usr/local/bin/sysreport and make it executable. Each run replaces /root/sysreport.txt with three lines: \"host: NAME\" (the host name), \"shells: N\" (how many accounts in /etc/passwd have a shell ending in bash) and \"confs: N\" (how many files directly in /etc, links included, end in .conf). The values must be worked out at each run. Run it as `sudo /usr/local/bin/sysreport`: sudo does not look in /usr/local/bin.",
   "operations": [
     {
       "op": "rhcsa_tools_plain"
@@ -25,7 +25,7 @@
     {
       "id": "report",
       "type": "rhcsa_tools_sys_report",
-      "label": "The report is right, also after the system has changed", "ifNotMet": "Run the script twice, then `sudo cat /root/sysreport.txt`. There must be exactly three lines, each worked out at the time it runs, and each run replaces the old file."
+      "label": "The report is right, also after the system has changed", "ifNotMet": "Run `sudo /usr/local/bin/sysreport` twice, then `sudo cat /root/sysreport.txt`. There must be exactly three lines, each worked out at the time it runs, and each run replaces the old file. A shell is the last field of a line in `/etc/passwd`, and links in `/etc` count."
     }
   ],
   "learningObjectives": [

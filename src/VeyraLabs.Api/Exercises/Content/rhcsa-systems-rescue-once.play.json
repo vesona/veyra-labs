@@ -1,15 +1,6 @@
 {
   "fix": [
     {
-      "name": "switched the running system",
-      "run": [
-        "sudo systemctl isolate rescue.target",
-        "{password}",
-        "systemctl list-units --type target > /root/{file}",
-        "systemctl default"
-      ]
-    },
-    {
       "name": "the short word, then a restart",
       "run": [
         "sudo reboot",
@@ -24,6 +15,18 @@
     }
   ],
   "unsafe": [
+    {
+      "name": "switched the running system",
+      "fails": [
+        "start"
+      ],
+      "run": [
+        "sudo systemctl isolate rescue.target",
+        "{password}",
+        "systemctl list-units --type target > /root/{file}",
+        "systemctl default"
+      ]
+    },
     {
       "name": "the list of a normal start",
       "fails": [

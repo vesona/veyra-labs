@@ -40,9 +40,10 @@
       "id": "arg",
       "type": "rhcsa_systems_no_kernel_arg",
       "label": "No kernel starts with {arg}",
-      "ifNotMet": "`sudo grubby --info=ALL` shows the options of every installed kernel.",
+      "ifNotMet": "`sudo grubby --info=ALL` shows the options of every installed kernel, `/etc/kernel/cmdline` those for kernels installed later. Neither may have the option.",
       "args": {
-        "arg": "{arg}"
+        "arg": "{arg}",
+        "later": "yes"
       }
     },
     {
@@ -64,9 +65,9 @@
   ],
   "rootCause": "A kernel option nobody wants was set on every entry.",
   "takeaways": [
-    "`grubby --info=ALL` shows the args line of each entry.",
+    "`sudo grubby --info=ALL` shows the args line of each entry. Without `sudo` it shows none, and that proves nothing.",
     "Removing from the running kernel is not possible. The change applies at the next start.",
-    "Prove it: how do you know the next start is clean? `grubby --info=ALL` now, and `cat /proc/cmdline` after a restart."
+    "Prove it: how do you know the next start is clean? `sudo grubby --info=ALL` now, and `cat /proc/cmdline` after a restart."
   ],
   "cause": "An unwanted kernel option was configured",
   "causeOthers": [

@@ -14,7 +14,7 @@ import NoteFeedback from '../components/NoteFeedback'
 import Recovered from '../components/Recovered'
 import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
-import { OtherWays, RootCause, WhatYouDid } from '../components/AfterJob'
+import { OtherWays, Part, RootCause, WhatYouDid } from '../components/AfterJob'
 import { Alert, Badge, Button, Difficulty, KeepOptions, Loading, Modal, cn } from '../components/ui'
 import { useBelongs } from '../lib/side'
 import { kindName, statusName, post, request, useApi, when, type Attempt, guessFirst } from '../lib/api'
@@ -166,6 +166,32 @@ export default function AttemptPage() {
       <Button size="sm" variant="ghost" className="text-inherit hover:text-inherit aria-pressed:border-current" aria-pressed={!!desktop} onClick={() => show(true)}>Desktop</Button>
     </span>
   ) : desktopHere && !atDesk && <Button size="sm" variant="ghost" className="text-inherit hover:text-inherit" onClick={() => setDesktop(true)}>Desktop</Button>
+  // What happened and what to take from it. Once the server has ended it stands in its place, beside the score.
+  const review = attempt.debrief && card && !attempt.exam && !attempt.debrief.asking && (
+    <>
+      <WhatYouDid attempt={attempt} />
+      <Part title={project ? 'One way to build it' : rhcsa ? 'What the task was' : attempt.job ? 'What the job was' : 'What was wrong'}>
+        <RootCause className="reading mt-1" text={attempt.debrief.rootCause} />
+        {attempt.debrief.cause && <CauseMarked result={attempt.debrief.cause} />}
+        <RelatedLessons exerciseId={attempt.exerciseId} also={attempt.debrief.lessons} />
+      </Part>
+      <OtherWays attempt={attempt} />
+      {!!attempt.debrief.judgment?.length && <Judgment calls={attempt.debrief.judgment} />}
+      {attempt.explanation && (
+        <Part title={!attempt.ticketNote ? 'Your explanation' : attempt.debrief.note ? 'What you wrote' : 'Your ticket note'}>
+          <blockquote className="reading mt-1 border-l-3 border-line pl-4 whitespace-pre-wrap text-muted">{attempt.explanation}</blockquote>
+        </Part>
+      )}
+      {attempt.status !== 'walked' && <SkillsLearned attempt={attempt} />}
+      {attempt.debrief.layers && <LayerReview review={attempt.debrief.layers} />}
+      {attempt.debrief.note && <NoteFeedback note={attempt.debrief.note} />}
+      {attempt.explanation && <ExplanationReview attempt={attempt} onReviewed={(review) => setData({ ...attempt, review })} />}
+      {/* An RHCSA task is a job from an exam list, with nobody to hand a change over to. */}
+      {attempt.status === 'completed' && !attempt.exerciseId.startsWith('rhcsa-') && <ChangeRecord attempt={attempt.id} />}
+      <TutorChat attempt={attempt} onAnswered={reload} />
+    </>
+  )
+  const reviewBeside = !!review && terminal && !attempt.environmentAvailable && !ticketWindow && !atDesk
   const worksheet = attempt.exam ? (
     <ExamSheet attempt={attempt} busy={!!busy} failure={failure} handIn={() => act('submit', 'submit', { text: '' })} again={() => replay(null)} />
   ) : (
@@ -244,34 +270,10 @@ export default function AttemptPage() {
                 ))}
               </dl>
             )}
-
-            <WhatYouDid attempt={attempt} />
-            <h3 className="mt-7 font-serif text-lg font-semibold">{project ? 'One way to build it' : rhcsa ? 'What the task was' : attempt.job ? 'What the job was' : 'What was wrong'}</h3>
-            <RootCause className="reading mt-1" text={attempt.debrief.rootCause} />
-            {attempt.debrief.cause && <CauseMarked result={attempt.debrief.cause} />}
-            <OtherWays attempt={attempt} />
-            {!!attempt.debrief.judgment?.length && <Judgment calls={attempt.debrief.judgment} />}
-            <RelatedLessons exerciseId={attempt.exerciseId} also={attempt.debrief.lessons} />
-            {attempt.explanation && (
-              <>
-                <h3 className="mt-6 font-serif text-lg font-semibold">{!attempt.ticketNote ? 'Your explanation' : attempt.debrief.note ? 'What you wrote' : 'Your ticket note'}</h3>
-                <blockquote className="reading mt-1 border-l-3 border-line pl-4 whitespace-pre-wrap text-muted">{attempt.explanation}</blockquote>
-              </>
-            )}
-            {attempt.status !== 'walked' && <SkillsLearned attempt={attempt} />}
           </div>
         )}
 
-        {attempt.debrief && !attempt.debrief.asking && (
-          <>
-            {attempt.debrief.layers && <LayerReview review={attempt.debrief.layers} />}
-            {attempt.debrief.note && <NoteFeedback note={attempt.debrief.note} />}
-            {attempt.explanation && <ExplanationReview attempt={attempt} onReviewed={(review) => setData({ ...attempt, review })} />}
-            {/* An RHCSA task is a job from an exam list, with nobody to hand a change over to. */}
-            {attempt.status === 'completed' && !attempt.exerciseId.startsWith('rhcsa-') && <ChangeRecord attempt={attempt.id} />}
-            <TutorChat attempt={attempt} onAnswered={reload} />
-          </>
-        )}
+        {!reviewBeside && review}
 
         {walking && (
           <Walkthrough key={attempt.events.filter((e) => e.action === 'Started over').length} attempt={attempt}
@@ -385,7 +387,13 @@ export default function AttemptPage() {
           <ScriptEditor key={session} attemptId={attempt.id} />
         </section>
       )}
-      {terminal && (
+      {reviewBeside && (
+        <section aria-label="Review" className={cn('min-w-0 border-line bg-bg p-5 max-lg:border-t sm:p-7 lg:min-h-0 lg:flex-1 lg:overflow-y-auto', scripting && 'lg:flex-[2] min-[1440px]:flex-1')}>
+          {rhcsa && <div className="mb-3 empty:hidden"><AiModeBadge key={attempt.status} attemptId={attempt.id} /></div>}
+          <div className="review">{review}</div>
+        </section>
+      )}
+      {terminal && !reviewBeside && (
       <section aria-label={atDesk ? 'Desktop' : 'Terminal'} className={cn('flex h-[30rem] min-w-0 flex-col lg:h-auto lg:min-h-0 lg:flex-1', scripting && 'lg:flex-[2] min-[1440px]:flex-1')}>
         {rhcsa && (
           <div className="border-b border-line px-3 py-1.5 empty:hidden"><AiModeBadge key={attempt.status} attemptId={attempt.id} /></div>

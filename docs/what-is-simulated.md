@@ -19,6 +19,7 @@ Paths starting `Veyra.` are in `../Veyra/src`. Other paths are in this repositor
 | Thing | Who | Code | How real |
 | --- | --- | --- | --- |
 | Ubuntu server: files, owners, modes, services, accounts, disks, firewall, shell | Veyra | `Veyra.Labs/Simulated` | **Simplified.** One machine in memory with a limited set of commands |
+| Docker on that server: building images, containers, volumes, networks, Compose, and PostgreSQL inside | Veyra | `Veyra.Labs/Simulated/Containers` | **Simplified.** Only a few images exist, a program runs only if the simulator knows it, and the database understands a small part of SQL. Messages, states and exit codes were recorded from Docker 29 and PostgreSQL 18. Image and file sizes are not real |
 | Faults in problems | Both | `Veyra.Labs/Environments` (the approved operations and checks), `src/VeyraLabs.Api/Exercises` (tickets, which faults) | Linux problems use the same operations and checks on the simulator and on a VM. Windows problems run on a VM only; the seven Windows Server jobs run in the page (below) |
 | Windows logs, DNS and firewall records of a small company, with its staff and any intruder | Veyra | `Veyra.Core`, `Veyra.Application/Investigations`, `content/packs` in Veyra | **Simulated records.** No machines behind them, and they do not change while you work |
 | Linux server investigations (SSH, sudo and service logs) | Veyra | `Veyra.Application/Linux` | Simulated records. Some message formats are unchecked (noted in the file) |

@@ -1,0 +1,126 @@
+{
+  "id": "container-images",
+  "order": 80,
+  "title": "Building an image",
+  "skill": "containers",
+  "difficulty": 3,
+  "minutes": 20,
+  "summary": "What a Dockerfile does, why each step is a layer, and what a good image leaves out.",
+  "after": [
+    "containers",
+    "environment-and-path"
+  ],
+  "parts": [
+    {
+      "title": "A recipe for an image",
+      "text": [
+        "A **Dockerfile** is a text file that says how to make an image, one instruction per line. `FROM` picks the image to start from. `COPY` puts files in, `RUN` runs a command while building, and `CMD` says what to start when a container is made.",
+        "`docker build -t handbook:1.0 .` follows the recipe and names the result. The dot is the folder that `COPY` may take files from. The part after the colon is the **tag**, usually a version. Give every version its own tag, so you can go back to the last one."
+      ],
+      "walk": [
+        {
+          "command": "cat Dockerfile",
+          "output": "FROM nginx:alpine\nCOPY site/ /usr/share/nginx/html/",
+          "note": "A web server with one folder added. The start command comes from the base image."
+        },
+        {
+          "command": "docker images handbook",
+          "output": "IMAGE          ID             DISK USAGE   CONTENT SIZE   EXTRA\nhandbook:1.0   01abcc51a7a8        102MB         28.8MB        ",
+          "note": "The new image, after docker build -t handbook:1.0 ."
+        }
+      ]
+    },
+    {
+      "title": "Steps are layers",
+      "text": [
+        "Each step that changes files adds a **layer** on top of the ones before. Docker keeps finished layers, so a second build repeats only the first changed step and those after it. Put what rarely changes first, such as installing packages, and the program itself last.",
+        "A layer never changes afterwards. Deleting a file in a later step hides it, but it still travels with the image. So never copy a password or key in. Copy files by name, or list what must stay out in a file called `.dockerignore`."
+      ],
+      "walk": [
+        {
+          "command": "docker history leaky",
+          "output": "IMAGE          CREATED                  CREATED BY                                      SIZE      COMMENT\nd805174d5ac7   Less than a second ago   RUN /bin/sh -c rm /src/deploy.key # buildkit    8.19kB    buildkit.dockerfile.v0\n<missing>      Less than a second ago   COPY . /src # buildkit                          24.6kB    buildkit.dockerfile.v0\n<missing>      2 weeks ago              CMD [\"/bin/sh\"]                                 0B        buildkit.dockerfile.v0",
+          "note": "Newest step on top. The key was deleted, but the COPY layer below still holds it."
+        }
+      ]
+    },
+    {
+      "title": "Settings, data and accounts",
+      "text": [
+        "The same image should run anywhere, so what differs per server comes from outside: settings as environment variables, data in a volume. `ENV` gives a setting a default, and `docker run -e` changes it.",
+        "Inside a container, `localhost` is the container itself. A program that listens only there cannot be reached, even with a published port. It has to listen on `0.0.0.0`, which means every address the container has.",
+        "Without a `USER` line most programs run as root in their container. An ordinary account limits the damage if someone breaks in. It must own every folder it writes to, so arrange that while building."
+      ],
+      "walk": [
+        {
+          "command": "curl http://localhost:8090/",
+          "output": "curl: (56) Recv failure: Connection reset by peer",
+          "note": "The port is published, but the program inside listens on 127.0.0.1 only."
+        }
+      ]
+    },
+    {
+      "title": "Is it healthy?",
+      "text": [
+        "A running container only means that its program has not ended. It may still answer nothing. `HEALTHCHECK` names a command that Docker runs inside the container now and then. Code 0 means healthy.",
+        "The command must exist in the image. Small images leave out most tools, so one with `curl` in it often fails for that reason alone. `docker exec NAME COMMAND` lets you try it by hand."
+      ],
+      "walk": [
+        {
+          "command": "docker ps",
+          "output": "CONTAINER ID   IMAGE          COMMAND                  CREATED         STATUS                   PORTS                  NAMES\nb02ea933a1d6   handbook:1.1   \"/docker-entrypoint.…\"   3 seconds ago   Up 3 seconds (healthy)   0.0.0.0:8080->80/tcp   handbook",
+          "note": "The status column shows the last result."
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "order",
+      "prompt": "Every build of a program takes minutes, because it installs all packages again after each small change in the code. What do you change?",
+      "answer": "Install the packages before copying the code",
+      "wrong": [
+        "Give the image the same tag every time",
+        "Put all the steps into one long RUN line",
+        "Delete the old image before each build"
+      ],
+      "why": "A changed step makes Docker repeat everything after it. Steps before it come from the layers it kept."
+    },
+    {
+      "id": "secret",
+      "prompt": "A key was copied into an image and deleted two steps later. The image is already on a shared registry. What is true?",
+      "answer": "Anyone who can pull the image can get the key",
+      "wrong": [
+        "The key is gone, because the last layer counts",
+        "Only root in the container can still read it",
+        "The key is safe until someone builds it again"
+      ],
+      "why": "The earlier layer still holds the file. Replace the key, then build an image that never had it."
+    },
+    {
+      "id": "listen",
+      "prompt": "A program answers with curl inside its container, but not through the published port on the server. What fits best?",
+      "answer": "It listens only on 127.0.0.1",
+      "wrong": [
+        "The image has no EXPOSE line",
+        "The container has no volume",
+        "It was built with the wrong tag"
+      ],
+      "why": "A published port arrives at the container's own address, not at its localhost. EXPOSE is only a note for people."
+    },
+    {
+      "id": "write",
+      "prompt": "A program works as root in its container. After you add USER, it stops with \"Permission denied\" when it saves a file. What do you do?",
+      "answer": "Let the new account own that folder in the image",
+      "wrong": [
+        "Go back to root, because the program needs it",
+        "Set the folder on the server to mode 777",
+        "Publish the port again with another number"
+      ],
+      "why": "The account needs one folder to write to. It does not need the rights of root for that."
+    }
+  ],
+  "practice": [
+    "project-container-image"
+  ]
+}

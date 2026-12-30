@@ -1,0 +1,37 @@
+{
+  "checked": "2026-12-30",
+  "spoilers": true,
+  "claims": [
+    {"for": "lesson/container-images", "claim": "The outputs of docker images, docker history, curl and docker ps", "how": "run", "source": null, "note": "Ran with Docker 29 on a test computer. Images nginx:alpine, alpine and python:3.13-slim."},
+    {"for": "lesson/container-images", "claim": "Steps add layers, and a changed step makes Docker repeat it and those after it", "how": "read", "source": "https://github.com/docker/docs/blob/main/content/manuals/build/cache/_index.md"},
+    {"for": "lesson/container-images", "claim": "A file deleted in a later step is still in the image", "how": "run", "source": "https://github.com/docker/docs/blob/main/content/manuals/build/building/secrets.md", "note": "Found the deleted file in the layer that docker save wrote."},
+    {"for": "lesson/container-images", "claim": "A program that listens on 127.0.0.1 in its container is not reached through a published port", "how": "run", "source": null, "note": "Ran with Docker 29 on a test computer."},
+    {"for": "lesson/container-images", "claim": "A health check runs in the container, and code 0 means healthy", "how": "read", "source": "https://github.com/moby/buildkit/blob/master/frontend/dockerfile/docs/reference.md"},
+    {"for": "lesson/container-images", "claim": "EXPOSE does not publish a port", "how": "read", "source": "https://github.com/moby/buildkit/blob/master/frontend/dockerfile/docs/reference.md"},
+    {"for": "lesson/container-compose", "claim": "The outputs of docker compose ps and getent", "how": "run", "source": null, "note": "Ran with Docker 29 on a test computer. Images nginx:alpine and postgres:18."},
+    {"for": "lesson/container-compose", "claim": "Services find each other by name on a network of their own", "how": "read", "source": "https://github.com/docker/docs/blob/main/content/manuals/compose/how-tos/networking.md"},
+    {"for": "lesson/container-compose", "claim": "depends_on waits for a running container, and service_healthy for a passing health check", "how": "read", "source": "https://github.com/docker/docs/blob/main/content/manuals/compose/how-tos/startup-order.md"},
+    {"for": "lesson/container-compose", "claim": "While it prepares a new database, the image runs a temporary server without network connections", "how": "read", "source": "https://github.com/docker-library/postgres/blob/master/18/trixie/docker-entrypoint.sh"},
+    {"for": "lesson/container-compose", "claim": "The data is under /var/lib/postgresql from version 18, and in /var/lib/postgresql/data before", "how": "read", "source": "https://github.com/docker-library/docs/blob/master/postgres/content.md"},
+    {"for": "lesson/container-compose", "claim": "A secret is a file under /run/secrets", "how": "read", "source": "https://github.com/docker/docs/blob/main/content/manuals/compose/how-tos/use-secrets.md"},
+    {"for": "lesson/container-compose", "claim": "docker compose down keeps named volumes unless -v is given", "how": "run", "source": "https://github.com/docker/compose/blob/main/docs/reference/compose_down.md", "note": "Ran with Docker 29 on a test computer."},
+    {"for": "lesson/database-backups", "claim": "The outputs of pg_dump, psql, gzip and ls", "how": "run", "source": null, "note": "Ran with PostgreSQL 18 in Docker. The backup failures were made by stopping the database."},
+    {"for": "lesson/database-backups", "claim": "pg_dump gives one consistent moment while the database is in use", "how": "read", "source": "https://github.com/postgres/postgres/blob/REL_18_STABLE/doc/src/sgml/ref/pg_dump.sgml"},
+    {"for": "lesson/database-backups", "claim": "A copy of the files needs the server to be stopped", "how": "read", "source": "https://github.com/postgres/postgres/blob/REL_18_STABLE/doc/src/sgml/backup.sgml"},
+    {"for": "lesson/database-backups", "claim": "psql goes on after an error unless ON_ERROR_STOP is set, and then ends with code 3", "how": "run", "source": "https://github.com/postgres/postgres/blob/REL_18_STABLE/doc/src/sgml/ref/psql-ref.sgml", "note": "Ran with PostgreSQL 18."},
+    {"for": "lesson/database-backups", "claim": "--single-transaction makes all of the file count or none of it", "how": "run", "source": "https://github.com/postgres/postgres/blob/REL_18_STABLE/doc/src/sgml/ref/psql-ref.sgml", "note": "The manual names -c and -f only. A file on the standard input worked the same with psql 18: an error left the old rows in place."},
+    {"for": "lesson/database-backups", "claim": "A plain dump that was cut short can be restored in part with code 0, and pg_restore refuses a cut custom dump", "how": "run", "source": null, "note": "Tried 17 lengths of a plain dump and 11 of a custom one with PostgreSQL 18."},
+    {"for": "project/project-container-image", "claim": "Every way the review shows meets the requirements", "how": "run", "source": null, "note": "Ran with Docker 29 on a test computer. Tests on the simulated server run them too. The third way ran as root there, because the test account was root."},
+    {"for": "project/project-container-image", "claim": "on-failure does not start a container after Docker restarts", "how": "read", "source": "https://github.com/docker/docs/blob/main/content/manuals/engine/containers/start-containers-automatically.md"},
+    {"for": "project/project-container-stack", "claim": "Every way the review shows meets the requirements", "how": "run", "source": null, "note": "Ran with Docker 29 on a test computer. A restart of Docker was not part of that run."},
+    {"for": "project/project-container-stack", "claim": "The image for version 18 refuses to start with a volume on the old place", "how": "run", "source": "https://github.com/docker-library/docs/blob/master/postgres/content.md", "note": "Ran with Docker 29 on a test computer."},
+    {"for": "project/project-container-stack", "claim": "A published port passes ufw", "how": "read", "source": "https://github.com/docker/docs/blob/main/content/manuals/engine/network/packet-filtering-firewalls.md"},
+    {"for": "project/project-database-backup", "claim": "Every way the review shows meets the requirements", "how": "run", "source": null, "note": "Ran with PostgreSQL 18 in Docker: over newer data, into an empty database, with a cut and a missing file, and with the database down."},
+    {"for": "project/project-database-backup", "claim": "What to do about a deleted row, a failed disk and a copy elsewhere", "how": "advice", "source": null}
+  ],
+  "changes": [],
+  "unchecked": [
+    {"for": "project/project-container-stack", "what": "The answers about the next version of PostgreSQL and about a leaked password are common advice, not run."},
+    {"for": null, "what": "Nothing was run on a virtual machine. These projects are for the simulated server only."}
+  ]
+}

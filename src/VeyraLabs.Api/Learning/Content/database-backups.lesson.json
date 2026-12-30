@@ -1,0 +1,135 @@
+{
+  "id": "database-backups",
+  "order": 82,
+  "title": "Backing up a database",
+  "skill": "databases",
+  "difficulty": 3,
+  "minutes": 20,
+  "summary": "Export a running database, restore it without surprises, and notice when a backup failed.",
+  "after": [
+    "backups",
+    "sql-records",
+    "container-compose"
+  ],
+  "parts": [
+    {
+      "title": "Export, do not copy",
+      "text": [
+        "A running database changes its files all the time. A copy made meanwhile may hold pieces from different moments. The database's own export tool gives one clean moment. For PostgreSQL that is `pg_dump`, which prints the database as SQL commands: make the tables, fill them.",
+        "In a container you run it with `docker compose exec`. Add `-T` when the output goes to a file, so that Docker does not treat it as a terminal."
+      ],
+      "walk": [
+        {
+          "command": "docker compose exec -T db pg_dump -U stock stock > stock.sql",
+          "output": "",
+          "note": "The database stock, in a file on the server."
+        },
+        {
+          "command": "grep -A 2 COPY stock.sql",
+          "output": "COPY public.items (id, name) FROM stdin;\n1\tpallet\n2\tlabel roll",
+          "note": "The rows are in it as plain text. So a backup needs the same protection as the database."
+        }
+      ]
+    },
+    {
+      "title": "Restoring over data",
+      "text": [
+        "`psql` runs such a file. By default it carries on after an error and still ends with code 0. If the table exists already, creating it fails and the rows are added again.",
+        "`-v ON_ERROR_STOP=1` makes it stop and report the error. `--single-transaction` makes the whole file count or none of it, so a failed restore changes nothing.",
+        "To replace what is there, the old tables have to go first. `pg_dump --clean --if-exists` writes that into the file. A dump made with `-Fc` is compressed and is restored with `pg_restore`, which has the same options.",
+        "Check that the file is whole first. `psql` runs whatever lines it gets, so a plain dump that was cut short can end with code 0 and half the data. Its last lines should say `PostgreSQL database dump complete`. `pg_restore` notices a cut file by itself."
+      ],
+      "walk": [
+        {
+          "command": "docker compose exec -T db psql -U stock stock < stock.sql | tail -4",
+          "output": "ERROR:  relation \"items\" already exists\nSET\nSET\nALTER TABLE\nCOPY 2",
+          "note": "An error in the middle, and COPY 2 adds both rows a second time."
+        },
+        {
+          "command": "docker compose exec -T db psql -U stock -v ON_ERROR_STOP=1 --single-transaction stock < stock.sql >/dev/null; echo $?",
+          "output": "ERROR:  relation \"items\" already exists\n3",
+          "note": "Now it stops. Code 3 says so, and nothing was changed."
+        },
+        {
+          "command": "tail -n 5 stock.sql | grep complete",
+          "output": "-- PostgreSQL database dump complete",
+          "note": "This dump is whole."
+        }
+      ]
+    },
+    {
+      "title": "The backup that was empty",
+      "text": [
+        "The shell makes the output file before the command runs. When `pg_dump` fails, an empty file is left that looks like a backup in a list. Write to a temporary name, and rename it once the command has succeeded.",
+        "A pipe hides failures too, because its result is that of the last command. In Bash, `set -o pipefail` makes the pipe fail when any part does."
+      ],
+      "walk": [
+        {
+          "command": "docker compose exec -T db pg_dump -U stock stock | gzip > stock.sql.gz; echo $?",
+          "output": "service \"db\" is not running\n0",
+          "note": "The database was stopped, and the result is still 0."
+        },
+        {
+          "command": "ls -l stock.sql.gz",
+          "output": "-rw-r--r-- 1 root root 20 Dec 30 06:08 stock.sql.gz",
+          "note": "20 bytes: a valid file with nothing in it."
+        }
+      ]
+    },
+    {
+      "title": "Prove it",
+      "text": [
+        "Restore into an empty database now and then, and look at the data. That is the only proof, and it shows how long a real recovery takes. Keep several backups, because damage is often noticed late. Keep one on another machine, because a broken disk takes everything on it."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "copy",
+      "prompt": "Why use pg_dump instead of copying the data folder of a running PostgreSQL?",
+      "answer": "It shows one consistent moment, while the files keep changing",
+      "wrong": [
+        "It is always faster, however large the database is",
+        "It leaves passwords and personal data out of the backup",
+        "It is the only way to save more than one table at once"
+      ],
+      "why": "Files copied during writes may not fit together. A copy is fine only when the database is stopped."
+    },
+    {
+      "id": "twice",
+      "prompt": "After restoring a plain dump, every customer is in the table twice, and psql ended with code 0. What happened?",
+      "answer": "The table was still there, and psql went on after the error",
+      "wrong": [
+        "The dump was made twice into the same file",
+        "The database was in use while it was restored",
+        "The dump came from a newer version of the database"
+      ],
+      "why": "Creating the table failed, then the rows were added to the old one. ON_ERROR_STOP and removing the old table first prevent it."
+    },
+    {
+      "id": "small",
+      "prompt": "A nightly job runs pg_dump into gzip. All files are there, each 20 bytes, and no error was ever reported. What do you fix first?",
+      "answer": "Make the job fail when pg_dump fails",
+      "wrong": [
+        "Use a stronger compression level",
+        "Give the job more time each night",
+        "Delete the small files after a week"
+      ],
+      "why": "The pipe reported gzip's success. With pipefail the job stops, and then you learn why pg_dump fails."
+    },
+    {
+      "id": "proof",
+      "prompt": "A manager asks if the database backups work. Which answer rests on evidence?",
+      "answer": "We restored one last week and compared the data",
+      "wrong": [
+        "The job has ended without errors all year",
+        "The files grow a little larger every week",
+        "The backup folder is copied to another site"
+      ],
+      "why": "Only a restore shows that the file holds what you need and that you know how to use it."
+    }
+  ],
+  "practice": [
+    "project-database-backup"
+  ]
+}

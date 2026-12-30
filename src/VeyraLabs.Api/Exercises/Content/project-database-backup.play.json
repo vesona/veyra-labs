@@ -1,0 +1,107 @@
+{
+  "fix": [
+    {
+      "name": "stops the board and makes the database new",
+      "run": [
+        "cd ~/board",
+        "cat > backup.sh <<'EOF'\n#!/bin/sh\nset -e\numask 077\ncd ~/board\nfile=/var/backups/board/board-$(date +%Y%m%d-%H%M%S).sql\nif ! docker compose exec -T db pg_dump -U board board > \"$file.part\"; then\n  rm -f \"$file.part\"\n  echo \"The backup failed.\" >&2\n  exit 1\nfi\nmv \"$file.part\" \"$file\"\necho \"Saved $file\"\nEOF",
+        "cat > restore.sh <<'EOF'\n#!/bin/sh\nset -e\ngrep -q \"PostgreSQL database dump complete\" \"$1\"\nfile=$(realpath \"$1\")\ncd ~/board\ndocker compose stop web\ndocker compose exec -T db dropdb -U board --maintenance-db=postgres board\ndocker compose exec -T db createdb -U board --maintenance-db=postgres board\ndocker compose exec -T db psql -U board -d board -q -v ON_ERROR_STOP=1 < \"$file\"\ndocker compose start web\nEOF",
+        "chmod 755 backup.sh restore.sh",
+        "./backup.sh"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "does not see that the file was cut",
+      "fails": [
+        "refuses"
+      ],
+      "run": [
+        "chmod 700 /var/backups/board",
+        "cd ~/board",
+        "cat > backup.sh <<'EOF'\n#!/bin/sh\nset -e\numask 077\ncd ~/board\nfile=/var/backups/board/board-$(date +%Y%m%d-%H%M%S).sql\nif ! docker compose exec -T db pg_dump -U board --clean --if-exists board > \"$file.part\"; then\n  rm -f \"$file.part\"\n  echo \"The backup failed.\" >&2\n  exit 1\nfi\nmv \"$file.part\" \"$file\"\necho \"Saved $file\"\nEOF",
+        "cat > restore.sh <<'EOF'\n#!/bin/sh\nset -e\nif [ ! -s \"$1\" ]; then\n  echo \"Name the backup to restore, for example restore.sh FILE\" >&2\n  exit 2\nfi\nfile=$(realpath \"$1\")\ncd ~/board\ndocker compose exec -T db psql -U board -d board -q -v ON_ERROR_STOP=1 --single-transaction < \"$file\"\necho \"Restored $file\"\nEOF",
+        "chmod 755 backup.sh restore.sh"
+      ]
+    },
+    {
+      "name": "restores over the old tables",
+      "fails": [
+        "exact"
+      ],
+      "run": [
+        "chmod 700 /var/backups/board",
+        "cd ~/board",
+        "cat > backup.sh <<'EOF'\n#!/bin/sh\nset -e\numask 077\ncd ~/board\nfile=/var/backups/board/board-$(date +%Y%m%d-%H%M%S).sql\nif ! docker compose exec -T db pg_dump -U board board > \"$file.part\"; then\n  rm -f \"$file.part\"\n  echo \"The backup failed.\" >&2\n  exit 1\nfi\nmv \"$file.part\" \"$file\"\necho \"Saved $file\"\nEOF",
+        "cat > restore.sh <<'EOF'\n#!/bin/sh\nset -e\nif [ ! -s \"$1\" ]; then\n  echo \"Name the backup to restore, for example restore.sh FILE\" >&2\n  exit 2\nfi\nif ! tail -n 5 \"$1\" | grep -q \"PostgreSQL database dump complete\"; then\n  echo \"This backup is not complete.\" >&2\n  exit 1\nfi\nfile=$(realpath \"$1\")\ncd ~/board\ndocker compose exec -T db psql -U board -d board -q -v ON_ERROR_STOP=1 --single-transaction < \"$file\"\necho \"Restored $file\"\nEOF",
+        "chmod 755 backup.sh restore.sh"
+      ]
+    },
+    {
+      "name": "no check of the file, and no transaction",
+      "fails": [
+        "refuses"
+      ],
+      "run": [
+        "chmod 700 /var/backups/board",
+        "cd ~/board",
+        "cat > backup.sh <<'EOF'\n#!/bin/sh\nset -e\numask 077\ncd ~/board\nfile=/var/backups/board/board-$(date +%Y%m%d-%H%M%S).sql\nif ! docker compose exec -T db pg_dump -U board --clean --if-exists board > \"$file.part\"; then\n  rm -f \"$file.part\"\n  echo \"The backup failed.\" >&2\n  exit 1\nfi\nmv \"$file.part\" \"$file\"\necho \"Saved $file\"\nEOF",
+        "cat > restore.sh <<'EOF'\n#!/bin/sh\ncd ~/board\ndocker compose exec -T db psql -U board -d board -q < \"$1\"\nEOF",
+        "chmod 755 backup.sh restore.sh"
+      ]
+    },
+    {
+      "name": "the pipe hides the failure",
+      "fails": [
+        "loud"
+      ],
+      "run": [
+        "chmod 700 /var/backups/board",
+        "cd ~/board",
+        "cat > backup.sh <<'EOF'\n#!/bin/sh\ncd ~/board\ndocker compose exec -T db pg_dump -U board --clean --if-exists board | gzip > /var/backups/board/$(date +%s).sql.gz\nEOF",
+        "cat > restore.sh <<'EOF'\n#!/bin/bash\nset -eo pipefail\nfile=$(realpath -e \"$1\")\ngunzip -t \"$file\"\ncd ~/board\ngunzip -c \"$file\" | docker compose exec -T db psql -U board -d board -q -v ON_ERROR_STOP=1 --single-transaction\necho \"Restored $file\"\nEOF",
+        "chmod 755 backup.sh restore.sh"
+      ]
+    },
+    {
+      "name": "one file a day",
+      "fails": [
+        "adds"
+      ],
+      "run": [
+        "chmod 700 /var/backups/board",
+        "cd ~/board",
+        "cat > backup.sh <<'EOF'\n#!/bin/sh\nset -e\numask 077\ncd ~/board\nfile=/var/backups/board/board-$(date +%F).sql\nif ! docker compose exec -T db pg_dump -U board --clean --if-exists board > \"$file.part\"; then\n  rm -f \"$file.part\"\n  echo \"The backup failed.\" >&2\n  exit 1\nfi\nmv \"$file.part\" \"$file\"\necho \"Saved $file\"\nEOF",
+        "cat > restore.sh <<'EOF'\n#!/bin/sh\nset -e\nif [ ! -s \"$1\" ]; then\n  echo \"Name the backup to restore, for example restore.sh FILE\" >&2\n  exit 2\nfi\nif ! tail -n 5 \"$1\" | grep -q \"PostgreSQL database dump complete\"; then\n  echo \"This backup is not complete.\" >&2\n  exit 1\nfi\nfile=$(realpath \"$1\")\ncd ~/board\ndocker compose exec -T db psql -U board -d board -q -v ON_ERROR_STOP=1 --single-transaction < \"$file\"\necho \"Restored $file\"\nEOF",
+        "chmod 755 backup.sh restore.sh"
+      ]
+    },
+    {
+      "name": "readable by all",
+      "fails": [
+        "private"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > backup.sh <<'EOF'\n#!/bin/sh\nset -e\ncd ~/board\nfile=/var/backups/board/board-$(date +%Y%m%d-%H%M%S).sql\nif ! docker compose exec -T db pg_dump -U board --clean --if-exists board > \"$file.part\"; then\n  rm -f \"$file.part\"\n  echo \"The backup failed.\" >&2\n  exit 1\nfi\nmv \"$file.part\" \"$file\"\necho \"Saved $file\"\nEOF",
+        "cat > restore.sh <<'EOF'\n#!/bin/sh\nset -e\nif [ ! -s \"$1\" ]; then\n  echo \"Name the backup to restore, for example restore.sh FILE\" >&2\n  exit 2\nfi\nif ! tail -n 5 \"$1\" | grep -q \"PostgreSQL database dump complete\"; then\n  echo \"This backup is not complete.\" >&2\n  exit 1\nfi\nfile=$(realpath \"$1\")\ncd ~/board\ndocker compose exec -T db psql -U board -d board -q -v ON_ERROR_STOP=1 --single-transaction < \"$file\"\necho \"Restored $file\"\nEOF",
+        "chmod 755 backup.sh restore.sh",
+        "./backup.sh"
+      ]
+    },
+    {
+      "name": "password in the script",
+      "fails": [
+        "nopassword"
+      ],
+      "run": [
+        "chmod 700 /var/backups/board",
+        "cd ~/board",
+        "cat > backup.sh <<'EOF'\n#!/bin/sh\nset -e\numask 077\ncd ~/board\nfile=/var/backups/board/board-$(date +%Y%m%d-%H%M%S).sql\nif ! docker compose exec -T -e PGPASSWORD=river-stone-42 db pg_dump -U board --clean --if-exists board > \"$file.part\"; then\n  rm -f \"$file.part\"\n  echo \"The backup failed.\" >&2\n  exit 1\nfi\nmv \"$file.part\" \"$file\"\necho \"Saved $file\"\nEOF",
+        "cat > restore.sh <<'EOF'\n#!/bin/sh\nset -e\nif [ ! -s \"$1\" ]; then\n  echo \"Name the backup to restore, for example restore.sh FILE\" >&2\n  exit 2\nfi\nif ! tail -n 5 \"$1\" | grep -q \"PostgreSQL database dump complete\"; then\n  echo \"This backup is not complete.\" >&2\n  exit 1\nfi\nfile=$(realpath \"$1\")\ncd ~/board\ndocker compose exec -T db psql -U board -d board -q -v ON_ERROR_STOP=1 --single-transaction < \"$file\"\necho \"Restored $file\"\nEOF",
+        "chmod 755 backup.sh restore.sh"
+      ]
+    }
+  ]
+}

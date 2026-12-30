@@ -14,6 +14,9 @@
 - Six new cases in the alert queue and investigations, three of them in company email and cloud accounts. Your first
   shift can be a small one.
 - The review of an alert queue shift now always says whether the account in your report was right.
+- Three projects with Docker on the simulated server: put a web program in a container, run it with its database, and
+  back that database up. Three lessons come before them: images, Compose and database backups.
+- The web browser on the server's desktop follows links and sends forms.
 - Two more IT support tickets and four scripting tasks.
 - The projects are rewritten. Their reviews show other ways to do the job and explain why common tries fall short.
 - The RHCSA has its own score, so it does not lower your Rocky Linux score. Other scores can dip a little, because there is

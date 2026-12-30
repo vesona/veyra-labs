@@ -42,7 +42,7 @@ export default function TodayPicture({ attempts }: { attempts: Attempt[] }) {
         const spot = spots(servers).find((candidate) => candidate.id === machine.name)!
         return (
           <Link key={machine.name} to={`/attempts/${attempt.id}`} aria-label={`Resume ${attempt.title} at ${machine.name}`}
-            className="group absolute z-20 cursor-pointer border border-transparent hover:border-accent focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-accent"
+            className="group absolute z-20 min-w-6 cursor-pointer border border-transparent hover:border-accent focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-accent"
             style={{ left: fit.x + spot.x * fit.scale, top: fit.y + spot.y * fit.scale, width: spot.width * fit.scale, height: spot.height * fit.scale }}>
             <span className="sr-only">Open problem: {attempt.title}</span>
           </Link>

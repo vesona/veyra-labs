@@ -1,7 +1,7 @@
 /** The network desk: a board of what people need at two sites, and the tools to get it back when it stops. */
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import NetworkMap from '../components/NetworkMap'
-import BackToOperations from '../components/BackToOperations'
+import SectionTabs from '../components/SectionTabs'
 import ListAndSheet, { useWide } from '../components/ListAndSheet'
 import Sheet from '../components/Sheet'
 import { Button, Loading, Modal, Page, cn } from '../components/ui'
@@ -69,7 +69,8 @@ function ChooseWork({ incidents, day, night }: { incidents: Work[]; day: () => v
   const selected = picked ?? (beside ? 'day' : undefined)
   const rows = (list: Work[]) => list.map((w) => ({ id: w.id, title: w.title, detail: w.line }))
   return (
-    <Page title="Network operations" subtitle="The work of a NOC (network operations center): keep Kestrel Freight’s head office and warehouse working." back={<BackToOperations />}>
+    <Page title="Network" subtitle="The work of a NOC (network operations center): keep Kestrel Freight’s head office and warehouse working.">
+      <SectionTabs set="Network" />
       <ListAndSheet selected={selected} choose={(id) => setPicked(id === selected && !beside ? undefined : id)}
         groups={[{ title: 'Shifts', rows: rows(shifts) }, { title: 'Incidents', rows: rows(incidents) }]}
         sheet={(id, titled) => {
@@ -140,7 +141,7 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
 
   return (
     <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl outline-none px-5 pt-4 pb-16 sm:px-8">
-      <BackToOperations />
+      <SectionTabs set="Network" />
       <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b-2 border-ink pb-3">
         <h1 className="font-serif text-2xl font-semibold">Network operations</h1>
         <span className="text-muted">Kestrel Freight</span>

@@ -1,6 +1,6 @@
 /**
  * Every place that can be walked and the jobs in it. A new place is one entry here: the chooser page reads nothing
- * else. `system` is the one a place belongs to, which puts it first when that system is chosen in the top bar.
+ * else. `system` is the one a place belongs to, where it is shown. One with none is under Operations.
  */
 import { jobs, rockyJobs } from '../cases/datacenter/jobs'
 
@@ -59,5 +59,5 @@ export const places: PlaceEntry[] = [
   },
 ]
 
-/** The places with the ones for this system first. */
-export const suggested = (system: string) => [...places].sort((a, b) => Number(b.system === system) - Number(a.system === system))
+/** The places of one system, or with null those of Operations. */
+export const placesOf = (system: string | null) => places.filter((p) => (p.system ?? null) === system)

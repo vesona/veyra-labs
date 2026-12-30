@@ -4,7 +4,6 @@ import { Link, useSearchParams } from 'react-router'
 import { post, request, skillName } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { ModelNeeded } from './ModelPicker'
-import Networking from './Networking'
 import Sheet from './Sheet'
 import SourceLink from './SourceLink'
 import { Alert, Button, Difficulty, Section, cn } from './ui'
@@ -35,8 +34,6 @@ export default function Questions() {
   // The finder (Ctrl+K) links to one question, which is then asked first.
   const [search, setSearch] = useSearchParams()
   const wanted = search.get('id') ?? ''
-  // The typed networking drills are one of the topics. The address says so, so a review link never lands in them.
-  const drilling = search.get('view') === 'networking'
   // A topic changed while loading must not be overwritten by the older reply.
   const turn = useRef(0)
 
@@ -53,14 +50,13 @@ export default function Questions() {
       setWent([])
     }, (e: Error) => mine === turn.current && setFailure(e.message))
   }, [])
-  useEffect(() => { if (!drilling) load(topic, wanted) }, [load, topic, wanted, drilling])
+  useEffect(() => { load(topic, wanted) }, [load, topic, wanted])
 
   const change = (next: string) => {
-    if (next === 'drills') return setSearch({ view: 'networking' }, { replace: true })
     localStorage.setItem(TOPIC, next)
     setNote('')
     setTopic(next)
-    if (wanted || drilling) setSearch({ view: 'questions' }, { replace: true })
+    if (wanted) setSearch({ view: 'questions' }, { replace: true })
   }
   const check = async (event: FormEvent) => {
     event.preventDefault()
@@ -109,19 +105,12 @@ export default function Questions() {
   const picker = (
     <label className="flex items-center gap-2">
       Topic
-      <select className="w-64" value={drilling ? 'drills' : topic} onChange={(e) => change(e.target.value)} disabled={writing}>
+      <select className="w-64" value={topic} onChange={(e) => change(e.target.value)} disabled={writing}>
         <option value="">A mix, chosen for you</option>
-        <option value="history">From your history{set && !drilling ? ` (${set.fromHistory})` : ''}</option>
+        <option value="history">From your history{set ? ` (${set.fromHistory})` : ''}</option>
         {set?.categories.map((c) => <option key={c.id} value={c.id}>{skillName(c.id)} ({c.count})</option>)}
-        <option value="drills">Networking drills (typed answers)</option>
       </select>
     </label>
-  )
-  if (drilling) return (
-    <div className="appear">
-      <div className="mb-3 flex text-sm font-semibold text-muted">{picker}</div>
-      <Networking />
-    </div>
   )
 
   if (!set) return failure ? <Alert>{failure}</Alert> : <p className="delayed font-serif text-muted italic">Loading…</p>

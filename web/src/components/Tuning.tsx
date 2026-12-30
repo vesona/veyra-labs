@@ -32,11 +32,12 @@ export default function Tuning() {
         </p>
         <p className="mt-2 text-sm text-muted">New to this? <Link to="/learn/tuning-rules" className="link">Read the short lesson.</Link> No VM needed.</p>
         {!data.available && <p className="note mt-3 text-sm [--note:var(--warn)]">This needs Veyra, which this copy of Veyra Labs was built without.</p>}
-        <ul className="mt-4">
+        <div className="mt-4"><Block title="Rules" flush>
+        <ul className="divide-y divide-line">
           {data.rules.map(({ rule, solved }) => (
             <li key={rule.id}>
               <button type="button" aria-pressed={rule.id === open.rule.id} onClick={() => setChosen(rule.id)}
-                className={cn('flex w-full items-baseline justify-between gap-4 rounded-[3px] border-l-3 px-3 py-2.5 text-left',
+                className={cn('flex w-full items-baseline justify-between gap-4 border-l-3 px-4 py-2.5 text-left',
                   rule.id === open.rule.id ? 'border-accent bg-surface font-semibold' : 'border-transparent text-muted hover:bg-sunk hover:text-ink')}>
                 <span className="font-serif">{rule.title}</span>
                 <span className="text-sm tabular-nums">{solved.length} of {rule.goals.length} goals met</span>
@@ -44,6 +45,7 @@ export default function Tuning() {
             </li>
           ))}
         </ul>
+        </Block></div>
       </section>
       <div className="min-w-0">
         <Bench key={open.rule.id} rule={open.rule} solved={open.solved} available={data.available} record={reload} />

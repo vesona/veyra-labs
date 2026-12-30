@@ -7,19 +7,10 @@ import Sheet from '../components/Sheet'
 import { Block, Button, Difficulty, Loading, Page, SearchField, cn } from '../components/ui'
 import { hasWords } from '../components/ListFilter'
 import { difficultyName } from '../lib/api'
-import { useOpenItem, usePractice, type PracticeItem, type PracticeKind } from '../lib/practice'
+import { KINDS, useOpenItem, usePractice, type PracticeItem } from '../lib/practice'
 import { usePrefs } from '../lib/prefs'
+import { useSide } from '../lib/side'
 import { systems, systemName } from '../lib/systems'
-
-/** The groups in the order they are shown: work first, reading last. */
-const KINDS: { id: PracticeKind; name: string; note: string }[] = [
-  { id: 'build', name: 'Build and set up', note: 'Make something work, or configure it to do what was asked.' },
-  { id: 'fix', name: 'Fix what is broken', note: 'A report of trouble. Find the cause and repair it.' },
-  { id: 'shift', name: 'Shifts and places', note: 'A job from start to end, in a room or at a desk.' },
-  { id: 'investigate', name: 'Investigate', note: 'Work out from the records what happened.' },
-  { id: 'drill', name: 'Quick drills', note: 'Short questions with new numbers every time.' },
-  { id: 'read', name: 'Read about it', note: 'Lessons, for when something above is new to you.' },
-]
 
 /** What an item is, in a word or two. */
 const fromName: Record<string, string> = {
@@ -35,6 +26,7 @@ const begunFirst = { begun: 0, new: 1, done: 2 }
 export default function PracticePage() {
   const { data, error } = usePractice()
   const { prefs } = usePrefs()
+  const side = useSide()
   // The choices are in the address, so Back returns to them and a link can carry them.
   const [search, setSearch] = useSearchParams()
   const [typed, setTyped] = useState('')
@@ -51,27 +43,31 @@ export default function PracticePage() {
   const topic = data.topics.find((t) => t.id === wanted) ?? data.topics.find((t) => t.names.includes(wanted))
   const level = Number(search.get('level')) || 0
   const kind = KINDS.find((k) => k.id === search.get('kind'))
-  const system = systems.find((s) => s.id === search.get('system'))
+  // What this side of the app holds, until another is asked for.
+  const here = side === 'operations' ? 'operations' : prefs.system
+  const from = search.get('system') ?? here
   const needs = (search.get('needs') ?? '') as NeedsFilter
 
   // The topics keep counting what the other choices allow, so none is picked only to find it empty.
   const allowed = data.items.filter((i) => (!level || i.difficulty === level) && (!kind || i.kind === kind.id)
-    && (!system || !i.os || i.os === system.id) && meets(i, needs) && (!typed.trim() || hasWords(i.title, typed.trim())))
+    && (from === 'any' || (i.os ?? 'operations') === from) && meets(i, needs) && (!typed.trim() || hasWords(i.title, typed.trim())))
+  // A topic with nothing in it here is left out.
+  const topics = data.topics.filter((t) => t.id === topic?.id || data.items.some((i) => i.areas.includes(t.id) && (from === 'any' || (i.os ?? 'operations') === from)))
   const practice = (items: PracticeItem[]) => items.filter((i) => i.kind !== 'read').length
   const inTopic = (id: string) => allowed.filter((i) => i.areas.includes(id))
-  // Something under way comes first, then what is mainly about the topic, then the easier, then the system picked at the top.
+  // Something under way comes first, then what is mainly about the topic, then the easier.
   const shown = (topic ? inTopic(topic.id) : allowed).toSorted((a, b) => begunFirst[a.state] - begunFirst[b.state]
-    || Number(b.areas[0] === topic?.id) - Number(a.areas[0] === topic?.id) || a.difficulty - b.difficulty || Number(b.os === prefs.system) - Number(a.os === prefs.system))
+    || Number(b.areas[0] === topic?.id) - Number(a.areas[0] === topic?.id) || a.difficulty - b.difficulty)
   const next = topic && (shown.find((i) => i.state === 'begun' && i.kind !== 'read')
     ?? KINDS.map((k) => shown.find((i) => i.kind === k.id && i.state === 'new' && !i.needs)).find((i) => i && i.kind !== 'read'))
-  const chosen = !!(topic || level || kind || system || needs || typed)
+  const chosen = !!(topic || level || kind || from !== here || needs || typed)
 
   return (
-    <Page title="Find practice" subtitle="Everything you can do here, for every system. Pick a topic and how hard it should be.">
+    <Page title="Find practice" subtitle="Pick a topic and how hard it should be. Set System to Any to see the work of every system.">
       <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label="Topics" className="hidden lg:block">
           <ul className="sticky top-4 text-[0.9375rem]">
-            {[{ id: '', name: 'All topics' }, ...data.topics].map((t) => {
+            {[{ id: '', name: 'All topics' }, ...topics].map((t) => {
               const count = practice(t.id ? inTopic(t.id) : allowed)
               const here = t.id === (topic?.id ?? '')
               return (
@@ -92,7 +88,7 @@ export default function PracticePage() {
               Topic
               <select className="w-52" value={topic?.id ?? ''} onChange={(e) => set('topic', e.target.value)}>
                 <option value="">All topics</option>
-                {data.topics.map((t) => <option key={t.id} value={t.id}>{t.name} ({practice(inTopic(t.id))})</option>)}
+                {topics.map((t) => <option key={t.id} value={t.id}>{t.name} ({practice(inTopic(t.id))})</option>)}
               </select>
             </label>
             <label className="flex items-center gap-2">
@@ -111,9 +107,10 @@ export default function PracticePage() {
             </label>
             <label className="flex items-center gap-2">
               System
-              <select className="w-40" value={system?.id ?? ''} onChange={(e) => set('system', e.target.value)}>
-                <option value="">Any</option>
+              <select className="w-40" value={from} onChange={(e) => set('system', e.target.value === here ? '' : e.target.value)}>
                 {systems.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                <option value="operations">Operations</option>
+                <option value="any">Any</option>
               </select>
             </label>
             <NeedsSelect entries={data.items} value={needs} change={(n) => set('needs', n)} />
@@ -135,7 +132,7 @@ export default function PracticePage() {
   )
 }
 
-const about = (item: PracticeItem) => [item.where ?? fromName[item.from], item.os && systemName(item.os)].filter(Boolean).join(' · ')
+const about = (item: PracticeItem) => [item.where ?? fromName[item.from], item.os ? systemName(item.os) : 'Operations'].filter(Boolean).join(' · ')
 
 /** One thing to do now, so that a long list does not have to be read before starting. */
 function Start({ item }: { item: PracticeItem }) {
@@ -168,7 +165,7 @@ function Group({ kind, items, whole }: { kind: (typeof KINDS)[number]; items: Pr
       <ul>
         {shown.map((item) => (
           <li key={`${item.from} ${item.id}`} className="[content-visibility:auto] [contain-intrinsic-size:auto_3.5rem]">
-            <a href={item.to} onClick={(e) => void open(item, e)} className="group -mx-3 grid grid-cols-[1.125rem_minmax(0,1fr)_auto] items-baseline gap-x-3 rounded-[3px] px-3 py-2 hover:bg-sunk">
+            <a href={item.to} onClick={(e) => void open(item, e)} className="group -mx-[1.125rem] grid grid-cols-[1.125rem_minmax(0,1fr)_auto] items-baseline gap-x-3 px-[1.125rem] py-2 hover:bg-sunk">
               <Port state={portOf[item.state]} className="translate-y-0.5" />
               <span className="font-serif leading-snug font-semibold group-hover:underline">{item.title}</span>
               <span className="text-sm text-muted">

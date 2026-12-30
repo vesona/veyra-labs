@@ -140,7 +140,7 @@ function Lesson({ id }: { id: string }) {
   return (
     <Page title={lesson.title} subtitle={lesson.summary.replaceAll('`', '')} actions={<span className="flex gap-4 text-sm">
         {work.length > 0 && <a href="#practice" className="link">Go to the practice</a>}
-        <Link to="/learn" className="link">All lessons</Link>
+        <Link to={lesson.operations ? '/operations/learn' : '/learn'} className="link">All lessons</Link>
       </span>}>
       <p className="mb-6 flex flex-wrap items-center gap-x-4 text-sm text-muted">
         <span>{skillName(lesson.skill)}</span>
@@ -189,7 +189,7 @@ function Lesson({ id }: { id: string }) {
             </li>
           ))}
         </ul>
-        {lesson.drills && <p><Link to="/problems?view=networking" className="link">Networking drills</Link> <span className="text-sm text-muted">New numbers every time</span></p>}
+        {lesson.drills && <p><Link to="/operations/drills" className="link">Networking drills</Link> <span className="text-sm text-muted">New numbers every time</span></p>}
         {lesson.builder && <p><Link to="/builder" className="link">Network builder</Link> <span className="text-sm text-muted">Build a network yourself and test it</span></p>}
         <p className="mt-3"><Link to={`/problems?view=questions&topic=${lesson.skill}`} className="link">Questions on {skillName(lesson.skill)}</Link></p>
         {lesson.id.startsWith('rhcsa-') || tryIn ? <p className="mt-3"><Link to="/" className="link">Back to the study plan</Link></p> : null}

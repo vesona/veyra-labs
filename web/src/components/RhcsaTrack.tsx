@@ -2,13 +2,13 @@ import { Check } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { post, useApi, type Attempt, type Exercise } from '../lib/api'
-import type { LessonList } from '../lib/lessons'
+import type { LessonSummary } from '../lib/lessons'
 import ConfirmButton from './ConfirmButton'
 import { usePrefs } from '../lib/prefs'
 import { TOPICS } from '../lib/rhcsa'
 import { Chevron, Fold } from './disclosure'
-import Sheet from './Sheet'
-import { Block, Button, Loading, cn } from './ui'
+import type { Coming } from './TodayFrame'
+import { Block, Button, Section, cn } from './ui'
 
 type PlanDay = { title: string; lessons?: string[]; tasks?: string[]; exam?: string; note?: string }
 type Pace = {
@@ -16,12 +16,9 @@ type Pace = {
   starts: string | null; needs: number | null; dayHours: number
 }
 type Track = { days: PlanDay[]; retries: string[]; due: string[]; marks: { id: string; mark: 'help' | 'alone' | 'later' }[]; weak: string[]; pace: Pace }
-/** One thing on a day's list: read, do or take. */
-type Item = { id: string; kind: 'Read' | 'Do' | 'Take'; title: string; to: string; done: boolean; level?: number }
-
 /** What the difficulty of an RHCSA task means: its step within the topic. */
 const STEPS = ['Guided', 'On your own', 'Exam level', 'Beyond the exam']
-const step = (level: number) => <span className="text-sm text-muted">Step {level}: {STEPS[level - 1]}</span>
+const step = (level: number) => `Step ${level}: ${STEPS[level - 1]}`
 
 const isExam = (e: Exercise) => e.id.startsWith('rhcsa-exam-')
 const taskLink = (id: string) => `/problems?start=${id}`
@@ -81,114 +78,75 @@ function Dates({ saved }: { saved: () => void }) {
   )
 }
 
-/** The RHCSA study track: today's plan, the blind retries that are due, how far each topic is and the mock exams. */
-export default function RhcsaTrack({ exercises, attempts }: { exercises: Exercise[]; attempts: Attempt[] }) {
-  const { data: track, error, reload } = useApi<Track>('/api/rhcsa')
-  const { data: lessons } = useApi<LessonList>('/api/lessons')
-  if (!track || !lessons) return <Loading error={error} />
-
+/** The study plan put in order: today's list, the next thing on it, and what is to be done again. */
+export function useRhcsa(on: boolean, exercises: Exercise[] | undefined, attempts: Attempt[] | undefined, lessons: LessonSummary[] | undefined) {
+  const { data: track, reload } = useApi<Track>(on ? '/api/rhcsa' : null)
+  if (!track || !exercises || !attempts || !lessons) return undefined
   const all = exercises.filter((e) => e.category === 'RHCSA')
   const tasks = all.filter((e) => !isExam(e))
   const sat = (id: string) => attempts.filter((a) => a.exerciseId === id && a.status === 'completed')
   const openAttempt = (id: string) => attempts.find((a) => a.exerciseId === id && (a.status === 'active' || a.status === 'paused'))
+  const linkOf = (id: string) => openAttempt(id) ? `/attempts/${openAttempt(id)!.id}` : taskLink(id)
 
-  const itemsOf = (day: PlanDay): Item[] => [
-    ...(day.lessons ?? []).flatMap((id): Item[] => {
-      const l = lessons.lessons.find((x) => x.id === id)
-      return l ? [{ id, kind: 'Read', title: l.title, to: `/learn/${id}`, done: l.completed }] : []
+  const itemsOf = (day: PlanDay): Coming[] => [
+    ...(day.lessons ?? []).flatMap((id): Coming[] => {
+      const l = lessons.find((x) => x.id === id)
+      return l ? [{ id, kind: 'Read', title: l.title, to: `/learn/${id}`, done: l.completed, note: 'Lesson' }] : []
     }),
     // A mock exam comes before the day's tasks, while the learner is fresh.
-    ...all.filter((e) => e.id === day.exam && !e.comingSoon).map((e): Item => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
-    ...(day.tasks ?? []).flatMap((id): Item[] => {
-      const e = tasks.find((x) => x.id === id), open = openAttempt(id)
-      return e ? [{ id, kind: 'Do', title: e.title, to: open ? `/attempts/${open.id}` : taskLink(id), done: e.solved, level: e.difficulty }] : []
+    ...all.filter((e) => e.id === day.exam && !e.comingSoon).map((e): Coming => ({ id: e.id, kind: 'Take', title: e.title, to: '#mock-exams', done: sat(e.id).length > 0 })),
+    ...(day.tasks ?? []).flatMap((id): Coming[] => {
+      const e = tasks.find((x) => x.id === id)
+      return e ? [{ id, kind: 'Do', title: e.title, to: linkOf(id), done: e.solved, note: step(e.difficulty) }] : []
     }),
   ]
   // The plan goes by what is done, not by the calendar: the day is the first one with something left.
   const days = track.days.map(itemsOf)
   const at = days.findIndex((items) => items.some((i) => !i.done))
-  const today = track.days[at]
-  const next = days[at]?.find((i) => !i.done)
-  const retries = track.retries.flatMap((id) => tasks.find((e) => e.id === id) ?? [])
-  const due = track.due.flatMap((id) => tasks.find((e) => e.id === id) ?? [])
-  const weak = track.weak.flatMap((id) => tasks.find((e) => e.id === id) ?? [])
-  const marks = new Map(track.marks.map((m) => [m.id, m.mark]))
-  const pace = paceText(track.pace)
-  const taskRow = (e: Exercise) => (
-    <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1.5">
-      <Link to={openAttempt(e.id) ? `/attempts/${openAttempt(e.id)!.id}` : taskLink(e.id)} className="link">{e.title}</Link>
-      {step(e.difficulty)}
-    </li>
+  const again = (ids: string[], why: string) => ids.flatMap((id) => {
+    const e = tasks.find((x) => x.id === id)
+    return e ? [{ id, title: e.title, to: linkOf(id), why }] : []
+  })
+  return {
+    day: track.days[at] as PlanDay | undefined, number: at + 1, of: days.length, items: days[at] ?? [], next: days[at]?.find((i) => !i.done), pace: track.pace, reload,
+    // One task is asked for once, for its first reason.
+    again: [...again(track.retries, 'missed last time, now without help'), ...again(track.due, 'solved before, due again without help'), ...again(track.weak, 'weak in your last mock exam')]
+      .filter((e, i, list) => list.findIndex((x) => x.id === e.id) === i),
+    exams: all.filter(isExam).sort((a, b) => a.id.localeCompare(b.id)), sat, openAttempt,
+  }
+}
+
+/** What the plan says of the day and of the time left, with the dates it goes by. */
+export function PlanPace({ note, pace, saved }: { note?: string; pace: Pace; saved: () => void }) {
+  const text = paceText(pace)
+  return (
+    <div className="mt-3">
+      {note && <p className="reading">{note}</p>}
+      {text && <p className={cn('mt-2 text-sm', pace.state === 'short' || pace.state === 'late' ? 'note [--note:var(--warn)]' : 'text-muted')} role="status">{text}</p>}
+      <Dates saved={saved} />
+    </div>
   )
+}
+
+/** Every topic of the exam with its tasks, step by step. On Progress. */
+export function RhcsaTopics() {
+  const { data: track } = useApi<Track>('/api/rhcsa')
+  const { data: exercises } = useApi<Exercise[]>('/api/exercises')
+  if (!track || !exercises) return null
+  const tasks = exercises.filter((e) => e.category === 'RHCSA' && !isExam(e))
+  const marks = new Map(track.marks.map((m) => [m.id, m.mark]))
   // Within a step the tasks follow the plan, so a topic never offers one before its lesson's turn. Tasks outside the plan come last.
   const planned = track.days.flatMap((day) => day.tasks ?? [])
   const turn = (id: string) => planned.includes(id) ? planned.indexOf(id) : planned.length
   const topics = TOPICS.map(([area, name]) => ({ name, list: tasks.filter((e) => e.id.split('-')[1] === area)
     .sort((a, b) => a.difficulty - b.difficulty || turn(a.id) - turn(b.id)) }))
     .filter((t) => t.list.length > 0)
-
   return (
-    <div className="space-y-12">
-      <Sheet aria-labelledby="plan-title" stub={next && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button asChild size="lg"><Link to={next.to}>Do this next</Link></Button>
-          <span className="min-w-0 text-sm text-muted">{next.title}</span>
-        </div>
-      )}>
-        <p className="label text-accent">{today ? `RHCSA study plan, day ${at + 1} of ${days.length}` : 'RHCSA study plan'}</p>
-        <h2 id="plan-title" className="mt-2 font-serif text-3xl leading-tight font-semibold">
-          {today?.title ?? (track.days.length ? 'Every day of the plan is done' : 'The study plan is not written yet')}
-        </h2>
-        {pace && <p className={cn('mt-2 text-sm', track.pace.state === 'short' || track.pace.state === 'late' ? 'note [--note:var(--warn)]' : 'text-muted')} role="status">{pace}</p>}
-        {today?.note && <p className="reading mt-3">{today.note}</p>}
-        {!today && !track.days.length && <p className="mt-3 text-muted">All the tasks are listed by topic below.</p>}
-        {today && (
-          <ol className="my-4 divide-y divide-line border-y border-line">
-            {days[at].map((item) => (
-              <li key={item.kind + item.id} className="grid grid-cols-[1.25rem_3rem_minmax(0,1fr)] items-baseline gap-x-2 py-2 sm:grid-cols-[1.25rem_3rem_minmax(0,1fr)_auto]">
-                {item.done ? <Check size={15} strokeWidth={3} aria-label="Done" className="self-center text-good" /> : <span />}
-                <span className="text-sm text-muted">{item.kind}</span>
-                <Link to={item.to} className={cn('link', item.done && 'text-muted')}>{item.title}</Link>
-                {item.level && <span className="col-start-3 sm:col-start-4">{step(item.level)}</span>}
-              </li>
-            ))}
-          </ol>
-        )}
-        <Dates saved={reload} />
-      </Sheet>
-
-      {retries.length > 0 && (
-        <Block title="Try again without help">
-          <p className="mb-1 text-sm text-muted">Missed last time. Solve it again from memory, man pages and --help. No AI, hints or walkthrough.</p>
-          <ul>{retries.map(taskRow)}</ul>
-        </Block>
-      )}
-
-      {due.length > 0 && (
-        <Block title="Due again">
-          <p className="mb-1 text-sm text-muted">You solved these before. Do them again without help, so they stay with you.</p>
-          <ul>{due.map(taskRow)}</ul>
-        </Block>
-      )}
-
-      {weak.length > 0 && (
-        <Block title="Weak in your last mock exam">
-          <p className="mb-1 text-sm text-muted">A task from each area you missed, three at a time. Solving one clears its area.</p>
-          <ul>{weak.map(taskRow)}</ul>
-        </Block>
-      )}
-
-      {topics.length > 0 && (
-        <Block title="Topics">
-          <p className="mb-1 text-sm text-muted">Each line has four parts: guided, on your own, exam level and beyond the exam. It fills as you solve the tasks. Open a topic to see them all.</p>
-          <ul className="divide-y divide-line">
-            {topics.map(({ name, list }) => <Topic key={name} name={name} list={list} marks={marks} />)}
-          </ul>
-        </Block>
-      )}
-
-      <Exams list={all.filter(isExam).sort((a, b) => a.id.localeCompare(b.id))} sat={sat} open={openAttempt} />
-    </div>
+    <Section id="exam-topics" title="RHCSA exam topics" aside="Each line has four parts: guided, on your own, exam level and beyond the exam.">
+      <ul className="divide-y divide-line">
+        {topics.map(({ name, list }) => <Topic key={name} name={name} list={list} marks={marks} />)}
+      </ul>
+    </Section>
   )
 }
 
@@ -238,7 +196,7 @@ function Topic({ name, list, marks }: { name: string; list: Exercise[]; marks: M
 }
 
 /** The mock exams. Starting one starts its clock at once, so it asks first. */
-function Exams({ list, sat, open }: { list: Exercise[]; sat: (id: string) => Attempt[]; open: (id: string) => Attempt | undefined }) {
+export function Exams({ list, sat, open }: { list: Exercise[]; sat: (id: string) => Attempt[]; open: (id: string) => Attempt | undefined }) {
   const navigate = useNavigate()
   const start = async (id: string) => {
     const attempt = await post<Attempt>('/api/attempts', { exerciseId: id })

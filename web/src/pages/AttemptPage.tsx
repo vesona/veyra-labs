@@ -16,6 +16,7 @@ import { Score, reveal } from '../components/visuals'
 import SkillsLearned from '../components/SkillsLearned'
 import { OtherWays, RootCause, WhatYouDid } from '../components/AfterJob'
 import { Alert, Badge, Button, Difficulty, KeepOptions, Loading, Modal, cn } from '../components/ui'
+import { useBelongs } from '../lib/side'
 import { kindName, statusName, post, request, useApi, when, type Attempt, guessFirst } from '../lib/api'
 import { useDraft } from '../lib/draft'
 import RestoreButton from '../components/RestoreButton'
@@ -63,6 +64,7 @@ const Answer = ({ text }: { text: string }) => {
 export default function AttemptPage() {
   const { id } = useParams()
   const { data: attempt, error, setData, reload } = useApi<Attempt>(`/api/attempts/${id}`)
+  useBelongs(attempt && (attempt.investigation ? 'operations' : 'system'))
   // Unfinished writing is kept in this browser, so leaving the page does not lose it.
   const [hypothesis, setHypothesis] = useDraft(`veyralabs.draft.${id}.hypothesis`, attempt?.hypothesis)
   const [explanation, setExplanation] = useState(() => localStorage.getItem(`veyralabs.draft.${id}`) ?? '')

@@ -3,7 +3,6 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import Investigations from '../components/Investigations'
 import { ModelNeeded } from '../components/ModelPicker'
-import BackToOperations from '../components/BackToOperations'
 import SectionTabs from '../components/SectionTabs'
 import { WritingChoice } from '../components/Written'
 import Tuning from '../components/Tuning'
@@ -51,10 +50,10 @@ export default function SocPage() {
   }
 
   return (
-    <Page title="SOC" subtitle="SOC means security operations center. This is the daily work of its analysts, on Windows, network and cloud logs." back={<BackToOperations />}>
-      <SectionTabs set="SOC" />
+    <Page title="Security" subtitle="The daily work of a SOC (security operations center): Windows, network and cloud logs, and the rules that watch them.">
+      <SectionTabs set="Security" />
 
-      {view === 'queue' && <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      {view === 'queue' && <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Sheet aria-labelledby="queue-title" stub={
           <div className="flex flex-wrap items-center justify-between gap-3">
           {data.openAttemptId ? (
@@ -102,16 +101,15 @@ export default function SocPage() {
         )}
         </Sheet>
         <aside aria-label="About this shift" className="space-y-10">
-          <section>
-            <p className="label">{data.openAttemptId ? 'Your shifts' : 'This shift'}</p>
-            <ul className="mt-2 space-y-1.5 text-muted">
+          <Block title={data.openAttemptId ? 'Your shifts' : 'This shift'}>
+            <ul className="space-y-1.5 text-muted">
               {!easy && <li><Difficulty level={data.difficulty} /></li>}
               <li>{easy ? 'Two companies, the easiest cases' : respond ? 'Two or three companies' : `${prefs.socCompanies} ${prefs.socCompanies === 1 ? 'company' : 'companies'}`}</li>
               <li>{data.skills.map(skillName).join(', ')}</li>
               <li>No virtual machine (VM) needed</li>
               {data.completed > 0 && <li>{data.completed} finished · best {data.bestScore}</li>}
             </ul>
-          </section>
+          </Block>
           {past.length > 0 && (
             <Block title="Past shifts">
           <ul>

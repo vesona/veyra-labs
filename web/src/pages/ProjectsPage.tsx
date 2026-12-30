@@ -101,7 +101,7 @@ export default function ProjectsPage() {
 
   return (
     <Page title="Projects" subtitle="Build something that works. The server is checked against each requirement."
-      actions={<Link to="/practice?kind=build" className="link text-sm">More to build, on every system</Link>}>
+      actions={<Link to="/practice?kind=build&system=any" className="link text-sm">More to build, on every system</Link>}>
       {ready && <NewProject written={reload} />}
       {data.length > 1 && (
         <div className="mb-8">

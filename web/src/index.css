@@ -126,6 +126,16 @@
 :root[data-scheme='dark'][data-accent='ochre'] { --accent: #dcb461; }
 :root[data-scheme='dark'][data-accent='slate'] { --accent: #b9c4cf; }
 
+/* Each system and Operations has an accent of its own, unless you chose one. Linux keeps pine. */
+:root[data-accent='aurora'][data-area='windows'] { --accent: #22508a; }
+:root[data-accent='aurora'][data-area='rocky'] { --accent: #6a3f86; }
+:root[data-accent='aurora'][data-area='operations'] { --accent: #6a5536; }
+:root[data-scheme='dark'][data-accent='aurora'][data-area='windows'] { --accent: #96bbe8; }
+:root[data-scheme='dark'][data-accent='aurora'][data-area='rocky'] { --accent: #cda9e0; }
+:root[data-scheme='dark'][data-accent='aurora'][data-area='operations'] { --accent: #dcc7a1; }
+
+/* The border of every part of a page: plain to see in every theme, quieter than the edge of a control. */
+:root { --edge: color-mix(in srgb, var(--rule) 62%, var(--bg)); }
 :root[data-contrast='high'] { --muted: color-mix(in srgb, var(--ink) 88%, var(--bg)); --line: color-mix(in srgb, var(--ink) 45%, var(--bg)); --rule: var(--ink); }
 
 /* How long-form text is set: tickets, hints, feedback and the student's own writing. */
@@ -237,6 +247,31 @@ code { font-family: var(--font-mono); font-size: 0.85em; }
 .working-spark { animation: work-twinkle 1.6s ease-in-out infinite; }
 @keyframes fall { to { translate: 0 var(--fall); rotate: var(--spin); opacity: 0; } }
 .fall { animation: fall 1.5s ease-in both; }
+
+/*
+ * A part of a page. Its border is closed all round, and its name stands on a strip of its own, notched into the frame by a
+ * short bar in the color of where you are. Every section of every page is one of these, so two never run into each other.
+ */
+.panel { position: relative; border: 1px solid var(--edge); background: var(--surface); }
+.panel-head {
+  position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.125rem 1rem;
+  padding: 0.55rem 1.125rem; border-bottom: 1px solid var(--edge); background: var(--sunk);
+}
+.panel-head::before { content: ''; position: absolute; top: -1px; left: -1px; width: 2.5rem; height: 3px; background: var(--accent); }
+details:not([open]) > .panel-head { border-bottom: 0; }
+.panel-body { padding: 0.75rem 1.125rem; }
+
+/* The two menus at the top, joined. A plate slides behind the one you are in. */
+.sides { position: relative; display: flex; height: 2.125rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); anchor-scope: --side; isolation: isolate; }
+.side { position: relative; display: flex; align-items: stretch; color: var(--muted); transition: color 180ms ease; }
+.side + .side { border-left: 1px solid var(--rule); }
+.side:hover { color: var(--ink); }
+.side[data-here] { anchor-name: --side; color: var(--on-accent); }
+.sides::before {
+  content: ''; position: absolute; z-index: -1; position-anchor: --side; left: anchor(left); right: anchor(right); top: -1px; bottom: -1px;
+  background: var(--accent); transition: left 220ms ease, right 220ms ease, background-color 220ms ease;
+}
+@supports not (anchor-scope: --side) { .sides::before { display: none; } .side[data-here] { background: var(--accent); } }
 
 /* A tab's menu hangs under its arrow, and stays on screen near the edges. */
 .nav-menu {

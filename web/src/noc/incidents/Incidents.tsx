@@ -1,6 +1,6 @@
 /** The incident list on the network operations page, and the desk that works one. */
 import { useEffect, useRef, useState } from 'react'
-import BackToOperations from '../../components/BackToOperations'
+import SectionTabs from '../../components/SectionTabs'
 import { Button, Page, cn } from '../../components/ui'
 import { ShiftReport } from '../../places/Ending'
 import { act, clock, end, report, start, wait, type Act, type Incident, type Run } from './engine'
@@ -42,7 +42,8 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
   }, [incident, run, setRun])
   const finish = () => { setRun(end(incident, run)); setShowReport(true) }
   return (
-    <Page title={incident.title} subtitle="Kestrel Freight · network operations" back={<BackToOperations />}>
+    <Page title={incident.title} subtitle="Kestrel Freight · network operations">
+      <SectionTabs set="Network" />
       <div ref={top} tabIndex={-1} className="mb-5 flex flex-wrap items-center gap-3 border-b-2 border-ink pb-3 outline-none!">
         <span className="font-mono"><span className="sr-only">Time </span>{clock(incident, run.minute)}</span>
         {out && !run.ended && <span className="text-sm text-warn">Time is up.</span>}

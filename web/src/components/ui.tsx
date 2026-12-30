@@ -128,14 +128,14 @@ export function SearchField({ className, ...props }: InputHTMLAttributes<HTMLInp
 }
 
 /** A named group of rows. The name and the space around it hold it together, with no rules or box. */
-export function Block({ title, label = title, aside, children }: { title: ReactNode; label?: ReactNode; aside?: ReactNode; children: ReactNode }) {
+export function Block({ id, title, label = title, aside, flush, children }: { id?: string; title: ReactNode; label?: ReactNode; aside?: ReactNode; /** For rows that reach from edge to edge. */ flush?: boolean; children: ReactNode }) {
   return (
-    <section aria-label={typeof label === 'string' ? label : undefined}>
-      <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <h2 className="font-serif text-lg font-semibold">{title}</h2>
+    <section aria-label={typeof label === 'string' ? label : undefined} id={id} className="panel scroll-mt-4">
+      <div className="panel-head">
+        <h2 className="font-serif text-lg leading-snug font-semibold">{title}</h2>
         {aside}
       </div>
-      {children}
+      <div className={cn('min-w-0', !flush && 'panel-body')}>{children}</div>
     </section>
   )
 }
@@ -148,46 +148,39 @@ export function Section({ id, title, aside, children, className, fold }: {
   id?: string; title: string; aside?: ReactNode; children: ReactNode; className?: string
   fold?: { id: string; defaultOpen?: boolean; summary?: ReactNode; keep?: ReactNode }
 }) {
-  // Space, not rules, keeps one part from the next.
-  const shell = cn(className)
-  const columns = 'grid gap-x-8 gap-y-3 md:grid-cols-[11rem_minmax(0,1fr)]'
   const heading = (
-    <div>
+    <>
       <h2 className="font-serif text-lg leading-snug font-semibold">{title}</h2>
-      {aside && <div className="mt-1 text-sm text-muted">{aside}</div>}
-    </div>
+      {aside && <div className="text-sm text-muted">{aside}</div>}
+    </>
   )
   if (!fold) {
     return (
-      <section id={id} className={cn(shell, columns, 'py-8 first:pt-0')}>
-        {heading}
-        <div className="min-w-0">{children}</div>
+      <section id={id} className={cn('panel mb-8', className)}>
+        <div className="panel-head">{heading}</div>
+        <div className="panel-body min-w-0">{children}</div>
       </section>
     )
   }
-  return <Folding id={id} shell={shell} columns={columns} heading={heading} fold={fold}>{children}</Folding>
+  return <Folding id={id} className={className} heading={heading} fold={fold}>{children}</Folding>
 }
 
-function Folding({ id, shell, columns, heading, fold, children }: {
-  id?: string; shell: string; columns: string; heading: ReactNode; children: ReactNode
+function Folding({ id, className, heading, fold, children }: {
+  id?: string; className?: string; heading: ReactNode; children: ReactNode
   fold: { id: string; defaultOpen?: boolean; summary?: ReactNode; keep?: ReactNode }
 }) {
   const [open, setOpen] = useRemembered(fold.id, fold.defaultOpen ?? false)
   return (
-    <section id={id} className={cn(shell, 'py-4 first:pt-0')}>
+    <section id={id} className={cn('panel mb-8', className)}>
       <details className="group/fold" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-        <summary className={cn(columns, 'cursor-pointer list-none py-1 hover:text-accent [&::-webkit-details-marker]:hidden')}>
+        <summary className="panel-head cursor-pointer list-none hover:text-accent [&::-webkit-details-marker]:hidden">
           {heading}
-          <div className="flex min-w-0 items-start gap-3">
-            <span className="min-w-0 flex-1 text-muted group-open/fold:invisible max-md:group-open/fold:h-0 max-md:group-open/fold:overflow-hidden">{fold.summary}</span>
-            <span className="text-sm font-semibold text-muted group-open/fold:hidden">Show</span>
-            <span className="hidden text-sm font-semibold text-muted group-open/fold:inline">Hide</span>
-            <span className="mt-1"><Chevron /></span>
-          </div>
+          <span className="ml-auto flex items-center gap-2 text-sm font-semibold text-muted"><span className="group-open/fold:hidden">Show</span><span className="hidden group-open/fold:inline">Hide</span><Chevron /></span>
+          {fold.summary && <span className="w-full text-sm text-muted group-open/fold:hidden">{fold.summary}</span>}
         </summary>
-        <div className="pt-3 md:pl-[13rem]">{children}</div>
+        <div className="panel-body">{children}</div>
       </details>
-      {fold.keep && <div className="mt-3 md:pl-[13rem] empty:hidden">{fold.keep}</div>}
+      {fold.keep && <div className="panel-body empty:hidden">{fold.keep}</div>}
     </section>
   )
 }

@@ -19,7 +19,7 @@ test.afterEach(() => expect(errors).toEqual([]))
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
 
 for (const [path, title] of [['/', 'Today'], ['/learn', 'Learn'], ['/rooms', 'Learn'], ['/ask', 'Make me a problem'], ['/problems', 'Problems'], ['/problems?view=questions', 'Problems'], ['/projects', 'Projects'],
-  ['/skills', 'Skills'], ['/history', 'History'], ['/create', 'Make a problem by chat'], ['/sandbox', ''], ['/soc', 'SOC'], ['/settings', 'Settings'],
+  ['/skills', 'Skills'], ['/history', 'History'], ['/create', 'Make a problem by chat'], ['/sandbox', ''], ['/soc', 'Security'], ['/noc', 'Network'], ['/operations', 'Today'], ['/operations/places', 'Places'], ['/operations/learn', 'Learn'], ['/operations/security', 'Security'], ['/operations/routers', 'Network'], ['/operations/drills', 'Network'], ['/operations/cloud', 'Cloud'], ['/operations/progress', 'Progress'], ['/operations/history', 'History'], ['/settings', 'Settings'],
   ['/settings/appearance', ''], ['/settings/advanced', '']]) {
   test(`${path} opens`, async ({ page }) => {
     await page.goto(path)
@@ -204,7 +204,7 @@ test('an open problem lights its Today rack and opens from there', async ({ page
 
 test('Find practice: choose a topic and a difficulty, start, and come back to the same list', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'Find practice by topic and difficulty' }).click()
+  await page.getByRole('link', { name: /^Find practice by topic/ }).click()
   await page.getByRole('navigation', { name: 'Topics' }).getByRole('button', { name: /^Networking/ }).click()
   await page.getByLabel('Difficulty').selectOption('Intermediate')
   await expect(page).toHaveURL(/topic=networking&level=2/)

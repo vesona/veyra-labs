@@ -1,14 +1,15 @@
 import { usePrefs } from './prefs'
-import { usePractice } from './practice'
+import type { Practice } from './practice'
+import { useSide } from './side'
 
-/** How far one has come with a topic, counting everything to do for the chosen system and nothing to read. */
+/** How far one has come with a topic, counting everything to do on this side of the app and nothing to read. */
 export type TopicProgress = { id: string; name: string; done: number; begun: number; total: number }
 
-export function useTopics(): TopicProgress[] | undefined {
+export function useTopics(data: Practice | undefined): TopicProgress[] | undefined {
   const { prefs } = usePrefs()
-  const { data } = usePractice()
+  const os = useSide() === 'operations' ? null : prefs.system
   return data?.topics.map(({ id, name }) => {
-    const items = data.items.filter((i) => i.kind !== 'read' && i.areas.includes(id) && (!i.os || i.os === prefs.system))
+    const items = data.items.filter((i) => i.kind !== 'read' && i.areas.includes(id) && i.os === os)
     return { id, name, total: items.length, done: items.filter((i) => i.state === 'done').length, begun: items.filter((i) => i.state === 'begun').length }
   }).filter((t) => t.total)
 }

@@ -68,7 +68,7 @@ function Desk({ job }: { job: Job }) {
   const down = world.wires.filter((l) => l.cut)
 
   return (
-    <Page wide title={job.title} subtitle={`${job.about} The network is simulated.`} back={<BackToProblems />}>
+    <Page wide title={job.title} subtitle={`${job.about} The network is simulated.`} back={<BackToProblems to="/operations/routers" name="Routers" />}>
       <div className="grid items-start gap-x-8 gap-y-10 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-8">
           <Request key={round} ticket={job.ticket(world)} hints={job.hints} lesson={job.lesson} port={port} how={how} after={job.after} check={check} again={again} tasks={tasks} />

@@ -7,7 +7,7 @@ import { BOXES, newBox, nextMove, PLAN, unmet, type Box, type Job, type Move } f
 import { JOBS } from '../builder/jobs'
 import Plan, { type Asked, type View } from '../builder/Plan'
 import { cableEffect, sizeOf } from '../builder/ports'
-import BackToOperations from '../components/BackToOperations'
+import SectionTabs from '../components/SectionTabs'
 import { Button, cn } from '../components/ui'
 import { dev } from '../lib/dev'
 import { Words } from '../places/Help'
@@ -192,7 +192,7 @@ function Building({ job }: { job: Job }) {
   const flows = tested || saved.done ? job.steps.slice(0, step + 1).flatMap((s) => s.flows(w)) : []
   return (
     <main id="main" tabIndex={-1} onKeyDown={key} className="appear mx-auto w-full max-w-7xl px-5 pt-5 pb-12 outline-none sm:px-8">
-      <BackToOperations />
+      <SectionTabs set="Network" />
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-ink pb-2">
         <h1 className="font-serif text-2xl font-semibold">Network builder</h1>
         <nav aria-label="Jobs" className="flex flex-wrap gap-x-3 text-sm">

@@ -4,7 +4,7 @@
  */
 
 /* Work on a sheet of its own: the same sheet moves from Today and the lists to the workbench. */
-.sheet { position: relative; border: 1px solid var(--line); background: var(--surface); view-transition-name: sheet; }
+.sheet { position: relative; border: 1px solid var(--edge); background: var(--surface); view-transition-name: sheet; }
 /* The socket in its edge, on its side, with the lead going out of the sheet. */
 .sheet-port { position: absolute; z-index: 1; top: 1.1875rem; right: -0.75rem; background: var(--surface); padding: 1px; }
 .sheet-port .port { display: block; rotate: -90deg; }
@@ -20,7 +20,7 @@
 /* The stub at the foot of a sheet, where it is taken. Two bites in the edge, and a line to tear along. */
 .sheet-stub { position: relative; border-top: 1px dashed var(--rule); }
 .sheet-stub::before, .sheet-stub::after {
-  content: ''; position: absolute; top: -7px; width: 7px; height: 13px; background: var(--behind, var(--bg)); border: 1px solid var(--line);
+  content: ''; position: absolute; top: -7px; width: 7px; height: 13px; background: var(--behind, var(--bg)); border: 1px solid var(--edge);
 }
 .sheet-stub::before { left: -1px; border-left: 0; }
 .sheet-stub::after { right: -1px; border-right: 0; }
@@ -73,10 +73,8 @@
 .step-line > span { flex-basis: 0; background: var(--rule); }
 .step-line > span > span { display: block; height: 100%; background: var(--good); transition: width 300ms ease; }
 
-/* The three rooms on SOC and NOC (pages/OperationsPage.tsx), one cable running through them. Night in every theme, like the town. */
-.watch { display: block; width: 100%; height: auto; background: #0a0f19; }
+/* The watch room on the Today page of Operations (components/Scenes.tsx). */
 .watch-lit { fill: #f3c676; } .watch-cool { fill: #6fa8a0; } .watch-dim { fill: #35445a; } .watch-screen { fill: #0d1522; }
-.watch-cable { fill: none; stroke: #e0a03c; stroke-width: 3; stroke-linejoin: round; }
 .watch-net { fill: none; stroke: #4f6c80; stroke-width: 2; }
 
 /* A round of questions: one stroke each, colored once answered. */

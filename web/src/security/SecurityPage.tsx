@@ -78,7 +78,7 @@ function Desk({ job }: { job: Job }) {
   const { step, findings, choices } = job, week = world.mail?.weeks.at(-1)
 
   return (
-    <Page wide title={job.title} subtitle={`${job.about} The servers are simulated.`} back={<BackToProblems />}>
+    <Page wide title={job.title} subtitle={`${job.about} The servers are simulated.`} back={<BackToProblems to="/operations/security" name="Security engineering" />}>
       <div className="grid items-start gap-x-8 gap-y-10 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <Request key={round} ticket={job.ticket} hints={job.hints} lesson={job.lesson} port={port} how={how} after={job.after} check={check} again={again}
           tasks={how ? job.tasks.map((t) => ({ name: t.name, done: t.ok(world), why: typeof t.why === 'string' ? t.why : t.why(world) })) : []} />

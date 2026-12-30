@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { sections, tabOrder, tabSetting, type TabId } from '../lib/menus'
 import { defaults, usePrefs } from '../lib/prefs'
+import { Toggle } from './settings'
 import { Button } from './ui'
 
 /** Which main tabs show, and in what order. A hidden page still opens from a link or the search. */
@@ -23,11 +24,11 @@ export default function TabsSetting() {
     pressed.current = `${id}${by}`
     set({ tabOrder: next.join(' ') })
   }
-  const usual = prefs.tabOrder === defaults.tabOrder && order.every((id) => prefs[tabSetting(id)])
+  const usual = prefs.tabOrder === defaults.tabOrder && order.every((id) => prefs[tabSetting(id)]) && prefs.tabSoc
 
   return (
     <div className="max-w-sm space-y-3">
-      <p className="text-sm text-muted">Untick a tab to hide it. Its pages still open from links and the search, and nothing you have done is lost. Settings is the gear at the top right.</p>
+      <p className="text-sm text-muted">Untick a tab to hide it from every system. Its pages still open from links and the search, and nothing you have done is lost. Settings is the gear at the top right.</p>
       <ol ref={list} className="space-y-1">
         {order.map((id, at) => {
           const name = sections.find((s) => 'tab' in s && s.tab === id)!.label
@@ -45,8 +46,9 @@ export default function TabsSetting() {
           )
         })}
       </ol>
+      <Toggle label="Operations" help="The second menu, for the work that belongs to no one system: security, networks and the cloud." checked={prefs.tabSoc} onChange={(tabSoc) => set({ tabSoc })} />
       <Button size="sm" variant="secondary" disabled={usual}
-        onClick={() => set({ ...Object.fromEntries(order.map((id) => [tabSetting(id), true])), tabOrder: defaults.tabOrder })}>Restore the usual tabs</Button>
+        onClick={() => set({ ...Object.fromEntries(order.map((id) => [tabSetting(id), true])), tabOrder: defaults.tabOrder, tabSoc: true })}>Restore the usual tabs</Button>
     </div>
   )
 }

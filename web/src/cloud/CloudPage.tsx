@@ -64,7 +64,7 @@ function Desk({ job }: { job: Job }) {
   const port = how === 'fixed' || progressOf(jobId(job.id)) === 'done' ? 'on' : begun ? 'open' : 'off'
 
   return (
-    <Page wide title={job.title} subtitle={`${job.about} Simulated AWS account. It costs nothing and needs no sign-up.`} back={<BackToProblems />}>
+    <Page wide title={job.title} subtitle={`${job.about} Simulated AWS account. It costs nothing and needs no sign-up.`} back={<BackToProblems to="/operations/cloud" name="Cloud" />}>
       <div className="grid items-start gap-x-8 gap-y-10 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <Request key={round} ticket={job.ticket} hints={job.hints} lesson={job.lesson} port={port} how={how} check={check} again={again}
           tasks={how ? job.tasks.map((t) => ({ name: t.name, done: t.ok(desk), why: t.why })) : []} />

@@ -1,0 +1,227 @@
+/**
+ * Today, the same for every system and for Operations: what to do next on a sheet with its picture beside it, what
+ * comes after it, the town, and then what is under way and done. Only the content differs. Each part of it is here.
+ */
+import { Check } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
+import { attemptOf, statusName, when, type Attempt, type Dashboard } from '../lib/api'
+import type { ListedJob } from '../lib/jobList'
+import { useOpenItem } from '../lib/practice'
+import { systemName } from '../lib/systems'
+import { Hint } from './disclosure'
+import { Port } from './Ports'
+import { Block, Button, Meter, Page, cn } from './ui'
+
+export default function TodayFrame({ subtitle, picture, children, side }: { subtitle: string; picture: ReactNode; children: ReactNode; side: ReactNode }) {
+  return (
+    <Page title="Today" subtitle={subtitle}>
+      <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]">
+        {/* The place stands beside the sheet, so the day starts somewhere and the work is still the first thing read. */}
+        <div className="relative aspect-video border border-rule bg-[#0a0f19] sm:aspect-auto sm:h-52 lg:col-start-2 lg:aspect-video lg:h-auto lg:self-start">{picture}</div>
+        <div className="min-w-0 space-y-8 max-lg:mt-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">{children}</div>
+        <aside aria-label="Your record" className="mt-8 space-y-8 lg:col-start-2">{side}</aside>
+      </div>
+    </Page>
+  )
+}
+
+export type Coming = { id: string; kind: 'Read' | 'Do' | 'Take'; title: string; to: string; done?: boolean; note?: ReactNode }
+
+/** How many are listed before the rest is asked for. */
+const SHOWN = 5
+/** The next few things after the one on the sheet. */
+export function ComingUp({ items, aside, foot }: { items: Coming[]; aside?: ReactNode; foot?: ReactNode }) {
+  const [all, setAll] = useState(false)
+  if (!items.length) return null
+  // A long day opens at the first thing left, so that the list never pushes the rest of the page out of sight.
+  const first = Math.max(0, items.findIndex((i) => !i.done))
+  const shown = all || items.length <= SHOWN ? items : items.slice(first, first + SHOWN)
+  const ticks = shown.some((i) => i.done)
+  return (
+    <Block title="Coming up" aside={aside}>
+      <ol>
+        {shown.map((item) => (
+          <li key={item.kind + item.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 py-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+            <span className="flex items-center text-sm text-muted">{ticks && <span className="w-6">{item.done && <Check size={15} strokeWidth={3} aria-label="Done" className="text-good" />}</span>}<span className="w-12">{item.kind}</span></span>
+            <Link to={item.to} className={cn('link', item.done && 'text-muted')}>{item.title}</Link>
+            {item.note && <span className="col-start-2 text-sm text-muted sm:col-start-3">{item.note}</span>}
+          </li>
+        ))}
+      </ol>
+      {shown.length < items.length && <Button variant="ghost" size="sm" className="-ml-3" onClick={() => setAll(true)}>All {items.length} of the day{first > 0 && `, ${items.filter((i) => i.done).length} done`}</Button>}
+      {foot}
+    </Block>
+  )
+}
+
+/** A line of a list: a link, and what is to be said of it at the other end. */
+export const TodayRow = ({ to, title, children }: { to: string; title: string; children: ReactNode }) => (
+  <li className="flex flex-wrap items-baseline justify-between gap-x-4 py-2">
+    <Link to={to} className="link">{title}</Link>
+    <span className="text-sm text-muted">{children}</span>
+  </li>
+)
+
+/** The jobs in the places, the builder and at the desks. They are kept in this browser, so the attempts do not hold them. */
+export function useJobs() {
+  const [jobs, setJobs] = useState<ListedJob[]>([])
+  // Fetched after the page, which most days needs only their names.
+  useEffect(() => { void import('../lib/jobList').then(({ jobList }) => setJobs(jobList()), () => {}) }, [])
+  return jobs
+}
+
+const isOpen = (a: Attempt) => a.status === 'active' || a.status === 'paused'
+export const openOf = (attempts: Attempt[] | undefined, os: string | null) => attempts?.filter((a) => isOpen(a) && attemptOf(a, os)) ?? []
+
+/** What is under way here, and one line for what is open under another system, so that nothing is lost by changing. */
+export function OpenWork({ attempts, jobs, os, after }: { attempts: Attempt[]; jobs: ListedJob[]; os: string | null; /** The one already on the sheet. */ after?: string }) {
+  const go = useOpenItem()
+  const here = openOf(attempts, os).filter((a) => a.id !== after)
+  // A job in a place that is also a problem has an attempt of its own.
+  const known = new Set(attempts.map((a) => a.exerciseId))
+  const started = jobs.filter((j) => j.begun && !known.has(j.id))
+  const begun = started.filter((j) => j.os === os)
+  const away = [
+    ...attempts.filter((a) => isOpen(a) && !attemptOf(a, os)).map((a) => ({ id: a.id, title: a.title, to: `/attempts/${a.id}`, os: a.os ?? null })),
+    ...started.filter((j) => j.os !== os),
+  ]
+  return (
+    <>
+    {here.length + begun.length > 0 && <Block title={after ? 'Also open' : 'Open now'}>
+      <ul>
+        {here.map((a) => <TodayRow key={a.id} to={`/attempts/${a.id}`} title={a.title}>{a.environment} · {statusName[a.status]}</TodayRow>)}
+        {begun.map((j) => <TodayRow key={j.id} to={j.to} title={j.title}>{j.where} · In progress</TodayRow>)}
+      </ul>
+    </Block>}
+    {/* Of another system, so it is only mentioned. */}
+    {away.length > 0 && (
+      <p className="px-[1.125rem] text-sm text-muted">Left open elsewhere: {away.map((j, i) => (
+        <span key={j.id}>{i > 0 && ', '}<a href={j.to} className="underline underline-offset-2 hover:text-ink" onClick={(e) => void go(j, e)}>{j.title}</a> ({j.os ? systemName(j.os) : 'Operations'})</span>
+      ))}</p>
+    )}
+    </>
+  )
+}
+
+export const outcome = (a: Attempt) =>
+  a.debrief && a.status !== 'walked' ? `${a.debrief.card.resolved ? 'Resolved' : 'Unresolved'} · ${a.debrief.card.score}` : statusName[a.status]
+
+export function RecentWork({ attempts, all }: { attempts: Attempt[]; all: string }) {
+  if (!attempts.length) return null
+  return (
+    <Block title="Recent work" aside={<Link to={all} className="link text-sm">All history</Link>}>
+      <ul>
+        {attempts.slice(0, 5).map((a) => (
+          <li key={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 py-2">
+            <Link to={`/attempts/${a.id}`} className="link">{a.title}</Link>
+            <span className="text-sm font-semibold">{outcome(a)}</span>
+            <span className="text-sm text-muted">{when(a.startedAt)} · {a.environment}</span>
+          </li>
+        ))}
+      </ul>
+    </Block>
+  )
+}
+
+/** The column beside the work: level, a few numbers and the achievements. They are of the whole app. */
+export function YourRecord({ data, numbers }: { data: Dashboard; numbers: [string, ReactNode][] }) {
+  const [every, setEvery] = useState(false)
+  // What has been earned, and the next two to aim for. The rest are one press away.
+  const next = data.achievements.filter((a) => !a.earned).slice(0, 2)
+  const achievements = every ? data.achievements : data.achievements.filter((a) => a.earned || next.includes(a))
+  return (
+    <>
+      <Block title="Your record">
+        <p className="flex items-baseline justify-between">
+          <span className="font-serif text-2xl font-semibold">Level {data.level}</span>
+          <span className="text-muted tabular-nums">{data.xp} XP<Hint about="XP">Experience points. Solve problems to earn them. Harder problems and fewer hints earn more.</Hint></span>
+        </p>
+        <Meter value={(data.xpIntoLevel / data.xpForLevel) * 100} className="mt-2" label={`Progress to level ${data.level + 1}`} />
+        <p className="mt-1 text-sm text-muted">{data.xpForLevel - data.xpIntoLevel} XP to level {data.level + 1}</p>
+        <dl className="mt-4">
+          {numbers.map(([label, value]) => (
+            <div key={label} className="flex justify-between py-1">
+              <dt className="text-muted">{label}</dt><dd className="font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Block>
+      <Block title="Achievements">
+        <ul className="space-y-3 pt-1">
+          {achievements.map((a) => (
+            <li key={a.id} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-2.5">
+              <Port state={a.earned ? 'on' : 'off'} size={18} className="mt-0.5" />
+              <span>
+                <span className={cn('block leading-snug font-semibold', !a.earned && 'text-muted')}>{a.title}<span className="sr-only">{a.earned ? ' (earned)' : ' (locked)'}</span></span>
+                <span className="block text-sm leading-snug text-muted">{a.description}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {data.achievements.length > achievements.length || every ? (
+          <Button variant="ghost" size="sm" className="mt-2 -ml-3" aria-expanded={every} onClick={() => setEvery(!every)}>
+            {every ? 'Show fewer' : `All ${data.achievements.length} achievements`}
+          </Button>
+        ) : null}
+      </Block>
+    </>
+  )
+}
+
+/** Problems tried and never solved, newest try first, then solved ones worth another go: after 3 days if hints were needed, otherwise after a week. */
+export function worthAnotherLook(attempts: Attempt[]) {
+  const latest = (list: Attempt[]) => {
+    const found = new Map<string, Attempt>()
+    // The list is newest first, so the first one seen for a problem is its latest.
+    for (const a of list) if (!found.has(a.exerciseId)) found.set(a.exerciseId, a)
+    return [...found.values()]
+  }
+  const done = attempts.filter((a) => a.status === 'completed')
+  const solved = new Set(attempts.filter((a) => a.status === 'walked' || a.debrief?.card.resolved).map((a) => a.exerciseId))
+  return [
+    ...latest(done.filter((a) => !solved.has(a.exerciseId))),
+    ...latest(done.filter((a) => a.debrief?.card.resolved)).filter((a) => Date.now() - Date.parse(a.endedAt!) > (a.hints.length ? 3 : 7) * 86_400_000),
+  ]
+}
+
+const again = (id: string) => id === 'soc.shift' ? '/soc' : id.startsWith('veyra.') ? `/soc?view=investigations#${id}` : `/problems?start=${id}`
+export const lookAgain = (a: Attempt) => ({ id: a.exerciseId, title: a.title, to: again(a.exerciseId), why: `${a.debrief?.card.resolved ? 'last solved' : 'not solved yet, tried'} ${when(a.endedAt!)}` })
+
+/** How many past problems are listed at once: a long list after a break reads as a debt. */
+const REVIEWS = 3
+export function AnotherLook({ items, all }: { items: { id: string; title: string; to: string; why: string }[]; all: string }) {
+  if (!items.length) return null
+  return (
+    <Block title="Worth another look" aside={items.length > REVIEWS ? <Link to={all} className="link text-sm">{items.length - REVIEWS} more in History</Link> : undefined}>
+      <ul>{items.slice(0, REVIEWS).map((i) => <TodayRow key={i.id} to={i.to} title={i.title}>{i.why}</TodayRow>)}</ul>
+    </Block>
+  )
+}
+
+/** One thing for a few minutes and one for an evening. */
+export function ShortOrLong({ choices }: { choices: ({ title: string; why: string; to: string } | null | undefined)[] }) {
+  if (!choices.some(Boolean)) return null
+  return (
+    <Block title="Something short or long">
+      <ul>
+        {choices.map((choice, i) => choice && (
+          <li key={choice.to} className="grid gap-x-4 py-2 sm:grid-cols-[6.5rem_minmax(0,1fr)]">
+            <span className="text-sm text-muted">{i === 0 ? 'Shorter' : 'Longer'}</span>
+            <span>
+              <Link to={choice.to} className="link">{choice.title}</Link>
+              <span className="block text-sm text-muted">{choice.why}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Block>
+  )
+}
+
+export const TodayTown = ({ children, aside }: { children: ReactNode; aside?: ReactNode }) => (
+  <Block title="Your town" aside={aside ?? <Link to="/practice" className="link text-sm">Find practice by topic</Link>}>
+    <p className="mb-3 text-sm text-muted">Every topic is a building. Its lights come on as you finish its work.</p>
+    {children}
+  </Block>
+)

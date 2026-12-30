@@ -7,7 +7,7 @@ const pages = [
   '/', '/practice', '/practice?topic=networking&level=2', '/learn', '/learn/file-permissions',
   '/learn/rhcsa-boot-recovery', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects',
   '/winserver/starters', '/cloud/repair', '/security/patch', '/security/bounces', '/networks/ring',
-  '/networks/rules', '/skills', '/history', '/create', '/operations', '/soc', '/soc?view=investigations',
+  '/networks/rules', '/skills', '/history', '/create', '/operations', '/operations/places', '/operations/learn', '/operations/security', '/operations/drills', '/operations/cloud', '/operations/progress', '/soc', '/soc?view=investigations',
   '/soc?view=tuning', '/noc', '/builder', '/building', '/case/win-share-cannot-save', '/places', '/settings',
   '/settings/appearance', '/settings/advanced', '/settings/storage', '/settings/all', '/real/rhcsa-two-machines',
 ]
@@ -31,9 +31,15 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole('button', { name: 'Start problem' }).click()
     await expect(page.getByText('Connected', { exact: true })).toBeVisible()
   },
-  'the RHCSA study plan': async (page) => {
+  'Today on Rocky Linux': async (page) => {
     await page.request.patch('/api/preferences', { data: { system: 'rocky' } })
     await page.goto('/')
+    await page.getByRole('button', { name: /^All \d+ of the day/ }).click()
+    await page.request.patch('/api/preferences', { data: { system: 'linux' } })
+  },
+  'the RHCSA exam topics': async (page) => {
+    await page.request.patch('/api/preferences', { data: { system: 'rocky' } })
+    await page.goto('/skills')
     await page.locator('summary', { hasText: 'Documentation' }).click()
     // The checks after this one expect Linux. The open page stays as it is.
     await page.request.patch('/api/preferences', { data: { system: 'linux' } })

@@ -12,6 +12,10 @@ public static class MachineFile
         return $"{string.Join(' ', hex[..8])}-{string.Join(' ', hex[8..])}";
     }
 
+    /// <summary>The private network that a machine made earlier is on.</summary>
+    public static string? Segment(string vmx) =>
+        File.ReadLines(vmx).FirstOrDefault(line => line.StartsWith("ethernet1.pvnID", StringComparison.OrdinalIgnoreCase))?.Split('"').ElementAtOrDefault(1);
+
     public static string Disk(int index) => $"disk{index}.vmdk";
 
     /// <summary>The two CD drives, which are turned off once the machine is installed.</summary>

@@ -136,7 +136,9 @@ function Setup({ data, url, busy, run }: Part) {
     <Section title="Setup">
       {data.setup === 'interrupted' && (
         <p className="note mb-4 [--note:var(--warn)]">
-          Making the machines was interrupted. Delete what is left in VMware, or keep it; new ones are made beside it.
+          Making the machines stopped before the end, and these are left. A finished one is used when you make them again. If
+          servera asks you to sign in, it works too: enter its address under Set them up yourself. Delete in VMware what you do
+          not need.
           {data.machines.map((m) => <code key={m} className="block text-sm break-all">{m}</code>)}
         </p>
       )}

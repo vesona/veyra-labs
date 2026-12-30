@@ -90,6 +90,30 @@ public interface IVmrun
     Task<string> RunAsync(CancellationToken cancel, params string[] args);
 }
 
+/// <summary>A machine that is on, but could not be looked into. It may be fine, so this is no reason to delete it.</summary>
+public sealed class UnreachedException(string message) : LabException(message);
+
+public static class VmrunQuestions
+{
+    /// <summary>The address of a machine that is on, as its VMware Tools report it.</summary>
+    /// <param name="fits">Which addresses the caller can use. An answer with another one does not count.</param>
+    public static async Task<IPAddress> AddressAsync(this IVmrun vmrun, string vmx, Func<IPAddress, bool> fits, CancellationToken cancel)
+    {
+        // After a restart from inside, VMware can call a Linux machine's tools "not running" although they are, and
+        // refuse the first question. The address the tools reported can still be read.
+        string[][] questions = [["getGuestIPAddress", vmx], ["readVariable", vmx, "guestVar", "ip"]];
+        foreach (var question in questions)
+        {
+            try
+            {
+                if (IPAddress.TryParse((await vmrun.RunAsync(cancel, question)).Trim(), out var address) && fits(address)) return address;
+            }
+            catch (LabException) when (vmrun.Available) { } // the next question may still answer
+        }
+        throw new LabException("VMware could not tell the machine's address. Check that it is on, or read the address inside it.", 409);
+    }
+}
+
 /// <summary>VMware's own command-line tool. Arguments are passed as a list, never through a shell.</summary>
 public sealed class Vmrun(IConfiguration configuration) : IVmrun
 {

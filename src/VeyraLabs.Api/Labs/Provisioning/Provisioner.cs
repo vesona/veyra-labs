@@ -135,6 +135,7 @@ public sealed class Provisioner(VmwareLabs labs, IVmrun vmrun, IVmHost host, Ubu
         var note = Note(name, vmx);
         Directory.CreateDirectory(folder);
         LabRecord? lab = null;
+        var setUp = false;
         try
         {
             labs.Activity.Step($"Creating {name}: {plan.Cpus} CPU, {plan.MemoryMb} MB memory, {plan.DiskGb} GB disk.");
@@ -150,6 +151,8 @@ public sealed class Provisioner(VmwareLabs labs, IVmrun vmrun, IVmHost host, Ubu
                 : $"Setting up Ubuntu and installing {string.Join(", ", plan.Packages)}.");
             await vmrun.RunAsync(cancel, "start", vmx, "nogui");
             await WaitForPowerOffAsync(vmx, cancel);
+            // Turning itself off was the last step of its setup. From here on only its own word is a reason to delete it.
+            setUp = true;
 
             labs.Activity.Step("Moving the VM to the host-only network.");
             VmxFile.Isolate(vmx);
@@ -157,9 +160,16 @@ public sealed class Provisioner(VmwareLabs labs, IVmrun vmrun, IVmHost host, Ubu
             lab = await RegisterAsync(name, vmx, cancel);
 
             using var connection = await labs.ConnectVerifiedAsync(lab, cancel);
-            if ((await connection.RunAsync($"test -f {CloudConfig.DoneMarker}", cancel)).ExitCode != 0)
-                throw new LabException("Ubuntu started, but not every package installed. Check this computer's internet connection and try again.");
+            setUp = (await connection.RunAsync($"test -f {CloudConfig.DoneMarker}", cancel)).ExitCode == 0;
+            if (!setUp) throw new LabException("Ubuntu started, but not every package installed. Check this computer's internet connection and try again.");
             return (plan, lab, note);
+        }
+        catch (Exception e) when (setUp && e is not OperationCanceledException)
+        {
+            // The note stays, so that Storage shows the VM.
+            if (lab is not null) store.DeleteLab(lab.Id);
+            note.Dispose();
+            throw new LabException($"{(e is LabException ? e.Message : "The new VM could not be finished.")} The VM was kept. Look at it in VMware, then add it under Settings with the user veyralab, or delete it.");
         }
         catch
         {
@@ -217,7 +227,11 @@ public sealed class Provisioner(VmwareLabs labs, IVmrun vmrun, IVmHost host, Ubu
         for (var i = 0; i < SetupPolls; i++)
         {
             await Task.Delay(PollInterval, cancel);
-            if (!await labs.IsRunningAsync(vmx, cancel)) return;
+            try
+            {
+                if (!await labs.IsRunningAsync(vmx, cancel)) return;
+            }
+            catch (LabException) { } // VMware may answer the next time
         }
         throw new LabException("Ubuntu did not finish setting itself up in time.");
     }
@@ -225,14 +239,13 @@ public sealed class Provisioner(VmwareLabs labs, IVmrun vmrun, IVmHost host, Ubu
     private async Task<LabRecord> RegisterAsync(string name, string vmx, CancellationToken cancel)
     {
         labs.Activity.Step("Waiting for the VM, then checking and registering it.");
-        var last = "VMware never reported a host-only address.";
+        var last = "";
         for (var i = 0; i < SetupPolls / 2; i++)
         {
             try
             {
-                var output = (await vmrun.RunAsync(cancel, "getGuestIPAddress", vmx)).Trim();
-                if (System.Net.IPAddress.TryParse(output, out var address) && onHostOnlyNetwork(address))
-                    return await labs.RegisterAsync(name, vmx, output, 22, "veyralab", keyPath, cancel);
+                var address = await vmrun.AddressAsync(vmx, onHostOnlyNetwork, cancel);
+                return await labs.RegisterAsync(name, vmx, address.ToString(), 22, "veyralab", keyPath, cancel);
             }
             catch (LabException e) { last = e.Message; }
             await Task.Delay(PollInterval, cancel);

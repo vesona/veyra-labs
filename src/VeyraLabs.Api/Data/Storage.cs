@@ -132,7 +132,7 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
             if (File.Exists(Path.Combine(folder, "veyra-setup.iso"))) tags.Add("Set up for Veyra Labs");
             if (halfBuilt.Contains(vmx)) tags.Add("Half built");
             var snapshots = Snapshots(Path.ChangeExtension(vmx, ".vmsd"));
-            var use = halfBuilt.Contains(vmx) ? "Veyra Labs closed while it was building a VM here. It may still be running."
+            var use = halfBuilt.Contains(vmx) ? "Veyra Labs did not finish building this VM. It may still be running."
                 : lab is not null ? "Its exercises need it." : tags.Count > 0 ? "Needed only if you use it for exercises." : "Veyra Labs does not use it.";
             var count = snapshots == 0 ? "" : $" Includes {snapshots} snapshot{(snapshots == 1 ? "" : "s")}.";
             // A .vmx that sits directly in the VM folder shares it with others, so only the folder's own files count.

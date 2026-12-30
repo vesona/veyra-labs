@@ -38,6 +38,8 @@
 - A script no longer stops at its time limit because the computer is busy with other things: only its own time counts.
 - A pipeline that pushes to its own branch no longer starts itself again and again.
 - Veyra Labs asks before it starts virtual machines that would leave this computer short of memory.
+- A virtual machine that installed is no longer deleted when its address cannot be found. VMware 26.5 can hide the address
+  of a Linux machine after a restart; it is now read in a second way.
 
 ## 0.6.6 (2026-12-30, pre-release)
 

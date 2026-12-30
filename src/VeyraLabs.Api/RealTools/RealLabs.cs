@@ -11,7 +11,9 @@ namespace VeyraLabs.Api.RealTools;
 /// <param name="Vmx">The machines the app made itself, in the order of the exercise. Empty when set up by hand.</param>
 /// <param name="Address">Where the machine to work on is, when it was set up by hand.</param>
 /// <param name="Fingerprint">How that machine proves who it is. Null until the app has signed in to it.</param>
-public sealed record RealState(string[] Vmx, string Address = "", string? Fingerprint = null, string[]? Passed = null, bool Building = false)
+/// <param name="Finished">While <paramref name="Building"/>: the machines that are done, by name. A next try uses them again.</param>
+public sealed record RealState(string[] Vmx, string Address = "", string? Fingerprint = null, string[]? Passed = null, bool Building = false,
+    Dictionary<string, string>? Finished = null)
 {
     [System.Text.Json.Serialization.JsonIgnore] public bool Ready => Fingerprint is not null && !Building;
 }
@@ -26,7 +28,7 @@ public sealed record RealView(RealExercise Exercise, RealTaskView[] Tasks, PcRep
 
 /// <summary>
 /// Sets up the machines of a real exercise, by hand or for the learner, and starts and checks its tasks on them.
-/// It only ever starts, stops, changes or snapshots a VM it made itself, and it deletes none that finished.
+/// It only ever starts, stops, changes or snapshots a VM it made itself, and it deletes none that installed or may have.
 /// </summary>
 public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, PcCheck pc, VmwareLabs labs, IVmrun vmrun,
     IVmHost host, ISshConnector ssh, string dataDirectory, string keyPath)
@@ -140,32 +142,38 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
                 report = pc.Check(exercise, chosen.Folder!, chosen.Limits!, hasSystemDisc: true);
                 if (report.Blocker.Length > 0) throw new LabException(report.Blocker, 409);
             }
-            await BuildAsync(exercise, kit, chosen.Folder!, own, key, state?.Passed, cancel);
+            await BuildAsync(exercise, kit, chosen.Folder!, own, key, state, cancel);
         }
         finally { _building = ""; }
         return View(id);
     });
 
-    private async Task BuildAsync(RealExercise exercise, IRealKit kit, string root, string systemDisc, string key, string[]? passed, CancellationToken cancel)
+    private async Task BuildAsync(RealExercise exercise, IRealKit kit, string root, string systemDisc, string key, RealState? before, CancellationToken cancel)
     {
+        var passed = before?.Passed;
+        var finished = (before?.Finished ?? []).Where(f => File.Exists(f.Value) && MachineFile.Segment(f.Value) is not null).ToDictionary();
         // Names and folders nobody has: an earlier VM, finished or not, is left as it is. They are made at once, so that
         // what is deleted after a failure is never a folder someone else made in the meantime.
         var folders = exercise.Machines.Select(machine =>
         {
+            if (finished.TryGetValue(machine.Name, out var done)) return (machine, Name: "", Folder: "", Vmx: done);
             var name = $"veyra-{kit.Id}-{machine.Name}";
             var free = name;
             for (var i = 2; Directory.Exists(Path.Combine(root, free)); i++) free = $"{name}-{i}";
             Directory.CreateDirectory(Path.Combine(root, free));
             return (machine, Name: free, Folder: Path.Combine(root, free), Vmx: Path.Combine(root, free, free + ".vmx"));
         }).ToArray();
-        var segment = MachineFile.NewSegment();
+        var segment = finished.Values.Select(MachineFile.Segment).FirstOrDefault() ?? MachineFile.NewSegment();
         var vmx = folders.Select(f => f.Vmx).ToArray();
         // Written first, so that machines left by an app that closed half way are known.
-        Save(exercise.Id, new(vmx, Passed: passed, Building: true));
-        string? fingerprint = null;
+        var fingerprint = before?.Fingerprint;
+        void SaveProgress(string[] machines) => Save(exercise.Id, new(machines, Fingerprint: fingerprint, Passed: passed, Building: true, Finished: finished));
+        SaveProgress(vmx);
+        // A machine that installed, or may have. It is kept, also when what comes after its installation fails.
+        string? keep = null;
         try
         {
-            foreach (var (machine, name, folder, file) in folders)
+            foreach (var (machine, name, folder, file) in folders.Where(f => !finished.ContainsKey(f.machine.Name)))
             {
                 labs.Activity.Step($"Making {machine.Name}: {machine.Cpus} processors, {machine.MemoryMb} MB memory.");
                 for (var i = 0; i < machine.DisksGb.Length; i++)
@@ -177,7 +185,11 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
 
                 labs.Activity.Step($"Installing {machine.Name}. This takes about a quarter of an hour.");
                 await vmrun.RunAsync(cancel, "start", file, "nogui");
-                using (var connection = await WaitForSetupAsync(kit, machine.Name, file, cancel))
+                ISshConnection connection;
+                try { connection = await WaitForSetupAsync(kit, machine.Name, file, cancel); }
+                catch (UnreachedException) { keep = file; throw; }
+                keep = file;
+                using (connection)
                 {
                     if (machine.Name == kit.WorkOn) fingerprint = connection.Fingerprint;
                     labs.Activity.Step($"Shutting {machine.Name} down for its first snapshot.");
@@ -187,34 +199,51 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
                 MachineFile.RemoveDiscs(file);
                 File.Delete(disc);
                 await vmrun.RunAsync(cancel, "snapshot", file, VmwareLabs.Snapshot);
+                keep = null;
+                finished[machine.Name] = file;
+                SaveProgress(vmx);
             }
         }
-        catch
+        catch (Exception e)
         {
-            await DiscardAsync(folders.Select(f => (f.Vmx, f.Folder)));
-            Save(exercise.Id, passed is null ? null : new([], Passed: passed));
-            throw;
+            string[] kept = [.. finished.Values, .. keep is null ? Array.Empty<string>() : [keep]];
+            await DiscardAsync(folders.Where(f => !kept.Contains(f.Vmx)).Select(f => (f.Vmx, f.Folder)));
+            // Shown with the setup. A next try uses the finished ones and makes the others anew.
+            if (kept.Length > 0) SaveProgress(kept);
+            else Save(exercise.Id, passed is null ? null : new([], Passed: passed));
+            if (keep is null || e is not LabException) throw;
+            throw new LabException($"{e.Message} {Path.GetFileNameWithoutExtension(keep)} was kept. Look at it in VMware.");
         }
         Save(exercise.Id, new(vmx, Fingerprint: fingerprint, Passed: passed));
     }
 
+    /// <summary>Signs in to a new machine once it is ready. Unless its own last word is that it is not, giving up on it is
+    /// an <see cref="UnreachedException"/>: it may have installed.</summary>
     private async Task<ISshConnection> WaitForSetupAsync(IRealKit kit, string name, string vmx, CancellationToken cancel)
     {
-        var last = "VMware never reported its address.";
+        var last = "";
+        var unfinished = false;
         for (var i = 0; i < SetupPolls; i++)
         {
             await Task.Delay(PollInterval, cancel);
-            if (!await labs.IsRunningAsync(vmx, cancel)) throw new LabException($"{name} turned itself off before it had finished installing.");
             try
             {
-                var connection = await ssh.ConnectAsync(new(await AddressAsync(vmx, cancel), 22, kit.User, keyPath, null), cancel);
-                if ((await connection.RunAsync(kit.Ready, cancel)).ExitCode == 0) return connection;
+                if (!await labs.IsRunningAsync(vmx, cancel))
+                {
+                    last = "It turned itself off.";
+                    break;
+                }
+                var address = await vmrun.AddressAsync(vmx, Private, cancel);
+                var connection = await ssh.ConnectAsync(new(address.ToString(), 22, kit.User, keyPath, null), cancel);
+                unfinished = (await connection.RunAsync(kit.Ready, cancel)).ExitCode != 0;
+                if (!unfinished) return connection;
                 connection.Dispose();
                 last = "It is still installing its packages. Check this computer's internet connection.";
             }
-            catch (LabException e) { last = e.Message; }
+            catch (LabException e) { (last, unfinished) = (e.Message, false); }
         }
-        throw new LabException($"{name} did not finish setting itself up in time. {last}");
+        var message = $"{name} did not finish setting itself up in time. {last}";
+        throw unfinished ? new LabException(message) : new UnreachedException(message);
     }
 
     private async Task WaitAsync(Func<Task<bool>> done, string failed, CancellationToken cancel)
@@ -225,23 +254,6 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
             await Task.Delay(PollInterval, cancel);
         }
         throw new LabException(failed);
-    }
-
-    private async Task<string> AddressAsync(string vmx, CancellationToken cancel)
-    {
-        // After a restart from inside, VMware can call a Linux machine's tools "not running" although they are, and
-        // refuse the first question. The address the tools reported can still be read.
-        string[][] questions = [["getGuestIPAddress", vmx], ["readVariable", vmx, "guestVar", "ip"]];
-        foreach (var question in questions)
-        {
-            try
-            {
-                var output = (await vmrun.RunAsync(cancel, question)).Trim();
-                if (IPAddress.TryParse(output, out var address) && Private(address)) return address.ToString();
-            }
-            catch (LabException) { } // the next question may still answer
-        }
-        throw new LabException("VMware could not tell the machine's address. Check that it is on.", 409);
     }
 
     // Only for folders this build made, so nothing of the learner's is in them.
@@ -322,7 +334,7 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
         if (state.Vmx.Length > 0)
         {
             var index = Array.FindIndex(exercise.Machines, m => m.Name == kit.WorkOn);
-            at = await AddressAsync(state.Vmx[index], cancel);
+            at = (await vmrun.AddressAsync(state.Vmx[index], Private, cancel)).ToString();
         }
         return await ssh.ConnectAsync(new(at, 22, kit.User, keyPath, state.Fingerprint), cancel);
     }

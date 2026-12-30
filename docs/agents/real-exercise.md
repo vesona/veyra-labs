@@ -23,7 +23,8 @@ real machine: it must fail before it is solved and pass after. These files give 
 **Rules**
 
 - Ask before anything is downloaded or created, and say the size.
-- The app only starts, stops, changes or snapshots machines it made, and deletes none that finished installing.
+- The app only starts, stops, changes or snapshots machines it made, and deletes none that installed or may have.
+  A build that fails only deletes a machine that never started or says itself that it is not finished.
 - Never put a value the learner typed into a command.
 
 **Test**: `dotnet test tests/VeyraLabs.Tests --filter "FullyQualifiedName~RealToolsTests"`. It stands in for VMware and

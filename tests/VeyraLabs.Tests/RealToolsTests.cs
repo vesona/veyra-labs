@@ -203,6 +203,20 @@ public sealed class RealToolsTests : IDisposable
     }
 
     [Fact]
+    public async Task An_address_the_caller_cannot_use_does_not_count()
+    {
+        await _machines.RunAsync(CancellationToken.None, "start", "servera.vmx", "nogui");
+        Assert.Equal("192.168.40.130", (await _machines.AddressAsync("servera.vmx", RealLabs.Private, CancellationToken.None)).ToString());
+        await Assert.ThrowsAsync<LabException>(() => _machines.AddressAsync("servera.vmx", _ => false, CancellationToken.None));
+
+        // Without VMware, the reason is said instead of a guess about the machine.
+        _machines.Installed = false;
+        _machines.Trouble = "no address";
+        var error = await Assert.ThrowsAsync<LabException>(() => _machines.AddressAsync("servera.vmx", _ => true, CancellationToken.None));
+        Assert.Contains("Tools are not running", error.Message);
+    }
+
+    [Fact]
     public async Task A_build_that_fails_removes_only_what_it_made()
     {
         var mine = Path.Combine(VmFolder, "veyra-rocky-serverb");
@@ -213,9 +227,43 @@ public sealed class RealToolsTests : IDisposable
         var real = Real();
         var error = await Assert.ThrowsAsync<LabException>(() => real.CreateAsync(Id, false, OwnDisc(), CancellationToken.None));
         Assert.Contains("servera", error.Message);
-        Assert.Equal([mine], Directory.GetDirectories(VmFolder));
         Assert.True(File.Exists(Path.Combine(mine, "keep.txt")));
-        Assert.Equal("none", real.View(Id).Setup);
+
+        // The first machine had finished. It stays, and the next try only makes the other one, on the same network.
+        var serverb = Path.Combine(VmFolder, "veyra-rocky-serverb-2");
+        Assert.Equal([mine, serverb], Directory.GetDirectories(VmFolder).Order());
+        Assert.Equal("interrupted", real.View(Id).Setup);
+
+        _machines.NeverReady = "none";
+        var starts = _machines.Starts.Count;
+        var view = await real.CreateAsync(Id, false, OwnDisc(), CancellationToken.None);
+        Assert.Equal("ready", view.Setup);
+        Assert.Equal(starts + 1, _machines.Starts.Count);
+        Assert.Equal([serverb, Path.Combine(VmFolder, "veyra-rocky-servera")], view.Machines.Select(Path.GetDirectoryName));
+        Assert.Single(view.Machines.Select(MachineFile.Segment).Distinct());
+    }
+
+    [Theory]
+    [InlineData("no address")]
+    [InlineData("no address after the restart")]
+    [InlineData("no sign-in")]
+    [InlineData("does not shut down")]
+    [InlineData("no snapshot")]
+    public async Task A_machine_that_may_have_installed_is_never_deleted(string trouble)
+    {
+        _machines.Trouble = trouble;
+        var real = Real();
+        var error = await Assert.ThrowsAsync<LabException>(() => real.CreateAsync(Id, false, OwnDisc(), CancellationToken.None));
+        Assert.Contains("veyra-rocky-servera was kept", error.Message);
+
+        var view = real.View(Id);
+        Assert.Equal("interrupted", view.Setup);
+        Assert.Equal(2, view.Machines.Length);
+        Assert.All(view.Machines, vmx => Assert.True(File.Exists(vmx)));
+
+        // A look at it shows that it works, so its address is enough to go on with it.
+        _machines.Trouble = "";
+        Assert.Equal("ready", (await real.ConnectAsync(Id, "192.168.40.130", CancellationToken.None)).Setup);
     }
 
     [Fact]
@@ -331,6 +379,10 @@ public sealed class RealToolsTests : IDisposable
         public bool Installed = true;
         public bool ToolsCalledStopped;
         public string NeverReady = "none";
+        /// <summary>What goes wrong with servera, after serverb went well.</summary>
+        public string Trouble = "";
+        private bool Has(string trouble) => Trouble.StartsWith(trouble, StringComparison.Ordinal) && _latest.Contains("servera");
+        private int _looks;
         public int Snapshots;
         public List<string> Starts { get; } = [];
         public List<string> Commands { get; } = [];
@@ -350,6 +402,9 @@ public sealed class RealToolsTests : IDisposable
                     break;
                 case "stop": _running.Remove(args[1]); break;
                 case "list": output = $"Total running VMs: {_running.Count}\n{string.Join('\n', _running)}\n"; break;
+                case "getGuestIPAddress" or "readVariable" when Has("no address") && !(Trouble.EndsWith("restart") && _looks++ == 0):
+                    throw new LabException("The VMware Tools are not running.");
+                case "snapshot" when Has("no snapshot"): throw new LabException("The disk is full.");
                 case "getGuestIPAddress" when ToolsCalledStopped: throw new LabException("The VMware Tools are not running.");
                 case "getGuestIPAddress" or "readVariable": output = "192.168.40.130\n"; break;
                 case "snapshot": Snapshots++; break;
@@ -357,13 +412,14 @@ public sealed class RealToolsTests : IDisposable
             return Task.FromResult(output);
         }
 
-        public Task<ISshConnection> ConnectAsync(SshTarget target, CancellationToken cancel) => Task.FromResult<ISshConnection>(this);
+        public Task<ISshConnection> ConnectAsync(SshTarget target, CancellationToken cancel) =>
+            Has("no sign-in") ? throw new LabException("The machine did not answer.") : Task.FromResult<ISshConnection>(this);
 
         public Task<SshResult> RunAsync(string command, CancellationToken cancel, string? input = null)
         {
             Commands.Add(command);
-            if (command.EndsWith("systemctl poweroff")) _running.Remove(_latest);
-            if (command.StartsWith("test -f /etc/rhcsa-kit.conf")) return Result(_latest.Contains(NeverReady) ? 1 : 0);
+            if (command.EndsWith("systemctl poweroff") && !Has("does not shut down")) _running.Remove(_latest);
+            if (command.StartsWith("test -f /etc/rhcsa-kit.conf")) return Result(_latest.Contains(NeverReady) || Has("no address after") ? 1 : 0);
             return Task.FromResult(command.Contains("rhcsa check") ? CheckAnswer : new SshResult(0, "", ""));
         }
 

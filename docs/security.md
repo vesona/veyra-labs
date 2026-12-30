@@ -43,7 +43,7 @@ Veyra Labs is a single-user tool for your own computer.
 - The real machines of the RHCSA tasks are throwaway ones with known passwords (`student`, root `redhat`). Unlike lab VMs
   for problems they are on **NAT**, as their tasks install packages, so they can reach the internet; other computers
   cannot reach them. The app signs in with the lab key, only to a private address, and remembers the host key. It deletes
-  no machine that finished installing.
+  no machine that installed, or that it could not look into.
 - A VM can be registered with an SSH key other than the lab key, as `tools/play.mjs` does. The app uses it only to sign
   in to that VM.
 - The 3D places keep their progress and reports in your browser. Delete data and progress export include them.

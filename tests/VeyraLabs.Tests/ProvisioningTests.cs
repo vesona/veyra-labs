@@ -247,6 +247,32 @@ public sealed class ProvisioningTests : IDisposable
     }
 
     [Fact]
+    public async Task TheAddressIsFoundWhenVmwareCallsTheToolsStopped()
+    {
+        await _provisioner.DownloadImageAsync(CancellationToken.None);
+        Plan();
+        _vm.ToolsCalledStopped = true;
+        await _provisioner.CreateAsync("a small web proxy", CancellationToken.None);
+        Assert.Equal("192.168.69.200", _store.Labs().Single().Host);
+    }
+
+    [Fact]
+    public async Task AVmThatSetItselfUpIsKeptWhenItsAddressIsNotFound()
+    {
+        await _provisioner.DownloadImageAsync(CancellationToken.None);
+        Plan();
+        _vm.NoAddress = true;
+        var error = await Assert.ThrowsAsync<LabException>(() => _provisioner.CreateAsync("a small web proxy", CancellationToken.None));
+        Assert.Contains("The VM was kept", error.Message);
+        Assert.Empty(_store.Labs());
+
+        var vmx = Directory.GetFiles(Path.Combine(_root, "vms"), "*.vmx", SearchOption.AllDirectories).Single();
+        var item = new StorageView(_root, _store, _provisioner).Report().Items.Single(i => i.Id == vmx);
+        Assert.Contains("Half built", item.Tags);
+        Assert.False(item.Removable);
+    }
+
+    [Fact]
     public async Task LowMemoryRefusesBeforeTheModelIsAsked()
     {
         await _provisioner.DownloadImageAsync(CancellationToken.None);
@@ -397,6 +423,7 @@ public sealed class ProvisioningTests : IDisposable
         public List<string> Snapshots { get; } = [];
         public string UserData = "";
         public bool PackagesInstalled = true;
+        public bool ToolsCalledStopped, NoAddress;
         public bool HangOnFirstStart;
         public readonly TaskCompletionSource Hanging = new();
         public readonly TaskCompletionSource<string> Release = new();
@@ -427,7 +454,9 @@ public sealed class ProvisioningTests : IDisposable
                     else _running.Add(args[1]);
                     break;
                 case "list": output = $"Total running VMs: {_running.Count}\n{string.Join('\n', _running)}\n"; break;
+                case "getGuestIPAddress" when ToolsCalledStopped || NoAddress: throw new LabException("The VMware Tools are not running.");
                 case "getGuestIPAddress": output = "192.168.69.200\n"; break;
+                case "readVariable" when args is [_, _, "guestVar", "ip"]: output = NoAddress ? "\n" : "192.168.69.200\n"; break;
                 case "snapshot": Snapshots.Add(args[2]); break;
                 case "listSnapshots": output = $"Total snapshots: {Snapshots.Count}\n{string.Join('\n', Snapshots)}\n"; break;
                 case "stop": _running.Remove(args[1]); break;

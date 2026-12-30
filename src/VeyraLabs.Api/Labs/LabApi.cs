@@ -34,10 +34,7 @@ public static class LabApi
         {
             var inspection = VmxInspector.Inspect(LocalPaths.Require((r.VmxPath ?? "").Trim().Trim('"')));
             if (inspection.Findings.Any(f => f.Id == "file")) throw new LabException("Give the full path to an existing .vmx file.");
-            var output = (await vmrun.RunAsync(cancel, "getGuestIPAddress", inspection.VmxPath)).Trim();
-            return System.Net.IPAddress.TryParse(output, out var address)
-                ? new GuestAddress(address.ToString())
-                : throw new LabException("VMware could not tell the address. Check the VM is on, or read it inside the VM.");
+            return new GuestAddress((await vmrun.AddressAsync(inspection.VmxPath, _ => true, cancel)).ToString());
         });
         api.MapPost("/labs", (RegisterRequest r, VmwareLabs labs, ExerciseLibrary library, CancellationToken cancel) =>
             labs.RegisterAsync(r.Name ?? "", LocalPaths.Require((r.VmxPath ?? "").Trim().Trim('"')), (r.Host ?? "").Trim(), r.Port, (r.User ?? "").Trim(),

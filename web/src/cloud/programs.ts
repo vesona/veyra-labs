@@ -1,36 +1,17 @@
 /** The programs of the cloud jobs' terminal, on the laptop and on the servers. */
+import { bad, lines, ok, read, textPrograms } from '../terminal/text'
 import { decide } from './access'
-
 import { aws as awsCommand } from './cli'
 import { REGION, distributionArn, imageOf, named, roleOf, subnetOf, type Instance } from './model'
 import { reach, type End } from './reach'
 import { OFFICE, execute, tidy, type Done, type Job, type Session } from './shell'
 
-const ok = (...out: string[]): Done => ({ out })
-const bad = (...out: string[]): Done => ({ out, failed: true })
-const lines = (text: string) => (text ? text.replace(/\n$/, '').split('\n') : [])
 /** Where a program's packets start: a server, or the office's own address. */
 const from = (j: Job): End => j.server ?? OFFICE
 const isAddress = (text: string) => /^\d+\.\d+\.\d+\.\d+$/.test(text) && text.split('.').every((n) => Number(n) < 256)
 /** Any address that is not ours stands for the rest of the internet. */
 const ELSEWHERE = '192.0.2.10'
 const reachesInternet = (j: Job) => !j.server || reach(j.session.desk.cloud, j.server, ELSEWHERE, 443).open
-
-/** Splits options that take a value from what stands alone. */
-function read(words: string[], withValue: string[]) {
-  const given: Record<string, string> = {}, loose: string[] = []
-  for (let i = 0; i < words.length; i++) {
-    const w = words[i]
-    if (!w.startsWith('-') || w === '-') loose.push(w)
-    else if (withValue.includes(w)) given[w] = words[++i] ?? ''
-    else if (w.startsWith('--') || w.length === 2) given[w] = ''
-    // -zv is -z and -v, and -w3 is -w 3.
-    else if (withValue.includes(w.slice(0, 2))) given[w.slice(0, 2)] = w.slice(2)
-    else for (const c of w.slice(1, -1)) given[`-${c}`] = ''
-    if (!w.startsWith('--') && w.startsWith('-') && w.length > 2 && !withValue.includes(w.slice(0, 2))) { const last = `-${w.at(-1)}`; given[last] = withValue.includes(last) ? words[++i] ?? '' : '' }
-  }
-  return { given, loose }
-}
 
 const aws = (j: Job): Done => {
   const { cloud } = j.session.desk
@@ -166,20 +147,6 @@ const dnf = (j: Job): Done => {
   return ok('Amazon Linux 2023 repository                     48 MB/s |  41 MB     00:00', 'Last metadata expiration check: 0:00:01 ago.', ...(what === 'check-update' || what === 'check-upgrade' || what === 'makecache' ? [] : ['Dependencies resolved.', 'Nothing to do.', 'Complete!']))
 }
 
-const missing = (name: string, path: string) => `${name}: ${path}: No such file or directory`
-/** The text a filter works on: its files, or what the pipe handed over. */
-function given(j: Job, name: string, paths: string[]): { text: string } | { wrong: Done } {
-  const gone = paths.find((p) => !(tidy(p) in j.files))
-  if (gone !== undefined) return { wrong: bad(missing(name, gone)) }
-  return { text: paths.length ? paths.map((p) => j.files[tidy(p)]).join('') : j.input ?? '' }
-}
-const filter = (name: string, withValue: string[], loose: number, work: (all: string[], options: Record<string, string>, first: string[]) => string[] | Done) => (j: Job): Done => {
-  const { given: options, loose: rest } = read(j.words, withValue), found = given(j, name, rest.slice(loose))
-  if ('wrong' in found) return found.wrong
-  const out = work(lines(found.text), options, rest.slice(0, loose))
-  return Array.isArray(out) ? { out } : out
-}
-
 const edit = (j: Job): Done => {
   const [path] = j.words.filter((w) => !w.startsWith('-'))
   if (!path) return bad('Name the file to open, such as nano policy.json.')
@@ -188,14 +155,12 @@ const edit = (j: Job): Done => {
 }
 
 export const programs: Record<string, (j: Job) => Done> = {
+  ...textPrograms<Job>((j, path) => j.files[tidy(path)] ?? { wrong: 'No such file or directory' }),
   aws, curl, nc, ncat: nc, ping, ssh, dnf, yum: dnf,
   nano: edit, vi: edit, vim: edit,
   sudo: (j) => { const [name, ...words] = j.words; return name && Object.hasOwn(programs, name) ? programs[name]({ ...j, words }) : bad(`sudo: ${name ?? ''}: command not found`) },
   exit: (j) => { if (!j.session.at.length) return bad('This is your own laptop. There is nothing to sign out of.'); j.session.at.pop(); return ok('logout') },
   logout: (j) => programs.exit(j),
-  echo: ({ words }) => { const flat = words[0] === '-e' || words[0] === '-n' ? words.slice(1) : words; return ok(...(words[0] === '-e' ? flat.join(' ').replaceAll('\\n', '\n') : flat.join(' ')).split('\n')) },
-  printf: ({ words: [format = '', ...rest] }) => ok(...lines(format.replaceAll('\\n', '\n').replace(/%[sd]/g, () => rest.shift() ?? ''))),
-  cat: filter('cat', [], 0, (all) => all),
   ls: (j) => {
     const wanted = j.words.filter((w) => !w.startsWith('-')), gone = wanted.find((w) => !(tidy(w) in j.files) && !/^(\.|~|~\/|\.\/)$/.test(w))
     if (gone) return bad(`ls: cannot access '${gone}': No such file or directory`)
@@ -206,30 +171,12 @@ export const programs: Record<string, (j: Job) => Done> = {
   cp: (j) => { const [a = '', b = ''] = j.words; if (!(tidy(a) in j.files)) return bad(`cp: cannot stat '${a}': No such file or directory`); if (!b) return bad(`cp: missing destination file operand after '${a}'`); j.files[tidy(b)] = j.files[tidy(a)]; return ok() },
   mv: (j) => { const done = programs.cp(j); if (!done.failed && tidy(j.words[0]) !== tidy(j.words[1])) delete j.files[tidy(j.words[0])]; return done },
   touch: (j) => { for (const w of j.words) j.files[tidy(w)] ??= ''; return ok() },
-  chmod: () => ok(), set: () => ok(), true: () => ok(), false: () => bad(), sleep: () => ok(),
+  chmod: () => ok(),
   export: (j) => { for (const w of j.words) { const [, name, value] = /^(\w+)=(.*)$/s.exec(w) ?? []; if (name) j.session.vars[name] = value } return ok() },
   pwd: ({ server }) => ok(server ? '/home/ec2-user' : '/home/you'),
   whoami: ({ server }) => ok(server ? 'ec2-user' : 'you'),
   hostname: ({ server }) => ok(server ? `ip-${server.privateIp.replaceAll('.', '-')}.${REGION}.compute.internal` : 'laptop'),
-  grep: (j) => {
-    const { given: o, loose } = read(j.words, ['-e', '-A', '-B', '-C']), pattern = o['-e'] ?? loose.shift()
-    if (pattern === undefined) return bad('Usage: grep [OPTION]... PATTERNS [FILE]...')
-    const found = given(j, 'grep', loose)
-    if ('wrong' in found) return found.wrong
-    let rule: RegExp
-    try { rule = new RegExp('-F' in o ? pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '-E' in o ? pattern : pattern.replace(/\\([|()+?{}])/g, '\0$1').replace(/(?<!\0)[|()+?{}]/g, '\\$&').replaceAll('\0', ''), '-i' in o ? 'i' : '') } catch { return bad('grep: Invalid regular expression') }
-    const all = lines(found.text), after = Number(o['-A'] ?? o['-C'] ?? 0), before = Number(o['-B'] ?? o['-C'] ?? 0), hits = all.map((l) => rule.test(l) !== '-v' in o)
-    const out = '-o' in o ? all.flatMap((l) => l.match(new RegExp(rule.source, `g${rule.flags}`)) ?? []) : all.filter((_, i) => hits.some((hit, n) => hit && i >= n - before && i <= n + after))
-    return { out: '-q' in o ? [] : '-c' in o ? [String(hits.filter(Boolean).length)] : out, failed: !hits.some(Boolean) }
-  },
-  head: filter('head', ['-n'], 0, (all, o) => all.slice(0, Number(o['-n'] ?? 10))),
-  tail: filter('tail', ['-n'], 0, (all, o) => { const n = o['-n'] ?? '10'; return n.startsWith('+') ? all.slice(Number(n) - 1) : all.slice(-Number(n)) }),
-  sort: filter('sort', ['-k', '-t'], 0, (all, o) => { const sorted = [...all].sort((a, b) => ('-n' in o ? Number.parseFloat(a) - Number.parseFloat(b) : a < b ? -1 : 1)); return [...('-u' in o ? new Set(sorted) : sorted)].slice()[('-r' in o ? 'reverse' : 'slice') as 'slice']() }),
-  uniq: filter('uniq', [], 0, (all) => all.filter((l, i) => l !== all[i - 1])),
-  wc: (j) => { const { given: o, loose } = read(j.words, []), found = given(j, 'wc', loose); if ('wrong' in found) return found.wrong; const counts = { '-l': found.text.split('\n').length - 1, '-w': found.text.split(/\s+/).filter(Boolean).length, '-c': found.text.length }, asked = (Object.keys(counts) as (keyof typeof counts)[]).filter((k) => !Object.keys(o).length || k in o); return ok([...asked.map((k) => String(counts[k])), ...loose].join(' ')) },
-  cut: filter('cut', ['-d', '-f'], 0, (all, o) => all.map((l) => { const parts = l.split(o['-d'] || '\t'), wanted = (o['-f'] ?? '1').split(',').map(Number); return wanted.map((n) => parts[n - 1]).filter((p) => p !== undefined).join(o['-d'] || '\t') })),
   jq: () => bad('jq is not installed here. The aws command picks values itself, with --query.'),
-  less: filter('less', [], 0, (all) => all),
   mkdir: () => bad('Folders are not simulated here. Keep your files in this one.'),
   cd: (j) => (!j.words[0] || /^[.~]\/?$/.test(j.words[0]) ? ok() : bad(`-bash: cd: ${j.words[0]}: No such file or directory`)),
 }

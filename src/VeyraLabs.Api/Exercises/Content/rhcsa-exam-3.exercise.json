@@ -8,7 +8,6 @@
   "estimatedMinutes": 150,
   "simulated": true,
   "writingOptional": true,
-  "comingSoon": true,
   "prerequisites": ["The RHCSA practice tasks"],
   "skills": ["storage", "lvm"],
   "ticket": "servera was left half finished by someone else, and parts of it are broken. Some tasks depend on others. Everything must still work after the server is restarted.",

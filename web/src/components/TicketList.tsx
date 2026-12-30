@@ -19,9 +19,10 @@ function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dash
   const planned = [step, instead].find((s) => s?.kind === 'problem' && s.id.startsWith('rhcsa-'))
   const task = planned && all.find((e) => e.id === planned.id && !e.solved)
   if (planned && task) return [{ exercise: task, why: planned.why }]
+  const lessonsFor = (id: string) => lessons.filter((l) => l.practice.includes(id))
   // Apart from what the path names, a problem is only suggested once a lesson behind it has been passed.
   const ready = (id: string) => {
-    const behind = lessons.filter((l) => l.practice.includes(id))
+    const behind = lessonsFor(id)
     return !behind.length || behind.some((l) => l.completed) || !!all.find((e) => e.id === id)?.attempts
   }
   // The first lesson not yet passed that has a problem here: the one to read for a next ticket.
@@ -34,7 +35,7 @@ function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dash
     ...instead?.kind === 'problem' ? [{ id: instead.id, why: step?.kind === 'lesson' ? `It practices "${step.title}", the lesson Today suggests next.` : 'It practices the lesson Today suggests next.' }] : [],
     ...next && ready(next.exerciseId) ? [{ id: next.exerciseId, why: next.reason }] : [],
     ...lesson?.practice.map((id) => ({ id, why: unread ? `A good first problem. New to commands? Read "${start.title}" first.` : `It practices the lesson "${lesson.title}". Read that first if it is new to you.` })) ?? [],
-    ...all.filter((e) => !e.solved && ready(e.id)).map((e) => ({ id: e.id, why: e.attempts ? 'You tried it and have not solved it yet.' : 'The easiest one you have not tried.' })),
+    ...all.filter((e) => !e.solved && ready(e.id)).map((e) => ({ id: e.id, why: e.attempts ? 'You tried it and have not solved it yet.' : lessonsFor(e.id).length ? 'You have passed its lesson.' : 'No lesson is needed first.' })),
   ]
   const found = new Map<string, { exercise: Exercise; why: string }>()
   for (const { id, why } of picks) {

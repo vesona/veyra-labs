@@ -12,7 +12,7 @@ Look at `ports.lesson.json` for a finished one.
   `where`, such as `"In vim"`, marks keys typed inside a program instead of at the prompt.
 - `checks`: `prompt`, `answer`, three `wrong`, and `why`.
 - `practice`: ids of problems or projects. `investigations`: investigation ids. At least one of the two, or `jobs`.
-- `jobs`: ids of cloud and security jobs in `PlaceJobs.cs`, such as `cloud-network`. They count as something to practice.
+- `jobs`: ids of cloud, network and security jobs in `PlaceJobs.cs`, such as `cloud-network`. They count as something to practice.
 - `builder: true` links to the network builder.
 - `drills: true` also links to the networking drills, for skills that need repetition (see `subnets.lesson.json`).
 

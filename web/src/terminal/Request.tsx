@@ -29,7 +29,7 @@ export default function Request({ ticket, hints, lesson, port, how, tasks, after
           <ul className="flex flex-col gap-1.5">
             {tasks.map((t) => <li key={t.name} className={t.done ? 'text-muted' : 'text-warn'}><span aria-hidden>{t.done ? '✓' : '✗'}</span><span className="sr-only">{t.done ? 'Done:' : 'Not done:'}</span> {t.name}{!t.done && <span className="block pl-4 text-muted">{t.why}</span>}</li>)}
           </ul>
-          {how === 'fixed' && after.map((line) => <p key={line} className="mt-1">{line}</p>)}
+          {how === 'fixed' && after.map((line) => <p key={line} className="mt-1"><KeepOptions text={line} /></p>)}
         </div>
       )}
       {shown > 0 && <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">{hints.slice(0, shown).map((h) => <li key={h}><KeepOptions text={h} /></li>)}</ol>}

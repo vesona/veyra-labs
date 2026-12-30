@@ -61,6 +61,7 @@ const BuilderPage = lazy(() => import('./pages/BuilderPage'))
 const WinServerPage = lazy(() => import('./winserver/WinServerPage'))
 const CloudPage = lazy(() => import('./cloud/CloudPage'))
 const SecurityPage = lazy(() => import('./security/SecurityPage'))
+const NetworksPage = lazy(() => import('./networks/NetworksPage'))
 
 export default function App() {
   const location = useLocation()
@@ -144,6 +145,7 @@ export default function App() {
           <Route path="/winserver/:id" element={<WinServerPage />} />
           <Route path="/cloud/:id" element={<CloudPage />} />
           <Route path="/security/:id" element={<SecurityPage />} />
+          <Route path="/networks/:id" element={<NetworksPage />} />
           <Route path="/ask" element={<AskPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/create" element={<CreatePage />} />

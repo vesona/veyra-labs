@@ -15,7 +15,7 @@ public static class SkillAreas
     public static readonly SkillArea[] All =
     [
         new("networking", "Networking",
-            ["Networking", "networking", "name-resolution", "firewalld", "windows-dns", "windows-firewall", "vpn", "wireless"]),
+            ["Networking", "networking", "name-resolution", "firewalld", "windows-dns", "windows-firewall", "vpn", "wireless", "access-lists", "nat", "routing"]),
         new("servers", "Servers and services",
             ["Services", "Service troubleshooting", "Processes", "Processes and ports", "Boot", "Linux administration", "Windows administration",
              "Remote management", "systemd", "processes", "services", "boot-process", "systems", "troubleshooting", "tuned", "signals", "priority",

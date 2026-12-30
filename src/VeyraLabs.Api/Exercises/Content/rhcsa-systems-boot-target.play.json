@@ -9,5 +9,13 @@
         "target"
       ]
     }
+  ],
+  "fix": [
+    {
+      "name": "the link of the default target made by hand",
+      "run": [
+        "sudo ln -sf /usr/lib/systemd/system/multi-user.target /etc/systemd/system/default.target"
+      ]
+    }
   ]
 }

@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useApi } from '../lib/api'
 import type { LessonList } from '../lib/lessons'
-import { rhcsaHelp } from '../lib/rhcsaHelp'
+import { comesLater, rhcsaHelp } from '../lib/rhcsaHelp'
 import { cn } from './ui'
 
 const MOST = 3
@@ -40,7 +40,7 @@ export default function AtHand({ exercise, skills, during, className }: {
         <h3 className="label">In the manual</h3>
         <p>
           {pages.map((page) => { const [, name, section] = /^(.+)\((\d)\)$/.exec(page)!; return <code key={page} className="literal mr-2 inline-block">man {section === '1' || section === '8' ? '' : `${section} `}{name}</code> })}
-          <span className="block text-muted">Type one in the terminal. The exam has these pages too.</span>
+          <span className="block text-muted">Type one in the terminal. {pages.some(comesLater) && 'A program brings its own pages, so they open once it is installed. '}The exam has manual pages too.</span>
         </p>
       </>}
     </section>

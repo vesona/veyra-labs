@@ -9,7 +9,7 @@ const HELP: [task: RegExp, lessons: string[], pages: string[]][] = [
   [/^software-first-repo|-repo$/, ['repositories'], ['dnf.conf(5)', 'dnf(8)']],
   [/^software-new-developer/, ['repositories', 'users', 'special-permissions', 'sudo'], ['dnf.conf(5)', 'useradd(8)', 'sudoers(5)']],
   [/^software-(first-)?flatpak/, ['flatpak'], ['flatpak(1)', 'flatpak-remote-add(1)', 'flatpak-install(1)']],
-  [/^software-(queries|local-rpm)/, ['repositories'], ['rpm(8)', 'dnf(8)']],
+  [/^software-(queries|local-rpm)/, ['rocky-rpm'], ['rpm(8)', 'dnf(8)']],
   [/^software-/, ['repositories'], ['dnf(8)']],
   [/^scripts-(first-script|sysreport|path-type)/, ['script-basics'], ['bash(1)', 'test(1)']],
   [/^scripts-/, ['script-basics', 'script-loops'], ['bash(1)', 'test(1)']],
@@ -57,6 +57,9 @@ const HELP: [task: RegExp, lessons: string[], pages: string[]][] = [
   [/^users-(cannot-log-in|switch)/, ['users', 'switching-users'], []],
   [/^users-/, ['users', 'groups'], ['useradd(8)', 'usermod(8)', 'chage(1)', 'groupadd(8)']],
 ]
+
+/** Pages of programs a new Rocky server does not have. They are there once the program is. */
+export const comesLater = (page: string) => /^(auto|flatpak)/.test(page)
 
 /** Null for a task that is not from the RHCSA track. */
 export function rhcsaHelp(id: string) {

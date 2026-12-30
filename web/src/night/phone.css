@@ -37,7 +37,8 @@
 .phone-back { display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
 .phone-back:hover { border-color: var(--accent); color: var(--accent); }
 .phone-block { display: flex; flex: none; flex-direction: column; gap: 0.5rem; border: 1px solid var(--line); border-radius: 6px; padding: 0.75rem; background: rgb(255 255 255 / 0.03); }
-.phone-actions { position: sticky; bottom: 0; display: flex; gap: 0.5rem; margin: auto -0.75rem -0.75rem; border-top: 1px solid var(--line); padding: 0.625rem 0.75rem; background: var(--sunk); }
+/* Sticky stops at the page's padding, so it is pushed down by that much to sit on the bottom row. */
+.phone-actions { position: sticky; bottom: -0.75rem; display: flex; gap: 0.5rem; margin: auto -0.75rem -0.75rem; border-top: 1px solid var(--line); padding: 0.625rem 0.75rem; background: var(--sunk); }
 .phone-actions > button { flex: 1 0 auto; justify-content: center; white-space: nowrap; }
 .phone-actions > button > kbd:last-child { margin-left: 0; }
 .phone-list { display: flex; flex: none; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; }

@@ -807,7 +807,7 @@ d 5
 - systemd deletes the unit file
 - The service starts but fails
 h The two lines answer two different questions.
-e Active says what runs now. disabled on the Loaded line says it is not set to start at boot. systemctl enable fixes that.
+e Active says what runs now. The first disabled says it does not start at boot; preset is only the default. systemctl enable fixes that.
 = rocky-ex-is-enabled 1
 ? Which command answers only whether sshd is set to start at boot?
 + systemctl is-enabled sshd
@@ -887,7 +887,7 @@ e pgrep prints matching process IDs and -l adds the name. pkill sends a signal, 
 - SIGTERM (15)
 - SIGHUP (1)
 - SIGINT (2)
-h It is the last resort, sent with a small number.
+h It is the last resort, when SIGTERM does not help.
 e The kernel removes the process on SIGKILL, so it cannot clean up. Try SIGTERM first.
 = rocky-ex-nice-start 2
 ? Which command starts ./backup with a lower priority than normal?
@@ -906,13 +906,13 @@ e A positive niceness lowers priority. A negative one raises it and needs root. 
 h The three numbers cover 1, 5 and 15 minutes.
 e The numbers are the average load over 1, 5 and 15 minutes. 6 now against 1 earlier means rising, and 6 is more than 4 CPUs can run at once.
 = rocky-ex-tuned-active 1
-? Which command shows the tuning profile in use now?
+? Which command prints only the tuning profile in use now?
 + tuned-adm active
 - tuned-adm list
 - tuned-adm recommend
 - tuned-adm off
 h You want the one that is in effect, not the choices.
-e tuned-adm active names the current profile. list shows all of them, recommend suggests one and off stops tuning.
+e tuned-adm active names the current profile. list shows all of them and the current one last, recommend suggests one and off stops tuning.
 = rocky-ex-kill-default 1
 ? What does  kill 4120  do when you name no signal?
 + Asks the process to end and lets it clean up
@@ -948,7 +948,7 @@ e Users can only raise the niceness of their own processes. Lowering the number,
 = rocky-ex-tuned-profile 2
 ? You chose a profile with tuned-adm profile. What makes sure that it is used after a restart?
 + The service tuned being enabled
-- Running the command from root's crontab
+- Running tuned-adm verify once afterwards
 - A copy of the profile in /etc/sysctl.d
 - Adding its name to the kernel's options
 h Something has to read the saved choice when the server starts.
@@ -1009,7 +1009,7 @@ e -b 0 or just -b is the boot you are in, -b -1 the one before. Without a journa
 - Keeps logs in memory and never writes them to disk
 - Keeps logs on disk only while there is enough room
 h The setting looks for a folder.
-e persistent makes the folder and always uses the disk, volatile uses only memory. With auto, making the folder is what switches it on.
+e persistent makes the folder, volatile uses only memory. With auto, a new folder counts from the next start or journalctl --flush. Rocky Linux 10 comes with one.
 = rocky-ex-journal-follow 1
 ? What does  journalctl -f -u sshd  do?
 + Shows new messages of sshd as they arrive

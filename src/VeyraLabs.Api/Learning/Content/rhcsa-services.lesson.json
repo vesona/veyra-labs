@@ -35,7 +35,7 @@
         {
           "command": "sudo systemctl enable --now ticker",
           "output": "Created symlink '/etc/systemd/system/multi-user.target.wants/ticker.service' → '/usr/local/lib/systemd/system/ticker.service'.",
-          "note": "Enabling makes a link that the boot process follows. `--now` also started it."
+          "note": "Enabling makes a link that the boot process follows. If the link is there already, nothing is printed. `--now` also started it."
         },
         {
           "command": "sudo systemctl stop ticker\nsystemctl is-active ticker\nsystemctl is-enabled ticker",
@@ -47,15 +47,20 @@
     {
       "title": "Finding services and masking",
       "text": [
-        "`systemctl list-units --type=service` shows what is loaded and running. `list-unit-files --type=service` shows every installed one with its boot setting. `systemctl --failed` lists what broke. A state of `static` means the unit has no boot setting of its own: something else starts it.",
-        "`mask NAME` links a unit to `/dev/null` so nothing can start it, not even by hand. `unmask` undoes it. Mask does not stop a running service; stop it too.",
-        "Masking works for units that came with a package. It is refused for a unit file you wrote yourself in `/etc/systemd/system`, because the link would need that same name: `Failed to mask unit: File '/etc/systemd/system/ticker.service' already exists`. Use `disable --now` for those."
+        "`systemctl list-units --type=service` shows the active and the failed ones; `--state=running` limits it to what runs now. `list-unit-files --type=service` shows every installed one with its boot setting. `systemctl --failed` lists what broke. A state of `static` means the unit has no boot setting of its own: something else starts it.",
+        "`mask NAME` links a unit to `/dev/null` so nothing can start it, not even by hand. `unmask` undoes it. Masking does not stop a running service, so stop it first.",
+        "Masking works for units that came with a package. It is refused for a unit file you wrote yourself in `/etc/systemd/system`, because the link would need that same name: `Failed to mask unit: File '/etc/systemd/system/ticker.service' already exists`. Use `disable --now` for those; they can still be started by hand."
       ],
       "walk": [
         {
-          "command": "sudo systemctl mask ticker\nsudo systemctl stop ticker\nsudo systemctl start ticker",
+          "command": "sudo systemctl stop ticker\nsudo systemctl mask ticker\nsudo systemctl start ticker",
           "output": "Created symlink '/etc/systemd/system/ticker.service' → '/dev/null'.\nFailed to start ticker.service: Unit ticker.service is masked.",
           "note": "Stronger than disable. It works here because the file of `ticker` is in `/usr/local/lib/systemd/system`, so the name is still free in `/etc/systemd/system`."
+        },
+        {
+          "command": "sudo systemctl unmask ticker\nsudo systemctl start ticker",
+          "output": "Removed '/etc/systemd/system/ticker.service'.",
+          "note": "Do not skip this if you typed along with `chronyd`: a masked service stays off, even after a reboot."
         }
       ]
     },
@@ -63,7 +68,7 @@
       "title": "A service of your own",
       "text": [
         "Any program can become a service. Write a file ending in `.service` in `/etc/systemd/system`, run `sudo systemctl daemon-reload`, then enable and start it.",
-        "`ExecStart=` is the program, with its full path. `User=` names the account it runs as; without that line it runs as root. Give a job only the rights it needs. `WantedBy=multi-user.target` under `[Install]` is what `enable` uses: without an `[Install]` part, the service cannot be set to start with the server."
+        "`ExecStart=` is the program, with its full path; a script needs `chmod +x` and a first line such as `#!/bin/bash`. `User=` names the account it runs as; without that line it runs as root. Give a job only the rights it needs. `WantedBy=multi-user.target` under `[Install]` is what `enable` uses: without an `[Install]` part, `enable` makes no link, and the service is off after a reboot."
       ],
       "walk": [
         {
@@ -81,8 +86,8 @@
     {
       "title": "Change one setting of a service",
       "text": [
-        "Do not edit a unit file that came with a package: an update can replace it. Add a **drop-in** instead, a small file that holds just the lines you change, under the heading they belong to, such as `[Service]`.",
-        "`sudo systemctl edit NAME` opens an editor for it. Type between the two comment lines at the top; what stands below the second one is thrown away. It is saved as `override.conf` in `/etc/systemd/system/NAME.service.d/`. You can also make that folder and a file ending in `.conf` yourself, and then run `sudo systemctl daemon-reload`.",
+        "Do not edit a unit file that came with a package: an update can replace it. Add a **drop-in** instead, a small file that holds just the lines you change, under the heading they belong to, such as `[Service]`. A new `ExecStart=` needs an empty `ExecStart=` line above it, which clears the old one.",
+        "`sudo systemctl edit NAME` opens an editor for it. Type where the cursor starts, above the line `### Edits below this comment will be discarded`. It is saved as `override.conf` in `/etc/systemd/system/NAME.service.d/`. You can also make that folder and a file ending in `.conf` yourself, and then run `sudo systemctl daemon-reload`.",
         "Either way, restart the service so that it runs with the new setting. `man systemd.service` and `man systemd.exec` list the settings."
       ],
       "walk": [
@@ -96,14 +101,14 @@
     {
       "title": "When a service will not start",
       "text": [
-        "Run `systemctl status NAME`, then `journalctl -u NAME` for the whole story. Read the first error, not the last summary line. A bad path, a typo in a config file, a port already taken and SELinux are common causes.",
-        "After you edit a unit file, run `sudo systemctl daemon-reload` so systemd reads it again, then restart. `systemctl cat NAME` shows the file in use."
+        "Run `systemctl status NAME`, then `journalctl -I -u NAME` for the whole story of its last start. Read the first error there, not the last summary line. A bad path, a typo in a config file, a port already taken and SELinux are common causes.",
+        "After you edit a unit file, run `sudo systemctl daemon-reload` so systemd reads it again, then restart. `systemctl cat NAME` shows the files on disk; a warning at the top means systemd has not read the last change yet."
       ],
       "walk": [
         {
           "command": "sudo systemctl daemon-reload\nsudo systemctl restart ticker\nsystemctl status ticker",
           "output": "× ticker.service - Ticker demo service\n     Active: failed (Result: exit-code) since Tue 2026-12-29 17:33:52 UTC; 994ms ago\n    Process: 2325 ExecStart=/usr/local/bin/tickr.sh (code=exited, status=203/EXEC)\n\nDec 29 17:33:52 servera (tickr.sh)[2325]: ticker.service: Unable to locate executable '/usr/local/bin/tickr.sh': No such file or directory",
-          "note": "Trimmed. The unit names a file that does not exist: `203/EXEC`."
+          "note": "Trimmed. `restart` printed nothing, so always look at `status`. The unit names a file that does not exist: `203/EXEC`."
         }
       ]
     }
@@ -136,9 +141,9 @@
       "prompt": "You edited a `.service` file and restarting still runs the old command, with a warning. What should you run?",
       "answer": "systemctl daemon-reload",
       "wrong": [
+        "systemctl reload NAME",
         "systemctl reload-or-restart NAME",
-        "systemctl enable --now NAME",
-        "systemctl unmask NAME"
+        "systemctl reset-failed NAME"
       ],
       "why": "`daemon-reload` makes systemd read unit files again. `reload` is for the service's own settings."
     },

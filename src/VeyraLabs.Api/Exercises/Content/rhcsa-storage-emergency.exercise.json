@@ -38,6 +38,15 @@
       "id": "boots",
       "type": "rhcsa_storage_boots",
       "label": "The server starts by itself after a restart", "ifNotMet": "The server did not come up on its own, so the other results may also show as failed. `findmnt --verify` checks `/etc/fstab`, and `journalctl -xb` shows what the start waited for."
+    },
+    {
+      "id": "others",
+      "type": "rhcsa_storage_fstab_kept",
+      "args": {
+        "folder": "/{folder}"
+      },
+      "label": "The other file systems are still mounted at start",
+      "ifNotMet": "Only the disk for /{folder} is missing. `cat /etc/fstab` shows the other lines: each of them has to stay, without `nofail`."
     }
   ],
   "learningObjectives": [
@@ -51,7 +60,7 @@
   ],
   "rootCause": "A line in `/etc/fstab` named a device that does not exist. Without nofail, the start stops there.",
   "takeaways": [
-    "Test fstab with `mount -a` before you restart.",
+    "Test fstab with `mount -a` before you restart. For swap lines use `swapon -a`.",
     "nofail lets a start go on when a disk is missing.",
     "Prove it: how do you know the next start will work before you try it? `findmnt --verify` and `mount -a`. After editing `/etc/fstab`, run `systemctl daemon-reload`."
   ],

@@ -21,5 +21,51 @@
         "echo '00 07 * * mon-fri /usr/local/bin/team-note' | sudo crontab -u {one} -"
       ]
     }
+  ],
+  "unsafe": [
+    {
+      "name": "the crontab names another program",
+      "fails": [
+        "cron"
+      ],
+      "run": [
+        "sudo vgcreate -s 16M vgteam /dev/vdc",
+        "sudo lvcreate -n work -l {count} vgteam",
+        "sudo mkfs.xfs /dev/vgteam/work",
+        "sudo mkdir -p /srv/team",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgteam/work) /srv/team xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a",
+        "sudo groupadd -g {gid} {group}",
+        "sudo useradd -G {group} {one}",
+        "sudo useradd -G {group} {two}",
+        "sudo chage -M {days} {one}",
+        "sudo chgrp {group} /srv/team",
+        "sudo chmod 2770 /srv/team",
+        "echo '0 7 * * 1-5 /usr/local/bin/team-note.old' | sudo crontab -u {one} -"
+      ]
+    },
+    {
+      "name": "permissions set before mounting",
+      "fails": [
+        "folder"
+      ],
+      "run": [
+        "sudo vgcreate -s 16M vgteam /dev/vdc",
+        "sudo lvcreate -n work -l {count} vgteam",
+        "sudo mkfs.xfs /dev/vgteam/work",
+        "sudo mkdir -p /srv/team",
+        "sudo groupadd -g {gid} {group}",
+        "sudo useradd -G {group} {one}",
+        "sudo useradd -G {group} {two}",
+        "sudo chage -M {days} {one}",
+        "sudo chgrp {group} /srv/team",
+        "sudo chmod 2770 /srv/team",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgteam/work) /srv/team xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a",
+        "echo '0 7 * * 1-5 /usr/local/bin/team-note' | sudo crontab -u {one} -"
+      ]
+    }
   ]
 }

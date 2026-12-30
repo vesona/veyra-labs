@@ -1,4 +1,32 @@
 {
+  "fix": [
+    {
+      "name": "run through bash, timer started by itself",
+      "run": [
+        "sudo sed -i 's|^ExecStart=.*|ExecStart=/bin/bash /usr/local/bin/backup-web|' /etc/systemd/system/backup-web.service",
+        "sudo chown webbackup:webbackup /var/backups/web",
+        "sudo chmod 0700 /var/backups/web",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable backup-web.timer",
+        "sudo systemctl start backup-web.timer",
+        "sudo systemctl start backup-web"
+      ]
+    },
+    {
+      "name": "counted from the end of the last run",
+      "run": [
+        "sudo sed -i 's/backup_web/backup-web/' /etc/systemd/system/backup-web.service",
+        "sudo chmod 755 /usr/local/bin/backup-web",
+        "sudo chown webbackup: /var/backups/web",
+        "sudo chmod 700 /var/backups/web",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl start backup-web.service",
+        "printf '[Timer]\\nOnBootSec=5min\\nOnUnitInactiveSec=1d\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/backup-web.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now backup-web.timer"
+      ]
+    }
+  ],
   "unsafe": [
     {
       "name": "folder opened to everybody",
@@ -12,19 +40,20 @@
         "sudo chmod 777 /var/backups/web",
         "sudo systemctl enable --now backup-web.timer"
       ]
-    }
-  ],
-  "fix": [
+    },
     {
-      "name": "run through bash, timer started by itself",
+      "name": "run by root, the owner changed afterwards",
+      "fails": [
+        "backup"
+      ],
       "run": [
-        "sudo sed -i 's|^ExecStart=.*|ExecStart=/bin/bash /usr/local/bin/backup-web|' /etc/systemd/system/backup-web.service",
-        "sudo chown webbackup:webbackup /var/backups/web",
-        "sudo chmod 0700 /var/backups/web",
+        "sudo sed -i -e 's/backup_web/backup-web/' -e 's|^User=.*|ExecStartPost=/usr/bin/chown webbackup /var/backups/web/web.tar.gz|' /etc/systemd/system/backup-web.service",
+        "sudo chmod 755 /usr/local/bin/backup-web",
+        "sudo chown webbackup: /var/backups/web",
+        "sudo chmod 700 /var/backups/web",
         "sudo systemctl daemon-reload",
-        "sudo systemctl enable backup-web.timer",
-        "sudo systemctl start backup-web.timer",
-        "sudo systemctl start backup-web"
+        "sudo systemctl start backup-web.service",
+        "sudo systemctl enable --now backup-web.timer"
       ]
     }
   ]

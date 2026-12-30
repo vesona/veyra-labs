@@ -52,7 +52,8 @@
       "label": "collector signs in to serverb with a key",
       "args": {
         "user": "collector",
-        "to": "reports"
+        "to": "reports",
+        "named": "yes"
       },
       "ifNotMet": "As collector, ssh reports@serverb true must return without asking anything."
     },
@@ -82,13 +83,14 @@
     {
       "id": "runs",
       "type": "rhcsa_combined_cron_runs",
-      "label": "The scheduled command adds to the log",
+      "label": "The scheduled command adds the report from serverb to the log",
       "args": {
         "user": "collector",
         "path": "/usr/local/bin/collect-report",
-        "file": "/home/collector/inbox.log"
+        "file": "/home/collector/inbox.log",
+        "from": "/home/reports/daily.txt"
       },
-      "ifNotMet": "Run the script as collector twice. The log must grow each time, so the script has to add, not replace."
+      "ifNotMet": "Run the script as collector and look at the end of inbox.log. What is in daily.txt on serverb at that moment has to be added each time."
     },
     {
       "id": "boots",
@@ -110,7 +112,7 @@
   "rootCause": "Nothing was broken: a set of linked jobs.",
   "takeaways": [
     "Test a scheduled job as the account that runs it, with nothing typed.",
-    "Prove it: sudo -u collector /usr/local/bin/collect-report, then crontab -l -u collector."
+    "Prove it: sudo -u collector /usr/local/bin/collect-report, then sudo crontab -l -u collector."
   ],
   "cause": "A report must arrive by itself",
   "solution": [

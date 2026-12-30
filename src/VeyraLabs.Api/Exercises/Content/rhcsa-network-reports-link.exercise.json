@@ -22,7 +22,7 @@
     "rocky-firewalld",
     "rhcsa-autofs"
   ],
-  "ticket": "Set this up so that it holds after a restart. 1) A connection called reports on enp2s0 with 192.168.50.{host}/24 and fd00:50::{host}/64, both set by hand. Leave enp1s0 as it is. 2) The name reports.lab.example leads to 192.168.50.{host}. 3) TCP port {port} accepts connections from 192.168.50.0/24 and from no other network. 4) The folder /shares/reports on serverb appears at /mnt/reports when it is used, through autofs, which is installed, with no line for it in /etc/fstab.",
+  "ticket": "Set this up so that it holds after a restart. 1) A connection called reports on enp2s0 with 192.168.50.{host}/24 and fd00:50::{host}/64, both set by hand. Leave enp1s0 as it is. 2) The name reports.lab.example leads to 192.168.50.{host}. 3) The firewall lets TCP port {port} in from 192.168.50.0/24 and from no other network. 4) The folder /shares/reports on serverb appears at /mnt/reports when it is used, through autofs, which is installed, with no line for it in /etc/fstab.",
   "variables": {
     "host": [
       "60",
@@ -145,7 +145,7 @@
       "label": "Port {port} is closed to other networks",
       "args": {
         "port": "{port}",
-        "from": "172.25.250.11"
+        "from": "172.25.250.11,10.9.9.9,2001:db8::11"
       },
       "ifNotMet": "The port is open to more than one network. Look for it in the port list of the default zone."
     },
@@ -156,9 +156,20 @@
       "args": {
         "port": "{port}",
         "device": "enp2s0",
-        "from": "192.168.51.11"
+        "from": "192.168.51.11,10.9.9.9,fd00:50::11"
       },
       "ifNotMet": "Check the source address and its mask: 192.168.51.11 must not be let in."
+    },
+    {
+      "id": "narrow",
+      "type": "rhcsa_network_firewall_closed",
+      "args": {
+        "port": "7,8088",
+        "device": "enp2s0",
+        "from": "192.168.50.11"
+      },
+      "label": "Nothing else was opened to that network",
+      "ifNotMet": "`firewall-cmd --list-all-zones` shows what each zone lets in. Only port {port} was asked for."
     },
     {
       "id": "automount",
@@ -183,7 +194,7 @@
   ],
   "hints": [
     "Do the parts in order and test each before the next.",
-    "A port opened in the default zone is open to everyone.",
+    "A plain port in the default zone (--add-port) is open to everyone.",
     "For a folder on demand, autofs needs a master entry and a map.",
     "nmcli con add; /etc/hosts; a rich rule or a zone with a source; a direct map (/-) in /etc/auto.master.d and systemctl enable --now autofs."
   ],

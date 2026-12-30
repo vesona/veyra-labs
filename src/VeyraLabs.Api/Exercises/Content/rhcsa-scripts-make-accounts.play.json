@@ -1,4 +1,14 @@
 {
+  "fix": [
+    {
+      "name": "a for loop with cut",
+      "run": [
+        "printf '#!/bin/bash\\nif [ -z \"$1\" ]; then\\n  echo \"usage: make-accounts FILE\" >&2\\n  exit 2\\nfi\\nfor line in $(cat \"$1\"); do\\n  user=$(echo \"$line\" | cut -d: -f1)\\n  group=$(echo \"$line\" | cut -d: -f2)\\n  if ! id \"$user\" > /dev/null 2>&1; then\\n    groupadd -f \"$group\"\\n    useradd -G \"$group\" \"$user\"\\n    echo \"$user: created\"\\n  else\\n    echo \"$user: exists\"\\n  fi\\ndone\\n' | sudo tee /usr/local/bin/make-accounts",
+        "sudo chmod +x /usr/local/bin/make-accounts",
+        "sudo /usr/local/bin/make-accounts /root/people.txt"
+      ]
+    }
+  ],
   "unsafe": [
     {
       "name": "the names written into the script",
@@ -14,14 +24,26 @@
         "printf '#!/bin/bash\\necho petra: created\\n' | sudo tee /usr/local/bin/make-accounts",
         "sudo chmod 755 /usr/local/bin/make-accounts"
       ]
-    }
-  ],
-  "fix": [
+    },
     {
-      "name": "a for loop with cut",
+      "name": "stops at a group that is there",
+      "fails": [
+        "made"
+      ],
       "run": [
-        "printf '#!/bin/bash\\nif [ -z \"$1\" ]; then\\n  echo \"usage: make-accounts FILE\" >&2\\n  exit 2\\nfi\\nfor line in $(cat \"$1\"); do\\n  user=$(echo \"$line\" | cut -d: -f1)\\n  group=$(echo \"$line\" | cut -d: -f2)\\n  if ! id \"$user\" > /dev/null 2>&1; then\\n    groupadd -f \"$group\"\\n    useradd -G \"$group\" \"$user\"\\n    echo \"$user: created\"\\n  else\\n    echo \"$user: exists\"\\n  fi\\ndone\\n' | sudo tee /usr/local/bin/make-accounts",
-        "sudo chmod +x /usr/local/bin/make-accounts",
+        "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"usage: make-accounts FILE\" >&2; exit 2; fi\\nwhile IFS=: read -r name group || [ -n \"$name\" ]; do\\n  if id \"$name\" &>/dev/null; then echo \"$name: exists\"; continue; fi\\n  groupadd \"$group\" 2>/dev/null && useradd -G \"$group\" \"$name\"\\n  echo \"$name: created\"\\ndone < \"$1\"\\n' | sudo tee /usr/local/bin/make-accounts",
+        "sudo chmod 755 /usr/local/bin/make-accounts",
+        "sudo /usr/local/bin/make-accounts /root/people.txt"
+      ]
+    },
+    {
+      "name": "the last line lost when it has no end",
+      "fails": [
+        "made"
+      ],
+      "run": [
+        "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"usage: make-accounts FILE\" >&2; exit 2; fi\\nwhile IFS=: read -r name group; do\\n  if id \"$name\" &>/dev/null; then echo \"$name: exists\"; continue; fi\\n  getent group \"$group\" >/dev/null || groupadd \"$group\"\\n  useradd -G \"$group\" \"$name\" && echo \"$name: created\"\\ndone < \"$1\"\\n' | sudo tee /usr/local/bin/make-accounts",
+        "sudo chmod 755 /usr/local/bin/make-accounts",
         "sudo /usr/local/bin/make-accounts /root/people.txt"
       ]
     }

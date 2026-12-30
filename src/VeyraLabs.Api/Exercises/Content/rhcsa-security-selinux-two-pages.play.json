@@ -1,0 +1,47 @@
+{
+  "fix": [
+    {
+      "name": "a rich rule for the port",
+      "run": [
+        "sudo systemctl enable --now httpd",
+        "sudo restorecon -Rv /var/www/html",
+        "sudo chmod 644 /var/www/html/{second}",
+        "sudo semanage port -a -t ssh_port_t -p tcp {sshport}",
+        "sudo systemctl restart sshd",
+        "sudo firewall-cmd --permanent --add-rich-rule='rule port port=\"{sshport}\" protocol=\"tcp\" accept'",
+        "sudo firewall-cmd --reload"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "one page still closed to the web server",
+      "fails": [
+        "second"
+      ],
+      "run": [
+        "sudo systemctl enable --now httpd",
+        "sudo restorecon -Rv /var/www/html",
+        "sudo semanage port -a -t ssh_port_t -p tcp {sshport}",
+        "sudo systemctl restart sshd",
+        "sudo firewall-cmd --permanent --add-port={sshport}/tcp",
+        "sudo firewall-cmd --reload"
+      ]
+    },
+    {
+      "name": "a page that everybody may change",
+      "fails": [
+        "closed"
+      ],
+      "run": [
+        "sudo systemctl enable --now httpd",
+        "sudo restorecon -Rv /var/www/html",
+        "sudo chmod 666 /var/www/html/{second}",
+        "sudo semanage port -a -t ssh_port_t -p tcp {sshport}",
+        "sudo systemctl restart sshd",
+        "sudo firewall-cmd --permanent --add-port={sshport}/tcp",
+        "sudo firewall-cmd --reload"
+      ]
+    }
+  ]
+}

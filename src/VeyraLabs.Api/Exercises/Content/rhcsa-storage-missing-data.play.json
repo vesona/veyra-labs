@@ -1,4 +1,17 @@
 {
+  "fix": [
+    {
+      "name": "grown first, listed last",
+      "run": [
+        "sudo mount /dev/vg0/data /data",
+        "sudo lvextend -L {size}M /dev/vg0/data",
+        "sudo xfs_growfs /data",
+        "sudo chown root:{group} /data",
+        "sudo chmod u=rwx,g=rwxs,o= /data",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vg0/data) /data xfs defaults 0 2\" | sudo tee -a /etc/fstab"
+      ]
+    }
+  ],
   "unsafe": [
     {
       "name": "mounted by hand only",
@@ -19,18 +32,20 @@
         "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vg0/data) /data xfs defaults 0 0\" | sudo tee -a /etc/fstab",
         "sudo mount -a"
       ]
-    }
-  ],
-  "fix": [
+    },
     {
-      "name": "grown first, listed last",
+      "name": "the file system only partly grown",
+      "fails": [
+        "space"
+      ],
       "run": [
-        "sudo mount /dev/vg0/data /data",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vg0/data) /data xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a",
+        "sudo lvextend -r -L 700M /dev/vg0/data",
         "sudo lvextend -L {size}M /dev/vg0/data",
-        "sudo xfs_growfs /data",
-        "sudo chown root:{group} /data",
-        "sudo chmod u=rwx,g=rwxs,o= /data",
-        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vg0/data) /data xfs defaults 0 2\" | sudo tee -a /etc/fstab"
+        "sudo chgrp {group} /data",
+        "sudo chmod 2770 /data"
       ]
     }
   ]

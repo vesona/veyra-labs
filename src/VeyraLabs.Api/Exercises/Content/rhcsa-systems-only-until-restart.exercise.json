@@ -124,9 +124,9 @@
     {
       "id": "firewall",
       "type": "rhcsa_network_firewall_running",
-      "label": "The firewall is running",
+      "label": "The firewall is on and does not let everything in",
       "collateral": true,
-      "ifNotMet": "firewall-cmd --state should say running, also after a restart."
+      "ifNotMet": "`firewall-cmd --state` should say running, also after a restart. `firewall-cmd --get-active-zones` shows the zone in use, and a port nobody asked for must stay closed."
     },
     {
       "id": "boolean",

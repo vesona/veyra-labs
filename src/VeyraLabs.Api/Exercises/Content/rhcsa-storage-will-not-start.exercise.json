@@ -89,7 +89,7 @@
         "fs": "ext4",
         "device": "vglogs/logs"
       },
-      "ifNotMet": "Compare the type in the line with lsblk -f. mount -a says what is wrong."
+      "ifNotMet": "Compare the type in the line with lsblk -f. mount -a says what is wrong. Name the volume by its path or UUID, not by a number such as /dev/dm-1, which can change."
     },
     {
       "id": "datakept",
@@ -134,7 +134,7 @@
   "takeaways": [
     "After the first fault is gone, look for the next before you restart. findmnt --verify checks every line.",
     "nofail would hide the fault: the server starts, but the files are missing.",
-    "Prove it: findmnt --verify, mount -a, findmnt /data /srv/logs, then restart."
+    "Prove it: findmnt --verify, mount -a, findmnt /data and findmnt /srv/logs, then restart."
   ],
   "cause": "Two wrong lines in /etc/fstab",
   "solution": [

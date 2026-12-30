@@ -1,0 +1,40 @@
+{
+  "fix": [
+    {
+      "name": "a partition first, the filesystem last",
+      "run": [
+        "sudo parted -s /dev/vdc mklabel gpt mkpart lvm 1MiB 100% set 1 lvm on",
+        "sudo pvcreate /dev/vdc1",
+        "sudo vgextend vg0 /dev/vdc1",
+        "sudo lvextend -L {size} /dev/vg0/data",
+        "sudo xfs_growfs /data"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "the filesystem only partly grown",
+      "fails": [
+        "filesystem"
+      ],
+      "run": [
+        "sudo vgextend vg0 /dev/vdc",
+        "sudo lvextend -r -L 1800M /dev/vg0/data",
+        "sudo lvextend -L {size} /dev/vg0/data"
+      ]
+    },
+    {
+      "name": "a new filesystem",
+      "fails": [
+        "kept"
+      ],
+      "run": [
+        "sudo vgextend vg0 /dev/vdc",
+        "sudo lvextend -L {size} /dev/vg0/data",
+        "sudo umount /data",
+        "sudo mkfs.xfs -f /dev/vg0/data",
+        "sudo mount /data"
+      ]
+    }
+  ]
+}

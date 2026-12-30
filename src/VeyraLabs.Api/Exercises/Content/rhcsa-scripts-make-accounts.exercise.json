@@ -21,7 +21,7 @@
     "rhcsa-users",
     "rhcsa-groups"
   ],
-  "ticket": "Write the script /usr/local/bin/make-accounts, which root runs with the name of a file. Each line of the file is USER:GROUP. For each line in order: when the user exists, change nothing about that user and print \"USER: exists\". Otherwise create the user with that group as a supplementary group, create the group first if it is missing, and print \"USER: created\". Print nothing else on standard output. Without a file name it prints \"usage: make-accounts FILE\" on standard error only and exits with 2. Then run it on /root/people.txt. Any such file must work.",
+  "ticket": "Write the script /usr/local/bin/make-accounts, which root runs with the name of a file. Each line of the file is USER:GROUP. For each line in order: when the user exists, change nothing about that user and print \"USER: exists\". Otherwise create the user with that group as a supplementary group, create the group first if it is missing, and print \"USER: created\". Print nothing else on standard output. Without a file name it prints \"usage: make-accounts FILE\" on standard error only and exits with 2. Then run it on /root/people.txt. Any such file must work, also when its last line has no line end.",
   "operations": [
     {
       "op": "rhcsa_broken_people"
@@ -75,7 +75,7 @@
     "Write the loop first and only print the two parts of each line. Add the rest when that works.",
     "read can split a line into two names when IFS holds the character between them.",
     "id tells whether a user exists and getent group does the same for a group. Both can be the test of an if.",
-    "$# -eq 0 with exit 2; while IFS=: read -r name group; do ... done < \"$1\"; groupadd, then useradd -G."
+    "$# -eq 0 with exit 2; while IFS=: read -r name group || [ -n \"$name\" ]; do ... done < \"$1\"; groupadd, then useradd -G."
   ],
   "rootCause": "Nothing was broken: a script had to be written.",
   "takeaways": [
@@ -84,7 +84,7 @@
   ],
   "cause": "The same accounts typed by hand again and again",
   "solution": [
-    "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"usage: make-accounts FILE\" >&2; exit 2; fi\\nwhile IFS=: read -r name group; do\\n  if id \"$name\" &>/dev/null; then echo \"$name: exists\"; continue; fi\\n  getent group \"$group\" >/dev/null || groupadd \"$group\"\\n  useradd -G \"$group\" \"$name\"\\n  echo \"$name: created\"\\ndone < \"$1\"\\n' | sudo tee /usr/local/bin/make-accounts",
+    "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"usage: make-accounts FILE\" >&2; exit 2; fi\\nwhile IFS=: read -r name group || [ -n \"$name\" ]; do\\n  if id \"$name\" &>/dev/null; then echo \"$name: exists\"; continue; fi\\n  getent group \"$group\" >/dev/null || groupadd \"$group\"\\n  useradd -G \"$group\" \"$name\" && echo \"$name: created\"\\ndone < \"$1\"\\n' | sudo tee /usr/local/bin/make-accounts",
     "sudo chmod 755 /usr/local/bin/make-accounts",
     "sudo /usr/local/bin/make-accounts /root/people.txt"
   ]

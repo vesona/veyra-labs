@@ -21,7 +21,7 @@
     "rocky-lvm",
     "rhcsa-swap"
   ],
-  "ticket": "The disk /dev/vdb reports errors and will be taken out. The volume data in the group vg0 is on it, mounted on /data and in use. The disk /dev/vdc is empty and yours to use. 1) The group vg0 goes on using /dev/vdc, and /dev/vdb is no longer a physical volume. 2) The volume data is between {low} and {high} MiB, and its file system uses that space. 3) A new logical volume swap of {swap} MiB in vg0 is used as swap. Nothing on /data may be lost, and all of it must hold after a restart.",
+  "ticket": "The disk /dev/vdb reports errors and will be taken out. The volume data in the group vg0 is on it, mounted on /data and in use. The disk /dev/vdc is empty and yours to use. 1) The group vg0 goes on using /dev/vdc, and /dev/vdb is no longer a physical volume. 2) Grow the volume data to between {low} and {high} MiB, its file system included. 3) Make a logical volume swap of {swap} MiB in vg0 and use it as swap. Nothing on /data may be lost, and all of it must hold after a restart.",
   "variables": {
     "low|high|size": [
       "1000|1100|1040",
@@ -116,11 +116,11 @@
     },
     {
       "id": "swap",
-      "type": "rhcsa_storage_swap",
+      "type": "rhcsa_depth_swap_volume",
       "label": "The new swap is in use after a restart",
       "args": {
-        "min": "{least}",
-        "max": "{most}"
+        "group": "vg0",
+        "volume": "swap"
       },
       "ifNotMet": "swapon --show after a restart. The swap needs its own line in /etc/fstab."
     },
@@ -145,7 +145,7 @@
   "takeaways": [
     "pvmove works while the file system is mounted. man pvmove has examples.",
     "Swap can live on a logical volume, just as on a partition.",
-    "Prove it: pvs, lvs, df -h /data and swapon --show, then restart and look again."
+    "Prove it: sudo pvs, sudo lvs, df -h /data and swapon --show, then restart and look again."
   ],
   "cause": "A failing disk under a volume in use",
   "solution": [

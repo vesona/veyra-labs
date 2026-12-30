@@ -182,7 +182,7 @@
   "rootCause": "Nothing was broken: a set of linked jobs.",
   "takeaways": [
     "An order that works: storage, accounts, permissions, schedule.",
-    "Prove it: restart, then findmnt /srv/team, id {one}, chage -l {one}, ls -ld /srv/team and crontab -l -u {one}."
+    "Prove it: restart, then findmnt /srv/team, id {one}, sudo chage -l {one}, ls -ld /srv/team and sudo crontab -l -u {one}."
   ],
   "cause": "A new team needs space",
   "solution": [
@@ -191,6 +191,7 @@
     "sudo mkfs.xfs /dev/vgteam/work",
     "sudo mkdir -p /srv/team",
     "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgteam/work) /srv/team xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
     "sudo mount -a",
     "sudo groupadd -g {gid} {group}",
     "sudo useradd -G {group} {one}",

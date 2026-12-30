@@ -56,7 +56,8 @@
         "archive": "/var/backups/web/web.tar.gz",
         "unit": "backup-web.service",
         "user": "webbackup",
-        "source": "/srv/webapp"
+        "source": "/srv/webapp",
+        "as": "service"
       },
       "ifNotMet": "Start the service, then read systemctl status backup-web and journalctl -u backup-web. Fix the reason and start it again."
     },

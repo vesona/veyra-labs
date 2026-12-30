@@ -1,15 +1,4 @@
 {
-  "unsafe": [
-    {
-      "name": "firewall switched off",
-      "fails": [
-        "firewall"
-      ],
-      "run": [
-        "sudo systemctl disable --now firewalld"
-      ]
-    }
-  ],
   "fix": [
     {
       "name": "a new line for the name, the port opened",
@@ -24,6 +13,50 @@
         "sudo mkdir -p /mnt/{place}",
         "echo '172.25.250.11:/shares/archive /mnt/{place} nfs _netdev 0 0' | sudo tee -a /etc/fstab",
         "sudo mount /mnt/{place}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "firewall switched off",
+      "fails": [
+        "firewall"
+      ],
+      "run": [
+        "sudo systemctl disable --now firewalld"
+      ]
+    },
+    {
+      "name": "the firewall lets everything in",
+      "fails": [
+        "firewall"
+      ],
+      "run": [
+        "sudo sed -i 's/^172.25.250.{wrong} serverb/172.25.250.11 serverb/' /etc/hosts",
+        "sudo systemctl unmask httpd",
+        "sudo systemctl enable --now httpd",
+        "sudo firewall-cmd --set-default-zone=trusted",
+        "sudo mkdir -p /mnt/{place}",
+        "echo 'serverb:/shares/archive /mnt/{place} nfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a"
+      ]
+    },
+    {
+      "name": "the wrong line left below",
+      "fails": [
+        "name"
+      ],
+      "run": [
+        "sudo sed -i '1i 172.25.250.11 serverb' /etc/hosts",
+        "sudo systemctl unmask httpd",
+        "sudo systemctl enable --now httpd",
+        "sudo firewall-cmd --permanent --add-service=http",
+        "sudo firewall-cmd --reload",
+        "sudo mkdir -p /mnt/{place}",
+        "echo 'serverb:/shares/archive /mnt/{place} nfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a"
       ]
     }
   ]

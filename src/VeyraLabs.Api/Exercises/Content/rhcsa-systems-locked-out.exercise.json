@@ -62,10 +62,10 @@
     {
       "id": "sudo",
       "type": "rhcsa_accounts_sudo",
-      "label": "student may use sudo without a password",
+      "label": "student may run every command with sudo without a password",
       "args": {
         "user": "student",
-        "command": "/usr/bin/bash",
+        "command": "ALL",
         "nopasswd": "yes"
       },
       "ifNotMet": "Run sudo -k and then sudo -l as student. It should list every command, with NOPASSWD."

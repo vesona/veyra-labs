@@ -1,4 +1,22 @@
 {
+  "fix": [
+    {
+      "name": "prepared first, moved to a named disk",
+      "run": [
+        "sudo pvcreate /dev/vdc",
+        "sudo vgextend vg0 /dev/vdc",
+        "sudo pvmove /dev/vdb1 /dev/vdc",
+        "sudo vgreduce vg0 /dev/vdb1",
+        "sudo pvremove /dev/vdb1",
+        "sudo lvextend -L {size}M /dev/vg0/data",
+        "sudo xfs_growfs /data",
+        "sudo lvcreate -y -L {swap}M -n swap vg0",
+        "sudo mkswap /dev/vg0/swap",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vg0/swap) none swap defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo swapon -a"
+      ]
+    }
+  ],
   "unsafe": [
     {
       "name": "the disk is left in the group",
@@ -22,22 +40,24 @@
         "sudo mkswap /dev/vg0/swap",
         "sudo swapon /dev/vg0/swap"
       ]
-    }
-  ],
-  "fix": [
+    },
     {
-      "name": "prepared first, moved to a named disk",
+      "name": "a swap file instead, the volume unused",
+      "fails": [
+        "swap"
+      ],
       "run": [
-        "sudo pvcreate /dev/vdc",
         "sudo vgextend vg0 /dev/vdc",
-        "sudo pvmove /dev/vdb1 /dev/vdc",
+        "sudo pvmove /dev/vdb1",
         "sudo vgreduce vg0 /dev/vdb1",
         "sudo pvremove /dev/vdb1",
-        "sudo lvextend -L {size}M /dev/vg0/data",
-        "sudo xfs_growfs /data",
-        "sudo lvcreate -y -L {swap}M -n swap vg0",
-        "sudo mkswap /dev/vg0/swap",
-        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vg0/swap) none swap defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo lvextend -r -L {size}M /dev/vg0/data",
+        "sudo lvcreate -y -n swap -L {swap}M vg0",
+        "sudo dd if=/dev/zero of=/swapfile bs=1M count={swap}",
+        "sudo chmod 600 /swapfile",
+        "sudo mkswap /swapfile",
+        "echo '/swapfile none swap defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
         "sudo swapon -a"
       ]
     }

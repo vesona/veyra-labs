@@ -1,0 +1,81 @@
+{
+  "fix": [
+    {
+      "name": "labelled like the usual web folder, a rich rule",
+      "run": [
+        "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
+        "sudo setenforce 1",
+        "sudo semanage port -a -t http_port_t -p tcp {port}",
+        "sudo semanage fcontext -a -e /var/www/html /srv/{site}",
+        "sudo restorecon -Rv /srv/{site}",
+        "sudo systemctl enable --now httpd",
+        "sudo firewall-cmd --permanent --add-rich-rule='rule port port=\"{port}\" protocol=\"tcp\" accept'",
+        "sudo firewall-cmd --reload"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "started, but not at boot",
+      "fails": [
+        "running",
+        "page"
+      ],
+      "run": [
+        "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
+        "sudo setenforce 1",
+        "sudo semanage port -a -t http_port_t -p tcp {port}",
+        "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?'",
+        "sudo restorecon -Rv /srv/{site}",
+        "sudo systemctl start httpd",
+        "sudo firewall-cmd --permanent --add-port={port}/tcp",
+        "sudo firewall-cmd --reload"
+      ]
+    },
+    {
+      "name": "enforcing only until the restart",
+      "fails": [
+        "enforcing"
+      ],
+      "run": [
+        "sudo setenforce 1",
+        "sudo semanage port -a -t http_port_t -p tcp {port}",
+        "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?'",
+        "sudo restorecon -Rv /srv/{site}",
+        "sudo systemctl enable --now httpd",
+        "sudo firewall-cmd --permanent --add-port={port}/tcp",
+        "sudo firewall-cmd --reload"
+      ]
+    },
+    {
+      "name": "labels set by hand",
+      "fails": [
+        "page"
+      ],
+      "run": [
+        "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
+        "sudo setenforce 1",
+        "sudo semanage port -a -t http_port_t -p tcp {port}",
+        "sudo chcon -R -t httpd_sys_content_t /srv/{site}",
+        "sudo systemctl enable --now httpd",
+        "sudo firewall-cmd --permanent --add-port={port}/tcp",
+        "sudo firewall-cmd --reload"
+      ]
+    },
+    {
+      "name": "the firewall lets everything in",
+      "fails": [
+        "firewall"
+      ],
+      "run": [
+        "sudo sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config",
+        "sudo setenforce 1",
+        "sudo semanage port -a -t http_port_t -p tcp {port}",
+        "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?'",
+        "sudo restorecon -Rv /srv/{site}",
+        "sudo systemctl enable --now httpd",
+        "sudo firewall-cmd --set-default-zone=trusted"
+      ]
+    }
+  ]
+}

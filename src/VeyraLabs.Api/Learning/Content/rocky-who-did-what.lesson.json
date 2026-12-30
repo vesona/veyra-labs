@@ -22,7 +22,7 @@
     {
       "title": "The secure log",
       "text": [
-        "Red Hat style systems write sign-ins and sudo use to **/var/log/secure**; Ubuntu calls the same kind of file auth.log. The logging service `rsyslog` writes it, and reading it needs root.",
+        "Red Hat style systems write sign-ins and sudo use to **/var/log/secure**; Ubuntu calls the same kind of file auth.log. The logging service `rsyslog` writes it, and reading it needs root. If the file is not there, `rsyslog` is not installed: use `journalctl`.",
         "Your own search is a sudo command, so it is logged too and can match itself. Below, only the first filter runs with sudo and the word searched for is left to a second `grep`."
       ],
       "walk": [

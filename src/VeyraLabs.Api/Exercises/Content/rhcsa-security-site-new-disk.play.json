@@ -1,0 +1,76 @@
+{
+  "fix": [
+    {
+      "name": "labelled like the usual web folder, a rich rule",
+      "run": [
+        "sudo vgcreate vgweb /dev/vdb",
+        "sudo lvcreate -n web -L 500M vgweb",
+        "sudo mkfs.xfs /dev/vgweb/web",
+        "sudo mkdir -p /srv/site",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgweb/web) /srv/site xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a",
+        "echo veyra-ok | sudo tee /srv/site/team.html",
+        "printf 'DocumentRoot \"/srv/site\"\\n<Directory \"/srv/site\">\\n    Require all granted\\n</Directory>\\n' | sudo tee /etc/httpd/conf.d/site.conf",
+        "sudo sed -i 's/^Listen .*/Listen {port}/' /etc/httpd/conf/httpd.conf",
+        "sudo semanage fcontext -a -e /var/www/html /srv/site",
+        "sudo restorecon -Rv /srv/site",
+        "sudo semanage port -a -t http_port_t -p tcp {port}",
+        "sudo systemctl enable httpd",
+        "sudo systemctl restart httpd",
+        "sudo firewall-cmd --permanent --add-rich-rule='rule port port=\"{port}\" protocol=\"tcp\" accept'",
+        "sudo firewall-cmd --reload"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "the page served from the usual folder",
+      "fails": [
+        "page"
+      ],
+      "run": [
+        "sudo vgcreate vgweb /dev/vdb",
+        "sudo lvcreate -n web -L 500M vgweb",
+        "sudo mkfs.xfs /dev/vgweb/web",
+        "sudo mkdir -p /srv/site",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgweb/web) /srv/site xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a",
+        "echo veyra-ok | sudo tee /srv/site/team.html",
+        "sudo cp /srv/site/team.html /var/www/html/",
+        "sudo sed -i 's/^Listen .*/Listen {port}/' /etc/httpd/conf/httpd.conf",
+        "sudo restorecon -R /srv/site /var/www/html",
+        "sudo semanage port -a -t http_port_t -p tcp {port}",
+        "sudo systemctl enable httpd",
+        "sudo systemctl restart httpd",
+        "sudo firewall-cmd --permanent --add-port={port}/tcp",
+        "sudo firewall-cmd --reload"
+      ]
+    },
+    {
+      "name": "the firewall lets everything in",
+      "fails": [
+        "running"
+      ],
+      "run": [
+        "sudo vgcreate vgweb /dev/vdb",
+        "sudo lvcreate -n web -L 500M vgweb",
+        "sudo mkfs.xfs /dev/vgweb/web",
+        "sudo mkdir -p /srv/site",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgweb/web) /srv/site xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a",
+        "echo veyra-ok | sudo tee /srv/site/team.html",
+        "printf 'DocumentRoot \"/srv/site\"\\n<Directory \"/srv/site\">\\n    Require all granted\\n</Directory>\\n' | sudo tee /etc/httpd/conf.d/site.conf",
+        "sudo sed -i 's/^Listen .*/Listen {port}/' /etc/httpd/conf/httpd.conf",
+        "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/site(/.*)?'",
+        "sudo restorecon -Rv /srv/site",
+        "sudo semanage port -a -t http_port_t -p tcp {port}",
+        "sudo systemctl enable httpd",
+        "sudo systemctl restart httpd",
+        "sudo firewall-cmd --set-default-zone=trusted"
+      ]
+    }
+  ]
+}

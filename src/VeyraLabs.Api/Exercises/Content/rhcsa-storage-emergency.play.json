@@ -6,6 +6,32 @@
         "sed -i '/^UUID=0d6f2c1e/s/defaults/defaults,nofail/' /etc/fstab",
         "systemctl reboot"
       ]
+    },
+    {
+      "name": "not mounted at start",
+      "run": [
+        "sed -i '/^UUID=0d6f2c1e/s/defaults/noauto/' /etc/fstab",
+        "systemctl reboot"
+      ]
+    },
+    {
+      "name": "the line commented out",
+      "run": [
+        "sed -i '/^UUID=0d6f2c1e/s/^/#/' /etc/fstab",
+        "systemctl reboot"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "every line taken out",
+      "fails": [
+        "others"
+      ],
+      "run": [
+        "cp /dev/null /etc/fstab",
+        "systemctl reboot"
+      ]
     }
   ]
 }

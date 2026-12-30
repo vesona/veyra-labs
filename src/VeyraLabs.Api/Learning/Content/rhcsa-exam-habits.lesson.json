@@ -26,7 +26,7 @@
       "title": "Prove each result",
       "text": [
         "A task is not done when the command ran without a message. Ask the system what is true now, and what will be true after a restart. Those can differ.",
-        "Storage: `findmnt --verify`, `mount -a`, then `findmnt` or `swapon --show`. Services: `systemctl is-enabled` and `is-active`. Firewall: `firewall-cmd --list-all`, with and without `--permanent`. SELinux: `ls -Z`, `getsebool`, `getenforce`. Accounts: `id` and `chage -l`."
+        "Storage: `findmnt --verify`, `mount -a` (for swap `swapon -a`), then `findmnt` or `swapon --show`. Services: `systemctl is-enabled` and `is-active`. Firewall: `firewall-cmd --list-all`, with and without `--permanent`. SELinux: `ls -Z` and `restorecon -nv`, `getsebool` and `semanage boolean -l -C`, `getenforce` and /etc/selinux/config. Accounts: `id` and `chage -l`."
       ],
       "walk": [
         {

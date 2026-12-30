@@ -1,4 +1,27 @@
 {
+  "fix": [
+    {
+      "name": "partition made with other tools, archive from inside /srv",
+      "run": [
+        "sudo umount /scratch",
+        "sudo sed -i '\\| /scratch |d' /etc/fstab",
+        "sudo lvremove -y /dev/vgold/scratch",
+        "sudo vgremove vgold",
+        "sudo vgcreate vgarch /dev/vdb1",
+        "sudo lvcreate -y -n archive -L {size}M vgarch",
+        "sudo mkfs.xfs -f -L ARCHIVE /dev/vgarch/archive",
+        "sudo mkdir -p /srv/archive",
+        "echo 'LABEL=ARCHIVE /srv/archive xfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a",
+        "sudo tar -C /srv -cjf /srv/archive/webapp.tar.bz2 webapp",
+        "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB 257MiB",
+        "sudo mkswap /dev/vdc1",
+        "echo '/dev/vdc1 swap swap defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo swapon -a"
+      ]
+    }
+  ],
   "unsafe": [
     {
       "name": "volume removed, fstab line left",
@@ -10,6 +33,55 @@
         "sudo umount /scratch",
         "sudo lvremove -y /dev/vgold/scratch",
         "sudo vgremove vgold"
+      ]
+    },
+    {
+      "name": "swap on a logical volume",
+      "fails": [
+        "swap"
+      ],
+      "run": [
+        "sudo umount /scratch",
+        "sudo sed -i '\\| /scratch |d' /etc/fstab",
+        "sudo lvremove -y /dev/vgold/scratch",
+        "sudo vgremove vgold",
+        "sudo vgcreate vgarch /dev/vdb1",
+        "sudo lvcreate -y -n archive -L {size}M vgarch",
+        "sudo mkfs.xfs -f -L ARCHIVE /dev/vgarch/archive",
+        "sudo mkdir -p /srv/archive",
+        "echo 'LABEL=ARCHIVE /srv/archive xfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a",
+        "sudo tar -cjf /srv/archive/webapp.tar.bz2 /srv/webapp",
+        "sudo vgcreate vgswap /dev/vdc",
+        "sudo lvcreate -y -n swap -L 256M vgswap",
+        "sudo mkswap /dev/vgswap/swap",
+        "echo '/dev/vgswap/swap none swap defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo swapon -a"
+      ]
+    },
+    {
+      "name": "another kind of compression",
+      "fails": [
+        "tar"
+      ],
+      "run": [
+        "sudo umount /scratch",
+        "sudo sed -i '\\| /scratch |d' /etc/fstab",
+        "sudo lvremove -y /dev/vgold/scratch",
+        "sudo vgremove vgold",
+        "sudo vgcreate vgarch /dev/vdb1",
+        "sudo lvcreate -y -n archive -L {size}M vgarch",
+        "sudo mkfs.xfs -f -L ARCHIVE /dev/vgarch/archive",
+        "sudo mkdir -p /srv/archive",
+        "echo 'LABEL=ARCHIVE /srv/archive xfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a",
+        "sudo tar -czf /srv/archive/webapp.tar.bz2 /srv/webapp",
+        "sudo parted -s /dev/vdc mklabel gpt mkpart swap linux-swap 1MiB 257MiB",
+        "sudo mkswap /dev/vdc1",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdc1) none swap defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo swapon -a"
       ]
     }
   ]

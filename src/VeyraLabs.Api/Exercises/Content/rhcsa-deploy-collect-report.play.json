@@ -1,0 +1,78 @@
+{
+  "fix": [
+    {
+      "name": "a key with a name of its own",
+      "run": [
+        "sudo useradd collector",
+        "sudo su - collector",
+        "ssh-keygen -N \"\" -f ~/.ssh/report_key",
+        "ssh-copy-id -i ~/.ssh/report_key.pub reports@serverb",
+        "yes",
+        "redhat-lab",
+        "exit",
+        "printf '#!/bin/bash\\nssh -i ~/.ssh/report_key reports@serverb cat /home/reports/daily.txt >> /home/collector/inbox.log\\n' | sudo tee /usr/local/bin/collect-report",
+        "sudo chmod 755 /usr/local/bin/collect-report",
+        "sudo -u collector /usr/local/bin/collect-report",
+        "echo '{minute} {hour} * * * /usr/local/bin/collect-report' | sudo crontab -u collector -"
+      ]
+    },
+    {
+      "name": "the log named from the home folder",
+      "run": [
+        "sudo useradd collector",
+        "sudo su - collector",
+        "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519",
+        "ssh-copy-id reports@serverb",
+        "yes",
+        "redhat-lab",
+        "exit",
+        "printf '#!/bin/bash\\nssh reports@serverb cat /home/reports/daily.txt >> inbox.log\\n' | sudo tee /usr/local/bin/collect-report",
+        "sudo chmod 755 /usr/local/bin/collect-report",
+        "sudo su - collector -c /usr/local/bin/collect-report",
+        "echo '{minute} {hour} * * * /usr/local/bin/collect-report' | sudo crontab -u collector -"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "fetched once, then only a word added",
+      "fails": [
+        "runs"
+      ],
+      "run": [
+        "sudo useradd collector",
+        "sudo su - collector",
+        "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519",
+        "ssh-copy-id reports@serverb",
+        "yes",
+        "redhat-lab",
+        "exit",
+        "printf '#!/bin/bash\\nssh reports@serverb cat /home/reports/daily.txt >> /home/collector/inbox.log\\n' | sudo tee /usr/local/bin/collect-report",
+        "sudo chmod 755 /usr/local/bin/collect-report",
+        "sudo -u collector /usr/local/bin/collect-report",
+        "echo '{minute} {hour} * * * /usr/local/bin/collect-report' | sudo crontab -u collector -",
+        "printf '#!/bin/bash\\necho fetched >> /home/collector/inbox.log\\n' | sudo tee /usr/local/bin/collect-report"
+      ]
+    },
+    {
+      "name": "the script not executable",
+      "fails": [
+        "runs",
+        "content"
+      ],
+      "run": [
+        "sudo useradd collector",
+        "sudo su - collector",
+        "ssh-keygen -N \"\" -f ~/.ssh/id_ed25519",
+        "ssh-copy-id reports@serverb",
+        "yes",
+        "redhat-lab",
+        "exit",
+        "printf '#!/bin/bash\\nssh reports@serverb cat /home/reports/daily.txt >> /home/collector/inbox.log\\n' | sudo tee /usr/local/bin/collect-report",
+        "sudo chmod 644 /usr/local/bin/collect-report",
+        "sudo -u collector /usr/local/bin/collect-report",
+        "echo '{minute} {hour} * * * /usr/local/bin/collect-report' | sudo crontab -u collector -"
+      ]
+    }
+  ]
+}

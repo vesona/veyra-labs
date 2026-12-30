@@ -33,7 +33,7 @@
         {
           "command": "cat /etc/httpd/conf.d/pages.conf",
           "output": "DocumentRoot \"/srv/pages\"\n<Directory \"/srv/pages\">\n    Require all granted\n</Directory>",
-          "note": "The files in `conf.d` are read last, so this `DocumentRoot` replaces the shipped one. Without the block the answer is 403, and the error log says `client denied by server configuration`."
+          "note": "The files in `conf.d` are read last, so this `DocumentRoot` replaces the shipped one. Without the block the answer is 403, and the error log says `client denied by server configuration`. A folder outside /var/www also needs the web label: `semanage fcontext`, then `restorecon`."
         }
       ]
     },
@@ -99,7 +99,7 @@
     {
       "title": "Checking from the outside in",
       "text": [
-        "Test with `curl http://localhost/`, then from another machine. On a fresh install with no `index.html`, Rocky shows its test page with status 403, which is expected. Otherwise a 403 points at file permissions (the `apache` user needs `x` on each folder of the path) or at SELinux: the type must be web content, and a port other than the usual ones needs a label."
+        "Test with `curl http://localhost/`, then from another machine. On a fresh install with no `index.html`, Rocky shows its test page with status 403, which is expected. Otherwise a 403 points at file permissions (the `apache` user needs `x` on each folder of the path and `r` on the file) or at SELinux: the files need a web content type. A port without a label gives no 403: `httpd` does not start."
       ],
       "walk": [
         {

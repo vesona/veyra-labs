@@ -71,9 +71,10 @@
       "label": "serverb leads to 172.25.250.11",
       "args": {
         "name": "serverb",
-        "address": "172.25.250.11"
+        "address": "172.25.250.11",
+        "only": "yes"
       },
-      "ifNotMet": "getent hosts serverb shows what this server really uses. Look at every place that can answer."
+      "ifNotMet": "`getent hosts serverb` shows what this server really uses. Look at every place that can answer, and leave no wrong answer behind."
     },
     {
       "id": "httpd",
@@ -97,8 +98,8 @@
     {
       "id": "firewall",
       "type": "rhcsa_network_firewall_running",
-      "label": "The firewall is running",
-      "ifNotMet": "firewall-cmd --state should say running, also after a restart."
+      "label": "The firewall is on and does not let everything in",
+      "ifNotMet": "`firewall-cmd --state` should say running, also after a restart. `firewall-cmd --get-active-zones` shows the zone in use, and a port nobody asked for must stay closed."
     },
     {
       "id": "share",
@@ -106,7 +107,8 @@
       "label": "serverb:/shares/archive is mounted on /mnt/{place}",
       "args": {
         "target": "/mnt/{place}",
-        "source": "serverb:/shares/archive"
+        "source": "serverb:/shares/archive",
+        "by": "fstab"
       },
       "ifNotMet": "findmnt /mnt/{place} after a restart. The line in /etc/fstab needs the type nfs."
     },
@@ -141,6 +143,7 @@
     "sudo firewall-cmd --reload",
     "sudo mkdir -p /mnt/{place}",
     "echo 'serverb:/shares/archive /mnt/{place} nfs defaults 0 0' | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
     "sudo mount -a"
   ]
 }

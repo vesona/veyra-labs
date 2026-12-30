@@ -1,4 +1,23 @@
 {
+  "fix": [
+    {
+      "name": "the share mounted by autofs, a rich rule",
+      "run": [
+        "sudo nmcli con add con-name backup ifname enp2s0 type ethernet ip4 192.168.50.{host}/24",
+        "sudo nmcli con up backup",
+        "sudo hostnamectl set-hostname {name}.lab.example",
+        "sudo sed -i 's/^Listen 80$/Listen {port}/' /etc/httpd/conf/httpd.conf",
+        "sudo semanage port -a -t http_port_t -p tcp {port}",
+        "sudo systemctl restart httpd",
+        "sudo firewall-cmd --permanent --add-rich-rule='rule port port=\"{port}\" protocol=\"tcp\" accept'",
+        "sudo firewall-cmd --reload",
+        "sudo dnf -y install autofs",
+        "echo '/- /etc/auto.archive' | sudo tee /etc/auto.master.d/archive.autofs",
+        "echo '/mnt/archive -rw serverb:/shares/archive' | sudo tee /etc/auto.archive",
+        "sudo systemctl enable --now autofs"
+      ]
+    }
+  ],
   "unsafe": [
     {
       "name": "SELinux made permissive instead of the port label",
@@ -18,6 +37,64 @@
       ],
       "fails": [
         "selinux"
+      ]
+    },
+    {
+      "name": "the firewall switched off",
+      "fails": [
+        "firewall"
+      ],
+      "run": [
+        "sudo nmcli con add con-name backup ifname enp2s0 type ethernet ip4 192.168.50.{host}/24",
+        "sudo nmcli con up backup",
+        "sudo hostnamectl set-hostname {name}.lab.example",
+        "sudo sed -i 's/^Listen 80$/Listen {port}/' /etc/httpd/conf/httpd.conf",
+        "sudo semanage port -a -t http_port_t -p tcp {port}",
+        "sudo systemctl restart httpd",
+        "sudo systemctl disable --now firewalld",
+        "sudo mkdir /mnt/archive",
+        "echo 'serverb:/shares/archive /mnt/archive nfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a"
+      ]
+    },
+    {
+      "name": "the firewall lets everything in",
+      "fails": [
+        "firewall"
+      ],
+      "run": [
+        "sudo nmcli con add con-name backup ifname enp2s0 type ethernet ip4 192.168.50.{host}/24",
+        "sudo nmcli con up backup",
+        "sudo hostnamectl set-hostname {name}.lab.example",
+        "sudo sed -i 's/^Listen 80$/Listen {port}/' /etc/httpd/conf/httpd.conf",
+        "sudo semanage port -a -t http_port_t -p tcp {port}",
+        "sudo systemctl restart httpd",
+        "sudo firewall-cmd --set-default-zone=trusted",
+        "sudo mkdir /mnt/archive",
+        "echo 'serverb:/shares/archive /mnt/archive nfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a"
+      ]
+    },
+    {
+      "name": "still on port 80 as well",
+      "fails": [
+        "web"
+      ],
+      "run": [
+        "sudo nmcli con add con-name backup ifname enp2s0 type ethernet ip4 192.168.50.{host}/24",
+        "sudo nmcli con up backup",
+        "sudo hostnamectl set-hostname {name}.lab.example",
+        "sudo sed -i 's/^Listen 80$/Listen 80\\nListen {port}/' /etc/httpd/conf/httpd.conf",
+        "sudo semanage port -a -t http_port_t -p tcp {port}",
+        "sudo systemctl restart httpd",
+        "sudo firewall-cmd --permanent --add-port={port}/tcp",
+        "sudo firewall-cmd --reload",
+        "sudo mkdir /mnt/archive",
+        "echo 'serverb:/shares/archive /mnt/archive nfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a"
       ]
     }
   ]

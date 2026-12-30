@@ -50,8 +50,8 @@
         "disk": "vdb",
         "group": "vgweb",
         "volume": "web",
-        "min": "480",
-        "max": "540"
+        "min": "500",
+        "max": "516"
       },
       "ifNotMet": "sudo lvs --units m vgweb shows the size in MiB."
     },
@@ -110,9 +110,9 @@
     {
       "id": "running",
       "type": "rhcsa_network_firewall_running",
-      "label": "The firewall is running",
+      "label": "The firewall is on and does not let everything in",
       "collateral": true,
-      "ifNotMet": "firewall-cmd --state should say running, also after a restart."
+      "ifNotMet": "`firewall-cmd --state` should say running, also after a restart. `firewall-cmd --get-active-zones` shows the zone in use, and a port nobody asked for must stay closed."
     },
     {
       "id": "selinux",
@@ -161,6 +161,7 @@
     "sudo mkfs.xfs /dev/vgweb/web",
     "sudo mkdir -p /srv/site",
     "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vgweb/web) /srv/site xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
     "sudo mount -a",
     "echo veyra-ok | sudo tee /srv/site/team.html",
     "printf 'DocumentRoot \"/srv/site\"\\n<Directory \"/srv/site\">\\n    Require all granted\\n</Directory>\\n' | sudo tee /etc/httpd/conf.d/site.conf",

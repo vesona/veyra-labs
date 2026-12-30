@@ -6,6 +6,13 @@
         "sudo semanage fcontext -a -e /var/www /srv/{site}",
         "sudo restorecon -R /srv/{site}"
       ]
+    },
+    {
+      "name": "a label for files that several services read",
+      "run": [
+        "sudo semanage fcontext -a -t public_content_t '/srv/{site}(/.*)?'",
+        "sudo restorecon -R /srv/{site}"
+      ]
     }
   ],
   "unsafe": [
@@ -25,6 +32,27 @@
       ],
       "run": [
         "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/{site}(/.*)?'"
+      ]
+    },
+    {
+      "name": "a copy in the usual folder",
+      "fails": [
+        "page"
+      ],
+      "run": [
+        "sudo cp /srv/{site}/index.html /var/www/html/",
+        "sudo sed -i 's#/srv/{site}#/var/www/html#g' /etc/httpd/conf.d/veyra-site.conf",
+        "sudo restorecon -R /var/www/html",
+        "sudo systemctl restart httpd"
+      ]
+    },
+    {
+      "name": "another label, by hand",
+      "fails": [
+        "page"
+      ],
+      "run": [
+        "sudo chcon -R -t public_content_t /srv/{site}"
       ]
     }
   ]

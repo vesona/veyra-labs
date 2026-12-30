@@ -1,4 +1,17 @@
 {
+  "fix": [
+    {
+      "name": "other ways to save",
+      "run": [
+        "sudo systemctl enable --now httpd",
+        "sudo firewall-cmd --runtime-to-permanent",
+        "sudo nmcli connection add type ethernet ifname enp2s0 con-name second ipv4.addresses 192.168.50.{host}/24 ipv4.method manual",
+        "sudo nmcli connection up second",
+        "echo '/dev/vg0/data /data xfs defaults 0 0' | sudo tee -a /etc/fstab",
+        "sudo setsebool -P httpd_can_network_connect=1"
+      ]
+    }
+  ],
   "unsafe": [
     {
       "name": "started again, not enabled",
@@ -14,18 +27,21 @@
         "sudo firewall-cmd --add-port={port}/tcp",
         "sudo setsebool httpd_can_network_connect on"
       ]
-    }
-  ],
-  "fix": [
+    },
     {
-      "name": "other ways to save",
+      "name": "the firewall lets everything in",
+      "fails": [
+        "firewall"
+      ],
       "run": [
-        "sudo systemctl enable --now httpd",
-        "sudo firewall-cmd --runtime-to-permanent",
-        "sudo nmcli connection add type ethernet ifname enp2s0 con-name second ipv4.addresses 192.168.50.{host}/24 ipv4.method manual",
-        "sudo nmcli connection up second",
-        "echo '/dev/vg0/data /data xfs defaults 0 0' | sudo tee -a /etc/fstab",
-        "sudo setsebool -P httpd_can_network_connect=1"
+        "sudo systemctl enable httpd",
+        "sudo firewall-cmd --set-default-zone=trusted",
+        "sudo nmcli connection add con-name spare ifname enp2s0 type ethernet ipv4.method manual ipv4.addresses 192.168.50.{host}/24",
+        "sudo nmcli connection up spare",
+        "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vg0/data) /data xfs defaults 0 0\" | sudo tee -a /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount -a",
+        "sudo setsebool -P httpd_can_network_connect on"
       ]
     }
   ]

@@ -1,6 +1,7 @@
 /** One network job: the request, the map, a window for every device, and what works right now. */
 import { useMemo, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
+import BackToProblems from '../components/BackToProblems'
 import { Page } from '../components/ui'
 import Computer from '../places/Computer'
 import { progressOf, reached } from '../places/progress'
@@ -67,7 +68,7 @@ function Desk({ job }: { job: Job }) {
   const down = world.wires.filter((l) => l.cut)
 
   return (
-    <Page wide title={job.title} subtitle={`${job.about} The network is simulated.`} back={<p className="mb-3 text-sm"><Link to="/problems" className="link">Problems</Link></p>}>
+    <Page wide title={job.title} subtitle={`${job.about} The network is simulated.`} back={<BackToProblems />}>
       <div className="grid items-start gap-x-8 gap-y-10 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-8">
           <Request key={round} ticket={job.ticket(world)} hints={job.hints} lesson={job.lesson} port={port} how={how} after={job.after} check={check} again={again} tasks={tasks} />

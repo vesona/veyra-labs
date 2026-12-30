@@ -1,6 +1,7 @@
 /** One job on the practice Windows Server: the request beside its PowerShell window, graded on the server it leaves. */
 import { useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
+import BackToProblems from '../components/BackToProblems'
 import { Button, cn, KeepOptions, Page } from '../components/ui'
 import Computer from '../places/Computer'
 import { reached } from '../places/progress'
@@ -47,7 +48,7 @@ function Desk({ job }: { job: Job }) {
   const how = checked === server ? verdict(job, server) : undefined
 
   return (
-    <Page title={job.title} subtitle={`${job.about} Simulated Windows Server.`} back={<p className="mb-3 text-sm"><Link to="/problems" className="link">Problems</Link></p>}>
+    <Page title={job.title} subtitle={`${job.about} Simulated Windows Server.`} back={<BackToProblems />}>
       <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           <section aria-label="The request" className="reading flex flex-col gap-3">

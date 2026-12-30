@@ -23,8 +23,8 @@ working: you find out why and put it right. Then what you did is checked, includ
 
 Topics include Linux permissions, services and logs, SSH and sudo, DNS, DHCP, subnets, VLANs, routing, firewalls,
 Windows Server, Active Directory, Group Policy, Microsoft 365, SELinux, backups, Git, pipelines, containers, databases,
-AWS, patching, VPN, Wi-Fi, email and printers. The app shows one system at a time: switch between Linux, Windows Server and Rocky Linux from the menu at
-the top.
+AWS, patching, VPN, Wi-Fi, email and printers. The app shows one system at a time: switch between Linux, Windows Server
+and Rocky Linux from the menu at the top.
 
 ## Who it is for
 

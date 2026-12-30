@@ -1,6 +1,7 @@
 import { Check, Loader2, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
+import BackToProblems from '../components/BackToProblems'
 import ConfirmButton from '../components/ConfirmButton'
 import CopyButton from '../components/CopyButton'
 import { NeedsLabel } from '../components/Needs'
@@ -51,7 +52,8 @@ export default function RealPage() {
   }
 
   return (
-    <Page title={exercise.title} subtitle={exercise.summary} actions={<NeedsLabel needs="vm" />}>
+    <Page title={exercise.title} subtitle={exercise.summary} actions={<NeedsLabel needs="vm" />}
+      back={<BackToProblems />}>
       {data.setup !== 'ready' && <>
         <Section title="What it needs">
           <ul className="space-y-2">
@@ -65,7 +67,7 @@ export default function RealPage() {
           </ul>
         </Section>
 
-        <Section title="This computer" aside={<Button variant="ghost" size="sm" onClick={view.reload}>Check again</Button>}>
+        <Section title="This computer" aside={<Button variant="ghost" size="sm" className="-ml-3" onClick={view.reload}>Check again</Button>}>
           <ul className="space-y-2">
             {pc.lines.map((line) => (
               <li key={line.label} className="flex gap-2">

@@ -22,9 +22,9 @@
     {
       "title": "Which door, and which way",
       "text": [
-        "A list does nothing until an interface uses it: `ip access-group NAME in` for what enters the router there, `out` for what leaves. Say it from the router’s side. What an office sends comes *in* at the office’s interface.",
+        "A list does nothing until an interface uses it: `ip access-group NAME in` for what enters the router there, `out` for what leaves. Say it from the router’s side. What an office sends comes in at the office’s interface.",
         "Most access lists **remember nothing**. When you allow a question, its answer is a new packet that comes in at the other side, and the list there has to allow it too. For TCP, `established` fits every packet that belongs to a conversation already begun. UDP has no such mark, so you name the server and the port that the answer comes from.",
-        "Be careful with that. The sender chooses the source port. A line that lets in everything *from* port 53 lets in anybody who sets their source port to 53. Name the server as well.",
+        "Be careful with that. The sender chooses the source port. A line that lets in everything from port 53 lets in anybody who sets their source port to 53. Name the server as well.",
         "Signing in to the router itself is a separate matter. The router has one address on each interface, and all of them answer. `access-class` on the lines for signing in (`line vty 0 4`) covers all of them at once."
       ]
     },
@@ -34,7 +34,7 @@
         "Addresses such as 10.x and 192.168.x mean nothing on the internet. **NAT** (network address translation) puts a public address in their place on the way out and turns the answer back on the way in.",
         "The router needs three things: `ip nat inside` or `ip nat outside` on each interface, an access list of who may take part, and one rule that joins them. With `overload`, everybody shares one address. The router tells the conversations apart by their port numbers.",
         "To be reached from outside, a server needs a **static** rule. For one port of one address it looks like `ip nat inside source static tcp 10.8.2.4 8080 203.0.113.30 80`: whoever asks for port 80 outside gets port 8080 inside. Publish single ports. A static rule for the whole address publishes every service that the server runs.",
-        "The order matters when both are in use. On the way in, the access list of the outside interface sees the packet *before* NAT, so it has to name the public address. On the way out, the list of the inside interface sees the private one."
+        "The order matters when both are in use. On the way in, the access list of the outside interface sees the packet before NAT, so it has to name the public address. On the way out, the list of the inside interface sees the private one."
       ]
     },
     {

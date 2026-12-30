@@ -35,6 +35,9 @@
   warehouse, a lost server and a nightly copy in the clinic, and a vulnerability scan in the security room.
 - **Real machines**: 23 RHCSA tasks on two real Rocky Linux servers in VMware. Veyra Labs can make both servers for you, or
   you make them yourself with the steps on the page. Each task is checked on the machine itself.
+- A script no longer stops at its time limit because the computer is busy with other things: only its own time counts.
+- A pipeline that pushes to its own branch no longer starts itself again and again.
+- Veyra Labs asks before it starts virtual machines that would leave this computer short of memory.
 
 ## 0.6.6 (2026-12-30, pre-release)
 

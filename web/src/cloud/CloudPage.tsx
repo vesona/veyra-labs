@@ -1,6 +1,7 @@
 /** One job in the practice AWS account: the request, a terminal, and a drawing of what the account holds. */
 import { useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
+import BackToProblems from '../components/BackToProblems'
 import { Page } from '../components/ui'
 import Computer from '../places/Computer'
 import { progressOf, reached } from '../places/progress'
@@ -63,7 +64,7 @@ function Desk({ job }: { job: Job }) {
   const port = how === 'fixed' || progressOf(jobId(job.id)) === 'done' ? 'on' : begun ? 'open' : 'off'
 
   return (
-    <Page wide title={job.title} subtitle={`${job.about} Simulated AWS account. It costs nothing and needs no sign-up.`} back={<p className="mb-3 text-sm"><Link to="/problems" className="link">Problems</Link></p>}>
+    <Page wide title={job.title} subtitle={`${job.about} Simulated AWS account. It costs nothing and needs no sign-up.`} back={<BackToProblems />}>
       <div className="grid items-start gap-x-8 gap-y-10 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <Request key={round} ticket={job.ticket} hints={job.hints} lesson={job.lesson} port={port} how={how} check={check} again={again}
           tasks={how ? job.tasks.map((t) => ({ name: t.name, done: t.ok(desk), why: t.why })) : []} />

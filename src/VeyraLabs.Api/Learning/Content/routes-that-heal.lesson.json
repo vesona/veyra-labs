@@ -22,7 +22,7 @@
       "text": [
         "With **OSPF**, each router tells all the others which networks and neighbours it has. Everybody ends up with the same map and works out the shortest way on it. The length of a way is the sum of the **costs** of the interfaces that a packet leaves through. A fast interface costs less.",
         "Routers first have to become **neighbours**. They greet each other on every shared network, and they must agree on its address and mask, the area, and how often they greet. Each also needs an id of its own. If one of these differs, the other router is simply not listed.",
-        "Two fast lines can cost the same as one slow one, or more. Nobody but you knows that a line is expensive or bad, so give it a higher cost. Each end decides only about what *it* sends, so set it at both ends."
+        "Two fast lines can cost the same as one slow one, or more. Nobody but you knows that a line is expensive or bad, so give it a higher cost. Each end decides only about what it sends, so set it at both ends."
       ],
       "walk": [
         {

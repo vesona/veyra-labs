@@ -362,6 +362,17 @@
   },
   {
    "task": "firewall",
+   "name": "a service nobody asked for stays",
+   "passes": false,
+   "run": [
+    "sudo firewall-cmd --set-default-zone=public",
+    "sudo firewall-cmd --permanent --add-port=5000/tcp",
+    "sudo firewall-cmd --permanent --remove-service=cockpit",
+    "sudo firewall-cmd --reload"
+   ]
+  },
+  {
+   "task": "firewall",
    "name": "the port is open only for now",
    "passes": false,
    "run": [

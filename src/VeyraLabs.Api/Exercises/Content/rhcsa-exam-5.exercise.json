@@ -594,6 +594,15 @@
    }
   },
   {
+   "id": "firewall-7",
+   "type": "rhcsa_network_firewall_closed",
+   "label": "The DHCPv6 client is closed",
+   "args": {
+    "port": "546",
+    "proto": "udp"
+   }
+  },
+  {
    "id": "address-1",
    "type": "rhcsa_network_connection",
    "label": "{card} is in use after a start",
@@ -1020,6 +1029,7 @@
      "touch /.autorelabel",
      "exec /usr/sbin/init"
     ],
+    "answerNote": "`reset` starts the server again, so that the boot menu comes up. There, press e. On a real server you add `init=/bin/bash` to the end of the line that starts with linux, and press Ctrl+X. Here you type it on a line of its own, and `boot` starts the server. `passwd` asks for the new password twice.",
     "lessons": [
      "rhcsa-boot-recovery"
     ]
@@ -1037,6 +1047,7 @@
      "systemctl set-default multi-user.target",
      "systemctl default"
     ],
+    "answerNote": "The server still stops before the login prompt and asks for the root password first.",
     "lessons": [
      "rhcsa-boot-targets"
     ]
@@ -1172,12 +1183,13 @@
      "firewall-3",
      "firewall-4",
      "firewall-5",
-     "firewall-6"
+     "firewall-6",
+     "firewall-7"
     ],
     "solution": [
      "sudo firewall-cmd --set-default-zone=public",
      "sudo firewall-cmd --permanent --zone=public --add-port=5000/tcp",
-     "sudo firewall-cmd --permanent --zone=public --remove-service=cockpit",
+     "sudo firewall-cmd --permanent --zone=public --remove-service=cockpit --remove-service=dhcpv6-client",
      "sudo firewall-cmd --reload"
     ],
     "lessons": [

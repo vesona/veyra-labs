@@ -3,6 +3,8 @@
   "order": 80,
   "title": "Why a query is slow",
   "skill": "sql",
+  "difficulty": 3,
+  "minutes": 20,
   "summary": "Measure the work of a query, read its plan, and add the index it needs.",
   "after": [
     "sql-records"

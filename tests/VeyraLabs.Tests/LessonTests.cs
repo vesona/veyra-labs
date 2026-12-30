@@ -27,6 +27,9 @@ public sealed class LessonTests : IDisposable
             // A lesson only builds on ones before it, so there is always a place to start.
             Assert.All(lesson.After, id => Assert.Contains(id, earlier));
             earlier.Add(lesson.Id);
+            // Without a difficulty a lesson would come before the very first one on the path.
+            Assert.InRange(lesson.Difficulty, 1, 4);
+            Assert.True(lesson.Minutes > 0, lesson.Id);
             Assert.NotEmpty(lesson.Parts);
             Assert.All(lesson.Parts, p => Assert.True(p.Demo is null or "permissions" or "service" or "resolver" or "ports", $"{lesson.Id}: {p.Demo}"));
             Assert.All(lesson.Parts, p => Assert.True(p.Figure is null or "volumes" or "links" or "umask" or "special-bits" or "boot"

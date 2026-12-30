@@ -3,6 +3,8 @@
   "order": 87,
   "title": "Working with a web API",
   "skill": "apis",
+  "difficulty": 3,
+  "minutes": 20,
   "summary": "Ask another program for data over the web, page by page, and stay calm when it says no.",
   "after": [
     "python-operations"

@@ -3,6 +3,8 @@
   "order": 86,
   "title": "Python for everyday operations work",
   "skill": "scripting",
+  "difficulty": 3,
+  "minutes": 20,
   "summary": "When to use Python instead of the shell, and how to read data that is not perfect.",
   "after": [
     "data-and-automation"

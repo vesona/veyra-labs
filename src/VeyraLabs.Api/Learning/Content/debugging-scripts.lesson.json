@@ -3,6 +3,8 @@
   "order": 88,
   "title": "Repairing a script somebody else wrote",
   "skill": "debugging",
+  "difficulty": 3,
+  "minutes": 20,
   "summary": "Find out what a script promises, follow the data to the fault, and prove the repair with a test.",
   "after": [
     "python-operations"

@@ -1029,7 +1029,7 @@
      "touch /.autorelabel",
      "exec /usr/sbin/init"
     ],
-    "answerNote": "`reset` starts the server again, so that the boot menu comes up. There, press e. On a real server you add `init=/bin/bash` to the end of the line that starts with linux, and press Ctrl+X. Here you type it on a line of its own, and `boot` starts the server. `passwd` asks for the new password twice.",
+    "answerNote": "`reset` starts the server again, so that the boot menu comes up. There, press `e`. On a real server you add `init=/bin/bash` to the end of the line that starts with `linux`, and press Ctrl+X. Here you type it on a line of its own, and `boot` starts the server. `passwd` asks for the new password twice.",
     "lessons": [
      "rhcsa-boot-recovery"
     ]

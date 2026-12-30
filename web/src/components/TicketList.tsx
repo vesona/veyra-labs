@@ -3,6 +3,9 @@ import { carried } from '../lib/morph'
 import { useRemembered } from '../lib/remember'
 import { difficultyName, skillName, useApi, type Dashboard, type Exercise } from '../lib/api'
 import type { LessonList, LessonSummary } from '../lib/lessons'
+import { jobList, type ListedJob } from '../lib/jobList'
+import { jobs as serverJobs } from '../winserver/jobs'
+import { jobId } from '../winserver/saved'
 import { NeedsLabel } from './Needs'
 import MoreDelete from './MoreDelete'
 import ListAndSheet, { RowStatus, useWide, type Row } from './ListAndSheet'
@@ -46,11 +49,13 @@ function suggestions(all: Exercise[], lessons: LessonSummary[], dashboard?: Dash
 }
 
 /** The tickets of one system: what to take next first, then all of them by difficulty. */
-export default function TicketList({ all, groups, number, suggest, take, remove }: {
+export default function TicketList({ all, groups, number, suggest, jobs, take, remove }: {
   all: Exercise[]; groups: { title: string; entries: Exercise[] }[]
   /** A problem keeps its number however the list is filtered. */
   number: (exercise: Exercise) => number
   suggest: boolean
+  /** Whether the practice Windows Server's jobs are listed too. They need no VM, so they come before the tickets. */
+  jobs?: boolean
   take: (exercise: Exercise) => void; remove: (id: string) => Promise<void>
 }) {
   const beside = useWide()
@@ -64,7 +69,8 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
   const next = suggest && lessons ? suggestions(all, lessons, dashboard) : []
   const shown = groups.flatMap((g) => g.entries)
   // Beside the list something is always open; under a row only what was asked for.
-  const selected = shown.find((e) => e.id === picked) ?? (beside ? shown.find((e) => e.id === next[0]?.exercise.id) ?? shown[0] : undefined)
+  const served = jobs ? jobList().filter((j) => j.id.startsWith('winserver-')) : []
+  const selected = shown.find((e) => e.id === picked) ?? served.find((j) => j.id === picked) ?? (beside ? shown.find((e) => e.id === next[0]?.exercise.id) ?? shown[0] : undefined)
 
   // A suggested problem is listed once, at the top, and keeps its number there.
   const suggested = new Set(next.map(({ exercise }) => exercise.id))
@@ -91,12 +97,31 @@ export default function TicketList({ all, groups, number, suggest, take, remove 
     <ListAndSheet selected={selected?.id} choose={choose}
       groups={[
         ...next.length ? [{ title: 'Suggested next', rows: next.map(({ exercise, why }) => row(exercise, why)) }] : [],
+        ...served.length ? [{
+          title: 'Practice Windows Server', aside: `${served.filter((j) => j.done).length} of ${served.length} done`,
+          rows: served.map((j): Row => ({
+            id: j.id, title: j.title, detail: 'Simulated · no VM needed', state: j.begun ? 'open' : j.done ? 'on' : 'off',
+            status: <RowStatus open={j.begun} done={j.done && 'Done'} />,
+          })),
+        }] : [],
         ...rest.map(({ title, entries, listed }) => ({
           title, aside: `${entries.filter((e) => e.solved).length} of ${entries.length} solved`,
           rows: listed.map((e) => row(e, `${e.category}${e.custom ? ' · made by you' : ''}`)),
         })),
       ]}
-      sheet={(id, titled) => <Ticket key={id} exercise={shown.find((e) => e.id === id)!} take={take} remove={remove} heading={titled} />} />
+      sheet={(id, titled) => served.some((j) => j.id === id) ? <ServerJob key={id} job={served.find((j) => j.id === id)!} heading={titled} /> : <Ticket key={id} exercise={shown.find((e) => e.id === id)!} take={take} remove={remove} heading={titled} />} />
+  )
+}
+
+/** A job on the practice Windows Server. */
+function ServerJob({ job, heading }: { job: ListedJob; heading?: boolean }) {
+  return (
+    <Sheet id="ticket" aria-label={job.title} className="appear" stub={<Button asChild><Link to={job.to}>{job.begun ? 'Continue' : job.done ? 'Do it again' : 'Start'}</Link></Button>}>
+      {heading && <h2 className="font-serif text-2xl leading-snug font-semibold">{job.title}</h2>}
+      <p className="mt-1 text-sm text-muted">{job.where}</p>
+      <p className="label mt-6 mb-1.5">The job</p>
+      <p className="reading">{serverJobs.find((j) => jobId(j) === job.id)?.about}</p>
+    </Sheet>
   )
 }
 

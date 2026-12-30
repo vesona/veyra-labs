@@ -7,8 +7,8 @@ import { cn } from './ui'
 export default function SectionTabs({ set }: { set: keyof typeof tabs }) {
   const { pathname, search } = useLocation()
   const view = new URLSearchParams(search).get('view')
-  // Two views belong to a tab without having one: the drills are among the questions, the shift settings behind the queue.
-  const here = view === 'networking' ? `${pathname}?view=questions` : view && view !== 'settings' ? `${pathname}?view=${view}` : pathname
+  // The shift settings belong to the queue without having a tab, and each job of the builder to the builder.
+  const here = pathname.startsWith('/builder/') ? '/builder' : view && view !== 'settings' ? `${pathname}?view=${view}` : pathname
   // In a narrow window the row scrolls, and the open page's tab has to be in sight. Only the row moves, not the page.
   const row = useRef<HTMLElement>(null)
   useEffect(() => {

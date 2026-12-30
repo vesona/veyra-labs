@@ -78,11 +78,11 @@ public sealed class SettingsTests : IDisposable
     [Fact]
     public async Task The_tabs_named_come_first_and_the_others_follow()
     {
-        await Post("/api/settings/apply", new { changes = new { tabOrder = "SOC, places", tabPlaces = false } });
+        await Post("/api/settings/apply", new { changes = new { tabOrder = "Skills, places", tabPlaces = false } });
         var values = await Values();
-        Assert.Equal("soc places today learn problems projects skills", values["tabOrder"].GetString());
+        Assert.Equal("skills places today learn problems projects", values["tabOrder"].GetString());
         Assert.False(values["tabPlaces"].GetBoolean());
-        foreach (var wrong in new[] { "soc soc", "settings", "nowhere" })
+        foreach (var wrong in new[] { "soc", "settings", "nowhere" })
         {
             var refused = await _http.PostAsJsonAsync("/api/settings/apply", new { changes = new { tabOrder = wrong } });
             Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);

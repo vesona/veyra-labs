@@ -1,6 +1,7 @@
 {
   "id": "routes-that-heal",
   "order": 90,
+  "operations": true,
   "title": "Routes that find their own way",
   "skill": "networking",
   "difficulty": 3,

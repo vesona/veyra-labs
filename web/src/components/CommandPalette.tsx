@@ -2,19 +2,18 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { overlayHost } from '../lib/overlayHost'
 import { Search } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { useNavigate } from 'react-router'
 import { difficultyName, post, request, skillName, type Exercise } from '../lib/api'
 import type { InvestigationList } from '../lib/investigation'
 import type { LessonList } from '../lib/lessons'
 import { sections } from '../lib/menus'
 import { useAiReady } from '../lib/models'
-import { practiceLink, type Practice } from '../lib/practice'
+import { practiceLink, useOpenItem, type Practice } from '../lib/practice'
 import { usePrefs } from '../lib/prefs'
 import { settings } from '../lib/settings'
 import { AiWaiting } from './Working'
 import { cn } from './ui'
 
-type Entry = { kind: string; title: string; note: string; to: string; words?: string; wraps?: boolean }
+type Entry = { kind: string; title: string; note: string; to: string; words?: string; wraps?: boolean; /** Opened after changing to this system. */ os?: string | null }
 type Project = { id: string; title: string; category: string; difficulty: number; openAttemptId: string | null }
 type QuestionEntry = { id: string; category: string; prompt: string }
 
@@ -29,7 +28,7 @@ const sources: (() => Promise<Entry[]>)[] = [
     kind: 'Practice', title: `Practice: ${t.name}`, note: 'Every kind of work on this topic', to: practiceLink(t.id), words: t.names.map(skillName).join(' '),
   }))),
   // Jobs in the places, the builder and at the desks. Their code is fetched the first time.
-  () => import('../lib/jobList').then(({ jobList }) => jobList().map((j) => ({ kind: 'Job', title: j.title, note: j.where, to: j.to }))),
+  () => import('../lib/jobList').then(({ jobList }) => jobList().map((j) => ({ kind: 'Job', title: j.title, note: j.where, to: j.to, os: j.os }))),
   () => request<Exercise[]>('/api/exercises').then((all) =>
     all.filter((e) => !e.comingSoon).map((e) => ({ kind: 'Problem', title: e.title, note: e.category, to: `/problems?start=${encodeURIComponent(e.id)}`, words: difficultyName(e.difficulty) }))),
   () => request<Project[]>('/api/projects').then((all) => all.map((p) => ({
@@ -88,7 +87,7 @@ export default function CommandPalette() {
   const [asked, setAsked] = useState<{ query: string; busy?: boolean; picks?: Entry[]; failure?: string }>()
   // The request the model is working on, so that it can be stopped.
   const asking = useRef<AbortController>(null)
-  const navigate = useNavigate()
+  const openItem = useOpenItem()
   const { findShortcut } = usePrefs().prefs
   const label = findShortcut === 'off' ? '' : findShortcut.toUpperCase()
 
@@ -162,7 +161,7 @@ export default function CommandPalette() {
   const go = (entry: Entry) => {
     if (entry.to === 'ask') return void askModel()
     setOpen(false)
-    navigate(entry.to)
+    void openItem({ to: entry.to, os: entry.os ?? null })
   }
   const keys = (event: KeyboardEvent) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

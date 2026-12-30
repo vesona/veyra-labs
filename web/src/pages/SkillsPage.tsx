@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Hint } from '../components/disclosure'
+import { RhcsaTopics } from '../components/RhcsaTrack'
 import SectionTabs from '../components/SectionTabs'
 import { AiSummary, QuestionCounts } from '../components/SkillSummaries'
 import { Loading, Mastery, Page, Section, band } from '../components/ui'
@@ -72,6 +73,7 @@ export default function SkillsPage() {
           <SkillList skills={data.rhcsaSkills} />
         </Section>
       )}
+      {prefs.system === 'rocky' && <RhcsaTopics />}
       <QuestionCounts />
       <AiSummary />
       <Section id="scoring" title="How this is scored">

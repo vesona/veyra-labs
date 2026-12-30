@@ -21,7 +21,12 @@ public sealed record PracticeItem(string Id, string Kind, string From, string Ti
     string? Os = null, string? Needs = null);
 /// <param name="Names">The skills in it, so that a page about one skill can link to its topic.</param>
 public sealed record PracticeTopic(string Id, string Name, string[] Names);
-public sealed record PracticeView(PracticeTopic[] Topics, PracticeItem[] Items);
+public sealed record PracticeView(PracticeTopic[] Topics, PracticeItem[] Items)
+{
+    /// <summary>Only one system's work, or with "operations" what belongs to none. Without a system, everything.</summary>
+    public PracticeView Of(string? system) =>
+        system is null ? this : this with { Items = [.. Items.Where(i => (i.Os ?? "operations") == system)] };
+}
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(PracticeView))]
@@ -60,11 +65,11 @@ public static class PracticeIndex
             r.Solved.Length >= r.Rule.Goals.Length ? "done" : r.Solved.Length > 0 ? "begun" : "new", "/soc?view=tuning"));
 
         var drills = Drills.Drills.All.GroupBy(d => d.Topic).Select(g => new PracticeItem($"drills.{g.Key}", "drill", "drills", g.Key,
-            ["networking"], 2, "new", $"/problems?view=networking&drill={Uri.EscapeDataString($"topic:{g.Key}")}"));
+            ["networking"], 2, "new", $"/operations/drills?drill={Uri.EscapeDataString($"topic:{g.Key}")}"));
 
         var lessons = LessonLibrary.All.OrderBy(l => l.Difficulty).ThenBy(l => l.Order).Select(l => new PracticeItem(l.Id, "read", "lesson", l.Title,
             SkillAreas.Of([l.Skill]), l.Difficulty, runs[l.Id].Any(r => r.Passed) ? "done" : runs[l.Id].Any() ? "begun" : "new",
-            $"/learn/{Uri.EscapeDataString(l.Id)}", l.Os));
+            $"/learn/{Uri.EscapeDataString(l.Id)}", l.Operations ? null : l.Os));
 
         var machines = RealExercise.All.Select(e => new PracticeItem(e.Id, "build", "machines", e.Title, SkillAreas.Of(e.Skills), e.Difficulty,
             StateOf(e), $"/real/{e.Id}", e.Os, Needs.Vm));
@@ -105,6 +110,6 @@ public static class PracticeIndex
         : "shift";
 
     public static void MapPractice(this IEndpointRouteBuilder api) => api.MapGet("/practice",
-        (Store store, ExerciseLibrary library, TuningService tuning, AttemptService attempts, RealLabs real) =>
-            View(store, library, tuning, attempts.Key is not null, real));
+        (Store store, ExerciseLibrary library, TuningService tuning, AttemptService attempts, RealLabs real, string? system) =>
+            View(store, library, tuning, attempts.Key is not null, real).Of(system));
 }

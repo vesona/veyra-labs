@@ -1,6 +1,7 @@
 {
   "id": "site-tunnels",
   "order": 89,
+  "operations": true,
   "title": "A private line through the internet",
   "skill": "vpn",
   "difficulty": 3,

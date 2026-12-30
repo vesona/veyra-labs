@@ -1,5 +1,5 @@
 import { copy } from './lib/copy'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { tellDone } from './places/progress'
 import { padPlace, watchForPad } from './places/pad/connect'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
@@ -15,7 +15,7 @@ import SlowNotice from './components/SlowNotice'
 import GraphicsNotice from './components/GraphicsNotice'
 import { ServerGone } from './places/ServerGone'
 import NeedsCard, { OfficeNeedsCard } from './components/NeedsCard'
-import SystemSwitch from './components/SystemSwitch'
+import SideSwitch from './components/SideSwitch'
 import UpdateNotice from './components/UpdateNotice'
 import VmSwitch from './components/VmSwitch'
 import LabPartner from './components/partner/LabPartner'
@@ -26,6 +26,7 @@ import ProblemsPage from './pages/ProblemsPage'
 import SkillsPage from './pages/SkillsPage'
 import { sections, shownSections, within } from './lib/menus'
 import { usePrefs } from './lib/prefs'
+import { everywhere, useKeptSide, useSide } from './lib/side'
 import { startPages } from './lib/startPages'
 import { preloadAll, preloaded } from './lib/preload'
 import { myPages } from './mine/pages'
@@ -57,6 +58,9 @@ const WarehousePage = lazy(() => import('./pages/WarehousePage'))
 const SecOpsPage = lazy(() => import('./pages/SecOpsPage'))
 const DataCenterPage = lazy(() => import('./pages/DataCenterPage'))
 const OperationsPage = lazy(() => import('./pages/OperationsPage'))
+const TerminalJobsPage = lazy(() => import('./pages/TerminalJobsPage'))
+const DrillsPage = lazy(() => import('./pages/DrillsPage'))
+const WorkPage = lazy(() => import('./pages/WorkPage'))
 const NocPage = lazy(() => import('./pages/NocPage'))
 const BuilderPage = lazy(() => import('./pages/BuilderPage'))
 const WinServerPage = lazy(() => import('./winserver/WinServerPage'))
@@ -66,6 +70,8 @@ const NetworksPage = lazy(() => import('./networks/NetworksPage'))
 
 export default function App() {
   const location = useLocation()
+  const side = useSide()
+  useKeptSide()
   useSmoothScrolling()
   useEffect(preloadAll, [])
   // A game controller walks the 3D places, and works every other page like a mouse.
@@ -86,10 +92,12 @@ export default function App() {
   // A workbench is exactly as tall as the window, so a question above it would push its foot out of sight.
   const atBench = /^\/(attempts|sandbox)\//.test(location.pathname)
   const page = location.pathname.startsWith('/create') ? '/create' : location.pathname
+  // The accent and the picture on Today follow it.
+  useLayoutEffect(() => { document.documentElement.dataset.area = side === 'operations' ? side : prefs.system }, [side, prefs.system])
   useEffect(() => {
     jumpToTop()
-    const section = sections.find((s) => s.to !== '/' && within(s, page))?.label
-    document.title = [section, copy, 'Veyra Labs'].filter(Boolean).join(' · ')
+    const section = sections.find((s) => s.to !== '/' && within(s, page))
+    document.title = [section && 'side' in section ? `${section.label}, Operations` : section?.label, copy, 'Veyra Labs'].filter(Boolean).join(' · ')
   }, [page])
   useLinkedSection()
   useKeptPlace()
@@ -98,25 +106,25 @@ export default function App() {
       {/* Filled by AiWaiting. */}
       <p id="ai-waiting" aria-live="polite" className="sr-only" />
       <a href="#main" className="sr-only z-50 bg-accent px-3 py-2 font-semibold text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
-      <header id="masthead" className="flex min-h-(--masthead) flex-wrap items-stretch gap-x-3 xl:gap-x-6 border-b border-line bg-surface px-5 sm:px-8">
+      <header id="masthead" className="flex min-h-(--masthead) flex-wrap items-stretch gap-x-2.5 lg:flex-nowrap border-b border-line bg-surface px-5 sm:gap-x-3 sm:px-8 min-[75rem]:gap-x-5 min-[87.5rem]:gap-x-6">
         <NavLink to="/" className="flex h-(--masthead) items-center gap-2.5" aria-label="Veyra Labs, today">
           <img src="/mark.svg" alt="" className="mark-light h-6 w-6" />
           <img src="/mark-dark.svg" alt="" className="mark-dark h-6 w-6" />
-          <span className="hidden font-serif text-lg font-bold sm:inline">Veyra Labs</span>
+          <span className="hidden font-serif text-lg font-bold md:inline">Veyra Labs</span>
         </NavLink>
-        <SystemSwitch />
-        <nav aria-label="Main" className="tabs order-last flex w-full min-w-0 flex-wrap items-stretch lg:order-none lg:w-auto lg:flex-nowrap lg:overflow-x-auto text-[0.9rem] lg:h-(--masthead) xl:text-base">
-          {shownSections(prefs).map((section) => {
+        <SideSwitch />
+        <nav aria-label="Main" className="tabs order-last flex w-full min-w-0 flex-wrap items-stretch lg:order-none lg:w-auto lg:flex-nowrap lg:overflow-x-auto text-[0.9rem] lg:h-(--masthead) min-[1400px]:text-base">
+          {shownSections(prefs, side).map((section) => {
             const here = within(section, location.pathname)
             return (
               <Link key={section.label} to={section.to} aria-current={here ? 'page' : undefined}
-                className={cn('mr-3 flex h-10 shrink-0 items-center font-semibold lg:h-auto whitespace-nowrap sm:mr-5', here ? 'text-ink' : 'text-muted hover:text-ink')}>
+                className={cn('mr-3 flex h-10 shrink-0 items-center font-semibold lg:h-auto whitespace-nowrap sm:mr-5 lg:max-[1200px]:mr-3.5', here ? 'text-ink' : 'text-muted hover:text-ink')}>
                 {section.label}
               </Link>
             )
           })}
         </nav>
-        <div className="ml-auto flex items-stretch gap-5">
+        <div className="ml-auto flex items-stretch gap-3 sm:gap-5">
           <CommandPalette />
           <ModelPicker header />
           <VmSwitch />
@@ -132,7 +140,9 @@ export default function App() {
       <SlowNotice />
       <GraphicsNotice />
       <ServerGone />
-      <div className="partner-room min-w-0 flex-1" key={page}>
+      {/* Drawn afresh for another page. A page that lists one system's work is drawn afresh for another system too;
+          something open, such as a problem or a lesson, is left alone. */}
+      <div className="partner-room min-w-0 flex-1" key={everywhere.includes(page) ? `${page} ${prefs.system}` : page}>
         <PageFailure>
         <Suspense fallback={<Loading />}>
         <Routes location={location}>
@@ -160,6 +170,14 @@ export default function App() {
           <Route path="/datacenter" element={<NeedsCard><DataCenterPage key="hall" place="hall" /></NeedsCard>} />
           <Route path="/basement" element={<NeedsCard><DataCenterPage key="basement" place="basement" /></NeedsCard>} />
           <Route path="/operations" element={<OperationsPage />} />
+          <Route path="/operations/places" element={<PlacesPage />} />
+          <Route path="/operations/learn" element={<LearnPage />} />
+          <Route path="/operations/security" element={<TerminalJobsPage part="security" />} />
+          <Route path="/operations/routers" element={<TerminalJobsPage part="networks" />} />
+          <Route path="/operations/cloud" element={<TerminalJobsPage part="cloud" />} />
+          <Route path="/operations/drills" element={<DrillsPage />} />
+          <Route path="/operations/progress" element={<WorkPage />} />
+          <Route path="/operations/history" element={<HistoryPage />} />
           <Route path="/soc" element={<SocPage />} />
           <Route path="/noc" element={<NocPage />} />
           <Route path="/builder/:job?" element={<BuilderPage />} />

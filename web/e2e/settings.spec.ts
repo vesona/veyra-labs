@@ -58,14 +58,14 @@ test('a 3D place has its settings at hand, and they act at once and are kept', a
 test('tabs are hidden, moved and restored, and a hidden page still opens', async ({ page }) => {
   await page.goto('/settings/appearance')
   const tabs = page.getByRole('navigation', { name: 'Main' }).getByRole('link')
-  const usual = ['Today', 'Places', 'Learn', 'Problems', 'Projects', 'SOC and NOC', 'Progress']
+  const usual = ['Today', 'Places', 'Learn', 'Problems', 'Projects', 'Progress']
   await expect(tabs).toHaveText(usual)
   await page.getByRole('checkbox', { name: 'Places' }).uncheck()
-  const up = page.getByRole('button', { name: 'Move SOC and NOC up' })
+  const up = page.getByRole('button', { name: 'Move Projects up' })
   await up.focus()
   await page.keyboard.press('Enter')
   await expect(up).toBeFocused()
-  await expect(tabs).toHaveText(['Today', 'Learn', 'Problems', 'SOC and NOC', 'Projects', 'Progress'])
+  await expect(tabs).toHaveText(['Today', 'Learn', 'Projects', 'Problems', 'Progress'])
   await page.locator('#tabs').screenshot({ path: '../.play/tabs-setting.png' })
   await page.screenshot({ path: '../.play/tabs-page.png' })
   await page.goto('/places')
@@ -75,26 +75,23 @@ test('tabs are hidden, moved and restored, and a hidden page still opens', async
   await expect(tabs).toHaveText(usual)
 })
 
-test('the networking drills open on every system, and Windows gets the address work', async ({ page }) => {
-  await page.request.patch('/api/preferences', { data: { system: 'windows' } })
-  try {
-    await page.goto('/problems?view=networking')
-    const drill = page.getByRole('combobox', { name: 'Drill' })
-    await expect(drill).toBeVisible()
-    await expect(drill.locator('optgroup')).toHaveCount(1)
-    await expect(drill.locator('optgroup')).toHaveAttribute('label', 'Subnetting')
-  } finally {
-    await page.request.patch('/api/preferences', { data: { system: 'linux' } })
-  }
+test('Operations can be hidden, and its pages still open', async ({ page }) => {
+  await page.goto('/settings/appearance')
+  const menu = page.getByRole('group', { name: 'What you are working in' }).getByRole('link', { name: 'Operations' })
+  await expect(menu).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Operations' }).uncheck()
+  await expect(menu).toBeHidden()
+  await page.goto('/soc')
+  await expect(page.getByRole('heading', { name: 'Security', level: 1 })).toBeVisible()
+  await page.goto('/settings/appearance')
+  await page.getByRole('button', { name: 'Restore the usual tabs' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Operations' })).toBeChecked()
 })
 
-test('Settings is a gear, and the drills are a topic of Questions', async ({ page }) => {
-  await page.goto('/problems?view=questions')
-  await page.getByRole('combobox', { name: 'Topic' }).selectOption({ label: 'Networking drills (typed answers)' })
-  await expect(page).toHaveURL(/view=networking/)
+test('Settings is a gear, and the old address of the drills leads to them', async ({ page }) => {
+  await page.goto('/problems?view=networking')
+  await expect(page).toHaveURL(/\/operations\/drills/)
   await expect(page.getByRole('combobox', { name: 'Drill' })).toBeVisible()
-  await page.getByRole('combobox', { name: 'Topic' }).selectOption('')
-  await expect(page.getByRole('button', { name: 'Check answer' })).toBeVisible()
   await page.getByRole('link', { name: 'Settings', exact: true }).click()
   await expect(page).toHaveURL(/\/settings$/)
 })
@@ -102,7 +99,7 @@ test('Settings is a gear, and the drills are a topic of Questions', async ({ pag
 test('the tabs setting fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/settings/appearance#tabs')
-  await expect(page.getByRole('button', { name: 'Move SOC and NOC up' })).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Move Projects up' })).toBeInViewport()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   await page.screenshot({ path: '../.play/tabs-phone.png' })
 })

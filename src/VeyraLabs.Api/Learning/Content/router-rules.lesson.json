@@ -1,6 +1,7 @@
 {
   "id": "router-rules",
   "order": 88,
+  "operations": true,
   "title": "A router that says no",
   "skill": "networking",
   "difficulty": 3,

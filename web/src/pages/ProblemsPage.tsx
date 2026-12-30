@@ -17,8 +17,6 @@ import { usePrefs } from '../lib/prefs'
 import { inOrder } from '../lib/problems'
 import { useRemembered } from '../lib/remember'
 import { simulationOf, systemName } from '../lib/systems'
-import JobSection from '../terminal/JobSection'
-import ServerJobs from '../winserver/ServerJobs'
 
 export default function ProblemsPage() {
   const { prefs } = usePrefs()
@@ -52,11 +50,11 @@ export default function ProblemsPage() {
   const [search, setSearch] = useSearchParams()
   const wanted = search.get('start')
   const asking = search.get('view') === 'questions'
-  const drilling = search.get('view') === 'networking'
-  // Investigations moved to SOC, so an old link to them follows.
-  const moved = useLocation().hash === '#investigations'
+  // What belongs to no system moved to Operations, so old links to it follow.
+  const { hash } = useLocation()
+  const moved = search.get('view') === 'networking' ? '/operations/drills' : ({ '#investigations': '/soc?view=investigations', '#cloud': '/operations/cloud', '#networks': '/operations/routers', '#security': '/operations/security' } as Record<string, string | undefined>)[hash]
   useEffect(() => {
-    if (moved) navigate('/soc?view=investigations', { replace: true })
+    if (moved) navigate(moved, { replace: true })
   }, [moved, navigate])
   useEffect(() => {
     const exercise = data?.find((e) => e.id === wanted && !e.comingSoon)
@@ -148,16 +146,15 @@ export default function ProblemsPage() {
   const deleted = removed.data?.filter((r) => !r.id.startsWith('veyra.')) ?? []
 
   return (
-    <Page title="Problems" subtitle={drilling ? (system === 'linux' ? 'Read Linux network output and work with IPv4.' : 'Work with IPv4 addresses and subnets.') : asking ? 'Short questions on what you have practiced.' : system === 'rocky' ? 'Practice tasks and broken things to fix. Do the work on the server, then check it.' : 'Each problem is a ticket: a report of something broken. Find the cause, fix it, explain it.'}
+    <Page title="Problems" subtitle={asking ? 'Short questions on what you have practiced.' : system === 'rocky' ? 'Practice tasks and broken things to fix. Do the work on the server, then check it.' : 'Each problem is a ticket: a report of something broken. Find the cause, fix it, explain it.'}
       actions={
-        !asking && !drilling && <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        !asking && <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link to="/practice" className="link text-sm">Find practice by topic</Link>
           <Button asChild><Link to="/ask"><Plus size={16} aria-hidden /> Make me a problem</Link></Button>
         </span>
       }>
       <SectionTabs set="Problems" />
-      {drilling || asking ? <Questions /> : <>
-      {system === 'windows' && <ServerJobs />}
+      {asking ? <Questions /> : <>
       <div className="mb-8">
         <Filters search={(toggle) => <ProblemSearch found={setFound}>{toggle}</ProblemSearch>}
           chosen={[topic, level ? difficultyName(level) : '', needsFilterName(needs), tool]}
@@ -192,12 +189,7 @@ export default function ProblemsPage() {
       {hideSolved && !found && data.some((e) => e.solved) && <p className="pb-5 text-sm text-muted">Solved problems are hidden. <Link to="/settings/all?q=hideSolved" className="link">Change</Link></p>}
       {data.length === 0 && <p className="reading pb-7">No problems left. <Link to="/ask" className="link">Make a new one</Link>, or restore a deleted one below.</p>}
       {filtering && data.length > 0 && matching.length === 0 && <p className="pb-7 text-muted" role="status">No problem matches. Try other words in the search, or set the filters to Any. Work of every other kind is under <Link to="/practice" className="link">Find practice</Link>.</p>}
-      <TicketList all={data} groups={groups} number={(e) => ordered.indexOf(e) + 1} suggest={!filtering} take={open} remove={remove} />
-      {!filtering && <div className="mt-10 flex flex-col gap-10">
-        <JobSection id="cloud" title="Cloud" aside="A simulated AWS account. No sign-up, no bill." />
-        <JobSection id="networks" title="Networks" aside="Simulated routers with a command line like Cisco’s." />
-        <JobSection id="security" title="Security engineering" aside="Simulated Ubuntu servers." />
-      </div>}
+      <TicketList all={data} groups={groups} number={(e) => ordered.indexOf(e) + 1} suggest={!filtering} jobs={system === 'windows' && !filtering} take={open} remove={remove} />
       {!filtering && !!deleted.length && <div className="mt-8" />}
       {!filtering && !!deleted.length && (
         <Section title="Deleted" aside="Past results and skills are kept." fold={{ id: 'deleted-problems', summary: `${deleted.length} deleted` }}>

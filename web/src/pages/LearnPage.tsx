@@ -3,18 +3,21 @@ import { Link } from 'react-router'
 import { hasWords } from '../components/ListFilter'
 import { RunStop } from '../components/Ports'
 import Sheet from '../components/Sheet'
-import { Button, Difficulty, Loading, Page, SearchField } from '../components/ui'
+import { Block, Button, Difficulty, Loading, Page, SearchField } from '../components/ui'
 import { skillName, useApi } from '../lib/api'
 import { askPartner } from '../lib/labContext'
 import type { LessonList } from '../lib/lessons'
 import { useRemembered } from '../lib/remember'
 import { practiceLink } from '../lib/practice'
+import { useSide } from '../lib/side'
 import type { Room } from '../lib/rooms'
 
 export default function LearnPage() {
-  const { data, error } = useApi<LessonList>('/api/lessons')
+  const operations = useSide() === 'operations'
+  const { data, error } = useApi<LessonList>(operations ? '/api/lessons?operations=true' : '/api/lessons')
   const [wanted, setWanted] = useRemembered('learn.find', '')
-  const rooms = useApi<Room[]>('/api/rooms').data
+  // A practice set gathers the work of one system, so there is none under Operations.
+  const rooms = useApi<Room[]>(operations ? null : '/api/rooms').data
   if (!data) return <Loading error={error} />
 
   const shown = data.lessons.filter((l) => hasWords(`${l.title} ${l.summary} ${skillName(l.skill)}`, wanted.trim()))
@@ -28,7 +31,7 @@ export default function LearnPage() {
   const total = (skill: string) => data.lessons.filter((l) => l.skill === skill).length
 
   return (
-    <Page title="Learn" subtitle="From your first command to fixing real faults. No experience needed."
+    <Page title="Learn" subtitle={operations ? 'Networks between sites, the cloud, mail and security. For when the basics of Linux and networking are familiar.' : 'From your first command to fixing real faults. No experience needed.'}
       actions={<Link to="/practice" className="link text-sm">Skip to the practice</Link>}>
       <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label="Lessons by topic" className="hidden lg:block">
@@ -64,16 +67,13 @@ export default function LearnPage() {
           {wanted.trim() && <p className="appear mt-2 text-sm text-muted">The lab partner teaches it with your AI model, which can get facts wrong. The request goes in its message box for you to send.</p>}
 
           {shown.length === 0 && <p className="py-6 text-muted" role="status">No lesson covers that yet. Ask your lab partner with the button above, or clear the box to see every lesson.</p>}
-          <div className="mt-10 space-y-12">
+          <div className="mt-8 space-y-8">
             {skills.map((skill) => {
               const lessons = shown.filter((l) => l.skill === skill)
               const sets = rooms?.filter((r) => r.skill === skill).sort((a, b) => a.part - b.part) ?? []
               return (
-                <section key={skill} id={skill} aria-label={skillName(skill)} className="scroll-mt-4">
-                  <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
-                    <h2 className="font-serif text-xl font-semibold">{skillName(skill)}</h2>
-                    <span className="flex gap-x-4 text-sm text-muted"><span>{lessons.filter((l) => l.completed).length} of {lessons.length} completed</span><Link to={practiceLink(skill)} className="link">Practice this topic</Link></span>
-                  </div>
+                <Block key={skill} id={skill} title={skillName(skill)}
+                  aside={<span className="flex gap-x-4 text-sm text-muted"><span>{lessons.filter((l) => l.completed).length} of {lessons.length} completed</span><Link to={practiceLink(skill)} className="link">Practice this topic</Link></span>}>
                   {/* One cable through the lessons, and the practice at the end of it. */}
                   <ol>
                     {lessons.map((l, i) => (
@@ -94,7 +94,7 @@ export default function LearnPage() {
                       </RunStop>
                     ))}
                   </ol>
-                </section>
+                </Block>
               )
             })}
           </div>

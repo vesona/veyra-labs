@@ -6,10 +6,11 @@ import BackToProblems from '../components/BackToProblems'
 import ModelPicker from '../components/ModelPicker'
 import { Alert, Button, Difficulty, Page, Section } from '../components/ui'
 import Working from '../components/Working'
-import { difficultyName, post, request, skillName, type Attempt } from '../lib/api'
+import { difficultyName, post, skillName, type Attempt } from '../lib/api'
 import { askForLab, type AskEvent, type AskReading, type AskedLab } from '../lib/ask'
 import { useModels } from '../lib/models'
 import { usePrefs } from '../lib/prefs'
+import { useSystemChange } from '../lib/side'
 
 const examples = [
   'A hard SELinux problem',
@@ -31,7 +32,8 @@ type Result = { text: string; event: AskEvent }
 let kept: { text: string; result?: Result; seen: string[] } = { text: '', seen: [] }
 
 export default function AskPage() {
-  const { prefs, set } = usePrefs()
+  const { prefs } = usePrefs()
+  const change = useSystemChange()
   const models = useModels()
   const navigate = useNavigate()
   const [search] = useSearchParams()
@@ -93,9 +95,7 @@ export default function AskPage() {
       }
       // A real VM is chosen and approved on the Problems page, which shows one system at a time.
       if (prefs.system !== lab.system) {
-        set({ system: lab.system })
-        await request('/api/preferences', 'PATCH', { system: lab.system })
-        window.location.assign(`/problems?start=${encodeURIComponent(lab.exerciseId)}`)
+        await change(lab.system, `/problems?start=${encodeURIComponent(lab.exerciseId)}`)
         return
       }
       navigate(`/problems?start=${encodeURIComponent(lab.exerciseId)}`)

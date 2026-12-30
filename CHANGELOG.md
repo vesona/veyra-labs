@@ -2,6 +2,11 @@
 
 ## Not released yet
 
+- Two menus beside the name: the operating system, and Operations for the work that belongs to none (security, networks and the
+  cloud). Each has its own tabs, and switching changes only the page. Going back returns to where you were.
+- Today and the other pages have the same layout on every system. Every part has a clear border, and each system has its own
+  color and its own picture.
+- Places, tickets, jobs and lessons are listed once, under the system they need or under Operations.
 - Find practice lists everything there is to do by topic, difficulty, kind and system, with practice first and lessons last.
 - Today offers something to do before something to read once you have started, and shows the jobs you left open.
 - A new look for Today, the problem list and the workbench. Today shows the office beside your ticket, with a cable from the server in

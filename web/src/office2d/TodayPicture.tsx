@@ -6,9 +6,6 @@ import { usePrefs } from '../lib/prefs'
 import { realMachines, suits } from '../night/rackList'
 import { createFlatOffice, lookOf, spots, type Fit, type FlatOffice, type FlatServer } from './draw'
 
-/** Each system has its own evening, so changing over is felt before anything is read. */
-const evenings: Record<string, 'rain' | 'snow' | 'dusk'> = { linux: 'rain', windows: 'snow', rocky: 'dusk' }
-
 /** The foot of the network switch on the wall, in the drawing's own units. */
 const SWITCH = { x: 1512, y: 168 }
 
@@ -21,7 +18,7 @@ const BELOW = 17
  * The office beside the sheet on Today, or above it in a narrow window. A rack with an open problem is lit, and a cable runs from it to the sheet.
  * `next` is the problem suggested: its rack is joined by a thin line, as nothing is wrong there yet.
  */
-export default function TodayPicture({ attempts, next, sheet }: { attempts: Attempt[]; next?: string; /** Whether the sheet beneath is about a server at all. */ sheet: boolean }) {
+export default function TodayPicture({ attempts, next }: { attempts: Attempt[]; next?: string }) {
   const { prefs } = usePrefs()
   const reduced = prefs.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches
   const open = attempts.filter((attempt) => attempt.status === 'active' || attempt.status === 'paused')
@@ -36,7 +33,7 @@ export default function TodayPicture({ attempts, next, sheet }: { attempts: Atte
   const office = useRef<FlatOffice>(undefined)
   const latest = useRef({ servers, still: reduced })
   useEffect(() => { latest.current = { servers, still: reduced } }, [rackStates, reduced])
-  const [look] = useState(() => ({ ...lookOf(1907), weather: evenings[prefs.system] ?? 'rain' }))
+  const [look] = useState(() => ({ ...lookOf(1907), weather: 'rain' as const }))
 
   useEffect(() => {
     office.current = createFlatOffice(host.current!, { ...latest.current, look, onFit: setFit })
@@ -47,7 +44,7 @@ export default function TodayPicture({ attempts, next, sheet }: { attempts: Atte
 
   // The sheet is about the newest open problem, or else about the one suggested.
   const about = open[0]?.exerciseId ?? next
-  const joined = sheet && about ? realMachines.find((m) => suits(m, about)) : undefined
+  const joined = about ? realMachines.find((m) => suits(m, about)) : undefined
   const rack = joined && spots(servers).find((s) => s.id === joined.name)
   // Work on something with no rack of its own comes in through the switch on the wall.
   const from = rack ? { x: rack.x + rack.width / 2, y: rack.y + rack.height } : SWITCH
@@ -67,7 +64,7 @@ export default function TodayPicture({ attempts, next, sheet }: { attempts: Atte
         <span ref={host} aria-hidden="true" className="fade-in absolute inset-0" />
       </Link>
       <p id="today-office-description" className="sr-only">A drawn office in the evening: a lit city outside, a clock that shows the current time, and a cat by the server racks. The five racks show whether their matching problems are open. Select the rack with the newest open problem to resume it, or select elsewhere to visit places and jobs.</p>
-      {fit && sheet && about && (
+      {fit && about && (
         <svg aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible">
           <path key={`${joined?.name} ${open.length > 0}`} pathLength={1} className="cable" style={{ stroke: open.length ? '#f0a63a' : '#6fbf8a', strokeWidth: open.length ? 3 : 2 }}
             d={path(fit.x + from.x * fit.scale, fit.y + from.y * fit.scale)} />

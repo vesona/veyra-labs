@@ -17,6 +17,8 @@ export type Attempt = {
   /** A task missed last time, done again without hints, walkthrough or AI. */
   blindRetry?: boolean
   id: string; exerciseId: string; title: string; difficulty: number; ticket: string; seed: number
+  /** The system its problem belongs to. Nothing for work under Operations. */
+  os?: string | null
   environment: string; labId: string | null; status: 'preparing' | 'active' | 'paused' | 'completed' | 'abandoned' | 'failed' | 'walked'
   startedAt: string; endedAt: string | null; hypothesis: string; explanation: string
   hints: { level: number; text: string; requestedAt: string }[]; hintCount: number
@@ -128,11 +130,12 @@ export const post = <T>(url: string, body: unknown = {}, signal?: AbortSignal) =
 export const get = <T>(url: string) => request<T>(url, 'GET')
 
 /** Loads data once per URL, with a manual reload. */
-export function useApi<T>(url: string) {
+/** What an address answers, asked for once. With null nothing is asked. */
+export function useApi<T>(url: string | null) {
   const [data, setData] = useState<T>()
   const [error, setError] = useState('')
   const reload = useCallback(() => {
-    request<T>(url).then(
+    if (url) request<T>(url).then(
       (value) => { setData(value); setError('') },
       (e: Error) => setError(e.message),
     )
@@ -143,5 +146,7 @@ export function useApi<T>(url: string) {
 
 const skillNames: Record<string, string> = { 'windows-powershell': 'Windows PowerShell', 'windows-dns': 'Windows DNS', 'users-groups': 'Users and Groups', selinux: 'SELinux', firewalld: 'firewalld', dnf: 'DNF', lvm: 'LVM', ssh: 'SSH', sshd: 'sshd', gpg: 'GPG', rpm: 'RPM', tar: 'tar', umask: 'umask', cron: 'cron', at: 'at', grep: 'grep', find: 'find', man: 'man pages', sudo: 'sudo', pipelines: 'Deployment pipelines', systemd: 'systemd', 'systemd timers': 'systemd timers', chrony: 'chrony', tuned: 'tuned', apis: 'Web APIs', sql: 'SQL', nat: 'NAT', vpn: 'VPN' }
 export const skillName = (id: string) => skillNames[id] ?? id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')
+/** Whether an attempt is of this system, or with null, of Operations. One whose problem is gone for good shows under every system. */
+export const attemptOf = (a: Attempt, os: string | null) => os === null ? a.investigation : !a.investigation && (a.os ?? os) === os
 export const difficultyName = (level: number) => ['', 'Foundation', 'Intermediate', 'Advanced', 'Expert'][level] ?? String(level)
 export const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })

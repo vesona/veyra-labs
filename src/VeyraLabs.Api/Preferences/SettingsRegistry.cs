@@ -47,6 +47,10 @@ public sealed record Setting(string Id, string Group, string Name, string Descri
     private JsonElement? Order(string text) =>
         Named(text) is { } named ? Json(named.Union(Options.Select(o => o.Value.GetString()!))) : null;
 
+    /// <summary>A saved order without the names that no longer exist, so that the rest of it is kept.</summary>
+    public JsonElement WithoutGone(JsonElement saved) => Type == "order" && saved.ValueKind == JsonValueKind.String
+        ? Json(saved.GetString()!.Split(' ').Where(word => Options.Any(o => o.Value.GetString() == word))) : saved;
+
     private static JsonElement Json(IEnumerable<string> ids)
     {
         using var line = JsonDocument.Parse($"\"{string.Join(' ', ids)}\"");

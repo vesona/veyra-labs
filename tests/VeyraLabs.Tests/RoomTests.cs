@@ -23,7 +23,7 @@ public class RoomTests
         var rooms = Rooms.Build(library, [], [], []);
 
         var lessons = rooms.SelectMany(r => r.Tasks).Where(t => t.Kind == "lesson").Select(t => t.Id).ToArray();
-        Assert.Equal(LessonLibrary.For(os).Select(l => l.Id).Order(), lessons.Order());
+        Assert.Equal(LessonLibrary.ListedFor(os).Select(l => l.Id).Order(), lessons.Order());
         Assert.Equal(rooms.Length, rooms.Select(r => r.Id).Distinct().Count());
         if (rooms.Length == 0) return;
         Assert.Single(rooms, r => r.Why is not null);

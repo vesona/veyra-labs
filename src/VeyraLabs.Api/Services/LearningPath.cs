@@ -45,7 +45,7 @@ public static class LearningPath
         if (quick is null)
         {
             var passed = runs.Where(r => r.Passed).Select(r => r.LessonId).ToHashSet();
-            if (LessonLibrary.For(library.Os).OrderBy(l => l.Difficulty).FirstOrDefault(l => !passed.Contains(l.Id) && !taken.Contains(l.Id)
+            if (LessonLibrary.ListedFor(library.Os).OrderBy(l => l.Difficulty).FirstOrDefault(l => !passed.Contains(l.Id) && !taken.Contains(l.Id)
                     && l.Minutes <= ShortMinutes && l.After.All(passed.Contains)) is { } lesson)
                 quick = new("lesson", lesson.Id, lesson.Title, "A short lesson with a check at the end.", lesson.Minutes);
         }
@@ -69,7 +69,7 @@ public static class LearningPath
             var why = $"Next in your study plan, day {i + 1}.";
             var task = (plan[i].Tasks ?? []).Where(id => !solved.Contains(id)).Select(library.Find).OfType<ExerciseDefinition>().FirstOrDefault();
             var problem = task is null ? null : new PathStep("problem", task.Id, task.Title, why);
-            var lesson = LessonLibrary.For(library.Os).Where(l => !passed.Contains(l.Id)).ToDictionary(l => l.Id);
+            var lesson = LessonLibrary.ListedFor(library.Os).Where(l => !passed.Contains(l.Id)).ToDictionary(l => l.Id);
             if ((plan[i].Lessons ?? []).FirstOrDefault(lesson.ContainsKey) is { } id)
                 return new(new("lesson", id, lesson[id].Title, why), problem is null ? null : problem with { Why = $"The next task of your study plan, day {i + 1}. Read its lessons first." });
             // A mock exam comes before the day's tasks, while the learner is fresh.
@@ -87,7 +87,7 @@ public static class LearningPath
         var completed = attempts.Where(a => a.Status == "completed").ToArray();
         var solved = completed.Where(a => a.Resolved).Select(a => a.ExerciseId).ToHashSet();
         var problems = library.All.OrderBy(e => e.Difficulty).ToArray(); // a stable sort: the teaching order within a level
-        var lessons = LessonLibrary.For(library.Os).OrderBy(l => l.Difficulty).ToArray();
+        var lessons = LessonLibrary.ListedFor(library.Os).OrderBy(l => l.Difficulty).ToArray();
         var checks = runs.ToArray();
         var passed = checks.Where(r => r.Passed).Select(r => r.LessonId).ToHashSet();
         var tried = checks.Select(r => r.LessonId).ToHashSet();

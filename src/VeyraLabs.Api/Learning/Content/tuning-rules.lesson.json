@@ -1,6 +1,7 @@
 {
   "id": "tuning-rules",
   "order": 40,
+  "operations": true,
   "title": "Tuning a detection rule",
   "skill": "log-analysis",
   "difficulty": 2,

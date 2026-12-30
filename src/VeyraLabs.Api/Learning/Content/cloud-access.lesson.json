@@ -1,6 +1,7 @@
 {
   "id": "cloud-access",
   "order": 85,
+  "operations": true,
   "title": "Who may do what in AWS",
   "skill": "cloud-identity",
   "difficulty": 3,

@@ -1,7 +1,7 @@
 import TabsSetting from '../components/TabsSetting'
 import { Choice, SettingsTabs, Toggle } from '../components/settings'
 import { Page, Section } from '../components/ui'
-import { usePrefs } from '../lib/prefs'
+import { defaults, usePrefs } from '../lib/prefs'
 import { terminalScheme } from '../lib/terminal'
 import { themeIds, themes, type ThemeId } from '../lib/themes'
 
@@ -34,6 +34,7 @@ export default function AppearancePage() {
           <Toggle label="Match my system" help="Switches between a light and a dark theme when your computer does." checked={system}
             onChange={(on) => set({ theme: on ? 'system' : theme, ...(on && { [`${themes[theme].scheme}Theme`]: theme }) })} />
           <Choice legend="Accent" value={prefs.accent} onChange={(accent) => set({ accent })} options={[...accents]} />
+          {prefs.accent === defaults.accent && <p className="text-sm text-muted">With Pine, Windows Server, Rocky Linux and Operations each have a color of their own.</p>}
           <Toggle label="Higher contrast" help="Darker secondary text and stronger rules." checked={prefs.highContrast} onChange={(highContrast) => set({ highContrast })} />
           <Choice legend="Mouse pointer" value={prefs.pointer} onChange={(pointer) => set({ pointer })}
             options={[{ value: 'lab', label: 'Veyra Labs' }, { value: 'system', label: 'System' }]} />

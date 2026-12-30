@@ -36,7 +36,7 @@ public class LearningPathTests
             else attempts.Add(Attempt(next.Step.Id, resolved: true));
         }
 
-        Assert.All(LessonLibrary.For(os), l => Assert.Contains(("lesson", l.Id), seen));
+        Assert.All(LessonLibrary.ListedFor(os), l => Assert.Contains(("lesson", l.Id), seen));
         Assert.All(library.All, e => Assert.Contains(("problem", e.Id), seen));
     }
 

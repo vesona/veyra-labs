@@ -9,7 +9,10 @@ import SaveControls from '../components/SaveControls'
 import SectionTabs from '../components/SectionTabs'
 import SessionControls from '../components/SessionControls'
 import { Button, Difficulty, Loading, Page, Section, cn, ShowMore } from '../components/ui'
-import { statusName, useApi, type Attempt } from '../lib/api'
+import { attemptOf, statusName, useApi, type Attempt } from '../lib/api'
+import { usePrefs } from '../lib/prefs'
+import { useSide } from '../lib/side'
+import { systemName } from '../lib/systems'
 import { useRemembered } from '../lib/remember'
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
@@ -27,7 +30,10 @@ export default function HistoryPage() {
 }
 
 function Attempts() {
-  const { data: all, error, reload } = useApi<Attempt[]>('/api/attempts')
+  const { data: every, error, reload } = useApi<Attempt[]>('/api/attempts')
+  const { system } = usePrefs().prefs
+  const operations = useSide() === 'operations'
+  const all = every?.filter((a) => attemptOf(a, operations ? null : system))
   const [range, setRange] = useRemembered('history.range', '')
   // A long history is drawn a page at a time: thousands of entries at once took the browser over a minute.
   const [limit, setLimit] = useRemembered('history.limit', 100)
@@ -41,7 +47,7 @@ function Attempts() {
   const days = [...new Set(data.slice(0, limit).map((a) => day(a.startedAt)))]
   const drawn = new Set(data.slice(0, limit))
   return (
-    <Page title="History" subtitle="Every attempt, kept on this computer."
+    <Page title="History" subtitle={operations ? 'Every shift and investigation, kept on this computer.' : `Every ${systemName(system)} attempt, kept on this computer.`}
       actions={all.length > 0 && (
         <label className="flex items-center gap-2 text-sm font-semibold text-muted">
           When
@@ -50,8 +56,8 @@ function Attempts() {
           </select>
         </label>
       )}>
-      <SectionTabs set="Progress" />
-      {all.length === 0 && <p className="text-muted">No attempts yet. <Link to="/problems" className="link">Take your first ticket</Link>.</p>}
+      <SectionTabs set={operations ? 'Work' : 'Progress'} />
+      {all.length === 0 && <p className="mb-8 text-muted">No attempts yet. <Link to={operations ? '/soc' : '/problems'} className="link">{operations ? 'Open the alert queue' : 'Take your first ticket'}</Link>.</p>}
       {filter.box}
       {all.length > 0 && inRange.length === 0 && (
         <p className="text-muted" role="status">Nothing in that time. <Button variant="ghost" size="sm" onClick={() => setRange('')}>Show everything</Button></p>
@@ -96,7 +102,7 @@ function Attempts() {
         </Section>
       ))}
       <ShowMore shown={drawn.size} total={data.length} onMore={() => setLimit(limit + 200)} />
-      <AnsweredQuestions after={range ? since(Number(range)) : 0} />
+      {!operations && <AnsweredQuestions after={range ? since(Number(range)) : 0} />}
       </div>
     </Page>
   )

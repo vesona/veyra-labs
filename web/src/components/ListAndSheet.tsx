@@ -32,7 +32,10 @@ export default function ListAndSheet({ groups, selected, choose, sheet }: {
   const beside = useWide()
   const middle = useCallback((box: HTMLDivElement | null) => {
     if (!box) return
-    const watch = new ResizeObserver(() => box.style.setProperty('--tall', `${box.offsetHeight}px`))
+    // A list that fits in the window needs no following: its sheet stands level with its top.
+    const list = box.parentElement!.previousElementSibling as HTMLElement
+    const watch = new ResizeObserver(() => box.style.setProperty('--tall', list.offsetHeight > window.innerHeight * 0.8 ? `${box.offsetHeight}px` : '100vh'))
+    watch.observe(list)
     watch.observe(box)
     return () => watch.disconnect()
   }, [])
@@ -40,15 +43,15 @@ export default function ListAndSheet({ groups, selected, choose, sheet }: {
     <div className="grid gap-x-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
       <div className="min-w-0 space-y-8">
         {groups.map(({ title, aside, rows }) => (
-          <Block key={title} title={title} aside={aside && <span className="text-sm text-muted">{aside}</span>}>
-            <ol>
+          <Block key={title} flush title={title} aside={aside && <span className="text-sm text-muted">{aside}</span>}>
+            <ol className="divide-y divide-line">
               {rows.map((row) => {
                 const open = row.id === selected
                 return (
                   <li key={row.id} id={`row-${row.id}`} className="[content-visibility:auto] [contain-intrinsic-size:auto_3.75rem]">
                     <button type="button" aria-expanded={beside ? undefined : open} aria-current={open || undefined} onClick={() => choose(row.id)}
-                      className={cn('grid w-full cursor-pointer items-baseline', row.state ? 'grid-cols-[1.125rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]', 'gap-x-3 rounded-[3px] px-3 py-2.5 text-left',
-                        open ? 'bg-surface shadow-[inset_3px_0_0_var(--accent)]' : 'hover:bg-sunk')}>
+                      className={cn('grid w-full cursor-pointer items-baseline', row.state ? 'grid-cols-[1.125rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]', 'gap-x-3 px-[1.125rem] py-2.5 text-left',
+                        open ? 'bg-sunk shadow-[inset_3px_0_0_var(--accent)]' : 'hover:bg-sunk')}>
                       {row.state && <Port state={row.state} className="translate-y-0.5" />}
                       <span>
                         <span className="block font-serif leading-snug font-semibold">{row.title}</span>
@@ -56,7 +59,7 @@ export default function ListAndSheet({ groups, selected, choose, sheet }: {
                       </span>
                       <span className="text-sm text-muted">{row.status}</span>
                     </button>
-                    {!beside && open && sheet(row.id, false)}
+                    {!beside && open && <div className="p-3">{sheet(row.id, false)}</div>}
                   </li>
                 )
               })}

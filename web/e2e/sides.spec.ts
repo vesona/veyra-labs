@@ -1,0 +1,60 @@
+// The two menus: the operating system, and Operations for the work that belongs to none.
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+
+const system = (page: Page) => page.getByRole('button', { name: /^Operating system/ })
+const operations = (page: Page) => page.getByRole('group', { name: 'What you are working in' }).getByRole('link', { name: 'Operations' })
+const tabs = (page: Page) => page.getByRole('navigation', { name: 'Main' }).getByRole('link')
+const choose = async (page: Page, name: string) => {
+  const list = page.getByRole('list', { name: 'Operating systems' })
+  // On a busy computer a page still arriving can take the first press.
+  await expect(async () => {
+    if (!await list.isVisible()) await system(page).click()
+    await expect(list).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await list.getByRole('button', { name: new RegExp(`^${name}`) }).click()
+}
+/** Survives as long as the page is not loaded again. */
+const mark = (page: Page) => page.evaluate(() => { document.documentElement.dataset.mark = 'kept' })
+const kept = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-mark', 'kept')
+
+// The files share one database, and the others expect Linux.
+const linux = ({ request }: { request: APIRequestContext }) => request.patch('/api/preferences', { data: { system: 'linux' } })
+test.beforeEach(linux)
+test.afterEach(linux)
+
+test('each menu has its own tabs, and going back returns to the page that was left', async ({ page }) => {
+  await page.goto('/problems')
+  await mark(page)
+  await operations(page).click()
+  await expect(tabs(page)).toHaveText(['Today', 'Places', 'Learn', 'Security', 'Network', 'Cloud', 'Progress'])
+  await tabs(page).filter({ hasText: 'Cloud' }).click()
+  await page.getByRole('link', { name: 'Back to Linux' }).click()
+  await expect(page).toHaveURL(/\/problems$/)
+  await expect(tabs(page)).toHaveText(['Today', 'Places', 'Learn', 'Problems', 'Projects', 'Progress'])
+  await operations(page).click()
+  await expect(page).toHaveURL(/\/operations\/cloud$/)
+  await kept(page)
+})
+
+test('another system shows only its own work, on the same page and without loading the app again', async ({ page }) => {
+  await page.goto('/places')
+  const rooms = page.getByRole('heading', { level: 2 })
+  await expect(rooms).not.toHaveCount(0)
+  await mark(page)
+  const linux = await rooms.allInnerTexts()
+  await choose(page, 'Windows Server')
+  await expect(page.locator('html')).toHaveAttribute('data-area', 'windows')
+  await expect(rooms.first()).toHaveText('The clinic')
+  expect(linux.filter((name) => name === 'The clinic')).toEqual([])
+  await expect(page).toHaveURL(/\/places$/)
+  await kept(page)
+})
+
+test('from work of one system, choosing another leads to its Today', async ({ page }) => {
+  await page.goto('/winserver/starters')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await choose(page, 'Rocky Linux')
+  await expect(page).toHaveURL(/localhost:\d+\/$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
+  await expect(system(page)).toContainText('Rocky Linux')
+})

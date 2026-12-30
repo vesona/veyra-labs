@@ -1,7 +1,7 @@
 import { ChevronLeft } from 'lucide-react'
 import { Link } from 'react-router'
 
-/** The way back to Problems, from its jobs and from the pages that make a problem. */
+/** The way back to the list a job was chosen from. Problems, unless it says another. */
 export default function BackToProblems({ to = '/problems', name = 'Problems' }: { to?: string; name?: string }) {
   return (
     <nav aria-label="Back" className="mb-3">

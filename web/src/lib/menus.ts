@@ -1,19 +1,20 @@
 import { myPages } from '../mine/pages'
 import type { Prefs } from './prefs'
+import type { Side } from './side'
 
 /** The tabs inside a page, as [text, link]. A page shows them with <SectionTabs set="..." />. */
 export const tabs = {
   Problems: [['Tickets', '/problems'], ['Questions', '/problems?view=questions']],
   Progress: [['Skills', '/skills'], ['History', '/history'], ['Change records', '/history?view=records']],
-  SOC: [['Alert queue', '/soc'], ['Investigations', '/soc?view=investigations'], ['Rule tuning', '/soc?view=tuning']],
+  Security: [['Alert queue', '/soc'], ['Investigations', '/soc?view=investigations'], ['Rule tuning', '/soc?view=tuning'], ['Security engineering', '/operations/security']],
+  Network: [['Network desk', '/noc'], ['Network builder', '/builder'], ['Routers', '/operations/routers'], ['Drills', '/operations/drills']],
+  Work: [['By topic', '/operations/progress'], ['History', '/operations/history']],
 }
-
-/** The handmade place that suits a system, where one has been built. */
-export const placeOf = (system: string) => ({ linux: '/datacenter', rocky: '/basement', windows: '/case/win-share-cannot-save' } as Record<string, string | undefined>)[system]
 
 /**
  * The main tabs and what belongs with each, so related things are reached from one place. `paths` are the pages a tab
- * stays lit on; a `#` part of a link names a section on the page. Settings belongs to the app, the rest to the system.
+ * stays lit on; a `#` part of a link names a section on the page. A tab with `side: 'operations'` is in that menu, one
+ * with none is under the chosen system. Settings and your own pages belong to the app.
  */
 export const sections = [
   {
@@ -26,8 +27,11 @@ export const sections = [
     ],
   },
   {
-    tab: 'places', label: 'Places', to: '/places', paths: ['/night', '/building', '/places', '/case', '/secops', '/datacenter', '/basement'],
-    items: [{ to: '/places', label: 'Places and jobs', note: 'Choose a place, then a job' }, { to: '/places#office', label: 'Wren House Operations Room', note: 'The night shift on Ubuntu servers' }, { to: '/places#clinic', label: 'The clinic', note: 'Windows Server' }, { to: '/places#warehouse', label: 'The warehouse', note: 'Networking' }, { to: '/places#security', label: 'The security room', note: 'Logs, firewall and accounts' }, { to: '/places#hall', label: 'Tidewater Colocation', note: 'Ubuntu servers' }, { to: '/places#basement', label: 'Wren House Lower Ground', note: 'Rocky Linux' }, { to: '/building', label: 'The building', note: 'Everything at once, floor by floor' }],
+    tab: 'places', label: 'Places', to: '/places', paths: ['/night', '/building', '/places', '/case', '/datacenter', '/basement'],
+    items: [
+      { to: '/places', label: 'Places and jobs', note: 'The rooms of the chosen system' },
+      { to: '/building', label: 'The building', note: 'Everything at once, floor by floor' },
+    ],
   },
   {
     tab: 'learn', label: 'Learn', to: '/learn', paths: ['/learn', '/rooms'],
@@ -36,14 +40,10 @@ export const sections = [
     ],
   },
   {
-    tab: 'problems', label: 'Problems', to: '/problems', paths: ['/problems', '/ask', '/create', '/cloud', '/networks', '/security', '/real'],
+    tab: 'problems', label: 'Problems', to: '/problems', paths: ['/problems', '/ask', '/create', '/winserver', '/real'],
     items: [
       { to: '/problems', label: 'Tickets', note: 'Reports of something broken, to fix' },
       { to: '/problems?view=questions', label: 'Questions', note: 'Short checks on what you practiced' },
-      { to: '/problems?view=networking', label: 'Networking drills', note: 'IPv4 and network output, in Questions' },
-      { to: '/problems#cloud', label: 'Cloud', note: 'Networks, access rights and storage in AWS' },
-      { to: '/problems#networks', label: 'Networks', note: 'Routers, NAT, tunnels and routing' },
-      { to: '/problems#security', label: 'Security engineering', note: 'Weaknesses in servers, and false mail' },
       { to: '/real/rhcsa-two-machines', label: 'Real machines', note: 'RHCSA tasks on two Rocky servers in VMware' },
       { to: '/ask', label: 'Make me a problem', note: 'Create one: describe it, or choose the faults' },
       { to: '/create', label: 'Make a problem by chat', note: 'In a conversation with your AI model' },
@@ -52,17 +52,6 @@ export const sections = [
   {
     tab: 'projects', label: 'Projects', to: '/projects', paths: ['/projects'],
     items: [{ to: '/projects', label: 'Projects', note: 'Build something and have it checked' }],
-  },
-  {
-    tab: 'soc', label: 'SOC and NOC', to: '/operations', paths: ['/operations', '/soc', '/noc', '/builder'],
-    items: [
-      { to: '/soc', label: 'Alert queue', note: 'Security (SOC): real attack or false alarm' },
-      { to: '/soc?view=investigations', label: 'Investigations', note: 'Solve one case from its logs' },
-      { to: '/soc?view=tuning', label: 'Rule tuning', note: 'Catch attacks with few false alarms' },
-      { to: '/soc?view=settings', label: 'Shift settings', note: 'Length, difficulty, cases and AI help' },
-      { to: '/noc', label: 'Network operations', note: 'NOC: keep a company’s network working' },
-      { to: '/builder', label: 'Network builder', note: 'Set up offices: cables, VLANs and routes' },
-    ],
   },
   {
     tab: 'skills', label: 'Progress', to: '/skills', paths: ['/skills', '/history'],
@@ -74,6 +63,48 @@ export const sections = [
       { to: '/history#answered', label: 'Answered questions', note: 'Right and wrong answers' },
       { to: '/history?view=records', label: 'Change records', note: 'What you wrote down after jobs' },
       { to: '/skills#scoring', label: 'How it is scored', note: 'What raises or lowers a skill' },
+    ],
+  },
+  {
+    side: 'operations', label: 'Today', to: '/operations', paths: ['/operations', '/practice'],
+    items: [{ to: '/operations', label: 'Operations today', note: 'What to work on next in security, networks and the cloud' }],
+  },
+  {
+    side: 'operations', label: 'Places', to: '/operations/places', paths: ['/operations/places', '/secops', '/case/warehouse'],
+    items: [{ to: '/operations/places', label: 'Operations places', note: 'The warehouse and the security room' }],
+  },
+  {
+    side: 'operations', label: 'Learn', to: '/operations/learn', paths: ['/operations/learn'],
+    items: [{ to: '/operations/learn', label: 'Operations lessons', note: 'The cloud, routers, mail and security' }],
+  },
+  {
+    side: 'operations', label: 'Security', to: '/soc', paths: ['/soc', '/operations/security', '/security'],
+    items: [
+      { to: '/soc', label: 'Alert queue', note: 'Security (SOC): real attack or false alarm' },
+      { to: '/soc?view=investigations', label: 'Investigations', note: 'Solve one case from its logs' },
+      { to: '/soc?view=tuning', label: 'Rule tuning', note: 'Catch attacks with few false alarms' },
+      { to: '/operations/security', label: 'Security engineering', note: 'Weaknesses in servers, and false mail' },
+      { to: '/soc?view=settings', label: 'Shift settings', note: 'Length, difficulty, cases and AI help' },
+    ],
+  },
+  {
+    side: 'operations', label: 'Network', to: '/noc', paths: ['/noc', '/builder', '/operations/routers', '/networks', '/operations/drills'],
+    items: [
+      { to: '/noc', label: 'Network desk', note: 'NOC: keep a company’s network working' },
+      { to: '/builder', label: 'Network builder', note: 'Set up offices: cables, VLANs and routes' },
+      { to: '/operations/routers', label: 'Routers', note: 'NAT, tunnels and routing between sites' },
+      { to: '/operations/drills', label: 'Networking drills', note: 'IPv4 and network output' },
+    ],
+  },
+  {
+    side: 'operations', label: 'Cloud', to: '/operations/cloud', paths: ['/operations/cloud', '/cloud'],
+    items: [{ to: '/operations/cloud', label: 'Cloud', note: 'Networks, access rights and storage in AWS' }],
+  },
+  {
+    side: 'operations', label: 'Progress', to: '/operations/progress', paths: ['/operations/progress', '/operations/history'],
+    items: [
+      { to: '/operations/progress', label: 'Operations progress', note: 'How far you are with each topic' },
+      { to: '/operations/history', label: 'Operations history', note: 'Every shift and investigation you took' },
     ],
   },
   ...myPages.map((p) => ({ label: p.label, to: p.path, paths: [p.path], items: [{ to: p.path, label: p.label, note: '' }] })),
@@ -93,7 +124,7 @@ export const sections = [
 
 export type NavSection = (typeof sections)[number]
 
-export type TabId = 'today' | 'places' | 'learn' | 'problems' | 'projects' | 'soc' | 'skills'
+export type TabId = 'today' | 'places' | 'learn' | 'problems' | 'projects' | 'skills'
 /** The setting that shows or hides a tab. */
 export const tabSetting = (id: TabId) => `tab${id[0].toUpperCase()}${id.slice(1)}` as `tab${Capitalize<TabId>}`
 
@@ -105,12 +136,18 @@ export function tabOrder(saved: string): TabId[] {
   return [...named, ...choosable.filter((id) => !named.includes(id))]
 }
 
-/** The tabs to show: the chosen ones in the chosen order, then any of your own pages. Settings has its own icon. */
-export const shownSections = (prefs: Prefs): NavSection[] => [
-  ...tabOrder(prefs.tabOrder).filter((id) => prefs[tabSetting(id)]).map((id) => sections.find((s) => 'tab' in s && s.tab === id)!),
-  ...sections.filter((s) => !('tab' in s) && s.to !== '/settings'),
+/** The tabs to show: the chosen ones in the chosen order, or those of Operations, then any of your own pages. Settings has its own icon. */
+export const shownSections = (prefs: Prefs, side: Side): NavSection[] => [
+  ...side === 'operations' ? sections.filter((s) => 'side' in s)
+    : tabOrder(prefs.tabOrder).filter((id) => prefs[tabSetting(id)]).map((id) => sections.find((s) => 'tab' in s && s.tab === id)!),
+  ...sections.filter((s) => !('tab' in s) && !('side' in s) && s.to !== '/settings'),
 ]
 
-/** Whether a page belongs under this tab. */
-export const within = (section: NavSection, path: string) =>
-  section.paths.some((p) => path === p || (p !== '/' && path.startsWith(`${p}/`)))
+// The two Today pages are the start of every other address, so they only match in full.
+const alone = ['/', '/operations']
+const covers = (section: NavSection, path: string) => section.paths.filter((p) => path === p || (!alone.includes(p) && path.startsWith(`${p}/`)))
+/** Whether a page belongs under this tab. Where two tabs name the page, such as a room under /case, the closer one has it. */
+export const within = (section: NavSection, path: string) => {
+  const own = Math.max(0, ...covers(section, path).map((p) => p.length))
+  return own > 0 && sections.every((s) => covers(s, path).every((p) => p.length <= own))
+}

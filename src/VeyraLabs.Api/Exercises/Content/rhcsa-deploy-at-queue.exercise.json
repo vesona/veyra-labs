@@ -109,8 +109,8 @@
     "The user was locked"
   ],
   "solution": [
-    "sudo atrm $(sudo atq | awk '{print $1}')",
+    "sudo -u {user} atrm $(sudo -u {user} atq | cut -f1)",
     "echo /usr/local/bin/{new} | sudo -iu {user} at 02:15"
   ],
-  "answerNote": "`atrm` takes the number of a job, and `sudo atq` shows it. The first line here removes every job in the queue. That is safe here, with only one. On a server with more jobs, give atrm the number of the one to remove. In the second line, `-i` starts in the home folder of {user}. A job starts in the folder it was queued from, and {user} may not enter yours."
+  "answerNote": "`atrm` takes the number of a job, and `sudo atq` shows it. The first line here removes every job of {user}. That is safe here, with only one. When there are more, give atrm the number of the one to remove. In the second line, `-i` starts in the home folder of {user}. A job starts in the folder it was queued from, and {user} may not enter yours."
 }

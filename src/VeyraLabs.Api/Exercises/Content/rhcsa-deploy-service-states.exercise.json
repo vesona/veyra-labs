@@ -86,7 +86,7 @@
       "id": "risky",
       "type": "rhcsa_depth_unit_masked",
       "label": "{risky} cannot be started, not even by hand",
-      "ifNotMet": "A disabled service can still be started by hand. `systemctl is-enabled` shows the state of the unit file after a restart.",
+      "ifNotMet": "A disabled service can still be started by hand. `systemctl is-enabled` must print masked, also after a restart.",
       "args": {
         "unit": "{risky}.service"
       }
@@ -111,7 +111,7 @@
   ],
   "rootCause": "One service was not enabled, a retired one still ran, and a third could still be started.",
   "takeaways": [
-    "A disabled service can still be started by hand or by another unit. A masked one cannot.",
+    "A disabled service can still be started by hand or by another unit. A masked one cannot. `mask` alone does not stop a running service.",
     "`systemctl unmask` undoes a mask. It does not enable or start anything.",
     "Prove it: how do you know each service is in its state? `systemctl is-active` and `systemctl is-enabled`, for all three."
   ],

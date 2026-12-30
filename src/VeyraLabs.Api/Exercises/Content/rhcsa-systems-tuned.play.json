@@ -1,0 +1,41 @@
+{
+  "unsafe": [
+    {
+      "name": "only until the restart",
+      "fails": [
+        "profile"
+      ],
+      "run": [
+        "sudo systemctl start tuned",
+        "sudo tuned-adm profile virtual-guest"
+      ]
+    },
+    {
+      "name": "what a plain user is told while the service is stopped",
+      "fails": [
+        "profile"
+      ],
+      "run": [
+        "wanted=$(tuned-adm recommend)",
+        "sudo systemctl enable --now tuned",
+        "sudo tuned-adm profile $wanted"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "the service chooses",
+      "run": [
+        "sudo systemctl enable --now tuned",
+        "sudo tuned-adm auto_profile"
+      ]
+    },
+    {
+      "name": "the profile first",
+      "run": [
+        "sudo tuned-adm profile virtual-guest",
+        "sudo systemctl enable tuned"
+      ]
+    }
+  ]
+}

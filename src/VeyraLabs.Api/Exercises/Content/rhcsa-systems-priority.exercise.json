@@ -17,7 +17,7 @@
     "priority",
     "systemd"
   ],
-  "ticket": "The {name} service does heavy work that is not urgent. It should always run with a niceness of {nice}, also after the server restarts. It must keep running.",
+  "ticket": "The {name} service does heavy work that is not urgent. It should always run with a niceness of {nice}, also after the server restarts. You may restart it, but it must be running in the end.",
   "variables": {
     "name": [
       "video-encode",
@@ -45,7 +45,7 @@
       "id": "nice",
       "type": "rhcsa_system_nice",
       "label": "{name} runs with niceness {nice} after a restart",
-      "ifNotMet": "A change to the running process is lost at the next start. Put the niceness in the service's unit, reload systemd and restart the service. `systemctl cat` shows what is in force.",
+      "ifNotMet": "A change to the running process is lost at the next start. Put the niceness in the service's unit, reload systemd and restart the service. `ps -C {name} -o pid,ni,cmd` shows what is in force.",
       "args": {
         "name": "{name}",
         "nice": "{nice}"
@@ -69,14 +69,14 @@
   "hints": [
     "Niceness is how much a program gives way to others: a higher number means lower priority. A change to a running process is one thing. What happens to it at the next restart?",
     "The priority has to be part of the service. A unit can say which niceness it starts with.",
-    "`sudo systemctl edit {name}` opens a small file with settings added to the unit. Niceness belongs under [Service]. A running service uses it only after a restart.",
+    "`sudo systemctl edit {name}` opens a file. Write `[Service]` and the setting in the empty lines at the top; what stands below is thrown away. A running service uses it only after a restart.",
     "sudo mkdir -p /etc/systemd/system/{name}.service.d && printf '[Service]\\nNice={nice}\\n' | sudo tee /etc/systemd/system/{name}.service.d/nice.conf && sudo systemctl daemon-reload && sudo systemctl restart {name}"
   ],
   "rootCause": "The service started with the normal priority because nothing in its unit said otherwise.",
   "takeaways": [
     "`renice` lasts only as long as the process.",
     "`Nice=` in a unit sets the priority at every start.",
-    "Prove it: how do you know the priority comes back after a restart? `systemctl cat` shows the setting; restart the service and look with `ps -o pid,ni,cmd`."
+    "Prove it: how do you know the priority comes back after a restart? `systemctl cat` shows the setting; restart the service and look with `ps -C NAME -o pid,ni,cmd`."
   ],
   "cause": "The unit set no priority, so every start used the normal one",
   "causeOthers": [

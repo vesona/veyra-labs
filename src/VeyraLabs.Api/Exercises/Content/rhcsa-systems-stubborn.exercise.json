@@ -58,17 +58,16 @@
       "id": "gone",
       "type": "rhcsa_system_no_process",
       "label": "{name} is not running after a restart", "ifNotMet": "Something starts it again after a restart. It is not only a running process: look at the user's scheduled jobs.",
-      "args": {
-        "name": "{name}"
-      }
+      "args": { "name": "{name}", "user": "{user}" }
     },
     {
       "id": "kept",
       "type": "rhcsa_system_cron_line",
-      "label": "{user}'s cleanup job is still scheduled", "ifNotMet": "The user's other scheduled job is gone. `sudo crontab -u NAME -l` shows what is left; remove only the one line.",
+      "label": "{user}'s cleanup job is still scheduled and will run", "ifNotMet": "The user's other scheduled job is gone. `sudo crontab -u NAME -l` shows what is left; remove only the one line. The service that runs these jobs, crond, has to stay on too.",
       "args": {
         "user": "{user}",
-        "path": "/usr/bin/find"
+        "path": "/usr/bin/find",
+        "runs": "yes"
       },
       "collateral": true
     }
@@ -81,7 +80,7 @@
     "Two questions: how do you end it, and what starts it?",
     "It is not a systemd service. Look at {user}'s scheduled jobs: `sudo crontab -u {user} -l`.",
     "An `@reboot` line starts it. Remove only that line (`sudo crontab -u {user} -e`), then end the process with signal 9.",
-    "sudo crontab -u {user} -l | grep -v {name} | sudo crontab -u {user} - && sudo pkill -9 -f /usr/local/bin/{name}"
+    "sudo crontab -u {user} -l | grep -v {name} | sudo crontab -u {user} - && sudo pkill -9 {name}"
   ],
   "rootCause": "An `@reboot` line in {user}'s `crontab` started a script that traps SIGTERM.",
   "takeaways": [
@@ -97,6 +96,6 @@
   ],
   "solution": [
     "sudo crontab -u {user} -l | grep -v {name} | sudo crontab -u {user} -",
-    "sudo pkill -9 -f /usr/local/bin/{name}"
+    "sudo pkill -9 {name}"
   ]
 }

@@ -35,9 +35,9 @@
     {
       "id": "profile",
       "type": "rhcsa_system_tuned",
-      "label": "The recommended profile is in use after a restart", "ifNotMet": "Compare `tuned-adm recommend` with `tuned-adm active`, then check that the tuned service both runs and starts at boot.",
+      "label": "The recommended profile is in use after a restart", "ifNotMet": "Compare `sudo tuned-adm recommend` with `tuned-adm active`, then check that the tuned service both runs and starts at boot.",
       "args": {
-        "profile": "virtual-guest"
+        "profile": "recommended"
       }
     }
   ],
@@ -48,14 +48,14 @@
   "hints": [
     "A service looks after tuning profiles. Is it running?",
     "`systemctl status tuned`. A profile is only applied while that service runs.",
-    "Enable and start tuned, ask `tuned-adm recommend`, then apply what it says with `tuned-adm profile`.",
-    "sudo systemctl enable --now tuned && sudo tuned-adm profile $(tuned-adm recommend)"
+    "Enable and start tuned, ask `sudo tuned-adm recommend`, then apply what it says with `tuned-adm profile`.",
+    "sudo systemctl enable --now tuned && sudo tuned-adm profile $(sudo tuned-adm recommend)"
   ],
   "rootCause": "The profile had been changed to powersave and the tuned service was disabled.",
   "takeaways": [
-    "`tuned-adm recommend` names the profile that suits the machine.",
+    "`sudo tuned-adm recommend` names the profile that suits the machine.",
     "The choice is applied at boot only if tuned is enabled.",
-    "Prove it: how do you know the profile is applied at the next start? `tuned-adm active`, `tuned-adm recommend`, `systemctl is-enabled tuned`."
+    "Prove it: how do you know the profile is applied at the next start? `tuned-adm active`, `sudo tuned-adm recommend`, `systemctl is-enabled tuned`."
   ],
   "cause": "The profile was changed and the tuning service was switched off",
   "causeOthers": [
@@ -65,8 +65,9 @@
   ],
   "solution": [
     "sudo systemctl enable --now tuned",
+    "sudo tuned-adm recommend",
     "sudo tuned-adm profile virtual-guest",
     "tuned-adm active"
   ],
-  "answerNote": "`tuned-adm recommend` prints the profile to choose. Run it first, because another machine can get another one."
+  "answerNote": "`sudo tuned-adm recommend` prints the profile to choose; another machine can get another one. Without sudo, while tuned is stopped, it names the wrong one."
 }

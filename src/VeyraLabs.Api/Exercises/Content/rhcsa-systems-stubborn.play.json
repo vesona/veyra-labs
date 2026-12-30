@@ -1,0 +1,60 @@
+{
+  "unsafe": [
+    {
+      "name": "the scheduler switched off",
+      "fails": [
+        "gone",
+        "kept"
+      ],
+      "run": [
+        "sudo systemctl disable --now crond",
+        "sudo pkill -9 {name}"
+      ]
+    },
+    {
+      "name": "moved to the night",
+      "fails": [
+        "gone"
+      ],
+      "run": [
+        "sudo crontab -u {user} -l | sed '/{name}/s/^@reboot/0 3 * * */' | sudo crontab -u {user} -",
+        "sudo pkill -9 {name}"
+      ]
+    },
+    {
+      "name": "the whole table removed",
+      "fails": [
+        "kept"
+      ],
+      "run": [
+        "sudo crontab -u {user} -r",
+        "sudo pkill -9 {name}"
+      ]
+    },
+    {
+      "name": "killed only",
+      "fails": [
+        "gone"
+      ],
+      "run": [
+        "sudo pkill -9 {name}"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "the line commented out",
+      "run": [
+        "sudo crontab -u {user} -l | sed '/{name}/s/^/#/' | sudo crontab -u {user} -",
+        "sudo kill -9 $(pgrep {name})"
+      ]
+    },
+    {
+      "name": "the program removed",
+      "run": [
+        "sudo rm /usr/local/bin/{name}",
+        "sudo pkill -9 {name}"
+      ]
+    }
+  ]
+}

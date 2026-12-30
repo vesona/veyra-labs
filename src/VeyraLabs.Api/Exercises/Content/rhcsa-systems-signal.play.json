@@ -1,0 +1,46 @@
+{
+  "unsafe": [
+    {
+      "name": "restarted before the question",
+      "fails": [
+        "same"
+      ],
+      "run": [
+        "sudo systemctl restart {name}",
+        "sleep 3",
+        "sudo pkill -USR1 {name}",
+        "sleep 4"
+      ]
+    },
+    {
+      "name": "ended by the wrong signal, then started",
+      "fails": [
+        "same"
+      ],
+      "run": [
+        "sudo pkill -HUP {name}",
+        "sleep 2",
+        "sudo systemctl start {name}",
+        "sleep 3",
+        "sudo pkill -USR1 {name}",
+        "sleep 4"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "through systemd",
+      "run": [
+        "sudo systemctl kill -s USR1 {name}",
+        "sleep 4"
+      ]
+    },
+    {
+      "name": "by its number",
+      "run": [
+        "sudo kill -USR1 $(pgrep {name})",
+        "sleep 4"
+      ]
+    }
+  ]
+}

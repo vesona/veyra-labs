@@ -1,0 +1,45 @@
+{
+  "unsafe": [
+    {
+      "name": "the errors of every program",
+      "fails": [
+        "only"
+      ],
+      "run": [
+        "sudo journalctl -p err | sudo tee /root/errors.txt"
+      ]
+    },
+    {
+      "name": "everything the job wrote",
+      "fails": [
+        "only"
+      ],
+      "run": [
+        "sudo journalctl -u {name} | sudo tee /root/errors.txt"
+      ]
+    },
+    {
+      "name": "the number alone",
+      "fails": [
+        "found"
+      ],
+      "run": [
+        "echo {code} | sudo tee /root/errors.txt"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "by the name of the program",
+      "run": [
+        "sudo journalctl -t {name} -p 3 -o cat | sudo tee /root/errors.txt"
+      ]
+    },
+    {
+      "name": "from the text file",
+      "run": [
+        "sudo grep {name} /var/log/messages | grep error | sudo tee /root/errors.txt"
+      ]
+    }
+  ]
+}

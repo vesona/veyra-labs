@@ -33,7 +33,7 @@
     {
       "id": "limit",
       "type": "rhcsa_docs_journal_size",
-      "label": "The journal on disk is limited to {mib} MiB", "ifNotMet": "`systemd-analyze cat-config systemd/journald.conf` shows every line that is read. The setting goes under [Journal], in a file ending in .conf.",
+      "label": "The journal on disk is limited to {mib} MiB", "ifNotMet": "`sudo journalctl -b -u systemd-journald | grep max` shows the limit in use. The setting goes under [Journal], in a file ending in .conf.",
       "args": {
         "mib": "{mib}"
       }
@@ -51,8 +51,8 @@
   ],
   "rootCause": "Nothing was broken: the job was to find the exact words on the machine and use them.",
   "takeaways": [
-    "In systemd settings, M means 1024 times 1024 bytes.",
-    "Prove it: how do you know the setting is read? `systemd-analyze cat-config systemd/journald.conf` shows every file and line in order."
+    "In `journald.conf`, M means 1024 times 1024 bytes.",
+    "Prove it: how do you know the setting works? The last line of `sudo journalctl -b -u systemd-journald | grep max` names the limit in use."
   ],
   "cause": "Look it up: a limit for the journal",
   "solution": [

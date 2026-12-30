@@ -28,6 +28,15 @@
       "fails": [
         "only"
       ]
+    },
+    {
+      "name": "the line before the error",
+      "fails": [
+        "only"
+      ],
+      "run": [
+        "sudo journalctl -b -1 -u {name} | head -2 | sudo tee /root/{file}"
+      ]
     }
   ],
   "fix": [

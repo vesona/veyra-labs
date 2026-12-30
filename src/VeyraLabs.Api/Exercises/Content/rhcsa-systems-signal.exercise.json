@@ -29,7 +29,7 @@
       "op": "rhcsa_system_program",
       "args": {
         "name": "{name}",
-        "kind": "signal"
+        "kind": "signal", "notes": "yes"
       }
     }
   ],
@@ -51,6 +51,16 @@
         "unit": "{name}.service"
       },
       "collateral": true
+    },
+    {
+      "id": "same",
+      "type": "rhcsa_system_not_restarted",
+      "label": "{name} was not restarted",
+      "ifNotMet": "The program was started again, which the ticket rules out. A new process does not carry on where the old one was. Start the task again to have another go.",
+      "args": {
+        "name": "{name}"
+      },
+      "collateral": true
     }
   ],
   "learningObjectives": [
@@ -61,12 +71,12 @@
     "A running program can be told things without restarting it.",
     "`cat /usr/local/bin/{name}` says which signal it waits for. `pgrep` or `systemctl status` finds its process.",
     "It wants SIGUSR1. kill and `pkill` can send any signal, not only the one that ends a process.",
-    "sudo pkill -USR1 -f /usr/local/bin/{name}"
+    "sudo pkill -USR1 {name}"
   ],
   "rootCause": "The program writes its report only when it receives SIGUSR1.",
   "takeaways": [
     "kill sends a signal, and not every signal ends a process.",
-    "`pkill -f` matches the whole command line, which helps with scripts.",
+    "`pkill NAME` finds a script by its name. `-f` searches whole command lines, so it also hits an editor that has the script open.",
     "Prove it: how do you know the report is new and the service never stopped? `ls -l` the report, and `systemctl status` for the time it started."
   ],
   "cause": "The report is written only when the program receives a certain signal",
@@ -77,7 +87,7 @@
   ],
   "solution": [
     "cat /usr/local/bin/{name}",
-    "sudo pkill -USR1 -f /usr/local/bin/{name}",
-    "sudo cat /var/lib/{name}/report.txt"
+    "sudo pkill -USR1 {name}",
+    "sleep 2; sudo cat /var/lib/{name}/report.txt"
   ]
 }

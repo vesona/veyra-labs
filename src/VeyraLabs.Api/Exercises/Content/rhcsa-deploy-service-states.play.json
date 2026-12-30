@@ -22,6 +22,17 @@
         "sudo systemctl disable --now {old}",
         "sudo systemctl disable --now {risky}"
       ]
+    },
+    {
+      "name": "blocked until the restart only",
+      "fails": [
+        "risky"
+      ],
+      "run": [
+        "sudo systemctl enable --now {keep}",
+        "sudo systemctl disable --now {old}",
+        "sudo systemctl mask --runtime {risky}"
+      ]
     }
   ],
   "fix": [

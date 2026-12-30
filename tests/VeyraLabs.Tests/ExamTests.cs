@@ -44,7 +44,7 @@ public sealed class ExamTests(AppFactory factory) : IClassFixture<AppFactory>
     [Fact]
     public void Every_task_names_lessons_to_read_again_when_it_is_missed()
     {
-        var tasks = new ExerciseLibrary().BuiltIn.Where(e => e is { Exam: not null, ComingSoon: false }).SelectMany(e => e.Exam!.Tasks.Select(t => (Name: $"{e.Id} {t.Id}", t.Lessons)));
+        var tasks = new ExerciseLibrary().BuiltIn.Where(e => e.Exam is not null).SelectMany(e => e.Exam!.Tasks.Select(t => (Name: $"{e.Id} {t.Id}", t.Lessons)));
         var without = tasks.Where(t => t.Lessons.Length == 0 || t.Lessons.Any(l => LessonLibrary.Find(l) is null)).Select(t => t.Name).ToArray();
         Assert.True(without.Length == 0, "no lesson, or one that does not exist: " + string.Join(", ", without));
     }

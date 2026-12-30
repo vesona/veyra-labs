@@ -68,37 +68,43 @@ export function useUnread(messages: Message[]) {
   return { of, all: [...new Set(messages.map((m) => m.from))].reduce((sum, who) => sum + of(who), 0) }
 }
 
-const PARTNER = 'Lab partner'
-
 /**
- * The list of conversations, newest first, and the one that is open. The lab partner is always there to ask, marked as
- * the AI helper so that nobody takes it for a person in the story.
+ * The lab partner's app on the phone, marked as the AI helper so that nobody takes it for a person in the story. The
+ * computers have it as an app of their own too (screens/os/Shell.tsx). The chat loads when first looked at.
  */
-export function Inbox({ messages, from, shown = true, attemptId = null }: { messages: Message[]; from?: string; shown?: boolean; attemptId?: string | null }) {
+export function PartnerScreen({ attemptId = null, shown }: { attemptId?: string | null; shown: boolean }) {
+  const [opened, setOpened] = useState(shown)
+  if (shown && !opened) setOpened(true)
+  return (
+    <div data-own-keys className="flex min-h-0 grow flex-col gap-2">
+      <PhoneBar title="Lab partner" note="AI helper" />
+      <div className="phone-chat">
+        {opened && (
+          <Suspense fallback={<p className="p-3 text-muted">Loading…</p>}>
+            <PartnerChat attemptId={attemptId} lessonId={null} page="main" open={shown} explain={null} picked="" onExplained={() => {}} onExplainPicked={() => {}} />
+          </Suspense>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** The list of conversations with the people of the job, newest first, and the one that is open. */
+export function Inbox({ messages, from, shown = true }: { messages: Message[]; from?: string; shown?: boolean }) {
   const [who, setWho] = useState(from)
   useEffect(() => { if (from) setWho(from) }, [from])
   const unread = useUnread(messages)
   const count = messages.filter((m) => m.from === who && !m.mine).length
-  useEffect(() => { if (shown && who && who !== PARTNER) mark(who, count) }, [shown, who, count])
+  useEffect(() => { if (shown && who) mark(who, count) }, [shown, who, count])
   const list = () => setWho(undefined)
-  if (who === PARTNER) return (
-    <div data-own-keys className="flex min-h-0 grow flex-col gap-2">
-      <PhoneBar title={PARTNER} note="AI helper" back={{ to: 'messages', go: list }} />
-      <div className="phone-chat">
-        <Suspense fallback={<p className="p-3 text-muted">Loading…</p>}>
-          <PartnerChat attemptId={attemptId} lessonId={null} page="main" open={shown} explain={null} picked="" onExplained={() => {}} onExplainPicked={() => {}} />
-        </Suspense>
-      </div>
-    </div>
-  )
   if (who) return <Thread who={who} lines={messages.filter((m) => m.from === who)} back={list} />
   // Newest conversation first.
   const threads = [...new Set([...messages].reverse().map((m) => m.from))]
-  const row = (name: string, preview: string, note?: string, fresh = 0) => (
+  const row = (name: string, preview: string, fresh: number) => (
     <li key={name}><button type="button" onClick={() => setWho(name)} className="phone-row">
       <span aria-hidden className="phone-face">{name[0].toUpperCase()}</span>
       <span className="min-w-0 grow">
-        <strong className="block">{name}{note && <span className="ml-1.5 text-xs font-normal text-muted">{note}</span>}</strong>
+        <strong className="block">{name}</strong>
         <span className="line-clamp-2 text-muted">{preview}</span>
       </span>
       {fresh > 0 && <span className="shrink-0 rounded-full bg-accent px-1.5 text-xs whitespace-nowrap text-on-accent">{fresh} new</span>}
@@ -111,9 +117,8 @@ export function Inbox({ messages, from, shown = true, attemptId = null }: { mess
       <ul className="phone-list">
         {threads.map((t) => {
           const last = messages.findLast((m) => m.from === t)!
-          return row(t, `${last.mine ? 'You: ' : ''}${last.text}`, undefined, unread.of(t))
+          return row(t, `${last.mine ? 'You: ' : ''}${last.text}`, unread.of(t))
         })}
-        {row(PARTNER, 'Ask about the job. Not one of the people here.', 'AI helper')}
       </ul>
       {threads.length === 0 && <p className="text-muted">No messages from anyone yet.</p>}
     </>

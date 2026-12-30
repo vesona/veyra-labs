@@ -1,8 +1,8 @@
 /* The work phone: a tall square-edged slab of night-blue glass in a steel frame, made for a building of blocks.
-   In a low window it gets shorter but not narrower, so that the names of its apps keep their room. */
+   In a low window it gets shorter but not narrower, so that the names of its apps keep their room. Seven need 21rem. */
 .phone {
   position: absolute; right: 2.25rem; bottom: 1.25rem; z-index: 15;
-  height: min(40rem, calc(100% - 2.5rem)); aspect-ratio: 9 / 19; min-width: min(19rem, 100% - 2rem);
+  width: min(21rem, calc(100% - 2rem)); height: min(40rem, calc(100% - 2.5rem));
   padding: 2px; border-radius: 14px;
   background: linear-gradient(150deg, #d6e4fb, #5a6b8a 25%, #2b364b 65%, #8fa3c4);
   /* The two hard shadows are the thickness of the glass. */
@@ -44,6 +44,7 @@
 .phone-actions > button > kbd:last-child { margin-left: 0; }
 .phone-list { display: flex; flex: none; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; }
 .phone-list > li + li { border-top: 1px solid var(--line); }
+.phone-list:empty { display: none; }
 .phone-row { display: flex; width: 100%; align-items: center; gap: 0.625rem; padding: 0.625rem; cursor: pointer; text-align: left; }
 .phone-row:hover { background: rgb(255 255 255 / 0.06); }
 .phone-face { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--line); border-radius: 6px; font-weight: 600; color: var(--accent); }
@@ -68,7 +69,9 @@
 .phone-primary { border-color: rgb(239 184 95 / 0.65); background: rgb(239 184 95 / 0.16); font-weight: 600; }
 .phone-card { border-radius: 3px; border-left: 2px solid var(--accent); background: rgb(255 255 255 / 0.06); padding: 0.5rem 0.75rem; }
 .phone input[type='range'] { accent-color: var(--accent); }
-.phone-dock { background: #0b111d; border-top: 1px solid var(--line); }
+.phone-dock { background: #0b111d; border-top: 1px solid var(--line); container-type: inline-size; }
+/* On a small phone the pictures stand alone; the names stay for screen readers and on hover. */
+@container (max-width: 16rem) { .phone-tab-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .phone [tabindex='-1']:focus-visible { outline: none; }
 
 /* With something to answer for, the lamps' amber comes into the frame. */

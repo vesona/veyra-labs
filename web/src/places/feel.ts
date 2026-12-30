@@ -107,9 +107,9 @@ export const BACK = '.phone-up [data-page][aria-hidden=false] [data-steps-back]'
  */
 export function roomKeys(handler: (e: KeyboardEvent) => void, capture = false) {
   const press = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && document.querySelector(BACK)) return
-    if (!elsewhere(e.target)) handler(e)
-    else if (e.key === 'Escape') (e.target as HTMLElement).blur()
+    if (elsewhere(e.target)) {
+      if (e.key === 'Escape') (e.target as HTMLElement).blur()
+    } else if (e.key !== 'Escape' || !document.querySelector(BACK)) handler(e)
   }
   window.addEventListener('keydown', press, capture)
   return () => window.removeEventListener('keydown', press, capture)

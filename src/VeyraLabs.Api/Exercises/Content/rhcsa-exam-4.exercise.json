@@ -26,7 +26,7 @@
     "stray": ["8090", "9100", "7070"],
     "old": ["OLDSCANS", "LASTYEAR", "UNUSED"],
     "label": ["EAST", "WEST", "COAST"],
-    "size": ["5", "6", "7"],
+    "size|end": ["5|901", "6|1001", "7|1101"],
     "group": ["vgatlas", "vgcharts", "vgstore"],
     "volume": ["sheets", "tiles", "prints"],
     "more": ["200", "300", "400"],
@@ -253,7 +253,7 @@
         "lessons": ["rocky-rpm"],
         "solution": [
           "ls /srv/packages",
-          "sudo dnf install -y $(ls /srv/packages/*.rpm | grep -v zsh)"
+          "sudo dnf install -y /srv/packages/tcpdump*.rpm /srv/packages/lib*.rpm"
         ]
       },
       {
@@ -316,7 +316,7 @@
         "solution": [
           "lsblk -f /dev/vdc",
           "sudo parted -s /dev/vdc rm 2",
-          "sudo parted -s /dev/vdc mkpart new fat32 401MiB $((401+{size}00))MiB",
+          "sudo parted -s /dev/vdc mkpart new fat32 401MiB {end}MiB",
           "sudo udevadm settle",
           "sudo mkfs.vfat -n {label} /dev/vdc2",
           "sudo mkdir -p /srv/maps/new",

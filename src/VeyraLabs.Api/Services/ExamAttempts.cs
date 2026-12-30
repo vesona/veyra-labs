@@ -5,7 +5,7 @@ using VeyraLabs.Api.Learning;
 namespace VeyraLabs.Api.Services;
 
 /// <summary>One task as the page receives it. Its solution and result come only after the exam is handed in.</summary>
-public sealed record ExamTaskView(string Id, string Area, string Text, bool? Passed, string[] Failed, string[] Solution, ExamLesson[] Lessons);
+public sealed record ExamTaskView(string Id, string Area, string Text, bool? Passed, string[] Failed, string[] Solution, string AnswerNote, ExamLesson[] Lessons);
 
 /// <summary>A lesson to read again, with its title, because the page only knows the lessons of the chosen track.</summary>
 public sealed record ExamLesson(string Id, string Title);
@@ -39,9 +39,9 @@ public sealed partial class AttemptService
         var results = debrief?.Card.Checks.ToDictionary(c => c.Id);
         return new(exam.Minutes, attempt.StartedAt.AddMinutes(exam.Minutes), [.. exam.Tasks.Select(task =>
         {
-            if (results is null) return new ExamTaskView(task.Id, task.Area, task.Text, null, [], [], []);
+            if (results is null) return new ExamTaskView(task.Id, task.Area, task.Text, null, [], [], "", []);
             var failed = task.Checks.Where(c => !results[c].Passed).Select(c => results[c].Label).ToArray();
-            return new ExamTaskView(task.Id, task.Area, task.Text, failed.Length == 0, failed, task.Solution,
+            return new ExamTaskView(task.Id, task.Area, task.Text, failed.Length == 0, failed, task.Solution, task.AnswerNote,
                 [.. task.Lessons.Select(LessonLibrary.Find).OfType<Lesson>().Select(l => new ExamLesson(l.Id, l.Title))]);
         })]);
     }

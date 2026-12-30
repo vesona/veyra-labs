@@ -27,4 +27,7 @@ public sealed record ExamTask(string Id, string Area, string Text, string[] Chec
 {
     /// <summary>Lessons to read again if it was missed.</summary>
     public string[] Lessons { get; init; } = [];
+
+    /// <summary>A sentence or two below the commands, where they alone explain too little, such as at the boot menu.</summary>
+    public string AnswerNote { get; init; } = "";
 }

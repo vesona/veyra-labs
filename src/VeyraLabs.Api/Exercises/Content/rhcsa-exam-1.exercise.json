@@ -1228,7 +1228,8 @@
           "{consolepass}",
           "systemctl list-units --type=service --state=running > /root/{rescuelist}",
           "exit"
-        ]
+        ],
+        "answerNote": "At the boot menu, press e. On a real server you add `systemd.unit=rescue.target` to the end of the line that starts with linux, and press Ctrl+X. Here you type it on a line of its own, and `boot` starts the server. Rescue mode then asks for the root password."
       },
       {
         "id": "grep",

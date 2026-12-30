@@ -1125,7 +1125,8 @@
           "echo 'student ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/student",
           "chmod 0440 /etc/sudoers.d/student",
           "exit"
-        ]
+        ],
+        "answerNote": "At the boot menu, press e. On a real server you add `init=/bin/bash` to the end of the line that starts with linux, and press Ctrl+X. Here you type it on a line of its own, and `boot` starts the server. `passwd` asks for the new password twice, and `su -` asks for it once."
       },
       {
         "id": "grow",

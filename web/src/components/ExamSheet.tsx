@@ -6,7 +6,7 @@ import { useRemembered } from '../lib/remember'
 import { TOPICS, topicName } from '../lib/rhcsa'
 import ConfirmButton from './ConfirmButton'
 import { Fold } from './disclosure'
-import { Alert, Button, cn } from './ui'
+import { Alert, Button, KeepOptions, cn } from './ui'
 
 /** The worksheet of a timed mock exam: the clock and the tasks while it runs, then what passed. */
 export default function ExamSheet({ attempt, busy, failure, handIn, again }:
@@ -127,6 +127,7 @@ function Results({ tasks }: { tasks: ExamTask[] }) {
               )}
               <Fold id={`exam.solution.${task.id}`} title="One way to do it" titleClassName="text-sm">
                 <pre className="overflow-x-auto bg-sunk p-2 font-mono text-sm whitespace-pre-wrap">{task.solution.join('\n')}</pre>
+                {task.answerNote && <p className="mt-2 text-sm"><KeepOptions text={task.answerNote} /></p>}
               </Fold>
             </div>
           </li>

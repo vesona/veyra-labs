@@ -316,7 +316,7 @@ public sealed partial class ExerciseLibrary
             LearningObjectives = def.LearningObjectives.Select(Fill).ToArray(),
             Exam = def.Exam is not { } paper ? null : paper with
             {
-                Tasks = [.. paper.Tasks.Select(t => t with { Text = Fill(t.Text), Solution = [.. t.Solution.Select(Fill)] })],
+                Tasks = [.. paper.Tasks.Select(t => t with { Text = Fill(t.Text), Solution = [.. t.Solution.Select(Fill)], AnswerNote = Fill(t.AnswerNote) })],
             },
             Hints = def.Hints.Select(Fill).ToArray(),
             Solution = def.Solution.Select(Fill).ToArray(),

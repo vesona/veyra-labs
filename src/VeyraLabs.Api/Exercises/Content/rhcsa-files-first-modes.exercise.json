@@ -114,16 +114,16 @@
     "Set an owner, a group and a mode"
   ],
   "hints": [
-    "`ls -l` prints three letters each for the owner, the group and others. A dash means not allowed.",
+    "After the first character, `ls -l` prints three letters each for the owner, the group and others. A dash there means not allowed.",
     "`chown` changes the owner, and the group too. `chmod` changes the permissions.",
     "Each set is one number: r is 4, w is 2, x is 1. Add them up for the owner, the group and others. rwx--x--- is 710.",
     "sudo chown {user}:{team} /srv/{team}/{plan} /srv/{team}/{tool}; sudo chmod {planmode} /srv/{team}/{plan}; sudo chmod {toolmode} /srv/{team}/{tool}; ls -l /srv/{team}"
   ],
   "rootCause": "Both files belonged to root and could be read and changed by everyone.",
   "takeaways": [
-    "`chown` USER:GROUP FILE sets both at once.",
+    "`chown USER:GROUP FILE` sets both at once.",
     "`chmod` takes numbers, such as 640, or letters, such as `u=rw,g=r,o=`.",
-    "Prove it: how do you know who can read a file? `ls -l` shows the rule. `sudo -u USER` `cat FILE` tries it as that user."
+    "Prove it: how do you know who can read a file? `ls -l` shows the rule. `sudo -u USER cat FILE` tries it as that user."
   ],
   "cause": "Files open to everyone",
   "solution": [

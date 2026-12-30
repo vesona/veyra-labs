@@ -1,0 +1,46 @@
+{
+  "fix": [
+    {
+      "name": "in the comment of the account, which PAM reads",
+      "run": [
+        "sudo usermod -c 'umask=077' {who}"
+      ]
+    },
+    {
+      "name": "typed as the user",
+      "run": [
+        "sudo su - {who} -c \"echo 'umask 077' >> .bashrc\""
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "only in the file that a login reads",
+      "fails": [
+        "plain"
+      ],
+      "run": [
+        "echo 'umask 077' | sudo tee -a /home/{who}/.bash_profile"
+      ]
+    },
+    {
+      "name": "for everybody",
+      "fails": [
+        "others"
+      ],
+      "run": [
+        "sudo sed -i 's/^UMASK.*/UMASK 077/' /etc/login.defs"
+      ]
+    },
+    {
+      "name": "only typed",
+      "fails": [
+        "farah",
+        "plain"
+      ],
+      "run": [
+        "sudo su - {who} -c 'umask 077'"
+      ]
+    }
+  ]
+}

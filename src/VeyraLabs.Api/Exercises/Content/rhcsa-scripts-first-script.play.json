@@ -1,0 +1,54 @@
+{
+  "fix": [
+    {
+      "name": "written at home, then put in place",
+      "run": [
+        "printf '%s\\n' '#!/bin/bash' 'echo \"{word}, $1\"' > {script}",
+        "sudo install -m 755 {script} /usr/local/bin/{script}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "no first line",
+      "fails": [
+        "first"
+      ],
+      "run": [
+        "echo 'echo \"{word}, $1\"' | sudo tee /usr/local/bin/{script}",
+        "sudo chmod 755 /usr/local/bin/{script}"
+      ]
+    },
+    {
+      "name": "a slip in the first line",
+      "fails": [
+        "first"
+      ],
+      "run": [
+        "printf '%s\\n' '#!bin/bash' 'echo \"{word}, $1\"' | sudo tee /usr/local/bin/{script}",
+        "sudo chmod 755 /usr/local/bin/{script}"
+      ]
+    },
+    {
+      "name": "only root may run it",
+      "fails": [
+        "student",
+        "team"
+      ],
+      "run": [
+        "printf '%s\\n' '#!/bin/bash' 'echo \"{word}, $1\"' | sudo tee /usr/local/bin/{script}",
+        "sudo chmod 744 /usr/local/bin/{script}"
+      ]
+    },
+    {
+      "name": "the word written in",
+      "fails": [
+        "team"
+      ],
+      "run": [
+        "printf '%s\\n' '#!/bin/bash' 'echo \"{word}, student\"' | sudo tee /usr/local/bin/{script}",
+        "sudo chmod 755 /usr/local/bin/{script}"
+      ]
+    }
+  ]
+}

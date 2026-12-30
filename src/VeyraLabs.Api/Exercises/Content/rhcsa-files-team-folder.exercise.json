@@ -30,7 +30,7 @@
     {
       "id": "folder",
       "type": "rhcsa_tools_team_folder",
-      "label": "/srv/editors has the right owner, group and permissions", "ifNotMet": "`ls -ld /srv/editors` shows owner, group and mode. The group needs all three rights, others none, and two special bits show as s and t."
+      "label": "/srv/editors has the right owner, group and permissions", "ifNotMet": "`ls -ld /srv/editors` shows owner, group and mode. The group needs all three rights, others none, and two special bits show as s and T. The T is a capital because others have no x."
     },
     {
       "id": "works",
@@ -49,14 +49,14 @@
   ],
   "hints": [
     "Ordinary rwx bits say who gets in. Two special bits handle the group of new files and who may delete.",
-    "setgid on a folder gives new files its group. The sticky bit lets only the owner of a file delete it.",
+    "setgid on a folder gives new files its group. The sticky bit lets only the owner of a file, or of the folder, delete it.",
     "In a four-digit mode the first digit is 2 for setgid and 1 for sticky; add them.",
     "sudo groupadd editors ; sudo usermod -aG editors amira ; sudo usermod -aG editors bogdan ; sudo mkdir /srv/editors ; sudo chgrp editors /srv/editors ; sudo chmod 3770 /srv/editors"
   ],
-  "rootCause": "A shared folder needs group write, setgid for the group of new files, nothing for others, and the sticky bit.",
+  "rootCause": "This folder needed group write, setgid for the group of new files, nothing for others, and the sticky bit.",
   "takeaways": [
     "`usermod -aG` adds a group; without `-a` it replaces them all.",
-    "Test as the users themselves with `su - NAME`.",
+    "Test as the users themselves with `sudo su - NAME`.",
     "Prove it: how do you know the folder behaves for the people who use it? `ls -ld /srv/editors`, then create and delete files as each member and try as someone else."
   ],
   "cause": "The shared folder needed setgid and the sticky bit",

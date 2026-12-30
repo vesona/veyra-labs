@@ -1,0 +1,86 @@
+{
+  "fix": [
+    {
+      "name": "the script open to all, the password file to the group",
+      "run": [
+        "sudo chmod 755 /opt/reports /opt/reports/collect.sh",
+        "sudo chgrp reporter /etc/reports/db.conf /var/lib/reports",
+        "sudo chmod 640 /etc/reports/db.conf",
+        "sudo chmod 775 /var/lib/reports"
+      ]
+    },
+    {
+      "name": "only the report itself given away",
+      "run": [
+        "sudo chgrp reporter /opt/reports /opt/reports/collect.sh /etc/reports/db.conf",
+        "sudo chmod 750 /opt/reports /opt/reports/collect.sh",
+        "sudo chmod 440 /etc/reports/db.conf",
+        "sudo touch /var/lib/reports/latest.txt",
+        "sudo chown reporter /var/lib/reports/latest.txt"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "tried once as root, so the report is root's",
+      "fails": [
+        "runs"
+      ],
+      "run": [
+        "sudo bash /opt/reports/collect.sh",
+        "sudo chgrp reporter /opt/reports /opt/reports/collect.sh /etc/reports/db.conf",
+        "sudo chmod 750 /opt/reports /opt/reports/collect.sh",
+        "sudo chmod 640 /etc/reports/db.conf",
+        "sudo chown reporter /var/lib/reports"
+      ]
+    },
+    {
+      "name": "the password file given to reporter",
+      "fails": [
+        "safe"
+      ],
+      "run": [
+        "sudo chmod 755 /opt/reports /opt/reports/collect.sh",
+        "sudo chown reporter /etc/reports/db.conf /var/lib/reports"
+      ]
+    },
+    {
+      "name": "reporter in the group of root",
+      "fails": [
+        "safe"
+      ],
+      "run": [
+        "sudo chmod 755 /opt/reports /opt/reports/collect.sh",
+        "sudo usermod -aG root reporter",
+        "sudo chmod 640 /etc/reports/db.conf",
+        "sudo chown reporter /var/lib/reports"
+      ]
+    },
+    {
+      "name": "the group may change the password file",
+      "fails": [
+        "safe"
+      ],
+      "run": [
+        "sudo chgrp reporter /opt/reports /opt/reports/collect.sh /etc/reports/db.conf",
+        "sudo chmod 750 /opt/reports /opt/reports/collect.sh",
+        "sudo chmod 640 /etc/reports/db.conf",
+        "sudo chown reporter /var/lib/reports",
+        "sudo chmod 660 /etc/reports/db.conf"
+      ]
+    },
+    {
+      "name": "everyone may read the password file",
+      "fails": [
+        "safe"
+      ],
+      "run": [
+        "sudo chgrp reporter /opt/reports /opt/reports/collect.sh /etc/reports/db.conf",
+        "sudo chmod 750 /opt/reports /opt/reports/collect.sh",
+        "sudo chmod 640 /etc/reports/db.conf",
+        "sudo chown reporter /var/lib/reports",
+        "sudo chmod 644 /etc/reports/db.conf"
+      ]
+    }
+  ]
+}

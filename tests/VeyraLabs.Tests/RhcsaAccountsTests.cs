@@ -64,7 +64,7 @@ public sealed class RhcsaAccountsTests
         { "rhcsa-users-password-aging", ["sudo passwd -n 2 -x {max} -w 10 -i 5 kenji"] },
         { "rhcsa-users-sudo-group", ["sudo -i", "groupadd sysops", "gpasswd -a rafael sysops", "echo '%sysops ALL = (ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-ops", "chmod 440 /etc/sudoers.d/90-ops"] },
         { "rhcsa-users-sudo-commands", ["sudo -i", "echo 'Cmnd_Alias HELP = /usr/sbin/useradd, /usr/bin/passwd' > /etc/sudoers.d/help", "echo 'theo ALL=NOPASSWD: HELP' >> /etc/sudoers.d/help", "chmod 0440 /etc/sudoers.d/help"] },
-        { "rhcsa-users-private-files", ["sudo su - farah -c \"echo 'umask u=rwx,g=,o=' >> ~/.bash_profile\""] },
+        { "rhcsa-users-private-files", ["sudo su - farah -c \"echo 'umask u=rwx,g=,o=' >> ~/.bashrc\""] },
         { "rhcsa-users-shared-umask", ["sudo sed -i 's/^UMASK.*/UMASK 027/' /etc/login.defs"] },
         { "rhcsa-users-cannot-log-in", ["sudo passwd -u gabriel", "sudo usermod -e '' -s /bin/sh gabriel"] },
         { "rhcsa-users-leavers", ["sudo chage -E 0 julia", "sudo userdel --remove marco"] },

@@ -1,0 +1,45 @@
+{
+  "fix": [
+    {
+      "name": "the double square brackets",
+      "run": [
+        "printf '%s\\n' '#!/bin/bash' '[[ $# -eq 0 ]] && { echo \"usage: pathinfo PATH\" >&2; exit 2; }' 'word=missing' '[[ -e $1 ]] && word=file' '[[ -d $1 ]] && word=directory' 'echo $word' | sudo tee /usr/local/bin/pathinfo",
+        "sudo chmod 755 /usr/local/bin/pathinfo"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "no quotes",
+      "fails": [
+        "types"
+      ],
+      "run": [
+        "printf '%s\\n' '#!/bin/bash' 'if [ $# -eq 0 ]; then echo \"usage: pathinfo PATH\" >&2; exit 2; fi' 'if [ -d $1 ]; then echo directory; elif [ -e $1 ]; then echo file; else echo missing; fi' | sudo tee /usr/local/bin/pathinfo",
+        "sudo chmod 755 /usr/local/bin/pathinfo"
+      ]
+    },
+    {
+      "name": "only root may run it",
+      "fails": [
+        "types"
+      ],
+      "run": [
+        "printf '%s\\n' '#!/bin/bash' 'if [ $# -eq 0 ]; then echo \"usage: pathinfo PATH\" >&2; exit 2; fi' 'if [ -d \"$1\" ]; then echo directory; elif [ -e \"$1\" ]; then echo file; else echo missing; fi' | sudo tee /usr/local/bin/pathinfo",
+        "sudo chmod 755 /usr/local/bin/pathinfo",
+        "sudo chmod 744 /usr/local/bin/pathinfo"
+      ]
+    },
+    {
+      "name": "a mistake in the writing",
+      "fails": [
+        "types",
+        "usage"
+      ],
+      "run": [
+        "printf '%s\\n' '#!/bin/bash' 'if [ $# -eq 0 ]; echo \"usage: pathinfo PATH\" >&2; exit 2; fi' 'if [ -d \"$1\" ]; then echo directory; elif [ -e \"$1\" ]; then echo file; else echo missing; fi' | sudo tee /usr/local/bin/pathinfo",
+        "sudo chmod 755 /usr/local/bin/pathinfo"
+      ]
+    }
+  ]
+}

@@ -14,7 +14,7 @@
   "skills": [
     "shell scripts"
   ],
-  "ticket": "A script is a file of commands that runs as one program. 1: create the file /usr/local/bin/{script}. Its first line says which program reads it: #!/bin/bash. 2: make it print \"{word}, \" and then the word it was given, so that \"{script} student\" prints \"{word}, student\". 3: make the file executable, which means it can be run as a program. /usr/local/bin belongs to the administrator, so changes there need sudo.",
+  "ticket": "A script is a file of commands that runs as one program. 1: create the file /usr/local/bin/{script}. Its first line says which program reads it: #!/bin/bash. 2: make it print \"{word}, \" and then the word it was given, so that \"{script} student\" prints \"{word}, student\". 3: make the file executable for every user, which means it can be run as a program. /usr/local/bin belongs to the administrator, so changes there need sudo.",
   "operations": [
     {
       "op": "rhcsa_server",
@@ -23,10 +23,19 @@
   ],
   "checks": [
     {
+      "id": "first",
+      "type": "rhcsa_first_shebang",
+      "label": "The first line of {script} names bash",
+      "ifNotMet": "`head -n 1 /usr/local/bin/{script}` shows the first line. Compare it with the ticket, one character at a time.",
+      "args": {
+        "path": "/usr/local/bin/{script}"
+      }
+    },
+    {
       "id": "student",
       "type": "rhcsa_first_script",
       "label": "{script} student prints \"{word}, student\"",
-      "ifNotMet": "Run {script} student yourself. command not found usually means the file is not executable: `ls -l` shows whether it has an x.",
+      "ifNotMet": "Run `{script} student` yourself. Permission denied means that you may not run or read the file: look at it with `ls -l`. command not found means that its name or its folder is wrong.",
       "args": {
         "path": "/usr/local/bin/{script}",
         "arg": "student",
@@ -52,8 +61,8 @@
   "hints": [
     "Inside a script, the first word typed after its name is called `$1`.",
     "echo prints text. A file in `/usr/local/bin` needs sudo to edit. `chmod` changes whether a file can be run.",
-    "Put two lines in the file: `#!/bin/bash` and then echo with \"{word}, $1\" in double quotes. Then `chmod +x` the file.",
-    "printf '#!/bin/bash\\necho \"{word}, $1\"\\n' | sudo tee /usr/local/bin/{script} ; sudo chmod +x /usr/local/bin/{script} ; {script} student"
+    "Put two lines in the file: `#!/bin/bash` and then echo with \"{word}, $1\" in double quotes. Then make it executable for everyone with `chmod 755`.",
+    "printf '%s\\n' '#!/bin/bash' 'echo \"{word}, $1\"' | sudo tee /usr/local/bin/{script} ; sudo chmod 755 /usr/local/bin/{script} ; {script} student"
   ],
   "rootCause": "Nothing was broken: a script is commands in a file that may be run.",
   "takeaways": [
@@ -62,8 +71,8 @@
     "Prove it: how do you know it runs as a command? `ls -l` shows an x in its permissions, and {script} with two different words shows both."
   ],
   "solution": [
-    "printf '#!/bin/bash\\necho \"{word}, $1\"\\n' | sudo tee /usr/local/bin/{script}",
-    "sudo chmod +x /usr/local/bin/{script}"
+    "printf '%s\\n' '#!/bin/bash' 'echo \"{word}, $1\"' | sudo tee /usr/local/bin/{script}",
+    "sudo chmod 755 /usr/local/bin/{script}"
   ],
   "cause": "A first script",
   "variables": {

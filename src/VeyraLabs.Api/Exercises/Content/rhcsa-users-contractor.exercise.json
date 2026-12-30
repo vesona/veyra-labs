@@ -44,10 +44,11 @@
     {
       "id": "account",
       "type": "rhcsa_accounts_account",
-      "label": "The account {who} exists",
-      "ifNotMet": "`getent passwd {who}` shows whether the account exists.",
+      "label": "The account {who} exists and has all it needs for a login",
+      "ifNotMet": "`getent passwd {who}` shows the account. It needs a login shell such as `/bin/bash`, and its home folder must be there.",
       "args": {
-        "name": "{who}"
+        "name": "{who}",
+        "shell": "login"
       }
     },
     {
@@ -74,7 +75,7 @@
       "id": "change",
       "type": "rhcsa_accounts_mustchange",
       "label": "{who} must change the password at the first login",
-      "ifNotMet": "`sudo chage -l {who}` should say the password must be changed. Setting a password afterwards undoes that, so check the order you did things in.",
+      "ifNotMet": "`sudo chage -l {who}` should say the password must be changed. Setting a password afterwards undoes that. So does trying the login as {who}: then do both steps again.",
       "args": {
         "user": "{who}"
       }
@@ -93,8 +94,9 @@
   "rootCause": "The account did not exist yet.",
   "takeaways": [
     "`chage -E` ends the account; `chage -d 0` only forces a new password.",
+    "Look at the stored date with `sudo chage -l {who}`. In a time zone east of UTC, `-E {date}` stores the day before, and `-E '{date} UTC'` stores the right one.",
     "Set the password before forcing the change.",
-    "Prove it: how do you know both rules are stored for good? `chage -l {who}`, and `getent shadow {who}`."
+    "Prove it: how do you know both rules are stored for good? `sudo chage -l {who}`, and `sudo getent shadow {who}`."
   ],
   "cause": "The account had never been created",
   "causeOthers": [

@@ -15,7 +15,7 @@
     "shell scripts",
     "conditions"
   ],
-  "ticket": "Write the script /usr/local/bin/pathinfo and make it executable. Given one path it prints exactly one word: directory, file or missing. Run with no argument, it prints \"usage: pathinfo PATH\" to standard error and exits with status 2.",
+  "ticket": "Write the script /usr/local/bin/pathinfo and make it executable for every user. Given one path it prints exactly one word: directory, file or missing. Run with no argument, it prints \"usage: pathinfo PATH\" to standard error and exits with status 2.",
   "operations": [
     {
       "op": "rhcsa_tools_plain"
@@ -25,7 +25,7 @@
     {
       "id": "types",
       "type": "rhcsa_tools_path_types",
-      "label": "It tells folders, files and missing paths apart", "ifNotMet": "Run it on a folder, on a file and on a path that does not exist. Also try a name with a space in it, and check your quotes."
+      "label": "It tells folders, files and missing paths apart", "ifNotMet": "Run it on a folder, on a file and on a path that does not exist. Also try a folder with a space in its name, and check your quotes. Every user must be able to run it: `ls -l` shows that."
     },
     {
       "id": "usage",
@@ -40,8 +40,8 @@
   "hints": [
     "A script gets its argument as `$1` and the number of arguments as `$#`.",
     "Use if, elif and else with `[ -d PATH ]` and `[ -e PATH ]`.",
-    "Check the number of arguments first: echo to >&2 and exit 2. Remember `chmod +x`.",
-    "if [ $# -eq 0 ]; then echo \"usage: pathinfo PATH\" >&2; exit 2; fi ; if [ -d \"$1\" ]; then echo directory; elif [ -e \"$1\" ]; then echo file; else echo missing; fi"
+    "Check the number of arguments first: echo to >&2 and exit 2. Remember `chmod 755`.",
+    "In the file, below #!/bin/bash: if [ $# -eq 0 ]; then echo \"usage: pathinfo PATH\" >&2; exit 2; fi ; if [ -d \"$1\" ]; then echo directory; elif [ -e \"$1\" ]; then echo file; else echo missing; fi"
   ],
   "rootCause": "The script had to test its argument and report wrong use with its own exit status.",
   "takeaways": [
@@ -56,7 +56,7 @@
     "Scripts cannot take arguments"
   ],
   "solution": [
-    "printf '#!/bin/bash\\nif [ $# -eq 0 ]; then echo \"usage: pathinfo PATH\" >&2; exit 2; fi\\nif [ -d \"$1\" ]; then echo directory; elif [ -e \"$1\" ]; then echo file; else echo missing; fi\\n' | sudo tee /usr/local/bin/pathinfo",
+    "printf '%s\\n' '#!/bin/bash' 'if [ $# -eq 0 ]; then echo \"usage: pathinfo PATH\" >&2; exit 2; fi' 'if [ -d \"$1\" ]; then echo directory; elif [ -e \"$1\" ]; then echo file; else echo missing; fi' | sudo tee /usr/local/bin/pathinfo",
     "sudo chmod 755 /usr/local/bin/pathinfo"
   ]
 }

@@ -16,7 +16,7 @@
     "umask",
     "user accounts"
   ],
-  "ticket": "The user {who} handles salary data. Every new file of theirs from now on should be readable and writable by them only, and new folders open to them only. This must still be true after they log in again and after a restart. Other users are not affected.",
+  "ticket": "The user {who} handles salary data. Every new file of theirs from now on, also one they copy here over ssh, should be readable and writable by them only, and new folders open to them only. This must still be true after they log in again and after a restart. Other users are not affected.",
   "operations": [
     {
       "op": "rhcsa_accounts_user",
@@ -38,6 +38,17 @@
       }
     },
     {
+      "id": "plain",
+      "type": "rhcsa_accounts_umask",
+      "label": "So do {who}'s commands and uploads over ssh",
+      "ifNotMet": "These start a shell that is no login shell: `sudo su {who} -c 'bash -ic umask'` shows what it gets. `man bash` says under INVOCATION which file each kind of shell reads.",
+      "args": {
+        "user": "{who}",
+        "value": "0077",
+        "shell": "plain"
+      }
+    },
+    {
       "id": "others",
       "type": "rhcsa_accounts_umask",
       "label": "Other users keep the usual umask",
@@ -55,14 +66,14 @@
   "hints": [
     "The default permissions of new files come from a setting of the shell, not from each file.",
     "Look at the `umask` command. Running it only changes the current session.",
-    "Put the `umask` line in a file that {who}'s login shell reads, in `/home/{who}`.",
-    "Add umask 077 to /home/{who}/.bashrc (or .bash_profile)."
+    "Put the `umask` line in a file in `/home/{who}` that every new shell of {who} reads, not only a login shell.",
+    "Add umask 077 to the end of /home/{who}/.bashrc."
   ],
   "rootCause": "New files followed the system default `umask` of 022, which lets everyone read them.",
   "takeaways": [
     "`umask` removes permissions from new files; 077 leaves only the owner.",
-    "A line in `~/.bashrc` or `~/.bash_profile` makes it last for one user.",
-    "Prove it: how do you know it lasts past this session? Start a new login with `su - {who}`, then `umask`, `touch` a file and `ls -l`."
+    "A line in `~/.bashrc` makes it last for one user. `~/.bash_profile` is not enough: an ssh command or an sftp upload does not read it.",
+    "Prove it: how do you know it lasts past this session? Start a new login with `sudo su - {who}`, then `umask`, `touch` a file and `ls -l`."
   ],
   "cause": "The umask was the system default",
   "causeOthers": [

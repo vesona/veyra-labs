@@ -18,6 +18,18 @@
       "run": [
         "sudo chown -R {user} /srv/{tree}"
       ]
+    },
+    {
+      "name": "a folder thrown away",
+      "fails": [
+        "old"
+      ],
+      "run": [
+        "sudo rm -r /srv/{tree}/drafts/2026",
+        "sudo chown -R {user}:{group} /srv/{tree}",
+        "sudo find /srv/{tree} -type d -exec chmod 750 {} +",
+        "sudo find /srv/{tree} -type f -exec chmod 640 {} +"
+      ]
     }
   ],
   "fix": [

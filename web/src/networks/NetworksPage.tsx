@@ -2,11 +2,11 @@
 import { useMemo, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import BackToProblems from '../components/BackToProblems'
-import { Page } from '../components/ui'
+import { Block, Page } from '../components/ui'
 import Computer from '../places/Computer'
 import { progressOf, reached } from '../places/progress'
+import { JobDesk, Machine, Sights } from '../terminal/JobDesk'
 import Request from '../terminal/Request'
-import '../terminal/desk.css'
 import { jobs, verdict, type Job } from './jobs'
 import Map, { opens } from './Map'
 import { cut, mend, type Node, type World } from './model'
@@ -69,37 +69,26 @@ function Desk({ job }: { job: Job }) {
 
   return (
     <Page wide title={job.title} subtitle={`${job.about} The network is simulated.`} back={<BackToProblems to="/operations/routers" name="Routers" />}>
-      <div className="grid items-start gap-x-8 gap-y-10 lg:grid-cols-[22rem_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-8">
+      <JobDesk request={<>
           <Request key={round} ticket={job.ticket(world)} hints={job.hints} lesson={job.lesson} port={port} how={how} after={job.after} check={check} again={again} tasks={tasks} />
-          <section aria-labelledby="given">
-            <h2 id="given" className="mb-3 font-serif text-lg font-semibold">What you were given</h2>
+          <Block title="What you were given">
             <dl className="net-sheet">{job.sheet(world).map(([name, value]) => <div key={name} className="contents"><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
-          </section>
-        </div>
-        <div className="flex min-w-0 flex-col gap-6">
-          <section aria-label="Map">
+          </Block>
+        </>}>
+          <Block title="The network">
             <Map world={world} at={at} open={(id) => setSession({ ...session, at: id, begun: undefined })} cut={toggle} />
             <p className="mt-2 text-sm text-muted">{world.trail ? 'The thick lines are the way that the last answered packet took, there and back.' : `Choose a device to open its window.${world.wires.some((l) => l.line) ? ' Cut a line to see what happens without it.' : ''}`}{down.length > 0 && <span className="font-semibold text-warn"> {down.map((l) => l.name).join(' and ')} {down.length > 1 ? 'are' : 'is'} cut.</span>}</p>
-          </section>
-          <section aria-label="Window">
-            <label className="mb-2 flex items-center gap-3 text-sm"><span className="shrink-0 font-semibold">Window of</span>
-              <span className="w-72 min-w-0"><select value={at} onChange={(e) => setSession({ ...session, at: e.target.value, begun: undefined })}>
+          </Block>
+          <Machine name={device.name} aside={
+            <label className="flex items-center gap-3 text-sm"><span className="shrink-0 font-semibold">Window of</span>
+              <span className="w-64 min-w-0"><select value={at} onChange={(e) => setSession({ ...session, at: e.target.value, begun: undefined })}>
                 {Object.entries(world.nodes).filter(([, n]) => opens(n)).map(([id, n]) => <option key={id} value={id}>{n.name}{n.kind === 'host' ? `, ${n.role}` : ', router'}</option>)}
               </select></span>
-            </label>
-            <div className="min-w-0 [&_.term]:h-[min(28rem,60vh)]">
+            </label>}>
               <Computer key={`${round} ${at}`} book={router ? 'networks-router' : 'networks-computer'} more={manualFor(session)} completes={completesFor(session)} prompt={prompt(session)} raw={session.begun !== undefined} lines={lines[at] ?? greeting(device)} send={send} />
-            </div>
-          </section>
-          <section aria-labelledby="seen">
-            <h2 id="seen" className="mb-3 font-serif text-lg font-semibold">What people see now</h2>
-            <dl className="job-sights sm:grid-cols-2">
-              {sights.map((s) => <div key={s.who}><dt>{s.who}</dt><dd className="font-serif"><span aria-hidden className={s.good ? 'text-good' : 'text-warn'}>{s.good ? '✓' : '✗'}</span> {s.shows}</dd></div>)}
-            </dl>
-          </section>
-        </div>
-      </div>
+          </Machine>
+          <Sights title="What people see now" list={sights} />
+      </JobDesk>
     </Page>
   )
 }

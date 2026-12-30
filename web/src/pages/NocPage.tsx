@@ -4,7 +4,7 @@ import NetworkMap from '../components/NetworkMap'
 import SectionTabs from '../components/SectionTabs'
 import ListAndSheet, { useWide } from '../components/ListAndSheet'
 import Sheet from '../components/Sheet'
-import { Button, Loading, Modal, Page, cn } from '../components/ui'
+import { Block, Button, Loading, Modal, Page, cn } from '../components/ui'
 import { dev } from '../lib/dev'
 import { CHECKS, type Check } from '../noc/checks'
 import { SITES, type SiteId } from '../noc/company'
@@ -35,7 +35,6 @@ function stored(): Shift | undefined {
 // Seeds being sent right now, so a redraw does not send one twice.
 const sending = new Set<number>()
 
-const heading = 'mb-2 border-b border-line pb-1 text-xs font-semibold tracking-wider text-muted uppercase'
 type Tool = 'switch' | 'server' | 'onsite' | 'update' | 'handover' | 'report'
 
 export default function NocPage() {
@@ -142,102 +141,105 @@ function Desk({ shift, setShift, again }: { shift: Shift; setShift: (next: Shift
   return (
     <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl outline-none px-5 pt-4 pb-16 sm:px-8">
       <SectionTabs set="Network" />
-      <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b-2 border-ink pb-3">
-        <h1 className="font-serif text-2xl font-semibold">Network operations</h1>
-        <span className="text-muted">Kestrel Freight</span>
-        <span className="ml-auto font-mono" aria-label="Time">{clock(shift.minute)}</span>
+      <header className="desk-bar">
+        <span className="desk-clock" aria-label="Time">{clock(shift.minute)}</span>
+        <h1 className="font-serif text-2xl leading-tight font-semibold">Network operations<span className="block font-sans text-sm font-normal text-muted">Kestrel Freight</span></h1>
+        <span className="ml-auto" />
         {over ? <>
           <Button variant="secondary" size="sm" onClick={() => setTool('report')}>Report</Button>
           <Button size="sm" onClick={again}>New shift</Button>
         </> : night ? <>
           <Button variant="secondary" size="sm" onClick={() => setTool('handover')}>Finish the night</Button>
-          {shift.minute > WINDOW && <p className="w-full text-right text-sm text-warn">The window closed at {clock(WINDOW)}. Leave things working, with the change either finished or undone.</p>}
+          {shift.minute > WINDOW && <p className="order-last w-full text-sm text-warn">The window closed at {clock(WINDOW)}. Leave things working, with the change either finished or undone.</p>}
         </> : <>
           <Button variant="secondary" size="sm" onClick={() => setShift(wait(shift))}>Wait</Button>
           <Button variant="secondary" size="sm" disabled={early} aria-describedby={early ? 'locked' : undefined} onClick={() => setTool('handover')}>Hand over the shift</Button>
-          {early && <p id="locked" className="w-full text-right text-sm text-muted">More can go wrong until {clock(EARLIEST)}, so you cannot hand over yet. Fix what is down, or press Wait.</p>}
+          {early && <p id="locked" className="order-last w-full text-sm text-muted">More can go wrong until {clock(EARLIEST)}, so you cannot hand over yet. Fix what is down, or press Wait.</p>}
         </>}
       </header>
 
-      <div className="grid grid-cols-1 items-start gap-x-8 gap-y-6 pt-4 md:grid-cols-2 lg:grid-cols-[17rem_minmax(0,1fr)_21rem]">
-        <section aria-label="Needs attention">
-          <h2 className={heading}>Needs attention</h2>
-          {night && <p className="mb-2 text-sm text-muted">{night.checked.at ? `From the checks at ${clock(night.checked.at)}.` : 'The checks have not been run tonight. All was well at the end of the day.'}{night.checked.at > 0 && night.changedAt > night.checked.at && ' Something has changed since.'}</p>}
-          {!red.length && (!night || night.checked.at > 0) && <p className="text-muted">Everything is working.</p>}
-          <ul>
+      <div className="grid grid-cols-1 items-start gap-6 pt-6 md:grid-cols-2 lg:grid-cols-[17rem_minmax(0,1fr)_20rem]">
+        <div className="flex flex-col gap-6">
+          <Block title="Needs attention" aside={red.length > 0 && <span className="text-sm font-semibold text-warn">{red.length}</span>} flush>
+          {night && <p className="px-4 pt-3 pb-2 text-sm text-muted">{night.checked.at ? `From the checks at ${clock(night.checked.at)}.` : 'The checks have not been run tonight. All was well at the end of the day.'}{night.checked.at > 0 && night.changedAt > night.checked.at && ' Something has changed since.'}</p>}
+          {!red.length && (!night || night.checked.at > 0) && <p className="px-4 py-3 text-good">✓ Everything is working.</p>}
+          <ul className="divide-y divide-line">
             {red.map((c) => (
               <li key={c.id}>
-                <button type="button" aria-pressed={chosen?.id === c.id} onClick={() => pick(c)} className="block w-full cursor-pointer border-b border-l-3 border-b-line border-l-transparent py-2 pl-3 text-left hover:bg-sunk aria-pressed:border-l-accent aria-pressed:bg-surface">
+                <button type="button" aria-pressed={chosen?.id === c.id} onClick={() => pick(c)} className="block w-full cursor-pointer border-l-3 border-l-transparent px-3.5 py-2.5 text-left hover:bg-sunk aria-pressed:border-l-accent aria-pressed:bg-sunk">
                   <span className="font-semibold"><span aria-hidden className={cn('mr-1.5', how[c.id] === 'slow' ? 'text-warn' : 'text-bad')}>{how[c.id] === 'slow' ? '◐' : '✕'}</span>{c.title}<span className="sr-only"> is {how[c.id]}</span></span>
                   <span className="block text-sm text-muted">{how[c.id] === 'slow' && 'Slow · '}{SITES[c.site].name} · since {clock(seen.since[c.id])} · {c.people} {c.people === 1 ? 'person' : 'people'}</span>
                 </button>
               </li>
             ))}
           </ul>
-          <h2 className={cn(heading, 'mt-6')}>Shift log</h2>
+          </Block>
+          <Block title="Shift log" flush>
           <ol tabIndex={0} aria-label="Shift log" className="flex max-h-72 flex-col-reverse overflow-y-auto text-sm" data-lenis-prevent>
-            {[...shift.log].reverse().map((e, i) => <li key={shift.log.length - i} className="border-b border-line py-1"><span className="mr-2 font-mono text-muted">{clock(e.at)}</span><span className="whitespace-pre-line">{e.text}</span></li>)}
+            {[...shift.log].reverse().map((e, i) => <li key={shift.log.length - i} className="grid grid-cols-[3rem_minmax(0,1fr)] border-t border-line px-4 py-2 last:border-t-0"><span className="font-mono text-muted">{clock(e.at)}</span><span className="whitespace-pre-line">{e.text}</span></li>)}
           </ol>
-        </section>
+          </Block>
+        </div>
 
         {/* In a narrow window the work comes before the sites, next to the list it was picked from. */}
-        <section aria-label="Sites" className="max-lg:order-last max-lg:md:col-span-2">
-          <h2 className={heading}>Sites</h2>
-          <div className="mb-5 flex gap-3">
+        <div className="flex min-w-0 flex-col gap-6 max-lg:order-last max-lg:md:col-span-2">
+          <div role="group" aria-label="Sites" className="grid grid-cols-2 gap-4">
             <SiteBox id="office" shift={seen} on={site === 'office'} pick={setSite} />
             <SiteBox id="warehouse" shift={seen} on={site === 'warehouse'} pick={setSite} />
           </div>
-          <h2 className={heading}>{SITES[site].name}</h2>
-          <div className="mb-4">
+          <Block title={`Network at the ${SITES[site].name.toLowerCase()}`} aside={<span className="text-sm text-muted">Choose a device to work on it</span>}>
             <NetworkMap label={`Devices at the ${SITES[site].name.toLowerCase()}`} map={siteMap(net)} uplinks={lines} open={openDevice} />
-          </div>
-          <h2 className={heading}>What people need there</h2>
-          <ul>
+          </Block>
+          <Block title="What people need there" flush>
+          <ul className="divide-y divide-line">
             {CHECKS.filter((c) => c.site === site).map((c) => (
-              <li key={c.id} className="flex justify-between gap-3 border-b border-line py-1.5">
+              <li key={c.id} className="flex justify-between gap-3 px-4 py-2">
                 <span>{c.title}{c.team !== SITES[site].name && <span className="text-sm text-muted"> · {c.team}</span>}</span>
                 {!how[c.id] ? <span className={night && !night.checked.at ? 'text-muted' : 'text-good'}>{night && !night.checked.at ? 'Not checked' : '✓ Working'}</span> : <button type="button" className={cn('cursor-pointer font-semibold underline-offset-4 hover:underline', how[c.id] === 'slow' ? 'text-warn' : 'text-bad')} onClick={() => pick(c)}>{how[c.id] === 'slow' ? '◐ Slow' : '✕ Down'}</button>}
               </li>
             ))}
           </ul>
-          <details className="mt-4">
-            <summary className="cursor-pointer font-semibold">Site notes: what is meant to be where</summary>
-            <div className="pt-2"><SiteNotes id={site} /></div>
+          </Block>
+          <details className="panel">
+            <summary className="cursor-pointer px-4 py-2.5 font-semibold">Site notes: what is meant to be where</summary>
+            <div className="border-t border-line px-4 py-3"><SiteNotes id={site} /></div>
           </details>
-        </section>
+        </div>
 
-        <section aria-label="Work">
-          {night ? <NightPanel shift={shift} clock={clock} set={setShift} /> : <>
-          <h2 className={heading}>{chosen ? chosen.title : SITES[site].name}</h2>
-          <p className="mb-4">{chosen ? how[chosen.id] === 'slow' ? chosen.slow : chosen.down : 'Nothing here needs you right now.'}</p>
-          </>}
-          <h2 className={heading}>Work on the {SITES[site].name.toLowerCase()}</h2>
-          <div className="mb-6 flex flex-wrap gap-2">
+        <div className="flex min-w-0 flex-col gap-6">
+          {night ? <NightPanel shift={shift} clock={clock} set={setShift} /> : <Block title={chosen ? chosen.title : SITES[site].name}>
+          <p className="reading">{chosen ? how[chosen.id] === 'slow' ? chosen.slow : chosen.down : 'Nothing here needs you right now.'}</p>
+          </Block>}
+          <Block title={`Work on the ${SITES[site].name.toLowerCase()}`}>
+          <div className="grid grid-cols-2 gap-2 py-1">
             <Button size="sm" disabled={over} onClick={() => setTool('switch')}>Switch console</Button>
             <Button variant="secondary" size="sm" disabled={over} onClick={() => setTool('server')}>Server</Button>
             <Button variant="secondary" size="sm" disabled={over} onClick={() => { setDevice(undefined); setTool('onsite') }}>Ask {SITES[site].contact} on site</Button>
             {!night && <Button variant="secondary" size="sm" disabled={over} onClick={() => setShift(report(shift, site).shift)}>Call the provider</Button>}
           </div>
+          </Block>
           {!night && <>
-          <h2 className={heading}>Way out of the {SITES[site].name.toLowerCase()}</h2>
+          <Block title={`Way out of the ${SITES[site].name.toLowerCase()}`}>
           <ul className="mb-2 text-sm">
             {lines.map((l) => <li key={l.which} className="flex justify-between gap-3 py-0.5"><span>{l.name}{l.inUse && ', in use'}</span><span className="text-muted">{l.note}</span></li>)}
           </ul>
-          <div className="mb-6">
+          <div className="mt-3 mb-1">
             {shift.company.wan[site].use === 'main'
               ? <Button variant="secondary" size="sm" disabled={over} onClick={() => setShift(switchLine(shift, site, 'backup'))}>Use the backup line</Button>
               : <Button variant="secondary" size="sm" disabled={over} onClick={() => setShift(switchLine(shift, site, 'main'))}>Go back to the main line</Button>}
           </div>
-          <h2 className={heading}>Tell people</h2>
+          </Block>
+          <Block title="Tell people">
           <ul className="mb-2 text-sm">
             {affected(shift).map((team) => {
               const last = lastHeard(shift, team)
               return <li key={team} className="flex justify-between gap-3 py-0.5"><span>{team}</span><span className="text-muted">{last ? `told at ${clock(last.at)}` : 'not told yet'}</span></li>
             })}
           </ul>
-          <Button variant="secondary" size="sm" disabled={over} onClick={() => setTool('update')}>Write an update</Button>
+          <Button variant="secondary" size="sm" className="mt-1 mb-1" disabled={over} onClick={() => setTool('update')}>Write an update</Button>
+          </Block>
           </>}
-        </section>
+        </div>
       </div>
 
       <Modal wide open={tool === 'switch'} onClose={close} title={`${SITES[site].name}: switch console`}>
@@ -268,8 +270,8 @@ function SiteBox({ id, shift, on, pick }: { id: SiteId; shift: Shift; on: boolea
   const count = (how: 'down' | 'slow') => CHECKS.filter((c) => c.site === id && shift.how[c.id] === how).length
   const down = count('down'), slow = count('slow')
   return (
-    <button type="button" aria-pressed={on} onClick={() => pick(id)} className={cn('w-44 min-w-0 cursor-pointer border px-3 py-2 text-left aria-pressed:bg-surface', down ? 'border-bad' : slow ? 'border-warn' : 'border-rule')}>
-      <span className="block font-semibold">{SITES[id].name}</span>
+    <button type="button" aria-pressed={on} onClick={() => pick(id)} className={cn('site-box min-w-0 cursor-pointer border bg-surface px-4 py-3 text-left', down ? 'border-bad' : slow ? 'border-warn' : 'border-rule')}>
+      <span className="block font-serif text-lg leading-snug font-semibold">{SITES[id].name}</span>
       <span className={cn('text-sm', down ? 'text-bad' : slow ? 'text-warn' : unknown ? 'text-muted' : 'text-good')}>{down || slow ? [down && `✕ ${down} down`, slow && `◐ ${slow} slow`].filter(Boolean).join(' · ') : unknown ? 'not checked tonight' : '✓ all working'}</span>
     </button>
   )

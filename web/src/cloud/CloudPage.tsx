@@ -2,10 +2,11 @@
 import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import BackToProblems from '../components/BackToProblems'
-import { Page } from '../components/ui'
+import { Block, Page } from '../components/ui'
 import Computer from '../places/Computer'
 import { progressOf, reached } from '../places/progress'
 import Editor from '../terminal/Editor'
+import { JobDesk, Machine, Sights } from '../terminal/JobDesk'
 import Request from '../terminal/Request'
 import Account from './Account'
 import './cloud.css'
@@ -65,28 +66,19 @@ function Desk({ job }: { job: Job }) {
 
   return (
     <Page wide title={job.title} subtitle={`${job.about} Simulated AWS account. It costs nothing and needs no sign-up.`} back={<BackToProblems to="/operations/cloud" name="Cloud" />}>
-      <div className="grid items-start gap-x-8 gap-y-10 lg:grid-cols-[22rem_minmax(0,1fr)]">
-        <Request key={round} ticket={job.ticket} hints={job.hints} lesson={job.lesson} port={port} how={how} check={check} again={again}
-          tasks={how ? job.tasks.map((t) => ({ name: t.name, done: t.ok(desk), why: t.why })) : []} />
-        <div className="flex min-w-0 flex-col gap-10">
-          <div className="min-w-0 [&_.term]:h-[min(34rem,65vh)]">
+      <JobDesk request={<Request key={round} ticket={job.ticket} hints={job.hints} lesson={job.lesson} port={port} how={how} check={check} again={again}
+          tasks={how ? job.tasks.map((t) => ({ name: t.name, done: t.ok(desk), why: t.why })) : []} />}>
+          <Machine name="The office laptop">
             {session.editing === undefined
               ? <Computer key={round} book="cloud" more={manual} prompt={prompt(session)} raw={session.begun !== undefined} lines={lines} send={send} />
               : <Editor name={session.editing} text={filesAt(session)[session.editing] ?? ''} where={serverAt(session)?.tags.Name ?? 'the laptop'} close={closeEditor} />}
-          </div>
-          <section aria-labelledby="seen">
-            <h2 id="seen" className="mb-3 font-serif text-lg font-semibold">Seen from outside</h2>
-            <dl className="job-sights">
-              {job.sights(desk).map((s) => <div key={s.address}><dt>{s.from} opens <b>{s.address}</b></dt><dd className="font-serif">{s.shows}</dd></div>)}
-            </dl>
-          </section>
-          <section aria-labelledby="holds">
-            <h2 id="holds" className="font-serif text-lg font-semibold">What the account holds</h2>
+          </Machine>
+          <Sights title="Seen from outside" list={job.sights(desk).map((s) => ({ who: <>{s.from} opens <b>{s.address}</b></>, shows: s.shows }))} />
+          <Block title="What the account holds">
             <p className="mb-4 text-sm text-muted">Routes, rules and policies are not drawn. Look those up in the terminal.</p>
             <Account cloud={desk.cloud} />
-          </section>
-        </div>
-      </div>
+          </Block>
+      </JobDesk>
     </Page>
   )
 }

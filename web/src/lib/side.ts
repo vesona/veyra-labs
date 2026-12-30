@@ -60,6 +60,12 @@ export function useBelongs(side: Side | undefined) {
   useEffect(() => { if (side) enter(side) }, [side])
 }
 
+/** For a page whose work is of one system: that system becomes the chosen one, however the page was opened. */
+export function useSystemOf(system: string) {
+  const { prefs, set } = usePrefs()
+  useEffect(() => { if (prefs.system !== system) set({ system }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 /** Pages that every system has. On any other, changing the system leads to Today. */
 export const everywhere = ['/', '/places', '/learn', '/problems', '/projects', '/skills', '/history', '/practice', '/building', '/ask', '/create']
 

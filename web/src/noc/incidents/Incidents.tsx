@@ -1,7 +1,7 @@
 /** The incident list on the network operations page, and the desk that works one. */
 import { useEffect, useRef, useState } from 'react'
 import SectionTabs from '../../components/SectionTabs'
-import { Button, Page, cn } from '../../components/ui'
+import { Block, Button, cn, Page } from '../../components/ui'
 import { ShiftReport } from '../../places/Ending'
 import { act, clock, end, report, start, wait, type Act, type Incident, type Run } from './engine'
 import { INCIDENTS } from './index'
@@ -16,7 +16,6 @@ export const incidentWork = (begin: (run: Run) => void) => INCIDENTS.map((i) => 
 // Runs being sent right now, so a redraw does not send one twice.
 const sending = new Set<string>()
 
-const heading = 'mb-2 border-b border-line pb-1 text-xs font-semibold tracking-wider text-muted uppercase'
 const toneClass = { good: 'text-good', warn: 'text-warn', bad: 'text-bad' }
 const toneMark = { good: '✓', warn: '◐', bad: '✕' }
 
@@ -44,8 +43,8 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
   return (
     <Page title={incident.title} subtitle="Kestrel Freight · network operations">
       <SectionTabs set="Network" />
-      <div ref={top} tabIndex={-1} className="mb-5 flex flex-wrap items-center gap-3 border-b-2 border-ink pb-3 outline-none!">
-        <span className="font-mono"><span className="sr-only">Time </span>{clock(incident, run.minute)}</span>
+      <div ref={top} tabIndex={-1} className="desk-bar mb-6 outline-none!">
+        <span className="desk-clock"><span className="sr-only">Time </span>{clock(incident, run.minute)}</span>
         {out && !run.ended && <span className="text-sm text-warn">Time is up.</span>}
         <span className="ml-auto" />
         {!over && <span className="text-sm text-muted">Finishing runs the clock to the end.</span>}
@@ -54,32 +53,33 @@ export function IncidentDesk({ run, setRun, leave }: { run: Run; setRun: (next: 
           : <Button size="sm" onClick={finish}>Finish and see the report</Button>}
         <Button variant="ghost" size="sm" onClick={leave}>Leave</Button>
       </div>
-      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
-        <div>
-          <h2 className={heading}>What you can see</h2>
-          <ul className="mb-6">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="flex flex-col gap-6">
+          <Block title="What you can see" flush>
+          <ul className="divide-y divide-line">
             {incident.board(run.facts, run.minute).map((r) => (
-              <li key={r.name} className="flex justify-between gap-3 border-b border-line py-1.5">
+              <li key={r.name} className="flex justify-between gap-3 px-[1.125rem] py-2.5">
                 <span>{r.name}</span>
                 <span className={cn('text-right', toneClass[r.tone])}><span aria-hidden>{toneMark[r.tone]} </span>{r.note}</span>
               </li>
             ))}
           </ul>
-          <h2 className={heading}>Log</h2>
-          <ol aria-label="Log" aria-live="polite" className="text-sm">
-            {[...run.log].reverse().map((e, i) => <li key={run.log.length - i} className="border-b border-line py-1.5"><span className="mr-2 font-mono text-muted">{clock(incident, e.at)}</span>{e.text}</li>)}
+          </Block>
+          <Block title="Log" flush>
+          <ol aria-label="Log" aria-live="polite" className="divide-y divide-line text-sm">
+            {[...run.log].reverse().map((e, i) => <li key={run.log.length - i} className="grid grid-cols-[3.25rem_minmax(0,1fr)] px-[1.125rem] py-2"><span className="font-mono text-muted">{clock(incident, e.at)}</span><span>{e.text}</span></li>)}
           </ol>
+          </Block>
         </div>
-        <div>
+        <div className="flex flex-col gap-6">
           {(['Look', 'Change', 'People'] as const).map((group) => (
-            <section key={group} className="mb-5">
-              <h2 className={heading}>{group}</h2>
-              <ul className="flex flex-col items-start gap-2">
+            <Block key={group} title={group}>
+              <ul className="flex flex-col items-start gap-2 py-1">
                 {incident.acts.filter((a) => a.group === group && (!a.show || a.show(run.facts))).map((a) => (
                   <li key={a.id} className="w-full"><Action incident={incident} action={a} disabled={over} go={(picked) => setRun(act(incident, run, a.id, picked))} /></li>
                 ))}
               </ul>
-            </section>
+            </Block>
           ))}
         </div>
       </div>

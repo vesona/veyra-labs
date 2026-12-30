@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { stamp, type LogEvent } from '../lib/investigation'
 import type { ActionKind, ResponseCase, ResponseView } from '../lib/soc'
-import { Button } from './ui'
+import { Block, Button } from './ui'
 
 /** Minutes as a person would say them: a quiet night can jump a long way. */
 const spent = (minutes: number) => {
@@ -96,8 +96,7 @@ export default function ResponsePanel({ organization, panel, editable, busy, act
   const wanted = search.trim().toLowerCase()
   const found = wanted ? targetsOf(panel).filter((t) => t.name.toLowerCase().includes(wanted)) : []
   return (
-    <section aria-label="Respond" className="mt-6">
-      <h3 className="label border-b border-ink pb-1">Respond at {organization}</h3>
+    <Block label="Respond" title={`Respond at ${organization}`}>
       {editable && (
         <>
           <p className="mt-1 text-sm text-muted">
@@ -136,6 +135,6 @@ export default function ResponsePanel({ organization, panel, editable, busy, act
           ))}
         </ol>
       )}
-    </section>
+    </Block>
   )
 }

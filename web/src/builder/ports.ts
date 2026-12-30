@@ -2,7 +2,7 @@
 import { LAN, LINE, node, WAN, type End, type Kind, type Wired } from '../site/wired'
 
 /** How large each thing is drawn on the plan. */
-export const sizeOf = (kind: Kind) => kind === 'switch' ? { w: 308, h: 86 } : kind === 'router' ? { w: 230, h: 114 } : kind === 'socket' ? { w: 172, h: 56 } : { w: 172, h: 86 }
+export const sizeOf = (kind: Kind) => kind === 'switch' ? { w: 308, h: 86 } : kind === 'router' ? { w: 230, h: 114 } : kind === 'socket' ? { w: 188, h: 56 } : { w: 188, h: 86 }
 
 /** `Switch port 3`, `Router LAN port`, or the name of the thing with one port. */
 export function portName(w: Wired, end: End) {

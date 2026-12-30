@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { ModelNeeded } from '../components/ModelPicker'
 import SettingChanges from '../components/SettingChanges'
 import { SettingsTabs } from '../components/settings'
-import { Alert, Button, Loading, Page, Section, SearchField } from '../components/ui'
+import { Alert, Block, Button, Loading, Page, Section, SearchField } from '../components/ui'
 import { useApi } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { usePrefs } from '../lib/prefs'
@@ -109,22 +109,29 @@ export default function AllSettingsPage() {
     <Page title="Settings" subtitle="Everything you can change, in one place." actions={<SettingsTabs />}>
       {/* Room on the right, so the lab partner button floating there covers no control. */}
       <div className="max-sm:pr-11 sm:max-[104rem]:pr-36">
-      <div className="mb-7 space-y-4">
-        <form onSubmit={ask} className="flex flex-wrap items-end gap-2">
+      <div className="mb-7 space-y-5">
+        <Block title="Find a setting" aside={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="secondary" onClick={save}>Export</Button>
+            <Button size="sm" variant="secondary" onClick={() => file.current?.click()}>Import…</Button>
+            <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={(e) => void load(e)} />
+            <Button size="sm" variant="ghost" onClick={() => void review(Object.fromEntries(settings.map((s) => [s.id, s.default])), 'Everything is at its default.')}>Reset all…</Button>
+          </div>}>
+        <SearchField aria-label="Search settings" placeholder="Search settings: timer, terminal, hypothesis…" value={query}
+          onChange={(e) => setSearch(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
+        {!query && (
+          <nav aria-label="Groups of settings" className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
+            {groups.map((group) => <Link key={group} className="link" to={{ hash: anchor(group) }}>{group}</Link>)}
+          </nav>
+        )}
+        <form onSubmit={ask} className="mt-4 flex flex-wrap items-end gap-2 border-t border-line pt-3">
           <label className="min-w-0 flex-1">Ask your AI model to change something
             <input className="mt-1" maxLength={200} placeholder="Make the terminal text bigger" value={wish} onChange={(e) => setWish(e.target.value)} />
           </label>
           <Button type="submit" disabled={!wish.trim() || asking || !ai.ready}>{asking ? <AiWaiting>Thinking…</AiWaiting> : 'Ask'}</Button>
         </form>
-        <div className="empty:hidden"><ModelNeeded /></div>
-        <SearchField aria-label="Search settings" placeholder="Search settings: timer, terminal, hypothesis…" value={query}
-          onChange={(e) => setSearch(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="secondary" onClick={save}>Export</Button>
-          <Button size="sm" variant="secondary" onClick={() => file.current?.click()}>Import…</Button>
-          <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={(e) => void load(e)} />
-          <Button size="sm" variant="ghost" onClick={() => void review(Object.fromEntries(settings.map((s) => [s.id, s.default])), 'Everything is at its default.')}>Reset all…</Button>
-        </div>
+        <div className="mt-2 empty:hidden"><ModelNeeded /></div>
+        </Block>
         <div ref={result} className="space-y-2 empty:hidden">
           <Alert>{failure}</Alert>
           {notice && <p role="status" className="note">{notice}</p>}
@@ -132,11 +139,6 @@ export default function AllSettingsPage() {
         </div>
       </div>
 
-      {!query && (
-        <nav aria-label="Groups of settings" className="mb-7 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
-          {groups.map((group) => <Link key={group} className="link" to={{ hash: anchor(group) }}>{group}</Link>)}
-        </nav>
-      )}
       {groups.length === 0 && <p className="text-muted" role="status">No setting matches “{query}”.</p>}
       {groups.map((group) => (
         <Section key={group} id={anchor(group)} title={group}>

@@ -7,8 +7,9 @@ import { BOXES, newBox, nextMove, PLAN, unmet, type Box, type Job, type Move } f
 import { JOBS } from '../builder/jobs'
 import Plan, { type Asked, type View } from '../builder/Plan'
 import { cableEffect, sizeOf } from '../builder/ports'
+import Sheet from '../components/Sheet'
 import SectionTabs from '../components/SectionTabs'
-import { Button, cn } from '../components/ui'
+import { Block, Button, cn } from '../components/ui'
 import { dev } from '../lib/dev'
 import { Words } from '../places/Help'
 import { add, connect, linkAt, move, node, remove, unplug, type End, type Wired } from '../site/wired'
@@ -25,7 +26,6 @@ function read(job: Job): Saved | undefined {
 }
 const HINT_KINDS = ['What to look at', 'What to do', 'Exactly how']
 const home: View = { x: 0, y: 0, z: 1 }
-const heading = 'mb-2 border-b border-line pb-1 text-xs font-semibold tracking-wider text-muted uppercase'
 
 /** Kept inside the room it is over, and beside whatever is already there, so that nothing hides another. */
 function freeSpot(job: Job, w: Wired, id: string, kind: Box['kind'], x: number, y: number) {
@@ -193,7 +193,7 @@ function Building({ job }: { job: Job }) {
   return (
     <main id="main" tabIndex={-1} onKeyDown={key} className="appear mx-auto w-full max-w-7xl px-5 pt-5 pb-12 outline-none sm:px-8">
       <SectionTabs set="Network" />
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-ink pb-2">
+      <header className="desk-bar">
         <h1 className="font-serif text-2xl font-semibold">Network builder</h1>
         <nav aria-label="Jobs" className="flex flex-wrap gap-x-3 text-sm">
           {JOBS.map((other) => {
@@ -226,19 +226,18 @@ function Building({ job }: { job: Job }) {
           <Button size="sm" onClick={test}>Test the network</Button>
         </span>
       </header>
-      <div className="grid grid-cols-1 items-start gap-x-6 gap-y-4 pt-3 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="grid grid-cols-1 items-start gap-6 pt-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <section aria-label="Plan" className="min-w-0">
           <Plan w={w} rooms={job.rooms} view={view} setView={setView} open={open} marks={marks} flows={flows} asked={asked} />
-          <p className="text-sm text-muted">Drag from one small square to another to run a cable. Right click a cable to take it out. The button on a device, Open or Set up, shows what is inside it.<span className="md:hidden"> Scroll sideways to see the rest of the plan.</span></p>
+          <p className="mt-2 text-sm text-muted">Drag from one small square to another to run a cable. Right click a cable to take it out. The button on a device, Open or Set up, shows what is inside it.<span className="md:hidden"> Scroll sideways to see the rest of the plan.</span></p>
         </section>
-        <aside aria-label="The job" className="flex flex-col gap-4">
+        <aside aria-label="The job" className="flex flex-col gap-5">
           {open && w.nodes.some((n) => n.id === open) ? (
             <DeviceWindow w={w} job={job} id={open} console={consoles[open]} keep={(next) => setConsoles({ ...consoles, [open]: next })} change={change}
               close={() => { setOpen(undefined); document.querySelector<SVGElement>(`[data-device="${open}"]`)?.focus() }}
               connect={join} unplug={asked.unplug} remove={() => asked.remove(open)} say={setSaid} />
-          ) : !tested && <p className="reading-face">{job.brief}</p>}
-          <section aria-label="Steps">
-            <h2 className={heading}>{saved.done ? 'Done' : `Step ${step + 1} of ${job.steps.length}`}</h2>
+          ) : !tested && <Sheet tight aria-label="The request"><p className="label mb-2 text-accent">The request</p><p className="reading">{job.brief}</p></Sheet>}
+          <Block title={saved.done ? 'Done' : `Step ${step + 1} of ${job.steps.length}`} label="Steps">
             <ol className="mb-2">
               {job.steps.map((s, i) => {
                 const met = saved.done || i < step, bad = tested && faults.some((f) => f.step === i)
@@ -257,8 +256,7 @@ function Building({ job }: { job: Job }) {
                 {faults.map((f) => <li key={f.step}>{f.says}</li>)}
               </ul>
             )}
-            {!saved.done && <p className="mt-2">{current.idea}</p>}
-          </section>
+          </Block>
           {walk ? (
             <section aria-label="Show me how" className="note">
               {walk.at < walk.moves.length
@@ -279,6 +277,7 @@ function Building({ job }: { job: Job }) {
               </div>
             </section>
           )}
+          {!saved.done && <Block title="Good to know"><p>{current.idea}</p></Block>}
           {!open && <Words text={`${current.idea} ${current.hints.slice(0, saved.hints).join(' ')}`} />}
         </aside>
       </div>

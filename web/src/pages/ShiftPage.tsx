@@ -6,7 +6,8 @@ import CaseDebrief from '../components/CaseDebrief'
 import LogExplorer from '../components/LogExplorer'
 import ResponsePanel, { Clock, RecordActions } from '../components/ResponsePanel'
 import SessionControls from '../components/SessionControls'
-import { Alert, Badge, Button, Difficulty, Loading, cn } from '../components/ui'
+import DeskSheet from '../components/Sheet'
+import { Alert, Badge, Block, Button, Difficulty, Loading, cn } from '../components/ui'
 import { Celebration } from '../components/visuals'
 import { statusName, post, request, sendOnClose, useApi, type Attempt } from '../lib/api'
 import { useSaveOnClose } from '../lib/useSaveOnClose'
@@ -18,10 +19,10 @@ import { Timer, worksheetWidths } from './AttemptPage'
 
 const said: Record<Verdict, string> = { '': 'Open', escalate: 'Escalated', close: 'Closed' }
 
-/** A shift on the alert queue: the queue and the learner's notes beside the logs of the alert being worked. */
 /** The most records one company's timeline keeps, as the server does. */
 const MOST_PINS = 40
 
+/** A shift on the alert queue: the queue and the learner's notes beside the logs of the alert being worked. */
 export default function ShiftPage({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (next: Attempt) => void; reload: () => void }) {
   // A stopped shift's files are deleted, so there is nothing to ask for.
   if (attempt.status === 'abandoned') {
@@ -172,79 +173,91 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
     navigate(`/attempts/${next.id}`)
   })
 
+  const verdict = (
+    <>
+      {active && (
+        <>
+          <div role="group" aria-label="Verdict" className="flex flex-wrap gap-2">
+            <Button size="sm" aria-pressed={decision.verdict === 'escalate'} variant={decision.verdict === 'escalate' ? 'primary' : 'secondary'}
+              onClick={() => decide({ verdict: 'escalate' })}>Escalate</Button>
+            <Button size="sm" aria-pressed={decision.verdict === 'close'} variant={decision.verdict === 'close' ? 'primary' : 'secondary'}
+              onClick={() => decide({ verdict: 'close' })}>Close as false alarm</Button>
+          </div>
+          <label className="mt-3 block text-sm font-semibold" htmlFor="reason">Your reason (optional)</label>
+          <input id="reason" maxLength={500} value={decision.note} placeholder="What in the logs decided it"
+            onChange={(e) => decide({ note: e.target.value })} />
+          {decision.verdict && next && (
+            <Button size="sm" variant="secondary" className="mt-2" onClick={() => choose(next.id)}>Next open alert</Button>
+          )}
+        </>
+      )}
+      {!active && decision.note && <p className="mt-1 text-sm text-muted">Your reason: {decision.note}</p>}
+    </>
+  )
+
   return (
     <main id="main" className="flex flex-col lg:h-[calc(100vh-var(--masthead)-1px)] lg:min-h-[600px] lg:flex-row">
       {celebrate && <Celebration />}
-      <section aria-label="Worksheet" className={cn('relative min-h-0 bg-surface px-5 py-6 sm:px-7 lg:shrink-0 lg:overflow-y-auto lg:border-line',
-        worksheetWidths[prefs.worksheetWidth], prefs.worksheetSide === 'right' ? 'lg:order-last lg:border-l' : 'lg:border-r')}>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          {shift.cases.length >= 4 ? <Difficulty level={attempt.difficulty} /> : <span className="text-sm text-muted">{shift.cases.length === 1 ? '1 company' : `${shift.cases.length} companies`}</span>}
-          <Badge>SOC shift</Badge>
-          {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
-        </div>
-        <h1 className="mt-3 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
-        {active && open === shift.alerts.length && (
-          <p className="mt-3 border-y border-ink py-2 text-sm">
-            You look after {shift.cases.length} companies. Start with any alert: read the logs, then escalate it (report it as a real attack)
-            or close it as a false alarm. For a company you escalate, fill in its report and add the records that show the attack to its
-            timeline. {response && 'You can also act, to stop an attack before it goes further. '}All of it is made up.
-          </p>
-        )}
+      <section aria-label="Worksheet" className={cn('relative min-h-0 space-y-5 bg-bg p-5 sm:px-6 lg:shrink-0 lg:overflow-y-auto',
+        worksheetWidths[prefs.worksheetWidth], prefs.worksheetSide === 'right' ? 'lg:order-last' : '')}>
+        <header className="desk-sign">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {shift.cases.length >= 4 ? <Difficulty level={attempt.difficulty} /> : <span className="text-sm text-muted">{shift.cases.length === 1 ? '1 company' : `${shift.cases.length} companies`}</span>}
+            <Badge>SOC shift</Badge>
+            {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
+          </div>
+          <h1 className="mt-3 font-serif text-2xl leading-tight font-semibold">{attempt.title}</h1>
+          {active && open === shift.alerts.length && (
+            <p className="mt-3 text-sm">
+              You look after {shift.cases.length} companies. Start with any alert: read the logs, then escalate it (report it as a real attack)
+              or close it as a false alarm. For a company you escalate, fill in its report and add the records that show the attack to its
+              timeline. {response && 'You can also act, to stop an attack before it goes further. '}All of it is made up.
+            </p>
+          )}
 
-        {shift.story && <p className="reading mt-3 text-muted italic">{shift.story}</p>}
+          {shift.story && <p className="reading mt-3 text-muted italic">{shift.story}</p>}
 
-        {response && active && <Clock response={response} open={open} busy={!!busy} wait={() => move('wait', {})} />}
+          {response && active && <Clock response={response} open={open} busy={!!busy} wait={() => move('wait', {})} />}
+
+        </header>
 
         <CaseDebrief attempt={attempt} fresh={graded} onChanged={onChanged} reload={reload} />
 
-        <h2 className="mt-6 flex items-baseline justify-between border-b border-ink pb-1 font-serif text-lg font-semibold">
+        <Block flush label="Alert queue" title={<span className="flex items-baseline justify-between gap-4">
           Alert queue <span className="font-sans text-sm font-normal text-muted">{open ? `${open} of ${shift.alerts.length} open` : 'All decided'}</span>
-        </h2>
-        <ul>
-          {shift.alerts.map((a) => (
-            <QueueRow key={a.id} alert={a} organization={shift.cases.find((c) => c.id === a.caseId)!.organization}
-              verdict={decided(a.id).verdict} selected={a.id === selected} choose={() => choose(a.id)}
-              added={!loaded.alerts.some((b) => b.id === a.id)} />
-          ))}
-        </ul>
-        {response && (
-          <p role="status" className="mt-1 text-sm font-semibold empty:hidden">
-            {shift.alerts.length > loaded.alerts.length && `${shift.alerts.length - loaded.alerts.length} new since you opened this page.`}
-          </p>
-        )}
-
-        <section ref={detail} aria-label={`Alert ${alert.id}`} className="mt-5 scroll-my-4">
-          <h2 className="font-serif text-lg leading-snug font-semibold">{alert.id}. {alert.title}</h2>
-          <p className="mt-1 text-sm text-muted">{alert.severity} severity · {company.organization} ({company.domain}) · {alert.host} · {stamp(alert.time)} UTC</p>
-          <p className="reading mt-2">{alert.summary}</p>
-          {alert.looks && <p className="mt-1 text-sm text-muted">The rule looks for: {alert.looks}</p>}
-          <div className="flex flex-wrap gap-x-5">
-            {alert.search && <Button size="sm" variant="ghost" className="px-0" onClick={show}>Show these records in the logs</Button>}
-            {active && alert.hints.length < alert.hintCount && (
-              <Button size="sm" variant="ghost" className="px-0" disabled={!!busy} onClick={hint}>{alert.hints.length ? 'Another hint' : 'Hint'} (10 points)</Button>
-            )}
-          </div>
-          {alert.hints.map((h) => <p key={h} className="note appear mt-1.5 text-sm [--note:var(--accent)]">{h}</p>)}
-          {active && prefs.socAi && (ai.ready
-            ? <AskModel key={alert.id} quiet url={`${url}/alerts/${alert.id}/explain`} label="Explain this kind of alert" />
-            : <p className="mt-1 text-sm text-muted"><Link to="/settings" className="link">Set up a model</Link> to have alerts explained.</p>)}
-          {active && (
-            <>
-              <div role="group" aria-label="Verdict" className="mt-2 flex flex-wrap gap-2">
-                <Button size="sm" aria-pressed={decision.verdict === 'escalate'} variant={decision.verdict === 'escalate' ? 'primary' : 'secondary'}
-                  onClick={() => decide({ verdict: 'escalate' })}>Escalate</Button>
-                <Button size="sm" aria-pressed={decision.verdict === 'close'} variant={decision.verdict === 'close' ? 'primary' : 'secondary'}
-                  onClick={() => decide({ verdict: 'close' })}>Close as false alarm</Button>
-              </div>
-              <label className="mt-3 block text-sm font-semibold" htmlFor="reason">Your reason (optional)</label>
-              <input id="reason" maxLength={500} value={decision.note} placeholder="What in the logs decided it"
-                onChange={(e) => decide({ note: e.target.value })} />
-              {decision.verdict && next && (
-                <Button size="sm" variant="secondary" className="mt-2" onClick={() => choose(next.id)}>Next open alert</Button>
-              )}
-            </>
+        </span>}>
+          <ul className="[&>li:last-child]:border-b-0">
+            {shift.alerts.map((a) => (
+              <QueueRow key={a.id} alert={a} organization={shift.cases.find((c) => c.id === a.caseId)!.organization}
+                verdict={decided(a.id).verdict} selected={a.id === selected} choose={() => choose(a.id)}
+                added={!loaded.alerts.some((b) => b.id === a.id)} />
+            ))}
+          </ul>
+          {response && (
+            <p role="status" className="mt-1 text-sm font-semibold empty:hidden">
+              {shift.alerts.length > loaded.alerts.length && `${shift.alerts.length - loaded.alerts.length} new since you opened this page.`}
+            </p>
           )}
-          {!active && decision.note && <p className="mt-1 text-sm text-muted">Your reason: {decision.note}</p>}
+        </Block>
+
+        <section ref={detail} aria-label={`Alert ${alert.id}`} className="scroll-my-4">
+          <DeskSheet tight className="bg-surface" cable={prefs.worksheetSide === 'right' ? 'left' : 'right'}
+            port={decision.verdict ? 'on' : active ? 'open' : 'off'} stub={(active || decision.note) && verdict}>
+            <h2 className="font-serif text-lg leading-snug font-semibold">{alert.id}. {alert.title}</h2>
+            <p className="mt-1 text-sm text-muted">{alert.severity} severity · {company.organization} ({company.domain}) · {alert.host} · {stamp(alert.time)} UTC</p>
+            <p className="reading mt-2">{alert.summary}</p>
+            {alert.looks && <p className="mt-1 text-sm text-muted">The rule looks for: {alert.looks}</p>}
+            <div className="flex flex-wrap gap-x-5">
+              {alert.search && <Button size="sm" variant="ghost" className="px-0" onClick={show}>Show these records in the logs</Button>}
+              {active && alert.hints.length < alert.hintCount && (
+                <Button size="sm" variant="ghost" className="px-0" disabled={!!busy} onClick={hint}>{alert.hints.length ? 'Another hint' : 'Hint'} (10 points)</Button>
+              )}
+            </div>
+            {alert.hints.map((h) => <p key={h} className="note appear mt-1.5 text-sm [--note:var(--accent)]">{h}</p>)}
+            {active && prefs.socAi && (ai.ready
+              ? <AskModel key={alert.id} quiet url={`${url}/alerts/${alert.id}/explain`} label="Explain this kind of alert" />
+              : <p className="mt-1 text-sm text-muted"><Link to="/settings" className="link">Set up a model</Link> to have alerts explained.</p>)}
+          </DeskSheet>
         </section>
 
         {panel && (
@@ -259,8 +272,7 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
         )}
 
         {active && (
-          <section aria-label="Hand over" className="mt-7 border-t border-ink pt-4">
-            <label htmlFor="explanation" className="block font-serif text-lg font-semibold">Hand over the shift</label>
+          <Block label="Hand over" title={<label htmlFor="explanation">Hand over the shift</label>}>
             <p className="text-sm text-muted">What should the next analyst know? Say what happened, to whom, and what you would do about it.</p>
             <textarea id="explanation" rows={5} className="mt-2" value={explanation} placeholder="At which company, what happened, and what to do now"
               onChange={(e) => { setExplanation(e.target.value); localStorage.setItem(`veyralabs.draft.${attempt.id}`, e.target.value) }} />
@@ -271,10 +283,10 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
             <Button className="mt-2" disabled={!!busy || open > 0 || !!response?.moreComing || (!free && explanation.trim().length < 20)} onClick={submit}>
               {busy === 'submit' ? <><Loader2 size={16} className="animate-spin" /> Grading…</> : 'Submit the shift'}
             </Button>
-          </section>
+          </Block>
         )}
 
-        <div className="mt-6 space-y-3 empty:hidden">
+        <div className="space-y-3 empty:hidden">
           <Alert>{failure}</Alert>
           {active && <p className="text-sm text-muted">Your verdicts, timelines and reports are saved on this computer as you go.</p>}
           <div className="flex flex-wrap gap-2">
@@ -289,27 +301,32 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
         </div>
       </section>
 
-      <section ref={logs} aria-label="Logs" className="flex h-[36rem] min-w-0 flex-col bg-surface lg:h-auto lg:flex-1">
-        <p className="border-b border-line px-3 py-1.5 text-sm text-muted">
-          Logs of <b className="text-ink">{company.organization}</b>: {company.records.toLocaleString()} records {response?.clock ? 'so far,' : `over ${company.days} days`}{' '}
-          from {stamp(company.windowStart)} UTC. Business hours are {company.timeZone}.
-          {panel?.now && <> Logs run up to <b className="text-ink">{stamp(panel.now)}</b>.</>}
-        </p>
-        <div className="min-h-0 flex-1">
-          <LogExplorer key={`${alert.id}.${shown}`} url={`${url}/cases/${company.id}/logs`} sources={company.sources} hosts={company.hosts}
-            explain={{ attemptId: attempt.id, caseId: company.id }}
-            version={response && panel ? `${response.minutes}.${panel.done.length}.${panel.done.filter((d) => d.undone).length}` : undefined}
-            initial={alert.search ? { eventId: alert.search.eventId ? String(alert.search.eventId) : '', text: alert.search.text } : undefined}
-            lead={active && panel ? (event) => <RecordActions event={event} panel={panel} busy={!!busy} act={act} /> : undefined}
-            actions={active ? (event) => (
-              <>
-                {sheet.timeline.some((p) => p.pin.record === event.id)
-                  ? <Button size="sm" variant="secondary" className="mt-2" onClick={() => unpin(event.id)}>Remove from the timeline</Button>
-                  : sheet.timeline.length >= MOST_PINS
-                    ? <p className="mt-2 text-sm text-muted">This timeline is full at {MOST_PINS} records. Remove one to add another.</p>
-                    : <Button size="sm" variant="secondary" className="mt-2" onClick={() => pin(event)}>Add to the timeline</Button>}
-              </>
-            ) : undefined} />
+      <section ref={logs} aria-label="Logs" className={cn('flex h-[38rem] min-w-0 bg-bg p-5 lg:h-auto lg:flex-1', prefs.worksheetSide === 'right' ? 'lg:pr-0' : 'lg:pl-0')}>
+        <div className="panel flex min-w-0 flex-1 flex-col">
+          <div className="panel-head">
+            <h2 className="font-serif text-lg leading-snug font-semibold">Logs of {company.organization}</h2>
+            <p className="text-sm text-muted">
+              {company.records.toLocaleString()} records {response?.clock ? 'so far,' : `over ${company.days} days`}{' '}
+              from {stamp(company.windowStart)} UTC. Business hours are {company.timeZone}.
+              {panel?.now && <> Logs run up to <b className="text-ink">{stamp(panel.now)}</b>.</>}
+            </p>
+          </div>
+          <div className="min-h-0 flex-1">
+            <LogExplorer key={`${alert.id}.${shown}`} url={`${url}/cases/${company.id}/logs`} sources={company.sources} hosts={company.hosts}
+              explain={{ attemptId: attempt.id, caseId: company.id }}
+              version={response && panel ? `${response.minutes}.${panel.done.length}.${panel.done.filter((d) => d.undone).length}` : undefined}
+              initial={alert.search ? { eventId: alert.search.eventId ? String(alert.search.eventId) : '', text: alert.search.text } : undefined}
+              lead={active && panel ? (event) => <RecordActions event={event} panel={panel} busy={!!busy} act={act} /> : undefined}
+              actions={active ? (event) => (
+                <>
+                  {sheet.timeline.some((p) => p.pin.record === event.id)
+                    ? <Button size="sm" variant="secondary" className="mt-2" onClick={() => unpin(event.id)}>Remove from the timeline</Button>
+                    : sheet.timeline.length >= MOST_PINS
+                      ? <p className="mt-2 text-sm text-muted">This timeline is full at {MOST_PINS} records. Remove one to add another.</p>
+                      : <Button size="sm" variant="secondary" className="mt-2" onClick={() => pin(event)}>Add to the timeline</Button>}
+                </>
+              ) : undefined} />
+          </div>
         </div>
       </section>
     </main>
@@ -338,10 +355,9 @@ function Timeline({ company, sheet, editable, wanted, fill, unpin }: {
   company: CaseSheet; sheet: Sheet; editable: boolean; wanted: boolean; fill: (next: (s: Sheet) => Partial<Sheet>) => void; unpin: (record: string) => void
 }) {
   return (
-    <section aria-label="Timeline" className="mt-6">
-      <h3 className="label border-b border-line pb-1">Timeline for {company.organization}</h3>
+    <Block label="Timeline" title={`Timeline for ${company.organization}`}>
       {sheet.timeline.length === 0 && (
-        <p className="mt-2 text-sm text-muted">{!editable ? 'You added no records.' : wanted
+        <p className="text-sm text-muted">{!editable ? 'You added no records.' : wanted
           ? 'This counts toward your score. Open a record that shows the attack and choose Add to the timeline.'
           : 'Open a record in the logs and add it here. Records stay in time order.'}</p>
       )}
@@ -365,7 +381,7 @@ function Timeline({ company, sheet, editable, wanted, fill, unpin }: {
           </li>
         ))}
       </ol>
-    </section>
+    </Block>
   )
 }
 
@@ -378,8 +394,7 @@ const fields = [
 function Report({ company, sheet, editable, fill }:
   { company: CaseSheet; sheet: Sheet; editable: boolean; fill: (next: (s: Sheet) => Partial<Sheet>) => void }) {
   return (
-    <section aria-label="Incident report" className="mt-6">
-      <h3 className="label border-b border-line pb-1">Incident report for {company.organization}</h3>
+    <Block label="Incident report" title={`Incident report for ${company.organization}`}>
       {/* A company with only cloud records has no computer to name. */}
       {fields.filter((f) => f.key !== 'host' || company.hosts.some((h) => h !== 'Microsoft 365')).map((f) => (
         <div key={f.key} className="mt-2">
@@ -388,6 +403,6 @@ function Report({ company, sheet, editable, fill }:
             onChange={(e) => fill(() => ({ [f.key]: e.target.value }))} />
         </div>
       ))}
-    </section>
+    </Block>
   )
 }

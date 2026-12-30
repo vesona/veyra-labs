@@ -2,16 +2,20 @@
 import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import BackToProblems from '../components/BackToProblems'
-import { Button, cn, KeepOptions, Page } from '../components/ui'
+import { Page } from '../components/ui'
 import Computer from '../places/Computer'
-import { reached } from '../places/progress'
+import { progressOf, reached } from '../places/progress'
+import { useSystemOf } from '../lib/side'
+import { JobDesk, Machine } from '../terminal/JobDesk'
+import Request from '../terminal/Request'
 import { all } from './cmdlets'
 import { jobs, verdict, type Job } from './jobs'
-import { jobId, load, save } from './saved'
+import { begun, jobId, load, save } from './saved'
 import { prompt, run, type Shell } from './shell'
 
 export default function WinServerPage() {
   const { id } = useParams()
+  useSystemOf('windows')
   const job = jobs.find((j) => j.id === id)
   // Keyed, so that another job starts with its own server and window.
   return job ? <Desk key={job.id} job={job} /> : <Navigate to="/problems" replace />
@@ -22,7 +26,6 @@ const opening = ['Windows PowerShell', 'You are signed in on DC01 as CORP\\Admin
 function Desk({ job }: { job: Job }) {
   const [server, setServer] = useState(() => load(job))
   const [terminal, setTerminal] = useState<{ lines: string[]; pending?: Shell['pending']; vars: Shell['vars'] }>({ lines: opening, vars: {} })
-  const [hints, setHints] = useState(0)
   // The server as it was when the work was last checked, so that a later change asks to be checked again.
   const [checked, setChecked] = useState<typeof server>()
   const shownPrompt = terminal.pending ? 'Password:' : prompt
@@ -46,39 +49,16 @@ function Desk({ job }: { job: Job }) {
     setChecked(undefined)
   }
   const how = checked === server ? verdict(job, server) : undefined
+  const port = how === 'fixed' || progressOf(jobId(job)) === 'done' ? 'on' : begun(job) ? 'open' : 'off'
 
   return (
-    <Page title={job.title} subtitle={`${job.about} Simulated Windows Server.`} back={<BackToProblems />}>
-      <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <div className="flex flex-col gap-5">
-          <section aria-label="The request" className="reading flex flex-col gap-3">
-            {job.ticket.map((line) => <p key={line}><KeepOptions text={line} /></p>)}
-          </section>
-          <p className="text-sm text-muted">Worth reading with man: {job.reading.join(', ')}.</p>
-          {hints > 0 && <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm">{job.hints.slice(0, hints).map((h) => <li key={h}><KeepOptions text={h} /></li>)}</ol>}
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={check}>Check my work</Button>
-            {hints < job.hints.length && <Button variant="secondary" onClick={() => setHints(hints + 1)}>Hint</Button>}
-            <Button variant="ghost" onClick={again}>Start again</Button>
-          </div>
-          {how && (
-            <div role="status" className="flex flex-col gap-2 text-sm">
-              <p className={cn('font-semibold', how === 'fixed' ? 'text-good' : 'text-warn')}>
-                {how === 'fixed' ? 'Done. It works, and it is safe.' : how === 'unsafe' ? 'It works, but it is not safe yet.' : 'Not done yet.'}
-              </p>
-              <ul className="flex flex-col gap-1">
-                {job.tasks.map((t) => {
-                  const ok = t.ok(server)
-                  return <li key={t.name} className={ok ? 'text-muted' : 'text-warn'}><span aria-hidden>{ok ? '✓' : '✗'}</span><span className="sr-only">{ok ? 'Done:' : 'Not done:'}</span> {t.name}{!ok && <span className="block pl-4 text-muted">{t.why}</span>}</li>
-                })}
-              </ul>
-            </div>
-          )}
-        </div>
-        <div className="winserver-console min-w-0 [&_.term]:h-[min(36rem,70vh)]">
+    <Page wide title={job.title} subtitle={`${job.about} Simulated Windows Server.`} back={<BackToProblems />}>
+      <JobDesk request={<Request ticket={job.ticket} hints={job.hints} reading={job.reading} port={port} how={how} check={check} again={again}
+        tasks={how ? job.tasks.map((t) => ({ name: t.name, done: t.ok(server), why: t.why })) : []} />}>
+        <Machine name="DC01, the domain controller">
           <Computer book="winserver" more={all().map((c) => ({ use: c.use, does: c.does }))} prompt={shownPrompt} secret={!!terminal.pending} lines={terminal.lines} send={send} />
-        </div>
-      </div>
+        </Machine>
+      </JobDesk>
     </Page>
   )
 }

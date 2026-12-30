@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import BackToProblems from '../components/BackToProblems'
 import { Choice } from '../components/settings'
-import { Button, Page } from '../components/ui'
+import { Block, Button, Page } from '../components/ui'
 import Computer from '../places/Computer'
 import { progressOf, reached } from '../places/progress'
 import Editor from '../terminal/Editor'
+import { JobDesk, Machine, Sights } from '../terminal/JobDesk'
 import Request from '../terminal/Request'
 import type { Finding } from './job'
 import { jobs, verdict, type Job } from './jobs'
@@ -79,32 +80,27 @@ function Desk({ job }: { job: Job }) {
 
   return (
     <Page wide title={job.title} subtitle={`${job.about} The servers are simulated.`} back={<BackToProblems to="/operations/security" name="Security engineering" />}>
-      <div className="grid items-start gap-x-8 gap-y-10 lg:grid-cols-[22rem_minmax(0,1fr)]">
-        <Request key={round} ticket={job.ticket} hints={job.hints} lesson={job.lesson} port={port} how={how} after={job.after} check={check} again={again}
-          tasks={how ? job.tasks.map((t) => ({ name: t.name, done: t.ok(world), why: typeof t.why === 'string' ? t.why : t.why(world) })) : []} />
-        <div className="flex min-w-0 flex-col gap-10">
-          <div className="min-w-0 [&_.term]:h-[min(34rem,65vh)]">
+      <JobDesk request={<Request key={round} ticket={job.ticket} hints={job.hints} lesson={job.lesson} port={port} how={how} after={job.after} check={check} again={again}
+          tasks={how ? job.tasks.map((t) => ({ name: t.name, done: t.ok(world), why: typeof t.why === 'string' ? t.why : t.why(world) })) : []} />}>
+          <Machine name="The office laptop">
             {session.editing === undefined
               ? <Computer key={round} book={`security-${job.id}`} more={manualOf(job)} prompt={prompt(session)} raw={session.begun !== undefined || session.ask !== undefined} lines={lines} send={send} />
               : <Editor name={session.editing} text={here(session).files[session.editing]?.text ?? ''} where={session.at ?? 'the laptop'} close={closeEditor} />}
-          </div>
-          <section aria-labelledby="seen">
-            <h2 id="seen" className="mb-3 font-serif text-lg font-semibold">Seen from outside</h2>
-            <dl className="job-sights sm:grid-cols-2">
-              {job.sights(world).map((s) => <div key={s.who}><dt>{s.who}</dt><dd className="font-serif"><span aria-hidden className={s.good ? 'text-good' : 'text-warn'}>{s.good ? '✓' : '✗'}</span> {s.shows}</dd></div>)}
-            </dl>
-            {!findings && <p className="mt-5"><Button variant="secondary" disabled={step.until !== undefined && world.steps >= step.until} onClick={() => change(step.does)}>{step.label}</Button></p>}
-            {!!world.told.length && <ul aria-live="polite" className="reading mt-5 flex flex-col gap-1.5">{world.told.slice(-6).map((t, i) => <li key={`${i} ${t}`}>{t}</li>)}</ul>}
-          </section>
+          </Machine>
+          <Sights title="Seen from outside" list={job.sights(world)}>
+            {(!findings || world.told.length > 0) && <>
+            {!findings && <p><Button variant="secondary" disabled={step.until !== undefined && world.steps >= step.until} onClick={() => change(step.does)}>{step.label}</Button></p>}
+            {!!world.told.length && <ul aria-live="polite" className="reading flex flex-col gap-1.5 not-first:mt-4">{world.told.slice(-6).map((t, i) => <li key={`${i} ${t}`}>{t}</li>)}</ul>}
+            </>}
+          </Sights>
           {findings && <Findings findings={findings} world={world} done={how === 'fixed'} sort={(id, group) => change((w) => { w.sorted[id] = group })} scan={() => change(step.does)} label={step.label} />}
           {choices?.map((c) => (
-            <section key={c.id} aria-label={c.text}>
+            <Block key={c.id} title="Your decision">
               <Choice legend={c.text} value={world.sorted[c.id] ?? ''} options={c.options.map(([value, label]) => ({ value, label }))} onChange={(value) => change((w) => { w.sorted[c.id] = value })} />
-            </section>
+            </Block>
           ))}
           {job.reports && <Report week={week} number={world.mail!.weeks.length} />}
-        </div>
-      </div>
+      </JobDesk>
     </Page>
   )
 }
@@ -115,14 +111,8 @@ const day = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString(undefin
 function Findings({ findings, world, done, sort, scan, label }: { findings: Finding[]; world: World; done: boolean; sort: (id: string, group: string) => void; scan: () => void; label: string }) {
   const left = findings.filter((f) => !world.sorted[f.id]).length
   return (
-    <section aria-labelledby="found">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 id="found" className="font-serif text-lg font-semibold">What the scanner found</h2>
-          <p className="text-sm text-muted">{left ? `${left} of ${findings.length} still to sort.` : 'All sorted.'} The number is the CVSS score, from 0 to 10.</p>
-        </div>
-        <Button variant="secondary" onClick={scan}>{label}</Button>
-      </div>
+    <Block title="What the scanner found" aside={<Button size="sm" variant="secondary" onClick={scan}>{label}</Button>}>
+      <p className="mb-3 text-sm text-muted">{left ? `${left} of ${findings.length} still to sort.` : 'All sorted.'} The number is the CVSS score, from 0 to 10.</p>
       <ol className="findings">
         {findings.map((f) => (
           <li key={f.id} className="finding">
@@ -135,7 +125,7 @@ function Findings({ findings, world, done, sort, scan, label }: { findings: Find
           </li>
         ))}
       </ol>
-    </section>
+    </Block>
   )
 }
 
@@ -143,8 +133,7 @@ const fate = { inbox: 'Delivered', junk: 'To junk', rejected: 'Turned away' }
 /** The week's DMARC report as a table. The XML itself is on the laptop. */
 function Report({ week, number }: { week?: Week; number: number }) {
   return (
-    <section aria-labelledby="report">
-      <h2 id="report" className="font-serif text-lg font-semibold">DMARC report</h2>
+    <Block title="DMARC report">
       {!week ? <p className="text-sm text-muted">None yet. Reports come once a week has passed, if your DMARC record asks for them.</p>
         : !week.reported ? <p className="text-sm text-muted">None came for week {number}. Your DMARC record asks nobody to send one, or not to an address of yours.</p> : <>
           <p className="mb-4 text-sm text-muted">Week {number}, from one large mail provider. The rule was p={week.policy}. The file is in the folder reports on the laptop.</p>
@@ -166,6 +155,6 @@ function Report({ week, number }: { week?: Week; number: number }) {
             </tbody>
           </table>
         </>}
-    </section>
+    </Block>
   )
 }

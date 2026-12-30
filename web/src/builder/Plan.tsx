@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as ReactPointer } from 'react'
 import { addressOf, farEnd, LAN, linkAt, node, portCount, routerOf, WAN, type End, type Kind, type Node, type Wired } from '../site/wired'
+import Equipment from '../components/Equipment'
 import { PLAN, type Flow, type Room } from './job'
 import { portHelp, portName, sizeOf } from './ports'
 
@@ -52,6 +53,9 @@ function status(w: Wired, n: Node): string {
 
 /** What the button on a device says. The provider's socket has nothing behind it to open. */
 const action = (kind: Kind) => kind === 'router' || kind === 'switch' ? 'Set up' : kind === 'socket' ? undefined : 'Open'
+
+/** What is written on a computer, printer or socket stands beside its drawing. */
+const SHIFT = 22
 
 /** The button drawn on a device, so that nobody has to guess that it opens. */
 const Press = ({ x, y, label }: { x: number; y: number; label: string }) =>
@@ -250,17 +254,21 @@ export default function Plan({ w, rooms, view, setView, open, marks, flows, aske
           data-bad={marks.some((m) => m.node === n.id) || undefined} aria-label={`${n.kind === 'router' ? 'LAN Internet ' : ''}${[n.name, note, action(n.kind)].filter(Boolean).join(' ')}${n.fixed ? '' : ', arrow keys move it'}`}>
           <rect className="plan-hit" x={n.x - width / 2} y={top} width={width} height={h} />
           {n.kind === 'switch' ? <>
+            {/* The front, with the light of each socket that has a cable. */}
+            <rect className="eq-plate" x={n.x - width / 2} y={top} width={width} height={h - 29} />
             <text className="plan-name plan-left" x={n.x - width / 2 + 12} y={top + 70}>{n.name}</text>{' '}
             <text className="plan-status" x={n.x + 14} y={top + 70}>{note}</text>{' '}
           </> : n.kind === 'router' ? <>
+            <Equipment kind="router" x={n.x - 86} y={top + 58} />
             <text className="plan-side" x={n.x - 55} y={top + 27}>LAN</text>{' '}
             <text className="plan-side" x={n.x + 55} y={top + 27}>Internet</text>{' '}
             {n.line !== undefined && <text className="plan-side" x={n.x} y={top + 27}>Link</text>}{' '}
             <text className="plan-name" x={n.x} y={top + 51}>{n.name}</text>{' '}
             <text className="plan-status" x={n.x} y={top + 70}>{note}</text>{' '}
           </> : <>
-            <text className="plan-name" x={n.x} y={top + (n.kind === 'socket' ? 28 : 20)}>{n.name}</text>{' '}
-            <text className="plan-status" x={n.x} y={top + (n.kind === 'socket' ? 45 : 37)}>{note}</text>{' '}
+            <Equipment kind={n.kind === 'printer' ? 'printer' : n.kind === 'socket' ? 'provider' : 'pc'} x={n.x - 58} y={n.kind === 'socket' ? n.y + 4 : top + 27} scale={0.9} off={!linkAt(plan, n.id, 1)} />
+            <text className="plan-name" x={n.x + SHIFT} y={top + (n.kind === 'socket' ? 28 : 20)}>{n.name}</text>{' '}
+            <text className="plan-status" x={n.x + SHIFT} y={top + (n.kind === 'socket' ? 45 : 37)}>{note}</text>{' '}
           </>}
           {action(n.kind) && <Press label={action(n.kind)!} x={n.kind === 'switch' ? n.x + width / 2 - 44 : n.x} y={top + (n.kind === 'switch' ? 54 : n.kind === 'router' ? 80 : 46)} />}
         </g>
@@ -271,7 +279,7 @@ export default function Plan({ w, rooms, view, setView, open, marks, flows, aske
 
   const through = new Set(flows.flatMap((f) => f.path ?? []))
   return (
-    <div className="relative border border-line max-md:overflow-x-auto" onKeyDown={key}>
+    <div className="relative border border-(--edge) bg-surface max-md:overflow-x-auto" onKeyDown={key}>
       <svg ref={svg} className="plan" style={{ height }} viewBox={`${view.x} ${view.y} ${PLAN.w / view.z} ${PLAN.h / view.z}`} aria-label="Plan of the place"
         onPointerDown={press} onClick={click} onContextMenu={rightClick}>
         {rooms.map((r) => <g key={r.name}><rect className="plan-room" x={r.x} y={r.y} width={r.w} height={r.h} /><text className="plan-room-name" x={r.x + 12} y={r.y + r.h - 12}>{r.name}</text></g>)}

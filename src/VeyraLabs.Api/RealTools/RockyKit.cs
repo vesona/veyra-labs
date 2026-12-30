@@ -1,5 +1,3 @@
-using System.Formats.Tar;
-using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
 using VeyraLabs.Api.Labs.Provisioning;
@@ -63,20 +61,22 @@ public sealed partial class RockyKit(RockyImage image) : IRealKit
     public byte[] Disc(string machine, string publicKey)
     {
         if (!PublicKey().IsMatch(publicKey)) throw new LabException("The lab key could not be read. Delete it, then make it again.");
-        var kit = Convert.ToBase64String(Packed(), Base64FormattingOptions.InsertLineBreaks).ReplaceLineEndings("\n");
-        var script = Text(Files + "ks.cfg").Replace("@ROLE@", machine).Replace("@KEY@", publicKey).Replace("@KIT@", kit);
+        var script = Text(Files + "ks.cfg").Replace("@ROLE@", machine).Replace("@KEY@", publicKey).Replace("@KIT@", WriteKit());
         // The installer looks for a disc with this label.
         return Iso.Build("OEMDRV", "ks.cfg", Encoding.UTF8.GetBytes(script));
     }
 
-    private static byte[] Packed()
+    // One command to a file, with what only a minimal server has: it has no tar or gzip to unpack an archive with.
+    private static string WriteKit()
     {
-        var packed = new MemoryStream();
-        using (var zip = new GZipStream(packed, CompressionLevel.SmallestSize, leaveOpen: true))
-        using (var tar = new TarWriter(zip, TarEntryFormat.Ustar))
-            foreach (var name in Names().Order(StringComparer.Ordinal).Where(n => n != Files + "ks.cfg" && !n.EndsWith(".md", StringComparison.Ordinal)))
-                tar.WriteEntry(new UstarTarEntry(TarEntryType.RegularFile, name[Files.Length..]) { DataStream = new MemoryStream(Encoding.UTF8.GetBytes(Text(name))) });
-        return packed.ToArray();
+        var script = new StringBuilder();
+        foreach (var name in Names().Order(StringComparer.Ordinal).Where(n => n != Files + "ks.cfg" && !n.EndsWith(".md", StringComparison.Ordinal)))
+        {
+            var path = "/root/rhcsa-kit/" + name[Files.Length..];
+            var content = Convert.ToBase64String(Encoding.UTF8.GetBytes(Text(name)), Base64FormattingOptions.InsertLineBreaks).ReplaceLineEndings("\n");
+            script.Append($"mkdir -p {path[..path.LastIndexOf('/')]}\nbase64 -d > {path} <<'KIT'\n{content}\nKIT\n");
+        }
+        return script.ToString().TrimEnd('\n');
     }
 
     private static Task<SshResult> SudoAsync(ISshConnection machine, string command, CancellationToken cancel) =>
@@ -116,7 +116,9 @@ public sealed partial class RockyKit(RockyImage image) : IRealKit
         return new(rest, checks, exitCode == 0 && checks.Length > 0 && checks.All(c => c.Passed));
     }
 
-    private static string Tidy(string output) => output.ReplaceLineEndings("\n").Replace("Preparing...\n", "").Trim();
+    /// <summary>The task as the page shows it: without the kit's heading and the commands the page's buttons replace.</summary>
+    public static string Tidy(string output) => string.Join('\n', output.ReplaceLineEndings("\n").Split('\n')
+        .Where(l => l != "Preparing..." && !l.StartsWith("== ", StringComparison.Ordinal) && !l.Contains("run: sudo rhcsa check", StringComparison.Ordinal))).Trim();
 
     public async Task PowerOffAsync(ISshConnection machine, CancellationToken cancel) => await Leaving(machine, "systemctl poweroff", cancel);
 

@@ -1,9 +1,8 @@
-using System.Formats.Tar;
-using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using VeyraLabs.Api;
 using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Learning;
@@ -80,7 +79,7 @@ public sealed class RealToolsTests : IDisposable
     }
 
     [Fact]
-    public async Task The_install_disc_holds_the_key_and_the_whole_kit()
+    public void The_install_disc_holds_the_key_and_the_whole_kit()
     {
         var disc = Kit().Disc("servera", Key);
         Assert.Equal("CD001", Encoding.ASCII.GetString(disc, 16 * 2048 + 1, 5));
@@ -96,16 +95,19 @@ public sealed class RealToolsTests : IDisposable
         Assert.DoesNotContain("@KIT@", script);
         Assert.DoesNotContain("\r", script);
 
-        var packed = script.Split("<<'KIT' | tar xz -C /root/rhcsa-kit\n")[1].Split("\nKIT\n")[0];
-        using var zip = new GZipStream(new MemoryStream(Convert.FromBase64String(packed)), CompressionMode.Decompress);
-        using var tar = new TarReader(zip);
-        var files = new List<string>();
-        while (await tar.GetNextEntryAsync() is { } entry) files.Add(entry.Name);
-        Assert.Contains("install.sh", files);
-        Assert.Contains("rhcsa", files);
-        Assert.Contains("serverb/setup-serverb.sh", files);
-        Assert.Equal(Kit().Tasks.Length, files.Count(f => f.StartsWith("exercises/", StringComparison.Ordinal)));
+        // Every file of the kit is written out whole, with nothing a minimal server lacks.
+        var files = Regex.Matches(script, "base64 -d > /root/rhcsa-kit/(\\S+) <<'KIT'\n(.*?)\nKIT\n", RegexOptions.Singleline)
+            .ToDictionary(m => m.Groups[1].Value, m => Encoding.UTF8.GetString(Convert.FromBase64String(m.Groups[2].Value)));
+        Assert.StartsWith("#!/bin/bash", files["install.sh"]);
+        Assert.Contains("rhcsa", files.Keys);
+        Assert.Contains("serverb/setup-serverb.sh", files.Keys);
+        Assert.Equal(Kit().Tasks.Length, files.Keys.Count(f => f.StartsWith("exercises/", StringComparison.Ordinal)));
+        Assert.DoesNotContain("tar x", script);
     }
+
+    [Fact]
+    public void A_task_is_shown_without_the_commands_the_buttons_replace() => Assert.Equal("Aim for 6 minutes.\n\nFind it.",
+        RockyKit.Tidy("Preparing...\n\n== A title (tools-jobs) ==\nAim for 6 minutes.\n\nFind it.\n\nWhen you are done, run: sudo rhcsa check tools-jobs\n"));
 
     [Fact]
     public void A_key_that_could_change_the_install_script_is_refused() =>

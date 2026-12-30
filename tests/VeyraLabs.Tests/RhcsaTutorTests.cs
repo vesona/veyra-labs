@@ -47,6 +47,18 @@ public sealed class RhcsaTutorTests(AppFactory factory) : IClassFixture<AppFacto
     }
 
     [Fact]
+    public void An_answer_that_needs_it_comes_with_a_note_between_the_commands_and_the_proof()
+    {
+        var task = ExerciseLibrary.Instantiate(new ExerciseLibrary().Find("rhcsa-users-switch")!, 0);
+        var parts = VeyraLabs.Api.Services.AttemptService.VerifiedAnswer(task).Split("\n\n");
+        Assert.Equal(3, parts.Length);
+        Assert.Equal(string.Join('\n', task.Solution), parts[0]);
+        Assert.Contains($"`su - {task.Variables["user"][0]}`", parts[1]);
+        Assert.StartsWith("Prove it", parts[2]);
+        Assert.Equal(2, VeyraLabs.Api.Services.AttemptService.VerifiedAnswer(Task).Split("\n\n").Length);
+    }
+
+    [Fact]
     public async System.Threading.Tasks.Task Help_opens_in_steps_and_a_missed_task_is_retried_without_it()
     {
         var client = factory.CreateClient();

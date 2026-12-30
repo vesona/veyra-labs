@@ -116,8 +116,10 @@ public sealed partial class AttemptService
     /// <summary>The newest commands typed at the server, without their output.</summary>
     public string RecentCommands(string id, int most) => string.Join('\n', store.Steps(id).TakeLast(most).Select(s => s.Did));
 
-    /// <summary>The app's own tested answer, which the last hint of an RHCSA task shows word for word.</summary>
-    public static string VerifiedAnswer(ExerciseDefinition filled) =>
-        string.Join('\n', filled.Solution) + (filled.Takeaways.LastOrDefault(t => t.StartsWith("Prove it", StringComparison.Ordinal)) is { } prove
-            ? "\n\n" + prove : "");
+    /// <summary>The app's own tested answer, which the last hint of an RHCSA task shows: the commands, a note if they need one, and the proof.</summary>
+    public static string VerifiedAnswer(ExerciseDefinition filled)
+    {
+        var proof = filled.Takeaways.LastOrDefault(t => t.StartsWith("Prove it", StringComparison.Ordinal)) ?? "";
+        return string.Join("\n\n", new[] { string.Join('\n', filled.Solution), filled.AnswerNote, proof }.Where(part => part.Length > 0));
+    }
 }

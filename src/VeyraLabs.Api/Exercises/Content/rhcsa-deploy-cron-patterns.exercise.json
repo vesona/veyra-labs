@@ -127,5 +127,6 @@
   ],
   "solution": [
     "printf '%s\\n' '15 4 * * 0 /usr/bin/find /tmp -name \"*.tmp\" -delete' '*/10 9-17 * * 1-5 /usr/local/bin/{often}' '30 4 1 * * /usr/local/bin/{monthly}' | sudo crontab -u {user} -"
-  ]
+  ],
+  "answerNote": "This replaces the whole crontab, so its first line is the job that was already there. By hand, `sudo crontab -u {user} -e` is easier: add the two new lines below the old one."
 }

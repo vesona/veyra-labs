@@ -50,6 +50,8 @@ public sealed record ExerciseDefinition
     public string? Extends { get; init; }
     /// <summary>Commands that solve it, so one test can prove every problem starts broken and can be fixed.</summary>
     public string[] Solution { get; init; } = [];
+    /// <summary>Shown below the commands of "Show answer", where they alone explain too little: an answer to a question, a key to press.</summary>
+    public string AnswerNote { get; init; } = "";
     /// <summary>One sentence naming what was wrong, asked back later. Needed only for a fault the question bank does not know.</summary>
     public string Cause { get; init; } = "";
     /// <summary>Three believable causes that are not the one, for asking about <see cref="Cause"/>.</summary>
@@ -318,6 +320,7 @@ public sealed partial class ExerciseLibrary
             },
             Hints = def.Hints.Select(Fill).ToArray(),
             Solution = def.Solution.Select(Fill).ToArray(),
+            AnswerNote = Fill(def.AnswerNote),
             Approaches = def.Approaches.Select(a => new Approach(Fill(a.How), Fill(a.When), a.Solution?.Select(Fill).ToArray())).ToArray(),
             Deliverables = def.Deliverables.Select(Fill).ToArray(),
             Constraints = def.Constraints.Select(Fill).ToArray(),

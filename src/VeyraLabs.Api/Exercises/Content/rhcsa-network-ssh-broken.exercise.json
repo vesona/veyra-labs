@@ -84,5 +84,6 @@
   "solution": [
     "ssh {user}@serverb chmod 600 .ssh/authorized_keys",
     "redhat-lab"
-  ]
+  ],
+  "answerNote": "The second line is the password, typed when ssh asks for it."
 }

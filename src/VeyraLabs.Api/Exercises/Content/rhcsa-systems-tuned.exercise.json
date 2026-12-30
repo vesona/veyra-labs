@@ -67,5 +67,6 @@
     "sudo systemctl enable --now tuned",
     "sudo tuned-adm profile virtual-guest",
     "tuned-adm active"
-  ]
+  ],
+  "answerNote": "`tuned-adm recommend` prints the profile to choose. Run it first, because another machine can get another one."
 }

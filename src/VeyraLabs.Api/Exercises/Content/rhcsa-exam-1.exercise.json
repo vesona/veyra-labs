@@ -8,6 +8,7 @@
   "estimatedMinutes": 180,
   "simulated": true,
   "writingOptional": true,
+  "comingSoon": true,
   "prerequisites": ["The RHCSA practice tasks"],
   "skills": ["storage", "lvm"],
   "ticket": "You are setting up servera for a new team. Do the tasks in any order unless one depends on another. Everything must still work after the server is restarted. Your account may use sudo.",

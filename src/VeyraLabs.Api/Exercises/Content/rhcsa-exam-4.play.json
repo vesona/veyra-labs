@@ -129,6 +129,7 @@
     {"task": "partition", "name": "the old one wiped, but still there", "passes": false, "run": ["sudo wipefs -a /dev/vdc2", "sudo parted -s /dev/vdc mkpart new fat32 3500MiB $((3500 + {size}20))MiB", "sudo mkfs.vfat -n {label} /dev/vdc4", "sudo mkdir -p /srv/maps/new", "echo 'LABEL={label} /srv/maps/new vfat defaults 0 0' | sudo tee -a /etc/fstab", "sudo mount -a"]},
     {"task": "timer", "name": "every hour as well", "passes": false, "run": ["{solution}", "sudo sed -i 's/^Persistent=true/&\\nOnUnitActiveSec=1h/' /etc/systemd/system/{job}.timer", "sudo systemctl daemon-reload", "sudo systemctl restart {job}.timer"]},
     {"task": "timer", "name": "as another user", "passes": false, "run": ["{solution}", "sudo sed -i 's/^Type=oneshot/&\\nUser=student/' /etc/systemd/system/{job}.service", "sudo systemctl daemon-reload"]},
+    {"task": "time", "name": "DHCP's time servers switched off for every connection", "passes": true, "run": ["sudo sed -i 's/^pool .*/pool {pool} iburst maxsources {most}/' /etc/chrony.conf", "echo PEERNTP=no | sudo tee -a /etc/sysconfig/network", "sudo systemctl enable --now chronyd", "sudo systemctl restart chronyd"]},
     {"task": "time", "name": "what DHCP offers still taken", "passes": false, "run": ["sudo sed -i 's/^pool .*/pool {pool} iburst maxsources {most}/' /etc/chrony.conf", "sudo systemctl enable --now chronyd", "sudo systemctl restart chronyd"]},
     {"task": "plans", "name": "a file opened to everybody", "passes": false, "run": ["{solution}", "sudo chmod 666 /srv/plans/index.txt"]}
   ]

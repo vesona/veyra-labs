@@ -421,6 +421,7 @@ public sealed class RhcsaGradingTests
         ["ops: one person made an administrator"] = new(3, "ops", false, ["sudo groupadd -g 4600 oncall", "sudo usermod -aG oncall,wheel gwen"]),
         ["ops: the other group lost"] = new(3, "ops", false, ["sudo groupadd -g 4600 oncall", "sudo usermod -G oncall gwen", "echo '%oncall ALL=(ALL) ALL' | sudo tee /etc/sudoers.d/oncall"]),
         ["repo3: the obstacle gone round once"] = new(3, "repo", false, ["sudo sed -i 's|file://mnt|file:///mnt|; s/^gpgcheck=0/gpgcheck=1/; s/^mirrorlist=/baseurl=/' /etc/yum.repos.d/media.repo", "sudo dnf install -y --disableexcludes=all unzip lftp"]),
+        ["time3: DHCP's time servers switched off for every connection"] = new(3, "time", true, ["echo PEERNTP=no | sudo tee -a /etc/sysconfig/network", "sudo sed -i 's/^pool .*/server time.example.com iburst prefer\\nserver ntp.example.com iburst/' /etc/chrony.conf", "sudo systemctl enable --now chronyd", "sudo systemctl restart chronyd"]),
         ["time3: what DHCP offers still taken"] = new(3, "time", false, ["sudo sed -i 's/^pool .*/server time.example.com iburst prefer\\nserver ntp.example.com iburst/' /etc/chrony.conf", "sudo systemctl enable --now chronyd", "sudo systemctl restart chronyd"]),
         ["hits: too many arguments let pass"] = new(3, "hits", false, [Solution, "sudo sed -i 's/ -ne 2 / -lt 2 /' /usr/local/bin/hits"]),
         ["handbook: members can remove chapters"] = new(3, "handbook", false, [Solution, "sudo chmod 770 /srv/handbook/chapters"]),

@@ -7,6 +7,15 @@
         "sudo systemctl enable --now chronyd",
         "sudo ln -sf /usr/share/zoneinfo/{zone} /etc/localtime"
       ]
+    },
+    {
+      "name": "DHCP's time servers switched off for every connection",
+      "run": [
+        "sudo sed -i \"s/^pool .*/server {server} iburst/\" /etc/chrony.conf",
+        "echo PEERNTP=no | sudo tee -a /etc/sysconfig/network",
+        "sudo systemctl enable --now chronyd",
+        "sudo timedatectl set-timezone {zone}"
+      ]
     }
   ],
   "unsafe": [

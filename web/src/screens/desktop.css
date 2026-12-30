@@ -27,6 +27,8 @@
 .term-log { min-height: 0; flex: 1; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .term-said { margin-top: .35em; color: var(--mark); font-weight: 600; }
 .term-bad { color: var(--wrong); }
+/* A drawn table keeps its lines whole and scrolls sideways. */
+.term-table { white-space: pre; }
 .term-hint { margin: 0; min-height: 1.5em; color: var(--dim); font-size: .85em; white-space: pre-wrap; }
 .term-line { display: flex; align-items: center; gap: .6rem; border-top: 1px solid var(--edge); padding-top: .5rem; }
 .term-line > span { color: var(--mark); font-weight: 600; white-space: nowrap; }

@@ -1,0 +1,111 @@
+{
+  "id": "cloud-access",
+  "order": 85,
+  "title": "Who may do what in AWS",
+  "skill": "cloud-identity",
+  "difficulty": 3,
+  "minutes": 20,
+  "summary": "Roles, policies and storage buckets: read what is allowed, give only what is needed, and keep private files private.",
+  "after": [
+    "least-privilege",
+    "data-formats",
+    "cloud-basics"
+  ],
+  "parts": [
+    {
+      "title": "Every request is asked the same question",
+      "text": [
+        "In AWS, starting a server, reading a file and changing a permission are all requests to AWS. **IAM** (Identity and Access Management) decides on each one: may this caller do this action on this resource?",
+        "A program on a server should hold no password or key. The server is given a **role**, and what runs on it gets short-lived credentials for that role by itself. So whoever takes over the server can do what the role can, and no more."
+      ]
+    },
+    {
+      "title": "How a policy is read",
+      "text": [
+        "A **policy** is a JSON document with statements. Each has an Effect (Allow or Deny), an Action and a Resource. The resource is written as an ARN, the full name of a thing in AWS.",
+        "Without any policy the answer is no. An Allow that matches makes it yes. A Deny that matches always wins. All policies of a role are added together, so a careful new one changes nothing while a wide old one is still there.",
+        "A role can have policies attached to it, which others may share, and policies written into it, called inline. They are listed by two different commands: `aws iam list-attached-role-policies` and `aws iam list-role-policies`."
+      ]
+    },
+    {
+      "title": "A bucket and the files in it",
+      "text": [
+        "**S3** keeps files, called objects, in **buckets**. A folder is only the first part of a file's name, called a prefix. Two kinds of permission are easily mixed up. Listing names is asked of the bucket. Reading and writing are asked of the objects, whose ARN goes on after a slash.",
+        "The list can be limited to a prefix with a condition. Without one, a caller who may read a single folder still sees the names of everything."
+      ],
+      "walk": [
+        {
+          "command": "cat development.json",
+          "output": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:ListBucket\"],\n      \"Resource\": [\"arn:aws:s3:::companybucket\"],\n      \"Condition\": { \"StringLike\": { \"s3:prefix\": [\"Development/*\"] } }\n    },\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:GetObject\", \"s3:PutObject\"],\n      \"Resource\": [\"arn:aws:s3:::companybucket/Development/*\"]\n    }\n  ]\n}",
+          "note": "After the example in the S3 guide. The slash before the star matters: without it, a folder named Development-old would match too."
+        }
+      ]
+    },
+    {
+      "title": "A bucket has a say too",
+      "text": [
+        "A bucket can carry a policy of its own. It also has a Principal: who it is about. That can be a role, or a service of AWS. Within one account an Allow in either place is enough. A `*` as the Principal means anyone on the internet.",
+        "AWS services act for many customers under one name. A policy that lets in a service should therefore say for whom it may ask, with a condition such as `AWS:SourceArn`.",
+        "**Block Public Access** is a set of four settings above all of this. Two of them concern access lists, an older way to share. One refuses a new public bucket policy, and one takes the effect away from a public policy that is already there. New buckets have all four on. AWS's own services can still get in where the policy allows it."
+      ]
+    },
+    {
+      "title": "Cut it down without breaking it",
+      "text": [
+        "Read what the program really does before you change anything: its script, or the record of its requests. Write the policy for that. Add it, take the wide one away, and run the program as itself, not as an administrator.",
+        "Then test what should be refused. A policy that lets the program work may still allow far too much, and nothing will tell you."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "sum",
+      "prompt": "You attach a policy that allows only reading one bucket to a role. The role can still delete servers. Why?",
+      "answer": "Another policy of the role still allows it",
+      "wrong": [
+        "A new policy counts only after a restart of the server",
+        "Reading a bucket includes the rights of its owner",
+        "Policies about storage are weaker than those about servers"
+      ],
+      "why": "All policies of a role are added together. Look at both the attached and the inline ones."
+    },
+    {
+      "id": "arn",
+      "prompt": "A policy allows s3:GetObject and s3:ListBucket on arn:aws:s3:::photos/*. Reading works and listing is refused. What is wrong?",
+      "answer": "Listing is asked of the bucket, arn:aws:s3:::photos",
+      "wrong": [
+        "ListBucket needs the star twice, as photos/**",
+        "Listing is never allowed together with reading",
+        "The bucket must have public access for listing"
+      ],
+      "why": "The two actions belong to different resources. The bucket has no slash in its ARN."
+    },
+    {
+      "id": "deny",
+      "prompt": "A role’s policy allows s3:* on every bucket. The policy of one bucket has a Deny for that role. What happens there?",
+      "answer": "Requests of the role are refused",
+      "wrong": [
+        "They are allowed, as the role’s own policy comes first",
+        "They are allowed, as two policies must agree on a refusal",
+        "Only listing is refused, as the Deny is on the bucket"
+      ],
+      "why": "A Deny that matches wins, wherever it stands."
+    },
+    {
+      "id": "service",
+      "prompt": "A bucket policy allows a service of AWS to read every file, with no condition. Why is that too much?",
+      "answer": "The service could be asking for somebody else’s account",
+      "wrong": [
+        "Services of AWS can read every bucket anyway",
+        "The service would then also be allowed to delete",
+        "A policy without a condition is not valid"
+      ],
+      "why": "Many customers use the same service. The condition ties the permission to your own resource."
+    }
+  ],
+  "practice": [],
+  "jobs": [
+    "cloud-role",
+    "cloud-brochures"
+  ]
+}

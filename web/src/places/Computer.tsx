@@ -10,12 +10,14 @@ import '../screens/desktop.css'
 
 type Note = { after: number; lines: string[] }
 
-export default function Computer({ prompt, lines, send, side, book: named, more = [], secret }:
+export default function Computer({ prompt, lines, send, side, book: named, more = [], secret, raw }:
   { prompt: string; lines: string[]; send: (line: string) => void; side?: string; book?: string
     /** Commands this one machine answers on top of its book's. */
     more?: Command[]
     /** The next line is a password: it is not shown, kept or checked against the manual. */
-    secret?: boolean }) {
+    secret?: boolean
+    /** The next line goes on from the one before, so it is for the machine alone. */
+    raw?: boolean }) {
   const name = named ?? bookFor(prompt)
   const book = [...books[name] ?? [], ...more]
   // A switch takes words cut short; the other consoles want them whole.
@@ -57,7 +59,7 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
   const enter = (line: string) => {
     const said = line.trim(), [first = '', ...rest] = said.split(/\s+/)
     setHint('')
-    if (secret) return send(line)
+    if (secret || raw) return send(line)
     if (said) {
       const next = [...sent.filter((s) => s !== said), said].slice(-200)
       setSent(next)
@@ -146,7 +148,7 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
           <button type="button" onClick={() => void navigator.clipboard.writeText(shown.map((l) => l.text).join('\n'))}>Copy all</button>
         </div>
         <div className="term-log" role="log" tabIndex={0} aria-label="Output" data-lenis-prevent onMouseUp={() => { if (!String(getSelection())) input.current?.focus() }}>
-          {shown.map((l, i) => <div key={i} className={l.text.startsWith(`${prompt} `) || /^PS [A-Z]:\\[^>]*> /.test(l.text) ? 'term-said' : /^%|not recogni[sz]ed|not simulated|^Cannot|not found|^[\w-]+ : /.test(l.text) ? 'term-bad' : undefined}>{l.text || ' '}</div>)}
+          {shown.map((l, i) => <div key={i} className={l.text.startsWith(`${prompt} `) || /^PS [A-Z]:\\[^>]*> /.test(l.text) ? 'term-said' : /^[|+]|^-{12,}$/.test(l.text) ? 'term-table' : /^%|not recogni[sz]ed|not simulated|^Cannot|not found|^[\w-]+ : /.test(l.text) ? 'term-bad' : undefined}>{l.text || ' '}</div>)}
           <div ref={end} />
         </div>
         <p className="term-hint" role="status">{hint}</p>

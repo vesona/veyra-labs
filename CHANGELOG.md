@@ -14,6 +14,8 @@
 - The same turning star shows everywhere that the AI is preparing an answer, and leaves when the first words arrive.
 - The terminal has one bar instead of two, so more lines fit. A problem in progress can be resumed from the list.
 - Work that needs a virtual machine or an AI model says so in every list, and can be filtered.
+- Four jobs in a simulated AWS account, with the real names and commands of the AWS command line: build a network, repair
+  one, cut down a server's role, and take a storage bucket off the internet. Two lessons come before them.
 - Three projects with Docker on the simulated server: put a web program in a container, run it with its database, and
   back that database up. Three lessons come before them: images, Compose and database backups.
 - Five projects on working in Git with a team and on deployment pipelines, on a simulated Git server with pull requests,

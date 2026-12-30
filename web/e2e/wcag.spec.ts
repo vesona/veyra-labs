@@ -3,7 +3,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-const pages = ['/', '/practice', '/practice?topic=networking&level=2', '/learn', '/learn/file-permissions', '/learn/rhcsa-boot-recovery', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects', '/winserver/starters',
+const pages = ['/', '/practice', '/practice?topic=networking&level=2', '/learn', '/learn/file-permissions', '/learn/rhcsa-boot-recovery', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects', '/winserver/starters', '/cloud/repair',
   '/skills', '/history', '/create', '/operations', '/soc', '/soc?view=investigations', '/soc?view=tuning', '/noc', '/builder', '/building', '/case/win-share-cannot-save', '/places', '/settings', '/settings/appearance', '/settings/advanced', '/settings/storage', '/settings/all']
 
 // Screens that only appear after doing something. The tests share one database, so a shift is started once.

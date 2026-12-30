@@ -159,6 +159,7 @@ compressed JavaScript, measured in December 2026.
 | Radix (dialog, slot) | Kept | Focus handling and accessibility that are easy to get wrong by hand |
 | Lucide | Kept | About 3 KB for the icons used |
 | three.js | The office at night only | About 275 KB with the scene, downloaded when that page is opened |
+| jmespath | Cloud jobs only | The query language of the `aws` command's `--query`. Loaded with those jobs |
 | Lenis | Kept | About 7 KB, loaded only when smooth scrolling is on |
 | Motion | Removed | About 65 KB for effects that CSS does as well |
 | shadcn/ui | Not added | It is code to copy, and the parts in `ui.tsx` already follow its pattern |

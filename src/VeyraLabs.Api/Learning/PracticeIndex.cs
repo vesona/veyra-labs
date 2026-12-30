@@ -88,8 +88,9 @@ public static class PracticeIndex
     // Jobs name themselves after the part of the app they are in.
     private static string KindOf(PlaceJob job) =>
         job.Id == "noc-shift" ? "shift"
-        : job.Id.StartsWith("noc-", StringComparison.Ordinal) ? "fix"
-        : job.Id.StartsWith("network-", StringComparison.Ordinal) || job.Id.StartsWith("winserver-", StringComparison.Ordinal) ? "build"
+        : job.Id.StartsWith("noc-", StringComparison.Ordinal) || job.Id == "cloud-repair" ? "fix"
+        : job.Id.StartsWith("network-", StringComparison.Ordinal) || job.Id.StartsWith("winserver-", StringComparison.Ordinal)
+            || job.Id.StartsWith("cloud-", StringComparison.Ordinal) ? "build"
         : "shift";
 
     public static void MapPractice(this IEndpointRouteBuilder api) => api.MapGet("/practice",

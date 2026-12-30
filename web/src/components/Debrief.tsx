@@ -64,17 +64,20 @@ export function ExplanationReview({ attempt, onReviewed }: { attempt: Attempt; o
 
 // A span rather than a div, because it sits inside the paragraph of the answer.
 const CodeBlock = ({ code }: { code: string }) => (
-  <span className="my-1 flex items-start gap-1 bg-sunk p-2">
-    <code className="block min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-pre">{code}</code>
+  <span className="my-2 flex items-start border border-line bg-sunk">
+    <code className="block min-w-0 flex-1 overflow-x-auto px-3 py-2 font-mono text-[0.8125rem] leading-relaxed whitespace-pre">{code}</code>
     <CopyButton text={code} what="code" />
   </span>
 )
 
 // Models often answer in Markdown. Only code and bold are styled; everything else stays as written, never as HTML.
-export const formatted = (text: string): React.ReactNode[] => text.split(/(```[\s\S]*?```|`[^`\n]+`|\*\*[^*\n]+\*\*)/).map((part, i) =>
-  part.startsWith('```') && part.length >= 6 ? <CodeBlock key={i} code={part.replace(/^```\w*\n?|\n?```$/g, '')} />
-    : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? <code key={i} className="bg-sunk px-1"><Unbroken text={part.slice(1, -1)} /></code>
-    : part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <b key={i}>{formatted(part.slice(2, -2))}</b> : part)
+export const formatted = (text: string): React.ReactNode[] => text
+  // A block of code already stands apart, so the empty lines around it are dropped.
+  .replace(/\n*(```[\s\S]*?```)\n*/g, '$1')
+  .split(/(```[\s\S]*?```|`[^`\n]+`|\*\*[^*\n]+\*\*)/).map((part, i) =>
+    part.startsWith('```') && part.length >= 6 ? <CodeBlock key={i} code={part.replace(/^```\w*\n?|\n?```$/g, '')} />
+      : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? <code key={i} className="bg-sunk px-1"><Unbroken text={part.slice(1, -1)} /></code>
+      : part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <b key={i}>{formatted(part.slice(2, -2))}</b> : part)
 
 /** Follow-up questions after submission, streamed as the model writes. */
 export function TutorChat({ attempt, onAnswered }: { attempt: Attempt; onAnswered: () => void }) {

@@ -51,6 +51,12 @@ public static class JobTracking
             ["api", "vms", var id, "start"] => ("Starting a VM", Lab(id), true),
             ["api", "vms", var id, "shutdown"] => ("Shutting a VM down", Lab(id), true),
             ["api", "vms", var id, "sandbox-reset"] => ("Resetting a scratch container", Lab(id), true),
+            ["api", "real", _, "create"] => ("Making practice machines",
+                $"New VM files go in {services.GetRequiredService<Provisioner>().Settings().Folder}", true),
+            ["api", "real", _, "power"] => ("Starting practice machines", "", true),
+            ["api", "real", _, "restart"] => ("Restarting a practice machine", "", true),
+            ["api", "real", _, "tasks", _, "start"] => ("Setting up a task on your machines", "", false),
+            ["api", "real", _, "tasks", _, "check"] => ("Checking your work on your machines", "", false),
             ["api", "labs"] => ("Registering a lab VM", "", false),
             _ => null,
         };

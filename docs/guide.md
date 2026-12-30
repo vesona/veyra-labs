@@ -132,7 +132,7 @@ a way back. It is all simulated and needs no VM.
 ## Scripting
 
 A scripting task has an editor beside the terminal. The script is checked by what it does. Bash runs on the simulated
-server. PowerShell runs on your own computer, so it is off until you allow it: [Security](security.md) says what that
+server. PowerShell and Python run on your own computer, so they are off until you allow them: [Security](security.md) says what that
 means.
 
 ## Desktops

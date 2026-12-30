@@ -127,7 +127,7 @@ public sealed partial class AttemptService
 
     private static async Task RequireProblemAsync(ILab lab, ExerciseDefinition exercise)
     {
-        // A PowerShell task has no fault to confirm, and nothing runs on this computer without the learner's code.
+        // A task on this computer has no fault to confirm, and nothing runs on this computer without the learner's code.
         if (exercise.Script?.OnThisComputer() == true) return;
         // Only what must be solved is run: a side-effect check may act on the machine, such as by running a job.
         var outcomes = await RunChecksAsync(lab, exercise with { Checks = exercise.Checks.Where(c => !c.Collateral).ToArray() });
@@ -135,14 +135,14 @@ public sealed partial class AttemptService
             throw new LabException("The fault did not take effect, so there is nothing to solve.");
     }
 
-    // Every check passes through here. A PowerShell task's check runs the learner's script on this computer, so it is
+    // Every check passes through here. A PowerShell or Python task's check runs the learner's script on this computer, so it is
     // refused unless the caller has just asked for the code (RequireAllowed) and says so.
     private static Task<CheckOutcome[]> RunChecksAsync(ILab lab, ExerciseDefinition exercise, bool codeGiven = false)
     {
         if (exercise.Script is not { } task) return LabChecks.RunAsync(lab, OperatingSystems.Get(exercise.Os).Catalog, exercise);
         if (lab is not SimulatedLab sim) throw new LabException("Scripting tasks run on the simulated server only.", 409);
         if (!task.OnThisComputer()) return Task.FromResult(ScriptGrading.Run(sim.Machine, task, exercise.Checks));
-        if (!codeGiven) throw new LabException("Allow PowerShell for this task first, under the editor.", 409);
-        return PowerShellGrading.RunAsync(sim.Machine, task, exercise.Checks);
+        if (!codeGiven) throw new LabException(AllowFirst(task), 409);
+        return OwnComputerGrading.RunAsync(sim.Machine, task, exercise.Checks);
     }
 }

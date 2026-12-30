@@ -1,0 +1,318 @@
+{
+  "id": "script-py-slow-service",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Which service is letting people down?",
+  "category": "Scripting",
+  "difficulty": 3,
+  "estimatedMinutes": 40,
+  "ticket": "People say the site was slow this morning, and three teams each say it was not theirs. Write slow.py. It reads the request logs of all web servers for a period and says which services kept their goals.",
+  "learningObjectives": [
+    "Read many log files in Python without stopping at a bad line",
+    "Compare times that were written in different time zones",
+    "Work out a 95th percentile and an error rate",
+    "Notice a service that has gone silent"
+  ],
+  "skills": [
+    "scripting",
+    "log-analysis",
+    "monitoring"
+  ],
+  "prerequisites": [
+    "Loops, dictionaries and functions in Python"
+  ],
+  "deliverables": [
+    "python slow.py FOLDER START END prints one line for each service in goals.json: NAME REQUESTS ERRORS P95 VERDICT",
+    "A last line: skipped N, the number of lines that could not be used"
+  ],
+  "constraints": [
+    "Read every .jsonl file in the folder. Each line is one request in JSON. Count those from START up to, but not including, END",
+    "An error is a status of 500 or higher. P95: sort the times and take the one at place 95% of the count, rounded up",
+    "failing: more than error_percent of the requests are errors. slow: otherwise, P95 is above p95_ms. silent: no requests at all, with - for P95. ok: none of these",
+    "Services in name order. Leave out services that are not in goals.json",
+    "A line that is not JSON, or lacks a usable time, service, status or ms, is skipped and counted",
+    "Exit 0 if every service is ok, 1 if not, 2 if the folder does not exist. Use only what comes with Python"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "language": "python",
+    "file": "/home/student/slow.py",
+    "starter": "import json\nimport sys\n\nfolder, start, end = sys.argv[1:4]\n",
+    "command": "python slow.py logs 2026-03-10T08:00:00Z 2026-03-10T09:00:00Z",
+    "setup": "",
+    "cases": [
+      {
+        "id": "verdicts",
+        "label": "Each service gets its numbers and the right verdict",
+        "files": [
+          {
+            "path": "goals.json",
+            "text": "{\n  \"login\": {\n    \"p95_ms\": 200,\n    \"error_percent\": 2\n  },\n  \"orders\": {\n    \"p95_ms\": 300,\n    \"error_percent\": 1\n  },\n  \"search\": {\n    \"p95_ms\": 500,\n    \"error_percent\": 5\n  }\n}\n"
+          },
+          {
+            "path": "logs/web-1.jsonl",
+            "text": "{\"time\": \"2026-03-10T07:59:58Z\", \"service\": \"orders\", \"status\": 500, \"ms\": 900}\n{\"time\": \"2026-03-10T08:00:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 100}\n{\"time\": \"2026-03-10T08:01:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 103}\n{\"time\": \"2026-03-10T08:02:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 106}\n{\"time\": \"2026-03-10T08:03:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 109}\n{\"time\": \"2026-03-10T08:04:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 112}\n{\"time\": \"2026-03-10T08:05:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 115}\n{\"time\": \"2026-03-10T08:06:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 118}\n{\"time\": \"2026-03-10T08:07:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 121}\n{\"time\": \"2026-03-10T08:08:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 124}\n{\"time\": \"2026-03-10T08:09:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 127}\n{\"time\": \"2026-03-10T08:10:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 130}\n{\"time\": \"2026-03-10T08:11:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 133}\n{\"time\": \"2026-03-10T08:12:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 136}\n{\"time\": \"2026-03-10T08:13:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 139}\n{\"time\": \"2026-03-10T08:14:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 142}\n{\"time\": \"2026-03-10T08:15:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 145}\n{\"time\": \"2026-03-10T08:16:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 148}\n{\"time\": \"2026-03-10T08:17:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 151}\n{\"time\": \"2026-03-10T08:18:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 154}\n{\"time\": \"2026-03-10T08:19:10Z\", \"service\": \"orders\", \"status\": 200, \"ms\": 157}\n{\"time\": \"2026-03-10T08:21:00Z\", \"service\": \"ord\n{\"time\": \"2026-03-10T08:00:30Z\", \"service\": \"login\", \"status\": 200, \"ms\": 90}\n{\"time\": \"2026-03-10T08:01:30Z\", \"service\": \"login\", \"status\": 200, \"ms\": 100}\n{\"time\": \"2026-03-10T08:02:30Z\", \"service\": \"login\", \"status\": 200, \"ms\": 110}\n{\"time\": \"2026-03-10T08:03:30Z\", \"service\": \"login\", \"status\": 200, \"ms\": 120}\n{\"time\": \"2026-03-10T08:04:30Z\", \"service\": \"login\", \"status\": 200, \"ms\": 130}\n{\"time\": \"2026-03-10T08:05:30Z\", \"service\": \"login\", \"status\": 200, \"ms\": 140}\n{\"time\": \"2026-03-10T08:06:30Z\", \"service\": \"login\", \"status\": 200, \"ms\": 150}\n{\"time\": \"2026-03-10T08:07:30Z\", \"service\": \"login\", \"status\": 200, \"ms\": 160}\n{\"time\": \"2026-03-10T08:08:30Z\", \"service\": \"login\", \"status\": 200, \"ms\": 170}\n{\"time\": \"2026-03-10T08:09:30Z\", \"service\": \"login\", \"status\": 200, \"ms\": 180}\n"
+          },
+          {
+            "path": "logs/web-2.jsonl",
+            "text": "{\"time\": \"2026-03-10T08:30:00Z\", \"service\": \"login\", \"status\": 200, \"ms\": 110}\n{\"time\": \"2026-03-10T08:31:00Z\", \"service\": \"login\", \"status\": 200, \"ms\": 111}\n{\"time\": \"2026-03-10T08:32:00Z\", \"service\": \"login\", \"status\": 200, \"ms\": 112}\n{\"time\": \"2026-03-10T08:33:00Z\", \"service\": \"login\", \"status\": 503, \"ms\": 113}\n{\"time\": \"2026-03-10T08:34:00Z\", \"service\": \"login\", \"status\": 200, \"ms\": 114}\n{\"time\": \"2026-03-10T08:35:00Z\", \"service\": \"login\", \"status\": 200, \"ms\": 115}\n{\"time\": \"2026-03-10T08:36:00Z\", \"service\": \"login\", \"status\": 200, \"ms\": 116}\n{\"time\": \"2026-03-10T08:37:00Z\", \"service\": \"login\", \"status\": 200, \"ms\": 117}\n{\"time\": \"2026-03-10T08:38:00Z\", \"service\": \"login\", \"status\": 200, \"ms\": 118}\n{\"time\": \"2026-03-10T08:39:00Z\", \"service\": \"login\", \"status\": 200, \"ms\": 119}\n{\"time\": \"2026-03-10T09:00:00Z\", \"service\": \"login\", \"status\": 500, \"ms\": 20}\n{\"time\": \"2026-03-10T08:15:00Z\", \"service\": \"report\", \"status\": 200, \"ms\": 4000}\n"
+          }
+        ],
+        "runs": [
+          [
+            "logs",
+            "2026-03-10T08:00:00Z",
+            "2026-03-10T09:00:00Z"
+          ]
+        ],
+        "output": "login 20 1 170 failing\norders 20 0 154 ok\nsearch 0 0 - silent\nskipped 1\n",
+        "exitCode": 1
+      },
+      {
+        "id": "zones",
+        "label": "Times with another offset from UTC fall in the right hour",
+        "files": [
+          {
+            "path": "goals.json",
+            "text": "{\"api\": {\"p95_ms\": 100, \"error_percent\": 1}}"
+          },
+          {
+            "path": "logs/a.jsonl",
+            "text": "{\"time\": \"2026-03-10T10:00:00+02:00\", \"service\": \"api\", \"status\": 200, \"ms\": 50}\n{\"time\": \"2026-03-10T10:01:00+02:00\", \"service\": \"api\", \"status\": 200, \"ms\": 50}\n{\"time\": \"2026-03-10T10:02:00+02:00\", \"service\": \"api\", \"status\": 200, \"ms\": 50}\n{\"time\": \"2026-03-10T10:03:00+02:00\", \"service\": \"api\", \"status\": 200, \"ms\": 50}\n{\"time\": \"2026-03-10T10:04:00+02:00\", \"service\": \"api\", \"status\": 200, \"ms\": 50}\n{\"time\": \"2026-03-10T10:05:00+02:00\", \"service\": \"api\", \"status\": 200, \"ms\": 50}\n{\"time\": \"2026-03-10T08:00:00+02:00\", \"service\": \"api\", \"status\": 500, \"ms\": 50}\n{\"time\": \"2026-03-10T08:01:00+02:00\", \"service\": \"api\", \"status\": 500, \"ms\": 50}\n{\"time\": \"2026-03-10T08:02:00+02:00\", \"service\": \"api\", \"status\": 500, \"ms\": 50}\n{\"time\": \"2026-03-10T08:03:00+02:00\", \"service\": \"api\", \"status\": 500, \"ms\": 50}\n{\"time\": \"2026-03-10T08:04:00+02:00\", \"service\": \"api\", \"status\": 500, \"ms\": 50}\n{\"time\": \"2026-03-10T08:05:00+02:00\", \"service\": \"api\", \"status\": 500, \"ms\": 50}\n{\"time\": \"2026-03-10T03:00:00-05:00\", \"service\": \"api\", \"status\": 200, \"ms\": 60}\n{\"time\": \"2026-03-10T03:01:00-05:00\", \"service\": \"api\", \"status\": 200, \"ms\": 60}\n{\"time\": \"2026-03-10T03:02:00-05:00\", \"service\": \"api\", \"status\": 200, \"ms\": 60}\n"
+          }
+        ],
+        "runs": [
+          [
+            "logs",
+            "2026-03-10T08:00:00Z",
+            "2026-03-10T09:00:00Z"
+          ]
+        ],
+        "output": "api 9 0 60 ok\nskipped 0\n",
+        "exitCode": 0,
+        "tip": "Not every server writes its time in UTC. The offset at the end says how far it is from it."
+      },
+      {
+        "id": "window",
+        "label": "The start belongs to the period and the end does not",
+        "files": [
+          {
+            "path": "goals.json",
+            "text": "{\"api\": {\"p95_ms\": 100, \"error_percent\": 1}}"
+          },
+          {
+            "path": "logs/a.jsonl",
+            "text": "{\"time\": \"2026-03-10T08:00:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 40}\n{\"time\": \"2026-03-10T08:59:59Z\", \"service\": \"api\", \"status\": 200, \"ms\": 41}\n{\"time\": \"2026-03-10T09:00:00Z\", \"service\": \"api\", \"status\": 500, \"ms\": 900}\n{\"time\": \"2026-03-10T07:59:59Z\", \"service\": \"api\", \"status\": 500, \"ms\": 900}\n"
+          }
+        ],
+        "runs": [
+          [
+            "logs",
+            "2026-03-10T08:00:00Z",
+            "2026-03-10T09:00:00Z"
+          ]
+        ],
+        "output": "api 2 0 41 ok\nskipped 0\n",
+        "exitCode": 0
+      },
+      {
+        "id": "silent",
+        "label": "A service with no requests is silent, and that is not fine",
+        "files": [
+          {
+            "path": "goals.json",
+            "text": "{\n  \"login\": {\n    \"p95_ms\": 200,\n    \"error_percent\": 2\n  },\n  \"orders\": {\n    \"p95_ms\": 300,\n    \"error_percent\": 1\n  },\n  \"search\": {\n    \"p95_ms\": 500,\n    \"error_percent\": 5\n  }\n}\n"
+          },
+          {
+            "path": "logs/a.jsonl",
+            "text": "{\"time\": \"2026-03-10T08:10:00Z\", \"service\": \"login\", \"status\": 200, \"ms\": 40}\n{\"time\": \"2026-03-10T08:11:00Z\", \"service\": \"search\", \"status\": 200, \"ms\": 40}\n"
+          }
+        ],
+        "runs": [
+          [
+            "logs",
+            "2026-03-10T08:00:00Z",
+            "2026-03-10T09:00:00Z"
+          ]
+        ],
+        "output": "login 1 0 40 ok\norders 0 0 - silent\nsearch 1 0 40 ok\nskipped 0\n",
+        "exitCode": 1,
+        "tip": "A service that is down writes no slow requests either."
+      },
+      {
+        "id": "broken",
+        "label": "Broken lines are counted and do not stop the rest",
+        "files": [
+          {
+            "path": "goals.json",
+            "text": "{\"api\": {\"p95_ms\": 100, \"error_percent\": 1}}"
+          },
+          {
+            "path": "logs/a.jsonl",
+            "text": "not json\n{\"time\": \"2026-03-10T08:01:00Z\", \"service\": \"api\"}\n{\"time\": \"yesterday\", \"service\": \"api\", \"status\": 200, \"ms\": 10}\n{\"time\": \"2026-03-10T08:02:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": null}\n{\"time\": \"2026-03-10T08:03:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 80}\n"
+          }
+        ],
+        "runs": [
+          [
+            "logs",
+            "2026-03-10T08:00:00Z",
+            "2026-03-10T09:00:00Z"
+          ]
+        ],
+        "output": "api 1 0 80 ok\nskipped 4\n",
+        "exitCode": 0,
+        "tip": "A line can be cut short, and it can also be sound JSON with something missing."
+      },
+      {
+        "id": "rank",
+        "label": "The slowest few do not count against the 95th percentile",
+        "files": [
+          {
+            "path": "goals.json",
+            "text": "{\"api\": {\"p95_ms\": 100, \"error_percent\": 1}}"
+          },
+          {
+            "path": "logs/a.jsonl",
+            "text": "{\"time\": \"2026-03-10T08:00:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 20}\n{\"time\": \"2026-03-10T08:00:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 21}\n{\"time\": \"2026-03-10T08:01:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 22}\n{\"time\": \"2026-03-10T08:01:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 5000}\n{\"time\": \"2026-03-10T08:02:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 24}\n{\"time\": \"2026-03-10T08:02:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 25}\n{\"time\": \"2026-03-10T08:03:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 26}\n{\"time\": \"2026-03-10T08:03:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 1000}\n{\"time\": \"2026-03-10T08:04:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 28}\n{\"time\": \"2026-03-10T08:04:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 20}\n{\"time\": \"2026-03-10T08:05:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 21}\n{\"time\": \"2026-03-10T08:05:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 22}\n{\"time\": \"2026-03-10T08:06:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 23}\n{\"time\": \"2026-03-10T08:06:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 24}\n{\"time\": \"2026-03-10T08:07:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 25}\n{\"time\": \"2026-03-10T08:07:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 26}\n{\"time\": \"2026-03-10T08:08:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 27}\n{\"time\": \"2026-03-10T08:08:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 28}\n{\"time\": \"2026-03-10T08:09:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 20}\n{\"time\": \"2026-03-10T08:09:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 21}\n{\"time\": \"2026-03-10T08:10:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 22}\n{\"time\": \"2026-03-10T08:10:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 23}\n{\"time\": \"2026-03-10T08:11:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 24}\n{\"time\": \"2026-03-10T08:11:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 25}\n{\"time\": \"2026-03-10T08:12:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 26}\n{\"time\": \"2026-03-10T08:12:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 27}\n{\"time\": \"2026-03-10T08:13:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 28}\n{\"time\": \"2026-03-10T08:13:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 20}\n{\"time\": \"2026-03-10T08:14:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 21}\n{\"time\": \"2026-03-10T08:14:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 22}\n{\"time\": \"2026-03-10T08:15:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 23}\n{\"time\": \"2026-03-10T08:15:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 24}\n{\"time\": \"2026-03-10T08:16:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 25}\n{\"time\": \"2026-03-10T08:16:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 26}\n{\"time\": \"2026-03-10T08:17:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 27}\n{\"time\": \"2026-03-10T08:17:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 28}\n{\"time\": \"2026-03-10T08:18:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 20}\n{\"time\": \"2026-03-10T08:18:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 21}\n{\"time\": \"2026-03-10T08:19:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 22}\n{\"time\": \"2026-03-10T08:19:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 23}\n{\"time\": \"2026-03-10T08:20:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 24}\n{\"time\": \"2026-03-10T08:20:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 25}\n{\"time\": \"2026-03-10T08:21:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 26}\n{\"time\": \"2026-03-10T08:21:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 27}\n{\"time\": \"2026-03-10T08:22:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 28}\n{\"time\": \"2026-03-10T08:22:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 20}\n{\"time\": \"2026-03-10T08:23:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 21}\n{\"time\": \"2026-03-10T08:23:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 22}\n{\"time\": \"2026-03-10T08:24:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 23}\n{\"time\": \"2026-03-10T08:24:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 24}\n{\"time\": \"2026-03-10T08:25:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 5000}\n{\"time\": \"2026-03-10T08:25:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 26}\n{\"time\": \"2026-03-10T08:26:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 27}\n{\"time\": \"2026-03-10T08:26:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 28}\n{\"time\": \"2026-03-10T08:27:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 20}\n{\"time\": \"2026-03-10T08:27:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 21}\n{\"time\": \"2026-03-10T08:28:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 22}\n{\"time\": \"2026-03-10T08:28:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 23}\n{\"time\": \"2026-03-10T08:29:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 24}\n{\"time\": \"2026-03-10T08:29:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 25}\n{\"time\": \"2026-03-10T08:30:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 1000}\n{\"time\": \"2026-03-10T08:30:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 1000}\n{\"time\": \"2026-03-10T08:31:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 28}\n{\"time\": \"2026-03-10T08:31:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 20}\n{\"time\": \"2026-03-10T08:32:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 21}\n{\"time\": \"2026-03-10T08:32:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 22}\n{\"time\": \"2026-03-10T08:33:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 23}\n{\"time\": \"2026-03-10T08:33:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 24}\n{\"time\": \"2026-03-10T08:34:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 25}\n{\"time\": \"2026-03-10T08:34:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 26}\n{\"time\": \"2026-03-10T08:35:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 27}\n{\"time\": \"2026-03-10T08:35:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 28}\n{\"time\": \"2026-03-10T08:36:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 20}\n{\"time\": \"2026-03-10T08:36:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 21}\n{\"time\": \"2026-03-10T08:37:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 22}\n{\"time\": \"2026-03-10T08:37:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 23}\n{\"time\": \"2026-03-10T08:38:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 24}\n{\"time\": \"2026-03-10T08:38:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 25}\n{\"time\": \"2026-03-10T08:39:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 26}\n{\"time\": \"2026-03-10T08:39:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 27}\n{\"time\": \"2026-03-10T08:40:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 28}\n{\"time\": \"2026-03-10T08:40:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 20}\n{\"time\": \"2026-03-10T08:41:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 21}\n{\"time\": \"2026-03-10T08:41:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 22}\n{\"time\": \"2026-03-10T08:42:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 23}\n{\"time\": \"2026-03-10T08:42:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 24}\n{\"time\": \"2026-03-10T08:43:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 25}\n{\"time\": \"2026-03-10T08:43:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 26}\n{\"time\": \"2026-03-10T08:44:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 27}\n{\"time\": \"2026-03-10T08:44:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 28}\n{\"time\": \"2026-03-10T08:45:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 20}\n{\"time\": \"2026-03-10T08:45:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 21}\n{\"time\": \"2026-03-10T08:46:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 22}\n{\"time\": \"2026-03-10T08:46:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 23}\n{\"time\": \"2026-03-10T08:47:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 24}\n{\"time\": \"2026-03-10T08:47:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 25}\n{\"time\": \"2026-03-10T08:48:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 26}\n{\"time\": \"2026-03-10T08:48:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 27}\n{\"time\": \"2026-03-10T08:49:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 28}\n{\"time\": \"2026-03-10T08:49:30Z\", \"service\": \"api\", \"status\": 200, \"ms\": 20}\n"
+          }
+        ],
+        "runs": [
+          [
+            "logs",
+            "2026-03-10T08:00:00Z",
+            "2026-03-10T09:00:00Z"
+          ]
+        ],
+        "output": "api 100 0 28 ok\nskipped 0\n",
+        "exitCode": 0
+      },
+      {
+        "id": "good",
+        "label": "Exactly on the goal is still ok, and all ok ends with 0",
+        "files": [
+          {
+            "path": "goals.json",
+            "text": "{\"api\": {\"p95_ms\": 100, \"error_percent\": 10}, \"mail\": {\"p95_ms\": 100, \"error_percent\": 10}}"
+          },
+          {
+            "path": "logs/a.jsonl",
+            "text": "{\"time\": \"2026-03-10T08:00:00Z\", \"service\": \"api\", \"status\": 500, \"ms\": 100}\n{\"time\": \"2026-03-10T08:01:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 100}\n{\"time\": \"2026-03-10T08:02:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 100}\n{\"time\": \"2026-03-10T08:03:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 100}\n{\"time\": \"2026-03-10T08:04:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 100}\n{\"time\": \"2026-03-10T08:05:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 100}\n{\"time\": \"2026-03-10T08:06:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 100}\n{\"time\": \"2026-03-10T08:07:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 100}\n{\"time\": \"2026-03-10T08:08:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 100}\n{\"time\": \"2026-03-10T08:09:00Z\", \"service\": \"api\", \"status\": 200, \"ms\": 100}\n{\"time\": \"2026-03-10T08:00:00Z\", \"service\": \"mail\", \"status\": 404, \"ms\": 20}\n{\"time\": \"2026-03-10T08:01:00Z\", \"service\": \"mail\", \"status\": 404, \"ms\": 21}\n{\"time\": \"2026-03-10T08:02:00Z\", \"service\": \"mail\", \"status\": 404, \"ms\": 22}\n{\"time\": \"2026-03-10T08:03:00Z\", \"service\": \"mail\", \"status\": 404, \"ms\": 23}\n{\"time\": \"2026-03-10T08:04:00Z\", \"service\": \"mail\", \"status\": 404, \"ms\": 24}\n"
+          }
+        ],
+        "runs": [
+          [
+            "logs",
+            "2026-03-10T08:00:00Z",
+            "2026-03-10T09:00:00Z"
+          ]
+        ],
+        "output": "api 10 1 100 ok\nmail 5 0 24 ok\nskipped 0\n",
+        "exitCode": 0,
+        "tip": "Status 404 means the caller asked for something that is not there. Errors of the service start at 500."
+      },
+      {
+        "id": "missing",
+        "label": "A folder that is not there ends with 2, not 0 or 1",
+        "files": [
+          {
+            "path": "goals.json",
+            "text": "{\n  \"login\": {\n    \"p95_ms\": 200,\n    \"error_percent\": 2\n  },\n  \"orders\": {\n    \"p95_ms\": 300,\n    \"error_percent\": 1\n  },\n  \"search\": {\n    \"p95_ms\": 500,\n    \"error_percent\": 5\n  }\n}\n"
+          }
+        ],
+        "runs": [
+          [
+            "nowhere",
+            "2026-03-10T08:00:00Z",
+            "2026-03-10T09:00:00Z"
+          ]
+        ],
+        "exitCode": 2
+      }
+    ],
+    "solution": "import json\nimport math\nimport sys\nfrom datetime import datetime\nfrom pathlib import Path\n\n\ndef when(text):\n    # Older versions of Python do not read a Z at the end.\n    return datetime.fromisoformat(text.replace(\"Z\", \"+00:00\"))\n\n\ndef main():\n    folder, start, end = Path(sys.argv[1]), when(sys.argv[2]), when(sys.argv[3])\n    if not folder.is_dir():\n        print(f\"There is no folder {folder}\", file=sys.stderr)\n        return 2\n\n    goals = json.loads(Path(\"goals.json\").read_text(encoding=\"utf-8\"))\n    times = {name: [] for name in goals}\n    errors = dict.fromkeys(goals, 0)\n    skipped = 0\n\n    for path in sorted(folder.glob(\"*.jsonl\")):\n        with path.open(encoding=\"utf-8\") as lines:\n            for line in lines:\n                try:\n                    row = json.loads(line)\n                    at, name = when(row[\"time\"]), row[\"service\"]\n                    status, ms = int(row[\"status\"]), int(row[\"ms\"])\n                except (ValueError, KeyError, TypeError):\n                    skipped += 1\n                    continue\n                if name in goals and start <= at < end:\n                    times[name].append(ms)\n                    errors[name] += status >= 500\n\n    all_good = True\n    for name, goal in sorted(goals.items()):\n        taken = sorted(times[name])\n        if not taken:\n            print(name, 0, 0, \"-\", \"silent\")\n            all_good = False\n            continue\n        p95 = taken[math.ceil(len(taken) * 95 / 100) - 1]\n        if errors[name] * 100 > goal[\"error_percent\"] * len(taken):\n            verdict = \"failing\"\n        elif p95 > goal[\"p95_ms\"]:\n            verdict = \"slow\"\n        else:\n            verdict = \"ok\"\n        all_good = all_good and verdict == \"ok\"\n        print(name, len(taken), errors[name], p95, verdict)\n    print(\"skipped\", skipped)\n    return 0 if all_good else 1\n\n\nsys.exit(main())\n"
+  },
+  "hints": [
+    "Start with one file and print each row. Look at how the two servers write their times.",
+    "datetime.fromisoformat reads a time with its offset, and two such times can be compared directly. Before Python 3.11 it does not accept a Z, so turn Z into +00:00.",
+    "Put the reading of one line inside try, and only that. except (ValueError, KeyError, TypeError) covers a broken line and a missing field.",
+    "sorted(times)[math.ceil(count * 95 / 100) - 1] is the 95th percentile. Start from the services in goals.json, not from those in the logs, or a silent one never shows up."
+  ],
+  "rootCause": "One way:\n\nimport json\nimport math\nimport sys\nfrom datetime import datetime\nfrom pathlib import Path\n\n\ndef when(text):\n    # Older versions of Python do not read a Z at the end.\n    return datetime.fromisoformat(text.replace(\"Z\", \"+00:00\"))\n\n\ndef main():\n    folder, start, end = Path(sys.argv[1]), when(sys.argv[2]), when(sys.argv[3])\n    if not folder.is_dir():\n        print(f\"There is no folder {folder}\", file=sys.stderr)\n        return 2\n\n    goals = json.loads(Path(\"goals.json\").read_text(encoding=\"utf-8\"))\n    times = {name: [] for name in goals}\n    errors = dict.fromkeys(goals, 0)\n    skipped = 0\n\n    for path in sorted(folder.glob(\"*.jsonl\")):\n        with path.open(encoding=\"utf-8\") as lines:\n            for line in lines:\n                try:\n                    row = json.loads(line)\n                    at, name = when(row[\"time\"]), row[\"service\"]\n                    status, ms = int(row[\"status\"]), int(row[\"ms\"])\n                except (ValueError, KeyError, TypeError):\n                    skipped += 1\n                    continue\n                if name in goals and start <= at < end:\n                    times[name].append(ms)\n                    errors[name] += status >= 500\n\n    all_good = True\n    for name, goal in sorted(goals.items()):\n        taken = sorted(times[name])\n        if not taken:\n            print(name, 0, 0, \"-\", \"silent\")\n            all_good = False\n            continue\n        p95 = taken[math.ceil(len(taken) * 95 / 100) - 1]\n        if errors[name] * 100 > goal[\"error_percent\"] * len(taken):\n            verdict = \"failing\"\n        elif p95 > goal[\"p95_ms\"]:\n            verdict = \"slow\"\n        else:\n            verdict = \"ok\"\n        all_good = all_good and verdict == \"ok\"\n        print(name, len(taken), errors[name], p95, verdict)\n    print(\"skipped\", skipped)\n    return 0 if all_good else 1\n\n\nsys.exit(main())",
+  "takeaways": [
+    "An average hides the slow requests. A 95th percentile says how it was for nearly everyone, and still ignores the odd one.",
+    "No data is not good news. Always ask what a check says when its source goes quiet.",
+    "Compare times only with their offset, and change them to local time only for a person to read."
+  ],
+  "pitfalls": [
+    {
+      "tried": "Comparing the times as text",
+      "why": "It works while every server writes the same offset, and goes wrong without a word when one does not."
+    },
+    {
+      "tried": "One try around the whole file",
+      "why": "The first broken line then costs you every line after it."
+    }
+  ],
+  "approaches": [
+    {
+      "how": "Turn every time into seconds first, then collect all services and look at the goals last.",
+      "when": "When you want to report on services without a goal later.",
+      "solution": [
+        "import json, sys",
+        "from collections import defaultdict",
+        "from datetime import datetime, timezone",
+        "from pathlib import Path",
+        "",
+        "folder = Path(sys.argv[1])",
+        "if not folder.is_dir():",
+        "    sys.exit(2)",
+        "",
+        "def seconds(text):",
+        "    if text.endswith(\"Z\"):",
+        "        text = text[:-1] + \"+00:00\"",
+        "    return datetime.fromisoformat(text).astimezone(timezone.utc).timestamp()",
+        "",
+        "start, end = seconds(sys.argv[2]), seconds(sys.argv[3])",
+        "found = defaultdict(list)",
+        "skipped = 0",
+        "for path in folder.glob(\"*.jsonl\"):",
+        "    for line in path.read_text(encoding=\"utf-8\").splitlines():",
+        "        try:",
+        "            row = json.loads(line)",
+        "            entry = (row[\"ms\"] + 0, row[\"status\"] + 0)",
+        "            at = seconds(row[\"time\"])",
+        "            service = row[\"service\"]",
+        "        except Exception:",
+        "            skipped += 1",
+        "            continue",
+        "        if start <= at < end:",
+        "            found[service].append(entry)",
+        "",
+        "bad = 0",
+        "with open(\"goals.json\", encoding=\"utf-8\") as file:",
+        "    goals = json.load(file)",
+        "for service in sorted(goals):",
+        "    rows = sorted(found[service])",
+        "    count = len(rows)",
+        "    errors = sum(1 for ms, status in rows if status > 499)",
+        "    p95 = rows[(count * 95 + 99) // 100 - 1][0] if rows else \"-\"",
+        "    if not rows:",
+        "        verdict = \"silent\"",
+        "    elif errors / count * 100 > goals[service][\"error_percent\"]:",
+        "        verdict = \"failing\"",
+        "    else:",
+        "        verdict = \"slow\" if p95 > goals[service][\"p95_ms\"] else \"ok\"",
+        "    bad += verdict != \"ok\"",
+        "    print(f\"{service} {count} {errors} {p95} {verdict}\")",
+        "print(f\"skipped {skipped}\")",
+        "sys.exit(1 if bad else 0)"
+      ]
+    }
+  ],
+  "lessons": [
+    "python-operations"
+  ]
+}

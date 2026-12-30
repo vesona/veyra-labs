@@ -21,6 +21,11 @@
   providers with BGP. Lines can be cut on the map. Three lessons come before them.
 - Four security jobs on simulated Ubuntu servers: sort a scan's findings and fix what cannot wait, shield a program that has
   no update yet, set up SPF, DKIM and DMARC, and find out why real mail is turned away. Two lessons come before them.
+- Six Python tasks: report which services kept their goals, fetch a list from a web API, keep accounts in step through an
+  API, repair a script somebody else wrote, write the test that catches a mistake, and change a small web service. They
+  run on your own computer after you allow it, and need Python 3.10 or newer.
+- A problem with a slow database: read the plans of three queries and make them fast. Four lessons come before all of these.
+- In a script task that runs on your computer you can read the sample files beside the script, and see what a run wrote.
 - Three projects with Docker on the simulated server: put a web program in a container, run it with its database, and
   back that database up. Three lessons come before them: images, Compose and database backups.
 - Five projects on working in Git with a team and on deployment pipelines, on a simulated Git server with pull requests,

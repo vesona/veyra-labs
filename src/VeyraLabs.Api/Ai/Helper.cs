@@ -188,7 +188,8 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
     {
         if (attempt is not null && library.Find(attempt.ExerciseId) is { } exercise)
         {
-            if (exercise.Script?.Language == "powershell") return "This exercise is a PowerShell script, so give PowerShell.";
+            if (exercise.Script?.Language == ScriptTask.PowerShell) return "This exercise is a PowerShell script, so give PowerShell.";
+            if (exercise.Script?.Language == ScriptTask.Python) return "This exercise is a Python script, so give Python 3 that needs nothing but its standard library.";
             var machine = OperatingSystems.Get(exercise.Os).Name;
             return $"The machine in this exercise runs {machine}. Every command you give must work on {machine}. Never give one from another system unless they ask about that system.";
         }

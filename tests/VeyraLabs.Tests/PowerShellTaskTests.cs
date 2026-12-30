@@ -10,13 +10,13 @@ public sealed class PowerShellTaskTests
 {
     private static readonly ExerciseLibrary Library = new();
 
-    public static TheoryData<string> Tasks => [.. Library.Projects.Where(d => d.Script?.OnThisComputer() == true).Select(d => d.Id)];
+    public static TheoryData<string> Tasks => [.. Library.Projects.Where(d => d.Script?.Language == ScriptTask.PowerShell).Select(d => d.Id)];
 
     [Theory]
     [MemberData(nameof(Tasks))]
     public async Task Each_task_fails_with_no_script_and_passes_with_its_solution(string id)
     {
-        if (PowerShellRunner.Find() is null) return;
+        if (ScriptProgram.PowerShell.Find() is null) return;
         var exercise = ExerciseLibrary.Instantiate(Library.Find(id)!, 1);
 
         Assert.All(await Grade(exercise, exercise.Script!.Starter), c => Assert.False(c.Passed, c.Id));
@@ -38,7 +38,7 @@ public sealed class PowerShellTaskTests
     [InlineData("script-full-disks", "param($Servers, $Usage, [int]$Percent)\n$o=@{}; Import-Csv $Servers | % { $o[$_.Name]=$_.Owner }\nImport-Csv $Usage | % { $p = [int](100*[double]$_.UsedGB/[double]$_.SizeGB); if ($p -ge $Percent) { [pscustomobject]@{n=$_.Server.ToLower();p=$p;o=$(if($o[$_.Server]){$o[$_.Server]}else{'unknown'})} } } | Sort-Object @{e='p';desc=$true}, n | % { \"$($_.n) $($_.p) $($_.o)\" }\n", "round")]
     public async Task A_careless_script_is_caught(string id, string script, string failing)
     {
-        if (PowerShellRunner.Find() is null) return;
+        if (ScriptProgram.PowerShell.Find() is null) return;
 
         var graded = await Grade(ExerciseLibrary.Instantiate(Library.Find(id)!, 1), script);
 
@@ -52,7 +52,7 @@ public sealed class PowerShellTaskTests
     {
         var exercise = ExerciseLibrary.Instantiate(Library.Find(id)!, 1);
         Assert.NotEmpty(exercise.Approaches);
-        if (PowerShellRunner.Find() is null) return;
+        if (ScriptProgram.PowerShell.Find() is null) return;
 
         foreach (var approach in exercise.Approaches)
             Assert.All(await Grade(exercise, string.Join('\n', approach.Solution!) + "\n"), c => Assert.True(c.Passed, $"{approach.How} {c.Id}: {c.Detail}"));
@@ -61,7 +61,7 @@ public sealed class PowerShellTaskTests
     [Fact]
     public async Task Another_way_of_spacing_the_output_is_as_good()
     {
-        if (PowerShellRunner.Find() is null) return;
+        if (ScriptProgram.PowerShell.Find() is null) return;
 
         var graded = await Grade(ExerciseLibrary.Instantiate(Library.Find("script-noisy-accounts")!, 1),
             "param($Csv, [int]$Limit)\nImport-Csv $Csv | ? Result -eq 'Failure' | group { $_.User.ToLower() } | ? Count -ge $Limit | Sort-Object @{e='Count';desc=$true}, Name | % { \"  $($_.Name)`t  $($_.Count)\" }\n");
@@ -73,10 +73,10 @@ public sealed class PowerShellTaskTests
     public async Task A_typed_command_runs_the_script_and_nothing_else()
     {
         var task = ExerciseLibrary.Instantiate(Library.Find("script-big-files")!, 1).Script!;
-        await Assert.ThrowsAsync<LabException>(() => PowerShellGrading.TryAsync("", task, "Remove-Item x"));
-        if (PowerShellRunner.Find() is null) return;
+        await Assert.ThrowsAsync<LabException>(() => OwnComputerGrading.TryAsync("", task, "Remove-Item x"));
+        if (ScriptProgram.PowerShell.Find() is null) return;
 
-        var (output, error, code) = await PowerShellGrading.TryAsync("param($Say)\n\"$Say|$env:USERNAME$env:USER\"\n", task, "./Get-BigFiles.ps1 -Say 'a; b'");
+        var (output, error, code, _) = await OwnComputerGrading.TryAsync("param($Say)\n\"$Say|$env:USERNAME$env:USER\"\n", task, "./Get-BigFiles.ps1 -Say 'a; b'");
 
         Assert.Equal(("a; b|\n", "", 0), (output, error, code));
     }
@@ -85,6 +85,6 @@ public sealed class PowerShellTaskTests
     {
         var machine = new SimulatedLab().Machine;
         machine.Put(exercise.Script!.File, script, SimMachine.Learner, SimMachine.Learner, "755");
-        return PowerShellGrading.RunAsync(machine, exercise.Script, exercise.Checks);
+        return OwnComputerGrading.RunAsync(machine, exercise.Script, exercise.Checks);
     }
 }

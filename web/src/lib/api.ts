@@ -91,7 +91,7 @@ export async function* words(response: Response) {
 }
 
 const codeName = 'veyralabs.scriptCode'
-/** The code that lets PowerShell tasks run, pasted once for each time the app is started. */
+/** The code that lets PowerShell and Python tasks run, pasted once for each time the app is started. */
 export const keepScriptCode = (code: string) => code ? localStorage.setItem(codeName, code) : localStorage.removeItem(codeName)
 
 // Sent only where a script can run, and not with what the page asks every few seconds.
@@ -138,7 +138,7 @@ export function useApi<T>(url: string) {
   return { data, error, reload, setData }
 }
 
-const skillNames: Record<string, string> = { 'windows-powershell': 'Windows PowerShell', 'windows-dns': 'Windows DNS', 'users-groups': 'Users and Groups', selinux: 'SELinux', firewalld: 'firewalld', dnf: 'DNF', lvm: 'LVM', ssh: 'SSH', sshd: 'sshd', gpg: 'GPG', rpm: 'RPM', tar: 'tar', umask: 'umask', cron: 'cron', at: 'at', grep: 'grep', find: 'find', man: 'man pages', sudo: 'sudo', pipelines: 'Deployment pipelines', systemd: 'systemd', 'systemd timers': 'systemd timers', chrony: 'chrony', tuned: 'tuned', nat: 'NAT', vpn: 'VPN' }
+const skillNames: Record<string, string> = { 'windows-powershell': 'Windows PowerShell', 'windows-dns': 'Windows DNS', 'users-groups': 'Users and Groups', selinux: 'SELinux', firewalld: 'firewalld', dnf: 'DNF', lvm: 'LVM', ssh: 'SSH', sshd: 'sshd', gpg: 'GPG', rpm: 'RPM', tar: 'tar', umask: 'umask', cron: 'cron', at: 'at', grep: 'grep', find: 'find', man: 'man pages', sudo: 'sudo', pipelines: 'Deployment pipelines', systemd: 'systemd', 'systemd timers': 'systemd timers', chrony: 'chrony', tuned: 'tuned', apis: 'Web APIs', sql: 'SQL', nat: 'NAT', vpn: 'VPN' }
 export const skillName = (id: string) => skillNames[id] ?? id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')
 export const difficultyName = (level: number) => ['', 'Foundation', 'Intermediate', 'Advanced', 'Expert'][level] ?? String(level)
 export const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })

@@ -80,11 +80,8 @@ public sealed class SandboxDatabase : IDisposable
         SqlProblem? problem = null;
         // A stored table may come before the one it points to, so the links are checked from after loading.
         raw.sqlite3_db_config(_db, raw.SQLITE_DBCONFIG_ENABLE_FKEY, 0, out _);
-        foreach (var statement in Statements(script))
-        {
-            problem = statement.Problem ?? Read(statement.Prepared!).Problem;
-            if (problem is not null) break;
-        }
+        // All at once: taken one by one, each statement would copy the rest of a long text again.
+        if (raw.sqlite3_exec(_db, script) is not raw.SQLITE_OK and var result) problem = Problem(result, whileRunning: true);
         raw.sqlite3_db_config(_db, raw.SQLITE_DBCONFIG_ENABLE_FKEY, 1, out _);
         Restart();
         return problem;
@@ -109,6 +106,9 @@ public sealed class SandboxDatabase : IDisposable
         }
     }
 
+    /// <summary>The work of the statement that was read last, in steps of SQLite's virtual machine. It is the same on every computer.</summary>
+    public int LastSteps { get; private set; }
+
     public (SqlTable? Table, SqlProblem? Problem) Read(sqlite3_stmt statement)
     {
         using (statement)
@@ -122,6 +122,7 @@ public sealed class SandboxDatabase : IDisposable
                 if (rows.Count == MostRows && !_readingBack) return (null, new("the simulated server shows at most 2000 rows; add LIMIT", 1, true));
                 rows.Add([.. columns.Select((_, i) => raw.sqlite3_column_text(statement, i).utf8_to_string() ?? "")]);
             }
+            LastSteps = raw.sqlite3_stmt_status(statement, raw.SQLITE_STMTSTATUS_VM_STEP, 0);
             return result == raw.SQLITE_DONE ? (new(columns, rows), null) : (null, Problem(result, whileRunning: true));
         }
     }

@@ -1,0 +1,119 @@
+{
+  "id": "debugging-scripts",
+  "order": 88,
+  "title": "Repairing a script somebody else wrote",
+  "skill": "debugging",
+  "summary": "Find out what a script promises, follow the data to the fault, and prove the repair with a test.",
+  "after": [
+    "python-operations"
+  ],
+  "parts": [
+    {
+      "title": "First, what it should do",
+      "text": [
+        "Do not start with line 1. Start with what goes in, what comes out and who uses it. Read the comment at the top, the names of the functions and the main part. Then run it on a **copy** of real data. You now know what it does, and can compare that with what people expect."
+      ]
+    },
+    {
+      "title": "Follow one thing",
+      "text": [
+        "Take one record that went wrong and follow it by hand through the script. At each step ask what the value is, and check instead of guessing. `print(repr(value))` shows what a plain `print` hides: whether it is text or a number, and spaces or odd characters around it."
+      ],
+      "walk": [
+        {
+          "command": "python3 most.py",
+          "output": "most room: web-1",
+          "note": "But `free.csv` says that web-1 has 9 GB free and db-1 has 120."
+        },
+        {
+          "command": "python3 m2.py",
+          "output": "['9', '120', '14']\nmost room: web-1",
+          "note": "With one line added, `print([row[\"free_gb\"] for row in rows])`. Python shows the items of a list as `repr` does, and the quotes say that these are texts, and as text 9 comes after 1."
+        }
+      ]
+    },
+    {
+      "title": "Read the error from below",
+      "text": [
+        "A Python error ends with the line that matters: what kind of error, and why. The lines above it say where it happened, with the innermost place last.",
+        "The harder faults make no noise. Look for the places where a script catches an error, skips something or gives up. Ask what is lost there and who would hear of it. Counting what goes in and what comes out finds such losses quickly."
+      ]
+    },
+    {
+      "title": "Pin it down with a test",
+      "text": [
+        "A **test** runs a piece of code with a known input and compares the result with what is right. Write one that fails because of the fault, then repair the fault and watch the test pass. It stays, and warns the next person.",
+        "Test the edges: nothing, one, the last day that counts and the first that does not. Work out the right answer yourself, and not with the code you are testing."
+      ],
+      "walk": [
+        {
+          "command": "cat half.py",
+          "output": "def half_up(number):\n    return round(number)",
+          "note": "It should round a half up. Python rounds a half to the even number."
+        },
+        {
+          "command": "python3 test_half.py",
+          "output": "F.\n======================================================================\nFAIL: test_a_half_goes_up (__main__.HalfUp.test_a_half_goes_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/sam/test_half.py\", line 8, in test_a_half_goes_up\n    self.assertEqual(half_up(2.5), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 3\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nFAILED (failures=1)",
+          "note": "One test for a half, one for less than a half. The first number is what the code gave, the second what was wanted."
+        }
+      ]
+    },
+    {
+      "title": "Change little",
+      "text": [
+        "Repair one thing at a time and run everything again after each. Leave the rest as it is, even if you would have written it in another way: every other change is one more thing that can break. Others may rely on the exact names, columns and answers."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first",
+      "prompt": "You are given a script of 300 lines that sends wrong totals. What is the best first step?",
+      "answer": "Run it on a copy of the data and find one total that is wrong",
+      "wrong": [
+        "Write it anew",
+        "Read all 300 lines in order",
+        "Add a try around the main part"
+      ],
+      "why": "One wrong result gives you something to follow. It also shows later that the repair works."
+    },
+    {
+      "id": "repr",
+      "prompt": "`print(name)` shows `anna`, but `name == \"anna\"` is false. What helps?",
+      "answer": "`print(repr(name))`",
+      "wrong": [
+        "`print(name)` once more",
+        "Restarting the computer",
+        "`name = \"anna\"`"
+      ],
+      "why": "It shows spaces, line ends and invisible characters."
+    },
+    {
+      "id": "test",
+      "prompt": "You wrote a test for a fault and it passed at once, before any repair. What does that mean?",
+      "answer": "The test does not show the fault, so it proves nothing yet",
+      "wrong": [
+        "The fault has gone",
+        "The test is finished",
+        "Tests cannot find this kind of fault"
+      ],
+      "why": "See it fail for the right reason first."
+    },
+    {
+      "id": "edge",
+      "prompt": "A rule says that files older than 30 days are deleted. Which test finds a mistake in it most surely?",
+      "answer": "Files of 30 and of 31 days",
+      "wrong": [
+        "A file of 5 days",
+        "A file of 300 days",
+        "Ten files of today"
+      ],
+      "why": "Mistakes sit where the answer changes."
+    }
+  ],
+  "practice": [
+    "script-py-nightly",
+    "script-py-test",
+    "script-py-service"
+  ]
+}

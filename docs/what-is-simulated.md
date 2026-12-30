@@ -32,7 +32,7 @@ Paths starting `Veyra.` are in `../Veyra/src`. Other paths are in this repositor
 | Cloud jobs: networks, servers, access rights and storage in AWS | **Veyra Labs, browser** | `web/src/cloud` | **Simplified.** One account and region as plain data, and 114 commands of the AWS command line. Nothing reaches AWS. Command names and options come from AWS's own models. Answers were compared with the real tool against a mock server, not with AWS itself. Everything is ready at once. No IPv6, load balancers, peering, endpoints or organisations |
 | Network jobs: access lists, NAT, VPN tunnels, OSPF and BGP | **Veyra Labs, browser** | `web/src/networks` | **Simplified.** Routers with about 200 of Cisco’s IOS commands, as plain data. Each packet and its answer are followed through lists, NAT, routes and tunnels. OSPF and BGP gave the same routes as FRR 8.4 in 32 networks. No time passes: a line that fails is noticed at once. No IPv6, no VLANs, no bandwidth or loss, no real encryption. OSPF has no virtual links or stub areas, BGP no communities |
 | Security jobs: updates, a web server's rules, a firewall, DNS and mail protection | **Veyra Labs, browser** | `web/src/security` | **Simplified.** Ubuntu servers as plain data with about 70 commands. No shell loops, no IPv6. Package versions, CVE numbers and scores are real. Parceline and its weakness are invented. nginx's choice of a location, zone files and SPF were compared with nginx 1.24, BIND 9.18 and pyspf on thousands of random cases. DKIM keys are only text that has to match, not real cryptography. No mail is sent: a week is worked out from the records |
-| Scripting tasks | Veyra Labs, on Veyra's simulator or your computer | `Services/ScriptTasks.cs` | Bash runs on the simulated server. **PowerShell is real** and runs on your computer |
+| Scripting tasks | Veyra Labs, on Veyra's simulator or your computer | `Services/ScriptTasks.cs` | Bash runs on the simulated server. **PowerShell and Python are real** and run on your computer. The web API of some tasks is a small one inside the app (`OwnComputer/PracticeApi.cs`) |
 | Responding during a SOC shift | Veyra Labs | `src/VeyraLabs.Api/Soc/Response.cs` | **Simulated.** Actions change the shift's records, not a machine. Blocking an address also closes its open connections; on a real firewall that can be a separate step |
 | SOC alerts and detection rules | Veyra Labs | `src/VeyraLabs.Api/Soc` | Real rules over simulated records. Veyra knows what really happened |
 | Office racks: power button, restart, second ticket, a server cut off from its database | Veyra Labs, acting on Veyra's simulator | `Services/Consequences.cs`, `Services/Attempts.cs` | **Simplified.** The cut-off is a flag, not a network |
@@ -107,7 +107,8 @@ it. [site-model.md](site-model.md) says why.
   places and words of the usual indentation mistakes match; rarer ones differ in wording.
 - **jq** is part of the language, checked against jq 1.8.1. It reads only: no `del`, `=` or `|=`.
 - **sqlite3** runs the SQLite the app carries, on a database held in memory (`Services/Sql`). The file on the simulated
-  server is text, so `cat` shows SQL where a real one shows bytes. There is no sqlite prompt. It cannot open files of
+  server is text, so `cat` shows SQL where a real one shows bytes. Query plans (`EXPLAIN QUERY PLAN`, `.eqp on`) and the steps of
+  a query (`.stats vmstep`) are SQLite's own. There is no sqlite prompt, and `.read` cannot read a file with dot commands in it. It cannot open files of
   your computer.
 
 ## Not simulated

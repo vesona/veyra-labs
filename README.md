@@ -16,7 +16,7 @@ working: you find out why and put it right. Then what you did is checked, includ
 - **RHCSA practice** on a simulated Rocky Linux 10 server: 176 practice tasks and five timed mock exams
 - **33 security investigations**, SOC shifts with a queue of alerts, and four network incidents
 - **145 lessons** and **over 800 review questions**
-- **13 build projects** and **20 scripting tasks** in Bash and PowerShell
+- **13 build projects** and **20 scripting tasks** in Bash, PowerShell and Python
 - **6 places in 3D** to walk through, network operations shifts and a network builder
 
 Topics include Linux permissions, services and logs, SSH and sudo, DNS, DHCP, subnets, VLANs, routing, firewalls,
@@ -110,8 +110,8 @@ give the office its addresses and test it. Three jobs, with hints and a "Show me
 
 ![An office plan with a switch in the cupboard and one computer cabled to it](docs/media/network-builder.jpg)
 
-**Scripting** tasks give you an editor beside the terminal, in Bash or PowerShell. A script is checked by what it does.
-PowerShell runs on your own computer, so it is off until you allow it.
+**Scripting** tasks give you an editor beside the terminal, in Bash, PowerShell or Python. A script is checked by what it
+does. PowerShell and Python run on your own computer, so they are off until you allow them.
 
 After a problem or project, the review shows what each command changed, and good ways to do the job.
 
@@ -154,7 +154,7 @@ through it piece by piece, and [PROGRESS.md](PROGRESS.md) records what is verifi
 
 - It is a single-user tool. It listens on your own computer only, so do not expose it to a network.
 - Use only disposable VMs. Exercises break things, and the lab key gives full control of the VM.
-- A PowerShell script runs as you and can change anything you can. Read it before you run it.
+- A PowerShell or Python script runs as you and can change anything you can. Read it before you run it.
 - Do not type real passwords or secrets into it, above all with an AI server on another machine or online.
 
 Veyra Labs has no account and no tracking, and we don't collect your data. Your progress stays on your computer. It

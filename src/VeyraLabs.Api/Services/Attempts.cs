@@ -56,6 +56,8 @@ public sealed record ProjectSummary(string Id, string Title, string Category, in
 {
     /// <summary>"vm", "ai" or nothing. See <see cref="Exercises.Needs"/>.</summary>
     public string? Needs { get; init; }
+    /// <summary>What runs its script on this computer: "PowerShell" or "Python".</summary>
+    public string? Program { get; init; }
 }
 
 public sealed record AttemptView(string Id, string ExerciseId, string Title, int Difficulty, string Ticket, int Seed,
@@ -180,7 +182,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
             return new ProjectSummary(d.Id, d.Title, d.Category, d.Difficulty, d.EstimatedMinutes, d.Ticket, d.Prerequisites,
                 d.Checks.Length, d.Skills, done.Length, done.Any(a => a.Resolved), done.Max(a => a.Score),
                 attempts[d.Id].LastOrDefault(a => a.Status == "active")?.Id, library.IsCustom(d.Id), d.WholeVm,
-                d.Script?.OnThisComputer() == true) { Needs = Needs.Of(d) };
+                d.Script?.OnThisComputer() == true) { Needs = Needs.Of(d), Program = d.Script is { } script && script.OnThisComputer() ? ScriptProgram.Of(script).Name : null };
         }).ToArray();
     }
 

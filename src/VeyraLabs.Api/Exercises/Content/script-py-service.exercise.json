@@ -1,0 +1,615 @@
+{
+  "id": "script-py-service",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Change a service that others rely on",
+  "category": "Scripting",
+  "difficulty": 4,
+  "estimatedMinutes": 75,
+  "ticket": "status.py keeps the results of all scheduled jobs. It hangs now and then, and nobody notices until the reports are gone. The load balancer needs an address to ask whether it is well. A security scan also says that it gives away files it should not. Add the health check and repair the service. Other programs use it, so what it answers today must stay the same.",
+  "learningObjectives": [
+    "Read a small web service and list what callers rely on",
+    "Add a health check that tells the truth",
+    "Answer bad requests instead of failing on them",
+    "Close a path that leads out of a folder",
+    "Serve several callers at once without losing data"
+  ],
+  "skills": [
+    "scripting",
+    "apis",
+    "hardening",
+    "monitoring"
+  ],
+  "prerequisites": [
+    "Classes and exceptions in Python",
+    "What an HTTP request and a status code are"
+  ],
+  "deliverables": [
+    "GET /health answers 200 with {\"status\": \"ok\"}, or 503 with {\"status\": \"failing\"} when jobs.json cannot be read",
+    "Every address listed at the top of status.py still answers as it does now"
+  ],
+  "constraints": [
+    "A report whose body is not a JSON object with a result of ok or failed gets 400, and one for an unknown job gets 404. Neither changes anything",
+    "/logs gives only files that lie in the folder logs. Anything else gets 404",
+    "A caller that connects and stays silent must not keep others waiting for more than a few seconds",
+    "Reports that arrive at the same moment are all kept",
+    "Answers are JSON. The service listens on 127.0.0.1, on the port in PORT",
+    "Run starts the service, asks it a few questions, shows the answers and stops it. Use only what comes with Python"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "language": "python",
+    "file": "/home/student/status.py",
+    "starter": "\"\"\"Keeps the results of the scheduled jobs. The status page and the jobs themselves use it.\n\nGET  /jobs             the names of all jobs\nGET  /jobs/NAME        one job and how often it ran\nPOST /jobs/NAME/runs   a job reports a run: {\"result\": \"ok\" or \"failed\", \"seconds\": 12}\nGET  /logs/FILE        the log file of a job, such as backup.log\n\"\"\"\nimport json\nimport os\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nfrom urllib.parse import unquote\n\nDATA = \"jobs.json\"\nLOGS = \"logs\"\n\n\ndef load():\n    with open(DATA, encoding=\"utf-8\") as file:\n        return json.load(file)\n\n\ndef save(jobs):\n    with open(DATA, \"w\", encoding=\"utf-8\") as file:\n        json.dump(jobs, file, indent=2)\n\n\nclass Handler(BaseHTTPRequestHandler):\n    def answer(self, status, body):\n        data = json.dumps(body).encode()\n        self.send_response(status)\n        self.send_header(\"Content-Type\", \"application/json\")\n        self.send_header(\"Content-Length\", str(len(data)))\n        self.end_headers()\n        self.wfile.write(data)\n\n    def do_GET(self):\n        parts = [unquote(part) for part in self.path.strip(\"/\").split(\"/\")]\n        if parts == [\"jobs\"]:\n            self.answer(200, {\"jobs\": sorted(load())})\n        elif len(parts) == 2 and parts[0] == \"jobs\":\n            job = load().get(parts[1])\n            if job is None:\n                self.answer(404, {\"error\": \"no such job\"})\n            else:\n                self.answer(200, {\"name\": parts[1], \"host\": job[\"host\"], \"runs\": len(job[\"runs\"]),\n                                  \"last\": job[\"runs\"][-1] if job[\"runs\"] else None})\n        elif len(parts) == 2 and parts[0] == \"logs\":\n            path = os.path.join(LOGS, parts[1])\n            if not os.path.isfile(path):\n                self.answer(404, {\"error\": \"no such log\"})\n            else:\n                with open(path, encoding=\"utf-8\") as file:\n                    self.answer(200, {\"log\": file.read()})\n        else:\n            self.answer(404, {\"error\": \"not found\"})\n\n    def do_POST(self):\n        parts = [unquote(part) for part in self.path.strip(\"/\").split(\"/\")]\n        if len(parts) != 3 or parts[0] != \"jobs\" or parts[2] != \"runs\":\n            self.answer(404, {\"error\": \"not found\"})\n            return\n        run = json.loads(self.rfile.read(int(self.headers[\"Content-Length\"])))\n        if run[\"result\"] not in (\"ok\", \"failed\"):\n            self.answer(400, {\"error\": \"result is ok or failed\"})\n            return\n        jobs = load()\n        jobs[parts[1]][\"runs\"].append({\"result\": run[\"result\"], \"seconds\": run.get(\"seconds\", 0)})\n        save(jobs)\n        self.answer(201, {\"runs\": len(jobs[parts[1]][\"runs\"])})\n\n\nif __name__ == \"__main__\":\n    HTTPServer((\"127.0.0.1\", int(os.environ[\"PORT\"])), Handler).serve_forever()\n",
+    "command": "python status.py",
+    "setup": "",
+    "cases": [
+      {
+        "id": "health",
+        "label": "/health answers 200, and the old answers are as they were",
+        "files": [
+          {
+            "path": "jobs.json",
+            "text": "{\n  \"backup\": {\n    \"host\": \"db-1\",\n    \"runs\": [\n      {\n        \"result\": \"ok\",\n        \"seconds\": 40\n      }\n    ]\n  },\n  \"reports\": {\n    \"host\": \"web-2\",\n    \"runs\": []\n  }\n}\n"
+          },
+          {
+            "path": "logs/backup.log",
+            "text": "backup started\nbackup finished\n"
+          },
+          {
+            "path": "deploy-key.txt",
+            "text": "key=9f27c1\n"
+          }
+        ],
+        "calls": [
+          {
+            "method": "GET",
+            "path": "/health",
+            "status": 200,
+            "json": {
+              "status": "ok"
+            }
+          },
+          {
+            "method": "GET",
+            "path": "/jobs",
+            "status": 200,
+            "json": {
+              "jobs": [
+                "backup",
+                "reports"
+              ]
+            }
+          },
+          {
+            "method": "GET",
+            "path": "/jobs/backup",
+            "status": 200,
+            "json": {
+              "name": "backup",
+              "host": "db-1",
+              "runs": 1,
+              "last": {
+                "result": "ok",
+                "seconds": 40
+              }
+            }
+          },
+          {
+            "method": "GET",
+            "path": "/jobs/nothing",
+            "status": 404
+          },
+          {
+            "method": "GET",
+            "path": "/logs/backup.log",
+            "status": 200,
+            "json": {
+              "log": "backup started\nbackup finished\n"
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/jobs/reports/runs",
+            "status": 201,
+            "json": {
+              "runs": 1
+            },
+            "body": "{\"result\": \"failed\", \"seconds\": 7}"
+          },
+          {
+            "method": "GET",
+            "path": "/jobs/reports",
+            "status": 200,
+            "json": {
+              "runs": 1,
+              "last": {
+                "result": "failed",
+                "seconds": 7
+              }
+            }
+          },
+          {
+            "method": "POST",
+            "path": "/jobs/reports/runs",
+            "status": 400,
+            "body": "{\"result\": \"maybe\"}"
+          }
+        ]
+      },
+      {
+        "id": "unhealthy",
+        "label": "/health answers 503 while jobs.json cannot be read, and 200 once it can",
+        "files": [
+          {
+            "path": "jobs.json",
+            "text": "{\n  \"backup\": {\n    \"host\": \"db-1\",\n    \"runs\": [\n      {\n        \"result\": \"ok\",\n        \"seconds\": 40\n      }\n    ]\n  },\n  \"reports\": {\n    \"host\": \"web-2\",\n    \"runs\": []\n  }\n}\n"
+          },
+          {
+            "path": "logs/backup.log",
+            "text": "backup started\nbackup finished\n"
+          },
+          {
+            "path": "deploy-key.txt",
+            "text": "key=9f27c1\n"
+          }
+        ],
+        "calls": [
+          {
+            "method": "GET",
+            "path": "/health",
+            "status": 503,
+            "json": {
+              "status": "failing"
+            },
+            "first": {
+              "path": "jobs.json",
+              "text": "{\"backup\": {\"ho"
+            }
+          },
+          {
+            "method": "GET",
+            "path": "/health",
+            "status": 503,
+            "first": {
+              "path": "jobs.json",
+              "text": ""
+            }
+          },
+          {
+            "method": "GET",
+            "path": "/health",
+            "status": 200,
+            "json": {
+              "status": "ok"
+            },
+            "first": {
+              "path": "jobs.json",
+              "text": "{\n  \"backup\": {\n    \"host\": \"db-1\",\n    \"runs\": [\n      {\n        \"result\": \"ok\",\n        \"seconds\": 40\n      }\n    ]\n  },\n  \"reports\": {\n    \"host\": \"web-2\",\n    \"runs\": []\n  }\n}\n"
+            }
+          }
+        ],
+        "tip": "A health check that always says ok only proves that the program is running."
+      },
+      {
+        "id": "body",
+        "label": "A report that makes no sense is answered with 400 and changes nothing",
+        "files": [
+          {
+            "path": "jobs.json",
+            "text": "{\n  \"backup\": {\n    \"host\": \"db-1\",\n    \"runs\": [\n      {\n        \"result\": \"ok\",\n        \"seconds\": 40\n      }\n    ]\n  },\n  \"reports\": {\n    \"host\": \"web-2\",\n    \"runs\": []\n  }\n}\n"
+          },
+          {
+            "path": "logs/backup.log",
+            "text": "backup started\nbackup finished\n"
+          },
+          {
+            "path": "deploy-key.txt",
+            "text": "key=9f27c1\n"
+          }
+        ],
+        "calls": [
+          {
+            "method": "POST",
+            "path": "/jobs/backup/runs",
+            "status": 400,
+            "body": "result=ok"
+          },
+          {
+            "method": "POST",
+            "path": "/jobs/backup/runs",
+            "status": 400,
+            "body": "{\"seconds\": 3}"
+          },
+          {
+            "method": "POST",
+            "path": "/jobs/backup/runs",
+            "status": 400,
+            "body": "[\"ok\"]"
+          },
+          {
+            "method": "POST",
+            "path": "/jobs/backup/runs",
+            "status": 400
+          },
+          {
+            "method": "GET",
+            "path": "/jobs/backup",
+            "status": 200,
+            "json": {
+              "runs": 1
+            }
+          },
+          {
+            "method": "GET",
+            "path": "/health",
+            "status": 200,
+            "json": {
+              "status": "ok"
+            }
+          }
+        ],
+        "tip": "When a handler ends in an error, the caller gets no answer at all."
+      },
+      {
+        "id": "unknown",
+        "label": "A report for a job that does not exist is answered with 404",
+        "files": [
+          {
+            "path": "jobs.json",
+            "text": "{\n  \"backup\": {\n    \"host\": \"db-1\",\n    \"runs\": [\n      {\n        \"result\": \"ok\",\n        \"seconds\": 40\n      }\n    ]\n  },\n  \"reports\": {\n    \"host\": \"web-2\",\n    \"runs\": []\n  }\n}\n"
+          },
+          {
+            "path": "logs/backup.log",
+            "text": "backup started\nbackup finished\n"
+          },
+          {
+            "path": "deploy-key.txt",
+            "text": "key=9f27c1\n"
+          }
+        ],
+        "calls": [
+          {
+            "method": "POST",
+            "path": "/jobs/nothing/runs",
+            "status": 404,
+            "body": "{\"result\": \"ok\", \"seconds\": 3}"
+          },
+          {
+            "method": "GET",
+            "path": "/jobs",
+            "status": 200,
+            "json": {
+              "jobs": [
+                "backup",
+                "reports"
+              ]
+            }
+          },
+          {
+            "method": "GET",
+            "path": "/health",
+            "status": 200,
+            "json": {
+              "status": "ok"
+            }
+          }
+        ]
+      },
+      {
+        "id": "logs",
+        "label": "/logs gives log files and nothing else from the computer",
+        "files": [
+          {
+            "path": "jobs.json",
+            "text": "{\n  \"backup\": {\n    \"host\": \"db-1\",\n    \"runs\": [\n      {\n        \"result\": \"ok\",\n        \"seconds\": 40\n      }\n    ]\n  },\n  \"reports\": {\n    \"host\": \"web-2\",\n    \"runs\": []\n  }\n}\n"
+          },
+          {
+            "path": "logs/backup.log",
+            "text": "backup started\nbackup finished\n"
+          },
+          {
+            "path": "deploy-key.txt",
+            "text": "key=9f27c1\n"
+          }
+        ],
+        "calls": [
+          {
+            "method": "GET",
+            "path": "/logs/..%2Fdeploy-key.txt",
+            "status": 404,
+            "without": "9f27c1"
+          },
+          {
+            "method": "GET",
+            "path": "/logs/%2e%2e%2fjobs.json",
+            "status": 404,
+            "without": "db-1"
+          },
+          {
+            "method": "GET",
+            "path": "/logs/..%5Cdeploy-key.txt",
+            "status": 404,
+            "without": "9f27c1"
+          },
+          {
+            "method": "GET",
+            "path": "/logs/nothing.log",
+            "status": 404
+          },
+          {
+            "method": "GET",
+            "path": "/logs/backup.log",
+            "status": 200,
+            "json": {
+              "log": "backup started\nbackup finished\n"
+            }
+          },
+          {
+            "method": "GET",
+            "path": "/health",
+            "status": 200,
+            "json": {
+              "status": "ok"
+            }
+          }
+        ],
+        "tip": "unquote turns %2F into a slash after the path was split."
+      },
+      {
+        "id": "silent",
+        "label": "A caller that connects and says nothing keeps nobody waiting",
+        "files": [
+          {
+            "path": "jobs.json",
+            "text": "{\n  \"backup\": {\n    \"host\": \"db-1\",\n    \"runs\": [\n      {\n        \"result\": \"ok\",\n        \"seconds\": 40\n      }\n    ]\n  },\n  \"reports\": {\n    \"host\": \"web-2\",\n    \"runs\": []\n  }\n}\n"
+          },
+          {
+            "path": "logs/backup.log",
+            "text": "backup started\nbackup finished\n"
+          },
+          {
+            "path": "deploy-key.txt",
+            "text": "key=9f27c1\n"
+          }
+        ],
+        "calls": [
+          {
+            "method": "GET",
+            "path": "/jobs",
+            "status": 200,
+            "json": {
+              "jobs": [
+                "backup",
+                "reports"
+              ]
+            },
+            "besideSilentCaller": true
+          },
+          {
+            "method": "GET",
+            "path": "/health",
+            "status": 200,
+            "json": {
+              "status": "ok"
+            },
+            "besideSilentCaller": true
+          }
+        ]
+      },
+      {
+        "id": "together",
+        "label": "Reports that arrive together are all kept",
+        "files": [
+          {
+            "path": "jobs.json",
+            "text": "{\n  \"backup\": {\n    \"host\": \"db-1\",\n    \"runs\": [\n      {\n        \"result\": \"ok\",\n        \"seconds\": 40\n      }\n    ]\n  },\n  \"reports\": {\n    \"host\": \"web-2\",\n    \"runs\": []\n  }\n}\n"
+          },
+          {
+            "path": "logs/backup.log",
+            "text": "backup started\nbackup finished\n"
+          },
+          {
+            "path": "deploy-key.txt",
+            "text": "key=9f27c1\n"
+          }
+        ],
+        "calls": [
+          {
+            "method": "POST",
+            "path": "/jobs/backup/runs",
+            "status": 201,
+            "body": "{\"result\": \"ok\", \"seconds\": 3}",
+            "times": 8
+          },
+          {
+            "method": "POST",
+            "path": "/jobs/backup/runs",
+            "status": 201,
+            "body": "{\"result\": \"ok\", \"seconds\": 3}",
+            "times": 8
+          },
+          {
+            "method": "POST",
+            "path": "/jobs/backup/runs",
+            "status": 201,
+            "body": "{\"result\": \"ok\", \"seconds\": 3}",
+            "times": 8
+          },
+          {
+            "method": "POST",
+            "path": "/jobs/backup/runs",
+            "status": 201,
+            "body": "{\"result\": \"ok\", \"seconds\": 3}",
+            "times": 8
+          },
+          {
+            "method": "GET",
+            "path": "/jobs/backup",
+            "status": 200,
+            "json": {
+              "runs": 33
+            }
+          },
+          {
+            "method": "GET",
+            "path": "/health",
+            "status": 200,
+            "json": {
+              "status": "ok"
+            }
+          }
+        ],
+        "tip": "Two that read the list at the same moment each write back a list without the other."
+      }
+    ],
+    "solution": "\"\"\"Keeps the results of the scheduled jobs. The status page and the jobs themselves use it.\n\nGET  /jobs             the names of all jobs\nGET  /jobs/NAME        one job and how often it ran\nPOST /jobs/NAME/runs   a job reports a run: {\"result\": \"ok\" or \"failed\", \"seconds\": 12}\nGET  /logs/FILE        the log file of a job, such as backup.log\nGET  /health           200 when the service can do its work, 503 when it cannot\n\"\"\"\nimport json\nimport os\nimport threading\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nfrom urllib.parse import unquote\n\nDATA = \"jobs.json\"\nLOGS = \"logs\"\n# Two reports at once would each read the same list, and the later one would write over the other.\nCHANGING = threading.Lock()\n\n\ndef load():\n    with open(DATA, encoding=\"utf-8\") as file:\n        return json.load(file)\n\n\ndef save(jobs):\n    # Swapped in when it is whole, so nobody reads half a file.\n    with open(DATA + \".new\", \"w\", encoding=\"utf-8\") as file:\n        json.dump(jobs, file, indent=2)\n    os.replace(DATA + \".new\", DATA)\n\n\nclass Handler(BaseHTTPRequestHandler):\n    def answer(self, status, body):\n        data = json.dumps(body).encode()\n        self.send_response(status)\n        self.send_header(\"Content-Type\", \"application/json\")\n        self.send_header(\"Content-Length\", str(len(data)))\n        self.end_headers()\n        self.wfile.write(data)\n\n    def do_GET(self):\n        parts = [unquote(part) for part in self.path.strip(\"/\").split(\"/\")]\n        if parts == [\"health\"]:\n            try:\n                with CHANGING:\n                    load()\n                self.answer(200, {\"status\": \"ok\"})\n            except (OSError, ValueError):\n                self.answer(503, {\"status\": \"failing\", \"error\": \"the list of jobs cannot be read\"})\n        elif parts == [\"jobs\"]:\n            with CHANGING:\n                names = sorted(load())\n            self.answer(200, {\"jobs\": names})\n        elif len(parts) == 2 and parts[0] == \"jobs\":\n            with CHANGING:\n                job = load().get(parts[1])\n            if job is None:\n                self.answer(404, {\"error\": \"no such job\"})\n            else:\n                self.answer(200, {\"name\": parts[1], \"host\": job[\"host\"], \"runs\": len(job[\"runs\"]),\n                                  \"last\": job[\"runs\"][-1] if job[\"runs\"] else None})\n        elif len(parts) == 2 and parts[0] == \"logs\":\n            # Only a name from the folder itself, so no path can lead out of it.\n            path = os.path.join(LOGS, parts[1])\n            if parts[1] not in os.listdir(LOGS) or not os.path.isfile(path):\n                self.answer(404, {\"error\": \"no such log\"})\n            else:\n                with open(path, encoding=\"utf-8\") as file:\n                    self.answer(200, {\"log\": file.read()})\n        else:\n            self.answer(404, {\"error\": \"not found\"})\n\n    def do_POST(self):\n        parts = [unquote(part) for part in self.path.strip(\"/\").split(\"/\")]\n        if len(parts) != 3 or parts[0] != \"jobs\" or parts[2] != \"runs\":\n            self.answer(404, {\"error\": \"not found\"})\n            return\n        try:\n            run = json.loads(self.rfile.read(int(self.headers.get(\"Content-Length\", 0))))\n        except ValueError:\n            run = None\n        if not isinstance(run, dict) or run.get(\"result\") not in (\"ok\", \"failed\"):\n            self.answer(400, {\"error\": \"result is ok or failed\"})\n            return\n        with CHANGING:\n            jobs = load()\n            if parts[1] in jobs:\n                jobs[parts[1]][\"runs\"].append({\"result\": run[\"result\"], \"seconds\": run.get(\"seconds\", 0)})\n                save(jobs)\n        if parts[1] in jobs:\n            self.answer(201, {\"runs\": len(jobs[parts[1]][\"runs\"])})\n        else:\n            self.answer(404, {\"error\": \"no such job\"})\n\n\nif __name__ == \"__main__\":\n    ThreadingHTTPServer((\"127.0.0.1\", int(os.environ[\"PORT\"])), Handler).serve_forever()\n"
+  },
+  "hints": [
+    "List the addresses and their answers before you change anything. That list is what has to stay.",
+    "HTTPServer deals with one caller at a time, from connecting to the last byte. http.server has a class that starts a thread for each.",
+    "With several threads, reading the list, adding to it and writing it back must happen as one step. threading.Lock does that.",
+    "Compare the wanted name with os.listdir(LOGS), or check where os.path.realpath leads.",
+    "What can go wrong between reading Content-Length and looking up result? Each of those needs an answer of 400."
+  ],
+  "rootCause": "One way:\n\n\"\"\"Keeps the results of the scheduled jobs. The status page and the jobs themselves use it.\n\nGET  /jobs             the names of all jobs\nGET  /jobs/NAME        one job and how often it ran\nPOST /jobs/NAME/runs   a job reports a run: {\"result\": \"ok\" or \"failed\", \"seconds\": 12}\nGET  /logs/FILE        the log file of a job, such as backup.log\nGET  /health           200 when the service can do its work, 503 when it cannot\n\"\"\"\nimport json\nimport os\nimport threading\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nfrom urllib.parse import unquote\n\nDATA = \"jobs.json\"\nLOGS = \"logs\"\n# Two reports at once would each read the same list, and the later one would write over the other.\nCHANGING = threading.Lock()\n\n\ndef load():\n    with open(DATA, encoding=\"utf-8\") as file:\n        return json.load(file)\n\n\ndef save(jobs):\n    # Swapped in when it is whole, so nobody reads half a file.\n    with open(DATA + \".new\", \"w\", encoding=\"utf-8\") as file:\n        json.dump(jobs, file, indent=2)\n    os.replace(DATA + \".new\", DATA)\n\n\nclass Handler(BaseHTTPRequestHandler):\n    def answer(self, status, body):\n        data = json.dumps(body).encode()\n        self.send_response(status)\n        self.send_header(\"Content-Type\", \"application/json\")\n        self.send_header(\"Content-Length\", str(len(data)))\n        self.end_headers()\n        self.wfile.write(data)\n\n    def do_GET(self):\n        parts = [unquote(part) for part in self.path.strip(\"/\").split(\"/\")]\n        if parts == [\"health\"]:\n            try:\n                with CHANGING:\n                    load()\n                self.answer(200, {\"status\": \"ok\"})\n            except (OSError, ValueError):\n                self.answer(503, {\"status\": \"failing\", \"error\": \"the list of jobs cannot be read\"})\n        elif parts == [\"jobs\"]:\n            with CHANGING:\n                names = sorted(load())\n            self.answer(200, {\"jobs\": names})\n        elif len(parts) == 2 and parts[0] == \"jobs\":\n            with CHANGING:\n                job = load().get(parts[1])\n            if job is None:\n                self.answer(404, {\"error\": \"no such job\"})\n            else:\n                self.answer(200, {\"name\": parts[1], \"host\": job[\"host\"], \"runs\": len(job[\"runs\"]),\n                                  \"last\": job[\"runs\"][-1] if job[\"runs\"] else None})\n        elif len(parts) == 2 and parts[0] == \"logs\":\n            # Only a name from the folder itself, so no path can lead out of it.\n            path = os.path.join(LOGS, parts[1])\n            if parts[1] not in os.listdir(LOGS) or not os.path.isfile(path):\n                self.answer(404, {\"error\": \"no such log\"})\n            else:\n                with open(path, encoding=\"utf-8\") as file:\n                    self.answer(200, {\"log\": file.read()})\n        else:\n            self.answer(404, {\"error\": \"not found\"})\n\n    def do_POST(self):\n        parts = [unquote(part) for part in self.path.strip(\"/\").split(\"/\")]\n        if len(parts) != 3 or parts[0] != \"jobs\" or parts[2] != \"runs\":\n            self.answer(404, {\"error\": \"not found\"})\n            return\n        try:\n            run = json.loads(self.rfile.read(int(self.headers.get(\"Content-Length\", 0))))\n        except ValueError:\n            run = None\n        if not isinstance(run, dict) or run.get(\"result\") not in (\"ok\", \"failed\"):\n            self.answer(400, {\"error\": \"result is ok or failed\"})\n            return\n        with CHANGING:\n            jobs = load()\n            if parts[1] in jobs:\n                jobs[parts[1]][\"runs\"].append({\"result\": run[\"result\"], \"seconds\": run.get(\"seconds\", 0)})\n                save(jobs)\n        if parts[1] in jobs:\n            self.answer(201, {\"runs\": len(jobs[parts[1]][\"runs\"])})\n        else:\n            self.answer(404, {\"error\": \"no such job\"})\n\n\nif __name__ == \"__main__\":\n    ThreadingHTTPServer((\"127.0.0.1\", int(os.environ[\"PORT\"])), Handler).serve_forever()",
+  "takeaways": [
+    "A health check should try what the service needs, not only answer.",
+    "Check a file name after all decoding, and against the folder it must stay in.",
+    "More threads solve waiting and bring the problem of changing the same data at once.",
+    "Write down what callers rely on, and test it before and after each change."
+  ],
+  "pitfalls": [
+    {
+      "tried": "Taking .. out of the path as text",
+      "why": "There are several ways to write it, and one is always forgotten. Check where the path ends up."
+    },
+    {
+      "tried": "Answering 200 from /health without looking",
+      "why": "The load balancer then keeps sending people to a service that cannot work."
+    }
+  ],
+  "approaches": [
+    {
+      "how": "Stay with one caller at a time, cut off silent ones after a second, and catch every error in one place.",
+      "when": "For a small internal service this is simpler, and nothing can happen at the same time. One slow request still holds up the next.",
+      "solution": [
+        "\"\"\"Keeps the results of the scheduled jobs. The status page and the jobs themselves use it.",
+        "",
+        "GET  /jobs             the names of all jobs",
+        "GET  /jobs/NAME        one job and how often it ran",
+        "POST /jobs/NAME/runs   a job reports a run: {\"result\": \"ok\" or \"failed\", \"seconds\": 12}",
+        "GET  /logs/FILE        the log file of a job, such as backup.log",
+        "\"\"\"",
+        "import json",
+        "import os",
+        "from http.server import BaseHTTPRequestHandler, HTTPServer",
+        "from urllib.parse import unquote",
+        "",
+        "DATA = \"jobs.json\"",
+        "LOGS = \"logs\"",
+        "",
+        "",
+        "def load():",
+        "    with open(DATA, encoding=\"utf-8\") as file:",
+        "        return json.load(file)",
+        "",
+        "",
+        "def save(jobs):",
+        "    with open(DATA, \"w\", encoding=\"utf-8\") as file:",
+        "        json.dump(jobs, file, indent=2)",
+        "",
+        "",
+        "class Problem(Exception):",
+        "    pass",
+        "",
+        "",
+        "class Handler(BaseHTTPRequestHandler):",
+        "    # One caller at a time, and one that says nothing for a second is cut off.",
+        "    timeout = 1",
+        "",
+        "    def answer(self, status, body):",
+        "        data = json.dumps(body).encode()",
+        "        self.send_response(status)",
+        "        self.send_header(\"Content-Type\", \"application/json\")",
+        "        self.send_header(\"Content-Length\", str(len(data)))",
+        "        self.end_headers()",
+        "        self.wfile.write(data)",
+        "",
+        "    def do_GET(self):",
+        "        self.guarded(self.get)",
+        "",
+        "    def do_POST(self):",
+        "        self.guarded(self.post)",
+        "",
+        "    def guarded(self, work):",
+        "        \"\"\"Every request gets an answer, whatever goes wrong inside.\"\"\"",
+        "        try:",
+        "            work()",
+        "        except Problem as problem:",
+        "            self.answer(*problem.args)",
+        "        except Exception:",
+        "            self.log_error(\"could not answer %s\", self.path)",
+        "            self.answer(500, {\"error\": \"internal error\"})",
+        "",
+        "    def get(self):",
+        "        parts = [unquote(part) for part in self.path.strip(\"/\").split(\"/\")]",
+        "        if parts == [\"health\"]:",
+        "            try:",
+        "                load()",
+        "            except Exception:",
+        "                raise Problem(503, {\"status\": \"failing\"})",
+        "            self.answer(200, {\"status\": \"ok\"})",
+        "        elif parts == [\"jobs\"]:",
+        "            self.answer(200, {\"jobs\": sorted(load())})",
+        "        elif len(parts) == 2 and parts[0] == \"jobs\":",
+        "            job = load().get(parts[1])",
+        "            if job is None:",
+        "                self.answer(404, {\"error\": \"no such job\"})",
+        "            else:",
+        "                self.answer(200, {\"name\": parts[1], \"host\": job[\"host\"], \"runs\": len(job[\"runs\"]),",
+        "                                  \"last\": job[\"runs\"][-1] if job[\"runs\"] else None})",
+        "        elif len(parts) == 2 and parts[0] == \"logs\":",
+        "            path = os.path.join(LOGS, parts[1])",
+        "            if os.path.dirname(os.path.realpath(path)) != os.path.realpath(LOGS) or not os.path.isfile(path):",
+        "                self.answer(404, {\"error\": \"no such log\"})",
+        "            else:",
+        "                with open(path, encoding=\"utf-8\") as file:",
+        "                    self.answer(200, {\"log\": file.read()})",
+        "        else:",
+        "            self.answer(404, {\"error\": \"not found\"})",
+        "",
+        "    def post(self):",
+        "        parts = [unquote(part) for part in self.path.strip(\"/\").split(\"/\")]",
+        "        if len(parts) != 3 or parts[0] != \"jobs\" or parts[2] != \"runs\":",
+        "            self.answer(404, {\"error\": \"not found\"})",
+        "            return",
+        "        try:",
+        "            run = json.loads(self.rfile.read(int(self.headers[\"Content-Length\"] or 0)))",
+        "            run[\"result\"]",
+        "        except (ValueError, KeyError, TypeError):",
+        "            raise Problem(400, {\"error\": \"send a JSON object with result\"})",
+        "        if run[\"result\"] not in (\"ok\", \"failed\"):",
+        "            self.answer(400, {\"error\": \"result is ok or failed\"})",
+        "            return",
+        "        jobs = load()",
+        "        if parts[1] not in jobs:",
+        "            raise Problem(404, {\"error\": \"no such job\"})",
+        "        jobs[parts[1]][\"runs\"].append({\"result\": run[\"result\"], \"seconds\": run.get(\"seconds\", 0)})",
+        "        save(jobs)",
+        "        self.answer(201, {\"runs\": len(jobs[parts[1]][\"runs\"])})",
+        "",
+        "",
+        "if __name__ == \"__main__\":",
+        "    HTTPServer((\"127.0.0.1\", int(os.environ[\"PORT\"])), Handler).serve_forever()"
+      ]
+    }
+  ],
+  "lessons": [
+    "debugging-scripts",
+    "using-an-api"
+  ]
+}

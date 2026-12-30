@@ -5,19 +5,20 @@ using VeyraLabs.Api.Exercises;
 
 namespace VeyraLabs.Api.Services;
 
-/// <param name="Language">"bash" or "powershell".</param>
-/// <param name="Samples">The files a run of a PowerShell script finds in its folder.</param>
-/// <param name="Available">Whether this copy of the app may run PowerShell at all.</param>
+/// <param name="Language">"bash", "powershell" or "python".</param>
+/// <param name="Samples">The files a run on this computer finds in its folder, to read beside the script.</param>
+/// <param name="Available">Whether this copy of the app may run scripts on this computer at all.</param>
 /// <param name="Allowed">Whether the learner has allowed it for this task.</param>
 /// <param name="Unlocked">Whether this request carried the code.</param>
 /// <param name="CodeFile">Where the code is, for the learner to open.</param>
+/// <param name="Missing">What to say when the program that runs the script is not installed.</param>
 public sealed record ScriptFile(string Path, string Text, string Command, string Language = "bash",
-    string[]? Samples = null, bool Available = true, bool Allowed = true, bool Unlocked = true, string? CodeFile = null);
+    RunFile[]? Samples = null, bool Available = true, bool Allowed = true, bool Unlocked = true, string? CodeFile = null, string? Missing = null);
 public sealed record ScriptRequest(string? Text, string Command = "");
-public sealed record ScriptRun(string Text, string Output, string Error, int Code);
+public sealed record ScriptRun(string Text, string Output, string Error, int Code, RunFile[]? Files = null);
 
 // The editor beside the terminal: it reads and saves the script on the simulated server, and runs it there. A
-// PowerShell script is kept the same way, and runs on this computer.
+// PowerShell or Python script is kept the same way, and runs on this computer.
 public sealed partial class AttemptService
 {
     /// <summary>The code for running scripts on this computer. Without one, none runs.</summary>
@@ -26,7 +27,7 @@ public sealed partial class AttemptService
     // Held in memory only: a restart, or history brought from elsewhere, asks again.
     private readonly ConcurrentDictionary<string, bool> _allowed = new();
 
-    // The PowerShell script as it last went to or came from someone with the code. Only that one is graded, because
+    // The script as it last went to or came from someone with the code. Only that one is graded, because
     // the saved file can be changed by anyone who can reach the app.
     private readonly ConcurrentDictionary<string, string> _seen = new();
 
@@ -61,7 +62,7 @@ public sealed partial class AttemptService
             if (!exercise.Script!.OnThisComputer()) throw new LabException("This script runs on the simulated server.", 409);
             RequireCode(code);
             _allowed[id] = true;
-            store.AddEvent(id, "Allowed scripts", "PowerShell may run on this computer for this task, until the app closes.");
+            store.AddEvent(id, "Allowed scripts", $"{ScriptProgram.Of(exercise.Script).Name} may run on this computer for this task, until the app closes.");
             return FileOf(id, exercise.Script, sim, code);
         }
         finally { gate.Release(); }
@@ -85,12 +86,13 @@ public sealed partial class AttemptService
                 throw new LabException($"The script could not be saved: {refused}.", 409);
             if (request.Text is not null) Seen(id, task, sim, code);
             var (output, error, exit) = ("", "", 0);
+            RunFile[]? files = null;
             if (command.Length > 0 && task.OnThisComputer())
             {
                 RequireAllowed(id, exercise, code);
                 // Only what is on screen runs.
                 if (request.Text is null) throw new LabException("Send the script with the command.");
-                (output, error, exit) = await PowerShellGrading.TryAsync(TextOf(sim, task), task, command);
+                (output, error, exit, files) = await OwnComputerGrading.TryAsync(TextOf(sim, task), task, command);
             }
             else if (command.Length > 0)
             {
@@ -98,12 +100,12 @@ public sealed partial class AttemptService
                 (output, error, exit) = (result.Output, result.Error, result.Code);
             }
             Keep(id, sim);
-            return new ScriptRun(TextOf(sim, task), output, error, exit);
+            return new ScriptRun(TextOf(sim, task), output, error, exit, files);
         }
         finally { gate.Release(); }
     }
 
-    private const string SwitchedOff = "Running PowerShell is switched off, because this copy of Veyra Labs can be reached from other computers.";
+    private const string SwitchedOff = "Running scripts on this computer is switched off, because this copy of Veyra Labs can be reached from other computers.";
 
     private void RequireCode(string? code)
     {
@@ -117,16 +119,19 @@ public sealed partial class AttemptService
     {
         if (exercise.Script?.OnThisComputer() != true) return;
         if (Key is null) throw new LabException(SwitchedOff, 403);
-        if (!_allowed.ContainsKey(id) || !Key.Matches(code)) throw new LabException("Allow PowerShell for this task first, under the editor.", 409);
+        if (!_allowed.ContainsKey(id) || !Key.Matches(code)) throw new LabException(AllowFirst(exercise.Script), 409);
     }
+
+    private static string AllowFirst(ScriptTask task) => $"Allow {ScriptProgram.Of(task).Name} for this task first, under the editor.";
 
     private ScriptFile FileOf(string id, ScriptTask task, SimulatedLab sim, string? code)
     {
         if (!task.OnThisComputer()) return new ScriptFile(task.File, TextOf(sim, task), task.Command);
         // Made now, so the file is there when the page says where to find it.
         Key?.Read();
-        return new ScriptFile(task.File, TextOf(sim, task), task.Command, ScriptTask.PowerShell,
-            [.. (task.Cases[0].Files ?? []).Select(f => f.Path)], Key is not null, _allowed.ContainsKey(id), Key?.Matches(code) == true, Key?.Path);
+        return new ScriptFile(task.File, TextOf(sim, task), task.Command, task.Language!,
+            [.. (OwnComputerGrading.Sample(task).Files ?? []).Where(f => f.Bytes == 0).Select(f => new RunFile(f.Path, f.Text))], Key is not null, _allowed.ContainsKey(id), Key?.Matches(code) == true, Key?.Path,
+            Key is not null && ScriptProgram.Of(task) is var program && program.Find() is null ? program.Missing : null);
     }
 
     private async Task<(ExerciseDefinition Exercise, SimulatedLab Sim, SemaphoreSlim Gate)> ScriptAsync(string id)

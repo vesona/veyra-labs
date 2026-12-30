@@ -1,0 +1,541 @@
+{
+  "id": "script-py-nightly",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Orders go missing, and the log says all is well",
+  "category": "Scripting",
+  "difficulty": 3,
+  "estimatedMinutes": 50,
+  "ticket": "nightly.py adds the orders of all shops to the ledger. The person who wrote it has left. Finance now says that orders are missing on most days, yet the job has never reported a failure. Find out how orders get lost, and repair the script without breaking what it does right.",
+  "learningObjectives": [
+    "Read a script you did not write and find out what it promises",
+    "Follow one record from the input to the place where it gets lost",
+    "Repair several faults and keep what works",
+    "Make a job report what it could not do"
+  ],
+  "skills": [
+    "scripting",
+    "debugging",
+    "log-analysis"
+  ],
+  "prerequisites": [
+    "Functions, exceptions and CSV files in Python"
+  ],
+  "deliverables": [
+    "python nightly.py adds every new order in inbox to ledger.csv, once",
+    "rejects.csv, with the columns file and line, gets each row whose amount cannot be read. The heading is line 1",
+    "nightly.py still moves each file it has dealt with to done"
+  ],
+  "constraints": [
+    "Read the script, its log and the sample files first. They are above the editor. There is more than one fault",
+    "Each shop numbers its own orders",
+    "A file that lacks one of the four columns stays in inbox and the other files go on",
+    "Exit 1 when there was such a file or a rejected row, otherwise 0. Keep the columns of ledger.csv",
+    "The files come from several systems, and some are saved with Excel. Use only what comes with Python"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "language": "python",
+    "file": "/home/student/nightly.py",
+    "starter": "\"\"\"Adds the orders the shops sent today to the ledger. Runs every night at 02:00.\n\nEach shop drops CSV files into inbox/. Files we are done with go to done/.\n\"\"\"\nimport csv\nimport logging\nimport os\nimport sys\n\nINBOX, DONE, LEDGER = \"inbox\", \"done\", \"ledger.csv\"\nCOLUMNS = [\"shop\", \"order\", \"date\", \"cents\"]\n\nlogging.basicConfig(filename=\"nightly.log\", level=logging.INFO, format=\"%(levelname)s %(message)s\")\nlog = logging.getLogger(\"nightly\")\n\n\ndef to_cents(text):\n    \"\"\"'12.50' becomes 1250. Money is never kept as a float.\"\"\"\n    whole, _, part = text.strip().partition(\".\")\n    return int(whole) * 100 + int(part.ljust(2, \"0\")[:2] or 0)\n\n\ndef known_orders():\n    \"\"\"The orders the ledger has, so that a file sent twice is not counted twice.\"\"\"\n    if not os.path.exists(LEDGER):\n        return set()\n    with open(LEDGER, newline=\"\", encoding=\"utf-8\") as file:\n        return {row[\"order\"] for row in csv.DictReader(file)}\n\n\ndef read_orders(path, known):\n    \"\"\"The new orders in one file.\"\"\"\n    orders = []\n    with open(path, newline=\"\", encoding=\"utf-8\") as file:\n        for row in csv.DictReader(file):\n            try:\n                if row[\"order\"] in known:\n                    continue\n                cents = to_cents(row[\"amount\"])\n            except ValueError as problem:\n                log.warning(\"%s: %s\", path, problem)\n                break\n            known.add(row[\"order\"])\n            orders.append([row[\"shop\"], row[\"order\"], row[\"date\"], cents])\n    return orders\n\n\ndef append(orders):\n    new = not os.path.exists(LEDGER)\n    with open(LEDGER, \"a\", newline=\"\", encoding=\"utf-8\") as file:\n        table = csv.writer(file)\n        if new:\n            table.writerow(COLUMNS)\n        table.writerows(orders)\n\n\ndef put_away(path):\n    \"\"\"Moves a file to done/. A name that is taken there gets a number, so nothing is overwritten.\"\"\"\n    os.makedirs(DONE, exist_ok=True)\n    name, ending = os.path.splitext(os.path.basename(path))\n    target, number = os.path.join(DONE, name + ending), 1\n    while os.path.exists(target):\n        number += 1\n        target = os.path.join(DONE, f\"{name}-{number}{ending}\")\n    os.rename(path, target)\n\n\ndef main():\n    known = known_orders()\n    for name in sorted(os.listdir(INBOX)):\n        path = os.path.join(INBOX, name)\n        orders = []\n        try:\n            orders = read_orders(path, known)\n            append(orders)\n        except Exception as problem:\n            log.warning(\"%s: %s\", path, problem)\n        put_away(path)\n        log.info(\"%s: added %d\", path, len(orders))\n    return 0\n\n\nsys.exit(main())\n",
+    "command": "python nightly.py",
+    "setup": "",
+    "cases": [
+      {
+        "id": "sample",
+        "label": "Every order in the sample files is in the ledger, once",
+        "files": [
+          {
+            "path": "inbox/east.csv",
+            "text": "﻿shop,order,date,amount\neast,501,2026-03-09,12.50\neast,502,2026-03-09,8\n"
+          },
+          {
+            "path": "inbox/north.csv",
+            "text": "shop,order,date,amount\nnorth,1042,2026-03-08,10.00\nnorth,1043,2026-03-09,19.90\nnorth,1044,2026-03-09,free\nnorth,1045,2026-03-09,7.05\nnorth,1046,2026-03-09,31.00\n"
+          },
+          {
+            "path": "inbox/south.csv",
+            "text": "shop,order,date,amount\nsouth,78,2026-03-09,5.5\nsouth,1041,2026-03-09,64.00\n"
+          },
+          {
+            "path": "ledger.csv",
+            "text": "shop,order,date,cents\nnorth,1041,2026-03-08,2599\nnorth,1042,2026-03-08,1000\nsouth,77,2026-03-08,450\n"
+          },
+          {
+            "path": "nightly.log",
+            "text": "WARNING inbox/east.csv: 'shop'\nINFO inbox/east.csv: added 0\nWARNING inbox/north.csv: invalid literal for int() with base 10: 'free'\nINFO inbox/north.csv: added 1\nINFO inbox/south.csv: added 1\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "table": {
+          "file": "ledger.csv",
+          "columns": [
+            "shop",
+            "order",
+            "date",
+            "cents"
+          ],
+          "rows": [
+            [
+              "north",
+              "1041",
+              "2026-03-08",
+              "2599"
+            ],
+            [
+              "north",
+              "1042",
+              "2026-03-08",
+              "1000"
+            ],
+            [
+              "south",
+              "77",
+              "2026-03-08",
+              "450"
+            ],
+            [
+              "east",
+              "501",
+              "2026-03-09",
+              "1250"
+            ],
+            [
+              "east",
+              "502",
+              "2026-03-09",
+              "800"
+            ],
+            [
+              "north",
+              "1043",
+              "2026-03-09",
+              "1990"
+            ],
+            [
+              "north",
+              "1045",
+              "2026-03-09",
+              "705"
+            ],
+            [
+              "north",
+              "1046",
+              "2026-03-09",
+              "3100"
+            ],
+            [
+              "south",
+              "78",
+              "2026-03-09",
+              "550"
+            ],
+            [
+              "south",
+              "1041",
+              "2026-03-09",
+              "6400"
+            ]
+          ]
+        },
+        "exitCode": 1,
+        "tip": "Follow one missing order from its file to the ledger, line by line."
+      },
+      {
+        "id": "shops",
+        "label": "Orders of two shops never stand in for each other",
+        "files": [
+          {
+            "path": "inbox/a.csv",
+            "text": "shop,order,date,amount\nwest,9,2026-03-09,1.00\n"
+          },
+          {
+            "path": "inbox/b.csv",
+            "text": "shop,order,date,amount\neast,9,2026-03-09,2.00\nwest,10,2026-03-09,3.00\n"
+          },
+          {
+            "path": "ledger.csv",
+            "text": "shop,order,date,cents\nnorth,10,2026-03-01,100\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "table": {
+          "file": "ledger.csv",
+          "columns": [
+            "shop",
+            "order",
+            "date",
+            "cents"
+          ],
+          "rows": [
+            [
+              "north",
+              "10",
+              "2026-03-01",
+              "100"
+            ],
+            [
+              "west",
+              "9",
+              "2026-03-09",
+              "100"
+            ],
+            [
+              "east",
+              "9",
+              "2026-03-09",
+              "200"
+            ],
+            [
+              "west",
+              "10",
+              "2026-03-09",
+              "300"
+            ]
+          ]
+        },
+        "exitCode": 0
+      },
+      {
+        "id": "bad",
+        "label": "A row that cannot be read takes no other row with it",
+        "files": [
+          {
+            "path": "inbox/a.csv",
+            "text": "shop,order,date,amount\nwest,1,2026-03-09,\nwest,2,2026-03-09,4.20\nwest,3,2026-03-09,x\nwest,4,2026-03-09,5.00\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "table": {
+          "file": "ledger.csv",
+          "columns": [
+            "shop",
+            "order",
+            "date",
+            "cents"
+          ],
+          "rows": [
+            [
+              "west",
+              "2",
+              "2026-03-09",
+              "420"
+            ],
+            [
+              "west",
+              "4",
+              "2026-03-09",
+              "500"
+            ]
+          ]
+        },
+        "exitCode": 1
+      },
+      {
+        "id": "rejects",
+        "label": "rejects.csv names the file and the line of each such row",
+        "files": [
+          {
+            "path": "inbox/a.csv",
+            "text": "shop,order,date,amount\nwest,2,2026-03-09,4.20\nwest,3,2026-03-09,x\n"
+          },
+          {
+            "path": "inbox/b.csv",
+            "text": "shop,order,date,amount\neast,1,2026-03-09,soon\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "table": {
+          "file": "rejects.csv",
+          "columns": [
+            "file",
+            "line"
+          ],
+          "rows": [
+            [
+              "a.csv",
+              "3"
+            ],
+            [
+              "b.csv",
+              "2"
+            ]
+          ]
+        },
+        "exitCode": 1
+      },
+      {
+        "id": "mark",
+        "label": "A file saved by Excel counts like any other",
+        "files": [
+          {
+            "path": "inbox/x.csv",
+            "text": "﻿shop,order,date,amount\nwest,5,2026-03-09,4.20\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "table": {
+          "file": "ledger.csv",
+          "columns": [
+            "shop",
+            "order",
+            "date",
+            "cents"
+          ],
+          "rows": [
+            [
+              "west",
+              "5",
+              "2026-03-09",
+              "420"
+            ]
+          ]
+        },
+        "exitCode": 0
+      },
+      {
+        "id": "columns",
+        "label": "A file with the wrong columns stays in inbox, and the others go on",
+        "files": [
+          {
+            "path": "inbox/a.csv",
+            "text": "name,phone\nAna,555\n"
+          },
+          {
+            "path": "inbox/b.csv",
+            "text": "shop,order,date,amount\neast,1,2026-03-09,1.00\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "table": {
+          "file": "ledger.csv",
+          "columns": [
+            "shop",
+            "order",
+            "date",
+            "cents"
+          ],
+          "rows": [
+            [
+              "east",
+              "1",
+              "2026-03-09",
+              "100"
+            ]
+          ]
+        },
+        "exitCode": 1,
+        "holds": {
+          "inbox": [
+            {
+              "name": "a.csv",
+              "text": "name,phone\nAna,555\n"
+            }
+          ],
+          "done": [
+            {
+              "name": "b.csv",
+              "text": "shop,order,date,amount\neast,1,2026-03-09,1.00\n"
+            }
+          ]
+        }
+      },
+      {
+        "id": "once",
+        "label": "What worked still works: an order sent again is added once",
+        "files": [
+          {
+            "path": "inbox/a.csv",
+            "text": "shop,order,date,amount\nwest,5,2026-03-09,4.20\nwest,5,2026-03-09,4.20\n"
+          },
+          {
+            "path": "inbox/b.csv",
+            "text": "shop,order,date,amount\nwest,5,2026-03-09,4.20\nnorth,1,2026-03-09,3\n"
+          },
+          {
+            "path": "ledger.csv",
+            "text": "shop,order,date,cents\nnorth,1,2026-03-01,300\n"
+          }
+        ],
+        "runs": [
+          [],
+          []
+        ],
+        "table": {
+          "file": "ledger.csv",
+          "columns": [
+            "shop",
+            "order",
+            "date",
+            "cents"
+          ],
+          "rows": [
+            [
+              "north",
+              "1",
+              "2026-03-01",
+              "300"
+            ],
+            [
+              "west",
+              "5",
+              "2026-03-09",
+              "420"
+            ]
+          ]
+        },
+        "exitCode": 0
+      },
+      {
+        "id": "done",
+        "label": "What worked still works: files move to done and replace nothing there",
+        "files": [
+          {
+            "path": "inbox/a.csv",
+            "text": "shop,order,date,amount\nwest,6,2026-03-09,1.5\n"
+          },
+          {
+            "path": "done/a.csv",
+            "text": "older\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "table": {
+          "file": "ledger.csv",
+          "columns": [
+            "shop",
+            "order",
+            "date",
+            "cents"
+          ],
+          "rows": [
+            [
+              "west",
+              "6",
+              "2026-03-09",
+              "150"
+            ]
+          ]
+        },
+        "exitCode": 0,
+        "holds": {
+          "inbox": [],
+          "done": [
+            {
+              "name": "a.csv",
+              "text": "older\n"
+            },
+            {
+              "name": "*",
+              "text": "shop,order,date,amount\nwest,6,2026-03-09,1.5\n"
+            }
+          ]
+        }
+      }
+    ],
+    "solution": "\"\"\"Adds the orders the shops sent today to the ledger. Runs every night at 02:00.\n\nEach shop drops CSV files into inbox/. Files we are done with go to done/.\n\"\"\"\nimport csv\nimport logging\nimport os\nimport sys\n\nINBOX, DONE, LEDGER, REJECTS = \"inbox\", \"done\", \"ledger.csv\", \"rejects.csv\"\nCOLUMNS = [\"shop\", \"order\", \"date\", \"cents\"]\n\nlogging.basicConfig(filename=\"nightly.log\", level=logging.INFO, format=\"%(levelname)s %(message)s\")\nlog = logging.getLogger(\"nightly\")\n\n\ndef to_cents(text):\n    \"\"\"'12.50' becomes 1250. Money is never kept as a float.\"\"\"\n    whole, _, part = text.strip().partition(\".\")\n    return int(whole) * 100 + int(part.ljust(2, \"0\")[:2] or 0)\n\n\ndef known_orders():\n    \"\"\"The orders the ledger has, so that a file sent twice is not counted twice.\"\"\"\n    if not os.path.exists(LEDGER):\n        return set()\n    with open(LEDGER, newline=\"\", encoding=\"utf-8\") as file:\n        # Each shop counts its own orders, so a number alone says nothing.\n        return {(row[\"shop\"], row[\"order\"]) for row in csv.DictReader(file)}\n\n\ndef read_orders(path, known):\n    \"\"\"The new orders in one file, and the lines that could not be read.\"\"\"\n    orders, rejected = [], []\n    # Excel puts a mark at the start of a file. utf-8-sig takes it off when it is there.\n    with open(path, newline=\"\", encoding=\"utf-8-sig\") as file:\n        table = csv.DictReader(file)\n        if not {\"shop\", \"order\", \"date\", \"amount\"} <= set(table.fieldnames or []):\n            raise ValueError(f\"has the columns {table.fieldnames}\")\n        for row in table:\n            key = (row[\"shop\"], row[\"order\"])\n            if key in known:\n                continue\n            try:\n                cents = to_cents(row[\"amount\"])\n            except (ValueError, AttributeError) as problem:\n                log.warning(\"%s line %d: %s\", path, table.line_num, problem)\n                rejected.append([os.path.basename(path), table.line_num])\n                continue\n            known.add(key)\n            orders.append([row[\"shop\"], row[\"order\"], row[\"date\"], cents])\n    return orders, rejected\n\n\ndef append(path, columns, rows):\n    new = not os.path.exists(path)\n    with open(path, \"a\", newline=\"\", encoding=\"utf-8\") as file:\n        table = csv.writer(file)\n        if new:\n            table.writerow(columns)\n        table.writerows(rows)\n\n\ndef put_away(path):\n    \"\"\"Moves a file to done/. A name that is taken there gets a number, so nothing is overwritten.\"\"\"\n    os.makedirs(DONE, exist_ok=True)\n    name, ending = os.path.splitext(os.path.basename(path))\n    target, number = os.path.join(DONE, name + ending), 1\n    while os.path.exists(target):\n        number += 1\n        target = os.path.join(DONE, f\"{name}-{number}{ending}\")\n    os.rename(path, target)\n\n\ndef main():\n    known = known_orders()\n    trouble = False\n    for name in sorted(os.listdir(INBOX)):\n        path = os.path.join(INBOX, name)\n        try:\n            orders, rejected = read_orders(path, known)\n        except ValueError as problem:\n            # Left where it is, so somebody can look at it and it is tried again.\n            log.error(\"%s: %s\", path, problem)\n            trouble = True\n            continue\n        append(LEDGER, COLUMNS, orders)\n        if rejected:\n            append(REJECTS, [\"file\", \"line\"], rejected)\n            trouble = True\n        put_away(path)\n        log.info(\"%s: added %d, rejected %d\", path, len(orders), len(rejected))\n    return 1 if trouble else 0\n\n\nsys.exit(main())\n"
+  },
+  "hints": [
+    "Run it on the sample files. Compare the rows in inbox with the new ledger.csv and list the orders that are missing. Do they have something in common?",
+    "Look at every place where the script gives up: continue, break and except. What is lost there, and who would find out?",
+    "How does the script know that it has an order already? Is that enough when several shops send orders?",
+    "One file has something in front of its first column name. Print the names in repr() to see it. The encoding utf-8-sig removes it."
+  ],
+  "rootCause": "Three things lost orders:\n\n1. An order was known by its number alone, but each shop numbers its own.\n2. A row with an unreadable amount ended the reading of its file. The rows after it were lost, and the file was put away all the same.\n3. Excel writes a mark at the start of a file. The first column was then not called shop, the error was caught, and the whole file was put away unread.\n\nThe job also ended with 0 every time, so nobody heard of it.",
+  "takeaways": [
+    "Catching every exception and going on hides the fault. Catch what you expect, and let the exit code say the rest.",
+    "Count what goes in and what comes out. A log that says “added 2” says nothing about the three that were lost.",
+    "Follow one lost record by hand. It is quicker than reading all of the code.",
+    "Keep the cases that worked as tests, so that a repair does not break them."
+  ],
+  "pitfalls": [
+    {
+      "tried": "Turning break into continue and stopping there",
+      "why": "It repairs the loss you noticed first. The orders of the other shops still disappear."
+    },
+    {
+      "tried": "Taking the except away altogether",
+      "why": "One bad row then stops every file after it, each night."
+    }
+  ],
+  "approaches": [
+    {
+      "how": "Write it anew around the same files.",
+      "when": "When the old script is short and you know all it promises. Then the promises have to be tested first.",
+      "solution": [
+        "import csv, os, sys",
+        "",
+        "def cents(text):",
+        "    whole, _, part = text.strip().partition(\".\")",
+        "    return int(whole) * 100 + int(part.ljust(2, \"0\")[:2] or 0)",
+        "",
+        "def read(path):",
+        "    if not os.path.exists(path):",
+        "        return []",
+        "    with open(path, newline=\"\", encoding=\"utf-8-sig\") as file:",
+        "        return list(csv.reader(file))",
+        "",
+        "def write(path, rows):",
+        "    with open(path + \".new\", \"w\", newline=\"\", encoding=\"utf-8\") as file:",
+        "        csv.writer(file).writerows(rows)",
+        "    os.replace(path + \".new\", path)",
+        "",
+        "ledger = read(\"ledger.csv\") or [[\"shop\", \"order\", \"date\", \"cents\"]]",
+        "rejects = read(\"rejects.csv\") or [[\"file\", \"line\"]]",
+        "known = {(row[0], row[1]) for row in ledger[1:]}",
+        "code = 0",
+        "os.makedirs(\"done\", exist_ok=True)",
+        "",
+        "for name in sorted(os.listdir(\"inbox\")):",
+        "    path = os.path.join(\"inbox\", name)",
+        "    rows = read(path)",
+        "    if not rows or set(rows[0]) != {\"shop\", \"order\", \"date\", \"amount\"}:",
+        "        print(\"left in the inbox:\", name, file=sys.stderr)",
+        "        code = 1",
+        "        continue",
+        "    for number, values in enumerate(rows[1:], start=2):",
+        "        row = dict(zip(rows[0], values))",
+        "        try:",
+        "            entry = [row[\"shop\"], row[\"order\"], row[\"date\"], cents(row[\"amount\"])]",
+        "        except (ValueError, KeyError):",
+        "            rejects.append([name, number])",
+        "            code = 1",
+        "            continue",
+        "        if (entry[0], entry[1]) not in known:",
+        "            known.add((entry[0], entry[1]))",
+        "            ledger.append(entry)",
+        "    write(\"ledger.csv\", ledger)",
+        "    if len(rejects) > 1:",
+        "        write(\"rejects.csv\", rejects)",
+        "    target, count = os.path.join(\"done\", name), 1",
+        "    while os.path.exists(target):",
+        "        count += 1",
+        "        stem, ending = os.path.splitext(name)",
+        "        target = os.path.join(\"done\", f\"{stem}-{count}{ending}\")",
+        "    os.rename(path, target)",
+        "",
+        "sys.exit(code)"
+      ]
+    }
+  ],
+  "lessons": [
+    "debugging-scripts"
+  ]
+}

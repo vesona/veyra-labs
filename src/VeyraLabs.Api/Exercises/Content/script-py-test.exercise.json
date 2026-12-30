@@ -1,0 +1,242 @@
+{
+  "id": "script-py-test",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Write the test that catches it",
+  "category": "Scripting",
+  "difficulty": 3,
+  "estimatedMinutes": 40,
+  "ticket": "retention.py decides which backups the nightly job deletes. A colleague wants to make it simpler, and nobody dares to say yes, because a mistake would only show on the day a backup is needed. Write test_retention.py, so that a wrong version is caught before it goes live.",
+  "learningObjectives": [
+    "Turn written rules into tests",
+    "Pick the dates where a mistake would show",
+    "Test what a function promises and not how it is written"
+  ],
+  "skills": [
+    "scripting",
+    "testing",
+    "backups"
+  ],
+  "prerequisites": [
+    "Functions and dates in Python"
+  ],
+  "deliverables": [
+    "python test_retention.py ends with 0 when retention.py keeps its four rules, and with an error when it breaks one"
+  ],
+  "constraints": [
+    "The rules stand at the top of to_delete in retention.py, above the editor",
+    "Your test meets right versions that are written in another way, and seven that are wrong in one point each",
+    "Import retention and call to_delete. The files of the right and wrong versions are swapped under you, so do not read its text",
+    "Use unittest or plain assert. Only what comes with Python is there"
+  ],
+  "variables": {},
+  "operations": [],
+  "checks": [],
+  "script": {
+    "language": "python",
+    "file": "/home/student/test_retention.py",
+    "starter": "import unittest\nfrom datetime import date, timedelta\n\nfrom retention import to_delete\n\n\nclass Retention(unittest.TestCase):\n    def test_something(self):\n        self.fail(\"Write a test here\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+    "command": "python test_retention.py",
+    "setup": "",
+    "cases": [
+      {
+        "id": "faulty-1",
+        "label": "Catches faulty version 1 and passes a right one",
+        "files": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    if not backups:\n        return []\n    keep = {max(backups)}\n    keep.update(day for day in backups if day > today - timedelta(days=days - 1))\n    this_month = today.year * 12 + today.month\n    firsts = {}\n    for day in sorted(backups):\n        firsts.setdefault(day.year * 12 + day.month, day)\n    keep.update(day for month, day in firsts.items() if month > this_month - months)\n    return sorted(set(backups) - keep)\n"
+          }
+        ],
+        "passesWith": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    if not backups:\n        return []\n    keep = {max(backups)}\n    keep.update(day for day in backups if day > today - timedelta(days=days))\n    this_month = today.year * 12 + today.month\n    firsts = {}\n    for day in sorted(backups):\n        firsts.setdefault(day.year * 12 + day.month, day)\n    keep.update(day for month, day in firsts.items() if month > this_month - months)\n    return sorted(set(backups) - keep)\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "fails": true,
+        "tip": "Rule 1: which day is the last that is kept, and which is the first that is not?"
+      },
+      {
+        "id": "faulty-2",
+        "label": "Catches faulty version 2 and passes a right one",
+        "files": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    if not backups:\n        return []\n    keep = {max(backups)}\n    keep.update(day for day in backups if day > today - timedelta(days=days))\n    this_month = today.year * 12 + today.month\n    firsts = {}\n    for day in sorted(backups):\n        firsts.setdefault(day.year * 12 + day.month, day)\n    keep.update(day for month, day in firsts.items() if month > this_month - months and day.day == 1)\n    return sorted(set(backups) - keep)\n"
+          }
+        ],
+        "passesWith": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    ordered = sorted(backups)\n    wanted = []\n    year, month = today.year, today.month\n    for _ in range(months):\n        wanted.append((year, month))\n        year, month = (year, month - 1) if month > 1 else (year - 1, 12)\n    old = []\n    for place, day in enumerate(ordered):\n        newest = place == len(ordered) - 1\n        recent = (today - day).days < days\n        first = (day.year, day.month) in wanted and not any(\n            (other.year, other.month) == (day.year, day.month) for other in ordered[:place])\n        if not (newest or recent or first):\n            old.append(day)\n    return old\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "fails": true,
+        "tip": "Rule 2: what if there is no backup on the first day of a month?"
+      },
+      {
+        "id": "faulty-3",
+        "label": "Catches faulty version 3 and passes a right one",
+        "files": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    ordered = sorted(backups)\n    wanted = []\n    year, month = today.year, today.month\n    for _ in range(months):\n        wanted.append((year, month))\n        year, month = (year, month - 1 or 12)\n    old = []\n    for place, day in enumerate(ordered):\n        newest = place == len(ordered) - 1\n        recent = (today - day).days < days\n        first = (day.year, day.month) in wanted and not any(\n            (other.year, other.month) == (day.year, day.month) for other in ordered[:place])\n        if not (newest or recent or first):\n            old.append(day)\n    return old\n"
+          }
+        ],
+        "passesWith": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    if not backups:\n        return []\n    keep = {max(backups)}\n    keep.update(day for day in backups if day > today - timedelta(days=days))\n    this_month = today.year * 12 + today.month\n    firsts = {}\n    for day in sorted(backups):\n        firsts.setdefault(day.year * 12 + day.month, day)\n    keep.update(day for month, day in firsts.items() if month > this_month - months)\n    return sorted(set(backups) - keep)\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "fails": true,
+        "tip": "Rule 2: a year ends in the middle of the last six months for half of all days."
+      },
+      {
+        "id": "faulty-4",
+        "label": "Catches faulty version 4 and passes a right one",
+        "files": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    if not backups:\n        return []\n    keep = set()\n    keep.update(day for day in backups if day > today - timedelta(days=days))\n    this_month = today.year * 12 + today.month\n    firsts = {}\n    for day in sorted(backups):\n        firsts.setdefault(day.year * 12 + day.month, day)\n    keep.update(day for month, day in firsts.items() if month > this_month - months)\n    return sorted(set(backups) - keep)\n"
+          }
+        ],
+        "passesWith": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    ordered = sorted(backups)\n    wanted = []\n    year, month = today.year, today.month\n    for _ in range(months):\n        wanted.append((year, month))\n        year, month = (year, month - 1) if month > 1 else (year - 1, 12)\n    old = []\n    for place, day in enumerate(ordered):\n        newest = place == len(ordered) - 1\n        recent = (today - day).days < days\n        first = (day.year, day.month) in wanted and not any(\n            (other.year, other.month) == (day.year, day.month) for other in ordered[:place])\n        if not (newest or recent or first):\n            old.append(day)\n    return old\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "fails": true,
+        "tip": "Rule 3: what if the backups stopped a year ago?"
+      },
+      {
+        "id": "faulty-5",
+        "label": "Catches faulty version 5 and passes a right one",
+        "files": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    keep = {max(backups)}\n    keep.update(day for day in backups if day > today - timedelta(days=days))\n    this_month = today.year * 12 + today.month\n    firsts = {}\n    for day in sorted(backups):\n        firsts.setdefault(day.year * 12 + day.month, day)\n    keep.update(day for month, day in firsts.items() if month > this_month - months)\n    return sorted(set(backups) - keep)\n"
+          }
+        ],
+        "passesWith": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    if not backups:\n        return []\n    keep = {max(backups)}\n    keep.update(day for day in backups if day > today - timedelta(days=days))\n    this_month = today.year * 12 + today.month\n    firsts = {}\n    for day in sorted(backups):\n        firsts.setdefault(day.year * 12 + day.month, day)\n    keep.update(day for month, day in firsts.items() if month > this_month - months)\n    return sorted(set(backups) - keep)\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "fails": true,
+        "tip": "Rule 4 is a case of its own."
+      },
+      {
+        "id": "faulty-6",
+        "label": "Catches faulty version 6 and passes a right one",
+        "files": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    if not backups:\n        return []\n    keep = {max(backups)}\n    keep.update(day for day in backups if day > today - timedelta(days=days))\n    this_month = today.year * 12 + today.month\n    firsts = {}\n    for day in backups:\n        firsts.setdefault(day.year * 12 + day.month, day)\n    keep.update(day for month, day in firsts.items() if month > this_month - months)\n    return sorted(set(backups) - keep)\n"
+          }
+        ],
+        "passesWith": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    ordered = sorted(backups)\n    wanted = []\n    year, month = today.year, today.month\n    for _ in range(months):\n        wanted.append((year, month))\n        year, month = (year, month - 1) if month > 1 else (year - 1, 12)\n    old = []\n    for place, day in enumerate(ordered):\n        newest = place == len(ordered) - 1\n        recent = (today - day).days < days\n        first = (day.year, day.month) in wanted and not any(\n            (other.year, other.month) == (day.year, day.month) for other in ordered[:place])\n        if not (newest or recent or first):\n            old.append(day)\n    return old\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "fails": true,
+        "tip": "The backups may come in any order."
+      },
+      {
+        "id": "faulty-7",
+        "label": "Catches faulty version 7 and passes a right one",
+        "files": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    if not backups:\n        return []\n    keep = {max(backups)}\n    keep.update(day for day in backups if day > today - timedelta(days=days))\n    this_month = today.year * 12 + today.month\n    firsts = {}\n    for day in sorted(backups):\n        firsts.setdefault(day.year * 12 + day.month, day)\n    keep.update(day for month, day in firsts.items() if month >= this_month - months)\n    return sorted(set(backups) - keep)\n"
+          }
+        ],
+        "passesWith": [
+          {
+            "path": "retention.py",
+            "text": "\"\"\"Which backups may be deleted. The nightly job deletes what this returns, so it has to be right.\"\"\"\nfrom datetime import date, timedelta\n\n\ndef to_delete(backups, today, days=7, months=6):\n    \"\"\"The backups to delete, oldest first. backups are dates, in any order, none after today.\n\n    1. The backups of the last `days` days are kept. Today is the first of these days.\n    2. Of each of the last `months` months, the first backup there is gets kept. This month is one of them.\n    3. The newest backup is always kept, however old it is.\n    4. Without any backups there is nothing to delete.\n    \"\"\"\n    if not backups:\n        return []\n    keep = {max(backups)}\n    keep.update(day for day in backups if day > today - timedelta(days=days))\n    this_month = today.year * 12 + today.month\n    firsts = {}\n    for day in sorted(backups):\n        firsts.setdefault(day.year * 12 + day.month, day)\n    keep.update(day for month, day in firsts.items() if month > this_month - months)\n    return sorted(set(backups) - keep)\n"
+          }
+        ],
+        "runs": [
+          []
+        ],
+        "fails": true,
+        "tip": "Rule 2: which month is the last that counts?"
+      }
+    ],
+    "solution": "import unittest\nfrom datetime import date, timedelta\n\nfrom retention import to_delete\n\nTODAY = date(2026, 3, 20)\n\n\nclass Retention(unittest.TestCase):\n    def test_the_last_seven_days_are_kept_and_the_eighth_is_not(self):\n        days = [TODAY - timedelta(days=n) for n in range(10)] + [date(2026, 3, 1)]\n        self.assertEqual(to_delete(days, TODAY), [date(2026, 3, 11), date(2026, 3, 12), date(2026, 3, 13)])\n\n    def test_the_first_backup_of_a_month_counts_whatever_its_day(self):\n        days = [date(2026, 2, 3), date(2026, 2, 10), TODAY]\n        self.assertEqual(to_delete(days, TODAY), [date(2026, 2, 10)])\n\n    def test_six_months_reach_into_the_last_year_and_no_further(self):\n        days = [date(2025, 9, 1), date(2025, 10, 1), date(2025, 12, 1), date(2026, 1, 1), TODAY]\n        self.assertEqual(to_delete(days, TODAY), [date(2025, 9, 1)])\n\n    def test_the_newest_is_kept_when_all_are_old(self):\n        self.assertEqual(to_delete([date(2024, 5, 1), date(2024, 6, 1)], TODAY), [date(2024, 5, 1)])\n\n    def test_any_order_gives_the_same_answer(self):\n        days = [date(2026, 2, 3), TODAY, date(2026, 2, 17), date(2026, 2, 10)]\n        for order in (days, days[::-1], sorted(days)):\n            self.assertEqual(to_delete(order, TODAY), [date(2026, 2, 10), date(2026, 2, 17)])\n\n    def test_no_backups(self):\n        self.assertEqual(to_delete([], TODAY), [])\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  },
+  "hints": [
+    "Take one rule, make up a short list of dates, and work out by hand what may be deleted. Compare that with what to_delete returns.",
+    "Mistakes sit at the edges: the seventh and the eighth day, the sixth month and the one before it, the turn of a year.",
+    "Pass the date of today yourself. A test that uses the real date gives another answer tomorrow.",
+    "Do not forget lists that are empty, in no order, or all very old."
+  ],
+  "rootCause": "One way:\n\nimport unittest\nfrom datetime import date, timedelta\n\nfrom retention import to_delete\n\nTODAY = date(2026, 3, 20)\n\n\nclass Retention(unittest.TestCase):\n    def test_the_last_seven_days_are_kept_and_the_eighth_is_not(self):\n        days = [TODAY - timedelta(days=n) for n in range(10)] + [date(2026, 3, 1)]\n        self.assertEqual(to_delete(days, TODAY), [date(2026, 3, 11), date(2026, 3, 12), date(2026, 3, 13)])\n\n    def test_the_first_backup_of_a_month_counts_whatever_its_day(self):\n        days = [date(2026, 2, 3), date(2026, 2, 10), TODAY]\n        self.assertEqual(to_delete(days, TODAY), [date(2026, 2, 10)])\n\n    def test_six_months_reach_into_the_last_year_and_no_further(self):\n        days = [date(2025, 9, 1), date(2025, 10, 1), date(2025, 12, 1), date(2026, 1, 1), TODAY]\n        self.assertEqual(to_delete(days, TODAY), [date(2025, 9, 1)])\n\n    def test_the_newest_is_kept_when_all_are_old(self):\n        self.assertEqual(to_delete([date(2024, 5, 1), date(2024, 6, 1)], TODAY), [date(2024, 5, 1)])\n\n    def test_any_order_gives_the_same_answer(self):\n        days = [date(2026, 2, 3), TODAY, date(2026, 2, 17), date(2026, 2, 10)]\n        for order in (days, days[::-1], sorted(days)):\n            self.assertEqual(to_delete(order, TODAY), [date(2026, 2, 10), date(2026, 2, 17)])\n\n    def test_no_backups(self):\n        self.assertEqual(to_delete([], TODAY), [])\n\n\nif __name__ == \"__main__\":\n    unittest.main()",
+  "takeaways": [
+    "Test the edges of each rule, one day on each side.",
+    "A good test fails for a wrong version and passes for every right one, however it is written.",
+    "A test that has never failed proves little. Break the code on purpose once and watch it fail."
+  ],
+  "pitfalls": [
+    {
+      "tried": "Working out the expected answer with the same code",
+      "why": "The test then makes the same mistake as the function."
+    },
+    {
+      "tried": "Testing only a normal week",
+      "why": "Most of the wrong versions are right in a normal week."
+    }
+  ],
+  "approaches": [
+    {
+      "how": "One table of cases and a loop.",
+      "when": "When all cases have the same shape. A new one is then a single line.",
+      "solution": [
+        "from datetime import date",
+        "from retention import to_delete",
+        "",
+        "d = date.fromisoformat",
+        "# Today, the backups there are, and those that may go.",
+        "TABLE = [",
+        "    (\"2026-01-10\", [], []),",
+        "    (\"2026-01-10\", [\"2026-01-03\", \"2026-01-04\", \"2026-01-02\", \"2026-01-10\"], [\"2026-01-03\"]),",
+        "    (\"2026-01-10\", [\"2025-12-20\", \"2025-12-05\", \"2026-01-10\"], [\"2025-12-20\"]),",
+        "    (\"2026-01-10\", [\"2025-07-31\", \"2025-08-01\", \"2025-08-02\", \"2026-01-10\"], [\"2025-07-31\", \"2025-08-02\"]),",
+        "    (\"2026-01-10\", [\"2020-01-01\", \"2020-01-02\"], [\"2020-01-01\"]),",
+        "]",
+        "for today, backups, gone in TABLE:",
+        "    found = to_delete([d(b) for b in backups], d(today))",
+        "    assert found == [d(g) for g in gone], f\"{today} {backups}: {found}\"",
+        "print(\"all as expected\")"
+      ]
+    }
+  ],
+  "lessons": [
+    "debugging-scripts"
+  ]
+}

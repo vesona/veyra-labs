@@ -32,7 +32,7 @@ public sealed class PlayFileTests
         var picked = definition with { Variables = definition.Variables.ToDictionary(v => v.Key, v => new[] { v.Value[0] }) };
         var exercise = ExerciseLibrary.Instantiate(picked, 0);
         using var plan = JsonDocument.Parse(await File.ReadAllTextAsync(PathOf(id)));
-        string Filled(string text) => picked.Variables.Aggregate(text, (t, v) => t.Replace("{" + v.Key + "}", v.Value[0]));
+        string Filled(string text) => exercise.Variables.Aggregate(text, (t, v) => t.Replace("{" + v.Key + "}", v.Value[0]));
 
         foreach (var (kind, shouldPass) in new[] { ("fix", true), ("unsafe", false) })
         {

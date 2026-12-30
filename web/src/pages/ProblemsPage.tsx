@@ -195,6 +195,7 @@ export default function ProblemsPage() {
       <TicketList all={data} groups={groups} number={(e) => ordered.indexOf(e) + 1} suggest={!filtering} take={open} remove={remove} />
       {!filtering && <div className="mt-10 flex flex-col gap-10">
         <JobSection id="cloud" title="Cloud" aside="A simulated AWS account. No sign-up, no bill." />
+        <JobSection id="networks" title="Networks" aside="Simulated routers with a command line like Cisco’s." />
         <JobSection id="security" title="Security engineering" aside="Simulated Ubuntu servers." />
       </div>}
       {!filtering && !!deleted.length && <div className="mt-8" />}

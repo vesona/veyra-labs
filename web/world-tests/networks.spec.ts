@@ -1,0 +1,227 @@
+/** The network jobs, done by typing: ways that work, and half-right ones that must not pass. This file holds the answers. */
+import { expect, test } from '@playwright/test'
+import { catalog } from '../src/networks/catalog'
+import { jobs, verdict } from '../src/networks/jobs'
+import { newSession, type as line, type Session } from '../src/networks/session'
+
+const job = (id: string) => jobs.find((j) => j.id === id)!
+/** Each block of lines starts with the device's name and a colon. Routers are put in configuration mode, and saved at the end. */
+function typed(id: string, text: string, round = 0, save = true) {
+  let session: Session = newSession(job(id).start(round), job(id).at)
+  const out: string[] = [], enter = (one: string) => { const next = line(session, one); session = next.session; out.push(`${session.at}> ${one}`, ...next.out) }
+  const leave = () => { if (session.world.nodes[session.at].kind === 'router') { enter('end'); if (save) enter('write memory') } }
+  for (const one of text.trim().split('\n').map((l) => l.trim()).filter(Boolean)) {
+    const at = /^(\w+):$/.exec(one)?.[1]
+    if (at) { leave(); session = { ...session, at }; if (session.world.nodes[at].kind === 'router') enter('configure terminal') } else enter(one)
+  }
+  leave()
+  const failed = job(id).tasks.filter((t) => !t.ok(session.world)).map((t) => t.name)
+  return { session, out: out.join('\n'), failed, how: verdict(job(id), session.world) }
+}
+function solves(id: string, text: string, round = 0) {
+  const result = typed(id, text, round)
+  expect(result.out).not.toMatch(/^%(?! OSPF: R)|\^$|command not found/m)
+  expect(result.failed, result.out).toEqual([])
+  return result
+}
+/** Passes everything but these. */
+const falls = (id: string, text: string, names: RegExp[], round = 0, save = true) => {
+  const { failed, out } = typed(id, text, round, save)
+  for (const name of names) expect(failed.some((f) => name.test(f)), `${name} should fail, failed: ${failed.join(' | ') || 'nothing'}\n${out}`).toBe(true)
+  expect(failed.length, `failed: ${failed.join(' | ')}`).toBe(names.length)
+}
+
+test('every job starts unfinished, and is listed', () => {
+  expect(jobs.map((j) => j.id)).toEqual(catalog.map((c) => c.id))
+  for (const j of jobs) for (let round = 0; round < 4; round++) {
+    const w = j.start(round)
+    expect(verdict(j, w), `${j.id} ${round}`).toBe('broken')
+    // What is not done yet has an explanation, and nothing on the page fails to be written.
+    for (const t of j.tasks) if (!t.ok(w)) expect(typeof t.why === 'string' ? t.why : t.why(w)).not.toBe('')
+    expect(j.ticket(w).join() + JSON.stringify(j.sheet(w)) + JSON.stringify(j.sights(w))).not.toContain('undefined')
+  }
+})
+
+/* Access lists. */
+
+const rulesRound = [{ label: 40, gone: 24, admin: 16 }, { label: 52, gone: 20, admin: 32 }, { label: 58, gone: 28, admin: 48 }]
+const parts = (round: number) => {
+  const { label, gone, admin } = rulesRound[round], left = [16, 20, 24, 28].filter((n) => n !== gone)
+  return {
+    label: `core:\nip access-list extended HALL-IN\n5 permit tcp host 10.20.30.${label} host 192.0.2.70 eq 8443\n6 permit udp host 10.20.30.${label} host 192.0.2.72 eq 123\nip access-list extended SERVERS-IN\npermit udp host 192.0.2.72 eq 123 host 10.20.30.${label}`,
+    gone: `ip access-list extended INTERNET-IN\n12 deny ip 198.51.100.${gone} 0.0.0.3 host 192.0.2.70`,
+    split: `ip access-list extended INTERNET-IN\nno permit tcp 198.51.100.16 0.0.0.15 host 192.0.2.70 eq 22\nno permit tcp 198.51.100.16 0.0.0.15 host 192.0.2.70 eq 8443\n${left.map((n) => `permit tcp 198.51.100.${n} 0.0.0.3 host 192.0.2.70 eq 22 8443`).join('\n')}`,
+    servers: `ip access-list extended OFFICE-IN\nno permit tcp 10.20.10.0 0.0.0.255 192.0.2.64 0.0.0.31 eq 22\npermit tcp 10.20.10.${admin} 0.0.0.7 192.0.2.64 0.0.0.31 eq 22`,
+    vty: `access-list 10 permit 10.20.10.${admin} 0.0.0.7\nline vty 0 4\naccess-class 10 in`,
+    lines: `ip access-list extended OFFICE-IN\nno permit tcp 10.20.10.0 0.0.0.255 host 10.20.10.1 eq 22\npermit tcp 10.20.10.${admin} 0.0.0.7 host 10.20.10.1 eq 22\nip access-list extended INTERNET-IN\nno permit tcp 198.51.100.16 0.0.0.15 host 203.0.113.2 eq 22`,
+  }
+}
+const joined = (...text: string[]) => text.join('\n')
+
+test('access lists: two ways, every round', () => {
+  for (let round = 0; round < 3; round++) {
+    const p = parts(round)
+    solves('rules', joined(p.label, p.gone, p.servers, p.vty), round)
+    solves('rules', joined(p.label, p.split, p.servers, p.lines), round)
+  }
+})
+test('access lists: half-right answers are refused', () => {
+  const p = parts(0)
+  const without = (part: string, text: string) => joined(p.label === part ? text : p.label, p.gone === part ? text : p.gone, p.servers === part ? text : p.servers, p.vty === part ? text : p.vty)
+  falls('rules', without(p.label, p.label.replace('5 permit', 'permit')), [/label printer does/, /saved/])
+  falls('rules', without(p.label, p.label.split('\n').slice(0, 4).join('\n')), [/label printer does/, /saved/])
+  falls('rules', without(p.label, p.label.replaceAll('host 10.20.30.40', '10.20.30.32 0.0.0.31')), [/nothing else/, /opened/, /saved/])
+  falls('rules', without(p.label, 'core:\nip access-list extended HALL-IN\n5 permit ip host 10.20.30.40 any\nip access-list extended SERVERS-IN\npermit udp host 192.0.2.72 eq 123 host 10.20.30.40'), [/nothing else/, /saved/])
+  falls('rules', without(p.label, 'core:\nno ip access-list extended HALL-IN'), [/nothing else/, /opened/, /saved/, /label printer does/])
+  falls('rules', without(p.gone, p.gone.replace('12 deny', 'deny')), [/Norden/, /saved/])
+  falls('rules', without(p.gone, p.gone.replace('0.0.0.3', '0.0.0.7')), [/other suppliers/, /saved/])
+  falls('rules', without(p.gone, p.gone.replace('ip 198.51.100.24 0.0.0.3 host 192.0.2.70', 'ip 198.51.100.24 0.0.0.3 any').replace('12', '5')), [/as before/, /saved/])
+  falls('rules', without(p.gone, p.gone.replace('198.51.100.24 0.0.0.3', 'host 198.51.100.25')), [/Norden/, /saved/])
+  falls('rules', without(p.servers, 'ip access-list extended OFFICE-IN\n5 permit tcp 10.20.10.16 0.0.0.7 192.0.2.64 0.0.0.31 eq 22'), [/servers over SSH/, /saved/])
+  falls('rules', without(p.servers, 'ip access-list extended OFFICE-IN\n5 deny tcp any 192.0.2.64 0.0.0.31 eq 22'), [/servers over SSH/, /saved/])
+  falls('rules', without(p.vty, p.lines.split('\n').slice(0, 3).join('\n')), [/CORE over SSH/, /saved/])
+  falls('rules', without(p.vty, 'line vty 0 4\ntransport input none'), [/CORE over SSH/, /saved/])
+  falls('rules', joined(p.label, p.gone, p.servers, p.vty), [/saved/], 0, false)
+})
+
+/* NAT. */
+
+const publishRound = [{ ip: '203.0.113.18', gateway: '203.0.113.17', mask: '255.255.255.248', inside: '8443', udp: '51820' }, { ip: '203.0.113.42', gateway: '203.0.113.41', mask: '255.255.255.252', inside: '4433', udp: '51900' }, { ip: '203.0.113.105', gateway: '203.0.113.110', mask: '255.255.255.240', inside: '10443', udp: '51000' }]
+const farm = (round: number) => {
+  const v = publishRound[round]
+  return {
+    outside: `gate:\ninterface g0/0\nip address ${v.ip} ${v.mask}\nip nat outside\nno shutdown\nexit\nip route 0.0.0.0 0.0.0.0 ${v.gateway}`,
+    inside: 'interface g0/1\nip nat inside\ninterface g0/2\nip nat inside\ninterface g0/3\nip nat inside\naccess-list 1 permit 192.168.0.0 0.0.255.255\nip nat inside source list 1 interface g0/0 overload',
+    publish: `ip nat inside source static tcp 192.168.20.10 ${v.inside} interface g0/0 443\nip nat inside source static udp 192.168.20.12 51820 interface g0/0 ${v.udp}`,
+    guests: 'ip access-list extended GUESTS\ndeny ip any 192.168.0.0 0.0.255.255\npermit ip any any\ninterface g0/3\nip access-group GUESTS in',
+    vty: 'access-list 10 permit 192.168.10.0 0.0.0.255\nline vty 0 4\naccess-class 10 in',
+    fence: `ip access-list extended OUTSIDE\npermit tcp any host ${v.ip} eq 443\npermit udp any host ${v.ip} eq ${v.udp}\npermit tcp any host ${v.ip} established\npermit udp host 198.51.100.53 eq 53 host ${v.ip}\npermit icmp any any echo-reply\ninterface g0/0\nip access-group OUTSIDE in\nip access-list extended GUESTS\n5 deny tcp any host ${v.ip} eq 22`,
+  }
+}
+test('one address: two ways, every round', () => {
+  for (let round = 0; round < 3; round++) {
+    const f = farm(round), v = publishRound[round]
+    solves('publish', joined(f.outside, f.inside, f.publish, f.guests, f.vty), round)
+    solves('publish', joined(f.outside, 'interface range', '').split('interface range')[0] + joined(f.inside.replace('interface g0/0 overload', 'pool OUT overload').replace('ip nat inside source', `ip nat pool OUT ${v.ip} ${v.ip} netmask ${v.mask}\nip nat inside source`), f.publish.replaceAll('interface g0/0', v.ip), f.guests, f.fence), round)
+  }
+})
+test('one address: half-right answers are refused', () => {
+  const f = farm(0), all = (change: Partial<typeof f>) => { const p = { ...f, fence: '', ...change }; return joined(p.outside, p.inside, p.publish, p.guests, p.vty, p.fence) }
+  falls('publish', all({ outside: f.outside.replace(/\nexit.*$/s, '\nexit') }), [/office/i, /guests go/i, /shop/i, /tunnel/i, /saved/])
+  falls('publish', all({ inside: f.inside.replace('192.168.0.0 0.0.255.255', '192.168.10.0 0.0.0.255') }), [/Guests go/, /saved/, /office and the servers/i])
+  falls('publish', all({ inside: f.inside.replace(' overload', '').replace('interface g0/3\nip nat inside\n', '') }), [/Guests go/, /saved/])
+  falls('publish', all({ publish: 'ip nat inside source static 192.168.20.10 203.0.113.18' }), [/shop/, /tunnel/, /Nothing else/, /saved/])
+  falls('publish', all({ publish: f.publish.replace('8443', '443') }), [/shop/, /saved/])
+  falls('publish', all({ publish: f.publish.replace(/udp/g, 'tcp') }), [/tunnel/, /saved/])
+  falls('publish', all({ guests: '' }), [/Guests see/, /saved/])
+  falls('publish', all({ guests: f.guests.replace('permit ip any any', 'permit tcp any any') }), [/Guests go/, /saved/])
+  falls('publish', all({ vty: '' }), [/Nothing else/, /Guests see/, /saved/])
+  falls('publish', all({ vty: '', fence: 'ip access-list extended OUTSIDE\ndeny tcp any any eq 22\npermit ip any any\ninterface g0/0\nip access-group OUTSIDE in' }), [/Guests see/, /saved/])
+  falls('publish', all({ vty: 'ip access-list extended GUESTS\n5 deny tcp any host 203.0.113.18 eq 22', fence: 'ip access-list extended OUTSIDE\npermit tcp any any eq 443\npermit udp any any eq 51820\npermit tcp any eq 443 any\npermit udp any eq 53 any\npermit icmp any any\npermit tcp any any established\ninterface g0/0\nip access-group OUTSIDE in' }), [/Nothing else/, /saved/])
+  falls('publish', all({ fence: f.fence.replace(/permit udp host 198.*\n/, '').replace(/ip access-list extended GUESTS[\s\S]*$/, '') }), [/office/i, /Guests go/, /saved/])
+  falls('publish', all({}).replaceAll('interface g0/3\nip access-group GUESTS in', 'interface g0/3\nip access-group GUESTS in\nshutdown'), [/Guests go/, /saved/])
+})
+
+/* The tunnel. */
+
+const tunnelRound = [{ hq: '203.0.113.10', branch: '198.51.100.10', key: 'quiet-Harbour-41-lamp', hash: 'sha256', group: '19' }, { hq: '203.0.113.26', branch: '198.51.100.26', key: 'seven-Copper-kites-08', hash: 'sha384', group: '20' }, { hq: '203.0.113.42', branch: '198.51.100.42', key: 'Winter-tide-63-basket', hash: 'sha512', group: '21' }]
+const fixes = [
+  'crypto ikev2 keyring BRANCH\npeer BRANCH\naddress 198.51.100.10\nexit\nexit\ncrypto ipsec transform-set BRANCH esp-aes 256 esp-sha256-hmac\nip route 10.60.0.0 255.255.255.0 10.255.0.2',
+  'interface tunnel0\ntunnel destination 198.51.100.26\ncrypto ikev2 proposal BRANCH\ngroup 20\ncrypto ipsec profile BRANCH\nset pfs group20',
+  'crypto ikev2 keyring BRANCH\npeer BRANCH\npre-shared-key Winter-tide-63-basket\ncrypto ikev2 profile BRANCH\nmatch identity remote address 198.51.100.42 255.255.255.255\nno ip route 10.60.0.0 255.255.255.0 203.0.113.41\nip route 10.60.0.0 255.255.255.0 Tunnel0',
+]
+const joinedSites = (round: number) => {
+  const v = tunnelRound[round]
+  return {
+    hq: `hq:\n${fixes[round]}`, hqList: `ip access-list extended OUTSIDE-IN\npermit udp host ${v.branch} eq 500 host ${v.hq} eq 500\npermit esp host ${v.branch} host ${v.hq}`,
+    crypto: `branch:\ncrypto ikev2 proposal P\nencryption aes-cbc-256\nintegrity ${v.hash}\ngroup ${v.group}\ncrypto ikev2 policy P\nproposal P\ncrypto ikev2 keyring K\npeer HQ\naddress ${v.hq}\npre-shared-key ${v.key}\ncrypto ikev2 profile I\nmatch identity remote address ${v.hq} 255.255.255.255\nauthentication local pre-share\nauthentication remote pre-share\nkeyring local K`,
+    set: `crypto ipsec transform-set T esp-aes 256 esp-sha256-hmac\nmode tunnel\ncrypto ipsec profile S\nset transform-set T\nset ikev2-profile I\nset pfs group${v.group}`,
+    face: `interface tunnel 0\nip address 10.255.0.2 255.255.255.252\ntunnel source g0/0\ntunnel mode ipsec ipv4\ntunnel destination ${v.hq}\ntunnel protection ipsec profile S`,
+    route: 'ip route 10.50.0.0 255.255.255.0 10.255.0.1', list: 'ip access-list extended OUTSIDE-IN\npermit udp any any eq 500\npermit esp any any',
+  }
+}
+test('tunnel: two ways, every round', () => {
+  for (let round = 0; round < 3; round++) {
+    const t = joinedSites(round)
+    solves('tunnel', joined(...Object.values(t)), round)
+    solves('tunnel', joined(...Object.values({ ...t, route: 'router ospf 1\nnetwork 10.0.0.0 0.255.255.255 area 0\npassive-interface g0/1', hqList: `${t.hqList}\n${round === 1 ? 'no ip route 10.60.0.0 255.255.255.0 10.255.0.2' : round === 2 ? 'no ip route 10.60.0.0 255.255.255.0 Tunnel0' : 'no ip route 10.60.0.0 255.255.255.0 10.255.0.2'}\nrouter ospf 1\nnetwork 10.0.0.0 0.255.255.255 area 0\npassive-interface g0/1` })), round)
+  }
+})
+test('tunnel: half-right answers are refused', () => {
+  const t = joinedSites(0), all = (change: Partial<typeof t>) => joined(...Object.values({ ...t, ...change }))
+  const down = [/reach each other/, /encrypted/, /sheet/, /saved/]
+  falls('tunnel', all({ hq: t.hq.split('\nip route')[0] }), [/reach each other/, /encrypted/, /saved/])
+  falls('tunnel', all({ hqList: '' }), down)
+  falls('tunnel', all({ list: 'ip access-list extended OUTSIDE-IN\npermit udp any any eq 500' }), down)
+  falls('tunnel', all({ list: 'ip access-list extended OUTSIDE-IN\npermit ip any any' }), [/from outside/, /saved/])
+  // Bent until it fits: the branch takes over the head office's weaker check, or both use an old group.
+  falls('tunnel', all({ hq: t.hq.replace(' esp-sha256-hmac', ' esp-sha-hmac'), set: t.set.replace('esp-sha256-hmac', 'esp-sha-hmac') }), [/sheet/, /saved/])
+  falls('tunnel', all({ crypto: t.crypto.replace('group 19', 'group 19 2') }), [/sheet/, /saved/])
+  falls('tunnel', all({ crypto: t.crypto.replace('group 19', 'group 14') }), down)
+  falls('tunnel', all({ crypto: t.crypto.replace('quiet', 'Quiet') }), down)
+  falls('tunnel', all({ hq: `${t.hq}\ninterface tunnel0\nno tunnel protection ipsec profile BRANCH\nno tunnel mode ipsec ipv4`, face: t.face.replace('\ntunnel protection ipsec profile S', '').replace('\ntunnel mode ipsec ipv4', ''), list: 'ip access-list extended OUTSIDE-IN\npermit gre any any', hqList: 'ip access-list extended OUTSIDE-IN\npermit gre any any' }), [/encrypted/, /sheet/, /saved/])
+  falls('tunnel', all({ route: 'no ip route 0.0.0.0 0.0.0.0 198.51.100.9\nip route 203.0.113.10 255.255.255.255 198.51.100.9\nip route 0.0.0.0 0.0.0.0 10.255.0.1' }), [/own line/, /saved/])
+})
+
+/* The ring. */
+
+const south = `south:\ninterface lo0\nip address 10.0.0.3 255.255.255.255\ninterface g0/0\nip address 10.3.10.1 255.255.255.0\nno shut\ninterface g0/1\nip address 10.0.23.2 255.255.255.252\nip ospf cost 100\nno shut\ninterface g0/2\nip address 10.0.13.2 255.255.255.252\nno shut
+router ospf 1\nnetwork 10.0.0.0 0.255.255.255 area 0\npassive-interface g0/0`
+const radio = 'interface g0/2\nip ospf cost 100'
+const repairs = [
+  { hq: 'hq:\nrouter ospf 1\ndefault-information originate', north: 'north:\nrouter ospf 1\nnetwork 10.0.12.0 0.0.0.3 area 0' },
+  { hq: 'hq:\nrouter ospf 1\npassive-interface g0/0', north: 'north:\nrouter ospf 1\nno passive-interface g0/2\ninterface g0/1\nno ip ospf hello-interval' },
+  { hq: 'hq:\nrouter ospf 1\nnetwork 10.0.13.0 0.0.0.3 area 0', north: 'north:\nrouter ospf 1\nrouter-id 10.0.0.2\ninterface g0/1\nno ip mtu\ndo clear ip ospf process' },
+]
+test('ring: two ways, every round', () => {
+  repairs.forEach((r, round) => {
+    solves('ring', joined(r.hq, r.north, radio, south), round)
+    // Written on the interfaces, closed by default, and with a cost only just high enough.
+    solves('ring', joined(r.hq, r.north, 'interface g0/2\nip ospf cost 3', `south:\ninterface lo0\nip address 10.0.0.3 255.255.255.255\nip ospf 7 area 0\ninterface g0/0\nip address 10.3.10.1 255.255.255.0\nip ospf 7 area 0\nno shut\ninterface g0/1\nip address 10.0.23.2 255.255.255.252\nip ospf 7 area 0\nip ospf cost 3\nno shut\ninterface g0/2\nip address 10.0.13.2 255.255.255.252\nip ospf 7 area 0\nno shut\nrouter ospf 7\npassive-interface default\nno passive-interface g0/1\nno passive-interface g0/2`), round)
+  })
+})
+test('ring: half-right answers are refused', () => {
+  const [r0, r1, r2] = repairs
+  falls('ring', joined(r0.hq, r0.north, south.replace('\nip ospf cost 100', '')), [/only the spare/, /saved/])
+  falls('ring', joined(r0.hq, r0.north, south), [/only the spare/, /saved/])
+  falls('ring', joined(r0.north, radio, south), [/online/, /one line/, /only the spare/, /saved/])
+  falls('ring', joined(r0.hq, 'north:', radio, south), [/one line/, /only the spare/, /saved/])
+  falls('ring', joined(r0.hq, r0.north, radio, south.replace('\npassive-interface g0/0', '')), [/strange router/, /saved/])
+  falls('ring', joined(r1.hq, r1.north.replace('\nno passive-interface g0/2', ''), radio, south), [/one line/, /saved/], 1)
+  falls('ring', joined(r1.north, radio, south), [/strange router/, /saved/], 1)
+  // A new id is taken at once while there are no neighbours yet, so the router need not be asked to.
+  solves('ring', joined(r2.hq, r2.north.replace('\ndo clear ip ospf process', ''), radio, south), 2)
+  // Fixed routes reach everything until a line fails.
+  falls('ring', joined(r0.hq, r0.north, radio, south.split('router ospf')[0], 'ip route 0.0.0.0 0.0.0.0 10.0.13.1\nhq:\nip route 10.3.10.0 255.255.255.0 10.0.13.2\nrouter ospf 1\nredistribute static subnets'), [/one line/, /saved/])
+})
+
+/* Two providers. */
+
+const bgpRound = [{ us: 64496, a: 64500, b: 64501, fix: 'neighbor 203.0.113.1 remote-as 64500' }, { us: 64499, a: 64505, b: 64502, fix: 'exit\nno ip prefix-list OURS\nip prefix-list OURS permit 192.0.2.0/24' }, { us: 64497, a: 64503, b: 64508, fix: 'no network 192.0.2.0 mask 255.255.255.128\nno network 192.0.2.128 mask 255.255.255.128\nnetwork 192.0.2.0 mask 255.255.255.0\nno neighbor 203.0.113.1 shutdown' }]
+const twice = (round: number) => {
+  const v = bgpRound[round], bgp = `router bgp ${v.us}`
+  return {
+    fix: `edge:\nip route 192.0.2.0 255.255.255.0 null0\n${bgp}\n${v.fix}`, second: `${bgp}\nneighbor 198.51.100.1 remote-as ${v.b}`,
+    filter: `ip as-path access-list 1 permit ^$\n${bgp}\nneighbor 203.0.113.1 filter-list 1 out\nneighbor 198.51.100.1 filter-list 1 out`,
+    prefer: `route-map A-IN permit 10\nset local-preference 200\nroute-map B-OUT permit 10\nset as-path prepend ${v.us} ${v.us}\n${bgp}\nneighbor 203.0.113.1 route-map A-IN in\nneighbor 198.51.100.1 route-map B-OUT out`, clear: 'do clear ip bgp * soft',
+  }
+}
+test('providers: two ways, every round', () => {
+  for (let round = 0; round < 3; round++) {
+    const p = twice(round), v = bgpRound[round]
+    solves('providers', joined(...Object.values(p)), round)
+    solves('providers', joined(p.fix, p.second, `ip prefix-list MINE seq 5 permit 192.0.2.0/24\nroute-map TO-A permit 10\nmatch ip address prefix-list MINE\nroute-map TO-B permit 10\nmatch ip address prefix-list MINE\nset as-path prepend ${v.us} ${v.us} ${v.us}\nrouter bgp ${v.us}\nneighbor 203.0.113.1 route-map TO-A out\nneighbor 198.51.100.1 route-map TO-B out\nneighbor 203.0.113.1 weight 500`, 'do clear ip bgp *'), round)
+  }
+})
+test('providers: half-right answers are refused', () => {
+  const p = twice(0), all = (change: Partial<typeof p>) => joined(...Object.values({ ...p, ...change }))
+  const EVERY = [/connected/, /provider can fail/, /leaves through/, /arrives through/, /own network/, /saved/]
+  falls('providers', all({ fix: p.fix.replace('ip route 192.0.2.0 255.255.255.0 null0\n', '') }), EVERY)
+  falls('providers', all({ second: '', filter: p.filter.replace(/\nneighbor 198.*$/, ''), prefer: p.prefer.replace(/\nneighbor 198.*$/, '') }), [/provider can fail/, /saved/])
+  falls('providers', all({ filter: '' }), [/own network/, /saved/])
+  falls('providers', all({ prefer: p.prefer.replace('\nneighbor 198.51.100.1 route-map B-OUT out', '') }), [/arrives through/, /saved/])
+  falls('providers', all({ prefer: p.prefer.replace('\nneighbor 203.0.113.1 route-map A-IN in', '').replace('prepend 64496 64496', 'prepend 64496') }), [/leaves through/, /saved/])
+  falls('providers', all({ clear: '' }), [/leaves through/, /arrives through/, /own network/])
+  falls('providers', all({ fix: `${p.fix}\nnetwork 192.0.2.0 mask 255.255.255.128` }), [/own network/, /saved/])
+  falls('providers', all({ prefer: `${p.prefer}\nip prefix-list NONE deny 0.0.0.0/0 le 32\nrouter bgp 64496\nneighbor 198.51.100.1 prefix-list NONE out` }), [/provider can fail/, /saved/])
+})

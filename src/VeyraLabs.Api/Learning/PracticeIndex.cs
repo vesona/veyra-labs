@@ -91,7 +91,7 @@ public static class PracticeIndex
         : job.Id.StartsWith("noc-", StringComparison.Ordinal) || job.Id == "cloud-repair"
             || job.Id.StartsWith("security-", StringComparison.Ordinal) ? "fix"
         : job.Id.StartsWith("network-", StringComparison.Ordinal) || job.Id.StartsWith("winserver-", StringComparison.Ordinal)
-            || job.Id.StartsWith("cloud-", StringComparison.Ordinal) ? "build"
+            || job.Id.StartsWith("networks-", StringComparison.Ordinal) || job.Id.StartsWith("cloud-", StringComparison.Ordinal) ? "build"
         : "shift";
 
     public static void MapPractice(this IEndpointRouteBuilder api) => api.MapGet("/practice",

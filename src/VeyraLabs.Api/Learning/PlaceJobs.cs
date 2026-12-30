@@ -46,6 +46,12 @@ public static class PlaceJobs
         new("cloud-brochures", 3, ["cloud-storage", "cloud-identity"]),
         new("cloud-network", 4, ["cloud-networking", "networking"]),
         new("cloud-repair", 4, ["cloud-networking", "networking"]),
+        // Networks across several sites (web/src/networks).
+        new("networks-rules", 3, ["access-lists", "networking"]),
+        new("networks-publish", 3, ["nat", "access-lists"]),
+        new("networks-tunnel", 4, ["vpn", "troubleshooting"]),
+        new("networks-ring", 4, ["routing", "troubleshooting"]),
+        new("networks-providers", 4, ["routing"]),
         // Security engineering on simulated Ubuntu servers (web/src/security).
         new("security-patch", 3, ["vulnerability-management", "patching"]),
         new("security-mail", 4, ["email-security"]),

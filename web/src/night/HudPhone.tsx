@@ -157,7 +157,7 @@ export default function HudPhone({ up, setUp, still, servers, current, onPick, s
       </>
     ),
     // The same conversations screen as in every other place.
-    messages: <Inbox messages={tickets} shown={up && app === 'messages'} partner={false} />,
+    messages: <Inbox messages={tickets} shown={up && app === 'messages'} />,
     partner: <PartnerScreen attemptId={current.attempt?.id} shown={up && app === 'partner'} />,
   }
 

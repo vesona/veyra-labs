@@ -73,7 +73,7 @@ export function Phone({ title, task, hints: offered, messages, check, sound, clo
   )
   const pages: Partial<Record<PhoneTab, ReactNode>> = {
     ticket: task_,
-    messages: <Inbox messages={messages} from={from} shown={app === 'messages'} partner={false} />,
+    messages: <Inbox messages={messages} from={from} shown={app === 'messages'} />,
     partner: <PartnerScreen shown={app === 'partner'} />,
     ...(people ? { call: <><PhoneBar title="Call" />{people}</> } : {}),
     ...(sound ? {

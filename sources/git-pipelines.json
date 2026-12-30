@@ -1,0 +1,146 @@
+{
+  "checked": "2026-12-30",
+  "spoilers": true,
+  "claims": [
+    {
+      "for": "lesson/git-with-others",
+      "claim": "The outputs of git push, fetch, log and pull",
+      "how": "run",
+      "source": null,
+      "note": "Ran with git 2.43 on Ubuntu 24.04."
+    },
+    {
+      "for": "lesson/git-with-others",
+      "claim": "git fetch updates origin/main and leaves your files alone",
+      "how": "read",
+      "source": "https://github.com/git/git/blob/master/Documentation/git-fetch.adoc"
+    },
+    {
+      "for": "lesson/git-with-others",
+      "claim": "Rebasing commits that others have is a bad idea",
+      "how": "read",
+      "source": "https://github.com/git/git/blob/master/Documentation/git-rebase.adoc"
+    },
+    {
+      "for": "lesson/git-undo-shared",
+      "claim": "The outputs of git log, revert, reset, reflog and branch",
+      "how": "run",
+      "source": null,
+      "note": "Ran with git 2.43 on Ubuntu 24.04."
+    },
+    {
+      "for": "lesson/git-undo-shared",
+      "claim": "--force-with-lease refuses when the server is not where you last saw it",
+      "how": "read",
+      "source": "https://github.com/git/git/blob/master/Documentation/git-push.adoc"
+    },
+    {
+      "for": "lesson/git-undo-shared",
+      "claim": "Reverting a merge declares that you will never want its changes",
+      "how": "read",
+      "source": "https://github.com/git/git/blob/master/Documentation/git-revert.adoc"
+    },
+    {
+      "for": "lesson/git-undo-shared",
+      "claim": "Commits without a name are kept for weeks",
+      "how": "read",
+      "source": "https://github.com/git/git/blob/master/Documentation/git-reflog.adoc",
+      "note": "30 days for reflog entries that the branch no longer reaches, 90 for others."
+    },
+    {
+      "for": "lesson/deployment-pipelines",
+      "claim": "Jobs run side by side unless they name one under needs, and are skipped when it fails",
+      "how": "read",
+      "source": "https://github.com/github/docs/blob/main/data/reusables/actions/jobs/section-using-jobs-in-a-workflow-needs.md"
+    },
+    {
+      "for": "lesson/deployment-pipelines",
+      "claim": "How a value goes from a step to another job",
+      "how": "read",
+      "source": "https://github.com/github/docs/blob/main/data/reusables/actions/jobs/section-defining-outputs-for-jobs.md"
+    },
+    {
+      "for": "lesson/deployment-pipelines",
+      "claim": "always() and failure()",
+      "how": "read",
+      "source": "https://github.com/github/docs/blob/main/content/actions/reference/workflows-and-actions/expressions.md"
+    },
+    {
+      "for": "lesson/deployment-pipelines",
+      "claim": "A required check that failed stops the merge",
+      "how": "read",
+      "source": "https://github.com/github/docs/blob/main/content/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches.md"
+    },
+    {
+      "for": "lesson/deployment-pipelines",
+      "claim": "Runners of your own are for private repositories",
+      "how": "read",
+      "source": "https://github.com/github/docs/blob/main/data/reusables/actions/self-hosted-runner-security.md"
+    },
+    {
+      "for": "lesson/deployment-pipelines",
+      "claim": "What makes a deployment safe, and how to read a red run",
+      "how": "advice",
+      "source": null
+    },
+    {
+      "for": "project/project-git-busy-main",
+      "claim": "Every way the review shows meets the requirements",
+      "how": "run",
+      "source": null,
+      "note": "On the simulated server. Its git was compared with git 2.43 line by line for the same kinds of history."
+    },
+    {
+      "for": "project/project-git-take-back",
+      "claim": "After a revert of a merge, a second merge of the branch brings only its new commits",
+      "how": "run",
+      "source": "https://github.com/git/git/blob/master/Documentation/howto/revert-a-faulty-merge.adoc",
+      "note": "Ran with git 2.43."
+    },
+    {
+      "for": "project/project-git-take-back",
+      "claim": "gh pr revert opens a pull request that takes a merged one back",
+      "how": "read",
+      "source": "https://cli.github.com/manual/gh_pr_revert",
+      "note": "Options read from gh 2.89. The simulated error message is our own."
+    },
+    {
+      "for": "project/project-git-lost-commits",
+      "claim": "Commits from before a reset are found with the reflog",
+      "how": "run",
+      "source": "https://github.com/git/git/blob/master/Documentation/git-reflog.adoc",
+      "note": "Ran with git 2.43."
+    },
+    {
+      "for": "project/project-pipeline-repair",
+      "claim": "A script without the right to run ends with code 126",
+      "how": "run",
+      "source": null,
+      "note": "Ran with Bash 5.2."
+    },
+    {
+      "for": "project/project-pipeline-build",
+      "claim": "docker rm -f of a container that is not there ends with code 0",
+      "how": "run",
+      "source": null,
+      "note": "Ran the Docker 29 client against a stand-in that answers “no such container”."
+    },
+    {
+      "for": "project/project-pipeline-build",
+      "claim": "org.opencontainers.image.revision is the label for the commit",
+      "how": "read",
+      "source": "https://github.com/opencontainers/image-spec/blob/main/annotations.md"
+    }
+  ],
+  "changes": [],
+  "unchecked": [
+    {
+      "for": null,
+      "what": "No pipeline was run on GitHub. The simulated one follows the documentation, and act (nektosact.com) read the workflow file of the exercises without complaint."
+    },
+    {
+      "for": null,
+      "what": "The messages of gh for merged, refused and failed work were written from its source code, not seen on a real repository."
+    }
+  ]
+}

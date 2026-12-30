@@ -1,0 +1,123 @@
+{
+  "id": "project-git-lost-commits",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Bring back work that disappeared",
+  "category": "Git and pipelines",
+  "difficulty": 3,
+  "estimatedMinutes": 35,
+  "ticket": "Mira, Tom and you work on the branch moving-office, a page about our move. Mira had added a packing list and where to park, and you had added phone numbers. This morning all of that is gone from the branch. Tom writes: “My push was refused, so I used --force. Then it worked.” You have already reset your copy in ~/start-page to what the server has. Mira’s laptop is with her on a train. Bring the lost commits back to moving-office on the Git server, together with what Tom added.",
+  "learningObjectives": [
+    "Find commits that no branch points to any more",
+    "Join two histories without losing either",
+    "Repair a shared branch without a second forced push"
+  ],
+  "skills": [
+    "git"
+  ],
+  "prerequisites": [
+    "Git: merging and conflicts",
+    "git log --graph"
+  ],
+  "deliverables": [
+    "The branch moving-office on the Git server, with the work of all three"
+  ],
+  "constraints": [
+    "The lost commits keep their author and their message",
+    "Tom’s commits stay as they are, because he works on from them",
+    "You have a change to site/hours.html that is not committed yet. It is not finished, so keep it in your folder and out of the branch"
+  ],
+  "variables": {},
+  "operations": [
+    {
+      "op": "install_team_git",
+      "args": {
+        "story": "lost"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "back",
+      "type": "team_git_lost_back",
+      "label": "The three lost commits are on the branch again, with their authors",
+      "ifNotMet": "`git log --format=\"%h %an: %s\" origin/moving-office` lists what the server has. Your own copy had these commits before you reset it, and Git writes down where a branch has been."
+    },
+    {
+      "id": "whole",
+      "type": "team_git_lost_whole",
+      "label": "The pages hold the work of all three",
+      "ifNotMet": "Read site/move.html as a visitor would. It should say where to park, who moves us and when, and link to the packing list, with no conflict markers left."
+    },
+    {
+      "id": "tom",
+      "type": "team_git_lost_tom",
+      "label": "Tom’s commits are still on the branch, unchanged",
+      "ifNotMet": "Tom has these commits in his copy. `git log --graph origin/moving-office` should show them with the same ids as before."
+    },
+    {
+      "id": "own",
+      "type": "team_git_lost_own_work",
+      "label": "Your unfinished change to site/hours.html is still in your folder",
+      "ifNotMet": "`git status -s` should list site/hours.html as changed. If you put it aside, `git stash list` shows it."
+    }
+  ],
+  "hints": [
+    "A commit is not deleted when a branch moves away from it. It has no name any more, and stays for weeks.",
+    "Your copy had those commits an hour ago. Git keeps a diary of where HEAD and each branch have been: git reflog.",
+    "The two histories went different ways from the first commit on the branch. Join them as you would join two branches, in your folder, and push without force.",
+    "`git reflog` shows HEAD@{1}, from before the reset. `git merge HEAD@{1}`, correct site/move.html so that it has the lines of both, then add, commit and push."
+  ],
+  "rootCause": "Tom’s forced push replaced the branch on the server with his own version, which did not have the three commits. Your reset did the same in your folder. The commits were still in your copy, listed in the reflog. Joining the old and the new history brings everything back, and an ordinary push is enough.",
+  "approaches": [
+    {
+      "how": "Merge the old position of the branch into the new one.",
+      "when": "The shortest way. All commits keep their ids, and the history shows what happened.",
+      "solution": [
+        "cd ~/start-page",
+        "git reflog",
+        "git log --oneline --graph HEAD HEAD@{1}",
+        "git merge HEAD@{1}; git status",
+        "cat > site/move.html <<'EOF'\n<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>We are moving</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n<h1>We are moving</h1>\n<p>We move on 14 March.</p>\n<ul>\n<li>New address: Harbour Street 12</li>\n<li>Parking: behind the building, the front desk has the gate code</li>\n<li>Moving company: Brandt, they arrive at 8:00</li>\n</ul>\n<p><a href=\"packing.html\">Packing list</a></p>\n<p><a href=\"index.html\">Back</a></p>\n</body>\n</html>\nEOF",
+        "git add site/move.html",
+        "git commit --no-edit",
+        "git push"
+      ]
+    },
+    {
+      "how": "Pick the lost commits onto Tom’s, one after the other.",
+      "when": "Gives a straight history. The commits get new ids, but keep their author and message. git stash keeps your unfinished change safe meanwhile.",
+      "solution": [
+        "cd ~/start-page",
+        "git reflog show origin/moving-office",
+        "git stash",
+        "git cherry-pick HEAD..origin/moving-office@{1}; git status",
+        "cat > site/move.html <<'EOF'\n<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>We are moving</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n<h1>We are moving</h1>\n<p>We move on 14 March.</p>\n<ul>\n<li>New address: Harbour Street 12</li>\n<li>Parking: behind the building, the front desk has the gate code</li>\n<li>Moving company: Brandt, they arrive at 8:00</li>\n</ul>\n<p><a href=\"packing.html\">Packing list</a></p>\n<p><a href=\"index.html\">Back</a></p>\n</body>\n</html>\nEOF",
+        "git add site/move.html",
+        "GIT_EDITOR=true git cherry-pick --continue",
+        "git push",
+        "git stash pop"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "tried": "Force-push your old version",
+      "why": "It brings the three commits back and throws Tom’s two away. The same accident, with someone else as the loser."
+    },
+    {
+      "tried": "Write the missing lines again and commit them",
+      "why": "The text is back, but it now has your name on it, and Mira’s copy will clash with it when she pushes."
+    },
+    {
+      "tried": "git reset --hard to get at the old commits",
+      "why": "It also throws away your change to site/hours.html. That was never committed, so no reflog has it."
+    }
+  ],
+  "takeaways": [
+    "Committed work is hard to lose. Uncommitted work is easy to lose.",
+    "A refused push means that others were faster. Fetch and join their work. Do not reach for --force.",
+    "When something seems lost: stop, look at the reflog, and give the commit a name before you do anything else."
+  ]
+}

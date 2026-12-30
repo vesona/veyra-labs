@@ -1,0 +1,111 @@
+{
+  "id": "deployment-pipelines",
+  "order": 83,
+  "title": "Pipelines that test and deploy",
+  "skill": "pipelines",
+  "difficulty": 3,
+  "minutes": 20,
+  "summary": "What a pipeline does, how to read a red one, and what makes a deployment safe.",
+  "after": [
+    "git-with-others",
+    "container-images",
+    "data-formats"
+  ],
+  "parts": [
+    {
+      "title": "What a pipeline is",
+      "text": [
+        "A **pipeline** is a list of commands that a server runs by itself when something happens in the repository, such as a push. Testing each change like this is called **continuous integration** (CI). Putting what passed live by itself is **continuous deployment** (CD).",
+        "The list is a file in the repository. This lesson uses the format of GitHub Actions, where it is a YAML file in `.github/workflows/`. GitLab and Azure DevOps use other words for the same ideas."
+      ],
+      "walk": [
+        {
+          "command": "cat .github/workflows/shop.yml",
+          "output": "name: Shop\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Run the tests\n        run: ./run-tests.sh\n\n  report:\n    needs: test\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    steps:\n      - name: Tell the team\n        env:\n          CHAT_KEY: ${{ secrets.CHAT_KEY }}\n        run: ./tell.sh \"Commit ${{ github.sha }} passed\"",
+          "note": "`on` says when it runs. A **job** is a group of steps on one computer, the **runner**. A **step** is a command, or a ready-made action such as checkout, which fetches your files."
+        }
+      ]
+    },
+    {
+      "title": "How the jobs hang together",
+      "text": [
+        "Jobs run side by side unless one names another under `needs`. Then it waits, and is skipped when the other fails. `if` adds a condition. In the example, a pull request is tested and never reported.",
+        "Each job begins with its own folder and its own variables. What the next job needs must be handed on: a step writes `name=value` to the file `$GITHUB_OUTPUT`, the job lists it under `outputs`, and a later job reads it with `needs`. A value that is missing somewhere on this way is empty, and gives no error by itself.",
+        "A step fails when its command ends with a code other than 0, and the steps after it are skipped. A step with `if: always()` runs in any case, which is the place for cleaning up. A runner of your own keeps what a job leaves behind, such as containers and used ports."
+      ]
+    },
+    {
+      "title": "Reading a red run",
+      "text": [
+        "Go from the outside in: which run, which job, which step, and then the first error in its log. Later errors often follow from the first. Then do the same step in your own folder. That is quicker than sending a new commit for every try.",
+        "Compare what is different on the runner: the files are fresh from Git, so a file that you forgot to commit is not there. The user is another one, and so are the variables and the rights.",
+        "A required check on main means that a red job stops the merge. Do not quieten it with `continue-on-error` or by removing the test. It is then green for everybody, and says nothing."
+      ]
+    },
+    {
+      "title": "A safe deployment",
+      "text": [
+        "A deployment replaces something that works with something that may not. Good ones have this in common. They build once and put exactly that live, with a name that leads to the commit. They ask the new version whether it is healthy, not only whether it has started. They keep the old version until the new one has answered. And a failure is loud: the run is red and the old version is live.",
+        "There are several ways. **Blue-green** starts the new version beside the old one and then moves the visitors over. A **rolling** update replaces one copy at a time. A **canary** gives the new version to a few visitors first. For one small server, a trial on another port, or a quick way back, does the same.",
+        "A bad version that is already live is a reason to go back first, and to look for the cause after that."
+      ]
+    },
+    {
+      "title": "Secrets and trust",
+      "text": [
+        "A pipeline has keys to real servers, so treat its file like a program with those rights. Passwords belong in the store for **secrets**, never in the file, because everyone who can read the repository can read its history. Give a secret only to the step that needs it.",
+        "A pull request can change the pipeline itself. On a public repository, a stranger could run commands on your runner that way. GitHub therefore advises to use runners of your own only with private repositories."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "needs",
+      "prompt": "A deployment ran although the tests failed. What is the likely reason?",
+      "answer": "The deploy job does not name the test job under `needs`",
+      "wrong": [
+        "The test job is written below the deploy job",
+        "The deploy job has no name of its own",
+        "The tests took longer than the deployment"
+      ],
+      "why": "Without needs, jobs run side by side. The order in the file does not matter."
+    },
+    {
+      "id": "empty",
+      "prompt": "A step in the second job gets an empty value that a step in the first job had set. What do you check?",
+      "answer": "Whether the first job lists it under `outputs`",
+      "wrong": [
+        "Whether both jobs use the same shell",
+        "Whether the value is written in capitals",
+        "Whether the second job has a checkout step"
+      ],
+      "why": "Jobs share nothing by themselves. The value must be written by the step, listed by the job, and read through needs."
+    },
+    {
+      "id": "started",
+      "prompt": "After a deployment the container is running, but every page answers “not found”. What was missing from the pipeline?",
+      "answer": "A request to the new version, with a look at the answer",
+      "wrong": [
+        "A longer wait after the start",
+        "A restart rule for the container",
+        "A second build of the same image"
+      ],
+      "why": "Running is not the same as working. Ask for a page that proves it works."
+    },
+    {
+      "id": "red",
+      "prompt": "A test in the pipeline is red, and the team wants to release today. What do you do?",
+      "answer": "Find out what the test found, and decide with that",
+      "wrong": [
+        "Let the step continue on an error for today",
+        "Run the pipeline again until it is green",
+        "Remove the test and write it again next week"
+      ],
+      "why": "It may be a real fault, or a bad test. You only know after reading it. A test that comes and goes needs a repair too."
+    }
+  ],
+  "practice": [
+    "project-pipeline-repair",
+    "project-pipeline-build"
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "id": "project-pipeline-build",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Build a pipeline that deploys safely",
+  "category": "Git and pipelines",
+  "difficulty": 4,
+  "estimatedMinutes": 60,
+  "ticket": "Until now, someone builds the staff start page by hand and starts it with ./deploy.sh. Twice, a version went live that did not work. Write a pipeline in .github/workflows/ that does it. It tests every pull request, and what is merged into main goes live at http://localhost:8080 by itself. A new version that does not work must not cost us the page that does: the page is fine when /health.txt answers ok. Your copy is in ~/start-page. main takes changes through pull requests only, and only after their job test has passed. The gh command opens and merges them (see gh help). The only runner is this server: its label is self-hosted, and it has Docker.",
+  "learningObjectives": [
+    "Write a pipeline with a test and a deployment",
+    "Check a new version before people depend on it",
+    "Make each live version traceable to a commit"
+  ],
+  "skills": [
+    "pipelines",
+    "containers",
+    "git"
+  ],
+  "prerequisites": [
+    "Building an image from a Dockerfile",
+    "Reading YAML",
+    "Git: branches and pull requests"
+  ],
+  "deliverables": [
+    "A workflow file in .github/workflows, merged into main",
+    "The page at http://localhost:8080, put there by the pipeline"
+  ],
+  "constraints": [
+    "A pull request never changes the live page",
+    "Only a commit on main that passed the test goes live",
+    "docker inspect on the live container leads to the commit it was built from",
+    "When a new version does not start or is not healthy, the run fails, and the page that worked is live at the end of it",
+    "The next good change then goes live without anyone cleaning up"
+  ],
+  "variables": {},
+  "operations": [
+    {
+      "op": "install_team_git",
+      "args": {
+        "story": "build"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "next",
+      "type": "team_git_good_goes_live",
+      "label": "A good change goes live when its pull request is merged, and not before (tried on a copy)",
+      "ifNotMet": "`gh pr checks` shows whether the jobs of a pull request ran, and `gh run list` whether the run on main succeeded. If nothing ran at all, look at `gh run view`: a mistake in the file is reported there."
+    },
+    {
+      "id": "main",
+      "type": "team_git_bad_main_stays_off",
+      "label": "When the test fails on main, the old page stays live (tried on a copy)",
+      "ifNotMet": "Two good pull requests can be broken together, and only the run on main sees that. Look at what the deployment waits for."
+    },
+    {
+      "id": "trace",
+      "type": "team_git_traceable",
+      "label": "The live container leads to its commit",
+      "ifNotMet": "Compare `docker inspect start-page` with `git log origin/main --format=%H -n 1`. The commit has to be in the tag or in a label."
+    },
+    {
+      "id": "stops",
+      "type": "team_git_sick_stays_off",
+      "label": "A version that does not start leaves the old page live, and its run fails (tried on a copy)",
+      "ifNotMet": "Try it on a branch: add `USER nginx` at the end of the Dockerfile, so that the web server may not start. What is live at the end of the run?",
+      "args": {
+        "how": "stops"
+      }
+    },
+    {
+      "id": "empty",
+      "type": "team_git_sick_stays_off",
+      "label": "The same for a version that starts but is not healthy",
+      "ifNotMet": "A container that is running can still serve a broken page. Try it: add site/health.txt to .dockerignore, so that it is missing from the image.",
+      "args": {
+        "how": "empty"
+      }
+    },
+    {
+      "id": "after-stops",
+      "type": "team_git_sick_then_good",
+      "label": "After a version that did not start, the next good one goes live",
+      "ifNotMet": "Look at what a failed run leaves behind: names and ports that are in use, or a container that nobody removes.",
+      "args": {
+        "how": "stops"
+      }
+    },
+    {
+      "id": "after-empty",
+      "type": "team_git_sick_then_good",
+      "label": "After a version that was not healthy, the next good one goes live",
+      "ifNotMet": "Read the log of the second run. Did it stop at something that the first run left behind?",
+      "args": {
+        "how": "empty"
+      }
+    },
+    {
+      "id": "stopped",
+      "type": "team_git_bad_is_stopped",
+      "label": "A pull request with a broken page is refused",
+      "ifNotMet": "Break a link on a branch and open a pull request. The job has to be called test, and it has to fail."
+    },
+    {
+      "id": "live",
+      "type": "team_git_live_is_main",
+      "label": "The page at http://localhost:8080 shows what is in main",
+      "ifNotMet": "`gh run list` shows the runs, newest first. The last one on main has to be a success. `gh run view --log-failed` prints what went wrong in the newest run."
+    }
+  ],
+  "hints": [
+    "Begin with the job test alone, and get it merged. Then add the deployment in a second pull request.",
+    "A deployment has three questions to answer: when may it run, what exactly does it put live, and how does it know that this works?",
+    "deploy.sh removes the old container first. So find out before that whether the new image works, or keep what you need to go back.",
+    "A job deploy with `needs: test` and an `if` for main. Build start-page with the commit as its tag, run it on another port under another name, ask it for /health.txt a few times, always remove it, and only then call ./deploy.sh."
+  ],
+  "rootCause": "One way: a job test for every pull request and every push to main. A job deploy that needs it and runs for main only. It builds an image with the commit as its tag, starts it on a port that nobody uses, and asks for /health.txt. Only when the answer is ok does ./deploy.sh replace the live container. The trial container is removed in any case, so that the next run finds its name and port free.",
+  "approaches": [
+    {
+      "how": "Try the new image on another port first, then put it live.",
+      "when": "The best default. People never see a version that does not work, and the live page is away only for the moment of the change.",
+      "solution": [
+        "cd ~/start-page",
+        "git switch -c pipeline",
+        "mkdir -p .github/workflows",
+        "cat > .github/workflows/page.yml <<'EOF'\nname: Start page\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the pages\n        run: ./tests/check.sh\n\n  deploy:\n    needs: test\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    env:\n      IMAGE: start-page:${{ github.sha }}\n    steps:\n      - uses: actions/checkout@v4\n      - name: Build the image\n        run: docker build -t \"$IMAGE\" .\n      - name: Try it where nobody sees it\n        run: |\n          docker rm -f start-page-trial\n          docker run -d --name start-page-trial -p 127.0.0.1:8081:80 \"$IMAGE\"\n          for try in 1 2 3 4 5; do\n            if [ \"$(curl -s http://127.0.0.1:8081/health.txt)\" = ok ]; then exit 0; fi\n            sleep 1\n          done\n          docker logs start-page-trial\n          echo \"::error::The new version does not answer. The old one stays live.\"\n          exit 1\n      - name: Clean up the trial\n        if: always()\n        run: docker rm -f start-page-trial\n      - name: Put it live\n        run: ./deploy.sh \"$IMAGE\"\nEOF",
+        "git add .github",
+        "git commit -m \"Test every change, and put main live\"",
+        "git push -u origin pipeline",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge",
+        "gh run list"
+      ]
+    },
+    {
+      "how": "Put it live, check it, and go back when it is not healthy.",
+      "when": "When a new version can only be tried in its real place, for example because it needs the real port. People can see the bad version for some seconds.",
+      "solution": [
+        "cd ~/start-page",
+        "git switch -c pipeline",
+        "mkdir -p .github/workflows",
+        "cat > .github/workflows/page.yml <<'EOF'\nname: Start page\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the pages\n        run: ./tests/check.sh\n\n  deploy:\n    needs: test\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    env:\n      IMAGE: start-page:${{ github.sha }}\n    steps:\n      - uses: actions/checkout@v4\n      - name: Build the image\n        run: docker build -t \"$IMAGE\" .\n      - name: Put it live, or go back\n        run: |\n          old=$(docker inspect -f '{{.Config.Image}}' start-page)\n          ./deploy.sh \"$IMAGE\"\n          for try in 1 2 3 4 5; do\n            if [ \"$(curl -s http://localhost:8080/health.txt)\" = ok ]; then exit 0; fi\n            sleep 1\n          done\n          docker logs start-page\n          echo \"::error::The new version does not answer. Going back to $old.\"\n          ./deploy.sh \"$old\"\n          exit 1\nEOF",
+        "git add .github",
+        "git commit -m \"Test every change, and put main live\"",
+        "git push -u origin pipeline",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge",
+        "gh run list"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "tried": "Build and run ./deploy.sh, and no more",
+      "why": "It works for every good change. deploy.sh removes the old container before anyone knows whether the new one starts."
+    },
+    {
+      "tried": "Only check that the container is running",
+      "why": "The web server runs and answers “not found” to everyone. Ask the page itself."
+    },
+    {
+      "tried": "The tag latest for every image",
+      "why": "You cannot say which commit is live, and there is no older image left to go back to."
+    },
+    {
+      "tried": "Remove the trial container in the last step, without always()",
+      "why": "A failed step ends the job before that. The name stays taken, and the next good change fails too."
+    }
+  ],
+  "takeaways": [
+    "A deployment is finished when the new version has answered, not when it has started.",
+    "Build once, name it after the commit, and put exactly that live.",
+    "Plan for the run that fails: what is live after it, and does the next one work?",
+    "A self-hosted runner keeps what a job leaves behind. Clean up in a step that always runs."
+  ],
+  "judgment": [
+    {
+      "question": "The deployment needs a password. Where does it belong?",
+      "best": "In a secret of the repository, given to the one step that needs it",
+      "others": [
+        "In the workflow file, because the repository is private",
+        "In a file in the repository that .gitignore names",
+        "In the image, so that every version has it"
+      ],
+      "why": "Everyone who can read a repository can read its files and its history, and an image can be opened too. A secret is kept apart and hidden in the log. Fewer steps that get it means fewer places where it can leak."
+    },
+    {
+      "question": "Your repository becomes public. What about a self-hosted runner that also hosts the live page?",
+      "best": "Do not let pull requests from strangers run on it",
+      "others": [
+        "Nothing, because main is protected",
+        "Rename the runner, so that nobody finds it",
+        "Allow it, but only for small pull requests"
+      ],
+      "why": "A pull request can change what the pipeline runs, and that would run on your server. GitHub advises against self-hosted runners for public repositories for this reason."
+    }
+  ]
+}

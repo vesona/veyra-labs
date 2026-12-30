@@ -1,0 +1,153 @@
+{
+  "id": "project-pipeline-repair",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Nothing goes live any more",
+  "category": "Git and pipelines",
+  "difficulty": 3,
+  "estimatedMinutes": 40,
+  "ticket": "The menu of the week and the new hours for Saturday were merged days ago, and http://localhost:8080 shows neither. Runs of the pipeline are red, and everyone thought that somebody else was looking at it. Since this morning main also has a rule: it takes a pull request only when its job test has passed. Get the pipeline working again, so that main is live and the next change goes live by itself. Your copy is in ~/start-page, the repository is ops/start-page. gh run list shows the runs, and gh help shows what else gh can do.",
+  "learningObjectives": [
+    "Read the log of a failed run and find the step that broke",
+    "Repair one cause after another, and prove each repair",
+    "Pass a value from one job to the next"
+  ],
+  "skills": [
+    "pipelines",
+    "git"
+  ],
+  "prerequisites": [
+    "Reading a workflow file",
+    "Git: branches and pull requests"
+  ],
+  "deliverables": [
+    "A pipeline that puts each merged change live",
+    "The menu and the Saturday hours on the page"
+  ],
+  "constraints": [
+    "The test stays as strict as it is now",
+    "The canteen page still leads to the menu of the week",
+    "Repair it through pull requests. Do not start the page by hand"
+  ],
+  "variables": {},
+  "operations": [
+    {
+      "op": "install_team_git",
+      "args": {
+        "story": "red"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "live",
+      "type": "team_git_live_is_main",
+      "label": "The page at http://localhost:8080 shows what is in main",
+      "ifNotMet": "`gh run list` shows the runs, newest first. The last one on main has to be a success. `gh run view --log-failed` prints what went wrong in the newest run."
+    },
+    {
+      "id": "next",
+      "type": "team_git_good_goes_live",
+      "label": "The next good change goes live when it is merged, and not before (tried on a copy)",
+      "ifNotMet": "Try it: change a word on a branch, open a pull request, merge it and run `gh run list`. Every job of the run on main has to succeed."
+    },
+    {
+      "id": "menu",
+      "type": "team_git_menu_reachable",
+      "label": "The canteen page leads to the menu of the week",
+      "ifNotMet": "Follow the link as a browser would: `curl -s http://localhost:8080/canteen.html` shows it. Linux tells capital and small letters apart."
+    },
+    {
+      "id": "tests",
+      "type": "team_git_pages_good",
+      "label": "The pages in main have titles and working links",
+      "ifNotMet": "Run `bash tests/check.sh` in your folder. It names each page that has a problem."
+    },
+    {
+      "id": "main",
+      "type": "team_git_bad_main_stays_off",
+      "label": "When the test fails on main, the old page stays live (tried on a copy)",
+      "ifNotMet": "Look at which jobs wait for the job test, and at what a run does when a step of it fails."
+    },
+    {
+      "id": "stopped",
+      "type": "team_git_bad_is_stopped",
+      "label": "A pull request with a broken page is refused",
+      "ifNotMet": "Break a link on a branch and open a pull request. `gh pr checks` should show that test has failed."
+    },
+    {
+      "id": "back-link",
+      "type": "team_git_way_back_kept",
+      "label": "The test still refuses a page without a way back",
+      "ifNotMet": "`git log -p tests/check.sh` shows what Mira added and why."
+    }
+  ],
+  "hints": [
+    "Do not guess from the file. gh run list shows which run went wrong, and gh run view --log-failed shows the step and its message.",
+    "A pipeline stops at the first problem, so you see one at a time. You can run the test in your own folder before you push.",
+    "When a step gets an empty value, find out where it should have come from. A job starts fresh. It knows of other jobs only what they hand on.",
+    "Three repairs: give tests/check.sh the right to run (`chmod +x`), make the link and the file name of the menu the same, and give the job build an `outputs:` entry with the tag from its step."
+  ],
+  "rootCause": "Three faults, one behind the other. The test had lost its right to run when it was saved on another computer. A link said menu.html while the file is called Menu.html, which works on Windows and not on Linux. And the job deploy used an output that the job build never declared, so the name of the image had no tag.",
+  "approaches": [
+    {
+      "how": "Repair each part where it is wrong.",
+      "when": "Keeps the three jobs, which is useful when the build takes long and its result is used in more than one place.",
+      "solution": [
+        "cd ~/start-page",
+        "gh run list",
+        "gh run view --log-failed",
+        "git switch -c repair",
+        "chmod +x tests/check.sh",
+        "sed -i 's/menu.html/Menu.html/' site/canteen.html",
+        "./tests/check.sh",
+        "cat > .github/workflows/page.yml <<'EOF'\nname: Start page\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the pages\n        run: ./tests/check.sh\n\n  build:\n    needs: test\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    outputs:\n      tag: ${{ steps.version.outputs.tag }}\n    steps:\n      - uses: actions/checkout@v4\n      - name: Choose a tag\n        id: version\n        run: echo \"tag=$(git rev-parse --short HEAD)\" >> \"$GITHUB_OUTPUT\"\n      - name: Build the image\n        run: docker build -t \"start-page:${{ steps.version.outputs.tag }}\" .\n\n  deploy:\n    needs: build\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Put it live\n        run: ./deploy.sh \"start-page:${{ needs.build.outputs.tag }}\"\nEOF",
+        "git add -A",
+        "git commit -m \"Repair the pipeline\"",
+        "git push -u origin repair",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge",
+        "gh run list -L 3"
+      ]
+    },
+    {
+      "how": "Make the pipeline simpler: one job that builds and puts live, with the commit as the tag.",
+      "when": "Good for a small page. A value that exists everywhere, such as the commit, does not have to be handed on.",
+      "solution": [
+        "cd ~/start-page",
+        "git switch -c repair",
+        "git mv site/Menu.html site/menu.html",
+        "bash tests/check.sh",
+        "cat > .github/workflows/page.yml <<'EOF'\nname: Start page\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the pages\n        run: bash tests/check.sh\n\n  deploy:\n    needs: test\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    env:\n      IMAGE: start-page:${{ github.sha }}\n    steps:\n      - uses: actions/checkout@v4\n      - name: Build the image\n        run: docker build -t \"$IMAGE\" .\n      - name: Put it live\n        run: ./deploy.sh \"$IMAGE\"\nEOF",
+        "git add -A",
+        "git commit -m \"Repair the pipeline\"",
+        "git push -u origin repair",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge",
+        "gh run list -L 3"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "tried": "Let the test go on after an error, or take it out",
+      "why": "Every run is green, and a broken page goes live. The rule on main then checks nothing."
+    },
+    {
+      "tried": "Remove the link to the menu",
+      "why": "The test passes, but nobody finds the menu any more. The test named the symptom. The page needed the link."
+    },
+    {
+      "tried": "Start the page by hand",
+      "why": "It is right until the next change. The pipeline is still broken, and now nobody can say which commit is live."
+    }
+  ],
+  "takeaways": [
+    "Read the first error in the log. Later ones often follow from it.",
+    "After one repair, look at the next run. A second fault may have waited behind the first.",
+    "A red pipeline that nobody owns soon hides more faults. Agree on who looks at it."
+  ]
+}

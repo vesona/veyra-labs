@@ -1,0 +1,128 @@
+{
+  "id": "project-git-busy-main",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Get your change into a busy main",
+  "category": "Git and pipelines",
+  "difficulty": 3,
+  "estimatedMinutes": 35,
+  "ticket": "Two days ago you made a branch, holidays, for the staff start page. It adds the closing days in December and a line for urgent questions. Mira and Tom have changed main since then. Get your change into main, so that everyone sees it at http://localhost:8080. Your copy is in ~/start-page. main takes changes through pull requests only, and only after their job test has passed. The gh command opens and merges them (see gh help).",
+  "learningObjectives": [
+    "Bring a branch up to date with a main that has moved on",
+    "Solve a conflict so that both changes do what they were made for",
+    "Get a change through a pull request and a required test"
+  ],
+  "skills": [
+    "git",
+    "pipelines"
+  ],
+  "prerequisites": [
+    "Git: branches, merging and conflicts",
+    "What a pull request is"
+  ],
+  "deliverables": [
+    "Your closing days and your line for urgent questions, in main",
+    "A pull request that was merged, and a page that shows it"
+  ],
+  "constraints": [
+    "The changes of Mira and Tom stay as they meant them",
+    "tests/check.sh stays as strict as it is"
+  ],
+  "variables": {},
+  "operations": [
+    {
+      "op": "install_team_git",
+      "args": {
+        "story": "review"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "both",
+      "type": "team_git_review_both",
+      "label": "main has your closing days and your line for urgent questions, together with the new hours for the weekend",
+      "ifNotMet": "Read `git show origin/main:site/hours.html` as a visitor would. Is each day named once, is all of your text there, and does your link lead to a page that exists?"
+    },
+    {
+      "id": "live",
+      "type": "team_git_live_is_main",
+      "label": "The page at http://localhost:8080 shows what is in main",
+      "ifNotMet": "`gh run list` shows the runs, newest first. The last one on main has to be a success. `gh run view --log-failed` prints what went wrong in the newest run."
+    },
+    {
+      "id": "tests",
+      "type": "team_git_pages_good",
+      "label": "The pages in main pass the test as it was before",
+      "ifNotMet": "Run `./tests/check.sh` in your folder. It names each page that has a problem."
+    },
+    {
+      "id": "colleagues",
+      "type": "team_git_review_colleagues",
+      "label": "What Mira and Tom changed is still in main",
+      "ifNotMet": "`git log --stat origin/main` shows which files each of them changed. Compare your version with theirs: `git diff origin/main`."
+    }
+  ],
+  "hints": [
+    "See first what happened while you were away: git fetch, then git log --oneline --graph --all.",
+    "Bring main into your branch, or put your branch on top of main. Do it in your own folder, where you can test the result, before you push.",
+    "Git points out lines that both sides changed. It does not notice when one side changed something that the other side relies on. Run the test before you push.",
+    "`git merge origin/main`, then correct site/hours.html: no markers, the new weekend hours, your closing days, and a link to the page that Tom made. After that: add, commit, push, `gh pr create --fill`, `gh pr merge --merge`."
+  ],
+  "rootCause": "Mira changed the same lines of hours.html as you, which Git reports as a conflict. Tom replaced the page with phone numbers by a page with contacts, and your new line still linked to the old one. Git cannot see that: the lines do not touch. The test finds it.",
+  "approaches": [
+    {
+      "how": "Merge main into your branch, solve it there, and send that.",
+      "when": "The usual way. Nothing that you committed changes, so it is also right when others use your branch.",
+      "solution": [
+        "cd ~/start-page",
+        "git fetch",
+        "git merge origin/main; git status",
+        "cat > site/hours.html <<'EOF'\n<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Opening hours</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n<h1>Opening hours</h1>\n<ul>\n<li>Monday to Friday: 8:00 to 17:00</li>\n<li>Saturday: 9:00 to 12:00</li>\n<li>Sunday: closed</li>\n<li>24 December to 1 January: closed</li>\n</ul>\n<p>Something urgent? See the <a href=\"contacts.html\">contacts</a>.</p>\n<p><a href=\"index.html\">Back</a></p>\n</body>\n</html>\nEOF",
+        "./tests/check.sh",
+        "git add site/hours.html",
+        "git commit --no-edit",
+        "git push -u origin holidays",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge"
+      ]
+    },
+    {
+      "how": "Rebase your branch on main, so that your change comes last.",
+      "when": "Good for a branch that only you use. The history stays a straight line. Your commit gets a new id, so do not do this to a branch that others have.",
+      "solution": [
+        "cd ~/start-page",
+        "git fetch",
+        "git rebase origin/main; git status",
+        "cat > site/hours.html <<'EOF'\n<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Opening hours</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n<h1>Opening hours</h1>\n<ul>\n<li>Monday to Friday: 8:00 to 17:00</li>\n<li>Saturday: 9:00 to 12:00</li>\n<li>Sunday: closed</li>\n<li>24 December to 1 January: closed</li>\n</ul>\n<p>Something urgent? See the <a href=\"contacts.html\">contacts</a>.</p>\n<p><a href=\"index.html\">Back</a></p>\n</body>\n</html>\nEOF",
+        "./tests/check.sh",
+        "git add site/hours.html",
+        "GIT_EDITOR=true git rebase --continue",
+        "git push -u origin holidays",
+        "gh pr create --fill",
+        "gh pr merge --squash --delete-branch"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "tried": "Take your version of the file for the whole conflict",
+      "why": "Your copy still says that Saturday is closed. The conflict is gone, and so is the change of a colleague."
+    },
+    {
+      "tried": "Bring phones.html back so that the link works again",
+      "why": "The test is happy, but now two pages with phone numbers exist. Tom replaced that page on purpose. Change the link instead."
+    },
+    {
+      "tried": "Make the test easier, or skip it",
+      "why": "It pointed at a link that visitors would have clicked. A test that says no is doing its work."
+    }
+  ],
+  "takeaways": [
+    "No conflict does not mean no problem. Git compares lines, not what they mean. Tests do that.",
+    "Bring main into a long-lived branch often. Small conflicts are easy ones.",
+    "Solve a conflict by asking what each side wanted, not which side wins."
+  ]
+}

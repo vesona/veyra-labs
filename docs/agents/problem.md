@@ -82,6 +82,7 @@ plays it through the app. Add wrong fixes that must be refused to `<id>.play.jso
 | `install_collector`, `install_session_store` (full disk, no inodes) | none |
 | `add_unit_setting` | `setting`: `workdir`, `envfile` or `requires` |
 | `install_notice_board` (Docker, simulated server only) | `with`: `file`, `database` or `running`; `port` 8080 to 8099 |
+| `install_team_git` (Git server with pull requests and a pipeline, simulated server only) | `story`: `review`, `undo`, `lost`, `red` or `build`: what has happened before the learner comes |
 | `install_ops_sudo_rule`, `install_handbook` (after `install_lab_user`) | see a `sudo-*` or `folder-*` problem |
 
 The exact arguments of every operation are the patterns in `../Veyra/src/Veyra.Labs/Environments/`.
@@ -93,6 +94,7 @@ Checks (`type`): `service_active`, `service_enabled`, `http_health` (port), `ser
 `collector_at_boot`, `collector_space_freed`, `export_runs`, `shop_has_inodes`, `shop_checkout_runs`,
 `shop_settings_kept`, `ops_can_restart`, `ops_no_root_shell`, `ops_no_other_service`, `handbook_readable`,
 `handbook_private`. For the notice board, each with `port`: the `board_…` checks in `../Veyra/src/Veyra.Labs/Environments/Board.cs`.
+For the team’s Git server: the `team_git_…` checks in `TeamGit.cs` beside it.
 A check that only guards against a
 side effect gets `"collateral": true`.
 

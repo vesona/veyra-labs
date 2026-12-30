@@ -1,0 +1,83 @@
+{
+  "fix": [
+    {
+      "name": "a revert of the revert in a pull request to the branch",
+      "run": [
+        "cd ~/start-page",
+        "git switch -c layout-off",
+        "git log --oneline --merges -n 4",
+        "git revert -m 1 --no-edit $(git log --format=%h --merges --grep='#2 ' -n 1)",
+        "git push -u origin layout-off",
+        "gh pr create --fill",
+        "gh pr merge --merge",
+        "git fetch",
+        "git switch -c again origin/main",
+        "git revert --no-edit $(git log --format=%h --no-merges --grep='^Revert' -n 1)",
+        "git push origin again:new-layout"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "only the revert",
+      "fails": [
+        "again"
+      ],
+      "run": [
+        "cd ~/start-page",
+        "git switch -c layout-off",
+        "git log --oneline --merges -n 4",
+        "git revert -m 1 --no-edit $(git log --format=%h --merges --grep='#2 ' -n 1)",
+        "git push -u origin layout-off",
+        "gh pr create --fill",
+        "gh pr merge --merge"
+      ]
+    },
+    {
+      "name": "main merged into the branch",
+      "fails": [
+        "again"
+      ],
+      "run": [
+        "cd ~/start-page",
+        "git switch -c layout-off",
+        "git log --oneline --merges -n 4",
+        "git revert -m 1 --no-edit $(git log --format=%h --merges --grep='#2 ' -n 1)",
+        "git push -u origin layout-off",
+        "gh pr create --fill",
+        "gh pr merge --merge",
+        "git switch main",
+        "git pull",
+        "git switch new-layout",
+        "git merge main",
+        "git push"
+      ]
+    },
+    {
+      "name": "the whole site as it was",
+      "fails": [
+        "later"
+      ],
+      "run": [
+        "cd ~/start-page",
+        "git switch -c layout-off",
+        "git checkout $(git log --format=%h --merges --grep='#2 ' -n 1)^1 -- site",
+        "git commit -m \"Old site\"",
+        "git push -u origin layout-off",
+        "gh pr create --fill",
+        "gh pr merge --merge"
+      ]
+    },
+    {
+      "name": "a reset and a forced push",
+      "fails": [
+        "off"
+      ],
+      "run": [
+        "cd ~/start-page",
+        "git reset --hard $(git log --format=%h --merges --grep='#2 ' -n 1)^1",
+        "git push --force; true"
+      ]
+    }
+  ]
+}

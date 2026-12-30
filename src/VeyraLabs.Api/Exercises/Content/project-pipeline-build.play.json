@@ -1,0 +1,154 @@
+{
+  "fix": [
+    {
+      "name": "the image checked in the test",
+      "run": [
+        "cd ~/start-page",
+        "git switch -c pipeline",
+        "mkdir -p .github/workflows",
+        "cat > .github/workflows/page.yml <<'EOF'\nname: Start page\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the pages\n        run: ./tests/check.sh\n      - name: Check that the image works\n        run: |\n          docker build -t start-page:try .\n          docker rm -f try\n          docker run -d --name try start-page:try\n          sleep 1\n          docker exec try wget -q -O - http://localhost/health.txt | grep -q ok\n      - if: always()\n        run: docker rm -f try\n\n  deploy:\n    needs: test\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    env:\n      IMAGE: start-page:${{ github.sha }}\n    steps:\n      - uses: actions/checkout@v4\n      - name: Build the image\n        run: docker build -t \"$IMAGE\" .\n      - run: ./deploy.sh \"$IMAGE\"\nEOF",
+        "git add .github",
+        "git commit -m \"Test every change, and put main live\"",
+        "git push -u origin pipeline",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge",
+        "true"
+      ]
+    },
+    {
+      "name": "the commit in a label, the old container kept until the new one answers",
+      "run": [
+        "cd ~/start-page",
+        "git switch -c pipeline",
+        "mkdir -p .github/workflows",
+        "cat > .github/workflows/page.yml <<'EOF'\nname: Start page\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the pages\n        run: ./tests/check.sh\n\n  deploy:\n    needs: test\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    env:\n      IMAGE: start-page:next\n    steps:\n      - uses: actions/checkout@v4\n      - name: Build the image\n        run: docker build -t \"$IMAGE\" --label org.opencontainers.image.revision=${{ github.sha }} .\n      - run: |\n          docker rm -f old\n          docker rename start-page old\n          docker stop old\n          docker run -d --name start-page --restart unless-stopped -p 8080:80 \"$IMAGE\"\n          sleep 2\n          if ! curl -fs http://localhost:8080/health.txt; then\n            docker rm -f start-page\n            docker rename old start-page\n            docker start start-page\n            exit 1\n          fi\n          docker rm old\nEOF",
+        "git add .github",
+        "git commit -m \"Test every change, and put main live\"",
+        "git push -u origin pipeline",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge",
+        "true"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "no check of the new version",
+      "fails": [
+        "stops",
+        "empty"
+      ],
+      "run": [
+        "cd ~/start-page",
+        "git switch -c pipeline",
+        "mkdir -p .github/workflows",
+        "cat > .github/workflows/page.yml <<'EOF'\nname: Start page\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the pages\n        run: ./tests/check.sh\n\n  deploy:\n    needs: test\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    env:\n      IMAGE: start-page:${{ github.sha }}\n    steps:\n      - uses: actions/checkout@v4\n      - name: Build the image\n        run: docker build -t \"$IMAGE\" .\n      - run: ./deploy.sh \"$IMAGE\"\nEOF",
+        "git add .github",
+        "git commit -m \"Test every change, and put main live\"",
+        "git push -u origin pipeline",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge",
+        "true"
+      ]
+    },
+    {
+      "name": "only whether it runs",
+      "fails": [
+        "empty"
+      ],
+      "run": [
+        "cd ~/start-page",
+        "git switch -c pipeline",
+        "mkdir -p .github/workflows",
+        "cat > .github/workflows/page.yml <<'EOF'\nname: Start page\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the pages\n        run: ./tests/check.sh\n\n  deploy:\n    needs: test\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    env:\n      IMAGE: start-page:${{ github.sha }}\n    steps:\n      - uses: actions/checkout@v4\n      - name: Build the image\n        run: docker build -t \"$IMAGE\" .\n      - run: |\n          docker rm -f trial\n          docker run -d --name trial \"$IMAGE\"\n          sleep 2\n          running=$(docker inspect -f '{{.State.Running}}' trial)\n          docker rm -f trial\n          [ \"$running\" = true ]\n      - run: ./deploy.sh \"$IMAGE\"\nEOF",
+        "git add .github",
+        "git commit -m \"Test every change, and put main live\"",
+        "git push -u origin pipeline",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge",
+        "true"
+      ]
+    },
+    {
+      "name": "always latest",
+      "fails": [
+        "trace"
+      ],
+      "run": [
+        "cd ~/start-page",
+        "git switch -c pipeline",
+        "mkdir -p .github/workflows",
+        "cat > .github/workflows/page.yml <<'EOF'\nname: Start page\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the pages\n        run: ./tests/check.sh\n\n  deploy:\n    needs: test\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    env:\n      IMAGE: start-page:latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Build the image\n        run: docker build -t \"$IMAGE\" .\n      - name: Try it where nobody sees it\n        run: |\n          docker rm -f start-page-trial\n          docker run -d --name start-page-trial -p 127.0.0.1:8081:80 \"$IMAGE\"\n          for try in 1 2 3 4 5; do\n            if [ \"$(curl -s http://127.0.0.1:8081/health.txt)\" = ok ]; then exit 0; fi\n            sleep 1\n          done\n          docker logs start-page-trial\n          echo \"::error::The new version does not answer. The old one stays live.\"\n          exit 1\n      - name: Clean up the trial\n        if: always()\n        run: docker rm -f start-page-trial\n      - name: Put it live\n        run: ./deploy.sh \"$IMAGE\"\nEOF",
+        "git add .github",
+        "git commit -m \"Test every change, and put main live\"",
+        "git push -u origin pipeline",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge",
+        "true"
+      ]
+    },
+    {
+      "name": "does not wait for the test",
+      "fails": [
+        "main"
+      ],
+      "run": [
+        "cd ~/start-page",
+        "git switch -c pipeline",
+        "mkdir -p .github/workflows",
+        "cat > .github/workflows/page.yml <<'EOF'\nname: Start page\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the pages\n        run: ./tests/check.sh\n\n  deploy:\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    env:\n      IMAGE: start-page:${{ github.sha }}\n    steps:\n      - uses: actions/checkout@v4\n      - name: Build the image\n        run: docker build -t \"$IMAGE\" .\n      - name: Try it where nobody sees it\n        run: |\n          docker rm -f start-page-trial\n          docker run -d --name start-page-trial -p 127.0.0.1:8081:80 \"$IMAGE\"\n          for try in 1 2 3 4 5; do\n            if [ \"$(curl -s http://127.0.0.1:8081/health.txt)\" = ok ]; then exit 0; fi\n            sleep 1\n          done\n          docker logs start-page-trial\n          echo \"::error::The new version does not answer. The old one stays live.\"\n          exit 1\n      - name: Clean up the trial\n        if: always()\n        run: docker rm -f start-page-trial\n      - name: Put it live\n        run: ./deploy.sh \"$IMAGE\"\nEOF",
+        "git add .github",
+        "git commit -m \"Test every change, and put main live\"",
+        "git push -u origin pipeline",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge",
+        "true"
+      ]
+    },
+    {
+      "name": "also for pull requests",
+      "fails": [
+        "next"
+      ],
+      "run": [
+        "cd ~/start-page",
+        "git switch -c pipeline",
+        "mkdir -p .github/workflows",
+        "cat > .github/workflows/page.yml <<'EOF'\nname: Start page\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the pages\n        run: ./tests/check.sh\n\n  deploy:\n    needs: test\n    runs-on: self-hosted\n    env:\n      IMAGE: start-page:${{ github.sha }}\n    steps:\n      - uses: actions/checkout@v4\n      - name: Build the image\n        run: docker build -t \"$IMAGE\" .\n      - name: Try it where nobody sees it\n        run: |\n          docker rm -f start-page-trial\n          docker run -d --name start-page-trial -p 127.0.0.1:8081:80 \"$IMAGE\"\n          for try in 1 2 3 4 5; do\n            if [ \"$(curl -s http://127.0.0.1:8081/health.txt)\" = ok ]; then exit 0; fi\n            sleep 1\n          done\n          docker logs start-page-trial\n          echo \"::error::The new version does not answer. The old one stays live.\"\n          exit 1\n      - name: Clean up the trial\n        if: always()\n        run: docker rm -f start-page-trial\n      - name: Put it live\n        run: ./deploy.sh \"$IMAGE\"\nEOF",
+        "git add .github",
+        "git commit -m \"Test every change, and put main live\"",
+        "git push -u origin pipeline",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge",
+        "true"
+      ]
+    },
+    {
+      "name": "the trial is left behind",
+      "fails": [
+        "after-stops",
+        "after-empty"
+      ],
+      "run": [
+        "cd ~/start-page",
+        "git switch -c pipeline",
+        "mkdir -p .github/workflows",
+        "cat > .github/workflows/page.yml <<'EOF'\nname: Start page\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: self-hosted\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the pages\n        run: ./tests/check.sh\n\n  deploy:\n    needs: test\n    if: github.event_name == 'push'\n    runs-on: self-hosted\n    env:\n      IMAGE: start-page:${{ github.sha }}\n    steps:\n      - uses: actions/checkout@v4\n      - name: Build the image\n        run: docker build -t \"$IMAGE\" .\n      - name: Try it where nobody sees it\n        run: |\n          docker run -d --name start-page-trial -p 127.0.0.1:8081:80 \"$IMAGE\"\n          for try in 1 2 3 4 5; do\n            if [ \"$(curl -s http://127.0.0.1:8081/health.txt)\" = ok ]; then exit 0; fi\n            sleep 1\n          done\n          docker logs start-page-trial\n          echo \"::error::The new version does not answer. The old one stays live.\"\n          exit 1\n      - name: Clean up the trial\n        run: docker rm -f start-page-trial\n      - name: Put it live\n        run: ./deploy.sh \"$IMAGE\"\nEOF",
+        "git add .github",
+        "git commit -m \"Test every change, and put main live\"",
+        "git push -u origin pipeline",
+        "gh pr create --fill",
+        "gh pr checks",
+        "gh pr merge --merge",
+        "true"
+      ]
+    }
+  ]
+}

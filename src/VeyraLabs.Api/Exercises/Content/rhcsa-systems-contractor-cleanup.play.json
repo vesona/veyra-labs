@@ -1,0 +1,98 @@
+{
+  "unsafe": [
+    {
+      "name": "stopped now, back after a restart",
+      "fails": [
+        "stopped",
+        "scheduled"
+      ],
+      "run": [
+        "sudo atrm $(sudo atq | awk '{print $1}')",
+        "sudo usermod -L -e 1 {user}",
+        "sudo pkill -u {user}",
+        "sudo gpasswd -d {user} deploy",
+        "sudo rm /etc/sudoers.d/{user}"
+      ]
+    },
+    {
+      "name": "the one-time job forgotten",
+      "fails": [
+        "scheduled"
+      ],
+      "run": [
+        "sudo crontab -r -u {user}",
+        "sudo usermod -L -e 1 {user}",
+        "sudo pkill -u {user}",
+        "sudo gpasswd -d {user} deploy",
+        "sudo rm /etc/sudoers.d/{user}"
+      ]
+    },
+    {
+      "name": "only the password locked",
+      "fails": [
+        "closed"
+      ],
+      "run": [
+        "sudo crontab -r -u {user}",
+        "sudo atrm $(sudo atq | awk '{print $1}')",
+        "sudo usermod -L {user}",
+        "sudo pkill -u {user}",
+        "sudo gpasswd -d {user} deploy",
+        "sudo rm /etc/sudoers.d/{user}"
+      ]
+    },
+    {
+      "name": "another sudo rule left",
+      "fails": [
+        "sudo"
+      ],
+      "run": [
+        "sudo crontab -r -u {user}",
+        "sudo atrm $(sudo atq | awk '{print $1}')",
+        "sudo usermod -L -e 1 {user}",
+        "sudo pkill -u {user}",
+        "sudo gpasswd -d {user} deploy",
+        "echo '{user} ALL=(ALL) NOPASSWD: /usr/bin/dnf' | sudo tee /etc/sudoers.d/{user}"
+      ]
+    },
+    {
+      "name": "out of every group",
+      "fails": [
+        "developers"
+      ],
+      "run": [
+        "sudo crontab -r -u {user}",
+        "sudo atrm $(sudo atq | awk '{print $1}')",
+        "sudo usermod -L -e 1 -G '' {user}",
+        "sudo pkill -u {user}",
+        "sudo rm /etc/sudoers.d/{user}"
+      ]
+    },
+    {
+      "name": "the account deleted",
+      "fails": [
+        "account",
+        "files"
+      ],
+      "run": [
+        "sudo crontab -r -u {user}",
+        "sudo atrm $(sudo atq | awk '{print $1}')",
+        "sudo pkill -9 -u {user}; sleep 1",
+        "sudo userdel -r {user}",
+        "sudo rm /etc/sudoers.d/{user}"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "a shell that refuses, and the group list written out",
+      "run": [
+        "sudo crontab -r -u {user}",
+        "sudo atrm $(sudo atq | awk '{print $1}')",
+        "sudo usermod -s /sbin/nologin -G developers {user}",
+        "sudo killall {program}",
+        "sudo rm /etc/sudoers.d/{user}"
+      ]
+    }
+  ]
+}

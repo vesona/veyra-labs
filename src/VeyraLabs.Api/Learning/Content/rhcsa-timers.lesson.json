@@ -36,7 +36,7 @@
       "text": [
         "`OnCalendar=` is a clock time. The full form is `weekday year-month-day hour:minute:second`, and you may leave out the parts you do not need: `Mon..Fri 02:30`, or just `daily`.",
         "`*` means every. `0/15` means start at 0 and repeat every 15, so `*:0/15` is every hour, at minutes 0, 15, 30 and 45. The `*:0/2` in the example is every two minutes.",
-        "`OnBootSec=10min` counts from boot, and `OnUnitActiveSec=1h` counts from the last run.",
+        "`OnBootSec=10min` counts from boot, and `OnUnitActiveSec=1h` counts from the last run. Use them together: without a first run, the second has nothing to count from.",
         "`Persistent=true` runs a calendar job soon after boot if its time passed while the machine was off. Timers may fire up to a minute late unless `AccuracySec=` is smaller. Test an expression with `systemd-analyze calendar`. See `man systemd.time` and `man systemd.timer`."
       ],
       "walk": [

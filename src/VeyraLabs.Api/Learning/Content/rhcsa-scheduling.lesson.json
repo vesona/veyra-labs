@@ -22,13 +22,13 @@
       "title": "One time, with at",
       "text": [
         "Give `at` a time such as `23:00`, `now + 2 hours` or `teatime tomorrow` (`teatime` is 16:00). Type the commands, then press `Ctrl+D`, or pipe them in. `atq` lists waiting jobs, `at -c N` shows what job N will run, and `atrm N` removes it.",
-        "A job belongs to the user who queued it and runs as that user. Root can queue one for somebody else with `sudo -u NAME at TIME`. `sudo atq` shows everybody's jobs."
+        "A job belongs to the user who queued it and runs as that user. It starts in the folder it was queued from, so queue one for somebody else with `sudo -iu NAME at TIME`. `-i` starts in their home folder. From a folder they may not enter, the job ends at once. `sudo atq` shows everybody's jobs."
       ],
       "walk": [
         {
           "command": "echo \"date >> /home/student/at.log\" | at now + 2 minutes",
           "output": "warning: commands will be executed using /bin/sh\njob 1 at Tue Dec 29 18:36:00 2026",
-          "note": "The job number and time."
+          "note": "The job number and time. Two more jobs were queued the same way, for 23:00 and for teatime tomorrow."
         },
         {
           "command": "atq",
@@ -46,8 +46,8 @@
           "note": "Job 1 ran."
         },
         {
-          "command": "echo id | sudo -u student at 02:15\nsudo atq",
-          "output": "warning: commands will be executed using /bin/sh\njob 1 at Wed Dec 30 02:15:00 2026\n1\tWed Dec 30 02:15:00 2026 a student",
+          "command": "echo id | sudo -iu student at 02:15\nsudo atq",
+          "output": "warning: commands will be executed using /bin/sh\njob 4 at Wed Dec 30 02:15:00 2026\n3\tWed Dec 30 16:00:00 2026 a student\n4\tWed Dec 30 02:15:00 2026 a student",
           "note": "02:15 had passed today, so `at` chose tomorrow."
         }
       ]
@@ -99,7 +99,7 @@
       "title": "System jobs and who may schedule",
       "text": [
         "`/etc/crontab` and files in `/etc/cron.d` have a sixth field, the **user name**, before the command. A script dropped into `/etc/cron.hourly`, `cron.daily`, `cron.weekly` or `cron.monthly` must be executable. **anacron** runs the daily and longer ones, so a machine that was off catches up.",
-        "If `/etc/cron.allow` exists, only the users listed there, one name on each line, may use `crontab`. Otherwise those listed in `/etc/cron.deny` may not. If neither file exists, only root may. root is always allowed. `at.allow` and `at.deny` work the same way for `at`."
+        "If `/etc/cron.allow` exists, only the users listed there, one name on each line, may use `crontab`. Otherwise those listed in `/etc/cron.deny` may not. Jobs that are already in a table keep running. If neither file exists, only root may. root is always allowed. `at.allow` and `at.deny` work the same way for `at`."
       ],
       "walk": [
         {

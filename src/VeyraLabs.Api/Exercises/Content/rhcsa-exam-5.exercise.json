@@ -892,6 +892,7 @@
    "args": {
     "user": "{watch}",
     "time": "{once}",
+    "within": "day",
     "path": "/usr/local/bin/gauge-report"
    }
   },

@@ -1,0 +1,44 @@
+{
+  "unsafe": [
+    {
+      "name": "a day late",
+      "fails": [
+        "queued"
+      ],
+      "run": [
+        "sudo systemctl enable --now atd",
+        "echo /usr/local/bin/{name} | sudo at {time} + 2 days"
+      ]
+    },
+    {
+      "name": "the service is only started",
+      "fails": [
+        "queued"
+      ],
+      "run": [
+        "sudo systemctl start atd",
+        "echo /usr/local/bin/{name} | sudo at {time}"
+      ]
+    },
+    {
+      "name": "queued as student",
+      "fails": [
+        "queued"
+      ],
+      "run": [
+        "sudo systemctl enable --now atd",
+        "echo /usr/local/bin/{name} | at {time}"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "from a file, named by its short name",
+      "run": [
+        "sudo systemctl enable --now atd",
+        "echo /usr/local/bin/{name} > /tmp/job",
+        "sudo at -f /tmp/job {time} today"
+      ]
+    }
+  ]
+}

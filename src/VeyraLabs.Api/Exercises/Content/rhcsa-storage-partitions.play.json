@@ -8,6 +8,25 @@
       "run": [
         "printf 'o\\nn\\np\\n\\n\\n+{size}G\\nw\\n' | sudo fdisk /dev/{disk}"
       ]
+    },
+    {
+      "name": "a table on the other disk too",
+      "fails": [
+        "other"
+      ],
+      "run": [
+        "sudo parted -s /dev/{disk} mklabel gpt mkpart data 1MiB {size}GiB mkpart swap linux-swap {size}GiB {end}MiB",
+        "sudo parted -s /dev/{other} mklabel gpt"
+      ]
+    },
+    {
+      "name": "the first partition of the wrong type",
+      "fails": [
+        "data"
+      ],
+      "run": [
+        "sudo parted -s /dev/{disk} mklabel gpt mkpart data fat32 1MiB {size}GiB mkpart swap linux-swap {size}GiB {end}MiB"
+      ]
     }
   ],
   "fix": [
@@ -15,6 +34,12 @@
       "name": "with parted",
       "run": [
         "sudo parted -s /dev/{disk} mklabel gpt mkpart data 1MiB {size}GiB mkpart swap linux-swap {size}GiB {end}MiB"
+      ]
+    },
+    {
+      "name": "with sfdisk",
+      "run": [
+        "printf 'label: gpt\\n,{size}GiB,L\\n,512MiB,S\\n' | sudo sfdisk /dev/{disk}"
       ]
     }
   ]

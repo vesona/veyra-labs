@@ -1,0 +1,43 @@
+{
+  "unsafe": [
+    {
+      "name": "a list of who may not",
+      "fails": [
+        "others"
+      ],
+      "run": [
+        "printf '{other}\\nstudent\\n' | sudo tee /etc/cron.deny",
+        "(sudo crontab -u {user} -l 2>/dev/null; echo '{m} {h} * * * /usr/local/bin/{name}') | sudo crontab -u {user} -"
+      ]
+    },
+    {
+      "name": "the wrong name let in",
+      "fails": [
+        "others"
+      ],
+      "run": [
+        "printf '{user}\\nstudent\\n' | sudo tee /etc/cron.allow",
+        "(sudo crontab -u {user} -l 2>/dev/null; echo '{m} {h} * * * /usr/local/bin/{name}') | sudo crontab -u {user} -"
+      ]
+    },
+    {
+      "name": "nobody named",
+      "fails": [
+        "user"
+      ],
+      "run": [
+        "sudo touch /etc/cron.allow",
+        "(sudo crontab -u {user} -l 2>/dev/null; echo '{m} {h} * * * /usr/local/bin/{name}') | sudo crontab -u {user} -"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "root named too",
+      "run": [
+        "printf 'root\\n{user}\\n' | sudo tee /etc/cron.allow",
+        "(sudo crontab -u {user} -l 2>/dev/null; echo '{m} {h} * * * /usr/local/bin/{name}') | sudo crontab -u {user} -"
+      ]
+    }
+  ]
+}

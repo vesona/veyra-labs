@@ -124,7 +124,7 @@
     "Look at the disk before you change it. It has a partition table already.",
     "`fdisk` or `parted` can add a partition to the table that is there. Making a new table would destroy the old partition.",
     "In `fdisk`, n makes a partition and w writes. p shows the table first. `blkid` gives the UUID.",
-    "sudo fdisk /dev/vdb: n, Enter, Enter, +{mib}M, w. sudo mkfs.{fs} /dev/vdb2; sudo mkdir /srv/{name}; put \"UUID=... /srv/{name} {fs} defaults 0 0\" in /etc/fstab; sudo mount -a"
+    "sudo fdisk /dev/vdb: n, Enter, Enter, +{mib}M, w. sudo mkfs.{fs} /dev/vdb2; sudo mkdir /srv/{name}; put \"UUID=... /srv/{name} {fs} defaults 0 0\" in /etc/fstab; sudo systemctl daemon-reload; sudo mount -a"
   ],
   "rootCause": "The rest of the disk was not in use.",
   "takeaways": [
@@ -144,6 +144,7 @@
     "sudo mkfs.{fs} /dev/vdb2",
     "sudo mkdir -p /srv/{name}",
     "echo \"UUID=$(sudo blkid -s UUID -o value /dev/vdb2) /srv/{name} {fs} defaults 0 0\" | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
     "sudo mount -a"
   ]
 }

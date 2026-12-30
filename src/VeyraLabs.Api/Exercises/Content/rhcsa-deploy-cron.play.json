@@ -1,0 +1,55 @@
+{
+  "unsafe": [
+    {
+      "name": "the old job is lost",
+      "fails": [
+        "kept"
+      ],
+      "run": [
+        "echo '{m} {h} * * 1-5 /usr/local/bin/{name}' | sudo crontab -u {user} -"
+      ]
+    },
+    {
+      "name": "hour and minute swapped",
+      "fails": [
+        "job"
+      ],
+      "run": [
+        "(sudo crontab -u {user} -l; echo '{h} {m} * * 1-5 /usr/local/bin/{name}') | sudo crontab -u {user} -"
+      ]
+    },
+    {
+      "name": "in root's table",
+      "fails": [
+        "job"
+      ],
+      "run": [
+        "(sudo crontab -l 2>/dev/null; echo '{m} {h} * * 1-5 /usr/local/bin/{name}') | sudo crontab -"
+      ]
+    },
+    {
+      "name": "the old job runs every minute",
+      "fails": [
+        "kept"
+      ],
+      "run": [
+        "sudo crontab -u {user} -l | sed 's/^15 4 /* * /' | sudo crontab -u {user} -",
+        "(sudo crontab -u {user} -l; echo '{m} {h} * * 1-5 /usr/local/bin/{name}') | sudo crontab -u {user} -"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "a line of its own in /etc/cron.d",
+      "run": [
+        "echo '{m} {h} * * 1-5 {user} /usr/local/bin/{name}' | sudo tee /etc/cron.d/{name}"
+      ]
+    },
+    {
+      "name": "names or numbers for the days",
+      "run": [
+        "(sudo crontab -u {user} -l; echo '{m} {h} * * mon-fri /usr/local/bin/{name}') | sudo crontab -u {user} -"
+      ]
+    }
+  ]
+}

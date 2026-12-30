@@ -35,6 +35,18 @@
         "sudo systemctl daemon-reload",
         "sudo systemctl start {name}.timer"
       ]
+    },
+    {
+      "name": "also after every start",
+      "fails": [
+        "timer"
+      ],
+      "run": [
+        "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/{name}\\n' | sudo tee /etc/systemd/system/{name}.service",
+        "printf '[Timer]\\nOnCalendar=Mon..Fri {time}\\nOnBootSec=1min\\nPersistent=true\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/{name}.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now {name}.timer"
+      ]
     }
   ],
   "fix": [

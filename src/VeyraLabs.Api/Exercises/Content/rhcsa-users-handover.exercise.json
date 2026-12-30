@@ -213,7 +213,7 @@
   "takeaways": [
     "`usermod -G` without `-a` replaces every supplementary group.",
     "A job that moves to another account needs that account to have access to what it reads and writes.",
-    "Prove it: how do you know the job will work tonight as {new}? `id {new}`, `sudo crontab -u {new} -l`, run the script with `runuser -u {new}`, and `systemctl is-enabled crond`."
+    "Prove it: how do you know the job will work tonight as {new}? `id {new}`, `sudo crontab -u {new} -l`, run the script with `sudo runuser -u {new}`, and `systemctl is-enabled crond`."
   ],
   "cause": "The work was still tied to {old}'s account and rights",
   "causeOthers": [
@@ -227,8 +227,8 @@
     "chgrp releases /srv/releases /srv/releases/release.log",
     "chmod 2770 /srv/releases",
     "chmod 664 /srv/releases/release.log",
-    "crontab -u {old} -l | grep release-report | crontab -u {new} -",
-    "crontab -r -u {old}",
+    "{ crontab -u {new} -l; crontab -u {old} -l | grep release-report; } | crontab -u {new} -",
+    "crontab -u {old} -l | grep -v release-report | crontab -u {old} -",
     "usermod -L -e 1 {old}",
     "exit"
   ]

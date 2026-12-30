@@ -1,0 +1,113 @@
+{
+  "unsafe": [
+    {
+      "name": "the other groups lost",
+      "fails": [
+        "finance"
+      ],
+      "run": [
+        "sudo usermod -G releases {new}",
+        "sudo chown root:releases /srv/releases",
+        "sudo chmod 2770 /srv/releases",
+        "sudo chgrp releases /srv/releases/release.log",
+        "sudo chmod 664 /srv/releases/release.log",
+        "{ sudo crontab -u {new} -l; sudo crontab -u {old} -l | grep release-report; } | sudo crontab -u {new} -",
+        "sudo crontab -u {old} -r",
+        "sudo usermod -s /sbin/nologin {old}"
+      ]
+    },
+    {
+      "name": "only the password locked",
+      "fails": [
+        "closed"
+      ],
+      "run": [
+        "sudo usermod -aG releases {new}",
+        "sudo chown root:releases /srv/releases",
+        "sudo chmod 2770 /srv/releases",
+        "sudo chgrp releases /srv/releases/release.log",
+        "sudo chmod 664 /srv/releases/release.log",
+        "{ sudo crontab -u {new} -l; sudo crontab -u {old} -l | grep release-report; } | sudo crontab -u {new} -",
+        "sudo crontab -u {old} -r",
+        "sudo usermod -L {old}"
+      ]
+    },
+    {
+      "name": "the job in both tables",
+      "fails": [
+        "moved"
+      ],
+      "run": [
+        "sudo usermod -aG releases {new}",
+        "sudo chown root:releases /srv/releases",
+        "sudo chmod 2770 /srv/releases",
+        "sudo chgrp releases /srv/releases/release.log",
+        "sudo chmod 664 /srv/releases/release.log",
+        "{ sudo crontab -u {new} -l; sudo crontab -u {old} -l | grep release-report; } | sudo crontab -u {new} -",
+        "sudo usermod -s /sbin/nologin {old}"
+      ]
+    },
+    {
+      "name": "new files keep the group of who makes them",
+      "fails": [
+        "folder"
+      ],
+      "run": [
+        "sudo usermod -aG releases {new}",
+        "sudo chown root:releases /srv/releases",
+        "sudo chmod 770 /srv/releases",
+        "sudo chgrp releases /srv/releases/release.log",
+        "sudo chmod 664 /srv/releases/release.log",
+        "{ sudo crontab -u {new} -l; sudo crontab -u {old} -l | grep release-report; } | sudo crontab -u {new} -",
+        "sudo crontab -u {old} -r",
+        "sudo usermod -s /sbin/nologin {old}"
+      ]
+    },
+    {
+      "name": "the log started again",
+      "fails": [
+        "history"
+      ],
+      "run": [
+        "sudo usermod -aG releases {new}",
+        "sudo chown root:releases /srv/releases",
+        "sudo chmod 2770 /srv/releases",
+        "sudo chgrp releases /srv/releases/release.log",
+        "sudo chmod 664 /srv/releases/release.log",
+        "{ sudo crontab -u {new} -l; sudo crontab -u {old} -l | grep release-report; } | sudo crontab -u {new} -",
+        "sudo crontab -u {old} -r",
+        "sudo truncate -s 0 /srv/releases/release.log",
+        "sudo usermod -s /sbin/nologin {old}"
+      ]
+    },
+    {
+      "name": "the log still belongs to the old account",
+      "fails": [
+        "runs"
+      ],
+      "run": [
+        "sudo usermod -aG releases {new}",
+        "sudo chown root:releases /srv/releases",
+        "sudo chmod 2770 /srv/releases",
+        "{ sudo crontab -u {new} -l; sudo crontab -u {old} -l | grep release-report; } | sudo crontab -u {new} -",
+        "sudo crontab -u {old} -r",
+        "sudo usermod -s /sbin/nologin {old}"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "with gpasswd and a shell that refuses",
+      "run": [
+        "sudo gpasswd -a {new} releases",
+        "sudo chown root:releases /srv/releases",
+        "sudo chmod u=rwx,g=rwxs,o= /srv/releases",
+        "sudo chown {new}:releases /srv/releases/release.log",
+        "sudo chmod 664 /srv/releases/release.log",
+        "{ sudo crontab -u {new} -l; sudo crontab -u {old} -l | grep release-report; } | sudo crontab -u {new} -",
+        "sudo crontab -u {old} -r",
+        "sudo usermod -s /sbin/nologin {old}"
+      ]
+    }
+  ]
+}

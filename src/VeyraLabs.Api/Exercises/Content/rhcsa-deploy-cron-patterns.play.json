@@ -19,6 +19,16 @@
       "run": [
         "printf '%s\\n' '*/10 9-17 * * 1-5 /usr/local/bin/{often}' '30 4 1 * * /usr/local/bin/{monthly}' | crontab -"
       ]
+    },
+    {
+      "name": "both day fields limited",
+      "fails": [
+        "often",
+        "monthly"
+      ],
+      "run": [
+        "(sudo crontab -u {user} -l; echo '*/10 9-17 1-31 * 1-5 /usr/local/bin/{often}'; echo '30 4 1 * 0-6 /usr/local/bin/{monthly}') | sudo crontab -u {user} -"
+      ]
     }
   ],
   "fix": [
@@ -26,6 +36,12 @@
       "name": "values written out",
       "run": [
         "printf '%s\\n' '15 4 * * 0 /usr/bin/find /tmp -name \"*.tmp\" -delete' '0,10,20,30,40,50 9-17 * * mon-fri /usr/local/bin/{often}' '30 4 1 * * /usr/local/bin/{monthly}' | sudo crontab -u {user} -"
+      ]
+    },
+    {
+      "name": "with a remark",
+      "run": [
+        "(sudo crontab -u {user} -l; echo '# {often}: /usr/local/bin/{often} in working hours'; echo '*/10 9-17 * * 1-5 /usr/local/bin/{often}'; echo '30 4 1 * * /usr/local/bin/{monthly}') | sudo crontab -u {user} -"
       ]
     }
   ]

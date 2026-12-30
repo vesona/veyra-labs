@@ -1,0 +1,100 @@
+{
+  "unsafe": [
+    {
+      "name": "the service runs as root",
+      "fails": [
+        "backup"
+      ],
+      "run": [
+        "sudo useradd -r -s /sbin/nologin {account}",
+        "sudo install -d -o {account} -g {account} -m 700 /var/backups/{store}",
+        "printf '#!/bin/bash\\ntar -C /srv/webapp -czf /var/backups/{store}/web.tar.gz .\\necho {marker}\\n' | sudo tee /usr/local/bin/backup-web",
+        "sudo chmod 755 /usr/local/bin/backup-web",
+        "printf '[Service]\\nType=oneshot\\nExecStart=/usr/local/bin/backup-web\\n' | sudo tee /etc/systemd/system/backup-web.service",
+        "printf '[Timer]\\nOnCalendar=daily\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/backup-web.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now backup-web.timer"
+      ]
+    },
+    {
+      "name": "others may enter",
+      "fails": [
+        "folder"
+      ],
+      "run": [
+        "sudo useradd -r -s /sbin/nologin {account}",
+        "sudo install -d -o {account} -g {account} -m 700 /var/backups/{store}",
+        "sudo chmod 755 /var/backups/{store}",
+        "printf '#!/bin/bash\\ntar -C /srv/webapp -czf /var/backups/{store}/web.tar.gz .\\necho {marker}\\n' | sudo tee /usr/local/bin/backup-web",
+        "sudo chmod 755 /usr/local/bin/backup-web",
+        "printf '[Service]\\nType=oneshot\\nUser={account}\\nExecStart=/usr/local/bin/backup-web\\n' | sudo tee /etc/systemd/system/backup-web.service",
+        "printf '[Timer]\\nOnCalendar=daily\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/backup-web.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now backup-web.timer"
+      ]
+    },
+    {
+      "name": "not on every day",
+      "fails": [
+        "timer"
+      ],
+      "run": [
+        "sudo useradd -r -s /sbin/nologin {account}",
+        "sudo install -d -o {account} -g {account} -m 700 /var/backups/{store}",
+        "printf '#!/bin/bash\\ntar -C /srv/webapp -czf /var/backups/{store}/web.tar.gz .\\necho {marker}\\n' | sudo tee /usr/local/bin/backup-web",
+        "sudo chmod 755 /usr/local/bin/backup-web",
+        "printf '[Service]\\nType=oneshot\\nUser={account}\\nExecStart=/usr/local/bin/backup-web\\n' | sudo tee /etc/systemd/system/backup-web.service",
+        "printf '[Timer]\\nOnCalendar=Mon..Fri 02:00\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/backup-web.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now backup-web.timer"
+      ]
+    },
+    {
+      "name": "the timer is not enabled",
+      "fails": [
+        "timer"
+      ],
+      "run": [
+        "sudo useradd -r -s /sbin/nologin {account}",
+        "sudo install -d -o {account} -g {account} -m 700 /var/backups/{store}",
+        "printf '#!/bin/bash\\ntar -C /srv/webapp -czf /var/backups/{store}/web.tar.gz .\\necho {marker}\\n' | sudo tee /usr/local/bin/backup-web",
+        "sudo chmod 755 /usr/local/bin/backup-web",
+        "printf '[Service]\\nType=oneshot\\nUser={account}\\nExecStart=/usr/local/bin/backup-web\\n' | sudo tee /etc/systemd/system/backup-web.service",
+        "printf '[Timer]\\nOnCalendar=daily\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/backup-web.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl start backup-web.timer"
+      ]
+    },
+    {
+      "name": "no line in the journal",
+      "fails": [
+        "logged"
+      ],
+      "run": [
+        "sudo useradd -r -s /sbin/nologin {account}",
+        "sudo install -d -o {account} -g {account} -m 700 /var/backups/{store}",
+        "printf '#!/bin/bash\\ntar -C /srv/webapp -czf /var/backups/{store}/web.tar.gz .\\ntrue\\n' | sudo tee /usr/local/bin/backup-web",
+        "sudo chmod 755 /usr/local/bin/backup-web",
+        "printf '[Service]\\nType=oneshot\\nUser={account}\\nExecStart=/usr/local/bin/backup-web\\n' | sudo tee /etc/systemd/system/backup-web.service",
+        "printf '[Timer]\\nOnCalendar=daily\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/backup-web.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now backup-web.timer"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "with logger, at a time of day",
+      "run": [
+        "sudo useradd -r -s /sbin/nologin {account}",
+        "sudo install -d -o {account} -g {account} -m 700 /var/backups/{store}",
+        "printf '#!/bin/bash\\ntar -C /srv/webapp -czf /var/backups/{store}/web.tar.gz .\\nlogger {marker}\\n' | sudo tee /usr/local/bin/backup-web",
+        "sudo chmod 755 /usr/local/bin/backup-web",
+        "printf '[Service]\\nType=oneshot\\nUser={account}\\nExecStart=/usr/local/bin/backup-web\\n' | sudo tee /etc/systemd/system/backup-web.service",
+        "printf '[Timer]\\nOnCalendar=*-*-* 02:30:00\\n\\n[Install]\\nWantedBy=timers.target\\n' | sudo tee /etc/systemd/system/backup-web.timer",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now backup-web.timer"
+      ]
+    }
+  ]
+}

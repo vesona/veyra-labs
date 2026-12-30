@@ -70,14 +70,13 @@
       }
     },
     {
-      "id": "student",
-      "type": "rhcsa_system_may",
+      "id": "others",
+      "type": "rhcsa_system_only_may",
       "label": "Other accounts may not use crontab either",
       "ifNotMet": "A deny list only refuses the names in it. `man crontab` describes the file that refuses everyone who is not named.",
       "args": {
-        "user": "student",
-        "tool": "cron",
-        "allowed": "no"
+        "user": "{user}",
+        "tool": "cron"
       }
     },
     {
@@ -114,7 +113,7 @@
     "Two files decide who may schedule jobs this way. The manual says which one wins.",
     "When `/etc/cron.allow` exists, only the users listed in it may use `crontab`, and `cron.deny` is not read.",
     "Write {user} into `/etc/cron.allow`. Then add a line for {at} to {user}'s `crontab`.",
-    "echo {user} | sudo tee /etc/cron.allow && echo '{m} {h} * * * /usr/local/bin/{name}' | sudo crontab -u {user} -"
+    "echo {user} | sudo tee /etc/cron.allow && (sudo crontab -u {user} -l 2>/dev/null; echo '{m} {h} * * * /usr/local/bin/{name}') | sudo crontab -u {user} -"
   ],
   "rootCause": "Every account could use `crontab`, because the deny list was empty and there was no allow list.",
   "takeaways": [
@@ -130,6 +129,6 @@
   ],
   "solution": [
     "echo {user} | sudo tee /etc/cron.allow",
-    "echo '{m} {h} * * * /usr/local/bin/{name}' | sudo crontab -u {user} -"
+    "(sudo crontab -u {user} -l 2>/dev/null; echo '{m} {h} * * * /usr/local/bin/{name}') | sudo crontab -u {user} -"
   ]
 }

@@ -16,7 +16,7 @@
     "at",
     "scheduling"
   ],
-  "ticket": "The script /usr/local/bin/{name} has to run one time only, at {time}, as root. Schedule it. The service that runs one-time jobs is switched off. Start it, and make it start at every boot.",
+  "ticket": "The script /usr/local/bin/{name} has to run one time only, as root, the next time it is {time}. Schedule it. The service that runs one-time jobs is switched off. Start it, and make it start at every boot.",
   "variables": {
     "name": [
       "month-close",
@@ -51,6 +51,7 @@
       "args": {
         "user": "root",
         "time": "{time}",
+        "within": "day",
         "path": "/usr/local/bin/{name}"
       },
       "ifNotMet": "`sudo atq` lists each job with its time and owner, and `sudo at -c` with the job number shows its commands. `systemctl is-enabled atd` and is-active atd show whether the job service runs now and after a restart."

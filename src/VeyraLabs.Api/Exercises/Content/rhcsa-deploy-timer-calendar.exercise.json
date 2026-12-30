@@ -65,7 +65,7 @@
   "takeaways": [
     "Enable the timer, not the service. The service only runs when the timer starts it.",
     "The timer needs `WantedBy=timers.target` in its [Install] section, or enable has nothing to do.",
-    "Prove it: how do you know when it runs next? `systemctl list-timers`, and `systemd-analyze calendar 'Mon..Fri <time>'` for the days."
+    "Prove it: how do you know when it runs next? `systemctl list-timers`, and `systemd-analyze calendar --iterations=5 'Mon..Fri <time>'` for the days."
   ],
   "cause": "No timer existed for the job",
   "causeOthers": [

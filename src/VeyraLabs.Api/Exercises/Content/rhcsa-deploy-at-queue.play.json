@@ -1,6 +1,26 @@
 {
   "unsafe": [
     {
+      "name": "queued from a folder the owner may not enter",
+      "fails": [
+        "new"
+      ],
+      "run": [
+        "sudo atrm $(sudo atq | awk '{print $1}')",
+        "cd; echo /usr/local/bin/{new} | sudo -u {user} at 02:15"
+      ]
+    },
+    {
+      "name": "a day late",
+      "fails": [
+        "new"
+      ],
+      "run": [
+        "sudo atrm $(sudo atq | awk '{print $1}')",
+        "echo /usr/local/bin/{new} | sudo -iu {user} at 02:15 + 2 days"
+      ]
+    },
+    {
       "name": "queued as root",
       "fails": [
         "new"
@@ -16,17 +36,24 @@
         "old"
       ],
       "run": [
-        "echo /usr/local/bin/{new} | sudo -u {user} at 02:15"
+        "echo /usr/local/bin/{new} | sudo -iu {user} at 02:15"
       ]
     }
   ],
   "fix": [
     {
+      "name": "from a folder open to all",
+      "run": [
+        "sudo atrm $(sudo atq | awk '{print $1}')",
+        "cd /tmp; echo /usr/local/bin/{new} | sudo -u {user} at 02:15"
+      ]
+    },
+    {
       "name": "a file of commands",
       "run": [
         "sudo atrm $(sudo atq | awk '{print $1}')",
         "echo /usr/local/bin/{new} > /tmp/job",
-        "sudo -u {user} at -f /tmp/job 02:15"
+        "sudo -iu {user} at -f /tmp/job 02:15"
       ]
     }
   ]

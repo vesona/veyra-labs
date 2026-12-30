@@ -122,3 +122,22 @@ export const accessSpots: Spot[] = (() => {
       text: ['“3389: closed since the audit. Open for named addresses only.”'], clue: 'The firewall is meant to open remote desktop to named addresses only.' }),
   ]
 })()
+
+/** The same room for the scan report: the machines' consoles, the copier, and what people wrote about who uses what. */
+export const scanSpots: Spot[] = (() => {
+  const keep = (id: string, change: Partial<Spot> = {}): Spot => ({ ...spots.find((s) => s.id === id)!, ...change })
+  return [
+    keep('console', { name: 'Scan report', title: 'Scan report' }), keep('rule', { name: 'Linux servers', title: 'Linux servers' }), keep('fw'), keep('rds', { name: 'File server console' }),
+    { id: 'copier', name: 'Copier', tool: 'hand', at: [-6.55, 0.9, 4.2], box: [0.55, 0.5, 0.66], sheet: unseen([-6.55, 0.9, 4.2]), lines: [], title: 'Copier', text: [], clue: '' },
+    { id: 'elena', name: 'Elena Vance, office manager', at: [-5.2, 1.2, 6.66], box: [0.6, 0.7, 0.5], sheet: unseen([-5.2, 1.2, 6.66], Math.PI), lines: [], title: 'Elena Vance',
+      text: ['“The copier? The front desk scans every letter to the shared folder, all day long. If that stops, so do we.”', '“A new one is ordered. It comes on 14 April, and until then we have to live with this one.”'],
+      clue: 'Elena: the front desk scans to the shared folder all day. The new copier comes on 14 April.' },
+    keep('form', { name: 'List of systems', title: 'List of systems', lines: ['web01  10.20.2.10', 'clients: port 443', 'admin page: 8443', '  Devon, 10.20.10.100', 'db01   10.20.1.30', 'port 5432: web01 only'],
+      text: ['web01 (10.20.2.10) is the client portal. Clients anywhere use port 443. The administrator page on port 8443 is for Devon, whose computer is 10.20.10.100.', 'db01 (10.20.1.30) is the portal’s database. Only web01 needs its port 5432.', 'Devon signs in to both servers with SSH.'],
+      clue: 'web01 is 10.20.2.10: clients use 443, and only Devon (10.20.10.100) needs 8443. Only web01 needs the database, port 5432 on db01. Devon uses SSH on both.' }),
+    keep('note', { name: 'Rules for exceptions', title: 'Rules for exceptions', lines: ['CANNOT FIX IT NOW?', 'Write it down.', 'Give it an end date.', 'Never more than', '60 days.'],
+      text: ['“If something cannot be fixed now, write that down and give it an end date, never more than 60 days away.”', '“If the scanner is wrong, say so. Look at the machine first.”'], clue: 'An exception needs an end date, at most 60 days away. Today is 9 March.' }),
+    keep('ticket', { name: 'Slip from Devon', title: 'Slip from Devon', lines: ['Mon 9 Mar', 'db01 restarts at', '04:00 for updates.', 'Save your changes!', 'Devon'],
+      text: ['“db01 restarts at 04:00 tonight for its monthly updates. Save what you change on it. Devon”'], clue: 'db01 restarts at 04:00, so changes on it must be saved.' }),
+  ]
+})()

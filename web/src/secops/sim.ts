@@ -184,6 +184,9 @@ function one(at: Console, line: string, site: Site): Result {
   const to = (next: Site, out: string[] = []) => ({ out, site: next })
   const unknown = () => same(windows.includes(at) ? unknownCommand([words[0]], 'help') : [`'${said}' is not recognized here. Type help.`])
   if (!said) return same([])
+  // The firewall's help names a port and a server this site really has.
+  if ((low === 'help' || low === '?') && at === 'fw' && !site.devices.rds)
+    return same(consoles.fw.help.filter((h) => !h.includes('STO-RDS01')).map((h) => h.replaceAll('3389', String(site.firewall.forwards.at(-1)?.port ?? 3389))))
   if (low === 'help' || low === '?') return same(consoles[at].help)
 
   if (at === 'fw') {

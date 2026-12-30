@@ -4,11 +4,11 @@ import { dev } from '../lib/dev'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { cases, evidenceOf, fromTicket, place } from '../cases/problems'
-import { accountAsks, clinicTime, jobs, load, saved, stale, titles, verdict } from '../cases/clinicSite'
+import { asks, clinicTime, jobs, load, saved, stale, titles, verdict, type JobId } from '../cases/clinicSite'
 import { createCaseScene, type Aimed } from '../cases/scene'
-import { cannotSaveTalk } from '../cases/talk/cannotSave'
+import { cannotSaveTalk, type CaseWorld } from '../cases/talk/cannotSave'
 import { useDeskPeople } from '../cases/desktop/people'
-import { accountTalk, reports, starterTalk } from '../cases/talk/others'
+import { accountTalk, backupTalk, networkTalk, reports, starterTalk } from '../cases/talk/others'
 import { moments } from '../cases/talk/moments'
 import { Talk } from '../places/TalkPanel'
 import { Ending, ShiftReport } from '../places/Ending'
@@ -19,11 +19,11 @@ import { done as stepsBetween } from '../cases/powershell'
 import { beats, canSignIn, LAST, leftOpen, screenNow, slow, waiting } from '../cases/later'
 import { forgetHints } from '../places/hintsAsked'
 import { Notice, Phone, type Message } from '../places/Phone'
-import type { PeopleState } from '../places/talk'
+import type { Character, PeopleState } from '../places/talk'
 import { PhoneButton } from '../places/PhoneShell'
 import { SoundControls } from '../places/SoundLevels'
 import type { Case, Evidence } from '../cases/types'
-import type { Site } from '../site/model'
+import { addressFault, type Site } from '../site/model'
 import { Button, Loading, Page, NoRoom } from '../components/ui'
 import { useApi, type Exercise } from '../lib/api'
 import { usePrefs } from '../lib/prefs'
@@ -49,6 +49,8 @@ export default function CasePage() {
   const exercise = data.find((e) => e.id === id && (e.id.startsWith('win-')))
   return exercise ? <Room key={id} story={fromTicket(exercise)} /> : <Page title="No such case">There is no case by that name.</Page>
 }
+
+const talks: Record<JobId, Record<string, Character<CaseWorld>>> = { share: cannotSaveTalk, account: accountTalk, starter: starterTalk, network: networkTalk, backup: backupTalk }
 
 const stored = (key: string): Evidence['id'][] => { try { return JSON.parse(localStorage.getItem(key) ?? '[]') as Evidence['id'][] } catch { return [] } }
 
@@ -85,7 +87,7 @@ function Room({ story }: { story: Case }) {
   // What the people remember, kept with the case.
   const [people, setPeople] = useState<PeopleState>(() => { try { return JSON.parse(localStorage.getItem(`${key}.people`) ?? '{}') as PeopleState } catch { return {} } })
   useEffect(() => { localStorage.setItem(`${key}.people`, JSON.stringify(people)) }, [people, key])
-  const characters = job === 'account' ? accountTalk : job === 'starter' ? starterTalk : cannotSaveTalk
+  const characters = talks[job ?? 'share']
   const { set } = usePrefs()
   const navigate = useNavigate()
 
@@ -147,7 +149,7 @@ function Room({ story }: { story: Case }) {
     return () => window.clearTimeout(due)
   }, [site, tested, sheetOpen, story])
   // At the server's desktop people write there instead of getting up to go and try.
-  useDeskPeople({ on: job === 'account' && sheetOpen?.id === 'console', site, found, report: reports[story.exercise?.id ?? story.id ?? ''], reported, people, setPeople, setMessages })
+  useDeskPeople({ on: !!job && !!asks[job] && sheetOpen?.id === 'console', job, characters, site, found, report: reports[story.exercise?.id ?? story.id ?? ''], reported, people, setPeople, setMessages })
   // The server and the user's computer are used full size; everything else is a sheet to read.
   const sheet = 'absolute top-1/2 left-1/2 flex max-h-[85%] w-[min(36rem,92%)] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto border border-line bg-surface p-5'
   const computer = !!job && (sheetOpen?.id === 'console' || sheetOpen?.id === 'screen')
@@ -229,7 +231,7 @@ function Room({ story }: { story: Case }) {
       grace: job === 'starter' ? (done || (site.devices.grace.vlan && Object.keys(site.accounts).length > 3) ? 'laptop' : 'chair') : undefined,
     })
     // The server's monitor says so while one of its services is down.
-    scene.current?.write('console', Object.values(site.devices.server.services ?? {}).some((s) => s.state !== 'running') ? ['Server Manager', '1 service', 'stopped'] : undefined)
+    scene.current?.write('console', addressFault(site, 'server') ? ['Server Manager', 'Off the', 'network'] : Object.values(site.devices.server.services ?? {}).some((s) => s.state !== 'running') ? ['Server Manager', '1 service', 'stopped'] : undefined)
     scene.current?.write('screen', seeing && seeing.wrong === wrong ? seeing.screen : screenNow(job, site))
   }, [job, site, done, clock.all, seeing, wrong])
   useEffect(() => {
@@ -242,6 +244,7 @@ function Room({ story }: { story: Case }) {
     const how = job && site ? verdict(job, site) : undefined
     if (how === 'unsafe') return `It works, but it is not safe yet. Check your fix on the phone${keyAfter('p')} to see why.`
     if (log.steps?.length) return `Not done yet. Try it from the laptop in the consulting room, or check your fix on the phone${keyAfter('p')} to see what is missing.`
+    if (job === 'backup') return `Read the notes, then set up the disk and the nightly copy at the server. Check your work on the phone${keyAfter('p')}.`
     if (job === 'starter') return 'Read the form at the front desk, make the account at the server, then set up the laptop.'
     if (!story.questions.length) return `Find the fault, fix it, then check your work on the phone${keyAfter('p')}.`
     if (found.length < story.enough && !solved) return 'Find out what is wrong. Read the notes, screens and printouts in the rooms, and talk to people.'
@@ -360,8 +363,7 @@ function Room({ story }: { story: Case }) {
           setMessages([]); setSeen(0); setPeople({}); setSaid(''); setSeeing(undefined); setClock({ all: 0, open: 0, wrong: undefined })
           reported.current = ''; noticed.current.clear(); finished.current = false; setTries((n) => n + 1)
         }
-        // The first job whose server has a whole desktop.
-        if (serving && job === 'account') return <Suspense><ServerDesktop covered={(yes) => scene.current?.cover(yes)} sound={<SoundControls change={(next) => scene.current?.sound(next)} />} job={job} messages={messages} brief={story.brief} asks={accountAsks}
+        if (serving && asks[job]) return <Suspense><ServerDesktop covered={(yes) => scene.current?.cover(yes)} sound={<SoundControls change={(next) => scene.current?.sound(next)} />} job={job} messages={messages} brief={story.brief} asks={asks[job]!}
           tried={tried} restart={restart} site={site} change={change(false)} typed={change(true)} terminal={terminal} show={setTerminal} close={() => setOpen(undefined)} /></Suspense>
         // The shell comes first, so that on opening it is at the top, with its command line in view.
         const programs: Program[] = [

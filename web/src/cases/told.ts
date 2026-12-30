@@ -14,6 +14,8 @@ export const bothWays = (log: Log) => (log.steps ?? []).map((s) => s.typed ? `${
 export const otherWays: Record<JobId, string[]> = {
   share: ['Take Project Team off the share and add it again with Change.', 'Full control for Project Team also saves, but lets the team change permissions, which they do not need.'],
   account: ['The three repairs work in any order, in the windows or in PowerShell.'],
+  network: ['The server can get its address by DHCP, where the router keeps .10 for it, or have 192.168.10.10 set by hand.', 'The blocking rule can be turned off or deleted. A rule that allows does not help while one that blocks is on.'],
+  backup: ['One task for each folder, or one task with both copies in it.', 'robocopy copies only what changed. Copy-Item with -Recurse and -Force copies everything again.', 'A copy in the same server helps when a file is lost, not when the server is stolen or burns. Keep another one somewhere else.'],
   starter: ['Any strong temporary password works, typed or picked.', 'The account can be made before or after the laptop is set up.'],
 }
 

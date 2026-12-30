@@ -12,6 +12,8 @@ export type Scenario = {
   /** The place as this job finds it: its usual site with the starting changes made. */
   site: () => Site
   tasks: Task[]
+  /** For the report of a job that fell short: how it works, for the checks that failed. Without it the place's own are used. */
+  lessons?: (failed: string[]) => string[]
   /** What happens after the player is done, as events added to the site. */
   night?: (site: Site) => Site
 }

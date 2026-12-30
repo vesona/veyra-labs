@@ -16,7 +16,7 @@ import { createHands } from '../../places/hands'
 import type { Deed } from '../../places/sound'
 import { inHand, upsItems } from './upsItems'
 import { cast, createPerson, type Pose } from '../../places/people'
-import { interfaceTable } from './cli'
+import { interfaceTable, nameOf } from './cli'
 import { inPort, linked, looped, storm, portUp, reaches, vlanOf, type Site } from '../../site/model'
 import { bench, devices, isBench, type DeviceId, type Wired } from './site'
 import { read, readable, type ReadId } from './story'
@@ -488,7 +488,7 @@ export function build(scene: THREE.Scene, body: { camera: THREE.Camera; play: (d
   // The console laptop's screen.
   const laptop = screenPicture(() => ({
     system: 'linux', name: 'Switch console', tiles: ['#6ea2f5', '#252b3a'],
-    panes: [{ title: 'sw-bay', at: [2, 0, 96, 100], terminal: true, tabs: ['console', '~'], lines: [['sw-bay# show interfaces status', 'said'], ...(net ? interfaceTable(net).slice(1) : [])] }],
+    panes: [{ title: 'sw-bay', at: [2, 0, 96, 100], terminal: true, tabs: ['console', '~'], lines: [[`${net ? nameOf(net) : 'sw-bay'}# show interfaces status`, 'said'], ...(net ? interfaceTable(net).slice(1) : [])] }],
   }), 1024, 660)
   place(0.62, 0.4, screenMaterial(laptop.texture, 1), [2.6, 1.18, -4.607])
 

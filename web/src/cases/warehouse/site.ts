@@ -2,9 +2,11 @@
 import { packingBench } from '../../site/scenarios/warehouse-bench'
 import { outage } from '../../site/scenarios/warehouse-outage'
 import { powerCut } from '../../site/scenarios/warehouse-power'
+import { rulesBack } from '../../site/scenarios/warehouse-router'
+import { newSwitch } from '../../site/scenarios/warehouse-switch'
 import type { Device, Site } from '../../site/model'
 
-export const JOBS = { outage, bench: packingBench, power: powerCut }
+export const JOBS = { outage, bench: packingBench, power: powerCut, switch: newSwitch, router: rulesBack }
 export type Job = keyof typeof JOBS
 export type DeviceId = 'server' | 'office' | 'scanners' | 'printer' | 'guest' | 'camera' | 'router' | 'bprinter' | 'bscan' | 'bcam'
 /** Every device the building has room for; the second job's are only on the site while it is being done. */

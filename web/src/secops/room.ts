@@ -223,7 +223,8 @@ function lived(kit: Kit, scene: THREE.Scene) {
   loose.paper(stage, 'sticky note on the left console', 0xf2df7a, 0.07, 0.07, { on: 'left console', at: [0.85, -0.3], yaw: -0.45 })
 }
 
-export function makeRoom(bay: boolean) {
+/** `paintedWall` is for a job that shows something of its own on the video wall. Its desks and labels are then the scan's. */
+export function makeRoom(bay: boolean, paintedWall?: (g: CanvasRenderingContext2D, w: number, h: number) => void) {
   let pinned: Pinned[] = []
   let trouble: Trouble = calm
   /** The screens on the floor, in the order they go dark. */
@@ -312,6 +313,7 @@ export function makeRoom(bay: boolean) {
     g.fillRect(0, 0, w, h)
     g.textBaseline = 'middle'
     if (bay) return portMap(g, w)
+    if (paintedWall) return paintedWall(g, w, h)
     drawWall(g, w, h, site, quiet, pinned, trouble)
   })
 
@@ -503,9 +505,9 @@ export function makeRoom(bay: boolean) {
       const screens: [number, number][] = x < 0 ? [[0.3, -0.22], [-0.48, -0.16]] : [[0, -0.22], [-0.75, -0.16]]
       wire(leads, kit.at(x, 0, -2.2), { screens, top: 0.77, back: -0.43, tower: [Math.sign(x) * 0.82, -0.1] })
     }
-    floor.push(monitor(kit, scene, 1.3, -2.42, 0, desks.log.texture))
+    floor.push(monitor(kit, scene, 1.3, -2.42, 0, paintedWall ? deskPicture('Scan report', ['8 findings', '4 machines', '', 'Press E to work through it']).texture : desks.log.texture))
     floor.push(monitor(kit, scene, 0.55, -2.36, 0.25, desks.queue.texture))
-    floor.push(monitor(kit, scene, -1.0, -2.42, 0, deskPicture('Detection rules', ['> new rule', 'watch: ?', 'alert at: ?', '', 'Press E to write one'], [{ title: 'How rules work', at: [58, 4, 40, 70], doc: 9 }]).texture))
+    floor.push(monitor(kit, scene, -1.0, -2.42, 0, paintedWall ? deskPicture('Linux servers', [['[root@web01 ~]# _', 'said'], ['[root@db01 ~]# _', 'said'], '', 'Press E to type']).texture : deskPicture('Detection rules', ['> new rule', 'watch: ?', 'alert at: ?', '', 'Press E to write one'], [{ title: 'How rules work', at: [58, 4, 40, 70], doc: 9 }]).texture))
     floor.push(monitor(kit, scene, -1.78, -2.36, 0.25, bay ? deskPicture('Camera recordings', ['> Bay camera', '> Closet door camera', '', 'Press E to watch'], [{ title: 'Shift notes', at: [60, 4, 38, 60], doc: 23 }]).texture
       : screenPicture(() => ({ system: 'windows', name: 'Machines', tiles: SERVER, panes: [
         { title: 'Machines', at: [2, 4, 60, 90], terminal: true, charts: ['Processors', 'Memory', 'Disks'] },
@@ -583,7 +585,7 @@ export function makeRoom(bay: boolean) {
     kit.box(3.35, 2.9, 1.7, 0.03, 0.2, 0.03, steel, { surface: 'metal' })
     securityCamera(scene, 3.35, 2.75, 1.7, -Math.PI / 2 - 0.5).set(true)
     card(scene, bay ? 'sw-bay' : 'fw-edge-01', 0.45, 6.035, 1.62, -2.0, -Math.PI / 2)
-    card(scene, bay ? 'STOCK' : 'STO-RDS01', 0.45, 6.035, 1.62, -0.6, -Math.PI / 2)
+    card(scene, bay ? 'STOCK' : paintedWall ? 'STO-FS01' : 'STO-RDS01', 0.45, 6.035, 1.62, -0.6, -Math.PI / 2)
     card(scene, 'STO-DC01', 0.45, 6.035, 1.62, -3.4, -Math.PI / 2)
     // The bench with the laptop on the firewall's console cable, and a cart with the server's.
     desk(kit, 4.6, -3.85, 0, 1.2, [scene, 'bench'])
@@ -596,7 +598,8 @@ export function makeRoom(bay: boolean) {
     kit.box(4.75, 0.86, -0.8, 0.5, 0.03, 0.6, steel, { surface: 'metal' })
     own('cart laptop', () => {
       const cart = laptop(kit.at(4.75, 0.89, -0.8, -Math.PI / 2))!
-      panel(scene, cart.w, cart.h, screenMaterial(bay ? screenPicture(() => ({ system: 'windows', name: 'Stock server', tiles: SERVER, panes: [{ title: 'Live log', at: [64, 6, 34, 72], doc: 6 }, { title: 'Stock server', at: [2, 14, 76, 82], terminal: true, size: 44, lines: [['PS STOCK> _', 'said'], '', ['Press E', 'dim']] }] })).texture : serverScreen.texture, 1), cart.at, -Math.PI / 2, -0.2)
+      panel(scene, cart.w, cart.h, screenMaterial(bay ? screenPicture(() => ({ system: 'windows', name: 'Stock server', tiles: SERVER, panes: [{ title: 'Live log', at: [64, 6, 34, 72], doc: 6 }, { title: 'Stock server', at: [2, 14, 76, 82], terminal: true, size: 44, lines: [['PS STOCK> _', 'said'], '', ['Press E', 'dim']] }] })).texture
+        : paintedWall ? deskPicture('STO-FS01', [['PS STO-FS01> _', 'said'], '', 'Press E to type']).texture : serverScreen.texture, 1), cart.at, -Math.PI / 2, -0.2)
     })
     networkSwitch(kit.at(6.0, 1.82, -2.0, -Math.PI / 2))
     // Two patch leads from the switch, each led down a post of the rack: to the firewall, and to the server beside it.
@@ -786,6 +789,8 @@ export function makeRoom(bay: boolean) {
     /** When the job began: what happened before is for the player to find, not for the wall to tell. */
     setQuiet: (before: number) => { quiet = before; video.paint(); desks.log.paint(); desks.queue.paint() },
     setLive: (next: Live) => { live = next; monitorNow.paint() },
+    /** Draws the wall again, for a job that has its own. */
+    repaint: () => video.paint(),
     /** How bad things are: the wall, the server's screen, the desk screens and the manager all show it. */
     setTrouble: (next: Trouble) => {
       trouble = next

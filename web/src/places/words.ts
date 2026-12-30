@@ -28,6 +28,8 @@ const WORDS: [term: string, found: RegExp, means: string][] = [
   ['Group', /\bgroup\b/i, 'A named set of accounts that get the same permissions.'],
   ['Breaker', /breaker|B4\b/i, 'A switch in the power board that turns itself off when too much current flows.'],
   ['Feed A and feed B', /feed [AB]\b/i, 'Two separate power supplies to a server, so one can fail.'],
+  ['SMB', /\bSMB\b/, 'How Windows computers share folders and printers over a network. Version 1 is old and unsafe.'],
+  ['Exception', /exception/i, 'A written note that something is not fixed yet, why, and until when.'],
   ['Mirror', /mirror/i, 'Two drives holding the same files, so one can die without losing them.'],
   ['SMART readings', /smart/i, 'A drive’s own report of its health.'],
 ]

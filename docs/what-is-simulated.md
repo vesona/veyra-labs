@@ -48,7 +48,7 @@ Paths are under `web/src` unless the row says Veyra.
 | Thing | Who | Code | How real |
 | --- | --- | --- | --- |
 | A site: cables, switch and VLANs, DHCP, DNS, reachability, firewall, accounts, shares, printers, event log | Veyra Labs, browser | `site/model.ts` | **Simplified.** Plain data and rules, no packets |
-| Switch, firewall and server consoles | Veyra Labs, browser | `cases/warehouse/cli.ts`, `secops/sim.ts` | A small set of typed commands that change the site |
+| Switch, router, firewall and server consoles | Veyra Labs, browser | `cases/warehouse/cli.ts`, `cases/warehouse/routerCli.ts`, `secops/sim.ts` | A small set of typed commands that change the site |
 | Mains, battery backup, two power feeds | Veyra Labs, browser | `site/power.ts`, `site/feed.ts` | On, off and tripped. No electrical model |
 | Drives, rebuilds, the night shift | Veyra Labs, browser | `site/hall.ts`, `site/night.ts` | Scripted clocks and states |
 | Doors, badges, cameras | Veyra Labs, browser | `site/physical.ts` | A recording is a list of movements, not video |
@@ -64,6 +64,7 @@ Which place uses what:
 | Clinic, warehouse | The browser site model, judged in the browser. The clinic then offers a similar problem on a real VM |
 | Security room: remote access, server that calls out | The browser site model and world |
 | Security room: box in the loading bay | **Both:** Veyra's logs (`the-whole-break-in`, fixed seed) plus browser doors, cameras and consoles |
+| Security room: the scan report | Two Linux servers, a file server and a copier in the page (`secops/linuxHost.ts`, `secops/scan.ts`). The shell knows firewalld, services and packages as far as the findings need them. A finding is worked out from the machines each time a scan runs |
 | Tidewater Colocation | Ticket jobs use Veyra's simulated Ubuntu. The drive and night shift jobs are browser only |
 | Wren House Lower Ground | Ticket jobs on a real Rocky VM. The firewall one can also use Veyra's simulator |
 | Network operations (a page, not a 3D place) | The browser site model for two sites, with a main and a backup provider line each: up or down, how much is lost and how full. Traffic is one figure a device; there are no packets or routing. The map draws links only. A change night changes one switch, and its copy of the configuration holds no leads. The incidents are separate and simpler: each is a set of facts that actions change, with fixed replies. There is no network behind them, and how long a computer keeps a failed lookup is simplified |

@@ -27,7 +27,9 @@ export async function studio({ port, data }) {
     await sleep(250)
   }
   const { chromium } = createRequire(join(web, 'package.json'))('@playwright/test')
-  const args = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']
+  // A Linux machine in the cloud has no graphics card, so there the browser draws in software.
+  const args = process.platform === 'linux' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+    : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']
   const browser = await chromium.launch({ channel: 'msedge', args }).catch(() => chromium.launch({ args }))
   return {
     url, browser,
@@ -35,7 +37,10 @@ export async function studio({ port, data }) {
     async page(errors, full = false) {
       const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
       // Drawn as little as possible unless a picture is being taken (web/src/places/thrifty.ts).
-      await context.addInitScript((spare) => { if (localStorage.getItem('veyralabs.thrifty') === null) localStorage.setItem('veyralabs.thrifty', spare) }, full ? '0' : '1')
+      await context.addInitScript((spare) => { if (localStorage.getItem('veyralabs.thrifty') === null) localStorage.setItem('veyralabs.thrifty', spare)
+        // Drawing in software is slow but right, so the notice about it is passed over.
+        localStorage.setItem('veyralabs.places.anyway', '1')
+      }, full ? '0' : '1')
       const page = await context.newPage()
       page.on('pageerror', (e) => errors.push(e.message))
       page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 300)))

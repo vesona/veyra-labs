@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 import { post, type Attempt, guessFirst } from '../lib/api'
 import { remember } from '../lib/openedFrom'
 import { Words } from '../places/Help'
+import ProjectBrief from './ProjectBrief'
 
 export function JobHelp({ attempt, server, working, broke, changed }: {
   attempt: Attempt
@@ -39,10 +40,11 @@ export function JobHelp({ attempt, server, working, broke, changed }: {
       <p role="status" className="border-l-3 border-current pl-2">
         {broke?.length ? <><strong>The fault is fixed, but something else is wrong now.</strong> This should be true and is not: “{broke.join('”, “')}”. Put it right before you have it marked.</>
           : !active ? <><strong>Marked.</strong> The report says how it went.</>
-          : working ? <><strong>It works now.</strong> Next: say what was wrong, to have it marked.</>
+          : working ? <><strong>It works now.</strong> Next: {attempt.project ? 'have it marked.' : 'say what was wrong, to have it marked.'}</>
           : <><strong>Next:</strong> look before you change anything. Read the ticket, then use the terminal to check the thing it names. If you do not know where to start, take the first hint.</>}
       </p>
-      <Link className="font-semibold underline" to={`/attempts/${attempt.id}`}>{attempt.status === 'completed' ? 'See how it was marked' : 'Explain the cause and get it marked'}</Link>
+      <Link className="font-semibold underline" to={`/attempts/${attempt.id}`}>{attempt.status === 'completed' ? 'See how it was marked' : attempt.project ? 'Finish and get it marked' : 'Explain the cause and get it marked'}</Link>
+      {attempt.project && <ProjectBrief attempt={attempt} checkable={active} readOnly />}
       {attempt.hints.length > 0 && <ol aria-label="Hints" className="flex list-decimal flex-col gap-1 pl-5">{attempt.hints.map((h) => <li key={h.level}>{h.text}</li>)}</ol>}
       {active && left > 0 && (
         <>

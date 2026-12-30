@@ -125,7 +125,65 @@ const newStarter: Case = {
   questions: [],
 }
 
-export const cases: Record<string, Case> = { 'win-share-cannot-save': cannotSave, 'win-account-blocked': cannotSignIn, 'new-starter': newStarter }
+const nobodyFindsIt: Case = {
+  id: 'clinic-network',
+  machine: 'network',
+  title: 'The server nobody can find',
+  hints: [
+    'Work from the cable up. Is the server on the clinic’s network at all? Compare its address with the one on Ana’s laptop.',
+    'The change log says what was set in the workshop. The name “server” still leads to 192.168.10.10, so the server has to be there again. The router keeps that address for it.',
+    'At the server, open Network. Choose the automatic address, and empty the DNS server field too. Then open Windows Firewall: a rule that blocks beats every rule that allows.',
+    'The same in PowerShell, one line at a time: netsh interface ip set address "Ethernet" dhcp, then netsh interface ip set dns "Ethernet" dhcp, then Disable-NetFirewallRule -DisplayName "Workshop: no file sharing"',
+  ],
+  messages: [
+    { after: 20, from: 'Ana', text: 'I can get on the web. It is only the server that is gone.' },
+    { after: 90, from: 'Dr. Okafor', text: 'If somebody tells you to turn the firewall off, please do not. There are letters on that server.' },
+  ],
+  brief: 'The clinic’s Windows server came back from the workshop last night. This morning nobody can open the shared folder or the stock list, though the server is on. Find out how far a connection gets, and put back what the workshop changed. There may be more than one thing. Start with the change log and Ana’s laptop.',
+  enough: 0,
+  clues: {
+    console: { lines: ['Server Manager', 'Off the', 'network'], title: 'The server', text: ['You are signed in as the practice administrator. What you change here stays changed until you put it back.'], clue: '' },
+    note: { lines: ['SERVER IS BACK', 'but nobody can', 'find it. Ana'], title: 'Front desk note', text: ['“The server is back and it is on. Nobody can find it from a laptop. Web and printing are fine. Ana”'], clue: 'Only the server is missing. The web and the printer work, so the clinic’s own network does too.' },
+    screen: { lines: ['\\\\server\\Projects', 'The network path', 'was not found.'], title: 'Ana’s laptop', text: ['“Windows cannot access \\\\server\\Projects. The network path was not found.”', 'It is not a permission error: the laptop never got an answer.'], clue: 'The laptop gets no answer from the server at all.' },
+    log: { lines: ['CHANGE LOG: server', 'Mon 19:40 Back from the', 'workshop. New memory.', 'Used our bench network', 'there. No file sharing', 'while testing. T.'], title: 'Server change log', text: ['“Monday 19:40. Server back from the workshop. New memory, fans cleaned. It ran on our bench network there, with file sharing kept shut while I tested. Starts fine. T.”'], clue: 'In the workshop the server ran on another network, with file sharing shut.' },
+    printout: { lines: ['CLINIC NETWORK', '192.168.10.0/24', 'Router .1 (DHCP, DNS)', 'server  .10 reserved'], title: 'The clinic’s network', text: ['The clinic’s network is 192.168.10.0, mask 255.255.255.0.', 'The router is 192.168.10.1. It gives out the addresses and answers names.', 'It keeps 192.168.10.10 for the server.'], clue: 'The server belongs at 192.168.10.10. The router, 192.168.10.1, gives out addresses and answers names.' },
+    label: { lines: ['\\\\server', 'link light: on'], title: 'The file server', text: ['A small tower, on and blinking. The light beside the network cable is on.'], clue: 'The server has power and its cable has a link.' },
+    memo: { lines: ['Broken memory,', 'I bet. A.O.'], title: 'The doctor’s memo', text: ['“Bet the new memory is faulty. A.O.”', 'A guess. The server starts and runs.'], clue: 'Dr. Okafor guesses at the new memory. That is only a guess.' },
+    board: { lines: ['SERVER RULES', 'Firewall stays on.', 'Only file sharing', 'comes in.'], title: 'Rules for the server', text: ['The server’s firewall stays on.', 'Only file sharing is let in from the network.'], clue: 'The firewall stays on, and only file sharing is let in.' },
+  },
+  questions: [],
+}
+
+const noCopies: Case = {
+  id: 'clinic-backup',
+  machine: 'backup',
+  title: 'Three weeks without a copy',
+  hints: [
+    'First the disk, then the copy, then the clock. A new disk goes through four steps before it can hold a file.',
+    'At the server, Disk Management brings the disk online, initializes it, makes a volume and formats it. Then try your copy command once in PowerShell, before you give it to Task Scheduler.',
+    'robocopy C:\\Shares\\Projects D:\\Projects /E copies the folder with all it holds, and copies only what changed the next time. The stock list needs the same for C:\\Stock.',
+    'Make a daily task for each command in Task Scheduler, at 22:00 for example. Run each one once, and look at the result. In PowerShell: schtasks /create /tn Projects /tr "robocopy C:\\Shares\\Projects D:\\Projects /E" /sc daily /st 22:00',
+  ],
+  messages: [
+    { after: 20, from: 'Dr. Okafor', text: 'The auditor is having coffee. Slowly, I hope.' },
+    { after: 90, from: 'Ana', text: 'I write new letters all day. Would tonight’s copy have today’s in it?' },
+  ],
+  brief: 'The disk that held the clinic’s backups died three weeks ago, and nothing has been copied since. A new disk is in the server, straight out of the box. Get it ready, and have the Projects folder and the stock list copied to it every night without anybody’s help. Start with the note at the front desk.',
+  enough: 0,
+  clues: {
+    console: { lines: ['Server Manager', 'Disk 1: offline'], title: 'The server', text: ['You are signed in as the practice administrator. What you change here stays changed until you put it back.'], clue: '' },
+    note: { lines: ['AUDIT TODAY', 'They want to see', 'last night’s copy.', 'We have none. A.O.'], title: 'Front desk note', text: ['“The auditor wants to see last night’s copy of the letters and the stock list. We have none. Please make it so that we have one every morning. A.O.”'], clue: 'Letters and stock list need a copy every night.' },
+    screen: { lines: ['Backups', 'Last copy:', '3 weeks ago'], title: 'Dr. Okafor’s laptop', text: ['A list of backups. The newest is three weeks old, on a disk that no longer exists.'], clue: 'The last copy is three weeks old, and its disk is gone.' },
+    log: { lines: ['CHANGE LOG: server', 'Old backup disk dead.', 'Thrown out, and its', 'tasks with it.', 'New disk is in. T.'], title: 'Server change log', text: ['“The old backup disk is dead. Took it out and deleted its tasks. The new disk, 100 GB, is in the server. Not set up yet. T.”'], clue: 'The new disk is in the server and not set up. The old tasks are gone.' },
+    printout: { lines: ['WHAT WE KEEP', 'C:\\Shares\\Projects', 'C:\\Stock\\stock.csv'], title: 'What has to be kept', text: ['C:\\Shares\\Projects: letters, new ones every day.', 'C:\\Stock\\stock.csv: the stock list, changed all day.'], clue: 'To copy: C:\\Shares\\Projects and C:\\Stock\\stock.csv.' },
+    board: { lines: ['OPEN', '07:00 to 19:00', '', 'Server is free', 'at night'], title: 'Opening hours', text: ['The clinic is open from 07:00 to 19:00. Work that slows the server down is done at night.'], clue: 'The server is free from 19:00 to 07:00.' },
+    label: { lines: ['\\\\server', 'C: 61% free', '+ new 100 GB'], title: 'The file server', text: ['A small tower, on and blinking. The label reads “C: 61% free”. Under it, in pen: “new disk, 100 GB”.'], clue: 'There is a new 100 GB disk in the server.' },
+    memo: { lines: ['Copy it to the', 'desktop? A.O.'], title: 'The doctor’s memo', text: ['“Could we not just copy it to the server’s desktop? A.O.”', 'That is the same disk. What happens when it dies?'], clue: 'A copy on the same disk is lost together with the original.' },
+  },
+  questions: [],
+}
+
+export const cases: Record<string, Case> = { 'clinic-network': nobodyFindsIt, 'clinic-backup': noCopies, 'win-share-cannot-save': cannotSave, 'win-account-blocked': cannotSignIn, 'new-starter': newStarter }
 
 /**
  * A problem that has no clues of its own: its ticket is left on the desk, nothing gives the answer away, and the

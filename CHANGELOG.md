@@ -31,6 +31,8 @@
 - Five projects on working in Git with a team and on deployment pipelines, on a simulated Git server with pull requests,
   a protected branch, and a pipeline that builds and starts containers. Three lessons come before them.
 - The web browser on the server's desktop follows links and sends forms.
+- More work in the 3D places: 12 more servers at Tidewater, 8 more in the Rocky basement, a switch and a router in the
+  warehouse, a lost server and a nightly copy in the clinic, and a vulnerability scan in the security room.
 
 ## 0.6.6 (2026-12-30, pre-release)
 

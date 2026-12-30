@@ -3,7 +3,7 @@
  * works and leaves something open. All of it is read from the site, so it can never disagree with the server.
  */
 import { access, expired, reaches, type Site } from '../site/model'
-import { stockFault, verdict, type JobId } from './clinicSite'
+import { copiesOf, shareFault, stockFault, verdict, type JobId } from './clinicSite'
 import { strong } from './powershell'
 
 /** One thing somebody notices. `walk` sends them to the laptop first, and `screen` is what it then shows. */
@@ -23,6 +23,8 @@ export function leftOpen(job: JobId, site: Site): string | undefined {
     const made = site.accounts.gmbeki
     return made?.groups.includes('Administrators') ? 'admin' : strong(made?.password, 'gmbeki') ? 'kept' : 'weak'
   }
+  if (job === 'network') return 'firewall'
+  if (job === 'backup') return
   if (access(site, 'sam', 'Projects')) return 'sam'
   const share = site.shares.Projects
   return share.access.Administrators === 'full' && share.folder?.Administrators === 'full' ? 'everyone' : 'locked'
@@ -48,6 +50,11 @@ export function beats(open: string, job: JobId): Beat[] {
     { at: 40, from: 'Dr. Okafor', text: 'Why can the stock keeper change everybody’s account? Stock is Inventory Operators, nothing more.' },
     last('Take J. out of Administrators before noon, or it goes in the audit.'),
   ]
+  if (job === 'network') return [
+    { at: 12, from: 'Dr. Okafor', text: 'Ana can work again. How is the server’s firewall? The auditor will ask.' },
+    { at: 40, from: 'Sam', walk: 'sam', screen: ['Network', 'SERVER', 'more doors open', 'than last week'], text: 'This laptop finds more on the server than it did last week. Is that meant to be so?' },
+    last('Patients’ letters are on that server. Close what was not open before, and do it before noon.'),
+  ]
   if (open === 'admin') return [
     { at: 12, from: 'Ana', text: 'Grace says the laptop offered to remove the antivirus, and let them. Is that right for a nurse?' },
     { at: 40, from: 'Dr. Okafor', text: 'My new nurse can delete my account. I would rather Grace could not.' },
@@ -69,6 +76,8 @@ export function beats(open: string, job: JobId): Beat[] {
 export const slow: Record<JobId, { at: number; from: string; text: string }> = {
   share: { at: 240, from: 'Ana', text: 'The courier has gone without the referral. It goes tomorrow now, and I have to ring the patient.' },
   account: { at: 240, from: 'J. Morgan', text: 'The delivery is in the corridor and I cannot book it in. I am counting boxes on paper.' },
+  network: { at: 240, from: 'Ana', text: 'I am sending people home with a promise that I will ring them. The letters are all on the server.' },
+  backup: { at: 240, from: 'Dr. Okafor', text: 'The auditor has asked again where last night’s copy is. I talked about the weather.' },
   starter: { at: 240, from: 'Ana', text: 'Grace is taking blood pressures and writing them on the back of an envelope. We will type them in later.' },
 }
 
@@ -89,6 +98,11 @@ export function screenNow(job: JobId, site: Site): string[] | undefined {
     if (!user.enabled) return
     if (expired(site, 'jmorgan')) return ['jmorgan', 'The user’s account', 'has expired.']
     return user.groups.includes('Inventory Operators') ? ['Welcome, J. Morgan', ...(stockFault(site) ? ['Stock list:', 'not responding'] : ['Stock list: open'])] : user.groups.includes('Administrators') ? ['Welcome, J. Morgan', 'Server Manager'] : ['Welcome, J. Morgan', 'Stock list:', 'access denied']
+  }
+  if (job === 'network') return shareFault(site) ? undefined : ['\\\\server\\Projects', access(site, 'ana', 'Projects') ? 'referral.docx' : 'Access is denied.', stockFault(site) ? 'Stock list: no answer' : 'Stock list: open']
+  if (job === 'backup') {
+    const kept = [copiesOf(site, 'referral.docx').length, copiesOf(site, 'stock.csv').length]
+    return kept.some(Boolean) ? ['Copies on the new disk', `Projects: ${kept[0] ? 'yes' : 'none'}`, `Stock list: ${kept[1] ? 'yes' : 'none'}`] : undefined
   }
   const made = staff(site), laptop = site.devices.grace
   if (!laptop.vlan) return

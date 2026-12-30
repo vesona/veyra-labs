@@ -229,6 +229,8 @@ export function flicker(scene: THREE.Scene): Unseen[] {
     for (let up: THREE.Object3D | null = o; up; up = up.parent) if (up.userData.person || up.userData.held || up.userData.loose) return
     const material = o.material as THREE.MeshStandardMaterial
     if (!material.visible || material.transparent) return
+    // Small lights and lamps drawn many at a time: their one shape says nothing about where they are.
+    if (o instanceof THREE.InstancedMesh && /^Plane/.test(o.geometry.type)) return
     if (o instanceof THREE.InstancedMesh && /^Box/.test(o.geometry.type)) {
       for (let i = 0; i < o.count; i++) {
         o.getMatrixAt(i, matrix)

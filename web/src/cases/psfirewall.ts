@@ -1,7 +1,7 @@
 /** The NetSecurity cmdlets for the server's own firewall (site/hostFirewall.ts). */
 import { IN_USE, PROFILES, standard, type HostRule, type Profile, type Protocol } from '../site/hostFirewall'
 import { setHostFirewall, type Site } from '../site/model'
-import { wildcard, type Args } from '../site/psline'
+import { list, wildcard, type Args } from '../site/psline'
 
 const rule = ['displayname', 'name']
 /** Each command's parameters that take a value. */
@@ -36,7 +36,7 @@ export function firewallCommand(site: Site, name: string, { named, loose }: Args
   const show = (out: string[]) => ({ site, out })
 
   if (name.endsWith('profile')) {
-    const given = (named.profile ?? named.name ?? loose[0] ?? '').split(/[,\s]+/).filter(Boolean)
+    const given = list(named.profile ?? named.name ?? loose[0]).flatMap((names) => names.split(/[,\s]+/)).filter(Boolean)
     const asked = 'all' in named || !given.length ? PROFILES : given.map((p) => oneOf(PROFILES, p))
     if (asked.includes(undefined)) return fail('The profile is Domain, Private or Public.')
     if (name === 'get-netfirewallprofile') {

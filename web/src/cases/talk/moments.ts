@@ -212,10 +212,10 @@ const account: Record<string, Moment<CaseWorld>[]> = {
   ],
 }
 
-const starterFixed = fixedAs('starter')
-const starter: Record<string, Moment<CaseWorld>[]> = {
+/** What people say in any job: that it is done, and that others are waiting. `done` puts Ana's and Sam's own words in. */
+function usual(job: JobId, done: { ana?: string; sam?: string } = {}): Record<string, Moment<CaseWorld>[]> { return {
   ana: [
-    { id: 't099', when: starterFixed, say: 'It’s working, and only the right people can get in. I can get on now.', replies: [
+    { id: 't099', when: fixedAs(job), say: done.ana ?? 'It’s working, and only the right people can get in. I can get on now.', replies: [
       ['Your description helped a lot.', 'I’m glad. I only told you what I saw.', 1],
       ['Good luck with the rest of the day.', 'Thanks. I have some catching up to do.', 1],
       ['Check the change log if it happens again.', 'I will. It is on the wall.', 1],
@@ -227,7 +227,7 @@ const starter: Record<string, Moment<CaseWorld>[]> = {
     ] },
   ],
   okafor: [
-    { id: 't098', when: starterFixed, say: 'It all works, and nothing extra was left open. Thank you.', replies: [
+    { id: 't098', when: fixedAs(job), say: 'It all works, and nothing extra was left open. Thank you.', replies: [
       ['I’m glad it’s sorted.', 'So am I. Come in for coffee one day.', 1],
       ['That went better than I expected.', 'I won’t tell anyone you said that.', 1],
       ['I hope the waiting room clears quickly.', 'It will. Ana is good at that.', 1],
@@ -239,7 +239,7 @@ const starter: Record<string, Moment<CaseWorld>[]> = {
     ] },
   ],
   sam: [
-    { id: 't101', when: starterFixed, say: 'Everyone is typing again, and I can’t see anything I shouldn’t.', replies: [
+    { id: 't101', when: fixedAs(job), say: done.sam ?? 'Everyone is typing again, and I can’t see anything I shouldn’t.', replies: [
       ['You were a big help today.', 'Thanks. I tried to stay out of trouble.', 1],
       ['It helped that you spoke up.', 'It seemed better than keeping quiet.', 1],
       ['See you next shift.', 'See you.', 1],
@@ -250,6 +250,10 @@ const starter: Record<string, Moment<CaseWorld>[]> = {
       ['Say we’re fixing a computer problem.', 'Short and true. I’ll do that.', 1],
     ] },
   ],
-}
+} }
 
-export const moments: Record<JobId, Record<string, Moment<CaseWorld>[]>> = { share, account, starter }
+export const moments: Record<JobId, Record<string, Moment<CaseWorld>[]>> = {
+  share, account, starter: usual('starter'),
+  network: usual('network', { ana: 'Projects is back, and so is the stock list. I can get on now.' }),
+  backup: usual('backup', { ana: 'So if I delete the wrong letter, there is one from last night. I will sleep better.', sam: 'The auditor smiled. I did not know they could.' }),
+}

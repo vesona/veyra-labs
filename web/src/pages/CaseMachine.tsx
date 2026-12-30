@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { passes } from '../site/hostFirewall'
-import { createStarter, groups, jobs, passwords, principals, stockFault, verdict, GUEST, STAFF, type JobId } from '../cases/clinicSite'
+import { copiesOf, createStarter, groups, jobs, NAME_SERVER, nightly, passwords, principals, shareFault, stockFault, verdict, GUEST, STAFF, type JobId } from '../cases/clinicSite'
 import { cn } from '../components/ui'
 import Computer from '../places/Computer'
 import { prompt as promptIn, run, type Shell } from '../cases/powershell'
-import { access, expired, reaches, removeAccount, setAccount, setDevice, setShare, type Right, type Site } from '../site/model'
+import { access, addressOf, expired, reaches, removeAccount, setAccount, setDevice, setShare, type Right, type Site } from '../site/model'
 
 type Props = { site: Site; change: (next: Site) => void }
 
@@ -239,7 +239,47 @@ function Try({ job, site }: { job: 'share' | 'account'; site: Site }) {
   )
 }
 
+/** Ana's laptop, for finding out how far she gets towards the server. */
+function Finding({ site }: { site: Site }) {
+  const { say, answer } = useAnswer(site)
+  const fault = shareFault(site), there = reaches(site, 'ana', 'server') && site.dns.server === addressOf(site, 'server')
+  const answers = there && !fault
+  return (
+    <>
+      <p className="flex flex-wrap gap-2">
+        <button type="button" className={push} onClick={() => say(fault ? 'Windows cannot access \\\\server\\Projects. The network path was not found.' : access(site, 'ana', 'Projects') ? '\\\\server\\Projects opens. referral.docx is there.' : 'Access is denied.', !fault && !!access(site, 'ana', 'Projects'))}>Open \\server\Projects</button>
+        <button type="button" className={push} onClick={() => say(stockFault(site) ?? 'The stock list opens.', !stockFault(site))}>Open the stock list</button>
+      </p>
+      <p className="flex flex-wrap gap-2">
+        <button type="button" className={push} onClick={() => say(`This laptop: ${addressOf(site, 'ana')}, gateway ${NAME_SERVER}, DNS server ${NAME_SERVER}.`, true)}>ipconfig</button>
+        <button type="button" className={push} onClick={() => say(`server: ${site.dns.server} (answered by ${NAME_SERVER})`, true)}>nslookup server</button>
+        <button type="button" className={push} onClick={() => say(`RemoteAddress: ${site.dns.server}   RemotePort: 445   TcpTestSucceeded: ${answers ? 'True' : 'False'}`, answers)}>Test-NetConnection server -Port 445</button>
+      </p>
+      {answer}
+    </>
+  )
+}
+
+/** Dr. Okafor asks for the copies, as an auditor would. */
+function Copies({ site }: { site: Site }) {
+  const { say, answer } = useAnswer(site)
+  const show = (file: string) => {
+    const found = copiesOf(site, file)
+    say(found.length ? `There is a copy of ${file} on the second disk.` : `No copy of ${file} was found on another disk.`, !!found.length)
+  }
+  return (
+    <>
+      <p className="flex flex-wrap gap-2">
+        <button type="button" className={push} onClick={() => show('referral.docx')}>Show me the copy of referral.docx</button>
+        <button type="button" className={push} onClick={() => show('stock.csv')}>Show me the copy of the stock list</button>
+        <button type="button" className={push} onClick={() => { const set = nightly(site); say(set.length ? `Set for tonight: ${set.map((t) => `${t.name} at ${t.when}`).join(', ')}.` : 'Nothing is set to run tonight.', !!set.length) }}>What runs tonight?</button>
+      </p>
+      {answer}
+    </>
+  )
+}
+
 /** The user's own computer, where the work is put to the test. */
 export function TryIt({ job, ...props }: Props & { job: JobId }) {
-  return job === 'starter' ? <NewLaptop {...props} /> : <Try job={job} site={props.site} />
+  return job === 'starter' ? <NewLaptop {...props} /> : job === 'network' ? <Finding site={props.site} /> : job === 'backup' ? <Copies site={props.site} /> : <Try job={job} site={props.site} />
 }

@@ -13,6 +13,21 @@ export function pageOf(answer: string) {
   return { status: headers.split('\n')[0] ?? '', headers, body, html: /content-type:\s*text\/html/i.test(headers) || /^\s*<(!doctype|html)/i.test(body) }
 }
 
+/** Where "Location:" sends a browser that was at `from`, if it says so. */
+export function followed(from: string, headers: string) {
+  const to = /^location:\s*(\S+)/im.exec(headers)?.[1]
+  return to && URL.canParse(to, from) ? urlOf(new URL(to, from).href) : undefined
+}
+
+/** What sending a form does: `command` when it posts something, and only another address when it does not. */
+export function sending(from: string, action: string | null, method: string, fields: [name: string, value: string][]) {
+  const address = followed(from, `location: ${action || from}`)
+  if (!address) return {}
+  if (method !== 'post') return { address: urlOf(`${address.split('?')[0]}?${new URLSearchParams(fields)}`) }
+  const data = fields.map(([name, value]) => ` --data-urlencode '${`${name}=${value}`.replaceAll("'", "'\\''")}'`).join('')
+  return { address, command: `curl -sS -i --max-time 5${data || " -d ''"} '${address}'` }
+}
+
 /** What a browser says when no page came, from how `curl` failed. */
 export function unreached(url: string, exit: number, error: string) {
   const host = url.replace(/^https?:\/\//i, '').split(/[/?]/)[0].replace(/:\d+$/, '')

@@ -1,0 +1,112 @@
+{
+  "id": "container-compose",
+  "order": 81,
+  "title": "Several containers together",
+  "skill": "containers",
+  "difficulty": 3,
+  "minutes": 20,
+  "summary": "One file for a program and what it depends on: names, start order, volumes and secrets.",
+  "after": [
+    "container-images",
+    "data-formats"
+  ],
+  "parts": [
+    {
+      "title": "One file, one command",
+      "text": [
+        "Most programs need company, such as a database. **Compose** describes all of it in `compose.yaml`: each entry under `services` becomes a container, with the same choices you would give `docker run`. `docker compose up -d` makes what is missing and changes what differs, so you can run it again after every edit.",
+        "`docker compose down` removes the containers and their network. Named volumes stay, unless you add `-v`, which deletes the data too. Run the commands in the folder of the file."
+      ],
+      "walk": [
+        {
+          "command": "cat compose.yaml",
+          "output": "services:\n  web:\n    image: nginx:alpine\n    restart: unless-stopped\n    ports:\n      - \"8080:80\"\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:18\n    restart: unless-stopped\n    environment:\n      POSTGRES_USER: stock\n      POSTGRES_PASSWORD_FILE: /run/secrets/db\n    secrets:\n      - db\n    volumes:\n      - stock:/var/lib/postgresql\n    healthcheck:\n      test: [\"CMD\", \"pg_isready\", \"-h\", \"localhost\", \"-U\", \"stock\"]\n      interval: 5s\nvolumes:\n  stock:\nsecrets:\n  db:\n    file: ./db.txt",
+          "note": "A web server and a database for a stock list. The next parts explain the lines."
+        },
+        {
+          "command": "docker compose ps",
+          "output": "NAME         IMAGE          COMMAND                  SERVICE   CREATED         STATUS                   PORTS\nshop-db-1    postgres:18    \"docker-entrypoint.s…\"   db        6 seconds ago   Up 5 seconds (healthy)   5432/tcp\nshop-web-1   nginx:alpine   \"/docker-entrypoint.…\"   web       6 seconds ago   Up Less than a second    0.0.0.0:8080->80/tcp",
+          "note": "Only web is open to the outside. 5432/tcp without an arrow is not published."
+        }
+      ]
+    },
+    {
+      "title": "Names instead of addresses",
+      "text": [
+        "Compose gives the services a network of their own, where each is found by its name. A container's address can change each time it is made, but the name stays. `localhost` never means another service.",
+        "Services reach each other without `ports`. That setting opens a port on the server, for people outside, so a database seldom needs it."
+      ],
+      "walk": [
+        {
+          "command": "docker compose exec web getent hosts db",
+          "output": "172.18.0.2        db  db",
+          "note": "The web container asks for the name db and gets its address."
+        }
+      ]
+    },
+    {
+      "title": "Started is not ready",
+      "text": [
+        "`depends_on` with only a name waits until the other container has started. A database then still needs seconds to prepare, longest on its very first start. With `condition: service_healthy`, Compose waits until its `healthcheck` passes.",
+        "While the official PostgreSQL image prepares a new database, it runs a temporary server that takes no network connections. `pg_isready -h localhost` asks over the network, so it says yes only when others can connect too.",
+        "A database can also stop later. A program should try again by itself, or end and have a `restart` rule bring it back."
+      ]
+    },
+    {
+      "title": "Data and passwords",
+      "text": [
+        "Find out where an image keeps its data before you mount a volume, and look again when you change version. The PostgreSQL image keeps it under `/var/lib/postgresql` from version 18 on, and in `/var/lib/postgresql/data` before that.",
+        "`compose.yaml` belongs in Git, so no password belongs in it. A **secret** shows a file from the server inside the container, under `/run/secrets`. A `.env` file beside `compose.yaml` fills in `${NAME}` instead. Neither file goes into Git."
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "name",
+      "prompt": "A web service cannot reach its database at localhost:5432, although both run from one Compose file. What do you change?",
+      "answer": "Use the name of the database service",
+      "wrong": [
+        "Publish port 5432 on the server",
+        "Write the database's present address",
+        "Start both services in one container"
+      ],
+      "why": "Each container has its own localhost. The name of the service works on their shared network, whatever address it gets."
+    },
+    {
+      "id": "first",
+      "prompt": "A new stack fails on its first start, and works when you run up again. depends_on is set. What is the likely reason?",
+      "answer": "The database had started but was not ready yet",
+      "wrong": [
+        "The volume was full on the first try",
+        "The image was damaged and pulled again",
+        "The port was taken by the first try"
+      ],
+      "why": "The first start of a database takes longest. A health check to wait for removes the race."
+    },
+    {
+      "id": "down",
+      "prompt": "You want to remove a stack for maintenance and keep its data. Which command is safe?",
+      "answer": "`docker compose down`",
+      "wrong": [
+        "`docker compose down -v`",
+        "`docker volume prune -a`",
+        "`docker compose rm -v -s`"
+      ],
+      "why": "Without -v, named volumes stay and the next up uses them again."
+    },
+    {
+      "id": "secret",
+      "prompt": "A password must reach a container, and compose.yaml is in a shared Git repository. What do you do?",
+      "answer": "Keep it in a file that Git ignores, and refer to that",
+      "wrong": [
+        "Write it in compose.yaml and add a warning",
+        "Encode it with base64 in compose.yaml",
+        "Build it into the image with ENV"
+      ],
+      "why": "Everyone who can read the repository or the image could read it otherwise. Base64 can be turned back by anyone."
+    }
+  ],
+  "practice": [
+    "project-container-stack"
+  ]
+}

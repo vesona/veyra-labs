@@ -32,7 +32,7 @@ breadth only: passing one of these exams was not tested, and nobody but the owne
 | Able to | Yardstick | With practice | Reading only | Missing |
 | --- | --- | --- | --- | --- |
 | Run a Linux server: files, accounts, permissions, services, logs, storage, packages, jobs | Linux+ system, services, troubleshooting | The strongest part | Missing evidence, cleared logs | Boot process and boot repair, kernel modules, performance analysis in depth; priorities are reading only |
-| Automate: shell, git, containers | Linux+ automation (17%) | Scripting, git and container tasks | Ansible | A terminal job for git or containers (the practice is scripts), Compose and image building, Python, CI/CD |
+| Automate: shell, git, containers | Linux+ automation (17%) | Scripting and git tasks; build an image, run Compose, back up a database | Ansible | A terminal job for git (the practice is scripts), Python, CI/CD, Kubernetes |
 | Secure a Linux server | Linux+ security (18%) | sudo, permissions, SSH keys, password locks, certificates, SELinux (Rocky) | Password storage in depth | MFA, LDAP and Kerberos, file encryption, integrity checks and scanning |
 | Plan and troubleshoot networks | Network+ | Addresses, subnets (drills, one build), names, ports, firewalls, one routed path | DHCP, VLANs, NAT, IPv6 | Routing protocols, switching practice, wireless design, cabling, monitoring tools |
 | Run Windows Server | AZ-802 | Services, accounts, permissions, shares, firewall, DNS, IIS, tasks, disks, remoting (needs your own VM) | Updates and recovery, event logs | AD sites, replication and trusts, DHCP server, Hyper-V, Storage Spaces, DFS, performance monitoring, the Azure and hybrid topics |

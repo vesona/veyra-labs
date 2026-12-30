@@ -1,0 +1,193 @@
+{
+  "id": "project-container-stack",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Run the notice board with a database",
+  "category": "Containers",
+  "difficulty": 4,
+  "estimatedMinutes": 60,
+  "ticket": "The notice board is moving from a file to a PostgreSQL database. Version 2 of the program is in ~/board on this server, with a finished Dockerfile. Write ~/board/compose.yaml, so that one docker compose up -d starts the database and the board, here or on a new server. The page must open at http://localhost:{port}. The database password is in db-password.txt. compose.yaml will go into Git, so the password must not be in it.",
+  "learningObjectives": [
+    "Describe a program and its database in one Compose file",
+    "Start services in an order that works every time",
+    "Keep a database private, its data safe and its password out of the setup file"
+  ],
+  "skills": [
+    "containers",
+    "databases",
+    "networking"
+  ],
+  "prerequisites": [
+    "Building an image from a Dockerfile",
+    "Reading YAML"
+  ],
+  "deliverables": [
+    "~/board/compose.yaml",
+    "The board and its database, running from it",
+    "The page on port {port}"
+  ],
+  "constraints": [
+    "One docker compose up -d is enough, also when nothing exists yet",
+    "Notices survive docker compose down followed by up",
+    "The board and the database come back by themselves after the server restarts",
+    "The database cannot be reached from another computer",
+    "The password is not in compose.yaml. A .env file beside it is fine"
+  ],
+  "variables": {
+    "port": [
+      "8081",
+      "8088",
+      "8090"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_notice_board",
+      "args": {
+        "with": "database",
+        "port": "{port}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "answers",
+      "type": "board_answers",
+      "label": "The notice board opens on port {port} and takes a new notice",
+      "ifNotMet": "docker compose ps -a shows which service is not running. docker compose logs web and docker compose logs db say why. Read both, because the program often reports a problem that began in the database.",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "fresh",
+      "type": "board_up_from_nothing",
+      "label": "It starts from nothing with one docker compose up -d (the check removes the containers and the data first, on a copy)",
+      "ifNotMet": "Try it as a new server would. As long as only test notices are in it, docker compose down -v clears everything. Then run docker compose up -d once and look at docker compose ps -a. A database needs a few seconds before it takes its first connection.",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "kept",
+      "type": "board_keeps_when_recreated",
+      "label": "Notices are still there after docker compose down and up",
+      "ifNotMet": "docker inspect on the database container lists its mounts. Compare the place inside with the folder this version of PostgreSQL keeps its data in, which docker image inspect shows under Volumes and Env.",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "inside",
+      "type": "board_database_inside",
+      "label": "The database is a service of its own that other computers cannot reach",
+      "ifNotMet": "The PORTS column of docker compose ps shows what is open to the outside. sudo ss -ltn shows the same from the server's side.",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "restart",
+      "type": "board_back_after_restart",
+      "label": "Both come back after a restart (the check restarts Docker)",
+      "ifNotMet": "Run sudo systemctl restart docker, wait a few seconds and look at docker compose ps -a. Look at the restart rule of each service, not only one.",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "password",
+      "type": "board_password_apart",
+      "label": "The password is not in compose.yaml",
+      "ifNotMet": "grep -n password compose.yaml shows every line that names it. What is written there should be a place to read it from, not the password.",
+      "args": {
+        "port": "{port}"
+      }
+    }
+  ],
+  "hints": [
+    "Start with the database alone and get it healthy. Then add the board and give it what app.py asks for. The settings are near the top of the file.",
+    "Inside the network that Compose makes, a service is reached by its name. localhost inside the web container is the web container.",
+    "depends_on alone waits until the database container has started, not until it takes connections. A health check on the database gives Compose something to wait for.",
+    "Two services, each with restart. The database needs an image, POSTGRES_ settings, a volume and a healthcheck. The board needs build, ports, DB_ settings and depends_on with a condition. A secret with file: puts db-password.txt under /run/secrets in the containers that list it."
+  ],
+  "rootCause": "One way: the service db runs postgres:18 with a named volume on /var/lib/postgresql, no published port, and pg_isready as its health check. The service web is built from the folder, publishes {port}, reaches the database by the name db, and starts once the database is healthy. Both read the password from a secret made from db-password.txt, and both have a restart rule.",
+  "approaches": [
+    {
+      "how": "A secret read from db-password.txt, and the board waits until the database is healthy.",
+      "when": "A good default. The password is in one file, and does not show in the settings of a container.",
+      "solution": [
+        "cd ~/board",
+        "cat > compose.yaml <<'EOF'\nservices:\n  db:\n    image: postgres:18\n    restart: unless-stopped\n    environment:\n      POSTGRES_USER: board\n      POSTGRES_DB: board\n      POSTGRES_PASSWORD_FILE: /run/secrets/db-password\n    volumes:\n      - db-data:/var/lib/postgresql\n    secrets:\n      - db-password\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -h localhost -U board\"]\n      interval: 5s\n      retries: 10\n  web:\n    build: .\n    restart: unless-stopped\n    ports:\n      - \"{port}:8000\"\n    environment:\n      DB_HOST: db\n      DB_PASSWORD_FILE: /run/secrets/db-password\n    secrets:\n      - db-password\n    depends_on:\n      db:\n        condition: service_healthy\nvolumes:\n  db-data:\nsecrets:\n  db-password:\n    file: ./db-password.txt\nEOF",
+        "docker compose up -d"
+      ]
+    },
+    {
+      "how": "The password in a .env file, and a network without a way out for the database.",
+      "when": "Common, because many programs only take settings from the environment. Everyone who may run docker inspect can then read the password, and .env must stay out of Git.",
+      "solution": [
+        "cd ~/board",
+        "printf 'DB_PASSWORD=%s\\n' \"$(cat db-password.txt)\" > .env",
+        "chmod 600 .env",
+        "cat > compose.yaml <<'EOF'\nservices:\n  db:\n    image: postgres:18-alpine\n    restart: always\n    environment:\n      POSTGRES_USER: board\n      POSTGRES_PASSWORD: ${DB_PASSWORD:?missing in .env}\n    volumes:\n      - db-data:/var/lib/postgresql\n    networks: [inner]\n    healthcheck:\n      test: pg_isready -h localhost -U board\n      interval: 5s\n  web:\n    build: .\n    restart: always\n    ports:\n      - \"{port}:8000\"\n    environment:\n      DB_HOST: db\n      DB_PASSWORD: ${DB_PASSWORD}\n    networks: [inner, outer]\n    depends_on:\n      db:\n        condition: service_healthy\nvolumes:\n  db-data:\nnetworks:\n  inner:\n    internal: true\n  outer:\nEOF",
+        "docker compose up -d"
+      ]
+    },
+    {
+      "how": "No waiting: the board stops when the database is not ready, and its restart rule starts it again.",
+      "when": "Fine for a program that ends cleanly when the database is away. You need the restart rule in any case, because a database can also disappear later. The log shows a failed start or two.",
+      "solution": [
+        "cd ~/board",
+        "cat > compose.yaml <<'EOF'\nservices:\n  db:\n    image: postgres:18\n    restart: unless-stopped\n    environment:\n      POSTGRES_USER: board\n      POSTGRES_DB: board\n      POSTGRES_PASSWORD_FILE: /run/secrets/db-password\n    volumes:\n      - db-data:/var/lib/postgresql\n    secrets:\n      - db-password\n  web:\n    build: .\n    restart: unless-stopped\n    ports:\n      - \"{port}:8000\"\n    environment:\n      DB_HOST: db\n      DB_PASSWORD_FILE: /run/secrets/db-password\n    secrets:\n      - db-password\n    depends_on:\n      - db\nvolumes:\n  db-data:\nsecrets:\n  db-password:\n    file: ./db-password.txt\nEOF",
+        "docker compose up -d"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "tried": "DB_HOST: localhost",
+      "why": "Every container has a localhost of its own, and no database listens in the one of the board. The name of the service is the address."
+    },
+    {
+      "tried": "depends_on with only the name of the service, and no restart rule",
+      "why": "The database container has started, but PostgreSQL is still preparing its folder. The board gives up and stays down. Later it works, because the folder is ready by then, so you find out on the next new server."
+    },
+    {
+      "tried": "The volume on /var/lib/postgresql/data",
+      "why": "This was right up to version 17. The image for 18 keeps its data one folder higher, and refuses to start with the old place."
+    },
+    {
+      "tried": "ports: \"5432:5432\" on the database",
+      "why": "The board does not need it, because both are on the same network. It opens the database to everyone who can reach the server, and Docker's own rules let it through past ufw."
+    }
+  ],
+  "takeaways": [
+    "In Compose the name of a service is its address.",
+    "Started is not the same as ready. Wait for a health check, or be ready to try again.",
+    "Publish only what people must reach. Services find each other without it.",
+    "Test a setup from nothing. The second start hides the mistakes of the first."
+  ],
+  "judgment": [
+    {
+      "question": "You want to move the database from postgres:18 to postgres:19. What do you do before you change compose.yaml?",
+      "best": "Make a backup, and plan how the data gets into the new version",
+      "others": [
+        "Nothing, because the volume keeps the data safe",
+        "Change it to postgres:latest, so it is never old",
+        "Delete the volume, so that the new version starts clean"
+      ],
+      "why": "A new main version of PostgreSQL does not read the data folder of an older one. The data has to be exported and imported, or converted with pg_upgrade."
+    },
+    {
+      "question": "A colleague put the real password in compose.yaml and pushed it to a shared repository. What comes first?",
+      "best": "Change the password of the database",
+      "others": [
+        "Remove the line in a new commit",
+        "Ask everyone to pull the newest version",
+        "Make the repository private from now on"
+      ],
+      "why": "Old commits still hold it, and copies may already exist. Only a new password makes the old one worthless. Cleaning up comes after."
+    }
+  ]
+}

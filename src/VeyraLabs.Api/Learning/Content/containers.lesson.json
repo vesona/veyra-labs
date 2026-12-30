@@ -2,7 +2,7 @@
   "id": "containers",
   "order": 76,
   "title": "Containers: run a program with what it needs",
-  "skill": "systemd",
+  "skill": "containers",
   "difficulty": 2,
   "minutes": 15,
   "summary": "Images and containers, ports and folders, logs, and what happens to data.",

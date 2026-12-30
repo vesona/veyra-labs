@@ -81,6 +81,7 @@ plays it through the app. Add wrong fixes that must be refused to `<id>.play.jso
 | `install_lab_user`, then `set_user_locked`, `set_user_expired`, `set_user_shell`, `set_lab_user_group` | see an `account-*` problem |
 | `install_collector`, `install_session_store` (full disk, no inodes) | none |
 | `add_unit_setting` | `setting`: `workdir`, `envfile` or `requires` |
+| `install_notice_board` (Docker, simulated server only) | `with`: `file`, `database` or `running`; `port` 8080 to 8099 |
 | `install_ops_sudo_rule`, `install_handbook` (after `install_lab_user`) | see a `sudo-*` or `folder-*` problem |
 
 The exact arguments of every operation are the patterns in `../Veyra/src/Veyra.Labs/Environments/`.
@@ -91,7 +92,8 @@ Checks (`type`): `service_active`, `service_enabled`, `http_health` (port), `ser
 `runaway_calm_at_boot`, `report_written`, `report_account`, `report_folder_guarded`, `collector_running`,
 `collector_at_boot`, `collector_space_freed`, `export_runs`, `shop_has_inodes`, `shop_checkout_runs`,
 `shop_settings_kept`, `ops_can_restart`, `ops_no_root_shell`, `ops_no_other_service`, `handbook_readable`,
-`handbook_private`. A check that only guards against a
+`handbook_private`. For the notice board, each with `port`: the `board_…` checks in `../Veyra/src/Veyra.Labs/Environments/Board.cs`.
+A check that only guards against a
 side effect gets `"collateral": true`.
 
 ## Make me a problem

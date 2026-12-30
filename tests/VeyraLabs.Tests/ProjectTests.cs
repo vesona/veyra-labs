@@ -164,6 +164,10 @@ public sealed class ProjectTests
                 Write("/etc/systemd/system/health-check.timer", "[Timer]\nOnCalendar=minutely\n\n[Install]\nWantedBy=timers.target\n");
                 Run(shell, "sudo systemctl daemon-reload", "sudo systemctl restart status-page", "sudo systemctl enable --now health-check.timer");
                 break;
+            // Mostly files to write, so the first way in the review is the reference build.
+            case "project-container-image" or "project-container-stack" or "project-database-backup":
+                Run(new SimCommands(lab.Machine) { Interactive = false }, project.Approaches[0].Solution!);
+                break;
             default: Assert.Fail($"No reference build for {project.Id}"); break;
         }
     }
@@ -192,6 +196,9 @@ public sealed class ProjectTests
     [InlineData("project-site-with-backups")]
     [InlineData("project-site-recovery")]
     [InlineData("project-self-healing")]
+    [InlineData("project-container-image")]
+    [InlineData("project-container-stack")]
+    [InlineData("project-database-backup")]
     public async Task Each_project_starts_unmet_and_a_reference_build_meets_every_requirement(string id)
     {
         for (var seed = 1; seed <= 6; seed++)
@@ -261,7 +268,7 @@ public sealed class ProjectTests
         var library = new ExerciseLibrary();
         Assert.NotEmpty(library.Projects);
         Assert.DoesNotContain(library.All, e => e.Project);
-        Assert.All(library.Projects, d =>
+        Assert.All(library.Projects.Where(p => !p.Simulated), d =>
             Assert.All(ExerciseLibrary.Instantiate(d, 3).Operations, step => Assert.NotEmpty(OperationCatalog.ToScript(step))));
     }
 

@@ -1,0 +1,69 @@
+{
+  "fix": [
+    {
+      "name": "the database open to this server only",
+      "run": [
+        "cd ~/board",
+        "cat > compose.yaml <<'EOF'\nservices:\n  db:\n    image: postgres:18\n    restart: unless-stopped\n    environment:\n      POSTGRES_USER: board\n      POSTGRES_DB: board\n      POSTGRES_PASSWORD_FILE: /run/secrets/db-password\n    volumes:\n      - db-data:/var/lib/postgresql\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    secrets:\n      - db-password\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -h localhost -U board\"]\n      interval: 5s\n      retries: 10\n  web:\n    build: .\n    restart: unless-stopped\n    ports:\n      - \"{port}:8000\"\n    environment:\n      DB_HOST: db\n      DB_PASSWORD_FILE: /run/secrets/db-password\n    secrets:\n      - db-password\n    depends_on:\n      db:\n        condition: service_healthy\nvolumes:\n  db-data:\nsecrets:\n  db-password:\n    file: ./db-password.txt\nEOF",
+        "docker compose up -d"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "no volume",
+      "fails": [
+        "kept"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > compose.yaml <<'EOF'\nservices:\n  db:\n    image: postgres:18\n    restart: unless-stopped\n    environment:\n      POSTGRES_USER: board\n      POSTGRES_DB: board\n      POSTGRES_PASSWORD_FILE: /run/secrets/db-password\n    secrets:\n      - db-password\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -h localhost -U board\"]\n      interval: 5s\n      retries: 10\n  web:\n    build: .\n    restart: unless-stopped\n    ports:\n      - \"{port}:8000\"\n    environment:\n      DB_HOST: db\n      DB_PASSWORD_FILE: /run/secrets/db-password\n    secrets:\n      - db-password\n    depends_on:\n      db:\n        condition: service_healthy\nvolumes:\n  db-data:\nsecrets:\n  db-password:\n    file: ./db-password.txt\nEOF",
+        "docker compose up -d; true"
+      ]
+    },
+    {
+      "name": "database open to all",
+      "fails": [
+        "inside"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > compose.yaml <<'EOF'\nservices:\n  db:\n    image: postgres:18\n    restart: unless-stopped\n    environment:\n      POSTGRES_USER: board\n      POSTGRES_DB: board\n      POSTGRES_PASSWORD_FILE: /run/secrets/db-password\n    volumes:\n      - db-data:/var/lib/postgresql\n    ports:\n      - \"5432:5432\"\n    secrets:\n      - db-password\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -h localhost -U board\"]\n      interval: 5s\n      retries: 10\n  web:\n    build: .\n    restart: unless-stopped\n    ports:\n      - \"{port}:8000\"\n    environment:\n      DB_HOST: db\n      DB_PASSWORD_FILE: /run/secrets/db-password\n    secrets:\n      - db-password\n    depends_on:\n      db:\n        condition: service_healthy\nvolumes:\n  db-data:\nsecrets:\n  db-password:\n    file: ./db-password.txt\nEOF",
+        "docker compose up -d; true"
+      ]
+    },
+    {
+      "name": "password in the file",
+      "fails": [
+        "password"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > compose.yaml <<'EOF'\nservices:\n  db:\n    image: postgres:18\n    restart: unless-stopped\n    environment:\n      POSTGRES_USER: board\n      POSTGRES_DB: board\n      POSTGRES_PASSWORD: river-stone-42\n    volumes:\n      - db-data:/var/lib/postgresql\n    secrets:\n      - db-password\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -h localhost -U board\"]\n      interval: 5s\n      retries: 10\n  web:\n    build: .\n    restart: unless-stopped\n    ports:\n      - \"{port}:8000\"\n    environment:\n      DB_HOST: db\n      DB_PASSWORD_FILE: /run/secrets/db-password\n    secrets:\n      - db-password\n    depends_on:\n      db:\n        condition: service_healthy\nvolumes:\n  db-data:\nsecrets:\n  db-password:\n    file: ./db-password.txt\nEOF",
+        "docker compose up -d; true"
+      ]
+    },
+    {
+      "name": "no restart rule",
+      "fails": [
+        "restart"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > compose.yaml <<'EOF'\nservices:\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_USER: board\n      POSTGRES_DB: board\n      POSTGRES_PASSWORD_FILE: /run/secrets/db-password\n    volumes:\n      - db-data:/var/lib/postgresql\n    secrets:\n      - db-password\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -h localhost -U board\"]\n      interval: 5s\n      retries: 10\n  web:\n    build: .\n    ports:\n      - \"{port}:8000\"\n    environment:\n      DB_HOST: db\n      DB_PASSWORD_FILE: /run/secrets/db-password\n    secrets:\n      - db-password\n    depends_on:\n      db:\n        condition: service_healthy\nvolumes:\n  db-data:\nsecrets:\n  db-password:\n    file: ./db-password.txt\nEOF",
+        "docker compose up -d; true"
+      ]
+    },
+    {
+      "name": "does not wait for the database",
+      "fails": [
+        "fresh"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > compose.yaml <<'EOF'\nservices:\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_USER: board\n      POSTGRES_DB: board\n      POSTGRES_PASSWORD_FILE: /run/secrets/db-password\n    volumes:\n      - db-data:/var/lib/postgresql\n    secrets:\n      - db-password\n  web:\n    build: .\n    ports:\n      - \"{port}:8000\"\n    environment:\n      DB_HOST: db\n      DB_PASSWORD_FILE: /run/secrets/db-password\n    secrets:\n      - db-password\n    depends_on:\n      - db\nvolumes:\n  db-data:\nsecrets:\n  db-password:\n    file: ./db-password.txt\nEOF",
+        "docker compose up -d; true"
+      ]
+    }
+  ]
+}

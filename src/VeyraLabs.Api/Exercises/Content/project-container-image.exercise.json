@@ -1,0 +1,187 @@
+{
+  "id": "project-container-image",
+  "version": 1,
+  "project": true,
+  "simulated": true,
+  "title": "Put the notice board in a container",
+  "category": "Containers",
+  "difficulty": 3,
+  "estimatedMinutes": 45,
+  "ticket": "Reception wants an online notice board, where staff can pin up short notes. A developer left the program in ~/board on this server, and Docker is installed. Run it in a container named board, from an image named board:1.0 that you build, so the page opens at http://localhost:{port}. Then write ~/board/start.sh, which replaces the container with a new one from the image. We will use it for every update, so no notice may be lost. The folder also holds office.env, which belongs to another system and must stay out of the image.",
+  "learningObjectives": [
+    "Write a Dockerfile for a small web program",
+    "Keep data when a container is replaced",
+    "Run a container without root, with a health check and a restart rule"
+  ],
+  "skills": [
+    "containers",
+    "linux-permissions"
+  ],
+  "prerequisites": [
+    "Starting a container with docker run",
+    "Editing a file with nano"
+  ],
+  "deliverables": [
+    "~/board/Dockerfile and the image board:1.0",
+    "A running container named board, open on port {port}",
+    "The script ~/board/start.sh"
+  ],
+  "constraints": [
+    "The program in the container must not run as root",
+    "Notices survive when start.sh replaces the container",
+    "The board comes back by itself after the server restarts",
+    "docker ps shows the container as healthy, and only while the program really answers",
+    "Nothing from office.env is in the image, in any layer"
+  ],
+  "variables": {
+    "port": [
+      "8081",
+      "8088",
+      "8090"
+    ]
+  },
+  "operations": [
+    {
+      "op": "install_notice_board",
+      "args": {
+        "with": "file",
+        "port": "{port}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "answers",
+      "type": "board_answers",
+      "label": "The notice board opens on port {port} and takes a new notice",
+      "ifNotMet": "Look from the outside in. docker ps -a shows whether the container still runs and which port is published. docker logs board shows what the program said, including the address it listens on.",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "image",
+      "type": "board_image_built",
+      "label": "The container board runs the image board:1.0, and ~/board builds without errors",
+      "ifNotMet": "Run docker build in ~/board and read the first line that says ERROR. docker ps shows which image the container was started from.",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "kept",
+      "type": "board_keeps_when_replaced",
+      "label": "Notices are still there after start.sh has put a new container in place (the check pins one up, then runs your script)",
+      "ifNotMet": "Pin up a notice, run ~/board/start.sh and open the page again. Compare the container ID in docker ps before and after. app.py says which folder it writes to, and docker inspect board shows what is mounted there.",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "account",
+      "type": "board_not_root",
+      "label": "The program does not run as root",
+      "ifNotMet": "docker exec board id shows the account inside the container.",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "restart",
+      "type": "board_back_after_restart",
+      "label": "The board comes back after a restart (the check restarts Docker)",
+      "ifNotMet": "docker inspect board has a RestartPolicy. Restart Docker yourself with sudo systemctl restart docker and look at docker ps.",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "healthy",
+      "type": "board_healthy",
+      "label": "docker ps shows the container as healthy, from a check that asks the program itself",
+      "ifNotMet": "docker inspect board shows the last answers of the health check under Health. Run the same command with docker exec board to see its error. A small image may not have the tool you know from the server.",
+      "args": {
+        "port": "{port}"
+      }
+    },
+    {
+      "id": "secret",
+      "type": "board_no_secret",
+      "label": "Nothing from office.env is in the image",
+      "ifNotMet": "docker history board:1.0 lists what each step added. A file that one step adds and a later step deletes is still in the earlier layer.",
+      "args": {
+        "port": "{port}"
+      }
+    }
+  ],
+  "hints": [
+    "Read app.py first. It names the settings it takes, the folder it writes to, and an address made for health checks. Then get the smallest image that starts, and add one requirement at a time.",
+    "Order the Dockerfile like an installation by hand: a base with Python, the packages from requirements.txt, the program, then how it starts. Copy only the files the program needs.",
+    "A program that listens on 127.0.0.1 inside a container can be reached only from inside it. And an account that is not root can write only to a folder it owns.",
+    "The Dockerfile needs FROM, WORKDIR, COPY, RUN, ENV, USER, HEALTHCHECK and CMD. docker run needs --name, --restart, -p and -v. start.sh has to remove the old container before the name is free again."
+  ],
+  "rootCause": "One way: the image starts from python:3.13-slim, installs requirements.txt and copies app.py by name, so office.env stays out. HOST=0.0.0.0 makes the program reachable through the published port. An account of its own runs it and owns /data, where a named volume keeps the notices. start.sh removes the old container and runs a new one with the same volume and a restart rule.",
+  "approaches": [
+    {
+      "how": "The slim Python image, a named volume, and a health check written in Python.",
+      "when": "A good default. Docker looks after the volume, and a new one takes over the owner of the folder in the image.",
+      "solution": [
+        "cd ~/board",
+        "cat > Dockerfile <<'EOF'\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app.py .\nRUN useradd --system board && install -d -o board /data\nENV HOST=0.0.0.0 DATA_DIR=/data\nUSER board\nEXPOSE 8000\nHEALTHCHECK CMD [\"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\"]\nCMD [\"python\", \"app.py\"]\nEOF",
+        "docker build -t board:1.0 .",
+        "cat > start.sh <<'EOF'\n#!/bin/sh\ndocker rm -f board 2>/dev/null\ndocker run -d --name board --restart unless-stopped -p {port}:8000 -v notices:/data board:1.0\nEOF",
+        "chmod 755 start.sh",
+        "./start.sh"
+      ]
+    },
+    {
+      "how": "The Alpine image, with its own adduser and wget.",
+      "when": "When the image should be small. Some Python packages have no ready-made build for Alpine and take long to compile, so try yours first.",
+      "solution": [
+        "cd ~/board",
+        "cat > Dockerfile <<'EOF'\nFROM python:3.13-alpine\nWORKDIR /app\nRUN adduser -S board && mkdir /data && chown board /data\nCOPY requirements.txt app.py ./\nRUN pip install --no-cache-dir -r requirements.txt\nENV HOST=0.0.0.0 DATA_DIR=/data\nUSER board\nEXPOSE 8000\nHEALTHCHECK --interval=10s CMD wget -q --spider http://127.0.0.1:8000/health || exit 1\nCMD [\"python\", \"app.py\"]\nEOF",
+        "docker build -t board:1.0 .",
+        "cat > start.sh <<'EOF'\n#!/bin/sh\ndocker rm -f board 2>/dev/null\ndocker run -d --name board --restart unless-stopped -p {port}:8000 -v notices:/data board:1.0\nEOF",
+        "chmod 755 start.sh",
+        "./start.sh"
+      ]
+    },
+    {
+      "how": "A folder on the server instead of a volume, with the container running under your own account number.",
+      "when": "When people want to see the file, or an existing backup job already covers the folder.",
+      "solution": [
+        "cd ~/board",
+        "mkdir -p data",
+        "cat > Dockerfile <<'EOF'\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app.py .\nENV HOST=0.0.0.0 DATA_DIR=/data\nEXPOSE 8000\nHEALTHCHECK CMD [\"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\"]\nCMD [\"python\", \"app.py\"]\nEOF",
+        "docker build -t board:1.0 .",
+        "cat > start.sh <<'EOF'\n#!/bin/sh\ndocker rm -f board 2>/dev/null\ndocker run -d --name board --restart unless-stopped --user \"$(id -u):$(id -g)\" \\\n  -p {port}:8000 -v \"$HOME/board/data:/data\" board:1.0\nEOF",
+        "chmod 755 start.sh",
+        "./start.sh"
+      ]
+    }
+  ],
+  "pitfalls": [
+    {
+      "tried": "COPY . . and then RUN rm office.env",
+      "why": "Each step is a layer. The later step only hides the file, and anyone with the image can take it out of the earlier one. Copy files by name, or list what to leave out in .dockerignore."
+    },
+    {
+      "tried": "docker restart board in start.sh",
+      "why": "It starts the same container again, from the old image. An update would never arrive."
+    },
+    {
+      "tried": "A health check with curl",
+      "why": "The slim image has no curl, so the check fails every time and the container is unhealthy while the page works."
+    },
+    {
+      "tried": "--restart on-failure",
+      "why": "It only helps when the program ends with an error. Docker does not start such a container again after the server or Docker itself restarts."
+    }
+  ],
+  "takeaways": [
+    "A container is meant to be thrown away. Everything worth keeping belongs in a volume or a folder outside it.",
+    "What enters one layer stays in the image, whatever later steps delete.",
+    "Listening on localhost inside a container means nobody outside can connect.",
+    "A health check is only worth something when it asks the program, with a tool the image has."
+  ]
+}

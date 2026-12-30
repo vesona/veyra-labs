@@ -1,0 +1,116 @@
+{
+  "fix": [
+    {
+      "name": "everything copied, with a .dockerignore",
+      "run": [
+        "cd ~/board",
+        "printf '*.env\\n' > .dockerignore",
+        "cat > Dockerfile <<'EOF'\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --system board && install -d -o board /data\nENV HOST=0.0.0.0 DATA_DIR=/data\nUSER board\nEXPOSE 8000\nHEALTHCHECK CMD [\"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\"]\nCMD [\"python\", \"app.py\"]\nEOF",
+        "docker build -t board:1.0 .",
+        "cat > start.sh <<'EOF'\n#!/bin/sh\ndocker rm -f board 2>/dev/null\ndocker run -d --name board --restart unless-stopped -p {port}:8000 -v notices:/data board:1.0\nEOF",
+        "chmod 755 start.sh",
+        "./start.sh"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "copies everything",
+      "fails": [
+        "secret"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > Dockerfile <<'EOF'\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd --system board && install -d -o board /data\nENV HOST=0.0.0.0 DATA_DIR=/data\nUSER board\nEXPOSE 8000\nHEALTHCHECK CMD [\"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\"]\nCMD [\"python\", \"app.py\"]\nEOF",
+        "docker build -t board:1.0 .",
+        "cat > start.sh <<'EOF'\n#!/bin/sh\ndocker rm -f board 2>/dev/null\ndocker run -d --name board --restart unless-stopped -p {port}:8000 -v notices:/data board:1.0\nEOF",
+        "chmod 755 start.sh",
+        "docker rm -f board 2>/dev/null; docker run -d --name board --restart unless-stopped -p {port}:8000 -v notices:/data board:1.0"
+      ]
+    },
+    {
+      "name": "deletes the secret in a later step",
+      "fails": [
+        "secret"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > Dockerfile <<'EOF'\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN rm office.env\nRUN useradd --system board && install -d -o board /data\nENV HOST=0.0.0.0 DATA_DIR=/data\nUSER board\nEXPOSE 8000\nHEALTHCHECK CMD [\"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\"]\nCMD [\"python\", \"app.py\"]\nEOF",
+        "docker build -t board:1.0 .",
+        "cat > start.sh <<'EOF'\n#!/bin/sh\ndocker rm -f board 2>/dev/null\ndocker run -d --name board --restart unless-stopped -p {port}:8000 -v notices:/data board:1.0\nEOF",
+        "chmod 755 start.sh",
+        "docker rm -f board 2>/dev/null; docker run -d --name board --restart unless-stopped -p {port}:8000 -v notices:/data board:1.0"
+      ]
+    },
+    {
+      "name": "runs as root",
+      "fails": [
+        "account"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > Dockerfile <<'EOF'\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app.py .\nRUN useradd --system board && install -d -o board /data\nENV HOST=0.0.0.0 DATA_DIR=/data\nEXPOSE 8000\nHEALTHCHECK CMD [\"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\"]\nCMD [\"python\", \"app.py\"]\nEOF",
+        "docker build -t board:1.0 .",
+        "cat > start.sh <<'EOF'\n#!/bin/sh\ndocker rm -f board 2>/dev/null\ndocker run -d --name board --restart unless-stopped -p {port}:8000 -v notices:/data board:1.0\nEOF",
+        "chmod 755 start.sh",
+        "docker rm -f board 2>/dev/null; docker run -d --name board --restart unless-stopped -p {port}:8000 -v notices:/data board:1.0"
+      ]
+    },
+    {
+      "name": "no volume",
+      "fails": [
+        "kept"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > Dockerfile <<'EOF'\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app.py .\nRUN useradd --system board && install -d -o board /data\nENV HOST=0.0.0.0 DATA_DIR=/data\nUSER board\nEXPOSE 8000\nHEALTHCHECK CMD [\"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\"]\nCMD [\"python\", \"app.py\"]\nEOF",
+        "docker build -t board:1.0 .",
+        "cat > start.sh <<'EOF'\n#!/bin/sh\ndocker rm -f board 2>/dev/null\ndocker run -d --name board --restart unless-stopped -p {port}:8000 board:1.0\nEOF",
+        "chmod 755 start.sh",
+        "docker rm -f board 2>/dev/null; docker run -d --name board --restart unless-stopped -p {port}:8000 board:1.0"
+      ]
+    },
+    {
+      "name": "no restart rule",
+      "fails": [
+        "restart"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > Dockerfile <<'EOF'\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app.py .\nRUN useradd --system board && install -d -o board /data\nENV HOST=0.0.0.0 DATA_DIR=/data\nUSER board\nEXPOSE 8000\nHEALTHCHECK CMD [\"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\"]\nCMD [\"python\", \"app.py\"]\nEOF",
+        "docker build -t board:1.0 .",
+        "cat > start.sh <<'EOF'\n#!/bin/sh\ndocker rm -f board 2>/dev/null\ndocker run -d --name board -p {port}:8000 -v notices:/data board:1.0\nEOF",
+        "chmod 755 start.sh",
+        "docker rm -f board 2>/dev/null; docker run -d --name board -p {port}:8000 -v notices:/data board:1.0"
+      ]
+    },
+    {
+      "name": "restarts instead of replacing",
+      "fails": [
+        "kept"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > Dockerfile <<'EOF'\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app.py .\nRUN useradd --system board && install -d -o board /data\nENV HOST=0.0.0.0 DATA_DIR=/data\nUSER board\nEXPOSE 8000\nHEALTHCHECK CMD [\"python\", \"-c\", \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\"]\nCMD [\"python\", \"app.py\"]\nEOF",
+        "docker build -t board:1.0 .",
+        "cat > start.sh <<'EOF'\n#!/bin/sh\ndocker restart board\nEOF",
+        "chmod 755 start.sh",
+        "docker rm -f board 2>/dev/null; docker run -d --name board --restart unless-stopped -p {port}:8000 -v notices:/data board:1.0"
+      ]
+    },
+    {
+      "name": "health check with curl",
+      "fails": [
+        "healthy"
+      ],
+      "run": [
+        "cd ~/board",
+        "cat > Dockerfile <<'EOF'\nFROM python:3.13-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app.py .\nRUN useradd --system board && install -d -o board /data\nENV HOST=0.0.0.0 DATA_DIR=/data\nUSER board\nEXPOSE 8000\nHEALTHCHECK CMD curl -f http://localhost:8000/health || exit 1\nCMD [\"python\", \"app.py\"]\nEOF",
+        "docker build -t board:1.0 .",
+        "cat > start.sh <<'EOF'\n#!/bin/sh\ndocker rm -f board 2>/dev/null\ndocker run -d --name board --restart unless-stopped -p {port}:8000 -v notices:/data board:1.0\nEOF",
+        "chmod 755 start.sh",
+        "docker rm -f board 2>/dev/null; docker run -d --name board --restart unless-stopped -p {port}:8000 -v notices:/data board:1.0"
+      ]
+    }
+  ]
+}

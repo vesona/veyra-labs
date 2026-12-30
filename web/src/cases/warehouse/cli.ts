@@ -3,17 +3,18 @@ import { configure, inPort, looped, portUp, storm, reload, save, unsaved, type C
 
 export type Mode = { at: 'exec' } | { at: 'config' } | { at: 'if'; ports: number[] } | { at: 'vlan'; vlan: number }
 
+export const nameOf = (site: Site) => site.switch!.running.hostname ?? site.switch!.name
 export const prompt = (mode: Mode, name = 'sw-bay') => `${name}${{ exec: '', config: '(config)', if: '(config-if)', vlan: '(config-vlan)' }[mode.at]}#`
 
 /** Words may be cut short, as on a real switch: "sh int status", "sw acc vlan 10". Returns what follows the pattern. */
-function match(words: string[], pattern: string): string[] | undefined {
+export function match(words: string[], pattern: string): string[] | undefined {
   const want = pattern.split(' ')
   if (words.length < want.length) return
   return want.every((w, i) => w.startsWith(words[i])) ? words.slice(want.length) : undefined
 }
 
 /** The pattern and nothing after it, so that "sh run" typed on a port is not taken for "shutdown". */
-const is = (words: string[], pattern: string) => match(words, pattern)?.length === 0
+export const is = (words: string[], pattern: string) => match(words, pattern)?.length === 0
 
 /** "g0/3", "gi0/3", "gigabitethernet 0/3", "range gi0/5-6" or "range g0/5,g0/8". */
 function portsIn(words: string[]): number[] | undefined {
@@ -39,7 +40,7 @@ export const interfaceTable = (site: Site) => ['Port     Status        VLAN   Na
   `Gi0/${i + 1}`.padEnd(9) + status(site, i + 1).padEnd(14) + String(p.mode === 'trunk' ? 'trunk' : p.vlan).padEnd(7) + (p.name ?? ''))]
 
 function configText(config: Config) {
-  const lines: string[] = config.stp ? [] : ['no spanning-tree vlan 1-4094']
+  const lines: string[] = [...(config.hostname ? [`hostname ${config.hostname}`] : []), ...(config.stp ? [] : ['no spanning-tree vlan 1-4094'])]
   for (const [id, name] of Object.entries(config.vlans)) if (id !== '1') lines.push(`vlan ${id}`, ` name ${name}`)
   config.ports.forEach((p, i) => {
     lines.push(`interface GigabitEthernet0/${i + 1}`)
@@ -68,7 +69,7 @@ const makers = (site: Site) => Object.values(site.devices).some((d) => d.mac.inc
 
 const HELP: Record<Mode['at'], string[]> = {
   exec: ['configure terminal', 'show interfaces status', 'show vlan brief', 'show mac address-table', 'show port-security', 'show spanning-tree', 'show running-config', 'show startup-config', 'write memory', 'reload'],
-  config: ['interface gi0/3            (or: interface range gi0/5-6)', 'spanning-tree vlan 1-4094', 'vlan 40', 'no vlan 40', 'exit', 'end'],
+  config: ['interface gi0/3            (or: interface range gi0/5-6)', 'spanning-tree vlan 1-4094', 'vlan 40', 'no vlan 40', 'hostname sw-1', 'exit', 'end'],
   if: ['switchport mode access | trunk', 'switchport access vlan 10', 'switchport port-security', 'no switchport port-security', 'shutdown', 'no shutdown', 'description PACKING', 'exit', 'end'],
   vlan: ['name PACKING', 'exit', 'end'],
 }
@@ -153,6 +154,10 @@ export function run(before: Site, mode: Mode, line: string): { site: Site; mode:
   // "spanning-tree vlan 1-4094", "spanning-tree mode rapid-pvst": either turns it back on.
   if (mode.at === 'config' && match(words, 'spanning-tree') && words.length > 1) return done(configure(before, { ...sw.running, stp: true }), mode)
   if (mode.at === 'config' && no && match(no, 'spanning-tree')) return done(configure(before, { ...sw.running, stp: false }), mode)
+  if (mode.at === 'config' && (rest = match(words, 'hostname')) && rest.length === 1) {
+    if (!/^[a-z][a-z0-9-]{0,62}$/i.test(raw[1])) return done(before, mode, ['% A name starts with a letter and has only letters, digits and hyphens.'])
+    return done(configure(before, { ...sw.running, hostname: raw[1] }))
+  }
   if (mode.at === 'vlan') {
     if ((rest = match(words, 'name')) && rest.length === 1) return done(configure(before, { ...sw.running, vlans: { ...sw.running.vlans, [mode.vlan]: raw[raw.length - 1].slice(0, 11) } }))
     return bad()

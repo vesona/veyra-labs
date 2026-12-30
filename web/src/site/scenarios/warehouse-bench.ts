@@ -1,6 +1,6 @@
-import { byId, inPort, type Device } from '../model'
+import { byId, type Device } from '../model'
 import type { Scenario, Task } from '../scenario'
-import { internet, onCameras, reachesStock, saved, visitorsApart, warehouse } from '../warehouse'
+import { internet, onCameras, reachesStock, saved, sparesShut, visitorsApart, warehouse } from '../warehouse'
 
 const added = (id: string, name: string, kind: Device['kind'], panel: number, lead: NonNullable<Device['lead']>, mac: string): Device =>
   ({ id, name, kind, panel, lead, mac, address: { ip: '', mask: '', gateway: '' } })
@@ -17,14 +17,6 @@ const secured: Task = {
     return { ok: !open.length, detail: open.length ? `not on: ${open.map((d) => d.name).join(', ')}` : 'on all three' }
   },
 }
-const sparesShut: Task = {
-  name: 'Unused ports are shut down',
-  check: (site) => {
-    const spare = site.switch!.running.ports.flatMap((p, i) => p.up && !inPort(site, i + 1) ? [i + 1] : [])
-    return { ok: !spare.length, detail: spare.length ? `still up: ${spare.join(', ')}` : 'all shut' }
-  },
-}
-
 export const packingBench: Scenario = {
   id: 'warehouse-bench',
   title: 'Build packing bench 2',

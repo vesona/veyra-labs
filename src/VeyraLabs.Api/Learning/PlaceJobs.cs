@@ -28,6 +28,8 @@ public static class PlaceJobs
         new("warehouse-outage", 2, ["networking"]),
         new("warehouse-bench", 2, ["networking"]),
         new("warehouse-ups", 2, ["networking"]),
+        new("warehouse-switch", 3, ["networking"]),
+        new("warehouse-router", 4, ["networking"]),
         new("secops-access", 2, ["authentication", "incident-response"]),
         new("secops-bay-box", 2, ["log-analysis", "incident-response"]),
         new("new-starter", 2, ["windows-accounts", "windows-permissions"], OperatingSystems.Windows),

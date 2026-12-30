@@ -43,7 +43,7 @@ Paths are under `web/src` unless the row says Veyra.
 | Thing | Who | Code | How real |
 | --- | --- | --- | --- |
 | A site: cables, switch and VLANs, DHCP, DNS, reachability, firewall, accounts, shares, printers, event log | Veyra Labs, browser | `site/model.ts` | **Simplified.** Plain data and rules, no packets |
-| Switch, firewall and server consoles | Veyra Labs, browser | `cases/warehouse/cli.ts`, `secops/sim.ts` | A small set of typed commands that change the site |
+| Switch, router, firewall and server consoles | Veyra Labs, browser | `cases/warehouse/cli.ts`, `cases/warehouse/routerCli.ts`, `secops/sim.ts` | A small set of typed commands that change the site |
 | Mains, battery backup, two power feeds | Veyra Labs, browser | `site/power.ts`, `site/feed.ts` | On, off and tripped. No electrical model |
 | Drives, rebuilds, the night shift | Veyra Labs, browser | `site/hall.ts`, `site/night.ts` | Scripted clocks and states |
 | Doors, badges, cameras | Veyra Labs, browser | `site/physical.ts` | A recording is a list of movements, not video |

@@ -27,6 +27,8 @@ export const places: PlaceEntry[] = [
       { id: 'warehouse-outage', level: 2, title: 'Morning outage', brief: 'Labels and scanners are dead after an electrician’s visit.', to: '/case/warehouse?job=outage' },
       { id: 'warehouse-bench', level: 2, title: 'Build packing bench 2', brief: 'Cable, address and secure a new bench.', to: '/case/warehouse?job=bench' },
       { id: 'warehouse-ups', level: 2, title: 'The cabinet that goes dark', brief: 'The room with the network switch keeps losing power.', to: '/case/warehouse?job=power' },
+      { id: 'warehouse-switch', level: 3, title: 'The new switch', brief: 'Set up a switch straight out of the box and put every device back on it.', to: '/case/warehouse?job=switch' },
+      { id: 'warehouse-router', level: 4, title: 'The router that lets everyone in', brief: 'Write the access lists that keep three networks apart and still let people work.', to: '/case/warehouse?job=router' },
     ],
   },
   {

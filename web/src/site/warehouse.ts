@@ -1,5 +1,5 @@
 /** Kestrel Freight's warehouse as it should be, and the checks its jobs share. */
-import { addressFault, addressOf, byId, emptySite, linked, portUp, reaches, storm, unsaved, vlanName, vlanOf, type Config, type Device, type Port, type Site } from './model'
+import { addressFault, addressOf, byId, emptySite, inPort, linked, portUp, reaches, storm, unsaved, vlanName, vlanOf, type Config, type Device, type Port, type Site } from './model'
 import type { Result, Task } from './scenario'
 
 const fixed = (id: string, name: string, kind: Device['kind'], panel: number, lead: NonNullable<Device['lead']>, mac: string): Device =>
@@ -88,3 +88,10 @@ export const visitorsApart: Task = {
 }
 export const internet: Task = { name: 'Internet link', check: (site) => result(vlanOf(site, 'router') === 'trunk', 'uplink up', () => why(site, 'router'), () => dark(site, 'router', 'the router has a link and passes nothing on')) }
 export const saved: Task = { name: 'Configuration is saved', check: (site) => result(!unsaved(site), 'saved', () => 'changes would be lost in a power cut') }
+export const sparesShut: Task = {
+  name: 'Unused ports are shut down',
+  check: (site) => {
+    const spare = site.switch!.running.ports.flatMap((p, i) => p.up && !inPort(site, i + 1) ? [i + 1] : [])
+    return { ok: !spare.length, detail: spare.length ? `still up: ${spare.join(', ')}` : 'all shut' }
+  },
+}

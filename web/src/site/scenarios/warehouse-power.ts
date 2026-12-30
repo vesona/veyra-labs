@@ -13,6 +13,7 @@ export const powerCut: Scenario = {
     running.ports[9] = port(30)
     return {
       ...site,
+      clock: Date.UTC(2026, 2, 12, 9, 15),
       switch: { ...site.switch!, running },
       cables: { ...site.cables, camera: 10 },
       power: { ups: 'on', battery: 'worn', door: false, spare: 'shelf', server: 'up', shutDown: false, switchOn: true, lost: [] },

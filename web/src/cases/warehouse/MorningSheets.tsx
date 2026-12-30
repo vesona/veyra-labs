@@ -64,7 +64,7 @@ export function PersonSheet({ who, m, net, set, close }: { who: Who; m: Morning;
 function told(e: Site['events'][number], net: Site) {
   const device = net.devices[e.fields?.device ?? '']?.name.toLowerCase()
   return e.kind === 'cable' ? (e.fields?.port === '0' ? `You unplugged the ${device}.` : `You plugged the ${device} into port ${e.fields?.port}.`)
-    : ({ 'config-saved': 'You saved the switch configuration.', reload: 'The switch restarted from its saved configuration.', 'port-security': `Port security shut port ${e.fields?.port}: it saw a device it did not know.`,
+    : ({ 'config-saved': `You saved the ${e.computer === net.router?.name ? 'router' : 'switch'} configuration.`, reload: 'The switch restarted from its saved configuration.', 'port-security': `Port security shut port ${e.fields?.port}: it saw a device it did not know.`,
       'ups-off': 'The battery backup’s output went off.', 'ups-on': 'The battery backup’s output came on.', 'switch-off': 'You switched the switch off.', 'switch-on': 'You switched the switch on.',
       'server-shutdown': 'You shut the server down.', 'server-start': 'You started the server.', 'battery-out': 'You pulled the battery.', 'battery-fitted': 'You fitted the new battery.' } as Record<string, string>)[e.kind]
 }
@@ -76,7 +76,7 @@ export function JobEnd({ job, net, back, again, other }: { job: Scenario; net: S
   const title = full ? 'Job done' : 'Left unfinished'
   const sentence = full ? 'Every check passes.' : `${failed.length} of ${results.length} checks fail. The report says why, and what would have fixed it.`
   const report = {
-    title: `${job.title}: ${title.toLowerCase()}`, job: 'Kestrel Freight', results, commands: [], stopped: lessons(failed.map((r) => r.name), !!net.spare), summary: [sentence],
+    title: `${job.title}: ${title.toLowerCase()}`, job: 'Kestrel Freight', results, commands: [], stopped: job.lessons?.(failed.map((r) => r.name)) ?? lessons(failed.map((r) => r.name), !!net.spare), summary: [sentence],
     timeline: net.events.flatMap((e) => told(e, net) ?? []).map((text, i) => ({ at: i, stamp: `${i + 1}.`, text })),
   }
   const kept = useKept(report)

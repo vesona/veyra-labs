@@ -8,6 +8,7 @@
 import type { Premises } from './physical'
 import type { DataDisk } from './volumes'
 import { passes, standard, type HostFirewall } from './hostFirewall'
+import { PROBES, talks, type Router } from './router'
 
 export type Static = { ip: string; mask: string; gateway: string }
 /** Addressed by hand, or by DHCP, which always gives the same host number when one is reserved. */
@@ -63,7 +64,7 @@ export type ScheduledTask = {
 
 export type Port = { vlan: number; mode: 'access' | 'trunk'; up: boolean; secure: boolean; name?: string }
 /** `stp` is spanning tree, which shuts off one side of a loop. */
-export type Config = { vlans: Record<number, string>; ports: Port[]; stp?: boolean }
+export type Config = { vlans: Record<number, string>; ports: Port[]; stp?: boolean; hostname?: string }
 export type Switch = {
   name: string
   running: Config
@@ -123,8 +124,12 @@ export type Gear = {
 }
 
 export type Site = {
+  /** Which of the place's jobs this is, where its papers and screens say something else than usual. */
+  job?: string
   devices: Record<string, Device>
   switch?: Switch
+  /** The router's own access lists, where a job is about them. Without it, `firewall.between` says what may cross. */
+  router?: Router
   /** The ports the two ends of a spare lead are in, if anybody has plugged one in. */
   spare?: number[]
   /** Which switch port each device's lead is in; 0 while it is out. */
@@ -279,6 +284,7 @@ export function reaches(site: Site, from: string, to: string, port?: number) {
   if (flood !== undefined && (flood === 'trunk' || x === flood || y === flood)) return false
   if (x === y) return true
   const routed = Object.values(site.devices).some((d) => (d.kind === 'router' || d.kind === 'firewall') && vlanOf(site, d.id) === 'trunk')
+  if (site.router) return routed && (port ? [{ proto: 'tcp' as const, port }] : PROBES).some((flow) => talks(site, addressOf(site, from), addressOf(site, to), flow))
   return routed && site.firewall.between.some((r) => r.from === x && r.to === y && (r.port === undefined || r.port === port))
 }
 

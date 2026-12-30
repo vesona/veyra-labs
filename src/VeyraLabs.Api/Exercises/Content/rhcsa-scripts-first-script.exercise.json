@@ -14,7 +14,7 @@
   "skills": [
     "shell scripts"
   ],
-  "ticket": "A script is a file of commands that runs as one program. 1: create the file /usr/local/bin/{script}. Its first line says which program reads it: #!/bin/bash. 2: make it print \"{word}, \" and then the word it was given, so that \"{script} student\" prints \"{word}, student\". 3: make the file executable, which means it can be run as a program.",
+  "ticket": "A script is a file of commands that runs as one program. 1: create the file /usr/local/bin/{script}. Its first line says which program reads it: #!/bin/bash. 2: make it print \"{word}, \" and then the word it was given, so that \"{script} student\" prints \"{word}, student\". 3: make the file executable, which means it can be run as a program. /usr/local/bin belongs to the administrator, so changes there need sudo.",
   "operations": [
     {
       "op": "rhcsa_server",

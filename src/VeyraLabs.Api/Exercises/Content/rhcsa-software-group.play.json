@@ -1,0 +1,21 @@
+{
+  "fix": [
+    {
+      "name": "with the @ sign",
+      "run": [
+        "sudo dnf install -y '@Security Tools'"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "one of its packages only",
+      "run": [
+        "sudo dnf install -y scap-security-guide"
+      ],
+      "fails": [
+        "group"
+      ]
+    }
+  ]
+}

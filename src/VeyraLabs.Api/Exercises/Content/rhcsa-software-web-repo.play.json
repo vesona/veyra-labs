@@ -1,0 +1,27 @@
+{
+  "fix": [
+    {
+      "name": "the key imported first",
+      "run": [
+        "sudo rpm --import http://repo.lab.example.com/RPM-GPG-KEY-Rocky-10",
+        "printf '[one]\\nname=one\\nbaseurl=http://repo.lab.example.com/rocky/BaseOS\\ngpgcheck=1\\n' | sudo tee /etc/yum.repos.d/one.repo",
+        "printf '[two]\\nname=two\\nbaseurl=http://repo.lab.example.com/rocky/AppStream/\\ngpgcheck=1\\n' | sudo tee /etc/yum.repos.d/two.repo",
+        "sudo dnf install -y tmux bind-utils"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "signatures not checked",
+      "run": [
+        "printf '[one]\\nname=one\\nbaseurl=http://repo.lab.example.com/rocky/BaseOS\\ngpgcheck=0\\n\\n[two]\\nname=two\\nbaseurl=http://repo.lab.example.com/rocky/AppStream\\ngpgcheck=0\\n' | sudo tee /etc/yum.repos.d/lab.repo",
+        "sudo dnf install -y tmux bind-utils"
+      ],
+      "fails": [
+        "baseos",
+        "appstream",
+        "global"
+      ]
+    }
+  ]
+}

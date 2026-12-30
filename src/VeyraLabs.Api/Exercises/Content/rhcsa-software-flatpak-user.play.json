@@ -1,0 +1,17 @@
+{
+  "unsafe": [
+    {
+      "name": "for everyone",
+      "run": [
+        "sudo flatpak remote-add --no-gpg-verify {remote} http://repo.lab.example.com/flatpak",
+        "sudo flatpak install -y {remote} org.example.{app}"
+      ],
+      "fails": [
+        "remote",
+        "app",
+        "system",
+        "noremote"
+      ]
+    }
+  ]
+}

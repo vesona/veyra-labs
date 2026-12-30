@@ -37,5 +37,17 @@
         "sudo mount -o ro serverb:/shares/{new} /mnt/{new}"
       ]
     }
+  ],
+  "fix": [
+    {
+      "name": "the old line changed",
+      "run": [
+        "sudo umount /mnt/{old}",
+        "sudo mkdir -p /mnt/{new}",
+        "sudo sed -i 's#^serverb:/shares/{old} .*#serverb:/shares/{new} /mnt/{new} nfs ro 0 0#' /etc/fstab",
+        "sudo systemctl daemon-reload",
+        "sudo mount /mnt/{new}"
+      ]
+    }
   ]
 }

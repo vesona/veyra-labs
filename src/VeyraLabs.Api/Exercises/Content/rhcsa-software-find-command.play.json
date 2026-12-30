@@ -1,0 +1,21 @@
+{
+  "fix": [
+    {
+      "name": "by package name",
+      "run": [
+        "sudo dnf install -y bind-utils lsof"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "one of the two",
+      "run": [
+        "sudo dnf install -y /usr/bin/dig"
+      ],
+      "fails": [
+        "lsof"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "fix": [
+    {
+      "name": "with upgrade",
+      "run": [
+        "sudo dnf -y upgrade expat"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "everything updated",
+      "run": [
+        "sudo dnf -y update"
+      ],
+      "fails": [
+        "others"
+      ]
+    },
+    {
+      "name": "only looked",
+      "run": [
+        "sudo dnf check-update expat"
+      ],
+      "fails": [
+        "expat"
+      ]
+    }
+  ]
+}

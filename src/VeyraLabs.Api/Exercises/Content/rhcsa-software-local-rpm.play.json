@@ -1,0 +1,21 @@
+{
+  "fix": [
+    {
+      "name": "with rpm",
+      "run": [
+        "sudo rpm -Uvh /opt/packages/*.rpm"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "without what it needs",
+      "run": [
+        "sudo rpm -i --nodeps /opt/packages/httpd-2*.rpm"
+      ],
+      "fails": [
+        "core"
+      ]
+    }
+  ]
+}

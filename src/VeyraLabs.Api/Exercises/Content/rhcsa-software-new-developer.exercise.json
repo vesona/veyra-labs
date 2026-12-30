@@ -72,7 +72,8 @@
       "ifNotMet": "`dnf repolist` and `dnf repoinfo` show what `dnf` reads. Read the first error `dnf` gives, and compare each line of the file with what is really there.",
       "args": {
         "url": "file:///mnt/disc/BaseOS",
-        "gpg": "yes"
+        "gpg": "yes",
+        "whole": "yes"
       }
     },
     {
@@ -151,7 +152,7 @@
         "user": "{who}",
         "password": "{password}"
       },
-      "ifNotMet": "`su - {who}` asks for the password, so you can try it."
+      "ifNotMet": "Set it with `chpasswd` or `passwd`. Do not sign in as {who} to try it: the change at the first login would replace it. After setting it again, repeat `chage -d 0`."
     },
     {
       "id": "change",

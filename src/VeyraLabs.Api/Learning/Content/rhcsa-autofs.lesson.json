@@ -14,7 +14,7 @@
     {
       "title": "Why autofs",
       "text": [
-        "**autofs** is a service that mounts a filesystem the moment someone opens its folder, and unmounts it after it has been idle. Nothing is attached at boot, so a server that is down does not hold up the start. Install it with `dnf install autofs`, plus `nfs-utils` to mount NFS shares, and start it with `sudo systemctl enable --now autofs`. Without `enable`, it is gone after a reboot.",
+        "**autofs** is a service that mounts a filesystem the moment someone opens its folder, and unmounts it after it has been idle. Nothing is attached at boot, so a server that is down does not hold up the start. Install it with `sudo dnf install autofs`, plus `nfs-utils` to mount NFS shares, and start it with `sudo systemctl enable --now autofs`. Without `enable`, it is gone after a reboot.",
         "Say you want `/srv/demo-remote/projects` to appear when someone opens it. Cut the path in two.",
         "The first file, the **master map**, names the parent folder, `/srv/demo-remote`, and points to a second file. The second file, the **map**, says what `projects` is and where it comes from. The name `projects` is called the **key**.",
         "Put your master entries in a new file in `/etc/auto.master.d/` whose name ends in `.autofs`. `man auto.master` and `man 5 autofs` give the formats.",
@@ -61,8 +61,8 @@
       ],
       "walk": [
         {
-          "command": "cat /etc/auto.lessonhome\ncat /srv/demo-home/maria/notes.txt\nls /srv/demo-home/tom\nls /srv/demo-home",
-          "output": "* -rw localhost:/srv/nfs-demo/home/&\nhello\nmaria\ntom",
+          "command": "cat /etc/auto.master.d/lessonhome.autofs\ncat /etc/auto.lessonhome\ncat /srv/demo-home/maria/notes.txt\nls /srv/demo-home/tom\nls /srv/demo-home",
+          "output": "/srv/demo-home /etc/auto.lessonhome nobind\n* -rw localhost:/srv/nfs-demo/home/&\nhello\nmaria\ntom",
           "note": "tom is empty, so its ls printed nothing. Both folders were mounted by being asked for."
         }
       ]
@@ -70,7 +70,7 @@
     {
       "title": "Checking and fixing",
       "text": [
-        "Test by using the path, then `findmnt`. If it fails, check `systemctl status autofs`, `sudo journalctl -u autofs` and `sudo automount -m`, which shows the maps autofs loaded. Look for a typo in the master line, the key, the server path, or a map name that does not match its file.",
+        "Test by using the path, then `findmnt`. If it fails, check `systemctl status autofs`, `sudo journalctl -u autofs` and `sudo automount -m`, which shows the maps as they are written now. The service itself may still need a restart to read them. Look for a typo in the master line, the key, the server path, or a map name that does not match its file.",
         "Do not also list the share in `/etc/fstab`. If it was mounted from there before, unmount it and remove that line before you start autofs. When the server is the client itself, autofs may bind-mount the folder instead of using NFS. The `nobind` option stops that. You will not normally need it for a remote server."
       ]
     }
@@ -122,14 +122,14 @@
     },
     {
       "id": "where",
-      "prompt": "Autofs does not mount your share. Which command shows the maps the service has loaded?",
+      "prompt": "Autofs does not mount your share. Which command lists the maps the way autofs finds them in its files?",
       "answer": "sudo automount -m",
       "wrong": [
         "sudo exportfs -v",
         "sudo mount --fake",
         "sudo findmnt --verify"
       ],
-      "why": "automount -m dumps the loaded maps."
+      "why": "automount -m reads the master map and lists every map it leads to."
     }
   ],
   "practice": ["rhcsa-network-autofs-first", "rhcsa-network-autofs-direct", "rhcsa-network-autofs-home"]

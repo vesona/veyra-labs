@@ -11,5 +11,15 @@
         "auto"
       ]
     }
+  ],
+  "fix": [
+    {
+      "name": "a direct map",
+      "run": [
+        "echo '/- /etc/auto.direct' | sudo tee /etc/auto.master.d/direct.autofs",
+        "echo '/remote/{share} serverb:/shares/{share}' | sudo tee /etc/auto.direct",
+        "sudo systemctl enable --now autofs"
+      ]
+    }
   ]
 }

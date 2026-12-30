@@ -1,0 +1,23 @@
+{
+  "fix": [
+    {
+      "name": "in one line, with yum",
+      "run": [
+        "sudo yum -y install zsh tree",
+        "sudo rpm -e nmap-ncat"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "one package forgotten",
+      "run": [
+        "sudo dnf install -y tree"
+      ],
+      "fails": [
+        "zsh",
+        "ncat"
+      ]
+    }
+  ]
+}

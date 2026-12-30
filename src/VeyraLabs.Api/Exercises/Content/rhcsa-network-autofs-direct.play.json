@@ -11,5 +11,15 @@
         "auto"
       ]
     }
+  ],
+  "fix": [
+    {
+      "name": "an indirect map in auto.master",
+      "run": [
+        "echo '/data /etc/auto.data' | sudo tee -a /etc/auto.master",
+        "echo '{share} -fstype=nfs4 serverb:/shares/{share}' | sudo tee /etc/auto.data",
+        "sudo systemctl enable --now autofs"
+      ]
+    }
   ]
 }

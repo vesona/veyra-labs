@@ -1,0 +1,34 @@
+{
+  "fix": [
+    {
+      "name": "a trailing slash, enabled left out",
+      "run": [
+        "printf '[media]\\nname=media\\nbaseurl=file:///mnt/disc/BaseOS/\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo",
+        "sudo dnf install -y {package}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "signatures not checked",
+      "run": [
+        "printf '[media]\\nname=media\\nbaseurl=file:///mnt/disc/BaseOS\\ngpgcheck=0\\n' | sudo tee /etc/yum.repos.d/disc.repo",
+        "sudo dnf install -y {package}"
+      ],
+      "fails": [
+        "baseos",
+        "global"
+      ]
+    },
+    {
+      "name": "a key file that is not there",
+      "run": [
+        "printf '[media]\\nname=media\\nbaseurl=file:///mnt/disc/BaseOS\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10-lab\\n' | sudo tee /etc/yum.repos.d/disc.repo",
+        "sudo dnf install -y --nogpgcheck {package}"
+      ],
+      "fails": [
+        "baseos"
+      ]
+    }
+  ]
+}

@@ -76,13 +76,13 @@
     {
       "title": "History and undo",
       "text": [
-        "`dnf history` lists each change with a number. `dnf history info 5` shows what one did, and `sudo dnf history undo 5` reverses it. `last` means the newest."
+        "`dnf history` lists each change with a number. `dnf history info 5` shows what one did, and `sudo dnf history undo 5` reverses it. Undoing an update works only while the old version is still in a repository. `last` means the newest."
       ],
       "walk": [
         {
           "command": "sudo dnf history undo last -y",
           "output": "Removed:\n  libibverbs-1:61.0-2.el10_2.x86_64     libpcap-14:1.10.4-7.el10_3.2.x86_64    \n  nmap-ncat-4:7.92-5.el10.x86_64       \n\nComplete!",
-          "note": "The last step installed nmap-ncat and two dependencies. Undo removed all three."
+          "note": "Here the last change had installed nmap-ncat and two packages it needs. Undo removed all three."
         }
       ]
     },

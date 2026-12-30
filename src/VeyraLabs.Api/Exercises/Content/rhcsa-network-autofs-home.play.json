@@ -10,6 +10,29 @@
       "fails": [
         "later"
       ]
+    },
+    {
+      "name": "read-only",
+      "run": [
+        "echo '/rhome /etc/auto.rhome' | sudo tee /etc/auto.master.d/rhome.autofs",
+        "echo '* -ro serverb:/export/home/&' | sudo tee /etc/auto.rhome",
+        "sudo systemctl enable --now autofs"
+      ],
+      "fails": [
+        "one",
+        "two",
+        "later"
+      ]
+    }
+  ],
+  "fix": [
+    {
+      "name": "in auto.master, NFS version 4 named",
+      "run": [
+        "echo '/rhome /etc/auto.homes' | sudo tee -a /etc/auto.master",
+        "echo '* -fstype=nfs4,rw,sync serverb:/export/home/&' | sudo tee /etc/auto.homes",
+        "sudo systemctl enable --now autofs"
+      ]
     }
   ]
 }

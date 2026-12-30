@@ -38,7 +38,7 @@
       ],
       "walk": [
         {
-          "command": "sudo mount -o loop,ro /srv/mydvd.iso /mnt/disc\nfindmnt /mnt/disc",
+          "command": "sudo mkdir -p /mnt/disc\nsudo mount -o loop,ro /srv/mydvd.iso /mnt/disc\nfindmnt /mnt/disc",
           "output": "TARGET    SOURCE     FSTYPE  OPTIONS\n/mnt/disc /dev/loop0 iso9660 ro,relatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8",
           "note": "To keep it after a reboot, keep the image somewhere lasting, not in `/tmp`, and add a line such as: /srv/mydvd.iso /mnt/disc iso9660 loop,ro 0 0"
         },
@@ -58,7 +58,7 @@
       "title": "Your own folder, and signatures",
       "text": [
         "Any folder of `.rpm` files becomes a repository with `createrepo_c folder` (package `createrepo_c`), which writes `repodata`. Run it again after adding packages, then `dnf clean all`.",
-        "With `gpgcheck=1`, dnf installs a package only if it is signed by a known key. A signature shows who made the package and that nobody changed it. Give the key file with `gpgkey=`, or import it with `sudo rpm --import file`. Do not use `gpgcheck=0` to get past an error unless a task says the packages are unsigned.",
+        "With `gpgcheck=1`, dnf installs a package from a repository only if it is signed by a known key. An `.rpm` file you name yourself is not checked by default, so run `rpm -K` on it first. A signature shows who made the package and that nobody changed it. Give the key file with `gpgkey=`, or import it with `sudo rpm --import file`. Do not use `gpgcheck=0` to get past an error unless a task says the packages are unsigned.",
         "The example installs the same package three times. First the package is not signed. Then it is signed, but dnf does not know the key. Last, `gpgkey=` is added to the repository file."
       ],
       "walk": [

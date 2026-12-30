@@ -16,7 +16,7 @@
     "networking",
     "filesystems"
   ],
-  "ticket": "The users {one} and {two} have their home folders on serverb, under /export/home, but their home here is /rhome/{one} and /rhome/{two}. Set up autofs so that each home folder appears under /rhome when it is used and can be written to, also after a restart. One entry must serve both users and any added later. The autofs package is installed, and serverb already shares /export/home.",
+  "ticket": "The users {one} and {two} have their home folders on serverb, under /export/home, but their home here is /rhome/{one} and /rhome/{two}. Set up autofs so that each home folder is mounted by itself under /rhome when it is used and can be written to, also after a restart. One entry must serve both users and any added later. The autofs package is installed, and serverb already shares /export/home.",
   "variables": {
     "one": [
       "remoteuser1",

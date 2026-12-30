@@ -37,7 +37,7 @@
     {
       "id": "others",
       "type": "rhcsa_software_others_kept",
-      "label": "The other packages were left as they were", "ifNotMet": "More than the one package was updated. `dnf history` lists what each change did, and a change can be undone by its number.",
+      "label": "The other packages were left as they were", "ifNotMet": "More than the one package was updated. `dnf history` lists what each change did, and `dnf history undo` with its number takes it back if the old versions are still in a repository.",
       "args": {
         "name": "expat"
       },
@@ -65,7 +65,7 @@
   "rootCause": "An older version of expat was installed.",
   "takeaways": [
     "`dnf check-update` shows what is waiting and returns 100 when there is something.",
-    "`dnf history` shows what a command changed, and history undo takes it back.",
+    "`dnf history` shows what a command changed, and history undo can take it back if the old version is still in a repository.",
     "Prove it: how do you know only that one package changed? `dnf check-update expat`, and `dnf history info last`."
   ],
   "cause": "An installed package was older than the one in the repositories",

@@ -10,5 +10,16 @@
         "mounted"
       ]
     }
+  ],
+  "fix": [
+    {
+      "name": "a mount unit",
+      "run": [
+        "sudo mkdir -p /srv/{share}",
+        "printf '[Mount]\\nWhat=serverb:/shares/{share}\\nWhere=/srv/{share}\\nType=nfs\\n\\n[Install]\\nWantedBy=remote-fs.target\\n' | sudo tee /etc/systemd/system/srv-{share}.mount",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable --now srv-{share}.mount"
+      ]
+    }
   ]
 }

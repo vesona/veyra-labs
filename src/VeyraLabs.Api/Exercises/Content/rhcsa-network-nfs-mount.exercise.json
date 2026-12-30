@@ -76,7 +76,7 @@
     "Ask serverb what it shares. The program for that comes with nfs-utils.",
     "`showmount -e` lists the shares of a server. `/etc/fstab` takes network shares too, and its fourth field holds the options.",
     "In `/etc/fstab` the source is server:/path and the type is nfs. The option ro makes a mount read-only.",
-    "showmount -e serverb ; sudo mkdir /mnt/{share} ; add \"serverb:/export/{team}/{share} /mnt/{share} nfs ro 0 0\" to /etc/fstab ; sudo mount -a"
+    "showmount -e serverb ; sudo mkdir /mnt/{share} ; add \"serverb:/export/{team}/{share} /mnt/{share} nfs ro 0 0\" to /etc/fstab ; sudo systemctl daemon-reload; sudo mount -a"
   ],
   "rootCause": "Nothing was broken.",
   "takeaways": [
@@ -89,6 +89,7 @@
     "showmount -e serverb",
     "sudo mkdir /mnt/{share}",
     "echo 'serverb:/export/{team}/{share} /mnt/{share} nfs ro 0 0' | sudo tee -a /etc/fstab",
+    "sudo systemctl daemon-reload",
     "sudo mount -a"
   ]
 }

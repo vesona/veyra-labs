@@ -1,0 +1,38 @@
+{
+  "fix": [
+    {
+      "name": "two files, made by config-manager",
+      "run": [
+        "sudo dnf config-manager --add-repo file:///mnt/disc/BaseOS",
+        "sudo dnf config-manager --add-repo file:///mnt/disc/AppStream",
+        "for f in /etc/yum.repos.d/mnt_disc_*.repo; do echo gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10 | sudo tee -a $f; done",
+        "sudo dnf install -y {first} {second}"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "only one of the two",
+      "run": [
+        "printf '[b]\\nname=b\\nbaseurl=file:///mnt/disc/BaseOS\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo",
+        "sudo dnf install -y {first}"
+      ],
+      "fails": [
+        "appstream",
+        "wget"
+      ]
+    },
+    {
+      "name": "signatures not checked",
+      "run": [
+        "printf '[b]\\nname=b\\nbaseurl=file:///mnt/disc/BaseOS\\ngpgcheck=0\\n\\n[a]\\nname=a\\nbaseurl=file:///mnt/disc/AppStream\\ngpgcheck=0\\n' | sudo tee /etc/yum.repos.d/disc.repo",
+        "sudo dnf install -y {first} {second}"
+      ],
+      "fails": [
+        "baseos",
+        "appstream",
+        "global"
+      ]
+    }
+  ]
+}

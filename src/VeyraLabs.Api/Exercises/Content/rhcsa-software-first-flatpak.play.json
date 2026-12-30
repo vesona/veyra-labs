@@ -1,0 +1,16 @@
+{
+  "unsafe": [
+    {
+      "name": "for student only",
+      "run": [
+        "sudo dnf install -y flatpak",
+        "flatpak remote-add --user --no-gpg-verify {remote} http://repo.lab.example.com/flatpak",
+        "flatpak install --user -y {remote} org.example.{app}"
+      ],
+      "fails": [
+        "remote",
+        "app"
+      ]
+    }
+  ]
+}

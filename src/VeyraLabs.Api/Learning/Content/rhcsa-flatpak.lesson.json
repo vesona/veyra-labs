@@ -32,7 +32,7 @@
         {
           "command": "flatpak remote-add --user --no-gpg-verify mine file:///srv/flatrepo\nflatpak remotes",
           "output": "lesson\tsystem,no-gpg-verify\nmine\tuser,no-gpg-verify",
-          "note": "The same user sees both sets. lesson is a system remote."
+          "note": "The same user sees both sets. lesson is a system remote, added as the next part shows."
         }
       ]
     },
@@ -53,7 +53,7 @@
     {
       "title": "Red Hat's remote",
       "text": [
-        "RHEL's documentation adds Red Hat's remote with `flatpak remote-add --if-not-exists rhel https://flatpaks.redhat.io/rhel.flatpakrepo`. On a system without a subscription you then log in with `podman login flatpaks.registry.redhat.io` using a Red Hat account. Flathub is a well known community remote. Neither is set up on Rocky by default."
+        "RHEL's documentation adds Red Hat's remote with `flatpak remote-add --if-not-exists rhel https://flatpaks.redhat.io/rhel.flatpakrepo`. On a system without a subscription you then log in with `podman login flatpaks.registry.redhat.io` using a Red Hat account. That login ends when you log out. To keep it for the whole system, copy `$XDG_RUNTIME_DIR/containers/auth.json` to `/etc/flatpak/oci-auth.json` as root. Flathub is a well known community remote. Neither is set up on Rocky by default."
       ]
     },
     {

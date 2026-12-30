@@ -1,0 +1,34 @@
+{
+  "fix": [
+    {
+      "name": "everything of the remote at once",
+      "run": [
+        "sudo flatpak remote-delete --force oldapps",
+        "sudo flatpak uninstall -y --all"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "flatpak itself removed",
+      "run": [
+        "sudo dnf remove -y flatpak"
+      ],
+      "fails": [
+        "app",
+        "runtime",
+        "remote"
+      ]
+    },
+    {
+      "name": "the runtime left",
+      "run": [
+        "sudo flatpak uninstall -y org.example.Timer"
+      ],
+      "fails": [
+        "runtime",
+        "remote"
+      ]
+    }
+  ]
+}

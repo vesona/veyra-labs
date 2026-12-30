@@ -85,7 +85,8 @@
       "label": "{app} is installed for everyone and up to date",
       "args": {
         "app": "org.example.{app}"
-      }
+      },
+      "ifNotMet": "`flatpak remote-ls --updates` shows what is still behind. The app belongs to the whole system."
     },
     {
       "id": "held",
@@ -94,7 +95,8 @@
       "args": {
         "app": "org.example.{held}"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "{held} was updated too. `flatpak update` without a name updates everything."
     },
     {
       "id": "remote",
@@ -105,7 +107,8 @@
         "url": "http://repo.lab.example.com/flatpak",
         "scope": "system"
       },
-      "collateral": true
+      "collateral": true,
+      "ifNotMet": "`flatpak remotes --system` shows the remotes. Both apps need theirs."
     }
   ],
   "learningObjectives": [

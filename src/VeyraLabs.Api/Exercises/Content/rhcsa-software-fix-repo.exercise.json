@@ -44,7 +44,8 @@
       "label": "The BaseOS repository works and checks signatures", "ifNotMet": "`dnf repolist` and `dnf repoinfo` show what `dnf` reads. Read the first error `dnf` gives, and compare each line of the file with what is really there.",
       "args": {
         "url": "file:///mnt/disc/BaseOS",
-        "gpg": "yes"
+        "gpg": "yes",
+        "whole": "yes"
       }
     },
     {

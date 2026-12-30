@@ -1,0 +1,22 @@
+{
+  "fix": [
+    {
+      "name": "in a root shell",
+      "run": [
+        "sudo sh -c 'rpm -qc chrony > /root/chrony-configs.txt; rpm -qf --qf \"%{NAME}\\n\" /usr/sbin/sshd > /root/sshd-owner.txt'"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "all files in place of the configuration files",
+      "run": [
+        "rpm -ql chrony | sudo tee /root/chrony-configs.txt",
+        "rpm -qf /usr/sbin/sshd | sudo tee /root/sshd-owner.txt"
+      ],
+      "fails": [
+        "configs"
+      ]
+    }
+  ]
+}

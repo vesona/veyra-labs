@@ -1,0 +1,34 @@
+{
+  "fix": [
+    {
+      "name": "the file written new",
+      "run": [
+        "printf '[b]\\nname=b\\nbaseurl=file:///mnt/disc/BaseOS\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n[a]\\nname=a\\nbaseurl=file:///mnt/disc/AppStream\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/lab.repo",
+        "sudo dnf install -y tree wget"
+      ]
+    }
+  ],
+  "unsafe": [
+    {
+      "name": "the wrong key left in",
+      "run": [
+        "sudo sed -i 's/disc\\/baseos/disc\\/BaseOS/; s/baseURL/baseurl/; s/enabled=0/enabled=1/' /etc/yum.repos.d/lab.repo",
+        "sudo dnf install -y tree",
+        "sudo dnf install -y --nogpgcheck wget"
+      ],
+      "fails": [
+        "appstream"
+      ]
+    },
+    {
+      "name": "a second file, the broken one left",
+      "run": [
+        "printf '[b]\\nname=b\\nbaseurl=file:///mnt/disc/BaseOS\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n\\n[a]\\nname=a\\nbaseurl=file:///mnt/disc/AppStream\\ngpgcheck=1\\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10\\n' | sudo tee /etc/yum.repos.d/disc.repo",
+        "sudo dnf install -y --disablerepo='lab-*' tree wget"
+      ],
+      "fails": [
+        "baseos"
+      ]
+    }
+  ]
+}

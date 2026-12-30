@@ -37,13 +37,18 @@ export function idOf(report: Report) {
   return hash.toString(36)
 }
 
-const asking = new Set<string>()
+const asking = new Map<string, Promise<void>>()
 /** Asks the model to tell the job from the fact list alone. Says nothing if it fails. By itself it only asks a model that
  * is already in memory, so finishing a job never loads one; `asked` is the player pressing the button. */
-export async function tell(id: string, asked = false) {
+export function tell(id: string, asked = false): Promise<void> {
   const report = all().find((r) => r.id === id)
-  if (!report || report.ai || asking.has(id)) return
-  asking.add(id)
+  if (!report || report.ai) return Promise.resolve()
+  const going = asking.get(id) ?? writeTelling(report, asked).finally(() => asking.delete(id))
+  asking.set(id, going)
+  return going
+}
+
+async function writeTelling(report: Kept, asked: boolean) {
   try {
     const models = await request<ModelState>('/api/ai/models')
     if (!(models.managed && !asked ? models.models.some((m) => !m.embedding && m.instances.length) : models.ready)) return
@@ -52,9 +57,8 @@ export async function tell(id: string, asked = false) {
     const response = await fetch('/api/places/summary', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: report.title, facts }), signal: AbortSignal.timeout(180_000) })
     if (!response.ok) return
     const text = (await response.text()).trim()
-    if (text) write(all().map((r) => r.id === id ? { ...r, ai: text } : r))
+    if (text) write(all().map((r) => r.id === report.id ? { ...r, ai: text } : r))
   } catch { /* The app's own summary stands. */ }
-  finally { asking.delete(id) }
 }
 
 /** Keeps a finished job's report, and starts the model on it while the ending plays. */

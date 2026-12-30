@@ -11,6 +11,7 @@ import { useAiReady } from '../lib/models'
 import { practiceLink, type Practice } from '../lib/practice'
 import { usePrefs } from '../lib/prefs'
 import { settings } from '../lib/settings'
+import { AiWaiting } from './Working'
 import { cn } from './ui'
 
 type Entry = { kind: string; title: string; note: string; to: string; words?: string; wraps?: boolean }
@@ -132,7 +133,7 @@ export default function CommandPalette() {
   const words = matching(entries, query)
   const answer = current?.failure ?? (current?.picks?.length === 0 ? 'Your model found nothing for that.' : '')
   const ask: Entry = {
-    kind: 'AI', to: 'ask', wraps: true, title: current?.busy ? 'Looking…' : 'Ask your model to find this',
+    kind: 'AI', to: 'ask', wraps: true, title: current?.busy ? 'Looking' : 'Ask your model to find this',
     note: current?.busy ? 'This can take a while. Esc stops it.' : answer || 'For when you do not know the name',
   }
   const found = current?.picks?.length ? current.picks : ai.ready && query.trim().length > 3 && loaded ? [...words, ask] : words
@@ -195,7 +196,7 @@ export default function CommandPalette() {
               <li key={`${entry.to} ${entry.title}`} id={`palette-${i}`} role="option" aria-selected={i === chosen} onClick={() => go(entry)} onMouseMove={() => setAt(i)}
                 className={cn('grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 border-b border-l-3 border-b-line px-3 py-2',
                   i === chosen ? 'border-l-accent bg-sunk' : 'border-l-transparent')}>
-                <span className="truncate font-serif font-semibold">{entry.title}</span>
+                <span className="truncate font-serif font-semibold">{entry.to === 'ask' && current?.busy ? <AiWaiting>Looking…</AiWaiting> : entry.title}</span>
                 <span className="text-xs text-muted">{entry.kind}</span>
                 {entry.note && <span className={cn('col-span-2 text-sm text-muted', !entry.wraps && 'truncate')}>{entry.note}</span>}
               </li>

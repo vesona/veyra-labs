@@ -8,6 +8,7 @@
   trouble to its ticket. The ticket moves with you to the terminal, and a panel of ports shows what you have solved.
 - Projects, lessons, Find practice, skills and history follow the same look. A project is read in full beside the list
   before you start it, lessons run along a cable to their practice, and each lesson ends with one thing to do.
+- The same turning star shows everywhere that the AI is preparing an answer, and leaves when the first words arrive.
 - The terminal has one bar instead of two, so more lines fit. A problem in progress can be resumed from the list.
 - Work that needs a virtual machine or an AI model says so in every list, and can be filtered.
 - Network operations has four incidents to work by decisions: a flapping line, large downloads that stall, a new

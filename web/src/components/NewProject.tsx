@@ -1,8 +1,8 @@
-import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { post } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { Alert, Button, Section } from './ui'
+import { AiWaiting } from './Working'
 
 /** Asks the loaded model for a new project. It only chooses and words it; the app supplies the checks. */
 export default function NewProject({ written }: { written: () => void }) {
@@ -34,7 +34,7 @@ export default function NewProject({ written }: { written: () => void }) {
           placeholder="Something with scheduling, a bit harder than last time. Or leave this empty." />
         <p className="text-sm text-muted">It can combine shared folders, a web page service and scheduled backups.</p>
         <Button type="submit" variant="secondary" disabled={busy || !ai.ready}>
-          {busy ? <><Loader2 size={16} className="animate-spin" /> Writing…</> : 'Make me a project'}
+          {busy ? <AiWaiting>Writing…</AiWaiting> : 'Make me a project'}
         </Button>
         {!ai.ready && <p className="text-sm text-muted">No model ready, so no new project can be written. The projects above work without one.</p>}
         <p role="status" className="text-sm font-semibold text-good empty:hidden">{done ? 'Added to the list below.' : ''}</p>

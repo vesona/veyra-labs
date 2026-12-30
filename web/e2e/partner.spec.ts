@@ -17,3 +17,21 @@ test('the lab partner: a failed "Answer again" keeps the earlier answer', async 
   await expect(page.getByText('The first answer.')).toBeVisible()
   await expect(box).toHaveValue('')
 })
+
+test('a star turns while the model prepares its answer, and leaves with the first words', async ({ page }) => {
+  await page.route('**/api/ai/models', (route) => route.fulfill({ json: { managed: false, local: true, models: [], problem: '', selected: '', current: 'test', ready: true, reason: '', loading: '' } }))
+  let answer = () => {}
+  const ready = new Promise<void>((go) => { answer = go })
+  await page.route('**/api/helper/chat', async (route) => { await ready; await route.fulfill({ contentType: 'text/plain', body: 'The answer.' }) })
+  await page.goto('/')
+  await page.getByRole('button', { name: /lab partner/i }).first().click()
+  const box = page.getByRole('textbox', { name: 'Ask your lab partner' })
+  await box.fill('What is a service?')
+  await box.press('Enter')
+  await expect(page.locator('.working-star')).toBeVisible()
+  await expect(page.locator('#ai-waiting')).toHaveText('Thinking…')
+  answer()
+  await expect(page.getByText('The answer.')).toBeVisible()
+  await expect(page.locator('.working-star')).toHaveCount(0)
+  await expect(page.locator('#ai-waiting')).toBeEmpty()
+})

@@ -123,7 +123,7 @@ export default function AskPage() {
           <div className="flex items-center gap-4">
             <ModelPicker />
             <Button type="submit" size="lg" disabled={busy || !text.trim()}>
-              {busy ? <><Loader2 size={18} className="animate-spin" /> Making it…</> : 'Make my problem'}
+              {busy ? 'Making it…' : 'Make my problem'}
             </Button>
           </div>
         </div>
@@ -230,7 +230,7 @@ function Progress({ steps }: { steps: AskEvent[] }) {
           return (
             <li key={stage.id} className={now ? 'flex items-center gap-3 font-semibold' : 'flex items-center gap-3 text-muted'}>
               <span className="grid w-5 place-items-center">
-                {now ? <Working /> : passed ? <Check size={16} strokeWidth={3} className="text-good" aria-label="Done" /> : <span aria-hidden className="h-1.5 w-1.5 border border-rule" />}
+                {now ? <span className="flex text-accent"><Working /></span> : passed ? <Check size={16} strokeWidth={3} className="text-good" aria-label="Done" /> : <span aria-hidden className="h-1.5 w-1.5 border border-rule" />}
               </span>
               {now ? current.message : stage.label}
             </li>

@@ -1,4 +1,4 @@
-import { Check, Loader2, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { post, request, skillName } from '../lib/api'
@@ -7,6 +7,7 @@ import { ModelNeeded } from './ModelPicker'
 import Networking from './Networking'
 import SourceLink from './SourceLink'
 import { Alert, Button, Difficulty, Section, cn } from './ui'
+import { AiWaiting } from './Working'
 
 type Question = { id: string; category: string; difficulty: number; prompt: string; options: string[]; reason: string; source: string; hint: string }
 type QuestionSet = { categories: { id: string; count: number }[]; fromHistory: number; questions: Question[]; answered: number; correct: number; held: number; writing: boolean; every: number; due: number }
@@ -202,7 +203,7 @@ export default function Questions() {
         <p className="reading">Your loaded model can put this topic’s questions into new situations. It writes only the situation; the answers stay the ones checked by hand.</p>
         <ModelNeeded placement="above" />
         <Button className="mt-3" variant="secondary" onClick={() => void write()} disabled={!ready || writing}>
-          {writing ? <><Loader2 size={16} className="animate-spin" /> Writing and checking…</> : 'Write new questions'}
+          {writing ? <AiWaiting>Writing and checking…</AiWaiting> : 'Write new questions'}
         </Button>
         {note && <p className="mt-2 text-sm text-muted" role="status">{note}</p>}
         <label className="mt-4 flex items-start gap-3">

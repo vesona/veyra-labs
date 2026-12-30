@@ -15,7 +15,7 @@ import { Chevron, useRemembered } from './disclosure'
 export const cn = (...classes: ClassValue[]) => twMerge(clsx(classes))
 
 const button = cva(
-  'inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[3px] border text-[0.9375rem] font-semibold transition-[color,background-color,border-color,opacity,translate] duration-150 active:translate-y-px disabled:cursor-default disabled:opacity-45 disabled:pointer-events-none',
+  'inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[3px] border text-[0.9375rem] font-semibold transition-[color,background-color,border-color,opacity,translate] duration-150 active:translate-y-px disabled:cursor-default disabled:not-has-[.working-star]:opacity-45 disabled:pointer-events-none',
   {
     variants: {
       variant: {

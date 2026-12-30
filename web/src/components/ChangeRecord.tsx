@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Alert, Button, Loading } from './ui'
+import { AiWaiting } from './Working'
 import { post, request, useApi } from '../lib/api'
 import { useAiReady } from '../lib/models'
 import { useDraft } from '../lib/draft'
@@ -60,7 +61,7 @@ function Questions({ attempt, unsaved }: { attempt: string; unsaved: boolean }) 
         </label>
       )}
       <Button type="button" size="sm" variant="secondary" disabled={busy || !ready || unsaved || waiting} onClick={() => void ask()}>
-        {busy ? 'Reading your record…' : asked ? 'Ask again' : 'Ask what is unclear'}
+        {busy ? <AiWaiting>Reading your record…</AiWaiting> : asked ? 'Ask again' : 'Ask what is unclear'}
       </Button>
       {unsaved && <span className="ml-3 text-sm text-muted">Save your changes first.</span>}
       {failed && <Alert>{failed}</Alert>}

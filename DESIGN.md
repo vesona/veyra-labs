@@ -109,6 +109,9 @@ API so it appears there without being added by hand. The terminal keeps Ctrl+K f
 
 ## Motion
 
+The turning star (`components/Working.tsx`) means that a model is preparing an answer, or that something runs in the background.
+Use `AiWaiting` wherever a model is asked. It goes when the first words arrive. Other waits keep the plain spinner.
+
 All motion is CSS (and one short count-up for a new score). There is no animation library.
 
 Motion shows that something arrived, left or opened. It is short, never makes anyone wait, and is turned off by the

@@ -13,10 +13,11 @@ export function pageOf(answer: string) {
   return { status: headers.split('\n')[0] ?? '', headers, body, html: /content-type:\s*text\/html/i.test(headers) || /^\s*<(!doctype|html)/i.test(body) }
 }
 
-/** Where "Location:" sends a browser that was at `from`, if it says so. */
+/** Where "Location:" sends a browser that was at `from`, if it says so. Only to a web page, never to "javascript:". */
 export function followed(from: string, headers: string) {
   const to = /^location:\s*(\S+)/im.exec(headers)?.[1]
-  return to && URL.canParse(to, from) ? urlOf(new URL(to, from).href) : undefined
+  const url = to && URL.canParse(to, from) ? new URL(to, from) : undefined
+  return url && /^https?:$/.test(url.protocol) ? urlOf(url.href) : undefined
 }
 
 /** What sending a form does: `command` when it posts something, and only another address when it does not. */

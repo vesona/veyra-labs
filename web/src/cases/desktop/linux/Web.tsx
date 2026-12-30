@@ -16,6 +16,8 @@ export default function Web({ attempt }: { attempt: string }) {
   const [source, setSource] = useState(false)
   const url = trail.pages[trail.at]
   const show = (to: string) => { setTyped(undefined); if (to !== url) setTrail({ pages: [...trail.pages.slice(0, trail.at + 1), to], at: trail.at + 1 }) }
+  // Also the same address once more, which loads it again.
+  const open = (to: string) => { show(to); setAgain(again + 1) }
   return (
     <OnMachine attempt={attempt}>
       {(machine) => (
@@ -27,13 +29,12 @@ export default function Web({ attempt }: { attempt: string }) {
             <input className="os-path" aria-label="Address" data-own-keys spellCheck={false} autoComplete="off" value={typed ?? url}
               onFocus={(e) => e.target.select()} onChange={(e) => setTyped(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && typed !== undefined) { const to = urlOf(typed); if (to) show(to) }
+                if (e.key === 'Enter' && typed !== undefined) { const to = urlOf(typed); if (to) open(to) }
                 if (e.key === 'Escape') { e.stopPropagation(); setTyped(undefined); e.currentTarget.blur() }
               }} />
             <button type="button" className="os-btn" aria-pressed={source} onClick={() => setSource(!source)}>Headers</button>
           </div>
-          <Page attempt={attempt} machine={machine} url={url} again={again} source={source}
-            open={(to) => { show(to); setAgain(again + 1) }} />
+          <Page attempt={attempt} machine={machine} url={url} again={again} source={source} open={open} />
         </>
       )}
     </OnMachine>
@@ -41,7 +42,8 @@ export default function Web({ attempt }: { attempt: string }) {
 }
 
 // The simulated server has no internet, so its page must not fetch a picture or a style from the real one.
-const nothingFromOutside = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data:">`
+const nothingFromOutside = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; form-action 'none'; base-uri 'none'; style-src 'unsafe-inline'; img-src data:">`
+const inDrawing = 'http://www.w3.org/1999/xlink'
 
 function Page({ attempt, machine, url, again, source, open }: { attempt: string; machine: Machine; url: string; again: number; source: boolean; open: (url: string) => void }) {
   const got = useOutput(attempt, `curl -sS -i --max-time 5 '${url}'`, machine, again)
@@ -57,7 +59,7 @@ function Page({ attempt, machine, url, again, source, open }: { attempt: string;
 
   const send = async (form: HTMLFormElement) => {
     if (!form.reportValidity()) return
-    const { address, command } = sending(url, form.getAttribute('action'), form.method, [...new FormData(form)].map(([name, value]) => [name, String(value)]))
+    const { address, command } = sending(url, form.getAttribute('action'), form.getAttribute('method')?.toLowerCase() ?? 'get', [...new FormData(form)].map(([name, value]) => [name, String(value)]))
     if (!address) return
     if (!command) return open(address)
     const answer = await run(attempt, command)
@@ -67,12 +69,18 @@ function Page({ attempt, machine, url, again, source, open }: { attempt: string;
   }
   // The page itself runs nothing, so its links and forms are followed from out here.
   const listen = (page: Document | null) => {
+    // Every kind of link is stopped here, or the frame itself would go there, out of the simulation.
+    const hrefOf = (on: EventTarget | null) => {
+      const link = (on as Element).closest('a, area')
+      return link?.getAttribute('href') ?? link?.getAttributeNS(inDrawing, 'href')
+    }
+    page?.addEventListener('auxclick', (e) => { if (hrefOf(e.target)) e.preventDefault() })
     page?.addEventListener('click', (e) => {
-      const on = e.target as Element
-      const link = on.closest('a[href]'), button = on.closest<HTMLButtonElement | HTMLInputElement>('button, input[type=submit]')
-      if (link) {
+      const href = hrefOf(e.target), button = (e.target as Element).closest<HTMLButtonElement | HTMLInputElement>('button, input[type=submit]')
+      if (href?.startsWith('#')) return
+      if (href) {
         e.preventDefault()
-        const to = followed(url, `location: ${link.getAttribute('href')}`)
+        const to = followed(url, `location: ${href}`)
         if (to) open(to)
       } else if (button?.type === 'submit' && button.form) { e.preventDefault(); void send(button.form) }
     })
@@ -87,7 +95,7 @@ function Page({ attempt, machine, url, again, source, open }: { attempt: string;
     <>
       {source ? <pre className="lx-text lx-fill" tabIndex={0}>{`${headers}\n\n${body}`}</pre>
         // No scripts and no way out: the page is only drawn, and "allow-same-origin" lets this window hear its clicks.
-        : html ? <iframe className="lx-page" title="Page" sandbox="allow-same-origin" srcDoc={nothingFromOutside + body} onLoad={(e) => listen(e.currentTarget.contentDocument)} />
+        : html ? <iframe key={again} className="lx-page" title="Page" sandbox="allow-same-origin" srcDoc={nothingFromOutside + body} onLoad={(e) => listen(e.currentTarget.contentDocument)} />
           : <pre className="lx-text lx-fill" tabIndex={0} aria-label="Page">{body}</pre>}
       <p className="os-status" role="status">{status}</p>
     </>

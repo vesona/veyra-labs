@@ -13,7 +13,8 @@ public static class LocalGuard
             // No page may frame the app: a click inside a frame would arrive as the app's own request.
             context.Response.Headers.XFrameOptions = "DENY";
             context.Response.Headers.XContentTypeOptions = "nosniff";
-            context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'";
+            // Nor may a page of a simulated server, which the app draws in a frame, go to a real address there.
+            context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'; frame-src 'none'";
             var local = request.Host.Host is "localhost" or "127.0.0.1" or "[::1]";
             var origin = request.Headers.Origin.ToString();
             // The Host header is whatever the caller says, so where the request really comes from is checked too.

@@ -184,7 +184,7 @@ public sealed class ApiTests : IDisposable
     {
         var response = await _http.GetAsync("/api/exercises");
         Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
-        Assert.Equal("frame-ancestors 'none'", Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
+        Assert.Equal("frame-ancestors 'none'; frame-src 'none'", Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
     }
 
     [Fact]

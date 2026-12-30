@@ -58,6 +58,66 @@ test('a form on a page in the browser is sent to the server', async ({ page }) =
   await expect(address).toHaveValue('http://localhost:8077/found.html?q=it%27s+here')
 })
 
+// The page comes from the simulated server, where anyone may write anything. It is drawn and nothing more.
+test('a page in the browser runs nothing and cannot lead out of the simulation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }) // the window is at its place at once, for the clicks below
+  const { window: web, run } = await desktop(page, 'Web browser')
+  await web.getByRole('button', { name: 'Maximize' }).click()
+  const outside: string[] = []
+  // Only what the page's own rules let through comes here.
+  await page.context().route(/outside\.example/, (route) => { outside.push(route.request().url()); return route.abort() })
+  const hostile = `<!doctype html><title>x</title><base href="http://outside.example/">
+    <meta http-equiv="refresh" content="0;url=http://outside.example/refresh">
+    <script>parent.document.title = 'taken'; top.location = 'http://outside.example/script'</script>
+    <link rel="stylesheet" href="http://outside.example/style.css"><h1>Hostile</h1>
+    <p><a href="javascript:parent.document.title='taken'">code</a> <a href="http://outside.example/new" target="_blank">window</a>
+      <a href="http://outside.example/top" target="_top">whole</a></p>
+    <svg width="200" height="20"><a xlink:href="http://outside.example/svg" target="_top"><text y="15">drawing</text></a></svg>
+    <form action="/found.html" method="get" target="_top"><input name="method" value="post"><input name="submit" value="1"><button>Send</button></form>
+    <img src="x" onerror="parent.document.title = 'taken'"><img src="http://outside.example/picture.png">
+    <iframe src="http://outside.example/frame"></iframe><iframe srcdoc="<script>top.document.title = 'taken'</script>"></iframe>`
+  await run(`mkdir -p /tmp/site && cat > /tmp/site/index.html <<'EOF'\n${hostile}\nEOF`)
+  await run(`echo '<!doctype html><h1>Found</h1>' > /tmp/site/found.html`)
+  await run(String.raw`printf '[Service]\nExecStart=/usr/bin/python3 -m http.server --directory /tmp/site 8077\n' | sudo tee /etc/systemd/system/site.service && sudo systemctl start site`)
+  const title = await page.title(), at = page.url()
+  const address = web.getByLabel('Address')
+  const inside = web.frameLocator('iframe')
+  const back = async () => {
+    await address.fill('localhost:8077/index.html')
+    await address.press('Enter')
+    await expect(inside.getByRole('heading', { name: 'Hostile' })).toBeVisible()
+    await expect.poll(() => inside.locator('body').evaluate((body) => body.ownerDocument.readyState)).toBe('complete')
+  }
+  // By the mouse itself: a click of Playwright's own waits for the refresh that never comes, and the desktop is drawn
+  // a little smaller, which it does not reckon with inside a frame.
+  const click = async (text: string, button: 'left' | 'middle' = 'left') => {
+    const frame = (await web.locator('iframe').boundingBox())!
+    const at = await inside.getByText(text, { exact: true }).evaluate((e) => {
+      const box = e.getBoundingClientRect(), view = e.ownerDocument.defaultView!
+      return { x: (box.x + box.width / 2) / view.innerWidth, y: (box.y + box.height / 2) / view.innerHeight }
+    })
+    await page.mouse.click(frame.x + at.x * frame.width, frame.y + at.y * frame.height, { button })
+  }
+  await back()
+  await click('code')
+  await expect(inside.getByRole('heading', { name: 'Hostile' })).toBeVisible()
+  for (const [link, to] of [['window', 'new'], ['whole', 'top'], ['drawing', 'svg']]) {
+    await click(link, 'middle')
+    await click(link)
+    // The simulated server is asked, and it has no way to the outside either.
+    await expect(web.getByText('This site can’t be reached')).toBeVisible()
+    await expect(address).toHaveValue(`http://outside.example/${to}`)
+    await back()
+  }
+  // Even a link followed before the app hears its click stays here.
+  await web.locator('iframe').evaluate((frame: HTMLIFrameElement) => { frame.contentWindow!.location.href = 'http://outside.example/early' })
+  await page.waitForTimeout(500)
+  await back()
+  await click('Send')
+  await expect(inside.getByRole('heading')).toHaveText('Found')
+  expect([outside, page.context().pages().length, await page.title(), page.url()]).toEqual([[], 1, title, at])
+})
+
 test('a file is found from Start, and dragged into a folder', async ({ page }) => {
   const { window: files, run } = await desktop(page, 'Files')
   await run('mkdir /home/student/kept && touch /home/student/found-me.txt')

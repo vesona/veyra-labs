@@ -12,10 +12,11 @@ working: you find out why and put it right. Then what you did is checked, includ
 
 ## What is in it
 
-- **92 troubleshooting tickets** for Linux, Windows Server and Rocky Linux
-- **27 security investigations**, and SOC shifts with a queue of alerts
-- **104 lessons** and **over 500 review questions**
-- **13 build projects** and **16 scripting tasks** in Bash and PowerShell
+- **94 troubleshooting tickets** for Linux, Windows Server and Rocky Linux, and seven jobs on a simulated Windows Server
+- **RHCSA practice** on a simulated Rocky Linux 10 server: 176 practice tasks and five timed mock exams
+- **33 security investigations**, SOC shifts with a queue of alerts, and four network incidents
+- **145 lessons** and **over 800 review questions**
+- **13 build projects** and **20 scripting tasks** in Bash and PowerShell
 - **6 places in 3D** to walk through, network operations shifts and a network builder
 
 Topics include Linux permissions, services and logs, SSH and sudo, DNS, DHCP, subnets, VLANs, routing, firewalls,
@@ -33,8 +34,8 @@ the fix, on problems you can try again. It is practice, not a certificate.
 
 **Is Veyra Labs free?** Yes. It is open source under the MIT License, with no subscription and no account.
 
-**Do I need a virtual machine or a home lab?** Not to start. A simulated Linux server is built in. Windows Server
-problems and most Rocky Linux jobs need your own VM.
+**Do I need a virtual machine or a home lab?** Not to start. Simulated Linux, Rocky Linux and Windows servers are built
+in. The Windows Server tickets and most Rocky Linux tickets need your own VM.
 
 **Can I practice SOC analyst work?** Yes. You search Windows and network logs, close or escalate alerts, respond to
 intrusions and write a short report. The companies and their logs are invented.
@@ -127,12 +128,12 @@ The [guide](docs/guide.md) covers each part.
 
 ## Start in a few minutes
 
-Veyra Labs 0.6.5 is an early pre-release. You need no account, virtual machine or cloud service to start.
+Veyra Labs 0.6.6 is an early pre-release. You need no account, virtual machine or cloud service to start.
 
-1. **Windows:** download `VeyraLabs-0.6.5-win-x64.zip` from the
-   [latest release](https://github.com/vesona/veyra-labs/releases/tag/v0.6.5), unzip it and double-click
+1. **Windows:** download `VeyraLabs-0.6.6-win-x64.zip` from the
+   [latest release](https://github.com/vesona/veyra-labs/releases/tag/v0.6.6), unzip it and double-click
    `Start Veyra Labs.cmd`.
-   **Linux (x64, preview):** download `VeyraLabs-0.6.5-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
+   **Linux (x64, preview):** download `VeyraLabs-0.6.6-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
    <http://localhost:5180>. The page asks once for a code and says which file holds it. The interface has been tried on Ubuntu-based systems. The 3D places are untested on a real
    Linux PC.
 2. Open **Places** and pick the warehouse, or open **Problems** and take a ticket.
@@ -143,8 +144,9 @@ light. In a virtual machine without a graphics card, the places are too slow to 
 
 ## What is real and what is not
 
-The places are simulations with simplified networks. The built-in server imitates Ubuntu and knows a limited set of
-commands; type `help` in its terminal. Windows Server problems and some Rocky jobs need your own VM. On real VMs,
+The places are simulations with simplified networks. The built-in servers imitate Ubuntu and, for the RHCSA practice,
+Rocky Linux 10, and know a limited set of commands; type `help` in the terminal. The Windows Server tickets and most
+other Rocky Linux tickets need your own VM. On real VMs,
 Ubuntu Server, Rocky Linux and Windows Server 2025 have been run. [What is simulated](docs/what-is-simulated.md) goes
 through it piece by piece, and [PROGRESS.md](PROGRESS.md) records what is verified and what is not.
 

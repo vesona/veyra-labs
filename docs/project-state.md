@@ -4,14 +4,14 @@ As of 2026-12-28. Update this when something here changes.
 
 ## Released
 
-0.6.5 is the latest (tag `v0.6.5`, Veyra e39b69b in the download). It adds data format jobs, two support calls and
-touch in the 3D places ([notes](release-notes-0.6.5.md)). 0.6.4 added change records, controller support and "Update
-now". 0.6.3 gave a clearer start and more to learn. 0.6.2 fixed security problems. 0.6.1 renamed the maker to Vesona.
-0.6.0 brought scripting tasks, simulated desktops, network operations, the first network builder job, SOC responses,
-after-job reviews and simpler menus ([CHANGELOG.md](../CHANGELOG.md)). The app has 87 tickets, 13 build projects,
-16 scripting tasks, 102 lessons, over 500 questions, 27 investigations and six 3D places, counted across Linux,
-Windows Server and Rocky Linux. At 0.6.3, 839 app tests, 1173 engine tests, 96 browser tests and 169 rules tests
-passed on Windows.
+0.6.6 is the latest (tag `v0.6.6`, Veyra 7f355ea in the download). It adds the RHCSA track, seven Windows Server jobs,
+four network incidents, six security cases, two support tickets and four scripting tasks ([notes](release-notes-0.6.6.md)).
+Before it, 0.6.5 added data format jobs, two support calls and touch, 0.6.4 change records, controller support and
+"Update now", and 0.6.3 a clearer start ([CHANGELOG.md](../CHANGELOG.md)). The app has 94 tickets, 176 RHCSA tasks and
+five mock exams, 13 build projects, 20 scripting tasks, 145 lessons, over 800 questions, 33 investigations and six 3D
+places. On Windows, 0.6.6 had 1865 engine tests and 97 browser tests pass, and 2796 of 2799 app tests; the other three
+passed when run again alone. Sections below that say "not pushed" or "not released" and date from before 12-30 are in
+0.6.6, unless they are listed under unfinished work.
 
 ## Not released yet: NOC incidents
 
@@ -205,7 +205,8 @@ So a person can take over the code. Nothing the app does was meant to change.
   computer, not pushed**. 11 different repairs, no score, replaces the night shift tickets (they stay under Problems).
   It started before the final 0.6.0, so it needs merging onto `main`. The owner has not approved it. Rare long frames
   were unexplained.
-- **Network builder**: job 1 is released. Jobs 2 (visitors on their own VLAN) and 3 (a second office, with routes) are built and not released. Job 4 (find and fix faults), three routing drills, three packet capture drills and a timed drill round are built, not released, and not tried in a browser. Free building is not built. Do not show it as "coming soon".
+- **Network builder**: released, with three routing drills, three packet capture drills and a timed round (0.6.6). Free
+  building is not built. Do not show it as "coming soon".
 - **SOC responses** work on Windows attacks only. Linux responses are not started.
 - **Network operations**: a shift that could be a fault or an attack, together with the SOC, was never asked for.
 - **Scripting** is Bash and PowerShell. Python was planned after them and is not built.

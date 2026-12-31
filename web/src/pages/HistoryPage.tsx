@@ -71,7 +71,7 @@ function Attempts() {
         }}>
           <ul>
             {byDay.get(date)!.filter((a) => drawn.has(a)).map((a) => (
-              <li key={a.id} style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 64px' }} className="grid gap-x-4 gap-y-1 py-3 first:pt-0 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto]">
+              <li key={a.id} style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 64px' }} className="grid items-baseline gap-x-4 gap-y-1 py-3 first:pt-0 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto]">
                 <time dateTime={a.startedAt} className="font-mono text-sm leading-6 text-muted">{time(a.startedAt)}</time>
                 <div className="min-w-0">
                   <Link to={`/attempts/${a.id}`} className="flex items-baseline gap-2.5 font-serif text-lg leading-6 font-semibold hover:underline"><Port state={portOf(a)} className="translate-y-0.5" />{a.title}</Link>
@@ -80,7 +80,7 @@ function Attempts() {
                   </p>
                 </div>
                 {/* With its buttons it needs a line of its own, until the window is wide. */}
-                <div className={cn('flex flex-wrap items-center gap-3 self-start', portOf(a) === 'open' ? 'sm:col-span-2 sm:col-start-2 lg:col-span-1 lg:col-start-3 lg:justify-end' : 'sm:justify-end')}>
+                <div className={cn('flex flex-wrap items-baseline gap-3', portOf(a) === 'open' ? 'sm:col-span-2 sm:col-start-2 lg:col-span-1 lg:col-start-3 lg:justify-end' : 'sm:justify-end')}>
                   {a.debrief && a.status !== 'walked' ? (
                     <span className={cn('font-semibold whitespace-nowrap', a.debrief.card.resolved ? 'text-good' : 'text-warn')}>
                       {a.debrief.card.resolved ? 'Resolved' : 'Unresolved'} · <span className="tabular-nums">{a.debrief.card.score}</span>

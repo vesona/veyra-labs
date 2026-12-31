@@ -52,7 +52,7 @@ export default function PracticePage() {
   const selected = shown.find((i) => i.id === picked)?.id ?? (beside ? (now ?? shown[0])?.id : undefined)
   const row = (i: PracticeItem) => ({
     id: i.id, state: portOf[i.state], title: i.title, status: <RowStatus open={i.state === 'begun'} done={i.state === 'done' && 'Done'} />,
-    detail: <span className="flex flex-wrap items-center gap-x-4"><span>{about(i)}</span>{i.kind !== 'drill' && <Difficulty level={i.difficulty} />}<NeedsLabel needs={i.needs} /></span>,
+    detail: <span className="pairs"><span className="paired"><span>{about(i)}</span><span className="flex flex-wrap items-center gap-x-4">{i.kind !== 'drill' && <Difficulty level={i.difficulty} />}<NeedsLabel needs={i.needs} /></span></span></span>,
   })
   const groups: Group[] = [
     ...now ? [{ title: now.state === 'begun' ? 'Carry on with' : 'A good one to do now', rows: [row(now)] }] : [],

@@ -184,7 +184,7 @@ export default function BenchPage() {
 
       {!empty && <div className="bench-rewind mt-3 flex flex-wrap items-baseline gap-3 border-t border-line pt-3">
         <span className="font-semibold">Rewind</span>
-        <ol className="bench-timeline">
+        <ol className="bench-timeline" data-layout="sideways">
           {view.marks.map((m) => <li key={m.id}>
             <button type="button" onClick={() => void send('rewind', { id: m.id })} title={`Go back to how everything was at ${markTime(m.at)}`}>
               <span className={cn('bench-stop', !m.own && 'is-auto')} aria-hidden />{m.label}<span className="block text-xs text-muted">{markTime(m.at)}</span>

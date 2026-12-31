@@ -9,6 +9,7 @@ import { readTerminal } from '../../lib/labContext'
 import { asksAboutScreen, hasPicture, screenPicture, screenText } from '../../lib/screen'
 import { useAiReady, useModels } from '../../lib/models'
 import { ModelNeeded } from '../ModelPicker'
+import SettingsButton from '../SettingsButton'
 import { formatted } from '../Debrief'
 import { Hint } from '../disclosure'
 import { AiWaiting } from '../Working'
@@ -288,6 +289,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
           {messages.length > 0 && !running && (
             <div><Button size="sm" variant="secondary" onClick={() => { setDrawer(undefined); void forget() }}>Clear this chat</Button></div>
           )}
+          <SettingsButton to="/settings/all#lab-partner-and-ai" what="the lab partner" />
         </div>
       )}
       {remote && (

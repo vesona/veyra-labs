@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { request } from '../lib/api'
 import { chooseModel, loadModel, refreshModels, unloadModel, useAiReady, useModels, type Model } from '../lib/models'
 import ConfirmButton from './ConfirmButton'
+import SettingsButton from './SettingsButton'
 import { fit, type Machine } from './ModelMemory'
 import { Alert, Button, boxed, cn } from './ui'
 
@@ -139,6 +140,7 @@ export default function ModelPicker({ placement = 'below', header }: { placement
             })}
           </ul>
           <Alert>{failure}</Alert>
+          <SettingsButton to="/settings#model" what="the AI server" onClick={() => setOpen(false)} className="mt-2" />
         </div>
       )}
     </div>

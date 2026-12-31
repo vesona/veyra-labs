@@ -7,6 +7,7 @@ import { request, when } from '../lib/api'
 import CopyButton from './CopyButton'
 import { Fold } from './disclosure'
 import { Button, Modal, cn } from './ui'
+import SettingsButton from './SettingsButton'
 import { usePrefs } from '../lib/prefs'
 import Working from './Working'
 
@@ -140,7 +141,10 @@ export default function ActivityCenter() {
               </span>
             </label>
           ) : <p className="text-sm text-muted">This browser has no desktop notifications. Finished work is announced in the app.</p>}
-          <div className="mt-3 flex justify-end"><Button variant="ghost" onClick={() => setOpen(false)}>Close</Button></div>
+          <div className="mt-3 flex items-center justify-between">
+            <SettingsButton to="/settings/all?q=notices" what="notices" onClick={() => setOpen(false)} />
+            <Button variant="ghost" onClick={() => setOpen(false)}>Close</Button>
+          </div>
         </div>
       </Modal>
 

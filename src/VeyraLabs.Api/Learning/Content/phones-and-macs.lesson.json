@@ -20,23 +20,20 @@
       "title": "On a Mac",
       "text": [
         "**System Settings** holds most controls. **Activity Monitor** shows what uses the processor and memory, **Disk Utility** checks drives, and **Console** shows logs. The Terminal app opens a Unix shell, so `ls`, `ping` and `ssh` work much as on Linux.",
-        "Saved passwords sit in the **keychain**. **Time Machine** makes backups, and **FileVault** encrypts the disk: keep its recovery key somewhere safe.",
-        "For example, a thief who takes a Mac with FileVault on finds a password box and nothing readable behind it."
+        "Saved passwords sit in the **keychain**. **Time Machine** makes backups, and **FileVault** encrypts the disk: keep its recovery key somewhere safe."
       ]
     },
     {
       "title": "On phones",
       "text": [
         "Android and iOS keep each app in its own box. An app must ask before it uses the camera or your location, and reaches your files only as you allow. When an app misbehaves: update it, restart the phone, then clear or reinstall it, after checking its data is kept elsewhere.",
-        "For network trouble, try mobile data against Wi-Fi: it splits the phone from the network.",
-        "For example, a phone that will not load a banking app on home Wi-Fi loads it on mobile data, so the phone and the app are fine."
+        "For network trouble, try mobile data against Wi-Fi: it splits the phone from the network."
       ]
     },
     {
       "title": "Company control",
       "text": [
-        "**Mobile device management** (MDM) lets a company set up devices, require a screen lock and encryption, install apps and erase a lost one. On a personal phone, a separate work area keeps company data apart from private things: a **work profile** on Android, managed apps on an iPhone.",
-        "For example, a contract saved in the work profile sits apart from the holiday photos, and the company controls only the first."
+        "**Mobile device management** (MDM) lets a company set up devices, require a screen lock and encryption, install apps and erase a lost one. On a personal phone, a separate work area keeps company data apart from private things: a **work profile** on Android, managed apps on an iPhone."
       ]
     },
     {

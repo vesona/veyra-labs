@@ -23,8 +23,7 @@
       "title": "Timing",
       "text": [
         "People are irregular. A program on a timer is not: the same name every ten minutes, at night, with nobody signed in. Sort one machine's queries for one name by time and look at the gaps. A computer can remember an answer for a while, so the gaps in the log can be longer than the program's real timer.",
-        "Many attack tools add a random delay, called jitter. It can be small or large, so the gaps may be close or quite uneven. Uneven gaps do not prove a program is harmless.",
-        "For example, gaps of 9, 12, 10 and 13 minutes all night, on an empty PC, still point to something automatic."
+        "Many attack tools add a random delay, called jitter. It can be small or large, so the gaps may be close or quite uneven. Uneven gaps do not prove a program is harmless."
       ]
     },
     {

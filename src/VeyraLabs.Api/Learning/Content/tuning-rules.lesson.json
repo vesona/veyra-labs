@@ -13,8 +13,7 @@
       "title": "Two ways to be wrong",
       "text": [
         "A detection rule raises an **alert** when records match it. It can be wrong by staying quiet during an attack (a **miss**), or by firing on ordinary work (a **false alarm**).",
-        "Loosening a rule usually means fewer misses and more false alarms. Tightening it does the opposite. Too many false alarms and people stop reading them, which turns into misses again.",
-        "For example, a rule that fires on 3 failed logons catches a careful guesser, and also everyone who mistypes a new password."
+        "Loosening a rule usually means fewer misses and more false alarms. Tightening it does the opposite. Too many false alarms and people stop reading them, which turns into misses again."
       ]
     },
     {
@@ -24,8 +23,7 @@
         "For example, with 5 failures in 10 minutes, an attacker trying once every three minutes reaches 4 and is never reported.",
         "What you **count** matters too. Many different account names from one address points to a password spray. Many failures for one account may be a phone with an old password.",
         "For example, one address failing on 25 names, once each, is a spray. A tablet failing 25 times on `kim` is probably an old password.",
-        "A **condition** or exception removes noise, and also hides anything that fits it. An attacker who steals an administrator's password benefits from every rule that ignores administrators.",
-        "For example, a rule that skips the backup server will also skip an attacker who is working from that server."
+        "A **condition** or exception removes noise, and also hides anything that fits it. An attacker who steals an administrator's password benefits from every rule that ignores administrators."
       ]
     }
   ],

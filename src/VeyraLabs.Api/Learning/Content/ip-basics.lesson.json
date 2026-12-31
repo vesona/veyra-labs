@@ -54,7 +54,7 @@
         "Keep this picture for everything that follows. You ask for something on another computer, and five things have to go right. When you troubleshoot, check them in this order.",
         "**1. Name:** the name becomes an address. **2. Way:** your computer knows where to send it, straight there or through the gateway. **3. Listening:** a program on the other machine waits on that port. **4. Let through:** no firewall stops it. **5. Answer:** the program does its job and replies.",
         "When something fails, you find the first of the five that goes wrong. The later lessons take them one at a time.",
-        "For example, `ping nas.home` answers `Name or service not known`. Step 1 failed, and steps 2 to 5 have not been tried. A file server that answers itself while other computers wait and get nothing until its port is allowed failed at step 4."
+        "For example, `ping nas.home` answers `Name or service not known`. Step 1 failed, and steps 2 to 5 have not been tried."
       ]
     }
   ],

@@ -15,10 +15,8 @@
       "title": "Recording is a setting",
       "text": [
         "Windows records sign-ins by default, so **4624** and **4625** are usually there. A new service is written to the System log as **7045**.",
-        "For example, a server set up last week has 7045 for a new backup service in its System log, although nobody changed any audit setting.",
         "Program starts are not recorded by default. Turning on **Audit Process Creation** adds event **4688** to the Security log.",
-        "A 4688 event names the program, but its command line stays empty unless the policy **Include command line in process creation events** is on as well. Command lines can hold passwords, so limit who can read that log.",
-        "For example, with only **Audit Process Creation** on, you learn that `powershell.exe` started at 10:02, and nothing about what it was told to do."
+        "A 4688 event names the program, but its command line stays empty unless the policy **Include command line in process creation events** is on as well. Command lines can hold passwords, so limit who can read that log."
       ]
     },
     {

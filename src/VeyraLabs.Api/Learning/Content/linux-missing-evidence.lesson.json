@@ -31,8 +31,7 @@
       "text": [
         "Files such as `~/.bash_history` belong to the user and are easy to edit, truncate, or skip entirely. A user can turn off history in a session or run commands through a script or program that never writes to it.",
         "Treat shell history as a helpful clue, never as complete proof. Say **\"these logs cannot determine it\"** when no reliable record exists. Enabling `auditd` rules helps from that day on and recovers nothing from before.",
-        "For example, a watch added at noon on Friday records an edit made at one o'clock. An edit made that morning is not in its records.",
-        "For example, a script that deletes files leaves only its own name in history, or nothing at all."
+        "For example, a watch added at noon on Friday records an edit made at one o'clock. An edit made that morning is not in its records."
       ]
     }
   ],

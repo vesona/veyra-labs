@@ -14,8 +14,7 @@
       "title": "Where SSH logs live",
       "text": [
         "OpenSSH records sign-ins in the systemd journal. On **Ubuntu**, the service is `ssh` (`journalctl -u ssh`) and `rsyslog` writes text copies to `/var/log/auth.log`. On **Rocky Linux**, the service is `sshd` (`journalctl -u sshd`) and `rsyslog` writes text copies to `/var/log/secure`.",
-        "On minimal systems without `rsyslog`, those text files may not exist, but the journal still has the messages.",
-        "For example, on a small Rocky server with no `rsyslog`, `journalctl -u sshd` still lists last night's sign-ins."
+        "On minimal systems without `rsyslog`, those text files may not exist, but the journal still has the messages."
       ]
     },
     {

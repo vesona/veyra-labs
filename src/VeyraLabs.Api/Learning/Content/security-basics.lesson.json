@@ -13,8 +13,7 @@
     {
       "title": "What is being protected",
       "text": [
-        "Security keeps three things: **confidentiality** (only the right people read it), **integrity** (nobody changes or destroys it without the right to) and **availability** (it is there when needed). Ask which one a risk threatens.",
-        "For example, a payroll file sent to the whole company breaks confidentiality, and a server that is down on payday breaks availability."
+        "Security keeps three things: **confidentiality** (only the right people read it), **integrity** (nobody changes or destroys it without the right to) and **availability** (it is there when needed). Ask which one a risk threatens."
       ]
     },
     {
@@ -44,7 +43,6 @@
       "title": "When something has happened",
       "text": [
         "Tell whoever handles incidents, at once. **Contain** it: take the machine off the network. Do not switch it off or wipe it: its memory and disk hold evidence. If you cannot disconnect it and the damage is spreading, switch it off, even though what is in memory will be lost. Change passwords from a clean device and end open sessions.",
-        "For example, a laptop keeps opening windows by itself. You turn off its Wi-Fi, leave it powered and ring whoever handles incidents.",
         "Write down times and what you saw. Then remove the cause, restore from a known good copy, watch for return, and say what will change. Some incidents must by law be reported, which is not for you to decide alone."
       ]
     },

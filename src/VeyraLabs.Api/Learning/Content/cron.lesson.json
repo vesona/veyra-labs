@@ -17,7 +17,7 @@
       "title": "The five fields",
       "text": [
         "A crontab line is minute, hour, day of month, month, day of week, then the command. `*/15` in the first field means every 15 minutes.",
-        "For example, `30 2 1 * 0` runs on every Sunday and also on the first of the month. `0 */6 * * *` runs at 00:00, 06:00, 12:00 and 18:00.",
+        "For example, `30 2 1 * 0` runs on every Sunday and also on the first of the month.",
         "If both day of month and day of week are restricted, the job runs when **either** matches."
       ],
       "walk": [
@@ -34,7 +34,6 @@
       "text": [
         "Cron starts commands with `/bin/sh` and a very small environment. Your aliases, profile and much of your `PATH` are missing, so use full paths.",
         "For example, `echo one%two` in a crontab line runs `echo one`, and hands `two` to it as input.",
-        "For example, a job that runs `env > /tmp/cron-env.txt` shows what the job got. Your aliases are not there, nor the folders that your shell's start-up files add to `PATH`.",
         "In the command, an unescaped `%` means a new line and what follows becomes the command's input. Write `\\%`, for instance in `date +\\%F`."
       ]
     },

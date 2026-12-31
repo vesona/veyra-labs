@@ -21,7 +21,6 @@
       "title": "Cannot connect",
       "text": [
         "Get the exact error number and words. On Windows, error **809** usually means something between the two ends blocks UDP ports 500 and 4500, which IKEv2 and L2TP need. Guest and hotel networks often do. Trying another network, such as a phone hotspot, tells you quickly.",
-        "For example, the same laptop fails on a hotel's guest network and connects through a phone's hotspot. The laptop and account are fine, and the hotel network is in the way.",
         "Error **13801** points to the certificates: expired, not trusted, or a server name that does not match. Error **812** means a policy on the VPN server refused the connection, often because the server and PC are set to sign in differently, or the account is not allowed."
       ]
     },
@@ -45,8 +44,7 @@
     {
       "title": "Before you change it",
       "text": [
-        "A VPN is a way into the company. Do not switch off certificate checks or add an easier sign-in to get one person working. Pass it to whoever runs the VPN, with the error number, the network they are on and the time.",
-        "For example, your note reads: error 13801, home broadband, 09:10, started today, other users not yet checked."
+        "A VPN is a way into the company. Do not switch off certificate checks or add an easier sign-in to get one person working. Pass it to whoever runs the VPN, with the error number, the network they are on and the time."
       ]
     }
   ],

@@ -31,8 +31,7 @@
       "text": [
         "An intruder does not always make a new account. Adding a public key to an existing user's `~/.ssh/authorized_keys` usually gives lasting SSH access without a password.",
         "For example, `ls -l ~kim/.ssh/authorized_keys` shows it was changed at 03:10, and it now holds two key lines where Kim has one laptop.",
-        "Linux does not log edits to `authorized_keys` by default. Check file modification times, unexpected lines inside the file, and whether anyone ran an editor or redirection around that time. A dull username or key comment proves nothing on its own.",
-        "For example, during a planned setup of a web server, a new account named in the ticket is expected, and a second change the ticket never mentions is the one to question."
+        "Linux does not log edits to `authorized_keys` by default. Check file modification times, unexpected lines inside the file, and whether anyone ran an editor or redirection around that time. A dull username or key comment proves nothing on its own."
       ]
     }
   ],

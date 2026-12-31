@@ -14,7 +14,6 @@
       "title": "One tree, several filesystems",
       "text": [
         "A filesystem is attached at a directory, its **mount point**. Files under it live on that filesystem, so one can be full while another is empty.",
-        "For example, a full `/boot` can stop a kernel update while `/` has plenty of room.",
         "Mounting over a directory that has files hides them until it is unmounted.",
         "For example, a script writes into `/mnt/backup` while the disk is not mounted. Once it is mounted, those files seem to be gone."
       ],
@@ -30,9 +29,7 @@
       "title": "Mounting at boot",
       "text": [
         "`/etc/fstab` lists what to mount at boot: device, mount point, type, options and two numbers for dump and fsck order. Name devices by `UUID=`, because names like `/dev/sdb` can change.",
-        "For example, a line `UUID=c4e8a2d6-5b17-49f3-8e0c-91d5f3a7b210 /srv ext4 defaults 0 2` finds its disk however many others are added.",
         "A wrong line can stop the machine booting into normal mode. Run `sudo findmnt --verify` after editing. `nofail` lets boot continue when a device is absent.",
-        "For example, a server with one mistyped UUID for `/srv` comes up at an emergency prompt on its own screen, and SSH does not answer.",
         "For example, a UUID typed with one wrong character is reported by `findmnt --verify` as a required source that cannot be reached."
       ]
     },
@@ -47,7 +44,6 @@
       "text": [
         "`lsblk` lists block devices: disks, the partitions on them and where each is mounted. A new disk is not usable until it has a filesystem, made with a command such as `mkfs.ext4`, and is mounted. `mkfs` erases what was there, so check the device name twice.",
         "For example, `sudo blkid /dev/sdc1` answering `TYPE=\"ext4\"` shows that the partition already has a filesystem, mounted or not.",
-        "For example, a new disk shows in `lsblk` with its size, no partitions and nothing under mount point.",
         "A filesystem can run out of **inodes**, one of which each file needs, while space is still free. `df -i` shows them."
       ],
       "walk": [

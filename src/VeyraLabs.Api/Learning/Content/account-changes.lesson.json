@@ -17,7 +17,6 @@
         "**4720** says a user account was created. **4732** says a member was added to a local group; adding to **Administrators** gives full control of that computer.",
         "For example, at 09:14 a 4732 shows `tom` added to **Remote Desktop Users**. Tom can now sign in from another computer, but is not an administrator.",
         "Both name the **Subject**, the account that did it, and its logon id. That id leads back to the sign-in (4624) with the same id, which says how and from where.",
-        "For example, a 4726 (account deleted) names logon id `0x51C2F`. The 4624 carrying `0x51C2F` shows a remote desktop sign-in from `10.0.0.24` at 08:50.",
         "4732 often names the new member only by its **SID** (the account’s ID number), so match `MemberSid` with `TargetSid` of the 4720.",
         "For example, a 4732 with `MemberSid` ending `-1009` belongs to the 4720 whose `TargetSid` ends `-1009`."
       ]
@@ -26,8 +25,7 @@
       "title": "Attack or ordinary work",
       "text": [
         "An intruder makes an account so that changing the stolen password does not lock them out. An administrator makes accounts too, for a new starter or a supplier.",
-        "Ask: which session made it, from which address, at what hour, and does anyone expect this account to exist? The name alone proves nothing: intruders choose dull names such as `svc_backup`.",
-        "For example, `TempContractor2` created at 03:00 from an unknown address, with no ticket, needs explaining. So would an account named `JSmith` made the same way."
+        "Ask: which session made it, from which address, at what hour, and does anyone expect this account to exist? The name alone proves nothing: intruders choose dull names such as `svc_backup`."
       ]
     }
   ],

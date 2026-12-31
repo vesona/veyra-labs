@@ -14,7 +14,6 @@
       "title": "Lists, then upgrades",
       "text": [
         "`apt update` fetches the lists of what is available. It installs nothing. `apt upgrade` then installs newer versions, and never removes a package to do it. `apt full-upgrade` may remove packages when that is needed. (These commands are for Ubuntu and Debian; Rocky Linux uses `dnf` and `rpm`.)",
-        "For example, straight after `apt update` the web server still runs its old version, until `apt upgrade` installs the newer one.",
         "`apt remove` leaves configuration files behind. `apt purge` deletes those too, but not files in home directories. A **package** is a bundle of a program's files that the system can install, update and remove, and a **repository** is a server that offers packages.",
         "For example, after `apt purge nginx`, installing it again gives the settings as they came."
       ]
@@ -22,8 +21,7 @@
     {
       "title": "Asking what is there",
       "text": [
-        "`dpkg -S` names the package that owns a file. `dpkg -L` lists the files of a package. A file no package owns needs explaining: it may have been copied there by hand, or be a link that a package set up, as `/usr/bin/awk` is, which is worth knowing.",
-        "For example, `dpkg -S /usr/local/bin/report.sh` finds nothing, and the team's notes say a colleague wrote it last spring."
+        "`dpkg -S` names the package that owns a file. `dpkg -L` lists the files of a package. A file no package owns needs explaining: it may have been copied there by hand, or be a link that a package set up, as `/usr/bin/awk` is, which is worth knowing."
       ],
       "walk": [
         {

@@ -14,15 +14,13 @@
       "title": "Why changes get a process",
       "text": [
         "Many outages start with a change someone made. A short, shared way of changing things catches mistakes before they happen and makes the rest quick to undo.",
-        "A **change record** says what will change, why, on which systems, who is affected, when, how it will be tested, and how to go back. The bigger the risk, the more carefully someone else should check it.",
-        "For example, a plan to move the file server is sent back if it does not say how people will get their files should the new one fail."
+        "A **change record** says what will change, why, on which systems, who is affected, when, how it will be tested, and how to go back. The bigger the risk, the more carefully someone else should check it."
       ]
     },
     {
       "title": "Risk, and who says yes",
       "text": [
         "Weigh two things: how likely it is to go wrong, and how much it would hurt. A **standard change** is low-risk, well known and approved in advance. A **normal change** is reviewed and approved first. An **emergency change** is made at once to stop harm, with approval from whoever can give it then, and written up afterwards.",
-        "For example, adding a new starter's account is a standard change. A failed firewall that has cut off a shop is an emergency.",
         "Approval is for what was described. If the work turns out to need more, stop and ask again. Pick a **change window** when few people depend on the system, and tell them beforehand.",
         "For example, you are approved to restart the print server. You find it also needs a driver update, so you ask before installing it."
       ]

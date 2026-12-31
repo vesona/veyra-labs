@@ -14,8 +14,7 @@
       "title": "Reading a rule",
       "text": [
         "A rule says who, on which hosts, as which user, may run which commands. In `%wheel ALL=(ALL:ALL) ALL`, the `%` means a group, and the last ALL means every command.",
-        "`sudo -l` shows what you may run. On Ubuntu the group that gets full rights is **sudo**.",
-        "For example, `sudo -l` may list one line, `(root) /usr/bin/journalctl -u inventory`, and that is all you may run as root."
+        "`sudo -l` shows what you may run. On Ubuntu the group that gets full rights is **sudo**."
       ]
     },
     {

@@ -14,8 +14,7 @@
       "title": "Who else, and where",
       "text": [
         "One device or many? One room or everywhere? One phone failing points to the phone. Every device in one corner points to the signal. Every device everywhere points to the access point or what is behind it.",
-        "For example, when only the desks by the lift complain, you stand there and read the signal before you touch any setting.",
-        "For example, a TV that drops while two laptops in the same room stay connected makes you look at the TV, not the access point."
+        "For example, when only the desks by the lift complain, you stand there and read the signal before you touch any setting."
       ]
     },
     {
@@ -23,8 +22,7 @@
       "text": [
         "The device must **see** the network, **join** it (the password or company sign-in is checked), get an **address** (DHCP), and then **use** it (names and routes).",
         "Find the last step that worked. An address starting `169.254.` means joining succeeded at most and no address was given. A right address with no web pages points to names or the way out.",
-        "For example, `nslookup example.com` asks the DNS server for that name. An address in the answer means names work, and `timed out` means the server did not answer.",
-        "For example, the network is listed but the password is refused: see worked and join did not. A laptop with `192.168.1.40` that opens `http://192.168.1.1` but no named site has joined and has an address."
+        "For example, `nslookup example.com` asks the DNS server for that name. An address in the answer means names work, and `timed out` means the server did not answer."
       ]
     },
     {
@@ -46,7 +44,6 @@
       "title": "Small fixes, in order",
       "text": [
         "Turn Wi-Fi off and on. Move closer and try again. Then **forget** the network and join it again, which throws away a stale saved password: `netsh wlan delete profile` with the network's name does the same. Have the password before you forget a network.",
-        "For example, a visitor forgets the hotel network and then finds that the card with its password was left at the desk. They stay offline until they get it again.",
         "For example, after the home password is changed, a phone that keeps trying the old one connects once you forget the network and type the new one.",
         "Networks on 2.4 GHz reach further and are more crowded. 5 GHz is usually faster and fades sooner through walls."
       ]

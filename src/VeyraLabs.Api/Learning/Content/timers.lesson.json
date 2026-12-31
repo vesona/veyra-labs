@@ -15,7 +15,7 @@
       "title": "A timer and its service",
       "text": [
         "`backup.timer` says when, and `backup.service` says what. Enable and start the **timer**. The service runs briefly and is inactive the rest of the time, which is normal.",
-        "For example, on a new server you write both files and run only `systemctl start backup.service`. One backup is made, and `list-timers` stays empty until the timer itself is enabled and started. A weekly job due on Sunday at 03:00, on a machine that was off then, runs on Monday when it is switched on if it has `Persistent=true`, and waits for the next Sunday if not.",
+        "For example, on a new server you write both files and run only `systemctl start backup.service`. One backup is made, and `list-timers` stays empty until the timer is enabled and started.",
         "`OnCalendar=daily` is midnight. `OnCalendar=*-*-* 02:00:00` is every night at two. `Persistent=true` runs a job after boot if the machine was off when it was due. An **exit status** is the number a command leaves behind to say whether it worked, where `0` means yes."
       ],
       "walk": [
@@ -45,7 +45,7 @@
       "title": "What the job needs",
       "text": [
         "The job runs as the account in the service’s `User=`, or root if there is none. That account must be able to run the script, read the source and write the destination. A job that works when you run it yourself can still fail for its own account.",
-        "For example, a unit with `User=www-data` that writes into `/root/reports` fails with `Permission denied`, though the script works with `sudo`. A script that copies an empty folder exits `0` and leaves a backup of a few bytes.",
+        "For example, a unit with `User=www-data` that writes into `/root/reports` fails with `Permission denied`, though the script works with `sudo`.",
         "A job can also succeed and be useless, for instance by copying the wrong file. Exit status says it ran, not that it did what you wanted."
       ]
     },

@@ -21,7 +21,6 @@
       "text": [
         "Security updates close holes that attackers may already know about. Apply **security updates** quickly, the most exposed systems first.",
         "Try it on a test machine or a few users, then the rest in **rings**. Have a way back, and check afterwards that the service works, not only that the update installed. Software that no longer gets updates needs a plan to replace it, and to be kept apart from the rest until then.",
-        "For example, a mail gateway reachable from the internet is patched the same day. Desktops behind the firewall follow in groups during the week.",
         "For example, an update goes to IT's own five laptops on Monday, one department on Wednesday and everyone the week after."
       ]
     },
@@ -38,7 +37,6 @@
       "title": "Changing",
       "text": [
         "Write down before a change: what, why, when, who is affected, how you will test it and how you will **roll back**. Have someone else read it. Choose a quiet time, and tell the people affected.",
-        "For example, a change to a distant router's settings plans a timed restart that undoes it unless you cancel in time.",
         "Change one thing at a time. An urgent fix still gets written down, afterwards."
       ]
     },
@@ -47,7 +45,6 @@
       "text": [
         "Sort by **impact** (how many, how badly) and **urgency** (how soon it matters). Everyone unable to work beats one person's second screen. A security problem in progress goes to the front.",
         "For example, ransomware renaming files on one PC is handled before a report that is due for twenty people, because it can spread.",
-        "For example, a site's internet is down for 40 people while one person asks for a new mouse. The outage comes first.",
         "An **SLA** (service level agreement) is the agreed level of service, often including how fast support must answer and fix. Say when you will next report, and do it, even with nothing new."
       ]
     },

@@ -21,7 +21,6 @@
       "title": "One person or everyone",
       "text": [
         "Only one person: their computer, their queue, or the wrong printer chosen. Everyone: the printer, its network connection, or the server that shares it.",
-        "For example, if nobody in the office can print, you look at the printer's screen and cable before anyone's PC.",
         "For a network printer, `Test-NetConnection` with its address and `-Port` shows whether it answers. Many listen on port 9100, though not all.",
         "For example, `Test-NetConnection 192.168.1.50 -Port 9100` answering `TcpTestSucceeded : True` shows the printer is reachable, so look at the queue and driver."
       ]
@@ -51,8 +50,7 @@
     {
       "title": "Prove it",
       "text": [
-        "Have the person print the thing they could not print. A test page shows the path works, not that their document does.",
-        "For example, a test page comes out in one tray while the person's labels need the other. Only printing a label shows that."
+        "Have the person print the thing they could not print. A test page shows the path works, not that their document does."
       ]
     }
   ],

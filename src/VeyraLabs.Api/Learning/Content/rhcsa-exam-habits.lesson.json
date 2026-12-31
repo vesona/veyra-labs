@@ -19,7 +19,6 @@
       "title": "Read the task, then copy it",
       "text": [
         "Read every task once before you start. Note which ones depend on another: a package needs a working repository, and a network share needs a working connection. Do the ones you know well first, and come back to the hard ones.",
-        "For example, task 3 has taken 20 minutes and tasks 4 to 6 are ones you know. Leave task 3, do 4 to 6, then return to it while there is still time to restart.",
         "Copy names, paths, numbers and sizes from the task. `250 MiB` is not `250 MB`: MiB counts in 1024s and MB in 1000s. A user, group or folder that differs by one letter is a different thing.",
         "For example, a task asks for 100 MiB. `lvcreate -L 100M` gives 100 MiB, but `parted mkpart data 1MiB 101MB` gives a slice of about 95 MiB, which is too small."
       ]
@@ -55,7 +54,7 @@
       "text": [
         "Stop changing things while there is still time to restart and look again. Plan the last 20 minutes for this. After the restart, sign in and run your proofs again.",
         "A server that does not start is the worst mistake, so test the two things that most easily cause it at once: run `findmnt --verify` and `mount -a` after editing `/etc/fstab`, and finish the relabel step after a password reset.",
-        "For example, `fstab` has a new mount line and a new swap line. `findmnt --verify` reads both, `sudo mount -a` mounts the first, and `sudo swapon -a` turns on the second. `mount -a` alone never tries the swap line."
+        "For example, `sudo mount -a` mounts a new mount line in `fstab`, but never a new swap line: that takes `sudo swapon -a`."
       ]
     }
   ],

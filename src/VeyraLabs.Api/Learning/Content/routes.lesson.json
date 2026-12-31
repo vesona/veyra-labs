@@ -123,8 +123,8 @@
     {
       "id": "ask",
       "prompt": "One address fails and its neighbours work. Several routes could fit it. Which command tells you the route it really takes?",
-      "answer": "`ip route get ADDRESS`",
-      "wrong": ["`ip route add ADDRESS`", "`ping ADDRESS`", "`traceroute` to the router"],
+      "answer": "`ip route get <address>`",
+      "wrong": ["`ip route add <address>`", "`ping <address>`", "`traceroute` to the router"],
       "why": "It asks the table without sending anything.",
       "hint": "Which command asks and changes nothing? Parts 4 and 6."
     },

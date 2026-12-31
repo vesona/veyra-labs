@@ -8,7 +8,7 @@ import { root, sleep, toolPort, veyraRoot, work } from './app.mjs'
 /** The port the browser tests use, unless VEYRALABS_UI_PORT says otherwise. */
 export const uiEnv = () => ({ VEYRALABS_UI_PORT: process.env.VEYRALABS_UI_PORT ?? String(toolPort(6)) })
 
-const pages = ['app', 'paths', 'partner', 'preload', 'settings', 'wcag']
+const pages = ['app', 'paths', 'partner', 'preload', 'settings', 'wcag', 'zlayout']
 const places = ['people', 'focus', 'night', 'walk']
 
 /** The spec files that can notice these changes: a list, empty for none, or null for all of them. */
@@ -92,7 +92,7 @@ export function wordsChanged(files, since) {
 }
 
 // What each file takes, in seconds, to share them out evenly. One not named here counts as 20.
-const takes = { wcag: 60, people: 62, focus: 48, walk: 22, night: 2, app: 40, paths: 15, partner: 10, preload: 10, settings: 20, builder: 8 }
+const takes = { zlayout: 120, wcag: 60, people: 62, focus: 48, walk: 22, night: 2, app: 40, paths: 15, partner: 10, preload: 10, settings: 20, builder: 8 }
 
 /**
  * Runs these spec files (all when null), side by side where there is memory for it: each share has its own app, port,

@@ -74,6 +74,27 @@ unless a file is named.
 | `Difficulty`, `Mastery`, `Meter`, `Badge` | Level of a task, a score on its four stages, a plain bar, a small tag |
 | `TopBar` (`TopBar.tsx`) | The bar at the top, which leaves while one reads on |
 
+## Layout
+
+Everything lines up because a few values are shared and a check measures every page. The browser does the placing; no
+script works out positions.
+
+| Rule | Value |
+| --- | --- |
+| Inset: from a frame's edge to its words, in panels, sheets, rows of a list and bars | `--inset` (`px-(--inset)`). A rule wider than 1px on the left comes out of it |
+| Height of a box, list or button in a form or bar | `--control`. A row of `sm` buttons is all `sm` |
+| Space between things | Tailwind's steps (4px each). No values in between |
+| Column widths | From `Page` (`wide` for lists and work beside a terminal), not set by a page |
+| Left edges | Things above each other share one edge, or are clearly indented (8px or more) |
+| Narrow windows and larger text | Rows wrap. Only code, tables, tabs and drawings scroll sideways |
+
+`web/e2e/zlayout.spec.ts` opens every address the app has, and the screens that appear inside them, at 1366x768, 1464x832,
+2560 wide, phone width and with the largest text. It fails on anything wider than the window, cut-off text, overlaps,
+edges or tops a few pixels apart, controls off their row or of unequal height, and uneven gaps. A new page is covered by
+itself; an address with a part to fill in (`/thing/:id`) needs an example in `e2e/layout/pages.ts`, and a screen that only
+appears after a press needs a few lines there. When the check is wrong, mark the element `data-layout="free"` (it places
+its own contents) or `"sideways"` (it is meant to scroll), or add a line with its reason to `e2e/layout/exceptions.ts`.
+
 ## Type and colour
 
 | Use | Choice |

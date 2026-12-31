@@ -18,6 +18,11 @@ to `Prefs` in `web/src/lib/prefs.tsx` and read it with `usePrefs().prefs`. The s
 elsewhere names a `store`, which `Preferences/SettingsService.cs` reads and writes. Keys, addresses, grading, answers
 and progress are never entries.
 
+**Alignment**
+
+`.\vl ui zlayout` measures every page at several sizes (`DESIGN.md`, Layout). A page with its address in `App.tsx` is
+covered. A window or panel that opens after a press is not until it has a few lines in `web/e2e/layout/pages.ts`.
+
 **Test**
 
 ```powershell

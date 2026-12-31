@@ -70,6 +70,8 @@ $env:VEYRALABS_DATA="$env:TEMP\veyralabs-try"; dotnet run --project src/VeyraLab
 - Do not open a browser on the user's desktop. Do not start, change or snapshot a real VM without being asked.
 - Changes to Veyra only add; ask before a breaking one.
 - UI: follow `DESIGN.md`. Plain English in everything a learner reads.
+- Alignment: use the shared pieces, `--inset` and `--control`, and run `.\vl ui zlayout` after changing a screen. It
+  measures every page (`DESIGN.md`, Layout). Fix the cause in a shared piece; do not add an exception to get past it.
 - Do not commit `bin`, `obj`, `wwwroot` or changed `packages.lock.json` files in Veyra.
 
 ## Recipes (`docs/agents/`)

@@ -1,0 +1,122 @@
+// What the alignment check looks at. Pages come from the app's own list of addresses, so a new page is measured
+// without being added here. Only an address with a part to fill in (/thing/:id) needs an example, and a new one fails
+// the check until it has one.
+import { expect, type APIRequestContext, type Page } from '@playwright/test'
+
+/** An example for each address with a part to fill in. An empty list is filled from screens below. */
+const examples: Record<string, string[]> = {
+  '/learn/:id': ['/learn/file-permissions', '/learn/rhcsa-boot-recovery'],
+  '/rooms/:id': ['/rooms/nothing'],
+  '/winserver/:id': ['/winserver/starters'],
+  '/cloud/:id': ['/cloud/repair'],
+  '/security/:id': ['/security/patch', '/security/bounces'],
+  '/networks/:id': ['/networks/ring', '/networks/rules'],
+  '/real/:id': ['/real/rhcsa-two-machines'],
+  '/case/:id': ['/case/win-share-cannot-save'],
+  '/builder/:job?': ['/builder'],
+  // These need work to be started or a model to answer: see screens below.
+  '/create/:id': [],
+  '/attempts/:id': [],
+  '/sandbox/:id': [],
+}
+
+/** Every address: the routes of App.tsx, then every link and tab of the menus. */
+export async function addresses(request: APIRequestContext, app: string, menus: string) {
+  const routes = [...app.matchAll(/<Route path="([^"*]+)"/g)].map((m) => m[1])
+  const missing = routes.filter((r) => r.includes(':') && !(r in examples))
+  expect(missing, 'give these an example in e2e/layout/pages.ts').toEqual([])
+  const linked = [...menus.matchAll(/'(\/[^'#\s]*)(?:#[\w-]*)?'/g)].map((m) => m[1])
+  return [...new Set([...routes.flatMap((r) => r.includes(':') ? examples[r] : [r]), ...linked])]
+}
+
+/** Today, the lists, lessons and places show each system's own work. */
+const onSystem = (system: string, path: string) => async (page: Page) => {
+  await page.request.patch('/api/preferences', { data: { system } })
+  await page.goto(path)
+  await expect(page.locator('h1').first()).toBeVisible()
+}
+
+const connected = (page: Page) => expect(page.getByText('Connected', { exact: true })).toBeVisible({ timeout: 30_000 })
+
+/** Screens that only appear after doing something, each starting from wherever the one before left the page. */
+export const screens: Record<string, (page: Page) => Promise<void>> = {
+  ...Object.fromEntries(['rocky', 'windows'].flatMap((system) => ['/', '/problems', '/learn', '/places', '/projects', '/skills', '/history']
+    .map((path) => [`${path} on ${system}`, onSystem(system, path)]))),
+  'a bench with machines': async (page) => {
+    await page.goto('/bench')
+    await page.getByRole('button', { name: /^Switch/ }).click()
+    await page.getByRole('button', { name: 'Add or open' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: /^Ubuntu server/ }).click()
+  },
+  'inside a bench machine': async (page) => {
+    await page.getByRole('button', { name: 'Look inside' }).click()
+    await expect(page.getByRole('region', { name: /^Inside / })).toBeVisible()
+  },
+  'a mock exam': async (page) => {
+    await page.request.patch('/api/preferences', { data: { system: 'rocky' } })
+    const exam = await (await page.request.post('/api/attempts', { data: { exerciseId: 'rhcsa-exam-1' } })).json() as { id: string }
+    await page.goto(`/attempts/${exam.id}`)
+    await connected(page)
+  },
+  'the hand in window': async (page) => {
+    await page.getByRole('button', { name: 'Hand in' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+  },
+  'a mock exam result': async (page) => {
+    await page.getByRole('dialog').getByRole('button', { name: 'Hand in' }).click()
+    await expect(page.getByRole('heading', { name: /tasks passed/ })).toBeVisible({ timeout: 40_000 })
+  },
+  'the search box': async (page) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: /Find anything/ }).click()
+    await page.getByRole('combobox', { name: /Find a page/ }).fill('dns')
+  },
+  'the new problem window': async (page) => {
+    await page.goto('/problems?make')
+    await expect(page.getByRole('dialog')).toBeVisible()
+  },
+  'an answered question': async (page) => {
+    await page.goto('/problems?view=questions')
+    await page.getByRole('article').getByRole('radio').first().check()
+    await page.getByRole('button', { name: 'Check answer' }).click()
+  },
+  'the lab partner open': async (page) => {
+    await page.goto('/problems')
+    await page.keyboard.press('Control+j')
+    await expect(page.getByRole('button', { name: /^Close/ }).last()).toBeVisible()
+  },
+  'the lab partner beside a lesson': async (page) => {
+    await page.goto('/learn/file-permissions')
+    await page.keyboard.press('Control+j')
+  },
+  'a lesson with its terminal': async (page) => {
+    await page.goto('/learn/file-permissions')
+    await page.getByRole('button', { name: /^(Practice|Open the practice terminal)/ }).click()
+    await connected(page)
+  },
+  'a problem being worked on': async (page) => {
+    await page.goto('/problems?start=backup-not-running')
+    await page.getByRole('button', { name: /^(Start|Continue) problem/ }).click()
+    await connected(page)
+  },
+  'a problem in a narrow terminal with the lab partner': async (page) => {
+    await connected(page)
+    await page.keyboard.press('Control+j')
+  },
+  'a network incident': async (page) => {
+    await page.goto('/noc')
+    await page.getByRole('button', { name: /^The line that keeps coming back/ }).click()
+    await page.getByRole('button', { name: 'Start: The line that keeps coming back' }).click()
+    await page.getByRole('button', { name: /Tell Dana/ }).click()
+  },
+  'a network incident report': async (page) => {
+    await page.getByRole('button', { name: 'Finish and see the report' }).click()
+    await expect(page.getByRole('dialog', { name: 'Shift report' })).toBeVisible()
+  },
+  'a SOC shift': async (page) => {
+    await page.goto('/soc')
+    await page.getByRole('button', { name: /^(Start a shift|Continue|Back to the shift)/ }).first().click()
+    await page.waitForURL(/\/attempts\//)
+    await page.getByRole('region', { name: 'Logs' }).locator('tbody button').first().click()
+  },
+}

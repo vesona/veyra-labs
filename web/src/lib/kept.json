@@ -25,6 +25,8 @@
   { "key": "veyralabs.places.suggested", "part": "preferences", "export": false },
   { "key": "veyralabs.places.demanding", "part": "preferences", "export": false },
   { "key": "veyralabs.places.anyway", "part": "preferences", "export": false },
+  { "key": "veyralabs.places.dismissed", "part": "preferences", "export": false },
+  { "key": "veyralabs.places.told", "part": "preferences", "export": false },
   { "key": "veyralabs.arrival", "part": "preferences", "export": false },
   { "key": "veyralabs.night.", "part": "places", "export": false },
   { "key": "veyralabs.pad.hint", "part": "preferences", "export": false },

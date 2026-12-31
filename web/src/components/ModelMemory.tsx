@@ -1,6 +1,7 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { post, useApi } from '../lib/api'
+import { cardNearlyFull, type Gpu } from '../lib/gpu'
 import { Fold, Hint } from './disclosure'
 import ConfirmButton from './ConfirmButton'
 import { Alert, Button, Section, cn } from './ui'
@@ -8,7 +9,6 @@ import { Alert, Button, Section, cn } from './ui'
 type Model = { key: string; name: string; sizeMb: number; embedding: boolean; instances: string[]; loadedContext: number }
 type ModelList = { managed: boolean; local: boolean; models: Model[]; problem: string }
 type Ram = { totalMb: number; freeMb: number }
-type Gpu = { name: string; totalMb: number; usedMb: number }
 export type Machine = { ram: Ram | null; gpus: Gpu[] }
 
 const gb = (mb: number) => `${(mb / 1024).toFixed(1)} GB`
@@ -63,7 +63,7 @@ function recommend(models: Model[], { ram, gpus }: Machine) {
 
 /** What to unload when memory runs short. Empty when nothing is short. */
 function relief(models: Model[], { ram, gpus }: Machine, keepMb: number, chosen: string) {
-  const fullCard = gpus.some((g) => g.usedMb / g.totalMb >= 0.85)
+  const fullCard = cardNearlyFull(gpus)
   const lowRam = !!ram && ram.freeMb < (keepMb || ram.totalMb * 0.15)
   if (!fullCard && !lowRam) return null
   const short = [fullCard && 'Graphics memory is nearly full.', lowRam && `Only ${gb(ram!.freeMb)} of system memory is free.`].filter(Boolean).join(' ')

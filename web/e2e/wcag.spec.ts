@@ -159,7 +159,15 @@ test('no contrast violations in the themes with color', async ({ browser, baseUR
       }
     }
   }
+  const own = 'name=Mine; background=#3a1020; panel=#4a1830; text=#777777; linux=#335533; windows=#3060ff; rocky=#ff40a0; operations=#c08000; strength=100; bar=filled'
+  await request.patch('/api/preferences', { data: { theme: 'custom', customTheme: own, system: 'linux' } })
+  for (const path of ['/', '/settings/appearance', '/problems?view=questions']) {
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'custom')
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    found.push(...await violations(page, `own ${path}`))
+  }
   await context.close()
-  await request.patch('/api/preferences', { data: { theme: 'system', system: 'linux' } })
+  await request.patch('/api/preferences', { data: { theme: 'system', system: 'linux', customTheme: '' } })
   expect(found.sort()).toEqual([])
 })

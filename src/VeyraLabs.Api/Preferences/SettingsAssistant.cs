@@ -37,6 +37,7 @@ public sealed class SettingsAssistant(AiClient ai, Store store, SettingsService 
                 "number" => $"number {s.Min} to {s.Max}, step {s.Step}",
                 "order" => "ids separated by spaces, first tab first; those left out follow, from " + string.Join(", ", s.Options.Select(o => $"{o.Value.GetString()} = {o.Label}")),
                 "list" => "ids separated by spaces, exactly the ones wanted in order, from " + string.Join(", ", s.Options.Select(o => $"{o.Value.GetString()} = {o.Label}")),
+                "theme" => "one line, " + ThemeLine.Shape + ". Change only what was asked for in the line shown as now. To use it, also set theme to \"custom\"",
                 _ => string.Join(", ", s.Options.Select(o => $"{o.Value.GetRawText()} = {o.Label}")),
             };
             list.Append($"{s.Id} | {s.Name}: {s.Description} | allowed: {allowed} | now: {values[s.Id].GetRawText()}\n");

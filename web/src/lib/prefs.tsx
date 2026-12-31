@@ -6,13 +6,17 @@ import { settings } from './settings'
 import { onAsked, setFeel, type Feel } from '../places/feel'
 import type { Button } from '../places/pad/buttons'
 import { copy } from './copy'
-import { themes, type ThemeId } from './themes'
+import { themes, type ActiveTheme, type ThemeId } from './themes'
+import { deriveTheme, readTheme, startingFrom } from './customTheme'
 import { carried } from './carried'
 import { setSounds } from './sounds'
 
 export type Prefs = {
   /** Saved choices from before the newer themes keep their meaning: 'dark' is Night and 'light' is Paper. */
-  theme: ThemeId | 'system'
+  theme: ActiveTheme | 'system'
+  /** The theme the learner made, as one line (customTheme.ts), and those they saved, a line each. */
+  customTheme: string
+  savedThemes: string
   /** Which themes "match my system" switches between. */
   lightTheme: ThemeId
   darkTheme: ThemeId
@@ -166,13 +170,13 @@ export const defaults = {
   socSkip: '', version: 2,
 } as Prefs
 type Value = {
-  prefs: Prefs; theme: ThemeId; set: (patch: Partial<Prefs>) => void
+  prefs: Prefs; theme: ActiveTheme; scheme: 'light' | 'dark'; set: (patch: Partial<Prefs>) => void
   /** Reads what the app has saved, after the server changed it. */
   reload: () => Promise<void>
   /** Done once every choice made here has reached the app. */
   saved: () => Promise<unknown>
 }
-const Context = createContext<Value>({ prefs: defaults, theme: 'dark', set: () => {}, reload: async () => {}, saved: async () => {} })
+const Context = createContext<Value>({ prefs: defaults, theme: 'dark', scheme: 'dark', set: () => {}, reload: async () => {}, saved: async () => {} })
 
 // The app's own data is what counts, so choices survive restarts and other browsers. The browser keeps a copy to draw
 // the first screen with, and any change that has not reached the app yet.
@@ -195,10 +199,23 @@ function load(): Prefs {
 
 const rootSize = { small: '93.75%', standard: '', large: '112.5%', larger: '125%' }
 
+/** Puts the colors of the learner's own theme on the page, or takes them off again. */
+function paintOwnTheme(root: HTMLElement, made: ReturnType<typeof deriveTheme> | null, bar?: string) {
+  for (const name of ownThemeNames) root.style.removeProperty(name)
+  delete root.dataset.bar
+  if (!made) return
+  for (const [name, value] of Object.entries(made.vars)) root.style.setProperty(name, value)
+  root.dataset.bar = bar
+  for (const [area, mark] of Object.entries(made.mark)) root.dataset[`mark${area[0].toUpperCase()}${area.slice(1)}`] = mark
+}
+const ownThemeNames = Object.keys(deriveTheme(startingFrom('dark')).vars)
+
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState(load)
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
-  const theme: ThemeId = prefs.theme === 'system' ? (systemDark ? prefs.darkTheme : prefs.lightTheme) : prefs.theme in themes ? prefs.theme : 'dark'
+  const made = prefs.theme === 'custom' ? readTheme(prefs.customTheme) : null
+  const theme: ActiveTheme = made ? 'custom' : prefs.theme === 'system' ? (systemDark ? prefs.darkTheme : prefs.lightTheme) : prefs.theme in themes ? prefs.theme as ThemeId : 'dark'
+  const scheme = made ? deriveTheme(made).scheme : themes[theme as ThemeId].scheme
   const current = useRef(prefs)
   const changed = useRef<Partial<Prefs>>({})
 
@@ -258,8 +275,10 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement
     root.dataset.theme = theme
-    root.dataset.scheme = themes[theme].scheme
-      root.dataset.accent = prefs.accent
+    root.dataset.scheme = scheme
+      // A theme of one's own brings a color for each system.
+      root.dataset.accent = made ? 'aurora' : prefs.accent
+      paintOwnTheme(root, made && deriveTheme(made, prefs.highContrast), made?.bar)
       root.dataset.contrast = prefs.highContrast ? 'high' : 'standard'
       root.dataset.reading = prefs.readingFace
       root.dataset.spacing = prefs.lineSpacing
@@ -269,10 +288,10 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
       root.style.fontSize = rootSize[prefs.textSize] ?? ''
       // After the theme attributes, because the pointer is drawn in their colours.
       applyCursor(root, prefs.pointer === 'lab')
-  }, [prefs, theme])
+  }, [prefs, theme]) // eslint-disable-line react-hooks/exhaustive-deps -- the rest follows from these
 
   return (
-    <Context.Provider value={{ prefs, theme, set, reload, saved }}>
+    <Context.Provider value={{ prefs, theme, scheme, set, reload, saved }}>
       {children}
     </Context.Provider>
   )

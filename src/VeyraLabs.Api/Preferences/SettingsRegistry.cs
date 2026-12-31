@@ -30,6 +30,11 @@ public sealed record Setting(string Id, string Group, string Name, string Descri
             case "date" when value.ValueKind == JsonValueKind.String && (value.GetString() == ""
                 || DateOnly.TryParseExact(value.GetString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)):
                 return value;
+            // A theme is one line, and the saved ones a line each (web/src/lib/customTheme.ts). Colors and words only.
+            case "theme" when value.ValueKind == JsonValueKind.String && (value.GetString() == "" || ThemeLine.IsValid(value.GetString()!)):
+                return value;
+            case "themes" when value.ValueKind == JsonValueKind.String && ThemeLine.AreValid(value.GetString()!):
+                return value;
             case "choice":
                 foreach (var option in Options)
                     if (SettingsRegistry.Same(option.Value, value)) return option.Value;
@@ -74,6 +79,7 @@ public sealed record Setting(string Id, string Group, string Name, string Descri
     public string Allowed() => Type switch
     {
         "toggle" => "choose on or off",
+        "theme" or "themes" => "give a theme as " + ThemeLine.Shape,
         "date" => "give a date as year-month-day, or leave it empty",
         "key" => Default.GetString() == "shift" ? "give shift or one letter from a to z" : "give one letter from a to z",
         "number" => string.Create(CultureInfo.InvariantCulture, $"choose {Min} to {Max} in steps of {Step}"),
@@ -89,6 +95,7 @@ public sealed record Setting(string Id, string Group, string Name, string Descri
         "date" => value.GetString() is { Length: > 0 } day ? day : "Not set",
         "key" => value.GetString()!.ToUpperInvariant(),
         "choice" => Options.FirstOrDefault(o => SettingsRegistry.Same(o.Value, value))?.Label ?? value.ToString(),
+        "theme" or "themes" => value.GetString() is { Length: > 0 } theme ? theme : "None",
         "order" => string.Join(", ", value.GetString()!.Split(' ').Select(id => Options.First(o => o.Value.GetString() == id).Label)),
         "list" => value.GetString() is { Length: > 0 } some ? string.Join(", ", some.Split(' ').Select(id => Options.First(o => o.Value.GetString() == id).Label)) : "None",
         _ => Unit.Length == 0 ? value.ToString() : Unit is "%" or "×" ? $"{value}{Unit}" : $"{value} {Unit}",

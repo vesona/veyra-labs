@@ -140,6 +140,22 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
+    public async Task A_theme_is_saved_only_as_colors_and_words()
+    {
+        const string theme = "name=Harbor; background=#0c2140; panel=#122b50; text=#edf4ff; linux=#63e2b2; windows=#74cdff; "
+            + "rocky=#e9aef2; operations=#ffc56e; strength=70; bar=filled";
+        await Post("/api/settings/apply", new { changes = new { customTheme = theme, savedThemes = theme + "\n" + theme, theme = "custom" } });
+        Assert.Equal(theme, (await Values())["customTheme"].GetString());
+
+        foreach (var wrong in new[] { "name=x", theme + "; extra=1", theme + "\n", theme.Replace("#0c2140", "url(x)"), theme.Replace("bar=filled", "bar=filled}a{") })
+        {
+            var refused = await _http.PostAsJsonAsync("/api/settings/apply", new { changes = new { customTheme = wrong } });
+            Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        }
+        Assert.Equal(theme, (await Values())["customTheme"].GetString());
+    }
+
+    [Fact]
     public async Task An_unsure_model_asks_instead_of_changing()
     {
         _model.Answer = """{"kind":"unsure","question":"Which colour: the theme or the accent?","changes":[{"id":"theme","value":"light"}]}""";

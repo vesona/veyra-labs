@@ -58,7 +58,7 @@
 }
 
 /* Every part wears a full line of its system's color in these themes, not a short bar. */
-:root:is([data-theme='blueprint'], [data-theme='wren'], [data-theme='patch'], [data-theme='manual'], [data-theme='daylight']) .panel-head::before { right: -1px; width: auto; }
+:root:is([data-theme='blueprint'], [data-theme='wren'], [data-theme='patch'], [data-theme='manual'], [data-theme='daylight'], [data-theme='custom']) .panel-head::before { right: -1px; width: auto; }
 
 /*
  * The bar. Its parts read the same names as the page, so here the names get other colors. What opens out of the bar
@@ -72,7 +72,7 @@
   --tone: var(--accent); --on-tone: var(--on-accent);
 }
 /* Patch Bay and Field Manual: the whole bar is the system's color. */
-:root:is([data-theme='patch'], [data-theme='manual']) .masthead {
+:root:is([data-theme='patch'], [data-theme='manual'], [data-theme='custom'][data-bar='filled']) .masthead {
   --bg: var(--tone); --surface: var(--tone); --ink: var(--on-tone); --muted: color-mix(in srgb, var(--on-tone) 84%, var(--tone));
   --sunk: color-mix(in srgb, var(--on-tone) 14%, var(--tone)); --line: var(--tone); --rule: color-mix(in srgb, var(--on-tone) 65%, var(--tone));
   --accent: var(--on-tone); --on-accent: var(--tone); --good: var(--on-tone); --warn: var(--on-tone); --bad: var(--on-tone);
@@ -95,6 +95,14 @@
 :root:is([data-theme='manual'], [data-theme='daylight']) .masthead .mark-light { display: none; }
 :root[data-theme='patch'] .masthead .mark-dark { display: none; }
 :root[data-theme='patch'] .masthead .mark-light { display: inline; }
+
+/* A theme of one's own: its colors are put on the page by lib/prefs.tsx. A plain bar is marked with the system's color. */
+:root[data-theme='custom'][data-bar='plain'] .masthead { --line: var(--tone); border-bottom-width: 3px; }
+/* Which V can be seen there depends on the system's color. */
+:root[data-theme='custom']:is([data-area='linux'][data-mark-linux='dark'], [data-area='windows'][data-mark-windows='dark'], [data-area='rocky'][data-mark-rocky='dark'], [data-area='operations'][data-mark-operations='dark']) .masthead .mark-dark { display: inline; }
+:root[data-theme='custom']:is([data-area='linux'][data-mark-linux='dark'], [data-area='windows'][data-mark-windows='dark'], [data-area='rocky'][data-mark-rocky='dark'], [data-area='operations'][data-mark-operations='dark']) .masthead .mark-light { display: none; }
+:root[data-theme='custom']:is([data-area='linux'][data-mark-linux='light'], [data-area='windows'][data-mark-windows='light'], [data-area='rocky'][data-mark-rocky='light'], [data-area='operations'][data-mark-operations='light']) .masthead .mark-dark { display: none; }
+:root[data-theme='custom']:is([data-area='linux'][data-mark-linux='light'], [data-area='windows'][data-mark-windows='light'], [data-area='rocky'][data-mark-rocky='light'], [data-area='operations'][data-mark-operations='light']) .masthead .mark-light { display: inline; }
 
 /* Higher contrast, over these themes as over the others. */
 :root[data-theme][data-contrast='high'] .masthead { --muted: var(--ink); }

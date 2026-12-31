@@ -103,7 +103,7 @@ public static class LessonLibrary
 }
 
 /// <summary>Lessons, their knowledge checks and what to read next. Nothing here needs a model.</summary>
-public sealed partial class LessonService(Store store, ExerciseLibrary library)
+public sealed partial class LessonService(Store store, ExerciseLibrary library, AttemptService attempts)
 {
     private static Lesson Get(string id) => LessonLibrary.Find(id) ?? throw new LabException("There is no lesson of that name.", 404);
 
@@ -112,7 +112,15 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library)
         var runs = store.LessonRuns().ToLookup(r => r.LessonId);
         var lessons = (operations ? LessonLibrary.ForOperations : LessonLibrary.ListedFor(library.Os)).Select(l => new LessonSummary(l.Id, l.Title, l.Skill, l.Difficulty, l.Minutes, l.Summary,
             runs[l.Id].Any(r => r.Passed), runs[l.Id].Any(), l.Practice)).ToArray();
-        return new(lessons, Next(lessons));
+        return new(lessons, (operations ? null : OnThePath(lessons)) ?? Next(lessons));
+    }
+
+    /// <summary>The lesson Today puts forward, so that both pages name the same one. Nothing when Today asks for something else.</summary>
+    private NextLesson? OnThePath(LessonSummary[] lessons)
+    {
+        var plan = library.Os == OperatingSystems.Rocky ? attempts.Track(DateTimeOffset.Now).Days : null;
+        return LearningPath.Next(store.Attempts(), library, store.LessonRuns(), plan)?.Step is { Kind: "lesson" } step
+            && lessons.Any(l => l.Id == step.Id && !l.Completed) ? new(step.Id, step.Title, step.Why) : null;
     }
 
     /// <summary>What the learner's own results call for comes first, then the teaching order.</summary>

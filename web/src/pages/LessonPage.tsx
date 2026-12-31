@@ -6,7 +6,7 @@ import BackToProblems from '../components/BackToProblems'
 import type { CameFrom } from '../components/LessonLink'
 import { useRemembered } from '../lib/remember'
 import CopyButton from '../components/CopyButton'
-import { Ask, Code } from '../components/LessonBlocks'
+import { Ask, Code, Hint } from '../components/LessonBlocks'
 import PracticeDrawer, { TryIt } from '../components/PracticeDrawer'
 import { usePracticeOpen } from '../lib/practiceOpen'
 import type { Typed } from '../components/Terminal'
@@ -187,6 +187,7 @@ function KnowledgeCheck({ lesson, again }: { lesson: LessonView; again: () => vo
                 isAnswer={open && option === answer.answer} isMiss={!!answer && !answer.correct && option === choices[i]}
                 choose={() => setChoices(choices.map((c, n) => (n === i ? option : c)))} />
             ))}
+            {check.hint && !result && <Hint text={check.hint} />}
             {open && <Note tone={answer.correct ? 'good' : 'warn'} className="appear reading mt-2">{formatted(answer.why)}</Note>}
           </fieldset>
         )

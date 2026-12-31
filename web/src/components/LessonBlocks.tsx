@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
-import { Button, cn } from './ui'
+import { useState, type ReactNode } from 'react'
+import { formatted } from './Debrief'
+import { Button, Note, cn } from './ui'
 
 /*
  * The blocks a lesson is made of besides its text: command, output, question, drawing and model. Each comes from here,
@@ -24,6 +25,13 @@ export function Ask({ question, show, onShow }: { question: string; show: string
       <Button size="sm" variant="secondary" onClick={onShow}>{show}</Button>
     </p>
   )
+}
+
+/** A question's hint, shut until it is asked for. */
+export function Hint({ text }: { text: string }) {
+  const [shown, setShown] = useState(false)
+  return shown ? <Note tone="accent" className="appear reading mt-2" role="status">{formatted(text)}</Note>
+    : <Button type="button" size="sm" variant="ghost" className="mt-1 -ml-2.5 px-2.5 text-muted" onClick={() => setShown(true)}>Show a hint</Button>
 }
 
 /** What a drawing or a model stands in: as wide as a command block, and as far from what is around it. */

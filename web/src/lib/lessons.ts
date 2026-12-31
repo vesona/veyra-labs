@@ -11,7 +11,7 @@ export type LessonPart = { title: string; text: string[]; walk: WalkStep[] | nul
   figure: 'prompt' | 'command' | 'volumes' | 'links' | 'umask' | 'special-bits' | 'boot' | 'selinux-labels' | 'firewall-rules' | 'autofs' | null }
 export type LessonView = {
   id: string; title: string; skill: string; difficulty: number; minutes: number; summary: string; parts: LessonPart[]
-  checks: { id: string; prompt: string; options: string[] }[]
+  checks: { id: string; prompt: string; options: string[]; hint?: string | null }[]
   practice: { id: string; title: string; difficulty: number; project: boolean; solved: boolean; investigation?: boolean }[]
   after: { id: string; title: string }[]; following: { id: string; title: string } | null
   completed: boolean; points: number; sources: SourcePage[]; drills: boolean; builder?: boolean; jobs?: { id: string; solved: boolean }[]

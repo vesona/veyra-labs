@@ -24,6 +24,20 @@ A word to replace is lowercase in angle brackets, with hyphens for spaces: `<new
 first lesson of a track that uses one says not to type the brackets. A `walk` command never holds one. Text quoted from a
 man page or from real output stays as the system prints it.
 
+## The questions
+
+A lesson must prepare the reader for its own questions.
+
+- For each question, name the part that teaches its idea. Show that idea there twice, in two different cases, and let the
+  reader try or predict one of them (a `walk` step).
+- The question uses a third case. Do not copy it into the text, or the check only tests memory.
+- Use no command or term that this lesson or an earlier one has not taught. If a question is the weak part, change it.
+- Ask one direct thing, such as "What does this prompt tell you?". No figures of speech.
+- Use the real term, and stay short. Not "Capital letters make it a different name" but "Linux commands are
+  case-sensitive". The right answer must not stand out by its length or tone.
+- `hint` points to the idea or the part, without giving the answer or ruling a choice out.
+- Keep a question's `id` and place, so saved results stay true.
+
 **Start** with `.\vl new lesson <id>`: a blank lesson where every `TODO` is yours to write. For Windows add `"os": "windows"`.
 Look at `ports.lesson.json` for a finished one.
 

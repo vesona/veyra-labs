@@ -17,7 +17,8 @@ public sealed record WalkStep(string Command, string Output, string Note, string
 }
 /// <summary>One idea of a lesson. <c>Demo</c> names an interactive model in the web app, <c>Figure</c> a drawing (<c>Figures.tsx</c>).</summary>
 public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = null, string? Demo = null, string? Figure = null);
-public sealed record LessonCheck(string Id, string Prompt, string Answer, string[] Wrong, string Why);
+/// <summary><c>Hint</c>, shown only when asked for, points to the idea without giving the answer.</summary>
+public sealed record LessonCheck(string Id, string Prompt, string Answer, string[] Wrong, string Why, string? Hint = null);
 
 /// <summary>A lesson as written by hand, so what it teaches and its answer key never come from a model.</summary>
 public sealed record Lesson(string Id, int Order, string Title, string Skill, int Difficulty, int Minutes, string Summary,
@@ -48,7 +49,7 @@ public sealed record LessonSummary(string Id, string Title, string Skill, int Di
     bool Completed, bool Tried, string[] Practice);
 public sealed record NextLesson(string Id, string Title, string Reason);
 public sealed record LessonList(LessonSummary[] Lessons, NextLesson? Next);
-public sealed record CheckQuestion(string Id, string Prompt, string[] Options);
+public sealed record CheckQuestion(string Id, string Prompt, string[] Options, string? Hint = null);
 public sealed record Practice(string Id, string Title, int Difficulty, bool Project, bool Solved, bool Investigation = false);
 /// <summary>A job of the lesson. The page names it.</summary>
 public sealed record LessonJob(string Id, bool Solved);
@@ -154,7 +155,7 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library)
                 .Select(k => new Practice(k.ExerciseId, k.Title, k.Difficulty, false, solved.Contains(k.ExerciseId), Investigation: true)))
             .ToArray();
         var checks = lesson.Checks.Select(c => new CheckQuestion(c.Id, c.Prompt,
-            c.Wrong.Append(c.Answer).OrderBy(_ => Random.Shared.Next()).ToArray())).ToArray();
+            c.Wrong.Append(c.Answer).OrderBy(_ => Random.Shared.Next()).ToArray(), c.Hint)).ToArray();
         // A lesson of the RHCSA plan leads to the next one of its day. After the last one come the day's tasks.
         var course = RhcsaStudy.Plan.Days.FirstOrDefault(d => d.Lessons?.Contains(id) == true)?.Lessons!.Select(Get).ToArray()
             ?? (lesson.Operations ? LessonLibrary.ForOperations : LessonLibrary.ListedFor(lesson.Os));

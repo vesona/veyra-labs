@@ -36,9 +36,9 @@
           "note": "The name of the machine. Check it before you change anything, so you work on the right one."
         },
         {
-          "command": "id",
-          "output": "uid=1000(student) gid=1000(student) groups=1000(student),10(wheel) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023",
-          "note": "Your user number, main group and other groups. `wheel` is the group whose members may act as administrator with `sudo`, shown at the end of this lesson. The last part, `context`, belongs to SELinux and is [covered later](/learn/rhcsa-selinux-modes)."
+          "command": "cd /etc\npwd\ncd",
+          "output": "/etc",
+          "note": "`cd` moves you to another folder. The prompt follows and now reads `[student@servera etc]$`: its third part is the folder you are in. `cd` alone takes you home again."
         }
       ]
     },
@@ -47,7 +47,8 @@
       "text": [
         "Most commands have the shape `<name> <options> <arguments>`. The **name** says which program to run. **Options** change how it behaves and start with `-`. **Arguments** say what to work on, usually a file or folder. Spaces separate the parts.",
         "A word in angle brackets, such as `<path>`, stands for something real. Replace `<path>` with a real folder and do not type the brackets: the shell reads `<` and `>` as redirection.",
-        "Short options can be joined: `-l -a` is the same as `-la`. Long options start with two dashes, such as `--all`. Capital letters matter everywhere: `ls`, `Ls` and `-A` against `-a` are all different things.",
+        "Short options can be joined: `-l -a` is the same as `-la`. Long options start with two dashes, such as `--all`.",
+        "Linux is **case-sensitive**: a capital letter makes a different name. That holds for commands, files and options, so `-a` and `-A` are two different options.",
         "An error message is information. Read it: it usually names the word it did not understand."
       ],
       "figure": "command",
@@ -73,16 +74,16 @@
           "note": "`-h` prints sizes people can read. The argument picks what to list."
         },
         {
-          "command": "Ls",
-          "output": "-bash: Ls: command not found",
-          "note": "The shell found no program with that exact name. Check spelling and capital letters."
+          "command": "whoAmI",
+          "output": "-bash: whoAmI: command not found",
+          "note": "`whoami` with two capitals is another name, and no program has it."
         }
       ]
     },
     {
       "title": "Paths and moving around",
       "text": [
-        "Files live in folders, also called **directories**, arranged as one tree that starts at `/`. A **path** is the route to a file. An **absolute path** starts with `/` and means the same from anywhere, such as `/var/log`. A **relative path** starts from the folder you are in, such as `Documents`.",
+        "Files live in folders, also called **directories**, arranged as one tree that starts at `/`. A **path** is the route to a file. An **absolute path** starts with `/` and means the same from anywhere, such as `/usr/share`. A **relative path** starts from the folder you are in, such as `Documents`.",
         "Two commands are enough to move around:\n- `pwd`: prints where you are\n- `cd <path>`: changes to that folder\n- `cd ..`: goes up one level\n- `cd` or `cd ~`: goes home\n- `cd -`: goes back to the folder you were in before",
         "Your home folder is `/home/student`. The home of root is `/root`, which is not the same as `/`."
       ],
@@ -93,19 +94,19 @@
           "note": "Where you are now."
         },
         {
-          "command": "cd /var/log\npwd",
-          "output": "/var/log",
-          "note": "An absolute path. The prompt changes to show `log`, the last part of the path."
+          "command": "cd /usr\ncd share\npwd",
+          "output": "/usr/share",
+          "note": "`/usr` is an absolute path. `share` has no `/` in front, so it is a relative path: the shell looks for it inside the folder you are in."
         },
         {
           "command": "cd ..\npwd",
-          "output": "/var",
+          "output": "/usr",
           "note": "One level up."
         },
         {
-          "command": "cd\ncd -",
-          "output": "/var",
-          "note": "`cd` goes home, then `cd -` jumps back to the folder before that and prints it."
+          "command": "cd /tmp\ncd -",
+          "output": "/usr",
+          "note": "`cd -` jumps back to the folder you came from and prints it, so you do not type the path again."
         },
         {
           "command": "cd\ncd documents",
@@ -117,19 +118,20 @@
     {
       "title": "Spaces, quotes and exit status",
       "text": [
-        "The shell splits your line at spaces. A file called `my notes.txt` must be quoted, or the shell hands the command two names. Double quotes keep the words together. Single quotes do the same and also switch off every special character.",
+        "Linux allows spaces in the names of files and folders. The shell, though, splits the line you type at spaces, so an unquoted name with a space reaches a command as two names. `touch <file>` makes an empty file, which shows it.",
+        "Quotes keep the words together as one name. Double quotes do that, and single quotes also switch off every special character.",
         "Every command leaves a number behind called its **exit status**. `0` means success and anything else means failure. `echo $?` prints the status of the command just before it. Scripts use this to decide what to do."
       ],
       "walk": [
         {
-          "command": "echo \"a note\" > \"my notes.txt\"\ncat my notes.txt",
-          "output": "cat: my: No such file or directory\ncat: notes.txt: No such file or directory",
-          "note": "The first line makes the file (`>` sends text to a file, [covered soon](/learn/rhcsa-redirection)). `cat` shows a file. Without quotes it looked for two files."
+          "command": "touch my notes.txt\nls",
+          "output": "Documents  my  notes.txt  projects  todo.txt",
+          "note": "Without quotes, `touch` got two names and made two files, `my` and `notes.txt`."
         },
         {
-          "command": "cat \"my notes.txt\"",
-          "output": "a note",
-          "note": "With quotes it is one name."
+          "command": "touch \"meeting plan.txt\"\nls",
+          "output": "Documents  'meeting plan.txt'  my  notes.txt  projects  todo.txt",
+          "note": "With quotes it made one file. A real server's `ls` shows that name in quotes; the practice server does not."
         },
         {
           "command": "ls /nothing",
@@ -140,6 +142,11 @@
           "command": "echo $?",
           "output": "2",
           "note": "Run right after the failure. Run `echo $?` a second time and it prints `0`, because it now reports on the first `echo`."
+        },
+        {
+          "command": "cd /tmp\necho $?",
+          "output": "0",
+          "note": "`cd` printed nothing. `0` says that it worked."
         }
       ]
     },
@@ -169,6 +176,11 @@
           "command": "sudo whoami",
           "output": "root",
           "note": "The same command, run as root. The first time, `sudo` also prints a short warning and asks for your password."
+        },
+        {
+          "command": "sudo -i\nwhoami\nexit",
+          "output": "root",
+          "note": "`sudo -i` opens a shell as root. The prompt changes to `[root@servera ~]#` until you leave it with `exit`."
         }
       ]
     }
@@ -176,69 +188,75 @@
   "checks": [
     {
       "id": "prompt",
-      "prompt": "A terminal shows `[root@web2 log]#`. What should you take from it before typing?",
-      "answer": "You are root on web2, inside a folder named log",
+      "prompt": "What does the prompt `[root@web2 log]#` tell you?",
+      "answer": "You are root on web2, in a folder named log",
       "wrong": [
-        "You are an ordinary user on web2 who is reading a log",
-        "The account is web2 on a machine that is called root",
-        "You are root on a machine whose name is log"
+        "You are web2 on root, in a folder named log",
+        "You are root on log, in a folder named web2",
+        "You are an ordinary user on web2, reading a log"
       ],
-      "why": "The name is the current account, `#` marks root, and the last word is the current folder."
+      "why": "The prompt is `[account@machine folder]`, and `#` means the account is root.",
+      "hint": "Take the prompt apart at the `@` and the space. Part 1 names each piece."
     },
     {
       "id": "notfound",
-      "prompt": "You type `LS -L` and the answer is `command not found`. What went wrong?",
-      "answer": "Capital letters make it a different name",
+      "prompt": "You type `LS -L` and get `command not found`. Why?",
+      "answer": "Linux commands are case-sensitive",
       "wrong": [
-        "The `ls` program has been removed from disk",
-        "Listing files needs `sudo` in front of it",
-        "The options must be typed before the name"
+        "`ls` can only be run with `sudo`",
+        "Options must come before the name",
+        "`ls` is not installed on this server"
       ],
-      "why": "Names and options are case sensitive. `ls -l` works."
+      "why": "`LS` and `ls` are different names. `ls -l` works.",
+      "hint": "Part 2 says how Linux compares names."
     },
     {
       "id": "quote",
-      "prompt": "You run `rm old report.txt` to delete one file named `old report.txt`. What happens?",
-      "answer": "`rm` is given two separate names, `old` and `report.txt`",
+      "prompt": "You run `ls holiday photos` to list one folder named `holiday photos`. What happens?",
+      "answer": "`ls` gets two names, `holiday` and `photos`",
       "wrong": [
-        "`rm` deletes the one file, as the space is part of its name",
-        "The shell stops and asks which file was meant",
-        "`rm` deletes the folder that the file is in"
+        "`ls` lists the folder, space and all",
+        "`ls` lists the folder you are in",
+        "The shell asks which name you meant"
       ],
-      "why": "The shell splits at spaces. Quote the name: `rm \"old report.txt\"`."
+      "why": "The shell splits a line at spaces. Quote the name: `ls \"holiday photos\"`.",
+      "hint": "Think about where the shell splits a line. Part 4 covers it."
     },
     {
       "id": "back",
-      "prompt": "You work in `/etc/ssh`, run `cd /var/log`, and want to return to where you were. What is quickest?",
+      "prompt": "You are in `/etc/ssh` and run `cd /var/log`. Which command takes you back?",
       "answer": "`cd -`",
       "wrong": [
         "`cd ..`",
         "`cd ~`",
         "`cd /`"
       ],
-      "why": "`cd -` returns to the previous folder. `cd ..` goes up, which would be `/var`."
+      "why": "`cd -` returns to the previous folder. `cd ..` goes up, to `/var`.",
+      "hint": "Part 3 lists the short forms of `cd`."
     },
     {
       "id": "status",
-      "prompt": "A command printed nothing at all. You want to know whether it worked. What do you run next?",
-      "answer": "`echo $?`, where `0` means that it succeeded",
+      "prompt": "A command printed nothing. How do you check that it worked?",
+      "answer": "Run `echo $?` and look for `0`",
       "wrong": [
-        "`echo $?`, where `1` means success",
-        "`history`, which marks commands that failed",
-        "`pwd`, which shows the last error message"
+        "Run `echo $?` and look for `1`",
+        "Run `history` and look for errors",
+        "Run `pwd` and look for a message"
       ],
-      "why": "Many commands say nothing on success. The exit status tells you for certain."
+      "why": "Many commands print nothing when they succeed. The exit status `0` means success.",
+      "hint": "Every command leaves a number behind. Part 4 explains it."
     },
     {
       "id": "relative",
-      "prompt": "You are in `/var` and run `cd log`. Where do you end up, and why?",
-      "answer": "`/var/log`, since the path starts from here",
+      "prompt": "You are in `/var` and run `cd log`. Which folder are you in now?",
+      "answer": "`/var/log`",
       "wrong": [
-        "`/log`, since `cd` starts at the top of the tree",
-        "`/home/student/log`, as `cd` starts at home",
-        "Nowhere, because a `/` must come first"
+        "`/log`",
+        "`/home/student/log`",
+        "`/var`, after an error"
       ],
-      "why": "A path without a leading `/` is relative to the current folder."
+      "why": "`log` has no `/` in front, so it is a relative path and starts from `/var`.",
+      "hint": "Look at how the path starts. Part 3 explains the two kinds of path."
     }
   ],
   "practice": ["rhcsa-docs-account"]

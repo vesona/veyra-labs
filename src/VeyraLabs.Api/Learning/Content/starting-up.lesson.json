@@ -15,7 +15,8 @@
       "text": [
         "Power on, and the **firmware** on the mainboard (UEFI, or BIOS on older machines) checks the hardware and picks a disk to start from. It runs a **boot loader** from it, on Linux usually **GRUB**.",
         "GRUB loads the **kernel** and a small temporary filesystem called the **initramfs**, which holds just enough drivers to find the real root filesystem. The kernel then starts the first program, **systemd**, which brings up everything else.",
-        "Each stage needs the one before it. So the last thing that worked points at what to repair."
+        "Each stage needs the one before it. So the last thing that worked points at what to repair.",
+        "For example, a kernel loaded with the wrong `root=` line starts and then panics: it cannot find the filesystem it was told to use."
       ]
     },
     {
@@ -29,6 +30,7 @@
       "title": "A console that does not need the network",
       "text": [
         "Before the network is up there is no SSH. You need the machine's **console**: a screen and keyboard, the VM's console in the hypervisor, a server's remote management card, or the provider's serial console in a cloud. Know how to reach it before the day you need it.",
+        "For example, a cloud server stuck in emergency mode does not answer SSH, and you open its serial console from the provider's web page.",
         "Passwords may be asked for. Emergency and rescue modes usually give a repair shell only, and ask for the root password first. Where root has no password, you may be refused and need rescue media instead."
       ]
     },
@@ -37,6 +39,7 @@
       "text": [
         "A **target** is a named set of units to reach. `multi-user.target` is a normal server, `graphical.target` adds a desktop, `rescue.target` mounts the filesystems but starts few services, and `emergency.target` starts almost nothing, with only the root filesystem, which may be read only.",
         "A service that is enabled says which target wants it. In another target it is not started, even though nothing is wrong with it.",
+        "For example, after a start into `rescue.target`, `nginx` is `enabled` and still `inactive`.",
         "To start one time into another target, edit the kernel line in GRUB (press `e`) and add `systemd.unit=rescue.target`."
       ],
       "walk": [
@@ -56,13 +59,15 @@
       "title": "Read what the failed start said",
       "text": [
         "`journalctl -b` shows this start, and `journalctl -b -1` the one before, where the journal is kept on disk. `systemctl --failed` lists units that failed, though something that only waited for a missing disk may not be among them. Look for the **first** thing that failed: later lines often only follow from it.",
-        "A line such as `Dependency failed for /data` means something it needed did not arrive. The reason is above it."
+        "A line such as `Dependency failed for /data` means something it needed did not arrive. The reason is above it.",
+        "For example, `dev-sdb1.device: timed out` comes first, then the mount of `/backup` fails, then the backup service. The missing disk is the thing to fix."
       ]
     },
     {
       "title": "The file that stops most starts",
       "text": [
         "A local disk in `/etc/fstab` that cannot be mounted sends the start into emergency mode. `nofail` lets the start go on without it, which suits a removable disk and hides the loss of a needed one.",
+        "For example, a line for a USB backup drive has `nofail`, so the server starts when the drive is unplugged.",
         "Test after every change, while you can still undo it. `findmnt --verify` reads the file and reports what would fail, and `sudo mount -a` mounts what is listed."
       ],
       "walk": [
@@ -83,6 +88,7 @@
       "title": "When the loader or kernel is the problem",
       "text": [
         "If the system never reaches systemd, repair from outside it: start from installation or rescue media, mount the server's root filesystem and fix it there, often after entering it with `chroot`. A new kernel that will not start is left aside by choosing the older one in the GRUB menu.",
+        "For example, after an update a machine shows a `grub>` prompt and you start it from a USB stick to repair the loader.",
         "These steps need a real machine or VM. The practice server does not simulate them, so try them on a VM you can throw away, with a snapshot."
       ]
     }

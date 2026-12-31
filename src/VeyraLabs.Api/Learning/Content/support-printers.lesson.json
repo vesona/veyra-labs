@@ -21,20 +21,24 @@
       "title": "One person or everyone",
       "text": [
         "Only one person: their computer, their queue, or the wrong printer chosen. Everyone: the printer, its network connection, or the server that shares it.",
-        "For a network printer, `Test-NetConnection` with its address and `-Port` shows whether it answers. Many listen on port 9100, though not all."
+        "For example, if nobody in the office can print, you look at the printer's screen and cable before anyone's PC.",
+        "For a network printer, `Test-NetConnection` with its address and `-Port` shows whether it answers. Many listen on port 9100, though not all.",
+        "For example, `Test-NetConnection 192.168.1.50 -Port 9100` answering `TcpTestSucceeded : True` shows the printer is reachable, so look at the queue and driver."
       ]
     },
     {
       "title": "A stuck queue",
       "text": [
         "Windows runs printing through the **Print Spooler** service. When jobs will not move or cannot be removed, restarting it often clears them: `Restart-Service -Name spooler`, run as administrator.",
-        "If a job survives the restart, stop the service, delete the files in `C:\\Windows\\System32\\spool\\PRINTERS` and start it again. This drops every waiting job. On a shared print server a restart stops everyone's printing for a moment, so say so first. A spooler that stops again has a cause, often a driver. Look for it in the event logs."
+        "If a job survives the restart, stop the service, delete the files in `C:\\Windows\\System32\\spool\\PRINTERS` and start it again. This drops every waiting job. On a shared print server a restart stops everyone's printing for a moment, so say so first. A spooler that stops again has a cause, often a driver. Look for it in the event logs.",
+        "For example, at 09:00 on a busy print server you send a short message, wait for large jobs to finish and then restart."
       ]
     },
     {
       "title": "It moved",
       "text": [
-        "A network printer that gets its address by DHCP can receive a new one after a power cut. Computers still send to the old address. Print the printer's own network page to see where it is now, and have the address **reserved** for it, so it does not move again."
+        "A network printer that gets its address by DHCP can receive a new one after a power cut. Computers still send to the old address. Print the printer's own network page to see where it is now, and have the address **reserved** for it, so it does not move again.",
+        "For example, a reservation in the router ties the printer's hardware address to `192.168.1.50`, so it gets that one after every restart."
       ]
     },
     {
@@ -46,7 +50,8 @@
     {
       "title": "Prove it",
       "text": [
-        "Have the person print the thing they could not print. A test page shows the path works, not that their document does."
+        "Have the person print the thing they could not print. A test page shows the path works, not that their document does.",
+        "For example, a test page comes out in one tray while the person's labels need the other. Only printing a label shows that."
       ]
     }
   ],

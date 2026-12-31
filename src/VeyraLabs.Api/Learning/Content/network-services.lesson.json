@@ -15,41 +15,47 @@
       "title": "Handing out addresses",
       "text": [
         "**DHCP** gives a device its address, mask, gateway and DNS servers, for a set time called the **lease**. The device asks everyone nearby, a server **offers**, the device **requests** it and the server **acknowledges**.",
-        "The question is a broadcast, which routers do not pass on. So a network with no DHCP server of its own needs a **relay** that forwards it to one."
+        "The question is a broadcast, which routers do not pass on. So a network with no DHCP server of its own needs a **relay** that forwards it to one.",
+        "For example, one DHCP server can serve three floors on three networks if each floor's router relays the requests to it."
       ]
     },
     {
       "title": "Sharing one public address",
       "text": [
         "Addresses such as `10.x`, `172.16` to `172.31` and `192.168.x` are **private**: they are not used on the public internet. **NAT** on the router swaps them for its public address on the way out and remembers who asked.",
-        "A request starting outside matches nothing it remembers, so it needs a **port forward**. NAT is not a firewall rule you chose; do not rely on it as one."
+        "A request starting outside matches nothing it remembers, so it needs a **port forward**. NAT is not a firewall rule you chose; do not rely on it as one.",
+        "For example, to reach a home web server from outside, the router is told to pass port 443 to `192.168.1.10`."
       ]
     },
     {
       "title": "One switch, several networks",
       "text": [
         "A **switch** learns which hardware (MAC) address is on which port and sends frames for it only there. Broadcasts, and frames for addresses it has not learned yet, go to every other port in that network. A **VLAN** splits one switch into separate networks, so that guests, phones and servers do not hear each other.",
-        "A **trunk** link carries several VLANs between switches, the frames of each marked with its number (one VLAN, the native one, may be left unmarked). Traffic from one VLAN to another has to be routed, by a router or a switch that can also route."
+        "A **trunk** link carries several VLANs between switches, the frames of each marked with its number (one VLAN, the native one, may be left unmarked). Traffic from one VLAN to another has to be routed, by a router or a switch that can also route.",
+        "For example, a phone in the voice VLAN cannot reach a file server in the office VLAN until a router passes traffic between the two."
       ]
     },
     {
       "title": "IPv6 in short",
       "text": [
         "**IPv6** addresses are 128 bits, written in hexadecimal, such as `2001:db8::10`. There are enough for every device to have its own, so NAT is not needed, and the firewall does the guarding.",
-        "Every interface also has a **link-local** address starting `fe80:`, used on that network only. A name can have both kinds of record, `A` for IPv4 and `AAAA` for IPv6, so test the one that is really being used."
+        "Every interface also has a **link-local** address starting `fe80:`, used on that network only. A name can have both kinds of record, `A` for IPv4 and `AAAA` for IPv6, so test the one that is really being used.",
+        "For example, `curl -4` and `curl -6` to the same name try the two addresses separately, so you see which one fails."
       ]
     },
     {
       "title": "Standing in front of servers",
       "text": [
         "A **proxy** makes requests for someone else. A **forward proxy** stands before the users, often to filter the web. A **reverse proxy** stands before servers: it receives the request and passes it on, and can also handle the certificate.",
-        "A **load balancer** shares requests among several servers and stops using one that fails its **health check**. An error from the front such as 502 (a bad answer from behind) or 504 (no answer in time) usually points to the servers behind it. A 503 means the request cannot be handled right now, because of overload or maintenance, either at the front or behind it."
+        "A **load balancer** shares requests among several servers and stops using one that fails its **health check**. An error from the front such as 502 (a bad answer from behind) or 504 (no answer in time) usually points to the servers behind it. A 503 means the request cannot be handled right now, because of overload or maintenance, either at the front or behind it.",
+        "For example, with three web servers behind it, one that stops answering its health check gets no more visitors until it passes again."
       ]
     },
     {
       "title": "Looking at the traffic",
       "text": [
         "When both ends disagree about what happened, a **packet capture** shows what was really sent, with `tcpdump` or Wireshark. A request that never arrives, a request that is refused, and a reply that gets lost on the way back are three different faults.",
+        "For example, your capture shows the request leaving and a reply coming back. The network did its part, and you look at the program.",
         "Captures can hold passwords and private data. Capture only what you need, with permission, and delete it when you no longer need it."
       ]
     }

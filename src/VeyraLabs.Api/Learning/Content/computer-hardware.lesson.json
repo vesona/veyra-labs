@@ -21,14 +21,17 @@
       "title": "How it starts",
       "text": [
         "Power on, and the **firmware** on the mainboard runs first. It is called UEFI on current machines and BIOS on older ones. It checks the hardware, then looks for something to start from, in a set **boot order**.",
-        "On the drive it finds a **boot loader**, which loads the operating system's **kernel**. The kernel loads drivers and starts the first program, which starts the services. So where a start stops tells you where to look: before any picture, during the firmware's checks, at \"no boot device\", or inside the operating system."
+        "On the drive it finds a **boot loader**, which loads the operating system's **kernel**. The kernel loads drivers and starts the first program, which starts the services. So where a start stops tells you where to look: before any picture, during the firmware's checks, at \"no boot device\", or inside the operating system.",
+        "For example, a PC that beeps and shows no picture stopped during the firmware's checks. One that starts to load Windows and crashes got much further."
       ]
     },
     {
       "title": "Slow is not one thing",
       "text": [
         "A program that waits for the **processor** shows the CPU busy. Too little **memory** makes the system move pieces to the drive and back, called **swapping**, so everything stalls. A failing or full **drive** makes opening and saving slow while the CPU sits idle. Heat makes a processor slow itself down to stay safe.",
-        "Look before you buy anything: Task Manager on Windows, or `free -h`, `top` and `df -h` on Linux."
+        "For example, a server with little free memory and heavy swapping shows a busy drive and a processor that is mostly waiting.",
+        "Look before you buy anything: Task Manager on Windows, or `free -h`, `top` and `df -h` on Linux.",
+        "For example, a laptop that is quick on a desk and crawls on a blanket, with its fan roaring, is getting too hot."
       ]
     },
     {
@@ -59,14 +62,17 @@
       "title": "More than one drive",
       "text": [
         "**RAID** joins drives so they act as one. RAID 1 keeps two copies. RAID 5 spreads data and repair information over three or more drives and survives one failure. RAID 0 only spreads data: faster, and one failed drive loses all of it.",
-        "RAID keeps a machine running through a dead drive. It is **not** a backup: a deleted or encrypted file is deleted or encrypted on every copy."
+        "RAID keeps a machine running through a dead drive. It is **not** a backup: a deleted or encrypted file is deleted or encrypted on every copy.",
+        "For example, ransomware that encrypts a mirrored server leaves two encrypted copies. Yesterday's backup on another machine is what brings the files back."
       ]
     },
     {
       "title": "Changing things safely",
       "text": [
         "Ask what changed, and check the cables and power before opening anything. Shut down and unplug. A laptop still has its battery, so disconnect that too, as the maker's manual shows. Then touch bare metal or wear a wrist strap so that static does not damage parts. Change one thing at a time, and back up before touching a drive that still reads.",
-        "Clicking or grinding from a hard disk is urgent: copy what matters now and stop using it."
+        "For example, before adding memory to a desktop you shut it down, pull the power cord and touch the bare metal of the case.",
+        "Clicking or grinding from a hard disk is urgent: copy what matters now and stop using it.",
+        "For example, on a clicking drive you copy this week's documents first, not the whole disk in order, in case it stops halfway."
       ]
     }
   ],

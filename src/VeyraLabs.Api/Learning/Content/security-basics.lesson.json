@@ -13,14 +13,16 @@
     {
       "title": "What is being protected",
       "text": [
-        "Security keeps three things: **confidentiality** (only the right people read it), **integrity** (nobody changes or destroys it without the right to) and **availability** (it is there when needed). Ask which one a risk threatens."
+        "Security keeps three things: **confidentiality** (only the right people read it), **integrity** (nobody changes or destroys it without the right to) and **availability** (it is there when needed). Ask which one a risk threatens.",
+        "For example, a payroll file sent to the whole company breaks confidentiality, and a server that is down on payday breaks availability."
       ]
     },
     {
       "title": "Tricking people",
       "text": [
         "**Phishing** is a message that pushes you to act: sign in here, pay this, open that, now. Spoken calls and text messages do the same. The signs are pressure, secrecy, an odd sender and a link that goes elsewhere than it says.",
-        "Confirm unusual requests by a route you already know, never one given in the message. Make reporting easy and never mock the person who clicked: speed matters."
+        "Confirm unusual requests by a route you already know, never one given in the message. Make reporting easy and never mock the person who clicked: speed matters.",
+        "For example, an email from a supplier gives new bank details and a number to ring. You ring the number in last year's contract instead."
       ]
     },
     {
@@ -33,20 +35,24 @@
       "title": "Defences in layers",
       "text": [
         "No single defence holds. Use unique passwords in a **password manager**, a **second factor** (an app or security key is stronger than a text message), prompt updates, the **least** rights each job needs, a firewall, protection software and backups an attacker cannot change.",
-        "Current US guidance (NIST) favours **long** passwords, checked against lists of leaked ones, over forced symbols and regular changes: change one when there is a sign it has leaked. A code by text message or from an app is better than nothing, but a fake site can ask you for it too. A security key or passkey resists that."
+        "For example, a printer account needs to add print jobs. It does not need to sign in to the file server, so it is not allowed to.",
+        "Current US guidance (NIST) favours **long** passwords, checked against lists of leaked ones, over forced symbols and regular changes: change one when there is a sign it has leaked. A code by text message or from an app is better than nothing, but a fake site can ask you for it too. A security key or passkey resists that.",
+        "For example, someone rings, says they are from IT and asks you to read out the code on your phone. A code can be handed over like that. A passkey has nothing to read out."
       ]
     },
     {
       "title": "When something has happened",
       "text": [
         "Tell whoever handles incidents, at once. **Contain** it: take the machine off the network. Do not switch it off or wipe it: its memory and disk hold evidence. If you cannot disconnect it and the damage is spreading, switch it off, even though what is in memory will be lost. Change passwords from a clean device and end open sessions.",
+        "For example, a laptop keeps opening windows by itself. You turn off its Wi-Fi, leave it powered and ring whoever handles incidents.",
         "Write down times and what you saw. Then remove the cause, restore from a known good copy, watch for return, and say what will change. Some incidents must by law be reported, which is not for you to decide alone."
       ]
     },
     {
       "title": "Stay inside the lines",
       "text": [
-        "Open only what your job allows. Before you test or scan a system, get permission in writing. Do not look at a colleague's files out of curiosity, either."
+        "Open only what your job allows. Before you test or scan a system, get permission in writing. Do not look at a colleague's files out of curiosity, either.",
+        "For example, a friend asks you to check whether their club's website can be broken into. You ask for a written yes from whoever runs it first."
       ]
     }
   ],

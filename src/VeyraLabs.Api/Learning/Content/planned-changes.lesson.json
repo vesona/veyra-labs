@@ -14,21 +14,25 @@
       "title": "Why changes get a process",
       "text": [
         "Many outages start with a change someone made. A short, shared way of changing things catches mistakes before they happen and makes the rest quick to undo.",
-        "A **change record** says what will change, why, on which systems, who is affected, when, how it will be tested, and how to go back. The bigger the risk, the more carefully someone else should check it."
+        "A **change record** says what will change, why, on which systems, who is affected, when, how it will be tested, and how to go back. The bigger the risk, the more carefully someone else should check it.",
+        "For example, a plan to move the file server is sent back if it does not say how people will get their files should the new one fail."
       ]
     },
     {
       "title": "Risk, and who says yes",
       "text": [
         "Weigh two things: how likely it is to go wrong, and how much it would hurt. A **standard change** is low-risk, well known and approved in advance. A **normal change** is reviewed and approved first. An **emergency change** is made at once to stop harm, with approval from whoever can give it then, and written up afterwards.",
-        "Approval is for what was described. If the work turns out to need more, stop and ask again. Pick a **change window** when few people depend on the system, and tell them beforehand."
+        "For example, adding a new starter's account is a standard change. A failed firewall that has cut off a shop is an emergency.",
+        "Approval is for what was described. If the work turns out to need more, stop and ask again. Pick a **change window** when few people depend on the system, and tell them beforehand.",
+        "For example, you are approved to restart the print server. You find it also needs a driver update, so you ask before installing it."
       ]
     },
     {
       "title": "The way back",
       "text": [
         "Decide before you start what makes you undo the change, and how: a saved copy of a file, a snapshot, the previous package version, the old address kept alive. Some changes cannot be undone, such as deleting data, so take a backup and test that it restores.",
-        "Keep the copy where the change cannot damage it. Note when you start, and set the latest time to go back."
+        "Keep the copy where the change cannot damage it. Note when you start, and set the latest time to go back.",
+        "For example, a configuration backup on the laptop you work from survives if the server's disk is wiped. One you have restored to a test machine is known to work."
       ],
       "walk": [
         {
@@ -52,7 +56,9 @@
       "title": "Check what users see",
       "text": [
         "One change at a time, then test from where the users are: load the page, sign in, save a file. A process that is running can still be listening on the wrong port or serving the wrong folder.",
-        "When you change the way you are connected, such as SSH or a firewall, keep the session open, apply the change, and test a **new** one before closing it."
+        "For example, after moving a mail server, you send a message out and reply to it from outside, rather than only checking that the program runs.",
+        "When you change the way you are connected, such as SSH or a firewall, keep the session open, apply the change, and test a **new** one before closing it.",
+        "For example, you change a firewall rule over SSH. You stay signed in, open a second terminal and sign in there before you log out of the first."
       ]
     },
     {

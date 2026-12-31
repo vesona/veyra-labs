@@ -13,13 +13,15 @@
     {
       "title": "Without the VPN first",
       "text": [
-        "A VPN rides on the internet connection. Before anything else, check that ordinary websites open with the VPN off. If they do not, this is a network fault and not a VPN fault."
+        "A VPN rides on the internet connection. Before anything else, check that ordinary websites open with the VPN off. If they do not, this is a network fault and not a VPN fault.",
+        "For example, a café network shows a sign-in page. Until you accept it, nothing works, with the VPN or without."
       ]
     },
     {
       "title": "Cannot connect",
       "text": [
         "Get the exact error number and words. On Windows, error **809** usually means something between the two ends blocks UDP ports 500 and 4500, which IKEv2 and L2TP need. Guest and hotel networks often do. Trying another network, such as a phone hotspot, tells you quickly.",
+        "For example, the same laptop fails on a hotel's guest network and connects through a phone's hotspot. The laptop and account are fine, and the hotel network is in the way.",
         "Error **13801** points to the certificates: expired, not trusted, or a server name that does not match. Error **812** means a policy on the VPN server refused the connection, often because the server and PC are set to sign in differently, or the account is not allowed."
       ]
     },
@@ -27,20 +29,24 @@
       "title": "Connected, and still nothing",
       "text": [
         "Check the name and the address separately. If the server answers by address and not by name, the PC is usually asking the wrong DNS server while the VPN is on.",
-        "In a **split tunnel**, only company traffic goes through the VPN. In a **full tunnel**, everything does. That explains why a home printer or the web may stop when the VPN is on."
+        "For example, `ping 10.2.0.5` answers while `ping files` says the host could not be found. The tunnel works and the name lookup does not.",
+        "In a **split tunnel**, only company traffic goes through the VPN. In a **full tunnel**, everything does. That explains why a home printer or the web may stop when the VPN is on.",
+        "For example, on a split tunnel you can print at home with the VPN on. On a full tunnel the company may see and filter your web browsing too."
       ]
     },
     {
       "title": "The same numbers at both ends",
       "text": [
         "Many home routers hand out addresses such as `192.168.1.x`. If the office uses the same range, the PC may not be able to tell the two apart, and can send the office traffic into the house instead. The VPN connects, and one office server is unreachable from one person's house only.",
-        "Compare the PC's home address with the server's. The lasting cure is for the office to use a range homes rarely do."
+        "Compare the PC's home address with the server's. The lasting cure is for the office to use a range homes rarely do.",
+        "For example, at home the PC is `192.168.0.20` and the office uses `10.2.0.0/24`. The ranges differ, so both can be reached."
       ]
     },
     {
       "title": "Before you change it",
       "text": [
-        "A VPN is a way into the company. Do not switch off certificate checks or add an easier sign-in to get one person working. Pass it to whoever runs the VPN, with the error number, the network they are on and the time."
+        "A VPN is a way into the company. Do not switch off certificate checks or add an easier sign-in to get one person working. Pass it to whoever runs the VPN, with the error number, the network they are on and the time.",
+        "For example, your note reads: error 13801, home broadband, 09:10, started today, other users not yet checked."
       ]
     }
   ],

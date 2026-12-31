@@ -101,8 +101,8 @@ test('no accessibility violations, light and dark at 1280px and light at 390px',
   await Promise.all(looks.map(async ({ page, label }) => {
     for (const path of pages) {
       await page.goto(path)
-      // Three looks load at once, on a computer that may be busy with other copies: allow for a slow 3D page.
-      await expect(page.getByRole('heading', { level: 1 }).first(), `${label} ${path}`).toBeVisible({ timeout: 30_000 })
+      // By tag: an open window hides the page behind it from getByRole. Three looks load at once, on a computer that may be busy with other copies: allow for a slow 3D page.
+      await expect(page.locator('h1').first(), `${label} ${path}`).toBeVisible({ timeout: 30_000 })
       found.push(...await violations(page, `${label} ${path}`))
     }
   }))

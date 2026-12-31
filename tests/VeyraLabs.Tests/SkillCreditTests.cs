@@ -33,6 +33,31 @@ public sealed class SkillCreditTests : IDisposable
         Assert.All(Assert.Single(attempts.History()).SkillChanges, change => Assert.True(change.After > 0, change.Skill));
     }
 
+    [Fact]
+    public void Solving_a_problem_again_without_a_hint_moves_it_to_on_your_own()
+    {
+        var library = new ExerciseLibrary();
+        var exercise = library.All.First();
+        AttemptRecord Solved(int hints, int day) => new()
+        {
+            Id = $"{day}", ExerciseId = exercise.Id, ExerciseVersion = 1, Seed = 1, Status = "completed", Resolved = true, Score = 80, Hints = hints,
+            StartedAt = new(2026, 1, day, 0, 0, 0, TimeSpan.Zero), EndedAt = new(2026, 1, day, 1, 0, 0, TimeSpan.Zero),
+        };
+        (int, int, int) Counts(params AttemptRecord[] attempts)
+        {
+            var skill = Scoring.Skills(attempts, library).First(s => s.Skill == exercise.Skills[0]);
+            return (skill.Solved, skill.Alone, skill.WithHints);
+        }
+
+        Assert.Equal((1, 0, 1), Counts(Solved(2, 1)));
+        Assert.Equal((1, 1, 0), Counts(Solved(2, 1), Solved(0, 2)));
+        // Asking for a hint later does not take it back.
+        Assert.Equal((1, 1, 0), Counts(Solved(0, 1), Solved(2, 2)));
+        // A job in a place keeps no hints, so it is in neither count.
+        var job = Scoring.Skills([], library, lessons: [new("job.network-first", 1, 1, DateTimeOffset.UtcNow)]);
+        Assert.Equal((1, 0, 0), job.Select(s => (s.Solved, s.Alone, s.WithHints)).Single());
+    }
+
     // The smallest step there is: a problem solved with every hint.
     [Fact]
     public void Every_solved_problem_shows_a_step_in_each_of_its_skills()

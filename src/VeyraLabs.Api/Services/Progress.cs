@@ -9,7 +9,13 @@ namespace VeyraLabs.Api.Services;
 
 public sealed record SkillState(string Skill, double Proficiency, int Attempts, int Resolved, int Hints, DateTimeOffset? LastPracticed,
     int Questions = 0, int QuestionsRight = 0, int Solved = 0, int Work = 0, int Known = 0, int Bank = 0, double Ceiling = 0,
-    int Read = 0, int Lessons = 0);
+    int Read = 0, int Lessons = 0)
+{
+    /// <summary>How many of the solved ones were solved without a hint at least once.</summary>
+    public int Alone { get; init; }
+    /// <summary>How many were only ever solved with hints. Jobs in the places are in neither: their hints are not kept.</summary>
+    public int WithHints { get; init; }
+}
 /// <summary>How much there is to do in all.</summary>
 public sealed record ContentTotals(int Problems, int Projects, int Investigations, int Questions, int Points, int Lessons);
 /// <summary>How much of one area is done, from 0 to 100: a system, or the RHCSA exam practice.</summary>
@@ -154,6 +160,8 @@ public static partial class Scoring
         var tally = new Dictionary<string, (int Asked, int Right)>();
         var checks = new Queue<LessonRun>((lessons ?? []).OrderBy(r => r.At));
         var tried = new HashSet<string>();
+        var alone = new HashSet<string>(); // solved at least once without a hint
+        var hinted = new HashSet<string>();
         void Checked(DateTimeOffset until)
         {
             while (checks.TryPeek(out var run) && run.At <= until)
@@ -231,6 +239,7 @@ public static partial class Scoring
                 var had = earned.GetValueOrDefault(attempt.ExerciseId);
                 // The best score stands; failing it later halves what it is worth until it is solved again.
                 var share = attempt.ExerciseId == InvestigationKind.Shift.ExerciseId ? ShiftShare(attempt.ExerciseVersion) : 1;
+                if (attempt.Resolved) (attempt.Hints == 0 ? alone : hinted).Add(attempt.ExerciseId);
                 if (attempt.Resolved) Earn(attempt.ExerciseId, Math.Max(had, item.Points * share * (attempt.Score ?? 0) / 100.0));
                 else if (had > 0) Earn(attempt.ExerciseId, had / 2);
             }
@@ -258,7 +267,11 @@ public static partial class Scoring
                 return new SkillState(v.Key, Score(v.Key), v.Value.Attempts, v.Value.Resolved, v.Value.Hints, v.Value.Last,
                     tally.GetValueOrDefault(v.Key).Asked, tally.GetValueOrDefault(v.Key).Right,
                     solved, mine.Length - questions - read, known, questions, OutOf(mine.Sum(id => content[id].Points), everything),
-                    passed, read);
+                    passed, read) 
+                    {
+                        Alone = mine.Count(alone.Contains),
+                        WithHints = mine.Count(id => hinted.Contains(id) && !alone.Contains(id)),
+                    };
             })
             .OrderByDescending(s => s.Proficiency).ThenBy(s => s.Skill).ToArray(), changes, OutOf(earned.Values.Sum(), everything));
     }

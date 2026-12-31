@@ -233,6 +233,9 @@ code { font-family: var(--font-mono); font-size: 0.85em; }
   main[data-wide] > header { margin-bottom: 1.25rem; }
   main[data-wide] .tabs { margin-bottom: 1.25rem; }
 }
+/* The part of a skill's bar that took hints: the same color, striped, so it is told apart without seeing color. */
+.with-hints { background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 5px) var(--line); }
+
 /* The "?" beside a term, its middle level with the middle of the capitals whatever their size. */
 .hint { display: inline-grid; height: 1rem; contain: layout; vertical-align: calc(0.5cap - 0.5rem); }
 /* The explanation beside a term. It sits by its "?" and flips when the screen edge is close. */

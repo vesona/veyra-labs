@@ -8,39 +8,55 @@ import { skillName, useApi, when, type Dashboard, type Skill } from '../lib/api'
 import { practiceLink } from '../lib/practice'
 import { usePrefs } from '../lib/prefs'
 
+/** What was solved in each skill, counted. The bar shows how much of its work that is, and how much of it took hints. */
 function SkillList({ skills }: { skills: Skill[] }) {
   return (
-    <ul>
+    <ul className="space-y-6">
       {skills.map((s) => (
-        <li key={s.skill} className="py-3.5 first:pt-0">
-          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
+        <li key={s.skill}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
             <h3 className="font-serif text-lg font-semibold">{skillName(s.skill)}</h3>
-            <span className="text-muted"><b className="text-ink tabular-nums">{s.proficiency}</b> of a possible {s.ceiling}</span>
+            {s.work > 0 && <Link to={practiceLink(s.skill)} aria-label={`Practice this: ${skillName(s.skill)}`} className="link text-sm">Practice this</Link>}
           </div>
-          <Mastery value={s.proficiency} label={skillName(s.skill)} />
-          <p className="mt-2 text-sm text-muted">
+          {s.work > 0 && <>
+            <div aria-hidden className="mt-2 flex h-2 bg-line">
+              <span className="bg-accent" style={{ width: `${100 * (s.solved - s.withHints) / s.work}%` }} />
+              <span className="with-hints" style={{ width: `${100 * s.withHints / s.work}%` }} />
+            </div>
+            <p className="mt-2 flex flex-wrap gap-x-5">
+              <span><b className="tabular-nums">{s.solved}</b> of {s.work} solved</span>
+              {s.alone > 0 && <span><b className="tabular-nums">{s.alone}</b> on your own</span>}
+              {s.solved > s.alone + s.withHints && <span><b className="tabular-nums">{s.solved - s.alone - s.withHints}</b> in the places</span>}
+              {s.withHints > 0 && <span><b className="tabular-nums">{s.withHints}</b> with hints</span>}
+            </p>
+          </>}
+          <p className="mt-0.5 text-sm text-muted">
             {[
               s.lessons > 0 && `${s.read} of ${s.lessons} lessons completed`,
               s.bank > 0 && `${s.known} of ${s.bank} questions known`,
-              s.hints > 0 && `${s.hints} ${s.hints === 1 ? 'hint' : 'hints'} used`,
               s.lastPracticed && `last ${when(s.lastPracticed)}`,
             ].filter(Boolean).join(' · ')}
           </p>
-          {s.work > 0 && (
-              <p className="flex flex-wrap gap-x-4 text-sm text-muted"><span>{s.solved} of {s.work} problems, projects and investigations solved</span><Link to={practiceLink(s.skill)} className="link">Practice this</Link></p>
-          )}
         </li>
       ))}
     </ul>
   )
 }
 
+/** What the two parts of each bar mean. */
+const Key = () => (
+  <span className="flex flex-wrap items-center gap-x-4">
+    <span className="flex items-center gap-2"><span aria-hidden className="h-2 w-5 bg-accent" />Solved</span>
+    <span className="flex items-center gap-2"><span aria-hidden className="with-hints h-2 w-5" />With hints<Hint about="solved with hints">Solve it again without a hint and it counts as on your own. Hints you ask for in the places are not kept, so jobs there are counted apart.</Hint></span>
+  </span>
+)
+
 export default function SkillsPage() {
   const { data, error } = useApi<Dashboard>('/api/dashboard')
   const { prefs } = usePrefs()
   if (!data) return <Loading error={error} />
   return (
-    <Page wide title="Skills" subtitle="Each score is how much of that area you have done, from 0 to 100.">
+    <Page wide title="Skills" subtitle="How much of each area you have done, and what you solved in each skill.">
       <SectionTabs set="Progress" />
       {/* The scores and what is behind them on the left, each skill with its next step on the right. */}
       <div className="grid items-start gap-x-8 lg:grid-cols-2">
@@ -70,12 +86,12 @@ export default function SkillsPage() {
       </div>
       <div>
       {data.skills.length > 0 && (
-        <Section title={`${data.areas.find((a) => a.id === prefs.system)?.name ?? 'Your'} skills`} aside={<>{data.skills.length} practiced so far</>}>
+        <Section title={`${data.areas.find((a) => a.id === prefs.system)?.name ?? 'Your'} skills`} aside={<Key />}>
           <SkillList skills={data.skills} />
         </Section>
       )}
       {data.rhcsaSkills.length > 0 && (
-        <Section title="RHCSA skills">
+        <Section title="RHCSA skills" aside={<Key />}>
           <SkillList skills={data.rhcsaSkills} />
         </Section>
       )}
@@ -89,7 +105,8 @@ export default function SkillsPage() {
           and {data.totals.questions} questions, worth {data.totals.points} points. It fills slowly. The RHCSA exam practice is scored apart, so it does not change your Rocky Linux score.
         </p>
         <p className="reading">
-          Every score is out of all the points in its area, so a skill can only reach its own share of them. A problem, project or investigation is worth
+          Every score is out of all the points in its area. After a problem you also see what it added to the score of each skill, which
+          can only reach that skill's share of the points. A problem, project or investigation is worth
           five points per difficulty level, scaled by your best score. A lesson is two points for passing its check first time, or one on a
           later go. A question is one point, or half with a hint. Getting a
           question wrong takes its point back, and failing something you had solved halves its points until you solve it again.

@@ -76,7 +76,8 @@ would give away an open problem are held back.
 
 ## Skill summaries
 Words: skill skills summary strong strengths weak improve improvements progress count topic
-Skills has a table of questions seen, answered and right in each topic. Below it, with a model loaded, Sum up my
+Skills counts what you solved in each skill, on your own and with hints; solving one again without a hint moves it to
+on your own. It also has a table of questions seen, answered and right in each topic. Below it, with a model loaded, Sum up my
 progress writes a few short strong points and things to improve. It is kept until written again.
 
 ## Start over, stop, save and resume

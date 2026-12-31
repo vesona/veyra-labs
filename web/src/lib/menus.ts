@@ -56,7 +56,7 @@ export const sections = [
   {
     tab: 'skills', label: 'Progress', to: '/skills', paths: ['/skills', '/history'],
     items: [
-      { to: '/skills', label: 'Skills', note: 'Estimates from what you fixed' },
+      { to: '/skills', label: 'Skills', note: 'What you solved in each one' },
       { to: '/skills#questions', label: 'Questions by topic', note: 'What you have answered' },
       { to: '/skills#summary', label: 'Strong points', note: 'A short summary by your AI model' },
       { to: '/history', label: 'History', note: 'Every problem you took' },

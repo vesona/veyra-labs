@@ -97,6 +97,14 @@ what is typed (`Task` in `Prose.tsx`). An RHCSA task names its lessons and manua
 
 ## Lessons
 
+A lesson on Linux has a practice machine in a drawer at its side (`components/PracticeDrawer.tsx`, `practice.css`). Shut, it is
+a narrow front marked Practice, with a port in its edge. Pulled out, the cable from the lesson runs into the port, the
+overview gives up its room and the terminal stands beside the text, at the middle of the window. No server is made before
+that. It has the strongest edge on the page, since it is another machine and not more text. "Try it" beside a command types it
+and never runs it. Without room for both, it comes up from the foot of the window.
+
+One frame goes around each part of a page, and space keeps apart what is inside. No line between every two rows.
+
 A lesson reads top to bottom, one idea to a section, then a check and what to fix next. Its models and command
 walk-throughs sit in the text where the idea is, and nothing folds. It must never look like a wall of text: a new term starts a
 row of its own with the term beside it, long paragraphs are cut between sentences, and lists are lists (`lib/prose.ts`,

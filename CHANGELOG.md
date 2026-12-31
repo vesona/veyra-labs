@@ -11,6 +11,10 @@
   of the screen where the server was. Change records, storage and the list of all settings have borders too.
 - Lessons are laid out to be read: each term beside the sentence that explains it, lists as lists, commands with what they print
   in one frame, and an overview that shows where you are. A lesson that is named in a text is a link, with a way back.
+- Most lessons on Linux have a practice server of their own. Pull out the drawer marked Practice beside the lesson: its server
+  already has the files, users and disks the lesson talks about. "Try it" puts a command from the lesson in the terminal and
+  leaves Enter to you. "Start fresh" gives you a new server.
+- Lessons, tasks and lists have a frame around each part and no longer a line between all their rows.
 - The description of a task stands at the height of your eyes, beside the list and beside the terminal, with its steps numbered
   and its paths easy to copy. RHCSA tasks name their lesson and manual pages, except in a mock exam.
 - Places, tickets, jobs and lessons are listed once, under the system they need or under Operations.

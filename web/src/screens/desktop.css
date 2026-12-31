@@ -23,8 +23,6 @@
 .term-tools > span:first-child { margin-right: auto; }
 .term-tools > button { cursor: pointer; border: 1px solid var(--edge); border-radius: 6px; padding: .1rem .6rem; color: var(--ink-term); }
 .term-tools > button:hover, .term-tools > button[aria-pressed='true'] { background: var(--edge); }
-/* The console stays dark in a light theme, so its marks take its own colors and not the page's. */
-.term-tools .hint button { border-color: var(--dim); color: var(--ink-term); }
 .term .term-tools input { width: 10rem; min-height: 0; border: 1px solid var(--edge); border-radius: 6px; background: transparent; color: var(--ink-term); padding: 0 .5rem; }
 .term-log { min-height: 0; flex: 1; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .term-said { margin-top: .35em; color: var(--mark); font-weight: 600; }

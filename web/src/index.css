@@ -239,6 +239,8 @@ code { font-family: var(--font-mono); font-size: 0.85em; }
 .with-hints { background: repeating-linear-gradient(-45deg, var(--accent) 0 2px, transparent 2px 5px) var(--line); }
 
 /* The "?" beside a term, its middle level with the middle of the capitals whatever their size. */
+/* A terminal can be dark in a light theme, so the mark in its bar takes the color of the bar and not of the page. */
+:is(.term-tools, .terminal-bar) .hint button { border-color: currentColor; color: inherit; }
 .hint { display: inline-grid; height: 1rem; contain: layout; vertical-align: calc(0.5cap - 0.5rem); }
 /* The explanation beside a term. It sits by its "?" and flips when the screen edge is close. */
 .hint-tip {

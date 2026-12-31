@@ -7,6 +7,7 @@
 - The tab of what you are working on stays lit while you work. Search lists lessons and problems before questions.
 - An incident at the network desk has the same frame as a shift. Answers in drills, cases and incidents look like those in Questions.
 - One name for one thing: New problem and Progress. Times over an hour are given in hours.
+- The report of a shift or an investigation shows what to do next under the score, not at the very end.
 
 **Lab partner**
 - Paste or add a picture in the lab partner and ask about it. The model has to be one that reads pictures.

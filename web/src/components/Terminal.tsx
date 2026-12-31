@@ -236,7 +236,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
   return (
     <div ref={frame} className="flex h-full min-h-0 flex-col overflow-hidden" style={{ background: scheme.theme.background }}>
       {/* The hints measure this bar and not the window: with the lab partner open beside it, there is less room. */}
-      <div className={cn('@container flex min-h-10 items-center gap-2 border-b px-4 py-1 font-mono text-xs', scheme.bar)}>
+      <div className={cn('terminal-bar @container flex min-h-10 items-center gap-2 border-b px-4 py-1 font-mono text-xs', scheme.bar)}>
         {aside && <span className="-ml-2 mr-2 font-sans">{aside}</span>}
         <span className={cn('h-2 w-2 shrink-0', status === 'connected' ? 'bg-[#4f9a4c]' : status === 'connecting' ? 'animate-pulse bg-[#b98a2a]' : 'bg-[#cf5f45]')} />
         <span role="status">{status === 'connected' ? 'Connected' : status === 'connecting' ? 'Connecting…' : status === 'closed' ? 'Session ended' : 'Could not connect'}</span>

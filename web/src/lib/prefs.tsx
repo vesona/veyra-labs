@@ -94,6 +94,8 @@ export type Prefs = {
   examDate: string
   studyHours: number
   studyDays: number
+  studyReview: boolean
+  studyReviewDays: number
   hideSolved: boolean
   /** The two optional lists on Today. */
   todayChoices: boolean

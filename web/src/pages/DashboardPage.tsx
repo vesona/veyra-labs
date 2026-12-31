@@ -69,9 +69,11 @@ export default function DashboardPage() {
   const open = openOf(attempts, os)
   const active = open.find((a) => a.status === 'active') ?? open[0]
   const path = leading(data.path, data.completed > 0)
-  const { instead, both } = plan?.next ? { instead: undefined, both: false } : path
+  const reviewing = plan?.reviewing ?? false
+  const { instead, both } = plan?.next || reviewing ? { instead: undefined, both: false } : path
   const next = active ? { id: active.exerciseId, title: active.title, to: `/attempts/${active.id}`, go: 'Resume your work' }
     : plan?.next ? { ...plan.next, go: plan.next.kind === 'Read' ? 'Read the lesson' : plan.next.kind === 'Take' ? 'See the mock exams' : 'Take this task' }
+      : reviewing ? { id: '', title: 'Nothing to review today', to: '#mock-exams', go: 'See the mock exams' }
       : path.step ? { id: path.step.id, title: path.step.title, to: stepLink(path.step), go: stepAction(path.step) }
         : { id: '', title: data.completed ? 'You have solved everything here' : 'No problems available', to: '/problems', go: 'Open problems' }
   const exercise = exercises?.find((e) => e.id === next.id)
@@ -79,6 +81,7 @@ export default function DashboardPage() {
   const shown = new Set([...open.map((a) => a.exerciseId), next.id, ...(!active && instead ? [instead.id] : [])])
   const review = plan ? plan.again : prefs.todayReview ? worthAnotherLook(mine).map(lookAgain) : []
   const why = active ? `Started ${when(active.startedAt)}. ${active.status === 'paused' ? 'Open it to load it back onto the VM.' : 'Your server is as you left it.'}`
+    : reviewing ? `Review day ${plan!.pace.reviewDay} of ${plan!.pace.review} before your exam. Nothing new is planned.`
     : plan?.next ? `Day ${plan.number} of ${plan.of} in your RHCSA study plan: ${plan.day?.title}.` : path.step?.why ?? 'Run any problem again to keep it fresh.'
 
   const place = ROOMS[(os ?? 'linux') as keyof typeof ROOMS]
@@ -117,12 +120,14 @@ export default function DashboardPage() {
           {exercise && <span className="flex flex-wrap items-center gap-x-4 text-sm text-muted"><span>{exercise.category}</span><Difficulty level={exercise.difficulty} />{!active && <NeedsLabel needs={exercise.needs} />}</span>}
         </p>
         <h2 id="next-title" className="job-name mt-2">{next.title}</h2>
-        <PersonLine from={from} />
+        {/* Nobody is waiting on a review day with nothing on it. */}
+        {(!reviewing || plan?.next) && <PersonLine from={from} />}
         {active?.hypothesis && <p className="reading mt-3"><span className="font-semibold">You suspected:</span> {active.hypothesis}</p>}
         <p className="mt-3 text-muted">{why}</p>
       </Sheet>
 
-      {plan ? <ComingUp items={plan.items} aside={plan.day && <span className="text-sm text-muted">Day {plan.number} of {plan.of}: {plan.day.title}</span>}
+      {plan ? <ComingUp items={plan.items} aside={reviewing ? <span className="text-sm text-muted">Review day {plan.pace.reviewDay} of {plan.pace.review}</span>
+          : plan.day && <span className="text-sm text-muted">Day {plan.number} of {plan.of}: {plan.day.title}</span>}
         foot={<PlanPace note={plan.day?.note} pace={plan.pace} saved={plan.reload} />} />
         : lessons && exercises && <ComingUp items={ahead(lessons, exercises, shown)} aside={<Link to="/learn" className="link text-sm">All lessons</Link>} />}
 

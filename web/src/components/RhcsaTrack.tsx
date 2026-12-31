@@ -12,8 +12,8 @@ import { Note, Block, Button, Section } from './ui'
 
 type PlanDay = { title: string; lessons?: string[]; tasks?: string[]; exam?: string; note?: string }
 type Pace = {
-  left: number; available: number | null; state: '' | 'shorter' | 'short' | 'late' | 'today' | 'passed'
-  starts: string | null; needs: number | null; dayHours: number
+  left: number; available: number | null; state: '' | 'shorter' | 'short' | 'late' | 'review' | 'today' | 'passed'
+  starts: string | null; needs: number | null; dayHours: number; review: number; reviewDay: number
 }
 type Track = { days: PlanDay[]; retries: string[]; due: string[]; marks: { id: string; mark: 'help' | 'alone' | 'later' }[]; weak: string[]; pace: Pace }
 /** What the difficulty of an RHCSA task means: its step within the topic. */
@@ -27,20 +27,27 @@ const taskLink = (id: string) => `/problems?start=${id}`
 const dayName = (date: string) => new Date(`${date}T12:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
 
 /** What the learner's dates and time mean for the plan, said plainly. Nothing when there is nothing to say. */
-function paceText({ left, available, state, starts, needs, dayHours }: Pace) {
+function paceText({ left, available, state, starts, needs, dayHours, review }: Pace) {
   const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
   if (state === 'passed') return 'Your exam date has passed. Change it to fit the plan to a new one.'
   if (state === 'today') return 'Your exam is today. Good luck.'
   if (state === 'late') return 'Your start date is on or after your exam date. Change one of them.'
+  if (state === 'review') {
+    const open = left === 0 ? '' : ` ${left === 1 ? '1 day of the plan is' : `${left} days of the plan are`} not done. Turn review days off to see ${left === 1 ? 'it' : 'them'}.`
+    return `Nothing new is planned on review days.${open}`
+  }
   if (left === 0) return null
   const begin = starts ? `Your plan starts on ${dayName(starts)}. ` : ''
   // With a pace of their own, a learner's day and a plan day are not the same thing.
   const size = needs === null ? '' : `A plan day is about ${dayHours} hours of study. `
   if (available === null) return needs === null ? begin || null : `${begin}${size}At your pace, the ${days(left)} left take about ${days(needs)}.`
   const room = available === 0 ? 'less than one' : `${available}`
-  if (state === 'short') return `${begin}${size}This does not fit. Even shortened, ${days(left)} of the plan are left, and before your exam you have time for ${room}. Move the exam or add study time, or you will miss topics. A mock exam now shows what to work on first.`
-  if (state === 'shorter') return `${begin}${size}The plan is shortened to fit: ${days(left)} left, with extra tasks left out where needed. Every exam objective stays in.`
-  return `${begin}${size}${days(left)} of the plan left. Before your exam you have time for ${room}.`
+  // With review days, the time for new work ends where they begin.
+  const end = review === 0 ? 'your exam' : review === 1 ? 'your review day' : `your ${review} review days`
+  const fewer = review === 0 ? 'Move' : 'Use fewer review days, move'
+  if (state === 'short') return `${begin}${size}This does not fit. Even shortened, ${days(left)} of the plan are left, and before ${end} you have time for ${room}. ${fewer} the exam or add study time, or you will miss topics. A mock exam now shows what to work on first.`
+  if (state === 'shorter') return `${begin}${size}The plan is shortened to fit before ${end}: ${days(left)} left, with extra tasks left out where needed. Every exam objective stays in.`
+  return `${begin}${size}${days(left)} of the plan left. Before ${end} you have time for ${room}.`
 }
 
 /** A date box. While a year is being typed it passes through years such as 0002, which are not sent on. */
@@ -74,6 +81,15 @@ function Dates({ saved }: { saved: () => void }) {
         <label className="flex flex-col">Days a week<input type="number" min={1} max={7} step={1} className="w-24" value={prefs.studyDays}
           onChange={(e) => change({ studyDays: Math.min(7, Math.max(1, Math.round(Number(e.target.value)) || 7)) })} /></label>
       </div>
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-2 pb-2 text-sm">
+        <label className="flex items-center gap-2 py-1">
+          <input type="checkbox" checked={prefs.studyReview} onChange={(e) => change({ studyReview: e.target.checked })} />
+          Keep review days before the exam
+        </label>
+        {prefs.studyReview && <label className="flex items-center gap-2 whitespace-nowrap">How many<input type="number" min={1} max={14} step={1} className="w-20" value={prefs.studyReviewDays}
+          onChange={(e) => change({ studyReviewDays: Math.min(14, Math.max(1, Math.round(Number(e.target.value)) || 2)) })} /></label>}
+        {prefs.studyReview && !prefs.examDate && <p className="text-muted">Set an exam date to use them.</p>}
+      </div>
     </Fold>
   )
 }
@@ -103,15 +119,22 @@ export function useRhcsa(on: boolean, exercises: Exercise[] | undefined, attempt
   // The plan goes by what is done, not by the calendar: the day is the first one with something left.
   const days = track.days.map(itemsOf)
   const at = days.findIndex((items) => items.some((i) => !i.done))
+  const reviewing = track.pace.reviewDay > 0
   const again = (ids: string[], why: string) => ids.flatMap((id) => {
     const e = tasks.find((x) => x.id === id)
     return e ? [{ id, title: e.title, to: linkOf(id), why }] : []
   })
+  // One task is asked for once, for its first reason.
+  const redo = [
+    ...again(track.retries, 'missed last time, now without help'),
+    ...again(track.due, reviewing ? 'solved before, now without help' : 'solved before, due again without help'),
+    ...again(track.weak, 'weak in your last mock exam'),
+  ].filter((e, i, list) => list.findIndex((x) => x.id === e.id) === i)
+  // A review day has no plan day: its list is what is to be done again.
+  const items: Coming[] = reviewing ? redo.map((e) => ({ id: e.id, kind: 'Do', title: e.title, to: e.to, note: e.why })) : days[at] ?? []
   return {
-    day: track.days[at] as PlanDay | undefined, number: at + 1, of: days.length, items: days[at] ?? [], next: days[at]?.find((i) => !i.done), pace: track.pace, reload,
-    // One task is asked for once, for its first reason.
-    again: [...again(track.retries, 'missed last time, now without help'), ...again(track.due, 'solved before, due again without help'), ...again(track.weak, 'weak in your last mock exam')]
-      .filter((e, i, list) => list.findIndex((x) => x.id === e.id) === i),
+    day: reviewing ? undefined : track.days[at] as PlanDay | undefined, number: at + 1, of: days.length, items, next: items.find((i) => !i.done), pace: track.pace, reload,
+    reviewing, again: reviewing ? [] : redo,
     exams: all.filter(isExam).sort((a, b) => a.id.localeCompare(b.id)), sat, openAttempt,
   }
 }

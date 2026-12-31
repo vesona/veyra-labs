@@ -56,6 +56,10 @@ namespace VeyraLabs.Api.Services
     {
         /// <summary>The most solved tasks asked for again on one day, so that they never pile up. Each one done counts.</summary>
         private const int DueADay = 2;
+        /// <summary>A review day has nothing new, so it asks for more of them, the ones due soonest first.</summary>
+        private const int DueAReviewDay = 6;
+        /// <summary>Review days when they are switched on and no number is saved, and the most there can be.</summary>
+        private const int ReviewDaysUnset = 2, MostReviewDays = 14;
         private const int WeakADay = 3;
 
         public RhcsaTrack Track(DateTimeOffset now)
@@ -67,7 +71,8 @@ namespace VeyraLabs.Api.Services
             bool Done(PlanDay d) => (d.Lessons ?? []).All(passed.Contains) && (d.Tasks ?? []).All(solved.Contains) && (d.Exam is null || sat.Contains(d.Exam) || library.Find(d.Exam)?.ComingSoon == true);
 
             var (days, pace) = RhcsaSchedule.Fit(RhcsaStudy.Plan, Done, DateOnly.FromDateTime(now.LocalDateTime),
-                Date("studyStart"), Date("examDate"), Number("studyHours", 0), (int)Number("studyDays", 7));
+                Date("studyStart"), Date("examDate"), Number("studyHours", 0), (int)Number("studyDays", 7), ReviewDays());
+            var reviewing = pace.ReviewDay > 0;
 
             var helped = new Helped(store.AttemptsWithEvent(Walkthroughs.Started), store.AttemptsWithTutor());
             var retries = attempts.GroupBy(a => a.ExerciseId).Where(goes => MissedLast(goes.Key, goes, helped)).Select(goes => goes.Key).ToArray();
@@ -77,12 +82,21 @@ namespace VeyraLabs.Api.Services
             {
                 if (library.Find(goes.Key) is not { } exercise || !IsRhcsaTask(exercise)) continue;
                 if (MarkOf(exercise, [.. goes], helped) is { } mark) marks.Add(new(goes.Key, mark));
-                if (!retries.Contains(goes.Key) && !goes.Any(Open) && Remembered(exercise, goes, helped) is { Missed: false } memory && memory.Due <= now)
+                // On a review day a solved task need not be due yet, but one already done today is not asked for again.
+                if (!retries.Contains(goes.Key) && !goes.Any(Open) && Remembered(exercise, goes, helped) is { Missed: false } memory
+                    && (memory.Due <= now || reviewing && !goes.Any(a => DoneOn(a, now))))
                     due.Add((goes.Key, memory.Due));
             }
-            var room = Math.Max(0, DueADay - BroughtBack(attempts, now));
+            var room = Math.Max(0, (reviewing ? DueAReviewDay : DueADay) - BroughtBack(attempts, now));
             return new(days, retries, [.. due.OrderBy(d => d.Since).Take(room).Select(d => d.Id)], [.. marks], Weak(attempts), pace);
         }
+
+        private int ReviewDays() => Setting("studyReview") is { ValueKind: JsonValueKind.True }
+            ? Math.Clamp((int)Number("studyReviewDays", ReviewDaysUnset), 1, MostReviewDays)
+            : 0;
+
+        private static bool DoneOn(AttemptRecord a, DateTimeOffset now) =>
+            a.Status == "completed" && (a.EndedAt ?? a.StartedAt).LocalDateTime.Date == now.LocalDateTime.Date;
 
         private bool Alone(AttemptRecord a, ExerciseDefinition exercise, Helped helped) =>
             a.Hints == 0 && !AnswerShown(a, exercise, helped) && !helped.ByTutor.Contains(a.Id);

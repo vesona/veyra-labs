@@ -57,7 +57,7 @@ function useNewlyDone(items: Coming[]) {
 export function ComingUp({ items, aside, foot }: { items: Coming[]; aside?: ReactNode; foot?: ReactNode }) {
   const [all, setAll] = useState(false)
   const fresh = useNewlyDone(items)
-  if (!items.length) return null
+  if (!items.length && !foot) return null
   // A long day opens at the first thing left, with what was just done above it.
   const first = Math.max(0, items.findIndex((i) => !i.done))
   const from = Math.max(0, Math.min(first - 1, items.length - SHOWN))

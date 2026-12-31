@@ -58,6 +58,27 @@ public sealed class RhcsaReviewTests : IDisposable
         Assert.Equal(tasks[2..4], attempts.Track(later.AddDays(1)).Due);
     }
 
+    // A review day asks for solved tasks before they are due, more than on other days, and not one done that day.
+    [Fact]
+    public void A_review_day_asks_for_solved_tasks_again()
+    {
+        var store = new Store(Path.Combine(_data, "v.sqlite"));
+        var library = new ExerciseLibrary();
+        var attempts = new AttemptService(store, library, new VmwareLabs(null!, null!, store, _ => false));
+        var now = new DateTimeOffset(DateTime.Today.AddHours(12));
+        var tasks = library.Offering.Where(e => e is { Category: "RHCSA", Exam: null }).Take(8).Select(e => e.Id).ToArray();
+        for (var i = 0; i < tasks.Length; i++) Solve(store, tasks[i], now.AddDays(-1).AddMinutes(i));
+        store.SavePreferences($$"""{"examDate":"{{now.AddDays(1):yyyy-MM-dd}}"}""");
+        Assert.Empty(attempts.Track(now).Due);
+
+        store.SavePreferences($$"""{"examDate":"{{now.AddDays(1):yyyy-MM-dd}}","studyReview":true}""");
+        var review = attempts.Track(now);
+        Assert.Equal(("review", 2), (review.Pace.State, review.Pace.ReviewDay));
+        Assert.Equal(tasks[..6], review.Due);
+        Solve(store, tasks[0], now);
+        Assert.Equal(tasks[1..6], attempts.Track(now).Due);
+    }
+
     // Around midnight the date changes, but it is still the same sitting.
     [Fact]
     public void Two_solves_either_side_of_midnight_are_not_a_later_day()

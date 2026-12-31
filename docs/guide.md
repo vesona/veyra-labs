@@ -159,6 +159,32 @@ Choose **Rocky Linux** at the top. **Today** then shows the study plan, and **Pr
 on a simulated server. **Real machines** there has tasks on two real Rocky Linux servers in VMware: the page shows what
 they need, and Veyra Labs can make them for you.
 
+### The study plan
+
+The plan has 15 days. Each is sized for about 5 hours. A day has up to 6 lessons and 3 to 25 tasks, and three days near the
+end each start with a mock exam. The last day is a light one for weak spots.
+
+The plan goes by what you have done, not by the calendar. Today shows the first day with something left on it, so a missed
+day is not skipped. It stays next. You can leave your dates and hours empty. Set them under the list on Today, or in Settings.
+
+- **Start date:** the plan is fitted from this day.
+- **Exam date:** the plan is fitted to the days before it. The exam day itself is not a study day.
+- **Hours a day:** fewer than 5 means a plan day takes you longer than a day. More means you get through more than one.
+- **Days a week:** fewer than 7 leaves your days off out of the count.
+
+When the time is too short, extra tasks are left out first. Every exam objective stays in. If that is not enough, some days
+are joined. If it still does not fit, the plan says so. It is fitted again each time, so missed days can shorten it.
+
+### Review days
+
+Turn on **Keep review days before the exam** and choose how many, from 1 to 14. It is off until you turn it on, and it needs
+an exam date. Those last days before the exam get no new work, so the rest of the plan has less time and may be shortened.
+Mock exams stay part of the plan.
+
+On a review day, Today lists tasks to do again: ones you missed last time, up to 6 you solved before (those due soonest
+first), and up to 3 from areas your last mock exam found weak. If part of the plan is not done, Today says how much.
+Turn review days off to see it.
+
 ## Scripting
 
 A scripting task has an editor beside the terminal. The script is checked by what it does. Bash runs on the simulated

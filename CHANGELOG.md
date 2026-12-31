@@ -18,6 +18,8 @@
   avoid it. One page, reached from Learn, gathers them all, with a list at the side and a few exam habits at the top.
 
 **Better and fixed**
+- The RHCSA study plan can keep review days free before your exam. Choose how many under your dates on Today, or in
+  Settings. It is off until you turn it on.
 - A line above "Check yourself" and the questions asks you to work them out before trying them in a terminal.
 - "One card, two addresses" has a second saved connection for the card, and the task no longer names the one in use.
 - The sysreport script is also tried from another folder, so it must write to `/root` from anywhere.

@@ -24,6 +24,7 @@
           "output": "Shutdown scheduled for Tue 2026-12-29 18:28:28 UTC, use 'shutdown -c' to cancel.",
           "note": "Signed-in users are warned. In the last five minutes only root can still sign in."
         },
+        {"command": "sudo shutdown +45\nshutdown --show", "output": "Shutdown scheduled for Tue 2026-12-29 18:58:28 UTC, use 'shutdown -c' to cancel.", "note": "A second `shutdown` does not queue behind the first. Only the new time is left."},
         {
           "command": "sudo shutdown -c",
           "output": "",

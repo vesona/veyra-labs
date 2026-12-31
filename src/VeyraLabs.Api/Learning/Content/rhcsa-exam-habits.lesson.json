@@ -58,6 +58,11 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "Work is done on the wrong machine", "notice": "The machine you should have changed is as it was.", "avoid": "Read the name in the prompt before each task."},
+    {"wrong": "Something extra breaks what was asked", "notice": "A task that passed before now fails.", "avoid": "Change only what the task asks for."},
+    {"wrong": "A boot problem shows up when there is no time left", "notice": "The machine stops in emergency mode, or cannot be reached, at the last restart.", "avoid": "Restart right after changes to disks, the network or the boot. Keep the last 20 minutes for a final restart."}
+  ],
   "checks": [
     {
       "id": "proof",

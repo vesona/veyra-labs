@@ -91,6 +91,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "Swap is on now and gone after a restart", "notice": "`swapon --show` lists it today only.", "avoid": "Add the line to `/etc/fstab`, then test with `swapoff -a` and `swapon -a`. `mount -a` does not test swap.", "task": "rhcsa-storage-swap"}
+  ],
   "checks": [
     {
       "id": "reboot",

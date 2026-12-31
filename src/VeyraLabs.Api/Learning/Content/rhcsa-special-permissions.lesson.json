@@ -104,6 +104,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "Changing a program's owner removes setuid and setgid", "notice": "The `s` is gone from `ls -l`.", "avoid": "Run `chown` or `chgrp` first and `chmod` second."}
+  ],
   "checks": [
     {
       "id": "shared",

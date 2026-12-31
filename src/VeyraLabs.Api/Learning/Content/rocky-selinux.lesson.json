@@ -130,6 +130,10 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A moved file keeps its old label", "notice": "The service is refused, although `ls -l` looks right.", "avoid": "Run `restorecon -Rv` on the folder, and check with `ls -Z`."},
+    {"wrong": "A label set with `chcon` does not last", "notice": "The label is back to the old one after a relabel.", "avoid": "Add a rule with `semanage fcontext`, then apply it with `restorecon`."}
+  ],
   "checks": [
     {
       "id": "moved",

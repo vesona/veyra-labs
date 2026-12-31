@@ -82,6 +82,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "The service is enabled instead of the timer", "notice": "The job never runs on time. `systemctl list-timers` does not list it.", "avoid": "Enable the `.timer`, and test the job by starting the `.service`.", "task": "rhcsa-deploy-timer"}
+  ],
   "checks": [
     {
       "id": "enable",

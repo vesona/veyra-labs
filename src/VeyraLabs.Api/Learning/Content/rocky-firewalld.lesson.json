@@ -126,6 +126,10 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A rule is added without `--permanent`", "notice": "It works until a reload or restart, then it is gone.", "avoid": "Add with `--permanent`, run `--reload` and compare `--list-all` with and without `--permanent`.", "task": "rhcsa-network-firewall-first"},
+    {"wrong": "A permanent rule is not reloaded", "notice": "`--permanent --list-all` shows the rule, but others still cannot connect.", "avoid": "Run `sudo firewall-cmd --reload`."}
+  ],
   "checks": [
     {
       "id": "zone",

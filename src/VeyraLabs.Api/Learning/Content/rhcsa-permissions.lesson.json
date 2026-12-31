@@ -164,6 +164,10 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "The file allows it, but a folder above it does not", "notice": "`Permission denied` although `ls -l` on the file looks right.", "avoid": "Run `namei -l <path>`. The user needs `x` on every folder on the way."},
+    {"wrong": "A test as root proves nothing", "notice": "It works for you and fails for the user the task names.", "avoid": "Test with `su - <name>` or `sudo -u <name>`."}
+  ],
   "checks": [
     {
       "id": "octal",

@@ -7,6 +7,10 @@
   Cable them, type anything and break anything. There is no task and no grade.
 - Watch who asks whom on the wire, look inside a machine while it runs, mark a moment and go back to it, and save setups.
 
+**Common pitfalls**
+- Lessons of the RHCSA plan end with the mistakes that are easy to make: what goes wrong, how you notice it and how to
+  avoid it. One page, reached from Learn, gathers them all.
+
 **Better and fixed**
 - Commands, options and paths are set apart in the Linux, Windows and security questions too.
 - A lesson command that needs the ones above it says so beside "Try it".

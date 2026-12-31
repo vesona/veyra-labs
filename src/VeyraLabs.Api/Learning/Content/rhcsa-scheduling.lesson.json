@@ -128,6 +128,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A command works for you but not from cron", "notice": "Nothing happens. `journalctl -t CROND` shows that cron ran it.", "avoid": "Use full paths, send output to a file and write `%` as `\\%`.", "task": "rhcsa-deploy-cron"}
+  ],
   "checks": [
     {
       "id": "fields",

@@ -135,6 +135,11 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "The `/24` is left off the address", "notice": "`ip -br addr` shows `/32`, not `/24`. `nmcli` accepts it without a word.", "avoid": "Always give the prefix, such as `192.0.2.10/24`."},
+    {"wrong": "An address is set, but DHCP stays on", "notice": "`ip -br addr` shows an extra address from the network.", "avoid": "Set `ipv4.method manual` together with the address.", "task": "rhcsa-network-static-address"},
+    {"wrong": "The wrong profile is edited", "notice": "You change a profile and the card does not change.", "avoid": "`nmcli device status` names the profile in use. Change that one, apply it with `nmcli connection up` and check `connection.autoconnect`."}
+  ],
   "checks": [
     {
       "id": "up",

@@ -102,6 +102,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "The target is switched, not set", "notice": "The machine starts in the old target after a restart.", "avoid": "`isolate` changes now. `set-default` changes the next boot. Check with `systemctl get-default`.", "task": "rhcsa-systems-boot-target"}
+  ],
   "checks": [
     {
       "id": "persist",

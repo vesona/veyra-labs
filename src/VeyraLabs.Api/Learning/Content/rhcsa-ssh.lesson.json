@@ -119,6 +119,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "Your `sshd` setting is ignored", "notice": "`sudo sshd -T` shows another value.", "avoid": "The first value read wins. Use a low-numbered file such as `10-local.conf`."}
+  ],
   "checks": [
     {
       "id": "slash",

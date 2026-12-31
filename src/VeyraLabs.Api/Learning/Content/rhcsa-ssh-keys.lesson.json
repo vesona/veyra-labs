@@ -108,6 +108,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "The key is ignored and you are asked for a password", "notice": "`ssh -v` shows the key being offered, then the password prompt.", "avoid": "Check owner and mode of `~/.ssh` and `authorized_keys`, then run `restorecon -R ~/.ssh`."}
+  ],
   "checks": [
     {
       "id": "which",

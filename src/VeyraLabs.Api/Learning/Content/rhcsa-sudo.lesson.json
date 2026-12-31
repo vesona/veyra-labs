@@ -102,6 +102,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A rules file is silently skipped", "notice": "`sudo -l -U <name>` does not list the new rule.", "avoid": "Give files in `/etc/sudoers.d/` a name with no dot, edit them with `visudo -f` and check `sudo -l -U`."}
+  ],
   "checks": [
     {
       "id": "visudo",

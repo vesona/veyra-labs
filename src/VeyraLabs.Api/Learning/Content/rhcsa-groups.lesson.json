@@ -89,6 +89,10 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "`usermod -G` without `-a` removes the user's other groups", "notice": "`id <name>` lists fewer groups than before. A `wheel` member can lose `sudo`.", "avoid": "Add a group with `sudo usermod -aG <group> <name>`, then check with `id`."},
+    {"wrong": "A new group does not count yet", "notice": "`id <name>` shows the group, but that user's open shell is still refused.", "avoid": "Membership is read at login. Sign in again before you test."}
+  ],
   "checks": [
     {
       "id": "append",

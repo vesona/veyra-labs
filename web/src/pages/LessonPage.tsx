@@ -13,6 +13,7 @@ import type { Typed } from '../components/Terminal'
 import { formatted } from '../components/Debrief'
 import Demo from '../components/Demos'
 import Figure from '../components/Figures'
+import Pitfalls from '../components/Pitfalls'
 import { Article } from '../components/Prose'
 import { commandOf, wordsOf } from '../lib/prose'
 import { cue } from '../lib/sounds'
@@ -238,6 +239,7 @@ function Lesson({ id }: { id: string }) {
   const setOpen = useSteady(open, keepOpen)
   const [typed, setTyped] = useState<Typed>()
   const places = [...(lesson?.parts ?? []).map((part, i) => ({ id: `part-${i + 1}`, title: part.title })),
+    ...(lesson?.pitfalls?.length ? [{ id: 'pitfalls', title: 'Common pitfalls' }] : []),
     { id: 'check', title: 'Check yourself' }, { id: 'practice', title: lesson && workOf(lesson).length ? 'Now do it' : 'What next' },
     ...(lesson?.sources.length ? [{ id: 'sources', title: 'Sources' }] : [])]
   const here = useLocation()
@@ -312,6 +314,12 @@ function Lesson({ id }: { id: string }) {
           {part.demo && <Demo name={part.demo} />}
         </Part>
       ))}
+      {!!lesson.pitfalls?.length && (
+        <Part id="pitfalls" title="Common pitfalls">
+          <Pitfalls pitfalls={lesson.pitfalls} practice={lesson.practice} />
+          <p className="mt-5"><Link to="/learn/pitfalls" className="link">All pitfalls on one page</Link></p>
+        </Part>
+      )}
       <Part id="check" title="Check yourself">
         <p className="mb-4 text-sm text-muted">Pass on your first try to get {lesson.points} points, or on a later try to get half.</p>
         <KnowledgeCheck key={go} lesson={lesson} again={() => { setGo(go + 1); reload() }} />

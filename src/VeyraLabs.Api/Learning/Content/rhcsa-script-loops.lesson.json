@@ -188,6 +188,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "Changes made in a piped loop are lost", "notice": "A count or flag is empty after `done`.", "avoid": "Feed the loop with `done < <file>` instead of a pipe."}
+  ],
   "checks": [
     {
       "id": "quoted",

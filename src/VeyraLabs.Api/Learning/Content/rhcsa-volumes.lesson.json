@@ -96,6 +96,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "`-l` and `-L` are mixed up", "notice": "`lvs` shows a size far from the one you wanted.", "avoid": "`-L` is a size such as `1G`. `-l` counts extents, or takes `100%FREE`."}
+  ],
   "checks": [
     {
       "id": "order",

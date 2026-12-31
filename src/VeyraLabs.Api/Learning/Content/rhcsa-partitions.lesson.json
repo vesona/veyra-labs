@@ -81,6 +81,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A size in MB is used where the task says MiB", "notice": "`lsblk` shows a partition a little smaller than asked.", "avoid": "Copy the unit from the task. MiB counts in 1024s."}
+  ],
   "checks": [
     {
       "id": "mbr",

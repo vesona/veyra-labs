@@ -94,6 +94,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "`mount -a` skips what is already mounted", "notice": "It reports nothing, yet the `fstab` line is wrong.", "avoid": "Run `umount` on the share first, then `mount -a` and `findmnt`."}
+  ],
   "checks": [
     {
       "id": "form",

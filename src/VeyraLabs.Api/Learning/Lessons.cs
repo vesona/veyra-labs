@@ -18,6 +18,9 @@ public sealed record WalkStep(string Command, string Output, string Note, string
 }
 /// <summary>One idea of a lesson. <c>Demo</c> names an interactive model in the web app, <c>Figure</c> a drawing (<c>Figures.tsx</c>).</summary>
 public sealed record LessonPart(string Title, string[] Text, WalkStep[]? Walk = null, string? Demo = null, string? Figure = null);
+/// <summary>A mistake that is easy to make with what the lesson teaches: what goes wrong, how it shows and how to
+/// avoid it. <c>Task</c> names one of the lesson's own practice tasks to try it on.</summary>
+public sealed record Pitfall(string Wrong, string Notice, string Avoid, string? Task = null);
 /// <summary><c>Hint</c>, shown only when asked for, points to the idea without giving the answer.</summary>
 public sealed record LessonCheck(string Id, string Prompt, string Answer, string[] Wrong, string Why, string? Hint = null);
 
@@ -27,6 +30,7 @@ public sealed record Lesson(string Id, int Order, string Title, string Skill, in
 {
     /// <summary>Investigations that use what the lesson teaches, by folder name.</summary>
     public string[] Investigations { get; init; } = [];
+    public Pitfall[] Pitfalls { get; init; } = [];
     public string Os { get; init; } = OperatingSystems.Linux;
     /// <summary>Its practice is under Operations, so it is listed there and not with its system. It still counts under <see cref="Os"/>.</summary>
     public bool Operations { get; init; }
@@ -57,7 +61,10 @@ public sealed record LessonJob(string Id, bool Solved);
 public sealed record LessonLink(string Id, string Title);
 public sealed record LessonView(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
     LessonPart[] Parts, CheckQuestion[] Checks, Practice[] Practice, LessonLink[] After, LessonLink? Following,
-    bool Completed, int Points, SourcePage[] Sources, bool Drills, bool Builder, LessonJob[] Jobs, bool Operations, string Os, MachineView? Machine);
+    bool Completed, int Points, SourcePage[] Sources, bool Drills, bool Builder, LessonJob[] Jobs, bool Operations, string Os, MachineView? Machine,
+    Pitfall[] Pitfalls);
+/// <summary>One lesson's pitfalls on the page that gathers them, with the tasks they name.</summary>
+public sealed record LessonPitfalls(string Id, string Title, Pitfall[] Pitfalls, Practice[] Practice);
 public sealed record CheckRequest(string[] Choices);
 public sealed record CheckedAnswer(bool Correct, string Answer, string Why);
 public sealed record LessonResult(int Right, int Total, CheckedAnswer[] Answers, string Skill, double Before, double After);
@@ -66,6 +73,7 @@ public sealed record LessonResult(int Right, int Total, CheckedAnswer[] Answers,
 [JsonSerializable(typeof(Lesson))]
 [JsonSerializable(typeof(LessonList))]
 [JsonSerializable(typeof(LessonView))]
+[JsonSerializable(typeof(LessonPitfalls[]))]
 [JsonSerializable(typeof(CheckRequest))]
 [JsonSerializable(typeof(LessonResult))]
 public sealed partial class LessonJson : JsonSerializerContext;
@@ -157,9 +165,8 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
     public LessonView View(string id)
     {
         var lesson = Get(id);
-        var solved = store.Attempts().Where(a => a.Resolved).Select(a => a.ExerciseId).ToHashSet();
-        var practice = lesson.Practice.Select(library.Offered).OfType<ExerciseDefinition>()
-            .Select(e => new Practice(e.Id, e.Title, e.Difficulty, e.Project, solved.Contains(e.Id)))
+        var solved = Solved();
+        var practice = Tasks(lesson.Practice, solved)
             .Concat(lesson.Investigations.Select(i => InvestigationKind.Find(InvestigationKind.Prefix + i)).OfType<InvestigationKind>()
                 .Select(k => new Practice(k.ExerciseId, k.Title, k.Difficulty, false, solved.Contains(k.ExerciseId), Investigation: true)))
             .ToArray();
@@ -174,8 +181,25 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
             lesson.After.Select(a => new LessonLink(a, Get(a).Title)).ToArray(),
             index + 1 < course.Length ? new(course[index + 1].Id, course[index + 1].Title) : null,
             runs.Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, LessonSources.For(lesson.Id), lesson.Drills, lesson.Builder,
-            lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations, lesson.Os, LessonMachines.View(lesson));
+            lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations, lesson.Os, LessonMachines.View(lesson), lesson.Pitfalls);
     }
+
+    /// <summary>Every pitfall of the system's lessons, in the order the lessons are studied.</summary>
+    public LessonPitfalls[] Pitfalls()
+    {
+        var solved = Solved();
+        var studied = RhcsaStudy.Plan.Days.SelectMany(d => d.Lessons ?? []).ToList();
+        int Place(Lesson l) => studied.IndexOf(l.Id) is var at and >= 0 ? at : studied.Count + l.Order;
+        return LessonLibrary.ListedFor(library.Os).Where(l => l.Pitfalls.Length > 0).OrderBy(Place)
+            .Select(l => new LessonPitfalls(l.Id, l.Title, l.Pitfalls, Tasks(l.Pitfalls.Select(p => p.Task).OfType<string>(), solved)))
+            .ToArray();
+    }
+
+    private HashSet<string> Solved() => store.Attempts().Where(a => a.Resolved).Select(a => a.ExerciseId).ToHashSet();
+
+    /// <summary>The tasks among these names that this computer offers.</summary>
+    private Practice[] Tasks(IEnumerable<string> ids, HashSet<string> solved) => ids.Select(library.Offered).OfType<ExerciseDefinition>()
+        .Select(e => new Practice(e.Id, e.Title, e.Difficulty, e.Project, solved.Contains(e.Id))).ToArray();
 
     public LessonResult Check(string id, CheckRequest request)
     {
@@ -203,7 +227,8 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
     /// <summary>The lesson as plain text, for the lab partner to teach from. The check's answers are left out.</summary>
     public static string Text(Lesson lesson) => Plain(string.Join("\n\n", lesson.Parts.Select(p =>
         $"{p.Title}\n{string.Join('\n', p.Text)}" +
-        string.Concat((p.Walk ?? []).Select(w => $"\n{w.Typed()}\n{w.Output}"))).Prepend($"{lesson.Title}: {lesson.Summary}")));
+        string.Concat((p.Walk ?? []).Select(w => $"\n{w.Typed()}\n{w.Output}"))).Prepend($"{lesson.Title}: {lesson.Summary}")
+        .Concat(lesson.Pitfalls.Select(p => $"Pitfall: {p.Wrong}. {p.Notice} {p.Avoid}"))));
 }
 
 public static class LessonApi
@@ -211,6 +236,7 @@ public static class LessonApi
     public static void MapLessons(this IEndpointRouteBuilder api)
     {
         api.MapGet("/lessons", (LessonService lessons, bool? operations) => lessons.List(operations == true));
+        api.MapGet("/lessons/pitfalls", (LessonService lessons) => lessons.Pitfalls());
         api.MapGet("/lessons/{id}", (string id, LessonService lessons) => lessons.View(id));
         api.MapPost("/lessons/{id}/check", (string id, CheckRequest r, LessonService lessons) => lessons.Check(id, r));
         api.MapPost("/lessons/{id}/machine/fresh", (string id) =>

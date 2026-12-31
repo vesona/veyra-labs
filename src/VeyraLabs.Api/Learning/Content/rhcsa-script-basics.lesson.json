@@ -171,6 +171,10 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A script runs for you but not where it is called from", "notice": "`command not found` or `No such file` from another folder or account.", "avoid": "Use full paths. Give it a first line `#!/bin/bash` and `chmod +x`, then run it from `/tmp` as the user who needs it.", "task": "rhcsa-scripts-first-script"},
+    {"wrong": "A test without spaces is always true", "notice": "The script takes the same branch whatever you give it.", "avoid": "Put spaces inside `[ ]` and around `=`. Try good, bad and no input."}
+  ],
   "checks": [
     {
       "id": "path",

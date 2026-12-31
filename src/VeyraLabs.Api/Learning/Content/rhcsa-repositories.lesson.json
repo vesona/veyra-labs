@@ -114,6 +114,10 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A typing mistake in one `.repo` file stops every install", "notice": "`Failed to download metadata`, and the message names the repository.", "avoid": "Check the spelling of `baseurl`, then run `dnf repolist` and install something."},
+    {"wrong": "A mounted ISO is gone after a restart", "notice": "The repository worked yesterday and now has no metadata.", "avoid": "Put the mount in `/etc/fstab`.", "task": "rhcsa-software-local-repo"}
+  ],
   "checks": [
     {
       "id": "path",

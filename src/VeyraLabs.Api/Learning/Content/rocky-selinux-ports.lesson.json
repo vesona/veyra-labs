@@ -132,6 +132,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A boolean is set only until the restart", "notice": "`getsebool` shows `off` again.", "avoid": "Use `setsebool -P`.", "task": "rhcsa-security-selinux-boolean"}
+  ],
   "checks": [
     {
       "id": "moved",

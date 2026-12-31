@@ -42,6 +42,7 @@ const AttemptPage = preloaded(() => import('./pages/AttemptPage'))
 const CreatePage = preloaded(() => import('./pages/CreatePage'))
 const LearnPage = preloaded(() => import('./pages/LearnPage'))
 const LessonPage = preloaded(() => import('./pages/LessonPage'))
+const PitfallsPage = preloaded(() => import('./pages/PitfallsPage'))
 const RoomsPage = preloaded(() => import('./pages/RoomsPage'))
 const PracticePage = preloaded(() => import('./pages/PracticePage'))
 const RealPage = preloaded(() => import('./pages/RealPage'))
@@ -161,6 +162,7 @@ export default function App() {
           <Route path="/" element={<DashboardPage />} />
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/learn" element={<LearnPage />} />
+          <Route path="/learn/pitfalls" element={<PitfallsPage />} />
           <Route path="/learn/:id" element={<LessonPage />} />
           <Route path="/rooms" element={<Navigate to="/learn" replace />} />
           <Route path="/rooms/:id" element={<RoomsPage />} />

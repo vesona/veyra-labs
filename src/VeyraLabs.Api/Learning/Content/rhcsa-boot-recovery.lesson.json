@@ -127,6 +127,10 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "`rd.break` asks for the password you do not have", "notice": "`Give root password for maintenance` on the normal boot entry of an installed system.", "avoid": "Use `init=/bin/bash`, or `rd.break` on the rescue entry."},
+    {"wrong": "The new password is refused after the reset", "notice": "`Login incorrect`, although you typed it right.", "avoid": "Run `touch /.autorelabel` before you leave the recovery shell.", "task": "rhcsa-systems-root-password"}
+  ],
   "checks": [
     {
       "id": "relabel",

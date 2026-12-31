@@ -183,6 +183,10 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A single `>` empties a file you wanted to add to", "notice": "The file holds only your last output.", "avoid": "Use `>>` to add, and read the file afterward.", "task": "rhcsa-tools-redirect"},
+    {"wrong": "`sudo` does not cover `>`", "notice": "`Permission denied`, although the command began with `sudo`.", "avoid": "Write the file with `sudo tee`, or `sudo tee -a` to add to it."}
+  ],
   "checks": [
     {
       "id": "append",

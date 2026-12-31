@@ -84,6 +84,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "The remote or app is added for the wrong side", "notice": "`flatpak remotes` shows it for one account, and `sudo flatpak remotes` does not, or the other way round.", "avoid": "Read whether the task says system or one user. Use `--user` or `--system` on every command.", "task": "rhcsa-software-flatpak-user"}
+  ],
   "checks": [
     {
       "id": "user",

@@ -131,6 +131,16 @@ public sealed partial class LessonTests : IDisposable
     }
 
     [Fact]
+    public void A_pitfall_says_all_three_things_and_names_only_a_task_of_its_lesson() =>
+        Assert.All(LessonLibrary.All, lesson => Assert.All(lesson.Pitfalls, pitfall =>
+        {
+            Assert.All(new[] { pitfall.Wrong, pitfall.Notice, pitfall.Avoid }, text => Assert.False(string.IsNullOrWhiteSpace(text), lesson.Id));
+            Assert.True(pitfall.Task is null || lesson.Practice.Contains(pitfall.Task), $"{lesson.Id}: {pitfall.Task}");
+            // A mock exam and a broken server are there to be worked out.
+            Assert.DoesNotContain("exam", pitfall.Task ?? "");
+        }));
+
+    [Fact]
     public void Every_lesson_is_complete_and_points_at_things_that_exist()
     {
         var library = new ExerciseLibrary();

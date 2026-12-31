@@ -104,6 +104,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "New defaults do not change accounts that already exist", "notice": "`sudo chage -l <name>` still shows the old dates.", "avoid": "Edit `/etc/login.defs` for new users. Run `chage` for a user who is already there.", "task": "rhcsa-users-password-aging"}
+  ],
   "checks": [
     {
       "id": "aging-old",

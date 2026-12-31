@@ -112,6 +112,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A hand edit of `/etc/resolv.conf` is overwritten", "notice": "Your DNS server disappears from the file.", "avoid": "Set DNS on the connection with `nmcli`, then `nmcli connection up`."}
+  ],
   "checks": [
     {
       "id": "persist",

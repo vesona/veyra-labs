@@ -181,6 +181,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A wildcard or an extra space deletes more than you meant", "notice": "Nothing warns you. The files are just gone.", "avoid": "Run `ls` with the same path or pattern first, then `rm`."}
+  ],
   "checks": [
     {
       "id": "into",

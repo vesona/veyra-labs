@@ -129,6 +129,10 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A service is started but not enabled", "notice": "It works now and is stopped after a restart. `systemctl is-enabled` says `disabled`.", "avoid": "Use `sudo systemctl enable --now <name>`, then check both `is-active` and `is-enabled`.", "task": "rhcsa-deploy-first-service"},
+    {"wrong": "systemd still uses the old unit file", "notice": "`systemctl status` or `cat` warns that the file changed on disk.", "avoid": "Run `sudo systemctl daemon-reload` after editing a unit, then restart it."}
+  ],
   "checks": [
     {
       "id": "reboot",

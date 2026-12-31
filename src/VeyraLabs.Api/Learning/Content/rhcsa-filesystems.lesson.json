@@ -77,6 +77,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "`mkfs` is run on the wrong device", "notice": "Data is gone. `mkfs.vfat` may not even ask.", "avoid": "Look at `lsblk -f` first, and check the device name twice."}
+  ],
   "checks": [
     {
       "id": "shrink",

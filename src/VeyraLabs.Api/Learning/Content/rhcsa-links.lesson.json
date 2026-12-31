@@ -137,6 +137,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A relative soft link points to the wrong place", "notice": "`ls -l` shows the link, but opening it says there is no such file.", "avoid": "A relative target starts at the link's own folder. Open the file through the link to test it.", "task": "rhcsa-files-links"}
+  ],
   "checks": [
     {
       "id": "delete",

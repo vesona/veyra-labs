@@ -124,6 +124,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "The mode is changed only until the restart", "notice": "`sestatus` shows one current mode and another one from the config file.", "avoid": "Use `setenforce` for now and `SELINUX=` in `/etc/selinux/config` for every boot.", "task": "rhcsa-security-selinux-mode"}
+  ],
   "checks": [
     {
       "id": "both",

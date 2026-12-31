@@ -8,7 +8,7 @@ import { Task } from '../components/Prose'
 import { skillName, useApi } from '../lib/api'
 import { byLevel, byName, byState, easiest, hardest, usual } from '../lib/facets'
 import { askPartner } from '../lib/labContext'
-import type { LessonList, LessonSummary, LessonView } from '../lib/lessons'
+import type { LessonList, LessonPitfalls, LessonSummary, LessonView } from '../lib/lessons'
 import { useRemembered } from '../lib/remember'
 import { practiceLink } from '../lib/practice'
 import { useSide } from '../lib/side'
@@ -20,6 +20,7 @@ export default function LearnPage() {
   // A practice set gathers the work of one system, so there is none under Operations.
   const rooms = useApi<Room[]>(operations ? null : '/api/rooms').data
   const lessons = data?.lessons ?? []
+  const pitfalls = useApi<LessonPitfalls[]>(operations ? null : '/api/lessons/pitfalls').data
   const filters = useFilters('learn', lessons, [
     { id: 'topic', name: 'Topic', of: (l) => l.skill, options: [...new Set(lessons.map((l) => l.skill))].map((id) => ({ id, name: skillName(id) })) },
     byLevel(), byState((l) => (l.completed ? 'done' : l.tried ? 'tried' : 'new'), 'Completed'),
@@ -61,7 +62,7 @@ export default function LearnPage() {
 
   return (
     <Page wide title="Learn" subtitle={operations ? 'Networks between sites, the cloud, mail and security. For when the basics of Linux and networking are familiar.' : 'From your first command to fixing real faults. No experience needed.'}
-      actions={<ListActions />}>
+      actions={<ListActions make={!!pitfalls?.length && <Link to="/learn/pitfalls" className="link text-sm">Common pitfalls</Link>} />}>
       <Filtered filters={filters} what="lessons" example="permissions">
       <ListAndSheet name={`learn.${operations}`} all={filters.active} groups={groups} selected={selected} choose={(id) => setPicked(id === selected && !beside ? undefined : id)}
         count={countOf(filters, 'lessons')} 

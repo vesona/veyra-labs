@@ -97,6 +97,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "The logs of the last boot are gone", "notice": "`journalctl --list-boots` lists only boot `0` after a restart.", "avoid": "Set `Storage=persistent`, restart journald and flush. Restart the machine to prove it.", "task": "rhcsa-systems-journal-keep"}
+  ],
   "checks": [
     {
       "id": "previous",

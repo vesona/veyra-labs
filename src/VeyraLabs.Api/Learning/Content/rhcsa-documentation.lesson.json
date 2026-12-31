@@ -134,6 +134,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A search finds nothing for a command you know exists", "notice": "`apropos` answers `nothing appropriate`, although `man` opens the page.", "avoid": "Rebuild the index with `sudo mandb`, then search again."}
+  ],
   "checks": [
     {
       "id": "section",

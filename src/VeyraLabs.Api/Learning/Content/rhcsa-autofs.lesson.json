@@ -95,6 +95,10 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "autofs is started but not enabled", "notice": "The folder mounts today and nothing happens after a restart.", "avoid": "Use `sudo systemctl enable --now autofs`.", "task": "rhcsa-network-autofs-first"},
+    {"wrong": "A map is changed but the old one is still used", "notice": "The folder shows the old files, or stays empty.", "avoid": "Restart autofs, then compare with `sudo automount -m`."}
+  ],
   "checks": [
     {
       "id": "enable",

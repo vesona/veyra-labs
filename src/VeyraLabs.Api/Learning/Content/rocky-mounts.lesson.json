@@ -107,6 +107,10 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "A bad line in `/etc/fstab` stops the boot", "notice": "The machine stops in emergency mode and asks for the root password.", "avoid": "Before any restart, run `systemctl daemon-reload`, `findmnt --verify` and `mount -a`."},
+    {"wrong": "A disk is mounted by hand only", "notice": "The folder is empty after a restart. The data is still on the disk.", "avoid": "Add a line with `UUID=` or `LABEL=` to `/etc/fstab`, then run `findmnt --verify` and `mount -a`."}
+  ],
   "checks": [
     {
       "id": "gone",

@@ -162,6 +162,9 @@
       ]
     }
   ],
+  "pitfalls": [
+    {"wrong": "The file is saved, but the service behaves as before", "notice": "The file shows your change. The service does not.", "avoid": "Reload or restart the service after editing, then test it."}
+  ],
   "checks": [
     {
       "id": "stuck",

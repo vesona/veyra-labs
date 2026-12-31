@@ -24,7 +24,7 @@ import { PhoneButton } from '../places/PhoneShell'
 import { SoundControls } from '../places/SoundLevels'
 import type { Case, Evidence } from '../cases/types'
 import { addressFault, type Site } from '../site/model'
-import { Button, Loading, NoRoom, Page, TextButton, Title } from '../components/ui'
+import { Button, Choice, Loading, NoRoom, Page, TextButton, Title } from '../components/ui'
 import { useApi, type Exercise } from '../lib/api'
 import { usePrefs } from '../lib/prefs'
 import { useFill } from '../lib/useFill'
@@ -264,12 +264,10 @@ function Room({ story }: { story: Case }) {
           if (i > 0 && !story.questions[i - 1].choices[picked[i - 1]]?.right) return null
           const choice = q.choices[picked[i]]
           return (
-            <fieldset key={q.ask} className="flex flex-col gap-1.5">
+            <fieldset key={q.ask}>
               <legend className="mb-1 font-semibold">{q.ask}</legend>
               {q.choices.map((c, j) => (
-                <label key={c.text} className="flex cursor-pointer items-center gap-2 text-sm">
-                  <input type="radio" name={q.ask} checked={picked[i] === j} onChange={() => setPicked([...picked.slice(0, i), j])} /> {c.text}
-                </label>
+                <Choice key={c.text} name={q.ask} checked={picked[i] === j} onChoose={() => setPicked([...picked.slice(0, i), j])}>{c.text}</Choice>
               ))}
               {choice && <p role="status" className={choice.right ? 'text-sm font-semibold text-good' : 'text-sm font-semibold text-warn'}>{choice.right ? 'Yes. ' : 'No. '}{choice.why}</p>}
             </fieldset>

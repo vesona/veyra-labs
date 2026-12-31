@@ -7,7 +7,9 @@ import { BoardEditor, useBoard } from '../components/EvidenceBoard'
 import LogExplorer from '../components/LogExplorer'
 import SessionControls from '../components/SessionControls'
 import { Celebration } from '../components/visuals'
-import { Alert, Badge, Bench, Button, Difficulty, Loading, Meter, Note, TextButton, Title, cn } from '../components/ui'
+import { Alert, Badge, Bench, Button, Choice, Difficulty, Loading, Meter, Note, TextButton, Title, cn } from '../components/ui'
+import { Task } from '../components/Prose'
+import Sheet from '../components/Sheet'
 import { statusName, post, useApi, type Attempt } from '../lib/api'
 import { useDraft } from '../lib/draft'
 import { stamp, type Case, type Question } from '../lib/investigation'
@@ -93,15 +95,15 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
           <Badge>Investigation</Badge>
           {active ? prefs.showTimer && <Timer since={attempt.startedAt} /> : <Badge className="ml-auto">{statusName[attempt.status]}</Badge>}
         </div>
-        <Title as="h1" size="lg" className="mt-3 leading-tight">{attempt.title}</Title>
-        <div className="mt-4 border-y border-ink py-4">
-          <p className="label mb-1">The request</p>
-          <p className="reading">{data.briefing}</p>
+        <Sheet tight className="mt-4 bg-bg" cable={prefs.worksheetSide === 'right' ? 'left' : 'right'} port={active ? 'open' : attempt.debrief?.card.resolved ? 'on' : 'off'}>
+          <p className="label">The request</p>
+          <Title as="h1" size="lg" className="mt-1 leading-tight">{attempt.title}</Title>
+          <Task text={data.briefing} className="mt-2.5" />
           <p className="mt-2 text-sm text-muted">
             {data.organization} ({data.domain}). {data.records.toLocaleString()} records over {data.days} days from {stamp(data.windowStart)} UTC.
             Business hours are {data.timeZone}. All of it is made up.
           </p>
-        </div>
+        </Sheet>
 
         <CaseDebrief attempt={attempt} fresh={graded} onChanged={onChanged} reload={reload} board={{ pins: board.pins, stages: data.stages }} />
 
@@ -129,11 +131,9 @@ function Open({ attempt, onChanged, reload }: { attempt: Attempt; onChanged: (ne
                     <label htmlFor={q.id} className="block font-semibold">{i + 1}. {q.prompt}</label>
                     {q.type === 'singleChoice' ? (
                       // Listed out, not in a drop-down: a choice gives its reason, which is too long for one line.
-                      <div role="radiogroup" id={q.id} aria-label={q.prompt} className="mt-1.5 space-y-1.5">
+                      <div role="radiogroup" id={q.id} aria-label={q.prompt} className="mt-2">
                         {q.options.map((o) => (
-                          <label key={o.id} className="flex cursor-pointer items-start gap-2">
-                            <input type="radio" name={q.id} className="mt-1" checked={answers[q.id] === o.id} onChange={() => answer(q.id, o.id)} /> {o.text}
-                          </label>
+                          <Choice key={o.id} name={q.id} checked={answers[q.id] === o.id} onChoose={() => answer(q.id, o.id)}>{o.text}</Choice>
                         ))}
                       </div>
                     ) : q.options.length > 0 ? (

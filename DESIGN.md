@@ -65,6 +65,7 @@ unless a file is named.
 | `CloseX` | Closes a panel, window or message, at its top right |
 | `SettingsButton` (`SettingsButton.tsx`) | From a menu or panel to its own part of Settings |
 | `Field` | What is asked for, with its box or list under it |
+| `Choice` | One answer of several, as a row to press. The questions of the bank have their own, with a socket |
 | `Toggle`, `Tick` | A box to tick, with or without a line of help |
 | `SearchField` | The search box |
 | `Note` | Words set apart by a rule in the margin. `tone` says what they are |

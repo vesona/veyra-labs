@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Debrief } from '../lib/api'
 import { formatted } from './Debrief'
-import { Note, Title, cn } from './ui'
+import { Choice, Note, Title } from './ui'
 
 type Call = NonNullable<Debrief['judgment']>[number]
 
@@ -12,13 +12,10 @@ function Decision({ call, name }: { call: Call; name: string }) {
   const options = [call.best, ...call.others].sort()
   return (
     <fieldset className="mt-4">
-      <legend className="reading mb-1 font-semibold">{formatted(call.question)}</legend>
+      <legend className="reading mb-2 font-semibold">{formatted(call.question)}</legend>
       {options.map((option) => (
-        <label key={option} className={cn('-mx-3 flex cursor-pointer items-start gap-3 rounded-[3px] px-3 py-1.5 hover:bg-sunk', choice && option === call.best && 'text-good')}>
-          <input type="radio" name={name} className="mt-1" checked={choice === option} onChange={() => setChoice(option)} />
-          <span className="min-w-0 flex-1 font-serif break-words">{formatted(option)}</span>
-          {choice && option === call.best && <span className="text-sm font-semibold">Best</span>}
-        </label>
+        <Choice key={option} name={name} checked={choice === option} onChoose={() => setChoice(option)}
+          state={choice && option === call.best ? 'right' : undefined} mark={choice && option === call.best && 'Best'}>{formatted(option)}</Choice>
       ))}
       {choice && <Note role="status" tone={choice === call.best ? 'good' : 'warn'} className="appear reading mt-2">{formatted(call.why)}</Note>}
     </fieldset>

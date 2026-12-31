@@ -4,7 +4,7 @@ import { post, request, useApi } from '../lib/api'
 import { answered as counted, beats, clock, emptyRound, finished, ROUND, type Round } from '../lib/drillRound'
 import { FilterColumn } from './Filtered'
 import Sheet from './Sheet'
-import { Alert, Button, Field, Note, Title, Waiting, cn } from './ui'
+import { Alert, Button, Choice, Field, Note, Title, Waiting, cn } from './ui'
 
 type Kind = { id: string; topic: string; title: string }
 type Field = { label: string; kind: 'text' | 'number' | 'ipv4' | 'choice'; choices: string[] | null }
@@ -184,13 +184,9 @@ export default function Networking() {
                 )
                 return field.kind === 'choice' ? (
                   <fieldset key={i} aria-describedby="drill-prompt" className="max-w-md">
-                    <legend className="mb-1 font-semibold">{field.label}</legend>
+                    <legend className="mb-2 font-semibold">{field.label}</legend>
                     {field.choices?.map((option) => (
-                      <label key={option} className="flex items-start gap-3 py-1">
-                        <input type="radio" name={`field-${i}`} className="mt-1.5"
-                          checked={answers[i] === option} disabled={!!result} onChange={() => answer(i, option)} />
-                        <span className="min-w-0 break-words">{option}</span>
-                      </label>
+                      <Choice key={option} name={`field-${i}`} checked={answers[i] === option} locked={!!result} onChoose={() => answer(i, option)}>{option}</Choice>
                     ))}
                     {mark}
                   </fieldset>

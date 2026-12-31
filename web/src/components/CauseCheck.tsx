@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { post, useApi, type Attempt, type Debrief } from '../lib/api'
-import { Alert, Button, Note, cn } from './ui'
+import { Alert, Button, Choice, Note } from './ui'
 
 type CauseQuestion = { prompt: string; choices: string[] }
 
@@ -27,12 +27,9 @@ export function CauseAsk({ attemptId, onAnswered }: { attemptId: string; onAnswe
     <div className="appear mt-6">
       <p className="mb-3 text-muted">Your work is checked. One question before the review.</p>
       <fieldset className="mb-3">
-        <legend className="reading mb-1 font-semibold">{question.prompt}</legend>
+        <legend className="reading mb-2 font-semibold">{question.prompt}</legend>
         {options.map((option) => (
-          <label key={option.value} className={cn('-mx-3 flex cursor-pointer items-start gap-3 rounded-[3px] px-3 py-1.5 hover:bg-sunk')}>
-            <input type="radio" name="cause" className="mt-1" checked={chosen === option.value} onChange={() => setChosen(option.value)} />
-            <span className="min-w-0 flex-1 font-serif break-words">{option.label}</span>
-          </label>
+          <Choice key={option.value} name="cause" checked={chosen === option.value} onChoose={() => setChosen(option.value)}>{option.label}</Choice>
         ))}
       </fieldset>
       <Button disabled={busy || chosen === null} onClick={send}>See the review</Button>

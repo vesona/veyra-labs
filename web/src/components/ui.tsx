@@ -218,6 +218,20 @@ export function Block({ id, title, label = title, aside, flush, children }: { id
   )
 }
 
+/** One answer of several, as a row to press. Once marked, `state` says how it went and `mark` says it in words. */
+export function Choice({ name, checked, onChoose, locked, state, mark, children }: {
+  name: string; checked: boolean; onChoose: () => void; locked?: boolean; state?: 'right' | 'wrong'; mark?: ReactNode; children: ReactNode
+}) {
+  return (
+    <label data-picked={checked || undefined}
+      className={cn('choice mb-2 flex items-start gap-3 rounded-[3px] border border-(--edge) px-3 py-2 last:mb-0', !locked && 'cursor-pointer hover:border-rule hover:bg-sunk', state === 'right' && 'text-good', state === 'wrong' && 'text-bad')}>
+      <input type="radio" name={name} className="mt-1" checked={checked} disabled={locked} onChange={onChoose} />
+      <span className="min-w-0 flex-1 break-words">{children}</span>
+      {mark && <span className="text-sm font-semibold">{mark}</span>}
+    </label>
+  )
+}
+
 /**
  * A part of a page: its name sits in the margin and the content reads beside it. With `fold` the content can be
  * closed; `fold.summary` then says what is inside, and `fold.keep` (warnings) stays on screen either way.

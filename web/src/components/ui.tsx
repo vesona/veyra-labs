@@ -22,7 +22,8 @@ const button = cva(
       variant: {
         primary: 'border-accent bg-accent text-on-accent hover:bg-[color-mix(in_srgb,var(--accent)_86%,var(--ink))]',
         secondary: 'border-rule text-ink hover:border-ink hover:bg-sunk',
-        ghost: 'border-transparent text-muted underline-offset-4 hover:text-ink hover:underline',
+        // For what is seldom needed. Its edge is fainter than the others', but it has one: words alone read as text.
+        ghost: 'border-(--edge) text-muted hover:border-rule hover:bg-sunk hover:text-ink',
         danger: 'border-bad/60 text-bad hover:bg-bad/10',
       },
       size: { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4', lg: 'h-11 px-5 text-base' },
@@ -30,6 +31,9 @@ const button = cva(
     defaultVariants: { variant: 'primary', size: 'md' },
   },
 )
+
+/** The same faint edge for a setting that stands beside buttons, such as a box to tick. */
+export const boxed = 'flex min-h-8 items-center gap-2 rounded-[3px] border border-(--edge) px-3 text-sm font-semibold'
 
 export function Button({ className, variant, size, asChild, ...props }:
   ComponentProps<'button'> & VariantProps<typeof button> & { asChild?: boolean }) {

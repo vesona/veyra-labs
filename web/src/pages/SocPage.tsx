@@ -108,7 +108,7 @@ export default function SocPage() {
               {busy ? <><Loader2 size={16} className="animate-spin" /> Generating the logs…</> : 'Start a shift'}
             </Button>
           )}
-            <Link to="/soc?view=settings" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><Gear size={15} aria-hidden />Shift settings</Link>
+            <Button asChild variant="secondary"><Link to="/soc?view=settings"><Gear size={15} aria-hidden />Shift settings</Link></Button>
           </div>
         }>
           <h2 id="queue-title" className="font-serif text-2xl leading-snug font-semibold">Alert queue</h2>
@@ -120,29 +120,32 @@ export default function SocPage() {
           {story && !data.openAttemptId && <p className="reading mt-3 border-l-3 border-accent pl-4">{story}</p>}
           <Alert>{failure}</Alert>
           {!data.available && <p className="note mt-3 text-sm [--note:var(--warn)]">The alert queue needs Veyra, which this copy of Veyra Labs was built without. To add it, clone Veyra beside Veyra Labs and build again, as the README describes. Lessons and problems work without it.</p>}
-        {data.available && !data.openAttemptId && <div className="mt-4"><WritingChoice label="Require a written handover note" /></div>}
-        {data.available && !data.openAttemptId && first && (
-          <label className="mt-3 flex items-start gap-2.5">
-            <input type="checkbox" className="mt-1" checked={small} onChange={(e) => setSmall(e.target.checked)} />
-            <span><span className="font-semibold">Start with a small shift</span>
-              <span className="block text-sm text-muted">Two companies and the easiest cases, for your first shift. It earns less XP. Untick it to use your shift settings.</span></span>
-          </label>
-        )}
         {data.available && !data.openAttemptId && (
-          <label className="mt-3 flex items-start gap-2.5">
-            <input type="checkbox" className="mt-1" checked={respond}
-              onChange={(e) => { setRespond(e.target.checked); localStorage.setItem('veyralabs.soc.respond', String(e.target.checked)) }} />
-            <span><span className="font-semibold">Respond to what you find (trial)</span>
-              <span className="block text-sm text-muted">Isolate computers, block addresses and more, and see what it changes. Two or three companies.</span></span>
-          </label>
-        )}
-        {data.available && !data.openAttemptId && respond && (
-          <label className="mt-2 ml-6 flex items-start gap-2.5">
-            <input type="checkbox" className="mt-1" checked={clock}
-              onChange={(e) => { setClock(e.target.checked); localStorage.setItem('veyralabs.soc.clock', String(e.target.checked)) }} />
-            <span><span className="font-semibold">Run a clock</span>
-              <span className="block text-sm text-muted">Time passes and the attack can get further. Off, all the logs are there from the start and you only choose what to do.</span></span>
-          </label>
+          <fieldset className="mt-5 max-w-[65ch] space-y-3 border border-(--edge) px-4 pt-1 pb-4">
+            <legend className="label px-1.5">For this shift</legend>
+            <WritingChoice plain label="Require a written handover note" />
+            {first && (
+              <label className="flex items-start gap-2.5">
+                <input type="checkbox" className="mt-1" checked={small} onChange={(e) => setSmall(e.target.checked)} />
+                <span><span className="font-semibold">Start with a small shift</span>
+                  <span className="block text-sm text-muted">Two companies and the easiest cases, for your first shift. It earns less XP. Untick it to use your shift settings.</span></span>
+              </label>
+            )}
+            <label className="flex items-start gap-2.5">
+              <input type="checkbox" className="mt-1" checked={respond}
+                onChange={(e) => { setRespond(e.target.checked); localStorage.setItem('veyralabs.soc.respond', String(e.target.checked)) }} />
+              <span><span className="font-semibold">Respond to what you find (trial)</span>
+                <span className="block text-sm text-muted">Isolate computers, block addresses and more, and see what it changes. Two or three companies.</span></span>
+            </label>
+            {respond && (
+              <label className="ml-6 flex items-start gap-2.5">
+                <input type="checkbox" className="mt-1" checked={clock}
+                  onChange={(e) => { setClock(e.target.checked); localStorage.setItem('veyralabs.soc.clock', String(e.target.checked)) }} />
+                <span><span className="font-semibold">Run a clock</span>
+                  <span className="block text-sm text-muted">Time passes and the attack can get further. Off, all the logs are there from the start and you only choose what to do.</span></span>
+              </label>
+            )}
+          </fieldset>
         )}
         </Sheet>
         {past && <PastShifts shifts={past} />}
@@ -173,7 +176,7 @@ export default function SocPage() {
   )
 }
 
-const choice = 'flex items-center justify-between gap-3 text-sm font-semibold'
+const choice = 'block text-sm font-semibold'
 
 function Settings({ prefs, set, planned }:
   { prefs: Prefs; set: (patch: Partial<Prefs>) => void; planned: (options: ShiftOptions, story: string) => void }) {
@@ -188,27 +191,27 @@ function Settings({ prefs, set, planned }:
   )
   return (
     <Section id="settings" title="Shift settings" aside="Used for your next shift and saved.">
-      <div className="grid gap-x-10 gap-y-2 sm:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
         <label className={choice}>Companies
-          <select className="w-44 font-normal" value={prefs.socCompanies} onChange={(e) => set({ socCompanies: Number(e.target.value) })}>
+          <select className="mt-1 w-full font-normal" value={prefs.socCompanies} onChange={(e) => set({ socCompanies: Number(e.target.value) })}>
             {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </label>
         <label className={choice}>Longest queue
-          <select className="w-44 font-normal" value={prefs.socAlerts} onChange={(e) => set({ socAlerts: Number(e.target.value) })}>
+          <select className="mt-1 w-full font-normal" value={prefs.socAlerts} onChange={(e) => set({ socAlerts: Number(e.target.value) })}>
             <option value={0}>Every alert</option>
             {[...new Set([5, 8, 12, 20, prefs.socAlerts])].filter(Boolean).sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} alerts</option>)}
           </select>
         </label>
         <label className={choice}>Companies under attack
-          <select className="w-44 font-normal" value={prefs.socMix} onChange={(e) => set({ socMix: e.target.value as Prefs['socMix'] })}>
+          <select className="mt-1 w-full font-normal" value={prefs.socMix} onChange={(e) => set({ socMix: e.target.value as Prefs['socMix'] })}>
             <option value="fewer">About a quarter</option>
             <option value="some">About half</option>
             <option value="more">About three quarters</option>
           </select>
         </label>
         <label className={choice}>Hardest case
-          <select className="w-44 font-normal" value={prefs.socHardest} onChange={(e) => set({ socHardest: Number(e.target.value) as Prefs['socHardest'] })}>
+          <select className="mt-1 w-full font-normal" value={prefs.socHardest} onChange={(e) => set({ socHardest: Number(e.target.value) as Prefs['socHardest'] })}>
             <option value={1}>Easy only</option>
             <option value={2}>Up to medium</option>
             <option value={3}>Any</option>
@@ -217,15 +220,15 @@ function Settings({ prefs, set, planned }:
       </div>
       {prefs.socCompanies < 4 && <p className="mt-2 text-sm text-muted">A shift with fewer than 4 companies earns less XP and counts for less toward your skills.</p>}
 
-      <div className="mt-5 space-y-2">
+      <div className="mt-5 space-y-2 border-t border-line pt-5">
         {toggle('socHints', 'Hints', 'Advice on an alert, for 10 points each.')}
         {toggle('socGuidance', 'Guidance', 'Says what each rule looks for and starts the log search on its records. Turn it off to find them yourself.')}
         {toggle('socAi', 'AI help', 'Your model can explain records and alerts and review your handover. It is never told the answers.')}
       </div>
 
       {!!data?.investigations.length && (
-        <fieldset className="mt-5">
-          <legend className="label">Cases a shift can draw from</legend>
+        <fieldset className="mt-5 border-t border-line pt-5">
+          <legend className="label pr-3">Cases a shift can draw from</legend>
           <ul className="mt-1 grid gap-x-10 sm:grid-cols-2">
             {data.investigations.map((i) => (
               <li key={i.id}>

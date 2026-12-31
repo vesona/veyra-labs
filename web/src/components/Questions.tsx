@@ -140,9 +140,9 @@ export default function Questions() {
       <div role="group" aria-label="Choose the questions" className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
         <b className="text-base text-ink">{topics.find((t) => t.on)?.name}</b>
         {set.answered > 0 && <span className="tabular-nums">{set.correct} of {set.answered} answered right so far{set.due > 0 && ` · ${set.due} due for review`}</span>}
-        <button type="button" className="ml-auto inline-flex cursor-pointer items-center gap-1.5 font-semibold hover:text-ink" aria-pressed={prefs.appSounds} onClick={() => setPrefs({ appSounds: !prefs.appSounds })}>
+        <Button type="button" variant="ghost" size="sm" className="ml-auto" aria-pressed={prefs.appSounds} onClick={() => setPrefs({ appSounds: !prefs.appSounds })}>
           {prefs.appSounds ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />} Sounds {prefs.appSounds ? 'on' : 'off'}
-        </button>
+        </Button>
       </div>
 
       {set.answered === 0 && (
@@ -301,7 +301,7 @@ function Answers({ options, choice, result, pick }: { options: string[]; choice:
         const missed = result && !result.correct && option === choice
         return (
           <label key={option} ref={(row) => { rows.current[i] = row }} data-picked={option === choice || undefined}
-            className={cn('choice relative -mr-3 flex cursor-pointer items-start gap-3 rounded-[3px] py-2 pr-3 pl-1 hover:bg-sunk', result && 'cursor-default', is && 'text-good', missed && 'cue-refuse text-bad')}
+            className={cn('choice relative mb-2 flex cursor-pointer items-start gap-3 rounded-[3px] border border-(--edge) py-2 pr-3 pl-2 last:mb-0 hover:border-rule hover:bg-sunk', result && 'cursor-default', is && 'text-good', missed && 'cue-refuse text-bad')}
             style={missed ? { animationDelay: '300ms' } : undefined}>
             <span className="jack">
               <Port state={is ? 'on' : missed ? 'open' : 'off'} size={18} />

@@ -20,6 +20,8 @@
 - Today starts with your next step and the person who asks for it. A cable runs from it to what comes after, and the room beside it
   gets lighter as you finish the day's work.
 - Places shows the rooms of the building beside the jobs of the one you choose.
+- Everything you can press has an edge: hints, sounds, the AI model, the choices of a question and the jobs of the network
+  builder no longer look like plain text. Settings for a shift share one frame, apart from its description.
 - Jobs, shifts and results follow the same look. The cloud, security, router and Windows Server jobs keep the request beside
   the machine. Network maps show drawn devices and a switch with its sockets. After a solved problem the review fills the half
   of the screen where the server was. Change records, storage and the list of all settings have borders too.

@@ -37,11 +37,11 @@ export default function AskModel({ url, body, label, quiet, className }:
   return (
     <div className={cn('mt-2', className)}>
       {busy ? (
-        <Button size="sm" variant="ghost" className="px-0" onClick={() => request.current?.abort()}>
+        <Button size="sm" variant="ghost" onClick={() => request.current?.abort()}>
           {!answer && <AiWaiting size={14}>Thinking…</AiWaiting>} <Square size={11} aria-hidden /> Stop
         </Button>
       ) : (
-        <Button size="sm" variant="ghost" className="px-0" disabled={!ai.ready} title={ai.ready ? undefined : ai.reason} onClick={ask}>{label}</Button>
+        <Button size="sm" variant="ghost" disabled={!ai.ready} title={ai.ready ? undefined : ai.reason} onClick={ask}>{label}</Button>
       )}
       {quiet && !ai.ready && ai.reason && <span className="ml-2 text-sm text-muted">{ai.reason}</span>}
       {answer && (

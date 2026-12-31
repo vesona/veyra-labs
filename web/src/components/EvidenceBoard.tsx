@@ -59,7 +59,7 @@ export function BoardEditor({ board, stages }: { board: Board; stages: Option[] 
               <option value="">This shows…</option>
               {stages.map(({ id, text }) => <option key={id} value={id}>{text}</option>)}
             </select>
-            <Button size="sm" variant="ghost" className="px-1" aria-label={`Remove record ${i + 1}`} onClick={() => remove(p.record, i)}>Remove</Button>
+            <Button size="sm" variant="ghost" aria-label={`Remove record ${i + 1}`} onClick={() => remove(p.record, i)}>Remove</Button>
           </div>
         </li>
       ))}

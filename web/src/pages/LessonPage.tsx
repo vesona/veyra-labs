@@ -87,7 +87,7 @@ function Part({ id, title, aside, children }: { id: string; title: string; aside
     <section id={id} aria-label={title} className="lesson-part">
       <h2>{title}</h2>
       {children}
-      {aside && <div className="mt-3">{aside}</div>}
+      {aside && <div className="mt-5">{aside}</div>}
     </section>
   )
 }
@@ -302,7 +302,7 @@ function Lesson({ id }: { id: string }) {
       <Overview lesson={lesson} />
       {lesson.parts.map((part, i) => (
         <Part key={part.title} id={`part-${i + 1}`} title={part.title} aside={
-          <Button size="sm" variant="ghost" className="-ml-2.5 px-2.5 text-muted" title="Ask the lab partner to explain this part with an example"
+          <Button size="sm" variant="ghost" className="px-2.5 text-muted" title="Ask the lab partner to explain this part with an example"
             onClick={() => askPartner(`In "${lesson.title}", explain "${part.title}" another way, with an example.`)}>
             Explain it another way
           </Button>}>

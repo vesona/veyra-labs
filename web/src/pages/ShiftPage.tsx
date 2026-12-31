@@ -247,10 +247,10 @@ function Open({ shift: loaded, attempt, onChanged, reload }:
             <p className="mt-1 text-sm text-muted">{alert.severity} severity · {company.organization} ({company.domain}) · {alert.host} · {stamp(alert.time)} UTC</p>
             <p className="reading mt-2">{alert.summary}</p>
             {alert.looks && <p className="mt-1 text-sm text-muted">The rule looks for: {alert.looks}</p>}
-            <div className="flex flex-wrap gap-x-5">
-              {alert.search && <Button size="sm" variant="ghost" className="px-0" onClick={show}>Show these records in the logs</Button>}
+            <div className="mt-3 flex flex-wrap gap-2 empty:hidden">
+              {alert.search && <Button size="sm" variant="ghost" onClick={show}>Show these records in the logs</Button>}
               {active && alert.hints.length < alert.hintCount && (
-                <Button size="sm" variant="ghost" className="px-0" disabled={!!busy} onClick={hint}>{alert.hints.length ? 'Another hint' : 'Hint'} (10 points)</Button>
+                <Button size="sm" variant="ghost" disabled={!!busy} onClick={hint}>{alert.hints.length ? 'Another hint' : 'Hint'} (10 points)</Button>
               )}
             </div>
             {alert.hints.map((h) => <p key={h} className="note appear mt-1.5 text-sm [--note:var(--accent)]">{h}</p>)}

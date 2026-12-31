@@ -67,7 +67,7 @@ export default function RealPage() {
           </ul>
         </Section>
 
-        <Section title="This computer" aside={<Button variant="ghost" size="sm" className="-ml-3" onClick={view.reload}>Check again</Button>}>
+        <Section title="This computer" aside={<Button variant="ghost" size="sm" onClick={view.reload}>Check again</Button>}>
           <ul className="space-y-2">
             {pc.lines.map((line) => (
               <li key={line.label} className="flex gap-2">

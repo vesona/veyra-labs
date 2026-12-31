@@ -55,7 +55,7 @@ export default function DeviceWindow({ w, job, id, console: kept, keep, change, 
       </div>
       <div className="border-t border-line px-4 py-3">
         <Words text={GLOSSARY[n.kind]} />
-        {!n.fixed && <Button variant="ghost" size="sm" className="mt-2 px-0" onClick={remove}>Put back in the tray</Button>}
+        {!n.fixed && <Button variant="ghost" size="sm" className="mt-2" onClick={remove}>Put back in the tray</Button>}
       </div>
     </div>
   )

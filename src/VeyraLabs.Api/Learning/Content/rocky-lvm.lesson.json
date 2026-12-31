@@ -11,6 +11,22 @@
     "rhcsa-volumes",
     "rocky-mounts"
   ],
+  "machine": {
+    "setup": [
+      "pvcreate /dev/vdb",
+      "vgcreate lessonvg /dev/vdb",
+      "lvcreate -n media -L 1.5G lessonvg",
+      "lvcreate -n logs -L 512M lessonvg",
+      "mkfs.xfs /dev/lessonvg/media",
+      "mkfs.ext4 /dev/lessonvg/logs",
+      "mkdir -p /srv/media /srv/logs",
+      "mount /dev/lessonvg/media /srv/media",
+      "mount /dev/lessonvg/logs /srv/logs",
+      "pvcreate /dev/vdc",
+      "vgcreate veyradata /dev/vdc",
+      "lvcreate -n share -L 300M veyradata"
+    ]
+  },
   "parts": [
     {
       "title": "Three layers",

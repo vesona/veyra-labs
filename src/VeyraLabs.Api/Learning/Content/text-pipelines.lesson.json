@@ -9,6 +9,8 @@
   "after": [
     "logs"
   ],
+  "machine": {
+  },
   "parts": [
     {
       "title": "One step at a time",

@@ -10,6 +10,18 @@
   "after": [
     "rhcsa-selinux-modes"
   ],
+  "machine": {
+    "setup": [
+      "dnf install -y httpd",
+      "systemctl enable --now httpd",
+      "mkdir -p /srv/intranet",
+      "echo intranet > /srv/intranet/index.html",
+      "echo news > /tmp/news.html",
+      "echo about > /tmp/about.html",
+      "chown student:student /tmp/news.html /tmp/about.html",
+      "chcon -t user_tmp_t /tmp/news.html /tmp/about.html"
+    ]
+  },
   "parts": [
     {
       "title": "A second check",

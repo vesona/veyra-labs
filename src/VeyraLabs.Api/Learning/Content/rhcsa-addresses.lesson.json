@@ -10,6 +10,9 @@
   "after": [
     "rhcsa-services"
   ],
+  "machine": {
+    "names": {"enp0s2": "enp1s0", "enp0s3": "enp2s0"}
+  },
   "parts": [
     {
       "title": "IPv4 in short",

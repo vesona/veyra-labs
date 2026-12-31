@@ -14,13 +14,18 @@ import { TouchKeys } from './TouchKeys'
 import { fingers } from '../places/touch'
 import { Button, cn } from './ui'
 
+/** Text for the command line, and which time it was asked for. */
+export type Typed = { text: string; at: number }
+
 type Status = 'connecting' | 'connected' | 'closed' | 'error'
 
-/** A live shell for one attempt. The server decides which machine that is. */
+/** Ctrl+E and Ctrl+U, as the shell knows them. */
+const END_OF_LINE = '\x05', CLEAR_LINE = '\x15'
 const MONO = "'JetBrains Mono Variable', ui-monospace, monospace"
 
-/** `host` is what a simulated server calls itself where it stands, such as web-01. */
-export default function Terminal({ attemptId, host: name = 'veyra-sim', colours: chosen, short, aside }: { /** Shown at the start of its bar. */ aside?: ReactNode; attemptId: string; host?: string; colours?: ReturnType<typeof terminalScheme>; /** The list of keys sits behind a help button, for a narrow window. */ short?: boolean }) {
+/** A live shell for one attempt. The server decides which machine that is, and `host` is what a simulated one calls itself
+    where it stands, such as web-01. */
+export default function Terminal({ attemptId, host: name = 'veyra-sim', colours: chosen, short, aside, quiet, typed }: { /** It leaves the keyboard where it is when it opens. */ quiet?: boolean; /** Put on the command line, for the learner to run. A new `at` puts it there again. */ typed?: Typed; /** Shown at the start of its bar. */ aside?: ReactNode; attemptId: string; host?: string; colours?: ReturnType<typeof terminalScheme>; /** The list of keys sits behind a help button, for a narrow window. */ short?: boolean }) {
   const host = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<Status>('connecting')
   const [message, setMessage] = useState('')
@@ -192,7 +197,7 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
         const window = host.current?.closest('[data-window]')
         // Below the edge of a small or zoomed screen it does not take it either: typing would go where nobody can see.
         const seen = (host.current?.getBoundingClientRect().top ?? 0) < innerHeight
-        if (window ? window.contains(document.activeElement) : seen) term.focus()
+        if (window ? window.contains(document.activeElement) : seen && !quiet) term.focus()
       })
       .catch((error: Error) => {
         if (disposed) return
@@ -213,6 +218,14 @@ export default function Terminal({ attemptId, host: name = 'veyra-sim', colours:
       search.current = null
     }
   }, [attemptId, name, session]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Whatever was on the line makes way. Enter is left to the learner, and an editor keeps the screen to itself.
+  useEffect(() => {
+    const term = xterm.current
+    if (!typed || status !== 'connected' || !term) return
+    if (term.buffer.active.type === 'normal') term.input(END_OF_LINE + CLEAR_LINE + typed.text)
+    term.focus()
+  }, [typed, status])
 
   return (
     <div ref={frame} className="flex h-full min-h-0 flex-col overflow-hidden" style={{ background: scheme.theme.background }}>

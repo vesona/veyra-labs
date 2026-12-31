@@ -16,7 +16,7 @@ export default function BackToTop() {
   if (!prefs.backToTop || !far) return null
   return (
     <button type="button" onClick={glideToTop} aria-label="Back to top" title="Back to top"
-      className="appear fixed right-[calc(var(--partner-space,0px)+var(--partner-gutter,0px)+0.5rem)] bottom-4 z-30 grid h-10 w-10 cursor-pointer place-items-center border border-rule bg-surface text-muted hover:border-ink hover:text-ink">
+      className="to-top appear fixed right-[calc(var(--partner-space,0px)+var(--partner-gutter,0px)+0.5rem)] bottom-4 z-30 grid h-10 w-10 cursor-pointer place-items-center border border-rule bg-surface text-muted hover:border-ink hover:text-ink">
       <ArrowUp size={18} aria-hidden />
     </button>
   )

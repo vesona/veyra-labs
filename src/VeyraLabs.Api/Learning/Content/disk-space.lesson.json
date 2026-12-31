@@ -9,6 +9,17 @@
   "after": [
     "logs"
   ],
+  "machine": {
+    "setup": [
+      "mkdir -p /home/student/reports /srv/shop/cache",
+      "echo \"first quarter\" > /home/student/reports/q1.txt",
+      "echo \"second quarter\" > /home/student/reports/q2.txt",
+      "echo \"order 1\" > /tmp/orders.txt",
+      "echo thumbnails > /srv/shop/cache/thumbnails.bin",
+      "chown student:student /srv/shop/cache /tmp/orders.txt",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "Read the message",

@@ -60,6 +60,7 @@
   { "key": "veyralabs.partner.include", "part": "preferences", "export": false },
   { "key": "veyralabs.partner.allowed-records", "part": "preferences", "export": false },
   { "key": "veyralabs.open.", "part": "preferences", "export": false },
+  { "key": "veyralabs.practice", "part": "preferences", "export": false },
   { "key": "veyralabs.networking.pick", "part": "preferences", "export": false },
   { "key": "veyralabs.networking.best", "part": "preferences", "export": true },
   { "key": "veyralabs.questions.topic", "part": "preferences", "export": false },

@@ -9,6 +9,12 @@
   "after": [
     "file-permissions"
   ],
+  "machine": {
+    "setup": [
+      "printf '[Unit]\\nDescription=Demo web server\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/web.service",
+      "systemctl daemon-reload"
+    ]
+  },
   "parts": [
     {
       "title": "Two separate switches",

@@ -10,6 +10,13 @@
   "after": [
     "rhcsa-services"
   ],
+  "machine": {
+    "setup": [
+      "printf '*/15 * * * * /usr/bin/date >> /home/student/cron.log\\n30 2 * * 1-5 /usr/local/bin/report.sh\\n' > /tmp/crontab",
+      "crontab -u student /tmp/crontab",
+      "rm /tmp/crontab"
+    ]
+  },
   "parts": [
     {
       "title": "Once or again and again",

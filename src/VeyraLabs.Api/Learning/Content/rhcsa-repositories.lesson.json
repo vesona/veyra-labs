@@ -10,6 +10,11 @@
   "after": [
     "rocky-dnf"
   ],
+  "machine": {
+    "operations": [
+      {"op": "rhcsa_software_lab", "args": {"at": "/mnt/disc", "baseos": "zsh,tree", "appstream": "wget"}}
+    ]
+  },
   "parts": [
     {
       "title": "The .repo file",

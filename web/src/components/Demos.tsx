@@ -5,7 +5,7 @@ import { Button, cn } from './ui'
 
 function Frame({ children, verdict }: { children: ReactNode; verdict: ReactNode }) {
   return (
-    <div className="mt-4 border-y border-line py-4">
+    <div className="mt-5 mb-2">
       <div className="space-y-3">{children}</div>
       <div className="note mt-4 [--note:var(--accent)]" role="status">{verdict}</div>
     </div>

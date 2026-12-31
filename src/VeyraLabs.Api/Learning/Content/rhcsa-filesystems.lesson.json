@@ -10,6 +10,14 @@
   "after": [
     "rhcsa-partitions"
   ],
+  "machine": {
+    "setup": [
+      "parted -s /dev/vdc mklabel gpt",
+      "parted -s /dev/vdc mkpart reports xfs 1MiB 1025MiB",
+      "parted -s /dev/vdc mkpart archive ext4 1025MiB 2049MiB",
+      "parted -s /dev/vdc mkpart transfer fat32 2049MiB 2561MiB"
+    ]
+  },
   "parts": [
     {
       "title": "Three filesystems",

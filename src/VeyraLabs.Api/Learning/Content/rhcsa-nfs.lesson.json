@@ -10,6 +10,13 @@
   "after": [
     "rocky-mounts"
   ],
+  "machine": {
+    "operations": [
+      {"op": "rhcsa_network_export", "args": {"path": "/srv/nfs-demo/projects", "file": "plan.txt", "text": "plan"}},
+      {"op": "rhcsa_network_export", "args": {"path": "/srv/nfs-demo/home"}}
+    ],
+    "names": {"localhost": "serverb"}
+  },
   "parts": [
     {
       "title": "A folder from another machine",

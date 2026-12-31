@@ -10,6 +10,24 @@
   "after": [
     "rhcsa-nfs"
   ],
+  "machine": {
+    "operations": [
+      {"op": "rhcsa_network_export", "args": {"path": "/srv/nfs-demo/projects", "file": "plan.txt", "text": "plan"}},
+      {"op": "rhcsa_network_export", "args": {"path": "/srv/nfs-demo/home/maria", "file": "notes.txt", "text": "hello"}},
+      {"op": "rhcsa_network_export", "args": {"path": "/srv/nfs-demo/home/tom", "file": "todo.txt", "text": "todo"}}
+    ],
+    "setup": [
+      "dnf install -y autofs",
+      "printf '/srv/demo-remote /etc/auto.lessondemo --timeout=60\\n' > /etc/auto.master.d/lessondemo.autofs",
+      "printf 'projects -rw serverb:/srv/nfs-demo/projects\\n' > /etc/auto.lessondemo",
+      "printf '/- /etc/auto.lessondirect\\n' > /etc/auto.master.d/lessondirect.autofs",
+      "printf '/srv/demo-direct/plans -ro serverb:/srv/nfs-demo/projects\\n' > /etc/auto.lessondirect",
+      "printf '/srv/demo-home /etc/auto.lessonhome\\n' > /etc/auto.master.d/lessonhome.autofs",
+      "printf '* -rw serverb:/srv/nfs-demo/home/&\\n' > /etc/auto.lessonhome",
+      "systemctl enable --now autofs"
+    ],
+    "names": {"localhost": "serverb"}
+  },
   "parts": [
     {
       "title": "Why autofs",

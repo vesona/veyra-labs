@@ -10,6 +10,16 @@
   "after": [
     "rocky-selinux"
   ],
+  "machine": {
+    "setup": [
+      "dnf install -y httpd",
+      "systemctl enable --now httpd",
+      "echo \"Lunch menu\" > /tmp/menu.html",
+      "chown student:student /tmp/menu.html",
+      "chcon -t user_tmp_t /tmp/menu.html",
+      "mv /tmp/menu.html /var/www/html/"
+    ]
+  },
   "parts": [
     {
       "title": "What the web server says",

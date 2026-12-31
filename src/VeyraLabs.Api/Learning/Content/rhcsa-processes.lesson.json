@@ -10,6 +10,11 @@
   "after": [
     "rhcsa-sudo"
   ],
+  "machine": {
+    "setup": [
+      "useradd nina"
+    ]
+  },
   "parts": [
     {
       "title": "Seeing what runs",

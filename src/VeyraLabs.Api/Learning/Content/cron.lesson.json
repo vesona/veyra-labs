@@ -10,6 +10,8 @@
     "timers",
     "redirection"
   ],
+  "machine": {
+  },
   "parts": [
     {
       "title": "The five fields",

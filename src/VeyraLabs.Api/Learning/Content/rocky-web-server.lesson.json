@@ -10,6 +10,12 @@
   "after": [
     "rocky-selinux-ports"
   ],
+  "machine": {
+    "setup": [
+      "dnf install -y httpd",
+      "mkdir -p /srv/pages"
+    ]
+  },
   "parts": [
     {
       "title": "What a web server does",

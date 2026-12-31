@@ -16,7 +16,7 @@ import { cn } from './ui'
 
 function Drawing({ title, says, children }: { title: string; says: string[]; children: ReactNode }) {
   return (
-    <figure className="mt-5 max-w-[42rem] border-y border-line py-4">
+    <figure className="mt-6 mb-5 max-w-[42rem]">
       <figcaption className="mb-4 font-semibold">{title}</figcaption>
       <div aria-hidden className="@container text-sm">{children}</div>
       <ul className="sr-only">{says.map((line) => <li key={line}>{formatted(line)}</li>)}</ul>

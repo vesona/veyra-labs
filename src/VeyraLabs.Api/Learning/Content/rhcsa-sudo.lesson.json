@@ -11,6 +11,16 @@
     "rhcsa-switching-users",
     "rhcsa-editing"
   ],
+  "machine": {
+    "setup": [
+      "useradd omar",
+      "groupadd sales",
+      "printf 'omar ALL=(root) /usr/bin/systemctl restart chronyd, /usr/bin/tail /var/log/messages\\n' > /etc/sudoers.d/omar",
+      "printf '%%sales ALL=(ALL) NOPASSWD: /usr/bin/dnf\\n' > /etc/sudoers.d/sales",
+      "chmod 440 /etc/sudoers.d/omar /etc/sudoers.d/sales",
+      "printf 'omar ALL=(ALL NOPASSWD: ALL\\n' > /tmp/bad"
+    ]
+  },
   "parts": [
     {
       "title": "What sudo does",

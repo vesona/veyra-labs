@@ -10,6 +10,15 @@
   "after": [
     "rhcsa-ssh"
   ],
+  "machine": {
+    "setup": [
+      "useradd maria",
+      "mkdir -p /home/maria/.ssh",
+      "touch /home/maria/.ssh/authorized_keys",
+      "chown -R maria:maria /home/maria/.ssh",
+      "chcon -R -t admin_home_t /home/maria/.ssh"
+    ]
+  },
   "parts": [
     {
       "title": "A pair of keys",

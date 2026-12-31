@@ -96,7 +96,7 @@ public sealed class TerminalHub(TerminalRegistry terminals, AttemptService attem
     /// <summary>Sets what a simulated server calls itself, before its terminal opens. A real one keeps its own name.</summary>
     public void Rename(string attemptId, string name)
     {
-        if (attemptId.StartsWith("lab:", StringComparison.Ordinal) || !Regex.IsMatch(name, @"\A[a-z][a-z0-9-]{0,30}\z")) return;
+        if (attemptId.StartsWith("lab:", StringComparison.Ordinal) || attemptId.StartsWith("lesson:", StringComparison.Ordinal) || !Regex.IsMatch(name, @"\A[a-z][a-z0-9-]{0,30}\z")) return;
         try
         {
             // The practice server keeps the name the tasks call it by.
@@ -109,10 +109,13 @@ public sealed class TerminalHub(TerminalRegistry terminals, AttemptService attem
     {
         try
         {
-            // "lab:<id>" is a free terminal on a VM, outside any problem.
-            var free = attemptId.StartsWith("lab:", StringComparison.Ordinal);
-            var target = free ? new SandboxLab(labs, VmApi.Find(store, attemptId[4..])) : attempts.Terminal(attemptId);
-            var labId = free ? attemptId[4..] : store.FindAttempt(attemptId)?.LabId;
+            // "lab:<id>" is a free terminal on a VM and "lesson:<id>" one on a lesson's practice machine, both outside any problem.
+            var vm = attemptId.StartsWith("lab:", StringComparison.Ordinal);
+            var lesson = attemptId.StartsWith("lesson:", StringComparison.Ordinal);
+            var free = vm || lesson;
+            var target = vm ? new SandboxLab(labs, VmApi.Find(store, attemptId[4..]))
+                : lesson ? Learning.LessonMachines.Open(attemptId[7..]) : attempts.Terminal(attemptId);
+            var labId = vm ? attemptId[4..] : lesson ? null : store.FindAttempt(attemptId)?.LabId;
             await terminals.OpenAsync(Context.ConnectionId, target,
                 Clamp(columns, 20, 500), Clamp(rows, 5, 200), Context.ConnectionAborted, labId, free ? "" : attemptId);
             // A mock exam's terminal stops listening when its time is up, so late work cannot count.

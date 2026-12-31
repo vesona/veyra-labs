@@ -10,6 +10,12 @@
   "after": [
     "rhcsa-files"
   ],
+  "machine": {
+    "setup": [
+      "printf 'host=alpha\\nport=9000\\n# backup settings\\nport_backup=9001\\nuser=demo\\n' > /home/student/app.conf",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "nano, the simple one",

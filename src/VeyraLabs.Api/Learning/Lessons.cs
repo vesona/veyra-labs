@@ -34,6 +34,8 @@ public sealed record Lesson(string Id, int Order, string Title, string Skill, in
     public bool Builder { get; init; }
     /// <summary>Jobs with a terminal in the browser that use what the lesson teaches, by their id in PlaceJobs.</summary>
     public string[] Jobs { get; init; } = [];
+    /// <summary>What its practice machine needs. Null means the plain server is enough.</summary>
+    public LessonMachine? Machine { get; init; }
 }
 
 /// <summary>One go at a lesson's knowledge check.</summary>
@@ -53,7 +55,7 @@ public sealed record LessonJob(string Id, bool Solved);
 public sealed record LessonLink(string Id, string Title);
 public sealed record LessonView(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
     LessonPart[] Parts, CheckQuestion[] Checks, Practice[] Practice, LessonLink[] After, LessonLink? Following,
-    bool Completed, int Points, string Source, bool Drills, bool Builder, LessonJob[] Jobs, bool Operations);
+    bool Completed, int Points, string Source, bool Drills, bool Builder, LessonJob[] Jobs, bool Operations, MachineView? Machine);
 public sealed record CheckRequest(string[] Choices);
 public sealed record CheckedAnswer(bool Correct, string Answer, string Why);
 public sealed record LessonResult(int Right, int Total, CheckedAnswer[] Answers, string Skill, double Before, double After);
@@ -162,7 +164,7 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library)
             lesson.After.Select(a => new LessonLink(a, Get(a).Title)).ToArray(),
             index + 1 < course.Length ? new(course[index + 1].Id, course[index + 1].Title) : null,
             runs.Any(r => r.LessonId == id && r.Passed), Scoring.LessonPoints, Sources.Lesson(lesson.Id), lesson.Drills, lesson.Builder,
-            lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations);
+            lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations, LessonMachines.View(lesson));
     }
 
     public LessonResult Check(string id, CheckRequest request)
@@ -201,6 +203,11 @@ public static class LessonApi
         api.MapGet("/lessons", (LessonService lessons, bool? operations) => lessons.List(operations == true));
         api.MapGet("/lessons/{id}", (string id, LessonService lessons) => lessons.View(id));
         api.MapPost("/lessons/{id}/check", (string id, CheckRequest r, LessonService lessons) => lessons.Check(id, r));
+        api.MapPost("/lessons/{id}/machine/fresh", (string id) =>
+        {
+            LessonMachines.Forget(id);
+            return Results.NoContent();
+        });
         api.MapRhcsaStudy();
     }
 }

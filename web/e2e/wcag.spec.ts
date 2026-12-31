@@ -66,6 +66,11 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
     }
     await page.getByRole('region', { name: 'Logs' }).locator('tbody button').first().click()
   },
+  'a lesson with its practice drawer open': async (page) => {
+    await page.goto('/learn/file-permissions')
+    await page.getByRole('button', { name: /^Practice/ }).click()
+    await expect(page.getByText('Connected', { exact: true })).toBeVisible()
+  },
 }
 
 async function violations(page: Page, name: string) {

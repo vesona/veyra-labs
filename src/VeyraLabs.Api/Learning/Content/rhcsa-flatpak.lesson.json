@@ -10,6 +10,15 @@
   "after": [
     "rhcsa-repositories"
   ],
+  "machine": {
+    "operations": [
+      {"op": "rhcsa_software_flatpak_lab", "args": {}}
+    ],
+    "setup": [
+      "dnf install -y flatpak"
+    ],
+    "names": {"file:///srv/flatrepo": "http://repo.lab.example.com/flatpak"}
+  },
   "parts": [
     {
       "title": "What Flatpak is",

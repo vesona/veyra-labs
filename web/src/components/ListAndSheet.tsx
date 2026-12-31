@@ -50,7 +50,7 @@ export default function ListAndSheet({ groups, selected, choose, sheet }: {
       <div className="min-w-0 space-y-8">
         {groups.map(({ title, aside, rows }) => (
           <Block key={title} flush title={title} aside={aside && <span className="text-sm text-muted">{aside}</span>}>
-            <ol className="divide-y divide-line">
+            <ol className="py-1">
               {rows.map((row) => {
                 const open = row.id === selected
                 return (

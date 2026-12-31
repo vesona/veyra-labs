@@ -1,5 +1,8 @@
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
+using Veyra.Labs;
+using Veyra.Labs.Simulated;
+using VeyraLabs.Api;
 using VeyraLabs.Api.Exercises;
 using VeyraLabs.Api.Learning;
 using VeyraLabs.Api.Services;
@@ -14,6 +17,37 @@ public sealed partial class LessonTests : IDisposable
     public LessonTests() => _http = _app.CreateClient(new() { BaseAddress = new Uri("http://localhost") });
 
     public void Dispose() => _app.Dispose();
+
+    [Fact]
+    public void Practice_machines_are_ready_for_their_lessons()
+    {
+        // A machine whose setup fails throws while it is made, so looking at each one also tries the setups.
+        SimSqlite.Engine ??= new VeyraLabs.Api.Services.Sql.SandboxSqlite();
+        var machines = LessonLibrary.All.ToDictionary(l => l, LessonMachines.View);
+        Assert.All(machines.Where(m => m.Key.Id.StartsWith("rhcsa-", StringComparison.Ordinal)), m => Assert.True(m.Value is not null, m.Key.Id));
+        Assert.All(machines.Where(m => m.Key.Os == OperatingSystems.Windows), m => Assert.Null(m.Value));
+        // Its page asks about commands by their place in the lesson.
+        Assert.All(machines.Where(m => m.Value is not null), m => Assert.Equal(m.Key.Parts.Select(p => p.Walk?.Length ?? 0), m.Value!.Works.Select(w => w.Length)));
+        // A name of its own is there for something the lesson says.
+        Assert.All(machines.Where(m => m.Value is not null), m => Assert.All(m.Value!.Names.Keys,
+            name => Assert.Contains(m.Key.Parts, p => (p.Walk ?? []).Any(s => (s.Command + s.Output).Contains(name, StringComparison.Ordinal)))));
+
+        var volumes = LessonMachines.View(LessonLibrary.Find("rhcsa-volumes")!)!;
+        Assert.Contains(volumes.Works, part => part.Contains(true));
+        // Keys typed inside a program are never offered for the prompt.
+        Assert.All(machines.Where(m => m.Value is not null), m => Assert.All(m.Key.Parts.Zip(m.Value!.Works), p => Assert.All((p.First.Walk ?? []).Zip(p.Second), s => Assert.False(s.First.Where is not null && s.Second))));
+    }
+
+    [Fact]
+    public void A_practice_machine_keeps_its_state_until_a_fresh_one_is_asked_for()
+    {
+        var lab = LessonMachines.Open("rhcsa-links");
+        lab.Machine.Put("/home/student/mine.txt", "mine\n", "student", "student", "644");
+        Assert.Same(lab, LessonMachines.Open("rhcsa-links"));
+        LessonMachines.Forget("rhcsa-links");
+        Assert.False(LessonMachines.Open("rhcsa-links").Machine.Files.ContainsKey("/home/student/mine.txt"));
+        Assert.Throws<LabException>(() => LessonMachines.Open("no-such-lesson"));
+    }
 
     [Fact]
     public void Every_lesson_is_complete_and_points_at_things_that_exist()

@@ -29,7 +29,7 @@ public sealed partial class DataJson : JsonSerializerContext;
 /// never touched.
 /// </summary>
 public sealed partial class DataCleaner(string folder, Store store, ExerciseLibrary library, AttemptService attempts,
-    CaseStore cases, VmwareLabs labs, TerminalRegistry terminals, JobLog jobs, UbuntuImage ubuntu, RealTools.RockyImage rocky)
+    CaseStore cases, VmwareLabs labs, TerminalRegistry terminals, JobLog jobs, UbuntuImage ubuntu, RealTools.RockyImage rocky, OpenBench.BenchService bench)
 {
     public const string Phrase = "delete my data";
 
@@ -83,6 +83,15 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
         }
     }
 
+    private IEnumerable<string> BenchFiles
+    {
+        get
+        {
+            var directory = Path.Combine(folder, OpenBench.BenchService.FolderName);
+            return Directory.Exists(directory) ? Directory.EnumerateFiles(directory, "*.json.gz*", SearchOption.AllDirectories) : [];
+        }
+    }
+
     private static long Size(IEnumerable<string> files) => files.Sum(f => new FileInfo(f) is { Exists: true } info ? info.Length : 0);
 
     private static string Count(int n, string one, string? many = null) => $"{n} {(n == 1 ? one : many ?? one + "s")}";
@@ -132,6 +141,8 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
             new("places", Work, "3D places and office", "Saved rooms and reports",
                 "Your progress on every job, the rooms as you left them, saved reports and what people remember. Attempts started in a room are under problem history or investigations.",
                 PlaceTables.Sum(t => store.Measure(t).Bytes), PlaceTables.Sum(t => store.Measure(t).Rows) == 0),
+            new("bench", Work, "Bench", BenchFiles.Any() ? "The rack and saved setups" : "Nothing kept", "What is in the rack, its marks and every saved setup.",
+                Size(BenchFiles), !BenchFiles.Any()),
             Tabled("questions", Work, "Questions", Count(answers, "answer"), "Answers, the review schedule and questions your model wrote.", answers, QuestionTables),
             Tabled("lessons", Work, "Lessons", Count(lessons, "knowledge check"), "Your results on lesson checks, and the place jobs you solved by hand.", lessons, LessonTables),
             Tabled("create", Work, "Problem chats", Count(chats, "chat"), "The chats and attached pictures. Problems you added from them stay.", chats, ChatTables),
@@ -195,6 +206,8 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
                 try { File.Delete(file); }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { failed.Add(Path.GetFileName(file)); }
             }
+
+            if (chosen.Contains("bench")) bench.Forget();
 
             DeleteRows(chosen);
 

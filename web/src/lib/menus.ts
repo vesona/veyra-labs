@@ -97,6 +97,10 @@ export const sections = [
     ],
   },
   {
+    side: 'operations', label: 'Bench', to: '/bench', paths: ['/bench'],
+    items: [{ to: '/bench', label: 'Bench', note: 'Your own rack of simulated machines. No task, no grade' }],
+  },
+  {
     side: 'operations', label: 'Cloud', to: '/operations/cloud', paths: ['/operations/cloud', '/cloud'],
     items: [{ to: '/operations/cloud', label: 'Cloud', note: 'Networks, access rights and storage in AWS' }],
   },

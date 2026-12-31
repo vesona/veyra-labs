@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.SignalR;
 using VeyraLabs.Api.Data;
 using VeyraLabs.Api.Labs;
 using VeyraLabs.Api.Labs.Vmware;
+using VeyraLabs.Api.OpenBench;
 using VeyraLabs.Api.Services;
 
 namespace VeyraLabs.Api;
@@ -89,14 +90,14 @@ public sealed class TerminalRegistry(IHubContext<TerminalHub> hub)
     }
 }
 
-public sealed class TerminalHub(TerminalRegistry terminals, AttemptService attempts, Store store, VmwareLabs labs) : Hub
+public sealed class TerminalHub(TerminalRegistry terminals, AttemptService attempts, Store store, VmwareLabs labs, BenchService bench) : Hub
 {
     private static int Clamp(int value, int low, int high) => Math.Clamp(value, low, high);
 
     /// <summary>Sets what a simulated server calls itself, before its terminal opens. A real one keeps its own name.</summary>
     public void Rename(string attemptId, string name)
     {
-        if (attemptId.StartsWith("lab:", StringComparison.Ordinal) || attemptId.StartsWith("lesson:", StringComparison.Ordinal) || !Regex.IsMatch(name, @"\A[a-z][a-z0-9-]{0,30}\z")) return;
+        if (attemptId.StartsWith("lab:", StringComparison.Ordinal) || attemptId.StartsWith("lesson:", StringComparison.Ordinal) || attemptId.StartsWith("bench:", StringComparison.Ordinal) || !Regex.IsMatch(name, @"\A[a-z][a-z0-9-]{0,30}\z")) return;
         try
         {
             // The practice server keeps the name the tasks call it by.
@@ -109,13 +110,17 @@ public sealed class TerminalHub(TerminalRegistry terminals, AttemptService attem
     {
         try
         {
-            // "lab:<id>" is a free terminal on a VM and "lesson:<id>" one on a lesson's practice machine, both outside any problem.
+            // "lab:<id>" is a free terminal on a VM, "lesson:<id>" one on a lesson's practice machine and "bench:<name>" one on a
+            // machine of the open bench, all outside any problem.
             var vm = attemptId.StartsWith("lab:", StringComparison.Ordinal);
             var lesson = attemptId.StartsWith("lesson:", StringComparison.Ordinal);
-            var free = vm || lesson;
+            var rack = attemptId.StartsWith("bench:", StringComparison.Ordinal);
+            var free = vm || lesson || rack;
             var target = vm ? new SandboxLab(labs, VmApi.Find(store, attemptId[4..]))
-                : lesson ? Learning.LessonMachines.Open(attemptId[7..]) : attempts.Terminal(attemptId);
-            var labId = vm ? attemptId[4..] : lesson ? null : store.FindAttempt(attemptId)?.LabId;
+                : lesson ? Learning.LessonMachines.Open(attemptId[7..])
+                : rack ? bench.Machine(attemptId[6..]) ?? throw new LabException("That machine is not in the rack.", 404)
+                : attempts.Terminal(attemptId);
+            var labId = vm ? attemptId[4..] : lesson || rack ? null : store.FindAttempt(attemptId)?.LabId;
             await terminals.OpenAsync(Context.ConnectionId, target,
                 Clamp(columns, 20, 500), Clamp(rows, 5, 200), Context.ConnectionAborted, labId, free ? "" : attemptId);
             // A mock exam's terminal stops listening when its time is up, so late work cannot count.

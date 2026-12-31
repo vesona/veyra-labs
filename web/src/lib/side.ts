@@ -10,7 +10,7 @@ import { usePrefs } from './prefs'
 export type Side = 'system' | 'operations'
 
 const starts = (path: string, roots: string[]) => roots.some((r) => path === r || path.startsWith(`${r}/`))
-const operations = ['/operations', '/soc', '/noc', '/builder', '/cloud', '/networks', '/security', '/secops', '/case/warehouse']
+const operations = ['/operations', '/soc', '/noc', '/builder', '/cloud', '/networks', '/security', '/secops', '/case/warehouse', '/bench']
 /** Pages of both halves. They belong to whichever one you came from. */
 const shared = ['/settings', '/practice', '/attempts', '/sandbox', '/building']
 /** The rooms that are walked. Coming back leads to their list, not into the room. */

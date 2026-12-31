@@ -109,6 +109,8 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
             Entry(At("investigations"), "Investigations", "Generated cases and their logs. Clear them under Advanced, Your data.", SizeOf(At("investigations")), At("investigations"));
         if (Directory.Exists(At("bundle")))
             Entry(At("bundle"), "Unpacked program files", "Written again whenever the app starts.", SizeOf(At("bundle")), At("bundle"));
+        if (Directory.Exists(At(OpenBench.BenchService.FolderName)))
+            Entry(At(OpenBench.BenchService.FolderName), "Bench", "The rack and saved setups. Clear them under Advanced, Your data.", SizeOf(At(OpenBench.BenchService.FolderName)), At(OpenBench.BenchService.FolderName));
         foreach (var log in new[] { "last-failed-vmware.log", "last-failed-console.log" }.Select(f => At("images", f)).Where(File.Exists))
             items.Add(new(log, Data, "Log of a VM that failed to build", At("images"), SizeOfFile(log), "Only for finding out why. Safe to remove.", [], Removable: true));
     }

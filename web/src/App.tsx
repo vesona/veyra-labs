@@ -64,6 +64,7 @@ const DrillsPage = lazy(() => import('./pages/DrillsPage'))
 const WorkPage = lazy(() => import('./pages/WorkPage'))
 const NocPage = lazy(() => import('./pages/NocPage'))
 const BuilderPage = lazy(() => import('./pages/BuilderPage'))
+const BenchPage = lazy(() => import('./pages/BenchPage'))
 const WinServerPage = lazy(() => import('./winserver/WinServerPage'))
 const CloudPage = lazy(() => import('./cloud/CloudPage'))
 const SecurityPage = lazy(() => import('./security/SecurityPage'))
@@ -192,6 +193,7 @@ export default function App() {
           <Route path="/soc" element={<SocPage />} />
           <Route path="/noc" element={<NocPage />} />
           <Route path="/builder/:job?" element={<BuilderPage />} />
+          <Route path="/bench" element={<BenchPage />} />
           <Route path="/create/:id" element={<CreatePage />} />
           <Route path="/attempts/:id" element={<AttemptPage />} />
           <Route path="/sandbox/:id" element={<SandboxPage />} />

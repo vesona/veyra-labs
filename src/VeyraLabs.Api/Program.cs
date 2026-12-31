@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using VeyraLabs.Api.OpenBench;
 using VeyraLabs.Api;
 using VeyraLabs.Api.Labs;
 using static VeyraLabs.Api.Streaming;
@@ -102,6 +103,8 @@ builder.Services.AddSingleton<LocalModels>();
 builder.Services.AddSingleton<JobLog>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, VmJson.Default));
 builder.Services.AddSingleton<TerminalRegistry>();
+builder.Services.AddSingleton(_ => new BenchService(dataDirectory));
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, BenchJson.Default));
 builder.Services.AddProvisioning(dataDirectory, keyPath);
 builder.Services.AddRealTools(dataDirectory, keyPath);
 builder.Services.AddSingleton(p =>
@@ -240,6 +243,7 @@ api.MapPost("/recording", async (HttpRequest request) =>
 api.MapAttempts();
 api.MapChangeRecords();
 api.MapDesk();
+api.MapBench();
 api.MapLabs(keyPath, dataDirectory);
 api.MapAi();
 api.MapStudio();

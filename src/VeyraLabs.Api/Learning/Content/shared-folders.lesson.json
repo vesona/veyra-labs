@@ -9,6 +9,21 @@
   "after": [
     "users-and-groups"
   ],
+  "machine": {
+    "setup": [
+      "groupadd editors",
+      "useradd -G editors sam",
+      "mkdir -p /srv/team",
+      "echo old > /srv/team/old.txt",
+      "echo plan > /srv/team/plan.txt",
+      "chown sam:sam /srv/team/old.txt",
+      "chown sam:editors /srv/team/plan.txt",
+      "chmod 664 /srv/team/old.txt",
+      "chmod 660 /srv/team/plan.txt",
+      "chown root:editors /srv/team",
+      "chmod 770 /srv/team"
+    ]
+  },
   "parts": [
     {
       "title": "A directory is a list of names",

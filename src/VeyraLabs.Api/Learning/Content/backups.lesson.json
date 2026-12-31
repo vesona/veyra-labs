@@ -9,6 +9,13 @@
   "after": [
     "files-and-folders"
   ],
+  "machine": {
+    "setup": [
+      "mkdir -p /home/student/data /home/student/copy /home/student/out",
+      "printf 'id,total\\n1,40\\n' > /home/student/data/orders.csv",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "What can go wrong",

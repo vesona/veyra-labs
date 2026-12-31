@@ -10,6 +10,8 @@
   "after": [
     "rhcsa-boot-targets"
   ],
+  "machine": {
+  },
   "parts": [
     {
       "title": "Stop at GRUB and edit one boot", "figure": "boot",

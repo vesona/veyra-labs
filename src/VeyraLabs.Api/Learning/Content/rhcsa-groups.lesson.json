@@ -10,6 +10,11 @@
   "after": [
     "rhcsa-users"
   ],
+  "machine": {
+    "setup": [
+      "useradd maria"
+    ]
+  },
   "parts": [
     {
       "title": "Why groups exist",

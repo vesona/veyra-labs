@@ -10,6 +10,14 @@
     "file-permissions",
     "users-and-groups"
   ],
+  "machine": {
+    "setup": [
+      "groupadd inventory",
+      "echo \"API_KEY=example\" > /home/student/secrets.env",
+      "chown root:inventory /home/student/secrets.env",
+      "chmod 640 /home/student/secrets.env"
+    ]
+  },
   "parts": [
     {
       "title": "Only what the job needs",

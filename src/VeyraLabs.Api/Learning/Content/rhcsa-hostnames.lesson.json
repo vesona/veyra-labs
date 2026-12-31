@@ -10,6 +10,12 @@
   "after": [
     "rhcsa-addresses"
   ],
+  "machine": {
+    "setup": [
+      "echo \"192.0.2.50   files1.example.com files1\" >> /etc/hosts"
+    ],
+    "names": {"cloud-init enp0s2": "enp1s0"}
+  },
   "parts": [
     {
       "title": "The machine's own name",

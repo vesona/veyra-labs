@@ -10,6 +10,11 @@
   "after": [
     "rhcsa-documentation"
   ],
+  "machine": {
+    "setup": [
+      "dnf install -y tree"
+    ]
+  },
   "parts": [
     {
       "title": "One tree",

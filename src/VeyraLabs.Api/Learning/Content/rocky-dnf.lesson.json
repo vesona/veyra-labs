@@ -8,6 +8,13 @@
   "minutes": 16,
   "summary": "Find, install, update and remove packages, and undo a change.",
   "after": [],
+  "machine": {
+    "setup": [
+      "dnf install -y createrepo_c",
+      "mkdir -p /var/lib/veyralab/repo",
+      "createrepo_c /var/lib/veyralab/repo"
+    ]
+  },
   "parts": [
     {
       "title": "What a package manager does",

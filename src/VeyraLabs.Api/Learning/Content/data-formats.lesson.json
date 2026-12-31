@@ -10,6 +10,13 @@
     "files-and-folders",
     "text-pipelines"
   ],
+  "machine": {
+    "setup": [
+      "printf '{\\n  \"printers\": [\\n    { \"name\": \"front\", \"online\": true },\\n    { \"name\": \"store\", \"online\": false }\\n  ]\\n}\\n' > /home/student/printers.json",
+      "printf '{\\n  \"name\": \"front\",\\n  \"online\": true,\\n}\\n' > /home/student/bad.json",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "The same three shapes",

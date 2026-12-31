@@ -9,6 +9,12 @@
   "after": [
     "users-and-groups"
   ],
+  "machine": {
+    "setup": [
+      "useradd -m -s /usr/sbin/nologin labuser",
+      "chage -E 0 labuser"
+    ]
+  },
   "parts": [
     {
       "title": "Who is asking the questions",

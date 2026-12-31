@@ -10,6 +10,12 @@
   "after": [
     "rocky-firewalld"
   ],
+  "machine": {
+    "setup": [
+      "dnf install -y httpd",
+      "systemctl start httpd"
+    ]
+  },
   "parts": [
     {
       "title": "How it fails tells you where to look",

@@ -10,6 +10,17 @@
   "after": [
     "rhcsa-sudo"
   ],
+  "machine": {
+    "setup": [
+      "printf '#!/bin/bash\\nwhile true; do sleep 60; done\\n' > /usr/local/bin/ticker.sh",
+      "chmod 755 /usr/local/bin/ticker.sh",
+      "mkdir -p /usr/local/lib/systemd/system",
+      "printf '[Unit]\\nDescription=Ticker demo service\\n\\n[Service]\\nExecStart=/usr/local/bin/ticker.sh\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /usr/local/lib/systemd/system/ticker.service",
+      "printf '[Unit]\\nDescription=Greeter\\n\\n[Service]\\nExecStart=/usr/bin/sleep infinity\\nUser=student\\n\\n[Install]\\nWantedBy=multi-user.target\\n' > /etc/systemd/system/greeter.service",
+      "systemctl daemon-reload",
+      "systemctl enable --now ticker"
+    ]
+  },
   "parts": [
     {
       "title": "Units and states",

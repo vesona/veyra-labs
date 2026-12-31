@@ -14,6 +14,12 @@ Look at `ports.lesson.json` for a finished one.
   `demo` names a model to try (`web/src/components/Demos.tsx`) and `figure` a drawing (`web/src/components/Figures.tsx`, which
   says how to add one). Draw only what a picture explains better than the text, with the names and numbers the lesson uses.
   `where`, such as `"In vim"`, marks keys typed inside a program instead of at the prompt.
+- `machine`: what the practice server beside the lesson needs before it is opened. `setup` are commands run as root, and
+  `operations` are steps like a problem's. `names` maps what the lesson calls something to its name on that server
+  (`"/dev/vdd": "/dev/vdb"`), and `root: true` says that the lesson works in a root shell. Leave it out when the plain
+  server is enough: a file shown with `cat` is placed there by itself. A lesson gets a server when at least half of its
+  commands answer there as written, or when it has a `machine`. Only commands that do get a **Try it** button
+  (`Learning/LessonMachines.cs`). Windows lessons have none.
 - `checks`: `prompt`, `answer`, three `wrong`, and `why`.
 - `practice`: ids of problems or projects. `investigations`: investigation ids. At least one of the two, or `jobs`.
 - `jobs`: ids of cloud, network and security jobs in `PlaceJobs.cs`, such as `cloud-network`. They count as something to practice.

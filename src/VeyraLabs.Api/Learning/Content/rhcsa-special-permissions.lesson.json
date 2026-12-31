@@ -10,6 +10,14 @@
   "after": [
     "rhcsa-default-permissions"
   ],
+  "machine": {
+    "setup": [
+      "groupadd garden",
+      "useradd -G garden ana",
+      "useradd -G garden ben"
+    ],
+    "root": true
+  },
   "parts": [
     {
       "title": "setuid: run as the owner",

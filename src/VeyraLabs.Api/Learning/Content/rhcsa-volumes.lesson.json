@@ -10,6 +10,9 @@
   "after": [
     "rhcsa-partitions"
   ],
+  "machine": {
+    "names": {"/dev/vdd": "/dev/vdb"}
+  },
   "parts": [
     {
       "title": "Three layers", "figure": "volumes",

@@ -9,6 +9,14 @@
   "after": [
     "files-and-folders"
   ],
+  "machine": {
+    "setup": [
+      "printf '1\\n2\\n3\\n4\\n5\\n6\\n' > /home/student/app.log",
+      "printf 'port=80\\nname=demo\\n' > /home/student/settings.bak",
+      "printf 'port=8080\\nname=demo\\n' > /home/student/settings.conf",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "Find the line",

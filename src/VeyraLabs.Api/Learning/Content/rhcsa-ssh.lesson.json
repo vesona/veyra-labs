@@ -10,6 +10,15 @@
   "after": [
     "rhcsa-services"
   ],
+  "machine": {
+    "setup": [
+      "echo \"Weekly report\" > /home/student/report.txt",
+      "mkdir /home/student/docs",
+      "echo one > /home/student/docs/a.txt",
+      "echo two > /home/student/docs/b.txt",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "A shell on another machine",

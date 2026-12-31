@@ -10,6 +10,11 @@
   "after": [
     "rhcsa-links"
   ],
+  "machine": {
+    "setup": [
+      "dnf install -y tree"
+    ]
+  },
   "parts": [
     {
       "title": "Two different jobs",

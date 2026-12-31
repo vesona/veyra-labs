@@ -10,6 +10,13 @@
     "changing-files",
     "redirection"
   ],
+  "machine": {
+    "setup": [
+      "printf 'port=80\\nworkers=2\\n' > /home/student/web.conf",
+      "printf '[user]\\n\tname = Student\\n\temail = student@example.com\\n' > /home/student/.gitconfig",
+      "chown -R student:student /home/student"
+    ]
+  },
   "parts": [
     {
       "title": "Recording a change",

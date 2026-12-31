@@ -10,6 +10,12 @@
   "after": [
     "rocky-selinux"
   ],
+  "machine": {
+    "setup": [
+      "dnf install -y httpd",
+      "systemctl enable --now httpd"
+    ]
+  },
   "parts": [
     {
       "title": "Ports have types too",

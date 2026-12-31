@@ -10,6 +10,12 @@
   "after": [
     "rocky-dnf"
   ],
+  "machine": {
+    "setup": [
+      "dnf install -y httpd",
+      "cd /home/student && dnf download tree"
+    ]
+  },
   "parts": [
     {
       "title": "A package and its record",

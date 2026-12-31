@@ -11,6 +11,12 @@
     "rhcsa-permissions",
     "rhcsa-processes"
   ],
+  "machine": {
+    "setup": [
+      "dnf install -y httpd",
+      "systemctl enable --now httpd"
+    ]
+  },
   "parts": [
     {
       "title": "What SELinux is for",

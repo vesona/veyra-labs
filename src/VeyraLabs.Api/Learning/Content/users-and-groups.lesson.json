@@ -9,6 +9,16 @@
   "after": [
     "file-permissions"
   ],
+  "machine": {
+    "setup": [
+      "useradd omar",
+      "useradd sam",
+      "groupadd -g 1100 designers",
+      "usermod -aG designers omar",
+      "usermod -aG designers sam",
+      "useradd nadia"
+    ]
+  },
   "parts": [
     {
       "title": "What the system really checks",

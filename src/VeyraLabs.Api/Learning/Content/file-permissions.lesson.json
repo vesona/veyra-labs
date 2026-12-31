@@ -9,6 +9,17 @@
   "after": [
     "changing-files"
   ],
+  "machine": {
+    "setup": [
+      "useradd maria",
+      "useradd guest",
+      "groupadd editors",
+      "mkdir -p /srv/demo",
+      "echo \"Notes for the editors\" > /srv/demo/notes.txt",
+      "chown maria:editors /srv/demo/notes.txt",
+      "chmod 640 /srv/demo/notes.txt"
+    ]
+  },
   "parts": [
     {
       "title": "Three questions, asked three times",

@@ -10,6 +10,12 @@
   "after": [
     "rhcsa-groups"
   ],
+  "machine": {
+    "setup": [
+      "useradd omar",
+      "useradd -r -s /sbin/nologin backupbot"
+    ]
+  },
   "parts": [
     {
       "title": "Getting a shell",

@@ -33,7 +33,7 @@ export function items() {
 
   const questions = join(api, 'Questions')
   for (const name of readdirSync(questions).filter(f => f.endsWith('.txt'))) {
-    const os = name.startsWith('windows') ? 'windows' : name === 'rocky.txt' ? 'rocky' : 'linux'
+    const os = name.startsWith('windows') ? 'windows' : /^(rocky|rhcsa)/.test(name) ? 'rocky' : 'linux'
     for (const block of text(join(questions, name)).split(/^(?== )/m).slice(1)) {
       // A question ends at its explanation; a topic heading or note after it belongs to the next one.
       const lines = block.split('\n')

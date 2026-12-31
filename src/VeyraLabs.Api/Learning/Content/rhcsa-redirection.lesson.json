@@ -182,67 +182,49 @@
       "id": "append",
       "prompt": "A task says to add the line `maxusers=5` to a settings file and keep what is there. Which command is safe?",
       "answer": "`echo maxusers=5 >> app.conf`",
-      "wrong": [
-        "`echo maxusers=5 > app.conf`",
-        "`echo maxusers=5 | app.conf`",
-        "`echo maxusers=5 < app.conf`"
-      ],
-      "why": "`>>` appends. A single `>` would leave the file with that one line."
+      "wrong": ["`echo maxusers=5 > app.conf`", "`echo maxusers=5 | app.conf`", "`echo maxusers=5 < app.conf`"],
+      "why": "`>>` appends. A single `>` would leave the file with that one line.",
+      "hint": "Compare what one arrow and two arrows do to a file that already has text. Part 2."
     },
     {
       "id": "errors",
       "prompt": "You run `find / -name hosts > found.txt` and `Permission denied` lines still fill the screen. Why?",
       "answer": "`>` moves standard output, and errors use channel 2",
-      "wrong": [
-        "`>` writes to the file after the screen has had a copy",
-        "`find` refuses to let its messages go into a file",
-        "The file `found.txt` became full after a few lines"
-      ],
-      "why": "Add `2>/dev/null` or `2> errors.txt` to deal with the errors."
+      "wrong": ["`>` writes to the file after the screen has had a copy", "`find` refuses to let its messages go into a file", "The file `found.txt` became full after a few lines"],
+      "why": "Add `2>/dev/null` or `2> errors.txt` to deal with the errors.",
+      "hint": "There are two outputs. Which of them does `>` move? Part 1 and part 2."
     },
     {
       "id": "order",
       "prompt": "A script's output and errors must both end up in `run.log`. Which line does it?",
       "answer": "`./job.sh > run.log 2>&1`",
-      "wrong": [
-        "`./job.sh 2>&1 > run.log`",
-        "`./job.sh 2> run.log > 1`",
-        "`./job.sh > run.log > 2`"
-      ],
-      "why": "First point output at the file, then point errors where output goes."
+      "wrong": ["`./job.sh 2>&1 > run.log`", "`./job.sh 2> run.log > 1`", "`./job.sh > run.log > 2`"],
+      "why": "First point output at the file, then point errors where output goes.",
+      "hint": "The shell reads redirections from left to right. Part 3."
     },
     {
       "id": "teeq",
       "prompt": "`sudo echo 10.0.0.9 db >> /etc/hosts` answers `Permission denied`. What works?",
       "answer": "`echo 10.0.0.9 db | sudo tee -a /etc/hosts`",
-      "wrong": [
-        "`sudo echo 10.0.0.9 db | tee -a /etc/hosts`",
-        "`echo 10.0.0.9 db | sudo tee /etc/hosts`",
-        "`sudo echo 10.0.0.9 db 2>&1 >> /etc/hosts`"
-      ],
-      "why": "`tee` must be the part that runs as root, and `-a` keeps the existing lines."
+      "wrong": ["`sudo echo 10.0.0.9 db | tee -a /etc/hosts`", "`echo 10.0.0.9 db | sudo tee /etc/hosts`", "`sudo echo 10.0.0.9 db 2>&1 >> /etc/hosts`"],
+      "why": "`tee` must be the part that runs as root, and `-a` keeps the existing lines.",
+      "hint": "Which program opens the file, and as which user? Part 7."
     },
     {
       "id": "uniq",
       "prompt": "`cut -d: -f7 users.txt | uniq -c` shows the same shell on several lines. What is missing?",
       "answer": "A `sort` before `uniq`",
-      "wrong": [
-        "A `sort` after `uniq`",
-        "A `-d` option on `wc`",
-        "A second `cut` command"
-      ],
-      "why": "`uniq` compares neighboring lines, so equal lines must be next to each other."
+      "wrong": ["A `sort` after `uniq`", "A `-d` option on `wc`", "A second `cut` command"],
+      "why": "`uniq` compares neighboring lines, so equal lines must be next to each other.",
+      "hint": "Which lines does `uniq` compare with each other? Part 5."
     },
     {
       "id": "heredoc",
       "prompt": "After typing `cat > list.txt <<END` the prompt is `>`. How do you finish the file?",
       "answer": "Type `END` alone on a new line",
-      "wrong": [
-        "Press Enter twice in a row",
-        "Type `:wq` and then press Enter",
-        "Press `Ctrl+C` to save the lines"
-      ],
-      "why": "The word after `<<` marks the end. `Ctrl+C` would abort."
+      "wrong": ["Press Enter twice in a row", "Type `:wq` and then press Enter", "Press `Ctrl+C` to save the lines"],
+      "why": "The word after `<<` marks the end. `Ctrl+C` would abort.",
+      "hint": "The shell is waiting for one particular line. Part 4."
     }
   ],
   "practice": ["rhcsa-tools-redirect", "rhcsa-tools-find-files"]

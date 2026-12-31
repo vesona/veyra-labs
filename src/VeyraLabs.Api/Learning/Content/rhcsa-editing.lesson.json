@@ -163,67 +163,49 @@
       "id": "stuck",
       "prompt": "You opened a file in `vim`, typed some keys by mistake and want to leave with the file unchanged. What do you type?",
       "answer": "Esc, then `:q!` and Enter",
-      "wrong": [
-        "Esc, then `:wq` and Enter",
-        "`Ctrl+X`, then `n` and Enter",
-        "Esc, then `:q` and Enter"
-      ],
-      "why": "`:q!` drops changes. `:wq` would save the mistake, and `:q` refuses while changes exist."
+      "wrong": ["Esc, then `:wq` and Enter", "`Ctrl+X`, then `n` and Enter", "Esc, then `:q` and Enter"],
+      "why": "`:q!` drops changes. `:wq` would save the mistake, and `:q` refuses while changes exist.",
+      "hint": "You want to get out and keep nothing. Part 4."
     },
     {
       "id": "modes",
       "prompt": "In `vim` you type `port=80` right after opening the file, and odd things happen. Why?",
       "answer": "You were in normal mode, where letters are commands",
-      "wrong": [
-        "The file was opened as read only, so keys are ignored",
-        "vim needs `:set edit` before it takes any text",
-        "The `=` sign starts a search that moves the cursor"
-      ],
-      "why": "Press `i` first. If damage was done, press Esc and `u`, or leave with `:q!`."
+      "wrong": ["The file was opened as read only, so keys are ignored", "vim needs `:set edit` before it takes any text", "The `=` sign starts a search that moves the cursor"],
+      "why": "Press `i` first. If damage was done, press Esc and `u`, or leave with `:q!`.",
+      "hint": "What does vim do with letters when it opens? Part 3."
     },
     {
       "id": "replace",
-      "prompt": "A file has `test` in many lines and each must become `prod`. Which does it in `vim`?",
+      "prompt": "Many lines of a file contain `test`, some more than once. Which command in `vim` changes every one to `prod`?",
       "answer": "`:%s/test/prod/g`",
-      "wrong": [
-        "`:s/test/prod/once`",
-        "`/test/prod/globally`",
-        "`:%replace test prod`"
-      ],
-      "why": "`%` means the whole file and `g` every match on a line. `:s` alone changes the first match on one line."
+      "wrong": ["`:s/test/prod/g`", "`:%s/test/prod`", "`/test/prod/g`"],
+      "why": "`%` means every line and `g` every match on a line. Without `%` only the current line changes, and without `g` only the first match of each line.",
+      "hint": "Two things to cover: every line, and every place on a line. Part 5."
     },
     {
       "id": "denied",
       "prompt": "`vim /etc/chrony.conf` shows `[readonly]` at the bottom. What is the right next step?",
       "answer": "Quit with `:q` and open the file again with `sudo`",
-      "wrong": [
-        "Save with `:w!` to push the change through",
-        "Copy the file to `/tmp`, edit it there and stop",
-        "Run `chmod 777` on the file and edit it again"
-      ],
-      "why": "The file belongs to root. Loosening permissions on system files creates a new problem."
+      "wrong": ["Save with `:w!` to push the change through", "Copy the file to `/tmp`, edit it there and stop", "Type `:set noreadonly`, then save with `:w`"],
+      "why": "The file belongs to root. Loosening permissions on system files creates a new problem.",
+      "hint": "Who owns files under `/etc`? Part 6."
     },
     {
       "id": "follow",
       "prompt": "You want to watch new lines appear in a log while you test a service. Which command?",
       "answer": "`tail -f`",
-      "wrong": [
-        "`head -f`",
-        "`cat -n`",
-        "`less -n 1`"
-      ],
-      "why": "`tail -f` stays open and prints lines as they are added. `Ctrl+C` stops it."
+      "wrong": ["`head -f`", "`cat -n`", "`tail -n 20`"],
+      "why": "`tail -f` stays open and prints lines as they are added. `Ctrl+C` stops it.",
+      "hint": "Part 2 names the commands that show the start or the end of a file."
     },
     {
       "id": "apply",
       "prompt": "You saved a new port number in a service's file, but the service still answers on the old one. What is the usual reason?",
       "answer": "It has not been restarted or reloaded since the edit",
-      "wrong": [
-        "The editor keeps changes in memory until you sign out",
-        "Files in `/etc` take effect after about an hour",
-        "The old number stays until the file is renamed"
-      ],
-      "why": "Programs normally read their settings at start. Apply, then verify."
+      "wrong": ["The editor keeps changes in memory until you sign out", "Files in `/etc` take effect after about an hour", "The old number stays until the file is renamed"],
+      "why": "Programs normally read their settings at start. Apply, then verify.",
+      "hint": "When does a program read its settings file? Part 6."
     }
   ],
   "practice": ["rhcsa-tools-docs"]

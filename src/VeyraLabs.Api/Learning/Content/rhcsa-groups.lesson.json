@@ -92,45 +92,33 @@
       "id": "append",
       "prompt": "Dana is in `wheel`. After `usermod -G qa dana`, she can no longer use sudo. What went wrong?",
       "answer": "Without -a, the list of extra groups was replaced",
-      "wrong": [
-        "The qa group has a rule that blocks sudo for members",
-        "Changing groups locks the password until a reboot",
-        "Sudo works only with the primary group of a user"
-      ],
-      "why": "`-G` sets the list. `-aG` adds to it. Put `wheel` back with `usermod -aG wheel dana`."
+      "wrong": ["The qa group has a rule that blocks sudo for members", "Changing groups locks the password until a reboot", "Sudo works only with the primary group of a user"],
+      "why": "`-G` sets the list. `-aG` adds to it. Put `wheel` back with `usermod -aG wheel dana`.",
+      "hint": "What does `-G` do to the list that is already there? Part 3."
     },
     {
       "id": "session",
       "prompt": "You added a logged-in user to a group, yet they still get \"Permission denied\" on the group's files. What should they do first?",
       "answer": "Log out and log in again",
-      "wrong": [
-        "Run usermod -aG for them again",
-        "Delete the group and remake it",
-        "Change the file to mode 777"
-      ],
-      "why": "A session keeps the groups it had at login."
+      "wrong": ["Run usermod -aG for them again", "Delete the group and remake it", "Change the file to mode 777"],
+      "why": "A session keeps the groups it had at login.",
+      "hint": "When does a session learn which groups it has? Part 4."
     },
     {
       "id": "delgroup",
       "prompt": "`groupdel web` answers that it cannot remove the primary group of a user. What is needed before it can be deleted?",
       "answer": "Give that user a different primary group",
-      "wrong": [
-        "Empty the member list for it in /etc/group",
-        "Remove the files that the group still owns",
-        "Lock that user's password before trying"
-      ],
-      "why": "A user's primary group must exist. Use `usermod -g` or remove the user."
+      "wrong": ["Empty the member list for it in /etc/group", "Remove the files that the group still owns", "Lock that user's password before trying"],
+      "why": "A user's primary group must exist. Use `usermod -g` or remove the user.",
+      "hint": "Every user has one group that must exist. Part 2 and part 4."
     },
     {
       "id": "primary",
       "prompt": "Raj's new files should belong to the existing group `lab` by default. Which command sets that up?",
-      "answer": "usermod -g lab raj",
-      "wrong": [
-        "usermod -aG lab raj",
-        "groupmod -n lab raj",
-        "gpasswd -d raj lab"
-      ],
-      "why": "New files take the primary group, which small `-g` sets."
+      "answer": "`usermod -g lab raj`",
+      "wrong": ["`usermod -aG lab raj`", "`groupmod -n lab raj`", "`gpasswd -d raj lab`"],
+      "why": "New files take the primary group, which small `-g` sets.",
+      "hint": "Primary and extra groups are set with different letters. Part 4."
     }
   ],
   "practice": ["rhcsa-users-project-team"]

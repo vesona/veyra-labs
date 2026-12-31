@@ -144,67 +144,49 @@
       "id": "list",
       "prompt": "You were given `backup.tar.gz` and want to see what is in it without writing files. Which command?",
       "answer": "`tar -tzf backup.tar.gz`",
-      "wrong": [
-        "`tar -xzf backup.tar.gz`",
-        "`tar -czf backup.tar.gz`",
-        "`gzip -d backup.tar.gz`"
-      ],
-      "why": "`t` lists. `x` extracts into the current folder, `gzip -d` removes the compression, and `c` makes a new archive. Given files to pack, `c` would replace your backup."
+      "wrong": ["`tar -xzf backup.tar.gz`", "`tar -czf backup.tar.gz`", "`gzip -d backup.tar.gz`"],
+      "why": "`t` lists. `x` extracts into the current folder, `gzip -d` removes the compression, and `c` makes a new archive. Given files to pack, `c` would replace your backup.",
+      "hint": "Part 2 names the three actions of `tar`."
     },
     {
       "id": "bzip",
       "prompt": "A task asks for a bzip2 compressed archive of `/etc` named `/root/etc.tar.bz2`. Which command fits?",
       "answer": "`sudo tar -cjf /root/etc.tar.bz2 /etc`",
-      "wrong": [
-        "`sudo tar -czf /root/etc.tar.bz2 /etc`",
-        "`sudo tar -cJf /root/etc.tar.bz2 /etc`",
-        "`sudo bzip2 /etc > /root/etc.tar.bz2`"
-      ],
-      "why": "`j` is bzip2. `z` is gzip and `J` is xz, whatever the name says. `bzip2` alone does not pack folders."
+      "wrong": ["`sudo tar -czf /root/etc.tar.bz2 /etc`", "`sudo tar -cJf /root/etc.tar.bz2 /etc`", "`sudo bzip2 /etc > /root/etc.tar.bz2`"],
+      "why": "`j` is bzip2. `z` is gzip and `J` is xz, whatever the name says. `bzip2` alone does not pack folders.",
+      "hint": "Each compression has its own letter. Part 2."
     },
     {
       "id": "forder",
       "prompt": "`tar -cfz site.tar.gz site` does not do what was meant. Why?",
       "answer": "`f` takes what follows it as the name, so the archive is `z`",
-      "wrong": [
-        "`z` has to be typed before `c`, otherwise the archive is created but stays empty",
-        "A folder cannot be archived and compressed by `tar` in one and the same step",
-        "The archive name has to be written after the folder, as the last word of the line"
-      ],
-      "why": "Everything right after `f` is read as the archive name. Write `-czf`."
+      "wrong": ["`z` has to be typed before `c`, otherwise the archive is created but stays empty", "A folder cannot be archived and compressed by `tar` in one and the same step", "The archive name has to be written after the folder, as the last word of the line"],
+      "why": "Everything right after `f` is read as the archive name. Write `-czf`.",
+      "hint": "Which letter must the file name follow? Part 2."
     },
     {
       "id": "where",
       "prompt": "You need the content of an archive to land in `/srv/restore`. What do you add to `tar -xf data.tar`?",
       "answer": "`-C /srv/restore`",
-      "wrong": [
-        "`-f /srv/restore`",
-        "`-t /srv/restore`",
-        "`-c /srv/restore`"
-      ],
-      "why": "`-C` changes into that folder before extracting. It has to exist."
+      "wrong": ["`-f /srv/restore`", "`-t /srv/restore`", "`-c /srv/restore`"],
+      "why": "`-C` changes into that folder before extracting. It has to exist.",
+      "hint": "Part 3 says where extracted files land."
     },
     {
       "id": "slash",
       "prompt": "`tar` prints `Removing leading '/' from member names`. What should you make of it?",
       "answer": "Paths are stored relative, which is normal",
-      "wrong": [
-        "The archive failed and has to be made again",
-        "The files were moved out of their old folders",
-        "The top folder was left out of the archive"
-      ],
-      "why": "The files land under the folder you extract in, not over the originals."
+      "wrong": ["The archive failed and has to be made again", "The files were moved out of their old folders", "The top folder was left out of the archive"],
+      "why": "The files land under the folder you extract in, not over the originals.",
+      "hint": "Is this a warning or an error, and what was changed? Part 4."
     },
     {
       "id": "keep",
       "prompt": "You want to compress `app.log` and keep the original as well. Which does that?",
       "answer": "`gzip -k app.log`",
-      "wrong": [
-        "`gzip app.log`",
-        "`gunzip app.log`",
-        "`gzip -d app.log`"
-      ],
-      "why": "`-k` keeps the input file. Plain `gzip` replaces it."
+      "wrong": ["`gzip app.log`", "`gunzip app.log`", "`gzip -d app.log`"],
+      "why": "`-k` keeps the input file. Plain `gzip` replaces it.",
+      "hint": "Part 5 shows what `gzip` does to the file it is given."
     }
   ],
   "practice": ["rhcsa-tools-first-archive", "rhcsa-tools-archives"]

@@ -107,56 +107,41 @@
       "id": "aging-old",
       "prompt": "`PASS_MAX_DAYS` was set to 30 in `/etc/login.defs`, but `chage -l` still shows 99999 for an existing user. What do you do?",
       "answer": "Run chage -M 30 on that user",
-      "wrong": [
-        "Reboot so that the file is read",
-        "Run useradd -D to load it",
-        "Delete and remake the user"
-      ],
-      "why": "The file supplies values when an account is created. `chage` changes an account that exists."
+      "wrong": ["Reboot so that the file is read", "Run useradd -D to load it", "Delete and remake the user"],
+      "why": "The file supplies values when an account is created. `chage` changes an account that exists.",
+      "hint": "When is `/etc/login.defs` read? Part 5."
     },
     {
       "id": "force",
       "prompt": "A new starter must pick their own password the first time they log in. You have set a temporary one. Which command forces that?",
-      "answer": "chage -d 0 NAME",
-      "wrong": [
-        "chage -E 0 NAME",
-        "chage -W 0 NAME",
-        "passwd -l NAME"
-      ],
-      "why": "Setting the last change date to 0 makes the system ask for a new password. `-E` ends the account instead."
+      "answer": "`chage -d 0 <name>`",
+      "wrong": ["`chage -E 0 <name>`", "`chage -W 0 <name>`", "`passwd -l <name>`"],
+      "why": "Setting the last change date to 0 makes the system ask for a new password. `-E` ends the account instead.",
+      "hint": "`chage` can set the date of the last password change. Part 4."
     },
     {
       "id": "leftover",
       "prompt": "You removed a user with `userdel`. A later new user can read the old user's files. Why?",
       "answer": "The home folder stayed and the UID was reused",
-      "wrong": [
-        "The account was only locked, so it still works",
-        "The new user was copied from the old password line",
-        "Files of deleted users become readable by the public"
-      ],
-      "why": "Ownership is stored as a number. Use `userdel -r`, or deal with the files yourself."
+      "wrong": ["The account was only locked, so it still works", "The new user was copied from the old password line", "Files of deleted users become readable by the public"],
+      "why": "Ownership is stored as a number. Use `userdel -r`, or deal with the files yourself.",
+      "hint": "What does `userdel` leave behind without extra options? Part 3."
     },
     {
       "id": "lockssh",
       "prompt": "An account must be unusable right away, including logins with an SSH key. Which change does that?",
-      "answer": "usermod -L -e 1 NAME",
-      "wrong": [
-        "passwd -S --keep-tokens NAME",
-        "usermod -L NAME",
-        "chage -W 0 NAME"
-      ],
-      "why": "`-L` locks only the password. Expiring the account as well stops key logins."
+      "answer": "`usermod -L -e 1 <name>`",
+      "wrong": ["`passwd -l <name>`", "`usermod -L <name>`", "`chage -W 0 <name>`"],
+      "why": "`-L` locks only the password. Expiring the account as well stops key logins.",
+      "hint": "An SSH key does not use the password. Part 3 and part 4."
     },
     {
       "id": "newlogin",
       "prompt": "Right after `useradd kim`, Kim cannot log in with any password. What is the most likely reason?",
       "answer": "No password has been set yet",
-      "wrong": [
-        "The home folder has not been filled yet",
-        "Her UID is too high for a login prompt",
-        "The shell is set to /bin/bash for her"
-      ],
-      "why": "A new account has `!` in `/etc/shadow`. Set a password with `passwd kim`."
+      "wrong": ["The home folder has not been filled yet", "Her UID is too high for a login prompt", "The shell is set to /bin/bash for her"],
+      "why": "A new account has `!` in `/etc/shadow`. Set a password with `passwd kim`.",
+      "hint": "What does `useradd` set up, and what does it leave out? Part 2 and part 3."
     }
   ],
   "practice": ["rhcsa-users-new-colleague", "rhcsa-users-password-aging", "rhcsa-users-leavers", "rhcsa-users-defaults", "rhcsa-docs-password-policy", "rhcsa-users-contractor"]

@@ -186,67 +186,49 @@
       "id": "into",
       "prompt": "`cp -r site backup` is run when a folder `backup` already exists. Where do the files of `site` go?",
       "answer": "Into `backup/site`",
-      "wrong": [
-        "Straight into `backup`",
-        "Into `site/backup`",
-        "They replace `backup`"
-      ],
-      "why": "An existing target folder receives the copy inside it."
+      "wrong": ["Straight into `backup`", "Into `site/backup`", "They replace `backup`"],
+      "why": "An existing target folder receives the copy inside it.",
+      "hint": "Does `backup` exist before the command runs? Part 3 shows both cases."
     },
     {
       "id": "parents",
       "prompt": "You need `/srv/demo/2026/q1`, and none of `demo`, `2026` or `q1` exists. What makes it in one step?",
       "answer": "`mkdir -p /srv/demo/2026/q1`",
-      "wrong": [
-        "`mkdir -r /srv/demo/2026/q1`",
-        "`touch -p /srv/demo/2026/q1`",
-        "`mkdir /srv/demo/2026/q1 -a`"
-      ],
-      "why": "`-p` creates missing parents. You would also need `sudo` under `/srv`."
+      "wrong": ["`mkdir -r /srv/demo/2026/q1`", "`touch -p /srv/demo/2026/q1`", "`mkdir /srv/demo/2026/q1 -a`"],
+      "why": "`-p` creates missing parents. You would also need `sudo` under `/srv`.",
+      "hint": "Part 2 shows what happens when a parent is missing."
     },
     {
       "id": "label",
       "prompt": "A file made in `/tmp` was moved with `mv` into a web server's folder. The server is refused access although permissions look right. What is a likely reason?",
       "answer": "The file still carries the SELinux label that it got in `/tmp`",
-      "wrong": [
-        "`mv` removed the file's read permission on the way",
-        "Files from `/tmp` are deleted when a server reads them",
-        "`mv` made the file belong to the root account"
-      ],
-      "why": "`mv` keeps the label. `restorecon` sets the right one for the new place."
+      "wrong": ["`mv` removed the file's read permission on the way", "Files from `/tmp` are deleted when a server reads them", "`mv` made the file belong to the root account"],
+      "why": "`mv` keeps the label. `restorecon` sets the right one for the new place.",
+      "hint": "Permissions are not the only thing a file carries. Part 4."
     },
     {
       "id": "glob",
       "prompt": "A folder holds `log1`, `log2`, `log10` and `Log3`. Which names does `ls log?` show?",
       "answer": "`log1` and `log2`",
-      "wrong": [
-        "`log1`, `log2` and `log10`",
-        "`log1`, `log2` and `Log3`",
-        "All four names"
-      ],
-      "why": "`?` is exactly one character, and capitals must match."
+      "wrong": ["`log1`, `log2` and `log10`", "`log1`, `log2` and `Log3`", "All four names"],
+      "why": "`?` is exactly one character, and capitals must match.",
+      "hint": "Read the pattern one sign at a time. Part 5."
     },
     {
       "id": "safe",
       "prompt": "You are about to run `rm -r ~/work/old*` and want to know what it will hit. What should you do first?",
       "answer": "Run `ls -d ~/work/old*` with the same pattern",
-      "wrong": [
-        "Run `rm -f ~/work/old*` to try it without risk",
-        "Run `rmdir ~/work/old*` to preview the list",
-        "Run `touch ~/work/old*` to mark the matches"
-      ],
-      "why": "The shell expands the pattern the same way for `ls`, so you see the targets. `-d` lists folders themselves."
+      "wrong": ["Run `rm -f ~/work/old*` to try it without risk", "Run `rmdir ~/work/old*` to preview the list", "Run `touch ~/work/old*` to mark the matches"],
+      "why": "The shell expands the pattern the same way for `ls`, so you see the targets. `-d` lists folders themselves.",
+      "hint": "The shell turns the pattern into names before any command runs. Part 5."
     },
     {
       "id": "findq",
       "prompt": "Why write `find /etc -name \"*.conf\"` with quotes?",
-      "answer": "So `find` gets the pattern, not names the shell expanded",
-      "wrong": [
-        "So that `find` treats upper and lower case letters in the name as equal",
-        "So that the search stays in `/etc` itself and skips the folders below it",
-        "So that error messages about folders you may not read are not printed out"
-      ],
-      "why": "Unquoted, the shell may replace `*.conf` with files from the current folder before `find` starts."
+      "answer": "So `find` gets the pattern, not the shell",
+      "wrong": ["So `find` ignores upper and lower case", "So the search stays out of subfolders", "So `Permission denied` messages are hidden"],
+      "why": "Unquoted, the shell may replace `*.conf` with files from the current folder before `find` starts.",
+      "hint": "Who reads a `*` first, the shell or `find`? Part 5."
     }
   ],
   "practice": ["rhcsa-tools-docs", "rhcsa-tools-first-find"]

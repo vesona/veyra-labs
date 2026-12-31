@@ -105,56 +105,41 @@
       "id": "visudo",
       "prompt": "You need to add a sudo rule for a team. Which way of editing protects you from locking yourself out?",
       "answer": "visudo -f /etc/sudoers.d/team",
-      "wrong": [
-        "vi /etc/sudoers.d/team",
-        "echo 'rule' >> /etc/sudoers.d/team",
-        "nano /etc/sudoers.team"
-      ],
-      "why": "`visudo` checks the syntax and warns you before a broken file is saved."
+      "wrong": ["vi /etc/sudoers.d/team", "echo 'rule' >> /etc/sudoers.d/team", "nano /etc/sudoers.team"],
+      "why": "`visudo` checks the syntax and warns you before a broken file is saved.",
+      "hint": "One editor checks the rules before it saves them. Part 3."
     },
     {
       "id": "dot",
       "prompt": "The rule in `/etc/sudoers.d/ops.rules` passes `visudo -cf` but has no effect. What is the reason?",
       "answer": "sudo skips file names that contain a dot",
-      "wrong": [
-        "The file must be owned by the ops group",
-        "The rule applies only after a reboot",
-        "Files there must begin with a number"
-      ],
-      "why": "The include of that folder ignores names with a dot or a trailing `~`."
+      "wrong": ["The file must be owned by the ops group", "The rule applies only after a reboot", "Files there must begin with a number"],
+      "why": "The include of that folder ignores names with a dot or a trailing `~`.",
+      "hint": "Part 3 says which file names in that folder are read."
     },
     {
       "id": "whose",
       "prompt": "A user in `wheel` types `sudo dnf update` and is asked for a password. Which one?",
       "answer": "Their own",
-      "wrong": [
-        "The one of root",
-        "The one for wheel",
-        "A separate sudo one"
-      ],
-      "why": "sudo checks that it is really you, then applies the rules."
+      "wrong": ["The one of root", "The one for wheel", "A separate sudo one"],
+      "why": "sudo checks that it is really you, then applies the rules.",
+      "hint": "Whose identity does `sudo` check? Part 1."
     },
     {
       "id": "narrow",
       "prompt": "The help desk must restart one service as root and nothing else. Which choice fits?",
       "answer": "A sudoers.d rule naming that exact systemctl command",
-      "wrong": [
-        "Membership of wheel, with a written note about what to run",
-        "The root password, shared with the whole help desk on paper",
-        "A rule allowing /usr/bin/vim so they can edit the unit file"
-      ],
-      "why": "Name the command with its arguments. The other choices give far more than the job."
+      "wrong": ["Membership of wheel, with a written note about what to run", "The root password, shared with the whole help desk on paper", "A rule allowing /usr/bin/vim so they can edit the unit file"],
+      "why": "Name the command with its arguments. The other choices give far more than the job.",
+      "hint": "Give as little as does the job. Part 3."
     },
     {
       "id": "relog",
       "prompt": "You ran `usermod -aG wheel tess`. In her open terminal `sudo -i` is still refused. What is the next step?",
       "answer": "Have her log out and back in",
-      "wrong": [
-        "Run visudo and add wheel again",
-        "Restart the sshd service once",
-        "Set a new password for root"
-      ],
-      "why": "Her session still has the old list of groups."
+      "wrong": ["Run visudo and add wheel again", "Restart the sshd service once", "Set a new password for root"],
+      "why": "Her session still has the old list of groups.",
+      "hint": "When does a session learn which groups it has? Part 2 and part 4."
     }
   ],
   "practice": [

@@ -39,7 +39,7 @@
       "title": "Manual pages",
       "text": [
         "`man ls` opens the full manual for `ls`. It is shown in a pager called `less`. Keys: **Space** forward a screen, **b** back, **/word** search, **n** next match, **N** previous match, **g** top, **G** end, **q** quit, **h** help.",
-        "Read the SYNOPSIS first, then search for the option or word you need. Look near the end for EXAMPLES and SEE ALSO: an example that you can copy and change is often the fastest answer. `man find` has a long EXAMPLES part."
+        "For example, in `man ls` type `/sort` and press Enter, then `n` for the next place. For example, in `man ls` type `/sort` and press Enter, then `n` for the next place. Read the SYNOPSIS first, then search for the option or word you need. Look near the end for EXAMPLES and SEE ALSO: an example that you can copy and change is often the fastest answer. `man find` has a long EXAMPLES part."
       ],
       "walk": [
         {
@@ -131,69 +131,51 @@
   "checks": [
     {
       "id": "section",
-      "prompt": "You must write a line in `/etc/crontab` but forgot the order of the fields. Which page do you open?",
+      "prompt": "You must add a line to `/etc/crontab` and forgot the order of its fields. Which command opens the right page?",
       "answer": "`man 5 crontab`",
-      "wrong": [
-        "`man 1 crontab`",
-        "`man 8 crontab`",
-        "`man -f crontab`"
-      ],
-      "why": "Section 5 describes file formats. Section 1 is the `crontab` command, and `-f` prints one line descriptions."
+      "wrong": ["`man 1 crontab`", "`man 8 crontab`", "`man -f crontab`"],
+      "why": "Section 5 describes file formats. Section 1 is the `crontab` command, and `-f` prints one line descriptions.",
+      "hint": "Is `crontab` here a command or a file? Part 3 lists the sections."
     },
     {
       "id": "unknown",
-      "prompt": "You need to set when a user's password expires, but you do not know which command does it. What do you try first?",
-      "answer": "`man -k password` and read the one line descriptions",
-      "wrong": [
-        "`man password` and scroll down until you reach a likely command",
-        "`help password` to have the shell suggest a tool that would do it",
-        "`info --help` to print the list of commands that are installed here"
-      ],
-      "why": "`man -k` (or `apropos`) searches by keyword. The other forms need a name you already know."
+      "prompt": "You must set when a password expires and do not know the command. What do you run first?",
+      "answer": "`man -k password`",
+      "wrong": ["`man password`", "`help password`", "`whatis password`"],
+      "why": "`man -k` (or `apropos`) searches descriptions by keyword. The others need a name you already know.",
+      "hint": "You do not know the name yet. Part 4 is about that."
     },
     {
       "id": "mandb",
       "prompt": "`apropos` answers `nothing appropriate` for a tool that you have just seen a man page for. What is a likely fix?",
       "answer": "Run `sudo mandb` to rebuild the index that it searches",
-      "wrong": [
-        "Run `man -f` with the same words to force a search",
-        "Reboot so that the manual pages are loaded",
-        "Delete `/usr/share/man` and install it again"
-      ],
-      "why": "The keyword search reads an index, which can be out of date."
+      "wrong": ["Run `man -f` with the same word", "Run `apropos` again with `sudo`", "Open its man page once with `sudo`"],
+      "why": "The keyword search reads an index, which can be out of date.",
+      "hint": "Think about what `apropos` reads. Part 4 says."
     },
     {
       "id": "builtin",
-      "prompt": "`man cd` opens a huge page about many bash commands. How do you get the short text for `cd` alone?",
+      "prompt": "`man cd` opens a long page about many commands. Which command shows help for `cd` alone?",
       "answer": "`help cd`",
-      "wrong": [
-        "`cd --man`",
-        "`info cd --short`",
-        "`man 1 cd -s`"
-      ],
-      "why": "`cd` is built into the shell, and `help` describes builtins."
+      "wrong": ["`info cd`", "`man 1 cd`", "`whatis cd`"],
+      "why": "`cd` is built into the shell, and `help` describes builtins.",
+      "hint": "`cd` is not a separate program. Part 1 says what follows from that."
     },
     {
       "id": "brackets",
       "prompt": "A usage line reads `tool [OPTION]... SOURCE... DIRECTORY`. Which call fits it?",
       "answer": "`tool a.txt b.txt backup`",
-      "wrong": [
-        "`tool backup`",
-        "`tool [a.txt] backup`",
-        "`tool -v a.txt`"
-      ],
-      "why": "Options are optional. There must be one or more sources, then one directory. Brackets are not typed."
+      "wrong": ["`tool backup`", "`tool [a.txt] backup`", "`tool -v a.txt`"],
+      "why": "Options are optional. There must be one or more sources, then one directory. Brackets are not typed.",
+      "hint": "Sort the usage line into what may be left out and what may not. Part 1."
     },
     {
       "id": "search",
-      "prompt": "You are reading `man cp` and want to find where it explains keeping timestamps. What do you do?",
-      "answer": "Type `/preserve` and press Enter, then `n` for more matches",
-      "wrong": [
-        "Press `Ctrl+F` and type the word into the search box that the terminal opens",
-        "Type `:find preserve`, press Enter and wait for the page to jump to that part",
-        "Quit and run `man cp preserve` so that the manual opens directly at that part"
-      ],
-      "why": "The pager is `less`: `/` searches, `n` repeats, `q` quits."
+      "prompt": "You are reading `man cp` and want the part about `preserve`. What do you do?",
+      "answer": "Type `/preserve` and press Enter",
+      "wrong": ["Press `Ctrl+F` and type `preserve`", "Type `:preserve` and press Enter", "Press `q`, then run `man -k preserve`"],
+      "why": "The pager is `less`: `/` searches, `n` goes to the next match and `q` quits.",
+      "hint": "Which program shows a manual page? Part 2 lists its keys."
     }
   ],
   "practice": ["rhcsa-docs-account", "rhcsa-docs-info-page", "rhcsa-tools-docs"]

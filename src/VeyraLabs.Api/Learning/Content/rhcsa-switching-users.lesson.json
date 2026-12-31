@@ -77,46 +77,34 @@
     {
       "id": "dash",
       "prompt": "After `su maria`, a script of Maria's is not found and you are still in your own folder. What should you have run?",
-      "answer": "su - maria",
-      "wrong": [
-        "su maria -p",
-        "exit maria",
-        "id maria"
-      ],
-      "why": "The dash gives her login environment and starts in her home."
+      "answer": "`su - maria`",
+      "wrong": ["`su maria -p`", "`su -s maria`", "`sudo maria`"],
+      "why": "The dash gives her login environment and starts in her home.",
+      "hint": "One sign changes what comes along when you switch. Part 2."
     },
     {
       "id": "whosepw",
       "prompt": "You run `su - ben` from your own ordinary account. Which password is it asking for?",
       "answer": "Ben's password",
-      "wrong": [
-        "Your own password",
-        "The password of root",
-        "A password of the wheel group"
-      ],
-      "why": "`su` authenticates the target user. `sudo` asks for yours."
+      "wrong": ["Your own password", "The password of root", "A password of the wheel group"],
+      "why": "`su` authenticates the target user. `sudo` asks for yours.",
+      "hint": "`su` and `sudo` ask for different passwords. Part 1."
     },
     {
       "id": "nologin",
       "prompt": "`su - mailsvc` prints \"This account is currently not available.\" What does this tell you?",
       "answer": "Its shell is set to refuse logins",
-      "wrong": [
-        "Its password has expired today",
-        "It has been deleted from the system",
-        "Its group has no members listed"
-      ],
-      "why": "`/sbin/nologin` prints that line. Check with `getent passwd mailsvc`."
+      "wrong": ["Its password has expired today", "It has been deleted from the system", "Its group has no members listed"],
+      "why": "`/sbin/nologin` prints that line. Check with `getent passwd mailsvc`.",
+      "hint": "An account can exist and still have no shell. Part 3."
     },
     {
       "id": "test",
       "prompt": "You gave the group `audit` access to a folder. What is the most convincing test?",
       "answer": "Log in as a member and open the folder",
-      "wrong": [
-        "Run ls on the folder while you are root",
-        "Read the group line in /etc/group again",
-        "Check that the command printed no error"
-      ],
-      "why": "Root is not limited by ordinary permissions, so only a member's session proves access."
+      "wrong": ["Run ls on the folder while you are root", "Read the group line in /etc/group again", "Check that the command printed no error"],
+      "why": "Root is not limited by ordinary permissions, so only a member's session proves access.",
+      "hint": "Whose permissions are in play when you try it? Part 4."
     }
   ],
   "practice": ["rhcsa-users-new-colleague"]

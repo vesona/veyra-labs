@@ -140,67 +140,49 @@
       "id": "delete",
       "prompt": "A file `a` has a hard link `b` and a soft link `c` that points to `a`. You run `rm a`. What still shows the content?",
       "answer": "`b`, but not `c`",
-      "wrong": [
-        "`c`, but not `b`",
-        "Both `b` and `c`",
-        "Neither of them"
-      ],
-      "why": "`b` is another name for the same data. `c` stored the path `a`, which is gone."
+      "wrong": ["`c`, but not `b`", "Both `b` and `c`", "Neither of them"],
+      "why": "`b` is another name for the same data. `c` stored the path `a`, which is gone.",
+      "hint": "Ask what each link remembers: the data or a path. Part 2 and part 3."
     },
     {
       "id": "cross",
       "prompt": "You need a second name in `/home` for a folder that is on another disk. What can do it?",
       "answer": "A soft link made with `ln -s`",
-      "wrong": [
-        "A hard link made with `ln`",
-        "A hard link made with `ln -d`",
-        "A copy made with `cp -a`"
-      ],
-      "why": "Soft links can point at folders and across filesystems. A copy is not a second name."
+      "wrong": ["A hard link made with `ln`", "A hard link made with `ln -d`", "A copy made with `cp -a`"],
+      "why": "Soft links can point at folders and across filesystems. A copy is not a second name.",
+      "hint": "One kind of link has limits on folders and on other disks. Part 2."
     },
     {
       "id": "relative",
       "prompt": "From your home folder you run `ln -s notes.txt docs/n`, where `notes.txt` is in your home. Opening `docs/n` fails. Why?",
       "answer": "The target is looked up inside `docs`",
-      "wrong": [
-        "Soft links can point at folders but not at text files",
-        "The link was made without `sudo`, so it can't be followed",
-        "`ln -s` takes the link name first, so they are swapped"
-      ],
-      "why": "A relative target starts from the link's own folder. Use `../notes.txt` or an absolute path."
+      "wrong": ["Soft links can point at folders but not at text files", "The link was made without `sudo`, so it can't be followed", "`ln -s` takes the link name first, so they are swapped"],
+      "why": "A relative target starts from the link's own folder. Use `../notes.txt` or an absolute path.",
+      "hint": "From which folder is the target of a link read? Part 4."
     },
     {
       "id": "count",
       "prompt": "`ls -l` shows `2` after the permissions of a plain file. What does it mean?",
       "answer": "The file has two names, both hard links to one inode",
-      "wrong": [
-        "Two soft links somewhere point at this file",
-        "The file has been changed two times since creation",
-        "Two users have the file open at this moment"
-      ],
-      "why": "The link count counts hard links. Soft links are not counted. `find -samefile` locates the other names."
+      "wrong": ["Two soft links somewhere point at this file", "The file has been changed two times since creation", "Two users have the file open at this moment"],
+      "why": "The link count counts hard links. Soft links are not counted. `find -samefile` locates the other names.",
+      "hint": "What is counted for an inode? Part 2."
     },
     {
       "id": "same",
       "prompt": "How can you tell whether two names are hard links of one file?",
       "answer": "`ls -li` shows the same inode number",
-      "wrong": [
-        "`ls -l` shows the same size and time",
-        "`file` reports both as symbolic links",
-        "`cat` prints the same text for both"
-      ],
-      "why": "Equal content can be two copies. The same inode on one filesystem means one file."
+      "wrong": ["`ls -l` shows the same size and time", "`file` reports both as symbolic links", "`cat` prints the same text for both"],
+      "why": "Equal content can be two copies. The same inode on one filesystem means one file.",
+      "hint": "Part 1 says what a name really points to."
     },
     {
       "id": "order",
       "prompt": "You want `/srv/web` to be a soft link that leads to the existing folder `/data/site`. Which command is right?",
       "answer": "`ln -s /data/site /srv/web`",
-      "wrong": [
-        "`ln -s /srv/web /data/site`",
-        "`ln /data/site /srv/web`",
-        "`cp -s /srv/web /data/site`"
-      ],
-      "why": "The order is target first, then the link's name. Without `-s` it would try a hard link to a folder and fail."
+      "wrong": ["`ln -s /srv/web /data/site`", "`ln /data/site /srv/web`", "`cp -s /srv/web /data/site`"],
+      "why": "The order is target first, then the link's name. Without `-s` it would try a hard link to a folder and fail.",
+      "hint": "`ln` takes its two names in the same order as `cp`. Part 1."
     }
   ],
   "practice": ["rhcsa-files-first-link", "rhcsa-files-links"]

@@ -4,6 +4,7 @@
  */
 import { createElement, useSyncExternalStore, type ComponentType } from 'react'
 import { usePrefs } from '../../lib/prefs'
+import { useDark } from './shade'
 
 /** A wallpaper drawn in code, and the accent color that goes with it. */
 export type Wall = { id: string; name: string; accent: string; Draw: ComponentType }
@@ -30,7 +31,7 @@ export function usePersonal(key: string, walls: Wall[]) {
   const { prefs, set } = usePrefs()
   const personal: Personal = { wall: walls[0].id, accent: walls[0].accent, dark: false, ...useStored<Personal>(key) }
   // What was chosen for every simulated desktop comes before this one's own.
-  if (prefs.deskShade !== 'style') personal.dark = prefs.deskShade === 'dark'
+  personal.dark = useDark(prefs.deskShade, personal.dark)
   if (prefs.deskAccent !== 'style') personal.accent = prefs.deskAccent
   const change = (to: Partial<Personal>) => {
     // Changed here, it changes for every desktop, or the choice would seem to do nothing.

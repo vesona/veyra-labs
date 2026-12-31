@@ -12,7 +12,7 @@ import { store, useStored } from '../personal'
 /** The problem whose desktop this is, inside one. */
 export const ProblemLook = createContext<string | undefined>(undefined)
 
-const LOOK = ['deskStyle', 'deskShade', 'deskAccent', 'deskWallpaper', 'deskDock', 'deskDockSize'] as const
+const LOOK = ['deskStyle', 'deskAccent', 'deskWallpaper', 'deskDock', 'deskDockSize'] as const
 type Look = Partial<Pick<Prefs, (typeof LOOK)[number]>>
 
 const WALLS = settings.find((s) => s.id === 'deskWallpaper')!.options!.map((o) => String(o.value)).filter((v) => v !== 'style')
@@ -44,8 +44,9 @@ export function useDeskPrefs() {
     if (Object.keys(look).length) store<Look>(key, look)
     if (Object.keys(rest).length) set(rest)
   }
-  // Light or dark, and where the dock is, stay as chosen for every desktop unless changed on this one.
-  const merged: Prefs = { ...prefs, ...lookFor(problem), ...kept }
+  // Where the dock is stays as chosen for every desktop unless changed on this one. Light or dark is one choice for all
+  // of them, so what an earlier version kept for one problem is passed over.
+  const merged: Prefs = { ...prefs, ...lookFor(problem), ...kept, deskShade: prefs.deskShade }
   /** Everything back to how this problem came, and the rest of the desktop's settings to their defaults. */
   const reset = (to: Partial<Prefs>) => {
     const rest = { ...to }

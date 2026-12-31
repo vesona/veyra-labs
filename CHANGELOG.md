@@ -26,6 +26,8 @@
 - The clock on a ticket, project, investigation or SOC shift stops while you cannot see the app. Mock exams and real
   VMs run on.
 - Where you start a problem or project you can leave the timer on, hide it, or turn it off so that no time is recorded.
+- The simulated desktops can be always light, always dark or always as your system is, for every style. It is the first
+  choice in the desktop's Appearance settings.
 - Commands, options and paths are set apart in the Linux, Windows and security questions too.
 - A lesson command that needs the ones above it says so beside "Try it".
 - On the practice servers, `ls` quotes a name with a space also when brackets are on the same line, and `find` says

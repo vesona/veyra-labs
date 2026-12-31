@@ -34,7 +34,7 @@ export type Prefs = {
   timeProblems: boolean
   /** The simulated desktops, described in settings.json and resolved in screens/os/choices.ts. */
   deskStyle: string
-  deskShade: 'style' | 'light' | 'dark'
+  deskShade: 'style' | 'system' | 'light' | 'dark'
   deskAccent: string
   deskWallpaper: string
   deskDock: 'style' | 'bottom' | 'left' | 'panel'
@@ -222,9 +222,22 @@ function paintOwnTheme(root: HTMLElement, made: ReturnType<typeof deriveTheme> |
 }
 const ownThemeNames = Object.keys(deriveTheme(startingFrom('dark')).vars)
 
+/** Whether the computer is set to dark, and follows it when that changes. */
+export function useSystemDark() {
+  const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const follow = () => setDark(media.matches)
+    follow()
+    media.addEventListener('change', follow)
+    return () => media.removeEventListener('change', follow)
+  }, [])
+  return dark
+}
+
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState(load)
-  const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
+  const systemDark = useSystemDark()
   const made = prefs.theme === 'custom' ? readTheme(prefs.customTheme) : null
   const theme: ActiveTheme = made ? 'custom' : prefs.theme === 'system' ? (systemDark ? prefs.darkTheme : prefs.lightTheme) : prefs.theme in themes ? prefs.theme as ThemeId : 'dark'
   const scheme = made ? deriveTheme(made).scheme : themes[theme as ThemeId].scheme
@@ -232,13 +245,6 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const changed = useRef<Partial<Prefs>>({})
   // What is chosen while the saved choices are on their way. It is newer than they are, so it stays.
   const meanwhile = useRef(new Set<Partial<Prefs>>())
-
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const follow = () => setSystemDark(media.matches)
-    media.addEventListener('change', follow)
-    return () => media.removeEventListener('change', follow)
-  }, [])
 
   // The same function on every draw: an effect that depends on it would otherwise run again after each change.
   const set = useCallback((patch: Partial<Prefs>) => {

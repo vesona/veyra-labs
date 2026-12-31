@@ -70,7 +70,7 @@ export function LinuxTray({ panel, setPanel, open, network, sound, leave, fromPa
             </button>
           )}
           <button type="button" role="switch" aria-checked={dark} className="lx-row" onClick={() => set({ deskShade: dark ? 'light' : 'dark' })}>
-            <span className="lx-badge"><Icon name="moon" /></span><span><b>Dark windows</b></span><span className="lx-switch" />
+            <span className="lx-badge"><Icon name="moon" /></span><span><b>Dark windows</b><small>On every desktop</small></span><span className="lx-switch" />
           </button>
           <button type="button" className="lx-row" onClick={() => setPanel('wall')}>
             <span className="lx-badge"><Icon name="table" /></span><span><b>Wallpaper</b><small>{wallOf(wall).name}</small></span><Icon name="forward" />

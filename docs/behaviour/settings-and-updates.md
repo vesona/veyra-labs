@@ -9,6 +9,10 @@ reading and layout, terminal, simulated desktop, start and keyboard, practice, R
 The AI can propose a change to a setting from one sentence. Nothing changes until you accept it. Changes that reach VMs
 or the internet always need your yes.
 
+**Desktop light or dark** (Simulated desktop, and first in a desktop's own Appearance window) is one choice for every
+desktop, style and problem: as the style has it, always as the system is, always light or always dark. The **Dark
+windows** switch in the Linux quick settings sets always light or always dark.
+
 ## Updates
 
 - Checking is off until you agree. It asks GitHub for the list of releases, at most once a day. **Check now** asks at any time.

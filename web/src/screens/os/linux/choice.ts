@@ -2,6 +2,7 @@
 import { ACCENT_PAIRS, STYLES } from '../styles'
 import { wallOf } from './paint'
 import { useDeskPrefs } from './problemLook'
+import { useDark } from '../shade'
 
 /** `darkFirst` is how a computer in a dim room starts, until light or dark is chosen. */
 export function useChoice(darkFirst?: boolean) {
@@ -9,7 +10,7 @@ export function useChoice(darkFirst?: boolean) {
   const id = prefs.deskStyle in STYLES ? prefs.deskStyle : 'ridge'
   const style = STYLES[id]
   const wall = prefs.deskWallpaper === 'style' ? style.wall : wallOf(prefs.deskWallpaper).id
-  const dark = prefs.deskShade === 'style' ? !!darkFirst || style.dark : prefs.deskShade === 'dark'
+  const dark = useDark(prefs.deskShade, !!darkFirst || style.dark)
   const accents = ACCENT_PAIRS[prefs.deskAccent] ?? style.accent ?? wallOf(wall).accent
   return {
     id, style, wall, dark, set,

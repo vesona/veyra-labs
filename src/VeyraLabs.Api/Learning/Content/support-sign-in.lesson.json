@@ -74,69 +74,51 @@
   "checks": [
     {
       "id": "caller",
-      "prompt": "A caller says they are a manager, locked out before a meeting, and need a new password now. What comes first?",
-      "answer": "Confirm who they are by the agreed method",
-      "wrong": [
-        "Reset it at once, since the meeting cannot be moved",
-        "Ask them for the old password to prove it is them",
-        "Email the new password to the address the caller gives you"
-      ],
-      "why": "Urgency is how a stranger gets a password. The old password proves little, and you should never ask for it."
+      "prompt": "A caller says they are a manager and asks you to reset the password and read it to them. Caller ID shows their office number. What do you do?",
+      "answer": "Call back on the number on record",
+      "wrong": ["Reset it, as the number matches", "Ask for the old password", "Email it to the address they give"],
+      "why": "Confirm who is asking in the agreed way; an incoming number proves little.",
+      "hint": "What is the agreed method, and who started this call? Part 1."
     },
     {
       "id": "states",
-      "prompt": "You unlock a password, and the person still cannot sign in. What now?",
-      "answer": "Check the expiry date, disabled state and login shell as well",
-      "wrong": [
-        "Delete the account and make it again with the same name",
-        "Give them administrator rights so that nothing refuses them",
-        "Unlock it again, and restart the server if that does not help"
-      ],
-      "why": "An account has several separate gates. Opening one says nothing about the others."
+      "prompt": "`passwd -S` shows the password unlocked, yet the sign-in still fails. Which two things do you check next?",
+      "answer": "The expiry date and the login shell",
+      "wrong": ["The keyboard cable and the screen", "The DNS record and the route", "The printer queue and the spooler"],
+      "why": "Unlocking the password does not touch the end date or the shell.",
+      "hint": "Which gates are separate from the password? Part 2."
     },
     {
       "id": "again",
-      "prompt": "An account locks again ten minutes after every unlock. What is the likeliest reason?",
-      "answer": "Something still sends the old password",
-      "wrong": [
-        "The unlock command did not really run the first time",
-        "The person types too fast when signing in",
-        "The password has become too long for the server to read"
-      ],
-      "why": "A phone or a saved connection retries by itself. Find it, or the lock returns."
+      "prompt": "A user's account locks every ten minutes, even while they sit beside you doing nothing. What do you look for?",
+      "answer": "A device still using the old password",
+      "wrong": ["A broken unlock command", "A full disk on the server", "A too short password"],
+      "why": "Something keeps trying the old password.",
+      "hint": "Who else signs in for them? Part 4."
     },
     {
       "id": "disabled",
-      "prompt": "An account is disabled and a colleague of its owner asks you to enable it. What do you do?",
-      "answer": "Ask why it was disabled, and who may undo that",
-      "wrong": [
-        "Enable it, since a colleague would know if the person had left",
-        "Enable it for one day and disable it again tonight",
-        "Create a second account for the colleague to use in the meantime"
-      ],
-      "why": "Disabling is usually a decision. Undoing it is that decision's owner's call."
+      "prompt": "A colleague asks you to enable Lee's disabled account so they can fetch a file. What do you do first?",
+      "answer": "Ask why, and who may undo it",
+      "wrong": ["Enable it for an hour", "Enable it, as they work together", "Reset the password and share it"],
+      "why": "A disabled account may be that way on purpose.",
+      "hint": "Who owns the decision to disable it? Part 4."
     },
     {
       "id": "handover",
-      "prompt": "You have set a temporary password. How should it reach the person?",
-      "answer": "By a route only they can read or hear",
-      "wrong": [
-        "In the ticket, so that the next person in support can see it",
-        "To their work mail, which they cannot open without it",
-        "To the whole team, so that someone will pass it on quickly"
-      ],
-      "why": "And it is changed at the first sign-in, so support no longer knows it."
+      "prompt": "A locked-out worker cannot reach their work mail. Where should the temporary password go?",
+      "answer": "By voice on their known number",
+      "wrong": ["To their work mail", "Into the ticket", "To the team chat"],
+      "why": "Only that person should be able to read or hear it.",
+      "hint": "Which route reaches only them, and works now? Part 6."
     },
     {
       "id": "prompts",
-      "prompt": "A person keeps getting sign-in approval prompts on their phone that they did not start. What do you tell them?",
-      "answer": "Refuse them, and change the password now",
-      "wrong": [
-        "Approve one, so that the prompts stop coming",
-        "Turn the second factor off until it settles",
-        "Ignore them, since nothing has been approved"
-      ],
-      "why": "Someone is trying to get in and may have the password."
+      "prompt": "A user gets sign-in prompts at 02:00, and says they have only declined them. What does this mean?",
+      "answer": "Someone likely has their password",
+      "wrong": ["The phone is broken", "The server is testing them", "Their account has expired"],
+      "why": "A prompt follows a correct password. Refuse, report and change it.",
+      "hint": "What must have been entered before a prompt appears? Part 5."
     }
   ],
   "practice": [

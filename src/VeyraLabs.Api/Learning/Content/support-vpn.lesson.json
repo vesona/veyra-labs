@@ -47,69 +47,51 @@
   "checks": [
     {
       "id": "base",
-      "prompt": "A user says the VPN is broken. No ordinary website opens either, with the VPN off. What do you fix?",
-      "answer": "The internet connection itself",
-      "wrong": [
-        "The certificate that the VPN client uses",
-        "The sign-in method set on the VPN server",
-        "The DNS server that the company runs"
-      ],
-      "why": "The tunnel needs the ground under it."
+      "prompt": "\"The VPN is broken.\" With it off, no website opens either. What does this show?",
+      "answer": "The fault is in the network below it",
+      "wrong": ["The VPN certificate expired", "The office server is down", "The VPN policy refuses them"],
+      "why": "A VPN rides on the internet connection.",
+      "hint": "Does it work without the VPN? Part 1."
     },
     {
       "id": "hotel",
-      "prompt": "The VPN works at home and fails with error 809 on a hotel network. What is the likeliest reason?",
-      "answer": "That network blocks the ports the VPN needs",
-      "wrong": [
-        "The user's password expired on the way there",
-        "The laptop's certificate only works from home",
-        "The company server has been switched off"
-      ],
-      "why": "The same laptop and account work elsewhere. A hotspot would confirm it."
+      "prompt": "A VPN works at home and gives error 809 at a hotel. Which test tells you the hotel blocks it?",
+      "answer": "Try from a phone hotspot",
+      "wrong": ["Change the password", "Reinstall the client", "Turn off certificate checks"],
+      "why": "809 usually means UDP 500 and 4500 are blocked; another network shows it.",
+      "hint": "Change only the network. Part 2."
     },
     {
       "id": "dns",
-      "prompt": "With the VPN on, a file server answers by its address but not by its name. What is wrong?",
-      "answer": "The name is being asked of a DNS server that does not know it",
-      "wrong": [
-        "The VPN tunnel has not really connected, whatever it shows",
-        "The file server has stopped sharing files with remote users",
-        "The user has no permission on the folder behind that name"
-      ],
-      "why": "The address works, so the tunnel and the server are fine."
+      "prompt": "With the VPN on, `\\\\10.2.0.5\\share` opens but `\\\\files\\share` does not. What is at fault?",
+      "answer": "Name lookup over the VPN",
+      "wrong": ["The share permissions", "The VPN tunnel itself", "The file server being off"],
+      "why": "The address works, so the way and the server are fine.",
+      "hint": "Which part does the address skip? Part 3."
     },
     {
       "id": "split",
-      "prompt": "With the VPN on, a home printer stops being reachable. What setting explains it?",
-      "answer": "A full tunnel sends everything through it",
-      "wrong": [
-        "A split tunnel that keeps home traffic local",
-        "A DNS record that points to the printer",
-        "A certificate that the printer does not trust"
-      ],
-      "why": "With a full tunnel, traffic for the home network can be sent to the company too, or blocked."
+      "prompt": "A user's home printer stops when the VPN connects, and returns when it disconnects. Why?",
+      "answer": "All traffic goes through the VPN",
+      "wrong": ["The printer's paper ran out", "The VPN certificate expired", "The office firewall deletes drivers"],
+      "why": "In a full tunnel everything goes through the VPN.",
+      "hint": "Where does traffic for the printer go now? Part 3."
     },
     {
       "id": "safe",
-      "prompt": "A certificate error stops a director's VPN an hour before a deadline. What do you do?",
-      "answer": "Pass it to the VPN's owner with the details",
-      "wrong": [
-        "Turn off certificate checking on their laptop",
-        "Give them a second account with no certificate",
-        "Open the file server directly to the internet"
-      ],
-      "why": "Each of the others opens a way in for someone else too."
+      "prompt": "A director has a deadline and a certificate error. A colleague says \"just turn off the check\". What do you do?",
+      "answer": "Pass it to the VPN owner with the details",
+      "wrong": ["Turn it off for today", "Turn it off only on that laptop", "Share your own account"],
+      "why": "Do not weaken the check to get one person working.",
+      "hint": "What would the check protect against? Part 5."
     },
     {
       "id": "overlap",
-      "prompt": "One person at home connects fine but cannot reach `192.168.1.20` at work. Their own address is `192.168.1.57`. What is wrong?",
-      "answer": "Home and office use the same address range",
-      "wrong": [
-        "The VPN certificate has expired this morning",
-        "The office server has been switched off today",
-        "Their password has too few characters in it"
-      ],
-      "why": "The PC believes that address is in the room with it."
+      "prompt": "At home the PC is `192.168.1.57` and the office server is `192.168.1.20`. The VPN connects. What fails?",
+      "answer": "Reaching the server",
+      "wrong": ["Signing in to the VPN", "Opening websites", "The certificate check"],
+      "why": "The PC thinks the server is on its own home network.",
+      "hint": "Where does the PC look for `.20`? Part 4."
     }
   ],
   "practice": [

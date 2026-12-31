@@ -54,69 +54,51 @@
   "checks": [
     {
       "id": "webmail",
-      "prompt": "Mail fails in Priya's mail program, but works in the browser. What does that tell you?",
-      "answer": "The mailbox is there, so look first at that computer",
-      "wrong": [
-        "The mail server is down for everyone in the company",
-        "Priya's mailbox is full and takes no more messages",
-        "The company's internet connection is not working"
-      ],
-      "why": "Webmail uses the same mailbox without the mail program. If the computer is fine, check what the account is allowed to use."
+      "prompt": "Mail fails in Priya's program but webmail works. Which of these is now unlikely?",
+      "answer": "The mailbox being gone",
+      "wrong": ["A wrong saved password", "Wrong server settings", "The account not allowed for that program"],
+      "why": "Webmail shows the mailbox is there and the password works on the web.",
+      "hint": "What did webmail just prove? Part 1."
     },
     {
       "id": "sendonly",
-      "prompt": "A person with an IMAP mail program can read new mail but cannot send any. What do you check first?",
-      "answer": "The outgoing server, its port and sign-in",
-      "wrong": [
-        "Whether the incoming port 993 is open to them",
-        "Whether their mailbox has room for new messages",
-        "Whether the recipients have switched on their PCs"
-      ],
-      "why": "Reading and sending use different protocols and ports."
+      "prompt": "A user reads mail on port 993 but cannot send. Which port do you test?",
+      "answer": "587 or 465",
+      "wrong": ["995 or 110", "993 again", "80 or 8080"],
+      "why": "Sending uses SMTP submission; reading uses IMAP or POP.",
+      "hint": "Sending and reading use different doors. Part 2."
     },
     {
       "id": "bounce",
-      "prompt": "A message comes back with a code starting `5`, saying the user is unknown. What do you do?",
-      "answer": "Check the address with the person",
-      "wrong": [
-        "Send it again every hour until it is delivered",
-        "Wait, since the server retries it by itself",
-        "Restart the mail program and send it once more"
-      ],
-      "why": "A 5 is a permanent answer. The same message to the same address fails again."
+      "prompt": "A report says `550 user unknown`. A colleague says to wait, as mail is retried. What do you say?",
+      "answer": "No, a `5` code will not fix itself",
+      "wrong": ["Yes, all codes are retried", "Yes, but only for a day", "No, restart the mail program"],
+      "why": "Codes starting 4 are temporary; 5 means fix the cause.",
+      "hint": "What does the first digit mean? Part 3."
     },
     {
       "id": "spf",
-      "prompt": "Since a move to a new sending service, customers find your mail in spam. What do you look at?",
-      "answer": "The domain's SPF record in DNS",
-      "wrong": [
-        "The port the staff use to read their mail",
-        "The size limit set on each person's mailbox",
-        "The password policy for the mail accounts"
-      ],
-      "why": "Receivers compare the sending server with the servers the domain lists."
+      "prompt": "You move invoices to a new mail service. Customers now find them in spam. What was most likely forgotten?",
+      "answer": "Adding it to the SPF record",
+      "wrong": ["Raising the mailbox size", "Changing the IMAP port", "Renewing the users' passwords"],
+      "why": "SPF names the servers that may send for the domain.",
+      "hint": "Who is now sending that was not before? Part 4."
     },
     {
       "id": "phish",
-      "prompt": "A person says they clicked a link in an odd message and typed their password. What comes first?",
-      "answer": "Change the password and report it",
-      "wrong": [
-        "Delete the message and tell them to be careful",
-        "Run a disk clean-up on the computer they used",
-        "Wait to see whether anything strange is sent"
-      ],
-      "why": "The password must be treated as known to someone else from that moment."
+      "prompt": "A user typed their password into a fake page an hour ago. You delete the message. Is that enough?",
+      "answer": "No, change the password and report it",
+      "wrong": ["Yes, the message is gone", "Yes, if they have not replied", "No, reinstall the mail program"],
+      "why": "The password is already out.",
+      "hint": "What does the attacker hold now? Part 6."
     },
     {
       "id": "rule",
-      "prompt": "A person stops receiving mail from their bank, and finds a rule they did not make that forwards it outside. What now?",
-      "answer": "Treat the account as broken into and report it",
-      "wrong": [
-        "Delete the rule and close the ticket quietly",
-        "Ask the bank to send the mail a second time",
-        "Turn off every rule in every mailbox today"
-      ],
-      "why": "Someone made that rule. Removing it alone leaves them in."
+      "prompt": "A user finds a rule they did not make, forwarding bank mail outside. You delete it. What else is needed?",
+      "answer": "Password, sessions and second factors",
+      "wrong": ["Nothing, the rule is gone", "A new mail program", "A larger mailbox"],
+      "why": "A forwarding rule nobody made means someone has been in the account.",
+      "hint": "How did the rule get there? Part 5."
     }
   ],
   "practice": [

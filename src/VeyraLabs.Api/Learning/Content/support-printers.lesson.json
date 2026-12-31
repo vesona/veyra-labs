@@ -53,69 +53,51 @@
   "checks": [
     {
       "id": "one",
-      "prompt": "Sam cannot print, but Priya prints to the same printer without trouble. Where do you look?",
-      "answer": "At Sam's computer and queue",
-      "wrong": [
-        "At the printer's toner and paper tray",
-        "At the network cable of the printer",
-        "At the print server's spooler service"
-      ],
-      "why": "Priya proves the printer and the path to it work."
+      "prompt": "Sam cannot print; Priya prints to the same printer now. Which is not worth checking first?",
+      "answer": "The printer's toner",
+      "wrong": ["Sam's queue", "Sam's chosen printer", "Sam's computer"],
+      "why": "The printer works for Priya, so the fault is on Sam's side.",
+      "hint": "What does Priya's print prove? Part 2."
     },
     {
       "id": "symbols",
-      "prompt": "A printer produces pages of strange symbols. What is the likeliest cause?",
-      "answer": "It was set up with the wrong driver",
-      "wrong": [
-        "The paper in the tray is the wrong size",
-        "The spooler service has stopped running",
-        "The printer has been given a new address"
-      ],
-      "why": "The page arrived, and was misread."
+      "prompt": "A newly installed printer prints pages of strange symbols. What is the first fix to try?",
+      "answer": "Remove it and add it with the right driver",
+      "wrong": ["Replace the toner", "Restart the spooler daily", "Give the printer a new address"],
+      "why": "A driver turns a page into what the printer understands.",
+      "hint": "What translates the page? Part 5."
     },
     {
       "id": "shared",
-      "prompt": "A queue on a shared print server is stuck and you want to restart the spooler. What first?",
-      "answer": "Tell the people who print through it",
-      "wrong": [
-        "Delete the printer and add it again",
-        "Restart the whole server straight away",
-        "Change every user's default printer"
-      ],
-      "why": "The restart interrupts everyone, so they should know."
+      "prompt": "Jobs are stuck on a shared print server. You plan to restart the spooler. What do you do first?",
+      "answer": "Warn the people who print through it",
+      "wrong": ["Delete all the printers", "Restart the server", "Nothing, a restart is invisible"],
+      "why": "The restart stops everyone's printing for a moment.",
+      "hint": "Who else is affected? Part 3."
     },
     {
       "id": "answer",
-      "prompt": "Nobody can print. The printer shows ready, and `Test-NetConnection` to its address fails. What does that point to?",
-      "answer": "The network between them and the printer",
-      "wrong": [
-        "An empty toner cartridge, or a jam, inside the printer",
-        "A wrong driver on one person's laptop",
-        "A document with a font the printer lacks"
-      ],
-      "why": "A ready printer that cannot be reached is a path problem."
+      "prompt": "The printer shows Ready. `Test-NetConnection` to its address fails from every PC. What do you suspect?",
+      "answer": "Its network connection or address",
+      "wrong": ["A wrong driver on each PC", "An empty toner cartridge", "A broken document"],
+      "why": "The test shows the network cannot reach it.",
+      "hint": "What does the test check? Part 2."
     },
     {
       "id": "done",
-      "prompt": "The test page prints. When do you close the ticket?",
-      "answer": "When their own document has printed",
-      "wrong": [
-        "At once, since the test page proves it",
-        "After the queue has been empty for a day",
-        "When the spooler shows that it is running"
-      ],
-      "why": "The task they called about is the test that counts."
+      "prompt": "A test page prints, but the user's PDF does not. Is the ticket done?",
+      "answer": "No, their own document must print",
+      "wrong": ["Yes, the path works", "Yes, the PDF is their problem", "No, the spooler must restart first"],
+      "why": "A test page shows the path works, not that their job does.",
+      "hint": "What did the person need? Part 6."
     },
     {
       "id": "moved",
-      "prompt": "After a power cut nobody can print, and the printer's own page shows a different address than before. What fixes it for good?",
-      "answer": "Reserve an address for it and point the queue there",
-      "wrong": [
-        "Restart the spooler each morning before work",
-        "Install the newest driver on every computer",
-        "Ask people to print the page a second time"
-      ],
-      "why": "Changing the queue alone works until the address changes again."
+      "prompt": "After a power cut nobody prints. The printer's page shows a new address. What stops this happening again?",
+      "answer": "Reserve its address in DHCP",
+      "wrong": ["Reinstall the driver on every PC", "Restart the spooler each morning", "Print a test page weekly"],
+      "why": "A reserved address does not move.",
+      "hint": "Why did the address change? Part 4."
     }
   ],
   "practice": [

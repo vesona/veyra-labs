@@ -35,47 +35,35 @@
   "checks": [
     {
       "id": "best",
-      "prompt": "Which note is most useful to the next person?",
-      "answer": "\"Sam cannot print since 08:40. Queue shows jobs stuck. Restarted the print service; a test page printed at 09:05.\"",
-      "wrong": [
-        "\"Printer broken again. Fixed it. Closing the ticket.\"",
-        "\"Sam had a printer problem this morning. I spent a while on it and tried several different things until the printer seemed happy again.\"",
-        "\"Sam says printing is slow or something. Should be fine now.\""
-      ],
-      "why": "It gives who, what was seen, what was done and how it was checked."
+      "prompt": "A note says: \"Sam cannot print since 08:40. Restarted the print service. Working.\" What is missing?",
+      "answer": "How you know it works",
+      "wrong": ["Who was affected", "What was changed", "When it started"],
+      "why": "Who, what was seen, what was found and changed, and how you checked.",
+      "hint": "Count the five questions a note answers. Part 1."
     },
     {
       "id": "secret",
-      "prompt": "A user sends you their password so you can test. What goes in the ticket?",
-      "answer": "That you tested with their account, not the password",
-      "wrong": [
-        "The password, so that the next person can test with it too",
-        "The password with a few letters replaced",
-        "A photo of the message they sent you"
-      ],
-      "why": "Tickets are widely read and kept. Ask them to change the password afterwards."
+      "prompt": "A user emails you their password so you can test. What goes in the ticket, and what do you do with it?",
+      "answer": "Note the test; do not copy it; have it changed",
+      "wrong": ["Copy it, marked as secret", "Copy half of it", "Keep it in a text file to reuse"],
+      "why": "Many people read tickets and they are kept for years.",
+      "hint": "Who can read a ticket, and for how long? Part 1."
     },
     {
       "id": "guess",
-      "prompt": "You believe an update caused the fault, but have not confirmed it. How do you write it?",
-      "answer": "\"Possible cause: last night's update. Not confirmed.\"",
-      "wrong": [
-        "\"Cause: the update last night.\"",
-        "Leave it out, because a guess in a ticket never helps anyone",
-        "\"The update team broke the server.\""
-      ],
-      "why": "The next person needs the lead, and needs to know it is only a lead."
+      "prompt": "Which line states a fact and not a guess?",
+      "answer": "\"The log shows a refused connection at 09:12.\"",
+      "wrong": ["\"The update last night broke it.\"", "\"Someone probably edited the file.\"", "\"The server is fed up again.\""],
+      "why": "A fact names what you saw, where and when.",
+      "hint": "Which one can someone else check? Part 2."
     },
     {
       "id": "hand",
-      "prompt": "You must hand an unsolved fault to a colleague. What matters most to include?",
-      "answer": "What you checked and saw, and what to try next",
-      "wrong": [
-        "How long you have already spent on it, so they know the cost",
-        "That it is difficult and urgent",
-        "Your opinion of how well the person reported the problem"
-      ],
-      "why": "It saves them repeating your work."
+      "prompt": "You hand over an unsolved fault. A colleague repeats your checks and loses an hour. What did your note lack?",
+      "answer": "What you ruled out",
+      "wrong": ["How hard it was", "Your shift times", "The user's mood"],
+      "why": "Say what you ruled out and what you would try next.",
+      "hint": "What would have stopped the repeat? Part 2."
     }
   ],
   "practice": [

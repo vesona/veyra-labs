@@ -43,47 +43,35 @@
   "checks": [
     {
       "id": "first",
-      "prompt": "A message says only: \"Nothing works since this morning.\" What do you do first?",
-      "answer": "Ask what they were doing and what happened",
-      "wrong": [
-        "Restart the server, since that clears most faults quickly",
-        "Reinstall the program that they use most often",
-        "Read every log on the server from the beginning"
-      ],
-      "why": "Until you know what fails, you cannot test anything or know when it is fixed."
+      "prompt": "\"The shared drive is broken,\" a caller says. Which first question narrows it fastest?",
+      "answer": "\"Is anyone else affected, or only you?\"",
+      "wrong": ["\"Have you restarted your computer yet?\"", "\"Which version of Windows do you have?\"", "\"Can you send me your password to test?\""],
+      "why": "One person points to their computer or account. Everyone points to something shared.",
+      "hint": "Which answer cuts the number of suspects? Part 1."
     },
     {
       "id": "scope",
-      "prompt": "One person cannot open the shared report. Four colleagues open it normally. Where do you look first?",
-      "answer": "At what is particular to that one person",
-      "wrong": [
-        "At whether the file server is switched on and answering",
-        "At the router that the whole office uses",
-        "At whether the report file has been moved or deleted"
-      ],
-      "why": "The others prove the server, the network and the file are there. Look at what differs for this one person."
+      "prompt": "You think the file server is down. Which check could prove that idea wrong?",
+      "answer": "A colleague opens the same file",
+      "wrong": ["The server's name is on the asset list", "The user says it failed again", "The user restarts and it still fails"],
+      "why": "Pick a check that would show you are wrong if you are.",
+      "hint": "Which result would be impossible if the server were down? Part 3."
     },
     {
       "id": "one",
-      "prompt": "You changed two settings and now it works. What is the trouble with that?",
-      "answer": "You cannot tell which was needed, or what else it broke",
-      "wrong": [
-        "Nothing, because the person can work again and the call can be closed",
-        "The server only saves one change at a time",
-        "Changes to settings are not allowed during working hours at all"
-      ],
-      "why": "Change one, test, then decide. A needless change left behind is the next fault."
+      "prompt": "You changed the DNS setting, it did not help, and you then changed the proxy, which did. What should you have done first?",
+      "answer": "Put the DNS setting back",
+      "wrong": ["Changed both at once", "Restarted the computer twice", "Left both and written nothing"],
+      "why": "Undo a change that did not help, or you do not know what your changes did.",
+      "hint": "What is now different from before, besides the fix? Part 3."
     },
     {
       "id": "done",
-      "prompt": "When is a support problem solved?",
-      "answer": "When they can do what they were trying to do",
-      "wrong": [
-        "When the command you ran to fix it printed no error",
-        "When the service shows as running",
-        "When the ticket has been open for a day with no reply"
-      ],
-      "why": "A running service can still give wrong answers. Test the task, not the parts."
+      "prompt": "Your command runs without an error and the service shows as running. The user wanted to print. When is it fixed?",
+      "answer": "When their document prints",
+      "wrong": ["Now, as there was no error", "When the service stays up for an hour", "When the ticket is closed"],
+      "why": "A fix is proven when the thing the person wanted works.",
+      "hint": "What did the person ask for? Part 4."
     }
   ],
   "practice": [

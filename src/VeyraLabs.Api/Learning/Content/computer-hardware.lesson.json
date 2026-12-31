@@ -73,69 +73,51 @@
   "checks": [
     {
       "id": "ram",
-      "prompt": "A laptop with many browser tabs open stalls, its drive light stays on, and the CPU is mostly idle. What is likeliest?",
-      "answer": "Too little memory, so it is swapping",
-      "wrong": [
-        "A processor too slow for web pages",
-        "A screen that redraws far too slowly",
-        "A network card that keeps dropping"
-      ],
-      "why": "An idle processor with a busy drive points at memory pieces being moved back and forth."
+      "prompt": "A laptop stalls with many tabs open. The drive light stays on and the CPU is mostly idle. What would help most?",
+      "answer": "More memory",
+      "wrong": ["A faster processor", "A new network card", "A larger screen"],
+      "why": "Too little memory causes swapping: busy drive, idle processor.",
+      "hint": "Why is the drive busy when nothing is being saved? Part 3."
     },
     {
       "id": "boot",
-      "prompt": "A PC shows the maker's logo, then says there is no boot device. What do you know?",
-      "answer": "The firmware runs, but finds no system to start",
-      "wrong": [
-        "The power supply has completely failed",
-        "The operating system has started and crashed",
-        "The screen or its cable must be broken"
-      ],
-      "why": "The firmware drew the message, so power, board and screen work."
+      "prompt": "A PC shows the maker's logo, then \"no boot device\". Which parts are probably working?",
+      "answer": "Power, processor and firmware",
+      "wrong": ["The operating system and drivers", "Only the screen", "The drive's boot loader"],
+      "why": "The firmware ran and then found nothing to start from.",
+      "hint": "How far did the start get? Part 2."
     },
     {
       "id": "raid",
-      "prompt": "A server's two drives are mirrored. A user deleted a folder yesterday. How do you get it back?",
-      "answer": "From a backup, as the mirror copied the deletion",
-      "wrong": [
-        "From the second drive, which still holds it",
-        "By pulling one drive and restarting the server",
-        "By rebuilding the mirror from the older drive"
-      ],
-      "why": "A mirror follows every change, wanted or not."
+      "prompt": "Drives are mirrored. A user deleted a folder yesterday. A colleague says the second drive has it. Do you agree?",
+      "answer": "No, the delete was copied to both",
+      "wrong": ["Yes, mirrors keep old copies", "Yes, if you pull the drive now", "No, RAID 1 keeps no copies"],
+      "why": "RAID keeps a machine running through a dead drive; it is not a backup.",
+      "hint": "What happens to the second copy when you delete? Part 5."
     },
     {
       "id": "heat",
-      "prompt": "A PC is fine when started and slow after twenty minutes of work, with loud fans. What do you check?",
-      "answer": "Dust and airflow, and the temperatures",
-      "wrong": [
-        "The DNS settings of the network card",
-        "Whether the file system needs more inodes",
-        "The account's password expiry date"
-      ],
-      "why": "A processor that gets too hot slows itself down."
+      "prompt": "A PC is fast when started and slow after 20 minutes, with loud fans. Why would cleaning help?",
+      "answer": "Heat makes the processor slow itself",
+      "wrong": ["Dust fills the memory", "Dust corrupts the drive", "Dust changes the boot order"],
+      "why": "A processor throttles to stay safe.",
+      "hint": "What does time and loud fans point to? Part 3."
     },
     {
       "id": "disk",
-      "prompt": "A hard disk has started clicking and a few files will not open. What comes first?",
-      "answer": "Copy the important data off it now",
-      "wrong": [
-        "Run a full repair scan over the whole drive",
-        "Restart several times until it stays quiet",
-        "Defragment it so that the heads move less"
-      ],
-      "why": "A failing drive may not survive much more work, and a repair scan is a lot of work."
+      "prompt": "A hard disk clicks and some files will not open. Which first step is risky?",
+      "answer": "A full repair scan",
+      "wrong": ["Copying the key files off", "Powering it down", "Checking the backups"],
+      "why": "Extra work on a failing drive can finish it. Copy what matters first.",
+      "hint": "Which step makes the drive read the most? Part 6."
     },
     {
       "id": "static",
-      "prompt": "Before fitting new memory, what do you do?",
-      "answer": "Power off, unplug, and discharge yourself",
-      "wrong": [
-        "Leave it on so that the board stays grounded",
-        "Remove the drive so that data cannot be lost",
-        "Update the firmware to the newest version"
-      ],
-      "why": "Parts can be damaged by power and by static from your hands."
+      "prompt": "Before fitting memory into a laptop, what must you do besides unplugging it?",
+      "answer": "Disconnect the battery and discharge yourself",
+      "wrong": ["Update the firmware", "Remove the drive", "Leave it switched on to ground it"],
+      "why": "A laptop still has its battery after unplugging.",
+      "hint": "What still powers it? Part 6."
     }
   ],
   "practice": [

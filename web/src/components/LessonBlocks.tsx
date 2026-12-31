@@ -31,7 +31,7 @@ export function Ask({ question, show, onShow }: { question: string; show: string
 export function Hint({ text }: { text: string }) {
   const [shown, setShown] = useState(false)
   return shown ? <Note tone="accent" className="appear reading mt-2" role="status">{formatted(text)}</Note>
-    : <Button type="button" size="sm" variant="ghost" className="mt-1 -ml-2.5 px-2.5 text-muted" onClick={() => setShown(true)}>Show a hint</Button>
+    : <Button type="button" size="sm" variant="ghost" className="mt-1" onClick={() => setShown(true)}>Show a hint</Button>
 }
 
 /** What a drawing or a model stands in: as wide as a command block, and as far from what is around it. */

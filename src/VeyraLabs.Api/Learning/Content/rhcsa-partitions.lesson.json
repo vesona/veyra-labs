@@ -53,7 +53,8 @@
       "title": "parted, one command at a time",
       "text": [
         "`parted` can do each change in one command, and it **writes at once**. There is no `w` and no undo. `mklabel gpt` makes a new empty table and destroys the old one. On a disk that already has a table, `parted` asks Yes/No first, but not with `-s`. `mkpart` on GPT takes a name, an optional filesystem type, a start and an end. The type only sets the partition's type code; it does not make a filesystem.",
-        "`MiB` and `GiB` count in steps of 1024, while `MB` and `GB` count in 1000s, so `GB` is a smaller unit. Start the first partition at `1MiB` so it is **aligned**: it starts where the disk's own blocks start, which keeps it fast. `set 3 lvm on` or `set 1 swap on` sets a type. If parted says the closest location it can manage is different, your range covers space that is not free, often another partition."
+        "`MiB` and `GiB` count in steps of 1024, while `MB` and `GB` count in 1000s, so `GB` is a smaller unit. Start the first partition at `1MiB` so it is **aligned**: it starts where the disk's own blocks start, which keeps it fast. `set 3 lvm on` or `set 1 swap on` sets a type. If parted says the closest location it can manage is different, your range covers space that is not free, often another partition.",
+        "For example, `sudo parted -s /dev/vdc rm 2` prints nothing, and partition 2 is gone the moment you press Enter. `print` no longer lists it, and there was never anything to save."
       ],
       "walk": [
         {
@@ -75,6 +76,7 @@
       "text": [
         "Before you delete a partition, stop using it. Unmount it (`umount`), turn off swap on it (`swapoff`), and remove its line from `/etc/fstab`. A line left behind for a missing disk can stop the next boot.",
         "Then delete with `d` in fdisk, or `sudo parted /dev/vdb rm 2`. Adding a partition in free space does not touch the others. That is what the exam means by adding storage **non-destructively**. If the kernel does not show a change, run `sudo partprobe /dev/vdb` and then `sudo udevadm settle`.",
+        "For example, a disk has partition 1 from 1 MiB to 1 GiB, holding files. `sudo parted /dev/vdb mkpart logs 1GiB 2GiB` adds partition 2 in the free space, and `print` shows partition 1 with the same start and end as before. After `swapoff /dev/vdb3` and `rm 3`, `grep vdb3 /etc/fstab` still prints the old swap line until you delete it yourself.",
         "The `gdisk` and `sgdisk` tools that some guides use are not in the Rocky Linux 10 repositories, so practise with `parted` and `fdisk`."
       ]
     }

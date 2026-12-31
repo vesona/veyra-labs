@@ -40,7 +40,9 @@
           "command": "lsblk",
           "output": "NAME                    MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nnvme0n1                 259:0    0   20G  0 disk \n├─nvme0n1p1             259:1    0  600M  0 part /boot/efi\n├─nvme0n1p2             259:2    0    2G  0 part /boot\n└─nvme0n1p3             259:3    0 17.4G  0 part \n  ├─rlm_rocky--lab-root 253:0    0 15.4G  0 lvm  /\n  └─rlm_rocky--lab-swap 253:1    0    2G  0 lvm  [SWAP]",
           "note": "A disk, its partitions and the logical volumes inside the third one."
-        }
+        },
+        {"command": "sudo mkdir -p /srv/hand\necho before | sudo tee /srv/hand/before.txt\nsudo mount /dev/vdc2 /srv/hand\nls /srv/hand", "output": "before\nlost+found", "note": "`before.txt` is hidden under the mounted volume, not deleted."},
+        {"command": "grep -c hand /etc/fstab\nsudo umount /srv/hand\nls /srv/hand", "output": "0\nbefore.txt", "note": "No line in fstab, so a restart would not mount it again. Unmounted, the folder shows its own file."}
       ]
     },
     {
@@ -54,7 +56,9 @@
           "command": "sudo blkid /dev/vdc1",
           "output": "/dev/vdc1: LABEL=\"reports\" UUID=\"37d43a4a-8874-47f2-93fd-9d91633590d0\" BLOCK_SIZE=\"512\" TYPE=\"xfs\" PARTLABEL=\"data\" PARTUUID=\"0b6c8bac-a64f-4505-8ae6-30e67c523ca5\"",
           "note": "Use UUID, not PARTUUID. PARTLABEL belongs to the partition, not to the filesystem."
-        }
+        },
+        {"command": "sudo mkfs.ext4 -q -F /dev/vdc2\nsudo blkid -s LABEL /dev/vdc2", "output": "", "note": "A new filesystem, so `blkid` has no label to print."},
+        {"command": "sudo e2label /dev/vdc2 archive\nsudo blkid -s LABEL /dev/vdc2", "output": "/dev/vdc2: LABEL=\"archive\"", "note": "`e2label` gives it the label again, the one fstab looks for."}
       ]
     },
     {
@@ -73,7 +77,8 @@
           "command": "tail -2 /etc/fstab",
           "output": "UUID=37d43a4a-8874-47f2-93fd-9d91633590d0 /srv/reports xfs defaults 0 0\nLABEL=archive /srv/archive ext4 defaults 0 2",
           "note": "One line by UUID, one by label. `man fstab` explains every field."
-        }
+        },
+        {"command": "cp /etc/fstab /tmp/fstab.copy\necho '# test' | tee /tmp/fstab.copy\ncat /tmp/fstab.copy", "output": "# test\n# test", "note": "Without `-a`, `tee` threw away every line the copy had."}
       ]
     },
     {

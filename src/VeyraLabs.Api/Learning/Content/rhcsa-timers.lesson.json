@@ -37,7 +37,8 @@
         "`OnCalendar=` is a clock time. The full form is `weekday year-month-day hour:minute:second`, and you may leave out the parts you do not need: `Mon..Fri 02:30`, or just `daily`.",
         "`*` means every. `0/15` means start at 0 and repeat every 15, so `*:0/15` is every hour, at minutes 0, 15, 30 and 45. The `*:0/2` in the example is every two minutes.",
         "`OnBootSec=10min` counts from boot, and `OnUnitActiveSec=1h` counts from the last run. Use them together: without a first run, the second has nothing to count from.",
-        "`Persistent=true` runs a calendar job soon after boot if its time passed while the machine was off. Timers may fire up to a minute late unless `AccuracySec=` is smaller. Test an expression with `systemd-analyze calendar`. See `man systemd.time` and `man systemd.timer`."
+        "`Persistent=true` runs a calendar job soon after boot if its time passed while the machine was off. Timers may fire up to a minute late unless `AccuracySec=` is smaller. Test an expression with `systemd-analyze calendar`. See `man systemd.time` and `man systemd.timer`.",
+        "For example, a job set for Sundays at 03:00 with `Persistent=true`, on a machine that is off all of Sunday, runs soon after it is switched on again."
       ],
       "walk": [
         {
@@ -62,7 +63,8 @@
           "command": "systemctl list-timers heartbeat.timer",
           "output": "NEXT                            LEFT LAST                         PASSED UNIT            ACTIVATES\nTue 2026-12-29 18:42:00 UTC 1min 41s Tue 2026-12-29 18:40:06 UTC 11s ago heartbeat.timer heartbeat.service\n\n1 timers listed.\nPass --all to see loaded but inactive timers, too.",
           "note": "Next run, last run and what it starts."
-        }
+        },
+        {"command": "sudo mkdir -p /etc/systemd/system/heartbeat.service.d\nprintf '[Service]\\nNice=10\\n' | sudo tee /etc/systemd/system/heartbeat.service.d/nice.conf\nsudo systemctl stop heartbeat.service", "output": "[Service]\nNice=10\nWarning: The unit file, source configuration file or drop-ins of heartbeat.service changed on disk. Run 'systemctl daemon-reload' to reload units.", "note": "A file on disk changed, and systemd still works from what it read before. `daemon-reload` makes it read again."}
       ]
     },
     {
@@ -107,11 +109,11 @@
     },
     {
       "id": "persistent",
-      "prompt": "A timer has `OnCalendar=*-*-* 01:00` and `Persistent=true`. The server is off from 00:00 to 08:00. When does the job run?",
-      "answer": "Soon after the boot at 08:00",
-      "wrong": ["At 01:00 the next night only", "Never for that day", "At 09:00, an hour after boot"],
-      "why": "`Persistent=true` catches up a run that was missed while the machine was off.",
-      "hint": "What happens to a run that was missed? Part 2."
+      "prompt": "A timer has `OnCalendar=*-*-* 01:00` and no `Persistent=` line. The server is off from 00:00 to 08:00. When does the job run next?",
+      "answer": "At 01:00 the following night",
+      "wrong": ["Soon after the boot at 08:00", "At 08:00, and again at 01:00", "Only once you restart the timer"],
+      "why": "Without `Persistent=true` a time that passed while the machine was off is not made up.",
+      "hint": "What does the missing line change about a missed time? Part 2."
     },
     {
       "id": "when",

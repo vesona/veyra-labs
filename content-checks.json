@@ -500,7 +500,7 @@
     "question/rocky-ex-failed-where": {"version":"Rocky Linux 10","on":"2026-12-31","source":"https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/","hash":"dc2ef9503b"},
     "question/rocky-ex-fcontext-list": {"version":"Rocky Linux 10","on":"2026-12-31","source":"https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/","hash":"02cab6661f"},
     "question/rocky-ex-fcontext-pattern": {"version":"Rocky Linux 10","on":"2026-12-31","source":"https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/","hash":"ecf59d2553"},
-    "question/rocky-ex-fdisk-plus": {"version":"Rocky Linux 10","on":"2026-12-31","source":"https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/","hash":"9d1fe0919d"},
+    "question/rocky-ex-fdisk-plus": {"version":"Rocky Linux 10","on":"2026-12-31","source":"https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/","hash":"77bb35f8d9"},
     "question/rocky-ex-fdisk-type": {"version":"Rocky Linux 10","on":"2026-12-31","source":"https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/","hash":"233bfd5e1b"},
     "question/rocky-ex-fdisk-write": {"version":"Rocky Linux 10","on":"2026-12-31","source":"https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/","hash":"ee72cfbe82"},
     "question/rocky-ex-final-restart": {"version":"Rocky Linux 10","on":"2026-12-31","source":"https://dl.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/","hash":"66ce5af883"},

@@ -1,7 +1,7 @@
 {
   "id": "rhcsa-network-second-address",
   "os": "rocky",
-  "version": 1,
+  "version": 2,
   "title": "One card, two addresses",
   "category": "RHCSA",
   "difficulty": 2,
@@ -33,7 +33,7 @@
     ]
   },
   "lessons": ["rhcsa-addresses"],
-  "ticket": "The connection {name} gives enp2s0 the address 192.168.50.{first}/24. Give it 192.168.50.{second}/24 as well, so that both work now and after every restart.",
+  "ticket": "The second network card, enp2s0, has the address 192.168.50.{first}/24. Give it 192.168.50.{second}/24 as well, so that both work now and after every restart.",
   "operations": [
     {
       "op": "rhcsa_network_profile",
@@ -42,6 +42,15 @@
         "name": "{name}",
         "address": "192.168.50.{first}/24",
         "up": "yes"
+      }
+    },
+    {
+      "op": "rhcsa_network_profile",
+      "args": {
+        "device": "enp2s0",
+        "name": "enp2s0",
+        "method": "auto",
+        "autoconnect": "no"
       }
     }
   ],
@@ -90,13 +99,14 @@
     "Add an address to a connection"
   ],
   "hints": [
-    "A connection can hold a list of addresses.",
+    "More than one connection can be saved for a card. `nmcli connection show` tells which one is in use. A connection can hold a list of addresses.",
     "`nmcli` can add one value to a list without replacing what is there. Read `man nmcli`.",
     "Put a + in front of the setting name, then bring the connection up again.",
     "sudo nmcli connection modify {name} +ipv4.addresses 192.168.50.{second}/24; sudo nmcli connection up {name}"
   ],
   "rootCause": "The card had only one address.",
   "takeaways": [
+    "A card can have several saved connections. Change the one that is in use, or the one that will be in use after a restart.",
     "Without the +, modify replaces the whole list. With -, it takes one value out.",
     "A change to a connection takes effect when you bring it up again.",
     "Prove it: how do you know both will come back? `nmcli -g ipv4.addresses connection show <name>`, then `ip addr`."
